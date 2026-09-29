@@ -82,6 +82,11 @@ and explicit loopback defaults. SQLx can fall back to the home passfile after a
 missing or unmatched custom file, so the former nonexistent placeholder did not
 establish locality. The operator CLI uses explicit options with passfile lookup
 disabled; the live CLI control verifies the runner's selected fixture credential.
+The server, reconciler and MCP binaries (`rb-server`, `rb-reconciler`, `rb-mcp`)
+take their database URL from the operator and complete it the way libpq does: a URL
+without a password is answered from `PGPASSWORD`, `PGPASSFILE` or the home passfile,
+and omitted components from the other `PG*` variables. Give them a complete URL
+when the host's ambient PostgreSQL settings must not apply.
 
 ```bash
 bash scripts/run_pg_tests.sh pg_guard authority

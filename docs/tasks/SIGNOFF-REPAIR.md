@@ -6853,6 +6853,21 @@ assertion `left == right` failed: the modulo is over the whole u64
 
 - Native-loader evidence from .11.4.3.1.4: target/publisher-fixture-controls/compiler-wait.sample shows 802 procedural-macro loading stacks in dyld mapSegments → __fcntl; compilation/sampler finish naturally and all publisher checks pass. Own exact module/request/OS-cause investigation and a safe reproducible remedy if warranted; no signature/attribute/security-setting changes are authorized by this observation. Durable observation and limits: docs/tasks/artifacts/signoff_review/publisher-fixtures.md.
 
+- ⭐ **CLOSING CENSUS, 2026-09-29** (`.11.58`, `REASONBRAID-DOC-0206`): every clause this node carries itself, classified under `REASONBRAID-DOC-0162`.
+
+| Clause | Class | Outcome |
+| --- | --- | --- |
+| Goal line: protect populated repositories, preserve indexes, ownership before change, staged evidence for the actual leaf, reject failed process censuses, table/path checks against primary specifications | — | each is a gate that runs on every commit: `bootstrap.sh`'s pristine-copy guard, `MEMORY-ARCH`, `TASK-TREE-OWNERSHIP`, `TASK-ACCEPTANCE` (`.11.2.6`), the handoff census (`.11.2.11`), `TABLE-ARITY-RATCHET` (`.11.2.3`) and `DOCPATH`; the children `.11.2.1`–`.11.2.13` are done |
+| Connection ownership (`.3.3.4.2`): cancelled setup reusing an open transaction, outside the guarded runner | **2, blocking** | reproduced live and repaired: `.11.2.12` |
+| Attached 3 and 4 (`R-88-1`): the handoff check's exclusions and its stated uid scope | **4, blocking** | repaired: `.11.2.11` |
+| Attached 1, 2 and 5 (`R-87-1`, `R-90-1`): `sed -i`, the matrix's `#[ignore]`, a local donor copied whole | not blocking | fixed anyway: `.11.2.13` |
+| Home passfile fallback, remaining entrypoints | not a defect | `rb-server`, `rb-reconciler` and `rb-mcp` take an operator-supplied URL and complete a missing password the way libpq does; the test runner supplies its own passfile and `rb-site` disables the lookup (`.3.2.2`). `deployment.md` now says so for the three binaries |
+| The bootstrap fixture's native certificate discovery (756 sampled stacks in `rustls_native_certs`) | not a defect | start-up cost of a plaintext loopback test fixture on this host; the fixture itself was corrected in its own leaf. No correctness or claim is involved |
+| Host execution stalls: `_dyld_start`, `dlopen` in `mapSegments → __fcntl`, `syspolicyd`/XProtect evaluations (21.868 s measured), the publisher fixture's 802 loading stacks | not a defect | the host's security evaluation of freshly built binaries, measured by its own unified log; controls keep deadlines that tolerate it. No source signature, attribute or security setting is changed |
+| Browser zero-output worker deadlines (2026-09-21, and `.11.4.3.1.5.2`) | deferred | `.11.2.14`, with its trigger and the limit the qualification review states |
+| *Verification: pending* on this node | — | discharged by each child's own acceptance and by this census |
+
+
 #### SIGNOFF-REPAIR.11.2.1 — Replace timestamp-only fixture ownership
 
 - ⬇️ **Superseded status:** `pending`; concrete remaining fixture census from .11.4.3.1.2.12. Kept per `TOOLBOX.md`; the live one is below.
@@ -7662,6 +7677,14 @@ python3 -B scripts/check_pointer_currency.py --against f41997c
 - [x] **NO REGRESSION** — `bash -n` clean for all three; `bootstrap.sh`'s destructive branch runs only on a pristine spine copy (`MAINTAINING.md` absent here), so its sites were exercised on the construct, not by running it on this repository; the self-test gate discovers the new `--self-test`.
 - [x] **LOCKSTEP** — the book does not describe these scripts, and the landing page's bootstrap command does not change.
 
+
+#### SIGNOFF-REPAIR.11.2.14 — A browser control can fail with a worker deadline that produced no output at all
+
+- Status: `pending` — opened 2026-09-29 by `.11.2`'s closing census (`.11.58`), from the two browser follow-ups `.11.2` carried (`.11.2.1.2.2.2`, 2026-09-21; `.11.4.3.1.5.2`).
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **deferred**. Trigger: the next browser control that fails with `worker deadline exceeded` and zero bytes on both of the worker's streams, locally or on a runner. Limit, stated in the qualification review: such a failure has been seen and its cause is not proved.
+- **What was seen.** 2026-09-21: `cargo test -p reasonbraid-browse --test browser_roundtrip` failed 4 of 18 controls, every one `worker deadline exceeded` with `stdout_bytes: 0`, `stderr_bytes: 0`, `group_cleanup_confirmed: true` and `worker_exit: null`. Earlier, `final-tests.log` under `.11.4.3.1.5.2` held eight such deadlines across seven controls. Cleanup was confirmed every time, so the failure cost a test run, never a leaked process.
+- **Since.** No occurrence: remote run `36544634280` passes all 16 browser controls, and the local broad runs pass them (REPAIR-0574: 585 tests, 0 failed). The leading candidate, a worker stalled before its first instruction while the host's security service evaluates a freshly built binary, fits zero output on both streams and is measured on this host for other test binaries (`.11.2`: a 21.868 s evaluation interval), but it is not measured for these workers.
+- Owns, when triggered: capture the stalled worker's own stack (`sample <pid>`) and the host's evaluation log for its binary BEFORE the deadline kills it, and repair or bound whatever that shows. A rerun that passes is not a diagnosis.
 
 ### SIGNOFF-REPAIR.11.3 — Operational scripts and evidence
 
@@ -13454,6 +13477,7 @@ done
 - ⛔ **CORRECTED 2026-09-29, before any action** (REASONBRAID-DOC-0197). This leaf first said three of them were stale and could simply be closed. Reading each one refuted that. Every one carries its own closing duty beyond its children. `.3.3.4` has an *Acceptance* (a serialization rule, revocation fencing, audit on refusal) and *Verification: pending*. `.11.2` says *"its own gate clauses are classified at its closing census"* and carries follow-ups and attached clauses on the node itself. `.11.9.1.3`'s acceptance *"descends to `.11.9.1.3.1`–`.5` collectively"*, over 30 records. `.12` is the exit node. So closing any of them is a verification that its children together met its acceptance, not a status flip. The bar wording *"closes when its children do"* hides that.
 - Owns: for each of the four, the closing verification (or a re-bar naming what it still waits for), and a census report of a structural node with no open descendant, so the next one is seen when its last child closes.
 - ✅ **`.11.9.1.3` closed 2026-09-29** (DOC-0202): its acceptance is the ledger's, and `--classified` reports 0 unclassified with no breach once tranche 7 landed. Three remain: `.3.3.4`, `.11.2` and `.12`, the exit node.
+- ✅ **`.11.2`'s closing census recorded 2026-09-29** (DOC-0206): one class 2 and one class 4 clause, repaired as `.11.2.12` and `.11.2.11`; three script fixes as `.11.2.13`; the browser flake deferred as `.11.2.14`; the rest classified as not defects. `.11.2` closes with `.11.2.12`. Then only `.12`, the exit node.
 - ✅ **`.3.3.4` and `.3.3` closed 2026-09-29** (DOC-0203): `.3.3.4.13`'s qualification plus an owner census of its 46 unguarded routes, and `.3.3`'s own two duties verified in the source. Two remain: `.11.2`, whose own gate clauses and attached follow-ups need their closing census, and `.12`, the exit node, which closes when the bar is met.
 
 ### SIGNOFF-REPAIR.11.57 — A self-test probes a process it picked from a listing, and fails the commit when that process exits in between

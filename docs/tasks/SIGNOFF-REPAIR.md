@@ -12126,11 +12126,15 @@ absent:  400 {"code":"invalid_command","message":"the reference does not exist"}
 
 #### SIGNOFF-REPAIR.11.4.3 — Reconcile historical qualification and verification coverage
 
-- Status: `active`; scheduled checkpoint child precedes the later complete historical/external reconciliation.
+- Status: `done` — closed 2026-09-29 (`REASONBRAID-DOC-0211`), named by the census report as a structural node with nothing open under it; the scheduled checkpoint child preceded the historical/external reconciliation.
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): **structural**: closes when its children do.
 - Owns: remaining historical phase/gate claims, dependency evidence refresh, external ledger and pre-push suite discovery after the concrete repair leaves complete.
 - Acceptance: claims trace to actual consumed evidence; skipped or missing suites are not passes; no unsupported production qualification remains in live views.
 - Verification / commit: pending.
+- ✅ **Closing verification, 2026-09-29**, the acceptance and the four owned items read one by one:
+- [x] **MEASURED** — `python3 -B scripts/census_open_leaves.py` → *"structural with nothing open under it: 1 — SIGNOFF-REPAIR.11.4.3"*; its child `.11.4.3.1` closed in DOC-0208.
+- [x] **FIX** — *historical phase/gate claims*: all five gate records re-derived line by line (the book's `blockers.md` C2, closed). *Dependency evidence*: the pre-push hook on 2026-09-29 → *"advisories ok, bans ok, licenses ok, sources ok"*, and the remote `supply-chain` run `36544634285` → `success` (cargo-deny and Gitleaks). *External ledger*: `python3 -B scripts/census_external_ledger.py` → *"shape + lock agreement: complete"*. *Suite discovery*: every `crates/reasonbraid-server/tests/*.rs` that uses the live-pool support is named in `scripts/run_pg_tests.py`; the one file a text match flagged, `server_boot.rs`, REMOVES `DATABASE_URL` and runs in the `check` job (*"test result: ok. 3 passed"* on run `36544634280`). *Skips are not passes*: the broad run of REPAIR-0584 had 0 `SKIP: DATABASE_URL unset`. *No unsupported qualification in live views*: the one found on 2026-09-29, *"Phase 8 has reached regional routing"*, was narrowed by `PHASE-8.5.2.1` (DOC-0210).
+- [x] **NO REGRESSION** — no code; `python3 -B scripts/census_open_leaves.py --check` rc=0.
 
 ##### SIGNOFF-REPAIR.11.4.3.1 — Verify the scheduled pre-push checkpoint
 

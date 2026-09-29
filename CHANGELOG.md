@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-09-29 — Delivery to worker machines that come and go is complete within one site (`PHASE-8.5.3`)
+
+`REASONBRAID-DOC-0213`.
+
+- ✅ **Now:** work for a worker machine waits safely while the machine is away and arrives in order when it returns, and it goes only over an approved region route. Delivery between two separate ReasonBraid sites waits for a second site to exist, which needs the Internet track.
+
 ## 2026-09-29 — Every table now says whether it leaves with a departing organisation (`PHASE-8.5.4.1`)
 
 `REASONBRAID-REPAIR-0589`, `REASONBRAID-REPAIR-0590`.

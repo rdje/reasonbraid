@@ -1493,7 +1493,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       rather than written as a duplicate)
 
   - ID: `PHASE-8.5.3`
-    Status: `proposed`
+    Status: `done` — `REASONBRAID-DOC-0213`
     Goal: the store-and-forward — the
       intermittent-site delivery over the shipped
       substrate (the outbox + the inbox): the
@@ -1501,6 +1501,29 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       measured legs (the disconnected site
       accumulates, the reconnect delivers).
     ADR: 035
+    Closing verification (2026-09-29, DOC-0213), the
+      goal read against DOC-0212's decision for a
+      one-site engine:
+    - [x] **MEASURED** — `.5.3.1`'s census: the node
+      inbox is the buffer and meets ADR-035's three
+      properties (F1, each by an existing test); no
+      site-to-site transport exists (F2); regional
+      routing routed nothing (F3).
+    - [x] **BUILT** — region-routed node delivery:
+      `.5.3.2.1` (dispatch consults the route,
+      REPAIR-0586), `.5.3.2.2` (`host_place`,
+      REPAIR-0587), `.5.3.2.3` (the route in the
+      presence view, REPAIR-0588). The measured legs:
+      a node in an unpaired region is refused and
+      nothing is queued; in a paired region the work
+      accumulates for a node that never connected
+      (`a_node_in_an_unpaired_region_is_refused_its_work_and_nothing_is_queued`);
+      the reconnect replays in cursor order
+      (`reconnect_replays_only_the_tail_after_the_reported_cursor`).
+    - [x] **NO REGRESSION** — `target/p8_5_3_3/broad.log` → *"broad rc=0"*, 49 live suite invocations, **588 passed, 0 failed**, 0 `SKIP: DATABASE_URL unset`, the demonstration *"ALL acceptance checks passed"*, `console_browser` among them.
+    - [x] **DEFERRED** — delivery between sites is
+      `.5.3.3`, with its trigger and the limit the
+      roadmap states.
 
   - ID: `PHASE-8.5.3.1`
     Status: `done` — `REASONBRAID-DOC-0212`
@@ -1683,13 +1706,24 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       reported open (`left: String("open")`), the placed region ignored
       (`left: String("dev-local")`), the refusal text dropped.
     - [x] **NO REGRESSION** — strict `cargo clippy -p reasonbraid-server
-      --all-targets --locked -- -D warnings` rc=0; `console_browser`
-      also reads the view and needs the pinned browser, so it runs in
-      the broad run that follows this commit.
+      --all-targets --locked -- -D warnings` rc=0; the broad run after
+      the commit, recorded by DOC-0213: `target/p8_5_3_3/broad.log` → *"broad rc=0"*, 49 live suite invocations, **588 passed, 0 failed**, 0 `SKIP: DATABASE_URL unset`, the demonstration *"ALL acceptance checks passed"*, `console_browser` among them.
     - [x] **LOCKSTEP** — `authority.md`'s surface row and
       `node-channel.md`'s presence section name the three fields; the
       region-routed delivery itself is described in
       `site-authority.md` and `roadmap.md` (`.5.3.2.1`, `.5.3.2.2`).
+
+  - ID: `PHASE-8.5.3.3`
+    Status: `pending`
+    ⚖️ Bar (`REASONBRAID-DOC-0162`): **deferred**. Trigger: a second
+      ReasonBraid site, which needs non-loopback exposure (G6/G7) and
+      the director's decision to federate across deployments. Limit,
+      stated in the book's roadmap: store-and-forward BETWEEN sites is
+      not built; within the site it is region-routed node delivery.
+    Goal: ADR-035's store-and-forward between SITES — the peer site's
+      delivery window, the site pair, the possible-gap when the peer
+      offers no replay. `.5.3.1` F2 measured that no site-to-site
+      transport exists and none could run in a claimed profile.
 
   - ID: `PHASE-8.5.4`
     Status: `proposed`
@@ -1808,7 +1842,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.5.3` | `proposed` | ⭐ CURRENT WORK (2026-09-29), next `.5.3.2` (DOC-0212: region-routed node delivery; `.5.3.1`'s census found regional routing routed nothing): the corrective exit bar is met (`REASONBRAID-DOC-0208`; its prerequisite `SIGNOFF-REPAIR.3.3` closed by DOC-0203), and the director put the engine first (`REASONBRAID-DOC-0209`). `.5.2`'s regional routing ships; the store-and-forward executes next, then `.5.4`, then `.6` |
+| 1 | `PHASE-8.5.4` | `proposed` | ⭐ CURRENT WORK: `.5.3` closed (DOC-0213; region-routed node delivery, REPAIR-0586–0588; site-to-site deferred as `.5.3.3`). Next the export/import census: the corrective exit bar is met (`REASONBRAID-DOC-0208`; its prerequisite `SIGNOFF-REPAIR.3.3` closed by DOC-0203), and the director put the engine first (`REASONBRAID-DOC-0209`). `.5.2`'s regional routing ships; the store-and-forward executes next, then `.5.4`, then `.6` |
 
 ## Changelog
 

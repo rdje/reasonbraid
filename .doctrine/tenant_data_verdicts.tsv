@@ -1,0 +1,107 @@
+# Tenant-data verdicts — scripts/census_tenant_data.py (PHASE-8.5.4.1)
+#
+# One row per migrated table: what ADR-035's export does with it when ONE tenant
+# leaves this site. The export is the exit path: the tenant's record must be able
+# to continue somewhere else (`docs/adr/035-site-region-contract.md`).
+#
+#     <table><TAB><verdict><TAB><reason>
+#
+# verdicts:
+#   carry    the export includes the tenant's rows (for shared content: the rows
+#            the carried rows reach), verified by the import ladder before any lands
+#   name     the export carries no rows, but names what carried rows depend on, so
+#            the importer can check it holds the same (by id and digest)
+#   exclude  not part of the tenant's portable record: state bound to THIS site
+#            (a machine enrolled under this site's CA continues nowhere else),
+#            transport, locks, one-time credentials, false links, or site
+#            configuration nothing carried depends on
+#
+# ⛔ A verdict is per TABLE and the census refuses a table with none. A new table
+# is judged when it is created, not when an export first misses it.
+administrative_effects	carry	the record of administrative acts on the tenant; history the next site must keep
+agent_profiles	carry	the tenant's agent profiles, reached through agent_roles
+agent_roles	carry	the tenant's agents; roles bound to this site's nodes are re-bound on arrival
+aggregate_state	carry	the threads' current state, the tenant's core record
+authority_grants	carry	the tenant's grants, re-admitted by the import ladder's local-grant rung, never trusted as issued
+authorization_records	carry	the audit of every authorization decision; history
+budget_ceilings	carry	the tenant's declared budget ceilings
+budget_reservations	carry	the spend ledger, settled charges included; an open reservation arrives as a record, never as live spend
+card_imports	carry	the history of portable-card imports
+claim_assessments	carry	the tenant's assessments of evidence
+cross_domain_receipts	carry	the receipts of cross-domain acts; history
+deployment_receipts	carry	what the tenant's publications were reported running; history, its target ids kept as recorded text
+enrollment_boundaries	carry	the tenant's enrollment boundaries
+enrollments	carry	the tenant's enrollments
+event_log	carry	every thread event, the tenant's core record
+evidence_citations	carry	the tenant's citations of evidence
+federation_agreements	carry	the history of the tenant's agreements; the counterpart tenant is not in the bundle, so an arrived agreement is a record, never effective
+governance_charters	carry	the charters the tenant's boundaries name by digest
+hosts	exclude	a machine enrolled with THIS site; the next site enrolls its own
+human_principals	carry	the tenant's humans
+idempotency	exclude	this server's request-replay keys; meaningless to another server
+incarnations	carry	the provider, model and harness each agent ran as; history
+mcp_listen_state	exclude	a live MCP stream's cursor state; transient
+node_enroll_audit	exclude	the enrollment audit of this site's nodes
+node_enrollment_tokens	exclude	one-time node credentials of this site
+node_inbox	exclude	delivery transport to this site's nodes; the thread's own events record what was dispatched
+nodes	exclude	a node enrolled under this site's CA; it continues nowhere else
+outbox	exclude	transport of this server's events
+policy_approvals	carry	the policy lifecycle record
+policy_corrections	carry	the policy lifecycle record
+policy_decisions	carry	the policy lifecycle record
+policy_drift	carry	the policy lifecycle record; history of drift found
+policy_outcomes	carry	the policy lifecycle record
+policy_projections	carry	the policy lifecycle record
+policy_proposals	carry	the policy lifecycle record
+policy_publications	carry	the policy lifecycle record
+policy_reviews	carry	the policy lifecycle record
+recruitment_calls	carry	the tenant's recruitment record
+reference_registrations	carry	the resources the tenant registered
+resolution_refusals	carry	the record of refused resolutions; history
+routing_recommendations	carry	the tenant's routing record
+routing_resolutions	carry	the tenant's routing record
+runs	carry	the record of agent runs and their cost; history
+spend_breakers	carry	the tenant's declared spend breakers
+storm_refusals	carry	the record of storm-control refusals; history
+tenant_authority_guards	exclude	lock anchors of this server's authority transactions
+tenant_bootstrap_requests	exclude	this server's bootstrap idempotency records
+tenants	carry	the tenant itself
+usage_quotas	carry	the tenant's declared quotas
+node_ambiguous_attempts	exclude	adjudication state of this site's node channel
+node_certificates	exclude	certificates issued by this site's CA
+node_keys	exclude	this site's node keys
+node_leases	exclude	this site's channel leases
+outbox_delivery	exclude	the delivery sink of this server's outbox
+profile_versions	carry	the versions of the tenant's agent profiles
+quota_events	carry	the history of quota use
+recruitment_offers	carry	the tenant's recruitment record
+recruitment_panels	carry	the tenant's recruitment record
+recruitment_responses	carry	the tenant's recruitment record
+deployment_assignments	exclude	the SITE's assignment of a publication to its own deployment targets; the publication itself is carried
+evaluation_runs	exclude	a false link (its own key is also named run_id); evaluation is site-wide by DOC-0029
+node_events	exclude	events of this site's node channel; a node_id with no foreign key, a data-model gap the census reports
+node_inbox_cursors	exclude	cursor marks of this site's node inbox; a node_id with no foreign key
+node_proof_nonces	exclude	replay-protection nonces of this site's node channel; a node_id with no foreign key
+site_boundaries	exclude	a false link (its own key is also named boundary_id); site authority
+site_grants	exclude	a false link (its own key is also named grant_id); site authority
+deployment_targets	exclude	this site's deployment infrastructure; carried receipts keep target ids as recorded text
+evidence_snapshots	carry	the snapshots the tenant cites or assesses: its evidence, stored once on this site
+resolver_capabilities	name	carried snapshots record the resolver that acquired them; the importer checks it knows the resolver or records it as foreign
+resource_references	carry	the references the tenant's registrations and cited snapshots point at
+routing_rules	name	carried routing records name the rules they applied; the importer checks it holds the same rules
+site_regions	exclude	reached only through hosts, which are excluded
+snapshot_objects	carry	the bytes carried rows address by digest, the cited snapshots' raw bytes first; each is verified by its digest on arrival
+derivations	carry	the derivations of carried snapshots, which assessments cite
+evaluation_corpora	exclude	site-wide evaluation standard
+policy_versions	carry	the policy texts the carried policy records reference; site-shared, so carried by id, version and digest, and refused on arrival if the id names different text
+region_pairs	exclude	site routing configuration
+adapter_allowlist	exclude	site configuration
+evaluation_calibrations	exclude	site-wide evaluation standard
+evaluation_gate_results	exclude	site-wide evaluation standard
+evaluation_gates	exclude	site-wide evaluation standard
+evaluation_trial_results	exclude	site-wide evaluation standard
+evaluation_trials	exclude	site-wide evaluation standard
+server_ca	exclude	this site's certificate authority
+site_audit	exclude	this site's own audit
+site_authority_guard	exclude	lock anchor of this site's authority transactions
+workflow_profiles	name	carried thread states record the workflow profile id and version they resolved; the importer must hold the same version

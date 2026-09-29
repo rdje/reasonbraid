@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-29 — `TENANT-DATA`: a verdict per table for the tenant export (`PHASE-8.5.4.1`)
+
+`REASONBRAID-REPAIR-0589`, `REASONBRAID-REPAIR-0590`.
+
+- `census_tenant_data.py`: FK chains, table constraints, ALTER references, column-name links; 48/11/7/7/4/10. Ledger: 49 carry, 3 name, 35 exclude. `node_events`, `node_inbox_cursors`, `node_proof_nonces` have no FK to `nodes`.
+
 ## 2026-09-29 — Presence rows carry `region`, `route`, `route_refusal` (`PHASE-8.5.3.2.3`)
 
 `REASONBRAID-REPAIR-0588`.

@@ -1703,7 +1703,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     ADR: 035
 
   - ID: `PHASE-8.5.4.1`
-    Status: `active`
+    Status: `done` — `REASONBRAID-REPAIR-0590` (the instrument at REPAIR-0589)
     Goal: the census before the export is designed — which of the
       site's tables are one tenant's data, derived from the migrations
       rather than listed, and a verdict per table on what the export
@@ -1745,7 +1745,26 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       adjacency counted a site table.
     - [x] **NO REGRESSION** — a new script, run by `SELF-TEST` on every
       commit; `--check` is not registered until the ledger exists.
-    - [ ] the verdict ledger, then `--check` in the project slot.
+    - [x] **DECIDED** — `.doctrine/tenant_data_verdicts.tsv`, a verdict
+      and a reason for every table: **49 carry** (the tenant's record:
+      threads and their events, the policy lifecycle, evidence with the
+      snapshots it cites and their bytes, grants, roles and profiles,
+      budgets, quotas and the histories), **3 name** (the resolvers,
+      routing rules and workflow profiles carried rows depend on, which
+      the importer must hold), **35 exclude** (hosts, nodes and every
+      table of their channel, transport, locks, one-time credentials,
+      the four false links and unrelated site configuration). Two
+      verdicts overrule the census's kind with a reason: `site_regions`
+      is reached only through excluded hosts, and `workflow_profiles` is
+      named although no foreign key reaches it, because thread states
+      record the version they resolved.
+    - [x] **GATED** — `TENANT-DATA` in the project slot:
+      `python3 -B scripts/census_tenant_data.py --check` rc=0 (0.05 s
+      over three runs); the self-test holds the ledger's four
+      refusals. Hand mutants, restored by checksum
+      (`target/p8_5_4_1/mutants.log`): the ledger check returning
+      nothing and the column-name pass removed → each rc=1.
+    - promotion: declined (the finding lives in the census and its ledger; no separate lesson beyond it)
 
 - ID: `PHASE-8.6`
   Status: `proposed`

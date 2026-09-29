@@ -22,7 +22,7 @@ For every migrated table it answers:
                   outside every tenant's export
 
     python3 -B scripts/census_tenant_data.py             # the population
-    python3 -B scripts/census_tenant_data.py --check     # refuse an unjudged `referenced` table
+    python3 -B scripts/census_tenant_data.py --check     # refuse a table with no verdict
     python3 -B scripts/census_tenant_data.py --self-test
 
 ⚠️ It reads migration text. A reference expressed only in application code
@@ -212,17 +212,37 @@ def classify(dimensioned: dict[str, bool], edges: dict[str, set[str]],
     return result
 
 
+VERDICT_KINDS = {"carry", "name", "exclude"}
+
+
 def load_verdicts(path: Path = VERDICTS) -> dict[str, str]:
+    return {table: verdict for table, (verdict, _) in load_ledger(path).items()}
+
+
+def load_ledger(path: Path = VERDICTS) -> dict[str, tuple[str, str]]:
+    """table → (verdict, reason), from the TSV ledger."""
     if not path.is_file():
         return {}
-    verdicts: dict[str, str] = {}
+    ledger: dict[str, tuple[str, str]] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.strip() or line.startswith("#"):
             continue
         fields = line.split("\t")
-        if len(fields) >= 2:
-            verdicts[fields[0]] = fields[1]
-    return verdicts
+        ledger[fields[0]] = (fields[1] if len(fields) > 1 else "", fields[2] if len(fields) > 2 else "")
+    return ledger
+
+
+def ledger_breaches(result: dict[str, dict], ledger: dict[str, tuple[str, str]]) -> list[str]:
+    """Every table needs a verdict from the closed set and a reason, and a row
+    for a table the migrations no longer create is stale."""
+    breaches = [f"{t}: no verdict" for t in sorted(set(result) - set(ledger))]
+    breaches += [f"{t}: a verdict for a table no migration creates" for t in sorted(set(ledger) - set(result))]
+    for table, (verdict, reason) in sorted(ledger.items()):
+        if table in result and verdict not in VERDICT_KINDS:
+            breaches.append(f"{table}: verdict `{verdict}` is not carry, name or exclude")
+        if table in result and not reason.strip():
+            breaches.append(f"{table}: a verdict with no reason")
+    return breaches
 
 
 def census() -> dict[str, dict]:
@@ -261,6 +281,18 @@ def self_test() -> int:
                      "node_cursors": "owned-by-name", "snapshot_bytes": "adjacent",
                      "site_gates": "site", "site_gate_results": "site"}, kinds
     assert result["node_cursors"]["via"] == ["node_cursors", "nodes"], result["node_cursors"]
+    ledger = {t: ("carry", "why") for t in result}
+    assert ledger_breaches(result, ledger) == [], "a complete ledger passes"
+    del ledger["nodes"]
+    ledger["gone"] = ("exclude", "why")
+    ledger["hosts"] = ("keep", "why")
+    ledger["tenants"] = ("carry", " ")
+    assert ledger_breaches(result, ledger) == [
+        "nodes: no verdict",
+        "gone: a verdict for a table no migration creates",
+        "hosts: verdict `keep` is not carry, name or exclude",
+        "tenants: a verdict with no reason",
+    ], ledger_breaches(result, ledger)
     assert result["node_keys"]["via"] == ["node_keys", "nodes", "hosts"], result["node_keys"]
     assert result["snapshots"]["via"] == ["citations"], result["snapshots"]
     assert result["snapshot_bytes"]["via"] == ["snapshots"], "a child of shared content is adjacent"
@@ -268,7 +300,8 @@ def self_test() -> int:
     print("census_tenant_data: self-test OK (a tenant column, a two-hop chain through a "
           "self-reference, a table-level FOREIGN KEY, an ALTER TABLE reference with a schema "
           "qualifier, a table owned only by a column name, a child of shared content flagged adjacent, "
-          "a child of site configuration left site, referenced configuration and unreferenced site tables)")
+          "a child of site configuration left site, referenced configuration and unreferenced site tables; "
+          "the ledger refusing a missing, stale, out-of-set or unexplained verdict)")
     return 0
 
 
@@ -277,12 +310,15 @@ def main(argv: list[str]) -> int:
         return self_test()
     result = census()
     verdicts = load_verdicts()
-    unjudged = sorted(t for t, r in result.items()
-                      if r["kind"] in ("owned-by-name", "referenced", "adjacent") and t not in verdicts)
     if "--check" in argv:
-        if unjudged:
-            print("TENANT-DATA: tables tenant data references and no verdict says whether the "
-                  f"export carries or names them: {', '.join(unjudged)}", file=sys.stderr)
+        breaches = ledger_breaches(result, load_ledger())
+        if breaches:
+            print("TENANT-DATA: the export's per-table verdicts are incomplete "
+                  f"({VERDICTS.relative_to(ROOT)}):", file=sys.stderr)
+            for breach in breaches:
+                print(f"    {breach}", file=sys.stderr)
+            print("  Judge each table: carry, name or exclude, with the reason. A table is judged "
+                  "when it is created, not when an export first misses it.", file=sys.stderr)
             return 1
         return 0
     by_kind: dict[str, list[str]] = {}

@@ -542,4 +542,17 @@ if ! python3 -B scripts/check_pool_begin.py >/dev/null 2>&1; then
     exit 1
 fi
 
+
+# TENANT-DATA (`PHASE-8.5.4.1`): every migrated table carries a verdict on what
+# ADR-035's export does with it when one tenant leaves the site — carry, name or
+# exclude, with a reason (`.doctrine/tenant_data_verdicts.tsv`). 39 of 87 tables
+# have no tenant column, and three per-node tables reach their owner only by a
+# column name with no foreign key, so the population is derived from the
+# migrations, and a new table is judged when it is created.
+# ⚠️ Priced before registering: 0.05 s over three runs.
+if ! python3 -B scripts/census_tenant_data.py --check >/dev/null 2>&1; then
+    python3 -B scripts/census_tenant_data.py --check >&2
+    exit 1
+fi
+
 exit 0

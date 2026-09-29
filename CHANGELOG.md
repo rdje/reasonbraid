@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-09-29 — Every table now says whether it leaves with a departing organisation (`PHASE-8.5.4.1`)
+
+`REASONBRAID-REPAIR-0589`, `REASONBRAID-REPAIR-0590`.
+
+- ✅ **Now:** before building the export that lets an organisation leave with its data, each of the 87 tables is marked: carried with the organisation (its conversations, decisions, evidence, rules and history), only named (site settings its data depends on), or left behind (the site's own machines, credentials and plumbing). A new table cannot be added without deciding.
+
 ## 2026-09-29 — The operator's node view shows each worker's region and whether work can reach it (`PHASE-8.5.3.2.3`)
 
 `REASONBRAID-REPAIR-0588`.

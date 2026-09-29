@@ -224,3 +224,123 @@ async fn failure_before_commit_rolls_back_all_four_writes() {
             .expect("count outbox");
     assert_eq!(n_outbox, 1);
 }
+
+/// Pause one PostgreSQL backend with `SIGSTOP`, and always resume it, even when
+/// the test fails while it is paused: a stopped backend would hang the cluster's
+/// shutdown.
+struct PausedBackend(i32);
+
+impl PausedBackend {
+    fn pause(pid: i32) -> Self {
+        let status = std::process::Command::new("kill")
+            .args(["-STOP", &pid.to_string()])
+            .status()
+            .expect("run kill");
+        assert!(status.success(), "the backend {pid} can be paused");
+        PausedBackend(pid)
+    }
+}
+
+impl Drop for PausedBackend {
+    fn drop(&mut self) {
+        let _ = std::process::Command::new("kill")
+            .args(["-CONT", &self.0.to_string()])
+            .status();
+    }
+}
+
+/// `SIGNOFF-REPAIR.11.2.12`: a request cancelled while its `BEGIN` waits for
+/// the server's acknowledgment must not hand the next request a connection that
+/// is still inside that transaction. SQLx 0.8.6 counts a transaction only once
+/// `BEGIN` is acknowledged, so its rollback guard sees nothing to roll back, and
+/// the pool's ping on return succeeds inside a transaction block. The window is
+/// one round trip; pausing the connection's own backend holds it open with no
+/// seam in product code. The harm is measured, not inferred: a write the pool
+/// acknowledged must survive an unrelated request's rollback on that connection.
+#[tokio::test]
+async fn a_begin_cancelled_before_its_acknowledgement_leaves_no_transaction_behind() {
+    let Some(shared) = pool().await else { return };
+    sqlx::query("CREATE TABLE IF NOT EXISTS cancelled_begin_probe (id text PRIMARY KEY)")
+        .execute(&shared)
+        .await
+        .unwrap();
+    // One connection, so every later use of the pool meets the one the
+    // cancelled BEGIN left behind.
+    let url = std::env::var("DATABASE_URL").expect("the live pool above read it");
+    let owner = pg_test_support::Ownership::read(
+        &pg_test_support::repository_root().expect("the repository root"),
+        &url,
+        &std::env::var("RB_TEST_CLUSTER").expect("the runner names the cluster"),
+        &std::env::var("RB_TEST_OWNER").expect("the runner names the owner"),
+        &std::env::var("RB_TEST_DATABASE").expect("the runner names the database"),
+    )
+    .expect("the runner's ownership proof");
+    // The default pool pings a connection before handing it out, so a backend
+    // paused before `begin` stalls ACQUISITION and no BEGIN is ever sent (the
+    // first run of this test passed for exactly that reason). The window under
+    // test opens after that ping, so the pool here skips it and the pause lands
+    // on BEGIN itself.
+    let pool = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(1)
+        .test_before_acquire(false)
+        .acquire_timeout(std::time::Duration::from_secs(10))
+        .after_connect(move |connection, _| {
+            let owner = owner.clone();
+            Box::pin(async move { owner.verify(connection).await })
+        })
+        .connect(&url)
+        .await
+        .unwrap();
+    let backend: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+
+    // The connection goes back to the pool through an asynchronous ping. A pause
+    // before that ping is answered holds the connection OUT of the pool, and the
+    // BEGIN below would then stall in acquisition instead (the second run of this
+    // test passed for exactly that reason).
+    for _ in 0..500 {
+        if pool.num_idle() == 1 {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+    }
+    assert_eq!(pool.num_idle(), 1, "the connection is back in the pool");
+    let paused = PausedBackend::pause(backend);
+    let abandoned = tokio::time::timeout(
+        std::time::Duration::from_millis(300),
+        reasonbraid_server::db::begin(&pool),
+    )
+    .await;
+    assert!(
+        abandoned.is_err(),
+        "the BEGIN is still unacknowledged when the caller gives up"
+    );
+    drop(paused);
+
+    let row = format!("acknowledged-{backend}");
+    sqlx::query("INSERT INTO cancelled_begin_probe (id) VALUES ($1)")
+        .bind(&row)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let unrelated = pool.begin().await.unwrap();
+    unrelated.rollback().await.unwrap();
+
+    let same_backend: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    let survived: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM cancelled_begin_probe WHERE id = $1")
+            .bind(&row)
+            .fetch_one(&shared)
+            .await
+            .unwrap();
+    assert_eq!(
+        survived, 1,
+        "a write the pool acknowledged was undone by another request's rollback \
+         (backend {backend}, then {same_backend})"
+    );
+}

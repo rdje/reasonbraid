@@ -109,9 +109,11 @@ pub async fn create_reservation(
     held_for: Duration,
     at: DateTime<Utc>,
 ) -> Result<Reservation, BudgetError> {
-    let mut tx = pool.begin().await.map_err(|e| BudgetError::Unavailable {
-        detail: e.to_string(),
-    })?;
+    let mut tx = crate::db::begin(pool)
+        .await
+        .map_err(|e| BudgetError::Unavailable {
+            detail: e.to_string(),
+        })?;
     let result = create_reservation_in_tx(
         &mut *tx, ceiling_id, tenant_id, thread_id, requested, held_for, at,
     )

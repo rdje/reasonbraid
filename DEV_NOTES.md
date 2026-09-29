@@ -1,5 +1,12 @@
 # DEV_NOTES.md
 
+## 2026-09-29 — `db::begin`: a cancelled BEGIN no longer pools a connection inside a transaction (`SIGNOFF-REPAIR.11.2.12`)
+
+`REASONBRAID-REPAIR-0584`.
+
+- 🔴 SQLx 0.8.6 increments `transaction_depth` only after BEGIN's ack; a dropped caller queues no ROLLBACK and `return_to_pool` only pings. Live RED via `SIGSTOP` on the backend: `idle in transaction`, acknowledged INSERT undone by an unrelated rollback.
+- ✅ `db::begin` spawns `pool.begin()`; 27 sites moved; `POOL-BEGIN` gate; M1 caught; 3× green. Broad run pending at commit. SQLite unaffected.
+
 ## 2026-09-29 — Spine scripts: portable `sed -i`, matrix `#[ignore]`, local donor cloned (`SIGNOFF-REPAIR.11.2.13`)
 
 `REASONBRAID-REPAIR-0582`.

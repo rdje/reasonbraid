@@ -136,7 +136,7 @@ pub(crate) enum ClaimOutcome {
 /// `INSERT … ON CONFLICT DO NOTHING`. A second submission of the same key blocks on the
 /// unique index until the first commits, then takes the replay/conflict branch.
 pub async fn apply_command(pool: &PgPool, cmd: &Command) -> Result<CommandOutcome, ApplyError> {
-    let mut tx = pool.begin().await?;
+    let mut tx = crate::db::begin(pool).await?;
     let outcome = apply_command_in_tx(&mut *tx, cmd).await?;
     tx.commit().await?;
     Ok(outcome)

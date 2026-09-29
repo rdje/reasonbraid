@@ -2859,7 +2859,7 @@ async fn resolve_resource(
         let host = url::Url::parse(&reference.original_locator)
             .ok()
             .and_then(|parsed| parsed.host_str().map(str::to_owned));
-        let mut quota_tx = state.pool.begin().await?;
+        let mut quota_tx = crate::db::begin(&state.pool).await?;
         let mut refusal = None;
         for (scope_kind, scope_id) in [
             (Some(crate::quota::SCOPE_RESOLVER), Some(ranked.clone())),
@@ -6567,7 +6567,7 @@ async fn open_recruitment_call(
     // the two caps decided under that serialization, the call and its offers
     // written together. A refusal rolls back before it is recorded, so the
     // record is written on its own commit and the lock is not held for it.
-    let mut tx = state.pool.begin().await?;
+    let mut tx = crate::db::begin(&state.pool).await?;
     crate::recruitment::serialize_opens(&mut tx, &req.tenant_id).await?;
     let tenant_open =
         crate::recruitment::open_calls_by(&mut tx, Some(&req.tenant_id), None).await?;
@@ -6742,7 +6742,7 @@ pub(crate) async fn respond_to_call_core(
     // close committed. A join that lost the race to a close is refused as a
     // response to a closed call, never recorded on a call whose panel it is
     // not on. Responses do not queue behind each other: shared locks coexist.
-    let mut tx = pool.begin().await?;
+    let mut tx = crate::db::begin(pool).await?;
     let Some(call) =
         crate::recruitment::call_locked(&mut tx, call_id, crate::recruitment::CallLock::Shared)
             .await?
@@ -6902,7 +6902,7 @@ async fn close_call(
     // lands between the responses read and the snapshot. Until this
     // transaction, the close was a read on the pool, then two writes on the
     // pool, with both races open.
-    let mut tx = state.pool.begin().await?;
+    let mut tx = crate::db::begin(&state.pool).await?;
     let Some(call) =
         crate::recruitment::call_locked(&mut tx, &call_id, crate::recruitment::CallLock::Exclusive)
             .await?
@@ -7749,7 +7749,7 @@ async fn put_profile(
     // is gated on identity — only the role itself writes its own profile — and
     // evaluates no grant, so there is no authority decision for a guard to order
     // it against. `.11.2` and `.11.3` DO take one, because theirs are admitted.
-    let mut tx = state.pool.begin().await?;
+    let mut tx = crate::db::begin(&state.pool).await?;
     let at = crate::authority::transaction::database_now_in_tx(&mut tx).await?;
     if role_tenant_in_tx(&mut tx, &role_id).await?.is_none() {
         return Err(ControlApiError::not_found(format!("no role `{role_id}`")));
@@ -8919,7 +8919,7 @@ pub(crate) async fn run_thread_command(
     request_hash: &str,
     target: CommandTarget<'_>,
 ) -> Result<(StatusCode, Value), ControlApiError> {
-    let mut tx = pool.begin().await?;
+    let mut tx = crate::db::begin(pool).await?;
 
     // 0. The tenant authority guard, FIRST — before the idempotency key, the
     //    aggregate row, the quota rows and the inbox (`SIGNOFF-REPAIR.3.3.4.4`).

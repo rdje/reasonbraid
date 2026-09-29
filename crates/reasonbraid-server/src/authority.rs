@@ -732,7 +732,7 @@ pub(crate) async fn authorize_tenant_admin_inspection(
     tenant_id: reasonbraid_core::TenantId,
     inspection: reasonbraid_core::TenantAdminInspection,
 ) -> Result<AuthorizationOutcome, sqlx::Error> {
-    let mut tx = pool.begin().await?;
+    let mut tx = crate::db::begin(pool).await?;
     // The tenant's authority guard, before any authority row is read
     // (`SIGNOFF-REPAIR.3.3.4.6`). Shared: inspections read authority and must
     // run concurrently with one another, while a revocation's exclusive mode
@@ -894,7 +894,7 @@ pub async fn authorize(
     authz: &CommandAuthz,
     at: DateTime<Utc>,
 ) -> Result<AuthorizationOutcome, sqlx::Error> {
-    let mut tx = pool.begin().await?;
+    let mut tx = crate::db::begin(pool).await?;
     let outcome = authorize_in_tx(&mut *tx, authz, at).await?;
     tx.commit().await?;
     Ok(outcome)
@@ -918,7 +918,7 @@ pub(crate) async fn authorize_guarded(
     pool: &PgPool,
     authz: &CommandAuthz,
 ) -> Result<AuthorizationOutcome, sqlx::Error> {
-    let mut tx = pool.begin().await?;
+    let mut tx = crate::db::begin(pool).await?;
     transaction::acquire_in_tx(
         &mut tx,
         *authz.target.tenant_id(),
@@ -1104,7 +1104,7 @@ pub async fn apply_authorized_command(
     authz: &CommandAuthz,
     cmd: &Command,
 ) -> Result<CommandOutcome, AuthorizedApplyError> {
-    let mut tx = pool.begin().await?;
+    let mut tx = crate::db::begin(pool).await?;
     // The tenant guard before the aggregate and idempotency locks, and database
     // time sampled after that wait (`SIGNOFF-REPAIR.3.3.4.4`). Shared: this
     // authorizes and applies, it does not mutate authority.

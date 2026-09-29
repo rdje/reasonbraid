@@ -292,7 +292,7 @@ pub struct Receipt {
 type Tx<'a> = Transaction<'a, Postgres>;
 
 async fn begin(pool: &PgPool) -> Result<Tx<'_>, Error> {
-    let mut tx = pool.begin().await?;
+    let mut tx = crate::db::begin(pool).await?;
     sqlx::query("SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
         .execute(&mut *tx)
         .await?;

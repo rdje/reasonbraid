@@ -459,7 +459,9 @@ pub async fn record_receipt(
     // transaction and under a lock on the assignment, so two receipts filed at
     // once are ordered and the pair is always the last row. A receipt used to
     // overwrite the pair in place, destroying the one before it.
-    let mut tx = pool.begin().await.map_err(DeploymentError::storage)?;
+    let mut tx = crate::db::begin(pool)
+        .await
+        .map_err(DeploymentError::storage)?;
     let found: Option<(Option<String>, String)> = sqlx::query_as(
         "SELECT t.reporter, p.tenant_id FROM deployment_assignments a \
          JOIN policy_publications p ON p.publication_id = a.publication_id \
@@ -559,7 +561,9 @@ pub async fn list_receipts(
     target_id: &str,
     publication_id: &str,
 ) -> Result<Vec<StoredReceipt>, DeploymentError> {
-    let mut tx = pool.begin().await.map_err(DeploymentError::storage)?;
+    let mut tx = crate::db::begin(pool)
+        .await
+        .map_err(DeploymentError::storage)?;
     let owned: Option<bool> = sqlx::query_scalar(
         "SELECT EXISTS (SELECT 1 FROM deployment_assignments a \
          JOIN policy_publications p ON p.publication_id = a.publication_id \

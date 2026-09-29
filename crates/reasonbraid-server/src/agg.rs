@@ -357,7 +357,7 @@ pub async fn apply(
     pool: &sqlx::PgPool,
     cmd: &AggregateCommand<'_>,
 ) -> Result<AggregateOutcome, AggregateError> {
-    let mut tx = pool.begin().await?;
+    let mut tx = crate::db::begin(pool).await?;
     let outcome = apply_in_tx(&mut *tx, cmd).await?;
     tx.commit().await?;
     Ok(outcome)

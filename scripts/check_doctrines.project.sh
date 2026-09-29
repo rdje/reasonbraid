@@ -527,4 +527,19 @@ if ! python3 -B scripts/check_inode_identity.py >/dev/null 2>&1; then
     exit 1
 fi
 
+
+# POOL-BEGIN (`SIGNOFF-REPAIR.11.2.12`): a PostgreSQL transaction starts through
+# crate::db::begin. SQLx 0.8.6 counts a transaction only once BEGIN is
+# acknowledged, so a request cancelled in between (a client that disconnected)
+# returned a connection still inside it to the pool, and a live test measured the
+# harm: the next request's acknowledged write undone by an unrelated rollback.
+# db::begin runs BEGIN on its own task; the guarded runner's leased begin_with is
+# the one other sanctioned start. At the commit before the repair it refuses all
+# 27 server sites the census counted.
+# ⚠️ Priced before registering: 0.07 s over three runs.
+if ! python3 -B scripts/check_pool_begin.py >/dev/null 2>&1; then
+    python3 -B scripts/check_pool_begin.py >&2
+    exit 1
+fi
+
 exit 0

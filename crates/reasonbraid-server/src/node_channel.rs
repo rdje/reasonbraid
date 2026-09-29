@@ -765,7 +765,7 @@ impl NodeChannelState {
         thread_id: &str,
         payload: &Value,
     ) -> Result<i64, sqlx::Error> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::db::begin(&self.pool).await?;
         let cursor = next_cursor_in_tx(&mut *tx, node_id).await?;
         let assigned: i64 = sqlx::query_scalar(
             "INSERT INTO node_inbox (node_id, cursor, command_id, tenant_id, thread_id, payload) \
@@ -1166,7 +1166,7 @@ impl NodeChannelState {
         ack_cursor: i64,
         now: DateTime<Utc>,
     ) -> Result<i64, sqlx::Error> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::db::begin(&self.pool).await?;
         let marked = self
             .acknowledge_in_tx(&mut tx, node_id, ack_cursor, now)
             .await?;
@@ -1286,7 +1286,7 @@ impl NodeChannelState {
         node_id: &str,
         reported: &[(&AmbiguousAttempt, &Directive)],
     ) -> Result<(), sqlx::Error> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::db::begin(&self.pool).await?;
         for (attempt, directive) in reported {
             match directive {
                 Directive::NeedsAdjudication { reason, .. } => {
@@ -2274,7 +2274,7 @@ async fn rotate(
     // revokes; one that loses it re-reads the certificate after the revocation
     // committed and is refused. Both orders are correct, which is the property
     // the unrepaired shape did not have.
-    let mut tx = state.pool.begin().await?;
+    let mut tx = crate::db::begin(&state.pool).await?;
     let host_claim: Option<String> = sqlx::query_scalar(
         "SELECT h.name FROM nodes n JOIN hosts h ON n.host_id = h.host_id \
          WHERE n.node_id = $1 FOR UPDATE OF n",
@@ -2347,7 +2347,7 @@ async fn events(
     // no receipt and applies no domain effect (one effect, ever); a rejected
     // application still commits the receipt (the node DID emit this event) with
     // the rejection stored as the command's idempotent result.
-    let mut tx = state.pool.begin().await?;
+    let mut tx = crate::db::begin(&state.pool).await?;
     // The tenant authority guard, FIRST — before the lease row, the receipt, the
     // idempotency claim and every domain lock (`SIGNOFF-REPAIR.3.3.4.5`). The
     // tenant is resolved from the inbox row by a plain read that takes no lock,
@@ -2450,7 +2450,7 @@ async fn ack(
     state
         .verify_fencing(&req.node_id, &req.fencing_token, req.lease_epoch)
         .await?;
-    let mut tx = state.pool.begin().await?;
+    let mut tx = crate::db::begin(&state.pool).await?;
     // The check-vs-commit window (`.2.2`): the admission check above ran OUTSIDE
     // the transaction. Re-verify INSIDE it, with the lease row locked, so a
     // handshake that rotates the lease is observed rather than written under.
@@ -2705,7 +2705,7 @@ async fn enroll(
         .map(|b| format!("{b:02x}"))
         .collect::<String>();
 
-    let mut tx = state.pool.begin().await?;
+    let mut tx = crate::db::begin(&state.pool).await?;
     let now = Utc::now();
 
     // The token row is the serialization point: one token, one use, ever.

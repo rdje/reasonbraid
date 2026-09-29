@@ -281,7 +281,9 @@ pub async fn record_decision(
     // decision inserted on the pool and the proposal updated with no stage
     // condition, so two decisions at once both landed, and a failed stage write
     // left a decision against a proposal still `draft`.
-    let mut tx = pool.begin().await.map_err(LifecycleError::storage)?;
+    let mut tx = crate::db::begin(pool)
+        .await
+        .map_err(LifecycleError::storage)?;
     let proposal: Option<(String, String)> = sqlx::query_as(
         "SELECT thread_id, status FROM policy_proposals \
          WHERE proposal_id = $1 AND tenant_id = $2 FOR UPDATE",
@@ -688,7 +690,9 @@ pub async fn record_approval(
     // approval behind (both measured). Every read below runs on this
     // transaction, after the row is held, so the stage it checks is the stage
     // it writes over.
-    let mut tx = pool.begin().await.map_err(LifecycleError::storage)?;
+    let mut tx = crate::db::begin(pool)
+        .await
+        .map_err(LifecycleError::storage)?;
     let proposal: Option<(String, String)> = sqlx::query_as(
         "SELECT thread_id, status FROM policy_proposals \
          WHERE proposal_id = $1 AND tenant_id = $2 FOR UPDATE",

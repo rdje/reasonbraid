@@ -53,7 +53,7 @@ where
         Box<dyn std::future::Future<Output = Result<T, sqlx::Error>> + Send + 'c>,
     >,
 {
-    let mut tx = pool.begin().await?;
+    let mut tx = crate::db::begin(pool).await?;
     set_tenant_claim(&mut *tx, tenant_id).await?;
     let fut = f(&mut tx);
     let result = fut.await?;

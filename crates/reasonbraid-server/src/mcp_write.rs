@@ -97,8 +97,7 @@ pub async fn gate(
     //    check + the recorded use/denial. A refusal at the ceiling COMMITS
     //    its denial row (a refusal is a recorded fact, never silent); the
     //    unconfigured scope records nothing (nothing was written).
-    let mut tx = pool
-        .begin()
+    let mut tx = crate::db::begin(pool)
         .await
         .map_err(|e| WriteRefused::storage("the gate transaction begin", e))?;
     match crate::quota::check_in_tx(

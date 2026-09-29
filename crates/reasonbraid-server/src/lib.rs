@@ -38,6 +38,7 @@ pub mod cards;
 pub mod charters;
 pub mod claims;
 pub mod corrections;
+pub mod db;
 pub mod decisions;
 mod dependence;
 pub mod deployments;

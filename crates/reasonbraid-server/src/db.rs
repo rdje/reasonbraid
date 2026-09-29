@@ -1,0 +1,32 @@
+//! Transactions on the server's PostgreSQL pool (`SIGNOFF-REPAIR.11.2.12`).
+//!
+//! ⛔ WHY NOT `pool.begin()`. SQLx 0.8.6 counts a transaction only once its
+//! `BEGIN` is acknowledged (`sqlx-postgres-0.8.6/src/transaction.rs`), and its
+//! rollback guard rolls back only a counted one. A caller dropped in between,
+//! such as a handler whose client disconnected, returns a connection that is
+//! still inside a transaction, and the pool's ping on return succeeds there.
+//! Measured by `a_begin_cancelled_before_its_acknowledgement_leaves_no_transaction_behind`
+//! (`crates/reasonbraid-server/tests/atomic_transaction.rs`): the backend stayed
+//! `idle in transaction`, and the next request's acknowledged write was undone
+//! by an unrelated rollback on that connection.
+//!
+//! So `BEGIN` runs on its own task. A caller that gives up abandons the task,
+//! not the `BEGIN`: the task finishes, the transaction it returns is counted,
+//! and dropping it queues the driver's own `ROLLBACK` before the connection is
+//! reused. The normal path costs one task spawn and no extra round trip.
+//! `authority::transaction`'s guarded runner solves the same window its own way,
+//! by closing a connection whose commit was not confirmed.
+
+use sqlx::{PgPool, Postgres, Transaction};
+
+/// Begin a transaction on a connection from `pool`, safely against the caller
+/// being cancelled while `BEGIN` is in flight. Use this, never `pool.begin()`.
+pub async fn begin(pool: &PgPool) -> Result<Transaction<'static, Postgres>, sqlx::Error> {
+    let pool = pool.clone();
+    match tokio::spawn(async move { pool.begin().await }).await {
+        Ok(result) => result,
+        Err(join) if join.is_panic() => std::panic::resume_unwind(join.into_panic()),
+        // Only a runtime shutting down cancels the task, and the pool goes with it.
+        Err(_) => Err(sqlx::Error::WorkerCrashed),
+    }
+}

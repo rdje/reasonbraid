@@ -1503,7 +1503,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     ADR: 035
 
   - ID: `PHASE-8.5.3.1`
-    Status: `active`
+    Status: `done` — `REASONBRAID-DOC-0212`
     Goal: the census before `.5.3` builds anything — ADR-035's
       store-and-forward properties measured against what ships, and
       what the slice therefore has to build. Engine work
@@ -1541,6 +1541,23 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     Owns: these findings, and a decision on `.5.3`'s scope from them:
       what store-and-forward means in a one-site engine, what waits for
       a second site and on which trigger.
+    Decided (`REASONBRAID-DOC-0212`,
+      `docs/decisions/2026-09-29_store-and-forward-in-a-one-site-engine.md`):
+      in a one-site engine store-and-forward is region-routed node
+      delivery. The site has a home region; a host sits in a region the
+      site operator places it in; the one dispatch path consults
+      `regions::route(home, host region)` before queuing, and refuses an
+      unpaired route by name. Site-to-site transport is deferred until a
+      second site exists (G6/G7). Built by `.5.3.2`.
+
+  - ID: `PHASE-8.5.3.2`
+    Status: `proposed`
+    Goal: the region-routed node delivery DOC-0212 decides — a home
+      region, a host's region set by a site act, the route consulted by
+      `dispatch_work_in_tx`, a recorded typed refusal, and the measured
+      legs: an unpaired-region node is refused and nothing is queued; a
+      paired-region node accumulates work while away and receives it in
+      order on reconnect. RED first through the live suites.
 
   - ID: `PHASE-8.5.4`
     Status: `proposed`
@@ -1562,7 +1579,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.5.3` | `proposed` | ⭐ CURRENT WORK (2026-09-29): the corrective exit bar is met (`REASONBRAID-DOC-0208`; its prerequisite `SIGNOFF-REPAIR.3.3` closed by DOC-0203), and the director put the engine first (`REASONBRAID-DOC-0209`). `.5.2`'s regional routing ships; the store-and-forward executes next, then `.5.4`, then `.6` |
+| 1 | `PHASE-8.5.3` | `proposed` | ⭐ CURRENT WORK (2026-09-29), next `.5.3.2` (DOC-0212: region-routed node delivery; `.5.3.1`'s census found regional routing routed nothing): the corrective exit bar is met (`REASONBRAID-DOC-0208`; its prerequisite `SIGNOFF-REPAIR.3.3` closed by DOC-0203), and the director put the engine first (`REASONBRAID-DOC-0209`). `.5.2`'s regional routing ships; the store-and-forward executes next, then `.5.4`, then `.6` |
 
 ## Changelog
 

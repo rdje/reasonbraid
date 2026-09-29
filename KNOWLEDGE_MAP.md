@@ -295,6 +295,7 @@
 - [`2026-09-26_weighted-and-committee-rules-stay-refused-until-designed.md`](docs/decisions/2026-09-26_weighted-and-committee-rules-stay-refused-until-designed.md)
 - [`2026-09-29_a-transaction-begins-on-its-own-task.md`](docs/decisions/2026-09-29_a-transaction-begins-on-its-own-task.md)
 - [`2026-09-29_engine-correctness-before-clients-and-chat.md`](docs/decisions/2026-09-29_engine-correctness-before-clients-and-chat.md)
+- [`2026-09-29_store-and-forward-in-a-one-site-engine.md`](docs/decisions/2026-09-29_store-and-forward-in-a-one-site-engine.md)
 - [`2026-09-29_the-fuzz-baseline.md`](docs/decisions/2026-09-29_the-fuzz-baseline.md)
 
 ## Promoted lessons

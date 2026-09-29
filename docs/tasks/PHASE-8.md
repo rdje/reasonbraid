@@ -2132,7 +2132,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: declined (no lesson beyond the leaf; the allowlist follows the site-authority pattern already recorded)
 
   - ID: `PHASE-8.5.4.4.2`
-    Status: `pending`
+    Status: `done` — `REASONBRAID-REPAIR-0596`
     Goal: a key a site's sequence assigns does not travel.
       `quota_events.event_id` is a BIGSERIAL nothing references and no
       reader orders by; carried as is, it collides with the importing
@@ -2140,6 +2140,56 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       (derived from the catalog), the importing site assigns its own, and
       `TENANT-DATA` refuses a carried table whose sequence-assigned
       column a foreign key could reference.
+    Acceptance:
+    - [x] **REPRODUCED** — `tests/tenant_export.rs` seeds two uses of A's
+      invite quota and asserts every exported row carries exactly its
+      table's columns minus the ones the database assigns, derived in the
+      test from `information_schema` (independently of the export's own
+      catalog read). Against the committed export
+      (`target/p8_5_4_4_2/red.log`): *"quota_events's row carries the wrong
+      columns: {…,"event_id":1,…} — left: {"at", "event_id", "kind",
+      "quota_id"} right: {"at", "kind", "quota_id"}"*; every other carried
+      table already matched.
+    - [x] **FIX** — `tenant_export::assigned`: the carried tables' columns
+      with an identity, a generated value or a `nextval(` default, read from
+      the exporting database's catalog in the same read-only transaction;
+      `collect` selects `to_jsonb(t) - $2::TEXT[]`. `TENANT-DATA` gains
+      `sequence_columns` (SERIAL/BIGSERIAL/SMALLSERIAL and IDENTITY, in a
+      `CREATE TABLE` or an added column) and refuses a carried table whose
+      sequence-assigned key any table references (table-level edges, the
+      conservative reading). The ledger's reason for `quota_events` says the
+      key stays behind.
+    - [x] **ADDRESSED** — `RB_DEMO=0 bash scripts/run_pg_tests.sh
+      tenant_export site_operator_cli` (`green.log`): *"1 passed; 0
+      failed"* and *"6 passed; 0 failed"*, `green exit=0`; the export's
+      `quota_events` holds A's two uses without `event_id`. `cargo test
+      --lib tenant_export` → `unit exit=0`. `census_tenant_data.py
+      --self-test` OK and `--check` rc=0; its live reading is
+      `{'outbox': {'outbox_id'}, 'quota_events': {'event_id'}}`, the
+      catalog probe's own.
+    - [x] **FALSIFIED** — census, three hand mutants restored by `shasum -a
+      256 -c` (`census_mutants.log`), each rc=1: the referrer loop reading no
+      edges, IDENTITY unread, an added column unread. On the REAL corpus
+      (`census_probe.log`): a throwaway migration referencing
+      `quota_events (event_id)` → `--check` rc=1 naming *"quota_events:
+      carried, and `probe_quota_marks` holds a foreign key into it…"*;
+      removed, rc=0. Export: `cargo mutants --in-place --in-diff
+      target/p8_5_4_4_2/diff.patch --re assigned -- --lib --test
+      tenant_export` inside one disposable cluster
+      (`target/p8_5_4_4_1/mutants_live.py`): *"7 mutants tested in 63m: 7
+      caught"* (`mutants_live.log`), source restored → OK. The two SQL-level
+      changes are out of its reach, so two hand mutants through the live
+      suite, restored by checksum (`hand_mutants.log`), each rc=101 on
+      *"quota_events's row carries the wrong columns"*: H1 the catalog read
+      without its `nextval(` branch, H2 every strip list bound empty.
+    - [x] **NO REGRESSION** — strict `cargo clippy -p reasonbraid-server
+      --all-targets --locked -- -D warnings` rc=0 (`clippy.log`); `cargo fmt
+      --all -- --check` rc=0 after rustfmt rewrapped the test; the operator
+      controls, the documented operator's export among them, unchanged.
+    - [x] **LOCKSTEP** — `site-authority.md` (a value the database assigns
+      stays behind), the decision record's refinement, the ledger's reason,
+      `CHANGELOG.md`, `DEV_NOTES.md`, `LIVE_STATUS.md`, `MEMORY.md`.
+    - promotion: declined (the rule lives in the census and its self-test)
 
   - ID: `PHASE-8.5.4.4.3`
     Status: `pending`
@@ -2184,7 +2234,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.5.4.4.2` | `pending` | ⭐ CURRENT WORK: a key a site's sequence assigns does not travel (`quota_events.event_id`: omitted on export, assigned on arrival, and `TENANT-DATA` refuses a carried table whose sequence-assigned key another table references). Done: the export as the book's operator (`.5.4.3.3`, REPAIR-0594) and the exporter allowlist (`.5.4.4.1`, REPAIR-0595). Then `.5.4.4.3`–`.5.4.4.5` (counterpart tenants, the import library, the operator act), then `.5.4.5` the runbook and the round trip. |
+| 1 | `PHASE-8.5.4.4.3` | `pending` | ⭐ CURRENT WORK: the counterpart tenants three carried tables key into (`card_imports.origin_tenant_id`, `cross_domain_receipts.remote_tenant_id`, `federation_agreements.remote_tenant_id`): the manifest names them, `tenant verify` shows them, the ledger's reason for agreements corrected. Done: `.5.4.3.3` (REPAIR-0594), `.5.4.4.1` (REPAIR-0595), `.5.4.4.2` (REPAIR-0596, a sequence-assigned key stays behind). Then `.5.4.4.4`–`.5.4.4.5`, then `.5.4.5`. |
 
 ## Changelog
 

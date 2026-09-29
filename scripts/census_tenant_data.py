@@ -113,6 +113,30 @@ def columns_and_keys(texts: list[str]) -> tuple[dict[str, set[str]], dict[str, l
     return columns, keys
 
 
+SEQUENCE_TYPE = re.compile(r"^\s*([a-z_][a-z_0-9]*)\s+(?:(?:BIG|SMALL)?SERIAL\b|[^,]*\bGENERATED\s+(?:ALWAYS|BY\s+DEFAULT)\s+AS\s+IDENTITY\b)",
+                           re.IGNORECASE)
+
+
+def sequence_columns(texts: list[str]) -> dict[str, set[str]]:
+    """table → the columns a sequence assigns (SERIAL or IDENTITY). Such a value
+    is the exporting site's, not the tenant's: the export omits it and the
+    importing site assigns its own (`PHASE-8.5.4.4.2`)."""
+    found: dict[str, set[str]] = {}
+    for text in texts:
+        for m in CREATE.finditer(text):
+            end = binding.balanced(text, m.end() - 1)
+            for segment in top_level_items(text[m.end():end]):
+                column = SEQUENCE_TYPE.match(segment)
+                if column and column.group(1).lower() not in NOT_COLUMNS:
+                    found.setdefault(m.group(1), set()).add(column.group(1))
+        for m in re.finditer(r"ALTER TABLE(?:\s+ONLY)?\s+" + NAME + r"\s+ADD COLUMN(?:\s+IF NOT EXISTS)?\s+([^;,]*)",
+                             text, re.IGNORECASE):
+            column = SEQUENCE_TYPE.match(m.group(2))
+            if column:
+                found.setdefault(m.group(1), set()).add(column.group(1))
+    return found
+
+
 def named_links(table: str, columns: dict[str, set[str]], keys: dict[str, list[str]]) -> list[str]:
     """The tables `table` names by a column, without a foreign key: a column equal
     to another table's single-column primary key, or ending in `_<that key>`
@@ -233,11 +257,15 @@ def load_ledger(path: Path = VERDICTS) -> dict[str, tuple[str, str]]:
 
 
 def ledger_breaches(result: dict[str, dict], ledger: dict[str, tuple[str, str]],
-                    edges: dict[str, set[str]] | None = None) -> list[str]:
+                    edges: dict[str, set[str]] | None = None,
+                    sequences: dict[str, set[str]] | None = None) -> list[str]:
     """Every table needs a verdict from the closed set and a reason, a row for a
-    table the migrations no longer create is stale, and a CARRIED table may not
+    table the migrations no longer create is stale, a CARRIED table may not
     hold a foreign key into a table that is not carried, which the import could
-    never satisfy."""
+    never satisfy, and a carried table whose key a sequence assigns may not be
+    referenced by any table: the importing site assigns that key again, and a
+    reference to the old value would point at nothing (`PHASE-8.5.4.4.2`). The
+    edges are table to table, so ANY reference refuses, the conservative reading."""
     breaches = [f"{t}: no verdict" for t in sorted(set(result) - set(ledger))]
     breaches += [f"{t}: a verdict for a table no migration creates" for t in sorted(set(ledger) - set(result))]
     for table, (verdict, reason) in sorted(ledger.items()):
@@ -252,6 +280,13 @@ def ledger_breaches(result: dict[str, dict], ledger: dict[str, tuple[str, str]],
             if target in ledger and ledger[target][0] != "carry":
                 breaches.append(f"{table}: carried, with a foreign key into `{target}`, "
                                 f"which is `{ledger[target][0]}`; the import could not satisfy it")
+    for table, columns in sorted((sequences or {}).items()):
+        if ledger.get(table, ("", ""))[0] != "carry":
+            continue
+        for referrer in sorted(t for t, targets in (edges or {}).items() if table in targets):
+            breaches.append(f"{table}: carried, and `{referrer}` holds a foreign key into it while a "
+                            f"sequence assigns its {', '.join(sorted(columns))}; the importing site "
+                            f"assigns that again, so the reference would point at nothing")
     return breaches
 
 
@@ -313,12 +348,31 @@ def self_test() -> int:
     assert result["snapshots"]["via"] == ["citations"], result["snapshots"]
     assert result["snapshot_bytes"]["via"] == ["snapshots"], "a child of shared content is adjacent"
     assert result["site_regions"]["via"] == ["hosts"], "an ALTER TABLE reference counts"
+    sequenced = """
+    CREATE TABLE tenants (tenant_id TEXT PRIMARY KEY);
+    CREATE TABLE uses (use_id BIGSERIAL PRIMARY KEY, tenant_id TEXT NOT NULL REFERENCES tenants (tenant_id));
+    CREATE TABLE counters (counter_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        tenant_id TEXT NOT NULL, label TEXT, total BIGINT GENERATED ALWAYS AS (1) STORED);
+    CREATE TABLE marks (mark_id TEXT PRIMARY KEY, counter_id BIGINT NOT NULL REFERENCES counters (counter_id));
+    ALTER TABLE marks ADD COLUMN position SMALLSERIAL;
+    """
+    seqs = sequence_columns([sequenced])
+    assert seqs == {"uses": {"use_id"}, "counters": {"counter_id"}, "marks": {"position"}}, seqs
+    everything = {t: ("carry", "why") for t in ("tenants", "uses", "counters", "marks")}
+    assert ledger_breaches({t: {} for t in everything}, everything, foreign_keys([sequenced]), seqs) == [
+        "counters: carried, and `marks` holds a foreign key into it while a sequence assigns its "
+        "counter_id; the importing site assigns that again, so the reference would point at nothing",
+    ], "a referenced sequence-keyed table refuses; an unreferenced one (`uses`, `marks`) passes"
+    real = sequence_columns([binding.read(p) for p in sorted((ROOT / "migrations").glob("*.sql"))])
+    assert "event_id" in real.get("quota_events", set()), f"the live corpus's BIGSERIAL is seen: {real}"
     print("census_tenant_data: self-test OK (a tenant column, a two-hop chain through a "
           "self-reference, a table-level FOREIGN KEY, an ALTER TABLE reference with a schema "
           "qualifier, a table owned only by a column name, a child of shared content flagged adjacent, "
           "a child of site configuration left site, referenced configuration and unreferenced site tables; "
-          "the ledger refusing a missing, stale, out-of-set or unexplained verdict and a carried table "
-          "keyed into one that is not carried)")
+          "the ledger refusing a missing, stale, out-of-set or unexplained verdict, a carried table "
+          "keyed into one that is not carried, and a carried table whose sequence-assigned key is "
+          "referenced; SERIAL, IDENTITY and an added column read, a generated column not, and the "
+          "live corpus's BIGSERIAL seen)")
     return 0
 
 
@@ -329,7 +383,7 @@ def main(argv: list[str]) -> int:
     verdicts = load_verdicts()
     if "--check" in argv:
         texts = [binding.read(p) for p in sorted((ROOT / "migrations").glob("*.sql"))]
-        breaches = ledger_breaches(result, load_ledger(), foreign_keys(texts))
+        breaches = ledger_breaches(result, load_ledger(), foreign_keys(texts), sequence_columns(texts))
         if breaches:
             print("TENANT-DATA: the export's per-table verdicts are incomplete "
                   f"({VERDICTS.relative_to(ROOT)}):", file=sys.stderr)

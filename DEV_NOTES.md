@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-29 — A database-assigned column stays behind (`PHASE-8.5.4.4.2`)
+
+`REASONBRAID-REPAIR-0596`.
+
+- `tenant_export::assigned` (identity, generated, `nextval(` default, from the catalog) → `collect` selects `to_jsonb(t) - $2::TEXT[]`; only `quota_events.event_id` today. `census_tenant_data.py`: `sequence_columns` + a carried sequence-keyed table may not be referenced. RED `event_id` in the row; census probe migration refused.
+
 ## 2026-09-29 — `tenant_exporters`: rung 3's allowlist (`PHASE-8.5.4.4.1`)
 
 `REASONBRAID-REPAIR-0595`.

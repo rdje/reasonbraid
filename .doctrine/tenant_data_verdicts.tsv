@@ -77,7 +77,7 @@ node_keys	exclude	this site's node keys
 node_leases	exclude	this site's channel leases
 outbox_delivery	exclude	the delivery sink of this server's outbox
 profile_versions	carry	the versions of the tenant's agent profiles
-quota_events	carry	the history of quota use
+quota_events	carry	the history of quota use; its event_id is this site's sequence and stays behind, the importing site numbers its own
 recruitment_offers	carry	the tenant's recruitment record
 recruitment_panels	carry	the tenant's recruitment record
 recruitment_responses	carry	the tenant's recruitment record

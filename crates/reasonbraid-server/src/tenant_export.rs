@@ -133,6 +133,8 @@ mod shared {
 /// security (migration 0046), which binds every role but a superuser. Without
 /// the claim an operator's export read none of their rows and was sealed and
 /// verified all the same (`PHASE-8.5.4.3.3`).
+///
+/// A column the database assigns is left out of every row ([`assigned`]).
 pub async fn collect(
     pool: &PgPool,
     tenant_id: &str,
@@ -142,11 +144,13 @@ pub async fn collect(
         .execute(&mut *tx)
         .await?;
     crate::rls::set_tenant_claim(&mut *tx, tenant_id).await?;
+    let assigned = assigned(&mut tx).await?;
     let mut exported = BTreeMap::new();
     for (table, predicate) in CARRIED {
-        let sql = format!("SELECT to_jsonb(t) FROM {table} t WHERE {predicate}");
+        let sql = format!("SELECT to_jsonb(t) - $2::TEXT[] FROM {table} t WHERE {predicate}");
         let mut rows: Vec<Value> = sqlx::query_scalar(&sql)
             .bind(tenant_id)
+            .bind(assigned.get(*table).cloned().unwrap_or_default())
             .fetch_all(&mut *tx)
             .await?;
         rows.sort_by_cached_key(Value::to_string);
@@ -154,6 +158,39 @@ pub async fn collect(
     }
     tx.rollback().await?;
     Ok(exported)
+}
+
+/// The columns of each carried table the DATABASE assigns: a sequence default,
+/// an identity, or a generated column (`PHASE-8.5.4.4.2`). Such a value is the
+/// exporting site's state, not the tenant's record: `quota_events.event_id` is
+/// a BIGSERIAL that nothing references and no reader orders by, and carried as
+/// is it would collide with the importing site's own events. The export leaves
+/// these out and the importing site assigns its own.
+///
+/// Read from the catalog of the database being exported, so a table carried
+/// later is covered without a list to keep; `TENANT-DATA` refuses a carried
+/// table whose sequence-assigned key another table references, which the
+/// importing site could not preserve.
+pub async fn assigned(
+    connection: &mut sqlx::PgConnection,
+) -> Result<BTreeMap<String, Vec<String>>, sqlx::Error> {
+    let tables: Vec<&str> = CARRIED.iter().map(|(table, _)| *table).collect();
+    let rows: Vec<(String, Vec<String>)> = sqlx::query_as(
+        "SELECT c.relname::TEXT, array_agg(a.attname::TEXT ORDER BY a.attname) \
+         FROM pg_catalog.pg_attribute a \
+         JOIN pg_catalog.pg_class c ON c.oid = a.attrelid \
+         JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace \
+         LEFT JOIN pg_catalog.pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum \
+         WHERE n.nspname = 'public' AND c.relname = ANY($1) \
+           AND a.attnum > 0 AND NOT a.attisdropped \
+           AND (a.attidentity <> '' OR a.attgenerated <> '' \
+                OR pg_catalog.pg_get_expr(d.adbin, d.adrelid) LIKE 'nextval(%') \
+         GROUP BY c.relname",
+    )
+    .bind(&tables)
+    .fetch_all(connection)
+    .await?;
+    Ok(rows.into_iter().collect())
 }
 
 fn hex(bytes: &[u8]) -> String {

@@ -276,10 +276,67 @@ async fn a_tenant_export_carries_its_own_rows_and_nothing_else() {
     .execute(&pool)
     .await
     .expect("seed the node");
+    // Two uses of A's invite quota. `quota_events.event_id` is a BIGSERIAL, the
+    // exporting site's sequence rather than the tenant's record
+    // (`PHASE-8.5.4.4.2`).
+    for _ in 0..2 {
+        sqlx::query("INSERT INTO quota_events (quota_id, kind) VALUES ($1, 'use')")
+            .bind(format!("quo_{}_invites", a.tenant_id))
+            .execute(&pool)
+            .await
+            .expect("seed a quota event");
+    }
 
     let exported = reasonbraid_server::tenant_export::collect(&pool, &a.tenant_id)
         .await
         .expect("the export collects");
+
+    // Every row carries every column of its table except the ones the database
+    // assigns (a sequence, an identity, a generated column), which belong to
+    // the exporting site. Derived here from `information_schema`, independently
+    // of the export's own catalog read.
+    let assigned: Vec<(String, String)> = sqlx::query_as(
+        "SELECT table_name::text, column_name::text FROM information_schema.columns \
+         WHERE table_schema = 'public' AND (column_default LIKE 'nextval(%' \
+         OR is_identity = 'YES' OR is_generated = 'ALWAYS')",
+    )
+    .fetch_all(&pool)
+    .await
+    .expect("the assigned columns");
+    assert!(
+        assigned.contains(&("quota_events".to_owned(), "event_id".to_owned())),
+        "{assigned:?}"
+    );
+    for (table, rows) in &exported {
+        let columns: std::collections::BTreeSet<String> = sqlx::query_scalar::<_, String>(
+            "SELECT column_name::text FROM information_schema.columns \
+             WHERE table_schema = 'public' AND table_name = $1",
+        )
+        .bind(table)
+        .fetch_all(&pool)
+        .await
+        .expect("the table's columns")
+        .into_iter()
+        .filter(|column| !assigned.contains(&(table.clone(), column.clone())))
+        .collect();
+        for row in rows {
+            let keys: std::collections::BTreeSet<String> = row
+                .as_object()
+                .expect("a row is an object")
+                .keys()
+                .cloned()
+                .collect();
+            assert_eq!(
+                keys, columns,
+                "{table}'s row carries the wrong columns: {row}"
+            );
+        }
+    }
+    assert_eq!(
+        exported["quota_events"].len(),
+        2,
+        "A's quota events travel, without the site's key"
+    );
 
     // Every carried table is present, and nothing else is.
     let mut tables: Vec<&str> = exported.keys().map(String::as_str).collect();

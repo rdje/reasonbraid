@@ -96,6 +96,14 @@ audited `exporter_trust` and `exporter_revoke`. Revoking keeps the row; trusting
 revoked key trusts it again. The key has one spelling, the manifest's `ed25519:`
 and 64 lowercase hex digits, so the rung compares text with text.
 
+⛔ **Refined when built** (`PHASE-8.5.4.4.2`): a column the database assigns (a
+sequence default, an identity, a generated column) is the exporting site's state and
+is left out of every row; the importing site assigns its own. The one instance is
+`quota_events.event_id`, which nothing references and no reader orders by, and which
+carried as is would collide with the importing site's own events. `TENANT-DATA`
+refuses a carried table whose sequence-assigned key another table references, since
+the importing site could not preserve that link.
+
 ## The exit path
 
 `docs/runbooks/tenant-exit.md`: export, verify, carry the bundle to the next site,

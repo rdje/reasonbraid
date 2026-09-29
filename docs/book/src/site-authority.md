@@ -428,7 +428,9 @@ an export whose file could not be written. An unknown tenant is refused as
 The bundle carries what the tenant-data ledger carries
 (`.doctrine/tenant_data_verdicts.tsv`): the tenant's threads and their events, its
 policy lifecycle, the evidence it cites with the original bytes, its grants,
-roles, budgets, quotas and histories, read in one consistent snapshot. It names the
+roles, budgets, quotas and histories, read in one consistent snapshot. A value the
+database assigns, such as a quota event's sequence number, stays behind: it is this
+site's numbering, and the importing site numbers its own. It names the
 resolvers, routing rules and workflow profiles those rows depend on, which an
 importing site must hold. It leaves behind what belongs to this site: its hosts,
 nodes and their keys and certificates, delivery transport, locks and one-time

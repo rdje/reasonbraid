@@ -1766,6 +1766,39 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       nothing and the column-name pass removed → each rc=1.
     - promotion: declined (the finding lives in the census and its ledger; no separate lesson beyond it)
 
+  - ID: `PHASE-8.5.4.2`
+    Status: `done` — `REASONBRAID-DOC-0214`
+    Goal: the export's design, from `.5.4.1`'s ledger and ADR-035,
+      ADR-011 and ADR-027:
+      `docs/decisions/2026-09-29_the-tenant-export-bundle-and-its-import-ladder.md`.
+      One canonical bundle (manifest, rows, objects, digest, Ed25519
+      signature by the site's own export identity); an ordered,
+      fail-closed import ladder (digest, signature, exporter allowlist,
+      schema, dependencies, authority) before one transaction; a
+      present tenant id refused, never merged; `tenant_export` and
+      `tenant_import` site acts on `rb-site`, and an offline
+      `rb-site tenant verify`.
+
+  - ID: `PHASE-8.5.4.3`
+    Status: `proposed`
+    Goal: the export — the rows the ledger carries, selected per table
+      (tenant column, the census's chain, or the content carried rows
+      reach), the canonical bundle, its digest and signature, the export
+      identity, the `tenant_export` capability. RED first: a live
+      control exports a seeded tenant and checks every carried table's
+      rows are present and no excluded table's are.
+
+  - ID: `PHASE-8.5.4.4`
+    Status: `proposed`
+    Goal: the import ladder, each rung's typed refusal shown failing
+      first, and the one-transaction write in foreign-key order.
+
+  - ID: `PHASE-8.5.4.5`
+    Status: `proposed`
+    Goal: the exit-path runbook and the round trip: a tenant exported,
+      removed and imported again reads back row for row, its digests
+      unchanged.
+
 - ID: `PHASE-8.6`
   Status: `proposed`
   Goal: protocol extension process and independent implementation exercise; G8 exit

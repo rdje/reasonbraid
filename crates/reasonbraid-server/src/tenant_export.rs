@@ -213,6 +213,16 @@ impl ExportIdentity {
     }
 }
 
+/// Whether `text` is an exporter key as a manifest names one: `ed25519:` and the
+/// 32-byte public key in lowercase hex, the only spelling
+/// [`ExportIdentity::public_key`] writes. An importing site trusts keys in this
+/// form (`PHASE-8.5.4.4.1`), so the comparison is exact text.
+pub fn is_exporter_key(text: &str) -> bool {
+    text.strip_prefix("ed25519:").is_some_and(|key| {
+        key.len() == 64 && key.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+    })
+}
+
 /// The `sha256:` digest of a value's canonical JSON (sorted keys, no
 /// insignificant whitespace), ADR-011's scheme.
 pub fn digest(value: &Value) -> String {
@@ -441,6 +451,16 @@ mod tests {
 
         let reloaded = identity(fixture.path(), "export.pk8");
         assert_eq!(reloaded.public_key(), exporter.public_key());
+        assert!(is_exporter_key(&exporter.public_key()));
+        for other in [
+            exporter.public_key().to_uppercase(),
+            exporter.public_key().replace("ed25519:", "ED25519:"),
+            exporter.public_key()[..71].to_owned(),
+            format!("{}0", exporter.public_key()),
+            format!("rsa:{}", &exporter.public_key()[8..]),
+        ] {
+            assert!(!is_exporter_key(&other), "{other}");
+        }
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;

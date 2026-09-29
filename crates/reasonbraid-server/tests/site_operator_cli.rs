@@ -805,3 +805,161 @@ async fn the_documented_operator_exports_a_tenant_with_its_events() {
             .unwrap();
     }
 }
+
+/// `PHASE-8.5.4.4.1` — rung 3's store: the exporters this site trusts to
+/// import from, changed only by audited operator acts, run as the operator
+/// the book provisions. Trusting twice and revoking twice change nothing and
+/// say so; an unknown key cannot be revoked; a revoked key can be trusted
+/// again; a key that is not an Ed25519 public key is refused before any act.
+#[tokio::test]
+async fn exporters_are_trusted_revoked_and_listed_by_audited_operator_acts() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let url = std::env::var("DATABASE_URL").unwrap();
+    let login = format!("site_exp_{}", uuid::Uuid::now_v7().simple());
+    sqlx::query(&format!("CREATE ROLE {login} LOGIN"))
+        .execute(&pool)
+        .await
+        .unwrap();
+    sqlx::raw_sql(&documented_operator_sql(&login))
+        .execute(&pool)
+        .await
+        .unwrap();
+    let mut operator = url::Url::parse(&url).unwrap();
+    operator.set_username(&login).unwrap();
+    let operator = operator.as_str();
+    let key = format!(
+        "ed25519:{}",
+        uuid::Uuid::now_v7().simple().to_string().repeat(2)
+    );
+
+    let trusted = run(
+        operator,
+        &["exporter", "trust", &key, "--reason", "the departing site"],
+    )
+    .await;
+    assert_eq!(trusted["result"]["exporter_key"], serde_json::json!(key));
+    assert_eq!(trusted["result"]["status"], "trusted");
+    assert_eq!(trusted["result"]["changed"], true);
+    let again = run(
+        operator,
+        &["exporter", "trust", &key, "--reason", "trusted twice"],
+    )
+    .await;
+    assert_eq!(again["result"]["changed"], false, "{again}");
+
+    let listed = run(
+        operator,
+        &["exporter", "list", "--reason", "review trusted exporters"],
+    )
+    .await;
+    let found: Vec<&Value> = listed["result"]["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|item| item["exporter_key"] == serde_json::json!(key))
+        .collect();
+    assert_eq!(found.len(), 1, "{listed}");
+    assert_eq!(found[0]["status"], "trusted");
+    assert_eq!(found[0]["decided_by"], serde_json::json!(login));
+
+    let revoked = run(
+        operator,
+        &[
+            "exporter",
+            "revoke",
+            &key,
+            "--reason",
+            "the migration is over",
+        ],
+    )
+    .await;
+    assert_eq!(revoked["result"]["status"], "revoked");
+    assert_eq!(revoked["result"]["changed"], true);
+    let revoked_again = run(
+        operator,
+        &["exporter", "revoke", &key, "--reason", "revoked twice"],
+    )
+    .await;
+    assert_eq!(revoked_again["result"]["changed"], false);
+
+    let stranger = format!("ed25519:{}", "0".repeat(64));
+    let unknown = cli(
+        Some(operator),
+        &["exporter", "revoke", &stranger, "--reason", "never trusted"],
+        false,
+    )
+    .await;
+    assert_eq!(json(&unknown, 2)["error"]["code"], "exporter_not_found");
+
+    let retrusted = run(
+        operator,
+        &["exporter", "trust", &key, "--reason", "trusted again"],
+    )
+    .await;
+    assert_eq!(retrusted["result"]["status"], "trusted");
+    assert_eq!(retrusted["result"]["previous_status"], "revoked");
+
+    let before: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM public.site_audit")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    for malformed in ["ed25519:XYZ", "rsa:abcd", &key.to_uppercase()] {
+        let refused = cli(
+            Some(operator),
+            &["exporter", "trust", malformed, "--reason", "not a key"],
+            false,
+        )
+        .await;
+        assert_eq!(json(&refused, 2)["error"]["code"], "invalid_input");
+    }
+    let after: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM public.site_audit")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(before, after, "a malformed key is refused before any act");
+
+    let audited: Vec<(String, String, String, String)> = sqlx::query_as(
+        "SELECT action, outcome, reason, actor FROM public.site_audit \
+         WHERE target->>'exporter_key' = $1 ORDER BY decided_at, audit_id",
+    )
+    .bind(&key)
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    let audited: Vec<(&str, &str, &str)> = audited
+        .iter()
+        .map(|(action, outcome, reason, actor)| {
+            assert_eq!(actor, &login, "every act is the operator's");
+            (action.as_str(), outcome.as_str(), reason.as_str())
+        })
+        .collect();
+    assert_eq!(
+        audited,
+        vec![
+            ("exporter_trust", "applied", "trusted"),
+            ("exporter_trust", "noop", "already_trusted"),
+            ("exporter_revoke", "applied", "revoked"),
+            ("exporter_revoke", "noop", "already_revoked"),
+            ("exporter_trust", "applied", "trusted"),
+        ]
+    );
+    let refused: String = sqlx::query_scalar(
+        "SELECT reason FROM public.site_audit WHERE target->>'exporter_key' = $1",
+    )
+    .bind(&stranger)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(refused, "exporter_not_found");
+
+    sqlx::query("DELETE FROM public.tenant_exporters WHERE exporter_key = $1")
+        .bind(&key)
+        .execute(&pool)
+        .await
+        .unwrap();
+    sqlx::raw_sql(&format!("DROP OWNED BY {login}; DROP ROLE {login}"))
+        .execute(&pool)
+        .await
+        .unwrap();
+}

@@ -52,6 +52,28 @@ enum Command {
         #[command(subcommand)]
         command: TenantCommand,
     },
+    /// Trust, revoke or list the exporters whose bundles this site imports.
+    Exporter {
+        #[command(subcommand)]
+        command: ExporterCommand,
+    },
+}
+
+#[derive(Subcommand)]
+enum ExporterCommand {
+    /// Trust an exporter key: bundles it sealed may be imported here.
+    Trust(ExporterAct),
+    /// Revoke a trusted exporter key; the record of it stays.
+    Revoke(ExporterAct),
+    List(List),
+}
+
+#[derive(Args)]
+struct ExporterAct {
+    /// The exporter key as the bundle's manifest names it: `ed25519:<64 hex>`.
+    key: String,
+    #[arg(long, value_parser = reason)]
+    reason: Reason,
 }
 
 #[derive(Subcommand)]
@@ -225,6 +247,15 @@ impl Command {
             Self::Audit {
                 command: AuditCommand::List(args),
             } => list(pool, Collection::Audit, args).await,
+            Self::Exporter { command } => match command {
+                ExporterCommand::Trust(args) => {
+                    site::trust_exporter(pool, &args.key, &args.reason).await
+                }
+                ExporterCommand::Revoke(args) => {
+                    site::revoke_exporter(pool, &args.key, &args.reason).await
+                }
+                ExporterCommand::List(args) => list(pool, Collection::Exporters, args).await,
+            },
             // Both are handled in `main`: an export returns bytes as well as a
             // receipt, and a verification never opens a connection.
             Self::Tenant { .. } => Err(site::Error::InvalidInput(

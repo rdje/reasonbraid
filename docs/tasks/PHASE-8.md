@@ -2066,11 +2066,70 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       holds that row.
 
   - ID: `PHASE-8.5.4.4.1`
-    Status: `pending`
+    Status: `done` — `REASONBRAID-REPAIR-0595`
     Goal: rung 3's store, the importing site's allowlist of exporters it
       trusts: a site table (a `TENANT-DATA` verdict, `exclude`), the
       operator acts to trust, revoke and list an exporter key, audited,
       and their `rb-site` commands.
+    Acceptance:
+    - [x] **REPRODUCED** — new control
+      `exporters_are_trusted_revoked_and_listed_by_audited_operator_acts`
+      (`tests/site_operator_cli.rs`), run as an ordinary login provisioned
+      from the book's SQL block, against the committed binary
+      (`target/p8_5_4_4_1/red.log`): rc=2, *"error: unrecognized subcommand
+      'exporter'"*; the other five controls pass.
+    - [x] **FIX** — migration 0120 `tenant_exporters` (key, status, who,
+      when, why; the key checked as `ed25519:` and 64 lowercase hex), its
+      `TENANT-DATA` verdict `exclude` (88 tables, `--check` rc=0).
+      `site::trust_exporter` and `site::revoke_exporter`: operator acts under
+      the site guard, audited `exporter_trust`/`exporter_revoke`, `applied`
+      or `noop` (`already_trusted`, `already_revoked`), an unknown key refused
+      and audited as `exporter_not_found`, a revoked key trusted again.
+      `Collection::Exporters` pages by key through the existing bounded
+      inspection (`exporter_inspect`), its cursor validated as a key.
+      `tenant_export::is_exporter_key` is the one spelling, the one
+      `ExportIdentity::public_key` writes; a malformed key is `invalid_input`
+      before any act. `rb-site exporter trust|revoke|list`. The book grants
+      the group `SELECT, INSERT` and column `UPDATE` on the table.
+    - [x] **ADDRESSED** — `RB_DEMO=0 bash scripts/run_pg_tests.sh
+      site_operator_cli site_authority tenant_export` (`green.log`): *"6
+      passed; 0 failed"*, *"12 passed; 0 failed"*, *"1 passed; 0 failed"*,
+      `green exit=0`. The control: trust → `changed: true`; again →
+      `changed: false`; listed with `decided_by` the login; revoke, revoke
+      again; an unknown key rc=2 `exporter_not_found`; trusted again with
+      `previous_status: revoked`; three malformed keys rc=2 `invalid_input`
+      with the audit count unchanged; the audit sequence exactly
+      trust/applied, trust/noop, revoke/applied, revoke/noop, trust/applied,
+      every row the login's. Unit (`unit.log`): `is_exporter_key` accepts
+      the identity's own key and refuses its uppercase, a wrong prefix, 63
+      and 65 digits.
+    - [x] **FALSIFIED** — `cargo mutants --in-place --no-shuffle -p
+      reasonbraid-server --in-diff target/p8_5_4_4_1/diff.patch -- --lib
+      --test site_operator_cli --test site_authority`, run INSIDE one
+      disposable cluster by `target/p8_5_4_4_1/mutants_live.py` (the
+      runner's own `Cluster`, only the command substituted), so the live
+      controls observe each mutant: *"21 mutants tested in 2h: 16 caught, 5
+      unviable"*, 0 missed (`mutants_live.log`); every source restored,
+      `shasum -a 256 -c` → OK. Caught: all four `is_exporter_key` mutants,
+      the key check → `Ok(())`, `!=`→`==` in trust and in revoke, all eight
+      `Collection::description` replacements, `check_cursor` → `Ok(())`.
+      The five unviable replace a whole body with `Ok(Default::default())`,
+      which does not compile because `Receipt` has no `Default`.
+    - [x] **NO REGRESSION** — strict `cargo clippy -p reasonbraid-server
+      --all-targets --locked -- -D warnings` rc=0 (`clippy.log`); `cargo fmt
+      --all -- --check` rc=0 after rustfmt; the `site_authority` suite (12,
+      the bounded inspection's other collections among them) unchanged.
+      `BOUND-INSTANTS` refused the first commit attempt: the two
+      `tenant_exporters.decided_at` writes were unjudged. Adjudicated in
+      `scripts/census_bound_instants.py` from the code, not the census's
+      reading: `at` is lock()'s database `clock_timestamp()`; trust
+      `contained`, revoke `triage_false_positive` (the receipt carries no
+      instant) → *"54 sites over 52 keys, every one adjudicated"*.
+    - [x] **LOCKSTEP** — `site-authority.md` (*Trust an exporter*, the
+      grant), the decision record's rung-3 refinement (and the `.5.4.3.3`
+      one it lacked), `CHANGELOG.md`, `DEV_NOTES.md`, `LIVE_STATUS.md`,
+      `MEMORY.md`, the ledger.
+    - promotion: declined (no lesson beyond the leaf; the allowlist follows the site-authority pattern already recorded)
 
   - ID: `PHASE-8.5.4.4.2`
     Status: `pending`
@@ -2125,7 +2184,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.5.4.4.1` | `pending` | ⭐ CURRENT WORK: rung 3's store, the exporters this site trusts (a site table, trust/revoke/list operator acts, their `rb-site` commands). The export now works as the book's non-superuser operator (`.5.4.3.3`, REPAIR-0594). Then `.5.4.4.2`–`.5.4.4.5` (sequence-assigned keys, counterpart tenants, the import library, the operator act), then `.5.4.5` the runbook and the round trip. |
+| 1 | `PHASE-8.5.4.4.2` | `pending` | ⭐ CURRENT WORK: a key a site's sequence assigns does not travel (`quota_events.event_id`: omitted on export, assigned on arrival, and `TENANT-DATA` refuses a carried table whose sequence-assigned key another table references). Done: the export as the book's operator (`.5.4.3.3`, REPAIR-0594) and the exporter allowlist (`.5.4.4.1`, REPAIR-0595). Then `.5.4.4.3`–`.5.4.4.5` (counterpart tenants, the import library, the operator act), then `.5.4.5` the runbook and the round trip. |
 
 ## Changelog
 

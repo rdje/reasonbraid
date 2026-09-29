@@ -236,6 +236,125 @@ pub async fn export_tenant(
     Ok((Receipt { audit_id, result }, bytes))
 }
 
+fn exporter_key(key: &str) -> Result<(), Error> {
+    if crate::tenant_export::is_exporter_key(key) {
+        Ok(())
+    } else {
+        Err(Error::InvalidInput(
+            "an exporter key is `ed25519:` and 64 lowercase hex digits",
+        ))
+    }
+}
+
+/// Trust an exporter key, rung 3 of the tenant import ladder
+/// (`PHASE-8.5.4.4.1`): a bundle sealed by this key may be imported here. An
+/// operator act audited as `exporter_trust`. Trusting a trusted key changes
+/// nothing and is audited as a no-op; trusting a revoked key trusts it again.
+pub async fn trust_exporter(pool: &PgPool, key: &str, reason: &Reason) -> Result<Receipt, Error> {
+    exporter_key(key)?;
+    let mut intent = intent("exporter_trust", json!({"exporter_key": key}), reason);
+    let (mut tx, at) = begin_operator(pool, &mut intent).await?;
+    let previous: Option<String> = sqlx::query_scalar(
+        "SELECT status FROM public.tenant_exporters WHERE exporter_key = $1 FOR UPDATE",
+    )
+    .bind(key)
+    .fetch_optional(&mut *tx)
+    .await?;
+    let changed = previous.as_deref() != Some("trusted");
+    if changed {
+        sqlx::query(
+            "INSERT INTO public.tenant_exporters \
+             (exporter_key, status, decided_by, decided_at, reason) \
+             VALUES ($1, 'trusted', $2, $3, $4) \
+             ON CONFLICT (exporter_key) DO UPDATE SET status = 'trusted', \
+             decided_by = EXCLUDED.decided_by, decided_at = EXCLUDED.decided_at, \
+             reason = EXCLUDED.reason",
+        )
+        .bind(key)
+        .bind(&intent.actor)
+        .bind(at)
+        .bind(reason.as_str())
+        .execute(&mut *tx)
+        .await?;
+    }
+    exporter_receipt(tx, &intent, at, key, "trusted", previous, changed).await
+}
+
+/// Revoke an exporter key (`PHASE-8.5.4.4.1`): no bundle it sealed is imported
+/// here from now on. Audited as `exporter_revoke`; the row stays, so the site
+/// can say when it stopped trusting the key. An unknown key is refused and
+/// audited; revoking a revoked key is a no-op.
+pub async fn revoke_exporter(pool: &PgPool, key: &str, reason: &Reason) -> Result<Receipt, Error> {
+    exporter_key(key)?;
+    let mut intent = intent("exporter_revoke", json!({"exporter_key": key}), reason);
+    let (mut tx, at) = begin_operator(pool, &mut intent).await?;
+    let previous: Option<String> = sqlx::query_scalar(
+        "SELECT status FROM public.tenant_exporters WHERE exporter_key = $1 FOR UPDATE",
+    )
+    .bind(key)
+    .fetch_optional(&mut *tx)
+    .await?;
+    let Some(status) = previous else {
+        return refused(tx, &intent, at, "exporter_not_found").await;
+    };
+    let changed = status != "revoked";
+    if changed {
+        sqlx::query(
+            "UPDATE public.tenant_exporters SET status = 'revoked', decided_by = $2, \
+             decided_at = $3, reason = $4 WHERE exporter_key = $1",
+        )
+        .bind(key)
+        .bind(&intent.actor)
+        .bind(at)
+        .bind(reason.as_str())
+        .execute(&mut *tx)
+        .await?;
+    }
+    exporter_receipt(tx, &intent, at, key, "revoked", Some(status), changed).await
+}
+
+/// Audit an exporter act and commit it: `applied` when the status moved to
+/// `status`, `noop` (`already_<status>`) when it already held it.
+async fn exporter_receipt(
+    mut tx: Tx<'_>,
+    intent: &Intent,
+    at: DateTime<Utc>,
+    key: &str,
+    status: &'static str,
+    previous: Option<String>,
+    changed: bool,
+) -> Result<Receipt, Error> {
+    let (outcome, reason) = match (changed, status) {
+        (true, "trusted") => ("applied", "trusted"),
+        (true, _) => ("applied", "revoked"),
+        (false, "trusted") => ("noop", "already_trusted"),
+        (false, _) => ("noop", "already_revoked"),
+    };
+    let audit_id = audit(
+        &mut tx,
+        intent,
+        Outcome {
+            grant_id: None,
+            boundary_id: None,
+            outcome,
+            reason,
+            evaluation: json!({"database_operator": true, "previous_status": previous}),
+            at,
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(Receipt {
+        audit_id,
+        result: json!({
+            "exporter_key": key,
+            "status": status,
+            "previous_status": previous,
+            "changed": changed,
+        }),
+    })
+}
+
 #[derive(sqlx::FromRow)]
 struct Ceiling {
     actions: Vec<String>,
@@ -323,21 +442,36 @@ pub enum Collection {
     Boundaries,
     Grants,
     Audit,
+    /// The exporters this site trusts or has revoked (`PHASE-8.5.4.4.1`),
+    /// paged by key rather than by a time-ordered identifier.
+    Exporters,
 }
 
 impl Collection {
-    fn description(self) -> (&'static str, &'static str, &'static str, &'static str) {
+    fn description(self) -> (&'static str, &'static str, &'static str) {
         match self {
-            Self::Boundaries => ("boundaries", "boundary_inspect", "sbd", "boundary_id"),
-            Self::Grants => ("grants", "grant_inspect", "sgr", "grant_id"),
-            Self::Audit => ("audit", "audit_inspect", "sau", "audit_id"),
+            Self::Boundaries => ("boundaries", "boundary_inspect", "boundary_id"),
+            Self::Grants => ("grants", "grant_inspect", "grant_id"),
+            Self::Audit => ("audit", "audit_inspect", "audit_id"),
+            Self::Exporters => ("exporters", "exporter_inspect", "exporter_key"),
+        }
+    }
+
+    fn check_cursor(self, before: &str) -> Result<(), Error> {
+        match self {
+            Self::Boundaries => check_id(before, "sbd"),
+            Self::Grants => check_id(before, "sgr"),
+            Self::Audit => check_id(before, "sau"),
+            Self::Exporters => exporter_key(before),
         }
     }
 }
 
-/// Read one bounded newest-ID-first page and commit its attributable inspection.
-/// Pages are current views; concurrent changes do not form a repeatable snapshot.
-/// New inspection audit records do not extend a descending history walk.
+/// Read one bounded page, descending by identifier (newest first for the
+/// time-ordered ones, by key for exporters), and commit its attributable
+/// inspection. Pages are current views; concurrent changes do not form a
+/// repeatable snapshot. New inspection audit records do not extend a
+/// descending history walk.
 pub async fn inspect(
     pool: &PgPool,
     collection: Collection,
@@ -348,9 +482,9 @@ pub async fn inspect(
     if !(1..=100).contains(&limit) {
         return Err(Error::InvalidInput("page limit must be between 1 and 100"));
     }
-    let (name, action, prefix, id_field) = collection.description();
+    let (name, action, id_field) = collection.description();
     if let Some(id) = before {
-        check_id(id, prefix)?;
+        collection.check_cursor(id)?;
     }
     let mut intent = intent(
         action,
@@ -362,6 +496,7 @@ pub async fn inspect(
         Collection::Boundaries => "SELECT to_jsonb(b) FROM public.site_boundaries b WHERE $1::TEXT IS NULL OR boundary_id < $1 ORDER BY boundary_id DESC LIMIT $2",
         Collection::Grants => "SELECT to_jsonb(g) FROM public.site_grants g WHERE $1::TEXT IS NULL OR grant_id < $1 ORDER BY grant_id DESC LIMIT $2",
         Collection::Audit => "SELECT to_jsonb(a) FROM public.site_audit a WHERE $1::TEXT IS NULL OR audit_id < $1 ORDER BY audit_id DESC LIMIT $2",
+        Collection::Exporters => "SELECT to_jsonb(e) FROM public.tenant_exporters e WHERE $1::TEXT IS NULL OR exporter_key < $1 ORDER BY exporter_key DESC LIMIT $2",
     };
     let mut items: Vec<Value> = sqlx::query_scalar(query)
         .bind(before)

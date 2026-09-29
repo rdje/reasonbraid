@@ -83,6 +83,19 @@ and its authority is the database operator role itself; they are audited as
 The export's consistent read runs on a second connection after the operator's
 authority is established on the first, which is why `rb-site` opens two.
 
+⛔ **Refined when built** (`PHASE-8.5.4.3.3`): the export reads under the exported
+tenant's row-level-security claim, as the product does. `event_log` and
+`aggregate_state` force row-level security, and the operator is an ordinary role,
+so a read without the claim returned none of their rows and the bundle was sealed
+all the same. The book's operator grants include read on every carried table.
+
+⛔ **Refined when built** (`PHASE-8.5.4.4.1`): rung 3's allowlist is the site table
+`tenant_exporters`, one row per key with its present status and the act that set
+it. `rb-site exporter trust|revoke|list` change and read it, as operator acts
+audited `exporter_trust` and `exporter_revoke`. Revoking keeps the row; trusting a
+revoked key trusts it again. The key has one spelling, the manifest's `ed25519:`
+and 64 lowercase hex digits, so the rung compares text with text.
+
 ## The exit path
 
 `docs/runbooks/tenant-exit.md`: export, verify, carry the bundle to the next site,

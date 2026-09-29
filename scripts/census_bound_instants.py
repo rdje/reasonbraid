@@ -682,6 +682,18 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
      "audit", "public.site_audit.decided_at"):
         ("caller_supplied", "contained", "contained",
          "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+    # `PHASE-8.5.4.4.1`: the exporter allowlist's two writes bind the act's `at`,
+    # which `begin_operator` reads from the database (lock()'s
+    # `SELECT clock_timestamp()`) under the site guard; the census cannot follow
+    # it through that tuple, so it reads the origin as `other`.
+    ("reasonbraid-server/src/site_authority/operator.rs",
+     "trust_exporter", "public.tenant_exporters.decided_at"):
+        ("other", "contained", "contained",
+         "written and never read back into Rust; the value is the database's own clock_timestamp(), the same one the act's audit row records"),
+    ("reasonbraid-server/src/site_authority/operator.rs",
+     "revoke_exporter", "public.tenant_exporters.decided_at"):
+        ("other", "reaches_return", "triage_false_positive",
+         "the receipt exporter_receipt returns carries no instant, only the key, statuses and `changed`; `at` goes to this row and the audit row, both the database's own clock_timestamp()"),
     ("reasonbraid-server/src/site_authority/operator.rs",
      "issue_boundary", "public.site_boundaries.expires_at"):
         ("normalized", "reaches_return", "normalized",

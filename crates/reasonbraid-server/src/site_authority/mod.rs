@@ -16,7 +16,7 @@ mod workflows;
 
 pub use operator::{
     disable_boundary, disable_grant, export_tenant, inspect, issue_boundary, issue_grant,
-    Collection,
+    revoke_exporter, trust_exporter, Collection,
 };
 pub use policies::register_policy;
 pub use registry::{execute, RegistryCommand};

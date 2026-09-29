@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-29 — `tenant_exporters`: rung 3's allowlist (`PHASE-8.5.4.4.1`)
+
+`REASONBRAID-REPAIR-0595`.
+
+- Migration 0120 (`exclude`; 88 tables). `site::{trust_exporter, revoke_exporter}` under the site guard, audited `exporter_trust`/`exporter_revoke` (`applied`/`noop`; `exporter_not_found`); `Collection::Exporters` pages by key; `tenant_export::is_exporter_key` is the one spelling. `rb-site exporter trust|revoke|list`; book grant SELECT, INSERT + column UPDATE. RED `unrecognized subcommand 'exporter'`. Mutants ran through a live cluster (`target/p8_5_4_4_1/mutants_live.py`).
+
 ## 2026-09-29 — The export reads under the tenant claim, as the book's operator (`PHASE-8.5.4.3.3`)
 
 `REASONBRAID-REPAIR-0594`.

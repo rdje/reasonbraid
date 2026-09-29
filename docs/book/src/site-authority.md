@@ -318,6 +318,10 @@ GRANT SELECT ON
     public.snapshot_objects, public.spend_breakers, public.storm_refusals,
     public.tenants, public.usage_quotas
     TO reasonbraid_site_operator;
+-- exporter trust: whose tenant bundles this site accepts
+GRANT SELECT, INSERT ON public.tenant_exporters TO reasonbraid_site_operator;
+GRANT UPDATE (status, decided_by, decided_at, reason) ON public.tenant_exporters
+    TO reasonbraid_site_operator;
 ```
 
 Use the actual login identifier in place of `operator`. The last grant is what
@@ -438,6 +442,33 @@ digest (`bundle_digest` when the content does not match) and checks the signatur
 under the key the manifest names (`bundle_signature`). Whether that key is one to
 trust is the importing site's decision, not this command's. Importing a bundle is
 not built yet.
+
+### Trust an exporter
+
+A site imports a tenant bundle only from an exporter it trusts. A valid
+signature proves which key sealed a bundle, not that this site should accept
+it, so trust is the importing site's own decision:
+
+```bash
+python3 -B scripts/project_env.py target/debug/rb-site exporter trust 'ed25519:<64 hex digits>' \
+  --reason 'tenants arrive from the departing site'
+python3 -B scripts/project_env.py target/debug/rb-site exporter list --reason 'review trusted exporters'
+python3 -B scripts/project_env.py target/debug/rb-site exporter revoke 'ed25519:<64 hex digits>' \
+  --reason 'the migration is over'
+```
+
+The key is the bundle's `exporter_key`, which `tenant verify` prints; take it
+from the exporting site's operator over a channel the two of you already trust,
+never from the bundle alone. Trusting and revoking are operator acts audited as
+`exporter_trust` and `exporter_revoke`. Trusting a trusted key, or revoking a
+revoked one, changes nothing and is audited as a no-op (`"changed": false`).
+Revoking keeps the key's record, and trusting it again restores it
+(`"previous_status": "revoked"`). An unknown key cannot be revoked
+(`exporter_not_found`, audited), and a key not written as `ed25519:` and 64
+lowercase hex digits is refused as `invalid_input` before any act. `exporter
+list` pages by key, descending, with the same `--limit` and `--before` as the
+other lists. Importing a bundle is not built yet; this list is what it will
+consult first.
 
 Run the real binary controls alongside the existing service suite:
 

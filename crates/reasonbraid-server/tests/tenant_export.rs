@@ -418,3 +418,34 @@ async fn a_tenant_export_carries_its_own_rows_and_nothing_else() {
         );
     }
 }
+
+/// `PHASE-8.5.4.4.3` — `COUNTERPARTS` is every foreign key a carried table holds
+/// into `tenants` other than its own tenant column, read from the catalog. The
+/// bundle never carries that other tenant, so a migration adding such a key
+/// without naming it would leave the manifest silent about a tenant the
+/// importing site must already hold.
+#[tokio::test]
+async fn the_counterpart_columns_are_every_other_key_into_tenants() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let carried: Vec<&str> = reasonbraid_server::tenant_export::CARRIED
+        .iter()
+        .map(|(table, _)| *table)
+        .collect();
+    let found: Vec<(String, String)> = sqlx::query_as(
+        "SELECT c.relname::TEXT, a.attname::TEXT FROM pg_catalog.pg_constraint k \
+         JOIN pg_catalog.pg_class c ON c.oid = k.conrelid \
+         JOIN pg_catalog.pg_attribute a ON a.attrelid = k.conrelid AND a.attnum = ANY (k.conkey) \
+         WHERE k.contype = 'f' AND k.confrelid = 'public.tenants'::regclass \
+           AND c.relname = ANY($1) AND a.attname <> 'tenant_id' ORDER BY 1, 2",
+    )
+    .bind(&carried)
+    .fetch_all(&pool)
+    .await
+    .expect("the keys into tenants");
+    let declared: Vec<(String, String)> = reasonbraid_server::tenant_export::COUNTERPARTS
+        .iter()
+        .map(|(table, column)| ((*table).to_owned(), (*column).to_owned()))
+        .collect();
+    assert_eq!(found, declared);
+}

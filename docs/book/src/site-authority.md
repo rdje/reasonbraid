@@ -432,7 +432,11 @@ roles, budgets, quotas and histories, read in one consistent snapshot. A value t
 database assigns, such as a quota event's sequence number, stays behind: it is this
 site's numbering, and the importing site numbers its own. It names the
 resolvers, routing rules and workflow profiles those rows depend on, which an
-importing site must hold. It leaves behind what belongs to this site: its hosts,
+importing site must hold, and under `named.tenants` every other organisation its
+federation agreements, cross-domain receipts or imported cards point at. Those
+records arrive only where that organisation already exists; an agreement also takes
+effect only once both organisations have accepted it there, and the other side's
+acceptance is not in this bundle. It leaves behind what belongs to this site: its hosts,
 nodes and their keys and certificates, delivery transport, locks and one-time
 tokens.
 

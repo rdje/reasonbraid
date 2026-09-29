@@ -2192,13 +2192,53 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: declined (the rule lives in the census and its self-test)
 
   - ID: `PHASE-8.5.4.4.3`
-    Status: `pending`
+    Status: `done` — `REASONBRAID-REPAIR-0597`
     Goal: the counterpart tenants a carried row names. Three carried
       tables hold a foreign key into another tenant's `tenants` row; the
       manifest names those tenants, `tenant verify` shows them, and the
       ledger's reason for `federation_agreements` (*"an arrived agreement
       is a record, never effective"*) is corrected, because the key makes
       that arrival impossible unless the counterpart is present.
+    Acceptance:
+    - [x] **REPRODUCED** — unit test `the_manifest_names_the_counterpart_tenants`
+      (rows in all three tables, a duplicate and the exported tenant itself
+      among the values), against the committed `body`
+      (`target/p8_5_4_4_3/red.log`): *"left: Null right: Array
+      [String("ten_b"), String("ten_c"), String("ten_d")]"*.
+    - [x] **ROOT CAUSE** — `.5.4.1.1`'s rule reads foreign keys table to
+      table, so these three read as carry→carry (`tenants` is carried), while
+      the row each names is ANOTHER tenant's, which the bundle never holds.
+      The census cannot see a row-level target; the catalog can.
+    - [x] **FIX** — `tenant_export::COUNTERPARTS`, the three (table, column)
+      pairs; `body` names their values under `manifest.named.tenants`,
+      sorted, once each, never the exported tenant; `tenant verify` prints
+      them with the other named dependencies. Live control
+      `the_counterpart_columns_are_every_other_key_into_tenants` holds the
+      list equal to the catalog's foreign keys into `tenants` from carried
+      tables other than `tenant_id`. The ledger's three reasons now say the
+      importing site must hold the counterpart; the agreement's old reason
+      (*"an arrived agreement is a record, never effective"*) is corrected:
+      agreements take effect only bilaterally (`federation.rs`), and the
+      key made the arrival impossible without the counterpart.
+    - [x] **ADDRESSED** — `cargo test --lib tenant_export` → *"4 passed; 0
+      failed"* (`unit.log`); `RB_DEMO=0 bash scripts/run_pg_tests.sh
+      tenant_export site_operator_cli` → *"2 passed; 0 failed"* and *"6
+      passed; 0 failed"*, `green exit=0` (`green.log`).
+    - [x] **FALSIFIED** — `cargo mutants --in-place --in-diff
+      target/p8_5_4_4_3/diff.patch -- --lib` → *"2 mutants tested in 22m: 2
+      caught"* (`mutants.log`: `body` → `Default`, and the exported tenant's
+      exclusion `!=`→`==`), restored → OK. The list is data `cargo mutants`
+      does not mutate, so one hand mutant through the live suite, restored by
+      checksum (`hand_mutants.log`): `cross_domain_receipts` dropped from
+      `COUNTERPARTS` → rc=101, the catalog guard's equality.
+    - [x] **NO REGRESSION** — strict `cargo clippy -p reasonbraid-server
+      --all-targets --locked -- -D warnings` rc=0 (`clippy.log`); `cargo fmt
+      --all -- --check` rc=0; the export's own control and the six operator
+      controls unchanged.
+    - [x] **LOCKSTEP** — `site-authority.md` (the named tenants and what an
+      agreement needs to take effect), the decision record's refinement, the
+      ledger, `CHANGELOG.md`, `DEV_NOTES.md`, `LIVE_STATUS.md`, `MEMORY.md`.
+    - promotion: declined (the finding is the refinement recorded in the decision; the guard is the live control)
 
   - ID: `PHASE-8.5.4.4.4`
     Status: `pending`
@@ -2234,7 +2274,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.5.4.4.3` | `pending` | ⭐ CURRENT WORK: the counterpart tenants three carried tables key into (`card_imports.origin_tenant_id`, `cross_domain_receipts.remote_tenant_id`, `federation_agreements.remote_tenant_id`): the manifest names them, `tenant verify` shows them, the ledger's reason for agreements corrected. Done: `.5.4.3.3` (REPAIR-0594), `.5.4.4.1` (REPAIR-0595), `.5.4.4.2` (REPAIR-0596, a sequence-assigned key stays behind). Then `.5.4.4.4`–`.5.4.4.5`, then `.5.4.5`. |
+| 1 | `PHASE-8.5.4.4.4` | `pending` | ⭐ CURRENT WORK: the import library — rungs 4 (format, EQUAL schema version, table set, row columns) and 5 (named dependencies incl. counterpart tenants, every foreign key a carried row holds, object digests), then one write in catalog foreign-key order under the tenant claim, and a read-back refusing unless every bundle row reads back as exported. Done: `.5.4.3.3` (0594), `.5.4.4.1` (0595), `.5.4.4.2` (0596), `.5.4.4.3` (0597, counterpart tenants named). Then `.5.4.4.5` the operator act, then `.5.4.5`. |
 
 ## Changelog
 

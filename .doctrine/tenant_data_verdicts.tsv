@@ -30,15 +30,15 @@ authority_grants	carry	the tenant's grants, re-admitted by the import ladder's l
 authorization_records	carry	the audit of every authorization decision; history
 budget_ceilings	carry	the tenant's declared budget ceilings
 budget_reservations	carry	the spend ledger, settled charges included; an open reservation arrives as a record, never as live spend
-card_imports	carry	the history of portable-card imports
+card_imports	carry	the history of portable-card imports; origin_tenant_id keys into the origin tenant, which the manifest names and the importing site must hold
 claim_assessments	carry	the tenant's assessments of evidence
-cross_domain_receipts	carry	the receipts of cross-domain acts; history
+cross_domain_receipts	carry	the receipts of cross-domain acts; history; remote_tenant_id keys into the remote tenant, which the manifest names and the importing site must hold
 deployment_receipts	exclude	what the SITE's deployment targets reported running, keyed to the site's own assignment by a foreign key; the site's deployment record stays with the site, and the tenant's publications carry
 enrollment_boundaries	carry	the tenant's enrollment boundaries
 enrollments	carry	the tenant's enrollments
 event_log	carry	every thread event, the tenant's core record
 evidence_citations	carry	the tenant's citations of evidence
-federation_agreements	carry	the history of the tenant's agreements; the counterpart tenant is not in the bundle, so an arrived agreement is a record, never effective
+federation_agreements	carry	the history of the tenant's agreements; remote_tenant_id keys into the counterpart tenant, which the manifest names and the importing site must hold; an agreement takes effect only when both tenants' rows are accepted (federation.rs), and the counterpart's row is not in this bundle
 governance_charters	carry	the charters the tenant's boundaries name by digest
 hosts	exclude	a machine enrolled with THIS site; the next site enrolls its own
 human_principals	carry	the tenant's humans

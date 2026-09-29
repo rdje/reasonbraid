@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-29 — The manifest names the counterpart tenants (`PHASE-8.5.4.4.3`)
+
+`REASONBRAID-REPAIR-0597`.
+
+- `tenant_export::COUNTERPARTS` (card_imports.origin_tenant_id, cross_domain_receipts.remote_tenant_id, federation_agreements.remote_tenant_id) → `manifest.named.tenants`; live control = catalog FKs into `tenants` from carried tables other than `tenant_id`. The census's table-level edges read these as carry→carry. RED `left: Null`.
+
 ## 2026-09-29 — A database-assigned column stays behind (`PHASE-8.5.4.4.2`)
 
 `REASONBRAID-REPAIR-0596`.

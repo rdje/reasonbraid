@@ -260,6 +260,17 @@ pub fn is_exporter_key(text: &str) -> bool {
     })
 }
 
+/// The columns through which a carried row names ANOTHER tenant: its foreign
+/// keys into `tenants` other than the row's own tenant column
+/// (`PHASE-8.5.4.4.3`). The bundle never carries that tenant's row, so the
+/// manifest names it and a site can import the bundle only if it already holds
+/// that tenant. A live control holds this list equal to the catalog's.
+pub const COUNTERPARTS: &[(&str, &str)] = &[
+    ("card_imports", "origin_tenant_id"),
+    ("cross_domain_receipts", "remote_tenant_id"),
+    ("federation_agreements", "remote_tenant_id"),
+];
+
 /// The `sha256:` digest of a value's canonical JSON (sorted keys, no
 /// insignificant whitespace), ADR-011's scheme.
 pub fn digest(value: &Value) -> String {
@@ -267,8 +278,10 @@ pub fn digest(value: &Value) -> String {
 }
 
 /// The bundle's body: the format, the manifest and the rows. The manifest names
-/// the dependencies the importer must hold and each table's row count and
-/// digest, so a damaged table is named rather than only detected.
+/// the dependencies the importer must hold (the resolvers, routing rules and
+/// workflow profiles carried rows name, and the other tenants they key into) and
+/// each table's row count and digest, so a damaged table is named rather than
+/// only detected.
 pub fn body(
     tenant_id: &str,
     schema_version: i64,
@@ -285,6 +298,16 @@ pub fn body(
             .collect();
         found.into_iter().map(|s| json!(s)).collect()
     };
+    let counterparts: BTreeSet<&str> = COUNTERPARTS
+        .iter()
+        .flat_map(|(table, column)| {
+            rows.get(*table)
+                .into_iter()
+                .flatten()
+                .filter_map(|row| row.get(*column).and_then(Value::as_str))
+        })
+        .filter(|tenant| *tenant != tenant_id)
+        .collect();
     let workflows: BTreeSet<&str> = rows
         .get("aggregate_state")
         .into_iter()
@@ -312,6 +335,7 @@ pub fn body(
                 "resolver_capabilities": strings("evidence_snapshots", "resolver_id"),
                 "routing_rules": strings("routing_resolutions", "rule_id"),
                 "workflow_profiles": workflows.into_iter().collect::<Vec<_>>(),
+                "tenants": counterparts.into_iter().collect::<Vec<_>>(),
             },
             "tables": tables,
         },
@@ -507,6 +531,37 @@ mod tests {
                 .mode();
             assert_eq!(mode & 0o777, 0o600, "the key is owner-only");
         }
+    }
+
+    /// `PHASE-8.5.4.4.3`: a carried row can hold a key into ANOTHER tenant's
+    /// `tenants` row, which the bundle never carries, so the manifest names
+    /// every such tenant once, sorted, and never the exported tenant itself.
+    #[test]
+    fn the_manifest_names_the_counterpart_tenants() {
+        let mut rows = BTreeMap::new();
+        rows.insert(
+            "federation_agreements".to_owned(),
+            vec![json!({"tenant_id": "ten_a", "remote_tenant_id": "ten_b"})],
+        );
+        rows.insert(
+            "cross_domain_receipts".to_owned(),
+            vec![
+                json!({"tenant_id": "ten_a", "remote_tenant_id": "ten_c"}),
+                json!({"tenant_id": "ten_a", "remote_tenant_id": "ten_b"}),
+            ],
+        );
+        rows.insert(
+            "card_imports".to_owned(),
+            vec![
+                json!({"tenant_id": "ten_a", "origin_tenant_id": "ten_a"}),
+                json!({"tenant_id": "ten_a", "origin_tenant_id": "ten_d"}),
+            ],
+        );
+        let body = body("ten_a", 120, "2026-09-29T00:00:00Z", "ed25519:00", &rows);
+        assert_eq!(
+            body["manifest"]["named"]["tenants"],
+            json!(["ten_b", "ten_c", "ten_d"])
+        );
     }
 
     /// The two halves of one decision stay one list: every table the ledger

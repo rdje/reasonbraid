@@ -104,6 +104,16 @@ carried as is would collide with the importing site's own events. `TENANT-DATA`
 refuses a carried table whose sequence-assigned key another table references, since
 the importing site could not preserve that link.
 
+⛔ **Refined when built** (`PHASE-8.5.4.4.3`): the named dependencies include the
+OTHER tenants carried rows key into — `card_imports.origin_tenant_id`,
+`cross_domain_receipts.remote_tenant_id`, `federation_agreements.remote_tenant_id`
+(`tenant_export::COUNTERPARTS`, held equal to the catalog by a live control). The
+bundle never carries their rows, so rung 5 requires the importing site to hold each
+one. The ledger's earlier reason, that an arrived agreement is a record and never
+effective, was wrong in its premise: the foreign key makes the arrival impossible
+without the counterpart, and where the counterpart is present the agreement takes
+effect only once both tenants' rows are accepted there.
+
 ## The exit path
 
 `docs/runbooks/tenant-exit.md`: export, verify, carry the bundle to the next site,

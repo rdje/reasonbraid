@@ -11,6 +11,36 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MATRIX="$ROOT/docs/compatibility-matrix.md"
 fails=0
 
+# Whether the test `fn <name>` in <suite> RUNS: `missing` when no such fn exists,
+# `ignored` when an `#[ignore…]` sits among the attributes and doc comments above
+# it, `runs` otherwise. ⛔ A grep for the name (this check until
+# SIGNOFF-REPAIR.11.2.13) passes for an `#[ignore]`d test, and the matrix would
+# then cite as evidence a test that no longer runs.
+cited_test_state() {
+    awk -v name="$2" '
+        /^[[:space:]]*(#\[|\/\/\/|$)/ { if ($0 ~ /^[[:space:]]*#\[ignore/) ignored = 1; next }
+        $0 ~ ("fn " name "\\(") { print (ignored ? "ignored" : "runs"); found = 1; exit }
+        { ignored = 0 }
+        END { if (!found) print "missing" }
+    ' "$1"
+}
+
+if [ "${1:-}" = "--self-test" ]; then
+    dir="$ROOT/target/compatibility-matrix-self-test"
+    mkdir -p "$dir" && suite="$dir/suite-$$.rs"
+    printf '%s\n' '/// runs' '#[tokio::test]' 'async fn plain() {}' '' \
+        '/// ignored' '#[ignore = "flaky"]' '#[tokio::test]' 'async fn parked() {}' '' \
+        '#[ignore]' 'fn helper() {}' '#[test]' 'fn after_an_ignored_helper() {}' > "$suite"
+    got="$(cited_test_state "$suite" plain) $(cited_test_state "$suite" parked) $(cited_test_state "$suite" absent) $(cited_test_state "$suite" after_an_ignored_helper)"
+    rm -f "$suite"
+    if [ "$got" != "runs ignored missing runs" ]; then
+        echo "compatibility-matrix --self-test FAILED: got '$got', want 'runs ignored missing runs'" >&2
+        exit 1
+    fi
+    echo "compatibility-matrix: self-test OK (a plain test runs, an #[ignore]d one is refused, an absent one is missing, an ignore on the item above does not leak)"
+    exit 0
+fi
+
 # 1. The token: the matrix's sdk_version cell == the contract's SDK_VERSION.
 TOKEN="$(grep -o 'pub const SDK_VERSION: &str = "[0-9]*"' "$ROOT/crates/reasonbraid-adapter/src/contract.rs" | grep -o '[0-9]*')"
 if [ -z "$TOKEN" ]; then
@@ -36,10 +66,11 @@ grep -q "fixtures/MANIFEST.json" "$MATRIX" || {
 for t in fake_adapter_passes_the_conformance_suite \
          codex_adapter_passes_the_conformance_suite \
          claude_adapter_passes_the_conformance_suite; do
-    grep -q "$t" "$ROOT/crates/reasonbraid-adapter/tests/adapter_conformance.rs" || {
-        echo "compatibility-matrix: the conformance test $t is missing from the suite" >&2
+    state="$(cited_test_state "$ROOT/crates/reasonbraid-adapter/tests/adapter_conformance.rs" "$t")"
+    if [ "$state" != runs ]; then
+        echo "compatibility-matrix: the conformance test $t is $state in the suite, so the matrix cannot cite it" >&2
         fails=1
-    }
+    fi
     grep -q "$t" "$MATRIX" || {
         echo "compatibility-matrix: the evidence column must cite $t" >&2
         fails=1

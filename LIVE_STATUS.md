@@ -31,6 +31,13 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | In Progress | It ends at a bug bar, not at exhaustion (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. |
 
+## 2026-09-29 — Three of the template's own scripts fixed (`SIGNOFF-REPAIR.11.2.13`)
+
+`REASONBRAID-REPAIR-0582`.
+
+- 🔴 **Before:** the first-time setup script used a text-editing command that fails on a Mac halfway through; a check could keep citing a test that had been switched off; and pulling updates from a local copy also pulled its unsaved edits and every stray file.
+- ✅ **Now:** the setup edit works on Mac and Linux, the check refuses a switched-off test, and a local copy is read from its saved history only.
+
 ## 2026-09-29 — A count of risky input readers was three short, and is corrected (`SIGNOFF-REPAIR.11.4.7.2.1.1.1`)
 
 `REASONBRAID-REPAIR-0581`.

@@ -17,6 +17,15 @@ set -euo pipefail
 # `<name>/scripts/bootstrap.sh <name>` from the directory they cloned into.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; cd "$ROOT"
 [ -d .git ] || { echo "bootstrap: $ROOT is not the root of a git clone" >&2; exit 2; }
+# ⛔ Portable in-place edit (SIGNOFF-REPAIR.11.2.13). A bare `sed_in_place '<script>' <file>` is GNU
+# only: BSD sed (macOS /usr/bin/sed) reads the script as the backup suffix and fails, and the first
+# such site ran AFTER the de-templating below had removed and overwritten files, leaving a copy half
+# converted under `set -e`. An attached suffix is accepted by both; the backup is removed at once.
+sed_in_place() {
+  local file="${*: -1}"
+  sed -i.bootstrap-bak "$@" && rm -f "$file.bootstrap-bak"
+}
+
 name="${1:-}"
 
 # 0) de-template (only when a project name is given AND this is still a pristine spine copy)
@@ -58,7 +67,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 SEED
 
   # reset the Active Task Trees section (the workflow doc above it is preserved)
-  sed -i '/^## Active Task Trees/,$d' docs/TASK_TREE.md
+  sed_in_place '/^## Active Task Trees/,$d' docs/TASK_TREE.md
   cat >> docs/TASK_TREE.md <<'SEED'
 ## Active Task Trees
 
@@ -69,7 +78,7 @@ SEED
 
   # strip the maintainer-only notes (bounded by REASONBRAID-MAINTAINER-NOTE markers)
   for f in CLAUDE.md ROADMAP.md; do
-    [ -f "$f" ] && sed -i '/REASONBRAID-MAINTAINER-NOTE:START/,/REASONBRAID-MAINTAINER-NOTE:END/d' "$f"
+    [ -f "$f" ] && sed_in_place '/REASONBRAID-MAINTAINER-NOTE:START/,/REASONBRAID-MAINTAINER-NOTE:END/d' "$f"
   done
   echo "✓ de-templated (maintainer files removed; layer-A/C + tree index reset)"
 fi
@@ -85,8 +94,8 @@ echo "✓ scripts marked executable"
 # 3) set the project name (crate + roadmap title)
 crate_before="$(grep -c '^name = "app"' crates/app/Cargo.toml 2>/dev/null || true)"; crate_before="${crate_before:-0}"
 if [ -n "$name" ]; then
-  [ -f crates/app/Cargo.toml ] && sed -i "s/^name = \"app\"/name = \"$name\"/" crates/app/Cargo.toml || true
-  [ -f ROADMAP.md ] && sed -i "s/# ROADMAP — _(PROJECT NAME)_/# ROADMAP — $name/" ROADMAP.md || true
+  [ -f crates/app/Cargo.toml ] && sed_in_place "s/^name = \"app\"/name = \"$name\"/" crates/app/Cargo.toml || true
+  [ -f ROADMAP.md ] && sed_in_place "s/# ROADMAP — _(PROJECT NAME)_/# ROADMAP — $name/" ROADMAP.md || true
   echo "✓ project name set to '$name'"
 fi
 
@@ -151,9 +160,9 @@ so the first commit of this project passes the same gates every later commit wil
 - \`$today\` — \`BOOTSTRAP.1\` — \`${upper}-BOOTSTRAP-0001\`: bootstrapped from the ReasonBraid spine.
 LEAF
   # register it: the placeholder row becomes the BOOTSTRAP row; the seeding hint stays as a note
-  sed -i "s/^| _none yet — seed your first tree from \`ROADMAP.md\`_ | | | |\$/| [\`BOOTSTRAP\`](tasks\/BOOTSTRAP.md) | \`done\` | \`.1\` — bootstrapped from the ReasonBraid spine; seed your first real tree from \`ROADMAP.md\` | repo-local |/" docs/TASK_TREE.md
-  sed -i "s/^- \*\*Active tree:\*\* _none yet_\$/- **Active tree:** \`BOOTSTRAP\` (done) — seed your first real tree from \`ROADMAP.md\`/" MEMORY.md
-  sed -i "s/^- \*\*Latest commit:\*\* _none yet_\$/- **Latest commit:** _none yet — commit the bootstrap first (bootstrap.sh printed the command)_/" MEMORY.md
+  sed_in_place "s/^| _none yet — seed your first tree from \`ROADMAP.md\`_ | | | |\$/| [\`BOOTSTRAP\`](tasks\/BOOTSTRAP.md) | \`done\` | \`.1\` — bootstrapped from the ReasonBraid spine; seed your first real tree from \`ROADMAP.md\` | repo-local |/" docs/TASK_TREE.md
+  sed_in_place "s/^- \*\*Active tree:\*\* _none yet_\$/- **Active tree:** \`BOOTSTRAP\` (done) — seed your first real tree from \`ROADMAP.md\`/" MEMORY.md
+  sed_in_place "s/^- \*\*Latest commit:\*\* _none yet_\$/- **Latest commit:** _none yet — commit the bootstrap first (bootstrap.sh printed the command)_/" MEMORY.md
   echo "✓ docs/tasks/BOOTSTRAP.md seeded with this run's evidence (owns the crate rename for the first commit)"
 fi
 
@@ -170,7 +179,7 @@ printf '%s\n' "$gate_out"
 if [ -f docs/tasks/BOOTSTRAP.md ] && grep -q '__GATE_HEAD__' docs/tasks/BOOTSTRAP.md; then
   gate_head="$(printf '%s\n' "$gate_out" | grep -E '^=== doctrine enforcement' | head -1 || true)"
   gate_tail="$(printf '%s\n' "$gate_out" | grep -E '^=== all doctrines green ===|FAILED' | tail -1 || true)"
-  sed -i "s|__GATE_HEAD__|${gate_head:-(no summary line)}|g; s|__GATE_TAIL__|${gate_tail:-(no verdict line)}|g; s|__GATE_RC__|$gate_rc|g" docs/tasks/BOOTSTRAP.md
+  sed_in_place "s|__GATE_HEAD__|${gate_head:-(no summary line)}|g; s|__GATE_TAIL__|${gate_tail:-(no verdict line)}|g; s|__GATE_RC__|$gate_rc|g" docs/tasks/BOOTSTRAP.md
 fi
 [ "$gate_rc" = 0 ] || { echo "enforcer reported a breach — fix it before your first commit"; exit 1; }
 

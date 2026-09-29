@@ -1,5 +1,12 @@
 # DEV_NOTES.md
 
+## 2026-09-29 — Spine scripts: portable `sed -i`, matrix `#[ignore]`, local donor cloned (`SIGNOFF-REPAIR.11.2.13`)
+
+`REASONBRAID-REPAIR-0582`.
+
+- `bootstrap.sh`: `sed_in_place` (`-i.bootstrap-bak` + rm) at 9 sites; BSD and GNU both rc=0 on the same edit (BSD bare `-i` rc=1).
+- `check_compatibility_matrix.sh`: `cited_test_state` → runs/ignored/missing, `--self-test`, 2/2 mutants. `update_scaffold.sh`: local donor via `file://` + `--depth 1`; uncommitted donor edit 1 → 0 in throwaway clones.
+
 ## 2026-09-29 — `test_block_spans` ends a brace-less test item at `;` and counts braces only in code (`SIGNOFF-REPAIR.11.4.7.2.1.1.1`)
 
 `REASONBRAID-REPAIR-0581`.

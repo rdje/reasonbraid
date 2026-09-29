@@ -18,11 +18,13 @@ ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
 # on another volume — the largest of the five sites by bytes written.
 scratch="$ROOT/target/doctrine_scratch"; mkdir -p "$scratch"
 tmp="$(mktemp -d "$scratch/scaffold.XXXXXX")"; trap 'rm -rf "$tmp"' EXIT
+# ⛔ A local donor is CLONED like a remote one (SIGNOFF-REPAIR.11.2.13). `cp -R` copied its whole
+# working directory into scratch (build output, caches, untracked files) and synced its UNCOMMITTED
+# edits as if they were the spine. `--depth` needs a file:// URL to apply to a local path.
 if [ -d "$URL/.git" ]; then
-  cp -R "$URL" "$tmp/reasonbraid"
-else
-  git clone --depth 1 "$URL" "$tmp/reasonbraid" >/dev/null 2>&1 || { echo "clone failed: $URL" >&2; exit 1; }
+  URL="file://$(cd "$URL" && pwd)"
 fi
+git clone --depth 1 "$URL" "$tmp/reasonbraid" >/dev/null 2>&1 || { echo "clone failed: $URL" >&2; exit 1; }
 
 # The project-NEUTRAL spine — safe to overwrite because it never carries project content.
 NEUTRAL=(

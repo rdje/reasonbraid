@@ -1,5 +1,12 @@
 # DEV_NOTES.md
 
+## 2026-09-29 — Remote CI green at `ad1c5b97`; the five CI leaves close; 0 blocking (`SIGNOFF-REPAIR.11.4.3.1.2.17`)
+
+`REASONBRAID-DOC-0205`.
+
+- ✅ Run `36544634280`: `check` 117 targets ok / 0 failed; `pg-tests` 51 ok (pg_guard live 8/8); `book` ok; `doctrines` and `supply-chain` ok. Each leaf's named tests matched to `ok` lines (`target/ci_0579/`).
+- `.17`, `.19`, `.20`, `.22`, `.23` done; `census_open_leaves.py` → 0 blocking. Back to the ~300-commit push cadence (director, 2026-09-29). The bar is not declared met: `.11.2`'s closing census is open.
+
 ## 2026-09-29 — `check_no_background_jobs.sh`: name exclusions matched the whole command line before the handle test (`SIGNOFF-REPAIR.11.2.11`)
 
 `REASONBRAID-REPAIR-0580`.

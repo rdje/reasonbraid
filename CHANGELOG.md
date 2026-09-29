@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-09-29 — GitHub's checks are green again, and the last blocking items are closed (`SIGNOFF-REPAIR.11.4.3.1.2.17`)
+
+`REASONBRAID-DOC-0205`.
+
+- ✅ **Now:** all three of GitHub's automatic check groups passed on the pushed code, for the first time since 2026-09-20. Five items that could only be confirmed on GitHub's Linux machines are confirmed there and closed, and no blocking item is open.
+- ⭐ **Pushing:** that push was a one-off exception; from here, pushes go back to batches of about 300 commits.
+
 ## 2026-09-29 — The end-of-session check no longer overlooks a job because of a word in its command (`SIGNOFF-REPAIR.11.2.11`)
 
 `REASONBRAID-REPAIR-0580`.

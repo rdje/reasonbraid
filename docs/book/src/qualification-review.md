@@ -61,6 +61,12 @@ The roadmap resumes when every blocking leaf is closed with evidence, every
 deferred leaf names its trigger, the full CI passes on a pushed commit, and this
 chapter matches measured behaviour.
 
+On 2026-09-29 the full CI passed on a pushed commit for the first time since
+2026-09-20: all three workflows green at `ad1c5b97`. The same day the open-leaf
+census counted no blocking leaf. The bar is not yet declared met: one parent's
+closing census is still classifying its own clauses, and a clause it finds
+blocking becomes a leaf before the requalification.
+
 The 65 open leaves on 2026-09-25 triage as follows. A first count said 50; it
 missed 16 leaves that record their state in an older form, which is why counting
 open leaves now gets its own instrument.

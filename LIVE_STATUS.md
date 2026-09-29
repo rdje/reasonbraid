@@ -27,9 +27,14 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 5 — deliberation and evaluation | Mostly Done | Historical G5 subtraction gate withdrew the quality-lift claim; the corrective review re-examines workflow and evaluation. |
 | Phase 6 — governance | Mostly Done | Historical G3 machinery exit retained; binding use remains gated; the corrective review re-examines policy, publication and deployment. |
 | Phase 7 — Internet qualification | Mostly Done | Hardening machinery exists; G6/G7 Internet exposure remains NOT MET. The director greenlit Internet exposure over HTTPS with OAuth on 2026-09-25, security first; owner-only first (the director and their own agents), gated by our own evidence; opening to anyone else still needs an independent threat-model review and penetration test (`docs/runbooks/external-security-review.md`). External threat-model, injection and penetration-test evidence remain required. |
-| Phase 8 — federation and interoperability | In Progress | Through regional routing historically recorded in `PHASE-8`. Store-and-forward, exit export/import and the G8 gate remain there, and resume when the corrective review closes; shared authority and protocol gaps come first. |
+| Phase 8 — federation and interoperability | In Progress | Through regional routing historically recorded in `PHASE-8`. Store-and-forward, exit export/import and the G8 gate remain, and are the current work: the engine comes before clients and chat (`docs/decisions/2026-09-29_engine-correctness-before-clients-and-chat.md`). |
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
+
+## 2026-09-29 — The engine comes first; clients and chat wait (`REASONBRAID-DOC-0209`)
+
+- ⭐ **The director's decision:** full focus on the engine until its functions are correct; the command-line and web clients and the chat and agent connectors wait until then.
+- ⏭️ **Now:** delivery to a site that is only sometimes connected, then exporting and importing an organisation's data, then the protocol gate. Delivering to an offline agent and telling "away" from "gone" count as engine work and come with them. This replaces the "next" line of the entry below.
 
 ## 2026-09-29 — The corrective phase is complete, and planned work resumes (`SIGNOFF-REPAIR.12`)
 

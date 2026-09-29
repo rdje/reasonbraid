@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## 2026-09-29 — The engine comes first; clients and chat wait (`REASONBRAID-DOC-0209`)
+
+- ⭐ **The director's decision:** full focus on the engine until its functions are correct; the command-line and web clients and the chat and agent connectors wait until then.
+- ⏭️ **Now:** delivery to a site that is only sometimes connected, then exporting and importing an organisation's data, then the protocol gate. Delivering to an offline agent and telling "away" from "gone" count as engine work and come with them. This replaces the "next" line of the entry below.
+
 ## 2026-09-29 — The corrective phase is complete, and planned work resumes (`SIGNOFF-REPAIR.12`)
 
 `REASONBRAID-DOC-0208`.

@@ -1480,8 +1480,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `SIGNOFF-REPAIR.3.3` | `pending` | corrective prerequisite; core subject serialization and remaining tenant authority repairs |
-| 2 | `PHASE-8.5.3` | `proposed` | `.5.2` done — the regional routing ships (the declarations + the pair allowlist + the typed refusals + the 31st suite); the store-and-forward executes next |
+| 1 | `PHASE-8.5.3` | `proposed` | ⭐ CURRENT WORK (2026-09-29): the corrective exit bar is met (`REASONBRAID-DOC-0208`; its prerequisite `SIGNOFF-REPAIR.3.3` closed by DOC-0203), and the director put the engine first (`REASONBRAID-DOC-0209`). `.5.2`'s regional routing ships; the store-and-forward executes next, then `.5.4`, then `.6` |
 
 ## Changelog
 

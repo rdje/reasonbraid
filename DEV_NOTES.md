@@ -1,5 +1,9 @@
 # DEV_NOTES.md
 
+## 2026-09-29 — Engine before clients and chat (`REASONBRAID-DOC-0209`)
+
+- The director's order: PHASE-8 `.5.3` → `.5.4` → `.6`; PARTICIPATION requirements 1–2 (offline delivery, away vs gone) rank with the engine; 3–4 (human clients, connectors) wait. Frontier, index, pointer and book moved.
+
 ## 2026-09-29 — Corrective exit: `.12` closes on the bug bar (`SIGNOFF-REPAIR.12`)
 
 `REASONBRAID-DOC-0208`.

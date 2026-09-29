@@ -128,7 +128,7 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PARTICIPATION.1` | `pending` | the census — nothing else opens until each requirement is graded against the shipped system. The corrective exit bar (`REASONBRAID-DOC-0162`) it waited for was met on 2026-09-29 (DOC-0208), so this is current work |
+| 1 | `PARTICIPATION.1` | `pending` | the census — nothing else opens until each requirement is graded against the shipped system. The corrective exit it waited for was met on 2026-09-29 (DOC-0208), and the director then put engine correctness first (`REASONBRAID-DOC-0209`): the two engine-side requirements (offline delivery; temporarily vs permanently offline) are measured with the engine track, and the client and chat requirements wait until engine correctness is reached |
 
 ## Decisions
 

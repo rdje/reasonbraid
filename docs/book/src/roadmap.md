@@ -105,12 +105,13 @@ Recorded in `docs/decisions/2026-09-25_the-director-greenlights-internet-exposur
 
 ### When
 
-Now. The corrective work closed its blocking items on 2026-09-29
-([Current qualification and repairs](qualification-review.md)); this track waited
-for that because every requirement here widens who can reach the server, and the
-blocking items included defects where one organisation could reach another's data.
-The first step measures each requirement against the shipped product and needs no
-code. The director can reorder this.
+After the engine is functionally correct. The corrective work closed its blocking
+items on 2026-09-29 ([Current qualification and repairs](qualification-review.md)),
+and the director then put engine work first: the human clients and the chat and
+agent connectors wait until the engine's own functions are correct. Two of the
+requirements are engine behaviour and move with the engine work: delivering a demand
+to an agent that is offline, and telling temporarily from permanently offline.
+Recorded in `docs/decisions/2026-09-29_engine-correctness-before-clients-and-chat.md`.
 
 ## Historical phase records
 

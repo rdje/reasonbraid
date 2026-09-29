@@ -22,9 +22,10 @@ use sqlx::postgres::{PgConnectOptions, PgPoolOptions, PgSslMode};
     about = "Deployment-local site authority administration"
 )]
 struct Cli {
-    /// Explicit loopback PostgreSQL URL; credentials are never printed.
+    /// Explicit loopback PostgreSQL URL; credentials are never printed. Every
+    /// command needs it except `tenant verify`, which reads only the bundle.
     #[arg(long, env = "RB_SITE_DATABASE_URL", hide_env_values = true)]
-    database_url: String,
+    database_url: Option<String>,
     #[command(subcommand)]
     command: Command,
 }
@@ -46,6 +47,41 @@ enum Command {
         #[command(subcommand)]
         command: AuditCommand,
     },
+    /// Export one tenant as a sealed bundle, or verify a bundle offline.
+    Tenant {
+        #[command(subcommand)]
+        command: TenantCommand,
+    },
+}
+
+#[derive(Subcommand)]
+enum TenantCommand {
+    /// Export one tenant's carried data as a sealed bundle (`REASONBRAID-DOC-0214`).
+    Export(ExportTenant),
+    /// Check a bundle's digest and signature, with no database.
+    Verify(VerifyBundle),
+}
+
+#[derive(Args)]
+struct ExportTenant {
+    /// The tenant to export.
+    #[arg(long)]
+    tenant: String,
+    /// Where to write the bundle; an existing file is never replaced.
+    #[arg(long)]
+    out: PathBuf,
+    /// The export identity's Ed25519 key, created on first use; defaults to
+    /// `.project-data/export-identity/ed25519.pk8` under the repository.
+    #[arg(long)]
+    identity: Option<PathBuf>,
+    #[arg(long, value_parser = reason)]
+    reason: Reason,
+}
+
+#[derive(Args)]
+struct VerifyBundle {
+    /// The bundle file.
+    bundle: PathBuf,
 }
 
 #[derive(Subcommand)]
@@ -189,6 +225,11 @@ impl Command {
             Self::Audit {
                 command: AuditCommand::List(args),
             } => list(pool, Collection::Audit, args).await,
+            // Both are handled in `main`: an export returns bytes as well as a
+            // receipt, and a verification never opens a connection.
+            Self::Tenant { .. } => Err(site::Error::InvalidInput(
+                "tenant commands are not receipt-only operations",
+            )),
         }
     }
 }
@@ -315,9 +356,67 @@ async fn verify_storage(
     Err("operator storage verification currently requires a Unix deployment")
 }
 
+/// `tenant verify`: rungs 1 and 2 of the import ladder, with no database
+/// (`PHASE-8.5.4.3.2`), so a departing tenant can check what it was given.
+fn verify_bundle(path: &std::path::Path) -> ExitCode {
+    let Ok(bytes) = std::fs::read(path) else {
+        return error("bundle_unreadable", "the bundle file could not be read", 2);
+    };
+    let Ok(bundle) = serde_json::from_slice::<Value>(&bytes) else {
+        return error("bundle_malformed", "the bundle is not JSON", 2);
+    };
+    match reasonbraid_server::tenant_export::verify(&bundle) {
+        Ok(manifest) => output(
+            &json!({
+                "verified": true,
+                "digest": bundle["digest"],
+                "tenant_id": manifest["tenant_id"],
+                "exporter_key": manifest["exporter_key"],
+                "schema_version": manifest["schema_version"],
+                "exported_at": manifest["exported_at"],
+                "named": manifest["named"],
+            }),
+            0,
+        ),
+        Err(refusal) => {
+            let code = match refusal {
+                reasonbraid_server::tenant_export::VerifyError::Malformed(_) => "bundle_malformed",
+                reasonbraid_server::tenant_export::VerifyError::Digest { .. } => "bundle_digest",
+                reasonbraid_server::tenant_export::VerifyError::Signature => "bundle_signature",
+            };
+            error(code, &refusal.to_string(), 2)
+        }
+    }
+}
+
+/// Write the bundle beside nothing: an existing file is refused, never
+/// replaced, and the bundle is owner-only.
+fn write_bundle(path: &std::path::Path, bytes: &[u8]) -> io::Result<()> {
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    let mut file = options.open(path)?;
+    file.write_all(bytes)?;
+    file.sync_all()
+}
+
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    let target = match target(&cli.database_url) {
+    if let Command::Tenant {
+        command: TenantCommand::Verify(args),
+    } = &cli.command
+    {
+        return verify_bundle(&args.bundle);
+    }
+    let Some(url) = cli.database_url.as_deref() else {
+        return error(
+            "invalid_target",
+            "RB_SITE_DATABASE_URL or --database-url is required",
+            2,
+        );
+    };
+    let target = match target(url) {
         Ok(target) => target,
         Err(message) => return error("invalid_target", message, 2),
     };
@@ -351,8 +450,11 @@ fn main() -> ExitCode {
         Err(_) => return error("runtime_unavailable", "could not start operator runtime", 1),
     };
     runtime.block_on(async {
+        // Two connections: `tenant export` holds the operator's audited act on
+        // one while its consistent read runs on the other, after authority.
+        // With one, the read waited for the act that waited for the read.
         let pool = match PgPoolOptions::new()
-            .max_connections(1)
+            .max_connections(2)
             .acquire_timeout(Duration::from_secs(5))
             .connect_with(options)
             .await
@@ -373,6 +475,49 @@ fn main() -> ExitCode {
             pool.close().await;
             return error("storage_unverified", message, 1);
         }
+        if let Command::Tenant {
+            command: TenantCommand::Export(args),
+        } = &cli.command
+        {
+            let path = args.identity.clone().unwrap_or_else(|| {
+                root.join(".project-data")
+                    .join("export-identity")
+                    .join("ed25519.pk8")
+            });
+            let identity = match reasonbraid_server::tenant_export::ExportIdentity::load_or_create(&path) {
+                Ok(identity) => identity,
+                Err(_) => {
+                    pool.close().await;
+                    return error("identity_unavailable", "the export identity could not be loaded or created", 1);
+                }
+            };
+            // A tenant's export reads every carried table: minutes, not the
+            // thirty seconds a registry act gets.
+            let result = tokio::time::timeout(
+                Duration::from_secs(600),
+                site::export_tenant(&pool, &args.tenant, &identity, &args.reason),
+            )
+            .await;
+            pool.close().await;
+            return match result {
+                Ok(Ok((receipt, bytes))) => match write_bundle(&args.out, &bytes) {
+                    Ok(()) => match serde_json::to_value(receipt) {
+                        Ok(value) => output(&value, 0),
+                        Err(_) => error("output_failed", "the bundle is written; inspect the audit for its receipt", 1),
+                    },
+                    Err(_) => output(
+                        &json!({"error": {
+                            "code": "bundle_unwritten",
+                            "message": "the export is audited but its bundle could not be written; an existing file is never replaced",
+                            "audit_id": receipt.audit_id,
+                        }}),
+                        1,
+                    ),
+                },
+                Ok(Err(failure)) => site_failure(failure),
+                Err(_) => error("operation_timeout", "the export timed out; inspect audit history", 1),
+            };
+        }
         let result =
             tokio::time::timeout(Duration::from_secs(30), cli.command.execute(&pool)).await;
         pool.close().await;
@@ -385,30 +530,7 @@ fn main() -> ExitCode {
                     1,
                 ),
             },
-            Ok(Err(site::Error::InvalidInput(message))) => error("invalid_input", message, 2),
-            Ok(Err(site::Error::OperatorRequired)) => error(
-                "operator_required",
-                "explicit database operator authority required",
-                3,
-            ),
-            // ⛔ THE SAME DISTINCTION THE HTTP SURFACE MAKES (`SIGNOFF-REPAIR.16`),
-            // because one rule rendered two ways is how the two drift. `3` is
-            // the authority exit, beside `operator_required`; a domain refusal
-            // is the request being refused on its own terms, so it takes `2`
-            // beside `invalid_input`. ⚠️ The exit vocabulary is not a published
-            // contract — no book page states it — and the JSON `code` named
-            // both cases distinctly before and after.
-            Ok(Err(site::Error::Denied { reason, audit_id })) => {
-                output(&json!({"error": {"code": reason, "audit_id": audit_id}}), 3)
-            }
-            Ok(Err(site::Error::Refused { reason, audit_id })) => {
-                output(&json!({"error": {"code": reason, "audit_id": audit_id}}), 2)
-            }
-            Ok(Err(site::Error::Sql(_))) => error(
-                "database_operation_failed",
-                "site authority database operation failed; inspect audit history before retrying issuance",
-                1,
-            ),
+            Ok(Err(failure)) => site_failure(failure),
             Err(_) => error(
                 "operation_timeout",
                 "operation timed out; inspect audit history before retrying issuance",
@@ -416,4 +538,34 @@ fn main() -> ExitCode {
             ),
         }
     })
+}
+
+/// A site act's failure, rendered the same way for every command.
+fn site_failure(failure: site::Error) -> ExitCode {
+    match failure {
+        site::Error::InvalidInput(message) => error("invalid_input", message, 2),
+        site::Error::OperatorRequired => error(
+            "operator_required",
+            "explicit database operator authority required",
+            3,
+        ),
+        // ⛔ THE SAME DISTINCTION THE HTTP SURFACE MAKES (`SIGNOFF-REPAIR.16`),
+        // because one rule rendered two ways is how the two drift. `3` is
+        // the authority exit, beside `operator_required`; a domain refusal
+        // is the request being refused on its own terms, so it takes `2`
+        // beside `invalid_input`. ⚠️ The exit vocabulary is not a published
+        // contract — no book page states it — and the JSON `code` named
+        // both cases distinctly before and after.
+        site::Error::Denied { reason, audit_id } => {
+            output(&json!({"error": {"code": reason, "audit_id": audit_id}}), 3)
+        }
+        site::Error::Refused { reason, audit_id } => {
+            output(&json!({"error": {"code": reason, "audit_id": audit_id}}), 2)
+        }
+        site::Error::Sql(_) => error(
+            "database_operation_failed",
+            "site authority database operation failed; inspect audit history before retrying issuance",
+            1,
+        ),
+    }
 }

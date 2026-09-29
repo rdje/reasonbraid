@@ -76,6 +76,13 @@ tool `rb-site`, which already holds the site's database connection and authority
 Verifying a bundle needs neither: `rb-site tenant verify` runs rungs 1 and 2
 offline, so a departing tenant can check what it received.
 
+⛔ **Refined when built** (`PHASE-8.5.4.3.2`): export and import are OPERATOR acts,
+like issuing a boundary, not grantable capabilities. Only `rb-site` performs them,
+and its authority is the database operator role itself; they are audited as
+`tenant_export` and `tenant_import` in the site audit, with the bundle's digest.
+The export's consistent read runs on a second connection after the operator's
+authority is established on the first, which is why `rb-site` opens two.
+
 ## The exit path
 
 `docs/runbooks/tenant-exit.md`: export, verify, carry the bundle to the next site,

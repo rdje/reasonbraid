@@ -167,6 +167,75 @@ pub async fn issue_boundary(
     })
 }
 
+/// Export one tenant as a sealed bundle (`PHASE-8.5.4.3.2`, `REASONBRAID-DOC-0214`).
+///
+/// An operator act like issuing a boundary: the database principal's authority,
+/// audited as `tenant_export` with the bundle's digest, so the site records what
+/// left it. The rows come from `tenant_export::collect`, one consistent read; the
+/// bytes are returned only after the audit commits, so a bundle never exists
+/// that the site did not record. An unknown tenant is refused and audited.
+pub async fn export_tenant(
+    pool: &PgPool,
+    tenant_id: &str,
+    identity: &crate::tenant_export::ExportIdentity,
+    reason: &Reason,
+) -> Result<(Receipt, Vec<u8>), Error> {
+    let mut intent = intent("tenant_export", json!({"tenant_id": tenant_id}), reason);
+    let (mut tx, at) = begin_operator(pool, &mut intent).await?;
+    let known: bool =
+        sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM public.tenants WHERE tenant_id = $1)")
+            .bind(tenant_id)
+            .fetch_one(&mut *tx)
+            .await?;
+    if !known {
+        return refused(tx, &intent, at, "unknown_tenant")
+            .await
+            .map(|receipt| (receipt, Vec::new()));
+    }
+    let schema_version: i64 =
+        sqlx::query_scalar("SELECT COALESCE(MAX(version), 0) FROM public._sqlx_migrations")
+            .fetch_one(&mut *tx)
+            .await?;
+    let rows = crate::tenant_export::collect(pool, tenant_id).await?;
+    let total: usize = rows.values().map(Vec::len).sum();
+    let sealed = crate::tenant_export::seal(
+        crate::tenant_export::body(
+            tenant_id,
+            schema_version,
+            &at.to_rfc3339(),
+            &identity.public_key(),
+            &rows,
+        ),
+        identity,
+    );
+    let bytes = serde_json::to_vec(&sealed)
+        .map_err(|_| Error::InvalidInput("the bundle could not be serialized"))?;
+    let result = json!({
+        "tenant_id": tenant_id,
+        "digest": sealed["digest"],
+        "exporter_key": identity.public_key(),
+        "schema_version": schema_version,
+        "tables": rows.len(),
+        "rows": total,
+    });
+    intent.target = result.clone();
+    let audit_id = audit(
+        &mut tx,
+        &intent,
+        Outcome {
+            grant_id: None,
+            boundary_id: None,
+            outcome: "applied",
+            reason: "exported",
+            evaluation: json!({"database_operator": true}),
+            at,
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    Ok((Receipt { audit_id, result }, bytes))
+}
+
 #[derive(sqlx::FromRow)]
 struct Ceiling {
     actions: Vec<String>,

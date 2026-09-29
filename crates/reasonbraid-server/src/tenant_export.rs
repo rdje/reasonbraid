@@ -15,10 +15,16 @@
 //! mention this one (its side of a federation agreement) are that tenant's, and
 //! stay.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+use std::io;
+use std::path::Path;
 
-use serde_json::Value;
+use ring::signature::{Ed25519KeyPair, KeyPair, UnparsedPublicKey, ED25519};
+use serde_json::{json, Value};
 use sqlx::PgPool;
+
+/// The bundle format this module writes and reads.
+pub const FORMAT: &str = "reasonbraid.tenant-export/1";
 
 /// Every carried table and the predicate selecting one tenant's rows (`$1`).
 pub const CARRIED: &[(&str, &str)] = &[
@@ -143,9 +149,301 @@ pub async fn collect(
     Ok(exported)
 }
 
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn unhex(text: &str) -> Option<Vec<u8>> {
+    if !text.len().is_multiple_of(2) {
+        return None;
+    }
+    (0..text.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(text.get(i..i + 2)?, 16).ok())
+        .collect()
+}
+
+/// The site's export identity (DOC-0214): an Ed25519 key of its own, never the
+/// workload CA's, which signs what leaves the site.
+pub struct ExportIdentity(Ed25519KeyPair);
+
+impl ExportIdentity {
+    /// Load the identity at `path`, or create it there: PKCS#8, owner-only.
+    ///
+    /// ⛔ No existence check before the create: the file is created
+    /// exclusively and an `AlreadyExists` means another export made it first,
+    /// whose key is then the one read. Checking first and creating second is a
+    /// window in which two first exports make two keys.
+    pub fn load_or_create(path: &Path) -> io::Result<Self> {
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        let rng = ring::rand::SystemRandom::new();
+        let document = Ed25519KeyPair::generate_pkcs8(&rng)
+            .map_err(|_| io::Error::other("the export identity could not be generated"))?;
+        let mut options = std::fs::OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+        match options.open(path) {
+            Ok(mut file) => {
+                use std::io::Write;
+                file.write_all(document.as_ref())?;
+                file.sync_all()?;
+            }
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
+            Err(error) => return Err(error),
+        }
+        let document = std::fs::read(path)?;
+        Ed25519KeyPair::from_pkcs8_maybe_unchecked(&document)
+            .map(Self)
+            .map_err(|_| io::Error::other("the export identity does not parse as Ed25519 PKCS#8"))
+    }
+
+    /// The public half, as the manifest names it.
+    pub fn public_key(&self) -> String {
+        format!("ed25519:{}", hex(self.0.public_key().as_ref()))
+    }
+}
+
+/// The `sha256:` digest of a value's canonical JSON (sorted keys, no
+/// insignificant whitespace), ADR-011's scheme.
+pub fn digest(value: &Value) -> String {
+    crate::fetcher::digest_sha256_hex(value.to_string().as_bytes())
+}
+
+/// The bundle's body: the format, the manifest and the rows. The manifest names
+/// the dependencies the importer must hold and each table's row count and
+/// digest, so a damaged table is named rather than only detected.
+pub fn body(
+    tenant_id: &str,
+    schema_version: i64,
+    exported_at: &str,
+    exporter_key: &str,
+    rows: &BTreeMap<String, Vec<Value>>,
+) -> Value {
+    let strings = |table: &str, field: &str| -> Vec<Value> {
+        let found: BTreeSet<&str> = rows
+            .get(table)
+            .into_iter()
+            .flatten()
+            .filter_map(|row| row.get(field).and_then(Value::as_str))
+            .collect();
+        found.into_iter().map(|s| json!(s)).collect()
+    };
+    let workflows: BTreeSet<&str> = rows
+        .get("aggregate_state")
+        .into_iter()
+        .flatten()
+        .filter_map(|row| row["state"]["workflow_profile"].as_str())
+        .collect();
+    let tables: BTreeMap<&String, Value> = rows
+        .iter()
+        .map(|(table, rows)| {
+            let rows = Value::Array(rows.clone());
+            (
+                table,
+                json!({"rows": rows.as_array().map_or(0, Vec::len), "digest": digest(&rows)}),
+            )
+        })
+        .collect();
+    json!({
+        "format": FORMAT,
+        "manifest": {
+            "tenant_id": tenant_id,
+            "schema_version": schema_version,
+            "exported_at": exported_at,
+            "exporter_key": exporter_key,
+            "named": {
+                "resolver_capabilities": strings("evidence_snapshots", "resolver_id"),
+                "routing_rules": strings("routing_resolutions", "rule_id"),
+                "workflow_profiles": workflows.into_iter().collect::<Vec<_>>(),
+            },
+            "tables": tables,
+        },
+        "rows": rows,
+    })
+}
+
+/// Seal a body: its digest, and the identity's signature over that digest.
+pub fn seal(mut body: Value, identity: &ExportIdentity) -> Value {
+    let sealed_digest = digest(&body);
+    let signature = identity.0.sign(sealed_digest.as_bytes());
+    body["digest"] = json!(sealed_digest);
+    body["signature"] = json!(format!("ed25519:{}", hex(signature.as_ref())));
+    body
+}
+
+/// Why a bundle failed rungs 1 and 2 of the import ladder.
+#[derive(Debug, PartialEq, Eq)]
+pub enum VerifyError {
+    /// A field the format requires is missing or has the wrong shape.
+    Malformed(&'static str),
+    /// Rung 1: the content does not hash to the digest the bundle declares.
+    Digest { declared: String, computed: String },
+    /// Rung 2: the signature does not verify under the manifest's key.
+    Signature,
+}
+
+impl std::fmt::Display for VerifyError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Malformed(what) => write!(f, "the bundle is malformed: {what}"),
+            Self::Digest { declared, computed } => write!(
+                f,
+                "the bundle's content hashes to {computed}, not the {declared} it declares"
+            ),
+            Self::Signature => f.write_str(
+                "the signature does not verify under the exporter key the manifest names",
+            ),
+        }
+    }
+}
+
+/// Rungs 1 and 2 of the import ladder, offline: the content hashes to the
+/// declared digest, and the signature over that digest verifies under the key
+/// the manifest names. Whether that key is TRUSTED is rung 3, the importer's.
+///
+/// ⛔ A field outside the five the format defines is refused: the digest covers
+/// the format, the manifest and the rows only, so anything beside them would
+/// ride along unsigned.
+pub fn verify(bundle: &Value) -> Result<&Value, VerifyError> {
+    let fields = bundle
+        .as_object()
+        .ok_or(VerifyError::Malformed("not a JSON object"))?;
+    if fields.keys().any(|key| {
+        !matches!(
+            key.as_str(),
+            "format" | "manifest" | "rows" | "digest" | "signature"
+        )
+    }) {
+        return Err(VerifyError::Malformed("a field the format does not define"));
+    }
+    let manifest = bundle
+        .get("manifest")
+        .filter(|value| value.is_object())
+        .ok_or(VerifyError::Malformed("no manifest"))?;
+    if !bundle.get("rows").is_some_and(Value::is_object) {
+        return Err(VerifyError::Malformed("no rows"));
+    }
+    let declared = bundle["digest"]
+        .as_str()
+        .ok_or(VerifyError::Malformed("no digest"))?;
+    let signed = json!({"format": bundle["format"], "manifest": manifest, "rows": bundle["rows"]});
+    let computed = digest(&signed);
+    if computed != declared {
+        return Err(VerifyError::Digest {
+            declared: declared.to_owned(),
+            computed,
+        });
+    }
+    let key = manifest["exporter_key"]
+        .as_str()
+        .and_then(|key| key.strip_prefix("ed25519:"))
+        .and_then(unhex)
+        .ok_or(VerifyError::Malformed("no exporter key"))?;
+    let signature = bundle["signature"]
+        .as_str()
+        .and_then(|signature| signature.strip_prefix("ed25519:"))
+        .and_then(unhex)
+        .ok_or(VerifyError::Malformed("no signature"))?;
+    UnparsedPublicKey::new(&ED25519, key)
+        .verify(declared.as_bytes(), &signature)
+        .map_err(|_| VerifyError::Signature)?;
+    Ok(manifest)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn identity(dir: &std::path::Path, name: &str) -> ExportIdentity {
+        ExportIdentity::load_or_create(&dir.join(name)).expect("an identity")
+    }
+
+    fn sealed(identity: &ExportIdentity) -> Value {
+        let mut rows = BTreeMap::new();
+        rows.insert("tenants".to_owned(), vec![json!({"tenant_id": "ten_a"})]);
+        rows.insert(
+            "evidence_snapshots".to_owned(),
+            vec![json!({"snapshot_id": "snp_1", "resolver_id": "r1-git-fetcher"})],
+        );
+        seal(
+            body(
+                "ten_a",
+                119,
+                "2026-09-29T00:00:00Z",
+                &identity.public_key(),
+                &rows,
+            ),
+            identity,
+        )
+    }
+
+    /// Rungs 1 and 2 (`PHASE-8.5.4.3.2`): an intact bundle verifies; changing
+    /// one row breaks the digest; re-sealing the digest without the key breaks
+    /// the signature; another identity's signature under this manifest's key is
+    /// refused. The key is created owner-only and reloads as the same key.
+    #[test]
+    fn a_sealed_bundle_verifies_and_every_tampering_is_refused() {
+        let fixture = reasonbraid_core::fixture::Fixture::create("tenant-export-seal", "keys")
+            .expect("a fixture");
+        let exporter = identity(fixture.path(), "export.pk8");
+        let bundle = sealed(&exporter);
+        let manifest = verify(&bundle).expect("an intact bundle verifies");
+        assert_eq!(manifest["tenant_id"], json!("ten_a"));
+        assert_eq!(
+            manifest["named"]["resolver_capabilities"],
+            json!(["r1-git-fetcher"])
+        );
+
+        let mut tampered = bundle.clone();
+        tampered["rows"]["tenants"][0]["tenant_id"] = json!("ten_b");
+        assert!(matches!(verify(&tampered), Err(VerifyError::Digest { .. })));
+
+        let mut resealed = tampered.clone();
+        let body = json!({"format": resealed["format"], "manifest": resealed["manifest"], "rows": resealed["rows"]});
+        resealed["digest"] = json!(digest(&body));
+        assert_eq!(verify(&resealed), Err(VerifyError::Signature));
+
+        let impostor = identity(fixture.path(), "impostor.pk8");
+        let forged = seal(
+            json!({"format": bundle["format"], "manifest": bundle["manifest"], "rows": bundle["rows"]}),
+            &impostor,
+        );
+        assert_eq!(verify(&forged), Err(VerifyError::Signature));
+
+        // The refusals say what failed, for a person reading `tenant verify`.
+        assert!(VerifyError::Signature.to_string().contains("signature"));
+        let named = VerifyError::Digest {
+            declared: "sha256:aa".to_owned(),
+            computed: "sha256:bb".to_owned(),
+        }
+        .to_string();
+        assert!(
+            named.contains("sha256:aa") && named.contains("sha256:bb"),
+            "{named}"
+        );
+        assert!(VerifyError::Malformed("no rows")
+            .to_string()
+            .contains("no rows"));
+
+        let mut smuggled = bundle.clone();
+        smuggled["note"] = json!("unsigned");
+        assert!(matches!(verify(&smuggled), Err(VerifyError::Malformed(_))));
+
+        let reloaded = identity(fixture.path(), "export.pk8");
+        assert_eq!(reloaded.public_key(), exporter.public_key());
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = std::fs::metadata(fixture.path().join("export.pk8"))
+                .unwrap()
+                .permissions()
+                .mode();
+            assert_eq!(mode & 0o777, 0o600, "the key is owner-only");
+        }
+    }
 
     /// The two halves of one decision stay one list: every table the ledger
     /// carries is selected here, and nothing else is.

@@ -379,10 +379,42 @@ when its record committed. An unverified storage location is refused before any
 operation audit (`storage_unverified`), and an outsider without audit INSERT permission cannot create
 an audit record. Database errors are reported without driver connection details.
 
+### Export a tenant
+
+```bash
+python3 -B scripts/project_env.py target/debug/rb-site tenant export --tenant 'ten_<UUID>' \
+  --out target/exports/tenant.bundle --reason 'the tenant leaves the site'
+python3 -B scripts/project_env.py target/debug/rb-site tenant verify target/exports/tenant.bundle
+```
+
+An export is an operator act like issuing a boundary, audited as `tenant_export`
+with the bundle's digest. The bundle is written only after that audit commits,
+owner-only, and never over an existing file: `bundle_unwritten` names the audit of
+an export whose file could not be written. An unknown tenant is refused as
+`unknown_tenant`, and audited.
+
+The bundle carries what the tenant-data ledger carries
+(`.doctrine/tenant_data_verdicts.tsv`): the tenant's threads and their events, its
+policy lifecycle, the evidence it cites with the original bytes, its grants,
+roles, budgets, quotas and histories, read in one consistent snapshot. It names the
+resolvers, routing rules and workflow profiles those rows depend on, which an
+importing site must hold. It leaves behind what belongs to this site: its hosts,
+nodes and their keys and certificates, delivery transport, locks and one-time
+tokens.
+
+The bundle is signed by the site's **export identity**, an Ed25519 key of its own,
+never the workload CA's. It is created on the first export at
+`.project-data/export-identity/ed25519.pk8`, owner-only, or at the file
+`--identity` names. `tenant verify` needs no database URL: it recomputes the
+digest (`bundle_digest` when the content does not match) and checks the signature
+under the key the manifest names (`bundle_signature`). Whether that key is one to
+trust is the importing site's decision, not this command's. Importing a bundle is
+not built yet.
+
 Run the real binary controls alongside the existing service suite:
 
 ```bash
-RB_DEMO=0 bash scripts/run_pg_tests.sh site_operator_cli site_authority
+RB_DEMO=0 bash scripts/run_pg_tests.sh site_operator_cli site_authority tenant_export
 ```
 
 ## What site authority does NOT cover yet

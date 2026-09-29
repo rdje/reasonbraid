@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-09-29 — An organisation's data can be exported as a signed bundle and checked offline (`PHASE-8.5.4.3.2`)
+
+`REASONBRAID-REPAIR-0593`.
+
+- ✅ **Now:** the site operator can export one organisation with `rb-site tenant export`, which records the export in the site's audit before writing the file. Anyone holding the file can run `rb-site tenant verify` without a database to confirm it is intact and signed by the site that produced it. Importing it elsewhere comes next.
+
 ## 2026-09-29 — The engine can gather one organisation's data for export (`PHASE-8.5.4.3.1`)
 
 `REASONBRAID-REPAIR-0592`.

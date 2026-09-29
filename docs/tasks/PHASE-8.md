@@ -1906,10 +1906,64 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: declined (the lesson that a test must assert the property, not a sorted projection of it, is in the leaf and the strengthened test)
 
   - ID: `PHASE-8.5.4.3.2`
-    Status: `proposed`
+    Status: `active` — built and green, REPAIR-0593; the mutation follow-ups are pending
     Goal: the bundle — canonical JSON, the `sha256:` digest, the Ed25519
       export identity and signature, `rb-site tenant export` and `verify`,
       audited as the `tenant_export` site act.
+    Built (REPAIR-0593):
+    - `tenant_export::{body, seal, verify, ExportIdentity}`: the manifest
+      (format, tenant, schema version, exporter key, named dependencies,
+      each table's row count and digest), the `sha256:` digest over the
+      canonical format, manifest and rows, the Ed25519 signature over the
+      digest; `verify` runs rungs 1 and 2 and refuses a field the format
+      does not define (it would ride along unsigned). The export identity
+      is created exclusively and owner-only, with no existence check first.
+    - `site::export_tenant`: an OPERATOR act (DOC-0214 refined: not a
+      grantable capability), authority first, then `collect` on a second
+      connection, then the audit with the digest, then commit; an unknown
+      tenant is refused and audited.
+    - `rb-site tenant export` (writes the bundle only after the audit
+      commits, owner-only, never over a file) and `rb-site tenant verify`
+      (no database URL needed; `--database-url` is now optional for it
+      alone). `rb-site`'s pool is two connections: with one, the read
+      waited for the act that waited for the read (measured: the first
+      GREEN run failed `database_operation_failed` after the 5 s acquire
+      timeout).
+    Acceptance so far:
+    - [x] **REPRODUCED** — the unit test against a stub `verify` →
+      *"test result: FAILED. 1 passed; 1 failed"*
+      (`target/p8_5_4_3_2/red.log`); the CLI control against the
+      committed `rb-site` → rc=101, `left: Some(2)`, no `tenant` command
+      (`red_cli.log`).
+    - [x] **FIX** — unit: an intact bundle verifies; one changed row →
+      `Digest`; a re-sealed digest without the key → `Signature`; another
+      identity's signature → `Signature`; a smuggled field → `Malformed`;
+      the key reloads as the same key and is mode 0600. CLI
+      (`a_tenant_is_exported_to_a_sealed_bundle_that_verifies_offline`):
+      exported and audited `applied` with the digest; the bundle 0600;
+      `tenant verify` with no URL → verified, same digest; a second export
+      to the same file → `bundle_unwritten`, the first intact; one changed
+      tenant id → `bundle_digest`; an unknown tenant → `unknown_tenant`,
+      nothing written. `site_operator_cli` → *"4 passed; 0 failed"*,
+      `tenant_export` → *"1 passed; 0 failed"*.
+    - [x] **FALSIFIED** — `cargo mutants --in-diff` over the pure code:
+      *"27 mutants tested in 2h: 4 missed, 22 caught, 1 unviable"*
+      (`target/p8_5_4_3_2/mutants_pure.log`). The four MISSED were real
+      gaps: three in `load_or_create`'s `AlreadyExists` guard, unreachable
+      because an existence check ran first (now removed: every reload
+      takes the guard, and the check-then-create race is gone), and
+      `VerifyError`'s `Display`, whose text nothing asserted (now
+      asserted). ⏳ Pending: those four re-run against the fix, and four
+      hand mutants on the live parts (the unknown-tenant refusal, the
+      no-overwrite write, the digest refusal's code, the audit row).
+    - [x] **NO REGRESSION** — strict `cargo clippy -p reasonbraid-server
+      --all-targets --locked -- -D warnings` rc=0 (one
+      `manual_is_multiple_of` fixed); both live suites above rerun green
+      after the fixes.
+    - [x] **LOCKSTEP** — `site-authority.md` gains *Export a tenant*;
+      `roadmap.md` and `LIVE_STATUS.md` say a tenant can be exported and
+      verified, and that import is not built; the decision records the
+      operator-act refinement.
 
   - ID: `PHASE-8.5.4.4`
     Status: `proposed`

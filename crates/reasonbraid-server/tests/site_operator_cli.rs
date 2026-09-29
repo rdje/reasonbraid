@@ -512,3 +512,143 @@ async fn paginated_audit_walk_excludes_its_own_new_inspection_records() {
     .await;
     assert_eq!(json(&refusal, 2)["error"]["code"], "invalid_input");
 }
+
+/// `PHASE-8.5.4.3.2` (`REASONBRAID-DOC-0214`) — `rb-site tenant export` writes a
+/// sealed bundle only after its audited act commits, owner-only and never over
+/// an existing file; `rb-site tenant verify` checks it with NO database URL; a
+/// tampered bundle is refused by name; an unknown tenant is refused and audited.
+#[tokio::test]
+async fn a_tenant_is_exported_to_a_sealed_bundle_that_verifies_offline() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let url = std::env::var("DATABASE_URL").unwrap();
+    let tenant = format!("ten_{}", uuid::Uuid::now_v7());
+    sqlx::query("INSERT INTO tenants (tenant_id) VALUES ($1)")
+        .bind(&tenant)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let fixture =
+        reasonbraid_core::fixture::Fixture::create("site-cli-tenant-export", "bundle").unwrap();
+    let out = fixture.join("tenant.bundle");
+    let identity = fixture.join("export.pk8");
+    let (out_text, identity_text) = (out.to_str().unwrap(), identity.to_str().unwrap());
+
+    let exported = run(
+        &url,
+        &[
+            "tenant",
+            "export",
+            "--tenant",
+            &tenant,
+            "--out",
+            out_text,
+            "--identity",
+            identity_text,
+            "--reason",
+            "the tenant leaves the site",
+        ],
+    )
+    .await;
+    let digest = exported["result"]["digest"].as_str().unwrap().to_owned();
+    assert!(digest.starts_with("sha256:"), "{exported}");
+    assert_eq!(exported["result"]["tenant_id"], serde_json::json!(tenant));
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(&out).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o600, "the bundle is owner-only");
+    }
+    let audited: (String, String) = sqlx::query_as(
+        "SELECT outcome, target->>'digest' FROM site_audit WHERE action = 'tenant_export' \
+         AND target->>'tenant_id' = $1",
+    )
+    .bind(&tenant)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        audited,
+        ("applied".to_owned(), digest.clone()),
+        "the export is audited"
+    );
+
+    // Offline: no database URL at all.
+    let verified = json(&cli(None, &["tenant", "verify", out_text], false).await, 0);
+    assert_eq!(verified["verified"], serde_json::json!(true), "{verified}");
+    assert_eq!(verified["digest"], serde_json::json!(digest));
+    assert_eq!(verified["tenant_id"], serde_json::json!(tenant));
+
+    // A second export never replaces the first bundle.
+    let again = cli(
+        Some(&url),
+        &[
+            "tenant",
+            "export",
+            "--tenant",
+            &tenant,
+            "--out",
+            out_text,
+            "--identity",
+            identity_text,
+            "--reason",
+            "a second export to the same file",
+        ],
+        false,
+    )
+    .await;
+    assert_eq!(
+        json(&again, 1)["error"]["code"],
+        serde_json::json!("bundle_unwritten")
+    );
+    let still = json(&cli(None, &["tenant", "verify", out_text], false).await, 0);
+    assert_eq!(
+        still["digest"],
+        serde_json::json!(digest),
+        "the first bundle is intact"
+    );
+
+    // One changed byte in the rows is refused by name.
+    let text = std::fs::read_to_string(&out).unwrap();
+    let tampered = fixture.join("tampered.bundle");
+    std::fs::write(&tampered, text.replacen(&tenant, "ten_forged", 2)).unwrap();
+    let refused = json(
+        &cli(
+            None,
+            &["tenant", "verify", tampered.to_str().unwrap()],
+            false,
+        )
+        .await,
+        2,
+    );
+    assert_eq!(
+        refused["error"]["code"],
+        serde_json::json!("bundle_digest"),
+        "{refused}"
+    );
+
+    // An unknown tenant is refused and audited; no file is written.
+    let missing = fixture.join("missing.bundle");
+    let unknown = cli(
+        Some(&url),
+        &[
+            "tenant",
+            "export",
+            "--tenant",
+            "ten_nobody",
+            "--out",
+            missing.to_str().unwrap(),
+            "--identity",
+            identity_text,
+            "--reason",
+            "export a tenant that does not exist",
+        ],
+        false,
+    )
+    .await;
+    assert_eq!(
+        json(&unknown, 2)["error"]["code"],
+        serde_json::json!("unknown_tenant")
+    );
+    assert!(!missing.exists(), "a refused export writes nothing");
+}

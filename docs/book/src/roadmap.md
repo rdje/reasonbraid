@@ -184,7 +184,9 @@ host in a region; visibility does not depend on region. Store-and-forward within
 the site is that routed delivery through each node's durable inbox, which holds work
 while a node is away and replays it in order when it returns; store-and-forward
 between two sites is not built, because there is one site and a second could only
-reach it through Internet exposure. Export/import and G8 remain incomplete. (Until 2026-09-29 this
+reach it through Internet exposure. A tenant can be exported as a signed bundle
+and verified offline (`rb-site tenant export` and `verify`); importing one, the
+exit-path runbook and G8 remain incomplete. (Until 2026-09-29 this
 page said Phase 8 *"has reached regional routing"*, which claimed more than the
 code does.) Phase 9 has not started. `PHASE-8.5.3`
 resumes after its corrective prerequisites.

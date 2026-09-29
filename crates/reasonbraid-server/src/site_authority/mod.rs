@@ -15,7 +15,8 @@ mod retention;
 mod workflows;
 
 pub use operator::{
-    disable_boundary, disable_grant, inspect, issue_boundary, issue_grant, Collection,
+    disable_boundary, disable_grant, export_tenant, inspect, issue_boundary, issue_grant,
+    Collection,
 };
 pub use policies::register_policy;
 pub use registry::{execute, RegistryCommand};

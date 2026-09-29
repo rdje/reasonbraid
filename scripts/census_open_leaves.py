@@ -121,6 +121,15 @@ def census(text: str) -> dict:
     by_class: dict[int, list[str]] = {}
     for leaf in by_kind.get("blocking", []):
         by_class.setdefault(min(leaf["bar"]["classes"]), []).append(leaf["id"])
+    # SIGNOFF-REPAIR.11.58: a structural node "closes when its children do", and
+    # four sat open for days with nothing open under them, because nothing said
+    # so. Reported, not refused: closing one is a verification of its own
+    # acceptance, which the commit closing its last child may not be the place for.
+    open_ids = [leaf["id"] for leaf in open_leaves]
+    idle_structural = [
+        leaf["id"] for leaf in by_kind.get("structural", [])
+        if not any(other.startswith(leaf["id"] + ".") for other in open_ids)
+    ]
     return {
         "leaves": len(all_leaves),
         "open": len(open_leaves),
@@ -129,6 +138,7 @@ def census(text: str) -> dict:
         "blocking_by_lowest_class": {str(k): v for k, v in sorted(by_class.items())},
         "unbarred_open": [f"{leaf['id']} (line {leaf['line']}, {leaf['state']})" for leaf in unbarred],
         "unreadable": [f"{leaf['id']} (line {leaf['line']})" for leaf in unreadable],
+        "structural_with_nothing_open": idle_structural,
     }
 
 
@@ -146,6 +156,10 @@ def report(result: dict) -> None:
         print(f"  {kind}: {len(ids)}")
     for klass, ids in result["blocking_by_lowest_class"].items():
         print(f"  blocking, class {klass}: {len(ids)} — {', '.join(ids)}")
+    idle = result["structural_with_nothing_open"]
+    if idle:
+        print(f"  structural with nothing open under it: {len(idle)} — {', '.join(idle)} "
+              "(verify its own acceptance and close it, or re-bar it)")
 
 
 def self_test() -> int:
@@ -162,13 +176,19 @@ def self_test() -> int:
         "### T.1.8 — class four", "- Status: `blocked`.", "- ⚖️ Bar (`X`): **blocking**, class 4, a gate.",
         "### T.1.9 — a fence holds a shell comment", "- Opened: `pending` by T.1.", "```bash",
         "# over the last 200 commits, a comment and not a heading", "```", "- Status: `done`.",
+        "### T.1.10 — structural with an open child", "- Status: `active`.", "- ⚖️ Bar (`X`): **structural**: closes with its children.",
+        "#### T.1.10.1 — the open child", "- Status: `pending`.", "- ⚖️ Bar (`X`): **deferred**, trigger: t.",
+        "### T.1.11 — structural whose child is done", "- Status: `active`.", "- ⚖️ Bar (`X`): **structural**: closes with its children.",
+        "#### T.1.11.1 — the done child", "- Status: `done`.",
     ])
     result = census(tree)
-    assert result["leaves"] == 10, result
-    assert result["open"] == 5, result  # T.1, T.1.1, T.1.5, T.1.7, T.1.8
-    assert result["status_only_open"] == 4, result  # T.1.1 is visible only through Opened
-    assert result["by_kind"] == {"blocking": ["T.1", "T.1.8"], "deferred": ["T.1.1"],
-                                 "no bar": ["T.1.5"], "structural": ["T.1.7"]}, result["by_kind"]
+    assert result["leaves"] == 14, result
+    assert result["open"] == 8, result  # T.1, T.1.1, T.1.5, T.1.7, T.1.8, T.1.10, T.1.10.1, T.1.11
+    assert result["status_only_open"] == 7, result  # T.1.1 is visible only through Opened
+    assert result["by_kind"] == {"blocking": ["T.1", "T.1.8"], "deferred": ["T.1.1", "T.1.10.1"],
+                                 "no bar": ["T.1.5"],
+                                 "structural": ["T.1.7", "T.1.10", "T.1.11"]}, result["by_kind"]
+    assert result["structural_with_nothing_open"] == ["T.1.7", "T.1.11"], result
     assert result["blocking_by_lowest_class"] == {"2": ["T.1"], "4": ["T.1.8"]}, result
     assert result["unbarred_open"] == ["T.1.5 (line 14, active)"], result
     assert result["unreadable"] == ["T.1.6 (line 16)"], result
@@ -176,7 +196,8 @@ def self_test() -> int:
                                 ("a leaf whose state cannot be read", "T.1.6 (line 16)")], breaches(result)
     assert classify("- ⚖️ Bar: **blocking**, class 4 and 3, a lying test.") == {"kind": "blocking", "classes": [3, 4]}
     assert classify("- ⚖️ Bar: **deferred with a trigger**, below the bar.") == {"kind": "deferred"}
-    print("census_open_leaves: self-test OK (10 leaves, 3 state forms, a non-leaf heading, a fenced comment, 4 bar kinds)")
+    print("census_open_leaves: self-test OK (14 leaves, 3 state forms, a non-leaf heading, a fenced comment, 4 bar kinds, "
+          "a structural node with nothing open under it reported and one with an open child not)")
     return 0
 
 

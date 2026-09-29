@@ -2251,6 +2251,70 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       tenant's claim, with a read-back that refuses unless every bundle
       row reads back as exported. Shared content already present must be
       identical. Each refusal typed and shown failing first.
+    Children: `.5.4.4.4.1` (rung 4), `.5.4.4.4.2` (rung 5), `.5.4.4.4.3`
+      (the write and the read-back). The library works on the caller's
+      transaction and leaves it usable after any refusal (a savepoint around
+      the write), so the operator act (`.5.4.4.5`) can audit a refusal and
+      commit it. Facts read for the design (2026-09-29): thread state records
+      its workflow profile's id and resolved steps, not a version number, so
+      the faithful dependency is *that id with those steps*; `routing_rules`
+      is keyed by `case_class`, so a rule id is checked by existence;
+      `resolution_refusals.resolver_id` is the history of a refusal, not a
+      dependency; `snapshot_objects` is `digest` (`sha256:<hex>`), `bytes`,
+      `stored_at`.
+
+  - ID: `PHASE-8.5.4.4.4.1`
+    Status: `pending`
+    Goal: rung 4, the schema: the format is `reasonbraid.tenant-export/1`;
+      the bundle's schema version EQUALS the importing site's (not merely
+      "not newer": a migration between the two can transform rows, as 0047's
+      backfill INSERT gives every existing tenant its quota, and an import
+      of older rows would skip it); the bundle's tables are exactly
+      `CARRIED`; every row is an object whose keys are exactly its table's
+      columns on the importing site less the ones the database assigns.
+      New suite `tenant_import`, each refusal typed and shown failing first.
+
+  - ID: `PHASE-8.5.4.4.4.2`
+    Status: `pending`
+    Goal: rung 5, the dependencies, recomputed from the rows rather than
+      read from the manifest: every resolver a carried snapshot names, every
+      routing rule id a carried routing record names, every workflow profile
+      id with the exact steps a carried thread state resolved, every
+      counterpart tenant; every foreign key a carried row holds, satisfied by
+      the bundle's rows or the importing site (derived from the catalog); every
+      stored object's bytes hash to its digest.
+
+  - ID: `PHASE-8.5.4.4.4.3`
+    Status: `pending`
+    Goal: the write: every carried table in foreign-key order derived from
+      the importing site's catalog, under the tenant's claim, inside a
+      savepoint; shared content already present kept (`ON CONFLICT DO
+      NOTHING`) and then held to the bundle by a read-back that refuses
+      unless every bundle row reads back exactly as exported; a `NOT NULL`
+      `jsonb` value of JSON `null` restored as such. A round trip within one
+      database: export, remove, import, re-export equal.
+
+  - ID: `PHASE-8.5.4.4.6`
+    Status: `pending`
+    Goal: a JSON `null` in a NULLABLE `jsonb` column. A row travels as
+      `to_jsonb(t)`, which writes SQL NULL and a stored JSON `null` the same
+      way, and `jsonb_populate_recordset` reads both back as SQL NULL: an
+      import would change such a value silently, and the read-back could not
+      see it, because both forms print alike. Found 2026-09-29 designing
+      `.5.4.4.4`. Ten carried columns are nullable `jsonb`
+      (`target/p8_5_4_4/catalog_probe.log`). Census first: can any writer
+      store a JSON `null` in one? Then either the export refuses such a row
+      by name or the format carries the distinction. Before `.5.4.5` claims
+      the round trip.
+
+  - ID: `PHASE-8.5.4.4.7`
+    Status: `pending`
+    Goal: `tenant_export::body`'s doc says the manifest carries each table's
+      digest *"so a damaged table is named rather than only detected"*, and
+      nothing names one: `verify` checks the bundle digest alone. A false
+      claim in the code; found 2026-09-29. `verify` should name the tables
+      whose rows no longer match their manifest digest, and refuse a bundle
+      whose manifest disagrees with its own rows.
 
   - ID: `PHASE-8.5.4.4.5`
     Status: `pending`
@@ -2274,7 +2338,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.5.4.4.4` | `pending` | ⭐ CURRENT WORK: the import library — rungs 4 (format, EQUAL schema version, table set, row columns) and 5 (named dependencies incl. counterpart tenants, every foreign key a carried row holds, object digests), then one write in catalog foreign-key order under the tenant claim, and a read-back refusing unless every bundle row reads back as exported. Done: `.5.4.3.3` (0594), `.5.4.4.1` (0595), `.5.4.4.2` (0596), `.5.4.4.3` (0597, counterpart tenants named). Then `.5.4.4.5` the operator act, then `.5.4.5`. |
+| 1 | `PHASE-8.5.4.4.4.1` | `pending` | ⭐ CURRENT WORK: the import library's rung 4, the schema (format, EQUAL schema version, the carried table set, each row's columns), new suite `tenant_import`. Then `.5.4.4.4.2` rung 5, `.5.4.4.4.3` the write and read-back, `.5.4.4.6` (a JSON null in a nullable jsonb column), `.5.4.4.7` (verify names a damaged table), `.5.4.4.5` the operator act, then `.5.4.5`. Done: `.5.4.3.3` (0594), `.5.4.4.1` (0595), `.5.4.4.2` (0596), `.5.4.4.3` (0597). |
 
 ## Changelog
 

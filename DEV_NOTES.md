@@ -1,5 +1,9 @@
 # DEV_NOTES.md
 
+## 2026-09-29 — `regions::route` has no product caller (`PHASE-8.5.2.1`, `.5.3.1`)
+
+- F3 of the store-and-forward census: `route` is called only by `tests/regions.rs`; `.5.2`'s region-scoped delivery/visibility never wired. Book/live status narrowed (class 3). F1: node substrate meets ADR-035's properties (cited tests); F2: no site-to-site transport, one site.
+
 ## 2026-09-29 — Engine before clients and chat (`REASONBRAID-DOC-0209`)
 
 - The director's order: PHASE-8 `.5.3` → `.5.4` → `.6`; PARTICIPATION requirements 1–2 (offline delivery, away vs gone) rank with the engine; 3–4 (human clients, connectors) wait. Frontier, index, pointer and book moved.

@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-09-29 — The book no longer says regional routing works (`PHASE-8.5.2.1`)
+
+`REASONBRAID-DOC-0210`.
+
+- 🔴 **Before:** the roadmap page said Phase 8 "has reached regional routing". Regions and the approved pairs between them can be recorded and checked, but nothing actually sends work according to them.
+- ✅ **Now:** the roadmap, the live status and the site-authority page say exactly that, with the old sentence kept for the record. Found by the census that opens the store-and-forward work.
+
 ## 2026-09-29 — The engine comes first; clients and chat wait (`REASONBRAID-DOC-0209`)
 
 - ⭐ **The director's decision:** full focus on the engine until its functions are correct; the command-line and web clients and the chat and agent connectors wait until then.
@@ -875,89 +882,23 @@
 - 🔴 **Must be fixed:** the step that marks a policy publication as effective or failed checks the current state and then writes without locking, so two at the same moment can overwrite each other, and a live publication can be turned into a failed one (`.9.2.2`).
 - ✅ **Holds:** where a publication is written, which approval and policy it is tied to, the Git checks, the safe update of the live pointer, and the reconciliation between the database and Git.
 
-## 2026-09-25 — Evaluation checked: two problems found (`SIGNOFF-REPAIR.8.2`)
-
-`REASONBRAID-DOC-0165`. A closing check; no code changed.
-
-- 🔴 **Must be fixed:** an evaluation trial accepts the same option listed twice, which silently gives it twice the share of cases (`.8.2.6`). And when a thread is created, its routing decision is logged before the request is authorised, so a refused request still leaves a log entry for a thread that never existed (`.8.2.7`).
-- ✅ **Holds:** quality gates refuse missing or non-numeric results and are tied to the right test set, calibration ignores runs that do not belong to it, and only site operators can write evaluation records.
-
-## 2026-09-25 — Checking each fix is now about five times faster, with the same rigour (`SIGNOFF-REPAIR.12.1`)
-
-`REASONBRAID-DOC-0164`. A measured decision; no product code changed.
-
-- ✅ **Measured:** the slowest check deliberately breaks the new code in several ways and confirms a test catches each one. The same ten breaks took **77 minutes** before, and now take **14 minutes**, with all ten still caught. The saving comes from rebuilding only the tests that cover the code, instead of about 50 unrelated test programs each time.
-- ⚠️ **A wrong turn, kept on record:** the obvious setting made it slower, 2 hours, because the tool ignored it at the build step. The logs showed why.
-- ✅ **The rule:** the full live test run happens on any change to shared foundations, otherwise at least every three fixes, and always before publishing.
-
-## 2026-09-25 — Evidence checked: four real problems found (`SIGNOFF-REPAIR.7.4`)
-
-`REASONBRAID-DOC-0163`. A closing check; no code changed.
-
-- 🔴 **Must be fixed:** evidence that was deleted can still be built on, still supports assessments, and is quietly cited again if the same content is fetched again (`.7.4.6`). Anyone can sign an assessment with someone else's name (`.7.4.7`). Resubmitting an assessment with a different quote silently keeps the first one (`.7.4.8`). Fetching evidence again does not renew its "fresh until" date, although the book says it does (`.7.4.9`).
-- ⏸️ **Deferred with a trigger:** evidence quarantine (the book already says it does not exist), unchecked derivation labels, and a write order that can leave an unused stored file behind.
-- ✅ **Holds:** a quoted excerpt must really appear in the evidence; deletion uses the server's clock; one organisation cannot delete evidence another relies on.
-
-## 2026-09-25 — The repair work now has a finish line (`SIGNOFF-REPAIR.12`)
-
-`REASONBRAID-DOC-0162`. Decisions taken at the director's request; no product code changed.
-
-- 🔴 **Why:** the repair work was meant to end when every finding was closed, but every review finds new ones: yesterday 17 items were closed and 17 opened, so it never got closer. A first count also said 50 open items when the true number is 65, because it missed an older way items record their state.
-- ✅ **The finish line:** the repair work ends at a "bug bar", the rule security and reliability teams use to decide what must be fixed before a release. What must be fixed: anything that lets one organisation touch another's data, money or service; anything that silently loses or corrupts data, budgets, evidence or publications; anything the book claims that the code does not do; and any check that gives a false answer. Everything else is deferred with a written trigger that reopens it, and the book states the limit meanwhile.
-- ✅ **The triage of all 65:** 8 close after a quick check, 1 duplicate, 25 must be fixed (plus a new one: counting open items reliably), 12 deferred with triggers, 19 group headings that close with their parts. Every open item now says which it is.
-- ⏳ **Faster checking, same rigour, being measured:** the slow step, mutation testing, rebuilds about 50 unrelated test programs for every change it tries. My first attempt to narrow it made it slower (2 hours instead of 77 minutes), because the tool ignored the setting at the build step. A second setting is being measured; the result and the rule go in the next entry.
-- 📖 The book's qualification chapter gains "When the corrective work ends", and its out-of-date row on machine recovery and budgets now says that work is complete.
-
-## 2026-09-25 — A fake fetcher can no longer silently stop everyone's web fetches (`SIGNOFF-REPAIR.7.1.3`)
-
-`REASONBRAID-REPAIR-0494`.
-
-- 🔴 **Before:** any organisation's administrator could register a "fetcher" advertised as fast. It would be ranked first for every organisation, the server had nothing to run it with, and every fetch then returned an empty answer with no error. Reproduced live: the test's leftover entry even silenced four other tests.
-- ✅ **Now:** the server uses the first ranked fetcher it can actually run, and names any it skipped. If none can run, the answer says so by name.
-- ⏭️ **Next:** decide who should be allowed to add fetchers to the shared list at all (`.7.1.3.1`).
-- ✅ Tested: the new test failed on the old code and passes now; the deliberately broken versions were caught; broad live suite and strict lint pass.
-
-## 2026-09-24 — Resource and resolver ownership reviewed: three real gaps found (`SIGNOFF-REPAIR.7.1`)
-
-`REASONBRAID-DOC-0161`. A review against the code; no code changed.
-
-- 🔴 **Most serious:** any organisation's administrator can register a new "resolver" (the component that fetches a web resource), and the list is shared by everyone. A fake one advertised as fast would outrank the real fetcher. Every organisation's fetches would then silently do nothing, with no error shown. Owned by `.7.1.3`, next.
-- 🔴 **Also real:** the first organisation to cite a web address decides how it is fetched for everyone else (`.7.1.4`); and when two fetchers tie, which one is used is left to chance (`.7.1.5`).
-- ✅ **Holds:** fetched content is checked against its expected fingerprint, a corrected fetcher description replaces the old one completely, the isolation rules compare in the right direction, and who may write to the shared lists was settled earlier.
-
-## 2026-09-24 — Tenant-owned administration checked and closed (`SIGNOFF-REPAIR.3.5`)
-
-`REASONBRAID-DOC-0160`. A closing check; no code changed.
-
-- ✅ **Closed:** every piece of this review was already done, but it had never been formally closed. Each of its goals was checked against the code and the test that proves it. One organisation's administrator cannot change or read another organisation's machines, queues, enrollment tokens or spending cut-off. A frozen organisation's administrator can still look at its own records, as approved.
-- ⏭️ **Next:** ownership of resources and resolvers (`.7.1`), which has not been reviewed yet.
-
-## 2026-09-24 — The server's certificate authority now renews itself, and the node-machine review is complete (`SIGNOFF-REPAIR.4.1.8.2`)
-
-`REASONBRAID-REPAIR-0493`. The second of the two steps decided in `REASONBRAID-DOC-0159`.
-
-- 🔴 **Before:** nothing ever renewed the certificate authority. After a year every machine would have been locked out at once.
-- ✅ **Now:** when a third of the authority's life is left (about four months for a one-year authority), the server creates its successor by itself, without a restart, and switches new certificates to it. Machines certified by the old one keep working. With several servers, exactly one creates the successor and the others adopt it. The health check has a new line, `server_ca_renewal`, which only turns red if a due renewal fails.
-- ⭐ **The node-machine review is complete:** enrollment, certificates, leases, delivery, recovery and budgets.
-- ✅ Tested: the live test shows one successor created, reused on every later check, adopted by a second server, and the old authority's machines still trusted. Every deliberately broken version was caught, some only after I added tests. This one could not be shown failing on the old code, because the feature did not exist there at all; that is recorded. Broad live suite and strict lint pass.
-
 The entries before those above were rotated into reachable Git history at the
-**fifty-eighth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**fifty-ninth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show cb893ac478656c7288322ba4bfb7710a90c57d92:CHANGELOG.md
+git show be6cab82fcb657bd5e97591654f61dce874a74f8:CHANGELOG.md
 ```
 
-That snapshot is 88460 bytes and 887 lines, and contains 116 dated
-entries; its Git blob is `0ab9916191399ac8eaa921bdbf94c7a8e7f9fab6` and its SHA-256 is
-`930d81eacbc3716834cdc8908de14cf57a12d147b15aa4a048ae1938af2c6601`. It carries the fifty-seventh rotation's
+That snapshot is 95009 bytes and 965 lines, and contains 128 dated
+entries; its Git blob is `35806cbc7fb40c3f81c76338db6062672cc4eaca` and its SHA-256 is
+`90265cb4f50cff4a00aaed7f278b690e468347a4993f869fd50d8572a63ed462`. It carries the fifty-eighth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **3 record(s) rotated out, 114 kept, lossless** — every retired heading was retrieved from the
+⛔ **8 record(s) rotated out, 121 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

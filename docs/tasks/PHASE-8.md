@@ -1421,6 +1421,13 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       declare/pair/unpair helpers. The `.5.3`
       store-and-forward consumes `route` through
       the `regions_internal` seam.
+    - ⛔ Corrected 2026-09-29 (`PHASE-8.5.3.1`,
+      F3): the goal's region-scoped delivery and
+      visibility were never wired. `route` has no
+      caller outside this leaf's own suite, and no
+      node, thread or delivery carries a region;
+      what shipped is the declaration vocabulary
+      and a check. `.5.2.1` narrows the claim.
     - The registry surface — the tenant_admin-gated
       verbs: `GET /v1/admin/regions` (the declared
       + the pairs), `POST /v1/admin/regions` (the
@@ -1450,6 +1457,41 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       ladder's known shape applied to the region
       vocabulary.
 
+  - ID: `PHASE-8.5.2.1`
+    Status: `done` — `REASONBRAID-DOC-0210`
+    Goal: narrow every statement of regional
+      routing to what ships (declared regions,
+      directed pairs, and a check that refuses by
+      name and that no path consults yet), keeping
+      each correction beside the superseded text.
+      Class 3 under `REASONBRAID-DOC-0162`: the
+      book says Phase 8 *"has reached regional
+      routing"*, and nothing is routed by region
+      (`.5.3.1`, F3).
+    Acceptance:
+    - [x] **MEASURED** — `.5.3.1` F3: `git grep -n
+      "regions::route\|regions_internal::route"`
+      over product source → rc=1, no caller.
+    - [x] **FIX** — narrowed, each correction kept
+      beside the superseded text:
+      `docs/book/src/roadmap.md` (*"has reached
+      regional routing"* → regions and pairs
+      declared, a check nothing consults, the old
+      sentence quoted); `LIVE_STATUS.md`'s Phase 8
+      row; `docs/book/src/site-authority.md` now
+      says a pair changes no delivery; `.5.2`'s
+      record carries the dated correction.
+      `grep -rn -i "regional routing"` over the
+      book and live documents → only the quoted,
+      superseded sentence.
+    - [x] **NO REGRESSION** — no code; `make book`
+      and the doctrine gate run at this commit.
+    - promotion: declined (the lesson is already in
+      the retrievable layer as
+      `docs/knowledge/a-re-export-is-not-a-caller.md`;
+      this is its second instance, added there
+      rather than written as a duplicate)
+
   - ID: `PHASE-8.5.3`
     Status: `proposed`
     Goal: the store-and-forward — the
@@ -1459,6 +1501,46 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       measured legs (the disconnected site
       accumulates, the reconnect delivers).
     ADR: 035
+
+  - ID: `PHASE-8.5.3.1`
+    Status: `active`
+    Goal: the census before `.5.3` builds anything — ADR-035's
+      store-and-forward properties measured against what ships, and
+      what the slice therefore has to build. Engine work
+      (`REASONBRAID-DOC-0209`).
+    Found (2026-09-29):
+    - **F1 — the node-level substrate already meets ADR-035's three
+      properties.** Never discarded while the peer is away: the
+      retention prune deletes only acknowledged rows
+      (`prune_deletes_only_delivered_rows_older_than_the_window`); a
+      row leaves the deliverable set only as `expired` or `revoked`,
+      when its admitting authority lapses, and stays inspectable;
+      beyond `MAX_OFFLINE_BACKLOG` (64) a new dispatch is refused and
+      recorded, never dropped. Reconnect flushes in order:
+      `reconnect_replays_only_the_tail_after_the_reported_cursor`.
+      Never invents a completion:
+      `a_cursor_ack_does_not_receipt_a_row_the_tail_withheld`.
+    - **F2 — ADR-035's store-and-forward is between SITES, and there
+      is one.** Its terms are *"the peer site's delivery window"* and
+      *"the site pair"*: delivery between deployment instances. The
+      engine has no site-to-site transport (the outbox's `deliver`
+      writes a local deduplicated sink; federation pairs tenants on
+      one server), and a second site could not reach this one in a
+      claimed profile, which binds loopback (G6/G7 NOT MET).
+    - **F3 — regional routing routes nothing.** `regions::route` has
+      no caller outside its own suite: `git grep -n
+      "regions::route\|regions_internal::route"` over product source
+      → rc=1, none; its suite calls it 7 times; `node_channel.rs`,
+      `recruitment.rs` and `threads.rs` mention no region
+      (`target/p8_5_3/census.txt`). `.5.2`'s goal, *"the
+      region-scoped delivery + the region-scoped visibility"*, shipped
+      as declarations, pairs and a check that nothing consults. The
+      book's *"Phase 8 has reached regional routing"* says more than
+      the code does: class 3 under `REASONBRAID-DOC-0162`, routed to
+      `.5.2.1`.
+    Owns: these findings, and a decision on `.5.3`'s scope from them:
+      what store-and-forward means in a one-site engine, what waits for
+      a second site and on which trigger.
 
   - ID: `PHASE-8.5.4`
     Status: `proposed`

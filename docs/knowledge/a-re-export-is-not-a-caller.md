@@ -27,6 +27,14 @@ and all six were inside the file's own `#[cfg(test)]` module.
 item would be crate-private, unused, and `dead_code` would have said so on the
 first build.
 
+⭐ **A second instance, 2026-09-29** (`PHASE-8.5.3.1`, F3): `regions::route`, the
+regional-routing check a whole roadmap slice (`PHASE-8.5.2`) was recorded done on,
+reached the crate root through `pub mod regions_internal { pub use crate::regions::route; }`.
+Every caller was in `crates/reasonbraid-server/tests/regions.rs`, so the book said
+*"Phase 8 has reached regional routing"* while no delivery consulted it. The seam
+was named for its FUTURE consumer (*"the `.5.3` store-and-forward consumes this"*),
+which is how an unwired control reads as a finished one.
+
 ## The rule
 
 > To ask whether a control runs, count **call sites in non-test code, excluding

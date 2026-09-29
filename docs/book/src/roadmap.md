@@ -176,8 +176,12 @@ recorded in `docs/tasks/PHASE-4.md` (`done`).
 
 Phases 5–7 have historical exit records: G5 withdrew the quality-lift claim;
 G3 completed machinery while binding use remained gated; G6/G7 did not qualify
-Internet exposure. Phase 8 has reached regional routing; store-and-forward,
-export/import and G8 remain incomplete. Phase 9 has not started. `PHASE-8.5.3`
+Internet exposure. Phase 8 declares regions and the pairs between them, and has
+a routing check that refuses an undeclared or unpaired region by name; no delivery
+or visibility path consults that check yet, so nothing is routed by region.
+Store-and-forward, export/import and G8 remain incomplete. (Until 2026-09-29 this
+page said Phase 8 *"has reached regional routing"*, which claimed more than the
+code does.) Phase 9 has not started. `PHASE-8.5.3`
 resumes after its corrective prerequisites.
 
 This page describes the frozen plan and the phase-level position. It does not

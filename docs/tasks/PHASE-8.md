@@ -1841,7 +1841,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       `rb-site tenant verify`.
 
   - ID: `PHASE-8.5.4.3`
-    Status: `active` — split into `.5.4.3.1` (row selection) and `.5.4.3.2` (the bundle)
+    Status: `done` — its children `.5.4.3.1` (REPAIR-0592) and `.5.4.3.2` (REPAIR-0593, DOC-0215): one tenant exported as a sealed bundle, verified offline
     Goal: the export — the rows the ledger carries, selected per table
       (tenant column, the census's chain, or the content carried rows
       reach), the canonical bundle, its digest and signature, the export
@@ -1906,7 +1906,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: declined (the lesson that a test must assert the property, not a sorted projection of it, is in the leaf and the strengthened test)
 
   - ID: `PHASE-8.5.4.3.2`
-    Status: `active` — built and green, REPAIR-0593; the mutation follow-ups are pending
+    Status: `done` — `REASONBRAID-REPAIR-0593`, its falsification completed by `REASONBRAID-DOC-0215`
     Goal: the bundle — canonical JSON, the `sha256:` digest, the Ed25519
       export identity and signature, `rb-site tenant export` and `verify`,
       audited as the `tenant_export` site act.
@@ -1953,9 +1953,15 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       because an existence check ran first (now removed: every reload
       takes the guard, and the check-then-create race is gone), and
       `VerifyError`'s `Display`, whose text nothing asserted (now
-      asserted). ⏳ Pending: those four re-run against the fix, and four
-      hand mutants on the live parts (the unknown-tenant refusal, the
-      no-overwrite write, the digest refusal's code, the audit row).
+      asserted). The follow-up, recorded by DOC-0215
+      (`target/p8_5_4_3_2/follow_up.log`, every file restored by
+      `shasum -a 256 -c` → OK), each rc=101: R1 the `AlreadyExists` guard
+      forced false, R2 its `==` inverted, R3 the signature refusal's text
+      emptied (the three that were MISSED, now caught), and on the live
+      parts H1 the unknown-tenant refusal removed, H2 the bundle file
+      truncated instead of refused, H3 a digest failure named a signature
+      failure, H4 the export's audit record stripped of its tenant and
+      digest.
     - [x] **NO REGRESSION** — strict `cargo clippy -p reasonbraid-server
       --all-targets --locked -- -D warnings` rc=0 (one
       `manual_is_multiple_of` fixed); both live suites above rerun green
@@ -1985,7 +1991,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.5.4` | `proposed` | ⭐ CURRENT WORK: `.5.3` closed (DOC-0213; region-routed node delivery, REPAIR-0586–0588; site-to-site deferred as `.5.3.3`). Next the export/import census: the corrective exit bar is met (`REASONBRAID-DOC-0208`; its prerequisite `SIGNOFF-REPAIR.3.3` closed by DOC-0203), and the director put the engine first (`REASONBRAID-DOC-0209`). `.5.2`'s regional routing ships; the store-and-forward executes next, then `.5.4`, then `.6` |
+| 1 | `PHASE-8.5.4` | `proposed` | ⭐ CURRENT WORK: the export is built (`.5.4.3`: row selection REPAIR-0592, sealed bundle and `rb-site tenant export`/`verify` REPAIR-0593). Next `.5.4.4`, the import ladder (the exporter allowlist, the schema and dependency rungs, one transaction in foreign-key order, `quota_events`' sequence advanced), then `.5.4.5` the runbook and the round trip. |
 
 ## Changelog
 

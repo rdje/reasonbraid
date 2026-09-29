@@ -97,10 +97,22 @@ impl From<sqlx::Error> for RouteError {
 /// site's configuration — `SIGNOFF-REPAIR.11.10`. The refusal branches, their
 /// variants and their wording are unchanged.
 pub async fn route(pool: &PgPool, from: &str, to: &str) -> Result<(), RouteError> {
+    let mut connection = pool.acquire().await?;
+    route_in_tx(&mut *connection, from, to).await
+}
+
+/// [`route`] inside the caller's transaction (`PHASE-8.5.3.2.1`): the dispatch
+/// asks it in the same transaction that would queue the work, so the verdict and
+/// the enqueue read one view of the declarations and pairs.
+pub(crate) async fn route_in_tx<'e, E>(mut tx: E, from: &str, to: &str) -> Result<(), RouteError>
+where
+    E: std::ops::DerefMut,
+    for<'c> &'c mut <E as std::ops::Deref>::Target: sqlx::Executor<'c, Database = sqlx::Postgres>,
+{
     let declared: Option<bool> =
         sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM site_regions WHERE region_id = $1)")
             .bind(from)
-            .fetch_one(pool)
+            .fetch_one(&mut *tx)
             .await?;
     if !declared.unwrap_or(false) {
         return Err(RouteError::Refused(RegionRefusal::UndeclaredRegion {
@@ -110,7 +122,7 @@ pub async fn route(pool: &PgPool, from: &str, to: &str) -> Result<(), RouteError
     let declared: Option<bool> =
         sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM site_regions WHERE region_id = $1)")
             .bind(to)
-            .fetch_one(pool)
+            .fetch_one(&mut *tx)
             .await?;
     if !declared.unwrap_or(false) {
         return Err(RouteError::Refused(RegionRefusal::UndeclaredRegion {
@@ -123,7 +135,7 @@ pub async fn route(pool: &PgPool, from: &str, to: &str) -> Result<(), RouteError
         )
         .bind(from)
         .bind(to)
-        .fetch_one(pool)
+        .fetch_one(&mut *tx)
         .await?;
         if !paired.unwrap_or(false) {
             return Err(RouteError::Refused(RegionRefusal::CrossRegionRefused {
@@ -133,4 +145,31 @@ pub async fn route(pool: &PgPool, from: &str, to: &str) -> Result<(), RouteError
         }
     }
     Ok(())
+}
+
+/// The region a node's work is delivered to, and the site's home region it is
+/// routed from (`PHASE-8.5.3.2.1`, `REASONBRAID-DOC-0212`). A node's region is its
+/// HOST's, as the site operator placed it; a host never placed, or a node with no
+/// host row, is in the home region. `None` for the home means the site declares
+/// none, and the caller refuses rather than guess.
+pub(crate) async fn node_route_in_tx<'e, E>(
+    mut tx: E,
+    node_id: &str,
+) -> Result<(Option<String>, Option<String>), sqlx::Error>
+where
+    E: std::ops::DerefMut,
+    for<'c> &'c mut <E as std::ops::Deref>::Target: sqlx::Executor<'c, Database = sqlx::Postgres>,
+{
+    let home: Option<String> = sqlx::query_scalar("SELECT region_id FROM site_regions WHERE home")
+        .fetch_optional(&mut *tx)
+        .await?;
+    let placed: Option<Option<String>> = sqlx::query_scalar(
+        "SELECT h.region_id FROM nodes n JOIN hosts h ON h.host_id = n.host_id \
+         WHERE n.node_id = $1",
+    )
+    .bind(node_id)
+    .fetch_optional(&mut *tx)
+    .await?;
+    let region = placed.flatten().or_else(|| home.clone());
+    Ok((home, region))
 }

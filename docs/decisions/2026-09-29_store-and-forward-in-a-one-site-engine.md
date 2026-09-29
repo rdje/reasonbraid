@@ -50,6 +50,11 @@ by region:
    accumulation and replay for a paired-region node, and the refusal for an
    unpaired one.
 
+⛔ **Refined when built** (`PHASE-8.5.3.2.1`, REPAIR-0586): item 3's refusal is a typed
+domain refusal, `region_route_refused` (409), like `classification_unqualified`; it is
+NOT written to `storm_refusals`, which holds 429 rate refusals only. The operator sees
+the route's state per node in the node presence view (`PHASE-8.5.3.2.3`).
+
 ## Rejected
 
 - **Building a site-to-site transport now.** It would be a new server-to-server

@@ -48,8 +48,6 @@ async fn pool() -> Option<PgPool> {
             "site_audit",
             "site_grants",
             "site_boundaries",
-            "region_pairs",
-            "site_regions",
             "adapter_allowlist",
             "policy_reviews",
             "policy_outcomes",
@@ -95,6 +93,9 @@ async fn pool() -> Option<PgPool> {
             "node_proof_nonces",
             "nodes",
             "hosts",
+            // After `hosts`: a host names its region (`PHASE-8.5.3.2.1`).
+            "region_pairs",
+            "site_regions",
             "recruitment_panels",
             "recruitment_responses",
             "recruitment_offers",
@@ -124,7 +125,9 @@ async fn pool() -> Option<PgPool> {
     )
     .await
     .expect("purge checked fixture plan");
-    sqlx::query("INSERT INTO site_regions (region_id) VALUES ('dev-local')")
+    // Re-seeded as the site's HOME region, as migration 0118 marks it: dispatch
+    // routes from home, and a site without one refuses every dispatch.
+    sqlx::query("INSERT INTO site_regions (region_id, home) VALUES ('dev-local', true)")
         .execute(&pool)
         .await
         .expect("re-seed the dev region");

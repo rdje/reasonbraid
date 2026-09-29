@@ -450,6 +450,110 @@ async fn an_offline_nodes_backlog_is_capped_and_the_refusal_is_recorded() {
     assert_eq!(rows, cap, "the accepted invitation's work row landed");
 }
 
+/// `PHASE-8.5.3.2.1` (`REASONBRAID-DOC-0212`) — region-routed node delivery.
+/// A node runs on a host, and the host sits in a region the site declared. Work
+/// is handed to the node only when the route from the site's HOME region to
+/// that region is open: the same region, or a declared pair. A node whose host
+/// sits in an unpaired region is refused its work by name, the accept rolls
+/// back and nothing is queued; once the pair lands, the same accept queues the
+/// work while the node is away, which is the store-and-forward the inbox gives.
+#[tokio::test]
+async fn a_node_in_an_unpaired_region_is_refused_its_work_and_nothing_is_queued() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let (tenant, human, role, thread) = bootstrap(&client, &base, "far-region").await;
+
+    // A declared region with no pair from home, and the node's host placed in it.
+    let region = format!("far-{thread}");
+    let host = format!("hst_{thread}");
+    sqlx::query("INSERT INTO site_regions (region_id) VALUES ($1)")
+        .bind(&region)
+        .execute(&pool)
+        .await
+        .expect("declare the far region");
+    sqlx::query(
+        "INSERT INTO hosts (host_id, tenant_id, name, region_id) VALUES ($1, $2, 'far-host', $3)",
+    )
+    .bind(&host)
+    .bind(&tenant)
+    .bind(&region)
+    .execute(&pool)
+    .await
+    .expect("seed the far host");
+    sqlx::query("INSERT INTO nodes (node_id, host_id, tenant_id) VALUES ($1, $2, $3)")
+        .bind(&role)
+        .bind(&host)
+        .bind(&tenant)
+        .execute(&pool)
+        .await
+        .expect("seed the node on it");
+
+    let (status, invited) = invite(
+        &client,
+        &base,
+        &InviteSpec {
+            thread: &thread,
+            human: &human,
+            tenant: &tenant,
+            role: &role,
+            key: "key-far-invite",
+            ttl: None,
+        },
+    )
+    .await;
+    assert_eq!(status, 200, "the invitation records: {invited}");
+
+    // The accept would hand the node its work, and the route is closed.
+    let (status, refused) = accept(&client, &base, &thread, &role, &tenant, "key-far-accept").await;
+    assert_eq!(status, 409, "{refused}");
+    assert_eq!(refused["code"], json!("region_route_refused"), "{refused}");
+    let message = refused["message"].as_str().unwrap();
+    assert!(
+        message.contains(&region) && message.contains("dev-local"),
+        "{refused}"
+    );
+    let state = thread_state(&client, &base, &thread, &tenant, &human).await;
+    assert_eq!(
+        state["state"]["participants"][&role],
+        json!("invited"),
+        "the accept rolled back: {state}"
+    );
+    let rows: i64 = sqlx::query_scalar("SELECT count(*) FROM node_inbox WHERE node_id = $1")
+        .bind(&role)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(rows, 0, "nothing is queued for a node the route refuses");
+
+    // The site pairs its home region to the far one: the same accept now queues
+    // the work, and it waits in the inbox of a node that never connected.
+    sqlx::query(
+        "INSERT INTO region_pairs (from_region, to_region) \
+         SELECT region_id, $1 FROM site_regions WHERE home",
+    )
+    .bind(&region)
+    .execute(&pool)
+    .await
+    .expect("pair home to the far region");
+    let (status, accepted) =
+        accept(&client, &base, &thread, &role, &tenant, "key-far-accept-2").await;
+    assert_eq!(status, 200, "the open route delivers: {accepted}");
+    let queued: Vec<String> =
+        sqlx::query_scalar("SELECT delivery_state FROM node_inbox_state WHERE node_id = $1")
+            .bind(&role)
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    assert_eq!(
+        queued,
+        vec!["queued".to_string()],
+        "the work waits for the node"
+    );
+}
+
 /// THE `.1.3.1` lifecycle: invite → PENDING (the role may NOT act); accept →
 /// `accepted` + the event; the admin removal revokes. Typed refusals along the
 /// way.

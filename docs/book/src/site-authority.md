@@ -45,10 +45,13 @@ and the development HTTP principal header remains a development assumption.
 | `evaluation_record` | Set the evaluation standard: register a corpus, record a run, create a trial, record its results, record a calibration, record a gate. |
 | `gate_evaluate` | Measure against that standard: run a gate. Separate from `evaluation_record` because a party that measures must not be able to move the standard. |
 
-Regions and pairs are records today: declaring a region or pairing two does not
-change where any work is delivered, because no delivery or visibility path consults
-them yet. The routing check behind them refuses an undeclared or unpaired region by
-name and is exercised only by its own test suite.
+Regions and pairs decide where work may be delivered. The site has one home
+region (`dev-local` in the development profile), and a node's region is its host's.
+Work goes to a node only when its host sits in the home region or in a region paired
+from home; otherwise the dispatch is refused as `region_route_refused` and nothing is
+queued. A host cannot yet be placed through this API, so until that site act lands
+every host is in the home region and pairs change no delivery. Which threads or
+evidence a reader may see does not depend on region.
 | `charter_register` | Register a [governance charter](governance-charter.md) version for a tenant. |
 | `resolver_register` | Register a new resolver in the site-wide resolver registry that every tenant's acquisition ranks. |
 

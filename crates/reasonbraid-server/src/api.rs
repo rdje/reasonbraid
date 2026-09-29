@@ -180,6 +180,17 @@ impl ControlApiError {
     /// The thread's classification lacks a qualified evaluator (`.1.4.3`,
     /// the evaluator-access control) — the delivery refuses until the
     /// deployment registers a qualified profile.
+    /// `PHASE-8.5.3.2.1`: the node the work would go to sits in a region the
+    /// site's home region has no route to. Nothing is queued; the command rolls
+    /// back, and it succeeds once the site pairs the regions or moves the host.
+    pub fn region_route_refused(message: impl Into<String>) -> Self {
+        Self {
+            status: StatusCode::CONFLICT,
+            code: "region_route_refused",
+            message: message.into(),
+        }
+    }
+
     pub fn classification_unqualified(message: impl Into<String>) -> Self {
         Self {
             status: StatusCode::CONFLICT,
@@ -9376,6 +9387,29 @@ where
         ))
         .into());
     };
+    // Region-routed delivery (`PHASE-8.5.3.2.1`, `REASONBRAID-DOC-0212`), asked
+    // before anything is counted or reserved: work goes to a node only when the
+    // route from the site's home region to the node's host region is open. A
+    // refusal names the route, the command rolls back, and nothing is queued, so
+    // no work waits in an inbox the site may not deliver to.
+    let (home, region) = crate::regions::node_route_in_tx(&mut *tx, &node).await?;
+    let (Some(home), Some(region)) = (home, region) else {
+        return Err(ControlApiError::region_route_refused(format!(
+            "the site declares no home region, so no route to node `{node}` can be decided"
+        ))
+        .into());
+    };
+    match crate::regions::route_in_tx(&mut *tx, &home, &region).await {
+        Ok(()) => {}
+        Err(crate::regions::RouteError::Refused(refusal)) => {
+            return Err(ControlApiError::region_route_refused(format!(
+                "node `{node}` sits in region `{region}`, and the route from the \
+                 site's home region `{home}` is closed: {refusal}"
+            ))
+            .into());
+        }
+        Err(crate::regions::RouteError::Storage(error)) => return Err(error.into()),
+    }
     // §10.7's maximum offline backlog (`SIGNOFF-REPAIR.11.4.7.2.1.5.3.3`),
     // asked FIRST so a refused dispatch reserves no budget: a node already
     // holding the cap's worth of undelivered work is handed nothing more, and

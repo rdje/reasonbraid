@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-09-29 — Work now goes to a worker machine only over an allowed region route (`PHASE-8.5.3.2.1`)
+
+`REASONBRAID-REPAIR-0586`.
+
+- 🔴 **Before:** regions and the approved pairs between them could be recorded, but work went to any worker machine regardless of where it sat.
+- ✅ **Now:** the site has a home region, and work is handed to a worker only if its machine sits in the home region or in a region approved from home; otherwise the request is refused by name and nothing waits in a queue. Placing a machine in another region is the next step.
+
 ## 2026-09-29 — The book no longer says regional routing works (`PHASE-8.5.2.1`)
 
 `REASONBRAID-DOC-0210`.

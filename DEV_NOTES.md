@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-29 — Dispatch consults the region route (`PHASE-8.5.3.2.1`)
+
+`REASONBRAID-REPAIR-0586`.
+
+- Migration 0118: `site_regions.home` (partial unique), `hosts.region_id` (NULL = home). `route_in_tx` + `node_route_in_tx`; `dispatch_work_in_tx` refuses `region_route_refused` (409) before the backlog/reservation. RED 200→409; 3/3 mutants; regions purge plan reordered after `hosts`.
+
 ## 2026-09-29 — `regions::route` has no product caller (`PHASE-8.5.2.1`, `.5.3.1`)
 
 - F3 of the store-and-forward census: `route` is called only by `tests/regions.rs`; `.5.2`'s region-scoped delivery/visibility never wired. Book/live status narrowed (class 3). F1: node substrate meets ADR-035's properties (cited tests); F2: no site-to-site transport, one site.

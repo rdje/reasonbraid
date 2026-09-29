@@ -1551,13 +1551,75 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       second site exists (G6/G7). Built by `.5.3.2`.
 
   - ID: `PHASE-8.5.3.2`
-    Status: `proposed`
+    Status: `active` — split into `.5.3.2.1`–`.5.3.2.3`
     Goal: the region-routed node delivery DOC-0212 decides — a home
       region, a host's region set by a site act, the route consulted by
       `dispatch_work_in_tx`, a recorded typed refusal, and the measured
       legs: an unpaired-region node is refused and nothing is queued; a
       paired-region node accumulates work while away and receives it in
       order on reconnect. RED first through the live suites.
+
+  - ID: `PHASE-8.5.3.2.1`
+    Status: `done` — `REASONBRAID-REPAIR-0586`
+    Goal: the schema and the routing. `site_regions.home` (exactly one;
+      `dev-local` in the development profile) and `hosts.region_id`
+      (NULL is the home region); `dispatch_work_in_tx` resolves the
+      node's host region and asks `regions::route(home, region)` before
+      the backlog count, the budget reservation and the enqueue; a
+      refusal is the typed `region_route_refused` (409), the command
+      rolls back, nothing is queued. The measured legs: an
+      unpaired-region node's accept is refused and queues nothing; after
+      the pair lands, the same accept queues the work while the node is
+      away. RED first (`crates/reasonbraid-server/tests/invitations.rs`).
+      Refines DOC-0212: the refusal is typed and named, not a storm
+      record (`storm_refusals` holds 429 rate refusals only); the
+      operator sees the route's state per node in `.5.3.2.3`.
+    Acceptance:
+    - [x] **REPRODUCED** — `accept` for a role whose node's host sits
+      in a declared, unpaired region, on the unchanged dispatch:
+      `RB_DEMO=0 bash scripts/run_pg_tests.sh invitations` → rc=101,
+      `left: 200, right: 409` (`target/p8_5_3/red.log`): the work
+      crossed a closed route.
+    - [x] **FIX** — migration `0118_a_host_sits_in_a_region.sql`
+      (`site_regions.home`, one at most, `dev-local` marked;
+      `hosts.region_id`, NULL is home); `regions::route_in_tx` (the
+      route inside the caller's transaction; `route` wraps it) and
+      `node_route_in_tx` (home, and the node's host region or home);
+      `dispatch_work_in_tx` asks the route before the backlog count and
+      the reservation, and refuses with `region_route_refused` (409),
+      naming the node, both regions and the refusal. The new test:
+      refused, rolled back, 0 rows queued; after the pair, the same
+      accept → 200 and one `queued` row for a node that never
+      connected. `test result: ok. 9 passed; 0 failed` (invitations).
+      The `regions` suite's purge plan now deletes `site_regions` after
+      `hosts` and re-seeds `dev-local` as home: its checked cleanup
+      refused the new foreign key (`DependencyOrder`) on the first run.
+    - [x] **FALSIFIED** — 3 hand mutants through the live suite,
+      restored by `shasum -a 256 -c` → OK (`target/p8_5_3/mutants.log`):
+      the route never consulted, the pair requirement dropped, the
+      host's placed region ignored → each rc=101, `left: 200`.
+    - [x] **NO REGRESSION** — `regions invitations node_work
+      node_channel` → 3, 9, 24, 52 passed, 0 failed, rc=0; strict
+      `cargo clippy -p reasonbraid-server --all-targets --locked -- -D
+      warnings` rc=0. ⏳ The dispatch is shared by every thread command,
+      so a broad run follows this commit and is recorded when it lands.
+    - [x] **LOCKSTEP** — `errors.md` gains `region_route_refused`;
+      `roadmap.md`, `site-authority.md` and `LIVE_STATUS.md` say work
+      is routed by region and that hosts cannot yet be placed outside
+      home; the decision record carries the refinement.
+    - promotion: declined (no new lesson: the checked cleanup refused the new foreign key as built, and the purge-order fix is recorded here)
+
+  - ID: `PHASE-8.5.3.2.2`
+    Status: `proposed`
+    Goal: the site act that places a host in a declared region
+      (`host_region_place`), audited like `region_declare`, with its
+      capability, route and book entry.
+
+  - ID: `PHASE-8.5.3.2.3`
+    Status: `proposed`
+    Goal: the operator's node presence shows each node's region and
+      whether the route from home is open; the book's deployment and
+      site-authority chapters describe region-routed delivery.
 
   - ID: `PHASE-8.5.4`
     Status: `proposed`

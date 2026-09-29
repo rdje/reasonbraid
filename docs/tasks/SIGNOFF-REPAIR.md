@@ -15018,11 +15018,18 @@ done
 
 #### SIGNOFF-REPAIR.12.3 — Twenty deferred leaves have no limit in the qualification chapter
 
-- Status: `active` — opened 2026-09-29 by `.12`'s own acceptance, read clause by clause once no blocking leaf but `.11.2.12` remained.
+- Status: `done` — `REASONBRAID-REPAIR-0584`; opened 2026-09-29 by `.12`'s own acceptance, read clause by clause once no blocking leaf but `.11.2.12` remained.
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3: the bar requires that *"the qualification chapter states its limit"* for every deferred leaf, and the chapter is where a reader looks for what is not true. A deferral it omits is a limit it does not state.
 - 🔴 **Measured** (`target/r12_census/deferred.txt`): of the **45** deferred leaves `python3 -B scripts/census_open_leaves.py --json` lists, every one names a trigger in its `⚖️ Bar` line, and **20** are not named in `docs/book/src/qualification-review.md` (owner ids with sibling ranges expanded, as `QUALIFICATION-CURRENCY` reads them): `.4.6.1`, `.4.6.1.3`, `.6.4`, `.7.3.1`, `.7.3.2`, `.7.3.4.1`, `.8.1.1.5.1`, `.11.4.7.2.1.5.2`, `.11.4.7.2.1.5.3.2.3.4`, `.11.4.7.2.1.5.3.2.4.1`, `.11.4.7.2.1.5.4.2`, `.11.4.7.2.1.5.4.4`, `.11.14.3.10.1`, `.7.4.11`, `.7.4.12`, `.11.58`, `.11.26`, `.18`, `.14`, `.13.1`. Four are stated on other book pages (`deployment.md`, `blockers.md`); sixteen nowhere.
 - **Cause.** `QUALIFICATION-CURRENCY` checks one direction: a row may not outlive its owners. Nothing checked the other: that a deferral reaches the chapter at all.
 - Owns: a section stating each missing limit and what reopens it, one row per leaf with the leaf as its owner (so the currency gate retires the row when the leaf closes), and the missing direction in `QUALIFICATION-CURRENCY`.
+
+- [x] **REPRODUCED** — `QUALIFICATION-CURRENCY` extended with the missing direction and run on the unchanged chapter: `python3 -B scripts/check_qualification_currency.py --check` → *"20 deferred leaf/leaves whose limit docs/book/src/qualification-review.md never states: .4.6.1, .4.6.1.3, …, .14, .13.1"*, **rc=1**, the same twenty as the census.
+- [x] **FIX** — `docs/book/src/qualification-review.md` gains *Deferred, and what reopens each*: one row per leaf, stating what is not true today and the trigger, the leaf in the last cell; `.11.58`'s row left again when that leaf closed at REPAIR-0583, which is the currency gate doing its job. Writing it re-measured two limits rather than copying them: `.4.6.1`'s title says five operator surfaces are missing and four of its children have since served theirs (`.4.6.1.1`, `.4.6.1.2`, `.4.6.1.4`, `.4.6.1.5`), so the row names the one left, audit-checkpoint age. The check then found a second defect in itself: four rows were refused as naming *no such leaf*, because `leaf_statuses` read `- Status:` lines only and those leaves record `- Opened: pending`, the Status-only reading `.12.2` removed from the open-leaf census. It now reads state through `census_open_leaves.leaves`, one definition. After: *"QUALIFICATION-CURRENCY: OK"*, rc=0; `census_open_leaves --check` rc=0.
+- [x] **FALSIFIED** — 2 hand mutants, restored by `shasum -a 256 -c` → OK (`target/r12_census/mutants.log`): **M1** an unstated deferral never reported → rc=1, *"unstated deferrals: got [], want ['.7.2']"*; **M2** Status-only state reading → rc=1, the Opened-form leaf `.5.4` missing from the statuses.
+- [x] **NO REGRESSION** — `python3 -W error -B scripts/check_qualification_currency.py --self-test` → *"self-test: ok (0 failure(s))"*; the chapter's other rows are unchanged, and the gate still refuses a row whose owners are all done (its existing arms).
+- [x] **LOCKSTEP** — the chapter is the book; `DOCTRINE_ENFORCEMENT.md`'s `QUALIFICATION-CURRENCY` row gains the new direction.
+
 
 #### SIGNOFF-REPAIR.12.2 — The open-leaf count has no instrument, and two state forms hid 16 leaves
 

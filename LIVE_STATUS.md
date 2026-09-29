@@ -31,6 +31,13 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | In Progress | It ends at a bug bar, not at exhaustion (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. |
 
+## 2026-09-29 — The qualification chapter now states every deferred limit (`SIGNOFF-REPAIR.12.3`)
+
+`REASONBRAID-REPAIR-0585`.
+
+- 🔴 **Before:** twenty known limits that were deliberately put off, such as certificates that nothing requires yet, or a browser workspace that is never cleaned up, were missing from the chapter readers use to learn what is not yet true.
+- ✅ **Now:** each one is stated with the event that reopens it, and a check refuses any future deferral that the chapter does not mention.
+
 ## 2026-09-29 — A request cut off at the wrong moment can no longer make the server lose a later save (`SIGNOFF-REPAIR.11.2.12`)
 
 `REASONBRAID-REPAIR-0584`.

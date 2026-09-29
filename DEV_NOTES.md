@@ -1,5 +1,12 @@
 # DEV_NOTES.md
 
+## 2026-09-29 — QUALIFICATION-CURRENCY checks the other direction: every deferred leaf is named (`SIGNOFF-REPAIR.12.3`)
+
+`REASONBRAID-REPAIR-0585`.
+
+- 🔴 20 of 45 deferred leaves were absent from the chapter; the check also read `- Status:` only, refusing rows owned by `- Opened:` leaves.
+- ✅ New *Deferred, and what reopens each* section; `unstated()` gate; state via `census_open_leaves.leaves`. 2/2 mutants.
+
 ## 2026-09-29 — `db::begin`: a cancelled BEGIN no longer pools a connection inside a transaction (`SIGNOFF-REPAIR.11.2.12`)
 
 `REASONBRAID-REPAIR-0584`.

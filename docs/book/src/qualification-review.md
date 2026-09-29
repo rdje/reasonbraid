@@ -266,6 +266,33 @@ group at fifteen records and sixty-nine clauses:
 provider outcome does leave the worker as an error, but the type documents that
 as deliberate and what a caller does next was not measured here.
 
+## Deferred, and what reopens each
+
+The corrective work ends at a bug bar, so a limit outside the blocking classes is
+deferred rather than fixed: it keeps an owner, a condition that reopens it, and a
+statement here of what is not true meanwhile. The rows above state some of them.
+These are the rest. A row leaves this table when its leaf closes.
+
+| What is not true today | What reopens it | Leaf |
+| --- | --- | --- |
+| Of the nine operator surfaces §18.5 lists, one is not served: the audit chain's checkpoint age, because no audit checkpoint is produced to measure. The other four the census found missing are served now | the first non-loopback deployment, or the G7 operations gate (ADR-022) | `.4.6.1`, `.4.6.1.3` |
+| Semantic introspection and autonomous diagnostic workflows are not assessed. This is a proposal, not a defect | the roadmap plans introspection | `.6.4` |
+| The browser pack's worker is killed by the server-side spawner at its render deadline, which can interrupt the worker's own shutdown | the browser, credential or resource pack (`RB_ENABLE_R5R3RX`) is turned on in a claimed profile, or a gated pack becomes a default | `.7.3.1` |
+| Retained browser storage has no aggregate quota, and a detached browser descendant is not contained by anything stronger than its process group | as above | `.7.3.2` |
+| A browser invocation that failed or was not confirmed keeps its workspace, with no rule that ever retires it | as above | `.7.3.4.1` |
+| In the credential broker, naming a binding is enough to select it: a tenant that types another tenant's binding name reaches that credential, and no authorization precedes the selection. No operator-granted binding exists yet | as above; the broker is part of the gated credential pack | `.11.14.3.10.1` |
+| Declaring a decision rule on a thread stays optional, so a thread without one closes on the closer's word | no boundary in the deployment names a charter that does not exist (the orphan-charter query returns 0) | `.8.1.1.5.1` |
+| The certificate authority issues node certificates, and no listener requires one: the server accepts plain loopback connections | the first non-loopback bind, or G6/G7 | `.11.4.7.2.1.5.2` |
+| Node enrolment's development grant is neither signed nor recorded as an admitted administrative effect; enrolment is the development profile's unadmitted bootstrap | that bootstrap's replacement at the first non-loopback deployment, with mTLS | `.11.4.7.2.1.5.4.4` |
+| A bound on an autonomous thread's side effects has no enforcement point: resolving a resource and submitting a snapshot carry no thread id | the first verb that attributes a side effect to a thread | `.11.4.7.2.1.5.3.2.3.4` |
+| The adapter does not record its configured billing route, or which telemetry is actually observable (§14.5) | the adapter contract's next `SDK_VERSION` bump | `.11.4.7.2.1.5.3.2.4.1` |
+| A grant cannot narrow policy domains: no request, target or evaluator names a domain, so a boundary's permitted domains are compared to nothing | the first request, target or evaluator that names a domain | `.11.4.7.2.1.5.4.2` |
+| A derivation's kind is not validated; any string is stored | anything branches on the kind, or the book documents a kind set | `.7.4.11` |
+| A stored object and its snapshot are written by two statements, so a failure between them can leave an object no snapshot refers to | anything accounts for or collects snapshot objects, such as a storage quota or a sweep | `.7.4.12` |
+| A pre-push gate failed once in fifteen runs and its evidence was lost; its instrument has seen no failure since, in 299 runs | the next occurrence, which the instrument captures unattended | `.11.26` |
+| On Azure, the egress guard would let the fetcher reach the platform's host endpoint (`168.63.129.16`). Off Azure that address has nothing behind it | a cloud provider is chosen for the owner-only profile, or ReasonBraid runs on Azure | `.18` |
+| Internet exposure is not claimed. The exposure-profile candidate is built and frozen and has never been deployed, and G6's three external lines (an independently reviewed threat model, a penetration test, the prompt-injection action-boundary suite) cannot be produced by this project | the director's decision to open, then external judgement, never self-certified | `.14`, `.13.1` |
+
 ## Can this project still state its own release-gate position?
 
 Five gate records exist — for G1–G2, G3, G4, G5 and G6–G7 — and between them they

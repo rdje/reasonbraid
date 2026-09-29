@@ -48,20 +48,21 @@ RANGE = re.compile(r"`(\.\d+(?:\.\d+)*)`\s*[–-]\s*`(\.\d+(?:\.\d+)*)`")
 
 
 def leaf_statuses(tree: str) -> dict[str, str]:
-    """Every leaf id to its FIRST Status value (TASK-STATUS guarantees one)."""
+    """Every leaf id to its state, read by `census_open_leaves`, the instrument
+    the exit bar is counted by (SIGNOFF-REPAIR.12.3).
+
+    ⛔ It read only `- Status:` lines until then, the Status-only count `.12.2`
+    found hiding sixteen leaves, so a row owned by a leaf that records its state
+    as `- Opened: pending` was refused as naming no such leaf. A leaf whose
+    state is unreadable maps to "unknown": it exists, and it is not done."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import census_open_leaves  # noqa: E402
+
     statuses: dict[str, str] = {}
-    current: str | None = None
-    for line in tree.splitlines():
-        heading = HEADING.match(line)
-        if heading:
-            current = heading.group(1)
-            continue
-        if ANY_HEADING.match(line):
-            current = None
-            continue
-        status = STATUS.match(line)
-        if current and status and current not in statuses:
-            statuses[current] = status.group(1)
+    for leaf in census_open_leaves.leaves(tree):
+        rel = "." + leaf["id"].split(".", 1)[1]
+        if leaf["id"].startswith("SIGNOFF-REPAIR.") and rel not in statuses:
+            statuses[rel] = leaf["state"] or "unknown"
     return statuses
 
 
@@ -122,9 +123,40 @@ def judge(page: str, statuses: dict[str, str]) -> list[tuple[int, str, str]]:
     return breaches
 
 
+def unstated(page: str, tree: str) -> list[str]:
+    """The open DEFERRED leaves the page never names (SIGNOFF-REPAIR.12.3).
+
+    The corrective bar requires that the qualification chapter state the limit of
+    every deferred leaf, and `judge` checks only the other direction, that a row
+    does not outlive its owners: twenty deferrals had never reached the chapter.
+    Deferred is read by `census_open_leaves`, the instrument the bar is counted
+    by; a leaf counts as named when its relative id appears anywhere in the page,
+    sibling ranges expanded."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import census_open_leaves  # noqa: E402  (the bar's own instrument)
+
+    deferred = census_open_leaves.census(tree)["by_kind"].get("deferred", [])
+    named: set[str] = set()
+    for line in page.splitlines():
+        named.update(owners(line))
+    prefix = "SIGNOFF-REPAIR"
+    return [leaf[len(prefix):] for leaf in deferred if leaf[len(prefix):] not in named]
+
+
 def run(check: bool) -> int:
-    statuses = leaf_statuses(TREE.read_text(encoding="utf-8"))
-    breaches = judge(PAGE.read_text(encoding="utf-8"), statuses)
+    tree = TREE.read_text(encoding="utf-8")
+    page = PAGE.read_text(encoding="utf-8")
+    missing = unstated(page, tree)
+    if missing:
+        stream = sys.stderr if check else sys.stdout
+        print(f"QUALIFICATION-CURRENCY: {len(missing)} deferred leaf/leaves whose limit "
+              f"{PAGE.relative_to(ROOT)} never states: {', '.join(missing)}", file=stream)
+        print("  A deferral keeps an owner and a trigger, and the chapter must say what is "
+              "not true meanwhile. Add a row naming the leaf in its last cell.", file=stream)
+        if check:
+            return 1
+    statuses = leaf_statuses(tree)
+    breaches = judge(page, statuses)
     if not breaches:
         print("QUALIFICATION-CURRENCY: OK — no open limitation outlived its owners")
         return 0
@@ -154,6 +186,8 @@ def self_test() -> int:
         "- Opened by something.",
         "- Status: `done`.",
         "- Status: `pending` — a second line never wins.",
+        "#### SIGNOFF-REPAIR.5.4 — opened form",
+        "- Opened: `pending` by something else.",
     ])
     statuses = leaf_statuses(tree)
     failures: list[str] = []
@@ -163,7 +197,7 @@ def self_test() -> int:
             failures.append(f"{label}: got {got!r}, want {want!r}")
 
     expect("statuses", statuses, {".5": "active", ".5.1": "done", ".5.2": "done",
-                                  ".5.3": "pending", ".5.3.1": "done"})
+                                  ".5.3": "pending", ".5.3.1": "done", ".5.4": "pending"})
     expect("cells keep a backticked pipe", cells("| a `x|y` b | c |"), ["a `x|y` b", "c"])
     expect("range expands", owners("`.5.1`–`.5.3`"), [".5.1", ".5.2", ".5.3"])
     expect("list", owners("`.5.1`, `.5.3.1`"), [".5.1", ".5.3.1"])
@@ -178,9 +212,21 @@ def self_test() -> int:
         "| Area | incomplete | `.5.1`–`.5.3` |",                              # 8 range has a pending
         "| prose | no owner at all | - |",                                    # 9 not judged
         "| deep | a done grandchild alone | `.5.3.1` |",                      # 10 BREACH
+        "| opened form | its owner records Opened, not Status | `.5.4` |",   # 11 open, owner exists
     ])
     got = [(n, why.split(" ")[0]) for n, _, why in judge(page, statuses)]
     expect("verdicts", got, [(3, "every"), (6, "names"), (10, "every")])
+    bar = "- ⚖️ Bar (`REASONBRAID-DOC-0162`): **{}**, trigger: something readable."
+    deferred_tree = "\n".join([
+        "### SIGNOFF-REPAIR.7 — parent", "- Status: `active`", bar.format("structural"),
+        "#### SIGNOFF-REPAIR.7.1 — stated", "- Status: `pending`", bar.format("deferred"),
+        "#### SIGNOFF-REPAIR.7.2 — never stated", "- Status: `pending`", bar.format("deferred"),
+        "#### SIGNOFF-REPAIR.7.3 — in a range", "- Status: `pending`", bar.format("deferred"),
+        "#### SIGNOFF-REPAIR.7.4 — blocking, not deferred", "- Status: `pending`", bar.format("blocking"),
+        "#### SIGNOFF-REPAIR.7.5 — closed", "- Status: `done`", bar.format("deferred"),
+    ])
+    deferred_page = "| a | limit | `.7.1` |\n| b | a range covers `.7.3` | `.7.3`–`.7.4` |"
+    expect("unstated deferrals", unstated(deferred_page, deferred_tree), [".7.2"])
     for failure in failures:
         print(f"  FAIL {failure}")
     print(f"self-test: {'FAILED' if failures else 'ok'} ({len(failures)} failure(s))")

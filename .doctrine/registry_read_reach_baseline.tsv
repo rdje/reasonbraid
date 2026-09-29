@@ -56,6 +56,20 @@
 # `get_for_tenant!` keeps its mark for the same reason: its predicate is the
 # fragment, and its new horizon subquery lives in `SNAPSHOT_COLUMNS`, outside
 # the function the scan reads.
+#
+# ⭐ RE-ADJUDICATED at `PHASE-8.5.4.3.1` (2026-09-29): two readers ENTERED on
+# evidence_snapshots, both unattributed (`None`): the tenant export's predicates in
+# `tenant_export::shared`, module constants outside any function. They read only
+# the snapshots ONE tenant cites or assesses, bound through its own rows
+# (`evidence_citations.tenant_id = $1`, `claim_assessments.authored_by_tenant = $1`),
+# the `CITED_BY_TENANT` shape `get_for_tenant` uses, to carry that tenant's evidence
+# out of the site (DOC-0214). Not a defect.
+# ⚠️ And a blind spot, stated: `tenant_export::collect` reads EVERY carried table,
+# the shared ones included (derivations, snapshot_objects, resource_references,
+# policy_versions, agent_profiles, profile_versions, quota_events, the recruitment
+# tables), through one `format!`-built statement this lexical scan cannot see. Each
+# read is bound to the tenant by its predicate in `tenant_export::CARRIED`, and the
+# live control `tests/tenant_export.rs` asserts no other tenant's id travels.
 agent_profiles	agent_profiles→agent_roles	list_node_presence,create_thread_auto!,respondent_candidate!,inspect_call,replay!,presence,write_profile_in_tx!,current_profile!,lock_existing_profile_anchor_in_tx!,current_profile_in_tx!,offer_to_subscribers
 deployment_assignments	-	record_drift!,record_receipt,list_receipts,list_assignments
 deployment_targets	-	list_deployment_targets!,assign!,record_receipt
@@ -67,7 +81,7 @@ evaluation_gates	-	evaluate_gate!,list_gates!,record_recommendation!
 evaluation_runs	-	list_runs!,record_calibration!
 evaluation_trial_results	-	list_trial_results!
 evaluation_trials	-	record_trial_results!,list_trials!,record_recommendation!
-evidence_snapshots	-	submit!,submit,submit!,external_identity!,get_for_tenant!,stale_for_tenant
+evidence_snapshots	-	submit!,submit,submit!,external_identity!,get_for_tenant!,stale_for_tenant,None,None
 node_ambiguous_attempts	node_ambiguous_attempts→nodes	list_ambiguous_attempts,adjudicate_ambiguous_attempt_in_one_transaction,operator_verdict!
 node_certificates	node_certificates→nodes	revoke_node_in_one_transaction!,replay,verify_cert_proof!,verify_rotate_proof_in_tx!,renew_lease!,classify_renewal_refusal!,enroll
 node_events	-	apply_node_result_in_tx,event_id_for_operation!,result_receipt_for_attempt!

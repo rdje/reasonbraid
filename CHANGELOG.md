@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-09-29 — The engine can gather one organisation's data for export (`PHASE-8.5.4.3.1`)
+
+`REASONBRAID-REPAIR-0592`.
+
+- ✅ **Now:** the engine can collect exactly one organisation's records, the evidence it cites with the original bytes, and nothing of any other organisation or of the site's own machines, in a fixed order so the same data always exports the same. Packaging, signing and importing come next.
+
 ## 2026-09-29 — Delivery to worker machines that come and go is complete within one site (`PHASE-8.5.3`)
 
 `REASONBRAID-DOC-0213`.

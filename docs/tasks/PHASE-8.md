@@ -1841,13 +1841,75 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       `rb-site tenant verify`.
 
   - ID: `PHASE-8.5.4.3`
-    Status: `proposed`
+    Status: `active` — split into `.5.4.3.1` (row selection) and `.5.4.3.2` (the bundle)
     Goal: the export — the rows the ledger carries, selected per table
       (tenant column, the census's chain, or the content carried rows
       reach), the canonical bundle, its digest and signature, the export
       identity, the `tenant_export` capability. RED first: a live
       control exports a seeded tenant and checks every carried table's
       rows are present and no excluded table's are.
+
+  - ID: `PHASE-8.5.4.3.1`
+    Status: `done` — `REASONBRAID-REPAIR-0592`
+    Goal: the row selection — `tenant_export::CARRIED`, a predicate per
+      carried table, held equal to the ledger's `carry` set by a unit
+      test, and `collect`, one tenant's rows per table in canonical
+      order. RED first: `tests/tenant_export.rs` seeds two tenants
+      through the product's own writers (enrolment, resource
+      registration, `snapshots::submit`) plus a host and node of A, and
+      checks A's export against independent facts.
+    Acceptance:
+    - [x] **REPRODUCED** — with `collect` returning nothing,
+      `RB_DEMO=0 bash scripts/run_pg_tests.sh tenant_export` → rc=101,
+      `left: []` against the 48 carried tables
+      (`target/p8_5_4_3_1/red.log`); the seeding through the product's
+      writers ran first.
+    - [x] **FIX** — `crates/reasonbraid-server/src/tenant_export.rs`:
+      `CARRIED`, one predicate per carried table (tenant column; the
+      census's chain for owned tables; for shared content, what the
+      tenant's rows reach: cited or assessed snapshots, their
+      derivations, raw bytes and references, the policy versions its
+      proposals name); `collect` reads them all in ONE read-only,
+      repeatable-read transaction and orders each table's rows by their
+      canonical JSON. The unit test
+      `the_carried_tables_are_exactly_the_ledgers` holds `CARRIED` equal
+      to the ledger's `carry` set (*"test result: ok. 1 passed"*). The
+      live control: every carried table present and no other; every row
+      with a tenant column A's; A's two snapshots, their bytes,
+      references and citations carried, and none of B's ids anywhere;
+      rows in canonical order although stored otherwise; a second export
+      byte-identical. `test result: ok. 1 passed; 0 failed`. New suite
+      `tenant_export` registered in `scripts/run_pg_tests.py`.
+    - [x] **FALSIFIED** — 5 hand mutants (the predicates are SQL
+      strings), restored by `shasum -a 256 -c` → OK
+      (`target/p8_5_4_3_1/mutants.log`): every snapshot, every object,
+      every reference, every principal carried → each rc=101 naming B's
+      ids; rows left unsorted → rc=101, *"usage_quotas's rows are not in
+      canonical order"*. ⚠️ The last SURVIVED the test as first written
+      (rc=0), which compared sorted id lists and never the order; the
+      test gained a second piece of A's evidence stored out of canonical
+      order, the sortedness check and the second export.
+    - [x] **NO REGRESSION** — strict `cargo clippy -p reasonbraid-server
+      --all-targets --locked -- -D warnings` rc=0; `check_pool_begin`
+      rc=0 (the export starts its transaction through `db::begin`).
+      ⚠️ Stated limit: the live control seeds enrolment, resources and
+      evidence; tables it leaves empty prove only that their predicates
+      run. The round trip (`.5.4.5`) is where every carried table's
+      selection is exercised, by an import that must satisfy every
+      foreign key.
+    - [x] **LOCKSTEP** — no user-facing surface yet; the book gains the
+      export with its commands (`.5.4.3.2`). The registry read-reach census
+      asked for a re-judgement (two unattributed readers on
+      `evidence_snapshots`); the baseline records it, and the blind spot
+      it exposed: the export's `format!`-built read of every carried table
+      is invisible to that lexical scan, and bound by `CARRIED` instead.
+    - promotion: declined (the lesson that a test must assert the property, not a sorted projection of it, is in the leaf and the strengthened test)
+
+  - ID: `PHASE-8.5.4.3.2`
+    Status: `proposed`
+    Goal: the bundle — canonical JSON, the `sha256:` digest, the Ed25519
+      export identity and signature, `rb-site tenant export` and `verify`,
+      audited as the `tenant_export` site act.
 
   - ID: `PHASE-8.5.4.4`
     Status: `proposed`

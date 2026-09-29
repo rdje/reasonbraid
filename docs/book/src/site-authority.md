@@ -296,9 +296,37 @@ GRANT SELECT, INSERT ON public.site_boundaries, public.site_grants,
     public.site_audit TO reasonbraid_site_operator;
 GRANT UPDATE (status) ON public.site_boundaries, public.site_grants
     TO reasonbraid_site_operator;
+-- tenant export: the schema version, and every table a tenant carries
+GRANT SELECT ON
+    public._sqlx_migrations, public.administrative_effects,
+    public.agent_profiles, public.agent_roles, public.aggregate_state,
+    public.authority_grants, public.authorization_records,
+    public.budget_ceilings, public.budget_reservations, public.card_imports,
+    public.claim_assessments, public.cross_domain_receipts, public.derivations,
+    public.enrollment_boundaries, public.enrollments, public.event_log,
+    public.evidence_citations, public.evidence_snapshots,
+    public.federation_agreements, public.governance_charters,
+    public.human_principals, public.incarnations, public.policy_approvals,
+    public.policy_corrections, public.policy_decisions, public.policy_drift,
+    public.policy_outcomes, public.policy_projections, public.policy_proposals,
+    public.policy_publications, public.policy_reviews, public.policy_versions,
+    public.profile_versions, public.quota_events, public.recruitment_calls,
+    public.recruitment_offers, public.recruitment_panels,
+    public.recruitment_responses, public.reference_registrations,
+    public.resolution_refusals, public.resource_references,
+    public.routing_recommendations, public.routing_resolutions, public.runs,
+    public.snapshot_objects, public.spend_breakers, public.storm_refusals,
+    public.tenants, public.usage_quotas
+    TO reasonbraid_site_operator;
 ```
 
-Use the actual login identifier in place of `operator`. If the group already
+Use the actual login identifier in place of `operator`. The last grant is what
+`tenant export` reads: the migration history, for the schema version, and every
+table the tenant-data ledger carries (`.doctrine/tenant_data_verdicts.tsv`); a unit
+test holds this list equal to the export's own. The export reads those tables under
+the exported tenant's row-level-security claim, as the product does, so the group
+needs no `BYPASSRLS` and the forced tables yield no other tenant's rows. The
+controls provision their operator from this block as written. If the group already
 exists, review its configuration instead of recreating it. Normal inherited
 privileges are assumed. `pg_read_all_settings` permits the data-directory check;
 it is not site authority by itself. The deployment operator's direct database

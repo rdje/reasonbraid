@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-29 — The export reads under the tenant claim, as the book's operator (`PHASE-8.5.4.3.3`)
+
+`REASONBRAID-REPAIR-0594`.
+
+- D1: the book's operator grants named only `site_*` → `database_operation_failed`. D2: `collect` set no `app.tenant_id`; 0046 FORCES RLS on `event_log`/`aggregate_state` → a non-superuser's bundle had `event_log: []`, sealed and verifying. Fix: `rls::set_tenant_claim` after `SET TRANSACTION`; the book grants SELECT on `_sqlx_migrations` + 48 carried tables, held equal to `CARRIED` by a unit test; both documented-group controls provision from the book block. Server readers stay `SIGNOFF-REPAIR.11.67`'s.
+
 ## 2026-09-29 — `TENANT-DATA`: a verdict per table for the tenant export (`PHASE-8.5.4.1`)
 
 `REASONBRAID-REPAIR-0589`, `REASONBRAID-REPAIR-0590`.

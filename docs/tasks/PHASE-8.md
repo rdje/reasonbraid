@@ -1841,7 +1841,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       `rb-site tenant verify`.
 
   - ID: `PHASE-8.5.4.3`
-    Status: `active` — reopened 2026-09-29 for `.5.4.3.3`; its children `.5.4.3.1` (REPAIR-0592) and `.5.4.3.2` (REPAIR-0593, DOC-0215) exported one tenant as a sealed bundle, verified offline, but only as the superuser
+    Status: `done` — its children `.5.4.3.1` (REPAIR-0592), `.5.4.3.2` (REPAIR-0593, DOC-0215) and `.5.4.3.3` (REPAIR-0594, reopened for it: the export as the book's non-superuser operator): one tenant exported as a sealed bundle, verified offline
     Goal: the export — the rows the ledger carries, selected per table
       (tenant column, the census's chain, or the content carried rows
       reach), the canonical bundle, its digest and signature, the export
@@ -1972,7 +1972,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       operator-act refinement.
 
   - ID: `PHASE-8.5.4.3.3`
-    Status: `pending`
+    Status: `done` — `REASONBRAID-REPAIR-0594`
     Goal: the export as the operator the book provisions. Found
       2026-09-29 designing `.5.4.4`, by a catalog census of the carried
       tables in a disposable cluster (`target/p8_5_4_4/catalog_probe.log`):
@@ -1995,6 +1995,60 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       the book grants read on the carried tables and `collect` sets the
       tenant claim, as every product read of those tables does
       (`rls::set_tenant_claim`).
+    Acceptance:
+    - [x] **REPRODUCED** — new control
+      `the_documented_operator_exports_a_tenant_with_its_events`
+      (`tests/site_operator_cli.rs`): an ordinary login provisioned by
+      executing the book's own SQL block (`documented_operator_sql`, which
+      rewrites only the group's creation to be conditional and the
+      placeholder login), a tenant seeded with one `event_log` row and one
+      `aggregate_state` row. D1, against the committed book and code
+      (`target/p8_5_4_3_3/red_d1.log`): rc=1,
+      `{"error":{"code":"database_operation_failed",…}}`. D2, with only the
+      book's grant added (`red_d2.log`): the export exits 0 with the receipt's
+      digest equal to the bundle's, and *"the tenant's events travel —
+      left: [] right: [String("evt_…")]"*. The step between the two runs is
+      the cause of D1: the grant alone moved the failure from rc=1 to the
+      silent one.
+    - [x] **ROOT CAUSE** — D1: the book's grant block predates the export and
+      lists only the `site_*` tables. D2: `collect` opened its read-only
+      transaction and read every carried table with no `app.tenant_id`
+      claim; migration 0046 FORCES row-level security on `event_log` and
+      `aggregate_state`, fail-closed (an unset claim matches no row), and
+      the superuser `postgres` every earlier control ran as bypasses it
+      unconditionally, so no test could see either.
+    - [x] **FIX** — `tenant_export::collect` sets the tenant's claim through
+      `rls::set_tenant_claim` after `SET TRANSACTION` (which must come
+      first); the book grants the group `SELECT` on the migration history and
+      the 48 carried tables, and says why no `BYPASSRLS` is needed. Unit test
+      `the_documented_export_grant_is_the_carried_tables` holds that grant
+      equal to `CARRIED` plus `_sqlx_migrations`. The existing documented-group
+      control (`protected_cli_issues_uses_disables_and_audits_exact_authority`)
+      now provisions from the same book block instead of a copy.
+    - [x] **ADDRESSED** — `RB_DEMO=0 bash scripts/run_pg_tests.sh
+      site_operator_cli tenant_export` (`green.log`): *"5 passed; 0 failed"*
+      and *"1 passed; 0 failed"*, `green exit=0`; the new control's bundle
+      carries the tenant's event and thread state. `cargo test -p
+      reasonbraid-server --lib tenant_export` → *"3 passed; 0 failed"*
+      (`unit_final.log`, on the final book).
+    - [x] **FALSIFIED** — the claim removed IS the D2 run above (rc=101).
+      Two hand mutants of the book's grant, which is Markdown and out of
+      `cargo mutants`' reach, restored by `shasum -a 256 -c` → OK
+      (`mutants.log`): M1 `public.event_log` dropped → rc=101, M2
+      `public.server_ca` added → rc=101.
+    - [x] **NO REGRESSION** — strict `cargo clippy -p reasonbraid-server
+      --all-targets --locked -- -D warnings` rc=0 (`clippy.log`);
+      `cargo fmt --all -- --check` rc=0 after rustfmt joined one line; the
+      four prior `site_operator_cli` controls pass unchanged under the
+      book-provisioned group.
+    - [x] **LOCKSTEP** — `site-authority.md` (the grant and why the claim
+      makes `BYPASSRLS` unnecessary), `CHANGELOG.md`, `DEV_NOTES.md`,
+      `LIVE_STATUS.md`, `MEMORY.md`. The server's own readers of the forced
+      tables run as the superuser in every shipped profile and are
+      `SIGNOFF-REPAIR.11.67`'s (the non-superuser app role, deferred with
+      its trigger); `rb-site` is the one tool the book already tells to run
+      as an ordinary role, which is why this instance was live now.
+    - promotion: declined (the lesson, that a control run as the superuser proves nothing about a table that forces row-level security, is `docs/decisions/2026-09-08_rls-tenant-claim.md`'s own probe-role rule; this leaf applies it to a reader that bypassed the claim route)
 
   - ID: `PHASE-8.5.4.4`
     Status: `proposed`
@@ -2071,7 +2125,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.5.4.3.3` | `pending` | ⭐ CURRENT WORK: the export as the operator the book provisions — D1, the documented grants read no carried table; D2, `collect` sets no tenant claim, so a non-superuser's bundle silently carries no events or thread state. Then `.5.4.4.1`–`.5.4.4.5` the import (allowlist, sequence-assigned keys, counterpart tenants, the library, the operator act), then `.5.4.5` the runbook and the round trip. |
+| 1 | `PHASE-8.5.4.4.1` | `pending` | ⭐ CURRENT WORK: rung 3's store, the exporters this site trusts (a site table, trust/revoke/list operator acts, their `rb-site` commands). The export now works as the book's non-superuser operator (`.5.4.3.3`, REPAIR-0594). Then `.5.4.4.2`–`.5.4.4.5` (sequence-assigned keys, counterpart tenants, the import library, the operator act), then `.5.4.5` the runbook and the round trip. |
 
 ## Changelog
 

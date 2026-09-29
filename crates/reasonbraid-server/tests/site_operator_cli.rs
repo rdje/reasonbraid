@@ -120,6 +120,38 @@ async fn run(url: &str, args: &[&str]) -> Value {
     json(&cli(Some(url), args, false).await, 0)
 }
 
+/// The book's *Deployment permissions* SQL, as a deployment administrator runs
+/// it, for the login `login` (`PHASE-8.5.4.3.3`). Read from the page itself, so
+/// the grants an operator is told to give and the grants these controls
+/// provision are one text. The group outlives a test in this shared cluster,
+/// so its creation is made conditional; nothing else is rewritten.
+fn documented_operator_sql(login: &str) -> String {
+    let book = std::fs::read_to_string(
+        pg_test_support::repository_root()
+            .unwrap()
+            .join("docs/book/src/site-authority.md"),
+    )
+    .unwrap();
+    let section = book.split_once("### Deployment permissions").unwrap().1;
+    let block = section.split_once("```sql\n").unwrap().1;
+    let block = block.split_once("```").unwrap().0;
+    let create = "CREATE ROLE reasonbraid_site_operator NOLOGIN;";
+    let membership = "GRANT reasonbraid_site_operator TO operator;";
+    assert_eq!(block.matches(create).count(), 1, "{block}");
+    assert_eq!(block.matches(membership).count(), 1, "{block}");
+    block
+        .replace(
+            create,
+            "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles \
+             WHERE rolname = 'reasonbraid_site_operator') THEN \
+             CREATE ROLE reasonbraid_site_operator NOLOGIN; END IF; END; $$;",
+        )
+        .replace(
+            membership,
+            &format!("GRANT reasonbraid_site_operator TO {login};"),
+        )
+}
+
 fn scope() -> Scope {
     Scope {
         actions: vec![Action::RegionDeclare],
@@ -393,8 +425,14 @@ async fn protected_cli_issues_uses_disables_and_audits_exact_authority() {
     let recorded: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM public.site_audit WHERE audit_id=$1 AND actor=$2 AND decision='denied')")
         .bind(refusal["error"]["audit_id"].as_str().unwrap()).bind(&outsider).fetch_one(&pool).await.unwrap();
     assert!(recorded);
-    sqlx::raw_sql(&format!("REVOKE pg_read_all_settings FROM {outsider}; REVOKE INSERT ON public.site_audit FROM {outsider}; DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='reasonbraid_site_operator') THEN CREATE ROLE reasonbraid_site_operator NOLOGIN; END IF; END; $$; GRANT reasonbraid_site_operator TO {outsider}; GRANT pg_read_all_settings TO reasonbraid_site_operator; GRANT USAGE ON SCHEMA public TO reasonbraid_site_operator; GRANT SELECT,UPDATE ON public.site_authority_guard TO reasonbraid_site_operator; GRANT SELECT,INSERT ON public.site_boundaries,public.site_grants,public.site_audit TO reasonbraid_site_operator; GRANT UPDATE (status) ON public.site_boundaries,public.site_grants TO reasonbraid_site_operator"))
-        .execute(&pool).await.unwrap();
+    sqlx::raw_sql(&format!(
+        "REVOKE pg_read_all_settings FROM {outsider}; \
+         REVOKE INSERT ON public.site_audit FROM {outsider}; {}",
+        documented_operator_sql(&outsider)
+    ))
+    .execute(&pool)
+    .await
+    .unwrap();
     let member_issue = run(outsider_url.as_str(), &issuance_args).await;
     assert_eq!(member_issue["result"]["issued_by"], outsider);
     let member_boundary = member_issue["result"]["boundary_id"].as_str().unwrap();
@@ -651,4 +689,119 @@ async fn a_tenant_is_exported_to_a_sealed_bundle_that_verifies_offline() {
         serde_json::json!("unknown_tenant")
     );
     assert!(!missing.exists(), "a refused export writes nothing");
+}
+
+/// `PHASE-8.5.4.3.3` — the export as the operator the BOOK provisions, where
+/// every earlier export control ran as the superuser. `event_log` and
+/// `aggregate_state` FORCE row-level security (migration 0046), which binds
+/// every role but a superuser: read without the tenant's claim, they yield no
+/// rows at all, and the bundle would still be sealed and verify. So the
+/// tenant's event and thread state must be IN the bundle, not merely the
+/// export succeed.
+#[tokio::test]
+async fn the_documented_operator_exports_a_tenant_with_its_events() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let url = std::env::var("DATABASE_URL").unwrap();
+    let tenant = format!("ten_{}", uuid::Uuid::now_v7());
+    let thread = format!("thr_{}", uuid::Uuid::now_v7());
+    let event = format!("evt_{}", uuid::Uuid::now_v7());
+    sqlx::query("INSERT INTO tenants (tenant_id) VALUES ($1)")
+        .bind(&tenant)
+        .execute(&pool)
+        .await
+        .unwrap();
+    sqlx::query(
+        "INSERT INTO aggregate_state (tenant_id, aggregate_id, aggregate_type, \
+         aggregate_version, state) VALUES ($1, $2, 'thread', 1, '{}'::jsonb)",
+    )
+    .bind(&tenant)
+    .bind(&thread)
+    .execute(&pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO event_log (event_id, tenant_id, aggregate_id, aggregate_version, \
+         event_type, body) VALUES ($1, $2, $3, 1, 'thread.created', '{}'::jsonb)",
+    )
+    .bind(&event)
+    .bind(&tenant)
+    .bind(&thread)
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    let login = format!("site_doc_{}", uuid::Uuid::now_v7().simple());
+    sqlx::query(&format!("CREATE ROLE {login} LOGIN"))
+        .execute(&pool)
+        .await
+        .unwrap();
+    sqlx::raw_sql(&documented_operator_sql(&login))
+        .execute(&pool)
+        .await
+        .unwrap();
+    let superuser: bool = sqlx::query_scalar("SELECT rolsuper FROM pg_roles WHERE rolname = $1")
+        .bind(&login)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert!(!superuser, "the control runs as an ordinary role");
+    let mut login_url = url::Url::parse(&url).unwrap();
+    login_url.set_username(&login).unwrap();
+
+    let fixture =
+        reasonbraid_core::fixture::Fixture::create("site-cli-documented-export", "bundle").unwrap();
+    let out = fixture.join("tenant.bundle");
+    let identity = fixture.join("export.pk8");
+    let exported = cli(
+        Some(login_url.as_str()),
+        &[
+            "tenant",
+            "export",
+            "--tenant",
+            &tenant,
+            "--out",
+            out.to_str().unwrap(),
+            "--identity",
+            identity.to_str().unwrap(),
+            "--reason",
+            "the documented operator exports a tenant",
+        ],
+        false,
+    )
+    .await;
+    let receipt = json(&exported, 0);
+    assert_eq!(receipt["result"]["tenant_id"], serde_json::json!(tenant));
+    let bundle: Value = serde_json::from_slice(&std::fs::read(&out).unwrap()).unwrap();
+    assert_eq!(receipt["result"]["digest"], bundle["digest"]);
+    let field = |table: &str, name: &str| -> Vec<Value> {
+        bundle["rows"][table]
+            .as_array()
+            .unwrap_or_else(|| panic!("no {table} in the bundle"))
+            .iter()
+            .map(|row| row[name].clone())
+            .collect()
+    };
+    assert_eq!(
+        field("event_log", "event_id"),
+        vec![serde_json::json!(event)],
+        "the tenant's events travel"
+    );
+    assert_eq!(
+        field("aggregate_state", "aggregate_id"),
+        vec![serde_json::json!(thread)],
+        "the tenant's thread state travels"
+    );
+
+    sqlx::raw_sql(&format!("DROP OWNED BY {login}; DROP ROLE {login}"))
+        .execute(&pool)
+        .await
+        .unwrap();
+    for table in ["event_log", "aggregate_state", "tenants"] {
+        sqlx::query(&format!("DELETE FROM {table} WHERE tenant_id = $1"))
+            .bind(&tenant)
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
 }

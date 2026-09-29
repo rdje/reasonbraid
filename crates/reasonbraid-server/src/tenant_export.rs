@@ -127,6 +127,12 @@ mod shared {
 /// its `to_jsonb` form, whose keys serialize sorted; the rows of a table are
 /// ordered by that canonical text, so the same data always exports the same.
 /// The SQL is built only from this module's constants.
+///
+/// ⛔ The read holds the TENANT'S CLAIM (`rls::set_tenant_claim`), as every
+/// product read of `event_log` and `aggregate_state` does: both FORCE row-level
+/// security (migration 0046), which binds every role but a superuser. Without
+/// the claim an operator's export read none of their rows and was sealed and
+/// verified all the same (`PHASE-8.5.4.3.3`).
 pub async fn collect(
     pool: &PgPool,
     tenant_id: &str,
@@ -135,6 +141,7 @@ pub async fn collect(
     sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         .execute(&mut *tx)
         .await?;
+    crate::rls::set_tenant_claim(&mut *tx, tenant_id).await?;
     let mut exported = BTreeMap::new();
     for (table, predicate) in CARRIED {
         let sql = format!("SELECT to_jsonb(t) FROM {table} t WHERE {predicate}");
@@ -463,5 +470,40 @@ mod tests {
         let mut selected: Vec<&str> = CARRIED.iter().map(|(table, _)| *table).collect();
         selected.sort_unstable();
         assert_eq!(selected, carried);
+    }
+
+    /// The book tells a deployment what its operator group may read in order to
+    /// export (`PHASE-8.5.4.3.3`): the schema version and every carried table,
+    /// and nothing else. A table carried later without that grant would fail
+    /// every export on a deployment provisioned from the page.
+    #[test]
+    fn the_documented_export_grant_is_the_carried_tables() {
+        let book = include_str!("../../../docs/book/src/site-authority.md");
+        let permissions = book
+            .split_once("### Deployment permissions")
+            .and_then(|(_, rest)| rest.split_once("```sql\n"))
+            .and_then(|(_, rest)| rest.split_once("```"))
+            .map(|(block, _)| block)
+            .expect("the book's operator SQL block");
+        let statement = permissions
+            .split(';')
+            .find(|statement| statement.contains("public._sqlx_migrations"))
+            .expect("the export grant");
+        let mut granted: Vec<&str> = statement
+            .split(|c: char| c == ',' || c.is_whitespace())
+            .filter_map(|token| token.strip_prefix("public."))
+            .collect();
+        granted.sort_unstable();
+        let mut expected: Vec<&str> = CARRIED
+            .iter()
+            .map(|(table, _)| *table)
+            .chain(["_sqlx_migrations"])
+            .collect();
+        expected.sort_unstable();
+        assert_eq!(granted, expected);
+        assert!(
+            statement.contains("GRANT SELECT ON") && !statement.contains("INSERT"),
+            "{statement}"
+        );
     }
 }

@@ -232,9 +232,12 @@ def load_ledger(path: Path = VERDICTS) -> dict[str, tuple[str, str]]:
     return ledger
 
 
-def ledger_breaches(result: dict[str, dict], ledger: dict[str, tuple[str, str]]) -> list[str]:
-    """Every table needs a verdict from the closed set and a reason, and a row
-    for a table the migrations no longer create is stale."""
+def ledger_breaches(result: dict[str, dict], ledger: dict[str, tuple[str, str]],
+                    edges: dict[str, set[str]] | None = None) -> list[str]:
+    """Every table needs a verdict from the closed set and a reason, a row for a
+    table the migrations no longer create is stale, and a CARRIED table may not
+    hold a foreign key into a table that is not carried, which the import could
+    never satisfy."""
     breaches = [f"{t}: no verdict" for t in sorted(set(result) - set(ledger))]
     breaches += [f"{t}: a verdict for a table no migration creates" for t in sorted(set(ledger) - set(result))]
     for table, (verdict, reason) in sorted(ledger.items()):
@@ -242,6 +245,13 @@ def ledger_breaches(result: dict[str, dict], ledger: dict[str, tuple[str, str]])
             breaches.append(f"{table}: verdict `{verdict}` is not carry, name or exclude")
         if table in result and not reason.strip():
             breaches.append(f"{table}: a verdict with no reason")
+    for table, (verdict, _) in sorted(ledger.items()):
+        if verdict != "carry":
+            continue
+        for target in sorted((edges or {}).get(table, ())):
+            if target in ledger and ledger[target][0] != "carry":
+                breaches.append(f"{table}: carried, with a foreign key into `{target}`, "
+                                f"which is `{ledger[target][0]}`; the import could not satisfy it")
     return breaches
 
 
@@ -293,6 +303,12 @@ def self_test() -> int:
         "hosts: verdict `keep` is not carry, name or exclude",
         "tenants: a verdict with no reason",
     ], ledger_breaches(result, ledger)
+    carried = {t: ("carry", "why") for t in result}
+    carried["nodes"] = ("exclude", "why")
+    assert ledger_breaches(result, carried, foreign_keys([migration])) == [
+        "node_keys: carried, with a foreign key into `nodes`, which is `exclude`; "
+        "the import could not satisfy it",
+    ], ledger_breaches(result, carried, foreign_keys([migration]))
     assert result["node_keys"]["via"] == ["node_keys", "nodes", "hosts"], result["node_keys"]
     assert result["snapshots"]["via"] == ["citations"], result["snapshots"]
     assert result["snapshot_bytes"]["via"] == ["snapshots"], "a child of shared content is adjacent"
@@ -301,7 +317,8 @@ def self_test() -> int:
           "self-reference, a table-level FOREIGN KEY, an ALTER TABLE reference with a schema "
           "qualifier, a table owned only by a column name, a child of shared content flagged adjacent, "
           "a child of site configuration left site, referenced configuration and unreferenced site tables; "
-          "the ledger refusing a missing, stale, out-of-set or unexplained verdict)")
+          "the ledger refusing a missing, stale, out-of-set or unexplained verdict and a carried table "
+          "keyed into one that is not carried)")
     return 0
 
 
@@ -311,7 +328,8 @@ def main(argv: list[str]) -> int:
     result = census()
     verdicts = load_verdicts()
     if "--check" in argv:
-        breaches = ledger_breaches(result, load_ledger())
+        texts = [binding.read(p) for p in sorted((ROOT / "migrations").glob("*.sql"))]
+        breaches = ledger_breaches(result, load_ledger(), foreign_keys(texts))
         if breaches:
             print("TENANT-DATA: the export's per-table verdicts are incomplete "
                   f"({VERDICTS.relative_to(ROOT)}):", file=sys.stderr)

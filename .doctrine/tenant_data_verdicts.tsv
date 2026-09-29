@@ -18,6 +18,10 @@
 #
 # ⛔ A verdict is per TABLE and the census refuses a table with none. A new table
 # is judged when it is created, not when an export first misses it.
+#
+# ⛔ A carried table may not hold a foreign key into a table that is not carried:
+# the import could not satisfy it. `deployment_receipts` was first judged `carry`
+# and the census refused it for its key into the excluded `deployment_assignments`.
 administrative_effects	carry	the record of administrative acts on the tenant; history the next site must keep
 agent_profiles	carry	the tenant's agent profiles, reached through agent_roles
 agent_roles	carry	the tenant's agents; roles bound to this site's nodes are re-bound on arrival
@@ -29,7 +33,7 @@ budget_reservations	carry	the spend ledger, settled charges included; an open re
 card_imports	carry	the history of portable-card imports
 claim_assessments	carry	the tenant's assessments of evidence
 cross_domain_receipts	carry	the receipts of cross-domain acts; history
-deployment_receipts	carry	what the tenant's publications were reported running; history, its target ids kept as recorded text
+deployment_receipts	exclude	what the SITE's deployment targets reported running, keyed to the site's own assignment by a foreign key; the site's deployment record stays with the site, and the tenant's publications carry
 enrollment_boundaries	carry	the tenant's enrollment boundaries
 enrollments	carry	the tenant's enrollments
 event_log	carry	every thread event, the tenant's core record
@@ -90,10 +94,10 @@ resolver_capabilities	name	carried snapshots record the resolver that acquired t
 resource_references	carry	the references the tenant's registrations and cited snapshots point at
 routing_rules	name	carried routing records name the rules they applied; the importer checks it holds the same rules
 site_regions	exclude	reached only through hosts, which are excluded
-snapshot_objects	carry	the bytes carried rows address by digest, the cited snapshots' raw bytes first; each is verified by its digest on arrival
+snapshot_objects	carry	the raw bytes of the carried snapshots, addressed by their raw_digest (snapshots.rs is the table's only writer); each is verified by its digest on arrival
 derivations	carry	the derivations of carried snapshots, which assessments cite
 evaluation_corpora	exclude	site-wide evaluation standard
-policy_versions	carry	the policy texts the carried policy records reference; site-shared, so carried by id, version and digest, and refused on arrival if the id names different text
+policy_versions	carry	the policy versions the tenant's proposals name by (policy_id, version); the text is in the row's own columns and its digest is a content hash, not a stored object; site-shared, so refused on arrival if the id and version name different text
 region_pairs	exclude	site routing configuration
 adapter_allowlist	exclude	site configuration
 evaluation_calibrations	exclude	site-wide evaluation standard

@@ -1800,6 +1800,33 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       nothing and the column-name pass removed → each rc=1.
     - promotion: declined (the finding lives in the census and its ledger; no separate lesson beyond it)
 
+  - ID: `PHASE-8.5.4.1.1`
+    Status: `done` — `REASONBRAID-REPAIR-0591`
+    Goal: a carried table keyed into one that is not carried. Designing
+      `.5.4.3`'s row selection, the question *can the import satisfy
+      every foreign key a carried row holds?* was asked of the ledger
+      and answered no once: `deployment_receipts` (carry) references
+      `deployment_assignments` (exclude). `TENANT-DATA` accepted it,
+      so the gate passed a ledger no import could honour.
+    Acceptance:
+    - [x] **MEASURED** — over the committed ledger,
+      `ledger_breaches(..., foreign_keys(...))` → *"deployment_receipts:
+      carried, with a foreign key into `deployment_assignments`, which
+      is `exclude`; the import could not satisfy it"*; the only such
+      key among the 49 carried tables.
+    - [x] **FIX** — `deployment_receipts` → `exclude` (a receipt belongs
+      to the site's own assignment; the tenant's publications carry),
+      and the rule is part of the check: `census_tenant_data.py --check`
+      refuses a carried table keyed into one that is not carried; the
+      self-test holds it. Two reasons sharpened from the code:
+      `snapshot_objects` holds only raw acquired bytes (its only writer
+      is `snapshots.rs`, keyed by `raw_digest`), and a policy version's
+      text is in its own columns. After: 48 carry, 3 name, 36 exclude;
+      `--check` rc=0.
+    - [x] **NO REGRESSION** — `python3 -W error -B
+      scripts/census_tenant_data.py --self-test` → *"self-test OK"*.
+    - promotion: declined (the rule is now in the gate and its self-test)
+
   - ID: `PHASE-8.5.4.2`
     Status: `done` — `REASONBRAID-DOC-0214`
     Goal: the export's design, from `.5.4.1`'s ledger and ADR-035,

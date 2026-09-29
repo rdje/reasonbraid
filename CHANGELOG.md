@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-09-29 — The end-of-session check no longer overlooks a job because of a word in its command (`SIGNOFF-REPAIR.11.2.11`)
+
+`REASONBRAID-REPAIR-0580`.
+
+- 🔴 **Before:** the check that must say "no background job is running" before a session ends skipped any process whose command mentioned certain tool folders, before looking at what it was doing. Every command this project's assistant starts mentions one of them, so the check could say "OK" while such a job held the project's files.
+- ✅ **Now:** only the check itself is skipped; everything else is judged by what it holds. A new self-test proves it on every commit.
+
 ## 2026-09-29 — Cleanup code can no longer delete a folder it did not make, on Linux (`SIGNOFF-REPAIR.11.4.3.1.2.31`)
 
 `REASONBRAID-REPAIR-0579`.

@@ -30,24 +30,36 @@
 # A commit may legitimately land while a job runs (commit completed work FIRST, then wait for the
 # job). A commit-blocking form would punish exactly that behaviour.
 #
-# HONEST LIMIT, stated so a green verdict is not over-read: it censuses THIS uid's processes, so a
-# project job running as another user is not seen; and a process that has finished its writes and
-# closed every handle, with a command line naming no repo path and a cwd outside, is invisible to
-# both arms. It excludes the caller's own ancestry, and this script plus the harness wrapper are
-# also excluded by name because that ancestry walk can truncate when an intermediate shell exits.
+# HONEST LIMIT, stated so a green verdict is not over-read. The HANDLE arm reads this uid's open
+# files (`lsof -u`), so another user's job holding a repo file is not seen by it; the COMMAND-LINE
+# arm reads every uid's processes (`ps -A`), so another user's job IS seen when its command line
+# names this checkout. A process that has finished its writes and closed every handle, with a
+# command line naming no repo path and a cwd outside, is invisible to both arms.
 #
-# Usage:  bash scripts/check_no_background_jobs.sh [--all]
-#   --all  also list ADVISORY rows (inherited-cwd session infrastructure); never changes the exit code
+# ⛔ EXCLUSIONS (SIGNOFF-REPAIR.11.2.11). Only the caller's own ancestry, and any process running
+# this script by name, because that ancestry walk can truncate when an intermediate shell exits and
+# the wrapper that ran this check names it. A harness or editor wrapper is NOT excluded by name: the
+# ported version dropped every command line containing `.claude/shell-snapshots`, `/.codex/` or
+# `/.cursor/` BEFORE the handle test, and every shell this project's harness starts contains the
+# first, so it printed `handoff: OK` while a background job of the session held repository files.
+#
+# Usage:  bash scripts/check_no_background_jobs.sh [--all | --self-test]
+#   --all        also list ADVISORY rows (inherited-cwd session infrastructure); never changes the exit code
+#   --self-test  classify probes this script starts itself, over their own lsof/ps rows (not the whole uid,
+#                which costs ~6 s): three holding a repo file under harness-, Codex- and Cursor-shaped
+#                command lines must be BLOCKING, one running this script by name must be excluded, and an
+#                idle one with only an inherited cwd must be ADVISORY
 # Exit:   0 = no project work running · 1 = project work still running · 2 = usage error
 
 set -uo pipefail
 
-SHOW_ALL=""
+SHOW_ALL=""; SELF_TEST=""
 case "${1:-}" in
   -h|--help) sed -n '2,40p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
   --all) SHOW_ALL=1 ;;
+  --self-test) SELF_TEST=1 ;;
   "") : ;;
-  *) printf 'usage: bash scripts/check_no_background_jobs.sh [--all]\n' >&2; exit 2 ;;
+  *) printf 'usage: bash scripts/check_no_background_jobs.sh [--all | --self-test]\n' >&2; exit 2 ;;
 esac
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" || exit 2
@@ -66,20 +78,23 @@ ancestry() {
 EXCLUDE=" $(ancestry "$$" | tr '\n' ' ') "
 
 # ONE lsof call, pattern-free: which pids hold a repo FILE, and which merely inherited a repo cwd.
-LSOF="$(lsof -u "$(id -u)" -Fpfn 2>/dev/null | awk -v R="$REPO_ROOT/" -v RE="$REPO_ROOT" '
+# The selector is the caller's: the whole uid for the check, the probes' own pids for --self-test.
+repo_handles() {
+  lsof "$@" -Fpfn 2>/dev/null | awk -v R="$REPO_ROOT/" -v RE="$REPO_ROOT" '
   /^p/ { pid = substr($0, 2); next }
   /^f/ { fd  = substr($0, 2); next }
   /^n/ { n = substr($0, 2)
          if (index(n, R) == 1 || n == RE) { if (fd == "cwd") c[pid] = 1; else h[pid]++ } }
   END  { for (p in c) printf "%s cwd %d\n", p, h[p] + 0
-         for (p in h) if (!(p in c)) printf "%s hnd %d\n", p, h[p] }')"
+         for (p in h) if (!(p in c)) printf "%s hnd %d\n", p, h[p] }'
+}
 
 cwd_in_repo()  { printf '%s\n' "$LSOF" | grep -q "^$1 cwd "; }
 handles_of()   { printf '%s\n' "$LSOF" | awk -v p="$1" '$1==p {print $3; exit}'; }
 
-SNAP="$(ps -Ao pid=,etime=,command= 2>/dev/null)"
+# Sort every row of SNAP (pid, etime, command) into BLOCKING and ADVISORY, reading LSOF.
+classify() {
 BLOCKING=""; ADVISORY=""
-
 while IFS= read -r line; do
   line="${line#"${line%%[![:space:]]*}"}"     # ps PADS its pid column; without this trim the pid
   [ -n "$line" ] || continue                  # below is EMPTY and the exclusion silently never fires
@@ -88,7 +103,7 @@ while IFS= read -r line; do
   case "$EXCLUDE" in *" $pid "*) continue ;; esac
   cmd="${line#* }"; cmd="${cmd#* }"
   case "$cmd" in
-    *check_no_background_jobs.sh*|*.claude/shell-snapshots*|*/.codex/*|*/.cursor/*) continue ;;
+    *check_no_background_jobs.sh*) continue ;;
   esac
 
   h="$(handles_of "$pid")"; h="${h:-0}"
@@ -104,6 +119,51 @@ done < <(printf '%s\n' "$SNAP")
 
 BLOCKING="$(printf '%s' "$BLOCKING" | sed '/^$/d')"
 ADVISORY="$(printf '%s' "$ADVISORY" | sed '/^$/d')"
+}
+
+# SIGNOFF-REPAIR.11.2.11: the exclusion that let three kinds of repo-holding process through, held
+# from both sides over real processes. The fixture lives under target/, on the repository volume.
+if [ -n "$SELF_TEST" ]; then
+  dir="$REPO_ROOT/target/handoff-self-test/run-$$"
+  mkdir -p "$dir" || exit 2
+  holder='exec 3>>"$1"; sleep 30 3>&-; true'
+  # Relative names, so no probe's command line names the checkout: the HANDLE is what must be seen.
+  (cd "$dir" && exec bash -c "$holder" /probe/.claude/shell-snapshots/held claude) 2>/dev/null & p_claude=$!
+  (cd "$dir" && exec bash -c "$holder" /Users/probe/.codex/held codex) 2>/dev/null & p_codex=$!
+  (cd "$dir" && exec bash -c "$holder" /Users/probe/.cursor/held cursor) 2>/dev/null & p_cursor=$!
+  (cd "$dir" && exec bash -c "$holder" /probe/check_no_background_jobs.sh self) 2>/dev/null & p_self=$!
+  (cd "$dir" && exec bash -c 'sleep 30; true' /probe/idle) 2>/dev/null & p_idle=$!
+  pids="$p_claude,$p_codex,$p_cursor,$p_self,$p_idle"
+  for _ in $(seq 1 50); do
+    [ -e "$dir/claude" ] && [ -e "$dir/codex" ] && [ -e "$dir/cursor" ] && [ -e "$dir/self" ] && break
+    sleep 0.1
+  done
+  LSOF="$(repo_handles -p "$pids")"
+  SNAP="$(ps -o pid=,etime=,command= -p "$pids" 2>/dev/null)"
+  classify
+  failures=""
+  # A BLOCKING row starts with its pid; an ADVISORY row carries a five-word tag before it.
+  listed() { printf '%s\n' "$1" | awk -v p="$2" '$1==p || $6==p {found=1} END {exit !found}'; }
+  for probe in "claude:$p_claude" "codex:$p_codex" "cursor:$p_cursor"; do
+    listed "$BLOCKING" "${probe#*:}" || failures="$failures a repo-holding ${probe%%:*}-shaped process was not BLOCKING;"
+  done
+  listed "$BLOCKING" "$p_self" && failures="$failures a process running this script was not excluded;"
+  listed "$BLOCKING" "$p_idle" && failures="$failures an idle inherited-cwd process was BLOCKING;"
+  listed "$ADVISORY" "$p_idle" || failures="$failures an idle inherited-cwd process was not ADVISORY;"
+  for p in $p_claude $p_codex $p_cursor $p_self $p_idle; do pkill -P "$p" 2>/dev/null; kill "$p" 2>/dev/null; done
+  wait 2>/dev/null
+  rm -rf "$dir"
+  if [ -n "$failures" ]; then
+    printf 'check_no_background_jobs --self-test FAILED:%s\n' "$failures" >&2
+    exit 1
+  fi
+  echo "check_no_background_jobs: self-test OK (repo-holding processes under harness-, Codex- and Cursor-shaped command lines are BLOCKING; one running this script is excluded; an idle inherited cwd is ADVISORY)"
+  exit 0
+fi
+
+LSOF="$(repo_handles -u "$(id -u)")"
+SNAP="$(ps -Ao pid=,etime=,command= 2>/dev/null)"
+classify
 
 if [ -n "$BLOCKING" ]; then
   printf 'handoff: %s project-owned process(es) STILL RUNNING — not handoff-ready:\n\n' \

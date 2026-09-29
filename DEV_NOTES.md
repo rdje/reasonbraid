@@ -1,5 +1,12 @@
 # DEV_NOTES.md
 
+## 2026-09-29 — `check_no_background_jobs.sh`: name exclusions matched the whole command line before the handle test (`SIGNOFF-REPAIR.11.2.11`)
+
+`REASONBRAID-REPAIR-0580`.
+
+- 🔴 **RED:** probes holding `target/r11_2_11/*` under `.claude/shell-snapshots` / `.codex` command lines → `handoff: OK`, rc=0. Every harness shell carries `.claude/shell-snapshots`.
+- ✅ **Fix:** exclude by name only `*check_no_background_jobs.sh*`; header states the handle arm is this uid's and the `ps -A` arm every uid's. New `--self-test` (0.32 s, probe-scoped `lsof -p`/`ps -p` through the shared `classify`), 4/4 hand mutants caught. ⛔ Corrected before closing: the CI poller first cited was ADVISORY by design (harness strips the `cd`), not evidence.
+
 ## 2026-09-29 — CI `check`: a remembered `(dev, ino)` is not an identity on Linux, and a census found four (`SIGNOFF-REPAIR.11.4.3.1.2.31`)
 
 `REASONBRAID-REPAIR-0579`.

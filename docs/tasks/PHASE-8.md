@@ -1841,7 +1841,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       `rb-site tenant verify`.
 
   - ID: `PHASE-8.5.4.3`
-    Status: `done` — its children `.5.4.3.1` (REPAIR-0592) and `.5.4.3.2` (REPAIR-0593, DOC-0215): one tenant exported as a sealed bundle, verified offline
+    Status: `active` — reopened 2026-09-29 for `.5.4.3.3`; its children `.5.4.3.1` (REPAIR-0592) and `.5.4.3.2` (REPAIR-0593, DOC-0215) exported one tenant as a sealed bundle, verified offline, but only as the superuser
     Goal: the export — the rows the ledger carries, selected per table
       (tenant column, the census's chain, or the content carried rows
       reach), the canonical bundle, its digest and signature, the export
@@ -1971,10 +1971,90 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       verified, and that import is not built; the decision records the
       operator-act refinement.
 
+  - ID: `PHASE-8.5.4.3.3`
+    Status: `pending`
+    Goal: the export as the operator the book provisions. Found
+      2026-09-29 designing `.5.4.4`, by a catalog census of the carried
+      tables in a disposable cluster (`target/p8_5_4_4/catalog_probe.log`):
+      two defects, one loud and one silent, both hidden because every
+      export test ran as the superuser `postgres`.
+      D1 (loud): the book's *Deployment permissions* grant the operator
+      group only the `site_*` tables, so an operator provisioned as
+      documented cannot read one carried table; `tenant export` fails as
+      `database_operation_failed`.
+      D2 (silent): `event_log` and `aggregate_state` FORCE row-level
+      security (migration 0046) and `tenant_export::collect` sets no
+      `app.tenant_id` claim, so any non-superuser operator granted read
+      exports a bundle with NO events and NO thread state, which is
+      signed and verifies.
+    Impact: the exit path loses the tenant's core record without a
+      refusal, on exactly the deployment the book describes.
+    Plan: RED first, as the documented operator provisioned from the
+      book's own SQL block (the test reads it, so the two cannot drift):
+      D1 reproduced by the CLI, D2 by the bundle's `event_log` rows; then
+      the book grants read on the carried tables and `collect` sets the
+      tenant claim, as every product read of those tables does
+      (`rls::set_tenant_claim`).
+
   - ID: `PHASE-8.5.4.4`
     Status: `proposed`
     Goal: the import ladder, each rung's typed refusal shown failing
       first, and the one-transaction write in foreign-key order.
+    Children: `.5.4.4.1`–`.5.4.4.5`, from the catalog census
+      (`target/p8_5_4_4/catalog_probe.log`): no carried table has a
+      trigger, one carries a sequence (`quota_events.event_id`), two FORCE
+      row-level security, one has no primary key (`routing_resolutions`),
+      and three hold a key into ANOTHER tenant's `tenants` row
+      (`card_imports.origin_tenant_id`,
+      `cross_domain_receipts.remote_tenant_id`,
+      `federation_agreements.remote_tenant_id`), which the census's
+      table-level rule reads as carry→carry although the bundle never
+      holds that row.
+
+  - ID: `PHASE-8.5.4.4.1`
+    Status: `pending`
+    Goal: rung 3's store, the importing site's allowlist of exporters it
+      trusts: a site table (a `TENANT-DATA` verdict, `exclude`), the
+      operator acts to trust, revoke and list an exporter key, audited,
+      and their `rb-site` commands.
+
+  - ID: `PHASE-8.5.4.4.2`
+    Status: `pending`
+    Goal: a key a site's sequence assigns does not travel.
+      `quota_events.event_id` is a BIGSERIAL nothing references and no
+      reader orders by; carried as is, it collides with the importing
+      site's own events. The export omits every sequence-assigned column
+      (derived from the catalog), the importing site assigns its own, and
+      `TENANT-DATA` refuses a carried table whose sequence-assigned
+      column a foreign key could reference.
+
+  - ID: `PHASE-8.5.4.4.3`
+    Status: `pending`
+    Goal: the counterpart tenants a carried row names. Three carried
+      tables hold a foreign key into another tenant's `tenants` row; the
+      manifest names those tenants, `tenant verify` shows them, and the
+      ledger's reason for `federation_agreements` (*"an arrived agreement
+      is a record, never effective"*) is corrected, because the key makes
+      that arrival impossible unless the counterpart is present.
+
+  - ID: `PHASE-8.5.4.4.4`
+    Status: `pending`
+    Goal: the import library: rungs 4 (schema: the format, an EQUAL
+      schema version, the carried table set, every row's columns) and 5
+      (dependencies: the named resolvers, rules and workflow versions;
+      every foreign key a carried row holds, satisfied by the bundle or
+      the importing site; each object's bytes hash to its digest), then
+      one write in foreign-key order derived from the catalog, under the
+      tenant's claim, with a read-back that refuses unless every bundle
+      row reads back as exported. Shared content already present must be
+      identical. Each refusal typed and shown failing first.
+
+  - ID: `PHASE-8.5.4.4.5`
+    Status: `pending`
+    Goal: the operator act and its command: `site::import_tenant`,
+      rungs 1–3 and 6 (a present tenant refused) around the library,
+      audited as `tenant_import` with the digest; `rb-site tenant import`;
+      the book's import section and the operator grants it needs.
 
   - ID: `PHASE-8.5.4.5`
     Status: `proposed`
@@ -1991,7 +2071,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.5.4` | `proposed` | ⭐ CURRENT WORK: the export is built (`.5.4.3`: row selection REPAIR-0592, sealed bundle and `rb-site tenant export`/`verify` REPAIR-0593). Next `.5.4.4`, the import ladder (the exporter allowlist, the schema and dependency rungs, one transaction in foreign-key order, `quota_events`' sequence advanced), then `.5.4.5` the runbook and the round trip. |
+| 1 | `PHASE-8.5.4.3.3` | `pending` | ⭐ CURRENT WORK: the export as the operator the book provisions — D1, the documented grants read no carried table; D2, `collect` sets no tenant claim, so a non-superuser's bundle silently carries no events or thread state. Then `.5.4.4.1`–`.5.4.4.5` the import (allowlist, sequence-assigned keys, counterpart tenants, the library, the operator act), then `.5.4.5` the runbook and the round trip. |
 
 ## Changelog
 

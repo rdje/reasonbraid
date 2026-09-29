@@ -2373,6 +2373,8 @@ async fn list_node_presence(
                 i64,
                 Option<Value>,
                 DateTime<Utc>,
+                Option<String>,
+                Option<String>,
             );
             let rows: Vec<Row> = sqlx::query_as(
         "SELECT np.node_id, np.online, np.suspended, np.last_seen_at, np.lease_expires_at, \
@@ -2386,50 +2388,77 @@ async fn list_node_presence(
                 (SELECT v.profile->'availability' \
                  FROM profile_versions v JOIN agent_profiles p ON p.role_id = v.role_id \
                  WHERE v.role_id = np.node_id AND v.version = p.current_version), \
-                now() \
+                now(), \
+                (SELECT h.region_id FROM nodes n JOIN hosts h ON h.host_id = n.host_id \
+                  WHERE n.node_id = np.node_id), \
+                (SELECT region_id FROM site_regions WHERE home) \
          FROM node_presence np WHERE np.tenant_id = $1 ORDER BY np.node_id",
     )
     .bind(q.tenant_id.to_string())
     .fetch_all(&pool)
     .await?;
-            let nodes: Vec<Value> = rows
-                .into_iter()
-                .map(
-                    |(
-                        node_id,
-                        online,
-                        suspended,
-                        last_seen_at,
-                        lease_expires_at,
-                        concurrency,
-                        in_flight,
-                        undelivered,
-                        availability,
-                        now,
-                    )| {
-                        let hold = crate::presence::hold_from_stored(availability.as_ref(), now);
-                        json!({
-                            "node_id": node_id,
-                            "state": crate::presence::presence_state(
-                                true, suspended, online, concurrency, in_flight, hold.as_ref(),
-                            )
-                            .as_str(),
-                            "hold": hold.as_ref().map(|h| h.wire_name()),
-                            "online": online,
-                            "suspended": suspended,
-                            "last_seen_at": last_seen_at.map(|t| t.to_rfc3339()),
-                            "lease_expires_at": lease_expires_at.map(|t| t.to_rfc3339()),
-                            // §10.7's offline backlog, beside the state
-                            // (`SIGNOFF-REPAIR.11.4.7.2.1.5.3.3`): what the node
-                            // holds undelivered against the cap that refuses more.
-                            "backlog": {
-                                "undelivered": undelivered,
-                                "cap": node_channel::MAX_OFFLINE_BACKLOG,
-                            },
-                        })
+            let mut nodes: Vec<Value> = Vec::with_capacity(rows.len());
+            for (
+                node_id,
+                online,
+                suspended,
+                last_seen_at,
+                lease_expires_at,
+                concurrency,
+                in_flight,
+                undelivered,
+                availability,
+                now,
+                placed,
+                home,
+            ) in rows
+            {
+                let hold = crate::presence::hold_from_stored(availability.as_ref(), now);
+                // The node's region and whether work can reach it
+                // (`PHASE-8.5.3.2.3`): asked of the same `regions::route` the
+                // dispatch asks, so the view cannot disagree with delivery. A
+                // host never placed is in the home region.
+                let region = placed.or_else(|| home.clone());
+                let (route, route_refusal) = match (&home, &region) {
+                    (Some(home), Some(region)) => {
+                        match crate::regions::route(&pool, home, region).await {
+                            Ok(()) => ("open", None),
+                            Err(crate::regions::RouteError::Refused(refusal)) => {
+                                ("closed", Some(refusal.to_string()))
+                            }
+                            Err(crate::regions::RouteError::Storage(error)) => {
+                                return Err(error.into())
+                            }
+                        }
+                    }
+                    _ => (
+                        "closed",
+                        Some("the site declares no home region".to_string()),
+                    ),
+                };
+                nodes.push(json!({
+                    "node_id": node_id,
+                    "state": crate::presence::presence_state(
+                        true, suspended, online, concurrency, in_flight, hold.as_ref(),
+                    )
+                    .as_str(),
+                    "hold": hold.as_ref().map(|h| h.wire_name()),
+                    "online": online,
+                    "suspended": suspended,
+                    "last_seen_at": last_seen_at.map(|t| t.to_rfc3339()),
+                    "lease_expires_at": lease_expires_at.map(|t| t.to_rfc3339()),
+                    // §10.7's offline backlog, beside the state
+                    // (`SIGNOFF-REPAIR.11.4.7.2.1.5.3.3`): what the node
+                    // holds undelivered against the cap that refuses more.
+                    "backlog": {
+                        "undelivered": undelivered,
+                        "cap": node_channel::MAX_OFFLINE_BACKLOG,
                     },
-                )
-                .collect();
+                    "region": region,
+                    "route": route,
+                    "route_refusal": route_refusal,
+                }));
+            }
             Ok(Json(json!({
                 "tenant_id": q.tenant_id.to_string(),
                 "nodes": nodes,

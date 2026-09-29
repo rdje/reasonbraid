@@ -233,7 +233,11 @@ tenant answers `404 unknown_node` — the same answer a node that does not exist
 gives, so the surface never reveals which node ids are real. This read is scoped
 to a single node the caller already names; the tenant-wide enumeration is
 `GET /v1/admin/nodes/presence?tenant_id=…`, which additionally requires a
-`tenant_admin` grant (see [Authority](authority.md)).
+`tenant_admin` grant (see [Authority](authority.md)). Each row there also carries
+the node's `region` (its host's, or the site's home region when the host was never
+placed), `route` (`open` or `closed`) and `route_refusal`, which names why a closed
+route refuses. The route is decided by the same check dispatch asks, so a node shown
+`closed` is one no work is handed to (see [site authority](site-authority.md)).
 
 `online` is **derived from the lease expiry clock** — the database's, the same
 one that wrote the expiry — never a stored flag, so a crashed process cannot

@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-29 — Presence rows carry `region`, `route`, `route_refusal` (`PHASE-8.5.3.2.3`)
+
+`REASONBRAID-REPAIR-0588`.
+
+- `list_node_presence` asks `regions::route` per node (one definition with dispatch). RED `left: Null`; 3/3 mutants; 7 suites green.
+
 ## 2026-09-29 — `host_place`: the site act that places a host (`PHASE-8.5.3.2.2`)
 
 `REASONBRAID-REPAIR-0587`.

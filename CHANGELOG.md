@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-09-29 — The operator's node view shows each worker's region and whether work can reach it (`PHASE-8.5.3.2.3`)
+
+`REASONBRAID-REPAIR-0588`.
+
+- ✅ **Now:** the node list an operator already uses shows, for each worker, the region its machine is in and whether the route from the home region is open, with the reason when it is closed. It uses the same check the delivery uses, so the view cannot say "open" for a worker that receives nothing.
+
 ## 2026-09-29 — The site operator can place a worker machine in a region (`PHASE-8.5.3.2.2`)
 
 `REASONBRAID-REPAIR-0587`.

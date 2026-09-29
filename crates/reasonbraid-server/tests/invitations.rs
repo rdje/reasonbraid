@@ -527,6 +527,32 @@ async fn a_node_in_an_unpaired_region_is_refused_its_work_and_nothing_is_queued(
         .await
         .unwrap();
     assert_eq!(rows, 0, "nothing is queued for a node the route refuses");
+    // The operator sees why (`PHASE-8.5.3.2.3`): the node's region and its route.
+    let presence = |client: reqwest::Client, base: String, tenant: String, human: String| async move {
+        let response = client
+            .get(format!("{base}/v1/admin/nodes/presence?tenant_id={tenant}"))
+            .header(PRINCIPAL_HEADER, &human)
+            .send()
+            .await
+            .expect("presence request");
+        assert_eq!(response.status().as_u16(), 200);
+        let body: Value = response.json().await.expect("presence json");
+        body
+    };
+    let seen = presence(client.clone(), base.clone(), tenant.clone(), human.clone()).await;
+    let row = seen["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|n| n["node_id"] == json!(role))
+        .cloned()
+        .expect("the node's presence row");
+    assert_eq!(row["region"], json!(region), "{seen}");
+    assert_eq!(row["route"], json!("closed"), "{seen}");
+    assert!(
+        row["route_refusal"].as_str().unwrap().contains(&region),
+        "{seen}"
+    );
 
     // The site pairs its home region to the far one: the same accept now queues
     // the work, and it waits in the inbox of a node that never connected.
@@ -541,6 +567,16 @@ async fn a_node_in_an_unpaired_region_is_refused_its_work_and_nothing_is_queued(
     let (status, accepted) =
         accept(&client, &base, &thread, &role, &tenant, "key-far-accept-2").await;
     assert_eq!(status, 200, "the open route delivers: {accepted}");
+    let seen = presence(client.clone(), base.clone(), tenant.clone(), human.clone()).await;
+    let row = seen["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|n| n["node_id"] == json!(role))
+        .cloned()
+        .expect("the node's presence row");
+    assert_eq!(row["route"], json!("open"), "{seen}");
+    assert_eq!(row["route_refusal"], Value::Null, "{seen}");
     let queued: Vec<String> =
         sqlx::query_scalar("SELECT delivery_state FROM node_inbox_state WHERE node_id = $1")
             .bind(&role)

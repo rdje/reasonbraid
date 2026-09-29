@@ -1551,7 +1551,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       second site exists (G6/G7). Built by `.5.3.2`.
 
   - ID: `PHASE-8.5.3.2`
-    Status: `active` — split into `.5.3.2.1`–`.5.3.2.3`
+    Status: `done` — its three children, REPAIR-0586–0588
     Goal: the region-routed node delivery DOC-0212 decides — a home
       region, a host's region set by a site act, the route consulted by
       `dispatch_work_in_tx`, a recorded typed refusal, and the measured
@@ -1659,10 +1659,37 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       operator).
 
   - ID: `PHASE-8.5.3.2.3`
-    Status: `proposed`
+    Status: `done` — `REASONBRAID-REPAIR-0588`
     Goal: the operator's node presence shows each node's region and
       whether the route from home is open; the book's deployment and
       site-authority chapters describe region-routed delivery.
+    Acceptance:
+    - [x] **REPRODUCED** — `.5.3.2.1`'s control extended to read the
+      far node's presence row, run with the view unchanged:
+      `RB_DEMO=0 bash scripts/run_pg_tests.sh invitations` → rc=101,
+      `left: Null, right: String("far-thr_…")`
+      (`target/p8_5_3_2_3/red.log`): the view named no region.
+    - [x] **FIX** — `list_node_presence` reads each node's host region
+      and the home region in its query, then asks `regions::route` per
+      node, the same check dispatch asks, and adds `region`, `route`
+      (`open`/`closed`) and `route_refusal`. The control: `closed` with
+      the refusal naming the far region before the pair, `open` and
+      `null` after it. `invitations node_channel node_work` → 9, 52, 24
+      passed; `command_api node_replacement profiles`, the other
+      readers of the view → 44, 2, 104 passed; rc=0 each.
+    - [x] **FALSIFIED** — 3 hand mutants through the live suite,
+      restored by `shasum -a 256 -c` → OK
+      (`target/p8_5_3_2_3/mutants.log`), each rc=101: the route always
+      reported open (`left: String("open")`), the placed region ignored
+      (`left: String("dev-local")`), the refusal text dropped.
+    - [x] **NO REGRESSION** — strict `cargo clippy -p reasonbraid-server
+      --all-targets --locked -- -D warnings` rc=0; `console_browser`
+      also reads the view and needs the pinned browser, so it runs in
+      the broad run that follows this commit.
+    - [x] **LOCKSTEP** — `authority.md`'s surface row and
+      `node-channel.md`'s presence section name the three fields; the
+      region-routed delivery itself is described in
+      `site-authority.md` and `roadmap.md` (`.5.3.2.1`, `.5.3.2.2`).
 
   - ID: `PHASE-8.5.4`
     Status: `proposed`

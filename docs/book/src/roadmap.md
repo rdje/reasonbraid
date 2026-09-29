@@ -179,9 +179,8 @@ G3 completed machinery while binding use remained gated; G6/G7 did not qualify
 Internet exposure. Phase 8 declares regions and the pairs between them, and work
 is now handed to a node only when the route from the site's home region to the
 region of the node's host is open, the same region or a declared pair; otherwise
-the dispatch is refused by name and nothing is queued. Until the site act that
-places a host in a region lands, every host sits in the home region. Visibility does
-not depend on region. Store-and-forward, export/import and G8 remain incomplete. (Until 2026-09-29 this
+the dispatch is refused by name and nothing is queued. The site operator places a
+host in a region; visibility does not depend on region. Store-and-forward, export/import and G8 remain incomplete. (Until 2026-09-29 this
 page said Phase 8 *"has reached regional routing"*, which claimed more than the
 code does.) Phase 9 has not started. `PHASE-8.5.3`
 resumes after its corrective prerequisites.

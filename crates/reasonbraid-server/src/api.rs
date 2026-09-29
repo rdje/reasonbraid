@@ -784,6 +784,7 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
         .route("/v1/admin/regions", get(list_regions).post(declare_region))
         .route("/v1/admin/regions/{from}/pair/{to}", post(pair_regions))
         .route("/v1/admin/regions/{from}/unpair/{to}", post(unpair_regions))
+        .route("/v1/admin/hosts/{host_id}/place", post(place_host))
         .route("/v1/audit/receipts", get(list_cross_domain_receipts))
         .route("/v1/admin/metrics", get(admin_metrics))
         .route("/v1/admin/nodes/presence", get(list_node_presence))
@@ -11011,6 +11012,37 @@ async fn pair_regions(
         RegistryCommand::PairRegions {
             from: site_name(from)?,
             to: site_name(to)?,
+            reason: req.reason,
+        },
+    )
+    .await
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PlaceHostRequest {
+    region: RegistryName,
+    reason: Reason,
+}
+
+/// `POST /v1/admin/hosts/{host_id}/place` — place a host in a declared region
+/// (`PHASE-8.5.3.2.2`). Dispatch then routes its nodes' work from the site's home
+/// region to that one.
+async fn place_host(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    path: Result<Path<String>, axum::extract::rejection::PathRejection>,
+    request: Result<Json<PlaceHostRequest>, axum::extract::rejection::JsonRejection>,
+) -> Result<Response, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let req = site_request(request)?;
+    let host = site_path(path)?;
+    site_registry_response(
+        &state,
+        &principal,
+        RegistryCommand::PlaceHost {
+            host: site_name(host)?,
+            region: req.region,
             reason: req.reason,
         },
     )

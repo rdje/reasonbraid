@@ -404,3 +404,161 @@ async fn a_storage_failure_is_not_a_policy_verdict_and_a_real_refusal_still_is()
         "the storage message makes no claim about the configuration: {rendered}"
     );
 }
+
+/// `PHASE-8.5.3.2.2` — placing a host in a region is a site act. Where a host
+/// sits decides where its nodes' work may go (dispatch routes from the site's
+/// home region to it, `.5.3.2.1`), so the act needs its own capability, refuses
+/// an undeclared region and an unknown host after authority and before the
+/// write, and is audited like declaring a region. The registry names the home.
+#[tokio::test]
+async fn a_host_is_placed_in_a_declared_region_by_a_site_act() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let base = server.base();
+
+    let (status, human) = enroll(
+        &client,
+        &base,
+        json!({ "kind": "human", "name": "placing-human" }),
+    )
+    .await;
+    assert_eq!(status, 200, "the human enrolls: {human}");
+    let human_id = human["principal_id"].as_str().unwrap().to_string();
+    let tenant = human["tenant_id"].as_str().unwrap().to_string();
+    for host in ["hst_placed", "hst_other"] {
+        sqlx::query("INSERT INTO hosts (host_id, tenant_id, name) VALUES ($1, $2, $1)")
+            .bind(host)
+            .bind(&tenant)
+            .execute(&pool)
+            .await
+            .expect("seed the hosts");
+    }
+    let place = |region: &str| json!({ "region": region, "reason": "the host moved to its site" });
+
+    // Without the capability: an authority denial.
+    let (status, denied) = post(
+        &client,
+        &base,
+        "/v1/admin/hosts/hst_placed/place",
+        &human_id,
+        &place("dev-local"),
+    )
+    .await;
+    assert_eq!(status, 403, "{denied}");
+
+    // Holding the region verbs is not holding this one: `host_place` is its own
+    // capability.
+    {
+        use reasonbraid_server::site_authority::Action;
+        site_fixture::provision(
+            &pool,
+            &human_id,
+            &[
+                Action::RegistryInspect,
+                Action::RegionDeclare,
+                Action::RegionPair,
+            ],
+        )
+        .await;
+    }
+    let (status, denied) = post(
+        &client,
+        &base,
+        "/v1/admin/hosts/hst_placed/place",
+        &human_id,
+        &place("dev-local"),
+    )
+    .await;
+    assert_eq!(
+        status, 403,
+        "the region verbs do not place a host: {denied}"
+    );
+
+    site_fixture::provision(&pool, &human_id, site_fixture::ALL).await;
+
+    // An undeclared region and an unknown host are domain refusals.
+    let (status, refused) = post(
+        &client,
+        &base,
+        "/v1/admin/hosts/hst_placed/place",
+        &human_id,
+        &place("nowhere"),
+    )
+    .await;
+    assert_eq!(status, 400, "{refused}");
+    assert_eq!(refused["code"], json!("undeclared_region"), "{refused}");
+    let (status, refused) = post(
+        &client,
+        &base,
+        "/v1/admin/hosts/hst_missing/place",
+        &human_id,
+        &place("dev-local"),
+    )
+    .await;
+    assert_eq!(status, 400, "{refused}");
+    assert_eq!(refused["code"], json!("unknown_host"), "{refused}");
+
+    // Declared: the host is placed, and the act is on the site audit.
+    let (status, declared) = post(
+        &client,
+        &base,
+        "/v1/admin/regions",
+        &human_id,
+        &json!({ "region": "eu-site", "reason": "declare the qualified site" }),
+    )
+    .await;
+    assert_eq!(status, 200, "{declared}");
+    let (status, placed) = post(
+        &client,
+        &base,
+        "/v1/admin/hosts/hst_placed/place",
+        &human_id,
+        &place("eu-site"),
+    )
+    .await;
+    assert_eq!(status, 200, "{placed}");
+    assert_eq!(placed["placed"], json!(true), "{placed}");
+    let region: Option<String> =
+        sqlx::query_scalar("SELECT region_id FROM hosts WHERE host_id = 'hst_placed'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(region.as_deref(), Some("eu-site"));
+    let other: Option<String> =
+        sqlx::query_scalar("SELECT region_id FROM hosts WHERE host_id = 'hst_other'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(other, None, "only the named host moves");
+    let audited: Vec<(String, String)> = sqlx::query_as(
+        "SELECT decision, outcome FROM site_audit WHERE action = 'host_place' ORDER BY decided_at",
+    )
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        audited,
+        vec![
+            ("denied".to_string(), "denied".to_string()),
+            ("denied".to_string(), "denied".to_string()),
+            ("denied".to_string(), "denied".to_string()),
+            ("denied".to_string(), "denied".to_string()),
+            ("allowed".to_string(), "applied".to_string()),
+        ],
+        "both missing grants, both domain refusals and the placement, each audited"
+    );
+
+    // The registry names the home region dispatch routes from.
+    let listed: Value = client
+        .get(format!("{base}/v1/admin/regions"))
+        .header(PRINCIPAL_HEADER, &human_id)
+        .send()
+        .await
+        .expect("list request")
+        .json()
+        .await
+        .expect("list json");
+    assert_eq!(listed["home"], json!("dev-local"), "{listed}");
+}

@@ -27,9 +27,15 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 5 — deliberation and evaluation | Mostly Done | Historical G5 subtraction gate withdrew the quality-lift claim; the corrective review re-examines workflow and evaluation. |
 | Phase 6 — governance | Mostly Done | Historical G3 machinery exit retained; binding use remains gated; the corrective review re-examines policy, publication and deployment. |
 | Phase 7 — Internet qualification | Mostly Done | Hardening machinery exists; G6/G7 Internet exposure remains NOT MET. The director greenlit Internet exposure over HTTPS with OAuth on 2026-09-25, security first; owner-only first (the director and their own agents), gated by our own evidence; opening to anyone else still needs an independent threat-model review and penetration test (`docs/runbooks/external-security-review.md`). External threat-model, injection and penetration-test evidence remain required. |
-| Phase 8 — federation and interoperability | In Progress | Work is handed to a node only over an open route from the site's home region to the node's host region; hosts cannot yet be placed outside the home region. Store-and-forward, exit export/import and the G8 gate remain, and are the current work: the engine comes before clients and chat (`docs/decisions/2026-09-29_engine-correctness-before-clients-and-chat.md`). |
+| Phase 8 — federation and interoperability | In Progress | Work is handed to a node only over an open route from the site's home region to the region its host is placed in. Store-and-forward, exit export/import and the G8 gate remain, and are the current work: the engine comes before clients and chat (`docs/decisions/2026-09-29_engine-correctness-before-clients-and-chat.md`). |
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
+
+## 2026-09-29 — The site operator can place a worker machine in a region (`PHASE-8.5.3.2.2`)
+
+`REASONBRAID-REPAIR-0587`.
+
+- ✅ **Now:** an operator holding the new `host_place` permission can say which region a worker machine is in, and from then on work reaches its workers only over an approved route. Every attempt is recorded, including refused ones; a region nobody declared, or a machine the site does not know, is refused by name.
 
 ## 2026-09-29 — Work now goes to a worker machine only over an allowed region route (`PHASE-8.5.3.2.1`)
 

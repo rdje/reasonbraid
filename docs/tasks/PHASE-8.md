@@ -1601,8 +1601,12 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - [x] **NO REGRESSION** — `regions invitations node_work
       node_channel` → 3, 9, 24, 52 passed, 0 failed, rc=0; strict
       `cargo clippy -p reasonbraid-server --all-targets --locked -- -D
-      warnings` rc=0. ⏳ The dispatch is shared by every thread command,
-      so a broad run follows this commit and is recorded when it lands.
+      warnings` rc=0. Broad run after the commit (the dispatch is shared
+      by every thread command), recorded by REPAIR-0587:
+      `target/p8_5_3_2/broad.log` → *"broad rc=0"*, 49 live suite
+      invocations, **587 passed, 0 failed** (REPAIR-0584's run had 586;
+      the one added is this leaf's test), 0 `SKIP: DATABASE_URL unset`,
+      the demonstration *"ALL acceptance checks passed"*.
     - [x] **LOCKSTEP** — `errors.md` gains `region_route_refused`;
       `roadmap.md`, `site-authority.md` and `LIVE_STATUS.md` say work
       is routed by region and that hosts cannot yet be placed outside
@@ -1610,10 +1614,49 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: declined (no new lesson: the checked cleanup refused the new foreign key as built, and the purge-order fix is recorded here)
 
   - ID: `PHASE-8.5.3.2.2`
-    Status: `proposed`
+    Status: `done` — `REASONBRAID-REPAIR-0587`
     Goal: the site act that places a host in a declared region
-      (`host_region_place`), audited like `region_declare`, with its
-      capability, route and book entry.
+      (built as `host_place`; opened as `host_region_place`), audited
+      like `region_declare`, with its capability, route and book entry.
+    Acceptance:
+    - [x] **REPRODUCED** — the new control
+      `a_host_is_placed_in_a_declared_region_by_a_site_act` with
+      everything but the route: `RB_DEMO=0 bash scripts/run_pg_tests.sh
+      regions` → rc=101, `left: 404, right: 403`
+      (`target/p8_5_3_2_2/red.log`): no host could be placed.
+    - [x] **FIX** — migration `0119_site_host_place_action.sql` (the
+      capability storable in boundaries and grants);
+      `site_authority::Action::HostPlace`; `RegistryCommand::PlaceHost`,
+      authorized and audited in the one site transaction, refusing
+      `undeclared_region` and `unknown_host` after authority and before
+      the write, writing `hosts.region_id` for the named host only;
+      `POST /v1/admin/hosts/{host_id}/place`; `GET /v1/admin/regions`
+      names the `home` region; the test fixture's `ALL` set gains it.
+      `regions site_authority site_registry_http invitations` → 4, 12,
+      8, 9 passed, rc=0; `every_site_action_the_code_authorizes_can_be_granted`
+      holds the enum and the migration's list together.
+    - [x] **FALSIFIED** — 4 hand mutants through the live suite,
+      restored by `shasum -a 256 -c` → OK (`target/p8_5_3_2_2/mutants.log`),
+      each rc=101: the undeclared-region check removed, the
+      unknown-host check removed, the update's host filter removed, the
+      verb mapped to `region_declare`. ⚠️ The last two SURVIVED the test
+      as first written, which granted every capability and seeded one
+      host; it now seeds a second host that must not move and first
+      provisions the region verbs without `host_place`, which must be
+      refused.
+    - [x] **NO REGRESSION** — strict `cargo clippy -p reasonbraid-server
+      --all-targets --locked -- -D warnings` rc=0;
+      `census_operator_surfaces --check` rc=0. Two gates asked for a
+      re-read and got one: `SURFACE-JUDGEMENT`'s `admin` family went 23 →
+      24 routes and its verdict now names the new route and where the
+      book carries it; `census_shared_registry_writes` found the route
+      as a `module-reach` site-authority writer, the region verbs'
+      classification, and its baseline records it (`--check` rc=0,
+      `--self-test` rc=0; the published walk count of 42 is unchanged).
+    - [x] **LOCKSTEP** — `site-authority.md` (the capability, the route,
+      what a placement changes), `errors.md` (`unknown_host`),
+      `roadmap.md` and `LIVE_STATUS.md` (hosts are placed by the site
+      operator).
 
   - ID: `PHASE-8.5.3.2.3`
     Status: `proposed`

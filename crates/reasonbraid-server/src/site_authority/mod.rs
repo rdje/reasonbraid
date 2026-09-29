@@ -158,6 +158,11 @@ pub enum Action {
     RegionDeclare,
     RegionPair,
     RegionUnpair,
+    /// Placing a host in a declared region (`PHASE-8.5.3.2.2`). Dispatch routes a
+    /// node's work from the site's home region to its host's region, so where a
+    /// host sits decides where that work may go: site configuration, like
+    /// [`Self::RegionDeclare`].
+    HostPlace,
     /// The evidence retention sweep (`SIGNOFF-REPAIR.7.4.3`). Which snapshots
     /// are due is a property of the SHARED row's `retention_class`, not of any
     /// one tenant's citation, so enforcing retention is a site act.
@@ -214,6 +219,7 @@ impl Action {
             Self::RegionDeclare => "region_declare",
             Self::RegionPair => "region_pair",
             Self::RegionUnpair => "region_unpair",
+            Self::HostPlace => "host_place",
             Self::EvidenceExpire => "evidence_expire",
             Self::WorkflowRegister => "workflow_register",
             Self::PolicyRegister => "policy_register",

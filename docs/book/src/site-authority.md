@@ -39,6 +39,7 @@ and the development HTTP principal header remains a development assumption.
 | `region_declare` | Declare a shared region. |
 | `region_pair` | Add a directed pair between two declared regions. |
 | `region_unpair` | Remove a directed pair. |
+| `host_place` | Place a host in a declared region; its nodes' work is then routed from the home region to that one. |
 | `evidence_expire` | Expire due evidence, or tombstone one named snapshot. |
 | `workflow_register` | Register a workflow profile version in the site-wide registry. |
 | `policy_register` | Register a policy version in the site-wide governance library. |
@@ -49,9 +50,9 @@ Regions and pairs decide where work may be delivered. The site has one home
 region (`dev-local` in the development profile), and a node's region is its host's.
 Work goes to a node only when its host sits in the home region or in a region paired
 from home; otherwise the dispatch is refused as `region_route_refused` and nothing is
-queued. A host cannot yet be placed through this API, so until that site act lands
-every host is in the home region and pairs change no delivery. Which threads or
-evidence a reader may see does not depend on region.
+queued. A host is placed with `host_place`; one never placed is in the home region.
+`GET /v1/admin/regions` names the home region beside the declared regions and pairs.
+Which threads or evidence a reader may see does not depend on region.
 | `charter_register` | Register a [governance charter](governance-charter.md) version for a tenant. |
 | `resolver_register` | Register a new resolver in the site-wide resolver registry that every tenant's acquisition ranks. |
 
@@ -105,6 +106,7 @@ operator CLI below to issue the grant. There is no HTTP site-issuance endpoint.
 | `POST /v1/admin/regions` | `region_declare` | `{"region":"eu-site","reason":"qualified site"}` |
 | `POST /v1/admin/regions/{from}/pair/{to}` | `region_pair` | `{"reason":"approved route"}` |
 | `POST /v1/admin/regions/{from}/unpair/{to}` | `region_unpair` | `{"reason":"retire route"}` |
+| `POST /v1/admin/hosts/{host_id}/place` | `host_place` | `{"region":"eu-site","reason":"host moved"}` |
 | `POST /v1/workflow-profiles` | `workflow_register` | `{"profile_id":"reviewed","steps":["solicit","critique","decide"],"reason":"the review lane needs a critique step"}` |
 | `POST /v1/policies` | `policy_register` | The §15.1 policy document, plus `"reason":"the organization baseline is amended"` |
 | `POST /v1/resolvers` | `resolver_register` | `{"advertise":{"resolver_id":"r1-git-mirror","schemes":["git"],"egress_class":"listed","sandbox_level":"process","version":"0.1.0"},"reason":"the mirror serves the air-gapped site"}` |

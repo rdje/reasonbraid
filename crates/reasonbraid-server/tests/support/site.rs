@@ -15,6 +15,7 @@ pub const ALL: &[Action] = &[
     Action::RegionDeclare,
     Action::RegionPair,
     Action::RegionUnpair,
+    Action::HostPlace,
     Action::EvidenceExpire,
     Action::WorkflowRegister,
     Action::PolicyRegister,

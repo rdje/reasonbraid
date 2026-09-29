@@ -29,6 +29,12 @@ pub enum RegistryCommand {
         to: RegistryName,
         reason: Reason,
     },
+    /// Place a host in a declared region (`PHASE-8.5.3.2.2`).
+    PlaceHost {
+        host: RegistryName,
+        region: RegistryName,
+        reason: Reason,
+    },
 }
 
 impl RegistryCommand {
@@ -40,6 +46,7 @@ impl RegistryCommand {
             Self::DeclareRegion { .. } => Action::RegionDeclare,
             Self::PairRegions { .. } => Action::RegionPair,
             Self::UnpairRegions { .. } => Action::RegionUnpair,
+            Self::PlaceHost { .. } => Action::HostPlace,
         }
     }
 
@@ -50,7 +57,8 @@ impl RegistryCommand {
             | Self::RevokeAdapter { reason, .. }
             | Self::DeclareRegion { reason, .. }
             | Self::PairRegions { reason, .. }
-            | Self::UnpairRegions { reason, .. } => reason.as_str(),
+            | Self::UnpairRegions { reason, .. }
+            | Self::PlaceHost { reason, .. } => reason.as_str(),
         }
     }
 
@@ -65,6 +73,7 @@ impl RegistryCommand {
             Self::PairRegions { from, to, .. } | Self::UnpairRegions { from, to, .. } => {
                 json!({"from": from, "to": to})
             }
+            Self::PlaceHost { host, region, .. } => json!({"host_id": host, "region": region}),
         }
     }
 }
@@ -111,6 +120,29 @@ pub async fn execute(
                         return Ok(Err("undeclared_region"));
                     }
                 }
+                // Placing a host: the region must be declared and the host must
+                // exist, each a domain refusal after authority and before the
+                // write, like the pair's.
+                if let RegistryCommand::PlaceHost { host, region, .. } = &command {
+                    let declared: bool = sqlx::query_scalar(
+                        "SELECT EXISTS (SELECT 1 FROM public.site_regions WHERE region_id = $1)",
+                    )
+                    .bind(region.as_str())
+                    .fetch_one(&mut *conn)
+                    .await?;
+                    if !declared {
+                        return Ok(Err("undeclared_region"));
+                    }
+                    let known: bool = sqlx::query_scalar(
+                        "SELECT EXISTS (SELECT 1 FROM public.hosts WHERE host_id = $1)",
+                    )
+                    .bind(host.as_str())
+                    .fetch_one(&mut *conn)
+                    .await?;
+                    if !known {
+                        return Ok(Err("unknown_host"));
+                    }
+                }
                 apply(conn, &actor, &command).await.map(Ok)
             })
         },
@@ -140,8 +172,13 @@ async fn apply(
                     .await?;
             let pairs: Vec<(String, String)> = sqlx::query_as("SELECT from_region, to_region FROM public.region_pairs ORDER BY from_region, to_region")
                 .fetch_all(&mut *conn).await?;
+            // The home region dispatch routes from (`PHASE-8.5.3.2.2`).
+            let home: Option<String> =
+                sqlx::query_scalar("SELECT region_id FROM public.site_regions WHERE home")
+                    .fetch_optional(&mut *conn)
+                    .await?;
             Effect {
-                result: json!({"regions": regions, "pairs": pairs.into_iter().map(|(from, to)| json!({"from": from, "to": to})).collect::<Vec<_>>()}),
+                result: json!({"regions": regions, "home": home, "pairs": pairs.into_iter().map(|(from, to)| json!({"from": from, "to": to})).collect::<Vec<_>>()}),
                 outcome: "inspected",
             }
         }
@@ -180,6 +217,21 @@ async fn apply(
             .await?
             .rows_affected();
             Effect::write(json!({"from": from, "to": to, "unpaired": true}), changed)
+        }
+        RegistryCommand::PlaceHost { host, region, .. } => {
+            let changed = sqlx::query(
+                "UPDATE public.hosts SET region_id = $2 \
+                 WHERE host_id = $1 AND region_id IS DISTINCT FROM $2",
+            )
+            .bind(host.as_str())
+            .bind(region.as_str())
+            .execute(&mut *conn)
+            .await?
+            .rows_affected();
+            Effect::write(
+                json!({"host_id": host, "region": region, "placed": true}),
+                changed,
+            )
         }
     })
 }

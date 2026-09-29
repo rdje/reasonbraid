@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-09-29 — The site operator can place a worker machine in a region (`PHASE-8.5.3.2.2`)
+
+`REASONBRAID-REPAIR-0587`.
+
+- ✅ **Now:** an operator holding the new `host_place` permission can say which region a worker machine is in, and from then on work reaches its workers only over an approved route. Every attempt is recorded, including refused ones; a region nobody declared, or a machine the site does not know, is refused by name.
+
 ## 2026-09-29 — Work now goes to a worker machine only over an allowed region route (`PHASE-8.5.3.2.1`)
 
 `REASONBRAID-REPAIR-0586`.

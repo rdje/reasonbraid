@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-29 — `host_place`: the site act that places a host (`PHASE-8.5.3.2.2`)
+
+`REASONBRAID-REPAIR-0587`.
+
+- Migration 0119, `Action::HostPlace`, `RegistryCommand::PlaceHost` (refusals `undeclared_region`, `unknown_host`), `POST /v1/admin/hosts/{host_id}/place`; regions list names `home`. RED 404; 4/4 mutants after strengthening the test; surface and shared-registry baselines re-recorded. `.5.3.2.1`'s broad run: 587/0.
+
 ## 2026-09-29 — Dispatch consults the region route (`PHASE-8.5.3.2.1`)
 
 `REASONBRAID-REPAIR-0586`.
@@ -681,97 +687,23 @@
 - ✅ **Control:** the test router gains a middleware that HOLDS one named request until the test releases it, and `received()` waits for the page's resource-timing entry before reading, so the race is produced on demand, not timed. Four controls: view switch, identity change, presence, inbox (a seeded queued command tells the two answers apart). The node router joins the test server for presence.
 - ⭐ RED 3 of 3 mechanisms; GREEN 7/7; 6 hand mutants caught, each by exactly its controls.
 
-## 2026-09-25 — The web console's Timeline works again, and a real browser now checks the console (`SIGNOFF-REPAIR.11.1.1`)
-
-`REASONBRAID-REPAIR-0513`.
-
-- 🔴 **Root cause:** `app.js`'s `el()` converted only STRING children to text nodes and passed everything else to `appendChild`. `viewEvents` hands it `aggregate_version`, a number, so every thread with an event threw `TypeError: Failed to execute 'appendChild' on 'Node': parameter 1 is not of type 'Node'` and `render()` showed *client error*. The console's only controls read `app.js` as text.
-- ✅ **Fix:** `el()` appends a `Node` as itself and anything else as a text node, a structured value as its JSON (`textOf`).
-- ✅ **Control:** `crates/reasonbraid-server/tests/console_browser.rs` drives the pinned Chrome over CDP (`chromiumoxide`, a new dev-dependency already in the lock) against `api_router` + `ui_router` over a `run_pg_tests.sh` database. The browse worker could not be used: its deny-policies refuse `app.js` and every `fetch`. Chrome runs in its own process group with its stderr pipe as the exit detector, and a resolver rule that resolves no hostname, since `--disable-background-networking` still let it open six connections to Google in 20 s. A failed run keeps its workspace with a `browser.json` receipt, which `census_retained_fixtures.py` now reads as a fourth population.
-- ⭐ RED in the real browser with the exact operator-visible error; GREEN 3/3; 3 hand mutants of the fix (JavaScript is outside `cargo-mutants`) all caught. CI: `pg-tests` runs its suites through `ci_browser.py`.
-
-## 2026-09-25 — The web console checked point by point: no security hole, but one view is broken (`SIGNOFF-REPAIR.11.1`)
-
-`REASONBRAID-DOC-0180`.
-
-- ✅ The feared problem, other people's data running as code in an administrator's browser, is not possible with how the console builds its pages.
-- 🔴 To fix: the Timeline view fails for every conversation that has any events (a number reaches a piece of code that only accepts text), and no test ever opens the console in a real browser, which is why nobody noticed. Also, a slow view can appear under the heading of the view you switched to.
-
-## 2026-09-25 — A cancelled Claude or Codex request is no longer recorded as a definite failure (`SIGNOFF-REPAIR.10.1.4`)
-
-`REASONBRAID-REPAIR-0512`.
-
-- 🔴 **Before:** cancelling a request stops its program, and the connection then recorded "the provider failed", which nobody knows: the provider may well have finished the work.
-- ✅ **Now:** a program stopped from outside (a cancel, or any other forced stop) leaves the result marked "unknown", which is what the system uses to require care before retrying. A program that reports its own failure is still recorded as a failure.
-- ✅ **The Claude and Codex connections review (`.10.1`) is closed:** all four problems it found are fixed; checking token counts against a real receipt waits for a live run.
-
-## 2026-09-25 — Finished or abandoned Claude and Codex programs are cleaned up (`SIGNOFF-REPAIR.10.1.3`)
-
-`REASONBRAID-REPAIR-0511`.
-
-- 🔴 **Before:** the Claude and Codex connections kept a hold on every program they had ever started, so a request that was given up on left its program running for ever. And a successful answer was reported before its program had even finished.
-- ✅ **Now:** every way a request can end waits (for at most a few seconds) for the program to finish and cleans it up, stopping it if it lingers. Giving up on a request stops its program.
-- ✅ Tested: both problems shown on the old code by looking at the real processes; every deliberately broken version caught.
-
-## 2026-09-25 — The Claude and Codex connections read their output safely (`SIGNOFF-REPAIR.10.1.2`)
-
-`REASONBRAID-REPAIR-0510`.
-
-- 🔴 **Before:** when reading what the Claude or Codex program printed, the connection could crash on some non-English error text, held a line of any size in memory before checking it, and kept the start of the error log instead of the end, where the actual error is. Worse, one garbled error line made it stop listening, and the program was then killed the next time it wrote an error.
-- ✅ **Now:** both connections share one careful reader: every line has a size limit (tied to the overall output limit, checked when the software is built), error text is always read to the end and its last part kept, and non-English text is cut safely.
-- ✅ Tested: all five problems shown on the old code (one turned out to be a crash, not the stall first suspected); every deliberately broken version caught or explained.
-
-## 2026-09-25 — A prompt can no longer be read as a Codex command-line option (`SIGNOFF-REPAIR.10.1.1`)
-
-`REASONBRAID-REPAIR-0509`.
-
-- 🔴 **Before:** the Codex connection handed the prompt to the Codex program without the usual "end of options" marker (`--`). A prompt starting with `-`, which can come from any participant, could therefore be read by the program as an option, placed right after the setting that keeps it read-only.
-- ✅ **Now:** the marker is there, as it already was for Claude. A project check refuses any change that removes it, or that adds a second one (which would quietly switch the read-only setting off).
-- ✅ Tested: the check failed on the old code and passes now; a deliberately broken version that first slipped through led to the stricter rule.
-
-## 2026-09-25 — The Claude and Codex connections checked point by point: three hold, four to fix, one deferred (`SIGNOFF-REPAIR.10.1`)
-
-`REASONBRAID-DOC-0179`.
-
-- Checked against the code: the overall output limit, the "never started" failure, and the Claude connection's handling of the prompt all hold.
-- 🔴 To fix, in this order: the Codex connection hands the prompt to the Codex program in a way that lets text starting with `-` be read as a program option (new, and the most serious); its output reading has no size limit, can crash on some non-English text, and can stall; finished programs are never cleaned up; and a cancelled request is recorded as a definite failure.
-- ⏸️ Deferred: checking the token counts against a real provider receipt, which needs a live run.
-
-## 2026-09-25 — Policy error messages say what actually happened, and policy registration's review is complete (`SIGNOFF-REPAIR.9.1.7`)
-
-`REASONBRAID-REPAIR-0508`.
-
-- 🔴 **Before:** several policy error messages said the opposite of the truth. A policy that did not exist was reported as "not registered … already exists". When the database itself failed, the server answered as if the request were wrong ("not registered"), instead of saying it had a problem. Version numbers were called "semantic" but accepted `1` and refused `1.2.3-rc.1`.
-- ✅ **Now:** each refusal has its own accurate message, a database failure is reported as the server's own error, and version numbers follow the real Semantic Versioning standard.
-- ✅ **Policy registration and authority (`.9.1`) is closed:** all six problems its review found are fixed; the deeper parts that matter only once policies are used as binding rules are scheduled for then.
-- ✅ Tested: 14 problems shown on the old code; 24 deliberately broken versions caught, including simulated database failures.
-
-## 2026-09-25 — The policy resolver's checks now refuse what they should (`SIGNOFF-REPAIR.9.1.6`)
-
-`REASONBRAID-REPAIR-0507`.
-
-- 🔴 **Before:** when several policies are combined for one target, a rule that needs "version 2 of X" was satisfied by version 1, or by an X that does not even apply there. A loop of three policies each claiming priority over the next was accepted, while the server's own explanation said there was no loop. Naming the same policy twice was reported as a conflict with itself, and two versions of one policy could be combined.
-- ✅ **Now:** a dependency must apply at the exact version it names, a priority loop of any length is refused and named, a policy named twice is refused as such, and the shapes of these entries are checked when a policy is registered. The manual gained a section that explains, step by step, how policies are combined.
-- ⚖️ Decided: a policy's "draft/active" label is set once and never changes, and a policy is put into force by approval and publication. So the label is shown, not acted on. Making labels change over time is deferred until policies are used as binding rules.
-- ✅ Tested: all nine problems were shown on the old code; the fix was checked against 42 deliberately broken versions, all caught.
-
 The entries before those above were rotated into reachable Git history at the
-**twentieth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**twenty-first rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show cb893ac478656c7288322ba4bfb7710a90c57d92:DEV_NOTES.md
+git show 9e909ff1025c47f3e23751b191c42faf58095d51:DEV_NOTES.md
 ```
 
-That snapshot is 74534 bytes and 758 lines, and contains 96 dated
-entries; its Git blob is `3ddaa37db64b235a0c1e7e4e4d1a34fbcaf475ac` and its SHA-256 is
-`1b51e1051f05357c663ffed3cfcbefec7e383f493adb93184e2665fc9cf9cd56`. It carries the nineteenth rotation's
+That snapshot is 74825 bytes and 779 lines, and contains 101 dated
+entries; its Git blob is `1a0dadcbeea2d385c3b828185ab8776c09229097` and its SHA-256 is
+`b65a08084b02568043cd77af1f8a24bcd499f8fb7aad40babfa01041beb66282`. It carries the twentieth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **12 record(s) rotated out, 85 kept, lossless** — every retired heading was retrieved from the
+⛔ **9 record(s) rotated out, 93 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

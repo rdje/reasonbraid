@@ -128,7 +128,7 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PARTICIPATION.1` | `pending` | the census — nothing else opens until each requirement is graded against the shipped system; sequenced after the corrective exit bar (`REASONBRAID-DOC-0162`), measurement only if run earlier |
+| 1 | `PARTICIPATION.1` | `pending` | the census — nothing else opens until each requirement is graded against the shipped system. The corrective exit bar (`REASONBRAID-DOC-0162`) it waited for was met on 2026-09-29 (DOC-0208), so this is current work |
 
 ## Decisions
 

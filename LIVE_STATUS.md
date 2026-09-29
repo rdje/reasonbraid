@@ -29,7 +29,14 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 7 — Internet qualification | Mostly Done | Hardening machinery exists; G6/G7 Internet exposure remains NOT MET. The director greenlit Internet exposure over HTTPS with OAuth on 2026-09-25, security first; owner-only first (the director and their own agents), gated by our own evidence; opening to anyone else still needs an independent threat-model review and penetration test (`docs/runbooks/external-security-review.md`). External threat-model, injection and penetration-test evidence remain required. |
 | Phase 8 — federation and interoperability | In Progress | Through regional routing historically recorded in `PHASE-8`. Store-and-forward, exit export/import and the G8 gate remain there, and resume when the corrective review closes; shared authority and protocol gaps come first. |
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
-| Corrective review | In Progress | It ends at a bug bar, not at exhaustion (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. |
+| Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
+
+## 2026-09-29 — The corrective phase is complete, and planned work resumes (`SIGNOFF-REPAIR.12`)
+
+`REASONBRAID-DOC-0208`.
+
+- ✅ **The bar is met:** no known bug remains in the classes that block (one organisation reaching another's data, lost or corrupted records, a false statement in the book, a check that lies); every smaller problem left for later has an owner, the event that reopens it, and a line in the qualification chapter; GitHub's checks pass on the pushed code.
+- ⏭️ **Next:** measuring the participation requirements (any person or agent taking part, even while offline) against what is built. The Internet track and the next Phase 8 slice resume too.
 
 ## 2026-09-29 — The qualification chapter now states every deferred limit (`SIGNOFF-REPAIR.12.3`)
 

@@ -79,8 +79,8 @@ Two things follow, and one does not:
 - The two leaves deferred on *a decision to claim Internet exposure* are reopened:
   `SIGNOFF-REPAIR.13.1` (preparing what the external review needs) and
   `SIGNOFF-REPAIR.14` (the exposure candidate).
-- B1–B3 resume as current work when the corrective work's blocking items are
-  closed, which is when the local network counts as complete. The director agreed
+- B1–B3 resumed as current work on 2026-09-29, when the corrective work's
+  blocking items were closed, which is when the local network counts as complete. The director agreed
   that cross-organisation defects close before the doors widen.
 - ⛔ **The greenlight does not clear B1 or B2.** Both need an independent party
   (§2.6). The director's steps (choose and engage the reviewer, sign the rules of

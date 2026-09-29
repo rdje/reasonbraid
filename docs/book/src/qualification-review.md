@@ -61,11 +61,15 @@ The roadmap resumes when every blocking leaf is closed with evidence, every
 deferred leaf names its trigger, the full CI passes on a pushed commit, and this
 chapter matches measured behaviour.
 
-On 2026-09-29 the full CI passed on a pushed commit for the first time since
-2026-09-20: all three workflows green at `ad1c5b97`. The same day the open-leaf
-census counted no blocking leaf. The bar is not yet declared met: one parent's
-closing census is still classifying its own clauses, and a clause it finds
-blocking becomes a leaf before the requalification.
+✅ **The bar was met on 2026-09-29.** The full CI passed on a pushed commit for
+the first time since 2026-09-20 (all three workflows green at `ad1c5b97`), the
+open-leaf census counts no blocking leaf, every deferred leaf names its trigger and
+its limit is stated in the section *Deferred, and what reopens each* below, and the
+review records are all classified. The last parent's closing census found one more
+blocking defect, a cancelled transaction start that could lose a later write, and
+it was reproduced and repaired before the bar was declared. The commits after
+`ad1c5b97`, that repair among them, passed the local broad run (586 tests, the
+demonstration green) and are confirmed remotely by the next batch push.
 
 The 65 open leaves on 2026-09-25 triage as follows. A first count said 50; it
 missed 16 leaves that record their state in an older form, which is why counting

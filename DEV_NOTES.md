@@ -1,5 +1,12 @@
 # DEV_NOTES.md
 
+## 2026-09-29 — Corrective exit: `.12` closes on the bug bar (`SIGNOFF-REPAIR.12`)
+
+`REASONBRAID-DOC-0208`.
+
+- `census_open_leaves`: 0 blocking (44 deferred, 11 structural); `check_qualification_currency --check` OK (both directions); CI green on pushed `ad1c5b97`; `census_record_reconciliation --classified`: 0 unclassified. `.11.4.3.1` closed on its completion clause.
+- ⚠️ Post-`ad1c5b97` commits (incl. REPAIR-0584) are locally broad-run green (586/0) and remotely unconfirmed until the next batch push. Current work: `PARTICIPATION.1`.
+
 ## 2026-09-29 — QUALIFICATION-CURRENCY checks the other direction: every deferred leaf is named (`SIGNOFF-REPAIR.12.3`)
 
 `REASONBRAID-REPAIR-0585`.

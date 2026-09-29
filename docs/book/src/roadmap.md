@@ -105,12 +105,12 @@ Recorded in `docs/decisions/2026-09-25_the-director-greenlights-internet-exposur
 
 ### When
 
-After the corrective work closes its blocking items
-([Current qualification and repairs](qualification-review.md)). Every requirement
-here widens who can reach the server, and the open blocking items include defects
-where one organisation could reach another's data; they must be closed before more
-participants can reach them. The first step, measuring each requirement against the
-shipped product, needs no code and can run earlier. The director can reorder this.
+Now. The corrective work closed its blocking items on 2026-09-29
+([Current qualification and repairs](qualification-review.md)); this track waited
+for that because every requirement here widens who can reach the server, and the
+blocking items included defects where one organisation could reach another's data.
+The first step measures each requirement against the shipped product and needs no
+code. The director can reorder this.
 
 ## Historical phase records
 

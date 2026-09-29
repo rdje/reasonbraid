@@ -11,7 +11,7 @@ publication. Model output stays untrusted until deterministic rules accept it.
 
 ## Status
 
-Corrective verification is active before the next Phase 8 delivery slice.
+Corrective verification has closed at its bug bar, and delivery resumes.
 Current progress and qualification limits: [`LIVE_STATUS.md`](LIVE_STATUS.md).
 Execution and repair ownership: [`docs/TASK_TREE.md`](docs/TASK_TREE.md).
 

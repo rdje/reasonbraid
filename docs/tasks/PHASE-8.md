@@ -1702,6 +1702,51 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       continuation, the §25.1 wiring).
     ADR: 035
 
+  - ID: `PHASE-8.5.4.1`
+    Status: `active`
+    Goal: the census before the export is designed — which of the
+      site's tables are one tenant's data, derived from the migrations
+      rather than listed, and a verdict per table on what the export
+      does with it (carry, name, exclude). Engine work
+      (`REASONBRAID-DOC-0209`).
+    Found (2026-09-29, `python3 -B scripts/census_tenant_data.py`,
+      `target/p8_5_4_1/census.txt`): 87 tables — 48 with a tenant
+      column, 11 owned through a foreign-key chain (a node's keys through
+      the node), **7 owned only through a column NAME with no foreign
+      key** (`node_events`, `node_inbox_cursors` and `node_proof_nonces`
+      hold a `node_id` nothing constrains, so an orphan row is possible;
+      the other four are false links the name heuristic cannot rule
+      out), 7 referenced by tenant data (a cited `evidence_snapshots`
+      row and the `snapshot_objects` bytes behind it, `site_regions`
+      through a host), 4 adjacent (they point up at that content:
+      `derivations`, `region_pairs`), 10 site-only.
+    ⚠️ Writing the census showed the export's population is NOT the
+      tenant-column tables: hosts, nodes, their certificates, keys,
+      leases and inbox are bound to THIS site (a node enrolled under
+      this site's CA continues nowhere else), while threads, decisions,
+      evidence and grants are the tenant's record. So the verdict is
+      per table, for all 87.
+    Owns: the instrument (done: self-tested, reads foreign keys, table-
+      level constraints, `ALTER TABLE` references and column names), the
+      ledger `.doctrine/tenant_data_verdicts.tsv` with a verdict and a
+      reason for every table, and `--check` wired once the ledger is
+      complete.
+    Acceptance so far:
+    - [x] **MEASURED** — `python3 -B scripts/census_tenant_data.py` →
+      *"tables: 87"*; *"owned-by-name: 7"*; *"referenced: 7"*;
+      *"adjacent: 4"*; *"site: 10"* (`target/p8_5_4_1/census.txt`).
+    - [x] **FIX** — `scripts/census_tenant_data.py` with its
+      `--self-test` → *"census_tenant_data: self-test OK"*, over a
+      fixture holding every kind, including a table owned only by a
+      column name and a child of site configuration that must stay
+      `site`. Each fixture case was a mistake of this instrument's own
+      first versions: a primary key shared by the linked table read as
+      no link; a second column on the same line was never read; an
+      adjacency counted a site table.
+    - [x] **NO REGRESSION** — a new script, run by `SELF-TEST` on every
+      commit; `--check` is not registered until the ledger exists.
+    - [ ] the verdict ledger, then `--check` in the project slot.
+
 - ID: `PHASE-8.6`
   Status: `proposed`
   Goal: protocol extension process and independent implementation exercise; G8 exit

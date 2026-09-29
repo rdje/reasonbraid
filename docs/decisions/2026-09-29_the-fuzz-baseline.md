@@ -15,15 +15,18 @@ answers:
 
 ## The population, derived rather than listed
 
-`python3 -B scripts/census_untrusted_parsers.py` derives it from where untrusted bytes enter the product. It covers HTTP response bodies, a worker's stdin, a child process's piped output, a peer certificate, a request body and a Git transfer. The population is every product function that takes raw bytes (or, when named as a parser, text) and is defined beside a producer, or called from one by path or by a method name the product defines once. Its self-test holds each rule, including the five mistakes its first versions made:
+`python3 -B scripts/census_untrusted_parsers.py` derives it from where untrusted bytes enter the product. It covers HTTP response bodies, a worker's stdin, a child process's piped output, a peer certificate, a request body and a Git transfer. The population is every product function that takes raw bytes (or, when named as a parser, text) and is defined beside a producer, or called from one by path or by a method name the product defines once. Its self-test holds each rule, including the six mistakes its first versions made:
 
 - `str::bytes()` counted as an HTTP body;
 - an I/O `read` counted as a parser;
 - a certificate reached by a method call missed;
 - a parser of hex dropped as a "hex helper";
-- the extraction worker's five format parsers missed, because their signatures span several lines.
+- the extraction worker's five format parsers missed, because their signatures span several lines;
+- a whole producer file missed, because the file was cut at a test-only item (the correction above).
 
-On 2026-09-29 it lists **25** functions. This record classifies each one.
+On 2026-09-29 it lists **28** functions, in **14** producer files. This record classifies each one.
+
+> ⛔ **Corrected the same day** (`SIGNOFF-REPAIR.11.4.7.2.1.1.1`, `REASONBRAID-REPAIR-0581`). This record first said *"it lists **25** functions"*. The census cut each file at its first `#[cfg(test)]`, and that attribute also marks single test-only items: one at `crates/reasonbraid-node/src/channel.rs:644` cut the node's whole channel client, a producer, out of the population. The census now excludes exactly the `#[cfg(test)]` items, through the helper the route censuses share, which itself now ignores braces inside strings and comments. The three functions it had missed are classified in the last three rows below; none is an interpreting parser, so the baseline's conclusion stands.
 
 | Function | In the baseline? | Why |
 | --- | --- | --- |
@@ -40,6 +43,8 @@ On 2026-09-29 it lists **25** functions. This record classifies each one.
 | `lifetime.rs` (browse): `parse_endpoint` | not fuzzed | reads a line from the browser the worker itself launched, inside the worker's own process |
 | `extraction_input.rs`: `extract_acquired_bytes`; `snapshots.rs`: `submit` | not a parser | they store bytes and hash them; nothing interprets them |
 | `mtls.rs`: `build_server_config`, `build_client_config` | not untrusted | they take the server's own certificate and key; the peer's certificate is verified by `rustls` and WebPKI |
+| `reasonbraid-node` `channel.rs`: `parse_error` | not fuzzed | reads the server's error body with `serde_json::from_slice` into two strings and falls back to `String::from_utf8_lossy`: total on every input by construction, with no in-repo interpretation between |
+| `reasonbraid-node` `channel.rs`: `new`, `install_identity` | not a parser | they store the node's own certificate bytes and key; nothing interprets them here |
 
 Request and channel bodies are also producers, decoded by `serde` with `deny_unknown_fields` and no in-repo parser behind them. They are outside this baseline, which fuzzes code this repository wrote.
 

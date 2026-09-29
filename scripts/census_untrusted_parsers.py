@@ -37,6 +37,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from census_route_documentation import test_block_spans  # noqa: E402  (one definition of test code)
 
 PRODUCERS: list[tuple[str, re.Pattern[str]]] = [
     # `.bytes()` alone is also `str::bytes()`, which is no producer: a body read
@@ -84,12 +86,20 @@ def product_files() -> list[Path]:
 
 
 def product_lines(text: str) -> list[str]:
-    """The lines before the first `#[cfg(test)]`: test modules are not product."""
-    lines = text.split("\n")
-    for index, line in enumerate(lines):
-        if line.strip() == "#[cfg(test)]":
-            return lines[:index]
-    return lines
+    """The file's lines with every `#[cfg(test)]` item blanked, braced or not.
+
+    ⛔ Not "the lines before the first `#[cfg(test)]`", which this census did
+    until `SIGNOFF-REPAIR.11.4.7.2.1.1.1`: the attribute also marks single
+    test-only items, and one at `crates/reasonbraid-node/src/channel.rs:644` cut
+    the node's whole channel client, a producer, out of the population (25
+    parsers reported where 28 exist). Blanking keeps every line number."""
+    spans = test_block_spans(text)
+    chars = list(text)
+    for start, end in spans:
+        for index in range(start, end):
+            if chars[index] != "\n":
+                chars[index] = " "
+    return "".join(chars).split("\n")
 
 
 def signatures(lines: list[str]) -> list[str]:
@@ -184,6 +194,14 @@ def self_test() -> int:
             "#[cfg(test)]",
             "fn only_in_tests(b: &[u8]) {}",
         ]),
+        # A test-only ITEM before a producer: the first version cut the file there.
+        "crates/a/src/client.rs": "\n".join([
+            "#[cfg(test)]",
+            "fn install_for_test(&self) {",
+            "}",
+            "async fn get() { let body = response.bytes().await?; parse_reply(&body); }",
+            "fn parse_reply(body: &[u8]) -> Reply { todo!() }",
+        ]),
         "crates/a/src/ca.rs": "pub fn parse_cert(der: &[u8]) -> Result<(), String> { Ok(()) }\npub fn check_leaf(der: &[u8]) -> bool { true }\nfn unreached(b: &[u8]) {}\nfn read(&mut self, buf: &mut [u8]) -> usize { 0 }",
         "crates/a/src/api.rs": "async fn h(ApiJson(body): ApiJson<Body>) { Ok(Json(row)) }\nfn decode_hex(s: &str) -> Option<Vec<u8>> { None }",
         "crates/a/src/state.rs": "pub fn decode(raw: &[u8]) -> Result<(), ()> { Ok(()) }",
@@ -196,6 +214,7 @@ def self_test() -> int:
         ("crates/a/src/api.rs", "decode_hex"),
         ("crates/a/src/ca.rs", "check_leaf"),
         ("crates/a/src/ca.rs", "parse_cert"),
+        ("crates/a/src/client.rs", "parse_reply"),
         ("crates/a/src/fetch.rs", "extract_pdf"),
         ("crates/a/src/fetch.rs", "sniff"),
     ], names
@@ -209,7 +228,7 @@ def self_test() -> int:
           "one called by method, a digest helper, an I/O `read` and a test-only function excluded, "
           "an unreached parser excluded, `str::bytes()` and a `Json` response not producers, "
           "a text parser named as one included, a foreign method name never resolved by method, "
-          "a signature split across lines read whole)")
+          "a signature split across lines read whole, a producer after a test-only item still seen)")
     return 0
 
 

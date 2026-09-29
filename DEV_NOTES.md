@@ -1,5 +1,12 @@
 # DEV_NOTES.md
 
+## 2026-09-29 — `test_block_spans` ends a brace-less test item at `;` and counts braces only in code (`SIGNOFF-REPAIR.11.4.7.2.1.1.1`)
+
+`REASONBRAID-REPAIR-0581`.
+
+- 🔴 `census_untrusted_parsers` cut at the first `#[cfg(test)]` → missed `reasonbraid-node/src/channel.rs` (25 → 28 parsers, 13 → 14 producer files). The shared helper waited for the next `{` after `#[cfg(test)] mod x;`, and ended `ui.rs`'s test module at a `}` in a string.
+- ✅ `code_only` masks strings/chars/comments; brace-less items end at `;`; both censuses and `check_pool_begin` import it. Route censuses byte-identical; decision record corrected (25 kept as superseded).
+
 ## 2026-09-29 — Remote CI green at `ad1c5b97`; the five CI leaves close; 0 blocking (`SIGNOFF-REPAIR.11.4.3.1.2.17`)
 
 `REASONBRAID-DOC-0205`.

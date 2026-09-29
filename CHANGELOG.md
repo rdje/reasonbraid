@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-09-29 — A count of risky input readers was three short, and is corrected (`SIGNOFF-REPAIR.11.4.7.2.1.1.1`)
+
+`REASONBRAID-REPAIR-0581`.
+
+- 🔴 **Before:** the tool that lists every piece of code reading untrusted input skipped the rest of a file once it met a test-only item, so it missed the node's connection to the server and reported 25 readers instead of 28.
+- ✅ **Now:** it skips exactly the test code, and the record lists and classifies all 28. None of the three it missed needed the random-input testing, so that conclusion still holds.
+
 ## 2026-09-29 — GitHub's checks are green again, and the last blocking items are closed (`SIGNOFF-REPAIR.11.4.3.1.2.17`)
 
 `REASONBRAID-DOC-0205`.

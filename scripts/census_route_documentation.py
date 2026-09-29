@@ -60,6 +60,82 @@ def tracked(pathspec: str) -> list[Path]:
     return [ROOT / p for p in out]
 
 
+def code_only(text: str) -> str:
+    """`text` with every string, character literal and comment blanked to spaces,
+    newlines and length kept, so an offset into it is an offset into `text`.
+
+    ⛔ Brace counting over raw text ends a test module at the first `}` inside a
+    string: `crates/reasonbraid-server/src/ui.rs`'s tests hold `.find("\\n}\\n")`,
+    and the span stopped there, leaving the rest of the module counted as
+    product (SIGNOFF-REPAIR.11.4.7.2.1.1.1). Handles escapes, raw strings of any
+    hash count, byte strings, `'{'` against a lifetime, and nested block comments.
+    """
+    out = list(text)
+    i, n = 0, len(text)
+
+    def blank(start: int, end: int) -> None:
+        for k in range(start, min(end, n)):
+            if out[k] != "\n":
+                out[k] = " "
+
+    while i < n:
+        c = text[i]
+        if text.startswith("//", i):
+            end = text.find("\n", i)
+            end = n if end < 0 else end
+            blank(i, end)
+            i = end
+        elif text.startswith("/*", i):
+            depth, j = 1, i + 2
+            while j < n and depth:
+                if text.startswith("/*", j):
+                    depth, j = depth + 1, j + 2
+                elif text.startswith("*/", j):
+                    depth, j = depth - 1, j + 2
+                else:
+                    j += 1
+            blank(i, j)
+            i = j
+        elif c in "rb" and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] == "_")):
+            j = i + 1 if c == "r" else (i + 2 if text.startswith("br", i) else i + 1)
+            hashes = 0
+            while c != "b" or text.startswith("br", i):
+                if j < n and text[j] == "#":
+                    hashes, j = hashes + 1, j + 1
+                    continue
+                break
+            if (c == "r" or text.startswith("br", i)) and j < n and text[j] == '"':
+                close = '"' + "#" * hashes
+                end = text.find(close, j + 1)
+                end = n if end < 0 else end + len(close)
+                blank(i, end)
+                i = end
+            elif c == "b" and i + 1 < n and text[i + 1] in "\"'":
+                i += 1  # a byte string or byte char: handled as `"` / `'` next
+            else:
+                i += 1
+        elif c == '"':
+            j = i + 1
+            while j < n and text[j] != '"':
+                j += 2 if text[j] == "\\" else 1
+            blank(i, j + 1)
+            i = j + 1
+        elif c == "'":
+            if i + 1 < n and text[i + 1] == "\\":
+                end = text.find("'", i + 2)
+                end = n if end < 0 else end + 1
+                blank(i, end)
+                i = end
+            elif i + 2 < n and text[i + 2] == "'":
+                blank(i, i + 3)
+                i += 3
+            else:
+                i += 1  # a lifetime or a label
+        else:
+            i += 1
+    return "".join(out)
+
+
 def test_block_spans(text: str) -> list[tuple[int, int]]:
     """Character ranges covered by `#[cfg(test)]` blocks.
 
@@ -68,6 +144,7 @@ def test_block_spans(text: str) -> list[tuple[int, int]]:
     looks like. Ranges rather than a line filter, because the route regex below
     must run over the WHOLE text — see `product_routes`.
     """
+    text = code_only(text)
     spans: list[tuple[int, int]] = []
     depth = 0
     pending = False
@@ -79,6 +156,19 @@ def test_block_spans(text: str) -> list[tuple[int, int]]:
         if test_depth is None and re.match(r"#\[cfg\(test\)\]", stripped):
             pending = True
             start = offset
+        # ⛔ A test-only item WITHOUT braces (`#[cfg(test)] mod name;`, a
+        # `const`) ends at its `;` (SIGNOFF-REPAIR.11.4.7.2.1.1.1). Waiting for
+        # the next `{` instead made the span swallow the following product
+        # block. Attribute lines, including a multi-line list, carry no item.
+        item = re.sub(r"^\s*(#\[[^\]]*\]\s*)+", "", line)
+        if pending and item.strip() and not item.lstrip().startswith(("#[", ")]", "//")):
+            semi, brace = item.find(";"), item.find("{")
+            if semi >= 0 and (brace < 0 or semi < brace):
+                offset += len(line)
+                spans.append((start or 0, offset))
+                pending = False
+                start = None
+                continue
         opens, closes = line.count("{"), line.count("}")
         if pending and opens:
             test_depth = depth
@@ -313,6 +403,28 @@ def self_test() -> int:
     if got["mentioned"] != ["/v1/admin/grants"]:
         failures.append(f"a route behind a variable prefix was not seen: {got}")
 
+    # SIGNOFF-REPAIR.11.4.7.2.1.1.1: a brace-less test-only item ends at its `;`
+    # and must not swallow the next product block; a braced one, an attribute
+    # list and a test module are still excluded.
+    probe = ('#[cfg(test)]\nmod helpers;\nfn product_one() { r("/v1/one") }\n'
+             '#[cfg(test)]\n#[allow(\n    dead_code,\n)]\nconst SEAM: &str = "BEGIN; SELECT 1";\n'
+             'fn product_two() {}\n#[cfg(test)]\nfn only_test() {\n    body();\n}\n'
+             '#[cfg(test)]\nmod tests {\n    fn t() {}\n}\n')
+    kept = "".join(c for i, c in enumerate(probe)
+                   if not any(a <= i < b for a, b in test_block_spans(probe)))
+    if "product_one" not in kept or "product_two" not in kept:
+        failures.append("a brace-less #[cfg(test)] item swallowed the next product block")
+    if any(name in kept for name in ("mod helpers", "SEAM", "only_test", "mod tests")):
+        failures.append("a #[cfg(test)] item survived the exclusion")
+    probe = ('#[cfg(test)]\nmod tests {\n    fn t() { s.find("\\n}\\n"); let c = \'}\'; }\n'
+             '    // a } in a comment\n    /* and { here */\n    fn u<\'a>(x: &\'a str) { r#"}}"#; }\n'
+             '    fn inside_tests() {}\n}\nfn product_three() {}\n')
+    kept = "".join(c for i, c in enumerate(probe)
+                   if not any(a <= i < b for a, b in test_block_spans(probe)))
+    if "inside_tests" in kept:
+        failures.append("a brace inside a string, char, raw string or comment ended a test module early")
+    if "product_three" not in kept:
+        failures.append("the product item after a test module was swallowed")
     for failure in failures:
         print(f"SELF-TEST FAILED: {failure}", file=sys.stderr)
     if failures:

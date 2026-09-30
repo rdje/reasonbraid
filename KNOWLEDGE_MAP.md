@@ -299,6 +299,7 @@
 - [`2026-09-29_the-fuzz-baseline.md`](docs/decisions/2026-09-29_the-fuzz-baseline.md)
 - [`2026-09-29_the-tenant-export-bundle-and-its-import-ladder.md`](docs/decisions/2026-09-29_the-tenant-export-bundle-and-its-import-ladder.md)
 - [`2026-09-30_phase3-subtraction-record.md`](docs/decisions/2026-09-30_phase3-subtraction-record.md)
+- [`2026-09-30_the-roadmap-promise-census.md`](docs/decisions/2026-09-30_the-roadmap-promise-census.md)
 
 ## Promoted lessons
 

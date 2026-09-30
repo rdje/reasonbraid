@@ -13327,7 +13327,7 @@ done
 
 ### SIGNOFF-REPAIR.11.72 — Deletion requests are promised and nothing owns them, so a tenant that leaves stays where it was
 
-- Status: `pending` — opened 2026-09-30 by `REASONBRAID-REPAIR-0620`, found writing `PHASE-8.5.4.5.2`'s runbook.
+- Status: `done` — its children `.11.72.1` (REPAIR-0621, the deletion limit stated) and `.11.72.3` (REPAIR-0625, the census of 1,302 roadmap promises, 94 unowned). ⏸️ `.11.72.2` and `.11.72.4` stay open, deferred with their triggers: this leaf closed ahead of them (the build of deletion, and the census's unbuilt promises). Opened 2026-09-30 by `REASONBRAID-REPAIR-0620`, found writing `PHASE-8.5.4.5.2`'s runbook.
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3 (a promise nothing states as a limit), as `.11.71.4` was.
 - Measured, 2026-09-30: `ROADMAP.md:1798` (§16.8): *"Deletion requests are implemented as auditable crypto-erasure or content deletion subject to legal/audit retention"*. `grep -rn -i 'crypto-erasure|deletion request' docs/tasks docs/decisions docs/book/src` → 0 lines. No operator act or route removes a tenant; the import tests' `remove` runs as the database superuser and is scaffolding. So an exit (`PHASE-8.5.4`) copies a tenant and leaves every exported row at the site it left. Until today nothing said so; the runbook and the book's *Import a tenant* now do.
 - Owns: the limit stated where limits are read (the qualification review), an owning leaf with its trigger or its build, and, since this is the second roadmap promise found unowned in a day (`.11.71.4`, point-in-time recovery), a census of the roadmap's requirement sentences against the trees for others.
@@ -13352,9 +13352,58 @@ done
 
 #### SIGNOFF-REPAIR.11.72.3 — A census of the roadmap's promises against the trees
 
-- Status: `pending` — opened 2026-09-30 by `REASONBRAID-REPAIR-0621`.
+- Status: `done` — `REASONBRAID-REPAIR-0625`; opened 2026-09-30 by `REASONBRAID-REPAIR-0621`.
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3, as its parent `.11.72`.
 - Goal: every requirement sentence of `ROADMAP.md` (a *must*, a *required*, an *is implemented as*) read against the task trees, the decisions and the book, and each classified: built (with where), owned by a leaf, stated as a limit, or unowned; each unowned one given an owner or stated. Two were found by accident in one day (`.11.71.4`, `.11.72.1`); this looks on purpose.
+- [x] **MEASURED** — five read-only passes, one per chapter range, over every normative item of `ROADMAP.md` §3–§26, each against the code, migrations, scripts, trees, decisions, ADRs and book: 1,302 promises (91 non-normative items left out): 701 built, 395 partly built (159 with an unowned remainder, named in the row's note), 62 owned by an open leaf, 50 stated as a limit, **94 unowned**. `docs/evidence/2026-09-30_roadmap-promise-census.tsv`, one row per promise with its evidence or its searches.
+- [x] **RE-DERIVED** — six unowned rows drawn at random re-read in the code each names, a different route from the searches that produced them: 6 of 6 hold (the adapter child's inherited environment and working directory, `claude.rs:149` with no `current_dir` or `env_clear`; `corrections.rs:24`'s four operations; `threads.rs:216`'s `CreateBody`; `BudgetDimensions`' four fields; no randomness dependency in the server). Every defect handed to `.11.74` re-read before it was recorded.
+- [x] **THE DECISION** — `docs/decisions/2026-09-30_the-roadmap-promise-census.md` lists the 94 by chapter and states them; the qualification review's *Deferred* table gains one row pointing at it, owned by `.11.72.4` (deferred: each promise reopens when a phase or profile claims it, and the census is re-run then). The false statements and fired deferrals found along the way are `.11.74`, blocking.
+- [x] **NO REGRESSION** — docs and evidence only; `python3 -B scripts/check_qualification_currency.py --check` rc=0; `python3 -B scripts/check_tree_closure.py --check` rc=0.
+- [x] **LOCKSTEP** — `docs/decisions/INDEX.md`, `docs/evidence/INDEX.md`, `docs/book/src/qualification-review.md`, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`, `DEV_NOTES.md`.
+- promotion: declined (the census is the record)
+
+#### SIGNOFF-REPAIR.11.72.4 — The roadmap's unbuilt promises, owned until a profile claims them
+
+- Status: `pending` — opened 2026-09-30 by `REASONBRAID-REPAIR-0625`.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **deferred**, trigger: a phase, a profile or a claim in the book that relies on a promise the census lists as unowned or partly built; the census is re-run for it, never trusted as it stands.
+- Goal: each of the census's 94 unowned promises and 159 unowned remainders built, owned by its own leaf, or stated as a limit on its own, as the profile that needs it arrives.
+
+### SIGNOFF-REPAIR.11.74 — Pages and records the census found saying something untrue, and deferrals whose trigger fired
+
+- Status: `pending` — opened 2026-09-30 by `REASONBRAID-REPAIR-0625`.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3 (a false claim), and for `.11.74.1` a classification control missing at the surface it was deferred to.
+- Measured: each item in *Found along the way* of `docs/decisions/2026-09-30_the-roadmap-promise-census.md`, re-read in the code or record it names before it was recorded.
+- Children, in order: `.11.74.1` the tenant export refuses a `confidential` thread it has no control for; `.11.74.2` `recommendations_allowed` decides what the book says it decides; `.11.74.3` the built-in `architecture_decision` profile can start a thread; `.11.74.4` the false pages and records corrected; `.11.74.5` the Phase-2 inventory deferrals whose triggers fired, reopened.
+
+#### SIGNOFF-REPAIR.11.74.1 — The tenant export carries confidential threads with no control
+
+- Status: `pending` — opened 2026-09-30 by `REASONBRAID-REPAIR-0625`.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, as its parent `.11.74`.
+- Goal: `docs/decisions/2026-09-08_declared-profiles-secrets-classification.md` binds the classification's export control *"at any export-capable surface"*, and ADR-034's rule is that a classification without its controls is never a silent `general`. The export refuses a tenant holding a `confidential` thread, by name and audited, until a confidential export control exists; the book says so.
+
+#### SIGNOFF-REPAIR.11.74.2 — `recommendations_allowed` decides nothing
+
+- Status: `pending` — opened 2026-09-30 by `REASONBRAID-REPAIR-0625`.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3, as its parent `.11.74`.
+- Goal: a `recommend` response to a call whose `recommendations_allowed` is false is refused, typed, so `docs/book/src/recruitment.md`'s sentence is true.
+
+#### SIGNOFF-REPAIR.11.74.3 — The built-in `architecture_decision` profile cannot start a thread
+
+- Status: `pending` — opened 2026-09-30 by `REASONBRAID-REPAIR-0625`.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3, as its parent `.11.74`: the site lists a built-in profile that every use refuses.
+- Goal: a new version of `architecture_decision` whose steps pass `validate_steps`, migrated; a test creates a thread on every built-in profile.
+
+#### SIGNOFF-REPAIR.11.74.4 — Five pages and records say something untrue
+
+- Status: `pending` — opened 2026-09-30 by `REASONBRAID-REPAIR-0625`.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3, as its parent `.11.74`.
+- Goal: `notification-storm.md`'s per-thread caps, `budget.md`'s estimate errors feeding routing, the Phase-6 gate record's *"signed publication"*, the Phase-6 subtraction record's *"MAINT leaf"*, and the journal's production defaults said to be owned by leaves that closed without them: each corrected (a dated record carries a correction, a page is rewritten) and, where a limit is left, stated and owned.
+
+#### SIGNOFF-REPAIR.11.74.5 — Four Phase-2 deferrals whose triggers fired were never reopened
+
+- Status: `pending` — opened 2026-09-30 by `REASONBRAID-REPAIR-0625`.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3, as its parent `.11.74`.
+- Goal: the object-store inventory, the canonical Git mirror, signing-key recovery and backup encryption (`docs/decisions/2026-09-07_phase2-inventory-deferrals.md`) each built, owned by an open leaf with a trigger that has not fired, or stated where limits are read.
 
 ### SIGNOFF-REPAIR.11.73 — Forty leaves read done while a descendant is still open
 
@@ -16131,7 +16180,7 @@ git grep -nI -E "never run|licen[cs]e decision|license decision" -- \
 | 1a | `SIGNOFF-REPAIR.11.66` | `done` | ✅ REPAIR-0573 — class 1, measured: another tenant's match moved with a hidden concurrency and printed it ("declared concurrency 7 meets 7"). Both stages read the reader's view now; the raw field is gone from the candidate. cargo-mutants 7 of 7 viable caught after one pinning test. |
 | 1a | `SIGNOFF-REPAIR.11.65` | `done` | ✅ REPAIR-0574 — an automatic thread carries its declared class, failing closed to `confidential`; the money budget is stated as a declaration check with the ceiling as the bound. RED: `internal` read back `general`. 3 of 3 viable hand mutants caught. Classes 1–3 clear again. |
 | 1a | `SIGNOFF-REPAIR.11.4.7.2.1.1` | `done` | ✅ REPAIR-0575 — the fuzz baseline exists: a seeded mutation harness over the untrusted-byte parsers a new census derives (first published as 25; 28 after REPAIR-0581's correction). No panic in 100,000+ inputs, and seen failing on two planted defects. Unguided, and catches panics, not hangs. |
-| 1 | `SIGNOFF-REPAIR.11.72.3` | `pending` | ⭐ CURRENT WORK (`.11.72`, blocking class 3): a census of the roadmap's requirement sentences against the trees, since two promises were found unowned in a day. `.11.72.1` done (REPAIR-0621: the deletion limit stated, owned by `.11.72.2`, deferred). `.11.73` done (REPAIR-0622–0624). `PHASE-8` resumes at `.6`. |
+| 1 | `SIGNOFF-REPAIR.11.74.1` | `pending` | ⭐ CURRENT WORK (`.11.74`, blocking, opened by REPAIR-0625 from the roadmap census): the tenant export refuses a `confidential` thread it has no control for; then `.2` `recommendations_allowed`, `.3` the `architecture_decision` profile, `.4` five false pages and records, `.5` four fired Phase-2 deferrals. `.11.72` done (REPAIR-0621, 0625: 1,302 promises censused, 94 unowned, owned by `.11.72.4`). `PHASE-8` resumes at `.6`. |
 | 2 | `SIGNOFF-REPAIR.13.1` | `pending` | ✅ **The corrective exit bar is met** (2026-09-29, DOC-0208): no blocking leaf, every deferred limit stated, CI green on pushed `ad1c5b97`, the chapter reconciled. What stays here is deferred with a trigger, and this leaf is the one written to become current work at the exit: the Internet track's external G6 lines, which the director engages; the project prepares what each engagement needs. Current work moves to `PARTICIPATION.1`. |
 | 3 | `SIGNOFF-REPAIR.11.26` | `pending` | ⚖️ deferred on its next occurrence (DOC-0162). 120-run hunt 2026-09-24: 0 failures (0 in 299 since the instrument). ⚖️ `.4.4` is COMPLETE (REPAIR-0459…0482, DOC-0153…0155); this row is next by the table's order. ⏳ **CAUGHT — and it is the same defect as `.11.2.7`, which has been open five days.** 🔴 `Ran 73 tests in 375.967s` / **`FAILED (errors=9)`** against a normal ~21 s, and the per-phase instrument localizes every one: **8 of 8 stall in the `download` phase**, `started` at 15,239–15,251 ms where it normally costs 144–209 ms, with `version` and `command` never reached. ⭐ That phase runs **no network** — a stubbed `curl` copying a local file — so the 15 s is spent STARTING a small fresh child. ⛔ **The candidate was then produced deliberately and REFUTED**: a fresh 191 MB signed bundle extracted immediately before the suite gave **21.314 s, 73 OK** with `syspolicyd` at 66–81 %, so the daemon’s load joins *the machine was busy* as a withdrawn explanation. ⚠ Swap read the identical **5,719 MB** in the failing and the passing run. Ownership of `.11.2.7` consolidates here |
 | 1a | `SIGNOFF-REPAIR.11.26.2` | `done` | ✅ REPAIR-0381 — **this batch's own findings graded: 11 claims, 8 exact, 2 moved, 1 unverifiable.** ⭐ Held exactly by DIFFERENT routes: the population (raw shell vs the Python census), the census movement **62/2/40 → 101/1/2** (today's instrument replayed over past trees via `git show`), **21 coarse vs 14 per-route** and the seven partly-described families by name, every schema claim table-by-table, and both `git grep` named instances. 🔴 **WRONG: *24 timing records … nothing stalled*** — the log is APPEND-mode, 24 is the file's total across three runs, this run wrote **8**, and eight of the 24 are the 2026-09-20 stall. `CLAIM_VERIFICATION` §6's *a claim about an item, evidenced by its container*. 🔴 **UNVERIFIABLE: `.11.26`'s 240-invocation distribution** — its artefact is untracked and replaced; a leg-3 breach, and the CARRIED figure again. ✅ But the capture itself re-derives to the millisecond, so the leaf's conclusion survives its arithmetic. 🔴 MOVED: the gate price 0.16 s → **0.27–0.35 s**, decision unchanged |

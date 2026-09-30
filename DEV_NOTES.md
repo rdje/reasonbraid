@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — the roadmap promise census (`SIGNOFF-REPAIR.11.72.3`)
+
+`REASONBRAID-REPAIR-0625`.
+
+- 5 read-only agent passes by chapter range → one evidence TSV (1,302 rows). 6/6 sampled unowned re-derived. Collective owner `.11.72.4` (deferred); false statements → `.11.74`.
+
 ## 2026-09-30 — TREE-CLOSURE rule 4 (`SIGNOFF-REPAIR.11.73.3`)
 
 `REASONBRAID-REPAIR-0624`.

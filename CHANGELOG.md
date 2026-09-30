@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-09-30 — Every promise in the plan checked against the work: 94 had nothing behind them (`SIGNOFF-REPAIR.11.72.3`)
+
+`REASONBRAID-REPAIR-0625`.
+
+- 🔎 **Checked:** all 1,302 promises in the plan. 701 are built, 395 are partly built, 62 are owned by a task, 50 are written down as limits, and 94 had nothing at all behind them. All 94 are now listed in one record, with where each was looked for, and the book's list of limits points to it.
+- ⚠️ **Found:** a few pages and records say things that are not true, and a few postponed items should have been picked up again. The most important: exporting a tenant does not respect a "confidential" conversation. These are the next tasks, starting with that one.
+
 ## 2026-09-30 — A finished task can no longer leave part of its work open without saying so (`SIGNOFF-REPAIR.11.73.3`)
 
 `REASONBRAID-REPAIR-0624`.

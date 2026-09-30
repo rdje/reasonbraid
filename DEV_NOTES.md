@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — `census_leaf_forms.py`: which gates see which leaf form (`SIGNOFF-REPAIR.11.70.1`)
+
+`REASONBRAID-REPAIR-0601`.
+
+- Worktree under `target/`, one defect per gate injected into a pending leaf of each form, staged, run. Blind to list: TASK-STATUS, TASK-ACCEPTANCE (NOT CHECKED), FRONTIER-STATUS, GAP-CLAIM-CENSUS; blind to both: LOCKSTEP-CLAIM on a wrapped box (reads only the `**LOCKSTEP**` line). Sound: LOCKSTEP one-line, LEAF-ID-UNIQUE, WAIVER-ROUTING. False starts: injections discharged by their neighbourhood; case; a prose `## Current Frontier`.
+
 ## 2026-09-30 — `tenant_import::import`, the write (`PHASE-8.5.4.4.4.3`)
 
 `REASONBRAID-REPAIR-0600`, `REASONBRAID-DOC-0218`.

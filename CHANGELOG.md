@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-09-30 — The check that the "what's next" table agrees with the tasks now reads the engine's lists (`SIGNOFF-REPAIR.11.70.4`)
+
+`REASONBRAID-REPAIR-0604`.
+
+- ✅ **Now:** the check that each task list's "what's next" table agrees with the tasks it names reads both styles of list. Replayed over 1,062 past saves, it would have stopped two, both real mistakes, one of them the incomplete save that started this repair.
+
 ## 2026-09-30 — The check that a task states one status now reads the engine's task lists (`SIGNOFF-REPAIR.11.70.3`)
 
 `REASONBRAID-REPAIR-0603`.

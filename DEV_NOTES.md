@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — FRONTIER-STATUS reads both forms (`SIGNOFF-REPAIR.11.70.4`)
+
+`REASONBRAID-REPAIR-0604`.
+
+- `leaf_status` via `leaf_reader`; 351 rows compared, 5 newly; history: 2 of 1,062 refused, both real (`03218744`, `29b043c5`).
+
 ## 2026-09-30 — TASK-STATUS reads both forms (`SIGNOFF-REPAIR.11.70.3`)
 
 `REASONBRAID-REPAIR-0603`.

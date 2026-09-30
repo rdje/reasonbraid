@@ -85,6 +85,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import leaf_reader  # noqa: E402  (one reading of a leaf, both forms)
 HEADING = "## Current Frontier"
 # A status a row may carry meaning "no longer work". `active` is a real third
 # value in this corpus (`.9.3.4`), and it is NOT finished.
@@ -97,20 +99,19 @@ ROW = re.compile(rf"^\|\s*([^|]+?)\s*\|\s*`({LEAF})`[^|]*\|\s*`?([\w-]*)`?[^|]*\
 
 
 def leaf_status(text: str) -> dict[str, str | None]:
-    """Each leaf's OWN status, from a `Status:` line or an `Opened:` bullet.
+    """Each leaf's OWN status, from its `Status:` line or, lacking one, its
+    `Opened:` line; the first leaf carrying an id wins.
 
-    The first heading wins: a leaf's section runs to the next heading, and the
-    first status line inside it is the leaf's own rather than a child's.
+    ⛔ Read through `scripts/leaf_reader.py`, in BOTH leaf forms
+    (`SIGNOFF-REPAIR.11.70.4`). This read headings alone, and every row naming a
+    LIST-form leaf (`docs/tasks/TEMPLATE.md`'s form, every PHASE tree's) was
+    skipped as "a cross-tree leaf this file does not define": the gate checked
+    two trees of seventeen. On the heading form the shared reader gives the
+    same answer for every one of 790 leaves.
     """
-    heads = list(re.finditer(rf"^#{{3,6}} ({LEAF}) — ", text, re.M))
     found: dict[str, str | None] = {}
-    for i, h in enumerate(heads):
-        end = heads[i + 1].start() if i + 1 < len(heads) else len(text)
-        body = text[h.end(): end]
-        m = re.search(r"^- Status: `([\w-]+)`", body, re.M) or re.search(
-            r"^- Opened: `([\w-]+)`", body, re.M
-        )
-        found.setdefault(h.group(1), m.group(1) if m else None)
+    for leaf in leaf_reader.leaves(text):
+        found.setdefault(leaf.id, leaf.status)
     return found
 
 
@@ -409,6 +410,25 @@ def self_test() -> int:
             "| 8 | `SIGNOFF-REPAIR.1.1` | — | see row 1 |",
             one_leaf,
         ),
+        fragment=None,
+    )
+
+    # ⛔ The LIST form, the one docs/tasks/TEMPLATE.md prescribes and every PHASE
+    # tree writes (`SIGNOFF-REPAIR.11.70.4`). Every row naming such a leaf used to
+    # be skipped as "a cross-tree leaf this file does not define".
+    listed = (
+        "## Task Tree\n\n- ID: `PROJ`\n  Status: `active`\n\n"
+        "  - ID: `PROJ.1`\n    Status: `done`\n    Goal: g.\n\n"
+        "  - ID: `PROJ.2`\n    Status: `pending`\n"
+    )
+    check(
+        "a list-form row 1 naming a leaf that has closed",
+        tree("| 1 | `PROJ.1` | `pending` | stale |", listed),
+        fragment="says `pending`, but PROJ.1 says `done`",
+    )
+    check(
+        "a list-form table that agrees",
+        tree("| 1 | `PROJ.2` | `pending` | next |\n| 2 | `PROJ.1` | `done` | history |", listed),
         fragment=None,
     )
 

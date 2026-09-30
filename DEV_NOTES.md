@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — the import's surviving mutants killed (`PHASE-8.5.4.4.4.4`)
+
+`REASONBRAID-REPAIR-0615`.
+
+- 8 missed of 49: one-kind-missing deps, non-23 DB error, duplicate bundle row. `Refusal::Value` (class 22, `import_value`); class test is one `match`. `--cargo-arg=--lib`: 10 min → ~16 s per mutant.
+
 ## 2026-09-30 — TREE-CLOSURE registered (`SIGNOFF-REPAIR.11.71.5`)
 
 `REASONBRAID-REPAIR-0614`.

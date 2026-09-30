@@ -62,6 +62,9 @@ pub enum Refusal {
     /// The write broke a constraint of this site's: a row kept by a key this
     /// site already holds differently, or a value this site refuses.
     Constraint { table: String, constraint: String },
+    /// A bundle value this site's column cannot hold (SQLSTATE class 22), in
+    /// PostgreSQL's words, which name the value.
+    Value { table: String, message: String },
     /// Bundle rows that did not read back exactly as exported: shared content
     /// this site already holds differently, or a value changed on the way in.
     ReadBack { table: String, missing: usize },
@@ -82,6 +85,7 @@ impl Refusal {
             Self::TenantPresent { .. } => "tenant_present",
             Self::ForeignKeyCycle { .. } => "foreign_key_cycle",
             Self::Constraint { .. } => "import_constraint",
+            Self::Value { .. } => "import_value",
             Self::ReadBack { .. } => "read_back",
         }
     }
@@ -143,6 +147,10 @@ impl std::fmt::Display for Refusal {
             Self::Constraint { table, constraint } => write!(
                 f,
                 "writing `{table}` broke this site's `{constraint}`; nothing was imported"
+            ),
+            Self::Value { table, message } => write!(
+                f,
+                "a value of `{table}` does not fit this site's column: {message}; nothing was imported"
             ),
             Self::ReadBack { table, missing } => write!(
                 f,
@@ -509,15 +517,24 @@ async fn write(
             Ok(done) => {
                 inserted.insert(table.clone(), done.rows_affected());
             }
-            // Integrity-constraint violation, SQLSTATE class 23.
-            Err(sqlx::Error::Database(error))
-                if error.code().is_some_and(|code| code.starts_with("23")) =>
-            {
-                return Err(Refusal::Constraint {
-                    table: table.clone(),
-                    constraint: error.constraint().unwrap_or_default().to_owned(),
-                }
-                .into());
+            // SQLSTATE class 23 is an integrity-constraint violation and class
+            // 22 a value this site's column cannot hold: both are the bundle's,
+            // refused by name. Any other class is this site's own failure.
+            Err(sqlx::Error::Database(error)) => {
+                let class: Option<String> = error.code().map(|code| code.chars().take(2).collect());
+                return Err(match class.as_deref() {
+                    Some("23") => Refusal::Constraint {
+                        table: table.clone(),
+                        constraint: error.constraint().unwrap_or_default().to_owned(),
+                    }
+                    .into(),
+                    Some("22") => Refusal::Value {
+                        table: table.clone(),
+                        message: error.message().to_owned(),
+                    }
+                    .into(),
+                    _ => sqlx::Error::Database(error).into(),
+                });
             }
             Err(error) => return Err(error.into()),
         }
@@ -750,6 +767,11 @@ mod tests {
                 table: "evidence_snapshots".to_owned(),
                 constraint: "evidence_snapshots_reference_id_fkey".to_owned(),
             },
+            Refusal::Value {
+                table: "tenants".to_owned(),
+                message: "invalid input syntax for type timestamp with time zone: \"soon\""
+                    .to_owned(),
+            },
             Refusal::ReadBack {
                 table: "snapshot_objects".to_owned(),
                 missing: 3,
@@ -769,6 +791,7 @@ mod tests {
             "ten_here",
             "loops",
             "evidence_snapshots_reference_id_fkey",
+            "\"soon\"",
             "3 row(s) of `snapshot_objects`",
         ]) {
             assert!(refusal.to_string().contains(named), "{refusal}");

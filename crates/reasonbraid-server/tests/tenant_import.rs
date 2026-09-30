@@ -439,6 +439,60 @@ async fn rung_five_refuses_what_neither_the_bundle_nor_this_site_holds() {
         "every missing dependency at once; a held rule, a held profile with its steps, a legacy state without steps and the tenant itself pass"
     );
 
+    // One kind missing at a time: each alone refuses, and names only itself.
+    let only = |kind: &str, name: &str| {
+        let named = |wanted: &str| {
+            if kind == wanted {
+                vec![name.to_owned()]
+            } else {
+                vec![]
+            }
+        };
+        Refusal::MissingDependencies {
+            resolvers: named("resolvers"),
+            routing_rules: named("routing_rules"),
+            workflow_profiles: named("workflow_profiles"),
+            tenants: named("tenants"),
+        }
+    };
+    let mut other = bundle.clone();
+    other["rows"]["evidence_snapshots"][0]["resolver_id"] = json!("r9-unknown-fetcher");
+    assert_eq!(
+        refused(check_dependencies(&mut connection, &other).await),
+        only("resolvers", "r9-unknown-fetcher")
+    );
+    let mut other = bundle.clone();
+    push(
+        &mut other,
+        "routing_resolutions",
+        json!({"rule_id": "rule_unknown"}),
+    );
+    assert_eq!(
+        refused(check_dependencies(&mut connection, &other).await),
+        only("routing_rules", "rule_unknown")
+    );
+    let mut other = bundle.clone();
+    push(
+        &mut other,
+        "aggregate_state",
+        json!({"state": {"workflow_profile": "quick_advice",
+        "workflow_steps": ["solicit"]}}),
+    );
+    assert_eq!(
+        refused(check_dependencies(&mut connection, &other).await),
+        only("workflow_profiles", r#"quick_advice ["solicit"]"#)
+    );
+    let mut other = bundle.clone();
+    push(
+        &mut other,
+        "federation_agreements",
+        json!({"tenant_id": tenant, "remote_tenant_id": "ten_elsewhere"}),
+    );
+    assert_eq!(
+        refused(check_dependencies(&mut connection, &other).await),
+        only("tenants", "ten_elsewhere")
+    );
+
     let mut other = bundle.clone();
     other["rows"]["evidence_snapshots"] = json!([]);
     check_dependencies(&mut connection, &other)
@@ -597,7 +651,9 @@ async fn a_removed_tenant_is_written_back_exactly_as_exported() {
 /// and leaves the caller's transaction usable with nothing of the import in it:
 /// shared content this site already holds DIFFERENTLY is kept and the read-back
 /// refuses; a reference this site holds under another id is kept on its unique
-/// key and the snapshot pointing at the bundle's id breaks this site's key.
+/// key and the snapshot pointing at the bundle's id breaks this site's key; a
+/// row the bundle carries twice lands once and the read-back counts the second
+/// missing; a value the column cannot hold is refused naming it.
 #[tokio::test]
 async fn a_write_that_cannot_land_exactly_is_refused_and_rolled_back() {
     let _guard = guard().await;
@@ -662,4 +718,35 @@ async fn a_write_that_cannot_land_exactly_is_refused_and_rolled_back() {
         .execute(&pool)
         .await
         .expect("remove the planted reference");
+
+    let mut twice = bundle.clone();
+    let row = twice["rows"]["tenants"][0].clone();
+    twice["rows"]["tenants"].as_array_mut().unwrap().push(row);
+    let mut tx = pool.begin().await.expect("a transaction");
+    assert_eq!(
+        refused_write(import(&mut tx, &twice).await),
+        Refusal::ReadBack {
+            table: "tenants".to_owned(),
+            missing: 1
+        },
+        "each bundle row is matched against one held row"
+    );
+    assert!(
+        !present(&mut tx, &tenant).await,
+        "nothing of the import stays"
+    );
+    tx.rollback().await.expect("rollback");
+
+    let mut malformed = bundle.clone();
+    malformed["rows"]["tenants"][0]["created_at"] = json!("soon");
+    let mut tx = pool.begin().await.expect("a transaction");
+    assert_eq!(
+        refused_write(import(&mut tx, &malformed).await),
+        Refusal::Value {
+            table: "tenants".to_owned(),
+            message: r#"invalid input syntax for type timestamp with time zone: "soon""#.to_owned()
+        }
+    );
+    tx.commit().await.expect("the transaction is still usable");
+    assert!(!present(&mut pool.acquire().await.unwrap(), &tenant).await);
 }

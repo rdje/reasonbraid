@@ -2241,7 +2241,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: declined (the finding is the refinement recorded in the decision; the guard is the live control)
 
   - ID: `PHASE-8.5.4.4.4`
-    Status: `done` — its children `.5.4.4.4.1` (REPAIR-0598), `.5.4.4.4.2` (REPAIR-0599) and `.5.4.4.4.3` (REPAIR-0600); the live falsification of `.2` and `.3` is batched
+    Status: `done` — its children `.5.4.4.4.1` (REPAIR-0598), `.5.4.4.4.2` (REPAIR-0599), `.5.4.4.4.3` (REPAIR-0600) and `.5.4.4.4.4` (REPAIR-0615, the eight mutants the batched live run of `.2` and `.3` left alive)
     Goal: the import library: rungs 4 (schema: the format, an EQUAL
       schema version, the carried table set, every row's columns) and 5
       (dependencies: the named resolvers, rules and workflow versions;
@@ -2252,7 +2252,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       row reads back as exported. Shared content already present must be
       identical. Each refusal typed and shown failing first.
     Children: `.5.4.4.4.1` (rung 4), `.5.4.4.4.2` (rung 5), `.5.4.4.4.3`
-      (the write and the read-back). The library works on the caller's
+      (the write and the read-back), `.5.4.4.4.4` (their surviving mutants,
+      opened 2026-09-30). The library works on the caller's
       transaction and leaves it usable after any refusal (a savepoint around
       the write), so the operator act (`.5.4.4.5`) can audit a refusal and
       commit it. Facts read for the design (2026-09-29): thread state records
@@ -2323,7 +2324,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: declined (the equal-version rule and its reason are in the refusal's own doc and the decision record)
 
   - ID: `PHASE-8.5.4.4.4.2`
-    Status: `done` — `REASONBRAID-REPAIR-0599`; its live `cargo mutants` run was still going at the commit (below)
+    Status: `done` — `REASONBRAID-REPAIR-0599`; its live `cargo mutants` run landed after the commit, and its survivors are `.5.4.4.4.4`'s
     Goal: rung 5, the dependencies, recomputed from the rows rather than
       read from the manifest: every resolver a carried snapshot names, every
       routing rule id a carried routing record names, every workflow profile
@@ -2363,12 +2364,16 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       altered under their digest are refused naming it. Unit
       `every_refusal_has_its_own_code_and_says_what_differed` extended to the
       three new refusals → *"10 passed"* (`unit.log`).
-    - [ ] **FALSIFIED** — PENDING at the commit: `cargo mutants` over this
-      leaf's diff on a COPY of the tree under the on-volume
-      `target/mutants-work` (`--copy`, so the working tree stays free), 21
-      live mutants `-- --test tenant_import`
-      (`target/p8_5_4_4_4_2/mutants_live.log`); the three pure ones
-      (`code`, `Display`) follow with `--lib`. Recorded when they land.
+    - [x] **FALSIFIED** — run after the commit, batched with `.5.4.4.4.3`
+      (2026-09-30): `cargo mutants --in-place --in-diff` over
+      `654d1e54..03218744`, live, `--lib --test tenant_import`, in the
+      worktree `target/mutants-wt` → 49 mutants: 40 caught, 1 unviable,
+      **8 missed**, three of them this leaf's: `&&` → `||` at each join of
+      `check_dependencies`' four-way emptiness test. The test named every kind
+      missing at once, so a refusal over ANY kind passed it. Killed by
+      `.5.4.4.4.4` (each kind missing alone); rerun → caught. The three
+      pure ones (`code`, `Display`), `--lib`: *"3 mutants tested in 82s: 3
+      caught"*.
     - [x] **NO REGRESSION** — strict `cargo clippy -p reasonbraid-server
       --all-targets --locked -- -D warnings` rc=0 after one repair
       (`type_complexity`: the foreign-key rows now derive `FromRow`);
@@ -2382,7 +2387,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: declined (no lesson beyond the leaf)
 
   - ID: `PHASE-8.5.4.4.4.3`
-    Status: `done` — `REASONBRAID-REPAIR-0600`; its live `cargo mutants` run is batched with `.5.4.4.4.2`'s (below)
+    Status: `done` — `REASONBRAID-REPAIR-0600`; its live `cargo mutants` run, batched with `.5.4.4.4.2`'s, landed after the commit, and its survivors are `.5.4.4.4.4`'s
     Goal: the write: every carried table in foreign-key order derived from
       the importing site's catalog, under the tenant's claim, inside a
       savepoint; shared content already present kept (`ON CONFLICT DO
@@ -2430,13 +2435,17 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       order with ties; a self-reference; a two-table cycle and its dependent)
       and the refusal-code test extended to the four new refusals → *"11
       passed"* (`unit.log`).
-    - [ ] **FALSIFIED** — PENDING at the commit, batched with `.5.4.4.4.2`:
-      the harness anchors cluster ownership to the running tree's root
-      (`tests/support/mod.rs`, `Ownership::read`), so a `cargo mutants` COPY
-      cannot run a live suite — measured, its baseline refused *"disposable
-      PostgreSQL ownership required"* (`target/p8_5_4_4_4_2/mutants_live/
-      mutants.out/log/baseline.log`) — and live mutants run in place, one run
-      over `tenant_import.rs` for both leaves.
+    - [x] **FALSIFIED** — run after the commit, batched with `.5.4.4.4.2`
+      (the harness anchors cluster ownership to the running tree's root,
+      `tests/support/mod.rs` `Ownership::read`, so a `cargo mutants` COPY
+      cannot run a live suite; the run was in place in the worktree
+      `target/mutants-wt`, whose cluster is its own). Of its 8 missed, five
+      are this leaf's: the class-23 guard → `true` (no test produced any
+      other database error, so every error could have been called a
+      constraint), and four in the read-back count (`*count > 0` → `true`,
+      `>` → `>=`, `-=` → `+=`, `-=` → `/=`: no bundle held a row twice, so
+      the count never had to reach zero). Killed by `.5.4.4.4.4`; rerun →
+      caught.
     - [x] **NO REGRESSION** — strict `cargo clippy -p reasonbraid-server
       --all-targets --locked -- -D warnings` rc=0 (`clippy.log`); `cargo fmt
       --all -- --check` rc=0; the export reads through the shared
@@ -2453,6 +2462,46 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       completes them. The enforcer passed: `LOCKSTEP-CLAIM` and
       `FRONTIER-STATUS` read only heading-form leaves, and this tree writes
       list-form ones (`SIGNOFF-REPAIR.11.70`).
+
+  - ID: `PHASE-8.5.4.4.4.4`
+    Status: `done` — `REASONBRAID-REPAIR-0615`; opened 2026-09-30 by the batched live `cargo mutants` run of `.5.4.4.4.2` and `.5.4.4.4.3`
+    Goal: every mutant that run left alive killed by a test that states
+      what the import must do; a bundle value this site's column cannot hold
+      refused by name, as a constraint it breaks already is.
+    - [x] **REPRODUCED** — `cargo mutants --in-place --in-diff` over
+      `654d1e54..03218744`, live, `--lib --test tenant_import`, in the
+      worktree `target/mutants-wt` → 49: 40 caught, 1 unviable, 8 missed
+      (`target/p8_5_4_4_4_4/evidence/p8_5_4_4_4_23_mutants/
+      missed.txt`): `&&` → `||` ×3 in `check_dependencies`; the class-23
+      guard → `true` in `write`; `*count > 0` → `true`, `>` → `>=`, `-=` →
+      `+=`, `-=` → `/=` in the read-back. Each is a question the suite
+      never asked: one dependency kind missing alone; a database error that
+      is not a constraint; a bundle holding one row twice.
+    - [x] **THE REPAIR** — tests: rung five refuses each kind missing alone
+      and names only that kind; the write refuses a bundle carrying the
+      `tenants` row twice as `read_back`, 1 missing (the key keeps one, the
+      count finds the other); `created_at: "soon"` is refused as
+      `import_value` naming the value. Code: a new `Refusal::Value { table,
+      message }` (code `import_value`) for SQLSTATE class 22, because a value
+      the column cannot hold is the bundle's fault, as class 23 is; any
+      other class stays `ImportError::Sql`, this site's own failure. The
+      class is one `match`, so each arm is a mutant a test kills rather than
+      a guard only one side of which is ever exercised.
+    - [x] **FALSIFIED** — the nine (the eight and the new arm), same
+      harness, `--cargo-arg=--lib --cargo-arg=--test=tenant_import` →
+      *"9 caught"*, `exit=0` (`target/p8_5_4_4_4_4/evidence/
+      p8_5_4_4_4_23b.log`); the pure `code`/`Display` three, `--lib` → *"3 caught"*.
+    - [x] **NO REGRESSION** — in the main tree (`target/p8_5_4_4_4_4/`):
+      `cargo fmt --all -- --check` → `fmt exit=0`; strict `cargo clippy -p
+      reasonbraid-server --all-targets --locked -- -D warnings` → `clippy
+      exit=0`; `cargo test -p reasonbraid-server --lib tenant_` → *"12
+      passed"*; `RB_DEMO=0 bash scripts/run_pg_tests.sh tenant_import
+      tenant_export site_operator_cli` → *"4 passed"*, *"2 passed"*, *"6
+      passed"*, `green exit=0`.
+    - [x] **LOCKSTEP** — no user-facing surface yet (the codes reach the
+      book with the operator act, `.5.4.4.5`); `CHANGELOG.md`,
+      `DEV_NOTES.md`, `LIVE_STATUS.md`, `MEMORY.md`.
+    - promotion: declined (the `--cargo-arg` lesson is in the pointer and the user memory)
 
   - ID: `PHASE-8.5.4.4.6`
     Status: `pending`
@@ -2485,7 +2534,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       import restores a `NOT NULL` `jsonb` JSON `null` exactly (`.5.4.4.4.3`).
 
   - ID: `PHASE-8.5.4.4.7`
-    Status: `done` — `REASONBRAID-REPAIR-0609`; its `cargo mutants` run followed the commit
+    Status: `done` — `REASONBRAID-REPAIR-0609`; its `cargo mutants` run followed the commit: 11 of 11 caught
     Goal: `tenant_export::body`'s doc says the manifest carries each table's
       digest *"so a damaged table is named rather than only detected"*, and
       nothing names one: `verify` checks the bundle digest alone. A false
@@ -2515,8 +2564,14 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       `bundle_digest` message now names `tenants`: `RB_DEMO=0 bash
       scripts/run_pg_tests.sh site_operator_cli tenant_export tenant_import`
       (`green.log`) → *"6 passed"*, *"2 passed"*, *"4 passed"*, `green exit=0`.
-    - [ ] **FALSIFIED** — PENDING at the commit: `cargo mutants` over
-      `disagreeing` and `verify`, `-- --lib`, in place once the commit is made.
+    - [x] **FALSIFIED** — run after the commit (2026-09-30): `cargo mutants
+      --in-place --in-diff` over this leaf's diff with `--cargo-arg=--lib`, in
+      the worktree `target/mutants-wt` → *"11 mutants tested in 3m: 11
+      caught"*, sources verified restored (`target/p8_5_4_4_4_4/evidence/
+      p8_5_4_4_7w.log`). ⚠️ A first run in place in the main tree
+      passed `-- --lib` only to the test step, so every mutant rebuilt all
+      of the package's test binaries (10 min each); it was stopped after one
+      and its sources verified by checksum.
     - [x] **NO REGRESSION** — strict `cargo clippy -p reasonbraid-server
       --all-targets --locked -- -D warnings` → `clippy exit=0`; `cargo fmt
       --all -- --check` → `fmt exit=0`; the earlier tampering arms unchanged

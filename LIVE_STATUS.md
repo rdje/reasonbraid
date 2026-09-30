@@ -31,6 +31,13 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-09-30 — Importing a tenant now refuses three more kinds of bad file, each by name (`PHASE-8.5.4.4.4.4`)
+
+`REASONBRAID-REPAIR-0615`.
+
+- ⚠️ **Found:** a tool that deliberately plants small faults in the import code showed eight faults the tests did not notice. For example, the import could have accepted a file that was missing just one kind of dependency, or a file that lists the same record twice.
+- ✅ **Now:** a test catches each of the eight. A value in the file that the database column cannot hold, such as a date that is not a date, is now refused with its own reason instead of a raw database error. The same checking on the export's damage report and on the reason codes found nothing missed.
+
 ## 2026-09-30 — A plan marked finished can no longer hide unfinished tasks (`SIGNOFF-REPAIR.11.71.5`)
 
 `REASONBRAID-REPAIR-0614`.

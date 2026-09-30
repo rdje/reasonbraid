@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — TASK-ACCEPTANCE reads both forms (`SIGNOFF-REPAIR.11.70.5`)
+
+`REASONBRAID-REPAIR-0605`.
+
+- Shared block (hunk_lines, closed_from, added_lines, closed_leaves, leaf_section, bullets_of, leaf_bullets); reader gains ATTACHED sections (a heading naming a leaf). Replay 284 commits: 271 same, 13 list-form NOT CHECKED→OK. Debt 273/999 (was 158/735). Fence-in-a-leaf `#` was a heading to the old reading. M4 survived the first self-test.
+
 ## 2026-09-30 — FRONTIER-STATUS reads both forms (`SIGNOFF-REPAIR.11.70.4`)
 
 `REASONBRAID-REPAIR-0604`.

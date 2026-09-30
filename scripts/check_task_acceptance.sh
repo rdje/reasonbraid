@@ -74,6 +74,78 @@ code_re="$(printf '%s\n' "$seam" | grep -vE '^\s*(#|$)' | paste -sd'|' -)"
 [ -n "$code_re" ] || code_re="$default_code_re"
 if [ "${1:-}" = "--code-paths" ]; then printf '%s\n' "$code_re"; exit 0; fi
 
+# ── the leaf, read through scripts/leaf_reader.py (SIGNOFF-REPAIR.11.70.5) ───────────────────
+# ⛔ ONE reading, used by the gate, by `--debt` and by the self-test. This gate found a leaf only
+# by a HEADING carrying its id, and a LIST-form tree (the form docs/tasks/TEMPLATE.md prescribes,
+# every PHASE tree's) has no such heading, so every commit closing a list-form leaf was reported
+# `NOT CHECKED`: no engine leaf's checklist was ever gated (scripts/census_leaf_forms.py). The
+# self-test could not have noticed: it tested its own COPIES of the extractor. The reader handles
+# both forms and reads a bullet WHOLE, its continuation lines included, because a long box wraps.
+
+# ⛔ ONE definition of "the family is this bullet's LEAD-IN", used by the gate AND by `--debt`.
+# Two copies of one rule drift — this repository has repaired that four times — and a debt
+# census counting differently from the gate that produces the debt is exactly that bug.
+# `[^[:alpha:]]*` steps over the checkbox, any emoji and the bold markers, stopping at the first
+# letter, which must begin the label.
+LEAD='^[[:space:]]*-[[:space:]]*(\[[xX]\][[:space:]]*)?[^[:alpha:]]*'
+
+# Post-image line numbers of a unified diff's ADDED lines, read on stdin. The hunk header's third
+# field is `+<start>[,<count>]`, the only sound way to say WHERE a line landed.
+hunk_lines() {
+  awk '
+    /^@@/ { split($3, p, ","); n = substr(p[1], 2) + 0; next }
+    /^\+\+\+/ { next }
+    /^\+/ { print n; n++; next }
+    /^ / { n++; next }
+  '
+}
+
+# The leaves a set of added lines CLOSES: a status line of the leaf's OWN, `done`, landing on an
+# added line. Emits "<depth>\t<leaf>", the depth being the number of dots in the id.
+closed_from() {  # $1: added line numbers, $2: the blob they index
+  python3 -B scripts/leaf_reader.py --statuses "$2" | awk -F'\t' '
+    FNR == NR { add[$1 + 0] = 1; next }
+    tolower($5) == "done" && (($4 + 0) in add) && !seen[$2]++ { print split($2, part, ".") - 1 "\t" $2 }
+  ' "$1" -
+}
+
+# A leaf's lines: its own section and every section ATTACHED to it (a heading that names it, such
+# as the template's `## Acceptance Checklist` or `## Commit acceptance — <ID>`), each without its
+# opening line. A child's opening ends the parent's own section, so a parent never inherits its
+# child's evidence.
+leaf_section() {  # $1: the blob, $2: the leaf
+  python3 -B scripts/leaf_reader.py --sections "$1" | awk -F'\t' -v want="$2" '$1 == want { print $3 " " $4 }' \
+    | while read -r start end; do
+        [ $((start + 1)) -le "$end" ] || continue
+        sed -n "$((start + 1)),${end}p" "$1"
+      done
+}
+
+# A leaf's bullets from an `--all-bullets` listing, each WHOLE, unticked boxes dropped: a box not
+# yet done answers nothing. The gate and `--debt` both read bullets through this.
+bullets_of() {  # $1: an --all-bullets listing, $2: the leaf
+  awk -F'\t' -v want="$2" '$1 == want { sub(/^([^\t]*\t){4}/, ""); print }' "$1" \
+    | grep -vE '^[[:space:]]*-[[:space:]]*\[[[:space:]]\]' || true
+}
+
+# The staged diff's added lines of one file: the only git read in the closure, so the self-test
+# replaces this one function and runs everything else as the gate does.
+added_lines() { git diff --cached -U0 -- "$1" | hunk_lines; }
+
+# The leaves this commit closes. Emits "<depth>\t<leaf>".
+closed_leaves() {  # $1: the staged file, $2: its staged blob
+  added_lines "$1" > "$tmp/added.txt"
+  closed_from "$tmp/added.txt" "$2"
+}
+
+leaf_bullets() {  # $1: the blob, $2: the leaf
+  local listing
+  listing="$(mktemp "$ROOT/target/doctrine_scratch/task-acceptance-bullets.XXXXXX")"
+  python3 -B scripts/leaf_reader.py --all-bullets "$1" > "$listing"
+  bullets_of "$listing" "$2"
+  rm -f "$listing"
+}
+
 # ── self-test ────────────────────────────────────────────────────────────────────────────────
 # Two-sided, and the NEGATIVE arm is the extractor this gate REPLACED: a first-box scan over the
 # whole file. It must FAIL the cross-leaf fixture that the real extractor passes, or arm (1) is
@@ -109,25 +181,14 @@ if [ "${1:-}" = "--self-test" ]; then
 - Status: `pending`.
 FIXTURE
 
-  # The owner extractor, given "every line was added".
+  # The GATE'S OWN functions, given "every line was added": never copies of them. The copies this
+  # self-test carried went blind with the gate and could not tell (SIGNOFF-REPAIR.11.70.5).
   owners_of() {
-    awk '
-      /^#+[ \t]/ {
-        cur = ""
-        if (match($0, /[A-Z][A-Z0-9-]+(\.[0-9]+)+/)) cur = substr($0, RSTART, RLENGTH)
-        next
-      }
-      cur != "" && tolower($0) ~ /^[[:space:]]*-[[:space:]]*status:[[:space:]]*`?done`?/ {
-        if (!(cur in seen)) { seen[cur] = 1; d = split(cur, p, ".") - 1; print d "\t" cur }
-      }
-    ' "$1"
+    local blob="$1"
+    added_lines() { seq 1 "$(wc -l < "$blob")"; }  # the one git read, replaced: every line added
+    tmp="$st" closed_leaves "(fixture)" "$blob"
   }
-  section_of() {
-    awk -v want="$2" '
-      /^#+[ \t]/ { cur = ""; if (match($0, /[A-Z][A-Z0-9-]+(\.[0-9]+)+/)) cur = substr($0, RSTART, RLENGTH); next }
-      cur == want { print }
-    ' "$1"
-  }
+  section_of() { leaf_section "$1" "$2"; }
 
   # (1) all three leaves are seen as closed, and the DEEPEST is PROJ.2.1 — not PROJ.1,
   #     whose complete checklist is the bullet the old extractor would have read.
@@ -182,27 +243,65 @@ FIXTURE
   done
 
   # (5) an UNTICKED box does not answer its question.
-  printf -- '- [ ] **NO REGRESSION** — not run yet\n' > "$st/unticked.txt"
-  if grep -E '^[[:space:]]*-[[:space:]]' "$st/unticked.txt" \
-     | grep -vE '^[[:space:]]*-[[:space:]]*\[[[:space:]]\]' | grep -qiE "no.?regress"; then
+  printf -- '### PROJ.9 — a leaf\n\n- Status: `done`\n- [ ] **NO REGRESSION** — not run yet\n' > "$st/unticked.txt"
+  if leaf_bullets "$st/unticked.txt" PROJ.9 | grep -qiE "no.?regress"; then
     echo "SELF-TEST: an unticked box satisfied its label" >&2; fails=$((fails+1))
   fi
 
   # (6) the hunk parser reads POST-image line numbers, never line TEXT. Matching by text is the
   #     measured mistake: a `Status: done` line is byte-identical for every leaf.
   printf '%s\n' '@@ -1,0 +7,2 @@' '+alpha' '+beta' '@@ -20,1 +30,1 @@' '-old' '+gamma' > "$st/diff.txt"
-  got="$(awk '
-    /^@@/ { split($3, p, ","); n = substr(p[1], 2) + 0; next }
-    /^\+\+\+/ { next }
-    /^\+/ { print n; n++; next }
-    /^ / { n++; next }
-  ' "$st/diff.txt" | tr '\n' ' ')"
+  got="$(hunk_lines < "$st/diff.txt" | tr '\n' ' ')"
   [ "$got" = "7 8 30 " ] || { echo "SELF-TEST: hunk parser returned '$got', expected '7 8 30 '" >&2; fails=$((fails+1)); }
+
+  # (7) ⛔ THE LIST FORM, docs/tasks/TEMPLATE.md's and every PHASE tree's (SIGNOFF-REPAIR.11.70.5):
+  #     the closing leaf is found, its WRAPPED boxes answer every family, the evidence on a box's
+  #     continuation line counts, and its parent inherits nothing.
+  cat > "$st/list.md" <<'FIXTURE'
+# P: a tree
+## Task Tree
+
+- ID: `PROJ.4`
+  Status: `done`
+
+  - ID: `PROJ.4.1`
+    Status: `done`
+    - [x] **REPRODUCED** — the probe returned
+      rc=1 before the change.
+    - [x] **FIX** — bind the identifier.
+    - [x] **NO REGRESSION** — the neighbouring suite,
+      test result: ok. 9 passed
+
+  - ID: `PROJ.4.2`
+    Status: `pending`
+FIXTURE
+  got="$(owners_of "$st/list.md" | sort -n | tail -1 | cut -f2)"
+  [ "$got" = "PROJ.4.1" ] || { echo "SELF-TEST: list form: deepest closed leaf was '$got', expected PROJ.4.1" >&2; fails=$((fails+1)); }
+  [ "$(owners_of "$st/list.md" | wc -l | tr -d ' ')" = "2" ] || {
+    echo "SELF-TEST: list form: expected 2 closed leaves" >&2; fails=$((fails+1)); }
+  leaf_bullets "$st/list.md" PROJ.4.1 > "$st/list-bullets.txt"
+  for kw in 'reproduce' '\bfix\b' 'no.?regress'; do
+    grep -qiE "${LEAD}($kw)" "$st/list-bullets.txt" || {
+      echo "SELF-TEST: list form: PROJ.4.1 should answer '$kw'" >&2; fails=$((fails+1)); }
+  done
+  grep -qE 'test result: ok' "$st/list-bullets.txt" || {
+    echo "SELF-TEST: list form: a box's evidence on its continuation line was not read" >&2; fails=$((fails+1)); }
+  # (8) an ATTACHED checklist, the template's own shape: a section whose heading names the leaf.
+  printf -- '- ID: `PROJ.5`\n  Status: `done`\n\n## Acceptance Checklist (PROJ.5)\n\n- [x] **ROOT CAUSE** — rc=1 before\n- [x] **FIX** — done\n- [x] **NO REGRESSION** — rc=0\n' > "$st/attached.md"
+  for kw in 'root.?cause' '\bfix\b' 'no.?regress'; do
+    leaf_bullets "$st/attached.md" PROJ.5 | grep -qiE "${LEAD}($kw)" || {
+      echo "SELF-TEST: an attached checklist did not answer '$kw' for its leaf" >&2; fails=$((fails+1)); }
+  done
+  section_of "$st/attached.md" PROJ.5 | grep -qE 'rc=0' || {
+    echo "SELF-TEST: an attached checklist's evidence was not in its leaf's section" >&2; fails=$((fails+1)); }
+  if section_of "$st/list.md" PROJ.4 | grep -qiE 'no.?regress'; then
+    echo "SELF-TEST: list form: the parent inherited its child's evidence" >&2; fails=$((fails+1))
+  fi
 
   if [ "$fails" -ne 0 ]; then
     echo "SELF-TEST FAILED: $fails arm(s)" >&2; exit 1
   fi
-  echo "SELF-TEST: deepest-closed-leaf chosen over a complete sibling checklist, parent does not inherit its child's evidence, all three families answered in the project's spellings, incidental prose about a label answers nothing, the replaced first-box scan picks the WRONG leaf, an unticked box answers nothing, hunk parser reads post-image line numbers"
+  echo "SELF-TEST: deepest-closed-leaf chosen over a complete sibling checklist, parent does not inherit its child's evidence, all three families answered in the project's spellings, incidental prose about a label answers nothing, the replaced first-box scan picks the WRONG leaf, an unticked box answers nothing, hunk parser reads post-image line numbers; and in the LIST form the closing leaf found, its wrapped boxes answering every family with evidence on a continuation line, its parent inheriting nothing"
   exit 0
 fi
 
@@ -249,12 +348,7 @@ else
 fi
 [ -s "$tmp/labels.txt" ] || { echo "TASK-ACCEPTANCE: $LABEL_FILE declares no label families." >&2; exit 1; }
 
-# ⛔ ONE definition of "the family is this bullet's LEAD-IN", used by the gate AND by `--debt`.
-# Two copies of one rule drift — this repository has repaired that four times — and a debt
-# census counting differently from the gate that produces the debt is exactly that bug.
-# `[^[:alpha:]]*` steps over the checkbox, any emoji and the bold markers, stopping at the first
-# letter, which must begin the label.
-LEAD='^[[:space:]]*-[[:space:]]*(\[[xX]\][[:space:]]*)?[^[:alpha:]]*'
+# LEAD, the lead-in rule, is defined ONCE with the shared reading above.
 
 # ── the debt this gate did not ask about while it was inert ──────────────────────────────────
 # ⛔ PRINTED, NEVER RESTATED IN PROSE. The gate was vacuous for ~200 commits, so leaves closed
@@ -270,28 +364,23 @@ LEAD='^[[:space:]]*-[[:space:]]*(\[[xX]\][[:space:]]*)?[^[:alpha:]]*'
 #
 #     scripts/check_task_acceptance.sh --debt
 if [ "${1:-}" = "--debt" ]; then
-  total=0; owing=0
+  : > "$tmp/debt.txt"; total=0
   for tree in $(git ls-files 'docs/tasks/*.md' | grep -vE '(^|/)TEMPLATE\.md$'); do
-    awk '
-      /^#+[ \t]/ { cur = ""; if (match($0, /[A-Z][A-Z0-9-]+(\.[0-9]+)+/)) cur = substr($0, RSTART, RLENGTH); next }
-      cur != "" { print cur "\t" $0 }
-    ' "$tree" > "$tmp/all.txt"
-    # Leaves that are CLOSED: their section carries a `Status: done` line.
-    cut -f1 "$tmp/all.txt" | sort -u | while IFS= read -r id; do
+    python3 -B scripts/leaf_reader.py --all-bullets "$tree" > "$tmp/all.tsv"
+    python3 -B scripts/leaf_reader.py --statuses "$tree" \
+      | awk -F'\t' 'tolower($5) == "done" && !seen[$2]++ { print $2 }' > "$tmp/closed.txt"
+    while IFS= read -r id; do
       [ -n "$id" ] || continue
-      awk -F'\t' -v want="$id" '$1 == want { sub(/^[^\t]*\t/, ""); print }' "$tmp/all.txt" > "$tmp/sec.txt"
-      grep -qiE '^[[:space:]]*-[[:space:]]*status:[[:space:]]*`?done`?' "$tmp/sec.txt" || continue
-      grep -E '^[[:space:]]*-[[:space:]]' "$tmp/sec.txt" \
-        | grep -vE '^[[:space:]]*-[[:space:]]*\[[[:space:]]\]' > "$tmp/b.txt" || true
+      total=$((total + 1))
+      bullets_of "$tmp/all.tsv" "$id" > "$tmp/b.txt"
       missing=""
       while IFS="$(printf '\t')" read -r label kw; do
         [ -n "$label" ] || continue
         grep -qiE "$LEAD($kw)" "$tmp/b.txt" || missing="$missing $label;"
       done < "$tmp/labels.txt"
-      if [ -n "$missing" ]; then printf '%s\t%s\t%s\n' "$tree" "$id" "$missing"; fi
-    done
-  done > "$tmp/debt.txt"
-  total="$(git ls-files 'docs/tasks/*.md' | grep -vE '(^|/)TEMPLATE\.md$' | xargs grep -ciE '^[[:space:]]*-[[:space:]]*status:[[:space:]]*`?done`?' 2>/dev/null | awk -F: '{s+=$2} END{print s+0}')"
+      if [ -n "$missing" ]; then printf '%s\t%s\t%s\n' "$tree" "$id" "$missing" >> "$tmp/debt.txt"; fi
+    done < "$tmp/closed.txt"
+  done
   owing="$(grep -c . "$tmp/debt.txt" || true)"
   echo "TASK-ACCEPTANCE debt: $owing of $total closed leaves answer fewer than every question."
   echo "  Closed while this gate was inert (SIGNOFF-REPAIR.11.2.6). NOT backfilled — see"
@@ -335,14 +424,7 @@ fi
 # hunk header's third field is `+<start>[,<count>]`, which is the only sound way to say WHERE a
 # line landed. ⛔ Matching added lines by their TEXT is not sound and was tried: `- Status:
 # `done`` is byte-identical for every leaf, so one commit appeared to close dozens.
-added_lines() {
-  git diff --cached -U0 -- "$1" | awk '
-    /^@@/ { split($3, p, ","); n = substr(p[1], 2) + 0; next }
-    /^\+\+\+/ { next }
-    /^\+/ { print n; n++; next }
-    /^ / { n++; next }
-  '
-}
+# added_lines and closed_leaves are defined with the shared reading, above the self-test.
 
 # ⚠️ The line numbers above index the STAGED blob, so the content read beside them
 # must be the staged blob too. Reading the working tree would silently misalign
@@ -350,29 +432,6 @@ added_lines() {
 # is exactly where that happens.
 staged_blob() {
   git show ":$1" 2>/dev/null
-}
-
-# Every line belongs to the NEAREST PRECEDING heading that names a leaf; a heading that names
-# none clears the owner, so a table or a prose section cannot be attributed to the leaf above it.
-# Emits "<depth>\t<leaf>" for each leaf closed by this commit.
-closed_leaves() {
-  local file="$1" blob="$2"
-  added_lines "$file" > "$tmp/added.txt"
-  awk -v FS='\n' '
-    FNR == NR { add[$1 + 0] = 1; next }
-    /^#+[ \t]/ {
-      cur = ""
-      if (match($0, /[A-Z][A-Z0-9-]+(\.[0-9]+)+/)) cur = substr($0, RSTART, RLENGTH)
-      next
-    }
-    cur != "" && add[FNR] && tolower($0) ~ /^[[:space:]]*-[[:space:]]*status:[[:space:]]*`?done`?/ {
-      if (!(cur in seen)) {
-        seen[cur] = 1
-        d = split(cur, parts, ".") - 1
-        print d "\t" cur
-      }
-    }
-  ' "$tmp/added.txt" "$blob"
 }
 
 : > "$tmp/owners.txt"
@@ -406,14 +465,7 @@ while IFS="$(printf '\t')" read -r depth file id blob; do
 
   # The leaf's own section: every line whose nearest preceding leaf heading is this leaf. A
   # child's heading ends it, so a parent never inherits its child's evidence.
-  awk -v want="$id" '
-    /^#+[ \t]/ {
-      cur = ""
-      if (match($0, /[A-Z][A-Z0-9-]+(\.[0-9]+)+/)) cur = substr($0, RSTART, RLENGTH)
-      next
-    }
-    cur == want { print }
-  ' "$blob" > "$tmp/section.txt"
+  leaf_section "$blob" "$id" > "$tmp/section.txt"
 
   if [ ! -s "$tmp/section.txt" ]; then
     echo "TASK-ACCEPTANCE: $file — leaf $id closes here but has no section to read." >&2
@@ -421,8 +473,7 @@ while IFS="$(printf '\t')" read -r depth file id blob; do
   fi
   # A bullet answers a question unless it is an UNTICKED box: `- [ ] ROOT CAUSE`
   # is the shape of a checklist not yet done, and it must never satisfy the gate.
-  grep -E '^[[:space:]]*-[[:space:]]' "$tmp/section.txt" \
-    | grep -vE '^[[:space:]]*-[[:space:]]*\[[[:space:]]\]' > "$tmp/bullets.txt" || true
+  leaf_bullets "$blob" "$id" > "$tmp/bullets.txt"
 
   # ⛔ THE FAMILY MUST BE THE BULLET'S LEAD-IN, never a word anywhere inside it. Found by
   # falsifying this gate in situ against its own leaf: that leaf DISCUSSES the label

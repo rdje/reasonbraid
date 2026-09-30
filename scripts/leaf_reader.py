@@ -17,15 +17,23 @@ before the next leaf opens or any heading begins. A list-form tree writes a
 child as a LATER item, not as text nested inside its parent, so the next `- ID:`
 ends a leaf whatever its indent. Fenced blocks are never read as structure.
 
+An ATTACHED section is a heading that is not a leaf's own but NAMES one — the
+template's `## Acceptance Checklist` sections, `SIGNOFF-REPAIR`'s `## Commit
+acceptance — <ID>` — and it belongs to the first leaf id its heading names, as
+the gates read it before this module: a leaf's evidence is its own section and
+every section attached to it.
+
 A BULLET is read whole: its first line and every following line indented more
 deeply than its marker, up to a blank line or the next bullet. A long box wraps
 in both forms, and a gate reading only its first line misses what the rest says:
 that is how `REASONBRAID-REPAIR-0600`'s false LOCKSTEP box passed.
 
-    python3 -B scripts/leaf_reader.py --sections FILE        # <id> <form> <start> <end>
+    python3 -B scripts/leaf_reader.py --sections FILE        # <id> <form> <start> <end>, attached sections too
+    python3 -B scripts/leaf_reader.py --attached FILE        # <id> attached <start> <end>
     python3 -B scripts/leaf_reader.py --statuses FILE...     # <path> <id> <form> <line> <value>
     python3 -B scripts/leaf_reader.py --leaf-at FILE LINE    # the leaf a line falls in
     python3 -B scripts/leaf_reader.py --bullets FILE ID      # <start> <end> <bullet, joined>
+    python3 -B scripts/leaf_reader.py --all-bullets FILE     # <id> <status> <start> <end> <bullet, joined>
     python3 -B scripts/leaf_reader.py --self-test
 """
 
@@ -51,6 +59,9 @@ FENCE = re.compile(r"^[ ]*(```+|~~~+)")
 # state the status they were opened with.
 STATUS = re.compile(r"^[ ]*(?:- )?(?P<kind>Status|Opened): `(?P<value>[\w-]+)`")
 BULLET = re.compile(r"^(?P<indent>[ ]*)[-*+] ")
+# The first leaf id a non-leaf heading names, anywhere in its text: the reading the
+# gates had of an attached section before this module, kept so their verdicts hold.
+NAMED_ID = re.compile(r"[A-Z][A-Z0-9-]+(?:\.\d+)+")
 
 
 @dataclass
@@ -123,6 +134,40 @@ def leaves(text: str) -> list[Leaf]:
     return found
 
 
+def attached(text: str) -> list[Leaf]:
+    """Every ATTACHED section: a heading that opens no leaf but names one, with
+    the lines to the next heading, attributed to the first id it names. Its
+    status lines are its own (`statuses`, `opened`); its form is `attached`."""
+    lines = text.split("\n")
+    fence = fenced(lines)
+    found: list[Leaf] = []
+    current: Leaf | None = None
+    for number, line in enumerate(lines, start=1):
+        if fence[number - 1]:
+            continue
+        if ANY_HEADING.match(line):
+            if current:
+                current.end = number - 1
+                found.append(current)
+                current = None
+            named = None if HEADING_OPEN.match(line) else NAMED_ID.search(line)
+            if named:
+                current = Leaf(named.group(0), "attached", number, number)
+            continue
+        if current:
+            status = STATUS.match(line)
+            if status:
+                bucket = current.statuses if status.group("kind") == "Status" else current.opened
+                bucket.append((number, status.group("value")))
+    if current:
+        current.end = len(lines)
+        found.append(current)
+    for part in found:
+        while part.end > part.start and not lines[part.end - 1].strip():
+            part.end -= 1
+    return found
+
+
 def leaf_at(text: str, line: int) -> Leaf | None:
     """The leaf whose own section holds `line`, if any."""
     for leaf in leaves(text):
@@ -132,8 +177,9 @@ def leaf_at(text: str, line: int) -> Leaf | None:
 
 
 def bullets(text: str, leaf: Leaf) -> list[tuple[int, int, str]]:
-    """The leaf's bullets, each read WHOLE: (first line, last line, the text
-    with its continuation lines joined by single spaces)."""
+    """The bullets of a leaf's section (or an attached one), each read WHOLE:
+    (first line, last line, the text with its continuation lines joined by
+    single spaces)."""
     lines = text.split("\n")
     fence = fenced(lines)
     out: list[tuple[int, int, str]] = []
@@ -230,6 +276,13 @@ def self_test() -> int:
     assert bullets(heading, found[0])[1] == (6, 7, "- [x] **LOCKSTEP** — the book and `MEMORY.md`.")
     assert leaf_at(heading, 16) is None, "a heading that is not a leaf ends the last one"
     assert leaves("### WP0 — a work package\n\n- Status: `done`\n") == [], "a dotless heading"
+    appendix = ("### SR.1 — a leaf\n\n- Status: `done`\n\n"
+                "## Commit acceptance — SR.1\n\n- [x] **NO REGRESSION** — rc=0\n")
+    parts = attached(appendix)
+    assert [(a.id, a.form, a.start) for a in parts] == [("SR.1", "attached", 5)], parts
+    assert bullets(appendix, parts[0]) == [(7, 7, "- [x] **NO REGRESSION** — rc=0")]
+    assert leaves(appendix)[0].end == 3, "an attached heading ends the leaf's own section"
+    assert attached(heading) == [], "a leaf's own heading is not an attachment of itself"
     print("leaf_reader: self-test OK (both forms: a section ends at the next leaf or any heading, "
           "a fenced `- ID:` is not a leaf, `Opened:` stands in for a missing `Status:`, two status "
           "lines are both reported, and a wrapped bullet is read whole)")
@@ -243,18 +296,26 @@ def main(argv: list[str]) -> int:
     if mode == "--statuses":
         for each in [path, *rest]:
             with open(each, encoding="utf-8") as stream:
-                for leaf in leaves(stream.read()):
-                    for line, value in leaf.statuses:
-                        print(f"{each}\t{leaf.id}\t{leaf.form}\t{line}\t{value}")
+                text = stream.read()
+            for leaf in leaves(text) + attached(text):
+                for line, value in leaf.statuses:
+                    print(f"{each}\t{leaf.id}\t{leaf.form}\t{line}\t{value}")
         return 0
     with open(path, encoding="utf-8") as stream:
         text = stream.read()
     if mode == "--sections":
-        for leaf in leaves(text):
+        for leaf in leaves(text) + attached(text):
             print(f"{leaf.id}\t{leaf.form}\t{leaf.start}\t{leaf.end}")
+    elif mode == "--attached":
+        for part in attached(text):
+            print(f"{part.id}\t{part.form}\t{part.start}\t{part.end}")
     elif mode == "--leaf-at":
         leaf = leaf_at(text, int(rest[0]))
         print(leaf.id if leaf else "")
+    elif mode == "--all-bullets":
+        for leaf in leaves(text) + attached(text):
+            for start, end, joined in bullets(text, leaf):
+                print(f"{leaf.id}\t{leaf.status or ''}\t{start}\t{end}\t{joined}")
     elif mode == "--bullets":
         match = [leaf for leaf in leaves(text) if leaf.id == rest[0]]
         for leaf in match[:1]:

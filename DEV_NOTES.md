@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — TASK-STATUS reads both forms (`SIGNOFF-REPAIR.11.70.3`)
+
+`REASONBRAID-REPAIR-0603`.
+
+- `scan_leaves` via `leaf_reader --statuses` (multi-file, path+form); `all_hits` shared with the self-test after M2 survived it. Census overlays working-tree `scripts/`. Calibration 0/1,061.
+
 ## 2026-09-30 — `leaf_reader.py`: one reading of a leaf (`SIGNOFF-REPAIR.11.70.2`)
 
 `REASONBRAID-REPAIR-0602`.

@@ -207,6 +207,22 @@ def census() -> int:
     worktree = scratch / f"worktree-{uuid.uuid4().hex[:8]}"
     subprocess.run(["git", "worktree", "add", "-q", "--detach", str(worktree), "HEAD"],
                    cwd=ROOT, check=True)
+    # The GATES are measured as they stand in the working tree, committed or not,
+    # so a repair can be shown turning its row before it is committed; the TREES
+    # are HEAD's. The overlay is committed to the scratch worktree's HEAD, so a
+    # reset between gates keeps it.
+    overlay = subprocess.run(["git", "ls-files", "-m", "-o", "--exclude-standard", "scripts"],
+                             cwd=ROOT, check=True, capture_output=True, text=True).stdout.split()
+    for rel in overlay:
+        source = ROOT / rel
+        if source.is_file():
+            (worktree / rel).parent.mkdir(parents=True, exist_ok=True)
+            (worktree / rel).write_bytes(source.read_bytes())
+            (worktree / rel).chmod(source.stat().st_mode)
+    if overlay:
+        git(worktree, "add", "-A")
+        git(worktree, "-c", "user.name=census", "-c", "user.email=census@localhost",
+            "commit", "-q", "--no-verify", "-m", "census: the working tree's gates")
     rows = []
     try:
         for gate in GATES:
@@ -229,7 +245,10 @@ def census() -> int:
             rows.append((gate, cells))
     finally:
         subprocess.run(["git", "worktree", "remove", "--force", str(worktree)], cwd=ROOT, check=False)
-    print(f"leaf-reading gates against both leaf forms, at {subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()}")
+    head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True,
+                          text=True).stdout.strip()
+    print(f"leaf-reading gates against both leaf forms, trees at {head}; gates as in the working tree"
+          + (f" ({len(overlay)} uncommitted: {', '.join(overlay)})" if overlay else ""))
     blind = 0
     for gate, cells in rows:
         print(f"  {gate.name:18} — {gate.reads}")

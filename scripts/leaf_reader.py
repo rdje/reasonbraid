@@ -23,7 +23,7 @@ in both forms, and a gate reading only its first line misses what the rest says:
 that is how `REASONBRAID-REPAIR-0600`'s false LOCKSTEP box passed.
 
     python3 -B scripts/leaf_reader.py --sections FILE        # <id> <form> <start> <end>
-    python3 -B scripts/leaf_reader.py --statuses FILE        # <id> <line> <value>
+    python3 -B scripts/leaf_reader.py --statuses FILE...     # <path> <id> <form> <line> <value>
     python3 -B scripts/leaf_reader.py --leaf-at FILE LINE    # the leaf a line falls in
     python3 -B scripts/leaf_reader.py --bullets FILE ID      # <start> <end> <bullet, joined>
     python3 -B scripts/leaf_reader.py --self-test
@@ -240,15 +240,18 @@ def main(argv: list[str]) -> int:
     if "--self-test" in argv:
         return self_test()
     mode, path, *rest = argv
+    if mode == "--statuses":
+        for each in [path, *rest]:
+            with open(each, encoding="utf-8") as stream:
+                for leaf in leaves(stream.read()):
+                    for line, value in leaf.statuses:
+                        print(f"{each}\t{leaf.id}\t{leaf.form}\t{line}\t{value}")
+        return 0
     with open(path, encoding="utf-8") as stream:
         text = stream.read()
     if mode == "--sections":
         for leaf in leaves(text):
             print(f"{leaf.id}\t{leaf.form}\t{leaf.start}\t{leaf.end}")
-    elif mode == "--statuses":
-        for leaf in leaves(text):
-            for line, value in leaf.statuses:
-                print(f"{leaf.id}\t{line}\t{value}")
     elif mode == "--leaf-at":
         leaf = leaf_at(text, int(rest[0]))
         print(leaf.id if leaf else "")

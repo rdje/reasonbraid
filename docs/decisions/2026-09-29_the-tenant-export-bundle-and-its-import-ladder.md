@@ -122,6 +122,17 @@ the bundle's tables to be exactly the carried ones, and each row's columns exact
 its table's on the importing site less the ones the database assigns, so nothing is
 dropped or defaulted on the way in.
 
+⛔ **Refined when built** (`PHASE-8.5.4.4.4.2`, `.3`): rung 5 recomputes the
+dependencies from the rows rather than trusting the manifest, and adds every foreign
+key a carried row holds, satisfied by the bundle or by this site. The write takes
+the carried tables in this site's foreign-key order, under the tenant's claim,
+inside a savepoint; a row whose key the site already holds is kept as it is, and
+the write then reads the tenant back with the export's own selection and refuses
+unless every bundle row reads back exactly. That is how shared content is held
+to *identical*: not by comparing it beforehand, but by requiring that what
+arrived is what left. A refusal rolls back to the savepoint, so the operator act
+can record it.
+
 ## The exit path
 
 `docs/runbooks/tenant-exit.md`: export, verify, carry the bundle to the next site,

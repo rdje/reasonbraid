@@ -2241,7 +2241,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: declined (the finding is the refinement recorded in the decision; the guard is the live control)
 
   - ID: `PHASE-8.5.4.4.4`
-    Status: `pending`
+    Status: `done` — its children `.5.4.4.4.1` (REPAIR-0598), `.5.4.4.4.2` (REPAIR-0599) and `.5.4.4.4.3` (REPAIR-0600); the live falsification of `.2` and `.3` is batched
     Goal: the import library: rungs 4 (schema: the format, an EQUAL
       schema version, the carried table set, every row's columns) and 5
       (dependencies: the named resolvers, rules and workflow versions;
@@ -2445,6 +2445,14 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       semantics); no user-facing surface yet (`.5.4.4.5`); `CHANGELOG.md`,
       `DEV_NOTES.md`, `LIVE_STATUS.md`, `MEMORY.md`.
     - promotion: declined (the copy-mode limit is recorded in the leaf and the pointer; the harness's guard is deliberate)
+    ⚠️ Incident (2026-09-30, `REASONBRAID-DOC-0218`): REPAIR-0600 shipped
+      this leaf's ticked LOCKSTEP box while staging none of the four ledgers
+      it names, nor the frontier, index, pointer or decision record: the
+      scripted edit that wrote them failed an assertion part-way, and the
+      commit was chained after it with `;` rather than `&&`. DOC-0218
+      completes them. The enforcer passed: `LOCKSTEP-CLAIM` and
+      `FRONTIER-STATUS` read only heading-form leaves, and this tree writes
+      list-form ones (`SIGNOFF-REPAIR.11.70`).
 
   - ID: `PHASE-8.5.4.4.6`
     Status: `pending`
@@ -2507,7 +2515,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.5.4.4.4.3` | `pending` | ⭐ CURRENT WORK: the import's write — every carried table in catalog foreign-key order, under the tenant claim, in a savepoint; shared content kept and held to the bundle by a read-back; a NOT NULL jsonb JSON null restored; a round trip within one database. Done `.5.4.4.4.1` (0598, rung 4), `.5.4.4.4.2` (0599, rung 5; live mutants pending). Then `.5.4.4.4.3` the write and read-back, `.5.4.4.6` (a JSON null in a nullable jsonb column), `.5.4.4.7` (verify names a damaged table), `.5.4.4.5` the operator act, then `.5.4.5`. Done: `.5.4.3.3` (0594), `.5.4.4.1` (0595), `.5.4.4.2` (0596), `.5.4.4.3` (0597). |
+| 1 | `PHASE-8.5.4.4.6` | `pending` | ⭐ NEXT HERE (after `SIGNOFF-REPAIR.11.70`, the gate repair this tree's incident exposed): a JSON null in a NULLABLE jsonb column cannot travel exactly; census done (no writer can store one today); the export refuses such a row by name. Done the import library `.5.4.4.4` (0598–0600; the live mutants of `.2`/`.3` batched, in place). Then `.5.4.4.4.3` the write and read-back, `.5.4.4.6` (a JSON null in a nullable jsonb column), `.5.4.4.7` (verify names a damaged table), `.5.4.4.5` the operator act, then `.5.4.5`. Done: `.5.4.3.3` (0594), `.5.4.4.1` (0595), `.5.4.4.2` (0596), `.5.4.4.3` (0597). |
 
 ## Changelog
 

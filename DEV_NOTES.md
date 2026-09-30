@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — `tenant_import::import`, the write (`PHASE-8.5.4.4.4.3`)
+
+`REASONBRAID-REPAIR-0600`, `REASONBRAID-DOC-0218`.
+
+- `order` (Kahn over catalog FKs, pure `ordered` unit-tested), claim + SAVEPOINT, `INSERT … jsonb_populate_recordset … ON CONFLICT DO NOTHING`, NOT NULL jsonb `COALESCE(…, 'null')`, class-23 → `import_constraint`, read-back via `tenant_export::read_carried` → `read_back`; `tenant_present`. Round trip export→remove→import→re-export equal. ⚠️ `cargo mutants` copy mode cannot run live suites (the harness anchors ownership to the tree's root): live mutants in place. ⚠️ REPAIR-0600 shipped without its ledgers (a failed scripted edit chained with `;`); `LOCKSTEP-CLAIM`/`FRONTIER-STATUS` read heading-form leaves only → `SIGNOFF-REPAIR.11.70`.
+
 ## 2026-09-30 — `tenant_import::check_dependencies`, rung 5 (`PHASE-8.5.4.4.4.2`)
 
 `REASONBRAID-REPAIR-0599`.

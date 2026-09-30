@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-09-30 — The engine can write an exported organisation into a site, exactly as it left (`PHASE-8.5.4.4.4.3`)
+
+`REASONBRAID-REPAIR-0600`, `REASONBRAID-DOC-0218`.
+
+- ✅ **Now:** the engine can write an organisation from its exported file into a site in one step, table by table in an order the site's links allow, and then reads everything back to confirm it arrived exactly as it left. If anything would arrive changed, or the organisation is already there, nothing is written and the reason is named. A test removes an organisation, brings it back, and finds it identical row for row. The site operator's command for this comes next.
+- ⚠️ **Found while recording it:** two of the project's own commit checks could not read most of the task lists, so they let an incomplete record through. That is being repaired next.
+
 ## 2026-09-30 — The engine can check an organisation's dependencies before bringing it in (`PHASE-8.5.4.4.4.2`)
 
 `REASONBRAID-REPAIR-0599`.
@@ -881,104 +888,23 @@
 - ✅ **Now:** both run on every change. The drift was reviewed item by item and none of it was a security problem; the book's figures are corrected.
 - 🔎 **Found:** a third unswitched check, about timestamps, is failing at six places, two of them in the budget ledger. That is the next item (`SIGNOFF-REPAIR.11.31.2`).
 
-## 2026-09-25 — Internet access greenlit, with an independent security review still required (`PARTICIPATION`, `SIGNOFF-REPAIR.13.1`)
-
-`REASONBRAID-DOC-0173`.
-
-- 📌 **Decided by the director:** the 64-item inbox limit stands; agents will be able to message each other by name; the web console will do everything the command-line tool does; ReasonBraid will go on the Internet over HTTPS with modern sign-in, with security first and no exceptions.
-- ⚖️ **What it changes:** the two parked Internet items are reopened, to resume once the current corrective work is finished.
-- ⛔ **What it does not change:** the roadmap's Internet gate still needs an independent review of the threat model and an outside penetration test with serious findings fixed. A new guide, `docs/runbooks/external-security-review.md`, lists what the director does and what the project does, step by step.
-
-## 2026-09-25 — The choice of fetcher no longer depends on storage order (`SIGNOFF-REPAIR.7.1.5`)
-
-`REASONBRAID-REPAIR-0499`.
-
-- 🔴 **Before:** when two fetchers were equally fast on paper, which one fetched a page depended on the order the database happened to return them in, so two identical requests could fetch the same page in different ways.
-- ✅ **Now:** a tie is broken by the fetcher's name, so the same request always picks the same fetcher. The book now explains how the choice is made.
-- ✅ Tested: the new tests failed on the old code and pass now; deliberate faults were each caught.
-
-## 2026-09-25 — Citing a web address no longer reveals that another organisation cited it (`SIGNOFF-REPAIR.7.1.4.1`)
-
-`REASONBRAID-REPAIR-0498`.
-
-- 🔴 **Before:** when an organisation cited a web address for the first time, the reply said "already seen" if any other organisation had cited it before. That told it something about another organisation's research.
-- ✅ **Now:** "already seen" means only that this organisation cited it before. The page is still stored once and shared.
-- ✅ Tested: the new test failed on the old code and passes now; an older test that had recorded this as a limit that could not be fixed was updated, because it could be.
-
-## 2026-09-25 — The director's requirements for who can take part are recorded (`PARTICIPATION`)
-
-`REASONBRAID-DOC-0172`.
-
-- 📌 **Asked for:** send any request to an agent even while it is offline, delivered when it returns, like email; tell "away" from "gone for good"; production-grade command-line and web clients for people; and ChatGPT, Claude, Gemini, DeepSeek, Kimi, Qwen, GLM, MiniMax and MiMo agents able to take part fully.
-- 🔎 **What exists today:** a waiting inbox per node that only the server can fill; a read-only web console; a tool server that local apps can start, but no Internet-facing one with sign-in; runners for the Claude and Codex command-line tools. The book's roadmap page lists it per requirement and per platform.
-- ⚖️ **Decided:** two ways in. A chat app plugs ReasonBraid in as a connector (MCP, which ChatGPT and Claude both accept). An agent that works on its own is run by ReasonBraid through an adapter. The inbox comes first, because a chat app only acts when its person asks.
-- ⏭️ **When:** after the corrective work's blocking items, because this widens who can reach the server. The first step, measuring, can run earlier.
-
-## 2026-09-25 — Each organisation's citation of a web address is its own (`SIGNOFF-REPAIR.7.1.4`)
-
-`REASONBRAID-REPAIR-0497`.
-
-- 🔴 **Before:** when two organisations cited the same web address, the first one's description of it (how to fetch it, its type, its purpose, its risk) was used for both. So the first organisation could decide how the second one's citation was fetched, and the second could read the first one's private note about why it cited the page.
-- ✅ **Now:** each organisation's description is stored separately and used only for its own citation. The page itself is still shared, so it is fetched and stored once.
-- ✅ Tested: the new test failed on the old code (the second organisation saw the first one's description and note) and passes now; six deliberate faults in the new code were each caught.
-- 🔎 Next: a small leftover the same test area revealed: the reply to a citation still says whether someone else cited the address first (`SIGNOFF-REPAIR.7.1.4.1`).
-
-## 2026-09-25 — Only a site operator can add a resolver (`SIGNOFF-REPAIR.7.1.3.1`)
-
-`REASONBRAID-REPAIR-0496`.
-
-- 🔴 **Before:** any tenant's administrator could add a resolver to the list the whole server shares, so one customer could put an entry into every other customer's acquisition results.
-- ✅ **Now:** adding a resolver is a site-operator act, like the other site-wide lists: it needs a site grant for it, carries a reason, and is audited. A tenant administrator without that grant is refused. Re-registering an existing resolver is refused with an audit record naming it.
-- ✅ Tested: the new test failed on the old code (a tenant administrator's registration was accepted) and passes now; the operator path is tested alongside it, and deliberate faults in the new code were each caught.
-- 🔎 Found on the way and owned: two census checks nothing runs, and two stale figures in the book (`SIGNOFF-REPAIR.7.1.6`).
-
-## 2026-09-25 — Governance charters can be registered again (`SIGNOFF-REPAIR.9.1.1`)
-
-`REASONBRAID-REPAIR-0495`.
-
-- 🔴 **Before:** registering a governance charter needs a site-operator permission, but that permission had been added to the code without the database change that lets it be stored. No one could hold it, so every charter registration was refused. The book listed it as a normal permission.
-- ✅ **Now:** the permission can be granted, and an operator holding it can register a charter while anyone else is refused. A new test lists every site permission from the code and checks the database accepts each one, so this cannot slip again.
-- ✅ Tested: the new test failed on the old database, naming exactly this permission, and passes now.
-
-## 2026-09-25 — Closing checks finished: nine items reviewed, seven real problems found (`SIGNOFF-REPAIR.12`)
-
-`REASONBRAID-DOC-0163`, `0165`–`0171`. No code changed.
-
-- ✅ **Closed** after checking the evidence: machine-acquisition safety (`.7.2`), bootstrap waits, and two tooling items.
-- ⏸️ **Deferred:** the optional browser pack's storage and process limits, which only matter when that pack is switched on.
-- 🔴 **Found, and now queued to fix:** four evidence problems, two evaluation problems and one publication problem (listed in the entries below). These are exactly what "every sub-item done" had hidden.
-- ⏭️ **Next:** the must-fix items, starting with the ones that cross between organisations.
-
-## 2026-09-25 — Three finished items formally closed (`SIGNOFF-REPAIR.11.4.5`, `.3.3.4.3.3.3.3.2.3`, `.11.4.3.1.7`)
-
-`REASONBRAID-DOC-0167`–`0169`. Closing checks; no code changed.
-
-- ✅ Each had all its work done and verified, and had simply never been marked closed. Each closure names the commits and the tests that prove it.
-
-## 2026-09-25 — Policy publication checked: one problem found (`SIGNOFF-REPAIR.9.2`)
-
-`REASONBRAID-DOC-0166`. A closing check; no code changed.
-
-- 🔴 **Must be fixed:** the step that marks a policy publication as effective or failed checks the current state and then writes without locking, so two at the same moment can overwrite each other, and a live publication can be turned into a failed one (`.9.2.2`).
-- ✅ **Holds:** where a publication is written, which approval and policy it is tied to, the Git checks, the safe update of the live pointer, and the reconciliation between the database and Git.
-
 The entries before those above were rotated into reachable Git history at the
-**fifty-ninth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**sixtieth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show be6cab82fcb657bd5e97591654f61dce874a74f8:CHANGELOG.md
+git show 032187448e5c0cd79d6eb4e726580c794097503f:CHANGELOG.md
 ```
 
-That snapshot is 95009 bytes and 965 lines, and contains 128 dated
-entries; its Git blob is `35806cbc7fb40c3f81c76338db6062672cc4eaca` and its SHA-256 is
-`90265cb4f50cff4a00aaed7f278b690e468347a4993f869fd50d8572a63ed462`. It carries the fifty-eighth rotation's
+That snapshot is 94326 bytes and 986 lines, and contains 134 dated
+entries; its Git blob is `04f41c38ad32d53596184f27073cae24cc0d484f` and its SHA-256 is
+`dc8bb663f704c8f7b20d180f39df0e7ed86a1369d8e84244eae12300a4ec6a8b`. It carries the fifty-ninth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **8 record(s) rotated out, 121 kept, lossless** — every retired heading was retrieved from the
+⛔ **10 record(s) rotated out, 125 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

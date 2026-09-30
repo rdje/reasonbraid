@@ -21,7 +21,7 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Discipline and continuity | In Progress | The corrective review owns local storage, disposable verification, doctrine defects and document containment. `scripts/check_doctrines.sh` enforces every mechanizable doctrine at each commit and in CI, and the ledgers rotate losslessly through Git history. |
 | Phase 0 — contracts and experiments | Mostly Done | Historical G0 package and owner signoff retained in `PHASE-0`; the corrective review re-examines its authority, budget and adapter claims. |
 | Phase 1 — LAN vertical slice | Mostly Done | Historical demonstration retained in `PHASE-1`, and the web console carries a real-browser control; the corrective review re-examines its authority and demonstration claims. |
-| Phase 2 — identity, delivery and recovery | Mostly Done | Historical machinery retained in `PHASE-2`; the corrective review re-examines revocation, fencing, budget and recovery. |
+| Phase 2 — identity, delivery and recovery | Mostly Done | Historical machinery retained in `PHASE-2`; the corrective review re-examines revocation, fencing, budget and recovery. No trace sink exists (telemetry stays in the process until a non-loopback deployment); the qualification review states the limit. |
 | Phase 3 — directory and recruitment | Mostly Done | Historical machinery retained in `PHASE-3`; the corrective review re-examines tenant visibility, recruitment and automatic initiation. Churn, partition and at-scale storm tests and a relevance evaluation are not built; the qualification review states the limit and what reopens it. |
 | Phase 4 — resources and evidence | Mostly Done | Historical G4 record retained in `PHASE-4`; the corrective review re-examines acquisition isolation, evidence integrity and retention. |
 | Phase 5 — deliberation and evaluation | Mostly Done | Historical G5 subtraction gate withdrew the quality-lift claim; the corrective review re-examines workflow and evaluation. |
@@ -30,6 +30,13 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 8 — federation and interoperability | In Progress | Work is handed to a node only over an open route from the site's home region to the region its host is placed in. A tenant can be exported as a signed bundle and verified offline; importing one is not built yet. Store-and-forward, exit export/import and the G8 gate remain, and are the current work: the engine comes before clients and chat (`docs/decisions/2026-09-29_engine-correctness-before-clients-and-chat.md`). |
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
+
+## 2026-09-30 — The book now says one thing about monitoring, and what is missing has an owner (`SIGNOFF-REPAIR.11.71.3`)
+
+`REASONBRAID-REPAIR-0612`.
+
+- ⚠️ **What was wrong:** one page of the book said the project had no service objectives and no failure drills at all; another page, and the records behind it, said both exist. The records were right and older than the page that contradicted them. The phase-2 monitoring task also still read "in progress" three weeks after its last piece was done.
+- ✅ **Now:** both pages agree and say exactly what exists (service objectives drawn from the test suite, eight failure drills, a load harness, eight of the nine operator views) and what does not (sending traces out of the process, drills at scale). The monitoring task is closed, and the missing trace export has its own deferred task and a line in the book's list of limits, with what would bring it back: the first deployment beyond one machine.
 
 ## 2026-09-30 — Phase 3's unbuilt scale tests are written down as a limit, with what brings them back (`SIGNOFF-REPAIR.11.71.2`)
 

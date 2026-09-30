@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-09-30 — The book now says one thing about monitoring, and what is missing has an owner (`SIGNOFF-REPAIR.11.71.3`)
+
+`REASONBRAID-REPAIR-0612`.
+
+- ⚠️ **What was wrong:** one page of the book said the project had no service objectives and no failure drills at all; another page, and the records behind it, said both exist. The records were right and older than the page that contradicted them. The phase-2 monitoring task also still read "in progress" three weeks after its last piece was done.
+- ✅ **Now:** both pages agree and say exactly what exists (service objectives drawn from the test suite, eight failure drills, a load harness, eight of the nine operator views) and what does not (sending traces out of the process, drills at scale). The monitoring task is closed, and the missing trace export has its own deferred task and a line in the book's list of limits, with what would bring it back: the first deployment beyond one machine.
+
 ## 2026-09-30 — Phase 3's unbuilt scale tests are written down as a limit, with what brings them back (`SIGNOFF-REPAIR.11.71.2`)
 
 `REASONBRAID-REPAIR-0611`.

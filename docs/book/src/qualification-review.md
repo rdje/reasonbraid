@@ -280,6 +280,7 @@ These are the rest. A row leaves this table when its leaf closes.
 | What is not true today | What reopens it | Leaf |
 | --- | --- | --- |
 | Of the nine operator surfaces §18.5 lists, one is not served: the audit chain's checkpoint age, because no audit checkpoint is produced to measure. The other four the census found missing are served now | the first non-loopback deployment, or the G7 operations gate (ADR-022) | `.4.6.1`, `.4.6.1.3` |
+| No trace exists and no telemetry leaves the process: there is no OpenTelemetry exporter, collector or span. Logs are JSON lines on stderr and metrics are pulled from `GET /v1/admin/metrics`. At one process on loopback a trace would hold one process | `rb-server` binds a non-loopback `--host`, or a second control-plane process is deployed | `PHASE-2.5.4` |
 | Semantic introspection and autonomous diagnostic workflows are not assessed. This is a proposal, not a defect | the roadmap plans introspection | `.6.4` |
 | The browser pack's worker is killed by the server-side spawner at its render deadline, which can interrupt the worker's own shutdown | the browser, credential or resource pack (`RB_ENABLE_R5R3RX`) is turned on in a claimed profile, or a gated pack becomes a default | `.7.3.1` |
 | Retained browser storage has no aggregate quota, and a detached browser descendant is not contained by anything stronger than its process group | as above | `.7.3.2` |

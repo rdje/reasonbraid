@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — observability settled, PHASE-2.5 closed (`SIGNOFF-REPAIR.11.71.3`)
+
+`REASONBRAID-REPAIR-0612`.
+
+- blockers.md's G7 paragraph was false when written (records of 09-07/08 predate it). The sink deferred by `.4.6` had no open owner once `.4.6` closed: a deferral decided in a closing leaf needs an open leaf to carry it — `PHASE-2.5.4`.
+
 ## 2026-09-30 — PHASE-3.7 deferred, Phase-3 subtraction record (`SIGNOFF-REPAIR.11.71.2`)
 
 `REASONBRAID-REPAIR-0611`.

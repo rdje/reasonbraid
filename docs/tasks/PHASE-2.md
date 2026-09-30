@@ -943,7 +943,14 @@ Implementation and verification belong to `docs/tasks/SIGNOFF-REPAIR.md`.
       trigger; no code changes.
 
 - ID: `PHASE-2.5`
-  Status: `active`
+  Status: `done` — closed 2026-09-30 by `SIGNOFF-REPAIR.11.71.3`; it read
+    `active` from 2026-09-07, when its last child `.5.3` closed, until then.
+    Of its four nouns: SLO baselines and game days are built at the
+    development scale (`.5.3`; `docs/decisions/2026-09-08_game-days-pentest.md`);
+    operator surfaces are 8 of §18.5's 9, the audit checkpoint age waiting on
+    ADR-022 (`SIGNOFF-REPAIR.4.6.1.3`); the OpenTelemetry sink is not built and
+    is `.5.4`, `deferred`. Verdicts per noun:
+    `docs/decisions/2026-09-22_the-observability-row-is-four-commitments-and-two-were-already-discharged.md`.
   Goal: OpenTelemetry, operator dashboards, initial SLO baselines, game days
   Backlog: —
   ADR: 023
@@ -1044,6 +1051,20 @@ Implementation and verification belong to `docs/tasks/SIGNOFF-REPAIR.md`.
       `.4.1` restore). No code changed. Frontier → `.6`.
     Acceptance: the SLO record + the runbook land; the runbook's
       closure test names the existing exercise; no code changes.
+
+  - ID: `PHASE-2.5.4`
+    Status: `deferred` — not built. Opened 2026-09-30 by
+      `SIGNOFF-REPAIR.11.71.3` so the sink's deferral has an owner:
+      `SIGNOFF-REPAIR.4.6` decided it on 2026-09-22 and closed, and nothing
+      open carried it after.
+    Goal: an OpenTelemetry-compatible trace and metric sink (§18.1 class 3,
+      §18.2), its span attributes redacted as §18.2 requires before any
+      export.
+    Reopens when: `rb-server` binds a `--host` that is not a loopback
+      address, or a second control-plane process is deployed.
+    Limit stated: `docs/book/src/qualification-review.md`, *Deferred, and
+      what reopens each*; `docs/book/src/deployment.md`, *Observability,
+      SLOs, and the runbook*.
 
 - ID: `PHASE-2.6`
   Status: `done`
@@ -1370,6 +1391,10 @@ subtraction record + the G6–G7 feed ship. The next executable work is
 ## Changelog
 
 - `2026-09-05`: Created from `ROADMAP.md` §20.4.
+- `2026-09-30`: `.5` closed and `.5.4` opened `deferred` by
+  `SIGNOFF-REPAIR.11.71.3`. `.5` read `active` for 23 days after its last
+  child closed. The OpenTelemetry sink, deferred by `SIGNOFF-REPAIR.4.6` on
+  2026-09-22 with no open owner after, is `.5.4`.
 - `2026-09-07`: `.7.4` done — the Phase-2 subtraction record
   (S-1…S-13, each with its re-opening profile) + the G6–G7 feed
   (every gate line mapped to its evidence or named OPEN); no code

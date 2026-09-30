@@ -144,9 +144,24 @@ say nothing about Internet latency, loss or adversarial traffic; they are
 re-derived under the Internet posture rather than carried across.
 
 ⚠️ **G7 is the least-built of the LAN gates**, and the bar is entered with that
-known: backup/restore is real (`scripts/backup.sh`, `scripts/restore.sh` and a
-suite), the metrics surface exists without objectives, load exists only as a
-dev-scale storm control, and chaos/game-day work does not exist at all.
+known. What exists is all development-scale: backup and restore
+(`scripts/backup.sh`, `scripts/restore.sh`, a suite, and receipts the server
+reports); a metrics surface whose objectives are hypotheses drawn from the
+guard's own tests (`docs/decisions/2026-09-07_phase2-slo-hypotheses.md`); a load
+harness (`scripts/load_harness.sh`) run at one server; and eight exercises
+catalogued as the game days (`docs/decisions/2026-09-08_game-days-pentest.md`).
+What does not exist: load thresholds or SLO targets for any deployed profile,
+fault injection beyond the kill points, the multi-node churn game day, the human
+tabletop, and the OpenTelemetry sink, which is deferred until the server binds a
+non-loopback address or a second control-plane process runs
+(`docs/decisions/2026-09-22_the-observability-row-is-four-commitments-and-two-were-already-discharged.md`).
+
+⚠️ *Corrected 2026-09-30 (`SIGNOFF-REPAIR.11.71.3`).* This paragraph said the
+metrics had no objectives, that load existed only as a storm control, and that
+game-day work did not exist at all. The records that contradict all three are
+dated 2026-09-07 and 2026-09-08, before the paragraph was written on 2026-09-18,
+and [Deployment](deployment.md#observability-slos-and-the-runbook-5) said
+otherwise meanwhile.
 
 ⛔ **Nothing about the blockers themselves has moved.** B1, B2 and B4 still need
 outside parties, `.14` is still under its standing prohibition against turning

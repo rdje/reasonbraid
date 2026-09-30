@@ -2172,6 +2172,22 @@ procedure ran, not proof against a hostile operator
     exists in the code but is not wired into the server fails
     (`SIGNOFF-REPAIR.4.6.1.7`).
 
+- **Traces and an external sink: not built.** Operational logs are JSON lines
+  on stderr and metrics are pulled from `GET /v1/admin/metrics`; no
+  OpenTelemetry exporter, collector or span exists (`grep -iE
+  "opentelemetry|otlp" crates/*/Cargo.toml` → none). At one process on loopback
+  a trace would hold one process. The sink is built when `rb-server` binds a
+  non-loopback `--host` or a second control-plane process is deployed
+  (`docs/decisions/2026-09-22_the-observability-row-is-four-commitments-and-two-were-already-discharged.md`;
+  owned by `PHASE-2.5.4`, `deferred`).
+- **Game days:** eight exercises run on every pass and are catalogued as the
+  development profile's game days, each against a runbook's closure tests
+  (`docs/decisions/2026-09-08_game-days-pentest.md`): the replacement drill,
+  the restore exercise, the demo's kill points, the migration upgrade, the
+  hostile suite, the non-escalation suite, the load harness, and the adapter
+  conformance fixtures. Three are not run, each with its trigger: the multi-node
+  churn game (the public-enrollment profile), the human tabletop (the first
+  incident), and the load-driven game (the qualified profile's measurement).
 - **Runbook:** node lost/replaced (`docs/runbooks/node-lost-replaced.md`)
   covers detection through closure tests; its closure tests are the demo's
   SIGKILL beat, the revoke beat, the replay suites, and the restore exercise.

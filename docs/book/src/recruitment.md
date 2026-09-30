@@ -47,7 +47,10 @@ curl -s -X POST localhost:4310/v1/calls \
 - `min_participants` must be at least 1 and `max_participants` at least
   `min_participants`; anything else is refused.
 - `recommendations_allowed` decides whether a respondent may answer `recommend`
-  and point at somebody else.
+  and point at somebody else; it defaults to false, and a `recommend` to a call
+  that does not allow it is refused as `400 invalid_command`. (Until
+  `SIGNOFF-REPAIR.11.74.2`, 2026-09-30, this sentence was true of nothing: the
+  flag was stored and never read.)
 - `thread_id` names a thread **in `tenant_id`**. A thread that does not exist
   there, or belongs to another tenant, answers `404 scope_hidden` — the same
   answer every thread view gives — so a call is never opened on nothing

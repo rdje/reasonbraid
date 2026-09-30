@@ -2004,6 +2004,64 @@ async fn the_call_artifact_rides_the_invitation_machinery() {
     let declined: Value = response.json().await.unwrap();
     assert_eq!(declined["response"], json!("decline"));
 
+    // `SIGNOFF-REPAIR.11.74.2` — this call was opened without
+    // `recommendations_allowed`, so a `recommend` is refused, and one opened
+    // with it records the recommendation.
+    let recommend = json!({ "kind": "recommend", "capability_or_visible_role": role_a_id });
+    let response = client
+        .post(format!("{base}/v1/calls/{call_id}/respond"))
+        .header(PRINCIPAL_HEADER, &role_b_id)
+        .json(&recommend)
+        .send()
+        .await
+        .expect("respond request");
+    assert_eq!(
+        response.status().as_u16(),
+        400,
+        "a call that does not allow recommendations refuses one"
+    );
+    let refused: Value = response.json().await.unwrap();
+    assert_eq!(refused["code"], json!("invalid_command"), "{refused}");
+    let response = client
+        .post(format!("{base}/v1/calls"))
+        .header(PRINCIPAL_HEADER, &human_id)
+        .json(&json!({
+            "tenant_id": tenant,
+            "thread_id": thread_id,
+            "expression": {
+                "scope": "tenant",
+                "capabilities": [{ "taxonomy_id": "code_review", "min_confidence": "owner_attested" }],
+                "presence_states": ["available", "offline"],
+            },
+            "recommendations_allowed": true,
+            "join_deadline": deadline,
+            "expires_at": expiry,
+        }))
+        .send()
+        .await
+        .expect("open request");
+    assert_eq!(
+        response.status().as_u16(),
+        200,
+        "a call allowing recommendations opens"
+    );
+    let allowing: Value = response.json().await.unwrap();
+    let allowing_id = allowing["call_id"].as_str().unwrap().to_string();
+    let response = client
+        .post(format!("{base}/v1/calls/{allowing_id}/respond"))
+        .header(PRINCIPAL_HEADER, &role_b_id)
+        .json(&recommend)
+        .send()
+        .await
+        .expect("respond request");
+    assert_eq!(
+        response.status().as_u16(),
+        200,
+        "an allowed recommendation rides"
+    );
+    let recommended: Value = response.json().await.unwrap();
+    assert_eq!(recommended["response"], json!("recommend"));
+
     // A caller that is not the call's initiator or its tenant's owner does not
     // close it, whatever else it holds (`SIGNOFF-REPAIR.11.47`): the joiner is
     // given the very authority the open used, `thread_invite`, so only the NAME

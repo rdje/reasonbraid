@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — `recommendations_allowed` enforced (`SIGNOFF-REPAIR.11.74.2`)
+
+`REASONBRAID-REPAIR-0629`.
+
+- One check in `respond_to_call_core`; the profiles call test covers refused, allowed and the untouched join/decline.
+
 ## 2026-09-30 — four fired Phase-2 deferrals (`SIGNOFF-REPAIR.11.74.5`)
 
 `REASONBRAID-REPAIR-0628`.

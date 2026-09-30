@@ -6863,6 +6863,14 @@ pub(crate) async fn respond_to_call_core(
     if Utc::now() > call.expires_at {
         return Err(ControlApiError::invalid_transition("the call has expired"));
     }
+    // `recommendations_allowed` is the call's say over `recommend` (§10.5): a
+    // call that forbids it refuses the response rather than record it. The book
+    // said so before the code did (`SIGNOFF-REPAIR.11.74.2`).
+    if response.kind() == "recommend" && !call.recommendations_allowed {
+        return Err(ControlApiError::invalid_command(
+            "this call does not allow recommendations",
+        ));
+    }
     let expression: crate::matching::EligibilityExpression =
         serde_json::from_value(call.expression).map_err(|e| {
             ControlApiError::internal_with_log(format!("stored expression unreadable: {e}"))

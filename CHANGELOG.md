@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-09-30 — A recruitment call's "no recommendations" setting is now enforced (`SIGNOFF-REPAIR.11.74.2`)
+
+`REASONBRAID-REPAIR-0629`.
+
+- ✅ **Fixed:** the book said a call's "recommendations allowed" setting decides whether a respondent may point to someone else. The setting was saved and never checked. Now a recommendation to a call that does not allow it is refused, and one to a call that does is recorded.
+
 ## 2026-09-30 — Four postponed backup and storage items are picked up again (`SIGNOFF-REPAIR.11.74.5`)
 
 `REASONBRAID-REPAIR-0628`.

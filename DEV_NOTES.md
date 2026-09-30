@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — the export refuses an ambiguous JSON null (`PHASE-8.5.4.4.6`)
+
+`REASONBRAID-REPAIR-0616`.
+
+- `CollectError::AmbiguousNull` from the catalog's nullable json/jsonb columns, same snapshot as the rows; operator `ambiguous_json_null`, audited with the columns in the target.
+
 ## 2026-09-30 — the import's surviving mutants killed (`PHASE-8.5.4.4.4.4`)
 
 `REASONBRAID-REPAIR-0615`.

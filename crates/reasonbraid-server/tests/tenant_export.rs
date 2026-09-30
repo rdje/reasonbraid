@@ -449,3 +449,88 @@ async fn the_counterpart_columns_are_every_other_key_into_tenants() {
         .collect();
     assert_eq!(found, declared);
 }
+
+/// `PHASE-8.5.4.4.6` — a JSON `null` in a NULLABLE `jsonb` column cannot travel:
+/// `to_jsonb` writes it as it writes SQL NULL, and the import reads both back as
+/// SQL NULL, so the row would arrive changed. The export refuses the tenant,
+/// naming the table and column; SQL NULL in the same column exports. The value
+/// is planted in `authority_grants.spend_limits` because no writer stores it
+/// today, and not in `evidence_snapshots.external_reference`, whose shape check
+/// requires SQL NULL on a stored snapshot (migration 0080).
+#[tokio::test]
+async fn a_json_null_the_bundle_cannot_carry_is_refused_by_name() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let a = citizen(&client, &base, "export-null").await;
+    let held: Vec<Option<Value>> =
+        sqlx::query_scalar("SELECT spend_limits FROM authority_grants WHERE tenant_id = $1")
+            .bind(&a.tenant_id)
+            .fetch_all(&pool)
+            .await
+            .expect("the citizen's grants");
+    assert!(!held.is_empty(), "enrolment grants the citizen authority");
+    assert!(
+        held.iter().all(|value| value != &Some(Value::Null)),
+        "no JSON null before it is planted: {held:?}"
+    );
+    reasonbraid_server::tenant_export::collect(&pool, &a.tenant_id)
+        .await
+        .expect("the tenant exports before the plant");
+
+    let planted = sqlx::query(
+        "UPDATE authority_grants SET spend_limits = 'null'::jsonb \
+         WHERE grant_id = (SELECT min(grant_id) FROM authority_grants WHERE tenant_id = $1)",
+    )
+    .bind(&a.tenant_id)
+    .execute(&pool)
+    .await
+    .expect("plant a JSON null")
+    .rows_affected();
+    assert_eq!(planted, 1);
+    match reasonbraid_server::tenant_export::collect(&pool, &a.tenant_id).await {
+        Err(reasonbraid_server::tenant_export::CollectError::AmbiguousNull(found)) => assert_eq!(
+            found,
+            vec![("authority_grants".to_owned(), "spend_limits".to_owned(), 1)]
+        ),
+        other => panic!("expected the JSON null refused by name, got {other:?}"),
+    }
+
+    // The operator act refuses the export and audits it, naming the column.
+    let fixture =
+        reasonbraid_core::fixture::Fixture::create("tenant-export-null", "identity").unwrap();
+    let identity = reasonbraid_server::tenant_export::ExportIdentity::load_or_create(
+        &fixture.join("export.pk8"),
+    )
+    .expect("an export identity");
+    let reason =
+        reasonbraid_server::site_authority::Reason::new("export a tenant holding a JSON null")
+            .unwrap();
+    let audit_id = match reasonbraid_server::site_authority::export_tenant(
+        &pool,
+        &a.tenant_id,
+        &identity,
+        &reason,
+    )
+    .await
+    {
+        Err(reasonbraid_server::site_authority::Error::Refused { reason, audit_id }) => {
+            assert_eq!(reason, "ambiguous_json_null");
+            audit_id
+        }
+        other => panic!("expected the export refused, got {other:?}"),
+    };
+    let (outcome, target): (String, Value) =
+        sqlx::query_as("SELECT outcome, target FROM site_audit WHERE audit_id = $1")
+            .bind(&audit_id)
+            .fetch_one(&pool)
+            .await
+            .expect("the refusal is audited");
+    assert_eq!(outcome, "denied");
+    assert_eq!(
+        target["ambiguous_null"],
+        json!([{"table": "authority_grants", "column": "spend_limits", "rows": 1}])
+    );
+}

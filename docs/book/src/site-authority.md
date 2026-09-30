@@ -423,7 +423,11 @@ An export is an operator act like issuing a boundary, audited as `tenant_export`
 with the bundle's digest. The bundle is written only after that audit commits,
 owner-only, and never over an existing file: `bundle_unwritten` names the audit of
 an export whose file could not be written. An unknown tenant is refused as
-`unknown_tenant`, and audited.
+`unknown_tenant`, and audited. So is a tenant whose rows hold a JSON `null` in a
+column that may also be SQL NULL, as `ambiguous_json_null`: the bundle writes the
+two alike and an import would read both back as SQL NULL, so the row would arrive
+changed. The audit's target names each table and column and how many rows. No
+code writes such a value today; the refusal is for the first that does.
 
 The bundle carries what the tenant-data ledger carries
 (`.doctrine/tenant_data_verdicts.tsv`): the tenant's threads and their events, its

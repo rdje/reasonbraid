@@ -173,7 +173,10 @@ pub async fn issue_boundary(
 /// audited as `tenant_export` with the bundle's digest, so the site records what
 /// left it. The rows come from `tenant_export::collect`, one consistent read; the
 /// bytes are returned only after the audit commits, so a bundle never exists
-/// that the site did not record. An unknown tenant is refused and audited.
+/// that the site did not record. An unknown tenant is refused and audited, and
+/// so is a tenant whose rows hold a JSON `null` the bundle cannot carry exactly
+/// (`ambiguous_json_null`, each table and column in the audit's target;
+/// `PHASE-8.5.4.4.6`).
 pub async fn export_tenant(
     pool: &PgPool,
     tenant_id: &str,
@@ -193,7 +196,22 @@ pub async fn export_tenant(
             .map(|receipt| (receipt, Vec::new()));
     }
     let schema_version = crate::tenant_export::schema_version(&mut tx).await?;
-    let rows = crate::tenant_export::collect(pool, tenant_id).await?;
+    let rows = match crate::tenant_export::collect(pool, tenant_id).await {
+        Ok(rows) => rows,
+        Err(crate::tenant_export::CollectError::AmbiguousNull(found)) => {
+            let named: Vec<Value> = found
+                .iter()
+                .map(
+                    |(table, column, rows)| json!({"table": table, "column": column, "rows": rows}),
+                )
+                .collect();
+            intent.target = json!({"tenant_id": tenant_id, "ambiguous_null": named});
+            return refused(tx, &intent, at, "ambiguous_json_null")
+                .await
+                .map(|receipt| (receipt, Vec::new()));
+        }
+        Err(crate::tenant_export::CollectError::Sql(error)) => return Err(error.into()),
+    };
     let total: usize = rows.values().map(Vec::len).sum();
     let sealed = crate::tenant_export::seal(
         crate::tenant_export::body(

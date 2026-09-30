@@ -135,18 +135,109 @@ mod shared {
 /// verified all the same (`PHASE-8.5.4.3.3`).
 ///
 /// A column the database assigns is left out of every row ([`assigned`]).
+///
+/// ⛔ A row holding a JSON `null` in a NULLABLE `json`/`jsonb` column is
+/// refused, by table and column ([`CollectError::AmbiguousNull`]): `to_jsonb`
+/// writes that value and SQL NULL alike, and the import reads both back as SQL
+/// NULL, so the row would arrive changed and nothing could tell
+/// (`PHASE-8.5.4.4.6`). The check reads the same snapshot as the rows.
 pub async fn collect(
     pool: &PgPool,
     tenant_id: &str,
-) -> Result<BTreeMap<String, Vec<Value>>, sqlx::Error> {
+) -> Result<BTreeMap<String, Vec<Value>>, CollectError> {
     let mut tx = crate::db::begin(pool).await?;
     sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         .execute(&mut *tx)
         .await?;
     crate::rls::set_tenant_claim(&mut *tx, tenant_id).await?;
     let exported = read_carried(&mut tx, tenant_id).await?;
+    let ambiguous = ambiguous_nulls(&mut tx, tenant_id).await?;
     tx.rollback().await?;
+    if !ambiguous.is_empty() {
+        return Err(CollectError::AmbiguousNull(ambiguous));
+    }
     Ok(exported)
+}
+
+/// Why one tenant's rows could not be collected for export.
+#[derive(Debug)]
+pub enum CollectError {
+    /// Carried rows hold a JSON `null` in a nullable `json`/`jsonb` column,
+    /// which the bundle cannot tell from SQL NULL: each `(table, column,
+    /// rows)`, in table then column order.
+    AmbiguousNull(Vec<(String, String, i64)>),
+    /// The database failed.
+    Sql(sqlx::Error),
+}
+
+impl From<sqlx::Error> for CollectError {
+    fn from(error: sqlx::Error) -> Self {
+        Self::Sql(error)
+    }
+}
+
+impl std::fmt::Display for CollectError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::AmbiguousNull(found) => {
+                let named: Vec<String> = found
+                    .iter()
+                    .map(|(table, column, rows)| format!("{table}.{column} ({rows} row(s))"))
+                    .collect();
+                write!(
+                    f,
+                    "a JSON null in a nullable column would arrive as SQL NULL: {}",
+                    named.join(", ")
+                )
+            }
+            Self::Sql(error) => write!(f, "{error}"),
+        }
+    }
+}
+
+impl std::error::Error for CollectError {}
+
+/// For one tenant, the carried rows whose nullable `json`/`jsonb` column holds a
+/// JSON `null` rather than SQL NULL: `(table, column, rows)` for each such
+/// column, read on the caller's connection, which must hold the tenant's claim.
+/// The columns come from this site's catalog, so a new one is covered the day it
+/// is migrated.
+pub async fn ambiguous_nulls(
+    connection: &mut sqlx::PgConnection,
+    tenant_id: &str,
+) -> Result<Vec<(String, String, i64)>, sqlx::Error> {
+    let tables: Vec<&str> = CARRIED.iter().map(|(table, _)| *table).collect();
+    let columns: Vec<(String, String)> = sqlx::query_as(
+        "SELECT c.relname::TEXT, a.attname::TEXT \
+         FROM pg_catalog.pg_attribute a \
+         JOIN pg_catalog.pg_class c ON c.oid = a.attrelid \
+         JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace \
+         WHERE n.nspname = 'public' AND c.relname = ANY($1) \
+           AND a.attnum > 0 AND NOT a.attisdropped AND NOT a.attnotnull \
+           AND a.atttypid IN ('pg_catalog.json'::regtype, 'pg_catalog.jsonb'::regtype) \
+         ORDER BY 1, 2",
+    )
+    .bind(&tables)
+    .fetch_all(&mut *connection)
+    .await?;
+    let mut found = Vec::new();
+    for (table, column) in columns {
+        let Some((carried, predicate)) = CARRIED.iter().find(|(name, _)| *name == table) else {
+            continue;
+        };
+        let quoted = format!("\"{}\"", column.replace('"', "\"\""));
+        let rows: i64 = sqlx::query_scalar(&format!(
+            "SELECT count(*) FROM {carried} t WHERE ({predicate}) \
+             AND t.{quoted}::JSONB = 'null'::JSONB"
+        ))
+        .bind(tenant_id)
+        .fetch_one(&mut *connection)
+        .await?;
+        if rows > 0 {
+            found.push((table, column, rows));
+        }
+    }
+    Ok(found)
 }
 
 /// One tenant's carried rows as the export writes them, read on the caller's
@@ -622,6 +713,27 @@ mod tests {
     /// names its table, a changed manifest names none (the manifest itself was
     /// changed), and a validly SIGNED bundle whose manifest disagrees with its own
     /// rows (an exporter's defect, not a forgery) is refused naming the table.
+    /// An ambiguous JSON `null` is refused naming each table, column and row
+    /// count, so the operator knows which rows to look at (`PHASE-8.5.4.4.6`).
+    #[test]
+    fn an_ambiguous_null_names_each_table_and_column() {
+        let refused = CollectError::AmbiguousNull(vec![
+            (
+                "evidence_snapshots".to_owned(),
+                "external_reference".to_owned(),
+                2,
+            ),
+            ("incarnations".to_owned(), "config".to_owned(), 1),
+        ])
+        .to_string();
+        assert!(
+            refused.contains(
+                "evidence_snapshots.external_reference (2 row(s)), incarnations.config (1 row(s))"
+            ),
+            "{refused}"
+        );
+    }
+
     #[test]
     fn a_damaged_bundle_names_what_was_damaged() {
         let fixture = reasonbraid_core::fixture::Fixture::create("tenant-export-damage", "keys")

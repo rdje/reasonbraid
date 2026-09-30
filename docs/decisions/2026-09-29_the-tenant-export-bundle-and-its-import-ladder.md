@@ -133,6 +133,14 @@ to *identical*: not by comparing it beforehand, but by requiring that what
 arrived is what left. A refusal rolls back to the savepoint, so the operator act
 can record it.
 
+⛔ **Refined when built** (`PHASE-8.5.4.4.4.4`, `.5.4.4.6`): a bundle value the
+column cannot hold (SQLSTATE class 22) is refused as `import_value`, the bundle's
+fault as a broken constraint is. And a JSON `null` in a column that may also be
+SQL NULL cannot travel, since a row is its `to_jsonb` form and both read back as
+SQL NULL: the export refuses such a tenant as `ambiguous_json_null`, naming each
+table and column, rather than widen the format for a value no writer produces
+today. A `NOT NULL` column's JSON `null` is unambiguous and is restored exactly.
+
 ## The exit path
 
 `docs/runbooks/tenant-exit.md`: export, verify, carry the bundle to the next site,

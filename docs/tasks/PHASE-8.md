@@ -2504,7 +2504,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: declined (the `--cargo-arg` lesson is in the pointer and the user memory)
 
   - ID: `PHASE-8.5.4.4.6`
-    Status: `pending`
+    Status: `done` — `REASONBRAID-REPAIR-0616`
     Goal: a JSON `null` in a NULLABLE `jsonb` column. A row travels as
       `to_jsonb(t)`, which writes SQL NULL and a stored JSON `null` the same
       way, and `jsonb_populate_recordset` reads both back as SQL NULL: an
@@ -2532,6 +2532,37 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       the next writer. Plan: the export refuses, by name, a row whose nullable
       `jsonb` column holds JSON `null` (it would arrive changed), and the
       import restores a `NOT NULL` `jsonb` JSON `null` exactly (`.5.4.4.4.3`).
+    - [x] **REPRODUCED** — the census above: ten nullable `jsonb` columns,
+      no writer storing JSON `null` today; `to_jsonb` renders JSON `null` and
+      SQL NULL alike, so a bundle row cannot say which it held.
+    - [x] **THE DECISION** — refuse rather than widen the format for a value
+      no writer produces: `tenant_export::collect` checks, in the same
+      repeatable-read snapshot as the rows, every nullable `json`/`jsonb`
+      column of the carried tables (read from this site's catalog, so a new
+      column is covered the day it is migrated) for a JSON `null` under the
+      tenant's predicate, and returns `CollectError::AmbiguousNull` naming
+      each `(table, column, rows)`. The operator act refuses the export as
+      `ambiguous_json_null`, audited, the columns in the audit's target, and
+      writes no bundle. The book (`site-authority.md`) and the design record
+      say so.
+    - [x] **ADDRESSED** — `a_json_null_the_bundle_cannot_carry_is_refused_by_name`
+      (`tests/tenant_export.rs`): the citizen's grants export while
+      `spend_limits` holds no JSON `null`; one planted is refused as
+      `[("authority_grants", "spend_limits", 1)]`; the operator act returns
+      `Refused { reason: "ambiguous_json_null" }`, audited `denied` with that
+      column in its target. ⚠️ Its first run planted the value in
+      `evidence_snapshots.external_reference` and was refused by the shape
+      check (migration 0080): a stored snapshot must hold SQL NULL there.
+      The same check ADMITS a JSON `null` on an `external-reference`
+      snapshot (`external_reference IS NOT NULL` is true of it), so that
+      column can hold the ambiguous value by the schema's own rules; the
+      export now refuses it, where the import would have failed the check.
+    - [x] **FALSIFIED** — `cargo mutants --in-place --in-diff` over this leaf's diff, live, `--cargo-arg=--lib --cargo-arg=--test=tenant_export`, in the worktree `target/mutants-wt` → *"28 mutants tested in 13m: 24 caught, 4 unviable"*, sources verified restored (`target/p8_5_4_4_6/evidence/mutants.log`); the four unviable replace a body with `Default::default()`, which neither `CollectError` nor `Receipt` implements. The message's own mutant (`Display` → `Ok(Default)`) is caught by `an_ambiguous_null_names_each_table_and_column`, added for it.
+    - [x] **NO REGRESSION** — in the main tree (`target/p8_5_4_4_6/`): `cargo fmt --all -- --check` → `fmt exit=0`; strict `cargo clippy -p reasonbraid-server --all-targets --locked -- -D warnings` → `clippy exit=0`; `cargo test -p reasonbraid-server --lib tenant_` → *"13 passed"* (with `an_ambiguous_null_names_each_table_and_column`); `RB_DEMO=0 bash scripts/run_pg_tests.sh tenant_export site_operator_cli tenant_import` → *"3 passed"*, *"6 passed"*, *"4 passed"*, `green exit=0`; every caller of `collect` builds against its new error type.
+    - [x] **LOCKSTEP** — `docs/book/src/site-authority.md` (the refusal),
+      the design record's refinement, `CHANGELOG.md`, `DEV_NOTES.md`,
+      `LIVE_STATUS.md`, `MEMORY.md`.
+    - promotion: declined (no lesson beyond the leaf)
 
   - ID: `PHASE-8.5.4.4.7`
     Status: `done` — `REASONBRAID-REPAIR-0609`; its `cargo mutants` run followed the commit: 11 of 11 caught
@@ -2634,7 +2665,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.5.4.4.6` | `pending` | ⭐ NEXT HERE (after `SIGNOFF-REPAIR.11.70`, the gate repair this tree's incident exposed): a JSON null in a NULLABLE jsonb column cannot travel exactly; census done (no writer can store one today); the export refuses such a row by name. Done the import library `.5.4.4.4` (0598–0600; the live mutants of `.2`/`.3` batched, in place). Then `.5.4.4.4.3` the write and read-back, `.5.4.4.6` (a JSON null in a nullable jsonb column), `.5.4.4.7` (verify names a damaged table), `.5.4.4.5` the operator act, then `.5.4.5`. Done: `.5.4.3.3` (0594), `.5.4.4.1` (0595), `.5.4.4.2` (0596), `.5.4.4.3` (0597). |
+| 1 | `PHASE-8.5.4.4.5.1` | `pending` | ⭐ NEXT HERE: the import's operator act — `site::import_tenant`, audited as `tenant_import` with the digest: the bytes parsed, rungs 1–2 by `tenant_export::verify`, rung 3 the exporter trusted, then the library on the act's transaction, every refusal audited and committed, a `statement_timeout` bounding the write. Then `.5.4.4.5.2` (the command, the grants, the documented operator), `.5.4.5` (the runbook and the round trip). Done: the export refuses an ambiguous JSON null (`.5.4.4.6`, REPAIR-0616), the import's surviving mutants killed (`.5.4.4.4.4`, REPAIR-0615), the damaged bundle named (`.5.4.4.7`), the import library (`.5.4.4.4`). |
 
 ## Changelog
 

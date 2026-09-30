@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — leaf_reader reads "opened and closed" (`SIGNOFF-REPAIR.11.73.1`)
+
+`REASONBRAID-REPAIR-0622`.
+
+- 10 leaves were `status is None` to the shared reader and `done` to census_open_leaves. Now both say done; 0 unreadable.
+
 ## 2026-09-30 — deletion limit stated (`SIGNOFF-REPAIR.11.72.1`)
 
 `REASONBRAID-REPAIR-0621`.

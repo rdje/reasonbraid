@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-09-30 — The task checks can now read ten finished tasks they could not read before (`SIGNOFF-REPAIR.11.73.1`)
+
+`REASONBRAID-REPAIR-0622`.
+
+- ✅ **Fixed:** ten tasks recorded as "opened and closed" in one step looked to the project's task checks as if they had no status at all, while another check read them as finished. Both now agree they are finished.
+
 ## 2026-09-30 — The book now says a deletion request cannot be honoured yet (`SIGNOFF-REPAIR.11.72.1`)
 
 `REASONBRAID-REPAIR-0621`.

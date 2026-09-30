@@ -60,6 +60,10 @@ FENCE = re.compile(r"^[ ]*(```+|~~~+)")
 # heading-form bullet (`- Status: `). `Opened:` is how some heading leaves
 # state the status they were opened with.
 STATUS = re.compile(r"^[ ]*(?:- )?(?P<kind>Status|Opened): `(?P<value>[\w-]+)`")
+# A heading leaf opened and closed in one commit says so in one bullet and has no
+# status word: `census_open_leaves` has read it as `done` since `SIGNOFF-REPAIR.12.3`,
+# and until `SIGNOFF-REPAIR.11.73` this reader read no status at all.
+OPENED_AND_CLOSED = re.compile(r"^- Opened and closed\b")
 BULLET = re.compile(r"^(?P<indent>[ ]*)[-*+] ")
 # The first leaf id a non-leaf heading names, anywhere in its text: the reading the
 # gates had of an attached section before this module, kept so their verdicts hold.
@@ -127,6 +131,8 @@ def leaves(text: str) -> list[Leaf]:
             if status:
                 bucket = current.statuses if status.group("kind") == "Status" else current.opened
                 bucket.append((number, status.group("value")))
+            elif OPENED_AND_CLOSED.match(line):
+                current.opened.append((number, "done"))
     if current:
         current.end = len(lines)
         found.append(current)
@@ -288,6 +294,10 @@ def self_test() -> int:
         "",
         "- Opened: `pending` by someone.",
         "",
+        "#### S.1.2 — found and fixed at once",
+        "",
+        "- Opened and closed: `done`; one commit.",
+        "",
         "## Current Frontier",
         "",
         "### Notes, not a leaf",
@@ -295,10 +305,11 @@ def self_test() -> int:
     ])
     found = leaves(heading)
     assert [(l.id, l.form, l.start, l.end) for l in found] == [
-        ("S.1", "heading", 3, 7), ("S.1.1", "heading", 9, 11)], found
+        ("S.1", "heading", 3, 7), ("S.1.1", "heading", 9, 11), ("S.1.2", "heading", 13, 15)], found
     assert found[1].status == "pending" and found[1].statuses == [], "`Opened:` stands in"
+    assert found[2].status == "done" and found[2].statuses == [], "opened and closed is done"
     assert bullets(heading, found[0])[1] == (6, 7, "- [x] **LOCKSTEP** — the book and `MEMORY.md`.")
-    assert leaf_at(heading, 16) is None, "a heading that is not a leaf ends the last one"
+    assert leaf_at(heading, 20) is None, "a heading that is not a leaf ends the last one"
     assert leaves("### WP0 — a work package\n\n- Status: `done`\n") == [], "a dotless heading"
     appendix = ("### SR.1 — a leaf\n\n- Status: `done`\n\n"
                 "## Commit acceptance — SR.1\n\n- [x] **NO REGRESSION** — rc=0\n")
@@ -312,7 +323,7 @@ def self_test() -> int:
                       ("", 25, 25, "## Current Frontier")], around
     assert attached(heading) == [], "a leaf's own heading is not an attachment of itself"
     print("leaf_reader: self-test OK (both forms: a section ends at the next leaf or any heading, "
-          "a fenced `- ID:` is not a leaf, `Opened:` stands in for a missing `Status:`, two status "
+          "a fenced `- ID:` is not a leaf, `Opened:` or *opened and closed* stands in for a missing `Status:`, two status "
           "lines are both reported, and a wrapped bullet is read whole)")
     return 0
 

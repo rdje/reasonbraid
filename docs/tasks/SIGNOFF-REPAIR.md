@@ -13362,6 +13362,32 @@ done
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3, the same contradiction as `.11.71` one level down: a reader of the leaf is told the work is finished.
 - Measured, 2026-09-30, every tree through `scripts/leaf_reader.py`: 40 leaves whose status is `done` hold a descendant that is neither `done` nor `deferred` (2 in `PHASE-8`, 38 here). Some close deliberately ahead of a deferred child and name it in their own status (`.4.6` names `.4.6.1`); others do not: `PHASE-8.5` reads `done` since its census on 2026-09-08 while `.5.4` was proposed until today, and `PHASE-8.5.3.3` reads `pending` although the index calls site-to-site delivery deferred. Ten of the open descendants have no readable status at all (`.6.2.3.1`, `.6.8.1.1`, `.6.8.2`, `.11.4.1.5`, `.13.1.2`, `.13.4.1`, `.13.4.2`, `.13.4.5`, `.13.4.6.3`, `.13.4.7`).
 - Owns: each of the 40 classified: named in its parent's status as deliberately left open, corrected, or its child made `deferred` with a trigger the qualification review states; then `TREE-CLOSURE` extended so a `done` leaf's open descendant must be one of those.
+- Measured again, the NEAREST done ancestor of each open leaf (a grandparent cannot be asked to name every grandchild): 33 pairs, 10 whose parent names the child in its own status, 23 that do not. Of the 23, the 10 children with no readable status are closed leaves written *"Opened and closed"*, which `census_open_leaves` reads as `done` and `scripts/leaf_reader.py` could not read at all. The other 13 (14 pairs) are all `deferred` by their bar, each with its trigger: the parents closed on purpose ahead of them and do not say so. `.4.4`'s own status even says *"every child done"* with `.4.4.11` open.
+- Children: `.11.73.1` the reader reads *opened and closed*; `.11.73.2` the thirteen parents name their deferred child; `.11.73.3` `TREE-CLOSURE` holds it.
+
+#### SIGNOFF-REPAIR.11.73.1 — The shared reader cannot read a leaf opened and closed in one commit
+
+- Status: `done` — `REASONBRAID-REPAIR-0622`; opened 2026-09-30.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 4 (a gate that lies): every gate reads leaves through `scripts/leaf_reader.py`, and ten closed leaves read to it as having no status.
+- [x] **REPRODUCED** — every tree through `leaf_reader.leaves`: 10 leaves with `status is None`, all in this tree and all written `- Opened and closed: …` (`.6.2.3.1`, `.6.8.1.1`, `.6.8.2`, `.11.4.1.5`, `.13.1.2`, `.13.4.1`, `.13.4.2`, `.13.4.5`, `.13.4.6.3`, `.13.4.7`); `census_open_leaves.py:59` has read the form as `done` (`OPENED_AND_CLOSED`) since `.12.3`, so the two instruments disagreed on ten leaves.
+- [x] **FIX** — `leaf_reader.py` reads a `- Opened and closed` bullet as the leaf's opened status `done`, as the census does; a `Status:` line still wins. The self-test gains the form.
+- [x] **ADDRESSED** — the same census: 0 leaves without a readable status; `python3 -B scripts/leaf_reader.py --self-test` → *"self-test OK"*, rc=0.
+- [x] **FALSIFIED** — the branch removed in a scratch copy (`target/s11_73/leaf_reader.py`): `--self-test` rc=1, *"AssertionError: opened and closed is done"*.
+- [x] **NO REGRESSION** — `bash scripts/check_self_tests.sh` rc=0; `check_frontier_status.py`, `check_task_status.sh`, `census_open_leaves.py --check`, `check_tree_closure.py --check` each rc=0; `python3 -B scripts/census_leaf_forms.py` → *"blind to the list form while seeing the heading form: 0 of 8"*.
+- [x] **LOCKSTEP** — `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`, `DEV_NOTES.md`.
+- promotion: declined (no lesson beyond the leaf)
+
+#### SIGNOFF-REPAIR.11.73.2 — Thirteen done leaves close ahead of a deferred child and do not name it
+
+- Status: `pending` — opened 2026-09-30 by `REASONBRAID-REPAIR-0622`.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3, as its parent `.11.73`.
+- Goal: each of the thirteen parents' own status names its open child as deferred, and `.4.4`'s *"every child done"* is corrected.
+
+#### SIGNOFF-REPAIR.11.73.3 — `TREE-CLOSURE` holds that a done leaf names its open child
+
+- Status: `pending` — opened 2026-09-30 by `REASONBRAID-REPAIR-0622`.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3, as its parent `.11.73`.
+- Goal: a fourth rule: an open leaf whose nearest ancestor leaf is `done` is named in that ancestor's own status; calibrated before it is registered.
 
 ### SIGNOFF-REPAIR.11.71 — Trees the index calls complete carry leaves whose own status is open
 

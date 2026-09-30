@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — PHASE-3.7 deferred, Phase-3 subtraction record (`SIGNOFF-REPAIR.11.71.2`)
+
+`REASONBRAID-REPAIR-0611`.
+
+- Record S-1…S-9 + four `.4.3` deferrals built since (0415 depth/cycle, 0419 operating hours, 0424 backlog). `recruitment.rs` doc comment was stale since 0415. `deferred` joins the lifecycle; the qualification review names the leaf.
+
 ## 2026-09-30 — twenty status words corrected (`SIGNOFF-REPAIR.11.71.1`)
 
 `REASONBRAID-REPAIR-0610`.

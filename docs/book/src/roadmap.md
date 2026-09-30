@@ -155,6 +155,15 @@ Phase 3 shipped the directory, the presence, the two-stage matching, the
 recruitment protocol, the subscriptions, and the dependence indicators
 (tracked in `docs/tasks/PHASE-3.md`, `done`).
 
+⚠️ **Phase 3 closed at the development scale, and without its subtraction
+record.** Its last leaf, `PHASE-3.7` (churn and partition simulation, relevance
+and diversity evaluation, storm tests), was never built and still read
+`proposed` when the tree closed, although its own gate required a subtraction
+record. The record was written on 2026-09-30 and says it is retrospective
+(`docs/decisions/2026-09-30_phase3-subtraction-record.md`); `PHASE-3.7` is now
+`deferred` with its triggers, and the limit is stated in
+[the qualification review](qualification-review.md).
+
 ## Phase 4 — historical G4 close
 
 The universal resource + evidence pipeline (`ROADMAP.md` §20.6) is

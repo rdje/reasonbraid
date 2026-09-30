@@ -803,9 +803,21 @@ eligibility before ranking. Dependence indicators, never an independence score.
 
 
 - ID: `PHASE-3.7`
-  Status: `proposed`
+  Status: `deferred` — not built. Phase 3 closed at `.6.3` with this leaf still
+    `proposed` and without the subtraction record its gate required;
+    `SIGNOFF-REPAIR.11.71.2` (2026-09-30) wrote the record and deferred the
+    leaf. Its content is the record's S-1 to S-3, each with its trigger.
   Goal: churn/partition simulation and relevance/diversity evaluation; storm tests
   Gate: Network-track preview; subtraction record required
+  Subtraction record: `docs/decisions/2026-09-30_phase3-subtraction-record.md`
+    (retrospective)
+  Reopens when: the public-enrollment profile arrives (churn, partition and
+    storm tests at network scale, with the multi-node churn game day of
+    `docs/decisions/2026-09-08_game-days-pentest.md`), or the first measured
+    under-selection on a non-loopback corpus (relevance and diversity
+    evaluation, ADR-014's trigger).
+  Limit stated: `docs/book/src/qualification-review.md`, *Deferred, and what
+    reopens each*.
 
 ## Current Frontier
 
@@ -949,6 +961,13 @@ the exit line holds at the dev scale. The next executable work is
   negation; no surface claims the forbidden term); no code changed.
   **`.6` COMPLETE — Phase 3 is CLOSED** (the exit line holds at
   the dev scale).
+- `2026-09-30`: `.7` deferred by `SIGNOFF-REPAIR.11.71.2`. The tree
+  closed with `.7` still `proposed` and no subtraction record, though
+  `.7`'s own gate required one. The record is written now and says it is
+  retrospective (`docs/decisions/2026-09-30_phase3-subtraction-record.md`):
+  nine items not built, and four `.4.3` storm deferrals built since by the
+  corrective work. The exit line's *"under storm tests"* holds only for the
+  two controls measured at the development scale.
 
 ## Acceptance Checklist (PHASE-3.6.2)
 

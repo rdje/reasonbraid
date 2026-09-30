@@ -120,9 +120,12 @@ impl RecruitmentResponse {
 
 /// The dev-scale storm controls (`.4.3`): the per-tenant + per-initiator
 /// open-call fan-out caps — the §10.7 "per-tenant, initiator … fan-out
-/// limits" at the dev profile's scale. The storm-grade circuit breakers +
-/// the quiet hours + the depth/cycle machinery are the named deferrals (the
-/// triggers ride the leaf's Done line).
+/// limits" at the dev profile's scale. The storm-grade circuit breakers
+/// are not built; `docs/decisions/2026-09-30_phase3-subtraction-record.md`
+/// names their trigger. The autonomous depth and cycle bounds
+/// (`threads::MAX_AUTONOMOUS_DEPTH`), the operating hours (`wake`) and the
+/// offline backlog (`node_channel::MAX_OFFLINE_BACKLOG`), deferred beside
+/// them at `.4.3`, were built since.
 pub const MAX_OPEN_CALLS_PER_TENANT: i64 = 8;
 pub const MAX_OPEN_CALLS_PER_INITIATOR: i64 = 4;
 

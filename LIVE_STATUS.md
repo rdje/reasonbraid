@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-09-30 — A tenant with a confidential conversation can no longer be exported unnoticed (`SIGNOFF-REPAIR.11.74.1`)
+
+`REASONBRAID-REPAIR-0627`.
+
+- ✅ **Fixed:** exporting a tenant used to carry its "confidential" conversations like any other, although nothing yet decides whether confidential content may leave a site. The export now refuses such a tenant, names the conversations, and records the refusal. The book and the exit runbook say so, and the list of limits states what is still missing.
+
 ## 2026-09-30 — Five pages and records that said something untrue are corrected (`SIGNOFF-REPAIR.11.74.4`)
 
 `REASONBRAID-REPAIR-0626`.

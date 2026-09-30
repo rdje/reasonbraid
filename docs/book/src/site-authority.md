@@ -456,6 +456,13 @@ two alike and an import would read both back as SQL NULL, so the row would arriv
 changed. The audit's target names each table and column and how many rows. No
 code writes such a value today; the refusal is for the first that does.
 
+⛔ **A tenant with a `confidential` thread cannot be exported**, and the export is
+refused as `confidential_unexportable`, audited with the threads' ids in its
+target. A thread's classification is meant to control whether its content may be
+exported, and that control is not built; a classification without its control is
+never treated as `general` (ADR-034), so the export refuses rather than carry the
+thread as if it were.
+
 The bundle carries what the tenant-data ledger carries
 (`.doctrine/tenant_data_verdicts.tsv`): the tenant's threads and their events, its
 policy lifecycle, the evidence it cites with the original bytes, its grants,

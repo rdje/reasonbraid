@@ -141,6 +141,13 @@ mod shared {
 /// writes that value and SQL NULL alike, and the import reads both back as SQL
 /// NULL, so the row would arrive changed and nothing could tell
 /// (`PHASE-8.5.4.4.6`). The check reads the same snapshot as the rows.
+///
+/// ⛔ So is a tenant holding a thread classified `confidential`
+/// ([`CollectError::Confidential`]): the classification's export control binds
+/// at any export-capable surface
+/// (`docs/decisions/2026-09-08_declared-profiles-secrets-classification.md`), none
+/// is built, and a classification without its control is never a silent
+/// `general` (ADR-034; `SIGNOFF-REPAIR.11.74.1`).
 pub async fn collect(
     pool: &PgPool,
     tenant_id: &str,
@@ -151,8 +158,12 @@ pub async fn collect(
         .await?;
     crate::rls::set_tenant_claim(&mut *tx, tenant_id).await?;
     let exported = read_carried(&mut tx, tenant_id).await?;
+    let confidential = confidential_threads(&mut tx, tenant_id).await?;
     let ambiguous = ambiguous_nulls(&mut tx, tenant_id).await?;
     tx.rollback().await?;
+    if !confidential.is_empty() {
+        return Err(CollectError::Confidential(confidential));
+    }
     if !ambiguous.is_empty() {
         return Err(CollectError::AmbiguousNull(ambiguous));
     }
@@ -162,6 +173,9 @@ pub async fn collect(
 /// Why one tenant's rows could not be collected for export.
 #[derive(Debug)]
 pub enum CollectError {
+    /// The tenant's threads classified `confidential`, by id: the export has no
+    /// control for that classification.
+    Confidential(Vec<String>),
     /// Carried rows hold a JSON `null` in a nullable `json`/`jsonb` column,
     /// which the bundle cannot tell from SQL NULL: each `(table, column,
     /// rows)`, in table then column order.
@@ -179,6 +193,11 @@ impl From<sqlx::Error> for CollectError {
 impl std::fmt::Display for CollectError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::Confidential(threads) => write!(
+                f,
+                "`confidential` threads have no export control: {}",
+                threads.join(", ")
+            ),
             Self::AmbiguousNull(found) => {
                 let named: Vec<String> = found
                     .iter()
@@ -196,6 +215,24 @@ impl std::fmt::Display for CollectError {
 }
 
 impl std::error::Error for CollectError {}
+
+/// The tenant's threads classified `confidential`, by id in order, read on the
+/// caller's connection, which must hold the tenant's claim (`aggregate_state`
+/// forces row-level security).
+pub async fn confidential_threads(
+    connection: &mut sqlx::PgConnection,
+    tenant_id: &str,
+) -> Result<Vec<String>, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT aggregate_id FROM aggregate_state \
+         WHERE tenant_id = $1 AND aggregate_type = 'thread' \
+           AND state->>'classification' = 'confidential' \
+         ORDER BY aggregate_id",
+    )
+    .bind(tenant_id)
+    .fetch_all(connection)
+    .await
+}
 
 /// For one tenant, the carried rows whose nullable `json`/`jsonb` column holds a
 /// JSON `null` rather than SQL NULL: `(table, column, rows)` for each such
@@ -756,6 +793,16 @@ mod tests {
 
     /// An ambiguous JSON `null` is refused naming each table, column and row
     /// count, so the operator knows which rows to look at (`PHASE-8.5.4.4.6`).
+    #[test]
+    fn a_confidential_refusal_names_each_thread() {
+        let refused =
+            CollectError::Confidential(vec!["thr_a".to_owned(), "thr_b".to_owned()]).to_string();
+        assert!(
+            refused.contains("`confidential` threads have no export control: thr_a, thr_b"),
+            "{refused}"
+        );
+    }
+
     #[test]
     fn an_ambiguous_null_names_each_table_and_column() {
         let refused = CollectError::AmbiguousNull(vec![

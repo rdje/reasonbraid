@@ -176,7 +176,9 @@ pub async fn issue_boundary(
 /// that the site did not record. An unknown tenant is refused and audited, and
 /// so is a tenant whose rows hold a JSON `null` the bundle cannot carry exactly
 /// (`ambiguous_json_null`, each table and column in the audit's target;
-/// `PHASE-8.5.4.4.6`).
+/// `PHASE-8.5.4.4.6`), and one holding a `confidential` thread, for which no
+/// export control exists (`confidential_unexportable`, the threads in the
+/// audit's target; `SIGNOFF-REPAIR.11.74.1`).
 pub async fn export_tenant(
     pool: &PgPool,
     tenant_id: &str,
@@ -198,6 +200,12 @@ pub async fn export_tenant(
     let schema_version = crate::tenant_export::schema_version(&mut tx).await?;
     let rows = match crate::tenant_export::collect(pool, tenant_id).await {
         Ok(rows) => rows,
+        Err(crate::tenant_export::CollectError::Confidential(threads)) => {
+            intent.target = json!({"tenant_id": tenant_id, "confidential_threads": threads});
+            return refused(tx, &intent, at, "confidential_unexportable")
+                .await
+                .map(|receipt| (receipt, Vec::new()));
+        }
         Err(crate::tenant_export::CollectError::AmbiguousNull(found)) => {
             let named: Vec<Value> = found
                 .iter()

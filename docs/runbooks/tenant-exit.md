@@ -35,6 +35,9 @@ the product starts it on its own.
    If the export is refused as `ambiguous_json_null`, some of the tenant's rows
    hold a value the bundle cannot carry exactly. The audit's target names each
    table and column. Resolve those rows with the tenant before exporting again.
+   If it is refused as `confidential_unexportable`, the tenant holds a thread
+   classified `confidential`, which no export control covers yet: the audit's
+   target names the threads. A tenant with such a thread cannot leave today.
 2. **At site A, verify** the file before it leaves, and note the digest and the
    `exporter_key`:
    ```bash

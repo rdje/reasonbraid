@@ -211,14 +211,24 @@ async fn site_version(pool: &PgPool) -> i64 {
 
 /// A thread `citer` creates through the command API: its event and its state.
 async fn thread(base: &str, citer: &Citer) {
+    classified_thread(base, citer, None).await;
+}
+
+/// A thread created through the product's own verb, with `classification` when
+/// given; its id.
+async fn classified_thread(base: &str, citer: &Citer, classification: Option<&str>) -> String {
+    let mut body = json!({ "tenant_id": citer.tenant_id, "subject": "the tenant's question",
+                           "objective": "a thread that must survive the move" });
+    if let Some(classification) = classification {
+        body["classification"] = json!(classification);
+    }
     let envelope = CommandEnvelope {
         protocol_version: PROTOCOL_VERSION.to_string(),
         operation: "thread.create".to_string(),
         request_id: RequestId::new(),
         idempotency_key: format!("import-{}", uuid::Uuid::now_v7()),
         expected_aggregate_version: None,
-        body: json!({ "tenant_id": citer.tenant_id, "subject": "the tenant's question",
-                      "objective": "a thread that must survive the move" }),
+        body,
         authority_context: None,
         client_context: ClientContext::default(),
     };
@@ -232,10 +242,10 @@ async fn thread(base: &str, citer: &Citer) {
         .json()
         .await
         .expect("thread json");
-    assert!(
-        created["thread_id"].is_string(),
-        "a created thread: {created}"
-    );
+    created["thread_id"]
+        .as_str()
+        .unwrap_or_else(|| panic!("a created thread: {created}"))
+        .to_owned()
 }
 
 /// One enrolled tenant with a thread, one use of its invite quota and one
@@ -993,4 +1003,54 @@ async fn a_tenant_leaves_one_site_and_arrives_at_another_unchanged() {
         .execute(&pool)
         .await
         .expect("drop site B");
+}
+
+/// `SIGNOFF-REPAIR.11.74.1` — a thread classified `confidential` keeps its tenant
+/// from leaving: the classification's export control binds at any export-capable
+/// surface, none is built, and a classification without its control is never a
+/// silent `general` (ADR-034). A tenant whose threads are all `general` exports;
+/// one `confidential` thread refuses the export by the thread's id, through the
+/// library and through the audited operator act.
+#[tokio::test]
+async fn a_confidential_thread_keeps_its_tenant_from_leaving() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let citer = citizen(&server.base(), "confidential-exit").await;
+    classified_thread(&server.base(), &citer, None).await;
+    tenant_export::collect(&pool, &citer.tenant_id)
+        .await
+        .expect("a tenant of general threads exports");
+    let secret = classified_thread(&server.base(), &citer, Some("confidential")).await;
+    match tenant_export::collect(&pool, &citer.tenant_id).await {
+        Err(tenant_export::CollectError::Confidential(threads)) => {
+            assert_eq!(threads, vec![secret.clone()]);
+        }
+        other => panic!("expected the confidential thread refused, got {other:?}"),
+    }
+    let fixture =
+        reasonbraid_core::fixture::Fixture::create("tenant-export-confidential", "identity")
+            .unwrap();
+    let identity = tenant_export::ExportIdentity::load_or_create(&fixture.join("export.pk8"))
+        .expect("an export identity");
+    let result = reasonbraid_server::site_authority::export_tenant(
+        &pool,
+        &citer.tenant_id,
+        &identity,
+        &reasonbraid_server::site_authority::Reason::new("export a confidential tenant").unwrap(),
+    )
+    .await;
+    let audit_id = match result {
+        Err(reasonbraid_server::site_authority::Error::Refused { reason, audit_id }) => {
+            assert_eq!(reason, "confidential_unexportable");
+            audit_id
+        }
+        other => panic!("expected the export refused, got {other:?}"),
+    };
+    let (outcome, reason, target) = audited(&pool, &audit_id).await;
+    assert_eq!(
+        (outcome.as_str(), reason.as_str()),
+        ("denied", "confidential_unexportable")
+    );
+    assert_eq!(target["confidential_threads"], json!([secret]));
 }

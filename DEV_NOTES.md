@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — export refuses confidential threads (`SIGNOFF-REPAIR.11.74.1`)
+
+`REASONBRAID-REPAIR-0627`.
+
+- `CollectError::Confidential` from `aggregate_state.state->>'classification'`, same snapshot; operator `confidential_unexportable`. Mutants 10/0/3; the SQL predicate hand-mutated.
+
 ## 2026-09-30 — five false statements corrected (`SIGNOFF-REPAIR.11.74.4`)
 
 `REASONBRAID-REPAIR-0626`.

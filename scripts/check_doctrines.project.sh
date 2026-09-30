@@ -511,6 +511,19 @@ if ! python3 -B scripts/check_qualification_currency.py --check >/dev/null 2>&1;
     exit 1
 fi
 
+# TREE-CLOSURE (`SIGNOFF-REPAIR.11.71.5`): a tree the index calls done holds only
+# done or deferred leaves, every deferred leaf is named on the qualification
+# review, and every status is a word of the documented lifecycle. The index and
+# the leaves state one fact twice and nothing related them: four trees called
+# done carried 22 open leaves, twenty finished and never saying so, one never
+# built, one closed in parts with its deferral left ownerless.
+# ⚠️ Calibrated over every commit that touched the index, and priced before
+# registering: 0.12-0.21 s over three runs.
+if ! python3 -B scripts/check_tree_closure.py --check >/dev/null 2>&1; then
+    python3 -B scripts/check_tree_closure.py --check >&2
+    exit 1
+fi
+
 
 # INODE-IDENTITY (`SIGNOFF-REPAIR.11.4.3.1.2.31`): an owner proves a path is
 # still what it made by a HELD handle, never by a remembered (device, inode)

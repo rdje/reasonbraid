@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — TREE-CLOSURE registered (`SIGNOFF-REPAIR.11.71.5`)
+
+`REASONBRAID-REPAIR-0614`.
+
+- Three rules via leaf_reader: done tree ⇒ done/deferred leaves; deferred ⇒ named on the qualification review; status ∈ lifecycle. `--at REV` for calibration: 841 index commits, 810 breach, 22 + 4 real leaves, 0 false positives.
+
 ## 2026-09-30 — PITR stated as not built (`SIGNOFF-REPAIR.11.71.4`)
 
 `REASONBRAID-REPAIR-0613`.

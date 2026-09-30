@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — five false statements corrected (`SIGNOFF-REPAIR.11.74.4`)
+
+`REASONBRAID-REPAIR-0626`.
+
+- Pages rewritten, dated records corrected underneath; each re-read in code or tree first.
+
 ## 2026-09-30 — the roadmap promise census (`SIGNOFF-REPAIR.11.72.3`)
 
 `REASONBRAID-REPAIR-0625`.

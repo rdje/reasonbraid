@@ -93,9 +93,13 @@ for scripting.
 
 ## Honest limits (Phase 0)
 
-- This is a development profile: disk-full behavior, checkpoint policy,
-  encryption, and retention are documented defaults, not production policy —
-  Phase 2's retry policy and the WP8 decision set own those.
+- This is a development profile: disk-full behaviour, checkpoint policy,
+  encryption and retention have no production policy, and no default is written
+  down for them either. *Corrected 2026-09-30 (`SIGNOFF-REPAIR.11.74.4`): this said
+  they were documented defaults owned by Phase 2's retry policy and the WP8
+  decision set; both closed without them.* They are among the roadmap's unbuilt
+  promises (`docs/decisions/2026-09-30_the-roadmap-promise-census.md`), owned by
+  `SIGNOFF-REPAIR.11.72.4` until a profile needs them.
 - The outbound channel, cursor resume, and the reconciliation handshake build
   on this journal (`PHASE-0.3.2`); the journal itself stores the ack cursor as
   reconnect evidence.

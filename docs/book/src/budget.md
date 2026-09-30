@@ -175,8 +175,11 @@ and a live control proves it: a result naming another tenant's reservation
 leaves that hold untouched (`SIGNOFF-REPAIR.4.5.4`).
 
 Settlement records **actual** usage: lower than the reservation frees the
-difference; higher is an **overrun reported in full** (estimate errors feed
-routing, §14.3 — never clamped). Release returns the unused hold. Expired
+difference; higher is an **overrun reported in full**, never clamped. §14.3
+asks that estimate errors feed routing; nothing reads an overrun into routing
+or capacity planning yet (*corrected 2026-09-30, `SIGNOFF-REPAIR.11.74.4`: this
+sentence said they did*; the gap is listed in
+`docs/decisions/2026-09-30_the-roadmap-promise-census.md`). Release returns the unused hold. Expired
 reservations stop holding. An **indeterminate** attempt keeps its hold
 (§14.6: release only amounts not potentially consumed).
 

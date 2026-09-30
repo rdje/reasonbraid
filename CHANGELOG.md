@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-09-30 — Five pages and records that said something untrue are corrected (`SIGNOFF-REPAIR.11.74.4`)
+
+`REASONBRAID-REPAIR-0626`.
+
+- ✅ **Corrected:** a runbook named flood limits per conversation that never existed; the budget page said estimate errors adjust routing, which nothing does; a Phase 6 record called the policy publication "signed", which it is not; another pointed to a follow-up task that was never created; and the node journal page named owners for its storage defaults that closed without writing any. Each now says what is true and that it was corrected.
+
 ## 2026-09-30 — Every promise in the plan checked against the work: 94 had nothing behind them (`SIGNOFF-REPAIR.11.72.3`)
 
 `REASONBRAID-REPAIR-0625`.

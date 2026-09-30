@@ -41,7 +41,9 @@
   row WITH the reason).
 - The per-tenant invite quota (the `.1.3.2` bound: 1000 invites/hour in the
   dev profile — a storm beyond it is refused + recorded).
-- The per-thread fan-out caps (the Phase-3 storm controls).
+- The per-tenant and per-initiator open-call caps (the Phase-3 storm controls).
+  There is no per-thread or per-topic cap: *corrected 2026-09-30
+  (`SIGNOFF-REPAIR.11.74.4`), this line named per-thread caps that never existed.*
 
 ## Recovery
 

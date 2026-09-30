@@ -7,7 +7,13 @@ Phase-4 `.7.2` / Phase-5 `.6.2` pattern): Phase 6 ships the policy
 and doctrine governance programme — the semantic policy schema
 (`.1`), the lifecycle records (`.2`), the deterministic compiler
 (`.3`), the signed publication (`.4`), the target deployment
-(`.5`), the outcome monitoring (`.6`). The gate: `ROADMAP.md`
+(`.5`), the outcome monitoring (`.6`).
+
+> 🔴 **Corrected by `SIGNOFF-REPAIR.11.74.4` (2026-09-30).** *"The signed
+> publication"* is not true: publication manifests are not signed
+> (`docs/book/src/publication-store.md`, *"Manifests are not signed"*). The
+> publication is content-addressed and recorded; nothing signs it. The census
+> that found this is `docs/decisions/2026-09-30_the-roadmap-promise-census.md`. The gate: `ROADMAP.md`
 §20.6's **G3** — authority/consent/quorum/publication/correction
 tests, blocking the BINDING POLICY USE. The kill/pivot line
 (`ROADMAP.md` §25.1): do not ship binding policy governance

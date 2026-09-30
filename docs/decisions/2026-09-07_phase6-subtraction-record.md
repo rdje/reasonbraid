@@ -24,6 +24,11 @@ why that is a decision rather than an omission. No list is empty.
 | The human administrative checklists + the MCP/host-config projection targets | the projection adapters (the ADR-033 named deferrals) |
 | The extract-fixture quarantine (the §19.7 owner + expiry + risk for the `/tmp` pid+nanos flake) | a MAINT leaf |
 
+> 🔴 **Corrected by `SIGNOFF-REPAIR.11.74.4` (2026-09-30).** No MAINT leaf was ever
+> opened for the extract-fixture flake. It was repaired instead by
+> `SIGNOFF-REPAIR.11.4.3.1.2.12` (`REASONBRAID-REPAIR-0057`), which gives each
+> extraction fixture input an exclusively owned path.
+
 ## product_claims_narrowed
 
 - **"Governance ships" → "governance MACHINERY ships, demonstration-grade."**

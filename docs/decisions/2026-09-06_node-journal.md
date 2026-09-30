@@ -109,5 +109,12 @@ the call would make "crashed mid-call" and "never called" indistinguishable, and
   mutate the journal.
 - Node durability/retention policy (disk-full handling, checkpoint policy, encryption,
   retention) is a documented dev-profile default; Phase 2's retry policy and WP8's ADR set
-  own the production decisions. See [[2026-09-06_state-transitions]] for the machine this
+  own the production decisions.
+
+  > 🔴 **Corrected by `SIGNOFF-REPAIR.11.74.4` (2026-09-30).** No default was written
+  > down for any of the four, and Phase 2's retry policy and WP8's ADR set closed
+  > without them (`grep -rn -i 'disk.full' docs` finds only this record and the book; no ADR
+  > under `docs/adr/` treats the journal's durability). They are listed in
+  > `docs/decisions/2026-09-30_the-roadmap-promise-census.md`, owned by
+  > `SIGNOFF-REPAIR.11.72.4`. See [[2026-09-06_state-transitions]] for the machine this
   record extends and [[2026-09-06_atomic-transaction]] for the server-side counterpart.

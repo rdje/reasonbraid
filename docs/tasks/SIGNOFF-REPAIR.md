@@ -13395,8 +13395,13 @@ done
 
 #### SIGNOFF-REPAIR.11.74.4 — Five pages and records say something untrue
 
-- Status: `pending` — opened 2026-09-30 by `REASONBRAID-REPAIR-0625`.
+- Status: `done` — `REASONBRAID-REPAIR-0626`; opened 2026-09-30 by `REASONBRAID-REPAIR-0625`.
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3, as its parent `.11.74`.
+- [x] **REPRODUCED** — each re-read before it was changed: `notification-storm.md` listed *"the per-thread fan-out caps"* while `api.rs:6615`/`:6634` enforce only the per-tenant and per-initiator open-call caps; `budget.md` said *"estimate errors feed routing"* and no code reads an overrun into routing; the Phase-6 gate record said *"the signed publication"* while `publication-store.md:187` says manifests are not signed; the Phase-6 subtraction record routed the extract-fixture flake to *"a MAINT leaf"* and `PHASE-6.md` holds none; `node-journal.md` and its decision named Phase 2 and WP8 as owners of the journal's durability defaults, and `grep -rn -i 'disk.full' docs` finds only those two files.
+- [x] **FIX** — the two book pages and the runbook rewritten to what is true, each saying it was corrected; the three dated records keep their text and gain a correction under it (the flake's actual repair, `.11.4.3.1.2.12`, REPAIR-0057, named). The journal defaults and estimate-error routing are census promises, owned by `.11.72.4`.
+- [x] **NO REGRESSION** — docs only.
+- [x] **LOCKSTEP** — `docs/book/src/budget.md`, `docs/book/src/node-journal.md`, `docs/runbooks/notification-storm.md`, the three records, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`, `DEV_NOTES.md`.
+- promotion: declined (no lesson beyond the leaf)
 - Goal: `notification-storm.md`'s per-thread caps, `budget.md`'s estimate errors feeding routing, the Phase-6 gate record's *"signed publication"*, the Phase-6 subtraction record's *"MAINT leaf"*, and the journal's production defaults said to be owned by leaves that closed without them: each corrected (a dated record carries a correction, a page is rewritten) and, where a limit is left, stated and owned.
 
 #### SIGNOFF-REPAIR.11.74.5 — Four Phase-2 deferrals whose triggers fired were never reopened

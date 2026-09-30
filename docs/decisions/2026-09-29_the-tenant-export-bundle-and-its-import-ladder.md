@@ -114,6 +114,14 @@ effective, was wrong in its premise: the foreign key makes the arrival impossibl
 without the counterpart, and where the counterpart is present the agreement takes
 effect only once both tenants' rows are accepted there.
 
+⛔ **Refined when built** (`PHASE-8.5.4.4.4.1`): rung 4 requires the bundle's schema
+version to EQUAL the importing site's, not merely to be no newer. A migration between
+the two can transform existing rows (0047's backfill gives every tenant present its
+quota), and rows imported from an older bundle would skip it. Rung 4 also requires
+the bundle's tables to be exactly the carried ones, and each row's columns exactly
+its table's on the importing site less the ones the database assigns, so nothing is
+dropped or defaulted on the way in.
+
 ## The exit path
 
 `docs/runbooks/tenant-exit.md`: export, verify, carry the bundle to the next site,

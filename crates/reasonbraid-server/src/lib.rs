@@ -81,6 +81,7 @@ pub mod mcp_write_internal {
 mod regions;
 pub mod site_authority;
 pub mod tenant_export;
+pub mod tenant_import;
 /// The seam for the regional-routing decision (the `.5.2` suite + the
 /// `.5.3` store-and-forward consume this).
 pub mod regions_internal {

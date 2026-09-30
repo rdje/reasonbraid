@@ -2264,7 +2264,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       `stored_at`.
 
   - ID: `PHASE-8.5.4.4.4.1`
-    Status: `pending`
+    Status: `done` — `REASONBRAID-REPAIR-0598`
     Goal: rung 4, the schema: the format is `reasonbraid.tenant-export/1`;
       the bundle's schema version EQUALS the importing site's (not merely
       "not newer": a migration between the two can transform rows, as 0047's
@@ -2273,6 +2273,54 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       `CARRIED`; every row is an object whose keys are exactly its table's
       columns on the importing site less the ones the database assigns.
       New suite `tenant_import`, each refusal typed and shown failing first.
+    Acceptance:
+    - [x] **REPRODUCED** — new suite `tenant_import` (registered in
+      `scripts/run_pg_tests.py`), `rung_four_reads_only_this_sites_own_shape`:
+      one enrolled tenant with a quota use, exported by this site's own
+      `collect` and `body`, then altered one fact at a time. Against a stub
+      `check_schema` that accepted everything
+      (`target/p8_5_4_4_4_1/red.log`): rc=101, *"expected a refusal, got
+      Ok(())"* at the first alteration, a format this site does not read.
+    - [x] **FIX** — `tenant_import`: `Refusal` (`bundle_format`,
+      `schema_version`, `bundle_tables`, `bundle_rows`, `bundle_columns`),
+      `ImportError` (a refusal, or the database failing), and
+      `check_schema`: the format; the bundle's version EQUAL to this site's
+      (`tenant_export::schema_version`, now also the export's own read); the
+      table set equal to `CARRIED`, naming what is missing and unexpected; each
+      table's rows a list of objects; each row's keys equal to the table's
+      columns in THIS site's catalog less `tenant_export::assigned`.
+    - [x] **ADDRESSED** — `RB_DEMO=0 bash scripts/run_pg_tests.sh
+      tenant_import tenant_export site_operator_cli` (`green.log`): *"1 passed;
+      0 failed"*, *"2 passed; 0 failed"*, *"6 passed; 0 failed"*, `green
+      exit=0`. The control: this site's own export is read; a `/2` format,
+      a version one below and one above, and no version, each refused by
+      name; `tenants` removed and `hosts` added → both named; a table's rows
+      as an object → `bundle_rows`; a row with a column added and one removed
+      → both named; `event_id` put back on a quota event → refused as
+      unexpected. Unit `every_refusal_has_its_own_code_and_says_what_differed`
+      (`unit.log`).
+    - [x] **FALSIFIED** — `cargo mutants --in-place --in-diff
+      target/p8_5_4_4_4_1/diff.patch --exclude-re 'export_tenant|columns ->
+      .*from_iter' -- --lib --test tenant_import`, inside one disposable
+      cluster (`target/p8_5_4_4_1/mutants_live.py`): *"17 mutants tested in
+      2h: 15 caught, 2 unviable"*, 0 missed (`mutants_live.log`); every source
+      restored, `shasum -a 256 -c` → OK. Caught: the three `schema_version`
+      constants, both `code` replacements, `Display` emptied, `check_schema`
+      → `Ok(())`, each of its four `!=`→`==`, the three `owned` replacements
+      and `columns` → an empty map. Unviable: the two `From` impls →
+      `Default` (`ImportError` has none). Excluded by name, with the reason:
+      `export_tenant`'s three whole-body replacements, which cannot compile
+      without `Receipt: Default` (`.5.4.4.1`'s run measured them unviable),
+      and six `columns` variants equivalent to the empty map kept here.
+    - [x] **NO REGRESSION** — strict `cargo clippy -p reasonbraid-server
+      --all-targets --locked -- -D warnings` rc=0 (`clippy.log`); `cargo fmt
+      --all -- --check` rc=0; the export's two controls and the six operator
+      controls pass with the export reading its version through the shared
+      helper.
+    - [x] **LOCKSTEP** — no user-facing surface yet (the import's command is
+      `.5.4.4.5`, where the book gains it); `CHANGELOG.md`, `DEV_NOTES.md`,
+      `LIVE_STATUS.md`, `MEMORY.md`.
+    - promotion: declined (the equal-version rule and its reason are in the refusal's own doc and the decision record)
 
   - ID: `PHASE-8.5.4.4.4.2`
     Status: `pending`
@@ -2306,6 +2354,23 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       store a JSON `null` in one? Then either the export refuses such a row
       by name or the format carries the distinction. Before `.5.4.5` claims
       the round trip.
+    Census (2026-09-30, `target/p8_5_4_4_6/jsonb_writers.py`, which reuses
+      `census_bound_instants.py`'s exact column → placeholder → bound mapping
+      with its type filter set to `jsonb`; `jsonb_writers.log`): all ten
+      columns have exactly one writer each. Five bind a serialized struct,
+      which is never `null` (`authority_grants.auto_bounds`, `.conditions`,
+      `.decision_rule_constraints`, `budget_reservations.usage`,
+      `policy_projections.resolved_policies`), and `policy_decisions.derivation`
+      binds a `json!({…})` object. Four bind an `Option<Value>` that serde
+      fills from a request, where JSON `null` becomes `None`, stored as SQL
+      NULL (`enrollment_boundaries.spend_ceiling`,
+      `authority_grants.spend_limits`, `incarnations.config`,
+      `evidence_snapshots.external_reference`); a search for code building
+      `Some(Value::Null)` for those fields finds only object literals. So no
+      writer can store the ambiguous value TODAY: the defect is latent, for
+      the next writer. Plan: the export refuses, by name, a row whose nullable
+      `jsonb` column holds JSON `null` (it would arrive changed), and the
+      import restores a `NOT NULL` `jsonb` JSON `null` exactly (`.5.4.4.4.3`).
 
   - ID: `PHASE-8.5.4.4.7`
     Status: `pending`
@@ -2338,7 +2403,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.5.4.4.4.1` | `pending` | ⭐ CURRENT WORK: the import library's rung 4, the schema (format, EQUAL schema version, the carried table set, each row's columns), new suite `tenant_import`. Then `.5.4.4.4.2` rung 5, `.5.4.4.4.3` the write and read-back, `.5.4.4.6` (a JSON null in a nullable jsonb column), `.5.4.4.7` (verify names a damaged table), `.5.4.4.5` the operator act, then `.5.4.5`. Done: `.5.4.3.3` (0594), `.5.4.4.1` (0595), `.5.4.4.2` (0596), `.5.4.4.3` (0597). |
+| 1 | `PHASE-8.5.4.4.4.2` | `pending` | ⭐ CURRENT WORK: the import library's rung 5, the dependencies recomputed from the rows (resolvers, routing rule ids, workflow id with its steps, counterpart tenants), every foreign key a carried row holds, object digests. Done `.5.4.4.4.1` (REPAIR-0598, rung 4). Then `.5.4.4.4.3` the write and read-back, `.5.4.4.6` (a JSON null in a nullable jsonb column), `.5.4.4.7` (verify names a damaged table), `.5.4.4.5` the operator act, then `.5.4.5`. Done: `.5.4.3.3` (0594), `.5.4.4.1` (0595), `.5.4.4.2` (0596), `.5.4.4.3` (0597). |
 
 ## Changelog
 

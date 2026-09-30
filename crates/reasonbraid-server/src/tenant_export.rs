@@ -160,6 +160,14 @@ pub async fn collect(
     Ok(exported)
 }
 
+/// The schema version of the database behind `connection`: its highest applied
+/// migration. The export records it and the import requires the same.
+pub async fn schema_version(connection: &mut sqlx::PgConnection) -> Result<i64, sqlx::Error> {
+    sqlx::query_scalar("SELECT COALESCE(MAX(version), 0) FROM public._sqlx_migrations")
+        .fetch_one(connection)
+        .await
+}
+
 /// The columns of each carried table the DATABASE assigns: a sequence default,
 /// an identity, or a generated column (`PHASE-8.5.4.4.2`). Such a value is the
 /// exporting site's state, not the tenant's record: `quota_events.event_id` is

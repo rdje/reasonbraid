@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-09-29 — The engine can check an exported organisation fits this site before bringing it in (`PHASE-8.5.4.4.4.1`)
+
+`REASONBRAID-REPAIR-0598`.
+
+- ✅ **Now:** the first part of bringing an organisation into a site checks that its exported file has exactly this site's shape: the same file format, the same database version, the same set of tables, and the same columns in every row. A file from a site at another version is refused rather than brought in half-fitting. Checking what the organisation depends on, and writing it, come next.
+
 ## 2026-09-29 — An exported file now lists the other organisations it points at (`PHASE-8.5.4.4.3`)
 
 `REASONBRAID-REPAIR-0597`.

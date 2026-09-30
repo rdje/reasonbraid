@@ -192,10 +192,7 @@ pub async fn export_tenant(
             .await
             .map(|receipt| (receipt, Vec::new()));
     }
-    let schema_version: i64 =
-        sqlx::query_scalar("SELECT COALESCE(MAX(version), 0) FROM public._sqlx_migrations")
-            .fetch_one(&mut *tx)
-            .await?;
+    let schema_version = crate::tenant_export::schema_version(&mut tx).await?;
     let rows = crate::tenant_export::collect(pool, tenant_id).await?;
     let total: usize = rows.values().map(Vec::len).sum();
     let sealed = crate::tenant_export::seal(

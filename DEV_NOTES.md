@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-29 — `tenant_import::check_schema`, rung 4 (`PHASE-8.5.4.4.4.1`)
+
+`REASONBRAID-REPAIR-0598`.
+
+- Format, EQUAL schema version (`tenant_export::schema_version`, shared with the export), table set = `CARRIED`, rows a list of objects, row keys = catalog columns − `assigned`. New suite `tenant_import`. RED: stub `Ok(())`.
+
 ## 2026-09-29 — The manifest names the counterpart tenants (`PHASE-8.5.4.4.3`)
 
 `REASONBRAID-REPAIR-0597`.

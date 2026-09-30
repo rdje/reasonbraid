@@ -2730,7 +2730,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       operators how to make it, its closure test `.5.4.5.1`.
 
   - ID: `PHASE-8.5.4.5.1`
-    Status: `pending`
+    Status: `done` — `REASONBRAID-REPAIR-0619`
     Goal: a two-site round trip: site A (the test database) exports a tenant
       with a thread, evidence and a quota event through the operator act;
       site B, a second database on the verified server migrated from empty,
@@ -2739,6 +2739,28 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       per-table digests in its manifest as A's. What stays behind at A is
       what the ledger says stays (the database-assigned values, the site's
       own rows), and nothing of the tenant is missing at B.
+    - [x] **REPRODUCED** — every round trip before this one imported into
+      the database the tenant left (`tests/tenant_import.rs`,
+      `tests/site_operator_cli.rs`), where the rows it depends on were the
+      same rows it was exported beside.
+    - [x] **THE RESULT** — `a_tenant_leaves_one_site_and_arrives_at_another_unchanged`
+      (`tests/tenant_import.rs`): site B is a second database created on the
+      verified server and migrated from empty, holding only what migrations
+      seed (the resolvers, the routing rules, the workflow profiles a thread
+      and a snapshot depend on). Site A's operator act exports a tenant with
+      a thread, a cited snapshot whose receipt is JSON `null`, and a quota
+      event; site B trusts A's key and imports through the act; site B's own
+      export carries the same rows (`again["rows"] == bundle["rows"]`) and the
+      same per-table counts and digests (`manifest.tables`), sealed by B's own
+      key. B is dropped afterwards. The quota event's `event_id` is assigned
+      by site B's own sequence, and the bundle never carries it (the rows
+      compare equal without it). What stays at A is not asserted here: the export copies, and
+      nothing removes a tenant from a site (`SIGNOFF-REPAIR.11.72`).
+    - [x] **NO REGRESSION** — `cargo fmt --all -- --check` → `fmt exit=0`; strict `cargo clippy -p reasonbraid-server --all-targets --locked -- -D warnings` → `clippy exit=0`; `RB_DEMO=0 bash scripts/run_pg_tests.sh tenant_import` → *"6 passed"*, `green exit=0` (`target/p8_5_4_5_1/`). No product code changed.
+    - [x] **LOCKSTEP** — a test only; the runbook that cites it is
+      `.5.4.5.2`. `CHANGELOG.md`, `DEV_NOTES.md`, `LIVE_STATUS.md`,
+      `MEMORY.md`.
+    - promotion: declined (no lesson beyond the leaf)
 
   - ID: `PHASE-8.5.4.5.2`
     Status: `pending`
@@ -2758,7 +2780,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.5.4.5` | `pending` | ⭐ NEXT HERE: the exit-path runbook and the round trip — a tenant exported, removed and imported again reads back row for row, its digests unchanged, written down as the operator's steps. Done: the import ladder (`.5.4.4`, REPAIR-0598–0618), as an audited act (`.5.4.4.5.1`) and a command with its grants (`.5.4.4.5.2`); the export (`.5.4.3`). |
+| 1 | `PHASE-8.5.4.5.2` | `pending` | ⭐ NEXT HERE: `docs/runbooks/tenant-exit.md`, the procedure two sites' operators follow, its closure test the two-site trip. Done: the two-site round trip (`.5.4.5.1`, REPAIR-0619), the import ladder (`.5.4.4`, REPAIR-0598–0618), the export (`.5.4.3`). |
 
 ## Changelog
 

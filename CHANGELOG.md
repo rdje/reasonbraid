@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-09-30 — A tenant moved to a brand-new site arrives unchanged (`PHASE-8.5.4.5.1`)
+
+`REASONBRAID-REPAIR-0619`.
+
+- ✅ **Now tested:** a tenant exported from one site and imported into a second, freshly set-up site arrives exactly as it left: every record the same, and each table's fingerprint the same when the new site exports it again. Until now every test imported back into the same site the tenant came from.
+
 ## 2026-09-30 — Operators can move a tenant into this site with one command (`PHASE-8.5.4.4.5.2`)
 
 `REASONBRAID-REPAIR-0618`.

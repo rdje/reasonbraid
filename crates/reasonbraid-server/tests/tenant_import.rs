@@ -891,3 +891,106 @@ async fn the_operator_act_audits_every_rung_and_imports_a_trusted_bundle() {
     .expect("the exporter is revoked");
     refused_act(&pool, import(bytes.clone()).await, "exporter_untrusted").await;
 }
+
+/// `PHASE-8.5.4.5.1` — the exit, between two sites. Every other round trip
+/// imports the tenant back into the database it left; an exit arrives at a site
+/// whose rows were never the tenant's. Site A (this database) exports through
+/// the operator act; site B, a second database on the verified server migrated
+/// from empty, trusts A's key and imports through the act; B's own export
+/// carries the same rows and the same per-table digests as A's bundle.
+#[tokio::test]
+async fn a_tenant_leaves_one_site_and_arrives_at_another_unchanged() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let (tenant, _) = exported(&pool, &server.base()).await;
+    let fixture = reasonbraid_core::fixture::Fixture::create("tenant-exit", "identities").unwrap();
+    let reason = |text: &str| reasonbraid_server::site_authority::Reason::new(text).unwrap();
+    let a_identity = tenant_export::ExportIdentity::load_or_create(&fixture.join("a.pk8"))
+        .expect("site A's export identity");
+    let (_, bytes) = reasonbraid_server::site_authority::export_tenant(
+        &pool,
+        &tenant,
+        &a_identity,
+        &reason("the tenant leaves site A"),
+    )
+    .await
+    .expect("site A exports the tenant");
+    let bundle: Value = serde_json::from_slice(&bytes).unwrap();
+
+    // Site B, created on the verified server so a reused port cannot send
+    // these administrative statements elsewhere; its name is a fixed prefix
+    // and a v7 UUID in hex.
+    let site_b = format!("rb_exit_site_b_{}", uuid::Uuid::now_v7().simple());
+    sqlx::query(&format!("CREATE DATABASE {site_b}"))
+        .execute(&pool)
+        .await
+        .expect("create site B");
+    let options = pool.connect_options();
+    let b = PgPool::connect(&format!(
+        "postgres://{}@{}:{}/{site_b}",
+        options.get_username(),
+        options.get_host(),
+        options.get_port()
+    ))
+    .await
+    .expect("connect to site B");
+    sqlx::migrate!("../../migrations")
+        .run(&b)
+        .await
+        .expect("site B is migrated from empty");
+    let absent: bool =
+        sqlx::query_scalar("SELECT NOT EXISTS (SELECT 1 FROM tenants WHERE tenant_id = $1)")
+            .bind(&tenant)
+            .fetch_one(&b)
+            .await
+            .unwrap();
+    assert!(absent, "site B never held the tenant");
+
+    reasonbraid_server::site_authority::trust_exporter(
+        &b,
+        &a_identity.public_key(),
+        &reason("site A's operator gave this key"),
+    )
+    .await
+    .expect("site B trusts site A's key");
+    let receipt = reasonbraid_server::site_authority::import_tenant(
+        &b,
+        &bytes,
+        &reason("the tenant arrives from site A"),
+    )
+    .await
+    .expect("site B imports the tenant");
+    assert_eq!(receipt.result["tenant_id"], json!(tenant));
+    assert_eq!(receipt.result["digest"], bundle["digest"]);
+
+    let b_identity = tenant_export::ExportIdentity::load_or_create(&fixture.join("b.pk8"))
+        .expect("site B's export identity");
+    let (_, again) = reasonbraid_server::site_authority::export_tenant(
+        &b,
+        &tenant,
+        &b_identity,
+        &reason("site B exports what arrived"),
+    )
+    .await
+    .expect("site B exports the tenant");
+    let again: Value = serde_json::from_slice(&again).unwrap();
+    assert_eq!(
+        again["rows"], bundle["rows"],
+        "row for row, table for table"
+    );
+    assert_eq!(
+        again["manifest"]["tables"], bundle["manifest"]["tables"],
+        "every table's count and digest unchanged"
+    );
+    assert_ne!(
+        again["manifest"]["exporter_key"], bundle["manifest"]["exporter_key"],
+        "sealed by site B's own key"
+    );
+
+    b.close().await;
+    sqlx::query(&format!("DROP DATABASE {site_b}"))
+        .execute(&pool)
+        .await
+        .expect("drop site B");
+}

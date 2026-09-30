@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — two-site round trip (`PHASE-8.5.4.5.1`)
+
+`REASONBRAID-REPAIR-0619`.
+
+- Site B = `CREATE DATABASE` on the verified pool + `sqlx::migrate!`; B's re-export equals A's rows and `manifest.tables`. Migrations seed every dependency a thread and a snapshot need.
+
 ## 2026-09-30 — `rb-site tenant import` + the import grants (`PHASE-8.5.4.4.5.2`)
 
 `REASONBRAID-REPAIR-0618`.

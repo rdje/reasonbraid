@@ -2587,6 +2587,37 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       rungs 1–3 and 6 (a present tenant refused) around the library,
       audited as `tenant_import` with the digest; `rb-site tenant import`;
       the book's import section and the operator grants it needs.
+    Children (decomposed 2026-09-30, `REASONBRAID-DOC-0221`, at the seam
+      between the act and the operator who runs it): `.5.4.4.5.1` the act,
+      `.5.4.4.5.2` the command, the grants and the documented operator.
+
+  - ID: `PHASE-8.5.4.4.5.1`
+    Status: `pending`
+    Goal: `site::import_tenant(pool, bytes, reason)`, an operator act like
+      the export, audited as `tenant_import` with the bundle's digest and
+      tenant: the bytes parsed (`bundle_malformed`); rungs 1–2 by
+      `tenant_export::verify`, refused under the codes `rb-site tenant
+      verify` already prints; rung 3, the exporter key `trusted` in
+      `tenant_exporters` (`exporter_untrusted`); then the library on the
+      act's own transaction, each `Refusal` audited under its code with what
+      differed in the audit's target, and the transaction committed so the
+      refusal stays recorded; a `statement_timeout` bounds the write. On
+      success the audit carries the rows written per table. Measured live:
+      each rung's refusal audited, a success audited, a present tenant
+      refused.
+
+  - ID: `PHASE-8.5.4.4.5.2`
+    Status: `pending`
+    Goal: `rb-site tenant import --bundle <file> --reason <text>` printing
+      the receipt or the refusal code (exit 2); the book's import section
+      and the operator grants the act needs, in the SQL block the tests
+      read (`documented_operator_sql`): `SELECT` on `resolver_capabilities`,
+      `routing_rules`, `workflow_profiles` and the carried tables, `INSERT`
+      on the carried tables, `USAGE` on `quota_events_event_id_seq`. Measured
+      as the documented non-superuser operator: a tenant with a thread (so
+      `event_log` and `aggregate_state`'s row-level security checks the
+      write under the tenant's claim) exported, removed and imported back
+      by the command, reading back row for row.
 
   - ID: `PHASE-8.5.4.5`
     Status: `proposed`

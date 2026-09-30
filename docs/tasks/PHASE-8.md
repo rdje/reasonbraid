@@ -2722,6 +2722,32 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     Goal: the exit-path runbook and the round trip: a tenant exported,
       removed and imported again reads back row for row, its digests
       unchanged.
+    Children (decomposed 2026-09-30, `REASONBRAID-DOC-0222`): every round trip
+      so far imported into the database the tenant left, after removing it
+      there. An exit arrives at ANOTHER site, whose rows were never the
+      tenant's and whose dependencies were never checked against it, so
+      `.5.4.5.1` is that trip and `.5.4.5.2` the runbook that tells two
+      operators how to make it, its closure test `.5.4.5.1`.
+
+  - ID: `PHASE-8.5.4.5.1`
+    Status: `pending`
+    Goal: a two-site round trip: site A (the test database) exports a tenant
+      with a thread, evidence and a quota event through the operator act;
+      site B, a second database on the verified server migrated from empty,
+      trusts A's key and imports the bundle through the act; B's own export
+      of the tenant carries the same rows, table for table, and the same
+      per-table digests in its manifest as A's. What stays behind at A is
+      what the ledger says stays (the database-assigned values, the site's
+      own rows), and nothing of the tenant is missing at B.
+
+  - ID: `PHASE-8.5.4.5.2`
+    Status: `pending`
+    Goal: `docs/runbooks/tenant-exit.md`, in the runbooks' shape: who may do
+      each step at each site, the export and its verification, the exporter
+      key carried out of band, trust at the arriving site, the import and its
+      refusals, the read-back that proves it, revoking the trust afterwards,
+      and what the tenant must redo (its nodes enrol again). Its closure test
+      is `.5.4.5.1`; the book's site-authority chapter links it.
 
 - ID: `PHASE-8.6`
   Status: `proposed`

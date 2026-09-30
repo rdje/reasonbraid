@@ -97,6 +97,46 @@ section_of() {
   ' "$1"
 }
 
+# Whether a leaf discloses a document as deliberately unchanged, anywhere in its own section or a
+# section attached to it: `lockstep: <doc> unchanged (<why>)`.
+leaf_escape() {  # $1: the post-image, $2: the leaf, $3: the document
+  python3 -B scripts/leaf_reader.py --sections "$1" | awk -F'\t' -v want="$2" '$1 == want { print $3 " " $4 }' \
+    | while read -r start end; do sed -n "${start},${end}p" "$1"; done \
+    | awk -v doc="$3" '{ if (tolower($0) ~ ("lockstep: *" tolower(doc) " +unchanged")) found = 1 } END { exit !found }'
+}
+
+# The claims one tree file makes, judged: the path the gate AND its self-test run.
+# $1: the file (named in messages), $2: its post-image, $3: its added lines as
+# "<line>\t<text>", $4: the changed paths, one per line. Prints one line per breach.
+#
+# ⛔ READ THROUGH scripts/leaf_reader.py (SIGNOFF-REPAIR.11.70.6), for two measured misses. A box
+# is read WHOLE: this read the line carrying `**LOCKSTEP**` alone, and a long box wraps, so the
+# documents on its continuation lines were never seen — REASONBRAID-REPAIR-0600 shipped a box
+# naming four unstaged ledgers on its second and third lines, every doctrine green. And the escape
+# counts only in the claim's OWN leaf (its section and any section attached to it): the unit was
+# the heading section, and a LIST-form tree (docs/tasks/TEMPLATE.md's form) is ONE heading section,
+# so any leaf's escape discharged every other leaf's claim. A claim in no leaf keeps the heading
+# rule.
+judge() {
+  local file="$1" snapshot="$2" added="$3" changed="$4" leaf start end text section doc
+  cut -f1 "$added" > "$added.lines"
+  while IFS=$'\t' read -r leaf start end text; do
+    printf '%s' "$text" | grep -qE "$CLAIM_RE" || continue
+    section="$(section_of "$snapshot" "$start")"
+    while IFS= read -r doc; do
+      [ -n "$doc" ] || continue
+      grep -qxF "$doc" "$changed" && continue
+      if [ -n "$leaf" ]; then
+        leaf_escape "$snapshot" "$leaf" "$doc" && continue
+      elif printf '%s\n' "$(escape_sections "$snapshot" "$doc")" | grep -qxF "${section:-0}"; then
+        continue
+      fi
+      echo "    $file:$start names $doc, which is not in the changed set"
+    done < <(named_docs "$text")
+  done < <(python3 -B scripts/leaf_reader.py --bullets-at "$snapshot" "$added.lines")
+  rm -f "$added.lines"
+}
+
 # ── the self-test: the predicate, both directions ───────────────────────────
 if [ "${1:-}" = "--self-test" ]; then
   fails=0
@@ -154,6 +194,44 @@ PROBE
     echo "SELF-TEST: section_of mis-attributed line 8 ($(section_of "$probe" 8))" >&2; fails=$((fails+1)); }
   rm -f "$probe"
 
+  # ⛔ Through `judge`, the path the gate runs (SIGNOFF-REPAIR.11.70.6): a WRAPPED box, whose
+  # documents sit on its continuation line, and the LIST form, whose tree is one heading section,
+  # so an escape written in ANOTHER leaf must not discharge a claim.
+  every_line() { awk '{ print NR "\t" $0 }' "$1"; }
+  : > "$work/changed.txt"
+  cat > "$work/wrapped.md" <<'PROBE'
+### TREE.1 — a leaf
+
+- Status: `done`
+- [x] **LOCKSTEP** — the book and the live ledgers,
+  `CHANGELOG.md` among them.
+PROBE
+  every_line "$work/wrapped.md" > "$work/added.txt"
+  judge wrapped.md "$work/wrapped.md" "$work/added.txt" "$work/changed.txt" | grep -q 'CHANGELOG.md' || {
+    echo "SELF-TEST: a wrapped box naming an unstaged document on its continuation line passed" >&2; fails=$((fails+1)); }
+  printf 'CHANGELOG.md\n' > "$work/changed-cl.txt"
+  [ -z "$(judge wrapped.md "$work/wrapped.md" "$work/added.txt" "$work/changed-cl.txt")" ] || {
+    echo "SELF-TEST: a wrapped box whose document IS staged was refused" >&2; fails=$((fails+1)); }
+  cat > "$work/listed.md" <<'PROBE'
+## Task Tree
+
+- ID: `LIST.1`
+  Status: `done`
+  - [x] **LOCKSTEP** — `CHANGELOG.md` updated.
+
+- ID: `LIST.2`
+  Status: `done`
+  - lockstep: CHANGELOG.md unchanged (another leaf's own decision)
+PROBE
+  every_line "$work/listed.md" > "$work/added.txt"
+  judge listed.md "$work/listed.md" "$work/added.txt" "$work/changed.txt" | grep -q 'CHANGELOG.md' || {
+    echo "SELF-TEST: another list-form leaf's escape discharged this leaf's claim" >&2; fails=$((fails+1)); }
+  sed 's/^- ID: `LIST.2`$/  - lockstep: CHANGELOG.md unchanged (this leaf decided it)/' "$work/listed.md" > "$work/own.md"
+  every_line "$work/own.md" > "$work/added.txt"
+  [ -z "$(judge own.md "$work/own.md" "$work/added.txt" "$work/changed.txt")" ] || {
+    echo "SELF-TEST: a list-form leaf's OWN escape did not discharge its claim" >&2; fails=$((fails+1)); }
+  rm -f "$work/wrapped.md" "$work/listed.md" "$work/own.md" "$work/added.txt" "$work/changed.txt" "$work/changed-cl.txt"
+
   [ "$fails" -eq 0 ] || exit 1
   echo "$HEADLINE self-test: 2 claim shapes matched, 2 narrative lines ignored, 3 naming cases, the escape both ways, ${#LIVE_DOCS[@]} documents confirmed in COMMIT.md"
   exit 0
@@ -180,24 +258,15 @@ while IFS= read -r file; do
   [ -n "$file" ] || continue
   snapshot="$work/$(printf '%s' "$file" | tr '/' '_')"
   content_of "$file" > "$snapshot" 2>/dev/null || continue
-  while IFS=$'\t' read -r lineno text; do
-    [ -n "${text:-}" ] || continue
-    printf '%s' "$text" | grep -qE "$CLAIM_RE" || continue
-    section="$(section_of "$snapshot" "$lineno")"
-    while IFS= read -r doc; do
-      [ -n "$doc" ] || continue
-      printf '%s\n' "$changed" | grep -qxF "$doc" && continue
-      # The disclosure that this document is deliberately untouched.
-      if printf '%s\n' "$(escape_sections "$snapshot" "$doc")" | grep -qxF "${section:-0}"; then
-        continue
-      fi
-      if [ "$errs" -eq 0 ]; then
-        echo "$HEADLINE: a LOCKSTEP box claims a document this commit does not touch." >&2
-      fi
-      echo "    $file:$lineno names $doc, which is not in the changed set" >&2
-      errs=$((errs+1))
-    done < <(named_docs "$text")
-  done < <(added_claim_lines diff_for "$file")
+  added_claim_lines diff_for "$file" > "$work/added.txt"
+  printf '%s\n' "$changed" > "$work/changed.txt"
+  found="$(judge "$file" "$snapshot" "$work/added.txt" "$work/changed.txt")"
+  [ -n "$found" ] || continue
+  if [ "$errs" -eq 0 ]; then
+    echo "$HEADLINE: a LOCKSTEP box claims a document this commit does not touch." >&2
+  fi
+  printf '%s\n' "$found" >&2
+  errs=$((errs + $(printf '%s\n' "$found" | grep -c .)))
 done < <(printf '%s\n' "$scope")
 
 if [ "$errs" -ne 0 ]; then
@@ -210,7 +279,8 @@ if [ "$errs" -ne 0 ]; then
 
   Discharge it either way:
     1. make the edit and stage the document, or
-    2. disclose the intent in the claim's own heading section:
+    2. disclose the intent in the claim's own leaf (its section, or a section
+       naming it):
          lockstep: <doc> unchanged (<why>)
 
   ⛔ Do not remove the document's name to silence this. The name is the claim;

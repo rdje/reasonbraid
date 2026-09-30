@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — LOCKSTEP-CLAIM reads a box whole (`SIGNOFF-REPAIR.11.70.6`)
+
+`REASONBRAID-REPAIR-0606`.
+
+- `judge` via `leaf_reader --bullets-at`; escape in the claim's own leaf (`leaf_escape`). `--against 03218744` rc=1; history 2/1,064 (was 1).
+
 ## 2026-09-30 — TASK-ACCEPTANCE reads both forms (`SIGNOFF-REPAIR.11.70.5`)
 
 `REASONBRAID-REPAIR-0605`.

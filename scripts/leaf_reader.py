@@ -32,6 +32,7 @@ that is how `REASONBRAID-REPAIR-0600`'s false LOCKSTEP box passed.
     python3 -B scripts/leaf_reader.py --attached FILE        # <id> attached <start> <end>
     python3 -B scripts/leaf_reader.py --statuses FILE...     # <path> <id> <form> <line> <value>
     python3 -B scripts/leaf_reader.py --leaf-at FILE LINE    # the leaf a line falls in
+    python3 -B scripts/leaf_reader.py --bullets-at FILE LINES # <id> <start> <end> <bullet, joined>, once per bullet
     python3 -B scripts/leaf_reader.py --bullets FILE ID      # <start> <end> <bullet, joined>
     python3 -B scripts/leaf_reader.py --all-bullets FILE     # <id> <status> <start> <end> <bullet, joined>
     python3 -B scripts/leaf_reader.py --self-test
@@ -207,6 +208,28 @@ def bullets(text: str, leaf: Leaf) -> list[tuple[int, int, str]]:
     return out
 
 
+def bullets_at(text: str, numbers: list[int]) -> list[tuple[str, int, int, str]]:
+    """The WHOLE bullet around each line: (the leaf or attached section it is
+    in, its first line, its last line, its text joined), once per bullet. A
+    line in no leaf and no attached section is returned as itself, with no id."""
+    lines = text.split("\n")
+    spans = leaves(text) + attached(text)
+    out: list[tuple[str, int, int, str]] = []
+    seen: set[tuple[int, int]] = set()
+    for number in sorted(set(numbers)):
+        span = next((s for s in spans if s.start <= number <= s.end), None)
+        if span is None:
+            if (number, number) not in seen and 0 < number <= len(lines):
+                seen.add((number, number))
+                out.append(("", number, number, lines[number - 1].strip()))
+            continue
+        for start, end, joined in bullets(text, span):
+            if start <= number <= end and (start, end) not in seen:
+                seen.add((start, end))
+                out.append((span.id, start, end, joined))
+    return out
+
+
 def self_test() -> int:
     listed = "\n".join([
         "# P: a tree",
@@ -282,6 +305,10 @@ def self_test() -> int:
     assert [(a.id, a.form, a.start) for a in parts] == [("SR.1", "attached", 5)], parts
     assert bullets(appendix, parts[0]) == [(7, 7, "- [x] **NO REGRESSION** — rc=0")]
     assert leaves(appendix)[0].end == 3, "an attached heading ends the leaf's own section"
+    around = bullets_at(listed, [12, 11, 13, 25])
+    assert around == [("P.1", 11, 12, "- [x] **LOCKSTEP** — the book and `CHANGELOG.md`."),
+                      ("P.1", 13, 13, "- [x] **FIX** — one line."),
+                      ("", 25, 25, "## Current Frontier")], around
     assert attached(heading) == [], "a leaf's own heading is not an attachment of itself"
     print("leaf_reader: self-test OK (both forms: a section ends at the next leaf or any heading, "
           "a fenced `- ID:` is not a leaf, `Opened:` stands in for a missing `Status:`, two status "
@@ -309,6 +336,11 @@ def main(argv: list[str]) -> int:
     elif mode == "--attached":
         for part in attached(text):
             print(f"{part.id}\t{part.form}\t{part.start}\t{part.end}")
+    elif mode == "--bullets-at":
+        with open(rest[0], encoding="utf-8") as stream:
+            numbers = [int(n) for n in stream.read().split()]
+        for leaf_id, start, end, joined in bullets_at(text, numbers):
+            print(f"{leaf_id}\t{start}\t{end}\t{joined}")
     elif mode == "--leaf-at":
         leaf = leaf_at(text, int(rest[0]))
         print(leaf.id if leaf else "")

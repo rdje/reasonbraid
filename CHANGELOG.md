@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-09-30 — The check that a "documents updated" claim is true now reads the whole claim (`SIGNOFF-REPAIR.11.70.6`)
+
+`REASONBRAID-REPAIR-0606`.
+
+- ✅ **Now:** when a finished task says which of the project's records it updated, the check reads the whole statement even when it wraps onto several lines, and an exemption written in one task no longer covers another. It now catches the incomplete save that started this repair, which it had let through.
+
 ## 2026-09-30 — The check that a finished task records its evidence now reads the engine's tasks (`SIGNOFF-REPAIR.11.70.5`)
 
 `REASONBRAID-REPAIR-0605`.

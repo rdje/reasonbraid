@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — deletion limit stated (`SIGNOFF-REPAIR.11.72.1`)
+
+`REASONBRAID-REPAIR-0621`.
+
+- Built: retention tombstones for evidence. Not built: deletion on request, tenant removal, crypto-erasure. `.11.72.2` deferred (trigger: a non-owner tenant, or the first request).
+
 ## 2026-09-30 — the exit runbook; `.11.72`, `.11.73` opened (`PHASE-8.5.4.5.2`)
 
 `REASONBRAID-REPAIR-0620`.

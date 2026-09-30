@@ -13331,6 +13331,30 @@ done
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3 (a promise nothing states as a limit), as `.11.71.4` was.
 - Measured, 2026-09-30: `ROADMAP.md:1798` (§16.8): *"Deletion requests are implemented as auditable crypto-erasure or content deletion subject to legal/audit retention"*. `grep -rn -i 'crypto-erasure|deletion request' docs/tasks docs/decisions docs/book/src` → 0 lines. No operator act or route removes a tenant; the import tests' `remove` runs as the database superuser and is scaffolding. So an exit (`PHASE-8.5.4`) copies a tenant and leaves every exported row at the site it left. Until today nothing said so; the runbook and the book's *Import a tenant* now do.
 - Owns: the limit stated where limits are read (the qualification review), an owning leaf with its trigger or its build, and, since this is the second roadmap promise found unowned in a day (`.11.71.4`, point-in-time recovery), a census of the roadmap's requirement sentences against the trees for others.
+- Children: `.11.72.1` the limit stated and owned; `.11.72.2` the build, deferred with its trigger; `.11.72.3` the census of roadmap promises.
+
+#### SIGNOFF-REPAIR.11.72.1 — The deletion limit is stated where limits are read, and owned
+
+- Status: `done` — `REASONBRAID-REPAIR-0621`; opened 2026-09-30.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3, as its parent `.11.72`.
+- [x] **MEASURED** — what exists, from the code: evidence content is deleted when its retention class falls due, by the site act `site::expire_evidence` or `tombstone_evidence` (`site_authority/retention.rs`), and the tombstone keeps the metadata and digest, which is the half of §16.8 that says history may keep *"non-sensitive tombstones and digests"*. What does not: `git grep -n -iE 'crypto.?erasure' -- crates` → 0 lines; no route or act deletes a tenant, a thread, its events or its grants on request; the import tests' `remove` is superuser scaffolding.
+- [x] **THE DECISION** — stated, not built today: the qualification review's *Deferred, and what reopens each* gains the row, owned by `.11.72.2`, which is `deferred` with its trigger. The site-authority chapter and the exit runbook already say an exit copies (`REASONBRAID-REPAIR-0620`).
+- [x] **ADDRESSED** — `python3 -B scripts/check_qualification_currency.py --check` rc=0 (the deferred `.11.72.2` is named on the page); `python3 -B scripts/check_tree_closure.py --check` rc=0.
+- [x] **NO REGRESSION** — docs only.
+- [x] **LOCKSTEP** — `docs/book/src/qualification-review.md`, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`, `DEV_NOTES.md`.
+- promotion: declined (the census is `.11.72.3`)
+
+#### SIGNOFF-REPAIR.11.72.2 — Deletion requests and removing a tenant are not built
+
+- Status: `pending` — opened 2026-09-30 by `REASONBRAID-REPAIR-0621`.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **deferred**, trigger: a profile admits a tenant that is not the site owner's own (the public-enrollment profile), or the first deletion request arrives.
+- Goal: §16.8's deletion requests as auditable content deletion or crypto-erasure, subject to legal and audit retention, and removing a tenant from a site, including the site it left after an exit; the tombstone and digest kept where history must stay tamper-evident.
+
+#### SIGNOFF-REPAIR.11.72.3 — A census of the roadmap's promises against the trees
+
+- Status: `pending` — opened 2026-09-30 by `REASONBRAID-REPAIR-0621`.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3, as its parent `.11.72`.
+- Goal: every requirement sentence of `ROADMAP.md` (a *must*, a *required*, an *is implemented as*) read against the task trees, the decisions and the book, and each classified: built (with where), owned by a leaf, stated as a limit, or unowned; each unowned one given an owner or stated. Two were found by accident in one day (`.11.71.4`, `.11.72.1`); this looks on purpose.
 
 ### SIGNOFF-REPAIR.11.73 — Forty leaves read done while a descendant is still open
 
@@ -16068,7 +16092,7 @@ git grep -nI -E "never run|licen[cs]e decision|license decision" -- \
 | 1a | `SIGNOFF-REPAIR.11.66` | `done` | ✅ REPAIR-0573 — class 1, measured: another tenant's match moved with a hidden concurrency and printed it ("declared concurrency 7 meets 7"). Both stages read the reader's view now; the raw field is gone from the candidate. cargo-mutants 7 of 7 viable caught after one pinning test. |
 | 1a | `SIGNOFF-REPAIR.11.65` | `done` | ✅ REPAIR-0574 — an automatic thread carries its declared class, failing closed to `confidential`; the money budget is stated as a declaration check with the ceiling as the bound. RED: `internal` read back `general`. 3 of 3 viable hand mutants caught. Classes 1–3 clear again. |
 | 1a | `SIGNOFF-REPAIR.11.4.7.2.1.1` | `done` | ✅ REPAIR-0575 — the fuzz baseline exists: a seeded mutation harness over the untrusted-byte parsers a new census derives (first published as 25; 28 after REPAIR-0581's correction). No panic in 100,000+ inputs, and seen failing on two planted defects. Unguided, and catches panics, not hangs. |
-| 1 | `SIGNOFF-REPAIR.11.72` | `pending` | ⭐ CURRENT WORK (blocking class 3, opened by REPAIR-0620 writing the exit runbook): the roadmap's deletion requests (§16.8) have no owner and an exit copies a tenant, removing nothing; the limit stated, an owner, and a census of roadmap promises for others. Then `.11.73`. `PHASE-8` resumes at `.6`. |
+| 1 | `SIGNOFF-REPAIR.11.72.3` | `pending` | ⭐ CURRENT WORK (`.11.72`, blocking class 3): a census of the roadmap's requirement sentences against the trees, since two promises were found unowned in a day. `.11.72.1` done (REPAIR-0621: the deletion limit stated, owned by `.11.72.2`, deferred). Then `.11.73`. `PHASE-8` resumes at `.6`. |
 | 2 | `SIGNOFF-REPAIR.11.73` | `pending` | Blocking class 3 (opened by REPAIR-0620): 40 leaves read `done` while a descendant is open; each classified, then `TREE-CLOSURE` holds the rule. |
 | 3 | `SIGNOFF-REPAIR.13.1` | `pending` | ✅ **The corrective exit bar is met** (2026-09-29, DOC-0208): no blocking leaf, every deferred limit stated, CI green on pushed `ad1c5b97`, the chapter reconciled. What stays here is deferred with a trigger, and this leaf is the one written to become current work at the exit: the Internet track's external G6 lines, which the director engages; the project prepares what each engagement needs. Current work moves to `PARTICIPATION.1`. |
 | 3 | `SIGNOFF-REPAIR.11.26` | `pending` | ⚖️ deferred on its next occurrence (DOC-0162). 120-run hunt 2026-09-24: 0 failures (0 in 299 since the instrument). ⚖️ `.4.4` is COMPLETE (REPAIR-0459…0482, DOC-0153…0155); this row is next by the table's order. ⏳ **CAUGHT — and it is the same defect as `.11.2.7`, which has been open five days.** 🔴 `Ran 73 tests in 375.967s` / **`FAILED (errors=9)`** against a normal ~21 s, and the per-phase instrument localizes every one: **8 of 8 stall in the `download` phase**, `started` at 15,239–15,251 ms where it normally costs 144–209 ms, with `version` and `command` never reached. ⭐ That phase runs **no network** — a stubbed `curl` copying a local file — so the 15 s is spent STARTING a small fresh child. ⛔ **The candidate was then produced deliberately and REFUTED**: a fresh 191 MB signed bundle extracted immediately before the suite gave **21.314 s, 73 OK** with `syspolicyd` at 66–81 %, so the daemon’s load joins *the machine was busy* as a withdrawn explanation. ⚠ Swap read the identical **5,719 MB** in the failing and the passing run. Ownership of `.11.2.7` consolidates here |

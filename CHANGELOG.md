@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-09-30 — The book now says a deletion request cannot be honoured yet (`SIGNOFF-REPAIR.11.72.1`)
+
+`REASONBRAID-REPAIR-0621`.
+
+- ⚠️ **Stated:** the plan promises that a request to delete data is carried out. Today only evidence is deleted, when its retention period ends. Nothing deletes a tenant or its conversations on request, and a tenant that moves to another site is still held by the old one. The book's list of limits now says this, and a deferred task owns building it, due before the site takes in tenants other than its owner's.
+- 🔎 **Next:** a full check of the plan's other promises against the work, since two unowned ones turned up today.
+
 ## 2026-09-30 — The steps to move a tenant between sites are written down, and two gaps they exposed are now tracked (`PHASE-8.5.4.5.2`)
 
 `REASONBRAID-REPAIR-0620`.

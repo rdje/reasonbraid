@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — PITR stated as not built (`SIGNOFF-REPAIR.11.71.4`)
+
+`REASONBRAID-REPAIR-0613`.
+
+- `PHASE-2.4.4` deferred; trigger: before any profile above Developer is deployed. The 2026-09-22 publication-store record priced BYTEA on a PITR that does not exist; corrected beneath the row.
+
 ## 2026-09-30 — observability settled, PHASE-2.5 closed (`SIGNOFF-REPAIR.11.71.3`)
 
 `REASONBRAID-REPAIR-0612`.
@@ -747,89 +753,23 @@
 - ✅ **Fix:** `LifecycleError::{Storage, UnrepresentableInput, UnknownDecision}` + `LifecycleError::storage`; `api::lifecycle_refusal` (`Storage` → `500`); `publication_refusal` on `stage`; a source guard (`lifecycle::store_fault_classification`) refuses the pattern in both modules.
 - ⭐ RED by renaming a table away for one request (sequential suite, restored before asserting); 5 hand mutants caught.
 
-## 2026-09-25 — A policy publication can only be finished once (`SIGNOFF-REPAIR.9.2.2`)
-
-`REASONBRAID-REPAIR-0521`.
-
-- 🔴 **Root cause:** `mark_effective`/`mark_failed` read the stage, checked it in Rust, then wrote `WHERE publication_id = $1`; measured, both racing answers were `200` and the row ended `effective` with a `failed_reason`.
-- ✅ **Fix:** `AND state = 'staged'` on both writes, zero rows → `lost_transition` (`WrongStage` with the found stage); store errors on the path (`owned_by`, reads, writes, `load`) → `storage`; `UnknownPublication`; `api::publication_refusal` (`Storage` → `500`) for both transitions and publish.
-- ⭐ Ordered race control (queue one verb, observe it, then the other) so each verb's check is load-bearing; the original and 5 hand mutants caught. `.9.2.3` opened for 14 more store-fault-as-missing sites.
-
-## 2026-09-25 — A refused conversation leaves no trace in the routing log (`SIGNOFF-REPAIR.8.2.7`)
-
-`REASONBRAID-REPAIR-0520`.
-
-- 🔴 **Root cause:** `create_thread` wrote the `create_boundary` resolution on the pool before `run_thread_command`, so neither the authorization nor the idempotency replay could undo it.
-- ✅ **Fix:** `CommandTarget::Create { resolution }` + `routing::record_resolution_in` on the command's transaction, after the two committed-denial refusals. The autonomous handler's routing branch was dead (`routing_class` always `None`) and is removed.
-- ⭐ RED live; 2 tool + 3 placement mutants caught, the before-authorization and before-claim placements by the new control alone. `.8.2` closed.
-
-## 2026-09-25 — An experiment can no longer list the same option twice, and its errors say what is wrong (`SIGNOFF-REPAIR.8.2.6`)
-
-`REASONBRAID-REPAIR-0519`.
-
-- 🔴 **Root cause:** `validate_trial` checked emptiness and cohort kinds only; the draw indexes into `arms`, so each listing is a share, and the assignment map keeps one entry per case id.
-- ✅ **Fix:** `first_repeat` + two named refusals before any lookup. 🔎 On the way: 15 of 17 `EvaluationError::MalformedDigest` uses were not digests and read as *"digest `…` is not a 64-hex string"*; a new `Invalid(String)` carries them (site classifier unchanged in effect).
-- ⭐ 13 mutants lib-scoped: 11 caught, 2 unviable, 0 missed after closing four pre-existing lib-scope gaps with unit tests. `.8.2.8` deferred (a corrupt stored baseline classified as the caller's refusal).
-
-## 2026-09-25 — Changing an assessment is refused instead of silently ignored (`SIGNOFF-REPAIR.7.4.8`)
-
-`REASONBRAID-REPAIR-0518`.
-
-- 🔴 **Root cause:** `claims::submit`'s replay pre-check selected only `assessment_id` by the six-column key and returned it; the body was never compared.
-- ✅ **Fix:** the pre-check reads the seven body fields; identical replays, different is `ReplayMismatch { assessment_id, differs }` → `409 idempotency_mismatch` on the route, a named `400` in the `assess` step (whose command has its own key).
-- ⭐ RED on both writers; 9 tool-listed mutants (hand-applied through the live suite) + 1 hand mutant (a field dropped from the comparison) caught. Stated gap: concurrent first submissions still race the pre-check (pre-existing, `.9.2.2`'s shape).
-
-## 2026-09-25 — An assessment's author is whoever submitted it (`SIGNOFF-REPAIR.7.4.7`)
-
-`REASONBRAID-REPAIR-0517`.
-
-- 🔴 **Root cause:** `claims::AssessmentSubmission` was both the route's `Json` body and the store input, so the body's `author`/`verifier` went into the row; `threads::AssessmentInput` carried `verifier` the same way.
-- ✅ **Fix:** `AssessmentRequest` (wire, no author/verifier, `deny_unknown_fields`) → `authored_by(principal.id_string())`; the store input is not deserializable and has no `verifier`; `api::json_body` maps a body rejection to `400 invalid_command` with serde's sentence, keeping `413`/`415`.
-- ⚠️ A live `413` arm was flaky (the server closes a connection it did not read; the next pooled request broke) and became `api::json_bodies` unit tests.
-- ⭐ RED live; 2 tool + 5 hand mutants caught. Opened `.11.36` (53 bare-`Json` routes) and `.7.4.13` (verification act, deferred).
-
-## 2026-09-25 — The two-host demonstration passes again (`SIGNOFF-REPAIR.4.4.2.2.1`)
-
-`REASONBRAID-REPAIR-0516`.
-
-- 🔴 **Before:** since the web console's inbox panel was fixed on 2026-09-24, the demonstration's check of the console still looked for the panel's old, broken query and failed. Nothing noticed because everyday test runs skip the demonstration, but the next publication to GitHub would have failed its automated checks on it.
-- ✅ **Now:** the check looks for the corrected query and says what it actually checks, and the whole demonstration passes. The book's description of that step was corrected the same way.
-
-## 2026-09-25 — Deleted evidence can no longer be built on, and fetching it again makes fresh evidence (`SIGNOFF-REPAIR.7.4.6`)
-
-`REASONBRAID-REPAIR-0515`.
-
-- 🔴 **Root cause:** four reads of `evidence_snapshots` decided reliance without `deleted_at`: `derivations::submit`'s parent probe, `claims::submit`'s byte read (both assessment writers), `snapshots::submit`'s replay lookup and `external_identity`, the last backed by `0080`'s unique index, which covered tombstoned rows too.
-- ✅ **Fix:** the probe and the byte read return the tombstone and refuse (`ParentTombstoned`, `SnapshotTombstoned`; `400 invalid_command` naming the reason) before any replay lookup; both replay lookups read live rows; `migrations/0112` re-creates the external identity index partial on `deleted_at IS NULL`, and the `ON CONFLICT` inference names the same predicate.
-- ⚖️ **Decision** (`docs/decisions/2026-09-25_a-tombstone-retires-an-acquisition-not-content.md`): a tombstone retires the row; re-acquired content is a new row. Refusal was rejected because the retention sweep writes the same tombstone.
-- ⭐ RED on every path by reverting its own site; 2 tool-listed + 5 hand mutants caught; broad live run (a migration is a shared primitive; it also closes the three-leaf batch).
-
-## 2026-09-25 — The web console no longer shows a late answer under the wrong view (`SIGNOFF-REPAIR.11.1.2`)
-
-`REASONBRAID-REPAIR-0514`.
-
-- 🔴 **Root cause:** `render()` cleared the one `#output` element and awaited the renderer, which appended into that same element after its fetch; nothing told an earlier fetch that the operator had moved on. The presence and inbox buttons appended after their own fetch with the same race between two clicks.
-- ✅ **Fix:** each render creates its own container and swaps it into `#output` at once (the heading still shows while loading); a stale renderer draws into a detached container. The container's identity is the generation, so no counter can drift from it. `latestOnly()` gives each panel a click counter and drops an answer that is not the latest click's.
-- ✅ **Control:** the test router gains a middleware that HOLDS one named request until the test releases it, and `received()` waits for the page's resource-timing entry before reading, so the race is produced on demand, not timed. Four controls: view switch, identity change, presence, inbox (a seeded queued command tells the two answers apart). The node router joins the test server for presence.
-- ⭐ RED 3 of 3 mechanisms; GREEN 7/7; 6 hand mutants caught, each by exactly its controls.
-
 The entries before those above were rotated into reachable Git history at the
-**twenty-first rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**twenty-second rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 9e909ff1025c47f3e23751b191c42faf58095d51:DEV_NOTES.md
+git show 84e5cd871e6d68e859f636c9f3a0aea72f390175:DEV_NOTES.md
 ```
 
-That snapshot is 74825 bytes and 779 lines, and contains 101 dated
-entries; its Git blob is `1a0dadcbeea2d385c3b828185ab8776c09229097` and its SHA-256 is
-`b65a08084b02568043cd77af1f8a24bcd499f8fb7aad40babfa01041beb66282`. It carries the twentieth rotation's
+That snapshot is 75200 bytes and 837 lines, and contains 114 dated
+entries; its Git blob is `d1372ac2eb821eb38646c9ad1ed2c89a0c4ae811` and its SHA-256 is
+`e02da12fa5fa63d4d1888685f2d091f9ed2925ac7323a423506a8f37ca08c213`. It carries the twenty-first rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **9 record(s) rotated out, 93 kept, lossless** — every retired heading was retrieved from the
+⛔ **8 record(s) rotated out, 107 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

@@ -106,6 +106,12 @@ because volume, not object size, is the other way this becomes real.
 | option | cost | what it buys today |
 | --- | --- | --- |
 | keep `BYTEA` | 0 | backup, PITR, transactions and tenancy already cover the bytes — one store to operate, one to restore |
+
+> 🔴 **Corrected by `SIGNOFF-REPAIR.11.71.4` (2026-09-30).** *PITR* in the row above is
+> not true: no point-in-time recovery exists (`scripts/backup.sh` takes a `pg_dump`; no
+> write-ahead log is archived). A restore returns the bytes as of the last dump. The
+> comparison still favours `BYTEA`, since one store is still one to back up, and
+> `PHASE-2.4.4` owns the missing recovery.
 | add an external backend now | a new crate (`reasonbraid-object-store` in §7.2 is still unbuilt), a vendor dependency, a second failure domain, a second thing to back up, and §20's *object-store outage* kill-point becomes reachable | nothing measurable at a 4 MiB ceiling |
 
 ⛔ The deferral is about the **backend**, never about content-addressing. If the addressing

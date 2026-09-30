@@ -942,6 +942,22 @@ Implementation and verification belong to `docs/tasks/SIGNOFF-REPAIR.md`.
     Acceptance: the record lands with `answers:` naming each deferral's
       trigger; no code changes.
 
+  - ID: `PHASE-2.4.4`
+    Status: `deferred` — not built. Opened 2026-09-30 by
+      `SIGNOFF-REPAIR.11.71.4`: §20.4 lists point-in-time recovery in
+      Phase 2, `.4` took the lane (*backup/PITR/inventory/migration*), and
+      `.4` closed with `.4.1`'s dump and restore and without it. The `.4.3`
+      deferral record names five other controls and not this one.
+    Goal: point-in-time recovery (§17.5): base backups plus an archived
+      write-ahead log, a restore to a chosen moment exercised as `.4.1`'s
+      restore is, and the profile's recovery point and recovery time
+      measured rather than assumed.
+    Reopens when: a profile above the Developer profile is about to be
+      deployed (the owner-only Internet profile included).
+    Limit stated: `docs/book/src/deployment.md`, *Backup and restore*;
+      `docs/book/src/qualification-review.md`, *Deferred, and what reopens
+      each*.
+
 - ID: `PHASE-2.5`
   Status: `done` — closed 2026-09-30 by `SIGNOFF-REPAIR.11.71.3`; it read
     `active` from 2026-09-07, when its last child `.5.3` closed, until then.
@@ -1391,6 +1407,9 @@ subtraction record + the G6–G7 feed ship. The next executable work is
 ## Changelog
 
 - `2026-09-05`: Created from `ROADMAP.md` §20.4.
+- `2026-09-30`: `.4.4` opened `deferred` by `SIGNOFF-REPAIR.11.71.4`.
+  Point-in-time recovery was in `.4`'s lane and §20.4's list, and `.4`
+  closed without it or a deferral naming it.
 - `2026-09-30`: `.5` closed and `.5.4` opened `deferred` by
   `SIGNOFF-REPAIR.11.71.3`. `.5` read `active` for 23 days after its last
   child closed. The OpenTelemetry sink, deferred by `SIGNOFF-REPAIR.4.6` on

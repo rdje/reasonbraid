@@ -1937,6 +1937,15 @@ pass: the `backup_restore` suite seeds rows, takes a real `pg_dump`, mutates
 the live database, restores into an isolated database, and asserts the
 pre-mutation state came back.
 
+⚠️ **Recovery is to the last dump, not to a chosen moment.** The roadmap asks for
+point-in-time recovery (§17.5: *base backups plus point-in-time recovery logs*;
+§20.4 lists it in Phase 2). It is not built: `scripts/backup.sh` takes a
+`pg_dump`, no write-ahead log is archived and no base backup is taken, so
+everything written after the last dump is lost in a restore. Nothing measures a
+recovery point or a recovery time either. It is owned by `PHASE-2.4.4`
+(`deferred`) and is due before any profile above the Developer profile is
+deployed, the owner-only Internet profile included.
+
 ### Receipts, and what the server reports (`SIGNOFF-REPAIR.4.6.1.5.2`)
 
 Each script leaves a **receipt** beside the dump, written only after its own

@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — census_open_leaves lists the other trees (`SIGNOFF-REPAIR.11.70.8`)
+
+`REASONBRAID-REPAIR-0608`.
+
+- `open_elsewhere` via `leaf_reader`, literal states; LIVE_STATUS pointer accurate. Exposed `.11.71`: done trees with active/in_progress/proposed leaves; `complete` spelling.
+
 ## 2026-09-30 — GAP-CLAIM-CENSUS: the leaf is the unit (`SIGNOFF-REPAIR.11.70.7`)
 
 `REASONBRAID-REPAIR-0607`.

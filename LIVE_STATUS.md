@@ -8,7 +8,7 @@ task-trees and git; the pre-review snapshot is `9c2d2ba:LIVE_STATUS.md`.
 
 This table states only what holds until the corrective review closes, so it names no task-tree
 leaf (`PLAN-STATES-TARGETS` refuses one): a restated leaf goes false as soon as the leaf moves.
-The moving parts are derived. **Open work**, by bug-bar class: `python3 -B scripts/census_open_leaves.py`.
+The moving parts are derived. **Open work**: `python3 -B scripts/census_open_leaves.py` — the corrective tree's open leaves by bug-bar class, then every other tree's open leaves.
 **Where the build differs from the frozen plan**, and the limit each deferral leaves: the book's
 [qualification review](docs/book/src/qualification-review.md). **What each repair changed**: the dated
 entries below. Phases 0–6 read *Mostly Done* because each tree is complete and the corrective review
@@ -30,6 +30,13 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 8 — federation and interoperability | In Progress | Work is handed to a node only over an open route from the site's home region to the region its host is placed in. A tenant can be exported as a signed bundle and verified offline; importing one is not built yet. Store-and-forward, exit export/import and the G8 gate remain, and are the current work: the engine comes before clients and chat (`docs/decisions/2026-09-29_engine-correctness-before-clients-and-chat.md`). |
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
+
+## 2026-09-30 — "Open work" now shows the engine's open tasks, and a mismatch in the finished plans came to light (`SIGNOFF-REPAIR.11.70.8`)
+
+`REASONBRAID-REPAIR-0608`.
+
+- ✅ **Now:** the command the status page points to for open work lists every task list's open tasks, not only the review's. With that, all of the project's task checks read both styles of list.
+- ⚠️ **Found:** several plans marked finished (phases 0 to 3) still contain tasks that say they are in progress or not started, including the observability work. Either the record is out of date or the work is not finished. This is being sorted out next, task by task.
 
 ## 2026-09-30 — Every task-list check now reads the engine's lists (`SIGNOFF-REPAIR.11.70.7`)
 

@@ -27,6 +27,13 @@ and `done` is the only closed state. Its class comes from its `- ⚖️ Bar` lin
 **blocking** with its class numbers, **deferred** (with or without "with a
 trigger"), or **structural**.
 
+⭐ THE OTHER TREES ARE LISTED TOO (`SIGNOFF-REPAIR.11.70.8`). `LIVE_STATUS.md`
+sends a reader here for the project's OPEN WORK, and this read the corrective
+tree alone, where the engine's work lives in the `PHASE-*` trees. Those carry no
+bug bar, so after the corrective tree's classes the report lists every other
+tree's open leaves, read through `scripts/leaf_reader.py` in either leaf form.
+The gate is unchanged: the bar, and so `--check`, is the corrective tree's.
+
 ⛔ The gate refuses two things, and only two: an OPEN leaf with no bar line (the
 exit bar cannot count what nobody classified), and a leaf whose state cannot be
 read (it would be counted as whatever a reader guessed). It does not judge
@@ -42,6 +49,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TREE = ROOT / "docs" / "tasks" / "SIGNOFF-REPAIR.md"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import leaf_reader  # noqa: E402  (one reading of a leaf, both forms)
 
 HEADING = re.compile(r"^(#{2,6}) ([A-Z][A-Z0-9-]*(?:\.\d+)+) — ")
 ANY_HEADING = re.compile(r"^#{1,6} ")
@@ -142,6 +151,28 @@ def census(text: str) -> dict:
     }
 
 
+def open_elsewhere(texts: dict[str, str]) -> dict[str, list[str]]:
+    """Every OTHER tree's open leaves, by tree: a leaf whose own state is not
+    `done`, in either leaf form, each with its LITERAL state. ⚠️ Those trees'
+    vocabulary is wider than `done` (`complete`, `in_progress` occur), and which
+    words are closed is a decision this census does not make silently: the
+    state is printed, and `SIGNOFF-REPAIR.11.71` owns the reconciliation."""
+    found: dict[str, list[str]] = {}
+    for name, text in sorted(texts.items()):
+        open_ids = [f"{leaf.id} ({leaf.status or 'state unread'})"
+                    for leaf in leaf_reader.leaves(text) if leaf.status not in CLOSED_STATES]
+        if open_ids:
+            found[name] = open_ids
+    return found
+
+
+def other_trees() -> dict[str, str]:
+    """The tracked trees other than the corrective one, by name."""
+    return {path.stem: path.read_text(encoding="utf-8")
+            for path in sorted((ROOT / "docs" / "tasks").glob("*.md"))
+            if path.name not in {DEFAULT_TREE.name, "TEMPLATE.md"}}
+
+
 def breaches(result: dict) -> list[tuple[str, str]]:
     """What the gate refuses, as (why, leaf) pairs; the self-test holds it too."""
     failures = [("an open leaf with no bar line", item) for item in result["unbarred_open"]]
@@ -160,6 +191,11 @@ def report(result: dict) -> None:
     if idle:
         print(f"  structural with nothing open under it: {len(idle)} — {', '.join(idle)} "
               "(verify its own acceptance and close it, or re-bar it)")
+    elsewhere = result.get("other_trees", {})
+    print(f"open leaves in the other trees (they carry no bug bar): "
+          f"{sum(len(ids) for ids in elsewhere.values())}")
+    for name, ids in elsewhere.items():
+        print(f"  {name}: {len(ids)} — {', '.join(ids)}")
 
 
 def self_test() -> int:
@@ -195,9 +231,14 @@ def self_test() -> int:
     assert breaches(result) == [("an open leaf with no bar line", "T.1.5 (line 14, active)"),
                                 ("a leaf whose state cannot be read", "T.1.6 (line 16)")], breaches(result)
     assert classify("- ⚖️ Bar: **blocking**, class 4 and 3, a lying test.") == {"kind": "blocking", "classes": [3, 4]}
+    listed = "\n".join(["## Task Tree", "", "- ID: `P`", "  Status: `active`", "",
+                        "  - ID: `P.1`", "    Status: `done`", "", "  - ID: `P.2`", "    Status: `pending`"])
+    assert open_elsewhere({"P": listed, "Q": "- ID: `Q.1`\n  Status: `done`\n"}) == {"P": ["P (active)", "P.2 (pending)"]}, \
+        "the other trees' open leaves, in the list form; a tree with none is left out"
     assert classify("- ⚖️ Bar: **deferred with a trigger**, below the bar.") == {"kind": "deferred"}
     print("census_open_leaves: self-test OK (14 leaves, 3 state forms, a non-leaf heading, a fenced comment, 4 bar kinds, "
-          "a structural node with nothing open under it reported and one with an open child not)")
+          "a structural node with nothing open under it reported and one with an open child not; and the other "
+          "trees' open leaves read in the list form)")
     return 0
 
 
@@ -208,6 +249,8 @@ def main(argv: list[str]) -> int:
     if "--tree" in argv:
         tree = Path(argv[argv.index("--tree") + 1])
     result = census(tree.read_text(encoding="utf-8"))
+    if tree == DEFAULT_TREE:
+        result["other_trees"] = open_elsewhere(other_trees())
     if "--json" in argv:
         print(json.dumps(result, indent=2))
         return 0

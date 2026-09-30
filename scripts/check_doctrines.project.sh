@@ -511,9 +511,10 @@ if ! python3 -B scripts/check_qualification_currency.py --check >/dev/null 2>&1;
     exit 1
 fi
 
-# TREE-CLOSURE (`SIGNOFF-REPAIR.11.71.5`): a tree the index calls done holds only
-# done or deferred leaves, every deferred leaf is named on the qualification
-# review, and every status is a word of the documented lifecycle. The index and
+# TREE-CLOSURE (`SIGNOFF-REPAIR.11.71.5`, `.11.73.3`): a tree the index calls done
+# holds only done or deferred leaves, every deferred leaf is named on the
+# qualification review, every status is a word of the documented lifecycle, and
+# an open leaf under a done one is named in that leaf's status. The index and
 # the leaves state one fact twice and nothing related them: four trees called
 # done carried 22 open leaves, twenty finished and never saying so, one never
 # built, one closed in parts with its deferral left ownerless.

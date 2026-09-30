@@ -16,7 +16,7 @@ the OpenTelemetry sink it once owned deferred elsewhere with no open owner.
     python3 -B scripts/check_tree_closure.py --self-test
     python3 -B scripts/check_tree_closure.py --at REV    # the census at a commit
 
-THE THREE RULES:
+THE FOUR RULES:
 
   1. every leaf in a tree whose index row says `done` has its own status `done`
      or `deferred` (read through `scripts/leaf_reader.py`, both leaf forms);
@@ -25,7 +25,14 @@ THE THREE RULES:
      what is not true today;
   3. every leaf's status, in any tree, is a word of the lifecycle
      `docs/TASK_TREE.md` documents — so `done` stays the one closed word, and a
-     finished leaf cannot hide behind a synonym only its author reads as closed.
+     finished leaf cannot hide behind a synonym only its author reads as closed;
+  4. an open leaf whose nearest ancestor leaf is `done` is named, by its id, in
+     that ancestor's own status (`SIGNOFF-REPAIR.11.73`). A parent may close ahead
+     of a child it defers, and fourteen did; none of them said so, and one said
+     *"every child done"* beside the open one. Only the NEAREST done ancestor is
+     asked: a grandparent cannot be asked to name every grandchild. ⚠️ A child is
+     named by its own id in backticks: a range (`` `.3.1`–`.3` ``) does not name
+     the leaves inside it, so write the open one out.
 
 ⛔ RULE 2 IS WHAT MAKES `deferred` MORE THAN A POLITER `proposed`. Without it the
 word would close a tree over work nobody will be told is missing, which is the
@@ -80,6 +87,44 @@ def unknown_words(tree: str) -> list[tuple[str, int, str]]:
             if leaf.status is not None and leaf.status not in LIFECYCLE]
 
 
+def status_text(lines: list[str], leaf) -> str:
+    """A leaf's own status: its status line and the list form's continuation lines."""
+    at = (leaf.statuses or leaf.opened)[0][0]
+    field = lines[at - 1]
+    indent = len(field) - len(field.lstrip())
+    block = [field]
+    for line in lines[at:]:
+        if not line.strip() or len(line) - len(line.lstrip()) <= indent:
+            break
+        if re.match(r"^\s*(- |[A-Z][\w -]*: )", line):
+            break
+        block.append(line)
+    return " ".join(block)
+
+
+def unnamed_open_children(tree: str) -> list[tuple[str, int, str]]:
+    """(child, line, ancestor) for each open leaf whose nearest ancestor leaf is
+    `done` and does not name it in its own status (rule 4)."""
+    lines = tree.split("\n")
+    found = leaf_reader.leaves(tree)
+    by = {leaf.id: leaf for leaf in found}
+    out = []
+    for leaf in found:
+        if leaf.status in CLOSED or "." not in leaf.id:
+            continue
+        ancestor = leaf.id.rsplit(".", 1)[0]
+        while ancestor not in by and "." in ancestor:
+            ancestor = ancestor.rsplit(".", 1)[0]
+        parent = by.get(ancestor)
+        if parent is None or parent.status != "done":
+            continue
+        relative = leaf.id[len(leaf.id.split(".")[0]):]
+        text = status_text(lines, parent)
+        if f"`{relative}`" not in text and f"`{leaf.id}`" not in text:
+            out.append((leaf.id, leaf.start, parent.id))
+    return out
+
+
 def breaches(index: str, read, page: str) -> list[str]:
     """Every breach of the three rules, as printable lines. `read(file)` returns a tree's text."""
     out: list[str] = []
@@ -96,6 +141,9 @@ def breaches(index: str, read, page: str) -> list[str]:
         for leaf, line, word in unknown_words(text):
             out.append(f"docs/tasks/{file}:{line}: {leaf} reads `{word}`, which is not a word of "
                        f"the lifecycle docs/TASK_TREE.md documents")
+        for leaf, line, parent in unnamed_open_children(text):
+            out.append(f"docs/tasks/{file}:{line}: {leaf} is open under {parent}, which reads "
+                       f"`done` and does not name it in its status")
     return out
 
 
@@ -172,7 +220,8 @@ def self_test() -> int:
     reopened = dict(trees, **{"T.md": listed.replace("    Status: `done`", "    Status: `active`")})
     expect("an active leaf in a done tree is refused",
            [b.split(": ", 1)[1] for b in breaches(index, reopened.get, page)],
-           ["T.1.1 reads `active` in `T`, which the index calls `done`"])
+           ["T.1.1 reads `active` in `T`, which the index calls `done`",
+            "T.1.1 is open under T.1, which reads `done` and does not name it in its status"])
     # `complete` is not a second closed word.
     worded = dict(trees, **{"T.md": listed.replace("  Status: `done`\n\n  - ID", "  Status: `complete`\n\n  - ID")})
     expect("`complete` in a done tree is refused as open and as an unknown word",
@@ -206,6 +255,26 @@ def self_test() -> int:
            len(breaches(index, trees.get, "`T.2.1` and `U.2`")), 1)
     # A missing tree file is not this gate's to judge (INDEX-FRONTIER owns the link).
     expect("a missing tree file is skipped", breaches(index, {"U.md": headed}.get, page), [])
+    # Rule 4, in the list form: a done parent above an open child it does not name.
+    ahead = listed.replace("  - ID: `T.1.1`\n    Status: `done`", "  - ID: `T.1.1`\n    Status: `pending`")
+    active = index.replace("[`T`](tasks/T.md) | `done`", "[`T`](tasks/T.md) | `active`")
+    expect("an open child its done parent does not name is refused",
+           [b.split(": ", 1)[1] for b in breaches(active, dict(trees, **{"T.md": ahead}).get, page)],
+           ["T.1.1 is open under T.1, which reads `done` and does not name it in its status"])
+    named = ahead.replace("  Status: `done`\n\n  - ID", "  Status: `done` — closed ahead of `.1.1`, deferred\n\n  - ID")
+    expect("a named open child passes", breaches(active, dict(trees, **{"T.md": named}).get, page), [])
+    wrapped = ahead.replace("  Status: `done`\n\n  - ID", "  Status: `done` — closed ahead of\n    `.1.1`, deferred\n\n  - ID")
+    expect("the list form's continuation line is the status too",
+           breaches(active, dict(trees, **{"T.md": wrapped}).get, page), [])
+    # In the heading form, and past a missing level to the nearest ancestor that exists.
+    deep = headed.replace("### U.2 — b", "### U.1.4.2 — b") .replace("### U.1 — a\n\n- Status: `pending`", "### U.1 — a\n\n- Status: `done`")
+    expect("the nearest existing ancestor is asked, in the heading form",
+           [b.split(": ", 1)[1] for b in breaches(index, dict(trees, **{"U.md": deep}).get, "`T.2` `U.1.4.2`")],
+           [])
+    deep_open = deep.replace("### U.1.4.2 — b\n\n- Status: `deferred`", "### U.1.4.2 — b\n\n- Status: `blocked`")
+    expect("an unnamed open grandchild is refused at its nearest ancestor",
+           [b.split(": ", 1)[1] for b in breaches(index, dict(trees, **{"U.md": deep_open}).get, "`T.2`")],
+           ["U.1.4.2 is open under U.1, which reads `done` and does not name it in its status"])
 
     if failures:
         print(f"TREE-CLOSURE self-test: {failures} failure(s)")

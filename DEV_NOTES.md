@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — TREE-CLOSURE rule 4 (`SIGNOFF-REPAIR.11.73.3`)
+
+`REASONBRAID-REPAIR-0624`.
+
+- Nearest done ancestor must name an open leaf. Sampled history: 190/217 commits breach, 147 leaves; 0 FP in 8 sampled; ranges don't name members.
+
 ## 2026-09-30 — parents name their deferred child (`SIGNOFF-REPAIR.11.73.2`)
 
 `REASONBRAID-REPAIR-0623`.

@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-09-30 — A finished task can no longer leave part of its work open without saying so (`SIGNOFF-REPAIR.11.73.3`)
+
+`REASONBRAID-REPAIR-0624`.
+
+- ✅ **Now:** every change is checked so that a task marked finished names any part of its work that is still open. Looking back, most of the project's history had at least one task that did not, which is why a reader could not trust "finished" on its own.
+
 ## 2026-09-30 — Finished tasks that left a deferred piece open now say so (`SIGNOFF-REPAIR.11.73.2`)
 
 `REASONBRAID-REPAIR-0623`.

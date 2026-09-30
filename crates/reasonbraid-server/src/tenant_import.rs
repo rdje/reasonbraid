@@ -37,6 +37,22 @@ pub enum Refusal {
         missing: Vec<String>,
         unexpected: Vec<String>,
     },
+    /// Rung 5: dependencies this site does not hold, every one at once.
+    MissingDependencies {
+        resolvers: Vec<String>,
+        routing_rules: Vec<String>,
+        workflow_profiles: Vec<String>,
+        tenants: Vec<String>,
+    },
+    /// Rung 5: a foreign key carried rows hold that neither the bundle nor
+    /// this site satisfies.
+    MissingReferences {
+        constraint: String,
+        table: String,
+        keys: Vec<String>,
+    },
+    /// Rung 5: stored objects whose bytes do not hash to their digest.
+    ObjectDigest { digests: Vec<String> },
 }
 
 impl Refusal {
@@ -48,6 +64,9 @@ impl Refusal {
             Self::Tables { .. } => "bundle_tables",
             Self::Rows { .. } => "bundle_rows",
             Self::Columns { .. } => "bundle_columns",
+            Self::MissingDependencies { .. } => "missing_dependencies",
+            Self::MissingReferences { .. } => "missing_references",
+            Self::ObjectDigest { .. } => "object_digest",
         }
     }
 }
@@ -77,6 +96,28 @@ impl std::fmt::Display for Refusal {
                 f,
                 "a row of `{table}` differs from its columns here: missing {missing:?}, unexpected {unexpected:?}"
             ),
+            Self::MissingDependencies {
+                resolvers,
+                routing_rules,
+                workflow_profiles,
+                tenants,
+            } => write!(
+                f,
+                "this site lacks what the rows depend on: resolvers {resolvers:?}, routing rules \
+                 {routing_rules:?}, workflow profiles {workflow_profiles:?}, tenants {tenants:?}"
+            ),
+            Self::MissingReferences {
+                constraint,
+                table,
+                keys,
+            } => write!(
+                f,
+                "rows of `{table}` hold `{constraint}` keys that neither the bundle nor this site \
+                 has: {keys:?}"
+            ),
+            Self::ObjectDigest { digests } => {
+                write!(f, "stored objects whose bytes are not their digest's: {digests:?}")
+            }
         }
     }
 }
@@ -171,6 +212,230 @@ pub async fn check_schema(
     Ok(())
 }
 
+/// Rung 5, the dependencies (`PHASE-8.5.4.4.4.2`), recomputed from the ROWS
+/// rather than read from the manifest, so a manifest that forgot one cannot let
+/// it through. Run after [`check_schema`], which guarantees the rows' shape.
+///
+/// First every named dependency this site lacks, in ONE refusal, so an operator
+/// learns them all at once: the resolvers carried snapshots were acquired by,
+/// the routing rules carried resolutions applied, each workflow profile a
+/// carried thread resolved WITH THE STEPS it resolved to (a thread's state
+/// records the id and the steps, not a version), and the counterpart tenants.
+/// Then every foreign key a carried row holds, read from this site's catalog,
+/// satisfied by the bundle's own rows or by this site. Then every stored
+/// object's bytes against its digest.
+pub async fn check_dependencies(
+    connection: &mut PgConnection,
+    bundle: &Value,
+) -> Result<(), ImportError> {
+    let tenant_id = bundle["manifest"]["tenant_id"].as_str().unwrap_or_default();
+    let rows = |table: &str| -> &[Value] {
+        bundle["rows"][table]
+            .as_array()
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+    };
+    let texts = |table: &str, field: &str| -> Vec<String> {
+        let found: BTreeSet<&str> = rows(table)
+            .iter()
+            .filter_map(|row| row[field].as_str())
+            .collect();
+        found.into_iter().map(str::to_owned).collect()
+    };
+    let resolvers = absent(
+        connection,
+        "SELECT resolver_id FROM public.resolver_capabilities WHERE resolver_id = ANY($1)",
+        texts("evidence_snapshots", "resolver_id"),
+    )
+    .await?;
+    let routing_rules = absent(
+        connection,
+        "SELECT rule_id FROM public.routing_rules WHERE rule_id = ANY($1)",
+        texts("routing_resolutions", "rule_id"),
+    )
+    .await?;
+    let counterparts: BTreeSet<String> = tenant_export::COUNTERPARTS
+        .iter()
+        .flat_map(|(table, column)| texts(table, column))
+        .filter(|tenant| tenant != tenant_id)
+        .collect();
+    let tenants = absent(
+        connection,
+        "SELECT tenant_id FROM public.tenants WHERE tenant_id = ANY($1)",
+        counterparts.into_iter().collect(),
+    )
+    .await?;
+    let resolved: BTreeSet<(&str, String)> = rows("aggregate_state")
+        .iter()
+        .filter_map(|row| {
+            let id = row["state"]["workflow_profile"]
+                .as_str()
+                .filter(|id| !id.is_empty())?;
+            Some((id, row["state"]["workflow_steps"].to_string()))
+        })
+        .collect();
+    let mut workflow_profiles = Vec::new();
+    for (id, steps) in resolved {
+        // A state that recorded no steps predates them; its id must be held.
+        let held: bool = sqlx::query_scalar(
+            "SELECT EXISTS (SELECT 1 FROM public.workflow_profiles \
+             WHERE profile_id = $1 AND ($2::JSONB = 'null'::JSONB OR steps = $2::JSONB))",
+        )
+        .bind(id)
+        .bind(&steps)
+        .fetch_one(&mut *connection)
+        .await?;
+        if !held {
+            workflow_profiles.push(format!("{id} {steps}"));
+        }
+    }
+    if !(resolvers.is_empty()
+        && routing_rules.is_empty()
+        && workflow_profiles.is_empty()
+        && tenants.is_empty())
+    {
+        return Err(Refusal::MissingDependencies {
+            resolvers,
+            routing_rules,
+            workflow_profiles,
+            tenants,
+        }
+        .into());
+    }
+
+    for key in foreign_keys(connection).await? {
+        // MATCH SIMPLE, PostgreSQL's default: a key with a NULL part is not checked.
+        let tuple = |row: &Value, columns: &[String]| -> Option<Vec<Value>> {
+            columns
+                .iter()
+                .map(|column| Some(row[column.as_str()].clone()).filter(|v| !v.is_null()))
+                .collect()
+        };
+        let in_bundle: BTreeSet<String> = rows(&key.target)
+            .iter()
+            .filter_map(|row| tuple(row, &key.target_columns))
+            .map(|values| Value::Array(values).to_string())
+            .collect();
+        let wanted: BTreeMap<String, Value> = rows(&key.table)
+            .iter()
+            .filter_map(|row| tuple(row, &key.columns))
+            .map(|values| {
+                let named = key.target_columns.iter().cloned().zip(values.clone());
+                (
+                    Value::Array(values).to_string(),
+                    Value::Object(named.collect()),
+                )
+            })
+            .filter(|(text, _)| !in_bundle.contains(text))
+            .collect();
+        if wanted.is_empty() {
+            continue;
+        }
+        let target = quoted(&key.target);
+        let matched = key
+            .target_columns
+            .iter()
+            .map(|column| format!("t.{0} = k.{0}", quoted(column)))
+            .collect::<Vec<_>>()
+            .join(" AND ");
+        let missing: Vec<Value> = sqlx::query_scalar(&format!(
+            "SELECT r FROM jsonb_array_elements($1) r WHERE NOT EXISTS ( \
+             SELECT 1 FROM public.{target} t, jsonb_populate_record(NULL::public.{target}, r) k \
+             WHERE {matched})"
+        ))
+        .bind(Value::Array(wanted.into_values().collect()))
+        .fetch_all(&mut *connection)
+        .await?;
+        if !missing.is_empty() {
+            return Err(Refusal::MissingReferences {
+                constraint: key.constraint,
+                table: key.table,
+                keys: missing.iter().map(Value::to_string).collect(),
+            }
+            .into());
+        }
+    }
+
+    let digests: Vec<String> = rows("snapshot_objects")
+        .iter()
+        .filter(|row| {
+            let bytes = row["bytes"]
+                .as_str()
+                .and_then(|text| text.strip_prefix("\\x"))
+                .and_then(tenant_export::unhex);
+            bytes
+                .map(|bytes| crate::fetcher::digest_sha256_hex(&bytes))
+                .as_deref()
+                != row["digest"].as_str()
+        })
+        .map(|row| row["digest"].as_str().unwrap_or_default().to_owned())
+        .collect();
+    if !digests.is_empty() {
+        return Err(Refusal::ObjectDigest { digests }.into());
+    }
+    Ok(())
+}
+
+/// Which of `names` the query, given them all as `$1`, does not return.
+async fn absent(
+    connection: &mut PgConnection,
+    query: &'static str,
+    names: Vec<String>,
+) -> Result<Vec<String>, sqlx::Error> {
+    if names.is_empty() {
+        return Ok(names);
+    }
+    let held: BTreeSet<String> = sqlx::query_scalar(query)
+        .bind(&names)
+        .fetch_all(connection)
+        .await?
+        .into_iter()
+        .collect();
+    Ok(names
+        .into_iter()
+        .filter(|name| !held.contains(name))
+        .collect())
+}
+
+/// A foreign key a carried table holds, from this site's catalog.
+#[derive(sqlx::FromRow)]
+struct ForeignKey {
+    constraint: String,
+    table: String,
+    columns: Vec<String>,
+    target: String,
+    target_columns: Vec<String>,
+}
+
+/// Every foreign key a carried table holds, its columns in key order, ordered
+/// by table and constraint so a refusal names the same key every time.
+async fn foreign_keys(connection: &mut PgConnection) -> Result<Vec<ForeignKey>, sqlx::Error> {
+    let tables: Vec<&str> = tenant_export::CARRIED.iter().map(|(t, _)| *t).collect();
+    sqlx::query_as(
+        "SELECT k.conname::TEXT AS \"constraint\", c.relname::TEXT AS \"table\", \
+                array_agg(a.attname::TEXT ORDER BY u.ord) AS columns, f.relname::TEXT AS target, \
+                array_agg(fa.attname::TEXT ORDER BY u.ord) AS target_columns \
+         FROM pg_catalog.pg_constraint k \
+         JOIN pg_catalog.pg_class c ON c.oid = k.conrelid \
+         JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace \
+         JOIN pg_catalog.pg_class f ON f.oid = k.confrelid \
+         CROSS JOIN LATERAL unnest(k.conkey, k.confkey) WITH ORDINALITY AS u(src, dst, ord) \
+         JOIN pg_catalog.pg_attribute a ON a.attrelid = k.conrelid AND a.attnum = u.src \
+         JOIN pg_catalog.pg_attribute fa ON fa.attrelid = k.confrelid AND fa.attnum = u.dst \
+         WHERE k.contype = 'f' AND n.nspname = 'public' AND c.relname = ANY($1) \
+         GROUP BY k.conname, c.relname, f.relname \
+         ORDER BY c.relname, k.conname",
+    )
+    .bind(&tables)
+    .fetch_all(connection)
+    .await
+}
+
+/// An identifier from the catalog, quoted for SQL.
+fn quoted(identifier: &str) -> String {
+    format!("\"{}\"", identifier.replace('"', "\"\""))
+}
+
 fn owned<'a, 'b: 'a>(names: impl Iterator<Item = &'a &'b str>) -> Vec<String> {
     names.map(|name| (*name).to_owned()).collect()
 }
@@ -221,6 +486,20 @@ mod tests {
                 missing: vec![],
                 unexpected: vec!["event_id".to_owned()],
             },
+            Refusal::MissingDependencies {
+                resolvers: vec![],
+                routing_rules: vec![],
+                workflow_profiles: vec![],
+                tenants: vec!["ten_elsewhere".to_owned()],
+            },
+            Refusal::MissingReferences {
+                constraint: "evidence_citations_snapshot_id_fkey".to_owned(),
+                table: "evidence_citations".to_owned(),
+                keys: vec![r#"{"snapshot_id":"snp_nowhere"}"#.to_owned()],
+            },
+            Refusal::ObjectDigest {
+                digests: vec!["sha256:ab".to_owned()],
+            },
         ];
         let codes: BTreeSet<&str> = refusals.iter().map(Refusal::code).collect();
         assert_eq!(codes.len(), refusals.len(), "one code per refusal");
@@ -230,6 +509,9 @@ mod tests {
             "hosts",
             "usage_quotas",
             "event_id",
+            "ten_elsewhere",
+            "snp_nowhere",
+            "sha256:ab",
         ]) {
             assert!(refusal.to_string().contains(named), "{refusal}");
         }

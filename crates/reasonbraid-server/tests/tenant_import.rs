@@ -15,8 +15,9 @@ mod pg_cleanup;
 use std::net::SocketAddr;
 use std::sync::OnceLock;
 
-use reasonbraid_server::tenant_import::{check_schema, ImportError, Refusal};
-use reasonbraid_server::{api_router, tenant_export};
+use reasonbraid_server::snapshots::{self, Citer, SnapshotSubmission};
+use reasonbraid_server::tenant_import::{check_dependencies, check_schema, ImportError, Refusal};
+use reasonbraid_server::{api_router, tenant_export, PRINCIPAL_HEADER};
 use serde_json::{json, Value};
 use sqlx::PgPool;
 
@@ -136,7 +137,7 @@ impl TestServer {
     }
 }
 
-async fn enroll(base: &str, name: &str) -> String {
+async fn citizen(base: &str, name: &str) -> Citer {
     let response = reqwest::Client::new()
         .post(format!("{base}/v1/enrollments"))
         .json(&json!({ "kind": "human", "name": name }))
@@ -145,7 +146,50 @@ async fn enroll(base: &str, name: &str) -> String {
         .expect("enroll request");
     assert_eq!(response.status().as_u16(), 200, "the human enrols");
     let body: Value = response.json().await.expect("enroll json");
-    body["tenant_id"].as_str().unwrap().to_owned()
+    Citer {
+        tenant_id: body["tenant_id"].as_str().unwrap().to_owned(),
+        principal: body["principal_id"].as_str().unwrap().to_owned(),
+    }
+}
+
+/// A registered reference and a snapshot of `bytes` cited by `citer`, through
+/// the product's own writers: the snapshot, its raw bytes, the reference and
+/// the citation.
+async fn evidence(pool: &PgPool, base: &str, citer: &Citer, locator: &str, bytes: &[u8]) {
+    let response = reqwest::Client::new()
+        .post(format!("{base}/v1/resources"))
+        .header(PRINCIPAL_HEADER, &citer.principal)
+        .json(&json!({ "original_locator": locator, "scheme": "git" }))
+        .send()
+        .await
+        .expect("resource request");
+    assert_eq!(response.status().as_u16(), 200, "the reference registers");
+    let registered: Value = response.json().await.expect("resource json");
+    let submission = SnapshotSubmission {
+        reference_id: registered["resource_id"].as_str().unwrap().to_owned(),
+        original_locator: locator.to_owned(),
+        final_locator: locator.to_owned(),
+        resolver_id: "r1-git-fetcher".to_owned(),
+        resolver_version: "0.1.0".to_owned(),
+        network_class: "public".to_owned(),
+        auth_class: "none".to_owned(),
+        provider_receipt: json!({}),
+        immutable_source_version: None,
+        raw_digest: reasonbraid_server::fetcher::digest_sha256_hex(bytes),
+        byte_length: bytes.len() as i64,
+        media_type: "text/plain".to_owned(),
+        storage_class: "standard".to_owned(),
+        retention_class: "standard".to_owned(),
+        extraction_version: None,
+        quarantine_status: "none".to_owned(),
+        redactions: json!([]),
+        disclosure_policy: json!({}),
+        license: None,
+        fresh_until: None,
+    };
+    snapshots::submit(pool, &submission, bytes, chrono::Utc::now(), citer)
+        .await
+        .expect("the snapshot lands");
 }
 
 async fn site_version(pool: &PgPool) -> i64 {
@@ -155,11 +199,20 @@ async fn site_version(pool: &PgPool) -> i64 {
         .expect("the schema version")
 }
 
-/// One enrolled tenant with one use of its invite quota, exported by this
-/// site's own export: the bundle's body, unsealed (rungs 1-3 are the
-/// operator act's).
+/// One enrolled tenant with one use of its invite quota and one piece of cited
+/// evidence, exported by this site's own export: the bundle's body, unsealed
+/// (rungs 1-3 are the operator act's).
 async fn exported(pool: &PgPool, base: &str) -> (String, Value) {
-    let tenant = enroll(base, "import-a").await;
+    let citer = citizen(base, "import-a").await;
+    evidence(
+        pool,
+        base,
+        &citer,
+        "https://git.example.invalid/import-a.git#main",
+        b"tenant a's evidence",
+    )
+    .await;
+    let tenant = citer.tenant_id;
     sqlx::query("INSERT INTO quota_events (quota_id, kind) VALUES ($1, 'use')")
         .bind(format!("quo_{tenant}_invites"))
         .execute(pool)
@@ -271,6 +324,106 @@ async fn rung_four_reads_only_this_sites_own_shape() {
             table: "quota_events".to_owned(),
             missing: vec![],
             unexpected: vec!["event_id".to_owned()]
+        }
+    );
+}
+
+/// `PHASE-8.5.4.4.4.2` — rung 5 recomputes what the rows depend on and refuses
+/// what neither the bundle nor this site holds: every missing named dependency
+/// in one refusal, then a foreign key nothing satisfies, then an object whose
+/// bytes are not its digest's. A key this site holds and the bundle does not is
+/// satisfied here.
+#[tokio::test]
+async fn rung_five_refuses_what_neither_the_bundle_nor_this_site_holds() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let (tenant, bundle) = exported(&pool, &server.base()).await;
+    let mut connection = pool.acquire().await.expect("a connection");
+    check_dependencies(&mut connection, &bundle)
+        .await
+        .expect("this site's own export depends only on what it holds");
+
+    let mut other = bundle.clone();
+    other["rows"]["evidence_snapshots"][0]["resolver_id"] = json!("r9-unknown-fetcher");
+    let push = |other: &mut Value, table: &str, row: Value| {
+        other["rows"][table].as_array_mut().unwrap().push(row);
+    };
+    push(
+        &mut other,
+        "routing_resolutions",
+        json!({"rule_id": "rule_simple"}),
+    );
+    push(
+        &mut other,
+        "routing_resolutions",
+        json!({"rule_id": "rule_unknown"}),
+    );
+    push(
+        &mut other,
+        "aggregate_state",
+        json!({"state": {"workflow_profile": "quick_advice",
+        "workflow_steps": ["solicit", "synthesize", "decide"]}}),
+    );
+    push(
+        &mut other,
+        "aggregate_state",
+        json!({"state": {"workflow_profile": "quick_advice"}}),
+    );
+    push(
+        &mut other,
+        "aggregate_state",
+        json!({"state": {"workflow_profile": "quick_advice",
+        "workflow_steps": ["solicit"]}}),
+    );
+    push(
+        &mut other,
+        "federation_agreements",
+        json!({"tenant_id": tenant, "remote_tenant_id": "ten_elsewhere"}),
+    );
+    push(
+        &mut other,
+        "card_imports",
+        json!({"tenant_id": tenant, "origin_tenant_id": tenant}),
+    );
+    assert_eq!(
+        refused(check_dependencies(&mut connection, &other).await),
+        Refusal::MissingDependencies {
+            resolvers: vec!["r9-unknown-fetcher".to_owned()],
+            routing_rules: vec!["rule_unknown".to_owned()],
+            workflow_profiles: vec![r#"quick_advice ["solicit"]"#.to_owned()],
+            tenants: vec!["ten_elsewhere".to_owned()],
+        },
+        "every missing dependency at once; a held rule, a held profile with its steps, a legacy state without steps and the tenant itself pass"
+    );
+
+    let mut other = bundle.clone();
+    other["rows"]["evidence_snapshots"] = json!([]);
+    check_dependencies(&mut connection, &other)
+        .await
+        .expect("a snapshot this site holds satisfies the citation's key");
+
+    let mut other = bundle.clone();
+    other["rows"]["evidence_citations"][0]["snapshot_id"] = json!("snp_nowhere");
+    assert_eq!(
+        refused(check_dependencies(&mut connection, &other).await),
+        Refusal::MissingReferences {
+            constraint: "evidence_citations_snapshot_id_fkey".to_owned(),
+            table: "evidence_citations".to_owned(),
+            keys: vec![r#"{"snapshot_id":"snp_nowhere"}"#.to_owned()],
+        }
+    );
+
+    let mut other = bundle.clone();
+    let digest = other["rows"]["snapshot_objects"][0]["digest"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    other["rows"]["snapshot_objects"][0]["bytes"] = json!("\\x00");
+    assert_eq!(
+        refused(check_dependencies(&mut connection, &other).await),
+        Refusal::ObjectDigest {
+            digests: vec![digest]
         }
     );
 }

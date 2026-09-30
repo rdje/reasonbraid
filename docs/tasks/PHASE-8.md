@@ -2323,7 +2323,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: declined (the equal-version rule and its reason are in the refusal's own doc and the decision record)
 
   - ID: `PHASE-8.5.4.4.4.2`
-    Status: `pending`
+    Status: `done` — `REASONBRAID-REPAIR-0599`; its live `cargo mutants` run was still going at the commit (below)
     Goal: rung 5, the dependencies, recomputed from the rows rather than
       read from the manifest: every resolver a carried snapshot names, every
       routing rule id a carried routing record names, every workflow profile
@@ -2331,6 +2331,55 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       counterpart tenant; every foreign key a carried row holds, satisfied by
       the bundle's rows or the importing site (derived from the catalog); every
       stored object's bytes hash to its digest.
+    Acceptance:
+    - [x] **REPRODUCED** — `tests/tenant_import.rs`'s harness now seeds one
+      piece of cited evidence through the product's own writers (resource
+      registration, `snapshots::submit`); control
+      `rung_five_refuses_what_neither_the_bundle_nor_this_site_holds`. Against a
+      stub `check_dependencies` that accepted everything
+      (`target/p8_5_4_4_4_2/red.log`): rc=101, *"expected a refusal, got
+      Ok(())"* for a bundle naming an unknown resolver, rule, workflow steps
+      and tenant; rung 4's control still passing on the richer export.
+    - [x] **FIX** — `tenant_import::check_dependencies`, recomputed from the
+      ROWS (a manifest that forgot one cannot let it through):
+      `missing_dependencies` names every resolver a snapshot records, rule id a
+      resolution records, workflow profile id with the steps a thread state
+      resolved (a legacy state without steps needs only the id), and
+      counterpart tenant this site lacks, all in one refusal;
+      `missing_references` for a foreign key a carried row holds that neither
+      the bundle's rows nor this site satisfy, the keys read from this site's
+      catalog (`foreign_keys`, `MATCH SIMPLE`: a key with a NULL part is not
+      checked; identifiers quoted); `object_digest` for stored bytes that do
+      not hash to their digest. `tenant_export::unhex` is crate-visible for it.
+    - [x] **ADDRESSED** — `RB_DEMO=0 bash scripts/run_pg_tests.sh
+      tenant_import tenant_export site_operator_cli` (`green2.log`): *"2
+      passed"*, *"2 passed"*, *"6 passed"*, `green exit=0`; rerun after the
+      clippy repair (`green3.log`): *"2 passed; 0 failed"*. The control: this
+      site's own export passes; one bundle missing four dependencies is refused
+      with all four named, while a held rule, a held profile with its exact
+      steps, a legacy state and the tenant naming itself pass; a citation whose
+      snapshot only THIS SITE holds passes; one whose snapshot nobody holds is
+      refused naming `evidence_citations_snapshot_id_fkey` and the key; bytes
+      altered under their digest are refused naming it. Unit
+      `every_refusal_has_its_own_code_and_says_what_differed` extended to the
+      three new refusals → *"10 passed"* (`unit.log`).
+    - [ ] **FALSIFIED** — PENDING at the commit: `cargo mutants` over this
+      leaf's diff on a COPY of the tree under the on-volume
+      `target/mutants-work` (`--copy`, so the working tree stays free), 21
+      live mutants `-- --test tenant_import`
+      (`target/p8_5_4_4_4_2/mutants_live.log`); the three pure ones
+      (`code`, `Display`) follow with `--lib`. Recorded when they land.
+    - [x] **NO REGRESSION** — strict `cargo clippy -p reasonbraid-server
+      --all-targets --locked -- -D warnings` rc=0 after one repair
+      (`type_complexity`: the foreign-key rows now derive `FromRow`);
+      `cargo fmt --all -- --check` rc=0; the export's and the operator's
+      controls unchanged.
+    - [x] **LOCKSTEP** — no user-facing surface yet (`.5.4.4.5`); the
+      operator group will need read on `resolver_capabilities`,
+      `routing_rules` and `workflow_profiles` for this rung, which the book
+      gains with the import's command. `CHANGELOG.md`, `DEV_NOTES.md`,
+      `LIVE_STATUS.md`, `MEMORY.md`.
+    - promotion: declined (no lesson beyond the leaf)
 
   - ID: `PHASE-8.5.4.4.4.3`
     Status: `pending`
@@ -2403,7 +2452,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.5.4.4.4.2` | `pending` | ⭐ CURRENT WORK: the import library's rung 5, the dependencies recomputed from the rows (resolvers, routing rule ids, workflow id with its steps, counterpart tenants), every foreign key a carried row holds, object digests. Done `.5.4.4.4.1` (REPAIR-0598, rung 4). Then `.5.4.4.4.3` the write and read-back, `.5.4.4.6` (a JSON null in a nullable jsonb column), `.5.4.4.7` (verify names a damaged table), `.5.4.4.5` the operator act, then `.5.4.5`. Done: `.5.4.3.3` (0594), `.5.4.4.1` (0595), `.5.4.4.2` (0596), `.5.4.4.3` (0597). |
+| 1 | `PHASE-8.5.4.4.4.3` | `pending` | ⭐ CURRENT WORK: the import's write — every carried table in catalog foreign-key order, under the tenant claim, in a savepoint; shared content kept and held to the bundle by a read-back; a NOT NULL jsonb JSON null restored; a round trip within one database. Done `.5.4.4.4.1` (0598, rung 4), `.5.4.4.4.2` (0599, rung 5; live mutants pending). Then `.5.4.4.4.3` the write and read-back, `.5.4.4.6` (a JSON null in a nullable jsonb column), `.5.4.4.7` (verify names a damaged table), `.5.4.4.5` the operator act, then `.5.4.5`. Done: `.5.4.3.3` (0594), `.5.4.4.1` (0595), `.5.4.4.2` (0596), `.5.4.4.3` (0597). |
 
 ## Changelog
 

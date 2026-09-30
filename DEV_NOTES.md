@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — `tenant_import::check_dependencies`, rung 5 (`PHASE-8.5.4.4.4.2`)
+
+`REASONBRAID-REPAIR-0599`.
+
+- Named deps from rows (snapshot resolvers, resolution rule ids, workflow id+steps, counterparts) in one `missing_dependencies`; catalog FK closure (`missing_references`, MATCH SIMPLE, bundle or site); `object_digest`. RED stub `Ok(())`. Mutants on a copy under `target/mutants-work` (`--copy` in the scratch wrapper).
+
 ## 2026-09-29 — `tenant_import::check_schema`, rung 4 (`PHASE-8.5.4.4.4.1`)
 
 `REASONBRAID-REPAIR-0598`.

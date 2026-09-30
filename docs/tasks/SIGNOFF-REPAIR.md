@@ -13355,9 +13355,51 @@ done
 
 ### SIGNOFF-REPAIR.11.70.2 — One reading of a leaf, for both forms
 
-- Status: `pending` — opened 2026-09-30 (`REASONBRAID-DOC-0219`).
+- Status: `done` — `REASONBRAID-REPAIR-0602`; opened 2026-09-30 (`REASONBRAID-DOC-0219`).
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 4 (a gate that lies), as its parent `.11.70`.
+- [x] **REPRODUCED** — `python3 -B scripts/census_leaf_forms.py` (`.11.70.1`): four gates *"list (PHASE-8.5.3.3): silent"* or *"NOT CHECKED"* while *"heading … fires (rc=1)"*, and a wrapped LOCKSTEP box silent in both; the frontier gate's own reader, `check_frontier_status.leaf_status`, reads **0** leaves of `PHASE-0.md` (`target/s11_70/reader_parity.log`).
+- [x] **FIX** — `scripts/leaf_reader.py`: `leaves` (both forms; a section runs to the next leaf or ANY heading; a list-form child is a later item, so the next `- ID:` ends a leaf whatever its indent; fences, at any indent because a fence inside a list item is indented with its content, are never structure; a tree's own dotless id is a list-form leaf, a dotless HEADING such as `PHASE-0`'s `### WP0 — ` is not), each leaf's `Status:` lines and `Opened:` lines, `leaf_at`, and `bullets` read WHOLE (a bullet and its deeper-indented continuation lines). Command-line modes for the shell gates: `--sections`, `--statuses`, `--leaf-at`, `--bullets`. `python3 -W error -B scripts/leaf_reader.py --self-test` → *"leaf_reader: self-test OK"*, exit=0. Its own self-test caught two of its first mistakes: the tree root's dotless id went unread, and an indented fence was not a fence.
+- [x] **MEASURED** — over every tree (`target/s11_70/reader_parity.log`): **1,114** leaves across 17 trees, each tree's form read; on the HEADING-form trees the new reader agrees with `check_frontier_status.leaf_status` exactly, *"leaves new=786 old=786; statuses differing: 0"* for `SIGNOFF-REPAIR` and *"leaves new=4 old=4; statuses differing: 0"* for `SHOWCASE`, the same 10 `SIGNOFF-REPAIR` leaves unreadable to both (they state no `Status:` or `Opened:` in the backticked form either reads; pre-existing).
+- [x] **NO REGRESSION** — a new module, used by nothing yet: its `--self-test` (exit=0) runs under `SELF-TEST` on every commit; `bash scripts/check_self_tests.sh` rc=0.
+- [x] **LOCKSTEP** — `CHANGELOG.md`, `DEV_NOTES.md`, `LIVE_STATUS.md`, `MEMORY.md`; `DOCTRINE_ENFORCEMENT.md` changes with the first gate that moves onto the reader.
+- promotion: declined (the rules are the module's docstring and self-test)
 - Goal: a shared reader (`scripts/leaf_reader.py`): a tree file → its leaves, each with its id, its line span, its status lines and its checklist boxes, for the list form (`- ID:` items and their indented fields, a section running to the next item at the same or a shallower indent, or a heading) and the heading form alike, with a command-line mode the shell gates can call. Self-tested on both forms and on the corner cases the census and the real corpus show.
+
+### SIGNOFF-REPAIR.11.70.3 — `TASK-STATUS` reads both forms
+
+- Status: `pending` — opened 2026-09-30 (`REASONBRAID-REPAIR-0602`).
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 4 (a gate that lies), as its parent `.11.70`.
+- Goal: one status line per leaf, counted per leaf by `leaf_reader --statuses`, so a list-form leaf with two is refused. RED: `census_leaf_forms.py`'s *"list … silent"* row.
+
+### SIGNOFF-REPAIR.11.70.4 — `FRONTIER-STATUS` reads both forms
+
+- Status: `pending` — opened 2026-09-30 (`REASONBRAID-REPAIR-0602`).
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 4 (a gate that lies), as its parent `.11.70`.
+- Goal: `leaf_status` replaced by `leaf_reader.leaves`, so a frontier row naming a list-form leaf is compared with that leaf. RED: the census row; calibrated over the history of every list-form tree before it ships, since fifteen trees gain a check they never had.
+
+### SIGNOFF-REPAIR.11.70.5 — `TASK-ACCEPTANCE` reads both forms, and a box whole
+
+- Status: `pending` — opened 2026-09-30 (`REASONBRAID-REPAIR-0602`).
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 4 (a gate that lies), as its parent `.11.70`.
+- Goal: the owner (the deepest leaf whose status this commit turns `done`) and its section from `leaf_reader`, each hard-gated box read WHOLE, so a list-form closing commit is CHECKED. RED: the census's *"NOT CHECKED"* row. Calibrated with `--debt` over the list-form trees, whose closed leaves were never checked.
+
+### SIGNOFF-REPAIR.11.70.6 — `LOCKSTEP-CLAIM` reads a box whole, and its escape in its own leaf
+
+- Status: `pending` — opened 2026-09-30 (`REASONBRAID-REPAIR-0602`).
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 4 (a gate that lies), as its parent `.11.70`.
+- Goal: the claim is the whole bullet, continuation lines included, so a wrapped box naming an unstaged ledger is refused in either form; the `lockstep: <doc> unchanged` escape counts only in the claim's own leaf, not anywhere in a list-form tree's one heading section. RED: the census's wrapped row, and `03218744` replayed.
+
+### SIGNOFF-REPAIR.11.70.7 — `GAP-CLAIM-CENSUS` discharges a claim only in its own leaf
+
+- Status: `pending` — opened 2026-09-30 (`REASONBRAID-REPAIR-0602`).
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 4 (a gate that lies), as its parent `.11.70`.
+- Goal: a list-form tree is one heading section, so a census anywhere in it discharges a claim in any leaf; the discharge is scoped to the claim's own leaf. RED: the census row.
+
+### SIGNOFF-REPAIR.11.70.8 — The open-work pointer names what it counts
+
+- Status: `pending` — opened 2026-09-30 (`REASONBRAID-REPAIR-0602`).
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 4 (a gate that lies), as its parent `.11.70`.
+- Goal: `LIVE_STATUS.md` sends a reader to `census_open_leaves.py` for the project's open work, and that census reads `SIGNOFF-REPAIR` alone, the corrective tree its bar is about. Either the pointer says so, or the census reads every tree and keeps its bar arithmetic on `SIGNOFF-REPAIR`.
 
 ### SIGNOFF-REPAIR.11.68 — No constraint ties a node's tenant to its host's, and a test seed builds pairs the product never does
 
@@ -15886,7 +15928,7 @@ git grep -nI -E "never run|licen[cs]e decision|license decision" -- \
 | 1a | `SIGNOFF-REPAIR.11.66` | `done` | ✅ REPAIR-0573 — class 1, measured: another tenant's match moved with a hidden concurrency and printed it ("declared concurrency 7 meets 7"). Both stages read the reader's view now; the raw field is gone from the candidate. cargo-mutants 7 of 7 viable caught after one pinning test. |
 | 1a | `SIGNOFF-REPAIR.11.65` | `done` | ✅ REPAIR-0574 — an automatic thread carries its declared class, failing closed to `confidential`; the money budget is stated as a declaration check with the ceiling as the bound. RED: `internal` read back `general`. 3 of 3 viable hand mutants caught. Classes 1–3 clear again. |
 | 1a | `SIGNOFF-REPAIR.11.4.7.2.1.1` | `done` | ✅ REPAIR-0575 — the fuzz baseline exists: a seeded mutation harness over the untrusted-byte parsers a new census derives (first published as 25; 28 after REPAIR-0581's correction). No panic in 100,000+ inputs, and seen failing on two planted defects. Unguided, and catches panics, not hangs. |
-| 1 | `SIGNOFF-REPAIR.11.70.2` | `pending` | ⭐ CURRENT WORK (`.11.70`, blocking class 4): one reading of a leaf for both forms, bullets read WHOLE when wrapped. The census (`.11.70.1`, REPAIR-0601) measured 4 of 8 cases blind to the list form (`TASK-STATUS`, `TASK-ACCEPTANCE`, `FRONTIER-STATUS`, `GAP-CLAIM-CENSUS`) and `LOCKSTEP-CLAIM` blind to a wrapped box in both. Then each gate onto the reader. |
+| 1 | `SIGNOFF-REPAIR.11.70.3` | `pending` | ⭐ CURRENT WORK (`.11.70`, blocking class 4): the gates onto the shared reader (`.11.70.2`, REPAIR-0602), one child each — `.3` TASK-STATUS, `.4` FRONTIER-STATUS, `.5` TASK-ACCEPTANCE, `.6` LOCKSTEP-CLAIM, `.7` GAP-CLAIM-CENSUS, `.8` the open-work pointer. Each RED by its `census_leaf_forms.py` row. |
 | 2 | `SIGNOFF-REPAIR.13.1` | `pending` | ✅ **The corrective exit bar is met** (2026-09-29, DOC-0208): no blocking leaf, every deferred limit stated, CI green on pushed `ad1c5b97`, the chapter reconciled. What stays here is deferred with a trigger, and this leaf is the one written to become current work at the exit: the Internet track's external G6 lines, which the director engages; the project prepares what each engagement needs. Current work moves to `PARTICIPATION.1`. |
 | 3 | `SIGNOFF-REPAIR.11.26` | `pending` | ⚖️ deferred on its next occurrence (DOC-0162). 120-run hunt 2026-09-24: 0 failures (0 in 299 since the instrument). ⚖️ `.4.4` is COMPLETE (REPAIR-0459…0482, DOC-0153…0155); this row is next by the table's order. ⏳ **CAUGHT — and it is the same defect as `.11.2.7`, which has been open five days.** 🔴 `Ran 73 tests in 375.967s` / **`FAILED (errors=9)`** against a normal ~21 s, and the per-phase instrument localizes every one: **8 of 8 stall in the `download` phase**, `started` at 15,239–15,251 ms where it normally costs 144–209 ms, with `version` and `command` never reached. ⭐ That phase runs **no network** — a stubbed `curl` copying a local file — so the 15 s is spent STARTING a small fresh child. ⛔ **The candidate was then produced deliberately and REFUTED**: a fresh 191 MB signed bundle extracted immediately before the suite gave **21.314 s, 73 OK** with `syspolicyd` at 66–81 %, so the daemon’s load joins *the machine was busy* as a withdrawn explanation. ⚠ Swap read the identical **5,719 MB** in the failing and the passing run. Ownership of `.11.2.7` consolidates here |
 | 1a | `SIGNOFF-REPAIR.11.26.2` | `done` | ✅ REPAIR-0381 — **this batch's own findings graded: 11 claims, 8 exact, 2 moved, 1 unverifiable.** ⭐ Held exactly by DIFFERENT routes: the population (raw shell vs the Python census), the census movement **62/2/40 → 101/1/2** (today's instrument replayed over past trees via `git show`), **21 coarse vs 14 per-route** and the seven partly-described families by name, every schema claim table-by-table, and both `git grep` named instances. 🔴 **WRONG: *24 timing records … nothing stalled*** — the log is APPEND-mode, 24 is the file's total across three runs, this run wrote **8**, and eight of the 24 are the 2026-09-20 stall. `CLAIM_VERIFICATION` §6's *a claim about an item, evidenced by its container*. 🔴 **UNVERIFIABLE: `.11.26`'s 240-invocation distribution** — its artefact is untracked and replaced; a leg-3 breach, and the CARRIED figure again. ✅ But the capture itself re-derives to the millisecond, so the leaf's conclusion survives its arithmetic. 🔴 MOVED: the gate price 0.16 s → **0.27–0.35 s**, decision unchanged |

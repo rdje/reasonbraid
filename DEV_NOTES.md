@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — `leaf_reader.py`: one reading of a leaf (`SIGNOFF-REPAIR.11.70.2`)
+
+`REASONBRAID-REPAIR-0602`.
+
+- Both forms; section to the next leaf or any heading; fences at any indent; dotless list root yes, dotless heading no; `Status:`/`Opened:`; bullets whole. 1,114 leaves; parity with `check_frontier_status.leaf_status` on the heading trees: 0 of 790 statuses differ. CLI `--sections/--statuses/--leaf-at/--bullets`.
+
 ## 2026-09-30 — `census_leaf_forms.py`: which gates see which leaf form (`SIGNOFF-REPAIR.11.70.1`)
 
 `REASONBRAID-REPAIR-0601`.

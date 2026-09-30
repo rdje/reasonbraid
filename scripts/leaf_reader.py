@@ -1,0 +1,267 @@
+#!/usr/bin/env python3
+"""One reading of a task-tree leaf, for both forms (`SIGNOFF-REPAIR.11.70.2`).
+
+A leaf is written in one of two forms. The LIST form is the one
+`docs/tasks/TEMPLATE.md` prescribes, and every `PHASE-*` tree uses it: an item
+`- ID: \\`<ID>\\`` at any indent, with its fields (`Status:`, `Goal:`, …) and its
+bullets indented beneath it. The HEADING form is `SIGNOFF-REPAIR`'s: a heading
+`### <ID> — <title>` with `- Status:` and the other fields as bullets.
+
+The gates that read leaves were written against the heading form alone, and
+`scripts/census_leaf_forms.py` measured four of them blind to the list form.
+This module is the one place a leaf is read, so the next gate cannot learn only
+one form again.
+
+A leaf's SECTION is its own text: from the line that opens it to the line
+before the next leaf opens or any heading begins. A list-form tree writes a
+child as a LATER item, not as text nested inside its parent, so the next `- ID:`
+ends a leaf whatever its indent. Fenced blocks are never read as structure.
+
+A BULLET is read whole: its first line and every following line indented more
+deeply than its marker, up to a blank line or the next bullet. A long box wraps
+in both forms, and a gate reading only its first line misses what the rest says:
+that is how `REASONBRAID-REPAIR-0600`'s false LOCKSTEP box passed.
+
+    python3 -B scripts/leaf_reader.py --sections FILE        # <id> <form> <start> <end>
+    python3 -B scripts/leaf_reader.py --statuses FILE        # <id> <line> <value>
+    python3 -B scripts/leaf_reader.py --leaf-at FILE LINE    # the leaf a line falls in
+    python3 -B scripts/leaf_reader.py --bullets FILE ID      # <start> <end> <bullet, joined>
+    python3 -B scripts/leaf_reader.py --self-test
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from dataclasses import dataclass, field
+
+# A tree's own id has no dot (`PHASE-8`): the list form writes it as the first
+# item, with a status of its own.
+LEAF_ID = r"[A-Z](?:[A-Z0-9-]*[A-Z0-9])?(?:\.\d+)*"
+LIST_OPEN = re.compile(rf"^(?P<indent>[ ]*)- ID: `(?P<id>{LEAF_ID})`")
+# A heading-form leaf always carries a dot: a dotless heading (`### WP0 — …`
+# in `PHASE-0`) is a section of prose, not a leaf.
+HEADING_OPEN = re.compile(rf"^#{{3,6}} (?P<id>{LEAF_ID}\.\d+) — ")
+ANY_HEADING = re.compile(r"^[ ]{0,3}#{1,6}[ \t]")
+# Any indent: inside a list item a fence is indented with the item's content,
+# which CommonMark's three-space limit for a TOP-LEVEL fence would reject.
+FENCE = re.compile(r"^[ ]*(```+|~~~+)")
+# A status line: a list-form field (`Status: ` at the field indent) or a
+# heading-form bullet (`- Status: `). `Opened:` is how some heading leaves
+# state the status they were opened with.
+STATUS = re.compile(r"^[ ]*(?:- )?(?P<kind>Status|Opened): `(?P<value>[\w-]+)`")
+BULLET = re.compile(r"^(?P<indent>[ ]*)[-*+] ")
+
+
+@dataclass
+class Leaf:
+    id: str
+    form: str
+    start: int  # 1-based, the line that opens the leaf
+    end: int  # 1-based, inclusive: the leaf's own last line
+    statuses: list[tuple[int, str]] = field(default_factory=list)  # (line, value), `Status:` only
+    opened: list[tuple[int, str]] = field(default_factory=list)  # (line, value), `Opened:` only
+
+    @property
+    def status(self) -> str | None:
+        """The leaf's own status: its `Status:` line, else its `Opened:` one."""
+        for found in (self.statuses, self.opened):
+            if found:
+                return found[0][1]
+        return None
+
+
+def fenced(lines: list[str]) -> list[bool]:
+    """Whether each line is inside (or opens or closes) a fenced block."""
+    inside, mark, out = False, "", []
+    for line in lines:
+        m = FENCE.match(line)
+        if m:
+            kind = m.group(1)[0]
+            if not inside:
+                inside, mark = True, kind
+                out.append(True)
+                continue
+            if kind == mark:
+                inside = False
+                out.append(True)
+                continue
+        out.append(inside)
+    return out
+
+
+def leaves(text: str) -> list[Leaf]:
+    """Every leaf of a tree's text, in document order, with its own section."""
+    lines = text.split("\n")
+    fence = fenced(lines)
+    found: list[Leaf] = []
+    current: Leaf | None = None
+    for number, line in enumerate(lines, start=1):
+        if fence[number - 1]:
+            continue
+        opened = LIST_OPEN.match(line) or HEADING_OPEN.match(line)
+        if opened or ANY_HEADING.match(line):
+            if current:
+                current.end = number - 1
+                found.append(current)
+                current = None
+            if opened:
+                form = "list" if opened.re is LIST_OPEN else "heading"
+                current = Leaf(opened.group("id"), form, number, number)
+            continue
+        if current:
+            status = STATUS.match(line)
+            if status:
+                bucket = current.statuses if status.group("kind") == "Status" else current.opened
+                bucket.append((number, status.group("value")))
+    if current:
+        current.end = len(lines)
+        found.append(current)
+    for leaf in found:
+        while leaf.end > leaf.start and not lines[leaf.end - 1].strip():
+            leaf.end -= 1
+    return found
+
+
+def leaf_at(text: str, line: int) -> Leaf | None:
+    """The leaf whose own section holds `line`, if any."""
+    for leaf in leaves(text):
+        if leaf.start <= line <= leaf.end:
+            return leaf
+    return None
+
+
+def bullets(text: str, leaf: Leaf) -> list[tuple[int, int, str]]:
+    """The leaf's bullets, each read WHOLE: (first line, last line, the text
+    with its continuation lines joined by single spaces)."""
+    lines = text.split("\n")
+    fence = fenced(lines)
+    out: list[tuple[int, int, str]] = []
+    number = leaf.start + 1
+    while number <= leaf.end:
+        line = lines[number - 1]
+        m = BULLET.match(line)
+        if not m or fence[number - 1]:
+            number += 1
+            continue
+        indent = len(m.group("indent"))
+        parts, last = [line.strip()], number
+        follow = number + 1
+        while follow <= leaf.end:
+            nxt = lines[follow - 1]
+            if not nxt.strip() or fence[follow - 1] or BULLET.match(nxt):
+                break
+            if len(nxt) - len(nxt.lstrip(" ")) <= indent:
+                break
+            parts.append(nxt.strip())
+            last = follow
+            follow += 1
+        out.append((number, last, " ".join(parts)))
+        number = last + 1
+    return out
+
+
+def self_test() -> int:
+    listed = "\n".join([
+        "# P: a tree",
+        "## Task Tree",
+        "",
+        "- ID: `P`",
+        "  Status: `active`",
+        "",
+        "  - ID: `P.1`",
+        "    Status: `done` — closed",
+        "    Goal: a goal that wraps",
+        "      onto a second line.",
+        "    - [x] **LOCKSTEP** — the book and",
+        "      `CHANGELOG.md`.",
+        "    - [x] **FIX** — one line.",
+        "",
+        "  - ID: `P.1.1`",
+        "    Status: `pending`",
+        "    Status: `done`",
+        "    ```",
+        "    - ID: `P.9` inside a fence is not a leaf",
+        "    ```",
+        "",
+        "- ID: `P.2`",
+        "  Status: `pending`",
+        "",
+        "## Current Frontier",
+        "",
+        "| 1 | `P.1.1` | `pending` | next |",
+    ])
+    found = leaves(listed)
+    assert [(l.id, l.form) for l in found] == [
+        ("P", "list"), ("P.1", "list"), ("P.1.1", "list"), ("P.2", "list")], found
+    by = {l.id: l for l in found}
+    assert (by["P"].start, by["P"].end) == (4, 5), by["P"]
+    assert (by["P.1"].start, by["P.1"].end) == (7, 13), by["P.1"]
+    assert (by["P.2"].start, by["P.2"].end) == (22, 23), "a heading ends the last leaf"
+    assert by["P.1"].status == "done" and by["P.1.1"].statuses == [(16, "pending"), (17, "done")]
+    assert all(l.id != "P.9" for l in found), "a fenced `- ID:` is not a leaf"
+    assert leaf_at(listed, 12).id == "P.1" and leaf_at(listed, 26) is None
+    got = bullets(listed, by["P.1"])
+    assert got == [(11, 12, "- [x] **LOCKSTEP** — the book and `CHANGELOG.md`."),
+                   (13, 13, "- [x] **FIX** — one line.")], got
+
+    heading = "\n".join([
+        "# S: a tree",
+        "",
+        "### S.1 — a leaf",
+        "",
+        "- Status: `done` — closed.",
+        "- [x] **LOCKSTEP** — the book and",
+        "  `MEMORY.md`.",
+        "",
+        "#### S.1.1 — a child",
+        "",
+        "- Opened: `pending` by someone.",
+        "",
+        "## Current Frontier",
+        "",
+        "### Notes, not a leaf",
+        "- Status: `done` is prose here.",
+    ])
+    found = leaves(heading)
+    assert [(l.id, l.form, l.start, l.end) for l in found] == [
+        ("S.1", "heading", 3, 7), ("S.1.1", "heading", 9, 11)], found
+    assert found[1].status == "pending" and found[1].statuses == [], "`Opened:` stands in"
+    assert bullets(heading, found[0])[1] == (6, 7, "- [x] **LOCKSTEP** — the book and `MEMORY.md`.")
+    assert leaf_at(heading, 16) is None, "a heading that is not a leaf ends the last one"
+    assert leaves("### WP0 — a work package\n\n- Status: `done`\n") == [], "a dotless heading"
+    print("leaf_reader: self-test OK (both forms: a section ends at the next leaf or any heading, "
+          "a fenced `- ID:` is not a leaf, `Opened:` stands in for a missing `Status:`, two status "
+          "lines are both reported, and a wrapped bullet is read whole)")
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    if "--self-test" in argv:
+        return self_test()
+    mode, path, *rest = argv
+    with open(path, encoding="utf-8") as stream:
+        text = stream.read()
+    if mode == "--sections":
+        for leaf in leaves(text):
+            print(f"{leaf.id}\t{leaf.form}\t{leaf.start}\t{leaf.end}")
+    elif mode == "--statuses":
+        for leaf in leaves(text):
+            for line, value in leaf.statuses:
+                print(f"{leaf.id}\t{line}\t{value}")
+    elif mode == "--leaf-at":
+        leaf = leaf_at(text, int(rest[0]))
+        print(leaf.id if leaf else "")
+    elif mode == "--bullets":
+        match = [leaf for leaf in leaves(text) if leaf.id == rest[0]]
+        for leaf in match[:1]:
+            for start, end, joined in bullets(text, leaf):
+                print(f"{start}\t{end}\t{joined}")
+    else:
+        print(__doc__, file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

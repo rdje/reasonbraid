@@ -897,4 +897,43 @@ mod tests {
             "{statement}"
         );
     }
+
+    /// And what it may write in order to import (`PHASE-8.5.4.4.5.2`): every
+    /// carried table and nothing else, the three tables rung 5 reads beyond
+    /// them, and the one sequence a carried row draws a value from. A table
+    /// carried later without its `INSERT` would fail every import on a
+    /// deployment provisioned from the page.
+    #[test]
+    fn the_documented_import_grant_is_the_carried_tables() {
+        let book = include_str!("../../../docs/book/src/site-authority.md");
+        let permissions = book
+            .split_once("### Deployment permissions")
+            .and_then(|(_, rest)| rest.split_once("```sql\n"))
+            .and_then(|(_, rest)| rest.split_once("```"))
+            .map(|(block, _)| block)
+            .expect("the book's operator SQL block");
+        let statements: Vec<&str> = permissions.split(';').collect();
+        let inserts: Vec<&&str> = statements
+            .iter()
+            .filter(|statement| statement.contains("GRANT INSERT ON"))
+            .collect();
+        assert_eq!(inserts.len(), 1, "one import grant: {inserts:?}");
+        let mut granted: Vec<&str> = inserts[0]
+            .split(|c: char| c == ',' || c.is_whitespace())
+            .filter_map(|token| token.strip_prefix("public."))
+            .collect();
+        granted.sort_unstable();
+        let mut expected: Vec<&str> = CARRIED.iter().map(|(table, _)| *table).collect();
+        expected.sort_unstable();
+        assert_eq!(granted, expected);
+        for wanted in [
+            "GRANT SELECT ON public.resolver_capabilities, public.routing_rules,\n    public.workflow_profiles TO reasonbraid_site_operator",
+            "GRANT USAGE ON SEQUENCE public.quota_events_event_id_seq TO reasonbraid_site_operator",
+        ] {
+            assert!(
+                statements.iter().any(|statement| statement.trim_end().ends_with(wanted)),
+                "{wanted}"
+            );
+        }
+    }
 }

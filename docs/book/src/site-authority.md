@@ -322,6 +322,33 @@ GRANT SELECT ON
 GRANT SELECT, INSERT ON public.tenant_exporters TO reasonbraid_site_operator;
 GRANT UPDATE (status, decided_by, decided_at, reason) ON public.tenant_exporters
     TO reasonbraid_site_operator;
+-- tenant import: what rung 5 reads beyond the carried tables, every carried
+-- table written, and the one sequence a carried row draws a value from
+GRANT SELECT ON public.resolver_capabilities, public.routing_rules,
+    public.workflow_profiles TO reasonbraid_site_operator;
+GRANT INSERT ON
+    public.administrative_effects, public.agent_profiles, public.agent_roles,
+    public.aggregate_state, public.authority_grants,
+    public.authorization_records, public.budget_ceilings,
+    public.budget_reservations, public.card_imports, public.claim_assessments,
+    public.cross_domain_receipts, public.derivations,
+    public.enrollment_boundaries, public.enrollments, public.event_log,
+    public.evidence_citations, public.evidence_snapshots,
+    public.federation_agreements, public.governance_charters,
+    public.human_principals, public.incarnations, public.policy_approvals,
+    public.policy_corrections, public.policy_decisions, public.policy_drift,
+    public.policy_outcomes, public.policy_projections,
+    public.policy_proposals, public.policy_publications,
+    public.policy_reviews, public.policy_versions, public.profile_versions,
+    public.quota_events, public.recruitment_calls, public.recruitment_offers,
+    public.recruitment_panels, public.recruitment_responses,
+    public.reference_registrations, public.resolution_refusals,
+    public.resource_references, public.routing_recommendations,
+    public.routing_resolutions, public.runs, public.snapshot_objects,
+    public.spend_breakers, public.storm_refusals, public.tenants,
+    public.usage_quotas
+    TO reasonbraid_site_operator;
+GRANT USAGE ON SEQUENCE public.quota_events_event_id_seq TO reasonbraid_site_operator;
 ```
 
 Use the actual login identifier in place of `operator`. The last grant is what
@@ -481,13 +508,41 @@ Revoking keeps the key's record, and trusting it again restores it
 (`exporter_not_found`, audited), and a key not written as `ed25519:` and 64
 lowercase hex digits is refused as `invalid_input` before any act. `exporter
 list` pages by key, descending, with the same `--limit` and `--before` as the
-other lists. Importing a bundle is not built yet; this list is what it will
-consult first.
+other lists. The import consults this list at its third rung.
+
+### Import a tenant
+
+```bash
+python3 -B scripts/project_env.py target/debug/rb-site tenant import \
+  --bundle target/exports/tenant.bundle --reason 'the tenant arrives from the departing site'
+```
+
+An import is an operator act audited as `tenant_import` with the bundle's tenant
+and digest. It climbs the ladder in order and stops at the first rung that
+refuses, each refusal audited under its code with what differed, and returned
+with exit status 2:
+
+| Rung | Refused as | When |
+| --- | --- | --- |
+| — | `bundle_unreadable`, `bundle_malformed` | the file cannot be read, or is not a bundle |
+| 1 | `bundle_digest` | the content does not hash to its digest; the message names the changed tables |
+| 2 | `bundle_signature`, `bundle_manifest` | the signature does not verify, or a signed manifest disagrees with its rows |
+| 3 | `exporter_untrusted` | the sealing key is not `trusted` here (above) |
+| 4 | `schema_version`, `bundle_format`, `bundle_tables`, `bundle_rows`, `bundle_columns` | the bundle is not this site's own shape, at exactly this site's schema version |
+| 5 | `missing_dependencies`, `missing_references`, `object_digest` | the rows need resolvers, rules, workflow profiles, tenants or rows neither the bundle nor this site holds, or an object's bytes are not its digest |
+| 6 | `tenant_present` | the tenant is already here: an import creates a tenant, it never merges two |
+| write | `import_constraint`, `import_value`, `read_back`, `foreign_key_cycle` | a row breaks a constraint here, a value does not fit its column, a row does not read back exactly as exported, or this site's keys cannot be ordered |
+
+The write runs under the tenant's claim, as the product's own writes do, so
+`event_log` and `aggregate_state`'s row-level security admits it, and each
+statement is bounded by `statement_timeout = '60s'`. Nothing of a refused import
+stays; the refusal's audit does. A success's receipt counts the rows written per
+table. The grants it needs are the last three statements of the block above.
 
 Run the real binary controls alongside the existing service suite:
 
 ```bash
-RB_DEMO=0 bash scripts/run_pg_tests.sh site_operator_cli site_authority tenant_export
+RB_DEMO=0 bash scripts/run_pg_tests.sh site_operator_cli site_authority tenant_export tenant_import
 ```
 
 ## What site authority does NOT cover yet

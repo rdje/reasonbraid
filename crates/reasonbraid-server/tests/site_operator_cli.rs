@@ -800,6 +800,71 @@ async fn the_documented_operator_exports_a_tenant_with_its_events() {
         "the tenant's thread state travels"
     );
 
+    // `PHASE-8.5.4.4.5.2` — the same documented operator trusts the key it
+    // exported with and, the tenant removed, imports it back by the command.
+    // `event_log` and `aggregate_state` FORCE row-level security, so their
+    // rows are written only because the import holds the tenant's claim.
+    let key = receipt["result"]["exporter_key"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let trusted = cli(
+        Some(login_url.as_str()),
+        &[
+            "exporter",
+            "trust",
+            &key,
+            "--reason",
+            "this site exported it",
+        ],
+        false,
+    )
+    .await;
+    assert_eq!(json(&trusted, 0)["result"]["status"], "trusted");
+    for table in ["event_log", "aggregate_state", "tenants"] {
+        sqlx::query(&format!("DELETE FROM {table} WHERE tenant_id = $1"))
+            .bind(&tenant)
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+    let import = [
+        "tenant",
+        "import",
+        "--bundle",
+        out.to_str().unwrap(),
+        "--reason",
+        "the documented operator imports the tenant back",
+    ];
+    let imported = json(&cli(Some(login_url.as_str()), &import, false).await, 0);
+    assert_eq!(imported["result"]["tenant_id"], serde_json::json!(tenant));
+    assert_eq!(imported["result"]["digest"], bundle["digest"]);
+    let carried: usize = bundle["rows"]
+        .as_object()
+        .unwrap()
+        .values()
+        .map(|rows| rows.as_array().unwrap().len())
+        .sum();
+    assert_eq!(imported["result"]["rows"], serde_json::json!(carried));
+    let back = reasonbraid_server::tenant_export::collect(&pool, &tenant)
+        .await
+        .expect("the export collects");
+    assert_eq!(
+        serde_json::to_value(&back).unwrap(),
+        bundle["rows"],
+        "the tenant reads back row for row"
+    );
+    assert_eq!(
+        json(&cli(Some(login_url.as_str()), &import, false).await, 2)["error"]["code"],
+        serde_json::json!("tenant_present"),
+        "a second import is refused, never merged"
+    );
+    sqlx::query("DELETE FROM tenant_exporters WHERE exporter_key = $1")
+        .bind(&key)
+        .execute(&pool)
+        .await
+        .unwrap();
+
     sqlx::raw_sql(&format!("DROP OWNED BY {login}; DROP ROLE {login}"))
         .execute(&pool)
         .await

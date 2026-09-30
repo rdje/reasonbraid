@@ -82,6 +82,8 @@ enum TenantCommand {
     Export(ExportTenant),
     /// Check a bundle's digest and signature, with no database.
     Verify(VerifyBundle),
+    /// Import one tenant from a bundle a trusted site sealed (`PHASE-8.5.4.4.5`).
+    Import(ImportTenant),
 }
 
 #[derive(Args)]
@@ -104,6 +106,15 @@ struct ExportTenant {
 struct VerifyBundle {
     /// The bundle file.
     bundle: PathBuf,
+}
+
+#[derive(Args)]
+struct ImportTenant {
+    /// The bundle file.
+    #[arg(long)]
+    bundle: PathBuf,
+    #[arg(long, value_parser = reason)]
+    reason: Reason,
 }
 
 #[derive(Subcommand)]
@@ -540,6 +551,30 @@ fn main() -> ExitCode {
                 },
                 Ok(Err(failure)) => site_failure(failure),
                 Err(_) => error("operation_timeout", "the export timed out; inspect audit history", 1),
+            };
+        }
+        if let Command::Tenant {
+            command: TenantCommand::Import(args),
+        } = &cli.command
+        {
+            let Ok(bytes) = std::fs::read(&args.bundle) else {
+                pool.close().await;
+                return error("bundle_unreadable", "the bundle file could not be read", 2);
+            };
+            // An import writes every carried table: minutes, like the export.
+            let result = tokio::time::timeout(
+                Duration::from_secs(600),
+                site::import_tenant(&pool, &bytes, &args.reason),
+            )
+            .await;
+            pool.close().await;
+            return match result {
+                Ok(Ok(receipt)) => match serde_json::to_value(receipt) {
+                    Ok(value) => output(&value, 0),
+                    Err(_) => error("output_failed", "the tenant is imported; inspect the audit for its receipt", 1),
+                },
+                Ok(Err(failure)) => site_failure(failure),
+                Err(_) => error("operation_timeout", "the import timed out; inspect audit history", 1),
             };
         }
         let result =

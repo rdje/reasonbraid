@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — `rb-site tenant import` + the import grants (`PHASE-8.5.4.4.5.2`)
+
+`REASONBRAID-REPAIR-0618`.
+
+- INSERT list generated from the export's SELECT list; unit test holds it = CARRIED. One sequence (`quota_events_event_id_seq`). The documented-operator export test now round-trips through the command.
+
 ## 2026-09-30 — `site::import_tenant` (`PHASE-8.5.4.4.5.1`)
 
 `REASONBRAID-REPAIR-0617`.

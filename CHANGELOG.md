@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-09-30 — Operators can move a tenant into this site with one command (`PHASE-8.5.4.4.5.2`)
+
+`REASONBRAID-REPAIR-0618`.
+
+- ✅ **Now:** `rb-site tenant import` takes in a tenant from an exported file. The book lists every reason it can refuse, step by step, and the database permissions an ordinary operator login needs. It was tested end to end under that ordinary login, not as an administrator: a tenant with a conversation was exported, removed and imported back, and read back unchanged.
+
 ## 2026-09-30 — An operator can import a tenant from its file, and every refusal is recorded (`PHASE-8.5.4.4.5.1`)
 
 `REASONBRAID-REPAIR-0617`.

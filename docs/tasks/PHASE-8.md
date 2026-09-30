@@ -2051,7 +2051,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: declined (the lesson, that a control run as the superuser proves nothing about a table that forces row-level security, is `docs/decisions/2026-09-08_rls-tenant-claim.md`'s own probe-role rule; this leaf applies it to a reader that bypassed the claim route)
 
   - ID: `PHASE-8.5.4.4`
-    Status: `proposed`
+    Status: `done` — its children `.5.4.4.1`–`.5.4.4.7`, the last `.5.4.4.5` (REPAIR-0617–0618): the ladder's six rungs, each refusal typed and shown failing, and the write in foreign-key order, as an audited operator act and its command
     Goal: the import ladder, each rung's typed refusal shown failing
       first, and the one-transaction write in foreign-key order.
     Children: `.5.4.4.1`–`.5.4.4.5`, from the catalog census
@@ -2613,7 +2613,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: declined (no lesson beyond the leaf)
 
   - ID: `PHASE-8.5.4.4.5`
-    Status: `pending`
+    Status: `done` — its children `.5.4.4.5.1` (REPAIR-0617, the act) and `.5.4.4.5.2` (REPAIR-0618, the command and the grants)
     Goal: the operator act and its command: `site::import_tenant`,
       rungs 1–3 and 6 (a present tenant refused) around the library,
       audited as `tenant_import` with the digest; `rb-site tenant import`;
@@ -2673,7 +2673,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: declined (no lesson beyond the leaf)
 
   - ID: `PHASE-8.5.4.4.5.2`
-    Status: `pending`
+    Status: `done` — `REASONBRAID-REPAIR-0618`
     Goal: `rb-site tenant import --bundle <file> --reason <text>` printing
       the receipt or the refusal code (exit 2); the book's import section
       and the operator grants the act needs, in the SQL block the tests
@@ -2684,9 +2684,41 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       `event_log` and `aggregate_state`'s row-level security checks the
       write under the tenant's claim) exported, removed and imported back
       by the command, reading back row for row.
+    - [x] **REPRODUCED** — `site::import_tenant` (`.5.4.4.5.1`) had no command,
+      and the book's operator grants covered the export only: a deployment
+      provisioned from the page could not have written one carried row, and
+      the book said the import was *"not built yet"*.
+    - [x] **THE REPAIR** — `rb-site tenant import --bundle <file> --reason
+      <text>`, reading the file (`bundle_unreadable`) and running the act
+      under the export's 600 s ceiling, printing the receipt or the refusal
+      code (exit 2). The book's SQL block gains the import's three grants:
+      `SELECT` on `resolver_capabilities`, `routing_rules`,
+      `workflow_profiles`; `INSERT` on every carried table (generated from
+      the export's `SELECT` list, which a unit test already holds equal to
+      `CARRIED`); `USAGE` on `quota_events_event_id_seq`, the one sequence a
+      carried row draws from (`quota_events.event_id`, the census's only
+      one). `the_documented_import_grant_is_the_carried_tables` holds the
+      `INSERT` list equal to `CARRIED` and requires the other two. *Import a
+      tenant* documents the command, every refusal code by rung, the claim,
+      the timeout and the grants; *Trust an exporter* no longer says the
+      import is not built.
+    - [x] **ADDRESSED** — `the_documented_operator_exports_a_tenant_with_its_events`
+      (`tests/site_operator_cli.rs`), as the ordinary role the book's block
+      provisions (`rolsuper` false): the tenant with its thread and event is
+      exported, its key trusted by `rb-site exporter trust`, the tenant
+      removed, and `rb-site tenant import` imports it (exit 0; the receipt's
+      tenant, digest and row count those of the bundle); it reads back row
+      for row, `event_log` and `aggregate_state` included under their FORCE
+      row-level security; a second import is `tenant_present` (exit 2).
+    - [x] **FALSIFIED** — `cargo mutants --in-place --in-diff` over this leaf's diff, live, `--cargo-arg=--lib --cargo-arg=--test=site_operator_cli`, in the worktree → *"1 mutant tested in 24s: 1 caught"* (`main` → `Default`, which makes every command exit 0 silently), sources restored (`target/p8_5_4_4_5_2/evidence/`). The handler holds no operator or comparison for the tool to mutate; its behaviour is held by the round trip's exit codes and receipt, and the grants by the unit test, which fails if the `INSERT` list loses or gains a table.
+    - [x] **NO REGRESSION** — in the main tree (`target/p8_5_4_4_5_2/`): `cargo fmt --all -- --check` → `fmt exit=0`; strict `cargo clippy -p reasonbraid-server --all-targets --locked -- -D warnings` → `clippy exit=0`; `cargo test -p reasonbraid-server --lib tenant_` → *"15 passed"* (with `the_documented_import_grant_is_the_carried_tables`); `RB_DEMO=0 bash scripts/run_pg_tests.sh tenant_import site_operator_cli tenant_export` → *"5 passed"*, *"6 passed"* (every operator test now provisions the role with the import grants too), *"3 passed"*, `green exit=0`.
+    - [x] **LOCKSTEP** — `docs/book/src/site-authority.md` (the command, the
+      codes, the grants), `CHANGELOG.md`, `DEV_NOTES.md`, `LIVE_STATUS.md`,
+      `MEMORY.md`.
+    - promotion: declined (no lesson beyond the leaf)
 
   - ID: `PHASE-8.5.4.5`
-    Status: `proposed`
+    Status: `pending`
     Goal: the exit-path runbook and the round trip: a tenant exported,
       removed and imported again reads back row for row, its digests
       unchanged.
@@ -2700,7 +2732,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.5.4.4.5.2` | `pending` | ⭐ NEXT HERE: `rb-site tenant import`, the book's import section and the operator grants the act needs, measured as the documented non-superuser operator on a tenant with a thread. Then `.5.4.5` (the runbook and the round trip). Done: the import's operator act (`.5.4.4.5.1`, REPAIR-0617), the export's ambiguous-null refusal (`.5.4.4.6`, REPAIR-0616), the import's mutants killed (`.5.4.4.4.4`, REPAIR-0615), the import library (`.5.4.4.4`). |
+| 1 | `PHASE-8.5.4.5` | `pending` | ⭐ NEXT HERE: the exit-path runbook and the round trip — a tenant exported, removed and imported again reads back row for row, its digests unchanged, written down as the operator's steps. Done: the import ladder (`.5.4.4`, REPAIR-0598–0618), as an audited act (`.5.4.4.5.1`) and a command with its grants (`.5.4.4.5.2`); the export (`.5.4.3`). |
 
 ## Changelog
 

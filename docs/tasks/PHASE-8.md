@@ -1493,7 +1493,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       rather than written as a duplicate)
 
   - ID: `PHASE-8.5.3`
-    Status: `done` — `REASONBRAID-DOC-0213`
+    Status: `done` — `REASONBRAID-DOC-0213` ⏸️ `.5.3.3` stays open, deferred with its trigger: this leaf closed ahead of it (named here by `SIGNOFF-REPAIR.11.73.2`, 2026-09-30).
     Goal: the store-and-forward — the
       intermittent-site delivery over the shipped
       substrate (the outbox + the inbox): the

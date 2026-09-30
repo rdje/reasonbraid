@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-09-30 — Finished tasks that left a deferred piece open now say so (`SIGNOFF-REPAIR.11.73.2`)
+
+`REASONBRAID-REPAIR-0623`.
+
+- ✅ **Now:** thirteen tasks marked finished had deliberately left one part for later, each with a named condition for picking it up again, but did not mention it. Each now names the part it left open.
+
 ## 2026-09-30 — The task checks can now read ten finished tasks they could not read before (`SIGNOFF-REPAIR.11.73.1`)
 
 `REASONBRAID-REPAIR-0622`.

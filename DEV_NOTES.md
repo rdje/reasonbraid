@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — parents name their deferred child (`SIGNOFF-REPAIR.11.73.2`)
+
+`REASONBRAID-REPAIR-0623`.
+
+- 13 parents (14 pairs), one appended clause each; measure → 0 unnamed.
+
 ## 2026-09-30 — leaf_reader reads "opened and closed" (`SIGNOFF-REPAIR.11.73.1`)
 
 `REASONBRAID-REPAIR-0622`.

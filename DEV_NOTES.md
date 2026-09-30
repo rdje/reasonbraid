@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — GAP-CLAIM-CENSUS: the leaf is the unit (`SIGNOFF-REPAIR.11.70.7`)
+
+`REASONBRAID-REPAIR-0607`.
+
+- `leaf_reader --units` map → `CLASSIFY_AWK` unit; one `run_classify` for six callers. Backlog/calibration identical old vs new. Census: 0 of 8 blind.
+
 ## 2026-09-30 — LOCKSTEP-CLAIM reads a box whole (`SIGNOFF-REPAIR.11.70.6`)
 
 `REASONBRAID-REPAIR-0606`.

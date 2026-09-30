@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-09-30 — Every task-list check now reads the engine's lists (`SIGNOFF-REPAIR.11.70.7`)
+
+`REASONBRAID-REPAIR-0607`.
+
+- ✅ **Now:** the last check that could not read the engine's task lists, the one requiring a claim like "nothing checks this" to show how it was counted, reads them, and a count written in one task no longer vouches for a claim in another. The measuring tool now finds no check blind to either style of list. Past records needed no change.
+
 ## 2026-09-30 — The check that a "documents updated" claim is true now reads the whole claim (`SIGNOFF-REPAIR.11.70.6`)
 
 `REASONBRAID-REPAIR-0606`.

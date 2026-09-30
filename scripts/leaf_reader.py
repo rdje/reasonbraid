@@ -30,6 +30,7 @@ that is how `REASONBRAID-REPAIR-0600`'s false LOCKSTEP box passed.
 
     python3 -B scripts/leaf_reader.py --sections FILE        # <id> <form> <start> <end>, attached sections too
     python3 -B scripts/leaf_reader.py --attached FILE        # <id> attached <start> <end>
+    python3 -B scripts/leaf_reader.py --units FILE           # <line> <id> for every line inside a leaf or attached section
     python3 -B scripts/leaf_reader.py --statuses FILE...     # <path> <id> <form> <line> <value>
     python3 -B scripts/leaf_reader.py --leaf-at FILE LINE    # the leaf a line falls in
     python3 -B scripts/leaf_reader.py --bullets-at FILE LINES # <id> <start> <end> <bullet, joined>, once per bullet
@@ -333,6 +334,10 @@ def main(argv: list[str]) -> int:
     if mode == "--sections":
         for leaf in leaves(text) + attached(text):
             print(f"{leaf.id}\t{leaf.form}\t{leaf.start}\t{leaf.end}")
+    elif mode == "--units":
+        for leaf in leaves(text) + attached(text):
+            for number in range(leaf.start, leaf.end + 1):
+                print(f"{number}\t{leaf.id}")
     elif mode == "--attached":
         for part in attached(text):
             print(f"{part.id}\t{part.form}\t{part.start}\t{part.end}")

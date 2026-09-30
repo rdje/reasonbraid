@@ -154,6 +154,7 @@ CENSUS_RE="${CENSUS_BASE_RE}|${CENSUS_INSTRUMENT_RE}"
 # ⚠️ A claim can now be discharged only by a command a reader can see is ABOUT it. The honest
 #   limit is unchanged and still the archetype: it verifies a census was RECORDED, not RUN.
 CLASSIFY_AWK='
+  BEGIN { if (unitsfile != "") while ((getline u < unitsfile) > 0) { split(u, f, "\t"); unit[f[1] + 0] = f[2] } }
   FNR==NR { added[$1+0]=1; next }
   { line[FNR]=$0; low[FNR]=tolower($0) }
   END{
@@ -161,7 +162,7 @@ CLASSIFY_AWK='
       s=line[i]; sub(/^[ \t]{0,3}/,"",s)
       if(s ~ /^(```|~~~)/) fence = !fence
       else if(!fence && s ~ /^#{1,6} /) cur=i
-      sec[i]=cur
+      sec[i] = (i in unit) ? ("L:" unit[i]) : cur
     }
     if(fence){ printf "UNBALANCED\t0\tfenced blocks do not close — section boundaries are unknowable\n"; exit }
     # bullet ownership: a bullet, heading or table row owns its continuation
@@ -186,6 +187,24 @@ CLASSIFY_AWK='
       if(!ok) printf "BLOCKED\t%d\t%s\n", i, substr(line[i],1,160)
     }
   }'
+
+# ⛔ THE ONE WAY THE CLASSIFIER RUNS (SIGNOFF-REPAIR.11.70.7). The unit of discharge is the
+# claim's own LEAF where the line lies in one — its section, or a section attached to it (a
+# heading naming it) — read through scripts/leaf_reader.py, and the heading section otherwise. A
+# LIST-form tree (docs/tasks/TEMPLATE.md's form, every PHASE tree's) is ONE heading section
+# holding every leaf, so under the heading rule alone a census in any leaf discharged a claim in
+# every other (scripts/census_leaf_forms.py). Every caller goes through here: the gate, --all,
+# the calibration and the self-test.
+run_classify() {  # $1: added line numbers, $2: the file, $3: the census pattern (default CENSUS_RE)
+  local units rc
+  mkdir -p "$ROOT/target/doctrine_scratch"
+  units="$(mktemp "$ROOT/target/doctrine_scratch/gap-claims-units.XXXXXX")"
+  python3 -B "$ROOT/scripts/leaf_reader.py" --units "$2" > "$units"
+  awk -v CLAIM_RE="$CLAIM_RE" -v CENSUS_RE="${3:-$CENSUS_RE}" -v unitsfile="$units" "$CLASSIFY_AWK" "$1" "$2"
+  rc=$?
+  rm -f "$units"
+  return "$rc"
+}
 
 added_line_numbers() {
   awk '
@@ -235,7 +254,7 @@ mode="${1:-}"
 
 if [ "$mode" = "--self-test" ]; then
   mkdir -p "$WORK/selftest"; work="$WORK/selftest"; arms=0; passed=0
-  classify() { awk -v CLAIM_RE="$CLAIM_RE" -v CENSUS_RE="$CENSUS_RE" "$CLASSIFY_AWK" "$1" "$2"; }
+  classify() { run_classify "$1" "$2"; }
   arm() { arms=$((arms + 1)); if [ "$1" = ok ]; then passed=$((passed + 1)); ok "arm $arms $2"; else note "arm $arms FAILED — $2"; fi; }
   # 1 GREEN control: a claim WITH a census in its own section is not reported
   printf '### `.9` — a leaf that measures its own claim\n- **THE GAP** — nothing reads the `@sample` annotation.\n- **CENSUS** — `git grep -c '"'"'@sample'"'"' -- src scripts` returns 0 over 2 paths.\n' > "$work/green.md"; printf '2\n3\n' > "$work/green.nums"
@@ -318,6 +337,16 @@ if [ "$mode" = "--self-test" ]; then
   #   discharges. Only BOXES are excluded, not distance.
   printf '### `.9` — the census in a sibling prose bullet\n- **CENSUS** — `git grep -c @sample -- src scripts` returns 0 over 2 paths.\n- ⚠️ nothing checks the `@sample` annotation.\n' > "$work/prose.md"; printf '3\n' > "$work/prose.nums"
   [ -z "$(classify "$work/prose.nums" "$work/prose.md")" ] && arm ok "NEGATIVE — a census in a sibling PROSE bullet still discharges" || arm bad "only boxes are excluded, not distance"
+  # ⛔ THE LIST FORM, docs/tasks/TEMPLATE.md's (SIGNOFF-REPAIR.11.70.7): a list-form tree is ONE
+  #    heading section holding every leaf, so a census in ANY leaf discharged a claim in every other.
+  #    The unit is the claim's own leaf; a census in its own leaf still discharges.
+  printf '%s\n' '## Task Tree' '' '- ID: `LIST.1`' '  Status: `done`' '  - The finding: nothing checks the probe marker.' '' \
+    '- ID: `LIST.2`' '  Status: `done`' '  - census: `git grep -c probe -- src` returns 0.' > "$work/listother.md"
+  printf '5\n' > "$work/listother.nums"
+  classify "$work/listother.nums" "$work/listother.md" | grep -q '^BLOCKED' && arm ok "LIST FORM — a census in ANOTHER leaf does not discharge" || arm bad "a census in another list-form leaf must not discharge the claim"
+  printf '%s\n' '## Task Tree' '' '- ID: `LIST.1`' '  Status: `done`' '  - The finding: nothing checks the probe marker.' '  - census: `git grep -c probe -- src` returns 0.' > "$work/listown.md"
+  printf '5\n' > "$work/listown.nums"
+  [ -z "$(classify "$work/listown.nums" "$work/listown.md")" ] && arm ok "LIST FORM — a census in the claim's OWN leaf discharges" || arm bad "a census in the claim's own list-form leaf must discharge it"
   # ⭐ NEGATIVE 3, and without it the repair breaks every closed leaf: a claim
   #   made INSIDE a box is discharged by a sibling box, because an acceptance
   #   record is one unit. Measured: dropping this clause flags 10 of 103
@@ -341,7 +370,7 @@ if [ "$mode" = "--self-test" ]; then
   #   pattern this gate shipped with for its first two hundred commits — is BLOCKED. That makes the
   #   founding refusal a control that runs on every commit instead of a sentence about a past run,
   #   and it is the same comparison `--calibrate` prices, so the two cannot disagree.
-  awk -v CLAIM_RE="$CLAIM_RE" -v CENSUS_RE="$CENSUS_BASE_RE" "$CLASSIFY_AWK" "$work/censusinst.nums" "$work/censusinst.md" | grep -q '^BLOCKED' \
+  run_classify "$work/censusinst.nums" "$work/censusinst.md" "$CENSUS_BASE_RE" | grep -q '^BLOCKED' \
     && arm ok "RED — the founding sentence is blocked by the pattern that shipped" || arm bad "the pre-widening pattern must still block the founding sentence"
 
   # ---- `SIGNOFF-REPAIR.11.18.1`: one filter, and it reaches nested artifacts ----
@@ -399,8 +428,8 @@ if [ "$mode" = "--calibrate" ]; then
   mkdir -p "$WORK"
   classify_two() { # <nums> <md> -> "<blocked_full>\t<blocked_base>"
     local full base
-    full="$(awk -v CLAIM_RE="$CLAIM_RE" -v CENSUS_RE="$CENSUS_RE"      "$CLASSIFY_AWK" "$1" "$2")"
-    base="$(awk -v CLAIM_RE="$CLAIM_RE" -v CENSUS_RE="$CENSUS_BASE_RE" "$CLASSIFY_AWK" "$1" "$2")"
+    full="$(run_classify "$1" "$2")"
+    base="$(run_classify "$1" "$2" "$CENSUS_BASE_RE")"
     case "$full" in UNBALANCED*) printf 'skip\tskip\n'; return ;; esac
     printf '%s\t%s\n' "$(printf '%s' "$full" | grep -c '^BLOCKED' || true)" \
                       "$(printf '%s' "$base" | grep -c '^BLOCKED' || true)"
@@ -442,7 +471,7 @@ if [ "$mode" = "--all" ]; then
   for f in $(git ls-files -- 'docs/tasks/*.md' | governed_filter); do
     [ -r "$f" ] || continue
     seq 1 "$(wc -l < "$f")" > "$WORK/all.nums"
-    rows="$(awk -v CLAIM_RE="$CLAIM_RE" -v CENSUS_RE="$CENSUS_RE" "$CLASSIFY_AWK" "$WORK/all.nums" "$f")"
+    rows="$(run_classify "$WORK/all.nums" "$f")"
     case "$rows" in UNBALANCED*) note "$f has an unbalanced fenced block — not classified"; continue ;; esac
     n_claims="$(awk -v CLAIM_RE="$CLAIM_RE" '{ if (tolower($0) ~ CLAIM_RE) c++ } END { print c+0 }' "$f")"
     n_unbacked="$(printf '%s' "$rows" | grep -c '^BLOCKED' || true)"
@@ -463,7 +492,7 @@ for file in $staged; do
   git diff --cached -U0 -- "$file" 2>/dev/null | added_line_numbers | sort -un > "$WORK/staged.nums"
   [ -s "$WORK/staged.nums" ] || continue
   checked=$((checked + 1))
-  rows="$(awk -v CLAIM_RE="$CLAIM_RE" -v CENSUS_RE="$CENSUS_RE" "$CLASSIFY_AWK" "$WORK/staged.nums" "$WORK/staged.md")"
+  rows="$(run_classify "$WORK/staged.nums" "$WORK/staged.md")"
   case "$rows" in
     UNBALANCED*)
       note "$file has an unbalanced fenced block — section boundaries are unknowable, so this check REFUSES rather than guessing."

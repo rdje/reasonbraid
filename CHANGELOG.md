@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-09-30 — Every task-list check now reads the engine's lists (`SIGNOFF-REPAIR.11.70.7`)
+
+`REASONBRAID-REPAIR-0607`.
+
+- ✅ **Now:** the last check that could not read the engine's task lists, the one requiring a claim like "nothing checks this" to show how it was counted, reads them, and a count written in one task no longer vouches for a claim in another. The measuring tool now finds no check blind to either style of list. Past records needed no change.
+
 ## 2026-09-30 — The check that a "documents updated" claim is true now reads the whole claim (`SIGNOFF-REPAIR.11.70.6`)
 
 `REASONBRAID-REPAIR-0606`.

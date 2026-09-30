@@ -664,6 +664,13 @@ async fn a_tenant_is_exported_to_a_sealed_bundle_that_verifies_offline() {
         serde_json::json!("bundle_digest"),
         "{refused}"
     );
+    // ...and names the table whose rows changed (`PHASE-8.5.4.4.7`).
+    assert!(
+        refused["error"]["message"]
+            .as_str()
+            .is_some_and(|message| message.contains("tenants")),
+        "{refused}"
+    );
 
     // An unknown tenant is refused and audited; no file is written.
     let missing = fixture.join("missing.bundle");

@@ -302,7 +302,7 @@ pub fn digest(value: &Value) -> String {
 /// the dependencies the importer must hold (the resolvers, routing rules and
 /// workflow profiles carried rows name, and the other tenants they key into) and
 /// each table's row count and digest, so a damaged table is named rather than
-/// only detected.
+/// only detected: [`verify`] names it (`PHASE-8.5.4.4.7`).
 pub fn body(
     tenant_id: &str,
     schema_version: i64,
@@ -379,18 +379,50 @@ pub enum VerifyError {
     /// A field the format requires is missing or has the wrong shape.
     Malformed(&'static str),
     /// Rung 1: the content does not hash to the digest the bundle declares.
-    Digest { declared: String, computed: String },
+    /// `damaged` names the tables whose rows no longer match the count and
+    /// digest the manifest records for them; empty when no table was changed,
+    /// which means the manifest itself was.
+    Digest {
+        declared: String,
+        computed: String,
+        damaged: Vec<String>,
+    },
     /// Rung 2: the signature does not verify under the manifest's key.
     Signature,
+    /// A validly SIGNED bundle whose manifest disagrees with its own rows: the
+    /// exporter sealed a record of the tables that is not theirs.
+    Manifest { tables: Vec<String> },
 }
 
 impl std::fmt::Display for VerifyError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Malformed(what) => write!(f, "the bundle is malformed: {what}"),
-            Self::Digest { declared, computed } => write!(
+            Self::Digest {
+                declared,
+                computed,
+                damaged,
+            } => {
+                write!(
+                    f,
+                    "the bundle's content hashes to {computed}, not the {declared} it declares; "
+                )?;
+                if damaged.is_empty() {
+                    f.write_str(
+                        "every table matches the manifest, so the manifest itself was changed",
+                    )
+                } else {
+                    write!(
+                        f,
+                        "the tables that no longer match the manifest: {}",
+                        damaged.join(", ")
+                    )
+                }
+            }
+            Self::Manifest { tables } => write!(
                 f,
-                "the bundle's content hashes to {computed}, not the {declared} it declares"
+                "the signed manifest's record of these tables disagrees with their rows: {}",
+                tables.join(", ")
             ),
             Self::Signature => f.write_str(
                 "the signature does not verify under the exporter key the manifest names",
@@ -434,6 +466,7 @@ pub fn verify(bundle: &Value) -> Result<&Value, VerifyError> {
         return Err(VerifyError::Digest {
             declared: declared.to_owned(),
             computed,
+            damaged: disagreeing(manifest, &bundle["rows"]),
         });
     }
     let key = manifest["exporter_key"]
@@ -449,7 +482,36 @@ pub fn verify(bundle: &Value) -> Result<&Value, VerifyError> {
     UnparsedPublicKey::new(&ED25519, key)
         .verify(declared.as_bytes(), &signature)
         .map_err(|_| VerifyError::Signature)?;
+    let tables = disagreeing(manifest, &bundle["rows"]);
+    if !tables.is_empty() {
+        return Err(VerifyError::Manifest { tables });
+    }
     Ok(manifest)
+}
+
+/// The tables whose rows disagree with what the manifest records for them —
+/// their count, or the digest of their canonical rows — and any table present
+/// on one side only (`PHASE-8.5.4.4.7`). This is what the manifest's per-table
+/// digests are FOR: a damaged bundle names its damage.
+fn disagreeing(manifest: &Value, rows: &Value) -> Vec<String> {
+    let recorded = manifest["tables"].as_object();
+    let carried = rows.as_object();
+    let names: BTreeSet<&String> = recorded
+        .into_iter()
+        .flat_map(|tables| tables.keys())
+        .chain(carried.into_iter().flat_map(|tables| tables.keys()))
+        .collect();
+    names
+        .into_iter()
+        .filter(|name| {
+            let entry = &manifest["tables"][name.as_str()];
+            let table = &rows[name.as_str()];
+            !(table.is_array()
+                && entry["rows"].as_u64() == table.as_array().map(|r| r.len() as u64)
+                && entry["digest"].as_str() == Some(digest(table).as_str()))
+        })
+        .cloned()
+        .collect()
 }
 
 #[cfg(test)]
@@ -517,6 +579,7 @@ mod tests {
         let named = VerifyError::Digest {
             declared: "sha256:aa".to_owned(),
             computed: "sha256:bb".to_owned(),
+            damaged: vec![],
         }
         .to_string();
         assert!(
@@ -552,6 +615,48 @@ mod tests {
                 .mode();
             assert_eq!(mode & 0o777, 0o600, "the key is owner-only");
         }
+    }
+
+    /// `PHASE-8.5.4.4.7`: a damaged bundle NAMES what was damaged. The manifest
+    /// records each table's row count and digest for exactly this; a changed row
+    /// names its table, a changed manifest names none (the manifest itself was
+    /// changed), and a validly SIGNED bundle whose manifest disagrees with its own
+    /// rows (an exporter's defect, not a forgery) is refused naming the table.
+    #[test]
+    fn a_damaged_bundle_names_what_was_damaged() {
+        let fixture = reasonbraid_core::fixture::Fixture::create("tenant-export-damage", "keys")
+            .expect("a fixture");
+        let exporter = identity(fixture.path(), "export.pk8");
+        let bundle = sealed(&exporter);
+
+        let mut row_changed = bundle.clone();
+        row_changed["rows"]["tenants"][0]["tenant_id"] = json!("ten_b");
+        match verify(&row_changed) {
+            Err(VerifyError::Digest { damaged, .. }) => assert_eq!(damaged, vec!["tenants"]),
+            other => panic!("expected a digest refusal naming the table, got {other:?}"),
+        }
+        let mut manifest_changed = bundle.clone();
+        manifest_changed["manifest"]["tenant_id"] = json!("ten_b");
+        match verify(&manifest_changed) {
+            Err(VerifyError::Digest { damaged, .. }) => {
+                assert!(damaged.is_empty(), "no table was damaged: {damaged:?}")
+            }
+            other => panic!("expected a digest refusal, got {other:?}"),
+        }
+        let mut inconsistent = json!({"format": bundle["format"], "manifest": bundle["manifest"], "rows": bundle["rows"]});
+        inconsistent["manifest"]["tables"]["tenants"]["rows"] = json!(7);
+        let resealed = seal(inconsistent, &exporter);
+        assert_eq!(
+            verify(&resealed),
+            Err(VerifyError::Manifest {
+                tables: vec!["tenants".to_owned()]
+            })
+        );
+        let named = VerifyError::Manifest {
+            tables: vec!["tenants".to_owned()],
+        }
+        .to_string();
+        assert!(named.contains("tenants"), "{named}");
     }
 
     /// `PHASE-8.5.4.4.3`: a carried row can hold a key into ANOTHER tenant's

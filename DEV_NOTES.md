@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — `verify` names the damage (`PHASE-8.5.4.4.7`)
+
+`REASONBRAID-REPAIR-0609`.
+
+- `disagreeing(manifest, rows)`; `VerifyError::Digest { damaged }`, new `VerifyError::Manifest { tables }` after the signature; rb-site `bundle_manifest`.
+
 ## 2026-09-30 — census_open_leaves lists the other trees (`SIGNOFF-REPAIR.11.70.8`)
 
 `REASONBRAID-REPAIR-0608`.

@@ -444,9 +444,13 @@ The bundle is signed by the site's **export identity**, an Ed25519 key of its ow
 never the workload CA's. It is created on the first export at
 `.project-data/export-identity/ed25519.pk8`, owner-only, or at the file
 `--identity` names. `tenant verify` needs no database URL: it recomputes the
-digest (`bundle_digest` when the content does not match) and checks the signature
-under the key the manifest names (`bundle_signature`). Whether that key is one to
-trust is the importing site's decision, not this command's. Importing a bundle is
+digest (`bundle_digest` when the content does not match, naming the tables whose rows no
+longer match the count and digest the manifest records for them, or saying the manifest
+itself was changed) and checks the signature
+under the key the manifest names (`bundle_signature`). A validly signed bundle whose
+manifest disagrees with its own rows is refused as `bundle_manifest`, naming the tables:
+that is the exporting site's defect, not a forgery. Whether the key is one to trust is
+the importing site's decision, not this command's. Importing a bundle is
 not built yet.
 
 ### Trust an exporter

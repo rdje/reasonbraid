@@ -2485,13 +2485,46 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       import restores a `NOT NULL` `jsonb` JSON `null` exactly (`.5.4.4.4.3`).
 
   - ID: `PHASE-8.5.4.4.7`
-    Status: `pending`
+    Status: `done` — `REASONBRAID-REPAIR-0609`; its `cargo mutants` run followed the commit
     Goal: `tenant_export::body`'s doc says the manifest carries each table's
       digest *"so a damaged table is named rather than only detected"*, and
       nothing names one: `verify` checks the bundle digest alone. A false
       claim in the code; found 2026-09-29. `verify` should name the tables
       whose rows no longer match their manifest digest, and refuse a bundle
       whose manifest disagrees with its own rows.
+    Acceptance:
+    - [x] **REPRODUCED** — unit test `a_damaged_bundle_names_what_was_damaged`
+      written first: against the shipped `verify` it cannot compile
+      (`target/p8_5_4_4_7/red.log`: *"error[E0026]: variant
+      `tenant_export::VerifyError::Digest` does not have a field named
+      `damaged`"*, *"error[E0599]: no variant named `Manifest`"*): the
+      function had no way to say which table was damaged, whatever its
+      comment promised.
+    - [x] **FIX** — `disagreeing(manifest, rows)`: the tables whose rows no
+      longer match the count and digest the manifest records, or that appear
+      on one side only. `VerifyError::Digest` carries them as `damaged`
+      (empty: the manifest itself was changed); a new
+      `VerifyError::Manifest { tables }` refuses a validly SIGNED bundle whose
+      manifest disagrees with its own rows, checked after the signature so a
+      forgery still reads as one. `rb-site tenant verify` maps it to
+      `bundle_manifest`, and its `bundle_digest` message names the tables.
+    - [x] **ADDRESSED** — `cargo test --lib tenant_export` → *"5 passed; 0
+      failed"* (`unit.log`): a changed row → `damaged: ["tenants"]`; a changed
+      manifest → `damaged: []`; a manifest re-sealed with a wrong row count →
+      `Manifest { tables: ["tenants"] }`. The CLI control asserts the
+      `bundle_digest` message now names `tenants`: `RB_DEMO=0 bash
+      scripts/run_pg_tests.sh site_operator_cli tenant_export tenant_import`
+      (`green.log`) → *"6 passed"*, *"2 passed"*, *"4 passed"*, `green exit=0`.
+    - [ ] **FALSIFIED** — PENDING at the commit: `cargo mutants` over
+      `disagreeing` and `verify`, `-- --lib`, in place once the commit is made.
+    - [x] **NO REGRESSION** — strict `cargo clippy -p reasonbraid-server
+      --all-targets --locked -- -D warnings` → `clippy exit=0`; `cargo fmt
+      --all -- --check` → `fmt exit=0`; the earlier tampering arms unchanged
+      (*"a_sealed_bundle_verifies_and_every_tampering_is_refused ... ok"*).
+    - [x] **LOCKSTEP** — `site-authority.md` (what `tenant verify` names, and
+      `bundle_manifest`), `CHANGELOG.md`, `DEV_NOTES.md`, `LIVE_STATUS.md`,
+      `MEMORY.md`.
+    - promotion: declined (no lesson beyond the leaf)
 
   - ID: `PHASE-8.5.4.4.5`
     Status: `pending`

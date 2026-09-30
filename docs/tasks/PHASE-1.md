@@ -287,7 +287,7 @@ conversation without binding-governance claims.
       unsupported lookup); the acceptance checklist below records the evidence.
 
 - ID: `PHASE-1.5`
-  Status: `active`
+  Status: `done` — closed by `71a8184f`; its own record of it at `docs/tasks/PHASE-1.md:303`. The status read `active` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
   Goal: structured contributions, phases/rounds, evidence attachments, manual close, honest inconclusive outcome
   Backlog: 17
   Note: gap census (`2026-09-06`) — the contribution body's `kind` is a FREE STRING
@@ -304,7 +304,7 @@ conversation without binding-governance claims.
     (backlog 17).
 
   - ID: `PHASE-1.5.1`
-    Status: `active`
+    Status: `done` — closed by `220c07ba`; its own record of it at `docs/tasks/PHASE-1.md:319`. The status read `active` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
     Goal: the structured contribution body — `kind` becomes a typed deny-unknown enum over
       the §8.5 message kinds a contribution can carry (position/claim/assumption/
       evidence_reference/challenge/rebuttal/question/summary — the initial subset; unknown
@@ -321,7 +321,7 @@ conversation without binding-governance claims.
       null-vs-omitted wire shape — fixed, rerun green).
 
   - ID: `PHASE-1.5.2`
-    Status: `proposed`
+    Status: `done` — closed by `5908d3d8`; its own record of it at `docs/tasks/PHASE-1.md:334`. The status read `proposed` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
     Goal: rounds — contributions carry a `round` number (the thread's current round,
       enforced: a contribution must name the current round or advance it by exactly one? —
       the execution leaf settles the rule with a test-first pass), the projection records
@@ -337,7 +337,7 @@ conversation without binding-governance claims.
       beat — fixed, rerun green).
 
   - ID: `PHASE-1.5.3`
-    Status: `proposed`
+    Status: `done` — closed by `71a8184f`; its own record of it at `docs/tasks/PHASE-1.md:350`. The status read `proposed` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
     Goal: the honest close — `thread.close` gains `outcome` (`decided` default |
       `inconclusive`) and an `unresolved` register (the items/objections that prevented a
       decision), the core machine gains the `Inconclusive` terminal state + transition
@@ -353,7 +353,7 @@ conversation without binding-governance claims.
       in the new leg — fixed, rerun green).
 
 - ID: `PHASE-1.6`
-  Status: `proposed`
+  Status: `done` — closed by `6ab881a4`; its own record of it at `docs/tasks/PHASE-1.md:364`. The status read `proposed` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
   Goal: basic Web UI/CLI for threads, nodes, inbox, budgets, audit timeline
   Backlog: 18
   Note: direction DECIDED by the director (`2026-09-06`, following the
@@ -430,7 +430,7 @@ conversation without binding-governance claims.
       checklist below records the evidence.
 
   - ID: `PHASE-1.6.3`
-    Status: `in_progress`
+    Status: `done` — closed by `6ab881a4`; its own record of it at `docs/tasks/PHASE-1.md:442`. The status read `in_progress` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
     Goal: the evidence leg — the two-host demo gains a UI beat (the shell is served,
       `app.js` references the exact endpoint paths the page consumes, and one live
       same-origin fetch with the dev header returns the demo's thread — the data the
@@ -444,7 +444,7 @@ conversation without binding-governance claims.
       checklist below records the evidence — **`.1.6` is COMPLETE**.
 
 - ID: `PHASE-1-MAINT-3`
-  Status: `in_progress`
+  Status: `done` — closed by `0558ed6b`; its own record of it at `docs/tasks/PHASE-1.md:462`. The status read `in_progress` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
   Goal: the toolchain is UNPINNED and the tree is not fmt-clean under the current
     stable rustfmt — discovered during the `.1.6.1` verification: `cargo fmt --all
     -- --check` flags pre-existing hunks in files the leaf never touched
@@ -467,7 +467,7 @@ conversation without binding-governance claims.
     step reconciles it at the first push.
 
 - ID: `PHASE-1.7`
-  Status: `proposed`
+  Status: `done` — closed by `a106e6ba`; the record of it at `docs/tasks/PHASE-1.md:537`. The status read `proposed` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
   Goal: local/LAN deployment packaging and one-command development environment
   Backlog: §20.3's last build bullet (deployment/packaging — the roadmap names
     no backlog number for it)
@@ -537,7 +537,7 @@ conversation without binding-governance claims.
       checklist below records the evidence — **`.1.7` is COMPLETE**.
 
 - ID: `PHASE-1.8`
-  Status: `active`
+  Status: `done` — closed by `7e760300`; its own record of it at `docs/tasks/PHASE-1.md:582`. The status read `active` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
   Goal: G1–G2 exit + Demonstration A — the §26.1 acceptance mapped to the
     existing demo evidence, the last demo gap closed, the gate record +
     subtraction record written, Phase 1 closed

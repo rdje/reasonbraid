@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-09-30 — Twenty finished tasks in the early plans now say they are finished (`SIGNOFF-REPAIR.11.71.1`)
+
+`REASONBRAID-REPAIR-0610`.
+
+- ✅ **Now:** the plans for phases 0 to 2 had twenty tasks that were finished, with the work recorded, while their status still said in progress or not started. Each now says done, and names the change that finished it and where its own record says so. Nothing else in them changed.
+- ⚠️ **Still open:** two tasks in those finished plans are not finished — the observability work (phase 2) and a set of scale tests (phase 3). They are being written down as limits next, with what would bring them back.
+
 ## 2026-09-30 — Checking an exported file now names what was damaged (`PHASE-8.5.4.4.7`)
 
 `REASONBRAID-REPAIR-0609`.

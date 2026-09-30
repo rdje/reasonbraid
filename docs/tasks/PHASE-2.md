@@ -50,7 +50,7 @@ Implementation and verification belong to `docs/tasks/SIGNOFF-REPAIR.md`.
 ## Task Tree
 
 - ID: `PHASE-2.1`
-  Status: `complete`
+  Status: `done` — closed by `9a7c1b1c`; its own record of it at `docs/tasks/PHASE-2.md:87`. The status read `complete` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
   Goal: workload certificate lifecycle, scoped grants, delegated authority context, revocation, cached-decision rules
   Backlog: 11
   ADR: 007, 008, 009
@@ -123,7 +123,7 @@ Implementation and verification belong to `docs/tasks/SIGNOFF-REPAIR.md`.
       `.1.2`.
 
   - ID: `PHASE-2.1.2`
-    Status: `active`
+    Status: `done` — closed by `632c5c09`; its own record of it at `docs/tasks/PHASE-2.md:145`. The status read `active` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
     Goal: the certificate lifecycle core — the server issues a short-lived
       X.509 workload cert at enrollment (project-local CA key held by the
       server, per the `.1.1` model), the node stores its key + cert
@@ -211,7 +211,7 @@ Implementation and verification belong to `docs/tasks/SIGNOFF-REPAIR.md`.
       `docs/decisions/2026-09-07_cert-proof-verification.md`.
 
   - ID: `PHASE-2.1.3`
-    Status: `active`
+    Status: `done` — closed by `4d8fd09b`; its own record of it at `docs/tasks/PHASE-2.md:236`. The status read `active` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
     Goal: revocation surfaces — `node revoke`/cert status (the server
       refuses a revoked cert at the handshake; a revoked node goes
       `suspended` with visible presence), `grant revoke` + `boundary
@@ -294,7 +294,7 @@ Implementation and verification belong to `docs/tasks/SIGNOFF-REPAIR.md`.
       are 403; no regression.
 
   - ID: `PHASE-2.1.4`
-    Status: `active`
+    Status: `done` — closed by `b62f6a88`; its own record of it at `docs/tasks/PHASE-2.md:320`. The status read `active` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
     Goal: the delegated authority context — `AuthorityContext` (actor,
       subject, tenant, scopes, selectors, purposes, constraints, issuer
       chain, validity) rides the command envelope + the authorization
@@ -396,7 +396,7 @@ Implementation and verification belong to `docs/tasks/SIGNOFF-REPAIR.md`.
       depth enforcement (still `SIGNOFF-REPAIR.3.4`).
 
   - ID: `PHASE-2.1.5`
-    Status: `active`
+    Status: `done` — closed by `61ad622c`; its own record of it at `docs/tasks/PHASE-2.md:427`. The status read `active` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
     Goal: cached-decision semantics — ADR-008 (which decisions are
       cacheable, the freshness/expiry rule, the revocation-epoch
       invalidation, the fail-closed rule when the authority store is
@@ -515,7 +515,7 @@ Implementation and verification belong to `docs/tasks/SIGNOFF-REPAIR.md`.
       closed for irreversible writes; the suites stay green.
 
   - ID: `PHASE-2.1.6`
-    Status: `active`
+    Status: `done` — closed by `9a7c1b1c`; its own record of it at `docs/tasks/PHASE-2.md:540`. The status read `active` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
     Goal: incarnation/run writers — enroll records the incarnation row
       (harness + model/provider facts known at node start; the 0007
       hierarchy gets its writers), dispatches record run rows linked to
@@ -575,7 +575,7 @@ Implementation and verification belong to `docs/tasks/SIGNOFF-REPAIR.md`.
       incarnations; no regression.
 
   - ID: `PHASE-2.1.6.2`
-    Status: `proposed`
+    Status: `done` — closed by `9a7c1b1c`; its own record of it at `docs/tasks/PHASE-2.md:584`. The status read `proposed` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
     Goal: the run writer — a node-emitted result receipt records a `runs`
       row linked to the CURRENT incarnation + the attempt (the attempt id
       rides the result payload); the run is inspectable beside its
@@ -599,7 +599,7 @@ Implementation and verification belong to `docs/tasks/SIGNOFF-REPAIR.md`.
       incarnation; inspection shows the chain; no regression.
 
 - ID: `PHASE-2.2`
-  Status: `complete`
+  Status: `done` — closed by `aa0b1de1`; its own record of it at `docs/tasks/PHASE-2.md:625`. The status read `complete` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
   Goal: production-grade leases/fencing, retry policy, dead-letter/quarantine/replay
   ADR: 005 (transport choice if Phase 0 left it open)
   Note: gap census (`2026-09-07`, on pickup): EXISTS — the `.1.2.2`
@@ -739,7 +739,7 @@ Implementation and verification belong to `docs/tasks/SIGNOFF-REPAIR.md`.
       shows the dead-letter state; no regression.
 
 - ID: `PHASE-2.3`
-  Status: `complete`
+  Status: `done` — closed by `a2bfe554`; its own record of it at `docs/tasks/PHASE-2.md:769`. The status read `complete` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
   Goal: provider-attempt state machine, usage reconciliation, spend circuit breakers, ambiguous-outcome workflows
   Backlog: 23, 25
   ADR: 012, 013
@@ -850,7 +850,7 @@ Implementation and verification belong to `docs/tasks/SIGNOFF-REPAIR.md`.
       (measured); no regression.
 
 - ID: `PHASE-2.4`
-  Status: `complete`
+  Status: `done` — closed by `e7a829c4`; its own record of it at `docs/tasks/PHASE-2.md:873`. The status read `complete` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
   Goal: backup, PITR, object/Git inventory groundwork, migrations, upgrade/rollback testing
   Roadmap: §17.5–17.6
   Note: gap census (`2026-09-07`, on pickup): NOTHING exists —

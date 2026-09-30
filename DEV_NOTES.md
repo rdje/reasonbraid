@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — twenty status words corrected (`SIGNOFF-REPAIR.11.71.1`)
+
+`REASONBRAID-REPAIR-0610`.
+
+- `target/s11_70_8/correct_statuses.py` over `evidence.tsv`: one Status line per leaf rewritten, citing commit + line. First run called two outside-span citations "its own record"; the script now asserts the span. `done` is the one closed word (`complete` 4 → 0).
+
 ## 2026-09-30 — `verify` names the damage (`PHASE-8.5.4.4.7`)
 
 `REASONBRAID-REPAIR-0609`.

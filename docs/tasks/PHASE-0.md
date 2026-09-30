@@ -47,7 +47,7 @@ that constrain Phase 1. Phase 0 does not implement the product.
 ## Task Tree
 
 - ID: `PHASE-0`
-  Status: `active`
+  Status: `done` — closed by `1156f752`; the record of it at `docs/tasks/PHASE-0.md:337`. The status read `active` until `SIGNOFF-REPAIR.11.71.1` (2026-09-30) corrected the word; nothing else in the leaf changed.
   Goal: answer the six kill-risk questions with executable evidence
   Children: `PHASE-0.0` … `PHASE-0.8`
 

@@ -1726,7 +1726,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       transport exists and none could run in a claimed profile.
 
   - ID: `PHASE-8.5.4`
-    Status: `proposed`
+    Status: `done` — its children `.5.4.1`–`.5.4.5`, the last `.5.4.5` (REPAIR-0620): the census and ledger, the design (DOC-0214), the export, the import ladder and its act and command, the two-site round trip and the runbook. ⚠️ An exit copies a tenant and removes nothing (`SIGNOFF-REPAIR.11.72`)
     Goal: the export/import + the documented exit
       path — the tenant-data export (the
       digest-pinned bundle over the backup/restore
@@ -2718,7 +2718,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: declined (no lesson beyond the leaf)
 
   - ID: `PHASE-8.5.4.5`
-    Status: `pending`
+    Status: `done` — its children `.5.4.5.1` (REPAIR-0619, the two-site round trip) and `.5.4.5.2` (REPAIR-0620, the runbook)
     Goal: the exit-path runbook and the round trip: a tenant exported,
       removed and imported again reads back row for row, its digests
       unchanged.
@@ -2763,13 +2763,35 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: declined (no lesson beyond the leaf)
 
   - ID: `PHASE-8.5.4.5.2`
-    Status: `pending`
+    Status: `done` — `REASONBRAID-REPAIR-0620`
     Goal: `docs/runbooks/tenant-exit.md`, in the runbooks' shape: who may do
       each step at each site, the export and its verification, the exporter
       key carried out of band, trust at the arriving site, the import and its
       refusals, the read-back that proves it, revoking the trust afterwards,
       and what the tenant must redo (its nodes enrol again). Its closure test
       is `.5.4.5.1`; the book's site-authority chapter links it.
+    - [x] **REPRODUCED** — the design record named `docs/runbooks/tenant-exit.md`
+      as the exit path (`ls docs/runbooks/tenant-exit.md` → no such file),
+      and no page told two operators the order of the steps or what to do
+      with each refusal.
+    - [x] **THE RESULT** — `docs/runbooks/tenant-exit.md`, in the runbooks'
+      sections: the authority at each site; export, verify, the key carried
+      out of band, the bundle carried; the diagnostics; a refusal-by-refusal
+      containment table; trust, import, re-export and compare, revoke; the
+      evidence both sites keep; the closure tests (`.5.4.5.1`, the
+      documented operator's round trip, the act's rungs). The book's *Import
+      a tenant* links it. ⚠️ Writing *Communication* found that an exit copies
+      a tenant: nothing in the product removes one from a site, and the
+      roadmap's deletion requests (§16.8) have no owner. The runbook and the
+      book say so; `SIGNOFF-REPAIR.11.72` owns it. And `.5` read `done` with
+      this lane open, one of 40 such leaves; `SIGNOFF-REPAIR.11.73`.
+    - [x] **NO REGRESSION** — docs only; `cargo test -p reasonbraid-server
+      --lib tenant_` → *"15 passed"*, `unit exit=0` (the tests that parse the
+      book's page).
+    - [x] **LOCKSTEP** — `docs/runbooks/tenant-exit.md`,
+      `docs/book/src/site-authority.md`, `CHANGELOG.md`, `DEV_NOTES.md`,
+      `LIVE_STATUS.md`, `MEMORY.md`.
+    - promotion: declined (the findings are leaves)
 
 - ID: `PHASE-8.6`
   Status: `proposed`
@@ -2780,7 +2802,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.5.4.5.2` | `pending` | ⭐ NEXT HERE: `docs/runbooks/tenant-exit.md`, the procedure two sites' operators follow, its closure test the two-site trip. Done: the two-site round trip (`.5.4.5.1`, REPAIR-0619), the import ladder (`.5.4.4`, REPAIR-0598–0618), the export (`.5.4.3`). |
+| 1 | `PHASE-8.6` | `proposed` | ⭐ NEXT HERE, after `SIGNOFF-REPAIR.11.72`–`.11.73` (blocking, found writing the exit runbook): the protocol extension process and an independent implementation exercise; G8 exit, with a subtraction record. Done: the export/import and the exit path (`.5.4`, REPAIR-0598–0620). |
 
 ## Changelog
 

@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## 2026-09-30 — The steps to move a tenant between sites are written down, and two gaps they exposed are now tracked (`PHASE-8.5.4.5.2`)
+
+`REASONBRAID-REPAIR-0620`.
+
+- ✅ **Now:** a runbook, `docs/runbooks/tenant-exit.md`, tells the two sites' operators what to do in order, and what to do about each reason an import can be refused.
+- ⚠️ **Found:** moving a tenant copies it; nothing removes it from the site it left, and the plan's promise to handle deletion requests has no task behind it. The book now says so, and fixing that is the next task.
+- ⚠️ **Found:** 40 tasks are marked finished while part of their work is still open. Some do this on purpose and say so; others do not. They are being sorted out after the deletion question.
+
 ## 2026-09-30 — A tenant moved to a brand-new site arrives unchanged (`PHASE-8.5.4.5.1`)
 
 `REASONBRAID-REPAIR-0619`.

@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — the exit runbook; `.11.72`, `.11.73` opened (`PHASE-8.5.4.5.2`)
+
+`REASONBRAID-REPAIR-0620`.
+
+- Runbook in the runbooks' shape. Found: an exit copies (no tenant removal; §16.8 deletion requests unowned) and 40 done leaves hold an open descendant.
+
 ## 2026-09-30 — two-site round trip (`PHASE-8.5.4.5.1`)
 
 `REASONBRAID-REPAIR-0619`.

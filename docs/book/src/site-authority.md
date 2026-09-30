@@ -539,6 +539,12 @@ statement is bounded by `statement_timeout = '60s'`. Nothing of a refused import
 stays; the refusal's audit does. A success's receipt counts the rows written per
 table. The grants it needs are the last three statements of the block above.
 
+The whole exit, as two sites' operators carry it out, is a runbook:
+`docs/runbooks/tenant-exit.md` (the export, the key carried out of band, the
+trust, the import, the re-export that proves it). ⚠️ An exit copies a tenant; it
+does not remove it. Nothing in the product removes a tenant from the site it
+left.
+
 Run the real binary controls alongside the existing service suite:
 
 ```bash

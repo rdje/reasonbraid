@@ -15,8 +15,11 @@ mod pg_cleanup;
 use std::net::SocketAddr;
 use std::sync::OnceLock;
 
+use reasonbraid_core::{ClientContext, CommandEnvelope, RequestId, PROTOCOL_VERSION};
 use reasonbraid_server::snapshots::{self, Citer, SnapshotSubmission};
-use reasonbraid_server::tenant_import::{check_dependencies, check_schema, ImportError, Refusal};
+use reasonbraid_server::tenant_import::{
+    check_dependencies, check_schema, import, order, ImportError, Refusal, Written,
+};
 use reasonbraid_server::{api_router, tenant_export, PRINCIPAL_HEADER};
 use serde_json::{json, Value};
 use sqlx::PgPool;
@@ -154,8 +157,15 @@ async fn citizen(base: &str, name: &str) -> Citer {
 
 /// A registered reference and a snapshot of `bytes` cited by `citer`, through
 /// the product's own writers: the snapshot, its raw bytes, the reference and
-/// the citation.
-async fn evidence(pool: &PgPool, base: &str, citer: &Citer, locator: &str, bytes: &[u8]) {
+/// the citation. `receipt` is the provider receipt, a NOT NULL `jsonb` column.
+async fn evidence(
+    pool: &PgPool,
+    base: &str,
+    citer: &Citer,
+    locator: &str,
+    bytes: &[u8],
+    receipt: Value,
+) {
     let response = reqwest::Client::new()
         .post(format!("{base}/v1/resources"))
         .header(PRINCIPAL_HEADER, &citer.principal)
@@ -173,7 +183,7 @@ async fn evidence(pool: &PgPool, base: &str, citer: &Citer, locator: &str, bytes
         resolver_version: "0.1.0".to_owned(),
         network_class: "public".to_owned(),
         auth_class: "none".to_owned(),
-        provider_receipt: json!({}),
+        provider_receipt: receipt,
         immutable_source_version: None,
         raw_digest: reasonbraid_server::fetcher::digest_sha256_hex(bytes),
         byte_length: bytes.len() as i64,
@@ -199,17 +209,49 @@ async fn site_version(pool: &PgPool) -> i64 {
         .expect("the schema version")
 }
 
-/// One enrolled tenant with one use of its invite quota and one piece of cited
-/// evidence, exported by this site's own export: the bundle's body, unsealed
-/// (rungs 1-3 are the operator act's).
+/// A thread `citer` creates through the command API: its event and its state.
+async fn thread(base: &str, citer: &Citer) {
+    let envelope = CommandEnvelope {
+        protocol_version: PROTOCOL_VERSION.to_string(),
+        operation: "thread.create".to_string(),
+        request_id: RequestId::new(),
+        idempotency_key: format!("import-{}", uuid::Uuid::now_v7()),
+        expected_aggregate_version: None,
+        body: json!({ "tenant_id": citer.tenant_id, "subject": "the tenant's question",
+                      "objective": "a thread that must survive the move" }),
+        authority_context: None,
+        client_context: ClientContext::default(),
+    };
+    let created: Value = reqwest::Client::new()
+        .post(format!("{base}/v1/threads"))
+        .header(PRINCIPAL_HEADER, &citer.principal)
+        .json(&envelope)
+        .send()
+        .await
+        .expect("create a thread")
+        .json()
+        .await
+        .expect("thread json");
+    assert!(
+        created["thread_id"].is_string(),
+        "a created thread: {created}"
+    );
+}
+
+/// One enrolled tenant with a thread, one use of its invite quota and one
+/// piece of cited evidence whose provider receipt is JSON `null`, exported by
+/// this site's own export: the bundle's body, unsealed (rungs 1-3 are the
+/// operator act's).
 async fn exported(pool: &PgPool, base: &str) -> (String, Value) {
     let citer = citizen(base, "import-a").await;
+    thread(base, &citer).await;
     evidence(
         pool,
         base,
         &citer,
         "https://git.example.invalid/import-a.git#main",
         b"tenant a's evidence",
+        Value::Null,
     )
     .await;
     let tenant = citer.tenant_id;
@@ -426,4 +468,198 @@ async fn rung_five_refuses_what_neither_the_bundle_nor_this_site_holds() {
             digests: vec![digest]
         }
     );
+}
+
+/// Remove one tenant from this database, children first: every carried row the
+/// bundle holds, matched by its exported form, and the rows bound to this site
+/// that point at them. Test scaffolding for the round trip: the product has no
+/// tenant removal. Runs as the fixture's superuser, so row-level security does
+/// not hide rows from it.
+async fn remove(pool: &PgPool, tenant: &str, bundle: &Value) {
+    for sql in [
+        "DELETE FROM outbox_delivery WHERE event_id IN \
+         (SELECT event_id FROM event_log WHERE tenant_id = $1)",
+        "DELETE FROM outbox WHERE tenant_id = $1",
+        "DELETE FROM mcp_listen_state WHERE tenant_id = $1",
+        "DELETE FROM tenant_bootstrap_requests WHERE tenant_id = $1",
+        "DELETE FROM idempotency WHERE tenant_id = $1",
+    ] {
+        sqlx::query(sql)
+            .bind(tenant)
+            .execute(pool)
+            .await
+            .unwrap_or_else(|error| panic!("{sql}: {error}"));
+    }
+    let mut connection = pool.acquire().await.expect("a connection");
+    let tables = order(&mut connection).await.expect("the write order");
+    let assigned = tenant_export::assigned(&mut connection)
+        .await
+        .expect("the assigned columns");
+    for table in tables.iter().rev() {
+        sqlx::query(&format!(
+            "DELETE FROM public.{table} t \
+             WHERE (to_jsonb(t) - $2::TEXT[]) IN (SELECT jsonb_array_elements($1))"
+        ))
+        .bind(&bundle["rows"][table.as_str()])
+        .bind(assigned.get(table).cloned().unwrap_or_default())
+        .execute(&mut *connection)
+        .await
+        .unwrap_or_else(|error| panic!("remove {table}: {error}"));
+    }
+    let left = tenant_export::collect(pool, tenant)
+        .await
+        .expect("the export collects");
+    assert!(
+        left.values().all(Vec::is_empty),
+        "the tenant is gone: {left:?}"
+    );
+}
+
+async fn present(connection: &mut sqlx::PgConnection, tenant: &str) -> bool {
+    sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM tenants WHERE tenant_id = $1)")
+        .bind(tenant)
+        .fetch_one(connection)
+        .await
+        .expect("presence")
+}
+
+fn refused_write(result: Result<Written, ImportError>) -> Refusal {
+    match result {
+        Err(ImportError::Refused(refusal)) => refusal,
+        other => panic!("expected a refusal, got {other:?}"),
+    }
+}
+
+/// `PHASE-8.5.4.4.4.3` — a tenant exported, removed and imported again reads
+/// back row for row as it was exported, its thread and events, its evidence
+/// with the bytes, and a provider receipt that was JSON `null` in a NOT NULL
+/// column. A second import of the tenant, now present, is refused.
+#[tokio::test]
+async fn a_removed_tenant_is_written_back_exactly_as_exported() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let (tenant, bundle) = exported(&pool, &server.base()).await;
+    for table in [
+        "aggregate_state",
+        "event_log",
+        "evidence_snapshots",
+        "quota_events",
+    ] {
+        assert!(
+            !bundle["rows"][table].as_array().unwrap().is_empty(),
+            "the export holds {table}"
+        );
+    }
+    assert_eq!(
+        bundle["rows"]["evidence_snapshots"][0]["provider_receipt"],
+        Value::Null
+    );
+    remove(&pool, &tenant, &bundle).await;
+
+    let mut tx = pool.begin().await.expect("a transaction");
+    let written = import(&mut tx, &bundle)
+        .await
+        .expect("the removed tenant imports");
+    tx.commit().await.expect("the import commits");
+    assert_eq!(written.inserted.get("tenants"), Some(&1));
+    assert_eq!(
+        written.inserted.values().sum::<u64>() as usize,
+        bundle["rows"]
+            .as_object()
+            .unwrap()
+            .values()
+            .map(|rows| rows.as_array().unwrap().len())
+            .sum::<usize>(),
+        "every row was written: nothing of the removed tenant was left to keep"
+    );
+    let back = tenant_export::collect(&pool, &tenant)
+        .await
+        .expect("the export collects");
+    assert_eq!(
+        serde_json::to_value(&back).unwrap(),
+        bundle["rows"],
+        "the tenant reads back row for row"
+    );
+
+    let mut tx = pool.begin().await.expect("a transaction");
+    assert_eq!(
+        refused_write(import(&mut tx, &bundle).await),
+        Refusal::TenantPresent {
+            tenant: tenant.clone()
+        },
+        "a present tenant is refused, never merged"
+    );
+    tx.rollback().await.expect("rollback");
+}
+
+/// `PHASE-8.5.4.4.4.3` — a write that cannot land exactly is refused by name
+/// and leaves the caller's transaction usable with nothing of the import in it:
+/// shared content this site already holds DIFFERENTLY is kept and the read-back
+/// refuses; a reference this site holds under another id is kept on its unique
+/// key and the snapshot pointing at the bundle's id breaks this site's key.
+#[tokio::test]
+async fn a_write_that_cannot_land_exactly_is_refused_and_rolled_back() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let (tenant, bundle) = exported(&pool, &server.base()).await;
+    remove(&pool, &tenant, &bundle).await;
+    let mut object = bundle["rows"]["snapshot_objects"][0].clone();
+    object["stored_at"] = json!("2001-01-01T00:00:00+00:00");
+    sqlx::query(
+        "INSERT INTO snapshot_objects SELECT * FROM jsonb_populate_record(NULL::snapshot_objects, $1)",
+    )
+    .bind(&object)
+    .execute(&pool)
+    .await
+    .expect("plant a different copy of the object");
+    let mut tx = pool.begin().await.expect("a transaction");
+    assert_eq!(
+        refused_write(import(&mut tx, &bundle).await),
+        Refusal::ReadBack {
+            table: "snapshot_objects".to_owned(),
+            missing: 1
+        }
+    );
+    assert!(
+        !present(&mut tx, &tenant).await,
+        "nothing of the import stays"
+    );
+    tx.commit().await.expect("the transaction is still usable");
+    assert!(!present(&mut pool.acquire().await.unwrap(), &tenant).await);
+    sqlx::query("DELETE FROM snapshot_objects WHERE digest = $1")
+        .bind(object["digest"].as_str())
+        .execute(&pool)
+        .await
+        .expect("remove the planted object");
+
+    let mut reference = bundle["rows"]["resource_references"][0].clone();
+    reference["resource_id"] = json!("res_held_here_under_another_id");
+    sqlx::query(
+        "INSERT INTO resource_references \
+         SELECT * FROM jsonb_populate_record(NULL::resource_references, $1)",
+    )
+    .bind(&reference)
+    .execute(&pool)
+    .await
+    .expect("plant the reference under another id");
+    let mut tx = pool.begin().await.expect("a transaction");
+    assert_eq!(
+        refused_write(import(&mut tx, &bundle).await),
+        Refusal::Constraint {
+            table: "evidence_snapshots".to_owned(),
+            constraint: "evidence_snapshots_reference_id_fkey".to_owned()
+        }
+    );
+    assert!(
+        !present(&mut tx, &tenant).await,
+        "nothing of the import stays"
+    );
+    tx.commit().await.expect("the transaction is still usable");
+    sqlx::query("DELETE FROM resource_references WHERE resource_id = $1")
+        .bind(reference["resource_id"].as_str())
+        .execute(&pool)
+        .await
+        .expect("remove the planted reference");
 }

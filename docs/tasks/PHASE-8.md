@@ -2382,7 +2382,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: declined (no lesson beyond the leaf)
 
   - ID: `PHASE-8.5.4.4.4.3`
-    Status: `pending`
+    Status: `done` — `REASONBRAID-REPAIR-0600`; its live `cargo mutants` run is batched with `.5.4.4.4.2`'s (below)
     Goal: the write: every carried table in foreign-key order derived from
       the importing site's catalog, under the tenant's claim, inside a
       savepoint; shared content already present kept (`ON CONFLICT DO
@@ -2390,6 +2390,61 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       unless every bundle row reads back exactly as exported; a `NOT NULL`
       `jsonb` value of JSON `null` restored as such. A round trip within one
       database: export, remove, import, re-export equal.
+    Acceptance:
+    - [x] **REPRODUCED** — the harness now exports a tenant with a thread
+      created through the command API (its event and state, the two tables
+      that force row-level security), a quota use, and evidence whose
+      provider receipt is JSON `null` in a NOT NULL column; `remove` deletes
+      the tenant's exported rows children first, plus the site-bound rows
+      pointing at them, and asserts the export then reads nothing. Against a
+      stub `import` that checked but wrote nothing
+      (`target/p8_5_4_4_4_3/red.log`): *"left: None right: Some(1)"* for the
+      round trip, and *"expected a refusal, got Ok(Written { inserted: {} })"*
+      for a write that cannot land.
+    - [x] **FIX** — `tenant_import::import`: rung 4, rung 5, then a present
+      tenant refused (`tenant_present`: never merged, defence in depth under
+      the operator act's rung 6); `order` (the carried tables after what they
+      reference in this site's catalog, Kahn's algorithm, ties by name; a
+      cycle refused as `foreign_key_cycle`); the tenant's claim, a savepoint,
+      each table as `INSERT … SELECT <columns> FROM
+      jsonb_populate_recordset(…) ON CONFLICT DO NOTHING`, a NOT NULL `jsonb`
+      JSON `null` restored by `COALESCE` (exact: SQL NULL was impossible
+      there), an integrity error (SQLSTATE class 23) refused as
+      `import_constraint` naming the table and constraint; then a read-back
+      through `tenant_export::read_carried` (the export's own selection, now
+      shared) refusing as `read_back` unless every bundle row reads back
+      exactly. Any refusal rolls back to the savepoint, leaving the caller's
+      transaction usable and empty of the import. `Written` counts the rows
+      inserted per table.
+    - [x] **ADDRESSED** — `RB_DEMO=0 bash scripts/run_pg_tests.sh
+      tenant_import tenant_export site_operator_cli` (`green2.log`): *"4
+      passed"*, *"2 passed"*, *"6 passed"*, `green exit=0`. Round trip: every
+      bundle row inserted (the counts sum to the bundle's rows), the
+      re-export EQUAL to the bundle's rows, row for row; a second import of the
+      now-present tenant → `tenant_present`. A different copy of a stored
+      object already here → `read_back` on `snapshot_objects`, 1 row; the
+      tenant absent inside the same transaction, which then commits; a
+      reference held here under another id → `import_constraint`
+      `evidence_snapshots_reference_id_fkey`. Unit
+      `tables_are_ordered_after_what_they_need_and_a_cycle_is_refused` (an
+      order with ties; a self-reference; a two-table cycle and its dependent)
+      and the refusal-code test extended to the four new refusals → *"11
+      passed"* (`unit.log`).
+    - [ ] **FALSIFIED** — PENDING at the commit, batched with `.5.4.4.4.2`:
+      the harness anchors cluster ownership to the running tree's root
+      (`tests/support/mod.rs`, `Ownership::read`), so a `cargo mutants` COPY
+      cannot run a live suite — measured, its baseline refused *"disposable
+      PostgreSQL ownership required"* (`target/p8_5_4_4_4_2/mutants_live/
+      mutants.out/log/baseline.log`) — and live mutants run in place, one run
+      over `tenant_import.rs` for both leaves.
+    - [x] **NO REGRESSION** — strict `cargo clippy -p reasonbraid-server
+      --all-targets --locked -- -D warnings` rc=0 (`clippy.log`); `cargo fmt
+      --all -- --check` rc=0; the export reads through the shared
+      `read_carried` and its two controls and the six operator controls pass.
+    - [x] **LOCKSTEP** — the decision record's refinement (the write's
+      semantics); no user-facing surface yet (`.5.4.4.5`); `CHANGELOG.md`,
+      `DEV_NOTES.md`, `LIVE_STATUS.md`, `MEMORY.md`.
+    - promotion: declined (the copy-mode limit is recorded in the leaf and the pointer; the harness's guard is deliberate)
 
   - ID: `PHASE-8.5.4.4.6`
     Status: `pending`

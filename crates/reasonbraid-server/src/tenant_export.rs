@@ -144,19 +144,32 @@ pub async fn collect(
         .execute(&mut *tx)
         .await?;
     crate::rls::set_tenant_claim(&mut *tx, tenant_id).await?;
-    let assigned = assigned(&mut tx).await?;
+    let exported = read_carried(&mut tx, tenant_id).await?;
+    tx.rollback().await?;
+    Ok(exported)
+}
+
+/// One tenant's carried rows as the export writes them, read on the caller's
+/// connection, which must already hold the tenant's claim: each table by its
+/// `CARRIED` predicate, less the columns the database assigns, in canonical
+/// order. The export reads through here, and so does the import's read-back,
+/// so what is checked on arrival is selected exactly as what left.
+pub async fn read_carried(
+    connection: &mut sqlx::PgConnection,
+    tenant_id: &str,
+) -> Result<BTreeMap<String, Vec<Value>>, sqlx::Error> {
+    let assigned = assigned(&mut *connection).await?;
     let mut exported = BTreeMap::new();
     for (table, predicate) in CARRIED {
         let sql = format!("SELECT to_jsonb(t) - $2::TEXT[] FROM {table} t WHERE {predicate}");
         let mut rows: Vec<Value> = sqlx::query_scalar(&sql)
             .bind(tenant_id)
             .bind(assigned.get(*table).cloned().unwrap_or_default())
-            .fetch_all(&mut *tx)
+            .fetch_all(&mut *connection)
             .await?;
         rows.sort_by_cached_key(Value::to_string);
         exported.insert((*table).to_owned(), rows);
     }
-    tx.rollback().await?;
     Ok(exported)
 }
 

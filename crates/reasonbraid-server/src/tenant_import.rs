@@ -53,6 +53,18 @@ pub enum Refusal {
     },
     /// Rung 5: stored objects whose bytes do not hash to their digest.
     ObjectDigest { digests: Vec<String> },
+    /// The tenant is already on this site: an import creates it or refuses,
+    /// never merges two histories under one id.
+    TenantPresent { tenant: String },
+    /// This site's foreign keys among the carried tables form a cycle, so no
+    /// table order can satisfy them.
+    ForeignKeyCycle { tables: Vec<String> },
+    /// The write broke a constraint of this site's: a row kept by a key this
+    /// site already holds differently, or a value this site refuses.
+    Constraint { table: String, constraint: String },
+    /// Bundle rows that did not read back exactly as exported: shared content
+    /// this site already holds differently, or a value changed on the way in.
+    ReadBack { table: String, missing: usize },
 }
 
 impl Refusal {
@@ -67,6 +79,10 @@ impl Refusal {
             Self::MissingDependencies { .. } => "missing_dependencies",
             Self::MissingReferences { .. } => "missing_references",
             Self::ObjectDigest { .. } => "object_digest",
+            Self::TenantPresent { .. } => "tenant_present",
+            Self::ForeignKeyCycle { .. } => "foreign_key_cycle",
+            Self::Constraint { .. } => "import_constraint",
+            Self::ReadBack { .. } => "read_back",
         }
     }
 }
@@ -118,6 +134,20 @@ impl std::fmt::Display for Refusal {
             Self::ObjectDigest { digests } => {
                 write!(f, "stored objects whose bytes are not their digest's: {digests:?}")
             }
+            Self::TenantPresent { tenant } => {
+                write!(f, "the tenant `{tenant}` is already on this site; an import never merges")
+            }
+            Self::ForeignKeyCycle { tables } => {
+                write!(f, "this site's foreign keys form a cycle among {tables:?}")
+            }
+            Self::Constraint { table, constraint } => write!(
+                f,
+                "writing `{table}` broke this site's `{constraint}`; nothing was imported"
+            ),
+            Self::ReadBack { table, missing } => write!(
+                f,
+                "{missing} row(s) of `{table}` did not read back as exported; nothing was imported"
+            ),
         }
     }
 }
@@ -376,6 +406,216 @@ pub async fn check_dependencies(
     Ok(())
 }
 
+/// What an import wrote: per carried table, the rows it inserted. A bundle row
+/// not counted was already here, identical: content several tenants share.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Written {
+    pub inserted: BTreeMap<String, u64>,
+}
+
+/// Import one tenant's bundle on the caller's transaction
+/// (`PHASE-8.5.4.4.4.3`): rung 4, rung 5, then the write.
+///
+/// The tenant must not be here yet: an import creates it or refuses, never
+/// merges. Every carried table is written in [`order`], under the tenant's
+/// row-level-security claim (which the caller's transaction keeps), inside a
+/// savepoint. A row whose key this site already holds is kept as it is here
+/// (`ON CONFLICT DO NOTHING`): content several tenants share, which must then be
+/// IDENTICAL, because the write ends by reading the tenant back with the
+/// export's own selection and refuses unless every bundle row reads back
+/// exactly as exported. Any refusal after the savepoint rolls back to it, so
+/// the caller's transaction holds nothing of the import and stays usable, and
+/// the operator act can record the refusal.
+pub async fn import(connection: &mut PgConnection, bundle: &Value) -> Result<Written, ImportError> {
+    check_schema(connection, bundle).await?;
+    check_dependencies(connection, bundle).await?;
+    let tenant_id = bundle["manifest"]["tenant_id"]
+        .as_str()
+        .unwrap_or_default()
+        .to_owned();
+    let present: bool =
+        sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM public.tenants WHERE tenant_id = $1)")
+            .bind(&tenant_id)
+            .fetch_one(&mut *connection)
+            .await?;
+    if present {
+        return Err(Refusal::TenantPresent { tenant: tenant_id }.into());
+    }
+    let tables = order(connection).await?;
+    crate::rls::set_tenant_claim(&mut *connection, &tenant_id).await?;
+    sqlx::query("SAVEPOINT tenant_import")
+        .execute(&mut *connection)
+        .await?;
+    let written = write(connection, bundle, &tenant_id, &tables).await;
+    if written.is_err() {
+        sqlx::query("ROLLBACK TO SAVEPOINT tenant_import")
+            .execute(&mut *connection)
+            .await?;
+    }
+    sqlx::query("RELEASE SAVEPOINT tenant_import")
+        .execute(&mut *connection)
+        .await?;
+    written
+}
+
+/// The rows, table by table, then the read-back.
+async fn write(
+    connection: &mut PgConnection,
+    bundle: &Value,
+    tenant_id: &str,
+    tables: &[String],
+) -> Result<Written, ImportError> {
+    let columns = columns(connection).await?;
+    let assigned = tenant_export::assigned(connection).await?;
+    let json_not_null = json_not_null(connection).await?;
+    let mut inserted = BTreeMap::new();
+    for table in tables {
+        let skip = assigned.get(table);
+        let written: Vec<&String> = columns
+            .get(table)
+            .into_iter()
+            .flatten()
+            .filter(|column| !skip.is_some_and(|skip| skip.contains(column)))
+            .collect();
+        let list = written
+            .iter()
+            .map(|column| quoted(column))
+            .collect::<Vec<_>>()
+            .join(", ");
+        // `jsonb_populate_recordset` reads a JSON `null` as SQL NULL. In a NOT
+        // NULL `jsonb` column SQL NULL was impossible, so the value was the
+        // JSON `null` and is restored as one.
+        let values = written
+            .iter()
+            .map(|column| {
+                let value = format!("r.{}", quoted(column));
+                if json_not_null.contains(&(table.clone(), (*column).clone())) {
+                    format!("COALESCE({value}, 'null'::JSONB)")
+                } else {
+                    value
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(", ");
+        let target = quoted(table);
+        let result = sqlx::query(&format!(
+            "INSERT INTO public.{target} ({list}) SELECT {values} \
+             FROM jsonb_populate_recordset(NULL::public.{target}, $1) r ON CONFLICT DO NOTHING"
+        ))
+        .bind(&bundle["rows"][table.as_str()])
+        .execute(&mut *connection)
+        .await;
+        match result {
+            Ok(done) => {
+                inserted.insert(table.clone(), done.rows_affected());
+            }
+            // Integrity-constraint violation, SQLSTATE class 23.
+            Err(sqlx::Error::Database(error))
+                if error.code().is_some_and(|code| code.starts_with("23")) =>
+            {
+                return Err(Refusal::Constraint {
+                    table: table.clone(),
+                    constraint: error.constraint().unwrap_or_default().to_owned(),
+                }
+                .into());
+            }
+            Err(error) => return Err(error.into()),
+        }
+    }
+    let back = tenant_export::read_carried(connection, tenant_id).await?;
+    for table in tables {
+        let mut held: BTreeMap<String, usize> = BTreeMap::new();
+        for row in back.get(table).into_iter().flatten() {
+            *held.entry(row.to_string()).or_default() += 1;
+        }
+        let mut missing = 0;
+        for row in bundle["rows"][table.as_str()]
+            .as_array()
+            .into_iter()
+            .flatten()
+        {
+            match held.get_mut(&row.to_string()) {
+                Some(count) if *count > 0 => *count -= 1,
+                _ => missing += 1,
+            }
+        }
+        if missing > 0 {
+            return Err(Refusal::ReadBack {
+                table: table.clone(),
+                missing,
+            }
+            .into());
+        }
+    }
+    Ok(Written { inserted })
+}
+
+/// The `(table, column)` pairs of carried tables that are NOT NULL `json` or
+/// `jsonb`, from this site's catalog.
+async fn json_not_null(
+    connection: &mut PgConnection,
+) -> Result<BTreeSet<(String, String)>, sqlx::Error> {
+    let tables: Vec<&str> = tenant_export::CARRIED.iter().map(|(t, _)| *t).collect();
+    let pairs: Vec<(String, String)> = sqlx::query_as(
+        "SELECT c.relname::TEXT, a.attname::TEXT \
+         FROM pg_catalog.pg_attribute a \
+         JOIN pg_catalog.pg_class c ON c.oid = a.attrelid \
+         JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace \
+         WHERE n.nspname = 'public' AND c.relname = ANY($1) \
+           AND a.attnum > 0 AND NOT a.attisdropped AND a.attnotnull \
+           AND a.atttypid IN ('pg_catalog.json'::regtype, 'pg_catalog.jsonb'::regtype)",
+    )
+    .bind(&tables)
+    .fetch_all(connection)
+    .await?;
+    Ok(pairs.into_iter().collect())
+}
+
+/// The carried tables in an order this site's foreign keys allow: every table
+/// after the carried tables it references (Kahn's algorithm, ties broken by
+/// name so the order is the same every time). Read from THIS site's catalog.
+pub async fn order(connection: &mut PgConnection) -> Result<Vec<String>, ImportError> {
+    let carried: BTreeSet<&str> = tenant_export::CARRIED.iter().map(|(t, _)| *t).collect();
+    let mut waiting: BTreeMap<String, BTreeSet<String>> = carried
+        .iter()
+        .map(|table| ((*table).to_owned(), BTreeSet::new()))
+        .collect();
+    for key in foreign_keys(connection).await? {
+        if carried.contains(key.target.as_str()) {
+            if let Some(needs) = waiting.get_mut(&key.table) {
+                needs.insert(key.target);
+            }
+        }
+    }
+    Ok(ordered(waiting)?)
+}
+
+/// Kahn's algorithm over `table → the tables it needs first`, taking the
+/// first ready table by name each time. A table that needs itself, or any
+/// cycle, leaves tables that never become ready: refused, naming them.
+fn ordered(mut waiting: BTreeMap<String, BTreeSet<String>>) -> Result<Vec<String>, Refusal> {
+    let mut ordered = Vec::with_capacity(waiting.len());
+    while !waiting.is_empty() {
+        let ready: Vec<String> = waiting
+            .iter()
+            .filter(|(_, needs)| needs.is_empty())
+            .map(|(table, _)| table.clone())
+            .collect();
+        if ready.is_empty() {
+            return Err(Refusal::ForeignKeyCycle {
+                tables: waiting.into_keys().collect(),
+            });
+        }
+        let table = ready[0].clone();
+        waiting.remove(&table);
+        for needs in waiting.values_mut() {
+            needs.remove(&table);
+        }
+        ordered.push(table);
+    }
+    Ok(ordered)
+}
+
 /// Which of `names` the query, given them all as `$1`, does not return.
 async fn absent(
     connection: &mut PgConnection,
@@ -500,6 +740,20 @@ mod tests {
             Refusal::ObjectDigest {
                 digests: vec!["sha256:ab".to_owned()],
             },
+            Refusal::TenantPresent {
+                tenant: "ten_here".to_owned(),
+            },
+            Refusal::ForeignKeyCycle {
+                tables: vec!["loops".to_owned()],
+            },
+            Refusal::Constraint {
+                table: "evidence_snapshots".to_owned(),
+                constraint: "evidence_snapshots_reference_id_fkey".to_owned(),
+            },
+            Refusal::ReadBack {
+                table: "snapshot_objects".to_owned(),
+                missing: 3,
+            },
         ];
         let codes: BTreeSet<&str> = refusals.iter().map(Refusal::code).collect();
         assert_eq!(codes.len(), refusals.len(), "one code per refusal");
@@ -512,6 +766,10 @@ mod tests {
             "ten_elsewhere",
             "snp_nowhere",
             "sha256:ab",
+            "ten_here",
+            "loops",
+            "evidence_snapshots_reference_id_fkey",
+            "3 row(s) of `snapshot_objects`",
         ]) {
             assert!(refusal.to_string().contains(named), "{refusal}");
         }
@@ -521,5 +779,52 @@ mod tests {
         }
         .to_string()
         .contains("(none)"));
+    }
+
+    /// The write order puts every table after the tables it needs, the first
+    /// ready one by name each time; a table needing itself, or a cycle, is
+    /// refused naming the tables that could never be ordered.
+    #[test]
+    fn tables_are_ordered_after_what_they_need_and_a_cycle_is_refused() {
+        let needs = |pairs: &[(&str, &[&str])]| -> BTreeMap<String, BTreeSet<String>> {
+            pairs
+                .iter()
+                .map(|(table, needs)| {
+                    let needs = needs.iter().map(|n| (*n).to_owned()).collect();
+                    ((*table).to_owned(), needs)
+                })
+                .collect()
+        };
+        assert_eq!(
+            ordered(needs(&[
+                ("citations", &["snapshots", "tenants"]),
+                ("snapshots", &["objects"]),
+                ("objects", &[]),
+                ("tenants", &[]),
+            ])),
+            Ok(vec![
+                "objects".to_owned(),
+                "snapshots".to_owned(),
+                "tenants".to_owned(),
+                "citations".to_owned(),
+            ])
+        );
+        assert_eq!(
+            ordered(needs(&[("tenants", &[]), ("loops", &["loops"])])),
+            Err(Refusal::ForeignKeyCycle {
+                tables: vec!["loops".to_owned()]
+            })
+        );
+        assert_eq!(
+            ordered(needs(&[
+                ("a", &["b"]),
+                ("b", &["a"]),
+                ("c", &["a"]),
+                ("d", &[])
+            ])),
+            Err(Refusal::ForeignKeyCycle {
+                tables: vec!["a".to_owned(), "b".to_owned(), "c".to_owned()]
+            })
+        );
     }
 }

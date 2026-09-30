@@ -958,6 +958,19 @@ Implementation and verification belong to `docs/tasks/SIGNOFF-REPAIR.md`.
       `docs/book/src/qualification-review.md`, *Deferred, and what reopens
       each*.
 
+  - ID: `PHASE-2.4.5`
+    Status: `deferred` — not built. Opened 2026-09-30 by
+      `SIGNOFF-REPAIR.11.74.5`: `.4.3` deferred backup encryption *"with the key
+      story"*, the key story arrived for signing and not for backups, and
+      nothing reopened it.
+    Goal: encrypted database backups (§17.5, *"encrypted PostgreSQL base
+      backups"*), the key held apart from the backup, and a restore from an
+      encrypted dump exercised as `.4.1`'s restore is.
+    Reopens when: a profile above the Developer profile is about to be
+      deployed (the owner-only Internet profile included).
+    Limit stated: `docs/book/src/qualification-review.md`, *Deferred, and what
+      reopens each*; `docs/book/src/deployment.md`, *Backup and restore*.
+
 - ID: `PHASE-2.5`
   Status: `done` — closed 2026-09-30 by `SIGNOFF-REPAIR.11.71.3`; it read
     `active` from 2026-09-07, when its last child `.5.3` closed, until then.
@@ -1407,6 +1420,10 @@ subtraction record + the G6–G7 feed ship. The next executable work is
 ## Changelog
 
 - `2026-09-05`: Created from `ROADMAP.md` §20.4.
+- `2026-09-30`: `.4.5` opened `deferred` by `SIGNOFF-REPAIR.11.74.5`. Four
+  of `.4.3`'s deferrals had fired unnoticed: the object inventory and signing-key
+  recovery are discharged, the Git mirror waits on the policy repository, and
+  backup encryption is `.4.5`.
 - `2026-09-30`: `.4.4` opened `deferred` by `SIGNOFF-REPAIR.11.71.4`.
   Point-in-time recovery was in `.4`'s lane and §20.4's list, and `.4`
   closed without it or a deferral naming it.

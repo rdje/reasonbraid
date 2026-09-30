@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-09-30 — Four postponed backup and storage items are picked up again (`SIGNOFF-REPAIR.11.74.5`)
+
+`REASONBRAID-REPAIR-0628`.
+
+- ✅ **Now:** four items postponed in phase 2 had their "pick this up when…" conditions met long ago, and nobody noticed. Two turned out to be covered already (the evidence store is inside the database backup; a lost signing key has a written, tested procedure). One waits on something not yet built (a policy repository to mirror). Backups are still unencrypted: that is now its own postponed task, due before any real deployment, and the book says so.
+
 ## 2026-09-30 — A tenant with a confidential conversation can no longer be exported unnoticed (`SIGNOFF-REPAIR.11.74.1`)
 
 `REASONBRAID-REPAIR-0627`.

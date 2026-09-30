@@ -35,6 +35,26 @@ infrastructure.
 - **Backup encryption** — deferred with the key story; the dev-profile dump
   is plaintext and the `.4.1` scripts say so.
 
+> 🔴 **Reopened by `SIGNOFF-REPAIR.11.74.5` (2026-09-30): four of these triggers fired
+> and nothing reopened them.** Each, as it stands:
+>
+> - **Object-store inventory** — fired in Phase 4 (the snapshot store). Discharged by
+>   design: evidence bytes are rows of `snapshot_objects`, addressed by their digest
+>   (`snapshots.rs:447` is the only writer), so the table is the inventory and the
+>   database dump is its backup; there is no second store to inventory.
+> - **Canonical Git mirror** — fired in Phase 6 (the publication). Nothing to mirror:
+>   publications live in PostgreSQL, and the policy source is not in Git at all. It
+>   waits on §15.2's policy repository, which the roadmap census lists as unbuilt
+>   (`docs/decisions/2026-09-30_the-roadmap-promise-census.md`, owned by
+>   `SIGNOFF-REPAIR.11.72.4`).
+> - **Signing-key recovery** — fired with the first signed release. Discharged:
+>   `docs/runbooks/signing-key-incident.md` is the *"documented non-recoverable key
+>   rotation design"* §17.5 allows, for a lost key and for a leaked one, and its
+>   closure test drives the re-key and re-signature end to end.
+> - **Backup encryption** — the dump is still plaintext. Owned by `PHASE-2.4.5`
+>   (`deferred`), due before any profile above the Developer profile is deployed, and
+>   stated in the qualification review.
+
 ## answers:
 
 - **A deferred control must name its trigger**, not just disappear — each

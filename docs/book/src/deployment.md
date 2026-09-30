@@ -1931,8 +1931,8 @@ createdb reasonbraid_restored           # an ISOLATED target database
 BACKUP_FILE=… RESTORE_DATABASE_URL=… bash scripts/restore.sh
 ```
 
-The dev-profile dump is plaintext (the encryption + key story deferral is
-named in the `.4.3` record), and the guard runs the restore EXERCISE on every
+The dev-profile dump is plaintext (`PHASE-2.4.5`, `deferred` until a profile
+above the Developer profile is deployed; first deferred in the `.4.3` record), and the guard runs the restore EXERCISE on every
 pass: the `backup_restore` suite seeds rows, takes a real `pg_dump`, mutates
 the live database, restores into an isolated database, and asserts the
 pre-mutation state came back.

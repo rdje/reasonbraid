@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — four fired Phase-2 deferrals (`SIGNOFF-REPAIR.11.74.5`)
+
+`REASONBRAID-REPAIR-0628`.
+
+- Object inventory + signing-key recovery discharged; Git mirror → census; backup encryption → `PHASE-2.4.5` deferred.
+
 ## 2026-09-30 — export refuses confidential threads (`SIGNOFF-REPAIR.11.74.1`)
 
 `REASONBRAID-REPAIR-0627`.

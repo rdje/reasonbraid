@@ -750,3 +750,144 @@ async fn a_write_that_cannot_land_exactly_is_refused_and_rolled_back() {
     tx.commit().await.expect("the transaction is still usable");
     assert!(!present(&mut pool.acquire().await.unwrap(), &tenant).await);
 }
+
+/// The audit row an operator refusal wrote: its outcome, reason and target.
+async fn audited(pool: &PgPool, audit_id: &str) -> (String, String, Value) {
+    sqlx::query_as("SELECT outcome, reason, target FROM site_audit WHERE audit_id = $1")
+        .bind(audit_id)
+        .fetch_one(pool)
+        .await
+        .expect("the act is audited")
+}
+
+/// The act refused under `code`: the refusal's audit row, which says `denied`
+/// under the same code.
+async fn refused_act(
+    pool: &PgPool,
+    result: Result<
+        reasonbraid_server::site_authority::Receipt,
+        reasonbraid_server::site_authority::Error,
+    >,
+    code: &str,
+) -> Value {
+    match result {
+        Err(reasonbraid_server::site_authority::Error::Refused { reason, audit_id }) => {
+            assert_eq!(reason, code);
+            let (outcome, audited_reason, target) = audited(pool, &audit_id).await;
+            assert_eq!(
+                (outcome.as_str(), audited_reason.as_str()),
+                ("denied", code)
+            );
+            target
+        }
+        other => panic!("expected the import refused as {code}, got {other:?}"),
+    }
+}
+
+/// `PHASE-8.5.4.4.5.1` — the operator act climbs the ladder in order and stops
+/// at the first rung that refuses, auditing each refusal under its code: bytes
+/// that are not a bundle, a changed row (rung 1), a key this site does not
+/// trust (rung 3), a tenant already here (rung 6). Trusted and removed, the
+/// tenant imports, audited with the rows written, and reads back as exported.
+#[tokio::test]
+async fn the_operator_act_audits_every_rung_and_imports_a_trusted_bundle() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let (tenant, _) = exported(&pool, &server.base()).await;
+    let fixture =
+        reasonbraid_core::fixture::Fixture::create("tenant-import-act", "identity").unwrap();
+    let identity = tenant_export::ExportIdentity::load_or_create(&fixture.join("export.pk8"))
+        .expect("an export identity");
+    let reason = |text: &str| reasonbraid_server::site_authority::Reason::new(text).unwrap();
+    let (_, bytes) = reasonbraid_server::site_authority::export_tenant(
+        &pool,
+        &tenant,
+        &identity,
+        &reason("export the tenant the act imports"),
+    )
+    .await
+    .expect("the tenant exports");
+    let bundle: Value = serde_json::from_slice(&bytes).unwrap();
+    let import = |bytes: Vec<u8>| {
+        let pool = pool.clone();
+        async move {
+            reasonbraid_server::site_authority::import_tenant(
+                &pool,
+                &bytes,
+                &reasonbraid_server::site_authority::Reason::new("import the tenant").unwrap(),
+            )
+            .await
+        }
+    };
+
+    refused_act(
+        &pool,
+        import(b"not a bundle".to_vec()).await,
+        "bundle_malformed",
+    )
+    .await;
+    let mut damaged = bundle.clone();
+    damaged["rows"]["tenants"][0]["name"] = json!("a name the export never wrote");
+    let target = refused_act(
+        &pool,
+        import(serde_json::to_vec(&damaged).unwrap()).await,
+        "bundle_digest",
+    )
+    .await;
+    assert!(
+        target["refusal"]
+            .as_str()
+            .is_some_and(|text| text.ends_with("no longer match the manifest: tenants")),
+        "the damaged table, and only it, is named: {target}"
+    );
+    let target = refused_act(&pool, import(bytes.clone()).await, "exporter_untrusted").await;
+    assert_eq!(target["exporter_key"], json!(identity.public_key()));
+    assert_eq!(target["digest"], bundle["digest"]);
+
+    reasonbraid_server::site_authority::trust_exporter(
+        &pool,
+        &identity.public_key(),
+        &reason("the exporting site is this one"),
+    )
+    .await
+    .expect("the exporter is trusted");
+    refused_act(&pool, import(bytes.clone()).await, "tenant_present").await;
+
+    remove(&pool, &tenant, &bundle).await;
+    let receipt = import(bytes.clone())
+        .await
+        .expect("the removed tenant imports");
+    let (outcome, audited_reason, target) = audited(&pool, &receipt.audit_id).await;
+    assert_eq!(
+        (outcome.as_str(), audited_reason.as_str()),
+        ("applied", "imported")
+    );
+    assert_eq!(target["tenant_id"], json!(tenant));
+    assert_eq!(target["digest"], bundle["digest"]);
+    assert_eq!(target["inserted"]["tenants"], json!(1));
+    assert_eq!(
+        target["rows"].as_u64().unwrap() as usize,
+        bundle["rows"]
+            .as_object()
+            .unwrap()
+            .values()
+            .map(|rows| rows.as_array().unwrap().len())
+            .sum::<usize>()
+    );
+    let back = tenant_export::collect(&pool, &tenant)
+        .await
+        .expect("the export collects");
+    assert_eq!(serde_json::to_value(&back).unwrap(), bundle["rows"]);
+
+    // A key trusted once and then revoked is refused at rung 3, before the
+    // tenant's presence is even asked.
+    reasonbraid_server::site_authority::revoke_exporter(
+        &pool,
+        &identity.public_key(),
+        &reason("the exporting site is retired"),
+    )
+    .await
+    .expect("the exporter is revoked");
+    refused_act(&pool, import(bytes.clone()).await, "exporter_untrusted").await;
+}

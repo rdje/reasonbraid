@@ -485,6 +485,19 @@ pub enum VerifyError {
     Manifest { tables: Vec<String> },
 }
 
+impl VerifyError {
+    /// The stable code an operator sees, the same from `rb-site tenant verify`
+    /// and from the import's rungs 1 and 2 (`PHASE-8.5.4.4.5.1`).
+    pub fn code(&self) -> &'static str {
+        match self {
+            Self::Malformed(_) => "bundle_malformed",
+            Self::Digest { .. } => "bundle_digest",
+            Self::Signature => "bundle_signature",
+            Self::Manifest { .. } => "bundle_manifest",
+        }
+    }
+}
+
 impl std::fmt::Display for VerifyError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
@@ -713,6 +726,34 @@ mod tests {
     /// names its table, a changed manifest names none (the manifest itself was
     /// changed), and a validly SIGNED bundle whose manifest disagrees with its own
     /// rows (an exporter's defect, not a forgery) is refused naming the table.
+    /// Each way a bundle fails rungs 1 and 2 has its own code, the one the
+    /// command prints and the import audits.
+    #[test]
+    fn each_verify_refusal_has_its_own_code() {
+        let codes: Vec<&str> = [
+            VerifyError::Malformed("format"),
+            VerifyError::Digest {
+                declared: String::new(),
+                computed: String::new(),
+                damaged: vec![],
+            },
+            VerifyError::Signature,
+            VerifyError::Manifest { tables: vec![] },
+        ]
+        .iter()
+        .map(VerifyError::code)
+        .collect();
+        assert_eq!(
+            codes,
+            [
+                "bundle_malformed",
+                "bundle_digest",
+                "bundle_signature",
+                "bundle_manifest"
+            ]
+        );
+    }
+
     /// An ambiguous JSON `null` is refused naming each table, column and row
     /// count, so the operator knows which rows to look at (`PHASE-8.5.4.4.6`).
     #[test]

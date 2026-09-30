@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-09-30 — An operator can import a tenant from its file, and every refusal is recorded (`PHASE-8.5.4.4.5.1`)
+
+`REASONBRAID-REPAIR-0617`.
+
+- ✅ **Now:** the site can take in a tenant from an exported file as a recorded operator action. It checks, in order, that the file is readable, undamaged and signed, that it comes from a site this one trusts, and that the tenant is not already here, then writes it. Every refusal is recorded with its reason, and so is every import. The command to run it comes next.
+
 ## 2026-09-30 — An export refuses a value it cannot carry exactly, and says which (`PHASE-8.5.4.4.6`)
 
 `REASONBRAID-REPAIR-0616`.

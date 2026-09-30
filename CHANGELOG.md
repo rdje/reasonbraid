@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-09-30 — An operator can import a tenant from its file, and every refusal is recorded (`PHASE-8.5.4.4.5.1`)
+
+`REASONBRAID-REPAIR-0617`.
+
+- ✅ **Now:** the site can take in a tenant from an exported file as a recorded operator action. It checks, in order, that the file is readable, undamaged and signed, that it comes from a site this one trusts, and that the tenant is not already here, then writes it. Every refusal is recorded with its reason, and so is every import. The command to run it comes next.
+
 ## 2026-09-30 — An export refuses a value it cannot carry exactly, and says which (`PHASE-8.5.4.4.6`)
 
 `REASONBRAID-REPAIR-0616`.

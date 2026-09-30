@@ -409,17 +409,7 @@ fn verify_bundle(path: &std::path::Path) -> ExitCode {
             }),
             0,
         ),
-        Err(refusal) => {
-            let code = match refusal {
-                reasonbraid_server::tenant_export::VerifyError::Malformed(_) => "bundle_malformed",
-                reasonbraid_server::tenant_export::VerifyError::Digest { .. } => "bundle_digest",
-                reasonbraid_server::tenant_export::VerifyError::Signature => "bundle_signature",
-                reasonbraid_server::tenant_export::VerifyError::Manifest { .. } => {
-                    "bundle_manifest"
-                }
-            };
-            error(code, &refusal.to_string(), 2)
-        }
+        Err(refusal) => error(refusal.code(), &refusal.to_string(), 2),
     }
 }
 

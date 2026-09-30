@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-09-30 — `site::import_tenant` (`PHASE-8.5.4.4.5.1`)
+
+`REASONBRAID-REPAIR-0617`.
+
+- Ladder: parse → `verify` (`VerifyError::code`, shared with rb-site) → trusted exporter → library under `SET LOCAL statement_timeout`. Refusals audited `denied` and committed; success `applied` with `inserted`.
+
 ## 2026-09-30 — the export refuses an ambiguous JSON null (`PHASE-8.5.4.4.6`)
 
 `REASONBRAID-REPAIR-0616`.

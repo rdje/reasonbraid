@@ -2623,7 +2623,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       `.5.4.4.5.2` the command, the grants and the documented operator.
 
   - ID: `PHASE-8.5.4.4.5.1`
-    Status: `pending`
+    Status: `done` — `REASONBRAID-REPAIR-0617`
     Goal: `site::import_tenant(pool, bytes, reason)`, an operator act like
       the export, audited as `tenant_import` with the bundle's digest and
       tenant: the bytes parsed (`bundle_malformed`); rungs 1–2 by
@@ -2636,6 +2636,41 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       success the audit carries the rows written per table. Measured live:
       each rung's refusal audited, a success audited, a present tenant
       refused.
+    - [x] **REPRODUCED** — no operator act imported a bundle: the library
+      (`.5.4.4.4`) ran rungs 4 to 6 and the write on a caller's connection,
+      and nothing checked a bundle's digest, signature or exporter before
+      it, or recorded an import on the site.
+    - [x] **THE REPAIR** — `site::import_tenant(pool, bytes, reason)` in
+      `site_authority/operator.rs`, audited as `tenant_import` with the
+      tenant and digest; the rungs in order, stopping at the first refusal:
+      `bundle_malformed` (not JSON), `tenant_export::verify`'s codes (now
+      `VerifyError::code`, which `rb-site tenant verify` prints too, so the
+      two cannot drift), `exporter_untrusted` (no `trusted` row in
+      `tenant_exporters`), then the library on the act's transaction under
+      `SET LOCAL statement_timeout = '60s'` (`IMPORT_STATEMENT_TIMEOUT`),
+      each `Refusal` under its own code. Every refusal is audited `denied`
+      with what differed in the target, and committed; a success is audited
+      `applied` with the rows written per table.
+    - [x] **ADDRESSED** — `the_operator_act_audits_every_rung_and_imports_a_trusted_bundle`
+      (`tests/tenant_import.rs`): a bundle the export act sealed is refused
+      as `bundle_malformed` (other bytes), `bundle_digest` naming `tenants`
+      (a changed row), `exporter_untrusted` (the key not yet trusted),
+      `tenant_present` (trusted, tenant still here), each audited `denied`
+      under its code; removed, it imports, audited `applied`/`imported`
+      with `inserted.tenants = 1` and every row, and reads back as exported;
+      the key then revoked is refused `exporter_untrusted` again, ahead of
+      `tenant_present`.
+      ⚠️ Its first run damaged the bundle by replacing the tenant id's first
+      two occurrences in the text, as the command's test does, and expected
+      `tenants` named; the refusal named `aggregate_state`, rightly, because
+      that table sorts first and this tenant has a thread. The test now
+      changes one `tenants` row and requires that table alone.
+    - [x] **FALSIFIED** — `cargo mutants --in-place --in-diff` over this leaf's diff, live, `--cargo-arg=--lib --cargo-arg=--test=tenant_import --cargo-arg=--test=site_operator_cli`, in the worktree `target/mutants-wt` → *"5 mutants tested in 69s: 4 caught, 1 unviable"*, sources restored (`target/p8_5_4_4_5_1/evidence/`). The tool mutates no SQL in a string, so the trust predicate was mutated by hand: `AND status = 'trusted'` removed → the revoked key reaches rung 6, *"left: \"tenant_present\" right: \"exporter_untrusted\""*, `hand exit=101`; the file restored by checksum (`restored=0`, `hand.log`).
+    - [x] **NO REGRESSION** — in the main tree (`target/p8_5_4_4_5_1/`): `cargo fmt --all -- --check` → `fmt exit=0`; strict `cargo clippy -p reasonbraid-server --all-targets --locked -- -D warnings` → `clippy exit=0`; `cargo test -p reasonbraid-server --lib tenant_` → *"14 passed"* (with `each_verify_refusal_has_its_own_code`); `RB_DEMO=0 bash scripts/run_pg_tests.sh tenant_import site_operator_cli tenant_export` → *"5 passed"*, *"6 passed"*, *"3 passed"*, `green exit=0` (`rb-site tenant verify` prints the shared codes unchanged); with the revoked case, `tenant_import` again → *"5 passed"*, `green exit=0` (`green2.log`).
+    - [x] **LOCKSTEP** — no user-facing surface yet (the command and the
+      book's import section are `.5.4.4.5.2`); `CHANGELOG.md`, `DEV_NOTES.md`,
+      `LIVE_STATUS.md`, `MEMORY.md`.
+    - promotion: declined (no lesson beyond the leaf)
 
   - ID: `PHASE-8.5.4.4.5.2`
     Status: `pending`
@@ -2665,7 +2700,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.5.4.4.5.1` | `pending` | ⭐ NEXT HERE: the import's operator act — `site::import_tenant`, audited as `tenant_import` with the digest: the bytes parsed, rungs 1–2 by `tenant_export::verify`, rung 3 the exporter trusted, then the library on the act's transaction, every refusal audited and committed, a `statement_timeout` bounding the write. Then `.5.4.4.5.2` (the command, the grants, the documented operator), `.5.4.5` (the runbook and the round trip). Done: the export refuses an ambiguous JSON null (`.5.4.4.6`, REPAIR-0616), the import's surviving mutants killed (`.5.4.4.4.4`, REPAIR-0615), the damaged bundle named (`.5.4.4.7`), the import library (`.5.4.4.4`). |
+| 1 | `PHASE-8.5.4.4.5.2` | `pending` | ⭐ NEXT HERE: `rb-site tenant import`, the book's import section and the operator grants the act needs, measured as the documented non-superuser operator on a tenant with a thread. Then `.5.4.5` (the runbook and the round trip). Done: the import's operator act (`.5.4.4.5.1`, REPAIR-0617), the export's ambiguous-null refusal (`.5.4.4.6`, REPAIR-0616), the import's mutants killed (`.5.4.4.4.4`, REPAIR-0615), the import library (`.5.4.4.4`). |
 
 ## Changelog
 

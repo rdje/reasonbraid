@@ -251,6 +251,88 @@ pub async fn export_tenant(
     Ok((Receipt { audit_id, result }, bytes))
 }
 
+/// How long any one statement of an import may run. It bounds the work, not
+/// the tenant: the largest statement writes one table's rows in one `INSERT`.
+pub const IMPORT_STATEMENT_TIMEOUT: &str = "60s";
+
+/// Import one tenant from a sealed bundle (`PHASE-8.5.4.4.5.1`, `REASONBRAID-DOC-0214`).
+///
+/// An operator act like the export, audited as `tenant_import` with the
+/// bundle's tenant and digest. The ladder runs in order and stops at the first
+/// rung that refuses: the bytes parse (`bundle_malformed`); rungs 1 and 2, the
+/// digest and the signature (`tenant_export::verify`, under the codes `rb-site
+/// tenant verify` prints); rung 3, the exporter's key `trusted` on this site
+/// (`exporter_untrusted`); then the library (`tenant_import::import`) on this
+/// act's own transaction, rungs 4 to 6 and the write, each refusal under its
+/// code. A refusal is audited, with what differed in the audit's target, and
+/// committed: the site records what it turned away as well as what it took.
+/// On success the audit carries the rows written per table.
+pub async fn import_tenant(pool: &PgPool, bytes: &[u8], reason: &Reason) -> Result<Receipt, Error> {
+    let mut intent = intent("tenant_import", json!({}), reason);
+    let (mut tx, at) = begin_operator(pool, &mut intent).await?;
+    let Ok(bundle) = serde_json::from_slice::<Value>(bytes) else {
+        intent.target = json!({"refusal": "the bundle is not JSON"});
+        return refused(tx, &intent, at, "bundle_malformed").await;
+    };
+    let tenant_id = bundle["manifest"]["tenant_id"].clone();
+    intent.target = json!({"tenant_id": tenant_id, "digest": bundle["digest"]});
+    if let Err(error) = crate::tenant_export::verify(&bundle) {
+        intent.target["refusal"] = json!(error.to_string());
+        return refused(tx, &intent, at, error.code()).await;
+    }
+    let exporter = bundle["manifest"]["exporter_key"]
+        .as_str()
+        .unwrap_or_default();
+    let trusted: bool = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM public.tenant_exporters \
+         WHERE exporter_key = $1 AND status = 'trusted')",
+    )
+    .bind(exporter)
+    .fetch_one(&mut *tx)
+    .await?;
+    if !trusted {
+        intent.target["exporter_key"] = json!(exporter);
+        return refused(tx, &intent, at, "exporter_untrusted").await;
+    }
+    sqlx::query(&format!(
+        "SET LOCAL statement_timeout = '{IMPORT_STATEMENT_TIMEOUT}'"
+    ))
+    .execute(&mut *tx)
+    .await?;
+    let written = match crate::tenant_import::import(&mut tx, &bundle).await {
+        Ok(written) => written,
+        Err(crate::tenant_import::ImportError::Refused(refusal)) => {
+            intent.target["refusal"] = json!(refusal.to_string());
+            return refused(tx, &intent, at, refusal.code()).await;
+        }
+        Err(crate::tenant_import::ImportError::Sql(error)) => return Err(error.into()),
+    };
+    let total: u64 = written.inserted.values().sum();
+    let result = json!({
+        "tenant_id": tenant_id,
+        "digest": bundle["digest"],
+        "exporter_key": exporter,
+        "inserted": written.inserted,
+        "rows": total,
+    });
+    intent.target = result.clone();
+    let audit_id = audit(
+        &mut tx,
+        &intent,
+        Outcome {
+            grant_id: None,
+            boundary_id: None,
+            outcome: "applied",
+            reason: "imported",
+            evaluation: json!({"database_operator": true}),
+            at,
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(Receipt { audit_id, result })
+}
+
 fn exporter_key(key: &str) -> Result<(), Error> {
     if crate::tenant_export::is_exporter_key(key) {
         Ok(())

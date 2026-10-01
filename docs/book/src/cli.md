@@ -360,7 +360,7 @@ The contribute verb takes the structured body (`.1.5.1`):
   it needs a scheme, because the reference contract names one — so a note like
   `--evidence-uri "see the internal wiki"` is refused rather than stored. Put
   that in `--text`. The details are in
-  [the citation registration](deployment.md#how-a-deliberation-registers-the-evidence-it-cites).
+  [the citation registration](evidence-rules.md#how-a-deliberation-registers-the-evidence-it-cites).
 
 `thread.advance-round` moves the thread to its next round (`.1.5.2`):
 

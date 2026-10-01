@@ -31,6 +31,13 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — The deployment chapter is separated into the four things it held (`BOOK.6.1`)
+
+`REASONBRAID-DOC-0237`.
+
+- 📖 **Reorganised:** the deployment chapter had grown to 25,000 words holding four different things. It is now four pages. The operator's guide stays: the programs, how to deploy, releases, backups and monitoring. The rules on who may read, cite and assess evidence become a chapter after *Evidence snapshots*. How the project builds and tests itself becomes Annex A, and how evidence is fetched becomes Annex B. Each opens with a plain summary. Every line was moved exactly once, which a check confirmed, and every link still points where it did.
+- ✅ **Corrected:** the chapter said ReasonBraid ships four programs; it ships eleven.
+
 ## 2026-10-02 — The book is now in parts, in reading order, with a Core ideas chapter (`BOOK.5`)
 
 `REASONBRAID-DOC-0236`.

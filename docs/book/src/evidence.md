@@ -131,4 +131,4 @@ tombstone also carried the sweep transaction's start rather than its own time. S
 sweep and how it is audited. A tombstoned row stays readable and nothing new may
 rest on it: no derivation, no assessment, and a re-acquisition of the same
 content makes a new row rather than re-citing it (see
-[What a tombstoned snapshot refuses](deployment.md#what-a-tombstoned-snapshot-refuses)).
+[What a tombstoned snapshot refuses](evidence-rules.md#what-a-tombstoned-snapshot-refuses)).

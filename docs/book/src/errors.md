@@ -77,7 +77,7 @@ after §9.8 was published.
 | `not_found` | 404 | ext | The named resource does not exist within the caller's scope. |
 | `unknown_node` | 404 | ext | The node id is not enrolled. Distinct from `not_found` so a channel client can tell "re-enrol" from "wrong id". |
 | `quota_exceeded` | 429 | ext | A declared usage quota for this scope is exhausted. The window slides; retry later. Emitted by `thread.invite` (tenant scope), the MCP write gate (principal scope), `POST /v1/resources/{id}/resolve` (resolver and destination scopes), and `POST /v1/threads/auto` (initiator scope — see [how often a role may initiate](recruitment.md#how-often-a-role-may-initiate)). |
-| `quota_unconfigured` | 503 | ext | The scope has **no** configured quota, and the surface fails closed rather than admitting an unbounded caller. Retrying will not help until an operator declares a bound. ⚠️ For the two acquisition scopes this means neither a specific bound **nor** the tenant's default one exists — see [what an acquisition costs](deployment.md#what-an-acquisition-costs-the-caller). |
+| `quota_unconfigured` | 503 | ext | The scope has **no** configured quota, and the surface fails closed rather than admitting an unbounded caller. Retrying will not help until an operator declares a bound. ⚠️ For the two acquisition scopes this means neither a specific bound **nor** the tenant's default one exists — see [what an acquisition costs](evidence-rules.md#what-an-acquisition-costs-the-caller). |
 | `storm_control` | 429 | ext | A §10.7 storm control refused: an open-call fan-out cap, an autonomous-initiation cycle or an over-deep chain, or a node whose offline backlog is at its cap. **Every one is recorded** and listed by `GET /v1/admin/storm-refusals` (`SIGNOFF-REPAIR.11.4.7.2.1.5.3.4`). |
 | `region_route_refused` | 409 | ext | The node the work would go to sits in a region the site's home region has no route to: undeclared, or declared with no pair from home. Nothing is queued and the command rolls back. It succeeds once the site pairs the regions or places the host elsewhere. |
 | `classification_unqualified` | 409 | ext | The thread's classification requires a qualified evaluator profile and the deployment registers none. |
@@ -124,7 +124,7 @@ a resource resolution branches on both, in different places:
 
 Every refused resolution is also recorded with its `kind`, and a tenant
 administrator can list them at `GET /v1/admin/resolution-refusals`
-([deployment](deployment.md#every-refused-resolution-is-recorded-and-an-operator-can-list-them)).
+([deployment](evidence-rules.md#every-refused-resolution-is-recorded-and-an-operator-can-list-them)).
 
 Derived from the producers — every `AcquisitionError { kind: … }` construction in
 the server — and held in step by the `ACQUISITION-KIND-DOC` gate, the same way
@@ -194,7 +194,7 @@ another principal had registered that locator at a digest they were never shown,
 which is the cross-tenant existence §9.8 forbids. A client that branched on this
 code should treat the submission as accepted: the same pair replays, a different
 digest is a second reference. See
-[the citation registration](deployment.md#how-a-deliberation-registers-the-evidence-it-cites).
+[the citation registration](evidence-rules.md#how-a-deliberation-registers-the-evidence-it-cites).
 
 ## Codes in the registry this build never emits
 

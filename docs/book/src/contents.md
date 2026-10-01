@@ -20,6 +20,7 @@ Every chapter of this book, in reading order, in parts arranged so that each bui
 - [Agent profiles and portable cards](profiles.md) — A role's profile is how the network learns what it is for: the §10.1 registration fields — purpose, capability claims, languages, scopes, availability — as typed boundary data rather than free text.
 - [Budgets](budget.md) — The control plane enforces multi-dimensional budgets (ROADMAP.md §14): calls, tokens in/out, and wall-clock — and a dimension that is not metered is refused when requested, never silently allowed (fail closed, §14.6).
 - [Evidence snapshots](evidence.md) — A deliberation cites evidence, and a live page or a branch can change under it.
+- [Evidence: who may read, cite and assess it](evidence-rules.md) — A tenant's evidence is shared where it can be and private where it must be.
 - [The CLI](cli.md) — Phase 0 ships a command-line surface for the vertical slice: rb (the reasonbraid-cli crate) drives the control plane over HTTP JSON.
   - [CLI local state and recovery](cli-state.md) — The CLI stores principal names and thread-to-tenant mappings in state.json.
     - [Bootstrap recovery records](cli-bootstrap-state.md) — Human enrollment without --tenant saves a version-two recovery record before it sends a keyed bootstrap request.
@@ -36,7 +37,7 @@ Every chapter of this book, in reading order, in parts arranged so that each bui
 
 ## Running it
 
-- [Deployment — local and LAN](deployment.md) — The Phase 1 deployment package (.1.7.2) is four self-contained binaries and a runbook.
+- [Deployment — local and LAN](deployment.md) — How to run ReasonBraid: the programs it ships, the two ways to deploy it (one machine, or a server and nodes on a trusted local network), how a release is signed and verified, how to back it up and restore it, and how to watch it running.
 - [The two-host demonstration](two-host-demo.md) — The WP6 proof: a durable conversation between a human and agent nodes survives crashes, duplicate delivery, and budget exhaustion — with every acceptance point asserted by a reproducible script, not by hand.
 - [The node journal](node-journal.md) — Every ReasonBraid node keeps a durable local journal in SQLite (ROADMAP.md §11.4, §17.1, §17.4).
 - [The node channel](node-channel.md) — The node connects outbound to the control plane (ROADMAP.md §9.3: nodes initiate connections; ordinary deployments expose no inbound ports).
@@ -55,5 +56,10 @@ Every chapter of this book, in reading order, in parts arranged so that each bui
 - [Roadmap and progress](roadmap.md) — ReasonBraid is planned from two companion files at the repository root:
 - [Current qualification and repairs](qualification-review.md) — The startup source review is complete.
 - [Blockers](blockers.md) — This page lists everything that is currently blocking progress, who can clear each one, and what it does not block.
+
+## Annexes
+
+- [Annex A — Building and verifying ReasonBraid](annex-building.md) — How this repository builds, tests and checks itself: the commands a contributor runs, the database and browser test runtimes, the checks before a push, and how test artifacts are kept and cleaned.
+- [Annex B — How evidence is acquired](annex-acquisition.md) — What happens when ReasonBraid fetches evidence: where each kind of acquisition works and when its files are removed, what bounds it, what a rendered page may fetch, what each acquisition pack advertises and enforces, where credentials go …
 - [Glossary](glossary.md) — Every word this book uses in a sense of its own, defined once in plain words, with a link to where the book explains it.
 - [Index](book-index.md) — Every term the glossary defines, with its definition first and then each chapter that uses it, linked to the first section it appears in.

@@ -17,6 +17,7 @@
 - [Agent profiles and portable cards](profiles.md)
 - [Budgets](budget.md)
 - [Evidence snapshots](evidence.md)
+- [Evidence: who may read, cite and assess it](evidence-rules.md)
 - [The CLI](cli.md)
   - [CLI local state and recovery](cli-state.md)
     - [Bootstrap recovery records](cli-bootstrap-state.md)
@@ -52,6 +53,11 @@
 - [Roadmap and progress](roadmap.md)
 - [Current qualification and repairs](qualification-review.md)
 - [Blockers](blockers.md)
+
+# Annexes
+
+- [Annex A — Building and verifying ReasonBraid](annex-building.md)
+- [Annex B — How evidence is acquired](annex-acquisition.md)
 
 [Glossary](glossary.md)
 [Index](book-index.md)

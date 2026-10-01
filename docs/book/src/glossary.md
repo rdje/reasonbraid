@@ -57,7 +57,7 @@ for `policy_proposal_approve` moves a decided proposal to *approved*. See
 An authored opinion on what a piece of evidence shows for a claim: one of
 `supports`, `contradicts`, `contextualizes`, `source_only` or `unverifiable`,
 recorded as a contribution of kind `assessment`. See
-[how a deliberation records an assessment](deployment.md#how-a-deliberation-records-an-assessment).
+[how a deliberation records an assessment](evidence-rules.md#how-a-deliberation-records-an-assessment).
 
 ### Attempt
 

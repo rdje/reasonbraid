@@ -104,8 +104,34 @@ too technical for a chapter has an annex that the chapter points to.
 
 ### BOOK.6 — The annexes, and each chapter's *In short*
 
-- Status: `pending`.
+- Status: `active` — taken 2026-10-02, one page per child, largest first.
 - Owns: material too technical for a chapter moved to annexes the chapter links to, page by page, largest first, each move keeping its claims and the tests that hold them; and each chapter opening with an *In short* a newcomer can read (no task reference, no roadmap section number, `census_book_shape.py`'s `first` column at 0). The introduction's working-name, dev-loop and changelog-history sections go to *The project* or an annex in its turn.
+
+#### BOOK.6.1 — `deployment.md`: four documents in one, separated
+
+- Status: `done` — `REASONBRAID-DOC-0237`; taken and closed 2026-10-02.
+- Census (`target/book4/deployment_map.txt`, every heading with its words): 25,020 words in four kinds of material appended where their leaves closed, so the nesting lies: 995 lines of evidence rules (who may read, cite and assess; references and resolvers) sit under *Browser verification bounds its workers and origins*, and 748 lines of acquisition internals under *Observability, SLOs, and the runbook*. What pins the page: four surface-ledger quotes (`.doctrine/book_surface_verdicts.tsv`), one visibility exception (`.doctrine/visibility_exceptions.txt`), nine links from other chapters.
+- Owns: the operator's material stays (binaries, releases and verification, the two profiles, packaging, honest boundaries, backup and restore, observability, the boot checks), opening with an *In short*; the contributor and test-infrastructure sections become *Annex A — Building and verifying ReasonBraid*; the evidence rules become a chapter after *Evidence snapshots*; the acquisition internals become *Annex B — How evidence is acquired*. Every line moved exactly once, every link that crossed a page rewritten, every pin following its text.
+- [x] **FIX** — a mover (`target/book6/split_deployment.kept.py`) cut the page at heading lines only, by a plan that must partition it exactly (it refuses a gap, an overlap or a range not starting at a heading), re-levelled the headings of each moved range so no section hangs under a stranger, never touching a `#` inside fenced code, and rewrote every link whose target changed page from a map of each old heading to its new page and anchor (seven other pages carried such links). New: `docs/book/src/annex-building.md`, `docs/book/src/evidence-rules.md`, `docs/book/src/annex-acquisition.md`, each opening with an *In short*; `deployment.md` gains its own. `SUMMARY.md`: the evidence chapter after *Evidence snapshots*, and a new *Annexes* part. Pins: the visibility exception follows the embargo sentence to Annex A, and the surface ledger's `reasonbraid-browse` quote to Annex B. ⚠️ A false claim found and corrected: the chapter's lead said the package is *"four self-contained binaries"* while the table under it lists eleven (the count of the first package); it now says what is true without a number.
+- [x] **ADDRESSED (verified)** — conservation by a second route: the original page's 2,463 non-blank lines against the four pages' moved lines, heading levels and link targets normalised and the inserted openings removed by the mover's own literals → *"2463 | 2463, only in original: 0, only in new: 0"*. ⚠️ The check's first version dropped a fixed twelve lines per new page and reported three headings lost; the openings are ten and eleven lines, so the check, not the move, was wrong, and the second version reads their length from the mover. `census_book_shape.py`: `deployment.md` 25,020 → 4,225 words, and every one of the four pages at 0 references on its first screen.
+- [x] **NO REGRESSION** — `check_glossary.py` OK; `build_book_pages.py --check` OK (every anchored link names a heading); `--renderer` → *"559 headings, 0"*; `check_book_links.sh`, `census_surface_judgement.py --check` and `check_visibility_policy.sh` rc=0 (the latter two refused until the new pages were tracked, since both read tracked files); `make book` → `book exit=0`; `bash scripts/check_doctrines.sh` → *"all doctrines green"*.
+- [x] **LOCKSTEP** — the four pages, `SUMMARY.md`, the seven pages whose links moved (`authority.md`, `cli.md`, `errors.md`, `evidence.md`, `glossary.md`, `qualification-review.md`, and the derived `book-index.md` with `contents.md`), `.doctrine/visibility_exceptions.txt`, `.doctrine/book_surface_verdicts.tsv`, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+
+#### BOOK.6.2 — `authority.md`
+
+- Status: `pending`.
+
+#### BOOK.6.3 — `qualification-review.md`
+
+- Status: `pending`.
+
+#### BOOK.6.4 — `node-channel.md`
+
+- Status: `pending`.
+
+#### BOOK.6.5 — Every other chapter's *In short*, and the introduction's project sections
+
+- Status: `pending`.
 
 ### BOOK.7 — One spelling for each word
 
@@ -117,7 +143,8 @@ too technical for a chapter has an annex that the chapter points to.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK.6` | `pending` | ⭐ NEXT: annexes and each chapter's *In short*, one page per child, largest first (`deployment.md`, `authority.md`, `qualification-review.md`, `node-channel.md`). Then `BOOK.7` (one spelling); `BOOK.2.1` (the departure guard) beside them. |
+| 1 | `BOOK.6.2` | `pending` | ⭐ NEXT: `authority.md` (19,542 words), the same separation: rules a reader needs stay, histories and internals to an annex, an *In short* first. Then `.6.3` `qualification-review.md`, `.6.4` `node-channel.md`, `.6.5` every other chapter's *In short*; `BOOK.7` and `BOOK.2.1` beside them. |
+| 1a | `BOOK.6.1` | `done` | ✅ DOC-0237 — `deployment.md` separated into the operator chapter, an evidence-rules chapter and two annexes, 2,463 lines conserved; a false *four binaries* corrected. |
 | 1a | `BOOK.5` | `done` | ✅ DOC-0236 — six parts in reading order, a *Core ideas* chapter, a reading guide in the introduction. |
 | 1a | `BOOK.4` | `done` | ✅ DOC-0235 — a derived *Contents* page and *Index*, the `BOOK-PAGES` gate, every anchored link checked. |
 | 1a | `BOOK.7` | `pending` | one spelling of *enrollment* and *journaled*, after `BOOK.6`. |

@@ -11,7 +11,7 @@
 # Add an entry only after confirming the sentence does NOT instruct privacy.
 
 # A prohibition: public Git cannot provide an embargo, so do not go private for it.
-docs/book/src/deployment.md	public Git to provide an embargo or make this repository private for that purpose.
+docs/book/src/annex-building.md	public Git to provide an embargo or make this repository private for that purpose.
 
 # A negation: the point of the sentence is that a local instruction proves nothing.
 docs/decisions/2026-09-09_publication-precondition.md	A local instruction to keep a repository private does not prove its remote

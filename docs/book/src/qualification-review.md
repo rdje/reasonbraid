@@ -364,7 +364,7 @@ is in `docs/decisions/2026-09-15_g6g7-shipped-lines-re-derived.md`. G3's seven
 claims came out **three standing, one narrowed and three re-earned**; G4 must be
 re-earned and G5's three stand. G4's last un-discharged strand — the R3 pack
 advertising a `vm_container` sandbox it does not provide — is closed by the
-correction described under [what a pack advertises](deployment.md#what-a-pack-advertises-and-what-is-actually-behind-each-line).
+correction described under [what a pack advertises](annex-acquisition.md#what-a-pack-advertises-and-what-is-actually-behind-each-line).
 
 ⛔ One of the seven turned out to be an **open defect** rather than a repaired
 one. The product has two resource-acquisition packs, and they follow HTTP

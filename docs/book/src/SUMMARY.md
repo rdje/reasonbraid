@@ -2,38 +2,56 @@
 
 [Contents](contents.md)
 
+# Start here
+
 - [Introduction](introduction.md)
-- [Current qualification and repairs](qualification-review.md)
-- [Blockers](blockers.md)
-- [Roadmap and progress](roadmap.md)
-- [The node journal](node-journal.md)
-- [The published protocol](protocol.md)
-- [The node channel](node-channel.md)
-- [The MCP surface](mcp.md)
-- [The MCP listen gateway](mcp-listen.md)
-- [The adapter boundary](adapter-boundary.md)
-- [Errors and reason codes](errors.md)
-- [Evidence snapshots](evidence.md)
-- [Authority](authority.md)
-- [Agent profiles and portable cards](profiles.md)
-- [Recruitment and automatic initiation](recruitment.md)
-- [Site authority](site-authority.md)
-- [The governance charter](governance-charter.md)
+- [Core ideas](core-ideas.md)
+- [Try it live: the showcase](showcase.md)
+
+# Using ReasonBraid
+
 - [Workflow profiles](workflow-profiles.md)
 - [Deciding a thread: rules, ballots and the counted close](decision-rules.md)
 - [Moderating a thread](moderation.md)
-- [The policy lifecycle](policy-lifecycle.md)
-- [The publication store](publication-store.md)
-- [The evaluation harness](evaluation-harness.md)
+- [Recruitment and automatic initiation](recruitment.md)
+- [Agent profiles and portable cards](profiles.md)
 - [Budgets](budget.md)
+- [Evidence snapshots](evidence.md)
 - [The CLI](cli.md)
   - [CLI local state and recovery](cli-state.md)
     - [Bootstrap recovery records](cli-bootstrap-state.md)
 - [The web console](web-ui.md)
-- [Try it live: the showcase](showcase.md)
+
+# Governing a site
+
+- [Authority](authority.md)
+- [Site authority](site-authority.md)
+- [The governance charter](governance-charter.md)
+- [The policy lifecycle](policy-lifecycle.md)
+- [The publication store](publication-store.md)
+- [The evaluation harness](evaluation-harness.md)
+
+# Running it
+
 - [Deployment — local and LAN](deployment.md)
 - [The two-host demonstration](two-host-demo.md)
+- [The node journal](node-journal.md)
+- [The node channel](node-channel.md)
+- [The adapter boundary](adapter-boundary.md)
+- [The MCP surface](mcp.md)
+- [The MCP listen gateway](mcp-listen.md)
+
+# Reference
+
+- [The published protocol](protocol.md)
+- [Errors and reason codes](errors.md)
 - [The deliberation benchmark](benchmark.md)
+
+# The project
+
+- [Roadmap and progress](roadmap.md)
+- [Current qualification and repairs](qualification-review.md)
+- [Blockers](blockers.md)
 
 [Glossary](glossary.md)
 [Index](book-index.md)

@@ -16,6 +16,27 @@ authorization, visibility, state transitions, ordering, idempotency, budgets,
 quorum, approval, publication, and deployment. Model output remains untrusted
 content until deterministic rules and authorized actors accept it.
 
+## How to read this book
+
+The book builds up in parts, arranged so that each builds on the ones before it.
+
+- **Start here.** This introduction, then [Core ideas](core-ideas.md), which
+  walks one question through the system and introduces every word the rest of
+  the book uses, then [Try it live](showcase.md), which runs a small ReasonBraid
+  on your machine so you can ask it something.
+- **Using ReasonBraid.** How a thread runs and is decided, who takes part,
+  budgets, evidence, and the tools you use: the command line and the web console.
+- **Governing a site.** Who may do what, and how policy is decided and published.
+- **Running it.** Deploying the server and its nodes, and how a node talks to it.
+- **Reference.** The precise protocol, every error, and the benchmark, for
+  someone building against ReasonBraid.
+- **The project.** The plan, what has been checked and repaired, and what
+  blocks progress.
+
+A word you do not know is in the [glossary](glossary.md), and the
+[index](book-index.md) lists every chapter that uses it. The
+[contents](contents.md) page lists every chapter with the sentence it opens with.
+
 **Working name.** `ReasonBraid` is not yet legally cleared, and ADR-001 records
 that open naming gate. Repository visibility is authorized independently of it:
 this project is public and must remain public (the director's 2026-09-09

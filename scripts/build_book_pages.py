@@ -139,10 +139,13 @@ def first_sentence(text: str) -> str:
 
 
 def contents(summary: str, pages: dict[str, str]) -> str:
+    entries = summary_entries(summary)
+    # Say the parts build on each other only when there are parts.
+    order = ("in reading order, in parts arranged so that each builds on the ones before it"
+             if any(kind == "part" for kind, *_ in entries) else "in the order the sidebar lists it")
     out = ["# Contents", "", NOTICE, "",
-           "Every chapter of this book, in the order the sidebar lists it, each with the "
-           "sentence it opens with.", ""]
-    for kind, depth, title, file in summary_entries(summary):
+           f"Every chapter of this book, {order}, each with the sentence it opens with.", ""]
+    for kind, depth, title, file in entries:
         if kind == "part":
             out += ["", f"## {title}", ""]
         elif file != CONTENTS:
@@ -287,6 +290,11 @@ def self_test() -> int:
     toc = contents(summary + "\n[Index](book-index.md)\n",
                    {"p.md": "# P\n\nIt does this. More.\n", "glossary.md": "# G\n\nTerms.\n",
                     "book-index.md": "# I\n\nEvery term.\n"})
+    expect("no parts, no claim that parts build up",
+           "in the order the sidebar lists it" in toc and "in parts" not in toc, True)
+    parted = contents("# Summary\n\n# One\n\n- [P](p.md)\n", {"p.md": "# P\n\nIt does.\n"})
+    expect("parts are named, and said to build up",
+           ("## One" in parted, "in reading order, in parts arranged" in parted), (True, True))
     expect("contents lists every chapter but itself, suffix chapters included",
            [line for line in toc.splitlines() if line.startswith("- ")],
            ["- [P](p.md) — It does this.", "- [Glossary](glossary.md) — Terms.",
@@ -300,7 +308,7 @@ def self_test() -> int:
            ["a.md:5 links to b.md#gone, which is no heading"])
     if failed:
         return 1
-    print("self-test: 19 cases pass")
+    print("self-test: 21 cases pass")
     return 0
 
 

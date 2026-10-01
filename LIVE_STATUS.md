@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — The book is now in parts, in reading order, with a Core ideas chapter (`BOOK.5`)
+
+`REASONBRAID-DOC-0236`.
+
+- 📖 **Reorganised:** the book now reads in six parts, each building on the ones before it: Start here, Using ReasonBraid, Governing a site, Running it, Reference, and The project. A new *Core ideas* chapter follows one question through the system in plain words and introduces the vocabulary the rest of the book uses. The introduction now says how to read the book, and the hands-on page moved from 29th to third. No chapter was removed.
+
 ## 2026-10-02 — The book has a table of contents and an index (`BOOK.4`)
 
 `REASONBRAID-DOC-0235`.

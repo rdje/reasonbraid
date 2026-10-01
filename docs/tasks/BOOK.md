@@ -93,13 +93,19 @@ too technical for a chapter has an annex that the chapter points to.
 
 ### BOOK.5 — The parts and the reading order
 
-- Status: `pending`.
+- Status: `done` — `REASONBRAID-DOC-0236`; taken and closed 2026-10-02.
 - Owns: `SUMMARY.md` in parts, ordered so each part needs only the ones before it; an opening that takes a newcomer from nothing to a first working example; each chapter opening with an *In short*.
+- [x] **REPRODUCE / ISSUE** — `SUMMARY.md` at `da975f19`: one flat list ordered by building; the repair review second, *Try it live* 29th; no chapter introduced the words the others use (`BOOK.3` found eleven core terms defined nowhere).
+- [x] **FIX** — `SUMMARY.md` in the six parts `BOOK.1` decided (*Start here*, *Using ReasonBraid*, *Governing a site*, *Running it*, *Reference*, *The project*), *Contents* before them and *Glossary* and *Index* after, every page kept (the sorted page lists before and after differ by *Core ideas* alone). `docs/book/src/core-ideas.md`, new: one question walked through the system (thread, contribution, principal and role, tenant, invitation and recruitment, node, adapter, journal, lease, decision rule, and the four kinds of rule the control plane enforces), each idea linked to its chapter and every bold term defined in the glossary; each claim checked against its chapter, two tightened before the commit (*never rewritten* became *keeps every contribution in its history, a revision included*; *each admitted request* became *each admitted command*). The introduction gains *How to read this book*, the parts in a sentence each. The *Contents* page says the parts build on each other only when the outline has parts, and both it and the introduction say *arranged so that each builds on the ones before it*, the goal, rather than claim a newcomer needs nothing else while the chapters' openings are still `BOOK.6`'s.
+- [x] **ADDRESSED (verified)** — the rendered sidebar carries the six part titles (`class="part-title"` × 6 in `docs/book/book/toc.html`); `census_book_shape.py` → *"36 pages, 150800 words, 848 work-tracking references (5.6 per thousand words)"*, the *Start here* pages at 0 references on their first screen (introduction, *Core ideas*, *Try it live*). The `In short` rule moved to `BOOK.6`, chapter by chapter, where each opening is rewritten with the annex it points to.
+- [x] **NO REGRESSION** — `build_book_pages.py --self-test` → *"21 cases pass"* (two new: no parts, no claim; parts named and said to build up); `--check` OK; `--renderer` → *"551 headings, 0"*; `check_glossary.py` OK; `check_book_links.sh` rc=0; `make book` → `book exit=0`; `bash scripts/check_doctrines.sh` → *"all doctrines green"*.
+- [x] **LOCKSTEP** — `docs/book/src/SUMMARY.md`, `docs/book/src/core-ideas.md`, `docs/book/src/introduction.md`, `docs/book/src/contents.md` and `docs/book/src/book-index.md` (derived), `scripts/build_book_pages.py`, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+- promotion: declined — `BOOK-PAGES` holds the contents page to the outline.
 
-### BOOK.6 — The annexes
+### BOOK.6 — The annexes, and each chapter's *In short*
 
 - Status: `pending`.
-- Owns: material too technical for a chapter moved to annexes the chapter links to, page by page, largest first, each move keeping its claims and the tests that hold them.
+- Owns: material too technical for a chapter moved to annexes the chapter links to, page by page, largest first, each move keeping its claims and the tests that hold them; and each chapter opening with an *In short* a newcomer can read (no task reference, no roadmap section number, `census_book_shape.py`'s `first` column at 0). The introduction's working-name, dev-loop and changelog-history sections go to *The project* or an annex in its turn.
 
 ### BOOK.7 — One spelling for each word
 
@@ -111,7 +117,8 @@ too technical for a chapter has an annex that the chapter points to.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK.5` | `pending` | ⭐ NEXT: `SUMMARY.md` in six parts in reading order, a *Core ideas* chapter, an opening that takes a newcomer to a first working example. Then `BOOK.6` (annexes, each chapter's *In short*), `BOOK.7` (one spelling); `BOOK.2.1` (the departure guard) beside them. |
+| 1 | `BOOK.6` | `pending` | ⭐ NEXT: annexes and each chapter's *In short*, one page per child, largest first (`deployment.md`, `authority.md`, `qualification-review.md`, `node-channel.md`). Then `BOOK.7` (one spelling); `BOOK.2.1` (the departure guard) beside them. |
+| 1a | `BOOK.5` | `done` | ✅ DOC-0236 — six parts in reading order, a *Core ideas* chapter, a reading guide in the introduction. |
 | 1a | `BOOK.4` | `done` | ✅ DOC-0235 — a derived *Contents* page and *Index*, the `BOOK-PAGES` gate, every anchored link checked. |
 | 1a | `BOOK.7` | `pending` | one spelling of *enrollment* and *journaled*, after `BOOK.6`. |
 | 1a | `BOOK.3` | `done` | ✅ DOC-0234 — a 77-term glossary and the `GLOSSARY` gate; three broken anchors fixed, two of them old. |

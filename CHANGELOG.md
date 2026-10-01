@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — The book is now in parts, in reading order, with a Core ideas chapter (`BOOK.5`)
+
+`REASONBRAID-DOC-0236`.
+
+- 📖 **Reorganised:** the book now reads in six parts, each building on the ones before it: Start here, Using ReasonBraid, Governing a site, Running it, Reference, and The project. A new *Core ideas* chapter follows one question through the system in plain words and introduces the vocabulary the rest of the book uses. The introduction now says how to read the book, and the hands-on page moved from 29th to third. No chapter was removed.
+
 ## 2026-10-02 — The book has a table of contents and an index (`BOOK.4`)
 
 `REASONBRAID-DOC-0235`.

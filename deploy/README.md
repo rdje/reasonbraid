@@ -57,9 +57,11 @@ that stays on the node's own volume.
    `rb node issue-token --node-id <node-id> --host-claim <claim>` (prints the
    token + nonce).
 3. On the node host, enroll then run:
-   `rb-node --server http://<cp-host>:4310 --enroll-token <token> --enroll-nonce <nonce> --node-id <node-id> --node-secret <secret> --journal <node-local-dir>/node.db`
-   (subsequent runs omit the enrollment flags; the journal + secret are the
-   node's durable identity).
+   `rb-node --server http://<cp-host>:4310 --enroll-token <token> --enroll-nonce <nonce> --node-id <node-id> --journal <node-local-dir>/node.db`
+   (subsequent runs omit the enrollment flags; the journal and the workload
+   certificate stored beside it are the node's durable identity). `--node-secret`
+   is ignored since channel version 6, with a warning, and goes when version 5
+   leaves the server's window.
 4. The adapter: the deterministic fake (`--fake-script '[{"step":…}]') for
    ops practice and CI; the real harness legs are the env-gated
    `RB_LIVE_CODEX=1`/`RB_LIVE_CLAUDE=1` adapter suites (Phase 0).

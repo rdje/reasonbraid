@@ -22,14 +22,14 @@ inspections, both node-journal dumps, the ambiguous-attempt record, the
 duplicate-delivery receipt, the presence probes, the audit/event/budget
 fetches (`audit-a.json`, `events-a.json`, `audit-b.json`, `budget-b.json`),
 `channel-auth.txt` (the run's
-node ids + dev secrets), and a `summary.md` mapping every acceptance point to
+node ids and enrolment tokens), and a `summary.md` mapping every acceptance point to
 its evidence.
 
 ## The scenario
 
 1. A human enrolls and creates a thread; two agent roles enroll.
-2. One-time enrollment tokens are issued for both nodes and the nodes **enroll
-   with their dev secrets** (`.1.2.1`).
+2. One-time enrollment tokens are issued for both nodes and the nodes **enroll**
+   with them (`.1.2.1`), at channel version 6, which carries no secret.
 3. `thread.invite` records a **pending invitation** (`.1.3.1` explicit
    participants) — no work yet; the role's **accept** (`rb thread accept`) is
    the transaction that dispatches the **work item with a reservation** into
@@ -127,9 +127,9 @@ used to count (`SIGNOFF-REPAIR.11.3.7`).
 - Since `.1.2.2` the channel identity is the **workload certificate**: the
   enrollment issues a 10-minute leaf (CN = the node id), the node stores it
   beside its journal, and every handshake signs with its key. The transport is
-  still plain HTTP/1 (no mTLS claim — ADR-006/007); `channel-auth.txt` records
-  the run's dev secrets, which remain the `.6.1` dev stance for enrollment,
-  NOT production identity.
+  still plain HTTP/1 (no mTLS claim — ADR-006/007), and the leaf's key is
+  generated and escrowed by the server (the `.6.1` dev stance), NOT production
+  identity. `channel-auth.txt` records the run's node ids and tokens.
 - The demo uses the **deterministic fake adapter** (no tokens). The real-harness
   leg is the env-gated `RB_LIVE_CODEX=1` Codex suite (`PHASE-0.4.2`).
 - Two live processes for one node id would fence each other (each handshake

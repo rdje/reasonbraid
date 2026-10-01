@@ -3,10 +3,12 @@
 //! The flow: a principal holding `TenantAdmin` — a human OR an agent role
 //! (`SIGNOFF-REPAIR.4.1.4`) — issues a ONE-TIME token (bound to tenant, node id,
 //! host claim, nonce, expiry — §16.2), then the node consumes it at
-//! `/v1/nodes/enroll` with its dev signing secret. The token is the credential; the
-//! server lands the host + node + key rows in the 0007/0008 identity tables and
-//! audits every attempt. Certificate issuance is deferred to Phase 2 (ADR-007).
-//! Like the other PostgreSQL suites, these tests skip without `DATABASE_URL`.
+//! `/v1/nodes/enroll`. The token is the credential; the server lands the host and
+//! node rows in the 0007/0008 identity tables, issues the workload certificate
+//! (ADR-007), and audits every attempt. Enrolments here speak channel version 6,
+//! which carries no secret (`PHASE-8.6.4.5`); version 5's, which carried one, is
+//! `the_enrolment_serves_one_version_back`'s. Like the other PostgreSQL suites,
+//! these tests skip without `DATABASE_URL`.
 
 #[path = "support/mod.rs"]
 mod pg_test_support;
@@ -260,7 +262,6 @@ async fn enroll_node(
     node_id: &str,
     host_claim: &str,
     nonce: &str,
-    secret: &str,
 ) -> (u16, Value) {
     post_json(
         client,
@@ -271,7 +272,7 @@ async fn enroll_node(
             "node_id": node_id,
             "host_claim": host_claim,
             "nonce": nonce,
-            "key_secret": secret,
+            "channel_version": reasonbraid_server::CHANNEL_VERSION,
         }),
     )
     .await
@@ -432,6 +433,42 @@ async fn the_enrolment_serves_one_version_back() {
     );
 }
 
+/// `PHASE-8.6.4.5.2`: the node's own client enrols at channel version 6. It sends
+/// no secret, so a version-5 reading of its body would be refused for the
+/// missing `key_secret`; served, and storing no key row, it spoke version 6.
+#[tokio::test]
+async fn the_node_client_enrols_at_version_6() {
+    let _guard = enroll_guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let (tenant, alice) = bootstrap_admin(&client, &base).await;
+    let node_id = "nod_00000000-0000-7000-8000-000000000663";
+    let token = issue_token(
+        &client,
+        &base,
+        &alice,
+        &tenant,
+        node_id,
+        "host-client",
+        None,
+    )
+    .await;
+
+    let enrolled = reasonbraid_node::NodeChannel::for_enrollment(&base, node_id.to_string())
+        .enroll(
+            token["token_id"].as_str().unwrap(),
+            node_id,
+            "host-client",
+            token["nonce"].as_str().unwrap(),
+        )
+        .await
+        .expect("the node client's enrolment is served");
+    assert_eq!(enrolled["node_id"], json!(node_id));
+    assert_eq!(node_key(&pool, node_id).await, None, "it sent no secret");
+}
+
 /// A token enrolls EXACTLY ONCE: the host + node + key rows land together with the
 /// consumed token and the audit row; a second use of the same token is refused AND
 /// audited, with nothing duplicated.
@@ -449,23 +486,16 @@ async fn a_token_enrolls_exactly_once_and_lands_identity_rows() {
     let token_id = token["token_id"].as_str().unwrap().to_string();
     let nonce = token["nonce"].as_str().unwrap().to_string();
 
-    let (status, enrolled) = enroll_node(
-        &client,
-        &base,
-        &token_id,
-        node_id,
-        "host-a",
-        &nonce,
-        "dev-secret-101",
-    )
-    .await;
+    let (status, enrolled) =
+        enroll_node(&client, &base, &token_id, node_id, "host-a", &nonce).await;
     assert_eq!(status, 200, "enroll: {enrolled}");
     assert_eq!(enrolled["node_id"], json!(node_id));
     let host_id = enrolled["host_id"].as_str().unwrap().to_string();
     assert!(host_id.starts_with("hst_"));
 
-    // Identity rows, from a SEPARATE connection: host, node, key, consumed token,
-    // audit — all committed.
+    // Identity rows, from a SEPARATE connection: host, node, consumed token, audit
+    // — all committed. No dev key: a version-6 enrolment carries no secret, and
+    // version 5's is held by `the_enrolment_serves_one_version_back`.
     let (n_hosts,): (i64,) = sqlx::query_as("SELECT count(*) FROM hosts WHERE host_id = $1")
         .bind(&host_id)
         .fetch_one(&pool)
@@ -488,17 +518,11 @@ async fn a_token_enrolls_exactly_once_and_lands_identity_rows() {
         .expect("count nodes");
     assert_eq!(n_nodes, 1);
 
-    let (fingerprint, stored_secret): (String, String) =
-        sqlx::query_as("SELECT key_fingerprint, key_secret FROM node_keys WHERE node_id = $1")
-            .bind(node_id)
-            .fetch_one(&pool)
-            .await
-            .expect("read node key");
     assert_eq!(
-        stored_secret, "dev-secret-101",
-        "the dev trust store holds the secret"
+        node_key(&pool, node_id).await,
+        None,
+        "a version-6 enrolment stores no secret"
     );
-    assert_eq!(fingerprint.len(), 64, "sha256 hex");
 
     // The workload certificate (`.1.2.1`, ADR-007): the response carries the
     // leaf + the dev-escrowed key, and the cert row lands with the same
@@ -567,16 +591,7 @@ async fn a_token_enrolls_exactly_once_and_lands_identity_rows() {
     assert_eq!(n_audit, 1);
 
     // The second use is REFUSED and audited; nothing is duplicated.
-    let (status, again) = enroll_node(
-        &client,
-        &base,
-        &token_id,
-        node_id,
-        "host-a",
-        &nonce,
-        "dev-secret-101",
-    )
-    .await;
+    let (status, again) = enroll_node(&client, &base, &token_id, node_id, "host-a", &nonce).await;
     assert_eq!(status, 401, "second use: {again}");
     assert_eq!(again["code"], json!("unauthorized"));
     let (n_refused,): (i64,) = sqlx::query_as(
@@ -592,7 +607,7 @@ async fn a_token_enrolls_exactly_once_and_lands_identity_rows() {
         .fetch_one(&pool)
         .await
         .expect("count keys");
-    assert_eq!(n_keys, 1, "the second use wrote no key row");
+    assert_eq!(n_keys, 0, "the second use wrote no key row either");
     let (n_certs,): (i64,) =
         sqlx::query_as("SELECT count(*) FROM node_certificates WHERE node_id = $1")
             .bind(node_id)
@@ -766,7 +781,6 @@ async fn an_older_generations_leaf_still_handshakes_after_a_successor_issues() {
                 node_id,
                 "host-gen",
                 token["nonce"].as_str().unwrap(),
-                "dev-secret-gen",
             )
             .await;
             assert_eq!(status, 200, "enroll: {enrolled}");
@@ -959,7 +973,6 @@ async fn refusals_are_audited_and_effect_free() {
         node_id,
         "host-b",
         &nonce,
-        "s",
     )
     .await;
     assert_eq!(status, 401, "unknown token: {unknown}");
@@ -973,7 +986,6 @@ async fn refusals_are_audited_and_effect_free() {
         "nod_00000000-0000-7000-8000-000000000999",
         "host-b",
         &nonce,
-        "s",
     )
     .await;
     assert_eq!(status, 401, "node mismatch: {mismatched}");
@@ -983,16 +995,8 @@ async fn refusals_are_audited_and_effect_free() {
         .contains("different node"));
 
     // Nonce mismatch.
-    let (status, bad_nonce) = enroll_node(
-        &client,
-        &base,
-        &token_id,
-        node_id,
-        "host-b",
-        "wrong-nonce",
-        "s",
-    )
-    .await;
+    let (status, bad_nonce) =
+        enroll_node(&client, &base, &token_id, node_id, "host-b", "wrong-nonce").await;
     assert_eq!(status, 401, "nonce mismatch: {bad_nonce}");
     assert!(bad_nonce["message"].as_str().unwrap().contains("nonce"));
 
@@ -1033,7 +1037,6 @@ async fn refusals_are_audited_and_effect_free() {
         expired_node,
         "host-b",
         expired["nonce"].as_str().unwrap(),
-        "s",
     )
     .await;
     assert_eq!(status, 401, "expired token: {expired_use}");
@@ -1132,7 +1135,7 @@ async fn enrollment_writes_the_incarnation_row_with_its_facts() {
             "node_id": role_id,
             "host_claim": "host-inc",
             "nonce": token["nonce"],
-            "key_secret": "dev-secret-inc",
+            "channel_version": reasonbraid_server::CHANNEL_VERSION,
             "provider": "fake",
             "model": "scripted-1",
             "harness": "fake",
@@ -1220,7 +1223,7 @@ async fn enrollment_writes_the_incarnation_row_with_its_facts() {
             "node_id": role_id,
             "host_claim": "host-inc",
             "nonce": token["nonce"],
-            "key_secret": "another-secret",
+            "channel_version": reasonbraid_server::CHANNEL_VERSION,
             "harness": "fake",
         }),
     )
@@ -1246,7 +1249,7 @@ async fn enrollment_writes_the_incarnation_row_with_its_facts() {
             "node_id": plain,
             "host_claim": "host-plain",
             "nonce": token3["nonce"],
-            "key_secret": "plain-secret",
+            "channel_version": reasonbraid_server::CHANNEL_VERSION,
             "harness": "fake",
         }),
     )
@@ -1471,16 +1474,8 @@ async fn a_lapsed_token_is_superseded_rather_than_locking_the_node_out() {
 
     // Arm 1 — the lapsed token is dead. Nothing about the lockout is softened by
     // the old token still working, because it does not.
-    let (status, dead) = enroll_node(
-        &client,
-        &base,
-        &lapsed_id,
-        node_id,
-        "host-a",
-        &lapsed_nonce,
-        "dev-secret",
-    )
-    .await;
+    let (status, dead) =
+        enroll_node(&client, &base, &lapsed_id, node_id, "host-a", &lapsed_nonce).await;
     assert_eq!(status, 401, "a lapsed token must enroll nothing: {dead}");
     assert!(
         dead["message"].as_str().unwrap().contains("expired"),
@@ -1827,7 +1822,6 @@ async fn a_node_id_enrolled_by_one_tenant_refuses_the_next_tenant_cleanly() {
         node_id,
         "host-a",
         token_a["nonce"].as_str().unwrap(),
-        "secret-a",
     )
     .await;
     assert_eq!(status, 200, "tenant A enrols the node: {enrolled}");
@@ -1864,7 +1858,7 @@ async fn a_node_id_enrolled_by_one_tenant_refuses_the_next_tenant_cleanly() {
             "node_id": node_id,
             "host_claim": "host-b",
             "nonce": token_b["nonce"].as_str().unwrap(),
-            "key_secret": "secret-b",
+            "channel_version": reasonbraid_server::CHANNEL_VERSION,
         }))
         .send()
         .await
@@ -1921,7 +1915,7 @@ async fn a_node_id_enrolled_by_one_tenant_refuses_the_next_tenant_cleanly() {
             "node_id": node_id,
             "host_claim": "host-b",
             "nonce": token_b2["nonce"].as_str().unwrap(),
-            "key_secret": "secret-b-takeover",
+            "channel_version": reasonbraid_server::CHANNEL_VERSION,
         }))
         .send()
         .await
@@ -2167,16 +2161,8 @@ async fn a_token_does_not_outlive_the_authority_that_issued_it() {
     );
 
     // (1) The token is dead, and the refusal is its OWN, not "expired".
-    let (status, refused) = enroll_node(
-        &client,
-        &base,
-        &token_id,
-        node_id,
-        "host-void",
-        &nonce,
-        "dev-secret",
-    )
-    .await;
+    let (status, refused) =
+        enroll_node(&client, &base, &token_id, node_id, "host-void", &nonce).await;
     assert_eq!(status, 401, "a voided token enrolls nothing: {refused}");
     let message = refused["message"].as_str().unwrap_or_default();
     assert!(
@@ -2417,7 +2403,6 @@ async fn a_host_claim_the_library_refuses_is_refused_at_issuance() {
         good_node,
         "host-4160",
         token["nonce"].as_str().unwrap(),
-        "secret-4160",
     )
     .await;
     assert_eq!(
@@ -2473,7 +2458,6 @@ async fn a_host_claim_the_library_refuses_is_refused_at_issuance() {
         bad_node,
         "host-4160-ok",
         token["nonce"].as_str().unwrap(),
-        "secret-4160-b",
     )
     .await;
     assert_eq!(
@@ -2530,16 +2514,8 @@ async fn a_refused_host_claim_reaching_redemption_is_answered_not_dropped() {
 
     // Redemption ANSWERS. On the unrepaired source this call did not return a
     // response at all, so asserting a status is itself the discriminator.
-    let (status, body) = enroll_node(
-        &client,
-        &base,
-        "ntk_4160c1",
-        node_id,
-        bad,
-        "nonce-4160c1",
-        "secret-4160c1",
-    )
-    .await;
+    let (status, body) =
+        enroll_node(&client, &base, "ntk_4160c1", node_id, bad, "nonce-4160c1").await;
     assert_eq!(
         status, 400,
         "a typed refusal, not a dropped connection: {body}"

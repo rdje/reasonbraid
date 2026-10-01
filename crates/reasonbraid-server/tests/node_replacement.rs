@@ -33,11 +33,6 @@ use reasonbraid_server::{
 use serde_json::{json, Value};
 use sqlx::PgPool;
 
-/// The dev signing secret every node in this suite enrolls with (the dev
-/// trust-store stance; the `.1.2.2` handshake proves possession of it).
-const DEV_SECRET: &str = "dev-secret";
-const DEV_SECRET_TWO: &str = "dev-secret-replacement";
-
 static DRILL_LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
 
 async fn guard() -> tokio::sync::MutexGuard<'static, ()> {
@@ -232,7 +227,6 @@ async fn enroll_node(
     human: &str,
     tenant: &str,
     node_id: &str,
-    secret: &str,
 ) -> (String, String) {
     let response = client
         .post(format!("{base}/v1/nodes/enroll-tokens"))
@@ -255,7 +249,7 @@ async fn enroll_node(
             "node_id": node_id,
             "host_claim": "seed-host",
             "nonce": issued["nonce"],
-            "key_secret": secret,
+            "channel_version": reasonbraid_server::CHANNEL_VERSION,
         }))
         .send()
         .await
@@ -362,8 +356,7 @@ async fn the_replacement_ritual_recovers_a_lost_node() {
     .await;
     assert_eq!(status, 200, "role enrolls: {role}");
     let role_id = role["principal_id"].as_str().unwrap().to_string();
-    let (cert_hex, key_hex) =
-        enroll_node(&client, &base, &human_id, &tenant, &role_id, DEV_SECRET).await;
+    let (cert_hex, key_hex) = enroll_node(&client, &base, &human_id, &tenant, &role_id).await;
 
     let (status, created) = command(
         &client,
@@ -500,8 +493,7 @@ async fn the_replacement_ritual_recovers_a_lost_node() {
 
     // The REPLACEMENT enroll (the `.7.2` machinery): the node row exists but every
     // cert is revoked, so the fresh token + secret enroll a NEW incarnation.
-    let (cert_hex2, key_hex2) =
-        enroll_node(&client, &base, &human_id, &tenant, &role_id, DEV_SECRET_TWO).await;
+    let (cert_hex2, key_hex2) = enroll_node(&client, &base, &human_id, &tenant, &role_id).await;
     let (n_incarnations,): (i64,) =
         sqlx::query_as("SELECT count(*) FROM incarnations WHERE role_id = $1")
             .bind(&role_id)
@@ -858,7 +850,6 @@ async fn enroll_node_on_host(
     tenant: &str,
     node_id: &str,
     host_claim: &str,
-    secret: &str,
 ) -> Value {
     let response = client
         .post(format!("{base}/v1/nodes/enroll-tokens"))
@@ -877,7 +868,7 @@ async fn enroll_node_on_host(
             "node_id": node_id,
             "host_claim": host_claim,
             "nonce": issued["nonce"],
-            "key_secret": secret,
+            "channel_version": reasonbraid_server::CHANNEL_VERSION,
         }))
         .send()
         .await
@@ -943,10 +934,7 @@ async fn a_replacement_ends_the_old_machines_session_host_and_incarnation() {
     let node_id = role["principal_id"].as_str().unwrap().to_string();
 
     // ── The ORIGINAL machine, on host-a, with a live session ─────────────────
-    let first = enroll_node_on_host(
-        &client, &base, &human_id, &tenant, &node_id, "host-a", DEV_SECRET,
-    )
-    .await;
+    let first = enroll_node_on_host(&client, &base, &human_id, &tenant, &node_id, "host-a").await;
     let (cert_a, key_a) = (
         first["cert_der"].as_str().unwrap().to_string(),
         first["key_der"].as_str().unwrap().to_string(),
@@ -989,16 +977,7 @@ async fn a_replacement_ends_the_old_machines_session_host_and_incarnation() {
     .await;
     assert_eq!(status, 200, "the node is revoked: {revoked}");
 
-    let second = enroll_node_on_host(
-        &client,
-        &base,
-        &human_id,
-        &tenant,
-        &node_id,
-        "host-b",
-        "dev-secret-two",
-    )
-    .await;
+    let second = enroll_node_on_host(&client, &base, &human_id, &tenant, &node_id, "host-b").await;
 
     // ── CLAUSE 3: the replaced machine's session is OVER ─────────────────────
     let after = heartbeat(&token_a, epoch_a).await;

@@ -25,7 +25,8 @@ use reasonbraid_server::{
 use serde_json::{json, Value};
 use sqlx::PgPool;
 
-/// The dev signing secret the seeded nodes share (mirrors `node_channel.rs`).
+/// The dev secret the seeded nodes share: the `node_keys` row a version-5
+/// enrolment leaves, read by nothing (mirrors `node_channel.rs`).
 const DEV_SECRET: &str = "dev-secret";
 
 static INBOX_LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();

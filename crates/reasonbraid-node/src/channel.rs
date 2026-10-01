@@ -941,21 +941,20 @@ impl NodeChannel {
         self.parse(response).await
     }
 
-    /// Consume a one-time enrollment token (`PHASE-1.2.1`): register this node +
-    /// its dev signing secret with the control plane. The token IS the credential —
-    /// this call carries no principal header. Returns the enrollment response JSON.
+    /// Consume a one-time enrollment token (`PHASE-1.2.1`): register this node
+    /// with the control plane, which answers with its workload certificate. The
+    /// token IS the credential — this call carries no principal header, and at
+    /// channel version 6 no secret (`PHASE-8.6.4.5.2`). Returns the enrollment
+    /// response JSON.
     pub async fn enroll(
         &self,
         token_id: &str,
         node_id: &str,
         host_claim: &str,
         nonce: &str,
-        key_secret: &str,
     ) -> Result<serde_json::Value, ChannelError> {
-        self.enroll_with_facts(
-            token_id, node_id, host_claim, nonce, key_secret, None, None, None, None,
-        )
-        .await
+        self.enroll_with_facts(token_id, node_id, host_claim, nonce, None, None, None, None)
+            .await
     }
 
     /// Enrollment with the §8.1 incarnation facts (`.1.6.1`): the node declares
@@ -969,18 +968,17 @@ impl NodeChannel {
         node_id: &str,
         host_claim: &str,
         nonce: &str,
-        key_secret: &str,
         provider: Option<&str>,
         model: Option<&str>,
         harness: Option<&str>,
         config: Option<&serde_json::Value>,
     ) -> Result<serde_json::Value, ChannelError> {
         let mut body = serde_json::json!({
+            "channel_version": CHANNEL_VERSION,
             "token_id": token_id,
             "node_id": node_id,
             "host_claim": host_claim,
             "nonce": nonce,
-            "key_secret": key_secret,
         });
         if let Some(v) = provider {
             body["provider"] = serde_json::json!(v);

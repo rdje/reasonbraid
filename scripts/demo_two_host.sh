@@ -9,8 +9,10 @@
 #
 #   1. enroll a human and two agent roles; create a thread with a budget;
 #   1b. issue one-time enrollment tokens and ENROLL the two nodes (`.1.2.1`);
-#       the `.1.2.2` authenticated handshake (HMAC key-proof), the lease/fencing
-#       token, and the heartbeats ride the enrolled dev secrets from here on;
+#       the `.1.2.2` authenticated handshake (a proof signed with the workload
+#       certificate the enrolment returned), the lease/fencing token and the
+#       heartbeats ride that certificate from here on; a channel-6 enrolment
+#       carries no secret (`PHASE-8.6.4.5`);
 #   2. invite agent A — a PENDING invitation (no work yet); A ACCEPTS
 #      (`.1.3.1` explicit participants) — the accept transaction lands the work
 #      item in A's inbox WITH a reservation;
@@ -308,8 +310,8 @@ trap cleanup EXIT
     echo "  handshake, lease/fencing token, heartbeats, observable presence"
     echo "limitation: fake adapter (deterministic) — the REAL-harness leg is the"
     echo "  RB_LIVE_CODEX=1 codex_live suite, out of scope for a no-token demo (WP6)"
-    echo "limitation: dev trust store — the node secrets (channel-auth.txt) are the"
-    echo "  .6.1 dev-profile stance, NOT production workload identity (ADR-006/ADR-007, Phase 2)"
+    echo "limitation: dev trust store — the server generates and escrows each node's"
+    echo "  certificate key, the .6.1 dev-profile stance, NOT production workload identity (ADR-006/ADR-007)"
 } > "$EVIDENCE/env.txt"
 
 # ── build ───────────────────────────────────────────────────────────────────────
@@ -353,27 +355,24 @@ ROLE_B="$(cli enroll role agent-b --tenant "$TENANT" --json | jq -r .principal_i
 
 # The `.1.2.1` enrollment bootstrap: the dev wiring's node id IS the role wire
 # id it serves. One token per node, bound to the dev host claim; the node
-# consumes it with its dev secret, and every later handshake proves the secret.
-log "issuing one-time enrollment tokens and node dev secrets (\`.1.2.1\`)"
+# consumes it and receives its workload certificate, which every later
+# handshake proves.
+log "issuing one-time enrollment tokens (\`.1.2.1\`)"
 ISSUE_A="$(cli node issue-token --node "$ROLE_A" --host-claim dev-host --as organizer --tenant "$TENANT" --json)"
 TOKEN_A="$(printf '%s' "$ISSUE_A" | jq -r .token_id)"
 NONCE_A="$(printf '%s' "$ISSUE_A" | jq -r .nonce)"
 ISSUE_B="$(cli node issue-token --node "$ROLE_B" --host-claim dev-host --as organizer --tenant "$TENANT" --json)"
 TOKEN_B="$(printf '%s' "$ISSUE_B" | jq -r .token_id)"
 NONCE_B="$(printf '%s' "$ISSUE_B" | jq -r .nonce)"
-SECRET_A="dev-secret-a-$RUN_ID"
-SECRET_B="dev-secret-b-$RUN_ID"
 [ -n "$TOKEN_A" ] && [ -n "$TOKEN_B" ] || { fail "node tokens issued"; exit 1; }
 {
     echo "# the .1.2.2 authenticated-channel facts of this run"
     echo "node_a: $ROLE_A"
     echo "node_b: $ROLE_B"
-    echo "secret_a: $SECRET_A"
-    echo "secret_b: $SECRET_B"
     echo "token_a: $TOKEN_A"
     echo "token_b: $TOKEN_B"
-    echo "# dev trust store (.6.1): the secrets are the handshake keys, NOT"
-    echo "# production workload identity (ADR-006/ADR-007, Phase 2)"
+    echo "# each node proves itself with the workload certificate its enrolment"
+    echo "# returned (ADR-007); a channel-6 enrolment carries no secret (PHASE-8.6.4.5)"
 } > "$EVIDENCE/channel-auth.txt"
 
 # The authenticated-channel probes (bash -c / wait_for) need these.
@@ -419,7 +418,7 @@ node_exec "$NODE_A_DIR" \
     --node-id "$ROLE_A" \
     --fake-script '[{"step":"emit_chunk","chunk":"AGENT-A: the claim holds only for"},{"step":"emit_chunk","chunk":" x<1; for x>=1 the bound fails."},{"step":"complete"}]' \
     --poll-ms 200 \
-    --enroll-token "$TOKEN_A" --enroll-nonce "$NONCE_A" --node-secret "$SECRET_A" \
+    --enroll-token "$TOKEN_A" --enroll-nonce "$NONCE_A" \
     --provider fake --model scripted --harness fake \
     >"$WORK/node-a.log" 2>&1
 
@@ -555,7 +554,6 @@ node_exec "$NODE_A_DIR" \
     --node-id "$ROLE_A" \
     --fake-script '[{"step":"emit_chunk","chunk":"AGENT-A: revising…"},{"step":"hang_forever"}]' \
     --poll-ms 200 \
-    --node-secret "$SECRET_A" \
     >"$WORK/node-a.log" 2>&1
 
 wait_for "the revise attempt is DISPATCHED (durable boundary record)" 30 bash -c \
@@ -571,7 +569,6 @@ node_exec "$NODE_A_DIR" \
     --node-id "$ROLE_A" \
     --fake-script '[{"step":"emit_chunk","chunk":"AGENT-A: a normal answer"},{"step":"complete"}]' \
     --poll-ms 200 \
-    --node-secret "$SECRET_A" \
     >"$WORK/node-a.log" 2>&1
 
 wait_for "recovery classifies the attempt outcome_unknown" 30 bash -c \
@@ -604,7 +601,7 @@ node_exec "$NODE_B_DIR" \
     --node-id "$ROLE_B" \
     --fake-script '[{"step":"emit_chunk","chunk":"AGENT-B: the single budgeted answer"},{"step":"complete"}]' \
     --poll-ms 200 \
-    --enroll-token "$TOKEN_B" --enroll-nonce "$NONCE_B" --node-secret "$SECRET_B" \
+    --enroll-token "$TOKEN_B" --enroll-nonce "$NONCE_B" \
     --provider fake --model scripted --harness fake \
     >"$WORK/node-b.log" 2>&1
 

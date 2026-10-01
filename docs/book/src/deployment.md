@@ -1908,10 +1908,14 @@ build.
 
 ## Honest boundaries (Phase 1)
 
-- **Trusted LAN only:** the channel credential is the dev shared secret (the
-  HMAC key-proof handshake); X.509/mTLS workload identity is ADR-006/ADR-007
-  (Phase 2), and the wire is plain HTTP. Public exposure waits for the G6
-  Internet-qualification gate.
+- **Trusted LAN only:** the channel credential is the workload certificate the
+  enrolment issues (a certificate proof on the handshake since channel version 3,
+  a fencing token after it), but its private key is generated and escrowed by the
+  server (the dev trust-store stance), and the wire is plain HTTP with no mTLS
+  (ADR-006/ADR-007). Public exposure waits for the G6 Internet-qualification
+  gate. ⚠️ Corrected 2026-10-01 (`PHASE-8.6.4.5.2`): this said the credential was
+  the dev shared secret of the HMAC key-proof handshake, which channel version 3
+  replaced.
 - **One node, one role:** the dev profile has no directory — a node id is the
   agent-role wire id it serves. Every incarnation records the node it ran on
   all the same ([the binding as a fact](node-channel.md#the-node-a-role-runs-on-is-a-ledger-fact)),

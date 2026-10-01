@@ -3409,7 +3409,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         guard.
 
     - ID: `PHASE-8.6.4.5`
-      Status: `active` — taken 2026-10-01 and split by its census into `.6.4.5.1` and `.6.4.5.2`.
+      Status: `done` — its children `.6.4.5.1` (`REASONBRAID-REPAIR-0646`, the server) and `.6.4.5.2` (`REASONBRAID-REPAIR-0647`, the node and its operators); taken 2026-10-01, split by its census, closed the same day.
       Goal: enrolment versioned: version 6 carries `channel_version`, an
         enrolment without one is version 5; `key_secret` required in 5,
         refused in 6, and not stored for 6; the two enrolment messages gain
@@ -3426,8 +3426,10 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         (`crates/reasonbraid-cli/src/lib.rs`), the book's `cli.md` and
         `node-channel.md`, and the surface ledger's anchor for `rb-node`
         (`.doctrine/book_surface_verdicts.tsv`). Six server test files send a
-        hand-built enrolment, every one with a `key_secret`. Two children, so
-        the server's window ships before the node moves.
+        hand-built enrolment, every one with a `key_secret`. ⚠️ Corrected
+        2026-10-01 by `.6.4.5.2`: FIVE files, eleven bodies (6, 2, 1, 1, 1);
+        the six was written while reading, not counted. Two children, so the
+        server's window ships before the node moves.
 
       - ID: `PHASE-8.6.4.5.1`
         Status: `done` — `REASONBRAID-REPAIR-0646`; taken and closed 2026-10-01.
@@ -3523,7 +3525,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
           guard.
 
       - ID: `PHASE-8.6.4.5.2`
-        Status: `proposed`
+        Status: `done` — `REASONBRAID-REPAIR-0647`; taken and closed 2026-10-01.
         Goal: the node and its operators at version 6: the node enrols with
           `channel_version` 6 and no secret; `rb-node --node-secret` accepted
           for the window but ignored with a warning naming the next channel
@@ -3531,6 +3533,89 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
           it (the demo script, the showcase, the deploy guide, the CLI's hint)
           and the book and the surface ledger say so; the server tests'
           hand-built enrolments move to version 6 except the window test.
+        - [x] **REPRODUCED** — at `HEAD` (`fadbbdff`) `NodeChannel::enroll` and
+          `enroll_with_facts` send no version and a `key_secret`, so every node
+          enrols as version 5; `rb-node --node-secret` is a REQUIRED flag whose
+          help says *"afterwards it is the key every handshake's proof
+          rides"*, false since channel version 3; and 11 hand-built enrolment
+          bodies in five server suites send a secret, version 5 by accident
+          (`git grep -n -E '^[[:space:]]+"key_secret": ' fadbbdff --
+          crates/reasonbraid-server/tests` → 6, 2, 1, 1, 1; the same over the
+          working tree → 0, its control; a first count with `\s`, which git's
+          ERE does not know, printed 0 at `HEAD` and proved nothing).
+        - [x] **FIX** — the node (`crates/reasonbraid-node/src/channel.rs`):
+          `enroll` and `enroll_with_facts` take no secret and send
+          `"channel_version": CHANNEL_VERSION`. `rb-node`
+          (`crates/reasonbraid-node/src/bin/rb-node.rs`): `--node-secret` is
+          optional (`IGNORED`), its help says it is ignored since version 6,
+          and giving it prints a warning saying it goes when version 5 leaves
+          the window. Callers: `scripts/demo_two_host.sh` (four flags, the two
+          secret variables and their evidence lines), `scripts/showcase.py`,
+          `deploy/README.md`, the CLI's token-issue hint. Tests: the five
+          suites' enrolment helpers lose their `secret` parameter (13, 2, 2
+          and 1 call sites, by a script that asserted each count) and send
+          version 6; `a_token_enrolls_exactly_once_and_lands_identity_rows`
+          now asserts no key row. Stale claims found on the way and corrected:
+          three suites' `DEV_SECRET` comments (*"the handshake proves
+          possession of it"*), removed with the constants; two seed comments
+          (*"tests read it back"*); the enrolment suite's header; the demo's
+          `channel-auth.txt` note (*"the secrets are the handshake keys"*);
+          and the book's deployment chapter, whose *Honest boundaries* said
+          the channel credential is the dev shared secret of the HMAC
+          key-proof handshake, false since version 3 (a false claim, class 3
+          by `REASONBRAID-DOC-0162`'s bar, corrected in place with a dated
+          note).
+        - [x] **ADDRESSED** — `crates/reasonbraid-node/tests/rb_node_cli.rs`
+          runs the real binary: given `--node-secret` it warns and goes on to
+          its certificate; without it, it says nothing about it; its help says
+          the flag is ignored (*"3 passed"*). `cargo test -p reasonbraid-node`
+          green. `the_node_client_enrols_at_version_6`
+          (`crates/reasonbraid-server/tests/node_enrollment.rs`) enrols through
+          the node's own `NodeChannel` against the server: served, no key row
+          (a version-5 reading of its body would refuse the missing secret).
+          `RB_DEMO=0 bash scripts/run_pg_tests.sh node_enrollment
+          node_replacement node_work node_result_ordering profiles
+          cli_end_to_end --demo` → *"25"*, *"2"*, *"24"*, *"7"*, *"104"*, *"7
+          passed"*, the demonstration *"ALL acceptance checks passed"*, both
+          nodes enrolled without the flag and no warning in their logs,
+          `channel-auth.txt` with no secret, `pg exit=0`; after the demo
+          script's comments were corrected, `pg_guard --demo` → *"ALL
+          acceptance checks passed"*, `demo exit=0`; `node_enrollment` with the
+          client test → *"26 passed"* (`target/p8_6_4_5_2/`).
+        - [x] **FALSIFIED** — in the worktree at `fadbbdff` overlaid with this
+          leaf (20 files, 0 mismatches; its superseded draft of this tree saved
+          first to `target/p8_6_4_5_2/`), sources restored and `cmp`-equal to
+          the main tree after each: `cargo mutants` over `rb-node.rs` against
+          `rb_node_cli` → *"1 mutant tested in 2m: 1 caught"* (`main` →
+          `Ok(())`); it does not mutate the warning's condition, so by hand,
+          `is_some()` → `is_none()` → `rc=101`, the flag and no-flag tests both
+          failing. The client's two mutants (`enroll`, `enroll_with_facts` →
+          `Ok(Default::default())`) were listed by `cargo mutants`, but its
+          baseline ran under `--package=reasonbraid-node` although
+          `--test-package reasonbraid-server` was given (*"no test target named
+          `node_enrollment` in `reasonbraid-node`"*, exit 4), so they were
+          applied by hand against `node_enrollment`: both `rc=101`,
+          `the_node_client_enrols_at_version_6` reading `Null`. And the line
+          the tool cannot reach, `"channel_version"` dropped from the client's
+          body → `rc=101`, *"422 … missing field `key_secret`, which a
+          version-5 enrolment requires"* (`target/p8_6_4_5_2/falsify*.log`).
+          ⚠️ The exit-4 run's cluster was retained, as `scripts/run_mutants_live.py`
+          does for a run without a verdict; the next §8 cleanup retires it.
+        - [x] **NO REGRESSION** — the six suites and the demonstration above;
+          `cargo fmt --all -- --check` → `fmt exit=0`; strict `cargo clippy -p
+          reasonbraid-node -p reasonbraid-server -p reasonbraid-cli
+          --all-targets --locked -- -D warnings` → `clippy exit=0`, 0 warnings;
+          `make book` → `book exit=0`; `python3 -B
+          scripts/census_surface_judgement.py --check` rc=0 with the moved
+          witness; `bash scripts/check_doctrines.sh` → *"all doctrines green"*.
+        - [x] **LOCKSTEP** — `docs/book/src/cli.md`,
+          `docs/book/src/node-channel.md`, `docs/book/src/two-host-demo.md`,
+          `docs/book/src/deployment.md`, `deploy/README.md`,
+          `scripts/demo_two_host.sh`, `scripts/showcase.py`,
+          `.doctrine/book_surface_verdicts.tsv` (the `rb-node` witness quote),
+          `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+        - promotion: declined — the binary test and the window test are the
+          guard.
 
     - ID: `PHASE-8.6.4.6`
       Status: `proposed`
@@ -3572,7 +3657,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.4.5.2` | `proposed` | ⭐ CURRENT WORK: the node and its operators at version 6 — the node enrols with `channel_version` 6 and no secret; `rb-node --node-secret` accepted but ignored with a warning; the demo, showcase, deploy guide, CLI hint, book and surface ledger stop passing it; the server tests' hand-built enrolments move to version 6. Then `.6.4.6`. |
+| 1 | `PHASE-8.6.4.6` | `proposed` | ⭐ CURRENT WORK: ADR-036 recorded as built (its status and consequences); the book's remaining version statements swept now that enrolment is versioned. Then `.6.5`. |
+| 1a | `PHASE-8.6.4.5.2` | `done` | ✅ REPAIR-0647 — the node enrols at version 6 with no secret; `rb-node --node-secret` accepted, warned about and ignored; its callers, the book and the surface ledger moved; the server suites' enrolments at version 6; a false *Honest boundaries* claim corrected. |
 | 1a | `PHASE-8.6.4.5.1` | `done` | ✅ REPAIR-0646 — the server's versioned enrolment: an absent version is 5 with its secret stored, version 6 carries `channel_version` and no secret and stores none; the slot; the schemas held to version 5's frozen copies; a hand-built version-5 enrolment proven served. |
 | 1a | `PHASE-8.6.4.4` | `done` | ✅ REPAIR-0644 — channel 6: the slot on the twelve versioned messages, `serves` on the version-6 handshake, version 5 served in its own shape and proven against its frozen schemas by a hand-built version-5 node; the range named in `protocol_incompatible`. |
 | 1a | `PHASE-8.6.4.3` | `done` | ✅ REPAIR-0643 — `reasonbraid/0.5`: the envelope carries `extensions`; the server serves 0.4 and 0.5, refuses the slot in 0.4 and validates it in 0.5 (`invalid_extensions`), names the range in `protocol_incompatible`; the 0.4 envelope schema frozen; a raw 0.4 client proven still served. |

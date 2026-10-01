@@ -237,7 +237,7 @@ class Live:
                 [str(ROOT / "target/debug/rb-node"), "--journal", str(node_dir / "node.db"),
                  "--server", self.server_base, "--node-id", role, "--fake-script", script,
                  "--poll-ms", "300", "--enroll-token", token["token_id"],
-                 "--enroll-nonce", token["nonce"], "--node-secret", f"showcase-{agent}-secret",
+                 "--enroll-nonce", token["nonce"],
                  "--host-claim", HOST_CLAIM,
                  "--provider", "fake", "--model", "scripted", "--harness", "fake"],
                 cwd=ROOT, stdout=log, stderr=subprocess.STDOUT))

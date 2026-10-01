@@ -35,8 +35,9 @@ use reasonbraid_server::{
 use serde_json::{json, Value};
 use sqlx::PgPool;
 
-/// The dev signing secret every seeded node in this suite shares (the dev
-/// trust-store stance: the server stores it, tests read it back from node_keys).
+/// The dev secret every seeded node in this suite shares: the `node_keys` row a
+/// version-5 enrolment leaves (`PHASE-8.6.4.5.1`). Nothing reads it back; the
+/// channel identity is the seeded workload certificate.
 const DEV_SECRET: &str = "dev-secret";
 
 /// The channel tests own the inbox/event/lease/identity tables (like the outbox

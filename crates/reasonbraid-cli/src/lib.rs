@@ -1215,7 +1215,7 @@ pub async fn run_issue_node_token(
     }
     Ok(format!(
         "issued node enrollment token {} (nonce {}, expires {})\n\
-         the node consumes it with: rb-node --enroll-token {} --enroll-nonce <nonce> --host-claim {} --node-secret <secret>",
+         the node consumes it with: rb-node --enroll-token {} --enroll-nonce <nonce> --host-claim {}",
         response["token_id"].as_str().unwrap_or("?"),
         response["nonce"].as_str().unwrap_or("?"),
         response["expires_at"].as_str().unwrap_or("?"),

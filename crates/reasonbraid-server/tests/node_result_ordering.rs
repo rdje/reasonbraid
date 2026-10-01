@@ -56,10 +56,6 @@ use tenant_transaction::{transact, GuardError, GuardMode};
 use tokio::sync::oneshot;
 use tokio::time::timeout;
 
-/// The dev signing secret this suite's nodes enroll with (the dev trust-store
-/// stance; the `.1.2.2` handshake proves possession of the issued leaf's key).
-const DEV_SECRET: &str = "dev-secret";
-
 /// This suite owns the thread/channel/authority/budget tables for its duration.
 static SUITE_LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
 
@@ -262,7 +258,7 @@ async fn enroll_node(
             "node_id": node_id,
             "host_claim": "seed-host",
             "nonce": issued["nonce"],
-            "key_secret": DEV_SECRET,
+            "channel_version": reasonbraid_server::CHANNEL_VERSION,
         }))
         .send()
         .await

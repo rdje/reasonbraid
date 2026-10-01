@@ -32,10 +32,6 @@ use reasonbraid_server::{
 use serde_json::{json, Value};
 use sqlx::PgPool;
 
-/// The dev signing secret every node in this suite enrolls with (the dev
-/// trust-store stance; the `.1.2.2` handshake proves possession of it).
-const DEV_SECRET: &str = "dev-secret";
-
 /// The wiring tests own the thread/channel/authority/budget tables: tests never
 /// run concurrently against the same PG database.
 static WIRING_LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
@@ -241,7 +237,6 @@ async fn enroll_node(
     human: &str,
     tenant: &str,
     node_id: &str,
-    secret: &str,
 ) -> (String, String) {
     let response = client
         .post(format!("{base}/v1/nodes/enroll-tokens"))
@@ -264,7 +259,7 @@ async fn enroll_node(
             "node_id": node_id,
             "host_claim": "seed-host",
             "nonce": issued["nonce"],
-            "key_secret": secret,
+            "channel_version": reasonbraid_server::CHANNEL_VERSION,
         }))
         .send()
         .await
@@ -424,8 +419,7 @@ async fn bootstrap(
 
     // The dev wiring's node IS the role: enroll it (`.1.2.1`) so the `.1.2.2`
     // authenticated handshake has a key to verify.
-    let (cert_hex, key_hex) =
-        enroll_node(client, base, &human_id, &tenant, &role_id, DEV_SECRET).await;
+    let (cert_hex, key_hex) = enroll_node(client, base, &human_id, &tenant, &role_id).await;
 
     let (status, created) = command(
         client,

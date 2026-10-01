@@ -174,7 +174,9 @@ secret, which it stores and never reads, and a version-6 one sends none: the
 CHANNEL identity is the certificate:
 
 1. **Enrollment** registers the node with a one-time token
-   (`rb node issue-token` + `rb-node --enroll-token … --node-secret …`). A
+   (`rb node issue-token` + `rb-node --enroll-token … --enroll-nonce …`).
+   `rb-node` enrols at version 6 and sends no secret; its `--node-secret` is
+   ignored with a warning and goes when version 5 leaves the server's window. A
    version-6 enrolment body:
 
    ```json

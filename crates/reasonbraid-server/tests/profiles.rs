@@ -289,7 +289,7 @@ async fn enroll_node(
             "node_id": node_id,
             "host_claim": "dir-host",
             "nonce": issued["nonce"],
-            "key_secret": "dir-secret",
+            "channel_version": reasonbraid_server::CHANNEL_VERSION,
         }))
         .send()
         .await

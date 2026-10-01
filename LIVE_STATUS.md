@@ -31,6 +31,13 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-01 — Nodes join at version 6 and no longer need a secret (`PHASE-8.6.4.5.2`)
+
+`REASONBRAID-REPAIR-0647`.
+
+- 🆕 **Changed:** the node program now joins the network with the version-6 message, which carries no secret. Its `--node-secret` option is no longer needed. It is still accepted so existing scripts keep working, it prints a warning saying it is ignored, and it will be removed once version 5 stops being served. The demo, the showcase, the deployment guide and the book no longer use it.
+- ✅ **Corrected:** the deployment chapter said a node's connection is secured by a shared secret. Since version 3 it has been the node's certificate. The node program's help made the same old claim, and it is corrected too.
+
 ## 2026-10-01 — Joining the network now states its version, and the new form carries no secret (`PHASE-8.6.4.5.1`)
 
 `REASONBRAID-REPAIR-0646`.

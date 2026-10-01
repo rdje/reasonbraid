@@ -32,3 +32,4 @@
 - [Deployment — local and LAN](deployment.md)
 - [The two-host demonstration](two-host-demo.md)
 - [The deliberation benchmark](benchmark.md)
+- [Glossary](glossary.md)

@@ -87,7 +87,7 @@ the cap admit exactly one (see *Each transition is one transaction*).
 
 Until `SIGNOFF-REPAIR.11.4.7.2.1.5.3.4`, a `429 storm_control` reached only the
 caller: the two fan-out caps here and the cycle and depth controls on
-[autonomous initiation](#how-far-a-chain-of-initiations-can-go-signoff-repair1147215331)
+[autonomous initiation](#how-far-a-chain-of-initiations-can-go-signoff-repair114721531)
 answered and stored nothing. That mattered beyond bookkeeping: the roadmap's
 per-origin and global circuit breakers were deferred until *the first
 multi-tenant storm observed*, and nothing could observe one.

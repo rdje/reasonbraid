@@ -68,13 +68,21 @@ too technical for a chapter has an annex that the chapter points to.
 
 ### BOOK.3 — The glossary
 
-- Status: `pending`.
+- Status: `done` — `REASONBRAID-DOC-0234`; taken and closed 2026-10-02.
 - Owns: `docs/book/src/glossary.md`, every term the book uses in a sense of its own defined once, in plain language, with a link to where the book explains it; and a check that keeps it whole.
+- [x] **REPRODUCE / ISSUE** — `ls docs/book/src/glossary.md` → no such file. A delegated read of the book for 71 terms, every quote it returned taken as data to write from, not as fact: eleven core terms are used and never defined (agent role, contribution, node, participant, principal, tenant, thread, site, host, work item, MCP, whose expansion appears nowhere), and the book spells one word two ways, *enrollment* 117 times and *enrolment* 50, and *journaled* 14 times and *journalled* 3.
+- [x] **ROOT CAUSE (WHY + WHERE)** — each chapter introduced its words where its leaf needed them, and nothing collected them; the spelling drift is the same cause across two writing conventions.
+- [x] **FIX** — `docs/book/src/glossary.md`: 77 terms, a letter heading per initial, each `### Term` a plain definition linking to the heading that explains it, with other spellings in an `also` comment; the eleven undefined terms defined here (the *Core ideas* chapter, `BOOK.5`, will explain them in prose). `scripts/check_glossary.py`, registered as `GLOSSARY` (project slot, 0.22 s over three runs): letter, order, one definition per term (a qualified spelling counts as the same term), a link to a page that explains it, every anchor a heading that exists there, and the term used on some other page. Its anchors come from `scripts/build_book_pages.py`, shipped here for that reason (it derives the contents and index pages in `BOOK.4`), whose `--renderer` mode compares every computed anchor with the ids mdBook wrote: *"415 headings, 0 anchors the renderer did not write"*, after one fix: emphasis stripping had taken the underscores out of `` `max_delegation_depth` ``. The glossary is the last entry of `SUMMARY.md`.
+- [x] **ADDRESSED (verified)** — `python3 -B scripts/check_glossary.py` → *"GLOSSARY: OK — 77 terms, sorted, each linked and used"*. Its first runs caught the delegated read's own error, an anchor `…signoff-repair114721555` with one `5` too many, which the book itself had copied twice: a census of all 171 anchored links in the book found 3 pointing at no heading, `authority.md:440` and `recruitment.md:90` already in the book (each landed a reader at the top of the page; the link checker strips anchors, so nothing could see them) and the glossary's draft. All three fixed; the census to keep it so is `BOOK.4`'s.
+- [x] **FALSIFIED** — `--self-test` → *"12 cases pass"*, each asserting the reason as well as the count, since two of the first cases passed for the wrong reason (a fixture tripping a second rule; a "defined twice" case reported as "out of order"); fixed. On the real page: two entries swapped → `mutant rc=1`, *"`Ballot` is out of alphabetical order"*; the page restored, `cmp` equal (`target/book3/`).
+- [x] **NO REGRESSION** — `bash scripts/check_book_links.sh` rc=0; `make book` → `book exit=0`; `bash scripts/check_doctrines.sh` → *"all doctrines green"*, `SELF-TEST` running both new self-tests.
+- [x] **LOCKSTEP** — `docs/book/src/glossary.md`, `docs/book/src/SUMMARY.md`, `docs/book/src/authority.md` and `docs/book/src/recruitment.md` (the two anchors), `scripts/check_doctrines.project.sh`, `DOCTRINE_ENFORCEMENT.md`, `TOOLBOX.md`, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+- promotion: the gate is the promotion.
 
 ### BOOK.4 — The contents and the index, both derived
 
 - Status: `pending`.
-- Owns: one instrument that derives two pages, a *Contents* page from `SUMMARY.md` (parts, chapters, sub-chapters, each chapter's one-line purpose) opening the book, and an index page from the glossary's terms and the book's pages and headings closing it; a gate refusing either when the committed page is not what the instrument derives now.
+- Owns: one instrument that derives two pages, a *Contents* page from `SUMMARY.md` (parts, chapters, sub-chapters, each chapter's one-line purpose) opening the book, and an index page from the glossary's terms and the book's pages and headings closing it; a gate refusing either when the committed page is not what the instrument derives now. And, found by `BOOK.3`: every anchored link in the book checked against the headings of its target, since the link checker strips anchors and three pointed at nothing.
 
 ### BOOK.5 — The parts and the reading order
 
@@ -86,11 +94,19 @@ too technical for a chapter has an annex that the chapter points to.
 - Status: `pending`.
 - Owns: material too technical for a chapter moved to annexes the chapter links to, page by page, largest first, each move keeping its claims and the tests that hold them.
 
+### BOOK.7 — One spelling for each word
+
+- Status: `pending` — opened 2026-10-02 by `BOOK.3`'s census.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): not blocking; a reader-facing inconsistency, owned and scheduled after `BOOK.6`, when the chapters are being rewritten anyway.
+- Owns: the book spells *enrollment* 117 times and *enrolment* 50 (the code and its routes say `enroll`), and *journaled* 14 times and *journalled* 3; one spelling each, US English as the code is, quoted text and wire names left as they are, and a check that refuses the other spelling in new text.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK.3` | `pending` | ⭐ NEXT: the glossary, one page, each term the book uses in a sense of its own, kept by a check. Then `BOOK.4` (derived contents and index), `BOOK.5` (parts), `BOOK.6` (annexes); `BOOK.2.1` (the departure guard) beside them. |
+| 1 | `BOOK.4` | `pending` | ⭐ NEXT: the derived *Contents* page and index (`scripts/build_book_pages.py`, already shipped for its anchors), the `BOOK-PAGES` gate, and every anchored link checked. Then `BOOK.5` (parts), `BOOK.6` (annexes), `BOOK.7` (one spelling); `BOOK.2.1` (the departure guard) beside them. |
+| 1a | `BOOK.7` | `pending` | one spelling of *enrollment* and *journaled*, after `BOOK.6`. |
+| 1a | `BOOK.3` | `done` | ✅ DOC-0234 — a 77-term glossary and the `GLOSSARY` gate; three broken anchors fixed, two of them old. |
 | 1a | `BOOK.2.1` | `pending` | the guard that keeps *Where the build departs from the plan on purpose* complete: a marker on departing records and a check against the table. |
 | 1a | `BOOK.2` | `done` | ✅ DOC-0232 — thirteen deliberate departures from the frozen roadmap recorded in the qualification review, each re-derived; one in-place amendment noted. |
 | 1a | `BOOK.1` | `done` | ✅ DOC-0231 — the book measured (32 pages, 138,812 words, no glossary, annex or index, 845 task references) and its shape decided: six parts in reading order, a plain *In short* per chapter, technical annexes, a glossary, a derived index. |

@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""Derive the book's Contents page and its Index (`BOOK.4`).
+
+The director, 2026-10-02: the book has *"a glossary, annexes and an index"* and
+*"of course … a TOC too"*. Both pages are derived here and never edited by hand,
+because a hand-kept index or table of contents is stale on the next commit:
+
+- `contents.md` — every part and chapter `SUMMARY.md` lists, in its order and
+  nesting, each with its one-line purpose: the first sentence of the chapter's
+  *In short* section when it has one, otherwise of its first paragraph.
+- `book-index.md` — every term `glossary.md` defines (and the other spellings
+  its `<!-- also: … -->` comment lists), with a link to its definition and, for
+  each other page that uses it, a link to the first heading it is used under.
+  Fenced code does not count as a use; inline code does.
+
+Usage:
+    python3 -B scripts/build_book_pages.py            # write both pages
+    python3 -B scripts/build_book_pages.py --check    # the BOOK-PAGES gate
+    python3 -B scripts/build_book_pages.py --self-test
+    python3 -B scripts/build_book_pages.py --renderer   # anchors against the built book
+
+`--check` refuses when a committed page differs from what this derives now.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BOOK = ROOT / "docs" / "book" / "src"
+CONTENTS = "contents.md"
+INDEX = "book-index.md"
+GLOSSARY = "glossary.md"
+DERIVED = (CONTENTS, INDEX)
+NOTICE = "<!-- derived by scripts/build_book_pages.py; edit SUMMARY.md, the chapters or glossary.md instead -->"
+
+SUMMARY_LINK = re.compile(r"^(\s*)- \[([^\]]+)\]\(([^)#]+\.md)\)\s*$")
+PART = re.compile(r"^# (?!Summary\s*$)(.+?)\s*$")
+HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
+FENCE = re.compile(r"^\s*(```|~~~)")
+ALSO = re.compile(r"<!--\s*also:\s*(.*?)\s*-->")
+
+
+def plain(markdown: str) -> str:
+    """A heading or sentence as text: links to their text, code and emphasis bare.
+    A code span is kept verbatim (an underscore in `max_delegation_depth` is not
+    emphasis), and `_` emphasises only between non-word characters, as CommonMark
+    has it."""
+    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", markdown)
+    spans: list[str] = []
+
+    def keep(m: re.Match) -> str:
+        spans.append(m.group(1))
+        return f"\x00{len(spans) - 1}\x00"
+
+    text = re.sub(r"`([^`]*)`", keep, text)
+    text = re.sub(r"(\*\*|\*)(?=\S)(.+?)(?<=\S)\1", r"\2", text)
+    text = re.sub(r"(?<![A-Za-z0-9])(__|_)(?=\S)(.+?)(?<=\S)\1(?![A-Za-z0-9])", r"\2", text)
+    text = re.sub("\x00(\\d+)\x00", lambda m: spans[int(m.group(1))], text)
+    return text.strip()
+
+
+def anchor(heading: str) -> str:
+    """mdBook's heading id: alphanumerics, `_` and `-` lowercased, whitespace to
+    `-`, everything else dropped (`mdbook::utils::normalize_id`)."""
+    out = []
+    for ch in plain(heading):
+        if ch.isalnum() or ch in "_-":
+            out.append(ch.lower())
+        elif ch.isspace():
+            out.append("-")
+    return "".join(out)
+
+
+def headings(text: str) -> list[tuple[int, str, str, int]]:
+    """Each heading outside fenced code: (level, text, unique anchor, line)."""
+    found, seen, inside = [], {}, False
+    for number, line in enumerate(text.splitlines(), start=1):
+        if FENCE.match(line):
+            inside = not inside
+            continue
+        if inside:
+            continue
+        if m := HEADING.match(line):
+            base = anchor(m.group(2))
+            count = seen.get(base, 0)
+            seen[base] = count + 1
+            unique = base if count == 0 else f"{base}-{count}"
+            found.append((len(m.group(1)), plain(m.group(2)), unique, number))
+    return found
+
+
+def summary_entries(summary: str) -> list[tuple[str, int, str, str]]:
+    """`SUMMARY.md` as ("part", 0, title, "") and ("chapter", depth, title, file)."""
+    entries = []
+    for line in summary.splitlines():
+        if m := PART.match(line):
+            entries.append(("part", 0, m.group(1), ""))
+        elif m := SUMMARY_LINK.match(line):
+            entries.append(("chapter", len(m.group(1)) // 2, m.group(2), m.group(3)))
+    return entries
+
+
+def first_sentence(text: str) -> str:
+    """The first sentence of the *In short* section, else of the first paragraph."""
+    lines = text.splitlines()
+    start = 0
+    for number, line in enumerate(lines):
+        if HEADING.match(line) and plain(HEADING.match(line).group(2)).lower() == "in short":
+            start = number + 1
+            break
+    paragraph, inside = [], False
+    for line in lines[start:]:
+        if FENCE.match(line):
+            inside = not inside
+            continue
+        if inside or HEADING.match(line) or line.lstrip().startswith(("|", ">", "- ", "* ", "<!--")):
+            if paragraph:
+                break
+            continue
+        if not line.strip():
+            if paragraph:
+                break
+            continue
+        paragraph.append(line.strip())
+    text = plain(" ".join(paragraph))
+    m = re.search(r"^(.+?[.!?])(?:\s|$)", text)
+    return (m.group(1) if m else text)[:240]
+
+
+def contents(summary: str, pages: dict[str, str]) -> str:
+    out = ["# Contents", "", NOTICE, "",
+           "Every chapter of this book, in reading order, with what it is for. The parts "
+           "build on each other: a chapter needs only the ones before it.", ""]
+    for kind, depth, title, file in summary_entries(summary):
+        if kind == "part":
+            out += ["", f"## {title}", ""]
+        elif file not in DERIVED:
+            purpose = first_sentence(pages.get(file, ""))
+            line = f"{'  ' * depth}- [{title}]({file})"
+            out.append(f"{line} — {purpose}" if purpose else line)
+    return "\n".join(out).rstrip() + "\n"
+
+
+def glossary_terms(glossary: str) -> list[tuple[str, list[str]]]:
+    """Each glossary term with the spellings that count as using it."""
+    terms, current, forms = [], None, []
+    for line in glossary.splitlines():
+        if m := re.match(r"^### (.+?)\s*$", line):
+            if current:
+                terms.append((current, forms))
+            current = m.group(1)
+            forms = [re.sub(r"\s*\(.*?\)\s*", " ", current).strip()]
+        elif current and (m := ALSO.search(line)):
+            forms += [form.strip() for form in m.group(1).split(",") if form.strip()]
+    if current:
+        terms.append((current, forms))
+    return terms
+
+
+def first_use(text: str, forms: list[str]) -> tuple[str, str] | None:
+    """The heading (text, anchor) a page first uses any form under, outside code."""
+    patterns = [re.compile(r"(?<![A-Za-z0-9])" + re.escape(form) + r"(?![A-Za-z0-9])", re.IGNORECASE)
+                for form in forms]
+    marks = {line: (title, slug) for _, title, slug, line in headings(text)}
+    current: tuple[str, str] = ("", "")
+    inside = False
+    for number, line in enumerate(text.splitlines(), start=1):
+        if FENCE.match(line):
+            inside = not inside
+            continue
+        if number in marks:
+            current = marks[number]
+            continue
+        if not inside and any(p.search(line) for p in patterns):
+            return current
+    return None
+
+
+def index(glossary: str, summary: str, pages: dict[str, str]) -> str:
+    titles = {file: title for kind, _, title, file in summary_entries(summary) if kind == "chapter"}
+    order = [file for kind, _, _, file in summary_entries(summary)
+             if kind == "chapter" and file not in DERIVED + (GLOSSARY,)]
+    terms = glossary_terms(glossary)
+    out = ["# Index", "", NOTICE, "",
+           "Every term the [glossary](glossary.md) defines, with its definition first and then "
+           "each chapter that uses it, linked to the first section it appears in.", ""]
+    letter = None
+    for term, forms in sorted(terms, key=lambda t: t[0].lower()):
+        if term[0].upper() != letter:
+            letter = term[0].upper()
+            out += ["", f"## {letter}", ""]
+        links = [f"[definition]({GLOSSARY}#{anchor(term)})"]
+        for file in order:
+            hit = first_use(pages.get(file, ""), forms)
+            if hit is not None:
+                heading, slug = hit
+                label = titles.get(file, file) + (f" › {heading}" if heading and slug else "")
+                links.append(f"[{label}]({file}#{slug})" if slug else f"[{label}]({file})")
+        out.append(f"- **{term}** — " + "; ".join(links))
+    return "\n".join(out).rstrip() + "\n"
+
+
+def derive() -> dict[str, str]:
+    summary = (BOOK / "SUMMARY.md").read_text()
+    pages = {path.name: path.read_text() for path in BOOK.glob("*.md")}
+    derived = {CONTENTS: contents(summary, pages)}
+    if GLOSSARY in pages:
+        derived[INDEX] = index(pages[GLOSSARY], summary, pages)
+    return derived
+
+
+def self_test() -> int:
+    failed = 0
+
+    def expect(label: str, got, want) -> None:
+        nonlocal failed
+        if got != want:
+            failed += 1
+            print(f"self-test FAILED: {label}: got {got!r}, want {want!r}", file=sys.stderr)
+
+    expect("anchor, code and punctuation", anchor("The `extensions` slot, and *why*"), "the-extensions-slot-and-why")
+    expect("anchor, a link", anchor("See [the node](node.md) — now"), "see-the-node--now")
+    expect("anchor, unicode letters stay", anchor("Évidence — résumé"), "évidence--résumé")
+    expect("anchor, underscores in code stay",
+           anchor("What `delegable` and `max_delegation_depth` do not do"),
+           "what-delegable-and-max_delegation_depth-do-not-do")
+    expect("plain, _emphasis_ between words goes", plain("an _emphasised_ word"), "an emphasised word")
+    expect("duplicate headings get a suffix",
+           [h[2] for h in headings("# A\n## B\n## B\n```\n## not a heading\n```\n## B\n")],
+           ["a", "b", "b-1", "b-2"])
+    expect("summary with parts and nesting",
+           summary_entries("# Summary\n\n- [I](i.md)\n\n# Part one\n\n- [A](a.md)\n  - [B](b.md)\n"),
+           [("chapter", 0, "I", "i.md"), ("part", 0, "Part one", ""),
+            ("chapter", 0, "A", "a.md"), ("chapter", 1, "B", "b.md")])
+    expect("first sentence of the first paragraph",
+           first_sentence("# T\n\n| a |\n\nIt **does** this. Then more.\n"), "It does this.")
+    expect("the In short section wins",
+           first_sentence("# T\n\nIntro words.\n\n## In short\n\nThe [point](x.md) here. More.\n"),
+           "The point here.")
+    page = "# P\n\n```\nadapter\n```\n\n## First\n\nno\n\n## Second\n\nAn `adapter` here.\n"
+    expect("first use skips fenced code", first_use(page, ["Adapter"]), ("Second", "second"))
+    expect("a word inside another is no use", first_use("# P\n\nreadapters\n", ["adapter"]), None)
+    glossary = "# G\n\n## A\n\n### Agent role (role)\n\n<!-- also: role -->\nX. See [p](p.md).\n"
+    expect("glossary forms", glossary_terms(glossary), [("Agent role (role)", ["Agent role", "role"])])
+    summary = "# Summary\n\n- [Contents](contents.md)\n- [P](p.md)\n- [Glossary](glossary.md)\n"
+    built = index(glossary, summary, {"p.md": "# P\n\n## Who\n\nA role acts.\n"})
+    expect("index entry", built.splitlines()[-1],
+           "- **Agent role (role)** — [definition](glossary.md#agent-role-role); [P › Who](p.md#who)")
+    toc = contents(summary, {"p.md": "# P\n\nIt does this. More.\n", "glossary.md": "# G\n\nTerms.\n"})
+    expect("contents lists chapters, not itself",
+           [line for line in toc.splitlines() if line.startswith("- ")],
+           ["- [P](p.md) — It does this.", "- [Glossary](glossary.md) — Terms."])
+    if failed:
+        return 1
+    print("self-test: 14 cases pass")
+    return 0
+
+
+def renderer() -> int:
+    """Ask the renderer, not the specification: every heading's computed anchor
+    must be an id mdBook wrote into the built book (`make book` first)."""
+    built = ROOT / "docs" / "book" / "book"
+    if not built.exists():
+        print("renderer: no built book at docs/book/book — run `make book` first", file=sys.stderr)
+        return 1
+    total, missing = 0, []
+    for page in sorted(BOOK.glob("*.md")):
+        html = built / f"{page.stem}.html"
+        if page.name == "SUMMARY.md" or not html.exists():
+            continue
+        ids = set(re.findall(r'<h[1-6] id="([^"]+)"', html.read_text()))
+        for _, _, slug, line in headings(page.read_text()):
+            total += 1
+            if slug not in ids:
+                missing.append(f"{page.name}:{line} {slug}")
+    for item in missing:
+        print(f"renderer: no such id in the built page: {item}", file=sys.stderr)
+    print(f"renderer: {total} headings, {len(missing)} anchors the renderer did not write")
+    return 1 if missing else 0
+
+
+def main(argv: list[str]) -> int:
+    if "--self-test" in argv:
+        return self_test()
+    if "--renderer" in argv:
+        return renderer()
+    derived = derive()
+    if "--check" in argv:
+        stale = [name for name, text in derived.items()
+                 if not (BOOK / name).exists() or (BOOK / name).read_text() != text]
+        if stale:
+            print("BOOK-PAGES: derived page(s) out of date: " + ", ".join(stale)
+                  + " — run python3 -B scripts/build_book_pages.py", file=sys.stderr)
+            return 1
+        print(f"BOOK-PAGES: OK — {', '.join(sorted(derived))} match what is derived now")
+        return 0
+    for name, text in derived.items():
+        (BOOK / name).write_text(text)
+        print(f"wrote docs/book/src/{name}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -593,4 +593,15 @@ if ! python3 -B scripts/check_extension_registry.py >/dev/null 2>&1; then
     exit 1
 fi
 
+# GLOSSARY (`BOOK.3`, the director's request of 2026-10-02): the book's glossary
+# stays whole. Its terms are alphabetical under their letters, each defined once,
+# each linked to a heading that exists on the page that explains it, and each
+# used on some other page. The derived index (`BOOK.4`) is built from these terms,
+# so a term here is what the book counts as one.
+# ⚠️ Priced before registering: 0.22 s over three runs.
+if ! python3 -B scripts/check_glossary.py >/dev/null 2>&1; then
+    python3 -B scripts/check_glossary.py >&2
+    exit 1
+fi
+
 exit 0

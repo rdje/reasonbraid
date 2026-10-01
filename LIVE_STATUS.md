@@ -31,6 +31,13 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — The book has a glossary (`BOOK.3`)
+
+`REASONBRAID-DOC-0234`.
+
+- 🆕 **New:** the book now ends with a glossary of 77 terms. Each is defined once in plain words and links to the section that explains it. Eleven of them, among them tenant, thread, node, participant and role, were used throughout the book and never defined anywhere. A check keeps the glossary in order and its links pointing at sections that exist.
+- 🐞 **Fixed:** building the glossary found two links in the book that pointed at sections that do not exist, so a reader landed at the top of the page instead; both now go to the right section. It also found that the book spells "enrollment" two ways; making that consistent is scheduled.
+
 ## 2026-10-02 — The book now lists where the product departs from its plan (`BOOK.2`)
 
 `REASONBRAID-DOC-0232`.

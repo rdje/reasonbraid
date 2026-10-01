@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-10-02 — The book has a glossary (`BOOK.3`)
+
+`REASONBRAID-DOC-0234`.
+
+- 🆕 **New:** the book now ends with a glossary of 77 terms. Each is defined once in plain words and links to the section that explains it. Eleven of them, among them tenant, thread, node, participant and role, were used throughout the book and never defined anywhere. A check keeps the glossary in order and its links pointing at sections that exist.
+- 🐞 **Fixed:** building the glossary found two links in the book that pointed at sections that do not exist, so a reader landed at the top of the page instead; both now go to the right section. It also found that the book spells "enrollment" two ways; making that consistent is scheduled.
+
 ## 2026-10-02 — The book now lists where the product departs from its plan (`BOOK.2`)
 
 `REASONBRAID-DOC-0232`.

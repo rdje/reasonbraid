@@ -14,6 +14,7 @@
 
 ## Active task-trees
 
+- [`BOOK.md`](docs/tasks/BOOK.md)
 - [`BOOTSTRAP.md`](docs/tasks/BOOTSTRAP.md)
 - [`PARTICIPATION.md`](docs/tasks/PARTICIPATION.md)
 - [`PEER-COLLAB.md`](docs/tasks/PEER-COLLAB.md)

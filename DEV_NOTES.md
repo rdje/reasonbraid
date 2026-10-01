@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-10-01 — node-channel examples tested as messages (`SIGNOFF-REPAIR.11.78`)
+
+`REASONBRAID-REPAIR-0634`.
+
+- `node_channel::book_examples` reads `docs/book/src/node-channel.md` with `include_str!` and parses every JSON example carrying `channel_version` as one of the nine versioned types that deserialize; `PollResponse` and `HeartbeatResponse` are write-only, so an example of either would fail by name until they derive `Deserialize`.
+
 ## 2026-10-01 — the cluster census reads the worktrees (`SIGNOFF-REPAIR.11.77`)
 
 `REASONBRAID-REPAIR-0633`.

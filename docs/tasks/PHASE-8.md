@@ -2843,6 +2843,11 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       old-node window a server serves; the process a new field, operation or
       event follows. The protocol half only; the product's release and
       support window stay ADR 028's (`PHASE-9.4`).
+    Input (found by `SIGNOFF-REPAIR.11.78`): the handshake's `nonce` became a
+      required field (`SIGNOFF-REPAIR.4.2.2`) while `CHANNEL_VERSION` stayed 5,
+      so a node written before it is refused for a missing field rather than as
+      `protocol_incompatible`: a breaking change shipped under one version
+      number, the case the policy must rule on.
 
   - ID: `PHASE-8.6.3`
     Status: `proposed`
@@ -2851,6 +2856,12 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       the command bodies they need), generated from the types and
       golden-checked; the committed-event schema made to describe what is
       served, or withdrawn; the book's examples validated against them.
+    Input (found by `SIGNOFF-REPAIR.11.78`): enrolment still takes and stores a
+      node secret (`key_secret`, its fingerprint in `node_keys`), and since
+      channel version 3 nothing reads either: the handshake is proven with the
+      workload certificate. The contract says what the field is for, or it
+      goes.
+      (census: `git grep -n -E "key_fingerprint|key_secret" -- 'crates/*/src/*'` → the node sends it (`crates/reasonbraid-node/src/channel.rs:908`–`:938`), the server hashes it (`crates/reasonbraid-server/src/node_channel.rs:2712`) and writes both (`:2939`, `:2948`); `git grep -n -E "FROM node_keys|JOIN node_keys|node_keys WHERE" -- 'crates/*/src/*'` → 0 lines.)
 
   - ID: `PHASE-8.6.4`
     Status: `proposed`

@@ -27,8 +27,9 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-/// The node channel's wire protocol version (must equal the server's). Version 3
-/// (`.1.2.2`) is the certificate-proof contract.
+/// The node channel's wire protocol version (must equal the server's; its history
+/// is on `CHANNEL_VERSION` in `crates/reasonbraid-server/src/node_channel.rs` and in
+/// `docs/book/src/node-channel.md`).
 pub const CHANNEL_VERSION: u32 = 5;
 
 /// The exact fields the handshake proof covers, in canonical (serde field)

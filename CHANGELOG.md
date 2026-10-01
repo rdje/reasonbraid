@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-01 — The node-channel page's examples work again (`SIGNOFF-REPAIR.11.78`)
+
+`REASONBRAID-REPAIR-0634`.
+
+- ✅ **Fixed:** the page that explains how a node talks to the server showed two example messages the server would refuse: one used an old protocol version and lacked a field that became required, the other used a version from the very first release. Both are current now, the page lists what each protocol version added, and a test checks every example on the page against the real message formats, so the next protocol change cannot leave one behind.
+
 ## 2026-10-01 — The compatibility gate (G8) measured before building it (`PHASE-8.6.1`)
 
 `REASONBRAID-DOC-0224`.

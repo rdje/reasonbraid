@@ -22,9 +22,11 @@
 //! The channel is authenticated end to end, on the `.6.1` dev stance (the server IS
 //! the dev trust store):
 //!
-//! - the handshake carries an **HMAC-SHA256 key-proof** over the channel fields with
-//!   the node's dev secret (its `node_keys` row from `.1.2.1`); a handshake without a
-//!   valid proof is refused `401 unauthorized` before any ledger fact is read;
+//! - the handshake carries a **certificate proof**: an ECDSA P-256 signature over the
+//!   channel fields, made with the private key of the workload certificate the node
+//!   received at enrolment (channel version 3, `PHASE-2.1.2.2`, replaced version 2's
+//!   HMAC key-proof over the dev secret); a handshake without a valid proof is
+//!   refused `401 unauthorized` before any ledger fact is read;
 //! - a successful handshake issues a **lease** with a fresh **fencing token** — the
 //!   only token that renews the lease (`heartbeat`) or guards `events`/`ack`/`poll`;
 //!   a later handshake rotates the token and fences the old one (stale traffic gets
@@ -69,9 +71,13 @@ use sha2::{Digest, Sha256};
 use sqlx::{PgPool, Postgres};
 
 /// The node channel's wire protocol version. Both sides must agree; a mismatch is a
-/// `protocol_incompatible` error, never a silent downgrade. Version 2 (`.1.2.2`) adds
-/// the authenticated contract: the handshake key-proof, the fencing token on
-/// `events`/`ack`/`poll`, and the `heartbeat`/`presence` endpoints.
+/// `protocol_incompatible` error, never a silent downgrade. History, as
+/// `docs/book/src/node-channel.md` states it: 1 the cursor-resuming channel
+/// (`PHASE-0.3.2`); 2 the key-proof handshake, fencing-token leases and heartbeats
+/// (`PHASE-1.2.2`); 3 the certificate proof and rotation (`PHASE-2.1.2.2`); 4 the
+/// cached-decision fields (`PHASE-2.1.5.2`); 5 the lease epoch (`PHASE-2.2.2`).
+/// ⚠️ The handshake's required `nonce` (`SIGNOFF-REPAIR.4.2.2`) came without a bump;
+/// `PHASE-8.6.2` decides when a change needs one.
 pub const CHANNEL_VERSION: u32 = 5;
 
 /// The dev-profile lease TTL: a heartbeat renews a LIVE lease by this much. 60 s
@@ -176,9 +182,10 @@ pub fn is_valid_node_identity(id: &str) -> bool {
 
 // ── Wire contract ──────────────────────────────────────────────────────────────
 
-/// The exact fields the handshake key-proof covers, in canonical (serde field)
-/// order. Both sides serialize THIS shape to JSON and HMAC it — the mirrored
-/// struct is the canonicalization contract. `key_proof` itself is never inside it.
+/// The exact fields the handshake's certificate proof covers, in canonical (serde
+/// field) order. Both sides serialize THIS shape to JSON, the node to sign it and
+/// the server to verify it — the mirrored struct is the canonicalization contract.
+/// `proof_signature` itself is never inside it.
 #[derive(Debug, Serialize)]
 struct ProofCoverage<'a> {
     channel_version: u32,
@@ -2591,8 +2598,10 @@ async fn presence(
 /// agent role; see that route's note, `SIGNOFF-REPAIR.4.1.4`), the node's id,
 /// the host claim the token was
 /// bound to, the token nonce, and the node's dev signing secret (the server IS the
-/// dev trust store — the `.6.1` stance; the secret is the key the `.1.2.2`
-/// handshake's HMAC proof rides). The §8.1 incarnation facts (`.1.6.1`) ride the
+/// dev trust store — the `.6.1` stance). ⚠️ Since channel version 3 the handshake
+/// is proven with the workload certificate, and nothing reads the secret or its
+/// fingerprint after this write; `PHASE-8.6.3`'s published contract states what it
+/// is for. The §8.1 incarnation facts (`.1.6.1`) ride the
 /// same body: the provider/model/harness/configuration the node KNOWS at start —
 /// written to the `incarnations` row when the node id is the role wire id it
 /// serves (the dev wiring; a plain `nod_…` node serves no role, so it has no
@@ -3066,6 +3075,67 @@ async fn enroll(
 
 /// `SIGNOFF-REPAIR.11.4.7.2.1.1` — the fuzz baseline: a node's proof carries its
 /// certificate and signature as hex, decoded before anything checks them.
+/// `SIGNOFF-REPAIR.11.78`: the node-channel page's examples are messages the
+/// channel accepts. Its handshake example said version 4 and had no `nonce`, and
+/// its result receipt said version 1; the server takes exactly
+/// [`CHANNEL_VERSION`], so a node written from the page was refused, and G8 asks
+/// for exactly that reader. Every JSON example on the page that carries a
+/// `channel_version` must name the current one and parse as one of the channel's
+/// versioned messages, whose types refuse unknown fields and require every field
+/// they declare.
+#[cfg(test)]
+mod book_examples {
+    use super::*;
+
+    /// Whether `example` parses as a versioned channel message. `PollResponse` and
+    /// `HeartbeatResponse` are only ever written, so they derive no `Deserialize`
+    /// and are not tried: an example of either fails here by name, and adding one
+    /// to the page means adding the derive.
+    fn is_a_channel_message(example: &str) -> bool {
+        fn parses<T: serde::de::DeserializeOwned>(example: &str) -> bool {
+            serde_json::from_str::<T>(example).is_ok()
+        }
+        parses::<HandshakeRequest>(example)
+            || parses::<RotateRequest>(example)
+            || parses::<HandshakeResponse>(example)
+            || parses::<EventSubmission>(example)
+            || parses::<EventReceipt>(example)
+            || parses::<AckRequest>(example)
+            || parses::<AckResponse>(example)
+            || parses::<PollRequest>(example)
+            || parses::<HeartbeatRequest>(example)
+    }
+
+    #[test]
+    fn every_versioned_example_on_the_page_is_a_current_message() {
+        let page = include_str!("../../../docs/book/src/node-channel.md");
+        let examples: Vec<&str> = page
+            .split("```json")
+            .skip(1)
+            .filter_map(|rest| rest.split_once("```").map(|(block, _)| block))
+            .filter(|block| block.contains("\"channel_version\""))
+            .collect();
+        assert!(
+            examples.len() >= 2,
+            "the page's handshake and receipt examples are found, got {}",
+            examples.len()
+        );
+        for example in examples {
+            let value: Value = serde_json::from_str(example)
+                .unwrap_or_else(|error| panic!("an example is not JSON ({error}): {example}"));
+            assert_eq!(
+                value["channel_version"],
+                json!(CHANNEL_VERSION),
+                "an example names a version the server refuses: {example}"
+            );
+            assert!(
+                is_a_channel_message(example),
+                "an example is no message the channel accepts: {example}"
+            );
+        }
+    }
+}
+
 #[cfg(test)]
 mod fuzz_decode_hex {
     use super::decode_hex;

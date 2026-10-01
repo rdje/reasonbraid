@@ -23,9 +23,24 @@ POST /v1/nodes/enroll      the one-time-token enrollment (`.1.2.1`)
 
 Every message carries a `channel_version` (currently **5**) and rejects unknown
 fields, so a forged authoritative field or a future version fails loudly, on
-both sides. Version 5 added the lease epoch (below); version 4 added the
-cached-decision fields; version 3 was the certificate-proofed handshake
-(`.1.2.2`).
+both sides. The server accepts exactly the current version and refuses any other
+`400 protocol_incompatible`; there is no window of older versions yet
+(`PHASE-8.6.4` builds one). The history: version 5 added the lease epoch (below,
+`PHASE-2.2.2`); version 4 the cached-decision fields (`PHASE-2.1.5.2`); version 3
+the certificate-proofed handshake and rotation (`PHASE-2.1.2.2`); version 2 the
+key-proof handshake, fencing-token leases and heartbeats (`PHASE-1.2.2`); version
+1 the cursor-resuming channel (`PHASE-0.3.2`).
+
+⚠️ The handshake's `nonce` ([below](#a-captured-proof-cannot-be-replayed))
+became a required field without a version bump, so a node written before it is
+refused for the missing field rather than as `protocol_incompatible`. When a
+change needs a new version is the policy `PHASE-8.6.2` decides.
+
+⚠️ Corrected 2026-10-01 (`SIGNOFF-REPAIR.11.78`): the handshake example below said
+`"channel_version": 4` and had no `nonce`, and the result receipt said
+`"channel_version": 1`; a node built from them was refused. Both are current now,
+and a test parses every example on this page that carries a `channel_version` as
+the message it shows.
 
 ### Every request is bounded
 
@@ -104,12 +119,12 @@ secret, but the CHANNEL identity is the certificate:
    key is dev-escrowed: the `.1.2.1` trust-store stance).
 2. **The handshake carries a certificate proof** — an ECDSA signature over the
    canonical channel fields (version, node id, cursor, pending operations,
-   ambiguous attempts), made with the certificate's private key, plus the
-   certificate itself:
+   ambiguous attempts, and a nonce the node chooses fresh for this request), made
+   with the certificate's private key, plus the certificate itself:
 
    ```json
    {
-     "channel_version": 4,
+     "channel_version": 5,
      "node_id": "rol_…",
      "last_acked_cursor": 3,
      "pending_operations": ["op_…"],
@@ -117,7 +132,8 @@ secret, but the CHANNEL identity is the certificate:
        { "attempt_id": "patt_…", "operation_id": "op_…" }
      ],
      "cert_der": "3082…hex DER…",
-     "proof_signature": "3045…hex signature…"
+     "proof_signature": "3045…hex signature…",
+     "nonce": "…a fresh value per request…"
    }
    ```
 
@@ -1169,7 +1185,7 @@ charged nowhere. The reservation settled is the one the **server** put on the
 work item, never an id the node's payload names. And the receipt now says so:
 
 ```json
-{ "channel_version": 1, "accepted": true,
+{ "channel_version": 5, "accepted": true,
   "refused": { "code": "unauthorized", "message": "authorization denied (…): …" } }
 ```
 

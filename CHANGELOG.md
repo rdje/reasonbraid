@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-01 — The clean-up tool sees old test databases left by mutation runs (`SIGNOFF-REPAIR.11.77`)
+
+`REASONBRAID-REPAIR-0633`.
+
+- ✅ **Fixed:** the tool that clears old test databases could not see the ones left in the separate copy of the repository used for mutation testing, and reported that none existed. It now finds that copy itself, applies the same safety checks there, and says how far it looked. It then removed 9 old test databases (0.56 GB).
+
 ## 2026-10-01 — Eight messages lose their stray spaces, and a check keeps it that way (`SIGNOFF-REPAIR.11.75`)
 
 `REASONBRAID-REPAIR-0632`.

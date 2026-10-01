@@ -53,6 +53,16 @@ and would drift exactly as `SCAFFOLD-COVERAGE`'s `NEUTRAL` list did; it would
 also have missed `pg-iter.*`, whose spelling NO tracked producer has ever
 written (`git log -S 'pg-iter' -- .` returns documentation commits only).
 
+⛔⛔ AND A WORKTREE'S CLUSTERS WERE INVISIBLE TOO (`SIGNOFF-REPAIR.11.77`). Mutation
+runs happen in a git worktree under `target/` by rule, and the runner there writes
+its clusters into THAT worktree's `target/pg-tests`, four levels below this
+repository's `target/`. The depth-2 stray scan could not reach them, and this
+census printed *"STRAY: none — every cluster under target/ is inside
+target/pg-tests"* over 7 of them. Every worktree under `target/`, read from
+`git worktree list` rather than typed, is now a modelled population of its own,
+judged by the same guards; its `target/` is a stray-scan base of its own; and the
+stray line names the bases it scanned, so its "none" says how far it looked.
+
 ⚠️ A STRAY IS ANNOUNCED AND NEVER AUTO-RETIRED, and that is the honest verdict
 rather than a timidity. Retirement requires a receipt proving the postmaster was
 stopped; a stray has no `runner.json`, because the producer that wrote it did
@@ -98,12 +108,51 @@ def is_cluster_dir(path: Path) -> bool:
         return False
 
 
-def stray_clusters(base: Path, modelled: Path, depth: int = STRAY_DEPTH) -> list[Path]:
-    """Every cluster directory under `base` that `modelled` does not contain.
+def parse_worktrees(porcelain: str, root: Path) -> list[Path]:
+    """The worktrees `git worktree list --porcelain` names under `root/target`.
 
-    Bounded by `depth` and pruned at `modelled`, so the scan costs a handful of
+    `root` itself is not one of them, and a worktree elsewhere is not this
+    repository's storage to judge: only those inside its `target/` are.
+    """
+    target = (root / "target").resolve()
+    found = []
+    for line in porcelain.splitlines():
+        if line.startswith("worktree "):
+            path = Path(line[len("worktree ") :]).resolve()
+            if path != root.resolve() and target in path.parents:
+                found.append(path)
+    return sorted(found)
+
+
+def worktree_roots() -> list[Path]:
+    """This repository's worktrees under `target/`, as git lists them now."""
+    listed = subprocess.run(
+        ["git", "worktree", "list", "--porcelain"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if listed.returncode != 0:
+        raise SystemExit(f"git worktree list failed: {listed.stderr.strip()}")
+    return parse_worktrees(listed.stdout, ROOT)
+
+
+def populations(worktrees: list[Path], main: Path = CLUSTERS) -> list[Path]:
+    """Every directory the test runner retains clusters in: this repository's,
+    then each worktree's, where the same runner writes the same receipts."""
+    return [main] + [tree / "target" / "pg-tests" for tree in worktrees]
+
+
+def stray_clusters(base: Path, modelled, depth: int = STRAY_DEPTH) -> list[Path]:
+    """Every cluster directory under `base` that no `modelled` directory contains.
+
+    `modelled` is one directory or several: the populations, censused in full
+    elsewhere, and any worktree root, which is scanned as a base of its own.
+    Bounded by `depth` and pruned at each of them, so the scan costs a handful of
     directory listings rather than a walk of the build tree.
     """
+    skip = {modelled} if isinstance(modelled, Path) else set(modelled)
     found: list[Path] = []
     frontier = [(base, 0)]
     while frontier:
@@ -113,8 +162,8 @@ def stray_clusters(base: Path, modelled: Path, depth: int = STRAY_DEPTH) -> list
         except OSError:
             continue
         for child in children:
-            if child == modelled:
-                continue  # the modelled population is censused in full elsewhere
+            if child in skip:
+                continue  # censused in full elsewhere, or a base of its own
             if child.name == DATA_DIR:
                 continue  # a cluster's own payload, never a cluster itself
             if is_cluster_dir(child):
@@ -123,6 +172,23 @@ def stray_clusters(base: Path, modelled: Path, depth: int = STRAY_DEPTH) -> list
             if level + 1 < depth:
                 frontier.append((child, level + 1))
     return sorted(found)
+
+
+def strays_everywhere(root: Path, trees: list[Path], places: list[Path]) -> tuple[list[Path], list[Path]]:
+    """Every stray cluster, and the bases scanned for them: `root/target` and each
+    worktree's `target/`. The populations are skipped as modelled.
+
+    ⚠️ A worktree root is NOT skipped from the main base. The main scan reaches a
+    cluster left directly in a worktree root (two levels down), which the
+    worktree's own base, its `target/`, never sees; and the two bases cannot report
+    one cluster twice, because the main scan stops at the worktree's `target/`
+    itself. Skipping the roots, this function's first form, hid exactly that
+    cluster, and a mutant that removed the skip survived to say so.
+    """
+    bases = [root / "target"] + [tree / "target" for tree in trees]
+    skip = set(places)
+    found = [path for base in bases if base.is_dir() for path in stray_clusters(base, skip)]
+    return found, bases
 
 
 class Cluster:
@@ -332,6 +398,45 @@ def self_test() -> int:
             failures.append("stray scan: the depth bound is not being applied")
         if "pg-iter.CCCCCC" not in {p.name for p in stray_clusters(base, modelled, depth=3)}:
             failures.append("stray scan: a deeper bound must reach a deeper cluster")
+        # ---- `SIGNOFF-REPAIR.11.77`: a worktree under target/ is a population ----
+        # A synthetic repository root holding one worktree under its `target/`.
+        root = Path(tempfile.mkdtemp(prefix="wtroot-", dir=scratch))
+        main = root / "target" / "pg-tests"
+        tree = root / "target" / "wt"
+        (tree / "target" / "pg-tests" / "run-intree" / DATA_DIR).mkdir(parents=True)
+        (tree / "target" / "pg-tests" / "run-intree" / DATA_DIR / PG_MARKER).write_text("16\n")
+        (tree / "target" / "pg-ephemeral.DDDDDD" / DATA_DIR).mkdir(parents=True)
+        (tree / "target" / "pg-ephemeral.DDDDDD" / DATA_DIR / PG_MARKER).write_text("16\n")
+        (tree / "pg-iter.EEEEEE" / DATA_DIR).mkdir(parents=True)
+        (tree / "pg-iter.EEEEEE" / DATA_DIR / PG_MARKER).write_text("16\n")
+        main.mkdir(parents=True)
+        porcelain = (
+            f"worktree {root}\nHEAD 0\nbranch refs/heads/main\n\n"
+            f"worktree {tree}\nHEAD 0\ndetached\n\n"
+            f"worktree {scratch / 'elsewhere'}\nHEAD 0\ndetached\n"
+        )
+        trees = parse_worktrees(porcelain, root)
+        if trees != [tree.resolve()]:
+            failures.append(f"worktrees: only the one under target/ is ours, got {trees}")
+        places = populations(trees, main=main)
+        if tree.resolve() / "target" / "pg-tests" not in places:
+            failures.append(f"worktrees: a worktree's target/pg-tests must be a population, got {places}")
+        # 🔴 The founding defect, pinned: the main base alone, to its depth bound,
+        #   does not reach either cluster in the worktree.
+        before = {p.name for p in stray_clusters(root / "target", main)}
+        if "run-intree" in before or "pg-ephemeral.DDDDDD" in before:
+            failures.append("worktrees: the depth-2 main scan reached the worktree, so this arm no longer pins the defect")
+        # The repair: the worktree's target/ is a base of its own and its population
+        # is skipped as modelled.
+        after = [p.name for p in strays_everywhere(root, trees, places)[0]]
+        if "pg-ephemeral.DDDDDD" not in after:
+            failures.append("worktrees: a stray inside a worktree's target/ must be announced")
+        if "pg-iter.EEEEEE" not in after:
+            failures.append("worktrees: a stray left in a worktree root, outside its target/, must be announced")
+        if "run-intree" in after:
+            failures.append("worktrees: a worktree's population must be censused, not reported as a stray")
+        if len(after) != len(set(after)):
+            failures.append(f"worktrees: a cluster was reported twice: {after}")
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
 
@@ -343,7 +448,10 @@ def self_test() -> int:
         "self-test: 7 refusal arms — including a cluster already reduced to its evidence by "
         "scripts/census_retained_fixtures.py — the citation guard's two directions, and 6 stray-scan "
         "arms (announced beside and below the modelled directory, the modelled population pruned, a "
-        "marker-less directory refused, and the depth bound pinned in both directions) all fire"
+        "marker-less directory refused, and the depth bound pinned in both directions), and 7 worktree "
+        "arms (only a worktree under target/ is ours, its population modelled, the depth-2 defect pinned, "
+        "a stray inside its target/ and one at its root announced, its population not reported as a stray, "
+        "nothing reported twice) all fire"
     )
     return 0
 
@@ -376,44 +484,59 @@ def main() -> int:
     if args.self_test:
         return self_test()
 
-    if not CLUSTERS.is_dir():
-        print(f"pg-test clusters: {CLUSTERS.relative_to(ROOT)} does not exist — nothing retained")
-        return 0
-
+    worktrees = worktree_roots()
+    places = populations(worktrees)
     repo_device = os.stat(ROOT).st_dev
     clusters = sorted(
-        (Cluster(path) for path in CLUSTERS.iterdir() if path.is_dir() and path.name.startswith(PREFIX)),
-        key=lambda c: c.name,
+        (
+            Cluster(path)
+            for place in places
+            if place.is_dir()
+            for path in place.iterdir()
+            if path.is_dir() and path.name.startswith(PREFIX)
+        ),
+        key=lambda c: str(c.path),
     )
-    if not clusters:
-        print("pg-test clusters: none retained")
-        return 0
 
-    print(f"{'cluster':<20} {'state':<20} {'exit':>5} {'files':>7} {'bytes':>12} {'age_h':>7}  suite")
-    total = 0
+    def label(cluster: Cluster) -> str:
+        """The name inside this repository's own population, the path elsewhere."""
+        return cluster.name if cluster.path.parent == CLUSTERS else str(cluster.path.relative_to(ROOT))
+
+    print(
+        f"populations: {', '.join(str(place.relative_to(ROOT)) for place in places)} "
+        f"({len(worktrees)} worktree(s) under target/, from git worktree list)"
+    )
     verdicts: list[tuple[Cluster, list[str]]] = []
-    for cluster in clusters:
-        total += cluster.bytes
-        suite = cluster.command.split()[-1] if cluster.command else "?"
-        print(
-            f"{cluster.name:<20} {cluster.state:<20} {str(cluster.exit_code):>5} "
-            f"{cluster.files:>7} {cluster.bytes:>12} {cluster.age_hours:>7.2f}  {suite}"
-        )
-        verdicts.append((cluster, refusals(cluster, repo_device, args.min_age_hours)))
-    print(f"\n{len(clusters)} cluster(s), {total} bytes")
+    if clusters:
+        print(f"{'cluster':<20} {'state':<20} {'exit':>5} {'files':>7} {'bytes':>12} {'age_h':>7}  suite")
+        total = 0
+        for cluster in clusters:
+            total += cluster.bytes
+            suite = cluster.command.split()[-1] if cluster.command else "?"
+            print(
+                f"{label(cluster):<20} {cluster.state:<20} {str(cluster.exit_code):>5} "
+                f"{cluster.files:>7} {cluster.bytes:>12} {cluster.age_hours:>7.2f}  {suite}"
+            )
+            verdicts.append((cluster, refusals(cluster, repo_device, args.min_age_hours)))
+        print(f"\n{len(clusters)} cluster(s), {total} bytes")
+    else:
+        print("pg-test clusters: none retained")
 
     retirable = [c for c, reasons in verdicts if not reasons]
     kept = [(c, reasons) for c, reasons in verdicts if reasons]
     for cluster, reasons in kept:
-        print(f"KEEP {cluster.name}: " + "; ".join(reasons))
+        print(f"KEEP {label(cluster)}: " + "; ".join(reasons))
     print(f"\nretirable: {len(retirable)}; kept: {len(kept)}")
 
-    # ⛔ Announce every cluster OUTSIDE the modelled directory. Until
+    # ⛔ Announce every cluster OUTSIDE the modelled populations. Until
     # `SIGNOFF-REPAIR.11.4.3.1.9.1` these were not kept — they were invisible,
-    # and this census's own totals read as though they covered `target/`.
-    strays = stray_clusters(ROOT / "target", CLUSTERS)
+    # and this census's own totals read as though they covered `target/`; until
+    # `SIGNOFF-REPAIR.11.77` a worktree's were. Each worktree's `target/` is a base
+    # of its own.
+    strays, bases = strays_everywhere(ROOT, worktrees, places)
+    reach = ", ".join(str(base.relative_to(ROOT)) for base in bases)
     if strays:
-        print(f"\nSTRAY: {len(strays)} cluster(s) outside {CLUSTERS.relative_to(ROOT)} — announced, never auto-retired")
+        print(f"\nSTRAY: {len(strays)} cluster(s) outside the modelled populations — announced, never auto-retired")
         for path in strays:
             stray = Cluster(path)
             cites = tracked_references(path.name)
@@ -427,7 +550,10 @@ def main() -> int:
             "     judge these and does not remove them. Reported for a human decision."
         )
     else:
-        print(f"\nSTRAY: none — every cluster under target/ is inside {CLUSTERS.relative_to(ROOT)}")
+        print(
+            f"\nSTRAY: none — within depth {STRAY_DEPTH} of {reach}, every cluster is in a "
+            "modelled population"
+        )
 
     if not args.retire:
         return 0
@@ -440,18 +566,24 @@ def main() -> int:
         # Re-check immediately before removing: this census may be minutes old.
         again = refusals(cluster, repo_device, args.min_age_hours)
         if again:
-            print(f"KEEP {cluster.name} (changed since the census): " + "; ".join(again))
+            print(f"KEEP {label(cluster)} (changed since the census): " + "; ".join(again))
             continue
         subprocess.run(["rm", "-rf", "--", str(cluster.path)], check=True)
         removed_bytes += cluster.bytes
         print(f"removed {cluster.path.relative_to(ROOT)} ({cluster.bytes} bytes)")
 
-    residue = [p.name for p in CLUSTERS.iterdir() if p.name.startswith(PREFIX)]
-    expected = sorted(c.name for c, reasons in verdicts if reasons)
-    if sorted(residue) != expected:
+    residue = sorted(
+        str(path)
+        for place in places
+        if place.is_dir()
+        for path in place.iterdir()
+        if path.name.startswith(PREFIX)
+    )
+    expected = sorted(str(c.path) for c, reasons in verdicts if reasons)
+    if residue != expected:
         print(
             "RESIDUE CENSUS FAILED: expected "
-            f"{expected} to remain, found {sorted(residue)}",
+            f"{expected} to remain, found {residue}",
             file=sys.stderr,
         )
         return 1

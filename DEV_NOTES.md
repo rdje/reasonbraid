@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-10-01 — the cluster census reads the worktrees (`SIGNOFF-REPAIR.11.77`)
+
+`REASONBRAID-REPAIR-0633`.
+
+- Populations come from `git worktree list --porcelain`, kept when inside `target/`. Each worktree's `target/` is a stray-scan base; the main scan does NOT skip the worktree roots, because that is the only scan that reaches a cluster left at a worktree's root, and a surviving mutant proved the first design wrong on exactly that point.
+
 ## 2026-10-01 — `STRING-CONTINUATION` (`SIGNOFF-REPAIR.11.75`)
 
 `REASONBRAID-REPAIR-0632`.

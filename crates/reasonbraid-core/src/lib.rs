@@ -46,6 +46,7 @@ mod authority;
 mod budget;
 mod envelope;
 mod error;
+mod extensions;
 // Test-only: the fixture guard is compiled for this crate's own unit tests and
 // for any crate that asks for `test-support` from its dev-dependencies. It is
 // absent from every release build, which is the point of the feature.
@@ -73,6 +74,10 @@ pub use envelope::{
     AuthorityContext, ClientContext, CommandEnvelope, CommittedEvent, PROTOCOL_VERSION,
 };
 pub use error::{DomainError, KnownReasonCode, ReasonCode, Retryability};
+pub use extensions::{
+    Extensions, ExtensionsError, EXTENSION_KEY_PATTERN, MAX_EXTENSIONS_BYTES, MAX_EXTENSION_KEYS,
+    MAX_EXTENSION_KEY_BYTES,
+};
 pub use id::{
     ActorPrincipal, ActorPrincipalId, AgentIncarnation, AgentIncarnationId, AgentRole, AgentRoleId,
     AuthorizationRecord, AuthorizationRecordId, Correlation, CorrelationId, Event, EventId, Host,

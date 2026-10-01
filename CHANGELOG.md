@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-01 — The building block for optional protocol extras (`PHASE-8.6.4.2`)
+
+`REASONBRAID-REPAIR-0642`.
+
+- 🧱 **Built:** the data type for the protocol's optional "extensions" area, with its limits enforced: at most 16 entries, short names in a fixed format, at most 4 KB in all. No message carries it yet; the next two steps add it to the command protocol and the node channel.
+
 ## 2026-10-01 — The next protocol versions planned in detail (`PHASE-8.6.4.1`)
 
 `REASONBRAID-DOC-0227`.

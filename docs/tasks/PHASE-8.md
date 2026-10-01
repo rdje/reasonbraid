@@ -3216,11 +3216,44 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.4.2`
-      Status: `proposed`
+      Status: `done` — `REASONBRAID-REPAIR-0642`; taken and closed 2026-10-01.
       Goal: the `extensions` type in `reasonbraid-core`, validated as the census
         decided (key syntax, 16 keys, 4,096 bytes, 64-byte keys), its refusal
         `invalid_extensions` registered in the book's error list, unit-tested
         both ways.
+      - [x] **THE CENSUS** — the bounds are `.6.4.1`'s
+        (`docs/decisions/2026-10-01_the-version-window-census.md`); before this
+        leaf no product source named the type (`git grep -n -E '\bExtensions\b'
+        HEAD -- 'crates/*/src/*' 'crates/*/src/**/*'` → 0 lines).
+      - [x] **FIX** — `crates/reasonbraid-core/src/extensions.rs`: `Extensions`
+        deserializes as a plain map, and `validate()` holds it to ADR-036 §3 and
+        the census's bounds (16 keys, 64-byte keys of the `<namespace>.<name>`
+        shape, 4,096 bytes of compact JSON), so a handler refuses a violation
+        by name; its hand-written schema states the bounds JSON Schema can
+        express (`maxProperties`, `propertyNames`) and the rest in prose.
+        ⚠️ `invalid_extensions` is not in `KnownReasonCode`, which is exactly
+        ROADMAP §9.8's list; it is an ext code, documented by the leaf that
+        first emits it (`.6.4.3`).
+      - [x] **ADDRESSED** — `cargo test -p reasonbraid-core --lib` → *"74
+        passed"* at first, the slot's tests both ways (within the rule, each
+        bound and the key shape refusing).
+      - [x] **FALSIFIED** — `cargo mutants --in-place -p reasonbraid-core -f
+        crates/reasonbraid-core/src/extensions.rs --cargo-arg=--lib`, in the
+        worktree → *"29 mutants tested in 3m: 11 missed, 18 caught"*. Each miss
+        acted on: the two bounds' `>`→`>=` showed no test at the limit (a
+        64-byte key, a 4,096-byte slot), now pinned; the refusal messages were
+        untested text a client reads, now asserted; `schema_name` names the
+        `$defs` entry of every published schema, now pinned; `entries()` and
+        `From<BTreeMap>` were speculative API nothing used, now removed. Again
+        → *"25 mutants tested in 2m: 25 caught"*, `mutants exit=0`, the source
+        restored (`target/p8_6_4_2/`).
+      - [x] **NO REGRESSION** — `cargo fmt --all -- --check` → `fmt exit=0`;
+        `cargo test -p reasonbraid-core --lib` → *"77 passed"*; strict `cargo
+        clippy -p reasonbraid-core --all-targets --locked -- -D warnings` →
+        `clippy exit=0`, 0 warnings; no other crate uses the type yet.
+      - [x] **LOCKSTEP** — `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`,
+        `LIVE_STATUS.md`. No book change: no message carries the slot yet.
+      - promotion: declined — the tests and the mutants are the guard.
 
     - ID: `PHASE-8.6.4.3`
       Status: `proposed`
@@ -3283,7 +3316,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.4.2` | `proposed` | ⭐ CURRENT WORK (`.6.4` decomposed, DOC-0227): the `extensions` type in `reasonbraid-core`, validated (key syntax, 16 keys, 4,096 bytes, 64-byte keys), refused `invalid_extensions`. Then `.6.4.3` (`reasonbraid/0.5`) → `.6.4.4` (channel 6) → `.6.4.5` (enrolment) → `.6.4.6` (the book). |
+| 1 | `PHASE-8.6.4.3` | `proposed` | ⭐ CURRENT WORK: `reasonbraid/0.5` — the envelope gains `extensions: Option<reasonbraid_core::Extensions>`; the server serves `0.4` and `0.5`, refuses the slot in `0.4`, validates it in `0.5` (`400 invalid_extensions`, an ext code the book's error list gains), and names `{min, max}` in every `protocol_incompatible`; CLI, MCP and `load_harness.sh` speak `0.5`; the envelope schema regenerated with `0.4`'s frozen beside it; a `0.4` client proven to still work. Then `.6.4.4`–`.6.4.6`. |
+| 1a | `PHASE-8.6.4.2` | `done` | ✅ REPAIR-0642 — `reasonbraid_core::Extensions`: a plain-map slot with `validate()` (16 keys, 64-byte keys of ADR-036's shape, 4,096 bytes) and a schema stating the bounds; not yet carried by any message. |
 | 1a | `PHASE-8.6.4.1` | `done` | ✅ DOC-0227 — channel 6 and `reasonbraid/0.5` counted (35 constant uses in 11 files, 3 checks, 2 scripts, 20 test files) and the build's choices settled. |
 | 1a | `PHASE-8.6.3.6` | `done` | ✅ REPAIR-0641 — the published schemas' 67 descriptions that cited the codebase rewritten for an outside reader, a rule asserting it on every published schema, provenance kept in unpublished `//` comments. `.6.3` closed. |
 | 1a | `PHASE-8.6.3.5` | `done` | ✅ REPAIR-0640 — ADR-036's extension registry is a table on the published protocol page (empty), and `EXTENSION-REGISTRY` refuses an unregistered `rb.` key in product code. |

@@ -306,14 +306,29 @@ The create verb also takes the typed profile fields (`.1.1.3`):
 ```text
 $ rb thread create --subject "…" --objective "…" --as alice \
     --classification confidential \
-    --workflow-profile critique-revise \
+    --workflow-profile architecture_decision \
     --allow-join-requests \
     --expected-artifact "a go/no-go recommendation"
 ```
 
 - `--classification` — `general` (default) | `confidential`.
-- `--workflow-profile` — `single-agent` (**the stated default**, ADR-002's
-  routing decision) | `blind-independent` | `critique-revise` | `moderator`.
+- `--workflow-profile` — a profile the server's registry holds: one of the
+  eight built-ins, `quick_advice` (**the default**), `independent_panel`,
+  `critique`, `evidence_review`, `architecture_decision`, `incident_review`,
+  `policy_proposal` and `retrospective`, or one an operator registered.
+  [Workflow profiles](workflow-profiles.md) says what each one does. Hyphens are
+  read as underscores, so `--workflow-profile independent-panel` works too. A
+  name the registry does not hold is refused:
+
+  ```text
+  error: server error (400 invalid_command): the workflow profile `single_agent` is not registered
+  ```
+
+  ⚠️ Corrected 2026-10-01 (`SIGNOFF-REPAIR.11.76`): this page and
+  `rb thread create --help` offered `single-agent` (as the default),
+  `blind-independent`, `critique-revise` and `moderator`. Those were Phase 1's
+  names; the profile registry replaced them on 2026-09-07, and the server has
+  refused all four since, its default being `quick_advice`.
 - `--allow-join-requests` — off by default: explicit participants first (§20.3).
 - `--expected-artifact` — what the thread is expected to produce (ROADMAP §26
   step 2 names it beside the objective; `SIGNOFF-REPAIR.11.4.7.2.1.2.2`). It is

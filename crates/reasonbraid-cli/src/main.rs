@@ -265,8 +265,12 @@ enum ThreadCommand {
         /// Thread classification: `general` | `confidential` (default `general`).
         #[arg(long)]
         classification: Option<String>,
-        /// Workflow profile: `single-agent` | `blind-independent` | `critique-revise`
-        /// | `moderator` (default `single-agent` — the ADR-002 routing default).
+        /// Workflow profile: a name the server's profile registry holds, sent
+        /// as given with hyphens read as underscores. The eight
+        /// built-ins are `quick_advice` (the default), `independent_panel`,
+        /// `critique`, `evidence_review`, `architecture_decision`,
+        /// `incident_review`, `policy_proposal` and `retrospective`; an operator
+        /// may register more.
         #[arg(long)]
         workflow_profile: Option<String>,
         /// Allow join requests (default off — explicit participants first, §20.3).

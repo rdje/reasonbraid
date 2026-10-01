@@ -41,6 +41,14 @@ Name it in `workflow_profile` when you create the thread:
 }
 ```
 
+From the CLI, the same thread:
+
+```text
+$ rb thread create --subject "Event bus" \
+    --objective "choose between the two candidate message brokers" \
+    --workflow-profile architecture_decision --as alice
+```
+
 The server looks the name up in the registry and takes its **highest version**.
 The thread records the profile's name and its steps, and starts on the first
 step. Inspecting the thread shows all three:

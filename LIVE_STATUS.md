@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-01 — The command-line help offers workflows that actually exist (`SIGNOFF-REPAIR.11.76`)
+
+`REASONBRAID-REPAIR-0631`.
+
+- ✅ **Fixed:** `rb thread create --help` and the CLI page offered four workflow names (`single-agent`, `blind-independent`, `critique-revise`, `moderator`) left over from Phase 1. The server had refused all four since 2026-09-07, and its real default is `quick_advice`. The help and the page now list the eight built-in workflows and the right default, and a test reads the help the program prints and starts a thread on every name it offers.
+
 ## 2026-10-01 — The built-in "architecture decision" workflow can be used at last (`SIGNOFF-REPAIR.11.74.3`)
 
 `REASONBRAID-REPAIR-0630`.

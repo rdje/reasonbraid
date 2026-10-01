@@ -719,6 +719,142 @@ async fn the_cli_surfaces_typed_denials() {
     pool.close().await;
 }
 
+/// `SIGNOFF-REPAIR.11.76`: every workflow profile `rb thread create --help`
+/// offers starts a thread, and the default it names is the one a thread created
+/// without the flag runs. The help offered `single-agent`, `blind-independent`,
+/// `critique-revise` and `moderator` from Phase 1, when the server held a fixed
+/// list; the registry replaced that list the next day (`PHASE-5.1.2`), and the
+/// server refused all four from then on. So the names are read from the help
+/// the binary prints, never listed here: the help cannot offer a name this test
+/// does not try.
+#[tokio::test]
+async fn every_workflow_profile_the_help_offers_starts_a_thread() {
+    let _guard = e2e_guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = format!("http://{}", server.addr);
+    let fixture = CliStateFixture::new("profiles");
+    let rb = Rb::new(&base, fixture.0.clone());
+
+    let (ok, help, stderr) = rb.run(&["thread", "create", "--help"]).await;
+    assert!(ok, "the help prints: {stderr}");
+    // The `--workflow-profile` entry, with clap's line wrapping undone: from the
+    // flag to the next one.
+    let words: Vec<&str> = help.split_whitespace().collect();
+    let start = words
+        .iter()
+        .position(|word| *word == "--workflow-profile")
+        .expect("the help documents --workflow-profile");
+    let end = words[start + 1..]
+        .iter()
+        .position(|word| word.starts_with("--"))
+        .map_or(words.len(), |at| start + 1 + at);
+    let entry = words[start..end].join(" ");
+    // Every backticked profile name, in order and once each; the one followed by
+    // "(the default)" is the default.
+    let parts: Vec<&str> = entry.split('`').collect();
+    let mut offered: Vec<&str> = Vec::new();
+    let mut default = None;
+    for (at, name) in parts.iter().enumerate().skip(1).step_by(2) {
+        let is_name = !name.is_empty()
+            && name
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c == '_' || c == '-');
+        if !is_name {
+            continue;
+        }
+        if !offered.contains(name) {
+            offered.push(name);
+        }
+        if parts
+            .get(at + 1)
+            .is_some_and(|after| after.starts_with(" (the default)"))
+        {
+            default = Some(*name);
+        }
+    }
+    assert!(!offered.is_empty(), "the help names no profile: {entry}");
+    // And it offers every built-in the registry holds: the help says which the
+    // built-ins are, so one left out would be a false sentence nothing caught.
+    let built_ins: Vec<String> = sqlx::query_scalar(
+        "SELECT DISTINCT profile_id FROM workflow_profiles WHERE built_in ORDER BY profile_id",
+    )
+    .fetch_all(&pool)
+    .await
+    .expect("read the built-in profiles");
+    assert!(!built_ins.is_empty(), "the registry holds no built-in");
+    for built_in in &built_ins {
+        assert!(
+            offered
+                .iter()
+                .any(|name| name.replace('-', "_") == *built_in),
+            "the help does not offer the built-in `{built_in}`: {entry}"
+        );
+    }
+
+    rb.json(&["enroll", "human", "alice", "--json"]).await;
+    let profile_of = |created: Value| {
+        let rb = &rb;
+        async move {
+            let thread_id = created["thread_id"].as_str().unwrap().to_string();
+            let inspected = rb
+                .json(&["inspect", "thread", &thread_id, "--as", "alice", "--json"])
+                .await;
+            inspected["thread"]["state"]["workflow_profile"].clone()
+        }
+    };
+    for name in &offered {
+        let (ok, stdout, stderr) = rb
+            .run(&[
+                "thread",
+                "create",
+                "--subject",
+                name,
+                "--objective",
+                "start a thread on a profile the help offers",
+                "--workflow-profile",
+                name,
+                "--as",
+                "alice",
+                "--json",
+            ])
+            .await;
+        assert!(
+            ok,
+            "the help offers `{name}`, and creating a thread on it failed\n\
+             stdout: {stdout}\nstderr: {stderr}"
+        );
+        let created: Value = serde_json::from_str(stdout.trim()).expect("the create answers JSON");
+        assert_eq!(
+            profile_of(created).await,
+            serde_json::json!(name.replace('-', "_")),
+            "the thread runs the profile `{name}` names"
+        );
+    }
+
+    let default = default.unwrap_or_else(|| panic!("the help names no default: {entry}"));
+    let created = rb
+        .json(&[
+            "thread",
+            "create",
+            "--subject",
+            "no profile named",
+            "--objective",
+            "take the default",
+            "--as",
+            "alice",
+            "--json",
+        ])
+        .await;
+    assert_eq!(
+        profile_of(created).await,
+        serde_json::json!(default.replace('-', "_")),
+        "a thread created without the flag runs the default the help names"
+    );
+    server.finish().await;
+    pool.close().await;
+}
+
 /// A restored real request recovers the database's original outcome, while a
 /// deliberately fresh invocation creates a new tenant. This is restoration,
 /// not a claim that this test physically interrupts a server commit or response.

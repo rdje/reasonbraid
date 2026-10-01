@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-10-01 — the CLI's workflow-profile names (`SIGNOFF-REPAIR.11.76`)
+
+`REASONBRAID-REPAIR-0631`.
+
+- The `--workflow-profile` doc comment (`crates/reasonbraid-cli/src/main.rs`) names the registry's eight built-ins and `quick_advice` as the default. `cli_end_to_end::every_workflow_profile_the_help_offers_starts_a_thread` parses the help the binary prints, so the two cannot drift apart again: every backticked name it offers must start a thread, the name marked *(the default)* must be what a bare create runs, and every `built_in` row must be offered. The help therefore must not backtick anything that is not a profile name.
+
 ## 2026-10-01 — `architecture_decision` version 2 (`SIGNOFF-REPAIR.11.74.3`)
 
 `REASONBRAID-REPAIR-0630`.

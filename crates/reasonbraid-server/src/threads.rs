@@ -2927,7 +2927,7 @@ mod tests {
             projection.participants["hpr_00000000-0000-7000-8000-000000000001"],
             ParticipationState::Accepted
         );
-        // The `.1.1.3` defaults are stated, not empty: general / single-agent /
+        // The `.1.1.3` defaults are stated, not empty: general / `quick_advice` /
         // explicit-invites-only.
         assert_eq!(projection.classification, Classification::General);
         assert_eq!(

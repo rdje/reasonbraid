@@ -759,7 +759,7 @@ pub struct BudgetArgs {
 }
 
 /// The typed create fields a CLI caller may name (`PHASE-1.1.3`); all `None`/`false`
-/// lets the server apply its stated defaults (general / single-agent / explicit invites).
+/// lets the server apply its stated defaults (general / `quick_advice` / explicit invites).
 #[derive(Debug, Clone, Default)]
 pub struct CreateProfileArgs {
     pub classification: Option<String>,
@@ -863,7 +863,7 @@ async fn run_thread_create_in_store(
         });
     }
     // The typed create fields (`PHASE-1.1.3`): sent only when named; the server
-    // applies the stated defaults (general / single-agent / explicit-invites).
+    // applies the stated defaults (general / `quick_advice` / explicit-invites).
     // The CLI takes the human kebab-case profile spelling and normalizes it to
     // the wire's snake_case (the server's typed error names the wire values).
     if let Some(c) = &profile.classification {

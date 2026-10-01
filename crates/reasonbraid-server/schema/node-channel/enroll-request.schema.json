@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NodeEnrollRequest",
+  "description": "The `POST /v1/nodes/enroll` body: the one-time token (issued by an authorized\nprincipal holding `TenantAdmin` at `/v1/nodes/enroll-tokens` — a human or an\nagent role; see that route's note, `SIGNOFF-REPAIR.4.1.4`), the node's id,\nthe host claim the token was\nbound to, the token nonce, and the node's dev signing secret (the server IS the\ndev trust store — the `.6.1` stance). ⚠️ Since channel version 3 the handshake\nis proven with the workload certificate, and nothing reads the secret or its\nfingerprint after this write; `PHASE-8.6.3`'s published contract states what it\nis for. The §8.1 incarnation facts (`.1.6.1`) ride the\nsame body: the provider/model/harness/configuration the node KNOWS at start —\nwritten to the `incarnations` row when the node id is the role wire id it\nserves (the dev wiring; a plain `nod_…` node serves no role, so it has no\nincarnation row).",
+  "type": "object",
+  "properties": {
+    "config": {
+      "description": "§8.1: free-form configuration facts (stored verbatim, never interpreted).",
+      "default": null
+    },
+    "harness": {
+      "description": "§8.1: the harness (the adapter family — `claude`, `codex`, `fake`, …).",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "host_claim": {
+      "type": "string"
+    },
+    "key_secret": {
+      "description": "A secret the node chooses; the server stores it with a fingerprint of it.\n⚠️ Since channel version 3 nothing reads either: the handshake is proven\nwith the workload certificate this enrolment issues. Removing the field is\na core change under ADR-036, owned by `PHASE-8.6.4`.",
+      "type": "string"
+    },
+    "model": {
+      "description": "§8.1: the model/harness version the node starts with.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "node_id": {
+      "type": "string"
+    },
+    "nonce": {
+      "type": "string"
+    },
+    "provider": {
+      "description": "§8.1: the provider backend (e.g. `anthropic`, `openai`, `fake`).",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "token_id": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "token_id",
+    "node_id",
+    "host_claim",
+    "nonce",
+    "key_secret"
+  ]
+}

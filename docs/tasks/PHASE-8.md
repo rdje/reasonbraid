@@ -2886,7 +2886,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       (census: `git grep -n -E "key_fingerprint|key_secret" -- 'crates/*/src/*'` → the node sends it (`crates/reasonbraid-node/src/channel.rs:908`–`:938`), the server hashes it (`crates/reasonbraid-server/src/node_channel.rs:2712`) and writes both (`:2939`, `:2948`); `git grep -n -E "FROM node_keys|JOIN node_keys|node_keys WHERE" -- 'crates/*/src/*'` → 0 lines.)
 
     - ID: `PHASE-8.6.3.1`
-      Status: `proposed`
+      Status: `done` — `REASONBRAID-REPAIR-0636`; taken and closed 2026-10-01.
       Goal: the node channel's published schemas: `JsonSchema` derived on
         every versioned channel message and on enrolment's request and
         response, golden files beside the crate checked against the types
@@ -2895,6 +2895,45 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         enrolment `key_secret` named as unread since version 3, its removal a
         core change for channel 6 (`.6.4`). `schemars` comes from the
         lockfile's existing version; no new package.
+      - [x] **FIX** — `JsonSchema` derived on the 19 types the channel's 14
+        top-level messages reach (`crates/reasonbraid-server/src/node_channel.rs`);
+        the 14 published in `crates/reasonbraid-server/schema/node-channel/`
+        (`enroll-request` … `heartbeat-response`, 24,223 bytes);
+        `published_schemas::the_published_schemas_are_the_wire_types` holds
+        each to its type, and `write_node_channel_schemas` (ignored)
+        regenerates them. `schemars` joins the server's dependencies at the
+        version and features the lockfile already resolved: the lock gains
+        one line, the dependency edge.
+      - [x] **REPRODUCED / ADDRESSED** — against 14 placeholder files the
+        check fails, naming the first (*"the published schema
+        `enroll-request` is not its wire type's"*, `target/p8_6_3_1/red.log`);
+        generated, it passes; the server's whole unit suite → *"262 passed"*.
+      - [x] **THE DESCRIPTIONS ARE PUBLISHED, SO THEY WERE READ.** `schemars`
+        publishes each doc comment, so every one of the 53 was read for
+        truth: the heartbeat's said a lease is restored by *"a new key-proof"*,
+        version 2's mechanism; it and two error comments in the same vocabulary
+        now say *certificate proof*, and the proof refusal names what it
+        actually covers (a foreign, expired, unregistered or revoked
+        certificate). The rest are true but written for this codebase (leaf
+        ids, Rust doc links): handed to `.6.3.4` as an input.
+      - Found: enrolment's request carries no `channel_version`, and its
+        `key_secret` is unread since version 3; both handed to `.6.4`, and the
+        published `key_secret` description says so.
+      - [x] **FALSIFIED** — a hand mutant in the worktree
+        (`target/p8_6_3_1/hand.sh`): an optional field added to
+        `HeartbeatRequest`, the schemas not regenerated → *"0 passed; 1
+        failed"*, *"the published schema `heartbeat-request` is not its wire
+        type's"*; the touched files restored (`git diff --quiet`, 0).
+      - [x] **NO REGRESSION** — `cargo fmt --all -- --check` → `fmt exit=0`;
+        `cargo test -p reasonbraid-server --lib --locked` → *"262 passed"*;
+        strict `cargo clippy -p reasonbraid-server --all-targets --locked --
+        -D warnings` → `clippy exit=0`, 0 warnings; `make book` rc=0.
+      - [x] **LOCKSTEP** — `docs/book/src/node-channel.md` (where the schemas
+        are, and that enrolment carries no version), `.6.3.4`'s and `.6.4`'s
+        inputs, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`,
+        `LIVE_STATUS.md`, `DEV_NOTES.md`.
+      - promotion: declined — the check is the test; `.6.3.4`'s page is where
+        an outside reader meets the schemas.
 
     - ID: `PHASE-8.6.3.2`
       Status: `proposed`
@@ -2923,6 +2962,12 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         a proof's canonical bytes from a fixture so the page and the code
         cannot disagree. This is the page `.6.5`'s independent node is
         written from.
+      Input (found by `.6.3.1`): the published schemas' descriptions are the
+        types' doc comments, written for this codebase: leaf ids (`.1.2.2`,
+        `SIGNOFF-REPAIR.…`) and Rust doc links (`[ProofCoverage]`,
+        `[HandshakeRequest::nonce]`) an outside reader cannot follow. This
+        page is what they should point to; the comments are rewritten for
+        that reader and the schemas regenerated.
 
     - ID: `PHASE-8.6.3.5`
       Status: `proposed`
@@ -2939,6 +2984,9 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       server at those versions serves version 5 nodes and `reasonbraid/0.4`
       clients unchanged, answering each request in its own version, and
       refuses anything outside N−1..N naming the range; tests prove each.
+    Input (found by `.6.3.1`): enrolment's request carries no
+      `channel_version` at all, so it is the one channel exchange the window
+      cannot place; and its `key_secret` is unread since version 3.
 
   - ID: `PHASE-8.6.5`
     Status: `proposed`
@@ -2970,7 +3018,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.3.1` | `proposed` | ⭐ CURRENT WORK (`.6.3` decomposed, DOC-0226): the node channel's published schemas, enrolment included, golden-checked against the types. Then `.6.3.2` (command schemas and the operation catalogue) → `.6.3.3` (the events read vs the committed-event schema) → `.6.3.4` (the published protocol page, the proof to the byte) → `.6.3.5` (the extension registry and its check); then `.6.4`. |
+| 1 | `PHASE-8.6.3.2` | `proposed` | ⭐ CURRENT WORK: the command protocol's published schemas — the operation catalogue and each operation's body schema, golden-checked like `.6.3.1`'s; the envelope schema's `protocol_version` pinned. Then `.6.3.3` → `.6.3.4` → `.6.3.5`; then `.6.4`. |
+| 1a | `PHASE-8.6.3.1` | `done` | ✅ REPAIR-0636 — the node channel's 14 messages published as JSON Schemas generated from their types and held to them by a test; all 53 published descriptions read for truth (one stale *key-proof* fixed). |
 | 1a | `PHASE-8.6.2` | `done` | ✅ DOC-0225 — the director chose a strict core with an `extensions` slot and one version back; ADR-036 holds the rules and names channel 6 and `reasonbraid/0.5` as the first versions under them. |
 | 1a | `PHASE-8.6.1` | `done` | ✅ DOC-0224 — G8 counted against what exists: upgrade built; rollback never run; no old-node window; conformance in-process only; no extension process; no independent implementation. Seven children, in order. |
 

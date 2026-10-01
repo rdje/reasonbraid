@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HeartbeatRequest",
+  "description": "The lease renewal (`backlog 13`): a heartbeat extends a LIVE lease — the\nfencing token must be the one the latest handshake issued. An expired or\nfenced lease is refused; only a fresh handshake (a new certificate proof) restores it.",
+  "type": "object",
+  "properties": {
+    "channel_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "fencing_token": {
+      "type": "string"
+    },
+    "lease_epoch": {
+      "description": "The lease epoch the fencing token was issued under (`.2.2`): the\nrenewal only lands if the row STILL carries that epoch — a heartbeat\nracing a newer handshake loses instead of extending the new session.",
+      "type": "integer",
+      "format": "int64"
+    },
+    "node_id": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "channel_version",
+    "node_id",
+    "fencing_token",
+    "lease_epoch"
+  ]
+}

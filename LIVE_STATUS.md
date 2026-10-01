@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-01 — The node channel's messages are published as schemas (`PHASE-8.6.3.1`)
+
+`REASONBRAID-REPAIR-0636`.
+
+- 📄 **New:** every message a node exchanges with the server (14 of them) is now published as a JSON Schema, a machine-readable description someone can build a compatible node from without reading ReasonBraid's code. They are generated from the code and a test fails if one drifts. Their descriptions were read for accuracy, and one outdated statement was corrected.
+
 ## 2026-10-01 — The rule for how the protocol may grow, decided (`PHASE-8.6.2`)
 
 `REASONBRAID-DOC-0225`.

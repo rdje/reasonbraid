@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EventReceipt",
+  "type": "object",
+  "properties": {
+    "accepted": {
+      "description": "`false` when the server already holds this event id (a redelivery).",
+      "type": "boolean"
+    },
+    "channel_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "refused": {
+      "description": "Present when the event was a work result the server REFUSED to fold\n(`SIGNOFF-REPAIR.4.4.2`): the receipt still commits — the node did emit\nit — but the node is told the work did not land, and why. Absent on a\nplain receipt, an applied result and a redelivery.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ResultRefusal"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "channel_version",
+    "accepted"
+  ],
+  "$defs": {
+    "ResultRefusal": {
+      "description": "Why the server refused to fold a node's work result: the stable §9.8 code\nand the safe message the rejection was stored with.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ]
+    }
+  }
+}

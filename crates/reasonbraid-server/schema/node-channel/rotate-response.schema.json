@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RotateResponse",
+  "type": "object",
+  "properties": {
+    "cert_der": {
+      "type": "string"
+    },
+    "cert_expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cert_fingerprint": {
+      "type": "string"
+    },
+    "key_der": {
+      "type": "string"
+    },
+    "node_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "node_id",
+    "cert_der",
+    "key_der",
+    "cert_fingerprint",
+    "cert_expires_at"
+  ]
+}

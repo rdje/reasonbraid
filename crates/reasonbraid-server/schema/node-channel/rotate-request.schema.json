@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RotateRequest",
+  "description": "The rotate exchange (`.1.2.2`): the node presents its CURRENT certificate\nand receives a FRESH key + certificate for the same node id.",
+  "type": "object",
+  "properties": {
+    "cert_der": {
+      "type": "string"
+    },
+    "channel_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "node_id": {
+      "type": "string"
+    },
+    "nonce": {
+      "description": "`SIGNOFF-REPAIR.4.2.2` — see [`HandshakeRequest::nonce`].",
+      "type": "string"
+    },
+    "proof_signature": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "channel_version",
+    "node_id",
+    "cert_der",
+    "proof_signature",
+    "nonce"
+  ]
+}

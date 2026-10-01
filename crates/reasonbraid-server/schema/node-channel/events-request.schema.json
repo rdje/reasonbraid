@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EventSubmission",
+  "description": "A node-emitted event (a result, with its ORIGINAL id — `§17.4` step 5).",
+  "type": "object",
+  "properties": {
+    "channel_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "event_id": {
+      "type": "string"
+    },
+    "fencing_token": {
+      "description": "The fencing token this node's latest handshake issued.",
+      "type": "string"
+    },
+    "lease_epoch": {
+      "description": "The lease epoch the fencing token was issued under (`.2.2`): a write\nfrom a fenced epoch is refused even if its token check raced past a\nnewer handshake.",
+      "type": "integer",
+      "format": "int64"
+    },
+    "node_id": {
+      "type": "string"
+    },
+    "operation_id": {
+      "type": "string"
+    },
+    "payload": true
+  },
+  "additionalProperties": false,
+  "required": [
+    "channel_version",
+    "node_id",
+    "event_id",
+    "operation_id",
+    "payload",
+    "fencing_token",
+    "lease_epoch"
+  ]
+}

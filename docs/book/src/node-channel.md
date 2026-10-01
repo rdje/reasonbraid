@@ -46,6 +46,16 @@ a window of one version back; both arrive with channel version 6
 and a test parses every example on this page that carries a `channel_version` as
 the message it shows.
 
+**The messages are published as JSON Schemas**, one file per message, in
+`crates/reasonbraid-server/schema/node-channel/`: `enroll-request`,
+`enroll-response`, `handshake-request`, `handshake-response`, `rotate-request`,
+`rotate-response`, `events-request`, `events-receipt`, `ack-request`,
+`ack-response`, `poll-request`, `poll-response`, `heartbeat-request` and
+`heartbeat-response`. They are generated from the types the server reads and
+writes, and a test fails if one drifts from its type, so a node written without
+this repository's code can be built against them (`PHASE-8.6.3.1`, ADR-036).
+⚠️ Enrolment is the one exchange that carries no `channel_version`.
+
 ### Every request is bounded
 
 The node's client gives up on the control plane after fixed bounds

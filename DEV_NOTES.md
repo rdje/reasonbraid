@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-10-01 — node-channel schemas (`PHASE-8.6.3.1`)
+
+`REASONBRAID-REPAIR-0636`.
+
+- `node_channel::published_schemas` lists each published message once, as (file name, `include_str!` of the golden, `schema_for!` of the type); the check and the ignored regenerator both read that one list. A new golden must exist before the module compiles: create it as `{}` and run the regenerator. Doc comments on these types are published descriptions now: write them for an outside reader.
+
 ## 2026-10-01 — node-channel examples tested as messages (`SIGNOFF-REPAIR.11.78`)
 
 `REASONBRAID-REPAIR-0634`.
@@ -808,94 +814,23 @@
 - ✅ **Fix:** `write_failure` (only `is_unique_violation()` is a duplicate) and `storage` (unrepresentable input vs store fault) in both enums; `CorrectionError::{Storage, UnrepresentableInput, MalformedExpiry}`; `api::correction_refusal`. Source guard `deployments::store_fault_classification` refuses the three discarding shapes in both modules. 12 of 12 viable mutants caught; the guard caught a planted line.
 - ✅ `.9.3.3` CLOSED with a closing census (`.2.1` and `.4.1` deferred with triggers).
 
-## 2026-09-26 — A drift record compares against what was actually assigned (`SIGNOFF-REPAIR.9.3.3.5`)
-
-`REASONBRAID-REPAIR-0529`.
-
-- 🔴 **Root cause:** `record_drift` checked the assignment's existence and stored the caller's `desired_digest` verbatim.
-- ✅ **Fix:** the existence read returns the assignment's `desired_digest`; `CorrectionError::DesiredDigestNotAssigned` refuses a mismatch by name. Six fixtures re-seeded from `desired_pair`.
-- ⭐ A mutant unbinding the lookup from the publication survived: no control had ever asserted the assignment is the (target, publication) pair. Added; 4 of 4 caught.
-
-## 2026-09-26 — Only a target's own authority can decide what it runs (`SIGNOFF-REPAIR.9.3.3.7`)
-
-`REASONBRAID-REPAIR-0528`.
-
-- 🔴 **Root cause:** `assign` asked whether the target existed, never whose it was; the tenant binding is on the publication and targets are site-wide.
-- ✅ **Fix:** `assign` takes the principal and asks `grant_held_by(target.owning_authority, principal, DeploymentTargetRegister)` before any publication lookup; `NotTargetAuthority` → `403 unauthorized` via `deployment_refusal`; the target lookup classifies store faults. Decision record added. 7 of 7 viable mutants caught, including the check's order and verb.
-- 🔎 The qualification review's *citing an authority* row was stale since REPAIR-0184/0343; corrected. A scan finds 11 candidate rows owned only by done leaves: `.11.37` (row + gate).
-
-## 2026-09-26 — The book no longer implies deployments roll out in stages (`SIGNOFF-REPAIR.9.3.3.4`)
-
-`REASONBRAID-DOC-0182`.
-
-- 🔎 **Census:** `wave` is declared, bound and selected back, never compared; nothing acts on `deployment_assignments` beyond recording and reading.
-- ✅ **Decided:** a LABEL (`docs/decisions/2026-09-26_the-deployment-wave-is-a-label.md`); the sequencer is `.9.3.3.4.1`, deferred until the first code path acts on an assignment. The book's *canary wave* became *wave* with the limit stated.
-- 🔎 Found `R-33-35-1` clause 2 (`assign` checks no authority over the target) attached to `.9.3` and owned by no child: opened `.9.3.3.7` (blocking, class 2).
-
-## 2026-09-26 — A target's reports are kept, not overwritten (`SIGNOFF-REPAIR.9.3.3.3`)
-
-`REASONBRAID-REPAIR-0527`.
-
-- 🔴 **Root cause:** `record_receipt` overwrote `deployment_assignments.observed_*` in place, outside a transaction; there was nowhere to keep a second receipt.
-- ✅ **Fix:** `migrations/0115` `deployment_receipts` (tenant copied from the publication, `BEFORE UPDATE` trigger refuses rewrites, FK to the assignment); `record_receipt` is one transaction under `FOR UPDATE OF a` (insert the row, `UPDATE … RETURNING` the pair; `load_assignment` retired); `GET /v1/deployments/{t}/{p}/receipts`; `DeploymentError::storage` + `UnrepresentableInput`.
-- ⭐ The first ordering control was blind: without the lock the receipt queued on its INSERT's FK share lock, not on a statement naming the assignment. Watch widened; the lock mutant now fails on the ordering assertion. 13 of 13 viable mutants caught.
-
-## 2026-09-25 — Only the principal a target names can report what it runs (`SIGNOFF-REPAIR.9.3.3.2`)
-
-`REASONBRAID-REPAIR-0526`.
-
-- 🔴 **Root cause:** `record_receipt`'s only gate was the tenant join, and `deployment_targets` had no column naming a reporter.
-- ✅ **Fix:** `migrations/0114` adds `deployment_targets.reporter`; `TargetInput.reporter` is required, parsed by the new shared `api::parse_principal` and required enrolled AFTER the authority check (no enrolment oracle); `record_receipt` reads the reporter in its tenant join and refuses `NoReporter` / `NotTheReporter` by name. `DeploymentError::Storage` + `api::deployment_refusal` make the reporter lookup's store failure a `500`. Decision record added; renaming/replacing a reporter deferred (`.9.3.3.2.1`).
-- ⭐ RED first live; 9 of 9 viable mutants caught (1 of the tool's unviable), including the check ORDER and the store-fault arm (withholding `agent_roles` for one request).
-
-## 2026-09-25 — A deployment must deploy what its publication published (`SIGNOFF-REPAIR.9.3.3.1`)
-
-`REASONBRAID-REPAIR-0525`.
-
-- 🔴 **Root cause:** `deployments::assign` validated `desired_digest`'s shape only and never read the projection digest or `git_object_ids`; ADR-021 defines the desired pair as the publication's.
-- ✅ **Fix:** the existing publication read LEFT JOINs `policy_projections`; `DeploymentError::{DesiredDigestNotProjection, DesiredRefNotRecorded}` refuse by name. Six fixture sites re-seeded through a `desired_pair` test helper, not relaxed. RED first live; 5 of 5 mutants caught (3 from `cargo mutants --list`, 2 hand SQL).
-- 🔎 Opened `.9.3.3.5` (`record_drift` stores a caller-declared desired digest) and `.9.3.3.6` (14 store sites in `deployments.rs`/`corrections.rs` answered as the caller's).
-
-## 2026-09-25 — A commit check no longer mistakes a setting's name for a waiver (`SIGNOFF-REPAIR.11.2.10`)
-
-`REASONBRAID-REPAIR-0524`.
-
-- 🔴 **Root cause:** `WAIVER_RE`'s `[A-Z][A-Z0-9_]*_WAIVER` had no right boundary, so `REPEATED_WAIVER_THRESHOLD` matched and WAIVER-ROUTING refused REPAIR-0523.
-- ✅ **Fix:** `…_WAIVER([^A-Z0-9_]|$)`, and the gate's first `--self-test` (5 must-match, 5 must-not-match, 3 owner verdicts), discovered and run by `check_self_tests.sh`. RED against the old pattern; the drop-the-alternative mutant caught.
-
-## 2026-09-25 — A policy can be reviewed more than once (`SIGNOFF-REPAIR.9.3.2`)
-
-`REASONBRAID-REPAIR-0523`.
-
-- 🔴 **Root cause:** `review_id = rev_{publication}_{trigger}` was the primary key, so the second review of a pair collided and `inserted.is_ok()` swallowed it (and every other insert error); the waiver trigger had no count, window or expiry.
-- ✅ **Fix:** per-pair latest occurrence vs the pair's latest review; own ids; `policy_reviews_one_due` partial unique index (`migrations/0113`) named in `ON CONFLICT`; `REPEATED_WAIVER_THRESHOLD = 2`, `REPEATED_WAIVER_WINDOW_DAYS = 90`, in force; insert errors propagate. Decision record added.
-- ⭐ The old control asserted the defect; rewritten with relative clocks, a backdated waiver and a trigger-forced insert failure. 8 of 8 mutants caught; broad run (migration).
-
-## 2026-09-25 — A database failure is no longer reported as "that record does not exist" (`SIGNOFF-REPAIR.9.2.3`)
-
-`REASONBRAID-REPAIR-0522`.
-
-- 🔴 **Root cause:** 15 lookups (`lifecycle.rs` 11, `publications::stage` 4) were `.map_err(|_| <not-found>)`; `record_approval` answered a `grant_held_by` store error as an invalid proof; one stored-projection decode answered as a missing thread.
-- ✅ **Fix:** `LifecycleError::{Storage, UnrepresentableInput, UnknownDecision}` + `LifecycleError::storage`; `api::lifecycle_refusal` (`Storage` → `500`); `publication_refusal` on `stage`; a source guard (`lifecycle::store_fault_classification`) refuses the pattern in both modules.
-- ⭐ RED by renaming a table away for one request (sequential suite, restored before asserting); 5 hand mutants caught.
-
 The entries before those above were rotated into reachable Git history at the
-**twenty-second rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**twenty-third rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 84e5cd871e6d68e859f636c9f3a0aea72f390175:DEV_NOTES.md
+git show b0821f31c6f65ba0a21e5e1cf43d71a3177e5c94:DEV_NOTES.md
 ```
 
-That snapshot is 75200 bytes and 837 lines, and contains 114 dated
-entries; its Git blob is `d1372ac2eb821eb38646c9ad1ed2c89a0c4ae811` and its SHA-256 is
-`e02da12fa5fa63d4d1888685f2d091f9ed2925ac7323a423506a8f37ca08c213`. It carries the twenty-first rotation's
+That snapshot is 75300 bytes and 903 lines, and contains 128 dated
+entries; its Git blob is `6c4c93bb585facbfc75f763a3ba12b59875e6aad` and its SHA-256 is
+`fe0323fa0b3fd6e620710448fa86eb65e497fdcdf218b564ce79133b9f392f45`. It carries the twenty-second rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **8 record(s) rotated out, 107 kept, lossless** — every retired heading was retrieved from the
+⛔ **9 record(s) rotated out, 120 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

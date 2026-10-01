@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HandshakeRequest",
+  "description": "The reconnect exchange (`§17.4` steps 2–3): the node reports its durable resume\nfacts and proves possession of its workload certificate's key (`.1.2.2`); the\nserver replies with the replay, the reconciliation guidance, and a fresh lease\n(fencing token + expiry).",
+  "type": "object",
+  "properties": {
+    "ambiguous_attempts": {
+      "description": "Attempts the node's recovery classified `outcome_unknown`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AmbiguousAttempt"
+      }
+    },
+    "cert_der": {
+      "description": "The node's workload certificate (hex DER) — the leaf the `.1.2.1`\nenrollment issued (or `.1.2.2` rotation refreshed).",
+      "type": "string"
+    },
+    "channel_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "last_acked_cursor": {
+      "description": "Highest command cursor the node has durably recorded.",
+      "type": "integer",
+      "format": "int64"
+    },
+    "node_id": {
+      "type": "string"
+    },
+    "nonce": {
+      "description": "A fresh value the node chooses for THIS request\n(`SIGNOFF-REPAIR.4.2.2`). It rides the signed coverage and is consumed\nonce, so a captured request is refused the second time it is presented.",
+      "type": "string"
+    },
+    "pending_operations": {
+      "description": "Local operations that have not reached a terminal state.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "proof_signature": {
+      "description": "ECDSA P-256 signature over the canonical coverage (see\n[`ProofCoverage`]), hex-encoded, made with the certificate's private\nkey. A handshake without a valid proof is refused `401 unauthorized`\nbefore any ledger fact is read.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "channel_version",
+    "node_id",
+    "last_acked_cursor",
+    "pending_operations",
+    "ambiguous_attempts",
+    "cert_der",
+    "proof_signature",
+    "nonce"
+  ],
+  "$defs": {
+    "AmbiguousAttempt": {
+      "description": "One ambiguous attempt the node reports for reconciliation.",
+      "type": "object",
+      "properties": {
+        "attempt_id": {
+          "type": "string"
+        },
+        "operation_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "attempt_id",
+        "operation_id"
+      ]
+    }
+  }
+}

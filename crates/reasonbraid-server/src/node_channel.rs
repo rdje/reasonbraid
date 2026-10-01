@@ -65,6 +65,7 @@ use axum::{
     Json, Router,
 };
 use chrono::{DateTime, Duration as ChronoDuration, Utc};
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -203,7 +204,7 @@ struct ProofCoverage<'a> {
 /// facts and proves possession of its workload certificate's key (`.1.2.2`); the
 /// server replies with the replay, the reconciliation guidance, and a fresh lease
 /// (fencing token + expiry).
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct HandshakeRequest {
     pub channel_version: u32,
@@ -230,7 +231,7 @@ pub struct HandshakeRequest {
 
 /// The rotate exchange (`.1.2.2`): the node presents its CURRENT certificate
 /// and receives a FRESH key + certificate for the same node id.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct RotateRequest {
     pub channel_version: u32,
@@ -252,7 +253,7 @@ pub struct RotateCoverage<'a> {
     pub nonce: &'a str,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, JsonSchema)]
 pub struct RotateResponse {
     pub node_id: String,
     pub cert_der: String,
@@ -262,7 +263,7 @@ pub struct RotateResponse {
 }
 
 /// One ambiguous attempt the node reports for reconciliation.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct AmbiguousAttempt {
     pub attempt_id: String,
@@ -273,7 +274,7 @@ pub struct AmbiguousAttempt {
 /// (`.1.5.2`, ADR-008) carry the ADMISSION decision the node caches: a row
 /// enqueued before migration 0013 has none — the node treats that as
 /// fail-closed (no cached decision, no dispatch).
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ReplayCommand {
     pub cursor: i64,
@@ -292,7 +293,7 @@ pub struct ReplayCommand {
 }
 
 /// Reconciliation guidance for one of the node's ambiguous attempts (`§11.4`).
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
 #[serde(tag = "action", rename_all = "snake_case")]
 pub enum Directive {
     /// The server holds a receipt for this operation's event: the node's ambiguity is
@@ -309,14 +310,14 @@ pub enum Directive {
 
 /// A server-held receipt for one of the node's pending operations — lets the node mark
 /// its locally-emitted event acknowledged after a crash that lost the acknowledgement.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct KnownEvent {
     pub operation_id: String,
     pub event_id: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct HandshakeResponse {
     pub channel_version: u32,
@@ -359,7 +360,7 @@ pub struct HandshakeResponse {
 }
 
 /// A node-emitted event (a result, with its ORIGINAL id — `§17.4` step 5).
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct EventSubmission {
     pub channel_version: u32,
@@ -375,7 +376,7 @@ pub struct EventSubmission {
     pub lease_epoch: i64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct EventReceipt {
     pub channel_version: u32,
@@ -391,7 +392,7 @@ pub struct EventReceipt {
 
 /// Why the server refused to fold a node's work result: the stable §9.8 code
 /// and the safe message the rejection was stored with.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ResultRefusal {
     pub code: String,
@@ -399,7 +400,7 @@ pub struct ResultRefusal {
 }
 
 /// The node acknowledges that it durably holds commands up to `ack_cursor`.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct AckRequest {
     pub channel_version: u32,
@@ -411,7 +412,7 @@ pub struct AckRequest {
     pub lease_epoch: i64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct AckResponse {
     pub channel_version: u32,
@@ -421,7 +422,7 @@ pub struct AckResponse {
 
 /// The live delivery tail request (`.1.2.2`: `poll` is a POST — the fencing token
 /// is a credential and never rides a query string).
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct PollRequest {
     pub channel_version: u32,
@@ -433,7 +434,7 @@ pub struct PollRequest {
     pub lease_epoch: i64,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct PollResponse {
     pub channel_version: u32,
@@ -453,8 +454,8 @@ pub struct PollResponse {
 
 /// The lease renewal (`backlog 13`): a heartbeat extends a LIVE lease — the
 /// fencing token must be the one the latest handshake issued. An expired or
-/// fenced lease is refused; only a fresh handshake (a new key-proof) restores it.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+/// fenced lease is refused; only a fresh handshake (a new certificate proof) restores it.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct HeartbeatRequest {
     pub channel_version: u32,
@@ -466,7 +467,7 @@ pub struct HeartbeatRequest {
     pub lease_epoch: i64,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct HeartbeatResponse {
     pub channel_version: u32,
@@ -546,8 +547,9 @@ impl ApiError {
         }
     }
 
-    /// A handshake whose key-proof did not verify (or whose node has no key — the
-    /// same refusal: no existence leak). `401 unauthorized`, like the `.1.2.1`
+    /// A handshake whose certificate proof did not verify, or whose certificate is
+    /// foreign, expired, unregistered for the node or revoked (one refusal for all:
+    /// no existence leak). `401 unauthorized`, like the `.1.2.1`
     /// enrollment refusals: the node-channel surface's bad-credential status.
     fn proof_refused() -> Self {
         ApiError {
@@ -568,7 +570,7 @@ impl ApiError {
     }
 
     /// The lease is no longer live: presence is `offline` and only a fresh
-    /// handshake (a new key-proof) restores the channel.
+    /// handshake (a new certificate proof) restores the channel.
     fn lease_expired() -> Self {
         ApiError {
             status: StatusCode::UNAUTHORIZED,
@@ -2606,13 +2608,17 @@ async fn presence(
 /// written to the `incarnations` row when the node id is the role wire id it
 /// serves (the dev wiring; a plain `nod_…` node serves no role, so it has no
 /// incarnation row).
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct NodeEnrollRequest {
     pub token_id: String,
     pub node_id: String,
     pub host_claim: String,
     pub nonce: String,
+    /// A secret the node chooses; the server stores it with a fingerprint of it.
+    /// ⚠️ Since channel version 3 nothing reads either: the handshake is proven
+    /// with the workload certificate this enrolment issues. Removing the field is
+    /// a core change under ADR-036, owned by `PHASE-8.6.4`.
     pub key_secret: String,
     /// §8.1: the provider backend (e.g. `anthropic`, `openai`, `fake`).
     #[serde(default)]
@@ -2628,7 +2634,7 @@ pub struct NodeEnrollRequest {
     pub config: Option<Value>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, JsonSchema)]
 pub struct NodeEnrollResponse {
     pub node_id: String,
     pub host_id: String,
@@ -3132,6 +3138,123 @@ mod book_examples {
                 is_a_channel_message(example),
                 "an example is no message the channel accepts: {example}"
             );
+        }
+    }
+}
+
+/// `PHASE-8.6.3.1` (ADR-036): the node channel's published schemas. Every
+/// top-level channel message has a JSON Schema beside this crate, in
+/// `crates/reasonbraid-server/schema/node-channel/`, generated from its wire type
+/// and held to it here, so an implementation written without this repository's
+/// Rust types builds against the messages the server actually reads and writes.
+/// After changing a message, regenerate them with `cargo test -p
+/// reasonbraid-server --lib write_node_channel_schemas -- --ignored`; under
+/// ADR-036 a changed core field is also a new `CHANNEL_VERSION`.
+#[cfg(test)]
+mod published_schemas {
+    use super::*;
+    use schemars::{schema_for, Schema};
+
+    /// Each published message: its file name, the published text, and the schema
+    /// its wire type generates now.
+    fn messages() -> Vec<(&'static str, &'static str, Schema)> {
+        vec![
+            (
+                "enroll-request",
+                include_str!("../schema/node-channel/enroll-request.schema.json"),
+                schema_for!(NodeEnrollRequest),
+            ),
+            (
+                "enroll-response",
+                include_str!("../schema/node-channel/enroll-response.schema.json"),
+                schema_for!(NodeEnrollResponse),
+            ),
+            (
+                "handshake-request",
+                include_str!("../schema/node-channel/handshake-request.schema.json"),
+                schema_for!(HandshakeRequest),
+            ),
+            (
+                "handshake-response",
+                include_str!("../schema/node-channel/handshake-response.schema.json"),
+                schema_for!(HandshakeResponse),
+            ),
+            (
+                "rotate-request",
+                include_str!("../schema/node-channel/rotate-request.schema.json"),
+                schema_for!(RotateRequest),
+            ),
+            (
+                "rotate-response",
+                include_str!("../schema/node-channel/rotate-response.schema.json"),
+                schema_for!(RotateResponse),
+            ),
+            (
+                "events-request",
+                include_str!("../schema/node-channel/events-request.schema.json"),
+                schema_for!(EventSubmission),
+            ),
+            (
+                "events-receipt",
+                include_str!("../schema/node-channel/events-receipt.schema.json"),
+                schema_for!(EventReceipt),
+            ),
+            (
+                "ack-request",
+                include_str!("../schema/node-channel/ack-request.schema.json"),
+                schema_for!(AckRequest),
+            ),
+            (
+                "ack-response",
+                include_str!("../schema/node-channel/ack-response.schema.json"),
+                schema_for!(AckResponse),
+            ),
+            (
+                "poll-request",
+                include_str!("../schema/node-channel/poll-request.schema.json"),
+                schema_for!(PollRequest),
+            ),
+            (
+                "poll-response",
+                include_str!("../schema/node-channel/poll-response.schema.json"),
+                schema_for!(PollResponse),
+            ),
+            (
+                "heartbeat-request",
+                include_str!("../schema/node-channel/heartbeat-request.schema.json"),
+                schema_for!(HeartbeatRequest),
+            ),
+            (
+                "heartbeat-response",
+                include_str!("../schema/node-channel/heartbeat-response.schema.json"),
+                schema_for!(HeartbeatResponse),
+            ),
+        ]
+    }
+
+    #[test]
+    fn the_published_schemas_are_the_wire_types() {
+        for (name, published, generated) in messages() {
+            let published: Value = serde_json::from_str(published)
+                .unwrap_or_else(|error| panic!("`{name}.schema.json` is not JSON: {error}"));
+            assert_eq!(
+                serde_json::to_value(&generated).unwrap(),
+                published,
+                "the published schema `{name}` is not its wire type's; regenerate it, \
+                 and bump CHANNEL_VERSION if a core field changed (ADR-036)"
+            );
+        }
+    }
+
+    #[test]
+    #[ignore = "writes the published schemas; run after changing a channel message"]
+    fn write_node_channel_schemas() {
+        let directory =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("schema/node-channel");
+        std::fs::create_dir_all(&directory).unwrap();
+        for (name, _, generated) in messages() {
+            let text = serde_json::to_string_pretty(&generated).unwrap() + "\n";
+            std::fs::write(directory.join(format!("{name}.schema.json")), text).unwrap();
         }
     }
 }

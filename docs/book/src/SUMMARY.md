@@ -5,6 +5,7 @@
 - [Blockers](blockers.md)
 - [Roadmap and progress](roadmap.md)
 - [The node journal](node-journal.md)
+- [The published protocol](protocol.md)
 - [The node channel](node-channel.md)
 - [The MCP surface](mcp.md)
 - [The MCP listen gateway](mcp-listen.md)

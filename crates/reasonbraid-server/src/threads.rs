@@ -3429,6 +3429,29 @@ mod published_schemas {
         );
     }
 
+    /// `PHASE-8.6.3.4`: the published protocol page's command example is a
+    /// current command: an envelope at this protocol version whose body is a
+    /// `thread.create` body.
+    #[test]
+    fn the_published_protocol_page_shows_a_current_command() {
+        let page = include_str!("../../../docs/book/src/protocol.md");
+        let example = page
+            .split_once("<!-- command-example -->")
+            .and_then(|(_, after)| after.split_once("```json\n"))
+            .and_then(|(_, after)| after.split_once("```"))
+            .map(|(block, _)| block)
+            .expect("the page's command example");
+        let envelope: reasonbraid_core::CommandEnvelope =
+            serde_json::from_str(example).expect("the example is a command envelope");
+        assert_eq!(
+            envelope.protocol_version,
+            reasonbraid_core::PROTOCOL_VERSION
+        );
+        assert_eq!(envelope.operation, OP_CREATE);
+        serde_json::from_value::<CreateBody>(envelope.body)
+            .expect("the example's body is a thread.create body");
+    }
+
     #[test]
     #[ignore = "writes the published schemas; run after changing an operation's body"]
     fn write_command_schemas() {

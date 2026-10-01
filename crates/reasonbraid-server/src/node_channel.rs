@@ -3259,6 +3259,71 @@ mod published_schemas {
     }
 }
 
+/// `PHASE-8.6.3.4`: the published protocol page specifies the certificate proof
+/// to the byte, so a node written without this repository's code can sign what
+/// the server verifies. The page shows a handshake and a rotation with the exact
+/// bytes signed for each; this reads both requests from the page, builds the
+/// coverage the way [`NodeChannelState::verify_cert_proof`] and the rotate check
+/// do, and requires the bytes the page shows.
+#[cfg(test)]
+mod published_proof {
+    use super::*;
+
+    const PAGE: &str = include_str!("../../../docs/book/src/protocol.md");
+
+    /// The first fenced block after `<!-- {marker} -->` on the page.
+    fn block(marker: &str) -> &'static str {
+        let after = PAGE
+            .split_once(&format!("<!-- {marker} -->"))
+            .unwrap_or_else(|| panic!("the page has no `{marker}` example"))
+            .1;
+        let fenced = after.split_once("```").expect("a fenced block follows").1;
+        let body = fenced
+            .split_once('\n')
+            .expect("the fence names its language")
+            .1;
+        body.split_once("```").expect("the block closes").0
+    }
+
+    #[test]
+    fn the_page_states_the_bytes_a_handshake_proof_signs() {
+        let request: HandshakeRequest = serde_json::from_str(block("proof-example-handshake"))
+            .expect("the page's handshake is a handshake request");
+        let coverage = ProofCoverage {
+            channel_version: request.channel_version,
+            node_id: &request.node_id,
+            last_acked_cursor: request.last_acked_cursor,
+            pending_operations: &request.pending_operations,
+            ambiguous_attempts: &request.ambiguous_attempts,
+            nonce: &request.nonce,
+        };
+        assert_eq!(
+            serde_json::to_string(&coverage).unwrap(),
+            block("proof-example-handshake-coverage").trim_end(),
+            "the page's handshake signed bytes are not what the server verifies"
+        );
+        assert_eq!(request.channel_version, CHANNEL_VERSION);
+    }
+
+    #[test]
+    fn the_page_states_the_bytes_a_rotation_proof_signs() {
+        let request: RotateRequest = serde_json::from_str(block("proof-example-rotate"))
+            .expect("the page's rotation is a rotate request");
+        let coverage = RotateCoverage {
+            channel_version: request.channel_version,
+            node_id: &request.node_id,
+            cert_der: &request.cert_der,
+            nonce: &request.nonce,
+        };
+        assert_eq!(
+            serde_json::to_string(&coverage).unwrap(),
+            block("proof-example-rotate-coverage").trim_end(),
+            "the page's rotation signed bytes are not what the server verifies"
+        );
+        assert_eq!(request.channel_version, CHANNEL_VERSION);
+    }
+}
+
 #[cfg(test)]
 mod fuzz_decode_hex {
     use super::decode_hex;

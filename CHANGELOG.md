@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-01 — A page for people building their own client or node (`PHASE-8.6.3.4`)
+
+`REASONBRAID-REPAIR-0639`.
+
+- 📖 **New book page, *The published protocol*:** everything a program written by someone else needs to talk to ReasonBraid. It covers both protocols and their versions, where every message description lives, how to send a command, how a node enrols and keeps its lease, and the exact bytes a node signs to prove who it is. It also lists what such a program cannot do yet. Its examples are checked against the code, so they cannot quietly go out of date.
+
 ## 2026-10-01 — The event history's format is published, and matches what is served (`PHASE-8.6.3.3`)
 
 `REASONBRAID-REPAIR-0638`.

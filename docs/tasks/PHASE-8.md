@@ -3041,7 +3041,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       - promotion: declined — the live deserialization is the check.
 
     - ID: `PHASE-8.6.3.4`
-      Status: `proposed`
+      Status: `done` — `REASONBRAID-REPAIR-0639`; taken and closed 2026-10-01; the descriptions' rewrite split out to `.6.3.6`.
       Goal: the book's *published protocol* page: the two protocols and
         their versions, where each schema lives, the strict core and the
         extension slot (ADR-036), the error contract, and the certificate
@@ -3050,12 +3050,59 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         a proof's canonical bytes from a fixture so the page and the code
         cannot disagree. This is the page `.6.5`'s independent node is
         written from.
+      - [x] **MEASURED** — the proof, read on both sides: the node signs and the
+        server verifies `serde_json`'s compact encoding of `ProofCoverage`
+        (fields in declaration order, `nonce` last) with ECDSA P-256/SHA-256 as
+        an ASN.1 DER signature, lowercase hex (`ring`'s
+        `ECDSA_P256_SHA256_ASN1`, `crates/reasonbraid-server/src/ca.rs:555`);
+        rotation covers `channel_version`, `node_id`, the request's `cert_der`
+        hex string as sent, and `nonce`; hex is decoded case-insensitively;
+        both protocols answer a refusal as `{code, message}`. The page's other
+        claims were checked against the code before it was written: `req_`
+        ids, the eight `/v1/nodes/` routes, rcgen's default P-256 key, the
+        principal header.
+      - [x] **FIX** — `docs/book/src/protocol.md`, in the book after the
+        introduction's chapters: the two protocols and their versions, every
+        schema's location, ADR-036's strict rule and what `.6.4` will add,
+        sending a command, enrolment and the lease, the certificate proof to
+        the byte with a worked handshake and rotation, errors, and what a
+        second implementation cannot do yet.
+      - [x] **ADDRESSED** — `node_channel::published_proof` reads the page's
+        handshake and rotation, builds each coverage as the server's checks do,
+        and requires the bytes the page shows; `threads::published_schemas::
+        the_published_protocol_page_shows_a_current_command` parses the page's
+        command as an envelope at `PROTOCOL_VERSION` with a `thread.create`
+        body. The server's unit suite → *"268 passed"*, the three among them.
+      - [x] **FALSIFIED** — in the worktree (`target/p8_6_3_4/hand.sh`), each
+        side drifting alone: M1, the page's handshake bytes with two keys
+        swapped; M2, the server's `ProofCoverage` with `node_id` after
+        `last_acked_cursor` → each *"1 passed; 1 failed"*, *"the page's
+        handshake signed bytes are not what the server verifies"*; touched
+        files restored (0).
+      - [x] **NO REGRESSION** — `cargo fmt --all -- --check` → `fmt exit=0`;
+        strict `cargo clippy -p reasonbraid-server --all-targets --locked --
+        -D warnings` → `clippy exit=0`, 0 warnings; `make book` rc=0.
+      - [x] **LOCKSTEP** — `docs/book/src/protocol.md` (new) and
+        `docs/book/src/SUMMARY.md`, `docs/TASK_TREE.md`, `MEMORY.md`,
+        `CHANGELOG.md`, `LIVE_STATUS.md`.
+      - promotion: declined — the tests bind the page to the code.
       Input (found by `.6.3.1`): the published schemas' descriptions are the
         types' doc comments, written for this codebase: leaf ids (`.1.2.2`,
         `SIGNOFF-REPAIR.…`) and Rust doc links (`[ProofCoverage]`,
         `[HandshakeRequest::nonce]`) an outside reader cannot follow. This
         page is what they should point to; the comments are rewritten for
         that reader and the schemas regenerated.
+
+    - ID: `PHASE-8.6.3.6`
+      Status: `proposed`
+      Goal: the published schemas' descriptions written for an outside
+        reader: the doc comments of every published type, read from the
+        schemas (`.6.3.1`–`.6.3.3` found leaf ids such as `.1.2.2` and Rust
+        doc links such as `[ProofCoverage]` throughout), rewritten to say what
+        a field is for in the protocol's own terms and point to
+        `docs/book/src/protocol.md` where they referred to code; then the
+        schemas regenerated. Split from `.6.3.4` on 2026-10-01: it is a
+        separate edit of about 120 comments.
 
     - ID: `PHASE-8.6.3.5`
       Status: `proposed`
@@ -3106,7 +3153,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.3.4` | `proposed` | ⭐ CURRENT WORK: the book's *published protocol* page — the two protocols and their versions, where each schema lives (`crates/reasonbraid-server/schema/{node-channel,command,reads}/`, `crates/reasonbraid-core/schema/`), the strict core and extension slot, the error contract, and the certificate proof specified to the byte with a test that recomputes it; the schemas' descriptions rewritten for an outside reader and regenerated. Then `.6.3.5`; then `.6.4`. |
+| 1 | `PHASE-8.6.3.5` | `proposed` | ⭐ CURRENT WORK: ADR-036's extension registry, published in the book (empty until `.6.4` registers the first `rb` key), and a check refusing an `rb.` extension key used in code and missing from it, with a two-sided self-test. Then `.6.3.6` (the schema descriptions for an outside reader); then `.6.4`. |
+| 1a | `PHASE-8.6.3.4` | `done` | ✅ REPAIR-0639 — the book's *published protocol* page: both protocols and their versions, every schema's location, the strict rule, commands, enrolment and the lease, the certificate proof to the byte, errors, and what a second implementation cannot do yet; its proof and command examples are held to the code by tests. |
 | 1a | `PHASE-8.6.3.3` | `done` | ✅ REPAIR-0638 — the events read serves a typed `ThreadEventsPage`, published as a schema and proven by live tests to be what is served; `CommittedEvent`'s schema says no route serves it. |
 | 1a | `PHASE-8.6.3.2` | `done` | ✅ REPAIR-0637 — the command protocol's twelve operation bodies and their catalogue published as JSON Schemas held to the types, the catalogue checked against every `OP_` constant in the source; two published descriptions corrected (`Classification`'s controls, `ParticipantRules`' join path). |
 | 1a | `PHASE-8.6.3.1` | `done` | ✅ REPAIR-0636 — the node channel's 14 messages published as JSON Schemas generated from their types and held to them by a test; all 53 published descriptions read for truth (one stale *key-proof* fixed). |

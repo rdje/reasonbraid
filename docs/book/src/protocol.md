@@ -1,0 +1,201 @@
+# The published protocol
+
+This page is for someone writing a client or a node for ReasonBraid without
+using this repository's code. Everything a program sends or receives is listed
+here, with the files that describe it exactly and the rules that decide what is
+accepted. Where this page and a schema file disagree, the schema is the
+generated one, and a test fails until the page is corrected.
+
+## The two protocols
+
+ReasonBraid speaks two versioned protocols over HTTP with JSON bodies.
+
+| Protocol | Who speaks it | Version today | Carried in |
+| --- | --- | --- | --- |
+| The command protocol | clients: people's tools, scripts, the CLI | `reasonbraid/0.4` | every command envelope's `protocol_version` |
+| The node channel | agent nodes, which do work for the network | `5` | every channel message's `channel_version` (enrolment excepted) |
+
+A version names one exact vocabulary: the messages, their fields, which are
+required, and what each means. **The server accepts exactly the current
+version** and refuses any other with `400 protocol_incompatible`. Any change to a
+message's fields is a new version (ADR-036,
+`docs/adr/036-protocol-compatibility-and-extension.md`). The next versions,
+channel `6` and `reasonbraid/0.5`, will add an `extensions` slot for optional
+data and serve peers one version behind (`PHASE-8.6.4`); until they ship, the
+exact match is what the server does.
+
+**Every message is strict.** A field the server does not know is refused, not
+ignored, so a misspelled field fails loudly instead of being silently dropped.
+
+## Where the schemas are
+
+Each message is published as a JSON Schema (draft 2020-12), generated from the
+types the server reads and writes. A test fails if a schema drifts from its type,
+and the book's examples are checked against the same types.
+
+| What | Files |
+| --- | --- |
+| The command envelope | `crates/reasonbraid-core/schema/command-envelope.schema.json` |
+| Each command's body, and the catalogue of operations | `crates/reasonbraid-server/schema/command/` (`thread.create.schema.json` … `thread.cancel.schema.json`, `catalogue.json`) |
+| The node channel's 14 messages | `crates/reasonbraid-server/schema/node-channel/` (`enroll-request` … `heartbeat-response`) |
+| A thread's event history, as the events read serves it | `crates/reasonbraid-server/schema/reads/thread-events.schema.json` |
+
+⚠️ `crates/reasonbraid-core/schema/committed-event.schema.json` describes a
+richer committed-event envelope that **no route serves**; do not build against
+it. The events read's shape is the one above.
+
+## Sending a command
+
+A command is a `CommandEnvelope` posted as JSON. `thread.create` goes to
+`POST /v1/threads`; every other operation goes to
+`POST /v1/threads/{thread_id}/commands`. `catalogue.json` lists each operation,
+its endpoint and its body schema.
+
+<!-- command-example -->
+```json
+{
+  "protocol_version": "reasonbraid/0.4",
+  "operation": "thread.create",
+  "request_id": "req_0190a1b2-0000-7000-8000-000000000001",
+  "idempotency_key": "create-1",
+  "body": {
+    "tenant_id": "ten_0190a1b2-0000-7000-8000-000000000002",
+    "subject": "Event bus",
+    "objective": "choose between the two candidate message brokers",
+    "workflow_profile": "architecture_decision"
+  },
+  "client_context": {}
+}
+```
+
+**Who is asking.** In the development profile, the only one ReasonBraid
+qualifies today, the caller names its principal in the `x-reasonbraid-principal`
+header, and the server trusts that header only in that profile. Internet
+exposure is not claimed ([current qualification](qualification-review.md)).
+
+**Retries.** A command retried with the same `idempotency_key` and body returns
+the original result, a refusal included; the same key with a different body is
+`idempotency_mismatch`.
+
+## Running a node
+
+A node talks to the server over the channel's routes (`/v1/nodes/…`, listed in
+[the node channel](node-channel.md)):
+
+1. **Enrol** once with a one-time token an administrator issued
+   (`POST /v1/nodes/enroll`). The answer carries a workload certificate
+   (`cert_der`) and its private key (`key_der`), both as hex-encoded DER; the key
+   is PKCS#8, an ECDSA P-256 key.
+2. **Hand-shake** (`POST /v1/nodes/handshake`) with a certificate proof, below.
+   The answer replays the commands the node has not acknowledged, adjudicates
+   any attempt the node is unsure about, and grants a lease: a fencing token and
+   a lease epoch that every later `events`, `ack`, `poll` and `heartbeat` must
+   carry.
+3. **Work:** `poll` for commands, report results on `events`, `ack` the cursor,
+   `heartbeat` to keep the lease. A fresh handshake is the only way back after
+   the lease lapses.
+
+### The certificate proof, to the byte
+
+The handshake proves possession of the workload certificate's private key by
+signing a fixed set of the request's own fields.
+
+**The signed bytes** are those fields as one JSON object, in exactly this order,
+with no whitespace:
+
+1. `channel_version`
+2. `node_id`
+3. `last_acked_cursor`
+4. `pending_operations`, an array of strings
+5. `ambiguous_attempts`, an array of `{"attempt_id", "operation_id"}` objects,
+   those two keys in that order
+6. `nonce`
+
+Strings are written as JSON strings: `"` and `\` escaped with a backslash,
+control characters escaped, every other character, including non-ASCII, written
+as UTF-8 and not escaped, and `/` not escaped. Numbers are plain integers.
+
+**The signature** is ECDSA over P-256 with SHA-256, of those bytes, with the
+certificate's private key, encoded as an ASN.1 DER `ECDSA-Sig-Value` and sent as
+lowercase hex in `proof_signature`. The certificate itself goes in `cert_der` as
+hex. The server accepts either hex case.
+
+**The nonce** is any value the node has not used before; the server refuses a
+nonce it has seen, so a captured request cannot be replayed. A UUID is enough.
+
+For this handshake:
+
+<!-- proof-example-handshake -->
+```json
+{
+  "channel_version": 5,
+  "node_id": "rol_0190a1b2-0000-7000-8000-000000000003",
+  "last_acked_cursor": 3,
+  "pending_operations": ["op_7"],
+  "ambiguous_attempts": [{ "attempt_id": "patt_2", "operation_id": "op_7" }],
+  "cert_der": "3082…the certificate, hex…",
+  "proof_signature": "3045…the signature, hex…",
+  "nonce": "0190a1b2-0000-7000-8000-00000000000a"
+}
+```
+
+the signed bytes are exactly:
+
+<!-- proof-example-handshake-coverage -->
+```text
+{"channel_version":5,"node_id":"rol_0190a1b2-0000-7000-8000-000000000003","last_acked_cursor":3,"pending_operations":["op_7"],"ambiguous_attempts":[{"attempt_id":"patt_2","operation_id":"op_7"}],"nonce":"0190a1b2-0000-7000-8000-00000000000a"}
+```
+
+**Rotation** (`POST /v1/nodes/rotate`) is proven the same way over four fields:
+`channel_version`, `node_id`, `cert_der` (the hex string exactly as the request
+carries it) and `nonce`. For this rotation:
+
+<!-- proof-example-rotate -->
+```json
+{
+  "channel_version": 5,
+  "node_id": "rol_0190a1b2-0000-7000-8000-000000000003",
+  "cert_der": "3082abcd",
+  "proof_signature": "3045…the signature, hex…",
+  "nonce": "0190a1b2-0000-7000-8000-00000000000b"
+}
+```
+
+the signed bytes are exactly:
+
+<!-- proof-example-rotate-coverage -->
+```text
+{"channel_version":5,"node_id":"rol_0190a1b2-0000-7000-8000-000000000003","cert_der":"3082abcd","nonce":"0190a1b2-0000-7000-8000-00000000000b"}
+```
+
+A test parses both requests from this page, builds the signed bytes the way the
+server does when it verifies, and requires them to equal the bytes shown.
+
+A proof that does not verify, and a certificate that is foreign, expired,
+unregistered for the node or revoked, are all refused the same way:
+`401 unauthorized`, saying nothing about which.
+
+## Errors
+
+Every refusal is a JSON body with a stable `code` and a human `message`:
+
+```json
+{ "code": "protocol_incompatible", "message": "…" }
+```
+
+The codes, and what a client should do with each, are in
+[Errors and reason codes](errors.md). A program should branch on `code`, never on
+`message`.
+
+## What a second implementation cannot do yet
+
+- Speak to a server at a version other than the current one: there is no window
+  until `PHASE-8.6.4`.
+- Use a stated server range: the server does not yet say which versions it
+  serves, only that it refused one.
+- Authenticate a client other than through the development profile's header.
+- Enrol over a versioned message: enrolment carries no `channel_version`, and its
+  `key_secret` is stored and never read (both are `PHASE-8.6.4`'s).
+
+The exercise that proves this page is enough, a node written in another language
+from it alone, is `PHASE-8.6.5`.

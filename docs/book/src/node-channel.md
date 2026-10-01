@@ -73,8 +73,18 @@ server is refused `protocol_incompatible`. ⚠️ The handshake's `nonce`
 version bump, so a node written before it is refused for the missing field
 rather than as `protocol_incompatible`; ADR-036 rules it part of version 5 as
 shipped, though under its rule (any change to a message's core fields is a new
-version) it would have needed a version of its own. ⚠️ Enrolment carries no
-`channel_version` yet (`PHASE-8.6.4.5`).
+version) it would have needed a version of its own.
+
+**Enrolment is versioned from 6** (`PHASE-8.6.4.5.1`). Version 5's enrolment
+carried no `channel_version` and a `key_secret`, a secret the node chose, which
+the server stored and never read once the certificate proof replaced it (version
+3). So an enrolment **without** a version is version 5: it must carry a
+`key_secret`, which is stored as before, and may not carry `extensions`. A
+version-6 enrolment carries `"channel_version": 6` and **no** `key_secret`, and
+the server stores no secret for it; replacing a node at version 6 removes the
+old one. A field outside the version's vocabulary is refused `422
+invalid_command`, as an unknown field is: a secret in version 6, none in version
+5, or `"channel_version": 5`, which version 5's enrolment never carried.
 
 ⚠️ Corrected 2026-10-01 (`SIGNOFF-REPAIR.11.78`): the handshake example below said
 `"channel_version": 4` and had no `nonce`, and the result receipt said
@@ -90,8 +100,8 @@ the message it shows.
 `heartbeat-response`. They are generated from the types the server reads and
 writes, and a test fails if one drifts from its type, so a node written without
 this repository's code can be built against them (`PHASE-8.6.3.1`, ADR-036).
-Version 5's are kept beside them, frozen, in `node-channel/5/`.
-⚠️ Enrolment is the one exchange that carries no `channel_version`.
+Version 5's are kept beside them, frozen, in `node-channel/5/`, enrolment's
+among them: without a version, and with the secret.
 
 ### Every request is bounded
 
@@ -159,12 +169,25 @@ validates the positions and carries them onto the contribution
 ## Authentication (`.1.2.2`, certificate-proofed)
 
 The channel is authenticated end to end with the workload certificate
-(ADR-007, `PHASE-2.1.2`). The dev trust store still holds the enrollment
-secret, but the CHANNEL identity is the certificate:
+(ADR-007, `PHASE-2.1.2`). A version-5 enrolment still hands the server a
+secret, which it stores and never reads, and a version-6 one sends none: the
+CHANNEL identity is the certificate:
 
 1. **Enrollment** registers the node with a one-time token
-   (`rb node issue-token` + `rb-node --enroll-token … --node-secret …`). The
-   enrollment transaction issues a short-lived (10-minute) X.509 **workload
+   (`rb node issue-token` + `rb-node --enroll-token … --node-secret …`). A
+   version-6 enrolment body:
+
+   ```json
+   {
+     "channel_version": 6,
+     "token_id": "tok_…",
+     "node_id": "rol_…",
+     "host_claim": "host-a",
+     "nonce": "…the token's nonce…"
+   }
+   ```
+
+   The enrollment transaction issues a short-lived (10-minute) X.509 **workload
    certificate** — CN = the node id, SAN = the token's host claim — and the
    node persists `cert.der`/`key.der` beside its journal (the server-generated
    key is dev-escrowed: the `.1.2.1` trust-store stance).

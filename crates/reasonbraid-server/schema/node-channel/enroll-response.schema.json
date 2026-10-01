@@ -15,6 +15,17 @@
       "description": "sha256 over the cert DER — the node-id → current-fingerprint binding the\nhandshake gates on.",
       "type": "string"
     },
+    "extensions": {
+      "description": "Optional data for readers that know it (ADR-036), new in channel version\n6: never sent in an answer to version 5, and a reader may ignore any key.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Extensions"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "host_id": {
       "type": "string"
     },
@@ -40,5 +51,16 @@
     "key_der",
     "cert_fingerprint",
     "cert_expires_at"
-  ]
+  ],
+  "$defs": {
+    "Extensions": {
+      "description": "Optional data for readers that know it (ADR-036): keys `<namespace>.<name>`, `rb` being ReasonBraid's namespace; a reader may ignore any key, and nothing is decided on one. At most 16 keys of at most 64 bytes, and at most 4096 bytes of compact JSON in all; a slot outside these bounds is refused `invalid_extensions`.",
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "maxLength": 64,
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+      }
+    }
+  }
 }

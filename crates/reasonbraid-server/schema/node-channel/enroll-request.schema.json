@@ -1,12 +1,29 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "NodeEnrollRequest",
-  "description": "The `POST /v1/nodes/enroll` body: the one-time token an administrator of the\ntenant issued (`POST /v1/nodes/enroll-tokens`), the node's id, the host claim\nthe token was bound to, the token's nonce, and a secret the node chooses. ⚠️\nSince channel version 3 the handshake is proven with the workload certificate\nthis enrolment returns, and nothing reads the secret after it is stored. The\nprovider, model, harness and configuration the node starts with ride the same\nbody and are recorded as its incarnation when the node id is the role id it\nserves (a plain `nod_…` node serves no role and records none).",
+  "description": "The `POST /v1/nodes/enroll` body: the channel version, the one-time token an\nadministrator of the tenant issued (`POST /v1/nodes/enroll-tokens`), the\nnode's id, the host claim the token was bound to and the token's nonce. The\nnode proves itself afterwards with the workload certificate this enrolment\nreturns. The provider, model, harness and configuration the node starts with\nride the same body and are recorded as its incarnation when the node id is the\nrole id it serves (a plain `nod_…` node serves no role and records none).",
   "type": "object",
   "properties": {
+    "channel_version": {
+      "description": "The channel version this enrolment speaks: `6`. An enrolment without one\nis read as version 5, which carries a `key_secret` and no `extensions`.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
     "config": {
       "description": "§8.1: free-form configuration facts (stored verbatim, never interpreted).",
       "default": null
+    },
+    "extensions": {
+      "description": "Optional data for readers that know it (ADR-036), new in channel version\n6 and refused in version 5. The server decides nothing on it and, while\nno key is registered as preserved, stores none.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Extensions"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "harness": {
       "description": "§8.1: the harness (the adapter family — `claude`, `codex`, `fake`, …).",
@@ -17,10 +34,6 @@
       "default": null
     },
     "host_claim": {
-      "type": "string"
-    },
-    "key_secret": {
-      "description": "A secret the node chooses; the server stores it with a fingerprint of it. ⚠️\nSince channel version 3 nothing reads either: the handshake is proven with\nthe workload certificate this enrolment issues. Removing the field is a core\nchange, so a new channel version (ADR-036).",
       "type": "string"
     },
     "model": {
@@ -51,10 +64,21 @@
   },
   "additionalProperties": false,
   "required": [
+    "channel_version",
     "token_id",
     "node_id",
     "host_claim",
-    "nonce",
-    "key_secret"
-  ]
+    "nonce"
+  ],
+  "$defs": {
+    "Extensions": {
+      "description": "Optional data for readers that know it (ADR-036): keys `<namespace>.<name>`, `rb` being ReasonBraid's namespace; a reader may ignore any key, and nothing is decided on one. At most 16 keys of at most 64 bytes, and at most 4096 bytes of compact JSON in all; a slot outside these bounds is refused `invalid_extensions`.",
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "maxLength": 64,
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+      }
+    }
+  }
 }

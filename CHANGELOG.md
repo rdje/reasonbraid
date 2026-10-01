@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-01 — Joining the network now states its version, and the new form carries no secret (`PHASE-8.6.4.5.1`)
+
+`REASONBRAID-REPAIR-0646`.
+
+- 🆕 **Changed:** the message a node sends to join the network now says which version it speaks. In version 6 it no longer carries the secret the node used to choose. The server had kept that secret and never used it since certificates replaced it, and it now stores nothing for a node that joins this way. Nodes that still send the older form keep working, and their secret is kept as before; a test sends both forms by hand. A message that mixes the two forms is refused with a reply naming the field at fault. The node program moves to the new form in the next step.
+
 ## 2026-10-01 — The live mutation-testing tool is kept in the repository (`SIGNOFF-REPAIR.11.80`)
 
 `REASONBRAID-REPAIR-0645`.

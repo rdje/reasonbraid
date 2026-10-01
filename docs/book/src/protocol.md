@@ -13,7 +13,7 @@ ReasonBraid speaks two versioned protocols over HTTP with JSON bodies.
 | Protocol | Who speaks it | Version today | Carried in |
 | --- | --- | --- | --- |
 | The command protocol | clients: people's tools, scripts, the CLI | `reasonbraid/0.5`; `reasonbraid/0.4` still served | every command envelope's `protocol_version` |
-| The node channel | agent nodes, which do work for the network | `6`; `5` still served | every channel message's `channel_version` (enrolment excepted) |
+| The node channel | agent nodes, which do work for the network | `6`; `5` still served | every channel message's `channel_version` (enrolment's from version `6`) |
 
 A version names one exact vocabulary: the messages, their fields, which are
 required, and what each means. Any change to a message's fields is a new version
@@ -31,8 +31,11 @@ version it came in, so a server can be upgraded before its clients and nodes.
   {"min": 5, "max": 6}`; version `5` is still served, each request answered in
   its own version, and a version-5 message that carries `extensions` is refused
   `invalid_extensions`. Any other version is refused `400 protocol_incompatible`,
-  and the message names the range: `{"min": 5, "max": 6}`. Enrolment carries no
-  version yet (`PHASE-8.6.4.5`).
+  and the message names the range: `{"min": 5, "max": 6}`. Enrolment speaks it
+  too: a version-6 enrolment carries `"channel_version": 6` and no `key_secret`;
+  one without a version is read as version 5, which carries a `key_secret` (stored,
+  never read) and no `extensions`. A field outside the version's vocabulary is
+  refused `422 invalid_command`, as an unknown field is.
 
 **Every message is strict.** A field the server does not know is refused, not
 ignored, so a misspelled field fails loudly instead of being silently dropped.
@@ -95,7 +98,9 @@ A node talks to the server over the channel's routes (`/v1/nodes/…`, listed in
 [the node channel](node-channel.md)):
 
 1. **Enrol** once with a one-time token an administrator issued
-   (`POST /v1/nodes/enroll`). The answer carries a workload certificate
+   (`POST /v1/nodes/enroll`, with `"channel_version": 6`, the token's id and
+   nonce, the node id and the host claim the token names; an example is on
+   [the node channel](node-channel.md) page). The answer carries a workload certificate
    (`cert_der`) and its private key (`key_der`), both as hex-encoded DER; the key
    is PKCS#8, an ECDSA P-256 key.
 2. **Hand-shake** (`POST /v1/nodes/handshake`) with a certificate proof, below.
@@ -226,8 +231,6 @@ The codes, and what a client should do with each, are in
 ## What a second implementation cannot do yet
 
 - Authenticate a client other than through the development profile's header.
-- Enrol over a versioned message: enrolment carries no `channel_version`, and its
-  `key_secret` is stored and never read (both are `PHASE-8.6.4`'s).
 
 The exercise that proves this page is enough, a node written in another language
 from it alone, is `PHASE-8.6.5`.

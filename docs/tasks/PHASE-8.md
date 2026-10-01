@@ -3409,13 +3409,128 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         guard.
 
     - ID: `PHASE-8.6.4.5`
-      Status: `proposed`
+      Status: `active` — taken 2026-10-01 and split by its census into `.6.4.5.1` and `.6.4.5.2`.
       Goal: enrolment versioned: version 6 carries `channel_version`, an
         enrolment without one is version 5; `key_secret` required in 5,
         refused in 6, and not stored for 6; the two enrolment messages gain
         the `extensions` slot in 6, refused in 5 (left here by `.6.4.4`, since
         an unversioned message has no version to refuse it in); version 5's
         enrolment schemas are already frozen in `schema/node-channel/5/`.
+      Census (2026-10-01, `git grep -n -E 'node-secret|node_secret|key_secret'`):
+        the server's enrolment handler is the only writer of `node_keys`, and
+        no product code selects from it (`crates/reasonbraid-server/src/secret_store.rs`
+        says the same: written, never selected back); but the secret also
+        reaches operators: `rb-node --node-secret` (required), passed by
+        `scripts/demo_two_host.sh` (four sites), `scripts/showcase.py`,
+        `deploy/README.md`, the CLI's token-issue hint
+        (`crates/reasonbraid-cli/src/lib.rs`), the book's `cli.md` and
+        `node-channel.md`, and the surface ledger's anchor for `rb-node`
+        (`.doctrine/book_surface_verdicts.tsv`). Six server test files send a
+        hand-built enrolment, every one with a `key_secret`. Two children, so
+        the server's window ships before the node moves.
+
+      - ID: `PHASE-8.6.4.5.1`
+        Status: `done` — `REASONBRAID-REPAIR-0646`; taken and closed 2026-10-01.
+        Goal: the server's versioned enrolment: `channel_version` (absent is
+          5; required, a non-null integer, in version 6's schema); `key_secret`
+          required in 5 and refused in 6 as the strict boundary refuses an
+          unknown field, and absent from version 6's schema; the slot on both
+          enrolment messages; a version-6 enrolment stores no `node_keys` row
+          and a version-6 replacement removes the old one, a version-5 one
+          writes it whatever came before; the enrolment schemas regenerated and
+          held to version 5's frozen copies by the schema relation; a
+          hand-built version-5 enrolment proven still served and stored, a
+          version-6 one storing nothing.
+        - [x] **REPRODUCED** — at `HEAD` (`37a0cf5d`) `NodeEnrollRequest` has no
+          `channel_version` and a required `key_secret: String`, written to
+          `node_keys` by the handler and selected by no product code (`git grep
+          -n -E "FROM node_keys|JOIN node_keys" HEAD -- crates
+          ':!crates/*/tests/*'` → 0 lines; over all of `crates` → the two test
+          reads, `node_enrollment.rs:337` and `:435`; the same exclusion over
+          the working tree finds this leaf's `DELETE FROM node_keys`, the
+          positive control). ⚠️ First written with the pathspec
+          `crates/*/src`, which matches no file, so its 0 proved nothing; caught
+          by running it against the working tree, where it missed this leaf's
+          own `DELETE`. The published `enroll-request` schema requires the
+          secret.
+        - [x] **FIX** — `crates/reasonbraid-server/src/node_channel.rs`:
+          `channel_version: Option<u32>` (a `null` refused at parse by
+          `present_version`), `key_secret: Option<String>` hidden from the
+          schema (`#[schemars(skip)]`), `extensions` on the request and the
+          answer. `check_enrolment_version` runs first: an absent version is
+          `UNVERSIONED_ENROLMENT` (5), an explicit 5 is refused, then
+          `check_version`, then the secret against the version, a breach `422
+          invalid_command` (`ApiError::outside_vocabulary`). The key row: a
+          version-5 enrolment upserts it (a replacement of a version-6 node has
+          none to update); otherwise it is deleted. Version 6's schema states
+          `channel_version` required through a struct transform
+          (`version_6_requires_its_version`), since `#[schemars(required)]`
+          lost to `#[serde(default)]` in the first regeneration (it came out
+          optional with `"default": null`). A stale comment on
+          `is_valid_node_identity`, which said the handshake reads `node_keys`,
+          now says it reads certificates.
+        - [x] **ADDRESSED** — `the_enrolment_serves_one_version_back`
+          (`crates/reasonbraid-server/tests/node_enrollment.rs`): a hand-built
+          version-5 enrolment served, its answer holding only and all of the
+          frozen schema's fields, the secret stored with its fingerprint; five
+          bodies outside a vocabulary refused before the token is touched
+          (`422`, `422`, `422`, `400 invalid_extensions`, `400
+          protocol_incompatible`), then the same token enrolling at version 6
+          with a slot and storing no row; a version-6 replacement of the
+          version-5 node removing its row, a version-5 replacement writing the
+          new secret where there was none. Unit: `an_enrolment_speaks_version_5_…`
+          and `key_secret_is_version_5s_vocabulary_alone`; the schema relation
+          now also states enrolment's change (two fields added, `key_secret`
+          dropped, the description rewritten, each asserted real); server lib
+          *"278 passed"*; `RB_DEMO=0 bash scripts/run_pg_tests.sh node_enrollment
+          node_replacement node_work node_result_ordering profiles cli_end_to_end`
+          → *"25"*, *"2"*, *"24"*, *"7"*, *"104"*, *"7 passed"*, `pg exit=0`
+          (`target/p8_6_4_5_1/`).
+        - [x] **FALSIFIED** — live, through `scripts/run_mutants_live.py`, in
+          the worktree at `37a0cf5d` overlaid with this leaf (7 files, 0
+          mismatches): `--in-diff` over this leaf's `node_channel.rs`,
+          `--cargo-arg=--lib --cargo-arg=--test=node_enrollment` → *"13 mutants
+          tested in 4m: 8 caught, 5 unviable"*, none missed: the schema
+          transform, `present_version` three ways, `check_enrolment_version`
+          replaced, its two vocabulary arms deleted, and its `==`. The 5
+          unviable replace the handler or `outside_vocabulary` with `Default`.
+          The tool mutates no SQL inside a string, so the two new statements by
+          hand (`target/p8_6_4_5_1/hand.sh`, the source restored after each,
+          `cmp` equal to the main tree): the `DELETE` made a no-op → `rc=101`,
+          *"the lost machine's secret is not kept beside a version-6 node"*,
+          `left: Some((…, "secret-5"))`; the upsert's `ON CONFLICT … DO UPDATE`
+          removed → `rc=101`, both `node_replacement` tests answered `500` for
+          a version-5 replacement of a version-5 node.
+        - [x] **NO REGRESSION** — the six suites above; `cargo fmt --all --
+          --check` → `fmt exit=0`; strict `cargo clippy -p reasonbraid-server
+          --all-targets --locked -- -D warnings` → `clippy exit=0`, 0 warnings;
+          `make book` → `book exit=0`. ⚠️ `REGISTRY-READ-REACH` refused the
+          first gate run: the new `DELETE FROM node_keys` reads to its lexical
+          scan as a reader, `enroll!`, on a site-global table. Re-adjudicated in
+          `.doctrine/registry_read_reach_baseline.tsv`: a delete keyed by the
+          node id the token binds, after the cross-tenant refusal, returning
+          and deciding nothing, so not a defect; `python3 -B
+          scripts/census_registry_read_reach.py --check` → *"31 site-global
+          tables, unchanged"*; `bash scripts/check_doctrines.sh` → *"all
+          doctrines green"*.
+        - [x] **LOCKSTEP** — `docs/book/src/protocol.md` (enrolment's version,
+          the limit removed from *what a second implementation cannot do yet*),
+          `docs/book/src/node-channel.md` (versioned enrolment, a version-6
+          enrolment example now held to the type by `book_examples`),
+          `.doctrine/registry_read_reach_baseline.tsv`, `docs/TASK_TREE.md`,
+          `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+        - promotion: declined — the window test and the schema relation are the
+          guard.
+
+      - ID: `PHASE-8.6.4.5.2`
+        Status: `proposed`
+        Goal: the node and its operators at version 6: the node enrols with
+          `channel_version` 6 and no secret; `rb-node --node-secret` accepted
+          for the window but ignored with a warning naming the next channel
+          version as its removal; every caller in the repository stops passing
+          it (the demo script, the showcase, the deploy guide, the CLI's hint)
+          and the book and the surface ledger say so; the server tests'
+          hand-built enrolments move to version 6 except the window test.
 
     - ID: `PHASE-8.6.4.6`
       Status: `proposed`
@@ -3457,7 +3572,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.4.5` | `proposed` | ⭐ CURRENT WORK: enrolment versioned — version 6 carries `channel_version`, an enrolment without one is version 5; `key_secret` required in 5, refused in 6 and not stored for 6; the enrolment messages gain the slot in 6. Then `.6.4.6`. |
+| 1 | `PHASE-8.6.4.5.2` | `proposed` | ⭐ CURRENT WORK: the node and its operators at version 6 — the node enrols with `channel_version` 6 and no secret; `rb-node --node-secret` accepted but ignored with a warning; the demo, showcase, deploy guide, CLI hint, book and surface ledger stop passing it; the server tests' hand-built enrolments move to version 6. Then `.6.4.6`. |
+| 1a | `PHASE-8.6.4.5.1` | `done` | ✅ REPAIR-0646 — the server's versioned enrolment: an absent version is 5 with its secret stored, version 6 carries `channel_version` and no secret and stores none; the slot; the schemas held to version 5's frozen copies; a hand-built version-5 enrolment proven served. |
 | 1a | `PHASE-8.6.4.4` | `done` | ✅ REPAIR-0644 — channel 6: the slot on the twelve versioned messages, `serves` on the version-6 handshake, version 5 served in its own shape and proven against its frozen schemas by a hand-built version-5 node; the range named in `protocol_incompatible`. |
 | 1a | `PHASE-8.6.4.3` | `done` | ✅ REPAIR-0643 — `reasonbraid/0.5`: the envelope carries `extensions`; the server serves 0.4 and 0.5, refuses the slot in 0.4 and validates it in 0.5 (`invalid_extensions`), names the range in `protocol_incompatible`; the 0.4 envelope schema frozen; a raw 0.4 client proven still served. |
 | 1a | `PHASE-8.6.4.2` | `done` | ✅ REPAIR-0642 — `reasonbraid_core::Extensions`: a plain-map slot with `validate()` (16 keys, 64-byte keys of ADR-036's shape, 4,096 bytes) and a schema stating the bounds; not yet carried by any message. |

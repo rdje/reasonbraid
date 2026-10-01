@@ -741,6 +741,7 @@ mod tests {
             body,
             authority_context: None,
             client_context: reasonbraid_core::ClientContext::default(),
+            extensions: None,
         }
     }
 

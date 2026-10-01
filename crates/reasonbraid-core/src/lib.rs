@@ -71,7 +71,8 @@ pub use authority::{
 };
 pub use budget::{BudgetDimensions, BudgetError, ReservationReference};
 pub use envelope::{
-    AuthorityContext, ClientContext, CommandEnvelope, CommittedEvent, PROTOCOL_VERSION,
+    AuthorityContext, ClientContext, CommandEnvelope, CommittedEvent, PREVIOUS_PROTOCOL_VERSION,
+    PROTOCOL_VERSION,
 };
 pub use error::{DomainError, KnownReasonCode, ReasonCode, Retryability};
 pub use extensions::{

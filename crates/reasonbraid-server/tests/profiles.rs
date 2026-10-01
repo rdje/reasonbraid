@@ -1863,6 +1863,7 @@ async fn the_call_artifact_rides_the_invitation_machinery() {
         body,
         authority_context: None,
         client_context: Default::default(),
+        extensions: None,
     };
     let command = |path: String, principal: String, env: reasonbraid_core::CommandEnvelope| {
         let client = client.clone();

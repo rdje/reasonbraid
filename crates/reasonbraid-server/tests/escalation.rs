@@ -154,6 +154,7 @@ fn envelope(operation: &str, key: &str, body: Value) -> CommandEnvelope {
         body,
         authority_context: None,
         client_context: ClientContext::default(),
+        extensions: None,
     }
 }
 
@@ -183,6 +184,7 @@ fn envelope_with_delegation(
             scope,
         }),
         client_context: ClientContext::default(),
+        extensions: None,
     }
 }
 

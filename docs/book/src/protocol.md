@@ -12,17 +12,22 @@ ReasonBraid speaks two versioned protocols over HTTP with JSON bodies.
 
 | Protocol | Who speaks it | Version today | Carried in |
 | --- | --- | --- | --- |
-| The command protocol | clients: people's tools, scripts, the CLI | `reasonbraid/0.4` | every command envelope's `protocol_version` |
+| The command protocol | clients: people's tools, scripts, the CLI | `reasonbraid/0.5`; `reasonbraid/0.4` still served | every command envelope's `protocol_version` |
 | The node channel | agent nodes, which do work for the network | `5` | every channel message's `channel_version` (enrolment excepted) |
 
 A version names one exact vocabulary: the messages, their fields, which are
-required, and what each means. **The server accepts exactly the current
-version** and refuses any other with `400 protocol_incompatible`. Any change to a
-message's fields is a new version (ADR-036,
-`docs/adr/036-protocol-compatibility-and-extension.md`). The next versions,
-channel `6` and `reasonbraid/0.5`, will add an `extensions` slot for optional
-data and serve peers one version behind (`PHASE-8.6.4`); until they ship, the
-exact match is what the server does.
+required, and what each means. Any change to a message's fields is a new version
+(ADR-036, `docs/adr/036-protocol-compatibility-and-extension.md`), and **a server
+serves its version and the one before it**, answering each request in the
+version it came in, so a server can be upgraded before its clients and nodes.
+
+- **The command protocol** is at `reasonbraid/0.5`, which added the envelope's
+  `extensions` slot; `reasonbraid/0.4` is still served, exactly as before, and an
+  `0.4` envelope that carries `extensions` is refused `invalid_extensions`. Any
+  other version is refused `400 protocol_incompatible`, and the message names the
+  range: `{"min": "reasonbraid/0.4", "max": "reasonbraid/0.5"}`.
+- **The node channel** still accepts exactly version `5` until channel `6` ships
+  with the same window (`PHASE-8.6.4.4`).
 
 **Every message is strict.** A field the server does not know is refused, not
 ignored, so a misspelled field fails loudly instead of being silently dropped.
@@ -35,7 +40,8 @@ and the book's examples are checked against the same types.
 
 | What | Files |
 | --- | --- |
-| The command envelope | `crates/reasonbraid-core/schema/command-envelope.schema.json` |
+| The command envelope, `reasonbraid/0.5` | `crates/reasonbraid-core/schema/command-envelope.schema.json` |
+| The command envelope, `reasonbraid/0.4`, frozen as it was published | `crates/reasonbraid-core/schema/0.4/command-envelope.schema.json` |
 | Each command's body, and the catalogue of operations | `crates/reasonbraid-server/schema/command/` (`thread.create.schema.json` … `thread.cancel.schema.json`, `catalogue.json`) |
 | The node channel's 14 messages | `crates/reasonbraid-server/schema/node-channel/` (`enroll-request` … `heartbeat-response`) |
 | A thread's event history, as the events read serves it | `crates/reasonbraid-server/schema/reads/thread-events.schema.json` |
@@ -54,7 +60,7 @@ its endpoint and its body schema.
 <!-- command-example -->
 ```json
 {
-  "protocol_version": "reasonbraid/0.4",
+  "protocol_version": "reasonbraid/0.5",
   "operation": "thread.create",
   "request_id": "req_0190a1b2-0000-7000-8000-000000000001",
   "idempotency_key": "create-1",
@@ -181,8 +187,11 @@ ADR-036 gives every message an optional `extensions` object for data a reader
 may ignore: keys of the form `<namespace>.<name>`, lowercase and dot-separated.
 The `rb` namespace is ReasonBraid's; any other belongs to whoever defines it. An
 extension never grants or decides anything: the server makes no decision on an
-extension key. The slot itself arrives with channel `6` and `reasonbraid/0.5`
-(`PHASE-8.6.4`).
+extension key. The command envelope carries it from `reasonbraid/0.5`; the
+channel's messages will from channel `6` (`PHASE-8.6.4.4`). A slot outside its
+bounds (more than 16 keys, a key longer than 64 bytes or not
+`<namespace>.<name>`, more than 4,096 bytes of compact JSON) is refused
+`invalid_extensions`.
 
 Every `rb` key is listed in this table, and a commit that uses an `rb` key in the
 product's code without listing it here is refused (`EXTENSION-REGISTRY`).
@@ -209,10 +218,10 @@ The codes, and what a client should do with each, are in
 
 ## What a second implementation cannot do yet
 
-- Speak to a server at a version other than the current one: there is no window
-  until `PHASE-8.6.4`.
-- Use a stated server range: the server does not yet say which versions it
-  serves, only that it refused one.
+- Speak the node channel at a version other than `5`: the channel's window
+  arrives with channel `6` (`PHASE-8.6.4.4`).
+- Read the node channel's range from the server: until channel `6`, a refusal
+  says only that it refused.
 - Authenticate a client other than through the development profile's header.
 - Enrol over a versioned message: enrolment carries no `channel_version`, and its
   `key_secret` is stored and never read (both are `PHASE-8.6.4`'s).

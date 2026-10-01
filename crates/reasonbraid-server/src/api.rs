@@ -41,7 +41,7 @@ use reasonbraid_core::{
     actor_handle_for_subject, AgentRoleId, AuthorityContext, BoundaryStatus, BudgetDimensions,
     BudgetError, CommandEnvelope, EnrollmentAuthorityBoundary, GrantAction, GrantStatus,
     GrantSubject, HumanPrincipalId, ResourceTarget, RiskClass, TargetSelector, TenantId, ThreadId,
-    PROTOCOL_VERSION,
+    PREVIOUS_PROTOCOL_VERSION, PROTOCOL_VERSION,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -134,13 +134,26 @@ impl ControlApiError {
         }
     }
 
+    /// A command-protocol version outside ADR-036's window. The message names the
+    /// range the server serves, so a client learns it without guessing.
     pub fn protocol_incompatible(got: &str) -> Self {
         Self {
             status: StatusCode::BAD_REQUEST,
             code: "protocol_incompatible",
             message: format!(
-                "protocol version `{got}` is not supported (expected `{PROTOCOL_VERSION}`)"
+                "protocol version `{got}` is not supported; this server serves \
+                 {{\"min\": \"{PREVIOUS_PROTOCOL_VERSION}\", \"max\": \"{PROTOCOL_VERSION}\"}}"
             ),
+        }
+    }
+
+    /// An envelope's `extensions` slot refused (ADR-036 §3): sent in a version
+    /// that has none, or outside its bounds.
+    pub fn invalid_extensions(message: impl Into<String>) -> Self {
+        Self {
+            status: StatusCode::BAD_REQUEST,
+            code: "invalid_extensions",
+            message: message.into(),
         }
     }
 
@@ -9960,11 +9973,7 @@ async fn create_thread(
     ApiJson(envelope): ApiJson<CommandEnvelope>,
 ) -> Result<Response, ControlApiError> {
     let principal = resolve_principal(&headers)?;
-    if envelope.protocol_version != PROTOCOL_VERSION {
-        return Err(ControlApiError::protocol_incompatible(
-            &envelope.protocol_version,
-        ));
-    }
+    check_protocol_version(&envelope)?;
     if envelope.operation != threads::OP_CREATE {
         return Err(ControlApiError::invalid_command(format!(
             "operation `{}` is not `{}` on the thread-create surface",
@@ -10075,11 +10084,7 @@ async fn thread_command(
     ApiJson(envelope): ApiJson<CommandEnvelope>,
 ) -> Result<Response, ControlApiError> {
     let principal = resolve_principal(&headers)?;
-    if envelope.protocol_version != PROTOCOL_VERSION {
-        return Err(ControlApiError::protocol_incompatible(
-            &envelope.protocol_version,
-        ));
-    }
+    check_protocol_version(&envelope)?;
     let thread_id: ThreadId = thread_id_raw.parse().map_err(|_| {
         ControlApiError::invalid_command(format!("thread_id `{thread_id_raw}` is malformed"))
     })?;
@@ -10548,6 +10553,27 @@ pub struct ServedEvent {
     /// the reader's own reads as `{blind, blind_until, content_digest, author,
     /// round}` until its round advances past the blind step or the thread ends.
     pub body: Value,
+}
+
+/// ADR-036's window on the command protocol (`PHASE-8.6.4.3`): the current
+/// version and the one before it. The `extensions` slot is the current version's
+/// alone, and is validated there; the server decides nothing on it.
+fn check_protocol_version(envelope: &CommandEnvelope) -> Result<(), ControlApiError> {
+    let version = envelope.protocol_version.as_str();
+    if version != PROTOCOL_VERSION && version != PREVIOUS_PROTOCOL_VERSION {
+        return Err(ControlApiError::protocol_incompatible(version));
+    }
+    if let Some(extensions) = &envelope.extensions {
+        if version == PREVIOUS_PROTOCOL_VERSION {
+            return Err(ControlApiError::invalid_extensions(format!(
+                "`extensions` is not part of `{PREVIOUS_PROTOCOL_VERSION}`; send `{PROTOCOL_VERSION}`"
+            )));
+        }
+        extensions
+            .validate()
+            .map_err(|e| ControlApiError::invalid_extensions(e.to_string()))?;
+    }
+    Ok(())
 }
 
 #[derive(Debug, Deserialize)]

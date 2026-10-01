@@ -88,7 +88,7 @@ request_id() { printf 'req_%s' "$(uuidgen | tr '[:upper:]' '[:lower:]')"; }
 
 envelope() { # operation, key, body-json -> the forged client envelope
     jq -nc --arg op "$1" --arg key "$2" --argjson body "$3" --arg rid "$(request_id)" \
-        '{protocol_version:"reasonbraid/0.4",operation:$op,request_id:$rid,
+        '{protocol_version:"reasonbraid/0.5",operation:$op,request_id:$rid,
           idempotency_key:$key,expected_aggregate_version:null,body:$body,
           authority_context:null,client_context:{correlation_id:null,causation_id:null}}'
 }

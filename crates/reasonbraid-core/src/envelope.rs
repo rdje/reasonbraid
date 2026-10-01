@@ -11,12 +11,18 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::authority::TargetSelector;
+use crate::extensions::Extensions;
 use crate::id::{
     ActorPrincipalId, AuthorizationRecordId, CorrelationId, EventId, RequestId, TenantId, ThreadId,
 };
 
-/// The wire protocol version this build speaks (`ROADMAP.md` §9.1: `"reasonbraid/0.4"`).
-pub const PROTOCOL_VERSION: &str = "reasonbraid/0.4";
+/// The command-protocol version this build speaks (ADR-036): `reasonbraid/0.5`
+/// added the envelope's `extensions` slot.
+pub const PROTOCOL_VERSION: &str = "reasonbraid/0.5";
+
+/// The previous version, which a server still serves (ADR-036's window): the
+/// envelope without `extensions`.
+pub const PREVIOUS_PROTOCOL_VERSION: &str = "reasonbraid/0.4";
 
 /// A command submission from a client (`ROADMAP.md` §9.1).
 ///
@@ -45,6 +51,11 @@ pub struct CommandEnvelope {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub authority_context: Option<AuthorityContext>,
     pub client_context: ClientContext,
+    /// Optional data for readers that know it (ADR-036), new in
+    /// `reasonbraid/0.5` and refused in `reasonbraid/0.4`. The server decides
+    /// nothing on it and, while no key is registered as preserved, stores none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
 }
 
 /// The delegation context a command may carry (`.1.4.2`, ADR-009). The subject

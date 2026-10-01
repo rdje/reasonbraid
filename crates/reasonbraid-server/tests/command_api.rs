@@ -17,7 +17,8 @@ use std::net::SocketAddr;
 use std::sync::OnceLock;
 
 use reasonbraid_core::{
-    AuthorityContext, ClientContext, CommandEnvelope, RequestId, TargetSelector, PROTOCOL_VERSION,
+    AuthorityContext, ClientContext, CommandEnvelope, RequestId, TargetSelector,
+    PREVIOUS_PROTOCOL_VERSION, PROTOCOL_VERSION,
 };
 use reasonbraid_server::{api_router, PRINCIPAL_HEADER};
 use serde_json::{json, Value};
@@ -165,6 +166,7 @@ fn envelope(operation: &str, key: &str, body: Value) -> CommandEnvelope {
         body,
         authority_context: None,
         client_context: ClientContext::default(),
+        extensions: None,
     }
 }
 
@@ -1530,6 +1532,172 @@ async fn create_carries_typed_classification_profile_and_rules() {
     .await;
     assert_eq!(status, 400, "bad enum: {bad_enum}");
     assert_eq!(bad_enum["code"], json!("invalid_command"));
+}
+
+/// `PHASE-8.6.4.3` (ADR-036): the command protocol serves its version and the
+/// one before it. A client written for `reasonbraid/0.4`, sending envelopes by
+/// hand as `scripts/load_harness.sh` did, still creates a thread and sends a
+/// command; the `extensions` slot is `0.5`'s alone, validated there, and stored
+/// nowhere; a version outside the window is refused with the range named.
+#[tokio::test]
+async fn the_command_protocol_serves_one_version_back() {
+    let _guard = api_guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let (_, alice) = enroll(&client, &base, json!({ "kind": "human", "name": "alice" })).await;
+    let tenant = alice["tenant_id"].as_str().unwrap().to_string();
+    let alice_id = alice["principal_id"].as_str().unwrap().to_string();
+
+    // A raw envelope, as a client in another language builds it.
+    let raw =
+        |version: &str, operation: &str, key: &str, body: Value, extensions: Option<Value>| {
+            let mut envelope = json!({
+                "protocol_version": version,
+                "operation": operation,
+                "request_id": RequestId::new().to_string(),
+                "idempotency_key": key,
+                "body": body,
+                "client_context": {},
+            });
+            if let Some(extensions) = extensions {
+                envelope["extensions"] = extensions;
+            }
+            envelope
+        };
+    let post = |path: String, envelope: Value| {
+        let client = client.clone();
+        let base = base.clone();
+        let alice_id = alice_id.clone();
+        async move {
+            let response = client
+                .post(format!("{base}{path}"))
+                .header(PRINCIPAL_HEADER, alice_id)
+                .json(&envelope)
+                .send()
+                .await
+                .expect("the request is sent");
+            let status = response.status().as_u16();
+            (
+                status,
+                response.json::<Value>().await.expect("a JSON answer"),
+            )
+        }
+    };
+    let create_body =
+        |subject: &str| json!({ "tenant_id": tenant, "subject": subject, "objective": "o" });
+
+    // `reasonbraid/0.4`, exactly as before: a create and a command.
+    let (status, created) = post(
+        "/v1/threads".into(),
+        raw(
+            PREVIOUS_PROTOCOL_VERSION,
+            "thread.create",
+            "k-04-create",
+            create_body("from 0.4"),
+            None,
+        ),
+    )
+    .await;
+    assert_eq!(status, 200, "a 0.4 create is served: {created}");
+    let thread_id = created["thread_id"].as_str().unwrap().to_string();
+    let (status, contributed) = post(
+        format!("/v1/threads/{thread_id}/commands"),
+        raw(
+            PREVIOUS_PROTOCOL_VERSION,
+            "thread.contribute",
+            "k-04-contribute",
+            json!({ "tenant_id": tenant, "content": "said in 0.4" }),
+            None,
+        ),
+    )
+    .await;
+    assert_eq!(status, 200, "a 0.4 command is served: {contributed}");
+
+    // The slot is not 0.4's vocabulary.
+    let (status, refused) = post(
+        "/v1/threads".into(),
+        raw(
+            PREVIOUS_PROTOCOL_VERSION,
+            "thread.create",
+            "k-04-slot",
+            create_body("0.4 with a slot"),
+            Some(json!({ "acme.trace_id": "t-1" })),
+        ),
+    )
+    .await;
+    assert_eq!(status, 400, "{refused}");
+    assert_eq!(refused["code"], json!("invalid_extensions"));
+    assert!(
+        refused["message"]
+            .as_str()
+            .unwrap()
+            .contains("reasonbraid/0.4"),
+        "{refused}"
+    );
+
+    // In 0.5 a valid slot is accepted, decides nothing, and is stored nowhere.
+    let (status, created) = post(
+        "/v1/threads".into(),
+        raw(
+            PROTOCOL_VERSION,
+            "thread.create",
+            "k-05-slot",
+            create_body("0.5 with a slot"),
+            Some(json!({ "acme.trace_id": "t-2" })),
+        ),
+    )
+    .await;
+    assert_eq!(status, 200, "a 0.5 create with a valid slot: {created}");
+    let slotted = created["thread_id"].as_str().unwrap().to_string();
+    let (_, events) = get(
+        &client,
+        &base,
+        &format!("/v1/threads/{slotted}/events?tenant_id={tenant}"),
+        &alice_id,
+    )
+    .await;
+    assert!(
+        !events.to_string().contains("acme.trace_id"),
+        "an extension no registry preserves is not stored: {events}"
+    );
+
+    // A slot outside its bounds is refused by name.
+    let (status, refused) = post(
+        "/v1/threads".into(),
+        raw(
+            PROTOCOL_VERSION,
+            "thread.create",
+            "k-05-bad-slot",
+            create_body("0.5 with a bad slot"),
+            Some(json!({ "Trace": 1 })),
+        ),
+    )
+    .await;
+    assert_eq!(status, 400, "{refused}");
+    assert_eq!(refused["code"], json!("invalid_extensions"));
+
+    // Outside the window: refused, the range named.
+    let (status, refused) = post(
+        "/v1/threads".into(),
+        raw(
+            "reasonbraid/0.3",
+            "thread.create",
+            "k-03",
+            create_body("from 0.3"),
+            None,
+        ),
+    )
+    .await;
+    assert_eq!(status, 400, "{refused}");
+    assert_eq!(refused["code"], json!("protocol_incompatible"));
+    let message = refused["message"].as_str().unwrap();
+    assert!(
+        message.contains(r#""min": "reasonbraid/0.4""#)
+            && message.contains(r#""max": "reasonbraid/0.5""#),
+        "the refusal names the range: {message}"
+    );
 }
 
 /// `SIGNOFF-REPAIR.11.74.3`: every built-in workflow profile starts a thread.
@@ -3765,6 +3933,7 @@ fn envelope_with_delegation(
             scope,
         }),
         client_context: ClientContext::default(),
+        extensions: None,
     }
 }
 

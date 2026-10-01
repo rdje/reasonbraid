@@ -165,6 +165,7 @@ fn envelope(operation: &str, key: &str, body: Value) -> CommandEnvelope {
         body,
         authority_context: None,
         client_context: Default::default(),
+        extensions: None,
     }
 }
 

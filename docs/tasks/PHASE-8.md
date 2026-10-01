@@ -3256,12 +3256,61 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       - promotion: declined — the tests and the mutants are the guard.
 
     - ID: `PHASE-8.6.4.3`
-      Status: `proposed`
+      Status: `done` — `REASONBRAID-REPAIR-0643`; taken and closed 2026-10-01.
       Goal: `reasonbraid/0.5`: the envelope gains the slot; the server serves
         `0.4` and `0.5`, refusing the slot in `0.4` and naming the range in
         every `protocol_incompatible`; the CLI, MCP and `load_harness.sh` speak
         `0.5`; the envelope schema regenerated with `0.4`'s frozen beside it; a
         `0.4` client proven to still work.
+      - [x] **MEASURED** — the census (`.6.4.1`): two exact-match checks on the
+        command protocol; `git grep -n "CommandEnvelope {" -- crates` → 17
+        struct literals across 15 files once return types are told apart (a
+        first script that did not tell them apart broke 12 files, which were
+        restored from `HEAD`, holding nothing else, and the edit redone).
+      - [x] **FIX** — `reasonbraid-core`: `PROTOCOL_VERSION` is
+        `reasonbraid/0.5`, `PREVIOUS_PROTOCOL_VERSION` `reasonbraid/0.4`, and
+        `CommandEnvelope` carries `extensions: Option<Extensions>`. The server's
+        two exact checks became `check_protocol_version`
+        (`crates/reasonbraid-server/src/api.rs`): either version served; the
+        slot refused in `0.4` and validated in `0.5`, both as `400
+        invalid_extensions`; anything else `protocol_incompatible`, whose
+        message now names `{"min": "reasonbraid/0.4", "max":
+        "reasonbraid/0.5"}`. No key is preserved, so a slot is stored nowhere.
+        The envelope schema regenerated (the slot and its bounds); `0.4`'s
+        frozen as published in `crates/reasonbraid-core/schema/0.4/`; the
+        command catalogue states `serves` and the frozen schema.
+        `scripts/load_harness.sh` sends `0.5`; the CLI and MCP follow the
+        constant.
+      - [x] **ADDRESSED** — `the_command_protocol_serves_one_version_back`
+        (`crates/reasonbraid-server/tests/command_api.rs`) sends raw envelopes
+        as a client in another language would: a `0.4` create and a `0.4`
+        command served; `0.4` with a slot refused `invalid_extensions`; `0.5`
+        with a valid slot served and the key absent from the thread's events; a
+        malformed slot refused; `reasonbraid/0.3` refused with the range in the
+        message. `cargo check --workspace --all-targets --locked` → 0 errors, 0
+        warnings (31 min under swap pressure); `reasonbraid-core` *"77
+        passed"*; the server's unit suite *"272 passed"*;
+        `RB_DEMO=0 bash scripts/run_pg_tests.sh command_api mcp_write
+        cli_end_to_end profiles` → *"46"*, *"7"*, *"7"*, *"104 passed"*,
+        `green exit=0` (`target/p8_6_4_3/`).
+      - [x] **FALSIFIED** — live `cargo mutants --in-place --in-diff` over this
+        leaf's change to `api.rs`, `--cargo-arg=--lib --cargo-arg=--test=command_api`,
+        in the worktree (moved to `HEAD` and overlaid with this leaf, compared
+        file for file with the main tree) → *"9 mutants tested in 6m: 7 caught,
+        2 unviable"*, none missed; the two unviable replace an error
+        constructor with `Default`, which `ControlApiError` does not implement;
+        `mutants exit=0`, the source restored.
+      - [x] **NO REGRESSION** — `cargo fmt --all -- --check` → `fmt exit=0`;
+        strict `cargo clippy -p reasonbraid-core -p reasonbraid-server -p
+        reasonbraid-cli -p reasonbraid-mcp --all-targets --locked -- -D
+        warnings` → `clippy exit=0`, 0 warnings; `make book` → `book exit=0`.
+      - [x] **LOCKSTEP** — `docs/book/src/protocol.md` (versions and the
+        command window, the frozen schema, the slot's bounds, what remains),
+        `docs/book/src/errors.md` (`invalid_extensions`, and
+        `protocol_incompatible` corrected: it was described as the channel's
+        alone), `docs/book/src/cli.md`, `scripts/load_harness.sh`,
+        `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+      - promotion: declined — the window test is the guard.
 
     - ID: `PHASE-8.6.4.4`
       Status: `proposed`
@@ -3316,7 +3365,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.4.3` | `proposed` | ⭐ CURRENT WORK: `reasonbraid/0.5` — the envelope gains `extensions: Option<reasonbraid_core::Extensions>`; the server serves `0.4` and `0.5`, refuses the slot in `0.4`, validates it in `0.5` (`400 invalid_extensions`, an ext code the book's error list gains), and names `{min, max}` in every `protocol_incompatible`; CLI, MCP and `load_harness.sh` speak `0.5`; the envelope schema regenerated with `0.4`'s frozen beside it; a `0.4` client proven to still work. Then `.6.4.4`–`.6.4.6`. |
+| 1 | `PHASE-8.6.4.4` | `proposed` | ⭐ CURRENT WORK: channel 6 — every channel message gains `extensions`; the version-6 handshake states `{min, max}`; version-5 requests answered in version 5's shape, the slot refused in them; the node and `scripts/demo_two_host.sh` speak 6; channel schemas regenerated with version 5's frozen in `schema/node-channel/5/`; hand-built version-5 handshake, poll, events, ack and heartbeat proven against the new server, each response holding only its frozen schema's fields. Then `.6.4.5`, `.6.4.6`. |
+| 1a | `PHASE-8.6.4.3` | `done` | ✅ REPAIR-0643 — `reasonbraid/0.5`: the envelope carries `extensions`; the server serves 0.4 and 0.5, refuses the slot in 0.4 and validates it in 0.5 (`invalid_extensions`), names the range in `protocol_incompatible`; the 0.4 envelope schema frozen; a raw 0.4 client proven still served. |
 | 1a | `PHASE-8.6.4.2` | `done` | ✅ REPAIR-0642 — `reasonbraid_core::Extensions`: a plain-map slot with `validate()` (16 keys, 64-byte keys of ADR-036's shape, 4,096 bytes) and a schema stating the bounds; not yet carried by any message. |
 | 1a | `PHASE-8.6.4.1` | `done` | ✅ DOC-0227 — channel 6 and `reasonbraid/0.5` counted (35 constant uses in 11 files, 3 checks, 2 scripts, 20 test files) and the build's choices settled. |
 | 1a | `PHASE-8.6.3.6` | `done` | ✅ REPAIR-0641 — the published schemas' 67 descriptions that cited the codebase rewritten for an outside reader, a rule asserting it on every published schema, provenance kept in unpublished `//` comments. `.6.3` closed. |

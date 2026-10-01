@@ -62,5 +62,10 @@
       "operation": "thread.cancel"
     }
   ],
-  "protocol_version": "reasonbraid/0.4"
+  "previous_envelope_schema": "crates/reasonbraid-core/schema/0.4/command-envelope.schema.json",
+  "protocol_version": "reasonbraid/0.5",
+  "serves": {
+    "max": "reasonbraid/0.5",
+    "min": "reasonbraid/0.4"
+  }
 }

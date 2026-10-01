@@ -3407,7 +3407,12 @@ mod published_schemas {
             .collect();
         json!({
             "protocol_version": reasonbraid_core::PROTOCOL_VERSION,
+            "serves": {
+                "min": reasonbraid_core::PREVIOUS_PROTOCOL_VERSION,
+                "max": reasonbraid_core::PROTOCOL_VERSION,
+            },
             "envelope_schema": "crates/reasonbraid-core/schema/command-envelope.schema.json",
+            "previous_envelope_schema": "crates/reasonbraid-core/schema/0.4/command-envelope.schema.json",
             "operations": operations,
         })
     }

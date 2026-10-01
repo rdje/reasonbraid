@@ -84,6 +84,7 @@ fn baseline_envelope() -> CommandEnvelope {
         body: json!({ "content": "the position I am asked to take" }),
         authority_context: None,
         client_context: ClientContext::default(),
+        extensions: None,
     }
 }
 

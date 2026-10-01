@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-01 — Command protocol 0.5, with the previous version still served (`PHASE-8.6.4.3`)
+
+`REASONBRAID-REPAIR-0643`.
+
+- 🆕 **New version:** commands now speak protocol `reasonbraid/0.5`, which adds the optional "extensions" area. Programs written for the previous version (`0.4`) keep working unchanged, which a test proves with a hand-built 0.4 client. A version the server does not serve is refused with a message naming the versions it does. The book's protocol and error pages describe both versions.
+
 ## 2026-10-01 — The building block for optional protocol extras (`PHASE-8.6.4.2`)
 
 `REASONBRAID-REPAIR-0642`.

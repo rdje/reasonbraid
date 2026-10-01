@@ -70,7 +70,8 @@ after §9.8 was published.
 | `idempotency_mismatch` | 409 | §9.8 | The idempotency key was reused with a different payload. |
 | `dependency_unavailable` | 500 | §9.8 | A dependency this request needs did not answer. |
 | `publication_conflict` | 409 | §9.8 | Stored publication content does not match its record: `GET /v1/policy-bundles/{manifest_digest}` found a manifest or bundle that does not hash to what the record names, and refused to serve it. See [Reading a published bundle](policy-lifecycle.md#reading-a-published-bundle). |
-| `protocol_incompatible` | 400 | §9.8 | The node channel version does not match the server's. |
+| `protocol_incompatible` | 400 | §9.8 | The command protocol or node channel version is one the server does not serve. For the command protocol the message names the range it serves, `{"min": "reasonbraid/0.4", "max": "reasonbraid/0.5"}` ([the published protocol](protocol.md)). |
+| `invalid_extensions` | 400 | ext | A command envelope's `extensions` slot was refused: sent in `reasonbraid/0.4`, which has none, or outside its bounds (more than 16 keys, a key longer than 64 bytes or not `<namespace>.<name>`, more than 4,096 bytes). The message says which. |
 | `budget_unavailable` | 409 | §9.8 | The budget ceiling has no room for what the request would reserve. Emitted by the possible-duplicate replay when the thread's ceiling cannot pay for the re-run; the denial is also a row in the budget ledger. |
 | `ledger_overflow` | 500 | ext | `GET /v1/admin/usage` cannot total the tenant's budget ledger, because a recorded usage (only a node's report can put one there) makes a sum exceed what `u64` counts. The message names the dimension and both addends. Admission refuses the same ledger with `budget_unavailable` rather than lending. |
 | `not_found` | 404 | ext | The named resource does not exist within the caller's scope. |

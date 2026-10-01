@@ -409,6 +409,7 @@ impl ApiClient {
                 scope,
             }),
             client_context: ClientContext::default(),
+            extensions: None,
         }
     }
 

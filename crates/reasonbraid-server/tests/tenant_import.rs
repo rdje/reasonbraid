@@ -231,6 +231,7 @@ async fn classified_thread(base: &str, citer: &Citer, classification: Option<&st
         body,
         authority_context: None,
         client_context: ClientContext::default(),
+        extensions: None,
     };
     let created: Value = reqwest::Client::new()
         .post(format!("{base}/v1/threads"))

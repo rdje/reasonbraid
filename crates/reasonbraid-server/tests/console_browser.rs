@@ -195,6 +195,7 @@ async fn operator(base: &str, name: &str, subject: &str, objective: &str) -> Ope
         body: json!({ "tenant_id": tenant, "subject": subject, "objective": objective }),
         authority_context: None,
         client_context: ClientContext::default(),
+        extensions: None,
     };
     let created: Value = client
         .post(format!("{base}/v1/threads"))

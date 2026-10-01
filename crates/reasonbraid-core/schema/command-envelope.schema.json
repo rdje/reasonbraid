@@ -31,6 +31,17 @@
       "default": null,
       "minimum": 0
     },
+    "extensions": {
+      "description": "Optional data for readers that know it (ADR-036), new in\n`reasonbraid/0.5` and refused in `reasonbraid/0.4`. The server decides\nnothing on it and, while no key is registered as preserved, stores none.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Extensions"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "idempotency_key": {
       "description": "Client-generated idempotency key; opaque, no prefix (`ROADMAP.md` §9.2).",
       "type": "string"
@@ -115,6 +126,15 @@
       "description": "Correlation identifier; wire form `corr_{uuid}` (UUIDv7).",
       "type": "string",
       "pattern": "^corr_"
+    },
+    "Extensions": {
+      "description": "Optional data for readers that know it (ADR-036): keys `<namespace>.<name>`, `rb` being ReasonBraid's namespace; a reader may ignore any key, and nothing is decided on one. At most 16 keys of at most 64 bytes, and at most 4096 bytes of compact JSON in all; a slot outside these bounds is refused `invalid_extensions`.",
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "maxLength": 64,
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+      }
     },
     "RequestId": {
       "description": "Request identifier; wire form `req_{uuid}` (UUIDv7).",

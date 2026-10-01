@@ -54,7 +54,7 @@ Every chapter of this book, in reading order, in parts arranged so that each bui
 ## The project
 
 - [Roadmap and progress](roadmap.md) — ReasonBraid is planned from two companion files at the repository root:
-- [Current qualification and repairs](qualification-review.md) — The startup source review is complete.
+- [Current qualification and repairs](qualification-review.md) — What has been checked and repaired, what is still not true, and where the product departs from its plan on purpose.
 - [Blockers](blockers.md) — This page lists everything that is currently blocking progress, who can clear each one, and what it does not block.
 
 ## Annexes
@@ -62,5 +62,6 @@ Every chapter of this book, in reading order, in parts arranged so that each bui
 - [Annex A — Building and verifying ReasonBraid](annex-building.md) — How this repository builds, tests and checks itself: the commands a contributor runs, the database and browser test runtimes, the checks before a push, and how test artifacts are kept and cleaned.
 - [Annex B — How evidence is acquired](annex-acquisition.md) — What happens when ReasonBraid fetches evidence: where each kind of acquisition works and when its files are removed, what bounds it, what a rendered page may fetch, what each acquisition pack advertises and enforces, where credentials go …
 - [Annex C — How authority is enforced](annex-authority.md) — How the server makes authority hold under concurrency and failure: the guard each tenant's transactions take and how long it is held, the order in which a command checks authority, what the record of an administrative effect adds to the …
+- [Annex D — The corrective review's records](annex-review.md) — The records behind the current qualification: the source review's findings reconciled clause by clause, the census behind the release-gate position, and a proposal the review did not assess.
 - [Glossary](glossary.md) — Every word this book uses in a sense of its own, defined once in plain words, with a link to where the book explains it.
 - [Index](book-index.md) — Every term the glossary defines, with its definition first and then each chapter that uses it, linked to the first section it appears in.

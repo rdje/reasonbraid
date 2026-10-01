@@ -128,9 +128,14 @@ too technical for a chapter has an annex that the chapter points to.
 - [x] **NO REGRESSION** — `check_glossary.py` OK; `build_book_pages.py --check` OK; `--renderer` → *"562 headings, 0"*; `check_book_links.sh` rc=0; `census_surface_judgement.py --check` rc=0; `make book` → `book exit=0`; `bash scripts/check_doctrines.sh` → *"all doctrines green"*.
 - [x] **LOCKSTEP** — `docs/book/src/authority.md`, `docs/book/src/annex-authority.md`, `docs/book/src/SUMMARY.md`, the pages whose links moved (`cli.md`, `glossary.md`, `node-channel.md`, `profiles.md`, and the derived `book-index.md` and `contents.md`), `docs/decisions/2026-10-02_the-book-builds-up.md`, `TOOLBOX.md`, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md` (rotated in this commit by `python3 -B scripts/rotate_changelog.py --ledger live-status --apply`, which `LEDGER-RUNWAY` asked for: 313 bytes of headroom against an 870-byte p90 entry).
 
-#### BOOK.6.3 — `qualification-review.md`
+#### BOOK.6.3 — `qualification-review.md`: the limits stay on the page, the records go to Annex D
 
-- Status: `pending`.
+- Status: `done` — `REASONBRAID-DOC-0239`; taken and closed 2026-10-02.
+- Map: 17,636 words, 356 references; *Other findings under repair* (the area table, 6,714 words with its child) holds each area's limits, and three sections are records rather than limits: *The census records, reconciled clause by clause* (4,039 words, 90 references), *Two things the census found before re-deriving anything* (2,401) and *Proposed semantic introspection* (1,607). Two gates read the page: `QUALIFICATION-CURRENCY` (every deferred leaf's limit stated in a row on this page) and `TREE-CLOSURE` rule 2 (every deferred leaf named here).
+- [x] **FIX** — `scripts/move_book_sections.py` with `target/book6/review_plan.json`: the three record sections to `docs/book/src/annex-review.md`, *Annex D — The corrective review's records*, with an *In short*; the chapter gains its own, saying what the claimed deployment is (a development one or a trusted local network; Internet exposure not claimed); its old lead, the review's own history, gets a heading, *About the review*, so it no longer reads as part of the plain opening. ⚠️ **The first attempt moved the area table too, and was reverted**: `QUALIFICATION-CURRENCY` refused it, *"25 deferred leaf/leaves whose limit docs/book/src/qualification-review.md never states"*, because the area table's rows are where those limits are stated, and a limit is what this page owes its reader, not technical history. The files were this session's own uncommitted output and were restored from `HEAD`. The second move still took three limits stated only inside the reconciliation records (`.4.4.11`, `.9.3.3.2.1`, `.9.3.3.4.1`); each is now a row of the chapter's *Deferred* table, its text from the record and its trigger from its owning leaf.
+- [x] **ADDRESSED (verified)** — the move passed its conservation check; `check_qualification_currency.py --check` → *"OK — no open limitation outlived its owners"*; `check_tree_closure.py --check` OK; `census_book_shape.py`: the chapter 17,636 → 10,541 words, `short` 0.
+- [x] **NO REGRESSION** — `check_glossary.py` OK; `build_book_pages.py --check` OK; `--renderer` → *"565 headings, 0"*; `check_book_links.sh` rc=0; `census_surface_judgement.py --check` rc=0; `make book` → `book exit=0`; `bash scripts/check_doctrines.sh` → *"all doctrines green"*.
+- [x] **LOCKSTEP** — `docs/book/src/qualification-review.md`, `docs/book/src/annex-review.md`, `docs/book/src/SUMMARY.md`, the derived `book-index.md` and `contents.md`, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
 #### BOOK.6.4 — `node-channel.md`
 
@@ -156,7 +161,8 @@ too technical for a chapter has an annex that the chapter points to.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK.6.3` | `pending` | ⭐ NEXT: `qualification-review.md` (17,636 words, 20 references per thousand), with `scripts/move_book_sections.py`. Then `.6.4` `node-channel.md`, `.6.5` every other chapter's *In short*; `BOOK.7`, `BOOK.8` and `BOOK.2.1` beside them. |
+| 1 | `BOOK.6.4` | `pending` | ⭐ NEXT: `node-channel.md` (13,214 words): the channel a reader needs, its repair histories and internals to an annex, an *In short*. Then `.6.5` every other chapter's *In short*; `BOOK.7`, `BOOK.8` and `BOOK.2.1` beside them. |
+| 1a | `BOOK.6.3` | `done` | ✅ DOC-0239 — the review's records to Annex D; its limits stay, three of them newly in the *Deferred* table. A first attempt that took the limits too was refused by `QUALIFICATION-CURRENCY` and reverted. |
 | 1a | `BOOK.8` | `pending` | the inline task references: keep, gather per section, or move to the annexes, measured first. |
 | 1a | `BOOK.6.2` | `done` | ✅ DOC-0238 — `authority.md`'s enforcement internals to Annex C by a tracked, self-checking mover; the opening target corrected to `short`. |
 | 1a | `BOOK.6.1` | `done` | ✅ DOC-0237 — `deployment.md` separated into the operator chapter, an evidence-rules chapter and two annexes, 2,463 lines conserved; a false *four binaries* corrected. |

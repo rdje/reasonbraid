@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — The qualification page keeps what a reader must know; its records move to an annex (`BOOK.6.3`)
+
+`REASONBRAID-DOC-0239`.
+
+- 📖 **Reorganised:** the qualification page now opens with a plain summary: what has been checked, what is still not true, and that the project claims a development or trusted-network deployment, not the Internet. The detailed records behind it (clause-by-clause reconciliation, census detail and a proposal) moved to a new Annex D. Each area's limits stay on the page. A first attempt moved those limits too; the book's own check refused it, and it was undone. Three limits that were only stated inside the moved records now appear in the page's list of deferred limits.
+
 ## 2026-10-02 — The authority chapter keeps its rules, and how they are enforced moves to an annex (`BOOK.6.2`)
 
 `REASONBRAID-DOC-0238`.

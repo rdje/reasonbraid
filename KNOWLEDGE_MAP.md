@@ -301,6 +301,7 @@
 - [`2026-09-30_phase3-subtraction-record.md`](docs/decisions/2026-09-30_phase3-subtraction-record.md)
 - [`2026-09-30_the-roadmap-promise-census.md`](docs/decisions/2026-09-30_the-roadmap-promise-census.md)
 - [`2026-10-01_the-g8-census.md`](docs/decisions/2026-10-01_the-g8-census.md)
+- [`2026-10-01_the-protocol-grows-through-a-strict-core-and-an-extension-slot.md`](docs/decisions/2026-10-01_the-protocol-grows-through-a-strict-core-and-an-extension-slot.md)
 
 ## Promoted lessons
 

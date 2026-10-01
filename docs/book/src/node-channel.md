@@ -33,8 +33,12 @@ key-proof handshake, fencing-token leases and heartbeats (`PHASE-1.2.2`); versio
 
 ⚠️ The handshake's `nonce` ([below](#a-captured-proof-cannot-be-replayed))
 became a required field without a version bump, so a node written before it is
-refused for the missing field rather than as `protocol_incompatible`. When a
-change needs a new version is the policy `PHASE-8.6.2` decides.
+refused for the missing field rather than as `protocol_incompatible`. The rule
+since 2026-10-01 (ADR-036, `docs/adr/036-protocol-compatibility-and-extension.md`):
+any change to a message's core fields is a new version, so the `nonce` would
+have been version 6. The same ADR adds an `extensions` slot for optional data and
+a window of one version back; both arrive with channel version 6
+(`PHASE-8.6.4`), and until then the exact match above is what the server does.
 
 ⚠️ Corrected 2026-10-01 (`SIGNOFF-REPAIR.11.78`): the handshake example below said
 `"channel_version": 4` and had no `nonce`, and the result receipt said

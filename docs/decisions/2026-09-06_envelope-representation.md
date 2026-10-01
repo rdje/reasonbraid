@@ -4,6 +4,7 @@
 - **Date:** `2026-09-06`
 - **Status:** `active`
 - **Owner / source:** engineering decision during leaf `PHASE-0.1.2` (WP1 envelopes)
+- **Extended 2026-10-01** by ADR-036 (`docs/adr/036-protocol-compatibility-and-extension.md`, the director's choice `REASONBRAID-DOC-0225`): the strict stance below stands for every message's core, and each message gains an `extensions` slot whose namespaced keys a reader may ignore and that carry no authority.
 answers: how do commands and events cross the wire so a client can only express intent and every authoritative event field is server-assigned and client-forgery-rejected?
 
 ## The fact / decision

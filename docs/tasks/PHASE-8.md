@@ -2837,7 +2837,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       leaves.
 
   - ID: `PHASE-8.6.2`
-    Status: `proposed`
+    Status: `done` — `REASONBRAID-DOC-0225`; taken and closed 2026-10-01.
     Goal: the compatibility and extension policy, decided in an ADR: what a
       version number promises; additive versus breaking; the wire's stance on
       unknown fields, settling the conflict with ROADMAP §9.5 openly; the
@@ -2849,6 +2849,25 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       so a node written before it is refused for a missing field rather than as
       `protocol_incompatible`: a breaking change shipped under one version
       number, the case the policy must rule on.
+    Decided: the director chose, 2026-10-01, between three rules and three
+      windows put to them in plain terms (`REASONBRAID-DOC-0225`,
+      `docs/decisions/2026-10-01_the-protocol-grows-through-a-strict-core-and-an-extension-slot.md`):
+      a strict core with an `extensions` slot, and one version back. ADR-036
+      (`docs/adr/036-protocol-compatibility-and-extension.md`) holds the rules:
+      what a version promises (any core change is a new one; the `nonce`
+      ruled on, not rewritten), the strict core, the slot (namespaced keys,
+      ignorable, no authority, preservation declared, bounded, registered),
+      the N−1 window answering in the request's version with the range stated,
+      the five-step extension process, and what is out of scope (crate APIs,
+      the adapter SDK, the export bundle, cards, MCP/A2A, ADR 028's release
+      window). The first versions under it: channel 6, `reasonbraid/0.5`.
+    - [x] **LOCKSTEP** — ADR-036 and its index row, the decision record and
+      its index row, a pointer on `docs/decisions/2026-09-06_envelope-representation.md`
+      (its text kept), `docs/book/src/node-channel.md` (the rule stated, the
+      exact match still what the server does), `.6.3`'s and `.6.4`'s goals
+      aligned to what the ADR assigns them, `docs/TASK_TREE.md`, `MEMORY.md`,
+      `CHANGELOG.md`, `LIVE_STATUS.md`.
+    - promotion: the ADR is the promotion.
 
   - ID: `PHASE-8.6.3`
     Status: `proposed`
@@ -2856,7 +2875,9 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       independent node and client must speak (the node channel's messages,
       the command bodies they need), generated from the types and
       golden-checked; the committed-event schema made to describe what is
-      served, or withdrawn; the book's examples validated against them.
+      served, or withdrawn; the book's examples validated against them; and
+      ADR-036's extension registry, published in the book, with a check that
+      refuses an `rb` key used in code and missing from it.
     Input (found by `SIGNOFF-REPAIR.11.78`): enrolment still takes and stores a
       node secret (`key_secret`, its fingerprint in `node_keys`), and since
       channel version 3 nothing reads either: the handshake is proven with the
@@ -2866,9 +2887,12 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
   - ID: `PHASE-8.6.4`
     Status: `proposed`
-    Goal: the old-node window built as `.6.2` decides, with a test that a
-      node speaking the previous channel version is served or refused by a
-      name the window states.
+    Goal: the old-node window built as ADR-036 decides: channel version 6
+      and `reasonbraid/0.5` introduce the `extensions` slot (bounded, its
+      bounds measured and refused by name) and the stated supported range; a
+      server at those versions serves version 5 nodes and `reasonbraid/0.4`
+      clients unchanged, answering each request in its own version, and
+      refuses anything outside N−1..N naming the range; tests prove each.
 
   - ID: `PHASE-8.6.5`
     Status: `proposed`
@@ -2900,7 +2924,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.2` | `proposed` | ⭐ CURRENT WORK (`SIGNOFF-REPAIR.11.78` and `.11.79`, the census's two blocking findings, are done): the compatibility and extension policy ADR, which every later child of `.6` depends on. Order: `.6.2` → `.6.3` → `.6.4` → `.6.5` → `.6.6` → `.6.7` → `.6.8` (DOC-0224). |
+| 1 | `PHASE-8.6.3` | `proposed` | ⭐ CURRENT WORK: the published contract under ADR-036 — schemas generated from the node channel's and the command protocol's types and golden-checked, the committed-event schema made true or withdrawn, the book's examples validated against them, and the extension registry with its check. Then `.6.4` (channel 6, `reasonbraid/0.5`, the N−1 window). |
+| 1a | `PHASE-8.6.2` | `done` | ✅ DOC-0225 — the director chose a strict core with an `extensions` slot and one version back; ADR-036 holds the rules and names channel 6 and `reasonbraid/0.5` as the first versions under them. |
 | 1a | `PHASE-8.6.1` | `done` | ✅ DOC-0224 — G8 counted against what exists: upgrade built; rollback never run; no old-node window; conformance in-process only; no extension process; no independent implementation. Seven children, in order. |
 
 ## Changelog

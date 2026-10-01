@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-01 — The rule for how the protocol may grow, decided (`PHASE-8.6.2`)
+
+`REASONBRAID-DOC-0225`.
+
+- 🧭 **Decided (the director's choice):** messages keep rejecting fields they don't know, so forged or misspelled fields still fail loudly. Each message also gets an "extensions" area for optional extras that readers may ignore and that can never grant anything. Any other change to a message means a new protocol version, and a server will keep serving nodes one version behind, so servers can be upgraded before their nodes. The full rules are in ADR-036; building them is the next steps of the compatibility gate.
+
 ## 2026-10-01 — Three records now name the MCP version the server actually speaks (`SIGNOFF-REPAIR.11.79`)
 
 `REASONBRAID-REPAIR-0635`.

@@ -2870,7 +2870,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: the ADR is the promotion.
 
   - ID: `PHASE-8.6.3`
-    Status: `proposed`
+    Status: `active` — taken 2026-10-01 and decomposed into `.6.3.1`–`.6.3.5` (`REASONBRAID-DOC-0226`).
     Goal: the published contract: machine-readable schemas for what an
       independent node and client must speak (the node channel's messages,
       the command bodies they need), generated from the types and
@@ -2884,6 +2884,52 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       workload certificate. The contract says what the field is for, or it
       goes.
       (census: `git grep -n -E "key_fingerprint|key_secret" -- 'crates/*/src/*'` → the node sends it (`crates/reasonbraid-node/src/channel.rs:908`–`:938`), the server hashes it (`crates/reasonbraid-server/src/node_channel.rs:2712`) and writes both (`:2939`, `:2948`); `git grep -n -E "FROM node_keys|JOIN node_keys|node_keys WHERE" -- 'crates/*/src/*'` → 0 lines.)
+
+    - ID: `PHASE-8.6.3.1`
+      Status: `proposed`
+      Goal: the node channel's published schemas: `JsonSchema` derived on
+        every versioned channel message and on enrolment's request and
+        response, golden files beside the crate checked against the types
+        like `crates/reasonbraid-core/schema/`, an ignored regenerator, and
+        each schema's description saying what its fields are for — the
+        enrolment `key_secret` named as unread since version 3, its removal a
+        core change for channel 6 (`.6.4`). `schemars` comes from the
+        lockfile's existing version; no new package.
+
+    - ID: `PHASE-8.6.3.2`
+      Status: `proposed`
+      Goal: the command protocol's published schemas: the operation
+        catalogue (each operation's name and its body schema) for the
+        operations a client sends, generated from the body types and
+        golden-checked; the envelope schema's `protocol_version` pinned to the
+        version it describes.
+
+    - ID: `PHASE-8.6.3.3`
+      Status: `proposed`
+      Goal: the events read and the committed-event schema made to agree:
+        nothing emits `CommittedEvent` and `GET /v1/threads/{id}/events`
+        returns its own shape (`crates/reasonbraid-server/src/api.rs:10579`).
+        Decide which is the contract; under ADR-036 changing what is served
+        is a new command-protocol version, so a change rides `.6.4`'s
+        `reasonbraid/0.5` and this leaf publishes what is true meanwhile.
+
+    - ID: `PHASE-8.6.3.4`
+      Status: `proposed`
+      Goal: the book's *published protocol* page: the two protocols and
+        their versions, where each schema lives, the strict core and the
+        extension slot (ADR-036), the error contract, and the certificate
+        proof specified to the byte (which fields, in what order, how they
+        are serialized, the curve and the hash), with a test that recomputes
+        a proof's canonical bytes from a fixture so the page and the code
+        cannot disagree. This is the page `.6.5`'s independent node is
+        written from.
+
+    - ID: `PHASE-8.6.3.5`
+      Status: `proposed`
+      Goal: ADR-036's extension registry, published in the book (empty
+        until `.6.4` registers the first `rb` key), and a check that refuses
+        an `rb.` extension key used in code and missing from it, with a
+        two-sided self-test.
 
   - ID: `PHASE-8.6.4`
     Status: `proposed`
@@ -2924,7 +2970,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.3` | `proposed` | ⭐ CURRENT WORK: the published contract under ADR-036 — schemas generated from the node channel's and the command protocol's types and golden-checked, the committed-event schema made true or withdrawn, the book's examples validated against them, and the extension registry with its check. Then `.6.4` (channel 6, `reasonbraid/0.5`, the N−1 window). |
+| 1 | `PHASE-8.6.3.1` | `proposed` | ⭐ CURRENT WORK (`.6.3` decomposed, DOC-0226): the node channel's published schemas, enrolment included, golden-checked against the types. Then `.6.3.2` (command schemas and the operation catalogue) → `.6.3.3` (the events read vs the committed-event schema) → `.6.3.4` (the published protocol page, the proof to the byte) → `.6.3.5` (the extension registry and its check); then `.6.4`. |
 | 1a | `PHASE-8.6.2` | `done` | ✅ DOC-0225 — the director chose a strict core with an `extensions` slot and one version back; ADR-036 holds the rules and names channel 6 and `reasonbraid/0.5` as the first versions under them. |
 | 1a | `PHASE-8.6.1` | `done` | ✅ DOC-0224 — G8 counted against what exists: upgrade built; rollback never run; no old-node window; conformance in-process only; no extension process; no independent implementation. Seven children, in order. |
 

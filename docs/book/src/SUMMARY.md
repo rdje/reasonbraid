@@ -58,6 +58,7 @@
 
 - [Annex A — Building and verifying ReasonBraid](annex-building.md)
 - [Annex B — How evidence is acquired](annex-acquisition.md)
+- [Annex C — How authority is enforced](annex-authority.md)
 
 [Glossary](glossary.md)
 [Index](book-index.md)

@@ -105,7 +105,7 @@ too technical for a chapter has an annex that the chapter points to.
 ### BOOK.6 — The annexes, and each chapter's *In short*
 
 - Status: `active` — taken 2026-10-02, one page per child, largest first.
-- Owns: material too technical for a chapter moved to annexes the chapter links to, page by page, largest first, each move keeping its claims and the tests that hold them; and each chapter opening with an *In short* a newcomer can read (no task reference, no roadmap section number, `census_book_shape.py`'s `first` column at 0). The introduction's working-name, dev-loop and changelog-history sections go to *The project* or an annex in its turn.
+- Owns: material too technical for a chapter moved to annexes the chapter links to, page by page, largest first, each move keeping its claims and the tests that hold them; and each chapter opening with an *In short* a newcomer can read (no task reference, no roadmap section number: `census_book_shape.py`'s `short` column at 0; the `first` column was the first target and was a proxy, corrected by `BOOK.6.2`). The introduction's working-name, dev-loop and changelog-history sections go to *The project* or an annex in its turn.
 
 #### BOOK.6.1 — `deployment.md`: four documents in one, separated
 
@@ -117,9 +117,16 @@ too technical for a chapter has an annex that the chapter points to.
 - [x] **NO REGRESSION** — `check_glossary.py` OK; `build_book_pages.py --check` OK (every anchored link names a heading); `--renderer` → *"559 headings, 0"*; `check_book_links.sh`, `census_surface_judgement.py --check` and `check_visibility_policy.sh` rc=0 (the latter two refused until the new pages were tracked, since both read tracked files); `make book` → `book exit=0`; `bash scripts/check_doctrines.sh` → *"all doctrines green"*.
 - [x] **LOCKSTEP** — the four pages, `SUMMARY.md`, the seven pages whose links moved (`authority.md`, `cli.md`, `errors.md`, `evidence.md`, `glossary.md`, `qualification-review.md`, and the derived `book-index.md` with `contents.md`), `.doctrine/visibility_exceptions.txt`, `.doctrine/book_surface_verdicts.tsv`, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
-#### BOOK.6.2 — `authority.md`
+#### BOOK.6.2 — `authority.md`: the rules stay, their enforcement goes to Annex C
 
-- Status: `pending`.
+- Status: `done` — `REASONBRAID-DOC-0238`; taken and closed 2026-10-02.
+- [x] **REPRODUCE / ISSUE** — `authority.md`, 19,542 words, mapped heading by heading (`target/book6/authority_map.txt`): the rules a reader needs (boundaries and grants, the administrative verbs, revocation, spend breakers, node tokens and certificates, inbox administration, delegation, federation and card import) beside eight sections on how the server enforces them inside its transactions (the effect record, command ordering, the transaction foundation, issuance services, guard lifetime, the enrollment transactions, profile-write serialisation, evaluation provenance).
+- [x] **ROOT CAUSE (WHY + WHERE)** — as `deployment.md`'s: each repair appended its section where it closed. And a second, in this tree's own target: `BOOK.1` measured *no reference in the first 300 words* (`first`), and `authority.md`'s first rule section carries two provenance tags inside its sentences, which only stripping provenance or padding the opening could hide. The director asked for a plain opening; `short`, references inside the *In short* itself, measures exactly that.
+- [x] **FIX** — `scripts/move_book_sections.py`, new and tracked, since three pages remain: a JSON plan names each section by its anchor, a section moves with its subtree, headings re-level outside code only, every link that crossed a page is rewritten, and the conservation check runs before any write and refuses on a lost or doubled line. The plan (`target/book6/authority_plan.json`) moved the eight sections to `docs/book/src/annex-authority.md`, *Annex C — How authority is enforced*, with an *In short*, and gave `authority.md` its own; `SUMMARY.md` lists Annex C. The glossary's *Tenant* entry, which the move would have pointed at the enrollment transactions in the annex, now points to *Core ideas*. `scripts/census_book_shape.py` gains the `short` column; the decision record's target is corrected to it, the correction stated in place; `BOOK.8` owns the inline references.
+- [x] **ADDRESSED (verified)** — the move passed its own conservation check (it writes nothing otherwise); `authority.md` 19,542 → 13,758 words, its `short` 0, as for every rewritten opening (`core-ideas`, `deployment`, `evidence-rules`, Annexes A, B, C).
+- [x] **FALSIFIED** — `move_book_sections.py --self-test` → *"8 cases pass"*: a subtree moves with fenced `#` lines untouched, a local link that crossed a page is rewritten while another page's own anchors are not, a shift re-levels headings only, and the three refusals (an unknown anchor, a line claimed twice, a heading rising to a page title). `census_book_shape.py --self-test` → *"12 cases pass"*, the `short` column's three (plain, absent, carrying a reference) among them.
+- [x] **NO REGRESSION** — `check_glossary.py` OK; `build_book_pages.py --check` OK; `--renderer` → *"562 headings, 0"*; `check_book_links.sh` rc=0; `census_surface_judgement.py --check` rc=0; `make book` → `book exit=0`; `bash scripts/check_doctrines.sh` → *"all doctrines green"*.
+- [x] **LOCKSTEP** — `docs/book/src/authority.md`, `docs/book/src/annex-authority.md`, `docs/book/src/SUMMARY.md`, the pages whose links moved (`cli.md`, `glossary.md`, `node-channel.md`, `profiles.md`, and the derived `book-index.md` and `contents.md`), `docs/decisions/2026-10-02_the-book-builds-up.md`, `TOOLBOX.md`, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md` (rotated in this commit by `python3 -B scripts/rotate_changelog.py --ledger live-status --apply`, which `LEDGER-RUNWAY` asked for: 313 bytes of headroom against an 870-byte p90 entry).
 
 #### BOOK.6.3 — `qualification-review.md`
 
@@ -139,11 +146,19 @@ too technical for a chapter has an annex that the chapter points to.
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): not blocking; a reader-facing inconsistency, owned and scheduled after `BOOK.6`, when the chapters are being rewritten anyway.
 - Owns: the book spells *enrollment* 117 times and *enrolment* 50 (the code and its routes say `enroll`), and *journaled* 14 times and *journalled* 3; one spelling each, US English as the code is, quoted text and wire names left as they are, and a check that refuses the other spelling in new text.
 
+### BOOK.8 — The task references inside chapter bodies
+
+- Status: `pending` — opened 2026-10-02 by `BOOK.6.2`.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): not blocking; a reading question with a traceability cost either way, decided after `BOOK.6`.
+- Owns: 845 work-tracking references sit inside chapter sentences (`census_book_shape.py`), mostly provenance tags such as *"the tenant's charter (`SIGNOFF-REPAIR.11.4.7.2.1.5.4.1`)"*. They are how the director and an auditor trace a rule to its evidence, and they are noise to a newcomer. The options: keep them inline; gather each section's into a closing *Where this comes from* line; or move the trail to the annexes with a link. Measure what each would cost and what it would lose, then decide, and if the choice is the director's, ask with the measurements.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK.6.2` | `pending` | ⭐ NEXT: `authority.md` (19,542 words), the same separation: rules a reader needs stay, histories and internals to an annex, an *In short* first. Then `.6.3` `qualification-review.md`, `.6.4` `node-channel.md`, `.6.5` every other chapter's *In short*; `BOOK.7` and `BOOK.2.1` beside them. |
+| 1 | `BOOK.6.3` | `pending` | ⭐ NEXT: `qualification-review.md` (17,636 words, 20 references per thousand), with `scripts/move_book_sections.py`. Then `.6.4` `node-channel.md`, `.6.5` every other chapter's *In short*; `BOOK.7`, `BOOK.8` and `BOOK.2.1` beside them. |
+| 1a | `BOOK.8` | `pending` | the inline task references: keep, gather per section, or move to the annexes, measured first. |
+| 1a | `BOOK.6.2` | `done` | ✅ DOC-0238 — `authority.md`'s enforcement internals to Annex C by a tracked, self-checking mover; the opening target corrected to `short`. |
 | 1a | `BOOK.6.1` | `done` | ✅ DOC-0237 — `deployment.md` separated into the operator chapter, an evidence-rules chapter and two annexes, 2,463 lines conserved; a false *four binaries* corrected. |
 | 1a | `BOOK.5` | `done` | ✅ DOC-0236 — six parts in reading order, a *Core ideas* chapter, a reading guide in the introduction. |
 | 1a | `BOOK.4` | `done` | ✅ DOC-0235 — a derived *Contents* page and *Index*, the `BOOK-PAGES` gate, every anchored link checked. |

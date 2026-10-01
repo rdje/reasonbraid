@@ -69,8 +69,13 @@ Measured on 2026-10-02 at `0846bc79` by `python3 -B scripts/census_book_shape.py
 2. **Every chapter opens with *In short***: a plain-language paragraph a
    newcomer can read with no term the book has not introduced, no task-leaf id
    and no roadmap section number; then how it works; then the detail. The
-   measurable target is `census_book_shape.py`'s `first` column at 0 for every
-   chapter, so the opening screen carries no work-tracking reference.
+   measurable target is `census_book_shape.py`'s `short` column at 0 for every
+   chapter: the *In short* itself carries no work-tracking reference. ⚠️ Corrected
+   2026-10-02 by `BOOK.6.2`: the first target was the `first` column (no reference
+   in the first 300 words), a proxy that can only be met by stripping provenance
+   tags out of rule sentences or by padding the opening; what the director asked
+   for is a plain opening, which `short` measures exactly. Whether the inline
+   task references in chapter bodies stay, is `BOOK.8`'s question.
 3. **An annex takes what is too technical for a chapter**: repair histories (the
    *Corrected* and *it used to* narratives), measurements and calibrations,
    byte-level and SQL internals, and the trail of task references. The chapter

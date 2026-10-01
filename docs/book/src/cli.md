@@ -762,7 +762,7 @@ concurrent revocation ordering remain open under `.3.4`/`.3.3.4.4`. Evidence:
   Human action input is ignored in favor of the explicit development admin set;
   a role grant records a fresh human issuer handle, without authenticated issuer
   provenance. The complete server transaction and its limits are described in
-  [Authority](authority.md#development-enrollment-transactions).
+  [Authority](annex-authority.md#development-enrollment-transactions).
 - Agent-side execution (a node receiving an invitation and contributing through
   the authenticated channel) is the `.6.2`/`.1.2.2` two-host demonstration;
   this chapter covers the control-plane command surface both halves share.

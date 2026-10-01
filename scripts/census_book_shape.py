@@ -16,6 +16,8 @@ Per page, in `SUMMARY.md` order:
 - `refs/kw` — those per thousand words, the page's density of project jargon;
 - `first` — those within the page's first 300 words, the screen a newcomer
   reads before deciding whether to go on;
+- `short` — those inside the page's *In short* section, the plain opening each
+  chapter gains (`BOOK.6`), or `-` where the page has none yet: the target is 0;
 - `marks` — warning and emphasis marks (⚠️ ⛔ 🔴 ⭐ 🔎), which in this book
   usually open a repair history;
 - `code%` — the share of lines inside fenced blocks;
@@ -58,8 +60,15 @@ def summary_pages(summary: str) -> list[str]:
     return re.findall(r"\]\(([^)#]+\.md)(?:#[^)]*)?\)", summary)
 
 
+def in_short(text: str) -> str | None:
+    """The body of the page's `## In short` section, or None."""
+    m = re.search(r"^## In short\s*$(.*?)(?=^#{1,2} |\Z)", text, re.MULTILINE | re.DOTALL)
+    return m.group(1) if m else None
+
+
 def measure(text: str) -> dict[str, float]:
     words = text.split()
+    short = in_short(text)
     refs = REF.findall(text)
     first = REF.findall(" ".join(words[:FIRST_SCREEN_WORDS]))
     lines = text.splitlines()
@@ -75,6 +84,7 @@ def measure(text: str) -> dict[str, float]:
         "refs": len(refs),
         "refs_per_kw": round(1000 * len(refs) / len(words), 1) if words else 0.0,
         "first": len(first),
+        "short": None if short is None else len(REF.findall(short)),
         "marks": sum(text.count(mark) for mark in MARKS),
         "code_pct": round(100 * fenced / len(lines)) if lines else 0,
     }
@@ -100,11 +110,12 @@ def census() -> list[dict[str, object]]:
 
 
 def report(rows: list[dict[str, object]]) -> None:
-    print(f"{'page':30} {'words':>6} {'refs':>5} {'refs/kw':>8} {'first':>5} "
+    print(f"{'page':30} {'words':>6} {'refs':>5} {'refs/kw':>8} {'first':>5} {'short':>5} "
           f"{'marks':>5} {'code%':>5} {'paths':>5}")
     for row in rows:
+        short = "-" if row["short"] is None else row["short"]
         print(f"{row['page']:30} {row['words']:>6} {row['refs']:>5} {row['refs_per_kw']:>8} "
-              f"{row['first']:>5} {row['marks']:>5} {row['code_pct']:>5} {row['paths']:>5}")
+              f"{row['first']:>5} {short:>5} {row['marks']:>5} {row['code_pct']:>5} {row['paths']:>5}")
     total = sum(int(row["words"]) for row in rows)
     refs = sum(int(row["refs"]) for row in rows)
     print(f"\n{len(rows)} pages, {total} words, {refs} work-tracking references "
@@ -136,13 +147,19 @@ def self_test() -> int:
     if (first["refs"], first["first"]) != (1, 0):
         failed += 1
         print(f"self-test FAILED: a ref after the first screen: {first}", file=sys.stderr)
+    shorts = (measure("# T\n\n## In short\n\nPlain words.\n\n## Detail\n\nPHASE-1.2 here.\n")["short"],
+              measure("# T\n\nNo opening yet.\n")["short"],
+              measure("# T\n\n## In short\n\nSee PHASE-1.2.\n")["short"])
+    if shorts != (0, None, 1):
+        failed += 1
+        print(f"self-test FAILED: the In short column: {shorts}", file=sys.stderr)
     order = summary_pages("- [A](a.md)\n  - [B](sub/b.md#x)\n- [C](c.md)")
     if order != ["a.md", "sub/b.md", "c.md"]:
         failed += 1
         print(f"self-test FAILED: summary order: {order}", file=sys.stderr)
     if failed:
         return 1
-    print(f"self-test: {len(cases) + 3} cases pass")
+    print(f"self-test: {len(cases) + 4} cases pass")
     return 0
 
 

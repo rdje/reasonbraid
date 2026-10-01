@@ -1192,7 +1192,7 @@ Filtered delivery by eligibility stays with Phase 3's directory.
 A node-emitted `work_result` folds into its thread through the same
 claim → authorize → validate → apply flow a CLI command rides, so it needs the
 same ordering against a tenant authority change that
-[a thread command has](authority.md#ordering-a-thread-command-against-an-authority-change).
+[a thread command has](annex-authority.md#ordering-a-thread-command-against-an-authority-change).
 
 The fold's idempotency key is the **work item's identity: the node and its
 inbox command id**, never the command id alone (`SIGNOFF-REPAIR.4.3.3`).

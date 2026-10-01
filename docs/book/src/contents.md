@@ -28,7 +28,7 @@ Every chapter of this book, in reading order, in parts arranged so that each bui
 
 ## Governing a site
 
-- [Authority](authority.md) — ReasonBraid's required model separates identity, enrollment boundaries and grants.
+- [Authority](authority.md) — Nothing happens in ReasonBraid just because someone asked.
 - [Site authority](site-authority.md) — The shared adapter and region HTTP registries now use explicit site authority.
 - [The governance charter](governance-charter.md) — Every tenant is governed by a charter: the versioned document that says which decision rules that tenant may take a decision under, and what bar each one carries.
 - [The policy lifecycle](policy-lifecycle.md) — A policy does not go from written to enforced in one step.
@@ -61,5 +61,6 @@ Every chapter of this book, in reading order, in parts arranged so that each bui
 
 - [Annex A — Building and verifying ReasonBraid](annex-building.md) — How this repository builds, tests and checks itself: the commands a contributor runs, the database and browser test runtimes, the checks before a push, and how test artifacts are kept and cleaned.
 - [Annex B — How evidence is acquired](annex-acquisition.md) — What happens when ReasonBraid fetches evidence: where each kind of acquisition works and when its files are removed, what bounds it, what a rendered page may fetch, what each acquisition pack advertises and enforces, where credentials go …
+- [Annex C — How authority is enforced](annex-authority.md) — How the server makes authority hold under concurrency and failure: the guard each tenant's transactions take and how long it is held, the order in which a command checks authority, what the record of an administrative effect adds to the …
 - [Glossary](glossary.md) — Every word this book uses in a sense of its own, defined once in plain words, with a link to where the book explains it.
 - [Index](book-index.md) — Every term the glossary defines, with its definition first and then each chapter that uses it, linked to the first section it appears in.

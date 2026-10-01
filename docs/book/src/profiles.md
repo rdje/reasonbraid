@@ -156,7 +156,7 @@ with its expiry, like every other declaration (`SIGNOFF-REPAIR.5.1.2`).
 Two writers for the same role take consecutive versions and both payloads
 survive. The write holds the role's own version anchor for the whole
 transaction, so the version number and the content are chosen together. See
-[Serializing a profile write](authority.md#serializing-a-profile-write-where-no-authority-is-being-decided)
+[Serializing a profile write](annex-authority.md#serializing-a-profile-write-where-no-authority-is-being-decided)
 for why the anchor is created inside its own acquisition, and why this route
 takes no tenant authority guard.
 

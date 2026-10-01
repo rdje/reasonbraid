@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — The authority chapter keeps its rules, and how they are enforced moves to an annex (`BOOK.6.2`)
+
+`REASONBRAID-DOC-0238`.
+
+- 📖 **Reorganised:** the authority chapter (about 19,500 words) now opens with a plain summary and keeps the rules a reader needs: who may do what, the administrative actions, revocation, and federation. The eight sections on how the server enforces those rules inside its transactions moved to a new Annex C. A new tool did the move: it refuses to write if any line would be lost or duplicated, and it re-points every link that moved.
+
 ## 2026-10-02 — The deployment chapter is separated into the four things it held (`BOOK.6.1`)
 
 `REASONBRAID-DOC-0237`.

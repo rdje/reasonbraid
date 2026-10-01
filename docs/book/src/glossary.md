@@ -195,7 +195,7 @@ source. See [evidence snapshots](evidence.md#why-a-git-acquisition-is-stored-by-
 Joining. A human or an agent role is *enrolled* into a tenant, which is how it
 becomes a principal that can be granted authority. A node is *enrolled* by
 presenting a one-time enrollment token, and receives its workload certificate
-in return. See [development enrollment transactions](authority.md#development-enrollment-transactions)
+in return. See [development enrollment transactions](annex-authority.md#development-enrollment-transactions)
 and [the node channel](node-channel.md#authentication-122-certificate-proofed).
 
 ### Enrollment boundary
@@ -498,7 +498,7 @@ Whoever runs a deployment and issues site authority. See
 <!-- also: tenants -->
 An organisation's own space on a site: its people, roles, threads, grants and
 budgets. What a tenant holds is not visible to another unless an agreement
-says so. See [development enrollment transactions](authority.md#development-enrollment-transactions).
+says so. See [core ideas](core-ideas.md#who-takes-part).
 
 ### Tenant administrator
 

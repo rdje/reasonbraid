@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — The authority chapter keeps its rules, and how they are enforced moves to an annex (`BOOK.6.2`)
+
+`REASONBRAID-DOC-0238`.
+
+- 📖 **Reorganised:** the authority chapter (about 19,500 words) now opens with a plain summary and keeps the rules a reader needs: who may do what, the administrative actions, revocation, and federation. The eight sections on how the server enforces those rules inside its transactions moved to a new Annex C. A new tool did the move: it refuses to write if any line would be lost or duplicated, and it re-points every link that moved.
+
 ## 2026-10-02 — The deployment chapter is separated into the four things it held (`BOOK.6.1`)
 
 `REASONBRAID-DOC-0237`.
@@ -425,124 +431,23 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 
 - ✅ **Now:** the first part of bringing an organisation into a site checks that its exported file has exactly this site's shape: the same file format, the same database version, the same set of tables, and the same columns in every row. A file from a site at another version is refused rather than brought in half-fitting. Checking what the organisation depends on, and writing it, come next.
 
-## 2026-09-29 — An exported file now lists the other organisations it points at (`PHASE-8.5.4.4.3`)
-
-`REASONBRAID-REPAIR-0597`.
-
-- ✅ **Now:** when an organisation has agreements, receipts or imported agent cards involving other organisations, its exported file names those organisations, and `rb-site tenant verify` shows them. Those records can only arrive at a site where the other organisation already exists, so the departing organisation can see this before it moves. An agreement also only takes effect once both sides have accepted it at the new site.
-
-## 2026-09-29 — An exported organisation no longer carries the old site's internal numbering (`PHASE-8.5.4.4.2`)
-
-`REASONBRAID-REPAIR-0596`.
-
-- ✅ **Now:** numbers a site hands out for its own bookkeeping, such as the running number on each use of a quota, stay with that site when an organisation is exported, and the site it moves to will number its own. Carried across, those numbers would have clashed with the receiving site's. A check now refuses any future table where another record points at such a number, since that link could not survive the move.
-
-## 2026-09-29 — A site can now say which other sites it accepts organisations from (`PHASE-8.5.4.4.1`)
-
-`REASONBRAID-REPAIR-0595`.
-
-- ✅ **Now:** before an organisation's exported file can be brought into a site, that site's operator must first trust the key of the site that produced it, with `rb-site exporter trust`. Trust can be withdrawn with `rb-site exporter revoke` and reviewed with `rb-site exporter list`, and every change is recorded in the site's audit. Bringing the organisation in comes next.
-
-## 2026-09-29 — An exported organisation now keeps its conversations when the operator is not a database superuser (`PHASE-8.5.4.3.3`)
-
-`REASONBRAID-REPAIR-0594`.
-
-- ⚠️ **Was:** a site operator set up exactly as the book described could not export an organisation at all. Given read access, the export then left out every conversation and its history, yet still produced a sealed file that passed verification. Every earlier test ran with database superuser rights, which hid both problems.
-- ✅ **Now:** the book gives the operator the read access the export needs, and the export reads an organisation's conversations the way the rest of the product does. A test sets up the operator from the book's own instructions and checks the conversation arrives in the file.
-
-## 2026-09-29 — An organisation's data can be exported as a signed bundle and checked offline (`PHASE-8.5.4.3.2`)
-
-`REASONBRAID-REPAIR-0593`.
-
-- ✅ **Now:** the site operator can export one organisation with `rb-site tenant export`, which records the export in the site's audit before writing the file. Anyone holding the file can run `rb-site tenant verify` without a database to confirm it is intact and signed by the site that produced it. Importing it elsewhere comes next.
-
-## 2026-09-29 — The engine can gather one organisation's data for export (`PHASE-8.5.4.3.1`)
-
-`REASONBRAID-REPAIR-0592`.
-
-- ✅ **Now:** the engine can collect exactly one organisation's records, the evidence it cites with the original bytes, and nothing of any other organisation or of the site's own machines, in a fixed order so the same data always exports the same. Packaging, signing and importing come next.
-
-## 2026-09-29 — Delivery to worker machines that come and go is complete within one site (`PHASE-8.5.3`)
-
-`REASONBRAID-DOC-0213`.
-
-- ✅ **Now:** work for a worker machine waits safely while the machine is away and arrives in order when it returns, and it goes only over an approved region route. Delivery between two separate ReasonBraid sites waits for a second site to exist, which needs the Internet track.
-
-## 2026-09-29 — Every table now says whether it leaves with a departing organisation (`PHASE-8.5.4.1`)
-
-`REASONBRAID-REPAIR-0589`, `REASONBRAID-REPAIR-0590`.
-
-- ✅ **Now:** before building the export that lets an organisation leave with its data, each of the 87 tables is marked: carried with the organisation (its conversations, decisions, evidence, rules and history), only named (site settings its data depends on), or left behind (the site's own machines, credentials and plumbing). A new table cannot be added without deciding.
-
-## 2026-09-29 — The operator's node view shows each worker's region and whether work can reach it (`PHASE-8.5.3.2.3`)
-
-`REASONBRAID-REPAIR-0588`.
-
-- ✅ **Now:** the node list an operator already uses shows, for each worker, the region its machine is in and whether the route from the home region is open, with the reason when it is closed. It uses the same check the delivery uses, so the view cannot say "open" for a worker that receives nothing.
-
-## 2026-09-29 — The site operator can place a worker machine in a region (`PHASE-8.5.3.2.2`)
-
-`REASONBRAID-REPAIR-0587`.
-
-- ✅ **Now:** an operator holding the new `host_place` permission can say which region a worker machine is in, and from then on work reaches its workers only over an approved route. Every attempt is recorded, including refused ones; a region nobody declared, or a machine the site does not know, is refused by name.
-
-## 2026-09-29 — Work now goes to a worker machine only over an allowed region route (`PHASE-8.5.3.2.1`)
-
-`REASONBRAID-REPAIR-0586`.
-
-- 🔴 **Before:** regions and the approved pairs between them could be recorded, but work went to any worker machine regardless of where it sat.
-- ✅ **Now:** the site has a home region, and work is handed to a worker only if its machine sits in the home region or in a region approved from home; otherwise the request is refused by name and nothing waits in a queue. Placing a machine in another region is the next step.
-
-## 2026-09-29 — The book no longer says regional routing works (`PHASE-8.5.2.1`)
-
-`REASONBRAID-DOC-0210`.
-
-- 🔴 **Before:** the roadmap page said Phase 8 "has reached regional routing". Regions and the approved pairs between them can be recorded and checked, but nothing actually sends work according to them.
-- ✅ **Now:** the roadmap, the live status and the site-authority page say exactly that, with the old sentence kept for the record. Found by the census that opens the store-and-forward work.
-
-## 2026-09-29 — The engine comes first; clients and chat wait (`REASONBRAID-DOC-0209`)
-
-- ⭐ **The director's decision:** full focus on the engine until its functions are correct; the command-line and web clients and the chat and agent connectors wait until then.
-- ⏭️ **Now:** delivery to a site that is only sometimes connected, then exporting and importing an organisation's data, then the protocol gate. Delivering to an offline agent and telling "away" from "gone" count as engine work and come with them. This replaces the "next" line of the entry below.
-
-## 2026-09-29 — The corrective phase is complete, and planned work resumes (`SIGNOFF-REPAIR.12`)
-
-`REASONBRAID-DOC-0208`.
-
-- ✅ **The bar is met:** no known bug remains in the classes that block (one organisation reaching another's data, lost or corrupted records, a false statement in the book, a check that lies); every smaller problem left for later has an owner, the event that reopens it, and a line in the qualification chapter; GitHub's checks pass on the pushed code.
-- ⏭️ **Next:** measuring the participation requirements (any person or agent taking part, even while offline) against what is built. The Internet track and the next Phase 8 slice resume too.
-
-## 2026-09-29 — The qualification chapter now states every deferred limit (`SIGNOFF-REPAIR.12.3`)
-
-`REASONBRAID-REPAIR-0585`.
-
-- 🔴 **Before:** twenty known limits that were deliberately put off, such as certificates that nothing requires yet, or a browser workspace that is never cleaned up, were missing from the chapter readers use to learn what is not yet true.
-- ✅ **Now:** each one is stated with the event that reopens it, and a check refuses any future deferral that the chapter does not mention.
-
-## 2026-09-29 — A request cut off at the wrong moment can no longer make the server lose a later save (`SIGNOFF-REPAIR.11.2.12`)
-
-`REASONBRAID-REPAIR-0584`.
-
-- 🔴 **Before:** if a request was cancelled (for example, its client disconnected) in the instant its database transaction was starting, the connection went back into use still inside that transaction, and a later request's saved change could be silently undone by an unrelated rollback. Reproduced by pausing the database process at that instant.
-- ✅ **Now:** every transaction starts on its own background task, so a cancel can no longer leave one half-open; a check keeps all 27 places that way. The full regression run is still finishing.
-
 The entries before those above were rotated into reachable Git history at the
-**twenty-fifth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**twenty-sixth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show c19d60df43a484a7d4f728a1345b02ea06f39874:LIVE_STATUS.md
+git show d45ceca8acd946b7631e4630e07f3c206cf2bcc1:LIVE_STATUS.md
 ```
 
-That snapshot is 53564 bytes and 558 lines, and contains 78 dated
-entries; its Git blob is `344e33d2c5904d6e0e52638b200bc8eb34e95d79` and its SHA-256 is
-`0aa9c9b1225fad1998f71b496bb33f0086d6f9ca2e698994b63dcdb248e2c449`. It carries the twenty-fourth rotation's
+That snapshot is 54107 bytes and 550 lines, and contains 78 dated
+entries; its Git blob is `274adb6a838983430ff53e453d8fe87c17187648` and its SHA-256 is
+`9f799c4910acd54cbd61ec52d9f8c59e0ca2eea2c0f70a86c9dd6694327c91b0`. It carries the twenty-fifth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **12 record(s) rotated out, 67 kept, lossless** — every retired heading was retrieved from the
+⛔ **16 record(s) rotated out, 63 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

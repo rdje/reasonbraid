@@ -5,6 +5,10 @@
 - **Leaf:** `PHASE-8.4.1`
 - **Requirements:** `ROADMAP.md` §9.8 (the ecosystem/compatibility lane), ADR-027
 
+> 🔴 **Corrected by `SIGNOFF-REPAIR.11.79` (2026-10-01).** *"The MCP 2026-07-28 baseline"*, named below as a `protocol_profile` value, is not what ReasonBraid serves: `rb-mcp` negotiates MCP **`2025-11-25`** (`docs/book/src/mcp.md`), the `rmcp 3.2.0` SDK's `LATEST`. `2026-07-28` is a version that SDK knows and does not offer, which `SIGNOFF-REPAIR.6.8` measured in the pinned source and corrected in `crates/reasonbraid-mcp/Cargo.toml`'s header, not here. The G8 census found this one (`docs/decisions/2026-10-01_the-g8-census.md`).
+
+> The matrix itself was never wrong on this: its scope excludes the A2A and MCP facades (`docs/compatibility-matrix.md`), so no row carries an MCP version.
+
 ## Context
 
 The `.4` census measured the greenfield: no document maps the adapter/resolver

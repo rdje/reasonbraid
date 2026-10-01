@@ -499,6 +499,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
   ADR: 024
   Roadmap: §9.6
   Baseline: MCP 2026-07-28; `subscriptions/listen` does not auto-resume
+  ⚠️ Corrected by `SIGNOFF-REPAIR.11.79` (2026-10-01): the served MCP version is `2025-11-25`, not the 2026-07-28 *baseline* this leaf and its children `.3.2`/`.3.3` name (`SIGNOFF-REPAIR.6.8` measured it). Where this lane and `docs/book/src/mcp-listen.md` cite the 2026-07-28 specification for how `subscriptions/listen` behaves, they describe that specification, not what is served, and stand.
   Done (`2026-09-08`): the census at the seams —
     decomposed. Measured: NOTHING ships for MCP (the
     §9.6 surface is the greenfield); the contract is
@@ -2899,7 +2900,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.2` | `proposed` | ⭐ NEXT HERE, after `SIGNOFF-REPAIR.11.78` and `.11.79` (blocking, found by this census): the compatibility and extension policy ADR, which every later child of `.6` depends on. Order: `.6.2` → `.6.3` → `.6.4` → `.6.5` → `.6.6` → `.6.7` → `.6.8` (DOC-0224). |
+| 1 | `PHASE-8.6.2` | `proposed` | ⭐ CURRENT WORK (`SIGNOFF-REPAIR.11.78` and `.11.79`, the census's two blocking findings, are done): the compatibility and extension policy ADR, which every later child of `.6` depends on. Order: `.6.2` → `.6.3` → `.6.4` → `.6.5` → `.6.6` → `.6.7` → `.6.8` (DOC-0224). |
 | 1a | `PHASE-8.6.1` | `done` | ✅ DOC-0224 — G8 counted against what exists: upgrade built; rollback never run; no old-node window; conformance in-process only; no extension process; no independent implementation. Seven children, in order. |
 
 ## Changelog

@@ -8,6 +8,8 @@
 - **Leaf:** `PHASE-8.3.1`
 - **Requirements:** `ROADMAP.md` §9.6 (the MCP boundary)
 
+> 🔴 **Corrected by `SIGNOFF-REPAIR.11.79` (2026-10-01).** *"The protocol profile — the MCP 2026-07-28 baseline"*, in the version-profile bullet below, is not what ReasonBraid serves: `rb-mcp` negotiates MCP **`2025-11-25`** (`docs/book/src/mcp.md`), the `rmcp 3.2.0` SDK's `LATEST`. `2026-07-28` is a version that SDK knows and does not offer, which `SIGNOFF-REPAIR.6.8` measured in the pinned source and corrected in `crates/reasonbraid-mcp/Cargo.toml`'s header, not here. The G8 census found this one (`docs/decisions/2026-10-01_the-g8-census.md`).
+
 ## Context
 
 The `.3` census measured the greenfield: nothing ships for MCP; the

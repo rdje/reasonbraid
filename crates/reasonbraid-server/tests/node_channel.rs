@@ -3659,7 +3659,8 @@ async fn a_revoked_nodes_withheld_work_is_delivered_to_its_replacement() {
         .expect("the session in flight still polls — the tail is not cut");
     assert!(
         revoked.commands.is_empty(),
-        "the revoked node is handed nothing, including the row it had already          been offered: {:?}",
+        "the revoked node is handed nothing, including the row it had already \
+         been offered: {:?}",
         revoked
             .commands
             .iter()

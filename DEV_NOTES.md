@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-10-01 — `STRING-CONTINUATION` (`SIGNOFF-REPAIR.11.75`)
+
+`REASONBRAID-REPAIR-0632`.
+
+- `scripts/check_string_continuation.py` tokenizes every tracked `*.rs` file with one compiled pattern (line and nested block comments, raw strings, char literals, lifetimes, ordinary strings) behind a pre-filter that is sound because a run inside a literal is a run in the file. `--census` prints every run of 2+ spaces by length: at the repair, 2-space runs only, besides the 12 defects. The 8 sites were repaired by `target/s11_75/repair.py` from the check's own findings. `digest_note` was checked first: nothing digests a provider receipt, and replay identity is `(reference_id, raw_digest)`.
+
 ## 2026-10-01 — the CLI's workflow-profile names (`SIGNOFF-REPAIR.11.76`)
 
 `REASONBRAID-REPAIR-0631`.

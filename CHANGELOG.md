@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-10-01 — Eight messages lose their stray spaces, and a check keeps it that way (`SIGNOFF-REPAIR.11.75`)
+
+`REASONBRAID-REPAIR-0632`.
+
+- ✅ **Fixed:** eight pieces of text carried a long run of spaces mid-sentence, left behind when a line break was joined badly. Five are text people read or the database keeps: four refusal messages (a contribution on the wrong step, an invitation not yet accepted, a decision that lists open items, an evaluation that compared nothing) and the note stored with every Git evidence record. All read as normal sentences now.
+- 🛡️ **New check:** every commit now scans the Rust code for this mistake (`STRING-CONTINUATION`), so it cannot come back unnoticed. The first search found only three of the eight, which is why the check reads the code properly instead of matching a pattern.
+
 ## 2026-10-01 — The command-line help offers workflows that actually exist (`SIGNOFF-REPAIR.11.76`)
 
 `REASONBRAID-REPAIR-0631`.

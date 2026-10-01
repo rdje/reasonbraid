@@ -1029,7 +1029,8 @@ pub async fn evaluate_gate(
     // is refused, and the counts below are what make a partial result readable.
     if compared == 0 {
         return Err(EvaluationError::Invalid(format!(
-            "the evaluation of gate `{gate_id}` compared no case —              the scores name at least one case the baseline carries"
+            "the evaluation of gate `{gate_id}` compared no case — \
+             the scores name at least one case the baseline carries"
         )));
     }
     let unmeasured = baseline.len() as u64 - compared;
@@ -1212,7 +1213,8 @@ mod tests {
         assert_ne!(
             arm_index(WIDE_DRAW, 5),
             ((WIDE_DRAW as u32) as usize) % 5,
-            "a 32-bit narrowing must give a DIFFERENT answer, or this control              cannot detect the defect it exists for"
+            "a 32-bit narrowing must give a DIFFERENT answer, or this control \
+             cannot detect the defect it exists for"
         );
     }
 

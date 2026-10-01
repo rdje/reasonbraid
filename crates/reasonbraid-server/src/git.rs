@@ -303,7 +303,10 @@ pub fn external_snapshot_submission(
             // Said in the record itself, not only in this doc comment: a reader
             // of the stored row must not mistake the receipt's digest for an
             // identity the way an inline snapshot's `raw_digest` is one.
-            "digest_note": "`git.digest` is the digest of THIS acquisition's object                             database, which the remote's packing configuration chooses;                             it is not stable across re-acquisition of the same commit                             and is not this snapshot's identity",
+            "digest_note": "`git.digest` is the digest of THIS acquisition's object \
+             database, which the remote's packing configuration chooses; \
+             it is not stable across re-acquisition of the same commit \
+             and is not this snapshot's identity",
         }),
         immutable_source_version: receipt.resolved_commit.clone(),
         external_reference: serde_json::json!({

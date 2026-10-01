@@ -1175,7 +1175,8 @@ impl std::fmt::Display for ThreadError {
             ThreadError::InvitationPending { principal } => {
                 write!(
                     f,
-                    "principal `{principal}` is invited but has not accepted yet —                      thread.accept_invitation first"
+                    "principal `{principal}` is invited but has not accepted yet — \
+                     thread.accept_invitation first"
                 )
             }
             ThreadError::NoPendingInvitation { principal } => {
@@ -1607,7 +1608,9 @@ where
     for<'c> &'c mut <E as std::ops::Deref>::Target: sqlx::Executor<'c, Database = Postgres>,
 {
     sqlx::query_scalar(
-        "SELECT EXISTS (SELECT 1 FROM event_log          WHERE tenant_id = $1 AND aggregate_id = $2          AND body -> 'claims' @> jsonb_build_array(jsonb_build_object('digest', $3::text)))",
+        "SELECT EXISTS (SELECT 1 FROM event_log \
+         WHERE tenant_id = $1 AND aggregate_id = $2 \
+         AND body -> 'claims' @> jsonb_build_array(jsonb_build_object('digest', $3::text)))",
     )
     .bind(tenant_id.to_string())
     .bind(thread_id.to_string())
@@ -2133,7 +2136,8 @@ where
                 };
                 if step != Some("evidence_request") {
                     return Err(ThreadError::InvalidCommand(format!(
-                        "the `evidence_request` contribution requires the current step to be                          `evidence_request` (it is `{}`)",
+                        "the `evidence_request` contribution requires the current step to be \
+                         `evidence_request` (it is `{}`)",
                         step.unwrap_or("none")
                     )));
                 }
@@ -2665,7 +2669,9 @@ where
             // would be dishonest. The failure family accepts it.
             if outcome.is_decision_family() && !body.unresolved.is_empty() {
                 return Err(ThreadError::InvalidCommand(
-                    "a decision terminal cannot carry unresolved items — name a failure terminal                      (deadlocked, no_quorum, insufficient_evidence, budget_exhausted, expired,                      cancelled, human_decision_required, unsafe_to_continue)"
+                    "a decision terminal cannot carry unresolved items — name a failure terminal \
+                     (deadlocked, no_quorum, insufficient_evidence, budget_exhausted, expired, \
+                     cancelled, human_decision_required, unsafe_to_continue)"
                         .to_string(),
                 ));
             }

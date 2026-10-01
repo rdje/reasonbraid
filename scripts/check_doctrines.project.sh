@@ -569,4 +569,16 @@ if ! python3 -B scripts/census_tenant_data.py --check >/dev/null 2>&1; then
     exit 1
 fi
 
+# STRING-CONTINUATION (`SIGNOFF-REPAIR.11.75`): a Rust string literal never holds,
+# inside one source line, the indentation of a line break that lost its `\`. A
+# `400` refusal read "requires the current step to be" followed by 26 spaces, and
+# the `digest_note` stored with every Git acquisition carried runs of 29. At the
+# commit before the repair it refuses 8 sites, 12 runs, every one a real instance;
+# every deliberate run in the tree is 2 spaces, so the floor of 8 leaves room.
+# ⚠️ Priced before registering: 0.13 s over three runs.
+if ! python3 -B scripts/check_string_continuation.py >/dev/null 2>&1; then
+    python3 -B scripts/check_string_continuation.py >&2
+    exit 1
+fi
+
 exit 0

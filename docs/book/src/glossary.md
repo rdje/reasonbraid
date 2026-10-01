@@ -2,7 +2,7 @@
 
 Every word this book uses in a sense of its own, defined once in plain words,
 with a link to where the book explains it. Where the book spells a word two
-ways, both are listed.
+ways, both are listed. The [index](book-index.md) is built from these terms.
 
 ## A
 

@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — The book has a table of contents and an index (`BOOK.4`)
+
+`REASONBRAID-DOC-0235`.
+
+- 🆕 **New:** the book now opens with a Contents page listing every chapter with the sentence it opens with, and closes with an Index. The Index lists each glossary term with every chapter that uses it, linked to the exact section. A tool builds both pages, and the book's checks refuse either one if it falls out of date, so neither is ever maintained by hand. The same check now refuses any link pointing at a section that does not exist.
+
 ## 2026-10-02 — The book has a glossary (`BOOK.3`)
 
 `REASONBRAID-DOC-0234`.

@@ -115,11 +115,16 @@ def findings(glossary: str, others: dict[str, str]) -> list[str]:
     return problems
 
 
+# Pages derived from the glossary itself (`BOOK.4`): the index names every term,
+# so counting it as a use would make the rule pass whatever the book says.
+DERIVED = ("contents.md", "book-index.md")
+
+
 def book_pages() -> dict[str, str]:
     return {
         path.name: path.read_text()
         for path in BOOK.glob("*.md")
-        if path.name not in (GLOSSARY, "SUMMARY.md")
+        if path.name not in (GLOSSARY, "SUMMARY.md") + DERIVED
     }
 
 

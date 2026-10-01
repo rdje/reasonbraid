@@ -37,6 +37,9 @@ DERIVED = (CONTENTS, INDEX)
 NOTICE = "<!-- derived by scripts/build_book_pages.py; edit SUMMARY.md, the chapters or glossary.md instead -->"
 
 SUMMARY_LINK = re.compile(r"^(\s*)- \[([^\]]+)\]\(([^)#]+\.md)\)\s*$")
+# A prefix or suffix chapter: unnumbered, outside the list.
+SUMMARY_LOOSE = re.compile(r"^\[([^\]]+)\]\(([^)#]+\.md)\)\s*$")
+ANCHORED_LINK = re.compile(r"\]\(([a-z0-9-]+\.md)?#([^)\s]+)\)")
 PART = re.compile(r"^# (?!Summary\s*$)(.+?)\s*$")
 HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
 FENCE = re.compile(r"^\s*(```|~~~)")
@@ -100,6 +103,8 @@ def summary_entries(summary: str) -> list[tuple[str, int, str, str]]:
             entries.append(("part", 0, m.group(1), ""))
         elif m := SUMMARY_LINK.match(line):
             entries.append(("chapter", len(m.group(1)) // 2, m.group(2), m.group(3)))
+        elif m := SUMMARY_LOOSE.match(line):
+            entries.append(("chapter", 0, m.group(1), m.group(2)))
     return entries
 
 
@@ -127,17 +132,20 @@ def first_sentence(text: str) -> str:
         paragraph.append(line.strip())
     text = plain(" ".join(paragraph))
     m = re.search(r"^(.+?[.!?])(?:\s|$)", text)
-    return (m.group(1) if m else text)[:240]
+    sentence = m.group(1) if m else text
+    if len(sentence) <= 240:
+        return sentence
+    return sentence[:240].rsplit(" ", 1)[0].rstrip(",;:—-") + " …"
 
 
 def contents(summary: str, pages: dict[str, str]) -> str:
     out = ["# Contents", "", NOTICE, "",
-           "Every chapter of this book, in reading order, with what it is for. The parts "
-           "build on each other: a chapter needs only the ones before it.", ""]
+           "Every chapter of this book, in the order the sidebar lists it, each with the "
+           "sentence it opens with.", ""]
     for kind, depth, title, file in summary_entries(summary):
         if kind == "part":
             out += ["", f"## {title}", ""]
-        elif file not in DERIVED:
+        elif file != CONTENTS:
             purpose = first_sentence(pages.get(file, ""))
             line = f"{'  ' * depth}- [{title}]({file})"
             out.append(f"{line} — {purpose}" if purpose else line)
@@ -160,12 +168,13 @@ def glossary_terms(glossary: str) -> list[tuple[str, list[str]]]:
     return terms
 
 
-def first_use(text: str, forms: list[str]) -> tuple[str, str] | None:
-    """The heading (text, anchor) a page first uses any form under, outside code."""
+def first_use(text: str, forms: list[str]) -> tuple[int, str, str] | None:
+    """The heading (level, text, anchor) a page first uses any form under, outside
+    code. A heading that names the term is itself the place it is used."""
     patterns = [re.compile(r"(?<![A-Za-z0-9])" + re.escape(form) + r"(?![A-Za-z0-9])", re.IGNORECASE)
                 for form in forms]
-    marks = {line: (title, slug) for _, title, slug, line in headings(text)}
-    current: tuple[str, str] = ("", "")
+    marks = {line: (level, title, slug) for level, title, slug, line in headings(text)}
+    current: tuple[int, str, str] = (0, "", "")
     inside = False
     for number, line in enumerate(text.splitlines(), start=1):
         if FENCE.match(line):
@@ -173,6 +182,8 @@ def first_use(text: str, forms: list[str]) -> tuple[str, str] | None:
             continue
         if number in marks:
             current = marks[number]
+            if any(p.search(current[1]) for p in patterns):
+                return current
             continue
         if not inside and any(p.search(line) for p in patterns):
             return current
@@ -196,11 +207,27 @@ def index(glossary: str, summary: str, pages: dict[str, str]) -> str:
         for file in order:
             hit = first_use(pages.get(file, ""), forms)
             if hit is not None:
-                heading, slug = hit
-                label = titles.get(file, file) + (f" › {heading}" if heading and slug else "")
-                links.append(f"[{label}]({file}#{slug})" if slug else f"[{label}]({file})")
+                level, heading, slug = hit
+                # A page's own title is the page: name it once.
+                label = titles.get(file, file) + (f" › {heading}" if level > 1 else "")
+                links.append(f"[{label}]({file}#{slug})" if level > 1 else f"[{label}]({file})")
         out.append(f"- **{term}** — " + "; ".join(links))
     return "\n".join(out).rstrip() + "\n"
+
+
+def broken_anchors(pages: dict[str, str]) -> list[str]:
+    """Every anchored link in the book whose target has no such heading. The
+    link checker strips anchors, so these landed a reader at the top of the page
+    unnoticed (three, when `BOOK.3` first looked)."""
+    known = {name: {slug for _, _, slug, _ in headings(text)} for name, text in pages.items()}
+    broken = []
+    for name, text in sorted(pages.items()):
+        for number, line in enumerate(text.splitlines(), start=1):
+            for target, slug in ANCHORED_LINK.findall(line):
+                target = target or name
+                if target in known and slug not in known[target]:
+                    broken.append(f"{name}:{number} links to {target}#{slug}, which is no heading")
+    return broken
 
 
 def derive() -> dict[str, str]:
@@ -237,11 +264,16 @@ def self_test() -> int:
             ("chapter", 0, "A", "a.md"), ("chapter", 1, "B", "b.md")])
     expect("first sentence of the first paragraph",
            first_sentence("# T\n\n| a |\n\nIt **does** this. Then more.\n"), "It does this.")
+    expect("a long sentence is cut at a word, not inside one",
+           first_sentence("# T\n\n" + "word " * 60 + "end.\n").endswith("word …"), True)
     expect("the In short section wins",
            first_sentence("# T\n\nIntro words.\n\n## In short\n\nThe [point](x.md) here. More.\n"),
            "The point here.")
     page = "# P\n\n```\nadapter\n```\n\n## First\n\nno\n\n## Second\n\nAn `adapter` here.\n"
-    expect("first use skips fenced code", first_use(page, ["Adapter"]), ("Second", "second"))
+    expect("first use skips fenced code", first_use(page, ["Adapter"]), (2, "Second", "second"))
+    expect("a heading naming the term is its use",
+           first_use("# P\n\n## About adapters\n\n## The adapter\n\ntext\n", ["adapter"]),
+           (2, "The adapter", "the-adapter"))
     expect("a word inside another is no use", first_use("# P\n\nreadapters\n", ["adapter"]), None)
     glossary = "# G\n\n## A\n\n### Agent role (role)\n\n<!-- also: role -->\nX. See [p](p.md).\n"
     expect("glossary forms", glossary_terms(glossary), [("Agent role (role)", ["Agent role", "role"])])
@@ -249,13 +281,26 @@ def self_test() -> int:
     built = index(glossary, summary, {"p.md": "# P\n\n## Who\n\nA role acts.\n"})
     expect("index entry", built.splitlines()[-1],
            "- **Agent role (role)** — [definition](glossary.md#agent-role-role); [P › Who](p.md#who)")
-    toc = contents(summary, {"p.md": "# P\n\nIt does this. More.\n", "glossary.md": "# G\n\nTerms.\n"})
-    expect("contents lists chapters, not itself",
+    built = index(glossary, summary, {"p.md": "# P\n\nA role acts.\n"})
+    expect("a use under the page's own title links the page", built.splitlines()[-1],
+           "- **Agent role (role)** — [definition](glossary.md#agent-role-role); [P](p.md)")
+    toc = contents(summary + "\n[Index](book-index.md)\n",
+                   {"p.md": "# P\n\nIt does this. More.\n", "glossary.md": "# G\n\nTerms.\n",
+                    "book-index.md": "# I\n\nEvery term.\n"})
+    expect("contents lists every chapter but itself, suffix chapters included",
            [line for line in toc.splitlines() if line.startswith("- ")],
-           ["- [P](p.md) — It does this.", "- [Glossary](glossary.md) — Terms."])
+           ["- [P](p.md) — It does this.", "- [Glossary](glossary.md) — Terms.",
+            "- [Index](book-index.md) — Every term."])
+    expect("a prefix chapter outside the list",
+           summary_entries("# Summary\n\n[Contents](contents.md)\n\n- [A](a.md)\n"),
+           [("chapter", 0, "Contents", "contents.md"), ("chapter", 0, "A", "a.md")])
+    expect("anchored links: one good, one to nowhere, one on the same page",
+           broken_anchors({"a.md": "# A\n\n## Here\n\n[x](b.md#there) [y](b.md#gone) [z](#here)\n",
+                           "b.md": "# B\n\n## There\n"}),
+           ["a.md:5 links to b.md#gone, which is no heading"])
     if failed:
         return 1
-    print("self-test: 14 cases pass")
+    print("self-test: 19 cases pass")
     return 0
 
 
@@ -291,11 +336,17 @@ def main(argv: list[str]) -> int:
     if "--check" in argv:
         stale = [name for name, text in derived.items()
                  if not (BOOK / name).exists() or (BOOK / name).read_text() != text]
+        pages = {path.name: path.read_text() for path in BOOK.glob("*.md")}
+        broken = broken_anchors(pages)
         if stale:
             print("BOOK-PAGES: derived page(s) out of date: " + ", ".join(stale)
                   + " — run python3 -B scripts/build_book_pages.py", file=sys.stderr)
+        for item in broken:
+            print(f"BOOK-PAGES: {item}", file=sys.stderr)
+        if stale or broken:
             return 1
-        print(f"BOOK-PAGES: OK — {', '.join(sorted(derived))} match what is derived now")
+        print(f"BOOK-PAGES: OK — {', '.join(sorted(derived))} match what is derived now; "
+              f"every anchored link names a heading")
         return 0
     for name, text in derived.items():
         (BOOK / name).write_text(text)

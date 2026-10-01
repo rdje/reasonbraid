@@ -604,4 +604,16 @@ if ! python3 -B scripts/check_glossary.py >/dev/null 2>&1; then
     exit 1
 fi
 
+# BOOK-PAGES (`BOOK.4`, the director's request of 2026-10-02 for a table of
+# contents and an index): the book's Contents page and Index are derived from
+# SUMMARY.md, the chapters and the glossary, and a committed page that differs from
+# what is derived now is refused, so neither is ever kept by hand. The same run
+# refuses an anchored link to a heading that does not exist: the link checker strips
+# anchors, and three such links sat unnoticed until `BOOK.3`.
+# ⚠️ Priced before registering: 1.35-1.40 s over three runs.
+if ! python3 -B scripts/build_book_pages.py --check >/dev/null 2>&1; then
+    python3 -B scripts/build_book_pages.py --check >&2
+    exit 1
+fi
+
 exit 0

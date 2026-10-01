@@ -81,8 +81,15 @@ too technical for a chapter has an annex that the chapter points to.
 
 ### BOOK.4 — The contents and the index, both derived
 
-- Status: `pending`.
+- Status: `done` — `REASONBRAID-DOC-0235`; taken and closed 2026-10-02.
 - Owns: one instrument that derives two pages, a *Contents* page from `SUMMARY.md` (parts, chapters, sub-chapters, each chapter's one-line purpose) opening the book, and an index page from the glossary's terms and the book's pages and headings closing it; a gate refusing either when the committed page is not what the instrument derives now. And, found by `BOOK.3`: every anchored link in the book checked against the headings of its target, since the link checker strips anchors and three pointed at nothing.
+- [x] **REPRODUCE / ISSUE** — the book had no contents page (the sidebar only, absent from the print view) and no index; `BOOK.3` found three anchored links to no heading that no check could see.
+- [x] **FIX** — `scripts/build_book_pages.py` writes `docs/book/src/contents.md` (every chapter `SUMMARY.md` lists, in its order and nesting, each with its opening sentence, the *In short* section's once chapters have one, cut at a word with `…` past 240 characters) and `docs/book/src/book-index.md` (each glossary term, its definition first, then each chapter using it, linked to the first section it is used under; a heading that names the term counts, fenced code does not, and a page's own title is named once). `--check`, registered as `BOOK-PAGES` (project slot, 1.35–1.40 s over three runs), refuses a committed page that differs from what is derived now and any anchored link whose target has no such heading. `SUMMARY.md`: *Contents* an unnumbered prefix chapter, *Glossary* and *Index* unnumbered suffix chapters, so no chapter's number moves. The contents page says what is true today, *"in the order the sidebar lists it"*; it says the parts build on each other only once `BOOK.5` makes them.
+- [x] **ADDRESSED (verified)** — `--check` → *"BOOK-PAGES: OK — book-index.md, contents.md match what is derived now; every anchored link names a heading"*; `--renderer` after `make book` → *"535 headings, 0 anchors the renderer did not write"*, the three new pages included; every one of the 77 index entries links at least one chapter besides its definition (`grep -c 'definition](glossary.md#[a-z0-9-]*)$'` → 0).
+- [x] **FALSIFIED** — `--self-test` → *"19 cases pass"* (anchors, duplicate headings, prefix and suffix chapters, the In short rule, cutting at a word, a heading naming the term, a page's own title, a link to nowhere). On the real book: *Try it live*'s first sentence edited and a link to `protocol.md#no-such-heading` planted in *Moderating a thread* → `mutant rc=1`, *"derived page(s) out of date: contents.md"* and *"moderation.md:102 links to protocol.md#no-such-heading, which is no heading"*; both pages restored, `cmp` equal (`target/book4/`). ⚠️ And one hole closed before it shipped: once the index existed, `GLOSSARY`'s *used on some other page* counted it, and the index names every term, so the rule would have passed whatever the book said; the derived pages are excluded (`check_glossary.py`, `DERIVED`).
+- [x] **NO REGRESSION** — `python3 -B scripts/check_glossary.py` → OK, 77 terms over 32 pages read; `bash scripts/check_book_links.sh` rc=0; `make book` → `book exit=0`; `bash scripts/check_doctrines.sh` → *"all doctrines green"*.
+- [x] **LOCKSTEP** — `docs/book/src/contents.md`, `docs/book/src/book-index.md`, `docs/book/src/SUMMARY.md`, `docs/book/src/glossary.md` (it names the index), `scripts/check_doctrines.project.sh`, `DOCTRINE_ENFORCEMENT.md`, `TOOLBOX.md`, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+- promotion: the gate is the promotion.
 
 ### BOOK.5 — The parts and the reading order
 
@@ -104,7 +111,8 @@ too technical for a chapter has an annex that the chapter points to.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK.4` | `pending` | ⭐ NEXT: the derived *Contents* page and index (`scripts/build_book_pages.py`, already shipped for its anchors), the `BOOK-PAGES` gate, and every anchored link checked. Then `BOOK.5` (parts), `BOOK.6` (annexes), `BOOK.7` (one spelling); `BOOK.2.1` (the departure guard) beside them. |
+| 1 | `BOOK.5` | `pending` | ⭐ NEXT: `SUMMARY.md` in six parts in reading order, a *Core ideas* chapter, an opening that takes a newcomer to a first working example. Then `BOOK.6` (annexes, each chapter's *In short*), `BOOK.7` (one spelling); `BOOK.2.1` (the departure guard) beside them. |
+| 1a | `BOOK.4` | `done` | ✅ DOC-0235 — a derived *Contents* page and *Index*, the `BOOK-PAGES` gate, every anchored link checked. |
 | 1a | `BOOK.7` | `pending` | one spelling of *enrollment* and *journaled*, after `BOOK.6`. |
 | 1a | `BOOK.3` | `done` | ✅ DOC-0234 — a 77-term glossary and the `GLOSSARY` gate; three broken anchors fixed, two of them old. |
 | 1a | `BOOK.2.1` | `pending` | the guard that keeps *Where the build departs from the plan on purpose* complete: a marker on departing records and a check against the table. |

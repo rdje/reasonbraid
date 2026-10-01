@@ -2794,15 +2794,102 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: declined (the findings are leaves)
 
 - ID: `PHASE-8.6`
-  Status: `proposed`
+  Status: `active` — taken 2026-10-01 after `SIGNOFF-REPAIR.11.72`–`.11.77` closed; census first (`.6.1`).
   Goal: protocol extension process and independent implementation exercise; G8 exit
   Gate: G8; subtraction record required
+
+  - ID: `PHASE-8.6.1`
+    Status: `done` — `REASONBRAID-DOC-0224`; opened and closed 2026-10-01.
+    Goal: the census before anything is built — every requirement ROADMAP
+      states for G8 (§20.10's two build items and its exit sentence, the gate
+      table's *upgrade/rollback, old-node window, adapter conformance*, and
+      every other sentence that names compatibility, versioning or extension),
+      each measured against what the repository has, with the path that shows
+      it or the search that found nothing; then the children that build what is
+      missing, in an order a decision record states. Engine work
+      (`REASONBRAID-DOC-0209`).
+    Found (`docs/decisions/2026-10-01_the-g8-census.md`): G8's evidence is
+      mostly unbuilt. The protocol and the node channel are versioned and
+      matched EXACTLY (`crates/reasonbraid-server/src/api.rs:9962`, `:10077`; `crates/reasonbraid-server/src/node_channel.rs:2130`), with
+      no range, no negotiation and no node software version, so there is no
+      old-node window. Upgrade is built (`migration_upgrade.rs`, 11 tests);
+      rollback is a runbook nobody has run. Conformance certifies in-process
+      Rust adapters only. No protocol extension process exists; the wire is
+      strict (184 `deny_unknown_fields` attributes in 35 files), which a
+      decision chose against §9.5's tolerant reader. No independent
+      implementation exists; the published schemas are the two envelopes, and
+      nothing emits the committed-event one.
+    ⚠️ The survey behind the census counted 164 `deny_unknown_fields` uses;
+      it did not re-derive (184 attribute lines, 200 mentions) and is not
+      published. Every other figure in the record was re-derived by its own
+      command.
+    Found along the way, class 3, preempting the build:
+      `SIGNOFF-REPAIR.11.78` (`node-channel.md`'s examples carry channel
+      versions 4 and 1, the server accepts 5) and `.11.79` (a record names the
+      MCP 2026-07-28 baseline; the server serves 2025-11-25).
+    - [x] **RE-DERIVED** — each verdict by its own command, listed in the
+      record's table; the one survey figure that disagreed is withheld above.
+    - [x] **LOCKSTEP** — `docs/decisions/2026-10-01_the-g8-census.md`
+      (new, and its index row), `docs/TASK_TREE.md`, `MEMORY.md`,
+      `CHANGELOG.md`, `LIVE_STATUS.md`. No book page changes: the census
+      builds nothing, and the two false statements it found are their own
+      leaves.
+
+  - ID: `PHASE-8.6.2`
+    Status: `proposed`
+    Goal: the compatibility and extension policy, decided in an ADR: what a
+      version number promises; additive versus breaking; the wire's stance on
+      unknown fields, settling the conflict with ROADMAP §9.5 openly; the
+      old-node window a server serves; the process a new field, operation or
+      event follows. The protocol half only; the product's release and
+      support window stay ADR 028's (`PHASE-9.4`).
+
+  - ID: `PHASE-8.6.3`
+    Status: `proposed`
+    Goal: the published contract: machine-readable schemas for what an
+      independent node and client must speak (the node channel's messages,
+      the command bodies they need), generated from the types and
+      golden-checked; the committed-event schema made to describe what is
+      served, or withdrawn; the book's examples validated against them.
+
+  - ID: `PHASE-8.6.4`
+    Status: `proposed`
+    Goal: the old-node window built as `.6.2` decides, with a test that a
+      node speaking the previous channel version is served or refused by a
+      name the window states.
+
+  - ID: `PHASE-8.6.5`
+    Status: `proposed`
+    Goal: the independent implementation exercise: a node written in Python
+      from the published schemas and the book alone (enrol, hand-shake with
+      the certificate proof, take a work item, report a result) against a
+      running `rb-server`, with no database access and no Rust type; what it
+      could not do recorded and owned.
+
+  - ID: `PHASE-8.6.6`
+    Status: `proposed`
+    Goal: upgrade and rollback exercised: the rollback runbook run, an
+      upgrade then a rollback to the previous binary by the documented path,
+      the data checked.
+
+  - ID: `PHASE-8.6.7`
+    Status: `proposed`
+    Goal: adapter conformance judged for G8: what the gate requires given
+      the in-process suite, its deferred defects (`SIGNOFF-REPAIR.10.2`) and
+      the unbuilt out-of-process kit; built, or deferred with a trigger the
+      qualification review states.
+
+  - ID: `PHASE-8.6.8`
+    Status: `proposed`
+    Goal: the G8 gate record and its subtraction record, with ROADMAP
+      §19.8's fields.
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6` | `proposed` | ⭐ NEXT HERE, after `SIGNOFF-REPAIR.11.72`–`.11.73` (blocking, found writing the exit runbook): the protocol extension process and an independent implementation exercise; G8 exit, with a subtraction record. Done: the export/import and the exit path (`.5.4`, REPAIR-0598–0620). |
+| 1 | `PHASE-8.6.2` | `proposed` | ⭐ NEXT HERE, after `SIGNOFF-REPAIR.11.78` and `.11.79` (blocking, found by this census): the compatibility and extension policy ADR, which every later child of `.6` depends on. Order: `.6.2` → `.6.3` → `.6.4` → `.6.5` → `.6.6` → `.6.7` → `.6.8` (DOC-0224). |
+| 1a | `PHASE-8.6.1` | `done` | ✅ DOC-0224 — G8 counted against what exists: upgrade built; rollback never run; no old-node window; conformance in-process only; no extension process; no independent implementation. Seven children, in order. |
 
 ## Changelog
 

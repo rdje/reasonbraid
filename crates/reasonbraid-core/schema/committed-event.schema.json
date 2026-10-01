@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "CommittedEvent",
-  "description": "A committed event the server publishes after accepting a command (`ROADMAP.md` §9.1).\n\nEvery field is server-assigned; none is taken from a client's submission.",
+  "description": "A committed event the server publishes after accepting a command (`ROADMAP.md` §9.1).\n\nEvery field is server-assigned; none is taken from a client's submission.\n\n⚠️ No route serves this shape. It is §9.1's design for a committed-event\nenvelope, and the event store does not hold half its fields (the thread\nsequence, the actor, the occurrence time, the correlation and causation ids,\nthe authorization record, the schema and protocol versions). The events read,\n`GET /v1/threads/{thread_id}/events`, serves `ThreadEventsPage`, published as\n`crates/reasonbraid-server/schema/reads/thread-events.schema.json`. Serving\nthis envelope is a new command-protocol version under ADR-036\n(`PHASE-8.6.3.3`).",
   "type": "object",
   "properties": {
     "actor_principal_id": {

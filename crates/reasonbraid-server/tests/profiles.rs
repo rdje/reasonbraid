@@ -14382,6 +14382,11 @@ async fn the_blind_contributions_commit_at_the_round_advance() {
     // 2. The AUTHOR reads the full body; the marker rides it.
     let (status, timeline_a) = read_events("A").await;
     assert_eq!(status, 200, "A reads the timeline: {timeline_a}");
+    // `PHASE-8.6.3.3`: a page, redacted or not, is the published type.
+    serde_json::from_value::<reasonbraid_server::ThreadEventsPage>(timeline_a.clone())
+        .unwrap_or_else(|error| {
+            panic!("A's page is not the published one ({error}): {timeline_a}")
+        });
     let contribution = timeline_a["events"]
         .as_array()
         .unwrap()
@@ -14395,6 +14400,11 @@ async fn the_blind_contributions_commit_at_the_round_advance() {
     // 3. The NON-AUTHOR reader sees the digest + the marker, NOT the content.
     let (status, timeline_b) = read_events("B").await;
     assert_eq!(status, 200, "B reads the timeline: {timeline_b}");
+    // `PHASE-8.6.3.3`: a page, redacted or not, is the published type.
+    serde_json::from_value::<reasonbraid_server::ThreadEventsPage>(timeline_b.clone())
+        .unwrap_or_else(|error| {
+            panic!("B's page is not the published one ({error}): {timeline_b}")
+        });
     let redacted = timeline_b["events"]
         .as_array()
         .unwrap()
@@ -14443,6 +14453,11 @@ async fn the_blind_contributions_commit_at_the_round_advance() {
     assert_eq!(status, 200, "the round advances: {advanced}");
     let (status, timeline_a) = read_events("A").await;
     assert_eq!(status, 200, "A reads the timeline: {timeline_a}");
+    // `PHASE-8.6.3.3`: a page, redacted or not, is the published type.
+    serde_json::from_value::<reasonbraid_server::ThreadEventsPage>(timeline_a.clone())
+        .unwrap_or_else(|error| {
+            panic!("A's page is not the published one ({error}): {timeline_a}")
+        });
     let advance_event = timeline_a["events"]
         .as_array()
         .unwrap()
@@ -14465,6 +14480,11 @@ async fn the_blind_contributions_commit_at_the_round_advance() {
     // challenge it.
     let (status, timeline_b) = read_events("B").await;
     assert_eq!(status, 200, "B reads the timeline: {timeline_b}");
+    // `PHASE-8.6.3.3`: a page, redacted or not, is the published type.
+    serde_json::from_value::<reasonbraid_server::ThreadEventsPage>(timeline_b.clone())
+        .unwrap_or_else(|error| {
+            panic!("B's page is not the published one ({error}): {timeline_b}")
+        });
     let revealed = timeline_b["events"]
         .as_array()
         .unwrap()

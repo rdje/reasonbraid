@@ -174,7 +174,7 @@ pub mod workflows;
 pub use api::{
     api_router, api_router_gated, api_router_with_acquisition, api_router_with_publication_root,
     backup_router, r5r3rx_enabled, ApiState, ControlApiError, EnrollRequest, EnrollResponse,
-    PRINCIPAL_HEADER,
+    ServedEvent, ThreadEventsPage, PRINCIPAL_HEADER,
 };
 pub use authority::{
     apply_authorized_command, authorize, create_boundary, create_grant, load_authorization_record,

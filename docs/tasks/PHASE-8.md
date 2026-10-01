@@ -2985,13 +2985,60 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       - promotion: declined — the checks are the tests.
 
     - ID: `PHASE-8.6.3.3`
-      Status: `proposed`
+      Status: `done` — `REASONBRAID-REPAIR-0638`; taken and closed 2026-10-01.
       Goal: the events read and the committed-event schema made to agree:
         nothing emits `CommittedEvent` and `GET /v1/threads/{id}/events`
         returns its own shape (`crates/reasonbraid-server/src/api.rs:10579`).
         Decide which is the contract; under ADR-036 changing what is served
         is a new command-protocol version, so a change rides `.6.4`'s
         `reasonbraid/0.5` and this leaf publishes what is true meanwhile.
+      - [x] **MEASURED / THE DECISION** — the contract is what is served. `CommittedEvent`
+        needs eight fields the event store does not hold (the thread sequence,
+        the actor, the occurrence time, the correlation and causation ids, the
+        authorization record, the schema and protocol versions;
+        `migrations/0001_atomic_transaction.sql`'s `event_log` has none of
+        them), so serving it is a storage change and, under ADR-036, a new
+        command-protocol version: not this leaf. Its own doc comment, and so
+        its published schema's description, now says no route serves it and
+        names what does.
+      - [x] **FIX** — `get_events` (`crates/reasonbraid-server/src/api.rs`)
+        builds a typed `ThreadEventsPage` of `ServedEvent`s and applies the
+        blind read rule to typed values, the same checks in the same order;
+        the JSON it serves keeps every field and value (only key order is the
+        struct's). Published as
+        `crates/reasonbraid-server/schema/reads/thread-events.schema.json`,
+        generated from the served type and held to it by
+        `published_read_schemas`; both types re-exported for clients and tests.
+      - [x] **ADDRESSED** — the live proof: `command_api`'s full flow and all
+        four timeline reads of `profiles`' blind test (the author's and the
+        other reader's, before and after the blind phase commits) deserialize
+        the served page as `ThreadEventsPage`, which refuses an unknown field
+        and requires its own → *"45 passed"*, *"104 passed"*. Against its
+        placeholder the schema check fails; generated, the server's unit
+        suite → *"265 passed"*; `reasonbraid-core` → *"71 passed"* after its
+        golden was regenerated for the new description.
+      - [x] **FALSIFIED** — hand mutants in the worktree
+        (`target/p8_6_3_3/hand.sh`): M1, the handler serving one extra key →
+        `command_api` *"44 passed; 1 failed"*, *"the served page is not the
+        published one (unknown field `probe` …)"*. M2 as first written, a field
+        added to `ServedEvent`, did not reach the schema check: it failed to
+        compile (`E0063`, the handler constructs the type), which is its own
+        protection and no evidence for the check. Rewritten as a serde rename
+        of `event_type`, which compiles and changes the wire shape →
+        *"0 passed; 1 failed"*, *"the published events-page schema is not the
+        served type's"*. Touched files restored (0).
+      - [x] **NO REGRESSION** — `cargo fmt --all -- --check` → `fmt exit=0`;
+        `RB_DEMO=0 bash scripts/run_pg_tests.sh command_api profiles
+        cli_end_to_end` → *"45"*, *"104"*, *"7 passed"*, `green exit=0` (the
+        CLI's `inspect --json` reads this route); strict `cargo clippy -p
+        reasonbraid-server -p reasonbraid-core --all-targets --locked -- -D
+        warnings` → `clippy exit=0`, 0 warnings.
+      - [x] **LOCKSTEP** — `docs/book/src/web-ui.md` (the Timeline's page
+        shape, its schema, and that the committed-event schema is not served),
+        `crates/reasonbraid-core/schema/committed-event.schema.json`
+        (regenerated), `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`,
+        `LIVE_STATUS.md`, `DEV_NOTES.md`.
+      - promotion: declined — the live deserialization is the check.
 
     - ID: `PHASE-8.6.3.4`
       Status: `proposed`
@@ -3059,7 +3106,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.3.3` | `proposed` | ⭐ CURRENT WORK: the events read and the committed-event schema made to agree — nothing emits `CommittedEvent`, and `GET /v1/threads/{id}/events` returns its own shape; decide the contract, publish what is true now, and leave a change of what is served to `.6.4`'s `reasonbraid/0.5`. Then `.6.3.4` → `.6.3.5`; then `.6.4`. |
+| 1 | `PHASE-8.6.3.4` | `proposed` | ⭐ CURRENT WORK: the book's *published protocol* page — the two protocols and their versions, where each schema lives (`crates/reasonbraid-server/schema/{node-channel,command,reads}/`, `crates/reasonbraid-core/schema/`), the strict core and extension slot, the error contract, and the certificate proof specified to the byte with a test that recomputes it; the schemas' descriptions rewritten for an outside reader and regenerated. Then `.6.3.5`; then `.6.4`. |
+| 1a | `PHASE-8.6.3.3` | `done` | ✅ REPAIR-0638 — the events read serves a typed `ThreadEventsPage`, published as a schema and proven by live tests to be what is served; `CommittedEvent`'s schema says no route serves it. |
 | 1a | `PHASE-8.6.3.2` | `done` | ✅ REPAIR-0637 — the command protocol's twelve operation bodies and their catalogue published as JSON Schemas held to the types, the catalogue checked against every `OP_` constant in the source; two published descriptions corrected (`Classification`'s controls, `ParticipantRules`' join path). |
 | 1a | `PHASE-8.6.3.1` | `done` | ✅ REPAIR-0636 — the node channel's 14 messages published as JSON Schemas generated from their types and held to them by a test; all 53 published descriptions read for truth (one stale *key-proof* fixed). |
 | 1a | `PHASE-8.6.2` | `done` | ✅ DOC-0225 — the director chose a strict core with an `extensions` slot and one version back; ADR-036 holds the rules and names channel 6 and `reasonbraid/0.5` as the first versions under them. |

@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-10-01 — the events read is typed (`PHASE-8.6.3.3`)
+
+`REASONBRAID-REPAIR-0638`.
+
+- `get_events` builds `ThreadEventsPage`/`ServedEvent` (re-exported) instead of `json!`, so the published schema comes from the served type; live tests deserialize the response into it (`deny_unknown_fields`), which catches drift in either direction. Key order in the response is now the struct's.
+
 ## 2026-10-01 — command schemas and catalogue (`PHASE-8.6.3.2`)
 
 `REASONBRAID-REPAIR-0637`.

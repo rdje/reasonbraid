@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-01 — The event history's format is published, and matches what is served (`PHASE-8.6.3.3`)
+
+`REASONBRAID-REPAIR-0638`.
+
+- 📄 **Corrected and published:** the older description of a "committed event" described a format the server has never produced. The format the server really returns for a thread's event history is now published as a schema, and live tests prove the server's answers match it exactly, including the hidden-until-revealed answers of a blind round. The old description now says plainly that nothing serves it.
+
 ## 2026-10-01 — The client commands are published as schemas (`PHASE-8.6.3.2`)
 
 `REASONBRAID-REPAIR-0637`.

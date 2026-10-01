@@ -43,6 +43,7 @@ use reasonbraid_core::{
     GrantSubject, HumanPrincipalId, ResourceTarget, RiskClass, TargetSelector, TenantId, ThreadId,
     PROTOCOL_VERSION,
 };
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -10516,6 +10517,39 @@ pub(crate) async fn thread_inspection(
     }
 }
 
+/// The answer to `GET /v1/threads/{thread_id}/events`: one page of a thread's
+/// event log, in commit order, as this reader may see it. Published as
+/// `crates/reasonbraid-server/schema/reads/thread-events.schema.json`
+/// (`PHASE-8.6.3.3`, ADR-036).
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ThreadEventsPage {
+    pub thread_id: String,
+    pub tenant_id: String,
+    /// The events after the request's `after` cursor, oldest first.
+    pub events: Vec<ServedEvent>,
+    /// The last event's `aggregate_version`, to pass as `after` for the next
+    /// page; absent when the page is empty.
+    pub next_cursor: Option<i64>,
+}
+
+/// One committed event as the events read serves it.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ServedEvent {
+    pub event_id: String,
+    /// The event's name, e.g. `thread.created` or `thread.contribution_submitted`.
+    pub event_type: String,
+    /// The event's position in its thread: 1 for the creation, then one more
+    /// per committed event.
+    pub aggregate_version: i64,
+    pub committed_at: DateTime<Utc>,
+    /// The event's own fields, as committed. ⚠️ A blind contribution that is not
+    /// the reader's own reads as `{blind, blind_until, content_digest, author,
+    /// round}` until its round advances past the blind step or the thread ends.
+    pub body: Value,
+}
+
 #[derive(Debug, Deserialize)]
 struct EventsQuery {
     #[serde(default)]
@@ -10573,17 +10607,17 @@ async fn get_events(
                 })
             })
             .await?;
-            let mut events: Vec<Value> = rows
+            let mut events: Vec<ServedEvent> = rows
                 .into_iter()
-                .map(|(event_id, event_type, version, committed_at, body)| {
-                    json!({
-                        "event_id": event_id,
-                        "event_type": event_type,
-                        "aggregate_version": version,
-                        "committed_at": committed_at,
-                        "body": body,
-                    })
-                })
+                .map(
+                    |(event_id, event_type, aggregate_version, committed_at, body)| ServedEvent {
+                        event_id,
+                        event_type,
+                        aggregate_version,
+                        committed_at,
+                        body,
+                    },
+                )
                 .collect();
             // `.2.3` (ADR-029): the blind read-surface rule — a blind
             // contribution reads as digest + marker for any reader who is NOT
@@ -10592,43 +10626,42 @@ async fn get_events(
             // never a store rewrite: the ledger keeps the full body.
             for i in 0..events.len() {
                 let event = &events[i];
-                let is_blind = event["event_type"] == json!("thread.contribution_submitted")
-                    && event["body"]["blind"].as_bool() == Some(true);
+                let is_blind = event.event_type == "thread.contribution_submitted"
+                    && event.body["blind"].as_bool() == Some(true);
                 if !is_blind {
                     continue;
                 }
-                let author = event["body"]["author"].as_str();
+                let author = event.body["author"].as_str();
                 if author == Some(reader.as_str()) {
                     continue;
                 }
                 let committed = events[i + 1..].iter().any(|later| {
-                    later["event_type"] == json!("thread.closed")
-                        || later["event_type"] == json!("thread.cancelled")
-                        || (later["event_type"] == json!("thread.round_advanced")
-                            && later["body"]["blind_committed"].as_bool() == Some(true))
+                    later.event_type == "thread.closed"
+                        || later.event_type == "thread.cancelled"
+                        || (later.event_type == "thread.round_advanced"
+                            && later.body["blind_committed"].as_bool() == Some(true))
                 });
                 if committed {
                     continue;
                 }
-                let content = event["body"]["content"].as_str().unwrap_or_default();
-                events[i]["body"] = json!({
+                let content = event.body["content"].as_str().unwrap_or_default();
+                let redacted = json!({
                     "blind": true,
                     "blind_until": "round_advance",
                     "content_digest": crate::fetcher::digest_sha256_hex(content.as_bytes()),
                     "author": author,
-                    "round": event["body"]["round"].clone(),
+                    "round": event.body["round"].clone(),
                 });
+                events[i].body = redacted;
             }
-            let next_cursor = events
-                .last()
-                .and_then(|e| e.get("aggregate_version"))
-                .and_then(|v| v.as_i64());
-            Ok(json!({
-                "thread_id": thread_id.to_string(),
-                "tenant_id": tenant_id.to_string(),
-                "events": events,
-                "next_cursor": next_cursor,
-            }))
+            let next_cursor = events.last().map(|event| event.aggregate_version);
+            let page = ThreadEventsPage {
+                thread_id: thread_id.to_string(),
+                tenant_id: tenant_id.to_string(),
+                events,
+                next_cursor,
+            };
+            Ok(serde_json::to_value(page).expect("an events page serializes"))
         },
     )
     .await
@@ -11843,5 +11876,35 @@ mod fuzz_principal {
         crate::fuzz_support::survive("parse_principal", &seeds, |bytes| {
             parse_principal(&String::from_utf8_lossy(bytes))
         });
+    }
+}
+
+/// `PHASE-8.6.3.3` (ADR-036): the events read's published schema, held to the
+/// type the handler serves. Regenerate with `cargo test -p reasonbraid-server
+/// --lib write_read_schemas -- --ignored`.
+#[cfg(test)]
+mod published_read_schemas {
+    use super::*;
+    use schemars::schema_for;
+
+    #[test]
+    fn the_published_events_page_is_the_served_type() {
+        let published: Value =
+            serde_json::from_str(include_str!("../schema/reads/thread-events.schema.json"))
+                .expect("the published schema is JSON");
+        assert_eq!(
+            serde_json::to_value(schema_for!(ThreadEventsPage)).unwrap(),
+            published,
+            "the published events-page schema is not the served type's; regenerate it"
+        );
+    }
+
+    #[test]
+    #[ignore = "writes the published schema; run after changing the events page"]
+    fn write_read_schemas() {
+        let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("schema/reads");
+        std::fs::create_dir_all(&directory).unwrap();
+        let text = serde_json::to_string_pretty(&schema_for!(ThreadEventsPage)).unwrap() + "\n";
+        std::fs::write(directory.join("thread-events.schema.json"), text).unwrap();
     }
 }

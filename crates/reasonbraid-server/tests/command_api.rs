@@ -532,6 +532,11 @@ async fn full_flow_inspects_state_through_the_api_only() {
     )
     .await;
     assert_eq!(status, 200, "inspect events: {events}");
+    // `PHASE-8.6.3.3`: the page served is the published type, which refuses an
+    // unknown field and requires its own (`schema/reads/thread-events.schema.json`).
+    serde_json::from_value::<reasonbraid_server::ThreadEventsPage>(events.clone()).unwrap_or_else(
+        |error| panic!("the served page is not the published one ({error}): {events}"),
+    );
     let types: Vec<&str> = events["events"]
         .as_array()
         .unwrap()

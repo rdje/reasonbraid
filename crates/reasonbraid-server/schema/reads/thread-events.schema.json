@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ThreadEventsPage",
+  "description": "The answer to `GET /v1/threads/{thread_id}/events`: one page of a thread's\nevent log, in commit order, as this reader may see it. Published as\n`crates/reasonbraid-server/schema/reads/thread-events.schema.json`\n(`PHASE-8.6.3.3`, ADR-036).",
+  "type": "object",
+  "properties": {
+    "events": {
+      "description": "The events after the request's `after` cursor, oldest first.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ServedEvent"
+      }
+    },
+    "next_cursor": {
+      "description": "The last event's `aggregate_version`, to pass as `after` for the next\npage; absent when the page is empty.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "int64"
+    },
+    "tenant_id": {
+      "type": "string"
+    },
+    "thread_id": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "thread_id",
+    "tenant_id",
+    "events"
+  ],
+  "$defs": {
+    "ServedEvent": {
+      "description": "One committed event as the events read serves it.",
+      "type": "object",
+      "properties": {
+        "aggregate_version": {
+          "description": "The event's position in its thread: 1 for the creation, then one more\nper committed event.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "body": {
+          "description": "The event's own fields, as committed. ⚠️ A blind contribution that is not\nthe reader's own reads as `{blind, blind_until, content_digest, author,\nround}` until its round advances past the blind step or the thread ends."
+        },
+        "committed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "event_id": {
+          "type": "string"
+        },
+        "event_type": {
+          "description": "The event's name, e.g. `thread.created` or `thread.contribution_submitted`.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "aggregate_version",
+        "committed_at",
+        "body"
+      ]
+    }
+  }
+}

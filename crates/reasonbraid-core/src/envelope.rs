@@ -76,6 +76,15 @@ pub struct ClientContext {
 /// A committed event the server publishes after accepting a command (`ROADMAP.md` §9.1).
 ///
 /// Every field is server-assigned; none is taken from a client's submission.
+///
+/// ⚠️ No route serves this shape. It is §9.1's design for a committed-event
+/// envelope, and the event store does not hold half its fields (the thread
+/// sequence, the actor, the occurrence time, the correlation and causation ids,
+/// the authorization record, the schema and protocol versions). The events read,
+/// `GET /v1/threads/{thread_id}/events`, serves `ThreadEventsPage`, published as
+/// `crates/reasonbraid-server/schema/reads/thread-events.schema.json`. Serving
+/// this envelope is a new command-protocol version under ADR-036
+/// (`PHASE-8.6.3.3`).
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CommittedEvent {

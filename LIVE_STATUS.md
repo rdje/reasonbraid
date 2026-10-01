@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-01 — The next protocol versions planned in detail (`PHASE-8.6.4.1`)
+
+`REASONBRAID-DOC-0227`.
+
+- 📏 **Measured and planned:** the next versions of both protocols (node channel 6, command protocol 0.5) add the optional "extensions" area and let a server keep serving nodes and clients one version behind. Before building, every place the version matters was counted (35 uses in 11 files, 3 version checks, 2 scripts, 20 test files), and the design choices were settled: small fixed limits on extensions, how the server states which versions it serves, and older-version requests answered exactly as before.
+
 ## 2026-10-01 — The published message descriptions are written for outside developers (`PHASE-8.6.3.6`)
 
 `REASONBRAID-REPAIR-0641`.

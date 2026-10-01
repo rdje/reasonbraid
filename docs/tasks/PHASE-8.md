@@ -3181,7 +3181,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       - promotion: the check is the promotion.
 
   - ID: `PHASE-8.6.4`
-    Status: `proposed`
+    Status: `active` — taken 2026-10-01 and decomposed by its census `.6.4.1` (`REASONBRAID-DOC-0227`).
     Goal: the old-node window built as ADR-036 decides: channel version 6
       and `reasonbraid/0.5` introduce the `extensions` slot (bounded, its
       bounds measured and refused by name) and the stated supported range; a
@@ -3191,6 +3191,67 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     Input (found by `.6.3.1`): enrolment's request carries no
       `channel_version` at all, so it is the one channel exchange the window
       cannot place; and its `key_secret` is unread since version 3.
+
+    - ID: `PHASE-8.6.4.1`
+      Status: `done` — `REASONBRAID-DOC-0227`; opened and closed 2026-10-01.
+      Goal: the census before channel 6 and `reasonbraid/0.5` are built, and
+        the choices ADR-036 left to the build.
+      - [x] **MEASURED** — `docs/decisions/2026-10-01_the-version-window-census.md`:
+        the constants used 35 times in 11 product source files; three version
+        checks; two scripts spelling a version; 20 test files building
+        messages through the constants; enrolment unversioned, its
+        `key_secret` written to `node_keys` and read by nothing in product code
+        (census: `git grep -n -E "FROM node_keys|JOIN node_keys|node_keys WHERE|DELETE
+        FROM node_keys" -- crates` → only `crates/reasonbraid-server/tests/node_enrollment.rs:337`
+        and `:435`, both tests).
+      - [x] **THE DECISION** — the slot is one validated type in
+        `reasonbraid-core` (16 keys, 4,096 bytes, 64-byte keys, refused
+        `invalid_extensions`); the range is `{min, max}`, in the version-6
+        handshake and every `protocol_incompatible` message; each request is
+        answered in its own version, the slot refused in the previous one;
+        the previous version's schemas frozen beside the regenerated ones and
+        used as the window tests' reference; enrolment versioned, `key_secret`
+        required in 5 and refused in 6.
+      - [x] **LOCKSTEP** — the record and its index row, this tree,
+        `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+
+    - ID: `PHASE-8.6.4.2`
+      Status: `proposed`
+      Goal: the `extensions` type in `reasonbraid-core`, validated as the census
+        decided (key syntax, 16 keys, 4,096 bytes, 64-byte keys), its refusal
+        `invalid_extensions` registered in the book's error list, unit-tested
+        both ways.
+
+    - ID: `PHASE-8.6.4.3`
+      Status: `proposed`
+      Goal: `reasonbraid/0.5`: the envelope gains the slot; the server serves
+        `0.4` and `0.5`, refusing the slot in `0.4` and naming the range in
+        every `protocol_incompatible`; the CLI, MCP and `load_harness.sh` speak
+        `0.5`; the envelope schema regenerated with `0.4`'s frozen beside it; a
+        `0.4` client proven to still work.
+
+    - ID: `PHASE-8.6.4.4`
+      Status: `proposed`
+      Goal: channel 6: every channel message gains the slot; the version-6
+        handshake states `{min, max}`; version-5 requests answered in version
+        5's shape, the slot refused in them; the node and `demo_two_host.sh`
+        speak 6; the channel schemas regenerated with version 5's frozen
+        beside them; hand-built version-5 handshake, poll, events, ack and
+        heartbeat proven against the new server, each response holding only
+        its frozen schema's fields.
+
+    - ID: `PHASE-8.6.4.5`
+      Status: `proposed`
+      Goal: enrolment versioned: version 6 carries `channel_version`, an
+        enrolment without one is version 5; `key_secret` required in 5,
+        refused in 6, and not stored for 6.
+
+    - ID: `PHASE-8.6.4.6`
+      Status: `proposed`
+      Goal: the book and the error list: the protocol page's versions, window
+        and range; the node-channel page's history and examples at version 6;
+        `invalid_extensions` in `docs/book/src/errors.md`; ADR-036's first
+        versions recorded as built.
 
   - ID: `PHASE-8.6.5`
     Status: `proposed`
@@ -3222,7 +3283,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.4` | `proposed` | ⭐ CURRENT WORK (`.6.3` done): the old-node window as ADR-036 decides — channel `6` and `reasonbraid/0.5` with the `extensions` slot (bounded, registered), the stated supported range, and a server that serves version 5 nodes and `reasonbraid/0.4` clients unchanged, answering each request in its own version; enrolment versioned and its unread `key_secret` settled. Decompose it first. |
+| 1 | `PHASE-8.6.4.2` | `proposed` | ⭐ CURRENT WORK (`.6.4` decomposed, DOC-0227): the `extensions` type in `reasonbraid-core`, validated (key syntax, 16 keys, 4,096 bytes, 64-byte keys), refused `invalid_extensions`. Then `.6.4.3` (`reasonbraid/0.5`) → `.6.4.4` (channel 6) → `.6.4.5` (enrolment) → `.6.4.6` (the book). |
+| 1a | `PHASE-8.6.4.1` | `done` | ✅ DOC-0227 — channel 6 and `reasonbraid/0.5` counted (35 constant uses in 11 files, 3 checks, 2 scripts, 20 test files) and the build's choices settled. |
 | 1a | `PHASE-8.6.3.6` | `done` | ✅ REPAIR-0641 — the published schemas' 67 descriptions that cited the codebase rewritten for an outside reader, a rule asserting it on every published schema, provenance kept in unpublished `//` comments. `.6.3` closed. |
 | 1a | `PHASE-8.6.3.5` | `done` | ✅ REPAIR-0640 — ADR-036's extension registry is a table on the published protocol page (empty), and `EXTENSION-REGISTRY` refuses an unregistered `rb.` key in product code. |
 | 1a | `PHASE-8.6.3.4` | `done` | ✅ REPAIR-0639 — the book's *published protocol* page: both protocols and their versions, every schema's location, the strict rule, commands, enrolment and the lease, the certificate proof to the byte, errors, and what a second implementation cannot do yet; its proof and command examples are held to the code by tests. |

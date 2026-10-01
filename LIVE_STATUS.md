@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — Planning the test of the published protocol by an outside program (`PHASE-8.6.5.1`)
+
+`REASONBRAID-DOC-0229`.
+
+- 📏 **Measured:** before writing a node in another language from the book alone, we checked what the book and the published file formats actually give it. Joining, proving its identity and keeping its connection alive are all published. The work a node is handed and the result it sends back are not: the formats leave both open, and only the code knows their fields. So those two formats are published first, then the outside node (Python plus the standard `openssl` tool) is written and run against a real server, and whatever it still cannot do is recorded and owned.
+
 ## 2026-10-02 — The protocol versioning decision is recorded as built (`PHASE-8.6.4.6`)
 
 `REASONBRAID-DOC-0228`.

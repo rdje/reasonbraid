@@ -303,6 +303,7 @@
 - [`2026-10-01_the-g8-census.md`](docs/decisions/2026-10-01_the-g8-census.md)
 - [`2026-10-01_the-protocol-grows-through-a-strict-core-and-an-extension-slot.md`](docs/decisions/2026-10-01_the-protocol-grows-through-a-strict-core-and-an-extension-slot.md)
 - [`2026-10-01_the-version-window-census.md`](docs/decisions/2026-10-01_the-version-window-census.md)
+- [`2026-10-02_the-independent-node-census.md`](docs/decisions/2026-10-02_the-independent-node-census.md)
 
 ## Promoted lessons
 

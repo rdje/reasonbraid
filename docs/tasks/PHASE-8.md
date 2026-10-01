@@ -3652,12 +3652,64 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `LIVE_STATUS.md`.
 
   - ID: `PHASE-8.6.5`
-    Status: `proposed`
+    Status: `active` — taken 2026-10-02 and decomposed by its census `.6.5.1` (`REASONBRAID-DOC-0229`).
     Goal: the independent implementation exercise: a node written in Python
       from the published schemas and the book alone (enrol, hand-shake with
       the certificate proof, take a work item, report a result) against a
       running `rb-server`, with no database access and no Rust type; what it
       could not do recorded and owned.
+
+    - ID: `PHASE-8.6.5.1`
+      Status: `done` — `REASONBRAID-DOC-0229`; opened and closed 2026-10-02.
+      Goal: the census before the node is written: what the published page
+        gives such a node, step by step, and the tooling it can count on.
+      - [x] **MEASURED** — `docs/decisions/2026-10-02_the-independent-node-census.md`:
+        enrolment, the proof, poll, ack and heartbeat are published; the work
+        item a poll hands a node and the result it reports are NOT: both
+        `payload`s are `true` in `poll-response` and `events-request`, the
+        server builds the one by hand (`threads::work_payload`, eight fields)
+        and reads seven fields of the other by hand (`api.rs`); the book names
+        the `work_result` event on 8 lines with one partial example and
+        `work_dead_lettered` on none. Tooling: no `cryptography` module;
+        OpenSSL 3.6.4's `openssl dgst -sha256 -sign` makes the proof's DER.
+        ⚠️ The record's first draft said the book had 0 lines on both payloads;
+        the counting commands, run before the commit, said 22 (a pattern too
+        broad) and 1 (`"work_result"`), and the sentences now state what the
+        book does show.
+      - [x] **THE DECISION** — publish both payloads as typed messages held to
+        generated schemas before the node is written (no channel version: the
+        wire does not change); the node in `scripts/independent_node/`,
+        standard library plus `openssl`, every message annotated with the book
+        section or schema it follows, a check refusing a Rust source path in
+        it; a live server suite runs it; what it cannot do becomes leaves.
+      - [x] **LOCKSTEP** — the record and its index row, this tree,
+        `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+
+    - ID: `PHASE-8.6.5.2`
+      Status: `proposed`
+      Goal: the work item and the work result published as typed messages:
+        the server builds the work item and reads both result kinds
+        (`work_result`, `work_dead_lettered`) through the types; schemas
+        generated beside the channel's and held to them; the node-channel page
+        documents both with examples a test parses as the types; a field the
+        server ignores is not published.
+
+    - ID: `PHASE-8.6.5.3`
+      Status: `proposed`
+      Goal: the Python node, `scripts/independent_node/node.py`, standard
+        library plus `openssl`, written from the book and the schemas, each
+        message annotated with its source; a check that it names no Rust
+        source path and imports nothing from the repository; a live server
+        suite that sets up a tenant, a role, a thread with an accepted
+        invitation and a token through the public API, runs the node as a
+        child process, and finds its contribution folded into the thread.
+
+    - ID: `PHASE-8.6.5.4`
+      Status: `proposed`
+      Goal: what the Python node could not do, each item recorded and owned
+        (the cached admission decision's rule first, since the server cannot
+        see whether an outside node honours it), and the book's *what a second
+        implementation cannot do yet* brought up to date.
 
   - ID: `PHASE-8.6.6`
     Status: `proposed`
@@ -3681,7 +3733,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.5` | `proposed` | ⭐ NEXT: the independent implementation exercise — a node written in Python from the published schemas and the book alone (enrol at version 6, hand-shake with the certificate proof, take a work item, report a result) against a running `rb-server`, no database access and no Rust type; what it could not do recorded and owned. Census first. |
+| 1 | `PHASE-8.6.5.2` | `proposed` | ⭐ CURRENT WORK: the work item and the work result published as typed messages, built and read through the types, schemas generated and held, the node-channel page's examples parsed as the types. Then `.6.5.3` (the Python node and its live suite), `.6.5.4` (what it could not do). |
+| 1a | `PHASE-8.6.5.1` | `done` | ✅ DOC-0229 — the independent node counted: enrolment, proof, poll, ack and heartbeat are published; the work item and the result are not (both payloads are `true`). Publish them first; the node is Python plus `openssl`. |
 | 1a | `PHASE-8.6.4.6` | `done` | ✅ DOC-0228 — ADR-036 recorded as built, rule by rule; the book swept for stale version statements, none found. `.6.4` closed: channel 6 and `reasonbraid/0.5` serve one version back. |
 | 1a | `PHASE-8.6.4.5.2` | `done` | ✅ REPAIR-0647 — the node enrols at version 6 with no secret; `rb-node --node-secret` accepted, warned about and ignored; its callers, the book and the surface ledger moved; the server suites' enrolments at version 6; a false *Honest boundaries* claim corrected. |
 | 1a | `PHASE-8.6.4.5.1` | `done` | ✅ REPAIR-0646 — the server's versioned enrolment: an absent version is 5 with its secret stored, version 6 carries `channel_version` and no secret and stores none; the slot; the schemas held to version 5's frozen copies; a hand-built version-5 enrolment proven served. |

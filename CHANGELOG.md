@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — Planning the test of the published protocol by an outside program (`PHASE-8.6.5.1`)
+
+`REASONBRAID-DOC-0229`.
+
+- 📏 **Measured:** before writing a node in another language from the book alone, we checked what the book and the published file formats actually give it. Joining, proving its identity and keeping its connection alive are all published. The work a node is handed and the result it sends back are not: the formats leave both open, and only the code knows their fields. So those two formats are published first, then the outside node (Python plus the standard `openssl` tool) is written and run against a real server, and whatever it still cannot do is recorded and owned.
+
 ## 2026-10-02 — The protocol versioning decision is recorded as built (`PHASE-8.6.4.6`)
 
 `REASONBRAID-DOC-0228`.

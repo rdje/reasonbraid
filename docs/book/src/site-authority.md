@@ -733,6 +733,9 @@ Appending a version to an existing profile is still possible for an operator who
 holds the capability — the registry is versioned by design, and forbidding that
 would have removed the feature rather than repaired the authority.
 
+What the profiles are, the eight built-ins and what each step does:
+[Workflow profiles](workflow-profiles.md).
+
 ### The governance library: the same repair twice
 
 `POST /v1/policies` used to admit any enrolled principal into a first-come

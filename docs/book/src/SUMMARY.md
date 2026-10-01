@@ -16,6 +16,7 @@
 - [Recruitment and automatic initiation](recruitment.md)
 - [Site authority](site-authority.md)
 - [The governance charter](governance-charter.md)
+- [Workflow profiles](workflow-profiles.md)
 - [Deciding a thread: rules, ballots and the counted close](decision-rules.md)
 - [Moderating a thread](moderation.md)
 - [The policy lifecycle](policy-lifecycle.md)

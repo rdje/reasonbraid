@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## 2026-10-01 — The built-in "architecture decision" workflow can be used at last (`SIGNOFF-REPAIR.11.74.3`)
+
+`REASONBRAID-REPAIR-0630`.
+
+- ✅ **Fixed:** `architecture_decision`, one of the eight built-in workflows, had never been usable. Its steps broke one of the server's own rules, so every attempt to start a thread with it was refused. Version 2 gathers the options blind, so no proposal can anchor another, then critiques them, judges them and decides. A site whose operator had already made their own version keeps it.
+- 📖 **New book chapter:** [Workflow profiles](docs/book/src/workflow-profiles.md) lists the eight built-ins, their steps and what each step does. No page listed them before, which is how one could be broken unnoticed.
+- 🔎 **Found and owned:** the command-line help and the CLI page offer four workflow names the server refuses (`SIGNOFF-REPAIR.11.76`, next); three messages carry a run of stray spaces (`SIGNOFF-REPAIR.11.75`).
+
 ## 2026-09-30 — A recruitment call's "no recommendations" setting is now enforced (`SIGNOFF-REPAIR.11.74.2`)
 
 `REASONBRAID-REPAIR-0629`.
@@ -902,103 +910,23 @@
 - 🔴 **Before:** since the web console's inbox panel was fixed on 2026-09-24, the demonstration's check of the console still looked for the panel's old, broken query and failed. Nothing noticed because everyday test runs skip the demonstration, but the next publication to GitHub would have failed its automated checks on it.
 - ✅ **Now:** the check looks for the corrected query and says what it actually checks, and the whole demonstration passes. The book's description of that step was corrected the same way.
 
-## 2026-09-25 — Deleted evidence can no longer be built on, and fetching it again makes fresh evidence (`SIGNOFF-REPAIR.7.4.6`)
-
-`REASONBRAID-REPAIR-0515`.
-
-- 🔴 **Before:** when an operator or the retention sweep deleted a piece of evidence (it is kept, marked deleted, with a reason), three things still used it: new summaries could be filed against it, assessments could be checked against its text (in a conversation too), and fetching the same content again quietly pointed back at the deleted record.
-- ✅ **Now:** the first two are refused with a message naming the deletion and its reason, and fetching the same content again creates a fresh record with its own history and retention period. The deleted record stays readable, as before.
-- ⚖️ **Decided and recorded:** a deletion retires one fetched copy, not the content itself. Otherwise a routine expiry would become a permanent ban. Blocking content wherever it appears is a separate feature that does not exist yet (`.7.4.10`), and the book says so.
-
-## 2026-09-25 — The web console no longer shows a late answer under the wrong view (`SIGNOFF-REPAIR.11.1.2`)
-
-`REASONBRAID-REPAIR-0514`.
-
-- 🔴 **Before:** each view cleared the page, fetched, then drew wherever the page was by then. On a slow server, clicking Timeline and then Audit could put the timeline's rows under the Audit heading, and saving a new identity could show the previous tenant's conversations under it.
-- ✅ **Now:** each view draws into its own space, which a later click replaces, so a late answer is dropped. The presence and inbox panels keep only the answer to the latest click. Four new browser checks hold one answer back on purpose and confirm it changes nothing when it arrives; each failed on the old page, and six deliberately broken versions of the repair are each caught.
-- ✅ **The console review (`.11.1`) is closed.**
-
-## 2026-09-25 — The web console's Timeline works again, and a real browser now checks the console (`SIGNOFF-REPAIR.11.1.1`)
-
-`REASONBRAID-REPAIR-0513`.
-
-- 🔴 **Before:** the Timeline view showed only an error for every conversation that had any events. A number reached a piece of the page that only accepted text, and no test ever opened the console in a browser, so nothing noticed.
-- ✅ **Now:** every value on the page is shown as text. A new check opens the console in the pinned test browser against a real server and database, clicks through it the way an operator does, and compares what the page shows with what the server returned. It also puts HTML in a conversation's title and confirms it stays text and never runs. The check failed on the old page with the exact error an operator saw, and three deliberately broken versions of the repair each fail it.
-- 🔎 **Found on the way:** the browser used by the web-page reading tool (off unless switched on) contacts Google services by itself: time, accounts, updates and a messaging registration. The book now says so, and `.7.3.7` owns the fix.
-
-## 2026-09-25 — The web console checked point by point: no security hole, but one view is broken (`SIGNOFF-REPAIR.11.1`)
-
-`REASONBRAID-DOC-0180`.
-
-- ✅ The feared problem, other people's data running as code in an administrator's browser, is not possible with how the console builds its pages.
-- 🔴 To fix: the Timeline view fails for every conversation that has any events (a number reaches a piece of code that only accepts text), and no test ever opens the console in a real browser, which is why nobody noticed. Also, a slow view can appear under the heading of the view you switched to.
-
-## 2026-09-25 — A cancelled Claude or Codex request is no longer recorded as a definite failure (`SIGNOFF-REPAIR.10.1.4`)
-
-`REASONBRAID-REPAIR-0512`.
-
-- 🔴 **Before:** cancelling a request stops its program, and the connection then recorded "the provider failed", which nobody knows: the provider may well have finished the work.
-- ✅ **Now:** a program stopped from outside (a cancel, or any other forced stop) leaves the result marked "unknown", which is what the system uses to require care before retrying. A program that reports its own failure is still recorded as a failure.
-- ✅ **The Claude and Codex connections review (`.10.1`) is closed:** all four problems it found are fixed; checking token counts against a real receipt waits for a live run.
-
-## 2026-09-25 — Finished or abandoned Claude and Codex programs are cleaned up (`SIGNOFF-REPAIR.10.1.3`)
-
-`REASONBRAID-REPAIR-0511`.
-
-- 🔴 **Before:** the Claude and Codex connections kept a hold on every program they had ever started, so a request that was given up on left its program running for ever. And a successful answer was reported before its program had even finished.
-- ✅ **Now:** every way a request can end waits (for at most a few seconds) for the program to finish and cleans it up, stopping it if it lingers. Giving up on a request stops its program.
-- ✅ Tested: both problems shown on the old code by looking at the real processes; every deliberately broken version caught.
-
-## 2026-09-25 — The Claude and Codex connections read their output safely (`SIGNOFF-REPAIR.10.1.2`)
-
-`REASONBRAID-REPAIR-0510`.
-
-- 🔴 **Before:** when reading what the Claude or Codex program printed, the connection could crash on some non-English error text, held a line of any size in memory before checking it, and kept the start of the error log instead of the end, where the actual error is. Worse, one garbled error line made it stop listening, and the program was then killed the next time it wrote an error.
-- ✅ **Now:** both connections share one careful reader: every line has a size limit (tied to the overall output limit, checked when the software is built), error text is always read to the end and its last part kept, and non-English text is cut safely.
-- ✅ Tested: all five problems shown on the old code (one turned out to be a crash, not the stall first suspected); every deliberately broken version caught or explained.
-
-## 2026-09-25 — A prompt can no longer be read as a Codex command-line option (`SIGNOFF-REPAIR.10.1.1`)
-
-`REASONBRAID-REPAIR-0509`.
-
-- 🔴 **Before:** the Codex connection handed the prompt to the Codex program without the usual "end of options" marker (`--`). A prompt starting with `-`, which can come from any participant, could therefore be read by the program as an option, placed right after the setting that keeps it read-only.
-- ✅ **Now:** the marker is there, as it already was for Claude. A project check refuses any change that removes it, or that adds a second one (which would quietly switch the read-only setting off).
-- ✅ Tested: the check failed on the old code and passes now; a deliberately broken version that first slipped through led to the stricter rule.
-
-## 2026-09-25 — The Claude and Codex connections checked point by point: three hold, four to fix, one deferred (`SIGNOFF-REPAIR.10.1`)
-
-`REASONBRAID-DOC-0179`.
-
-- Checked against the code: the overall output limit, the "never started" failure, and the Claude connection's handling of the prompt all hold.
-- 🔴 To fix, in this order: the Codex connection hands the prompt to the Codex program in a way that lets text starting with `-` be read as a program option (new, and the most serious); its output reading has no size limit, can crash on some non-English text, and can stall; finished programs are never cleaned up; and a cancelled request is recorded as a definite failure.
-- ⏸️ Deferred: checking the token counts against a real provider receipt, which needs a live run.
-
-## 2026-09-25 — Policy error messages say what actually happened, and policy registration's review is complete (`SIGNOFF-REPAIR.9.1.7`)
-
-`REASONBRAID-REPAIR-0508`.
-
-- 🔴 **Before:** several policy error messages said the opposite of the truth. A policy that did not exist was reported as "not registered … already exists". When the database itself failed, the server answered as if the request were wrong ("not registered"), instead of saying it had a problem. Version numbers were called "semantic" but accepted `1` and refused `1.2.3-rc.1`.
-- ✅ **Now:** each refusal has its own accurate message, a database failure is reported as the server's own error, and version numbers follow the real Semantic Versioning standard.
-- ✅ **Policy registration and authority (`.9.1`) is closed:** all six problems its review found are fixed; the deeper parts that matter only once policies are used as binding rules are scheduled for then.
-- ✅ Tested: 14 problems shown on the old code; 24 deliberately broken versions caught, including simulated database failures.
-
 The entries before those above were rotated into reachable Git history at the
-**sixty-first rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**sixty-second rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 84e5cd871e6d68e859f636c9f3a0aea72f390175:CHANGELOG.md
+git show 6efd034e27a60fda776445837ff871495c7e3fc7:CHANGELOG.md
 ```
 
-That snapshot is 94979 bytes and 988 lines, and contains 137 dated
-entries; its Git blob is `c51bcc019eb32906cc9a7b1bc6ea86902d0e4422` and its SHA-256 is
-`7e42185e76122a7f5048e67e741d85a867aac1de9018e04a880d8e8cdabe47ad`. It carries the sixtieth rotation's
+That snapshot is 94886 bytes and 1006 lines, and contains 142 dated
+entries; its Git blob is `ed0b7d448b7f19da3f5457581a8001799e1831ec` and its SHA-256 is
+`bce27a45150c697411916a6df86428b20e2cd9b699126a30bf5b4706ed4b27ec`. It carries the sixty-first rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **12 record(s) rotated out, 126 kept, lossless** — every retired heading was retrieved from the
+⛔ **10 record(s) rotated out, 133 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

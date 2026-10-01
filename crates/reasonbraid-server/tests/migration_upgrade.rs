@@ -1797,3 +1797,120 @@ async fn a_retention_class_nobody_knows_becomes_standard_on_upgrade() {
     .await
     .expect("the sweep runs after the upgrade");
 }
+
+/// `SIGNOFF-REPAIR.11.74.3`, migration 0121: the built-in `architecture_decision`
+/// gains a version that can start a thread, and version 1, which none could, is
+/// removed. The registry lets an operator append a version of a built-in, which
+/// is the way round a broken one, so a site whose operator already holds a
+/// version above 1 keeps it as the one `resolve` takes: adding version 2 there
+/// would collide with theirs and stop the server at its migration, and adding a
+/// higher one would replace their choice for every tenant's next thread.
+///
+/// The operator's site is upgraded FIRST, so the test leaves this shared
+/// database as a fresh site would be, for the suites that run after it.
+#[tokio::test]
+async fn architecture_decision_upgrade_repairs_the_built_in_and_keeps_an_operators_version() {
+    let _g = guard().await;
+    let Some(pool) = pg_test_support::pool().await else {
+        return;
+    };
+    let migrator =
+        Migrator::new(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../migrations"))
+            .await
+            .unwrap();
+    let prefix = Migrator {
+        migrations: std::borrow::Cow::Owned(
+            migrator
+                .migrations
+                .iter()
+                .filter(|m| m.version <= 120)
+                .cloned()
+                .collect(),
+        ),
+        ignore_missing: false,
+        no_tx: false,
+        locking: true,
+    };
+    let versions = || {
+        let pool = pool.clone();
+        async move {
+            sqlx::query_as::<_, (i32, Value, bool)>(
+                "SELECT version, steps, built_in FROM workflow_profiles \
+                 WHERE profile_id = 'architecture_decision' ORDER BY version",
+            )
+            .fetch_all(&pool)
+            .await
+            .unwrap()
+        }
+    };
+    let resolved = || {
+        let pool = pool.clone();
+        async move {
+            reasonbraid_server::workflows::resolve(&pool, Some("architecture_decision"))
+                .await
+                .map(|profile| (profile.version, profile.steps))
+        }
+    };
+    let names = |steps: &[&str]| steps.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+
+    // An operator's site: version 1 and the operator's own version 2.
+    recreate_public_schema(&pool).await;
+    prefix.run(&pool).await.unwrap();
+    assert_eq!(
+        versions().await,
+        [(
+            1,
+            json!(["solicit", "critique", "adjudicate", "decide"]),
+            true
+        )],
+        "before 0121 the built-in is version 1 alone"
+    );
+    sqlx::query(
+        "INSERT INTO workflow_profiles (profile_id, version, steps, built_in) \
+         VALUES ('architecture_decision', 2, '[\"blind_solicit\", \"adjudicate\", \"decide\"]', false)",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    migrator
+        .run(&pool)
+        .await
+        .expect("an operator's version 2 does not stop the migration");
+    assert_eq!(
+        versions().await,
+        [(2, json!(["blind_solicit", "adjudicate", "decide"]), false)],
+        "the operator's version stays, and the broken version 1 goes"
+    );
+    assert_eq!(
+        resolved().await,
+        Ok((2, names(&["blind_solicit", "adjudicate", "decide"]))),
+        "a thread runs the operator's choice"
+    );
+
+    // A site that never touched the profile.
+    recreate_public_schema(&pool).await;
+    prefix.run(&pool).await.unwrap();
+    assert_eq!(
+        resolved().await,
+        Err(reasonbraid_server::workflows::ProfileError::AdjudicateWithoutBlind),
+        "before 0121 no thread can start on it"
+    );
+    migrator.run(&pool).await.unwrap();
+    assert_eq!(
+        versions().await,
+        [(
+            2,
+            json!(["blind_solicit", "critique", "adjudicate", "decide"]),
+            true
+        )],
+        "the built-in is version 2 alone"
+    );
+    assert_eq!(
+        resolved().await,
+        Ok((
+            2,
+            names(&["blind_solicit", "critique", "adjudicate", "decide"])
+        )),
+        "a thread can start on it"
+    );
+}

@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-10-01 — `architecture_decision` version 2 (`SIGNOFF-REPAIR.11.74.3`)
+
+`REASONBRAID-REPAIR-0630`.
+
+- `migrations/0121` inserts version 2 only where no version above 1 exists, so an operator's own version is neither collided with (a primary-key failure would stop the server at its migration) nor overridden, and deletes the exact version-1 row, which no thread ever ran on. `command_api::every_built_in_workflow_profile_starts_a_thread` reads the built-ins from the registry and also holds every stored row to `validate_steps`; `migration_upgrade::architecture_decision_upgrade_repairs_the_built_in_and_keeps_an_operators_version` covers both kinds of site.
+
 ## 2026-09-30 — `recommendations_allowed` enforced (`SIGNOFF-REPAIR.11.74.2`)
 
 `REASONBRAID-REPAIR-0629`.

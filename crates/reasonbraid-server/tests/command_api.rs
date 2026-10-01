@@ -64,6 +64,13 @@ async fn pool() -> Option<PgPool> {
             // safe either way: no migration seeds charters, nothing references
             // them by key, and every suite that needs one registers its own.
             "governance_charters",
+            // `every_built_in_workflow_profile_starts_a_thread` only READS the
+            // profile registry, and FIXTURE-WRITE-REACH matches its path text
+            // `/v1/workflow-profiles` to the registration route, which writes
+            // `site_audit`. Purging is safe for the same reasons as above: no
+            // migration seeds the audit, nothing references it, and every suite
+            // that asserts over it purges it first.
+            "site_audit",
             "node_enroll_audit",
             "node_keys",
             "node_certificates",
@@ -1518,6 +1525,140 @@ async fn create_carries_typed_classification_profile_and_rules() {
     .await;
     assert_eq!(status, 400, "bad enum: {bad_enum}");
     assert_eq!(bad_enum["code"], json!("invalid_command"));
+}
+
+/// `SIGNOFF-REPAIR.11.74.3`: every built-in workflow profile starts a thread.
+///
+/// `architecture_decision` shipped (`migrations/0032`) with `adjudicate` and no
+/// `blind_solicit` before it. `workflows::validate_steps` refuses that, and
+/// `workflows::resolve` validates on every create, so each thread naming the
+/// profile was refused `400` from the commit that shipped it. Nothing noticed,
+/// because no test and no book page named it. So the built-ins are read from the
+/// REGISTRY rather than listed here, and a built-in added later is covered
+/// without editing this test; they are held to the §13.1 table's eight names, so
+/// one cannot vanish either.
+#[tokio::test]
+async fn every_built_in_workflow_profile_starts_a_thread() {
+    let _guard = api_guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+
+    // Each built-in with the registry's highest version of it, which is the one
+    // `workflows::resolve` gives a thread.
+    let latest: Vec<(String, i32, Value, bool)> = sqlx::query_as(
+        "SELECT DISTINCT ON (profile_id) profile_id, version, steps, built_in \
+         FROM workflow_profiles \
+         WHERE profile_id IN (SELECT profile_id FROM workflow_profiles WHERE built_in) \
+         ORDER BY profile_id, version DESC",
+    )
+    .fetch_all(&pool)
+    .await
+    .expect("read the built-in profiles");
+    let names: Vec<&str> = latest
+        .iter()
+        .map(|(profile, ..)| profile.as_str())
+        .collect();
+    assert_eq!(
+        names,
+        [
+            "architecture_decision",
+            "critique",
+            "evidence_review",
+            "incident_review",
+            "independent_panel",
+            "policy_proposal",
+            "quick_advice",
+            "retrospective",
+        ],
+        "the registry's built-ins are ROADMAP §13.1's eight"
+    );
+
+    let (_, alice) = enroll(&client, &base, json!({ "kind": "human", "name": "alice" })).await;
+    let tenant = alice["tenant_id"].as_str().unwrap().to_string();
+    let alice_id = alice["principal_id"].as_str().unwrap().to_string();
+    for (profile, version, steps, built_in) in &latest {
+        assert!(
+            built_in,
+            "version {version} of `{profile}` is a custom one, so a thread naming the \
+             built-in would run its steps instead"
+        );
+        let (status, created) = command(
+            &client,
+            &base,
+            "/v1/threads",
+            &alice_id,
+            &envelope(
+                "thread.create",
+                &format!("k-built-in-{profile}"),
+                json!({
+                    "tenant_id": tenant,
+                    "subject": profile,
+                    "objective": "start a thread on a built-in profile",
+                    "workflow_profile": profile,
+                }),
+            ),
+        )
+        .await;
+        assert_eq!(
+            status, 200,
+            "the built-in `{profile}` version {version} starts a thread: {created}"
+        );
+        let thread_id = created["thread_id"].as_str().unwrap();
+        let (status, inspected) = get(
+            &client,
+            &base,
+            &format!("/v1/threads/{thread_id}?tenant_id={tenant}"),
+            &alice_id,
+        )
+        .await;
+        assert_eq!(status, 200, "inspect the `{profile}` thread: {inspected}");
+        assert_eq!(inspected["state"]["workflow_profile"], json!(profile));
+        assert_eq!(
+            &inspected["state"]["workflow_steps"], steps,
+            "the `{profile}` thread runs the registry's steps"
+        );
+        assert_eq!(
+            inspected["state"]["workflow_step"],
+            json!(0),
+            "the `{profile}` thread stands on its first step"
+        );
+    }
+
+    // The read surface a tenant chooses from lists the corrected version.
+    let (status, listed) = get(&client, &base, "/v1/workflow-profiles", &alice_id).await;
+    assert_eq!(status, 200, "list the profiles: {listed}");
+    let architecture = listed
+        .as_array()
+        .expect("the registry reads as a list")
+        .iter()
+        .find(|profile| profile["profile_id"] == "architecture_decision")
+        .expect("`architecture_decision` is listed");
+    assert_eq!(
+        architecture["steps"],
+        json!(["blind_solicit", "critique", "adjudicate", "decide"])
+    );
+    assert_eq!(architecture["version"], json!(2));
+
+    // And the registry holds no profile the validation refuses, at any version:
+    // a version `resolve` no longer reaches is still a row that says it is a
+    // profile.
+    let every_row: Vec<(String, i32, Value)> = sqlx::query_as(
+        "SELECT profile_id, version, steps FROM workflow_profiles ORDER BY profile_id, version",
+    )
+    .fetch_all(&pool)
+    .await
+    .expect("read the registry");
+    for (profile, version, steps) in &every_row {
+        let steps: Vec<String> =
+            serde_json::from_value(steps.clone()).expect("a profile's steps are a list of names");
+        assert_eq!(
+            reasonbraid_server::workflows::validate_steps(&steps),
+            Ok(()),
+            "`{profile}` version {version} is refused by the validation: {steps:?}"
+        );
+    }
 }
 
 /// The structured contribution body (`PHASE-1.5.1`): the kind defaults to

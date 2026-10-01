@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — The book now lists where the product departs from its plan (`BOOK.2`)
+
+`REASONBRAID-DOC-0232`.
+
+- 📝 **Recorded:** the plan (`ROADMAP.md`) is frozen and is not edited, so where the product deliberately does something else, the book now says so in one table on the qualification page. It has thirteen entries, each quoting the plan, saying what the product does instead and naming the decision. Examples: strict protocol messages instead of messages that tolerate unknown fields; a node channel that polls over plain HTTP instead of streaming; an Internet gate that opens first for the owner alone. The list came from reading all 36 architecture decisions against the plan, and every quote was checked again before publishing. The evidence chapter now also says where evidence bytes are stored. A check that keeps the table complete is next.
+
 ## 2026-10-02 — The book measured, and its new shape decided (`BOOK.1`)
 
 `REASONBRAID-DOC-0231`.

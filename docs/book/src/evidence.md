@@ -22,6 +22,12 @@ artefact rather than a setting.
 | `standard` | the ADR-011 digest of the stored bytes | the stored bytes' length | absent | R0 fetch, R2 extract, R3 render, R5 |
 | `external-reference` | absent | `0` | the verifiable pointer | R1 git |
 
+A `standard` snapshot's bytes are stored once per digest, in the database
+(`snapshot_objects`), and shared by every snapshot with the same content. The
+plan puts them in an object store outside PostgreSQL; the product keeps that as
+a contract and stores them in PostgreSQL until their size calls for more (see
+[where the build departs from the plan](qualification-review.md#where-the-build-departs-from-the-plan-on-purpose)).
+
 A snapshot submitted through `POST /v1/snapshots` is held to the same facts: its
 bytes must hash to `raw_digest` and be exactly `byte_length` long, or the
 submission is refused with `400 invalid_command` naming both values. Its

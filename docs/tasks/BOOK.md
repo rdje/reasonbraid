@@ -51,9 +51,20 @@ too technical for a chapter has an annex that the chapter points to.
 
 ### BOOK.2 — Lockstep: the book records where the build differs from the frozen roadmap
 
-- Status: `pending` — opened 2026-10-02 by the director's first message.
+- Status: `done` — `REASONBRAID-DOC-0232`; opened 2026-10-02 by the director's first message, closed the same day. ⏸️ `BOOK.2.1` stays open: the guard that keeps the table complete, pending, scheduled beside `BOOK.3`.
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): a false-claim risk (class 3) if a divergence is unrecorded; small, so taken first after the census.
 - Owns: the divergences this project's recent work created, each recorded where the book says the build differs from the plan: the command protocol at `reasonbraid/0.5` and the channel at 6 where `ROADMAP.md` §9.1 shows `reasonbraid/0.4`; ADR-036's strict core with an extension slot where §9.5 asks for tolerant readers. Then a census of the book for any other divergence it states nowhere.
+- [x] **THE CENSUS** — a pattern search of `docs/decisions` and `docs/adr` for amending language found one record (the owner-only Internet gate). A delegated read of every ADR (001–036) against the roadmap sections each cites, and of the decision records that decline, narrow or depart, found ten departures, six borderline cases and one in-place amendment of the frozen plan. Re-derived here before publishing, not taken on trust: all 16 roadmap lines quoted were read at their line numbers (`sed -n <n>p ROADMAP.md`, each matching), the build-side quotes spot-checked in ADR-006, ADR-009, ADR-031 and five records, the reason-code sets re-run (`scripts/census_reason_codes.py --json` → `emitted_unregistered` 14, `registered_unemitted` 9), and each record's work unit taken from the commit that added it (`git log --diff-filter=A`): DOC-0029, DOC-0126, REPAIR-0394, REPAIR-0398, REPAIR-0395, REPAIR-0439 and DOC-0086 for the reason codes, where the read had said REPAIR-0347. `git grep` over the qualification review for ADR-036, *tolerant*, `§16.12` and *owner-only* as an amendment found none recorded.
+- [x] **FIX** — `docs/book/src/qualification-review.md` gains *Where the build departs from the plan on purpose*: thirteen rows, each quoting the plan, saying what the product does instead in plain words, and naming the decision; three of the six borderline cases are deliberate and included (one decision per thread, charter registration as a site act, the release signing its manifest), the other three are deferrals the roadmap promise census already owns (the MCP SDK transport, site-to-site store-and-forward) or part of the first row (no negotiation step); a note says the plan was amended in place once (§10.2's `held`, REPAIR-0439). Two rows first linked pages that do not say what the row says: `evidence.md` never said where bytes are stored, so it now says so in one sentence (they are in `snapshot_objects`, `bytes BYTEA`, `migrations/0028`), and the one-decision row now states its fact without a link.
+- [x] **NO REGRESSION** — docs only: `bash scripts/check_book_links.sh` rc=0; `make book` → `book exit=0`, the anchor `where-the-build-departs-from-the-plan-on-purpose` present in the rendered page; `bash scripts/check_doctrines.sh` → *"all doctrines green"*.
+- [x] **LOCKSTEP** — `docs/book/src/qualification-review.md`, `docs/book/src/evidence.md`, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md` (rotated in this commit by `python3 -B scripts/rotate_changelog.py --apply`, which `LEDGER-RUNWAY` asked for: 52 bytes of headroom against an 870-byte p90 entry; 13 records retired to Git history), `LIVE_STATUS.md`.
+- promotion: `BOOK.2.1` keeps the table complete mechanically.
+
+#### BOOK.2.1 — A departure cannot be decided without the book recording it
+
+- Status: `pending` — opened 2026-10-02 by `BOOK.2`.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): not blocking (the table is complete today); a guard so it stays so.
+- Owns: a marker a decision record or ADR carries when it departs from `ROADMAP.md` (a `Departs from` line naming the section), put on the thirteen recorded today; and a check that refuses a marked record the qualification review's table does not name, and a row naming a record that carries no marker.
 
 ### BOOK.3 — The glossary
 
@@ -79,7 +90,9 @@ too technical for a chapter has an annex that the chapter points to.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK.2` | `pending` | ⭐ NEXT: the frozen roadmap's divergences recorded in the qualification review (the protocol at `reasonbraid/0.5` and channel 6 where §9.1 shows `0.4`; ADR-036's strict core where §9.5 asks for tolerant readers), then a census for any other. Then `BOOK.3` glossary, `BOOK.4` derived contents and index, `BOOK.5` parts, `BOOK.6` annexes. |
+| 1 | `BOOK.3` | `pending` | ⭐ NEXT: the glossary, one page, each term the book uses in a sense of its own, kept by a check. Then `BOOK.4` (derived contents and index), `BOOK.5` (parts), `BOOK.6` (annexes); `BOOK.2.1` (the departure guard) beside them. |
+| 1a | `BOOK.2.1` | `pending` | the guard that keeps *Where the build departs from the plan on purpose* complete: a marker on departing records and a check against the table. |
+| 1a | `BOOK.2` | `done` | ✅ DOC-0232 — thirteen deliberate departures from the frozen roadmap recorded in the qualification review, each re-derived; one in-place amendment noted. |
 | 1a | `BOOK.1` | `done` | ✅ DOC-0231 — the book measured (32 pages, 138,812 words, no glossary, annex or index, 845 task references) and its shape decided: six parts in reading order, a plain *In short* per chapter, technical annexes, a glossary, a derived index. |
 
 ## Decisions

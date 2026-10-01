@@ -270,6 +270,37 @@ group at fifteen records and sixty-nine clauses:
 provider outcome does leave the worker as an error, but the type documents that
 as deliberate and what a caller does next was not measured here.
 
+## Where the build departs from the plan on purpose
+
+The plan, `ROADMAP.md` v0.4.1, is frozen: it states targets and is not edited.
+Where the product deliberately does something other than what the plan says,
+the decision that chose it is recorded, and the difference is listed here, so
+the plan, the code and this book can be read together. This table is about
+choices; what the plan promises and is not built yet is counted separately (the
+roadmap promise census, below).
+
+| The plan says | The product does instead | Decided in (`docs/decisions/` or `docs/adr/`) |
+| --- | --- | --- |
+| §9.5: *"Readers ignore known-safe additive fields and preserve opaque extensions where required"*; §9.1's example envelope speaks `reasonbraid/0.4` | Every message is strict: an unknown field is refused. Optional data rides one `extensions` slot of namespaced keys, and none is preserved yet. A server serves its own protocol version and the previous one (`reasonbraid/0.5` and `0.4`, channel 6 and 5), with no negotiation step ([the published protocol](protocol.md)) | ADR-036 |
+| §16.12: *"Internet-capable deployment is blocked until all of these pass"*, an externally reviewed threat model and a penetration test among them | Two gates: an owner-only profile opens on this project's own evidence; opening the network to anyone else still needs all of §16.12 | `2026-09-25_the-internet-gate-opens-owner-only-first.md` |
+| §9.3: the node channel is an *"authenticated streaming HTTP/2 or gRPC profile"* | Plain HTTP/1 with JSON: the node polls and sends heartbeats; no streaming transport ([the node channel](node-channel.md)) | ADR-006 |
+| §13.5: moderators may *"enforce format/length"* | Declined: a moderator classifies, requests clarification, proposes a close, drafts a summary and identifies unanswered claims ([moderating a thread](moderation.md)) | `2026-09-22_the-moderator-is-a-role-boundary-not-a-feature-and-five-of-its-six-acts-already-ship.md`, ADR-030 |
+| §13.8: a correlated result leads to *"recruit a different capability, acquire evidence, or escalate"*, and diminishing returns to *"stop and report current state"* | The routing table sends `correlated` to an independent panel and `diminishing` to quick advice, and the case class is given by the caller, not derived | ADR-031 |
+| §16.3: a delegated request carries an *"issuer chain"* and *"proof references"* | One hop: the request names one delegated subject, a purpose and a scope, with no chain and no proof, trusted inside one tenant ([authority](authority.md)) | ADR-009 |
+| §16.8: *"Tenant ID is part of every aggregate key, authorization decision, object-store namespace"* | Evidence snapshots, their stored objects, deployment targets and the policy library are site-wide rows with no tenant column; what a tenant can read of them is bound to the tenant | `2026-09-16_evidence-is-shared-the-read-is-tenant-bound.md`, `2026-09-19_the-policy-library-is-shared-the-lifecycle-is-its-tenants.md` |
+| §6.3: large evidence bytes go to a *"Content-addressed object store; PostgreSQL stores digest and metadata"* | The bytes are stored in PostgreSQL behind the object-store contract; a store outside PostgreSQL waits for its size trigger ([evidence snapshots](evidence.md)) | `2026-09-22_the-publication-store-is-built-and-the-gap-is-that-nothing-reads-or-operates-it.md` |
+| §16.2: *"Certificate identity, durable principal ID, agent role ID, and agent incarnation ID remain separate"* | A node's id is the id of the one role it serves: one node, one role. Each incarnation still records the node it ran on | `2026-09-07_node-channel-wiring.md`, `2026-09-23_the-node-to-role-binding-is-a-ledger-fact-not-a-registry-before-g9.md` |
+| §9.8: twenty typed error codes | The server emits 25 codes: 14 that §9.8 does not list (`not_found` where §9.8 has `scope_hidden`, `quota_exceeded`, `invalid_extensions` among them), while 9 of §9.8's are never emitted. Every code it emits is in [Errors and reason codes](errors.md), and `scripts/census_reason_codes.py` re-derives the two lists | `2026-09-20_the-nine-unregistered-reason-codes-recommended-per-code.md` |
+| §15.6: *"One thread may yield multiple decisions"* | One decision per thread: a thread has one counted close, so it yields one result, and a policy proposal takes one decision | `2026-09-22_a-policy-decision-is-its-threads-counted-close-and-an-approval-copies-it.md` |
+| §4.1: *"Charter changes are themselves governed at the highest applicable class"* | Registering a charter is a site operator's act ([the governance charter](governance-charter.md)) | `2026-09-22_a-charter-is-content-addressed-and-registering-one-is-a-site-act.md` |
+| §16.10: *"sign binaries, images, manifests, and policy-compiler releases"* | A release signs its manifest, and each binary is verified through its digest in that manifest rather than signed on its own ([deployment](deployment.md)) | ADR-027 |
+
+⚠️ The plan was amended in place once: §10.2 lists `held` as a seventh presence
+state, written into `ROADMAP.md` with the decision that built it
+(`2026-09-23_a-policy-held-role-reads-held-and-presence-has-seven-states.md`).
+The plan and the product agree there; the plan's text is not exactly the v0.4.1
+that was frozen.
+
 ## Deferred, and what reopens each
 
 The corrective work ends at a bug bar, so a limit outside the blocking classes is

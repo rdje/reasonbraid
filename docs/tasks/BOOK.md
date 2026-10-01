@@ -15,6 +15,7 @@ The director, 2026-10-02, in three messages:
 - *"please keep the roadmap, the codebase and the mdbook in sync, lockstep."*
 - *"Make sure the book as a glossary, annexes and an index too. annexes will be for stuff too technical you can't reasonably put in normal chapter."*
 - *"The book's content should build up the material incrementally not to scare off students or newbies while at the same time not be boring for experts."*
+- *"of course the book shall contain a TOC too."*
 
 The book is the director's only view of the project, so its order and its
 reach are part of the product: a newcomer reads from the start and is never
@@ -36,9 +37,17 @@ too technical for a chapter has an annex that the chapter points to.
 
 ### BOOK.1 — The census, and the shape the book takes
 
-- Status: `pending` — opened 2026-10-02 by the director's three messages.
+- Status: `done` — `REASONBRAID-DOC-0231`; opened 2026-10-02 by the director's three messages, closed the same day.
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): not a corrective finding; the director's request, taken before `PHASE-8.6.5.2` at the director's priority.
-- Owns: the book measured before it is reshaped: each page's size, its audience (who it is written for, judged against its first screen), how much of it is repair history, measurement or internals rather than what the product does, which gates pin a page's path, a marker or a quoted line (so a move does not silently break them), and whether a glossary, annexes or an index exist. Then the decision: the parts and their order, the chapter shape (an *In short* a newcomer can read, then the detail), what goes to an annex, how the glossary is kept, and how the index is derived rather than kept by hand. A decision record and the children it implies.
+- Owns (the director's fourth message, the same day, added the TOC): the book measured before it is reshaped: each page's size, its audience (who it is written for, judged against its first screen), how much of it is repair history, measurement or internals rather than what the product does, which gates pin a page's path, a marker or a quoted line (so a move does not silently break them), and whether a glossary, annexes or an index exist. Then the decision: the parts and their order, the chapter shape (an *In short* a newcomer can read, then the detail), what goes to an annex, how the glossary is kept, and how the index is derived rather than kept by hand. A decision record and the children it implies.
+- [x] **REPRODUCE / ISSUE** — `docs/book/src/SUMMARY.md`: one flat list of 32 pages, no glossary, annex or index; the corrective review second, *Try it live* 29th.
+- [x] **ROOT CAUSE (WHY + WHERE)** — the book grew in the order things were built, each page added where its leaf closed, and nothing measured it as something to read; the new instrument is the measure. `scripts/census_book_shape.py`: per page, words, work-tracking references (task-leaf ids and work units), their density, those on the first screen (300 words), warning marks, the share in code blocks, and the tracked files outside the book that name the page.
+- [x] **FIX** — the instrument, and `docs/decisions/2026-10-02_the-book-builds-up.md`: six parts in reading order (Start here, Using ReasonBraid, Governing a site, Running it, Reference, The project), then Annexes, Glossary, Index; every chapter opening with a plain *In short*; annexes for histories, measurements, internals and the task trail; one glossary page kept by a check; a *Contents* page derived from `SUMMARY.md` and an index derived from the glossary, by one instrument, held by a gate; the frozen roadmap's divergences recorded in the qualification review.
+- [x] **ADDRESSED (verified)** — `python3 -B scripts/census_book_shape.py` → *"32 pages, 138812 words, 845 work-tracking references (6.1 per thousand words)"*; the four largest pages 54.3% of the words; 13 pages with a reference in their first 300 words; the corrective review at 356 references, 20.2 per thousand words (re-derived from `--json`, `target/cleanup_2026-10-02/book_shape.json`). `include_str!` of book pages in the crates: 9 pages; surface-ledger quotes: 11 lines from 8 pages. ⚠️ The record's draft said 14 pages and twelve quotes, counted while reading; the commands said 13 and 11 before the commit.
+- [x] **FALSIFIED** — the self-test caught the instrument's first version: a `SUMMARY.md` link with an anchor (`sub/b.md#x`) was skipped, *"self-test FAILED: summary order: ['a.md', 'c.md']"*; fixed, `--self-test` → *"11 cases pass"*, among them that a section number, a version string and a bare decimal are not references. The real `SUMMARY.md` carries no anchors, so the census is unchanged.
+- [x] **NO REGRESSION** — no product code and no book page changed; `bash scripts/check_doctrines.sh` → *"all doctrines green"*, `SELF-TEST` running the new self-test.
+- [x] **LOCKSTEP** — the decision record and its index row, `TOOLBOX.md`, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`. No book change: the book's reshaping is the children's.
+- promotion: the instrument is the promotion.
 
 ### BOOK.2 — Lockstep: the book records where the build differs from the frozen roadmap
 
@@ -51,10 +60,10 @@ too technical for a chapter has an annex that the chapter points to.
 - Status: `pending`.
 - Owns: `docs/book/src/glossary.md`, every term the book uses in a sense of its own defined once, in plain language, with a link to where the book explains it; and a check that keeps it whole.
 
-### BOOK.4 — The index
+### BOOK.4 — The contents and the index, both derived
 
 - Status: `pending`.
-- Owns: an index page derived by an instrument from the glossary's terms and the book's pages and headings, with a check that the committed page is what the instrument derives now.
+- Owns: one instrument that derives two pages, a *Contents* page from `SUMMARY.md` (parts, chapters, sub-chapters, each chapter's one-line purpose) opening the book, and an index page from the glossary's terms and the book's pages and headings closing it; a gate refusing either when the committed page is not what the instrument derives now.
 
 ### BOOK.5 — The parts and the reading order
 
@@ -70,7 +79,8 @@ too technical for a chapter has an annex that the chapter points to.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK.1` | `pending` | ⭐ NEXT: the census and the shape, before anything moves. Then `BOOK.2` (lockstep), `BOOK.3` (glossary), `BOOK.4` (index), `BOOK.5` (parts), `BOOK.6` (annexes). |
+| 1 | `BOOK.2` | `pending` | ⭐ NEXT: the frozen roadmap's divergences recorded in the qualification review (the protocol at `reasonbraid/0.5` and channel 6 where §9.1 shows `0.4`; ADR-036's strict core where §9.5 asks for tolerant readers), then a census for any other. Then `BOOK.3` glossary, `BOOK.4` derived contents and index, `BOOK.5` parts, `BOOK.6` annexes. |
+| 1a | `BOOK.1` | `done` | ✅ DOC-0231 — the book measured (32 pages, 138,812 words, no glossary, annex or index, 845 task references) and its shape decided: six parts in reading order, a plain *In short* per chapter, technical annexes, a glossary, a derived index. |
 
 ## Decisions
 

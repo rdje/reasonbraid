@@ -3181,7 +3181,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       - promotion: the check is the promotion.
 
   - ID: `PHASE-8.6.4`
-    Status: `active` — taken 2026-10-01 and decomposed by its census `.6.4.1` (`REASONBRAID-DOC-0227`).
+    Status: `done` — every child done: `.6.4.1` (DOC-0227), `.6.4.2` (REPAIR-0642), `.6.4.3` (REPAIR-0643), `.6.4.4` (REPAIR-0644), `.6.4.5` (REPAIR-0646, 0647), `.6.4.6` (DOC-0228); taken 2026-10-01, decomposed by its census `.6.4.1`, closed 2026-10-02.
     Goal: the old-node window built as ADR-036 decides: channel version 6
       and `reasonbraid/0.5` introduce the `extensions` slot (bounded, its
       bounds measured and refused by name) and the stated supported range; a
@@ -3618,7 +3618,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
           guard.
 
     - ID: `PHASE-8.6.4.6`
-      Status: `proposed`
+      Status: `done` — `REASONBRAID-DOC-0228`; taken and closed 2026-10-02.
       Goal: ADR-036's first versions recorded as built (its status and
         consequences), and the book's remaining version statements swept once
         `.6.4.5` lands: enrolment's version on the protocol and node-channel
@@ -3626,6 +3626,30 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         page's versions and range, the node-channel page's history, window and
         examples, and `invalid_extensions` moved with the code, in `.6.4.3`
         and `.6.4.4`, as lockstep requires.)
+      - [x] **THE SWEEP** — `git grep -n -E -i '(currently|exactly|only)
+        (version )?\*?\*?`?5|channel version 5|version-5|version 5|reasonbraid/0\.4|exact(ly)?
+        match|enrolment carries no|carries no `channel_version`' -- docs/book
+        README.md` → 27 lines (counted with `| wc -l`, not while reading), each read: every one states version 5 or `0.4`
+        as the previous, still-served version, or (`node-channel.md:1270`) the
+        journal's own schema version; none states an exact match or an
+        unversioned enrolment as current. The hits are the positive control:
+        the pattern finds the window's own statements. The enrolment
+        statements and *what a second implementation cannot do yet* had moved
+        with `.6.4.5.1`. `ROADMAP.md` §9.1's `reasonbraid/0.4` example is the
+        frozen plan's and stays.
+      - [x] **THE RECORD** — ADR-036's status says its first versions are built
+        and the independent implementation is still to come; an *As built*
+        section maps each rule to its leaf and commit (REPAIR-0640, 0642–0647),
+        names the three window tests and the schema relation, the build's own
+        choices (`serves`, the slot outside the signed bytes, enrolment's `422`
+        against the slot's `400`), and where the book's *Versions and
+        compatibility* text lives; the ADR index row says built. Each named
+        test exists (`git grep -l "fn <name>" -- crates` → one file each).
+      - [x] **NO REGRESSION** — docs only: `make book` → `book exit=0`; `bash
+        scripts/check_doctrines.sh` → *"all doctrines green"*.
+      - [x] **LOCKSTEP** — `docs/adr/036-protocol-compatibility-and-extension.md`,
+        `docs/adr/INDEX.md`, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`,
+        `LIVE_STATUS.md`.
 
   - ID: `PHASE-8.6.5`
     Status: `proposed`
@@ -3657,7 +3681,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.4.6` | `proposed` | ⭐ CURRENT WORK: ADR-036 recorded as built (its status and consequences); the book's remaining version statements swept now that enrolment is versioned. Then `.6.5`. |
+| 1 | `PHASE-8.6.5` | `proposed` | ⭐ NEXT: the independent implementation exercise — a node written in Python from the published schemas and the book alone (enrol at version 6, hand-shake with the certificate proof, take a work item, report a result) against a running `rb-server`, no database access and no Rust type; what it could not do recorded and owned. Census first. |
+| 1a | `PHASE-8.6.4.6` | `done` | ✅ DOC-0228 — ADR-036 recorded as built, rule by rule; the book swept for stale version statements, none found. `.6.4` closed: channel 6 and `reasonbraid/0.5` serve one version back. |
 | 1a | `PHASE-8.6.4.5.2` | `done` | ✅ REPAIR-0647 — the node enrols at version 6 with no secret; `rb-node --node-secret` accepted, warned about and ignored; its callers, the book and the surface ledger moved; the server suites' enrolments at version 6; a false *Honest boundaries* claim corrected. |
 | 1a | `PHASE-8.6.4.5.1` | `done` | ✅ REPAIR-0646 — the server's versioned enrolment: an absent version is 5 with its secret stored, version 6 carries `channel_version` and no secret and stores none; the slot; the schemas held to version 5's frozen copies; a hand-built version-5 enrolment proven served. |
 | 1a | `PHASE-8.6.4.4` | `done` | ✅ REPAIR-0644 — channel 6: the slot on the twelve versioned messages, `serves` on the version-6 handshake, version 5 served in its own shape and proven against its frozen schemas by a hand-built version-5 node; the range named in `protocol_incompatible`. |

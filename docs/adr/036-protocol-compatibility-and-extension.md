@@ -2,7 +2,9 @@
 
 - **Status:** `accepted` (the director chose the rule and the window on
   2026-10-01, `REASONBRAID-DOC-0225`; the build is evidence-gated by
-  `PHASE-8.6.3`–`.6.5`)
+  `PHASE-8.6.3`–`.6.5`). Its first versions are **built** (2026-10-01,
+  `PHASE-8.6.4`; see *As built* below); the independent implementation
+  (`PHASE-8.6.5`) is still to come.
 - **Date:** `2026-10-01`
 - **Leaf:** `PHASE-8.6.2`
 - **Requirements:** `ROADMAP.md` §9.5 (compatibility policy), §17.6 (expand,
@@ -146,6 +148,34 @@ counted in protocol versions, not releases.
 - The book's node-channel and command pages gain a *Versions and compatibility*
   section when `.6.4` ships the behaviour; until then they state the exact match
   that is true.
+
+## As built (2026-10-01, `PHASE-8.6.4`)
+
+The first versions under this ADR, and where each rule lives:
+
+| Rule | Built in | Commit |
+| --- | --- | --- |
+| The slot: one type, `reasonbraid_core::Extensions`, 16 keys of at most 64 bytes in the `<namespace>.<name>` shape, 4,096 bytes in all, refused `400 invalid_extensions` | `PHASE-8.6.4.2` | `REASONBRAID-REPAIR-0642` |
+| The registry, and `EXTENSION-REGISTRY` refusing an unregistered `rb` key in product code (no key registered yet) | `PHASE-8.6.3.5` | `REASONBRAID-REPAIR-0640` |
+| `reasonbraid/0.5`: the envelope's slot; `0.4` served unchanged, the slot refused in it; the range in `protocol_incompatible`; `0.4`'s envelope schema frozen | `PHASE-8.6.4.3` | `REASONBRAID-REPAIR-0643` |
+| Channel 6: the slot on the twelve versioned messages; `serves: {"min": 5, "max": 6}` in the version-6 handshake; version 5 answered in its own shape; the range in `protocol_incompatible`; version 5's fourteen schemas frozen in `schema/node-channel/5/` | `PHASE-8.6.4.4` | `REASONBRAID-REPAIR-0644` |
+| Enrolment versioned: no version is 5 with its `key_secret`; version 6 carries `channel_version` and no secret, and stores none | `PHASE-8.6.4.5.1` | `REASONBRAID-REPAIR-0646` |
+| The node and `rb-node` at 6; `--node-secret` accepted with a warning for the window | `PHASE-8.6.4.5.2` | `REASONBRAID-REPAIR-0647` |
+
+The previous versions are proven, not assumed: raw `reasonbraid/0.4` envelopes
+(`the_command_protocol_serves_one_version_back`), a hand-built version-5 node
+through every channel exchange (`the_channel_serves_one_version_back`) and a
+hand-built version-5 enrolment (`the_enrolment_serves_one_version_back`), each
+answer checked against the frozen schema; and a test holds every version-6
+schema to its frozen version-5 copy plus exactly the changes above. Choices the
+build made within this ADR: the range is a field named `serves`, the command
+catalogue's name for it; the slot is outside the certificate proof's signed
+bytes, since an extension decides nothing; an enrolment field outside its
+version's vocabulary (`key_secret` in 6, none in 5, an explicit
+`"channel_version": 5`) is refused `422 invalid_command`, as an unknown field
+is, while a slot sent in a previous version is `400 invalid_extensions`. The book's
+*Versions and compatibility* section is on the node-channel page, and the
+command protocol's is the published protocol page's *The two protocols*.
 
 ## Rollback / revisit
 

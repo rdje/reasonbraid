@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — The protocol versioning decision is recorded as built (`PHASE-8.6.4.6`)
+
+`REASONBRAID-DOC-0228`.
+
+- 📝 **Recorded:** the decision on how ReasonBraid's protocols grow (ADR-036) now says its first versions are built, and lists rule by rule what was built and where: the optional "extensions" area, command protocol 0.5 alongside 0.4, node channel 6 alongside 5, and versioned enrolment. A search of the book for statements that still describe the old exact-version rule found none. The step that proves the published protocol is enough for an outsider, a node written in another language from the book alone, is next.
+
 ## 2026-10-01 — Nodes join at version 6 and no longer need a secret (`PHASE-8.6.4.5.2`)
 
 `REASONBRAID-REPAIR-0647`.

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NodeEnrollResponse",
+  "type": "object",
+  "properties": {
+    "cert_der": {
+      "description": "The issued workload leaf (hex DER): CN `node:<node_id>`, SAN = the token's\nhost claim, 10-minute validity (ADR-007).",
+      "type": "string"
+    },
+    "cert_expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cert_fingerprint": {
+      "description": "sha256 over the cert DER — the node-id → current-fingerprint binding the\nhandshake gates on.",
+      "type": "string"
+    },
+    "host_id": {
+      "type": "string"
+    },
+    "incarnation_id": {
+      "description": "The incarnation row this enrollment wrote — present when the node id is the\nrole wire id it serves (a plain `nod_…` node serves no role and records no\nincarnation).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "key_der": {
+      "description": "The leaf's private key (hex DER) — server-generated, dev-escrowed (the\ntrust-store stance; the Internet profile re-evaluates).",
+      "type": "string"
+    },
+    "node_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "node_id",
+    "host_id",
+    "cert_der",
+    "key_der",
+    "cert_fingerprint",
+    "cert_expires_at"
+  ]
+}

@@ -13,7 +13,7 @@ ReasonBraid speaks two versioned protocols over HTTP with JSON bodies.
 | Protocol | Who speaks it | Version today | Carried in |
 | --- | --- | --- | --- |
 | The command protocol | clients: people's tools, scripts, the CLI | `reasonbraid/0.5`; `reasonbraid/0.4` still served | every command envelope's `protocol_version` |
-| The node channel | agent nodes, which do work for the network | `5` | every channel message's `channel_version` (enrolment excepted) |
+| The node channel | agent nodes, which do work for the network | `6`; `5` still served | every channel message's `channel_version` (enrolment excepted) |
 
 A version names one exact vocabulary: the messages, their fields, which are
 required, and what each means. Any change to a message's fields is a new version
@@ -26,8 +26,13 @@ version it came in, so a server can be upgraded before its clients and nodes.
   `0.4` envelope that carries `extensions` is refused `invalid_extensions`. Any
   other version is refused `400 protocol_incompatible`, and the message names the
   range: `{"min": "reasonbraid/0.4", "max": "reasonbraid/0.5"}`.
-- **The node channel** still accepts exactly version `5` until channel `6` ships
-  with the same window (`PHASE-8.6.4.4`).
+- **The node channel** is at version `6`, which added the `extensions` slot on
+  every versioned message and the range in the handshake's answer, `"serves":
+  {"min": 5, "max": 6}`; version `5` is still served, each request answered in
+  its own version, and a version-5 message that carries `extensions` is refused
+  `invalid_extensions`. Any other version is refused `400 protocol_incompatible`,
+  and the message names the range: `{"min": 5, "max": 6}`. Enrolment carries no
+  version yet (`PHASE-8.6.4.5`).
 
 **Every message is strict.** A field the server does not know is refused, not
 ignored, so a misspelled field fails loudly instead of being silently dropped.
@@ -43,7 +48,8 @@ and the book's examples are checked against the same types.
 | The command envelope, `reasonbraid/0.5` | `crates/reasonbraid-core/schema/command-envelope.schema.json` |
 | The command envelope, `reasonbraid/0.4`, frozen as it was published | `crates/reasonbraid-core/schema/0.4/command-envelope.schema.json` |
 | Each command's body, and the catalogue of operations | `crates/reasonbraid-server/schema/command/` (`thread.create.schema.json` … `thread.cancel.schema.json`, `catalogue.json`) |
-| The node channel's 14 messages | `crates/reasonbraid-server/schema/node-channel/` (`enroll-request` … `heartbeat-response`) |
+| The node channel's 14 messages, version `6` | `crates/reasonbraid-server/schema/node-channel/` (`enroll-request` … `heartbeat-response`) |
+| The node channel's 14 messages, version `5`, frozen as they were published | `crates/reasonbraid-server/schema/node-channel/5/` |
 | A thread's event history, as the events read serves it | `crates/reasonbraid-server/schema/reads/thread-events.schema.json` |
 
 ⚠️ `crates/reasonbraid-core/schema/committed-event.schema.json` describes a
@@ -134,7 +140,7 @@ For this handshake:
 <!-- proof-example-handshake -->
 ```json
 {
-  "channel_version": 5,
+  "channel_version": 6,
   "node_id": "rol_0190a1b2-0000-7000-8000-000000000003",
   "last_acked_cursor": 3,
   "pending_operations": ["op_7"],
@@ -149,7 +155,7 @@ the signed bytes are exactly:
 
 <!-- proof-example-handshake-coverage -->
 ```text
-{"channel_version":5,"node_id":"rol_0190a1b2-0000-7000-8000-000000000003","last_acked_cursor":3,"pending_operations":["op_7"],"ambiguous_attempts":[{"attempt_id":"patt_2","operation_id":"op_7"}],"nonce":"0190a1b2-0000-7000-8000-00000000000a"}
+{"channel_version":6,"node_id":"rol_0190a1b2-0000-7000-8000-000000000003","last_acked_cursor":3,"pending_operations":["op_7"],"ambiguous_attempts":[{"attempt_id":"patt_2","operation_id":"op_7"}],"nonce":"0190a1b2-0000-7000-8000-00000000000a"}
 ```
 
 **Rotation** (`POST /v1/nodes/rotate`) is proven the same way over four fields:
@@ -159,7 +165,7 @@ carries it) and `nonce`. For this rotation:
 <!-- proof-example-rotate -->
 ```json
 {
-  "channel_version": 5,
+  "channel_version": 6,
   "node_id": "rol_0190a1b2-0000-7000-8000-000000000003",
   "cert_der": "3082abcd",
   "proof_signature": "3045…the signature, hex…",
@@ -171,7 +177,7 @@ the signed bytes are exactly:
 
 <!-- proof-example-rotate-coverage -->
 ```text
-{"channel_version":5,"node_id":"rol_0190a1b2-0000-7000-8000-000000000003","cert_der":"3082abcd","nonce":"0190a1b2-0000-7000-8000-00000000000b"}
+{"channel_version":6,"node_id":"rol_0190a1b2-0000-7000-8000-000000000003","cert_der":"3082abcd","nonce":"0190a1b2-0000-7000-8000-00000000000b"}
 ```
 
 A test parses both requests from this page, builds the signed bytes the way the
@@ -187,8 +193,9 @@ ADR-036 gives every message an optional `extensions` object for data a reader
 may ignore: keys of the form `<namespace>.<name>`, lowercase and dot-separated.
 The `rb` namespace is ReasonBraid's; any other belongs to whoever defines it. An
 extension never grants or decides anything: the server makes no decision on an
-extension key. The command envelope carries it from `reasonbraid/0.5`; the
-channel's messages will from channel `6` (`PHASE-8.6.4.4`). A slot outside its
+extension key. The command envelope carries it from `reasonbraid/0.5`, and every
+versioned channel message from channel `6`; it is not part of a proof's signed
+bytes, which are the same in both channel versions. A slot outside its
 bounds (more than 16 keys, a key longer than 64 bytes or not
 `<namespace>.<name>`, more than 4,096 bytes of compact JSON) is refused
 `invalid_extensions`.
@@ -218,10 +225,6 @@ The codes, and what a client should do with each, are in
 
 ## What a second implementation cannot do yet
 
-- Speak the node channel at a version other than `5`: the channel's window
-  arrives with channel `6` (`PHASE-8.6.4.4`).
-- Read the node channel's range from the server: until channel `6`, a refusal
-  says only that it refused.
 - Authenticate a client other than through the development profile's header.
 - Enrol over a versioned message: enrolment carries no `channel_version`, and its
   `key_secret` is stored and never read (both are `PHASE-8.6.4`'s).

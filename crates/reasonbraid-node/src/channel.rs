@@ -24,13 +24,16 @@ use std::fmt;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use reasonbraid_core::Extensions;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-/// The node channel's wire protocol version (must equal the server's; its history
-/// is on `CHANNEL_VERSION` in `crates/reasonbraid-server/src/node_channel.rs` and in
-/// `docs/book/src/node-channel.md`).
-pub const CHANNEL_VERSION: u32 = 5;
+/// The node channel's wire protocol version this node speaks. A server serves its
+/// own version and the one before it (ADR-036), so this node is served by a server
+/// at this version or the next; the history is on `CHANNEL_VERSION` in
+/// `crates/reasonbraid-server/src/node_channel.rs` and in
+/// `docs/book/src/node-channel.md`.
+pub const CHANNEL_VERSION: u32 = 6;
 
 /// The exact fields the handshake proof covers, in canonical (serde field)
 /// order — the mirrored [`ProofCoverage`] shape the server verifies. Both sides
@@ -146,6 +149,10 @@ pub struct HandshakeRequest {
     /// `proof_signature` — a caller building this request leaves it empty.
     #[serde(default)]
     pub nonce: String,
+    /// ADR-036's slot (`PHASE-8.6.4.4`): optional data outside the signed bytes,
+    /// on which the server decides nothing. This node sends none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
 }
 
 /// The rotate exchange (`.1.2.2`): the node presents its CURRENT certificate
@@ -157,6 +164,12 @@ pub struct RotateRequest {
     pub node_id: String,
     pub cert_der: String,
     pub proof_signature: String,
+    /// `SIGNOFF-REPAIR.4.2.2`: fresh per request and inside the rotate coverage.
+    pub nonce: String,
+    /// ADR-036's slot (`PHASE-8.6.4.4`), outside the signed bytes. This node
+    /// sends none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -167,6 +180,9 @@ pub struct RotateResponse {
     pub key_der: String,
     pub cert_fingerprint: String,
     pub cert_expires_at: chrono::DateTime<chrono::Utc>,
+    /// ADR-036's slot (`PHASE-8.6.4.4`): a reader may ignore any key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
 }
 
 /// One ambiguous attempt the node reports for reconciliation.
@@ -248,6 +264,22 @@ pub struct HandshakeResponse {
     /// ship together.
     #[serde(default)]
     pub offers_pending: i64,
+    /// The channel versions the server serves (`PHASE-8.6.4.4`, ADR-036 §4):
+    /// stated in every answer to a version-6 handshake.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub serves: Option<ChannelVersionRange>,
+    /// ADR-036's slot (`PHASE-8.6.4.4`): a reader may ignore any key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
+}
+
+/// The channel versions a server serves (ADR-036 §4): its own, `max`, and the one
+/// before it, `min`.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct ChannelVersionRange {
+    pub min: u32,
+    pub max: u32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -260,6 +292,9 @@ pub struct EventReceipt {
     /// the event was received, the work did not land. The node journals it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub refused: Option<ResultRefusal>,
+    /// ADR-036's slot (`PHASE-8.6.4.4`): a reader may ignore any key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
 }
 
 /// Why the server refused a work result: its stable code and safe message.
@@ -275,6 +310,9 @@ pub struct ResultRefusal {
 pub struct AckResponse {
     pub channel_version: u32,
     pub acknowledged: i64,
+    /// ADR-036's slot (`PHASE-8.6.4.4`): a reader may ignore any key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
 }
 
 /// The live delivery tail (`POST /v1/nodes/poll`) for a schedulable node. A POST:
@@ -292,6 +330,9 @@ pub struct PollResponse {
     pub revocation_epochs: BTreeMap<String, i64>,
     /// The server's own clock when it answered (`SIGNOFF-REPAIR.3.4.3.1.2`).
     pub server_time: chrono::DateTime<chrono::Utc>,
+    /// ADR-036's slot (`PHASE-8.6.4.4`): a reader may ignore any key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
 }
 
 /// The lease renewal (`POST /v1/nodes/heartbeat`): a heartbeat extends a LIVE
@@ -302,6 +343,9 @@ pub struct HeartbeatResponse {
     pub channel_version: u32,
     pub fencing_token: String,
     pub lease_expires_at: chrono::DateTime<chrono::Utc>,
+    /// ADR-036's slot (`PHASE-8.6.4.4`): a reader may ignore any key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
 }
 
 /// A typed channel error.
@@ -794,13 +838,14 @@ impl NodeChannel {
         let response = self
             .client
             .post(format!("{}/v1/nodes/rotate", self.base_url))
-            .json(&serde_json::json!({
-                "channel_version": CHANNEL_VERSION,
-                "node_id": self.node_id,
-                "cert_der": cert_hex,
-                "proof_signature": proof,
-                "nonce": nonce,
-            }))
+            .json(&RotateRequest {
+                channel_version: CHANNEL_VERSION,
+                node_id: self.node_id.clone(),
+                cert_der: cert_hex,
+                proof_signature: proof,
+                nonce,
+                extensions: None,
+            })
             .send()
             .await?;
         let parsed: RotateResponse = self.parse(response).await?;

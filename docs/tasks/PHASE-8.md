@@ -3313,7 +3313,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       - promotion: declined — the window test is the guard.
 
     - ID: `PHASE-8.6.4.4`
-      Status: `proposed`
+      Status: `done` — `REASONBRAID-REPAIR-0644`; taken and closed 2026-10-01.
       Goal: channel 6: every channel message gains the slot; the version-6
         handshake states `{min, max}`; version-5 requests answered in version
         5's shape, the slot refused in them; the node and `demo_two_host.sh`
@@ -3321,19 +3321,111 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         beside them; hand-built version-5 handshake, poll, events, ack and
         heartbeat proven against the new server, each response holding only
         its frozen schema's fields.
+      - [x] **REPRODUCED** — at `HEAD` the channel serves exactly one version:
+        `check_version` is `version == CHANNEL_VERSION` with `CHANNEL_VERSION =
+        5` (`git show HEAD:crates/reasonbraid-server/src/node_channel.rs`), its
+        refusal says *"(expected 5)"* and names no range, and no message has a
+        slot, as ADR-036's evidence measured.
+      - [x] **MEASURED** — the census's count re-taken before the build.
+        ⚠️ It under-counted: `crates/reasonbraid-server/tests/node_channel.rs`
+        spelled `channel_version: 5` as a literal at nine sites (`git grep -n -E
+        'channel_version.{0,4}(: |=|, )[0-9]|channel_version": [0-9]' --
+        crates scripts`), not through the constant, so after the bump they
+        would have gone on passing as version-5 traffic by accident and broken
+        at the next bump. They moved to the constant; the window test is the
+        one place that speaks 5 on purpose. 22 `HandshakeRequest` literals and
+        the mock control plane's four answers gained the slot.
+      - [x] **THE BUILD'S CHOICES** (within ADR-036 and the census record):
+        the twelve versioned messages (handshake, rotate, events, ack, poll,
+        heartbeat; request and response) gain the optional slot; enrolment's
+        two are `.6.4.5`'s, since enrolment has no version to refuse the slot
+        in. The range is `serves: {"min": 5, "max": 6}` on the version-6
+        handshake answer, the field name the command catalogue already uses.
+        Every answer echoes the request's version. **The slot is outside the
+        certificate proof's signed bytes**, which stay version 5's fields: an
+        extension decides nothing (ADR-036 §3), every message after the
+        handshake is unsigned and fenced by a bearer token anyway, and a key
+        that must be authenticated is core and a version bump.
+      - [x] **FIX** — server (`crates/reasonbraid-server/src/node_channel.rs`):
+        `CHANNEL_VERSION = 6`, `PREVIOUS_CHANNEL_VERSION = 5`,
+        `ChannelVersionRange::SERVED`; `check_version(version, extensions)`
+        serves both versions, refuses the slot in 5 and validates it in 6 (both
+        `400 invalid_extensions`), and answers anything else
+        `protocol_incompatible` naming `{"min": 5, "max": 6}`; each handler
+        answers in the request's version, and the handshake states `serves`
+        only in 6. The twelve schemas regenerated; version 5's fourteen copied
+        from `HEAD`, unchanged, to `schema/node-channel/5/`. Node
+        (`crates/reasonbraid-node/src/channel.rs`): `CHANNEL_VERSION = 6`, the
+        mirrored types gain the slot and `serves`. ⚠️ Found on the way and
+        fixed: the node's exported `RotateRequest` had lacked `nonce` since
+        `SIGNOFF-REPAIR.4.2.2`, a stale mirror nothing used (`git grep -n
+        RotateRequest -- crates` → its definition and export only); it gained
+        the field and `rotate()` now sends through it. `scripts/demo_two_host.sh`
+        sends 6.
+      - [x] **ADDRESSED** — `the_channel_serves_one_version_back`
+        (`crates/reasonbraid-server/tests/node_channel.rs`) sends raw version-5
+        handshake, poll, result, ack, heartbeat and rotation, each served and
+        each answer holding only the fields, and every required field, of its
+        frozen schema; the slot refused in version 5 by name; a version-6
+        handshake with a slot answering `serves`, a version-6 result's slot
+        stored nowhere (`node_events.payload`), a malformed slot refused; 4 and
+        7 refused with the range. `version_6_is_version_5_with_the_slot_and_the_range`
+        holds each regenerated schema to its frozen copy plus exactly the
+        additions; `version_window` holds `check_version` (three tests). Server
+        lib *"276 passed"* (272 + 4); `cargo test -p reasonbraid-node`, every
+        binary green; `RB_DEMO=0 bash scripts/run_pg_tests.sh node_channel
+        node_inbox node_work node_replacement node_result_ordering
+        node_enrollment profiles` → *"53"*, *"12"*, *"24"*, *"2"*, *"7"*,
+        *"24"*, *"104 passed"*, `pg exit=0` (`target/p8_6_4_4/`).
+      - [x] **RE-DERIVED** — by a second route, Python over the files
+        (`target/p8_6_4_4/rederive_relation.txt`): each frozen copy equals
+        `HEAD`'s published schema; 12 messages gained exactly `extensions`
+        (the handshake answer also `serves`) with the rest equal; 2 (enrolment)
+        unchanged.
+      - [x] **FALSIFIED** — live `cargo mutants --in-place --in-diff` over this
+        leaf's change to `node_channel.rs`, `--cargo-arg=--lib
+        --cargo-arg=--test=node_channel`, in the worktree (moved to `HEAD`, its
+        superseded draft of this tree saved first to
+        `target/p8_6_4_4/worktree_PHASE-8.md.draft`, then overlaid with this leaf
+        and compared file for file: 40 files, 0 mismatches) → *"32 mutants
+        tested in 5m: 6 caught, 26 unviable"*, none missed, `mutants exit=0`,
+        the source restored byte-identical. Caught: all five of
+        `check_version`'s and the handshake's `serves` comparison. The 26
+        unviable replace a handler's answer or an error constructor with
+        `Default`, which none of those types implements
+        (`target/p8_6_4_4/mutants.out/`).
+      - [x] **NO REGRESSION** — the seven suites above; `cargo fmt --all --
+        --check` → `fmt exit=0`; strict `cargo clippy -p reasonbraid-server -p
+        reasonbraid-node --all-targets --locked -- -D warnings` → `clippy
+        exit=0`, 0 warnings; `make book` → `book exit=0`; `bash
+        scripts/check_doctrines.sh` → *"all doctrines green"*.
+      - [x] **LOCKSTEP** — `docs/book/src/node-channel.md` (version 6, a
+        *Versions and compatibility* section, the examples at 6),
+        `docs/book/src/protocol.md` (both channel versions, the frozen
+        schemas, the proof examples at 6), `docs/book/src/errors.md` (the
+        channel's range and slot), `scripts/demo_two_host.sh`,
+        `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+      - promotion: declined — the window test and the schema relation are the
+        guard.
 
     - ID: `PHASE-8.6.4.5`
       Status: `proposed`
       Goal: enrolment versioned: version 6 carries `channel_version`, an
         enrolment without one is version 5; `key_secret` required in 5,
-        refused in 6, and not stored for 6.
+        refused in 6, and not stored for 6; the two enrolment messages gain
+        the `extensions` slot in 6, refused in 5 (left here by `.6.4.4`, since
+        an unversioned message has no version to refuse it in); version 5's
+        enrolment schemas are already frozen in `schema/node-channel/5/`.
 
     - ID: `PHASE-8.6.4.6`
       Status: `proposed`
-      Goal: the book and the error list: the protocol page's versions, window
-        and range; the node-channel page's history and examples at version 6;
-        `invalid_extensions` in `docs/book/src/errors.md`; ADR-036's first
-        versions recorded as built.
+      Goal: ADR-036's first versions recorded as built (its status and
+        consequences), and the book's remaining version statements swept once
+        `.6.4.5` lands: enrolment's version on the protocol and node-channel
+        pages and *what a second implementation cannot do yet*. (The protocol
+        page's versions and range, the node-channel page's history, window and
+        examples, and `invalid_extensions` moved with the code, in `.6.4.3`
+        and `.6.4.4`, as lockstep requires.)
 
   - ID: `PHASE-8.6.5`
     Status: `proposed`
@@ -3365,7 +3457,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.4.4` | `proposed` | ⭐ CURRENT WORK: channel 6 — every channel message gains `extensions`; the version-6 handshake states `{min, max}`; version-5 requests answered in version 5's shape, the slot refused in them; the node and `scripts/demo_two_host.sh` speak 6; channel schemas regenerated with version 5's frozen in `schema/node-channel/5/`; hand-built version-5 handshake, poll, events, ack and heartbeat proven against the new server, each response holding only its frozen schema's fields. Then `.6.4.5`, `.6.4.6`. |
+| 1 | `PHASE-8.6.4.5` | `proposed` | ⭐ CURRENT WORK: enrolment versioned — version 6 carries `channel_version`, an enrolment without one is version 5; `key_secret` required in 5, refused in 6 and not stored for 6; the enrolment messages gain the slot in 6. Then `.6.4.6`. |
+| 1a | `PHASE-8.6.4.4` | `done` | ✅ REPAIR-0644 — channel 6: the slot on the twelve versioned messages, `serves` on the version-6 handshake, version 5 served in its own shape and proven against its frozen schemas by a hand-built version-5 node; the range named in `protocol_incompatible`. |
 | 1a | `PHASE-8.6.4.3` | `done` | ✅ REPAIR-0643 — `reasonbraid/0.5`: the envelope carries `extensions`; the server serves 0.4 and 0.5, refuses the slot in 0.4 and validates it in 0.5 (`invalid_extensions`), names the range in `protocol_incompatible`; the 0.4 envelope schema frozen; a raw 0.4 client proven still served. |
 | 1a | `PHASE-8.6.4.2` | `done` | ✅ REPAIR-0642 — `reasonbraid_core::Extensions`: a plain-map slot with `validate()` (16 keys, 64-byte keys of ADR-036's shape, 4,096 bytes) and a schema stating the bounds; not yet carried by any message. |
 | 1a | `PHASE-8.6.4.1` | `done` | ✅ DOC-0227 — channel 6 and `reasonbraid/0.5` counted (35 constant uses in 11 files, 3 checks, 2 scripts, 20 test files) and the build's choices settled. |

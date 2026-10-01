@@ -20,6 +20,17 @@
         "$ref": "#/$defs/Directive"
       }
     },
+    "extensions": {
+      "description": "Optional data for readers that know it (ADR-036), new in channel version\n6: never sent in an answer to version 5, and a reader may ignore any key.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Extensions"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "fencing_token": {
       "description": "The lease this handshake issued: the fresh fencing token (the only token\nthat renews the lease or guards `events`/`ack`/`poll`) and its expiry.",
       "type": "string"
@@ -64,6 +75,17 @@
       "description": "The server's own clock at the moment it answered. The node measures its\noffset against this and evaluates the server instants it was sent in the\nserver's terms.",
       "type": "string",
       "format": "date-time"
+    },
+    "serves": {
+      "description": "The oldest and newest channel versions this server serves: in every\nanswer to a version-6 handshake, and absent from an answer to version 5.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ChannelVersionRange"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "additionalProperties": false,
@@ -81,6 +103,27 @@
     "offers_pending"
   ],
   "$defs": {
+    "ChannelVersionRange": {
+      "description": "The channel versions a server serves (ADR-036 §4): its own, `max`, and the\none before it, `min`. A request in a version outside them is refused\n`protocol_incompatible`, and the refusal's message names them.",
+      "type": "object",
+      "properties": {
+        "max": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "min": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ]
+    },
     "Directive": {
       "description": "Reconciliation guidance for one of the node's ambiguous attempts (`§11.4`).",
       "oneOf": [
@@ -131,6 +174,15 @@
           ]
         }
       ]
+    },
+    "Extensions": {
+      "description": "Optional data for readers that know it (ADR-036): keys `<namespace>.<name>`, `rb` being ReasonBraid's namespace; a reader may ignore any key, and nothing is decided on one. At most 16 keys of at most 64 bytes, and at most 4096 bytes of compact JSON in all; a slot outside these bounds is refused `invalid_extensions`.",
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "maxLength": 64,
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+      }
     },
     "KnownEvent": {
       "description": "A server-held receipt for one of the node's pending operations — lets the node mark\nits locally-emitted event acknowledged after a crash that lost the acknowledgement.",

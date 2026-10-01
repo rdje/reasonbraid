@@ -35,6 +35,7 @@ fn handshake_request() -> HandshakeRequest {
         cert_der: String::new(),
         proof_signature: String::new(),
         nonce: String::new(),
+        extensions: None,
     }
 }
 

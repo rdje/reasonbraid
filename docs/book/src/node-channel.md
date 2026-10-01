@@ -21,24 +21,60 @@ GET  /v1/nodes/presence    observable online/offline state
 POST /v1/nodes/enroll      the one-time-token enrollment (`.1.2.1`)
 ```
 
-Every message carries a `channel_version` (currently **5**) and rejects unknown
-fields, so a forged authoritative field or a future version fails loudly, on
-both sides. The server accepts exactly the current version and refuses any other
-`400 protocol_incompatible`; there is no window of older versions yet
-(`PHASE-8.6.4` builds one). The history: version 5 added the lease epoch (below,
-`PHASE-2.2.2`); version 4 the cached-decision fields (`PHASE-2.1.5.2`); version 3
-the certificate-proofed handshake and rotation (`PHASE-2.1.2.2`); version 2 the
-key-proof handshake, fencing-token leases and heartbeats (`PHASE-1.2.2`); version
-1 the cursor-resuming channel (`PHASE-0.3.2`).
+Every message carries a `channel_version` (currently **6**) and rejects unknown
+fields, so a forged authoritative field or a misspelling fails loudly, on both
+sides. The history: version 6 added the `extensions` slot and the served range
+(below, `PHASE-8.6.4.4`); version 5 the lease epoch (`PHASE-2.2.2`) and the
+handshake's `nonce`; version 4 the cached-decision fields (`PHASE-2.1.5.2`);
+version 3 the certificate-proofed handshake and rotation (`PHASE-2.1.2.2`);
+version 2 the key-proof handshake, fencing-token leases and heartbeats
+(`PHASE-1.2.2`); version 1 the cursor-resuming channel (`PHASE-0.3.2`).
 
-⚠️ The handshake's `nonce` ([below](#a-captured-proof-cannot-be-replayed))
-became a required field without a version bump, so a node written before it is
-refused for the missing field rather than as `protocol_incompatible`. The rule
-since 2026-10-01 (ADR-036, `docs/adr/036-protocol-compatibility-and-extension.md`):
-any change to a message's core fields is a new version, so the `nonce` would
-have been version 6. The same ADR adds an `extensions` slot for optional data and
-a window of one version back; both arrive with channel version 6
-(`PHASE-8.6.4`), and until then the exact match above is what the server does.
+### Versions and compatibility
+
+A server serves **its own version and the one before it** (ADR-036,
+`docs/adr/036-protocol-compatibility-and-extension.md`), so it can be upgraded
+before its nodes: a server at version 6 serves version-6 and version-5 nodes.
+
+- **Each request is answered in its own version.** A version-5 request gets a
+  version-5 answer: `"channel_version": 5`, and only the fields version 5 has, so
+  a version-5 node, which refuses fields it does not know, reads exactly what it
+  always read. Version 5's schemas are kept, frozen as they were published, in
+  `crates/reasonbraid-server/schema/node-channel/5/`, and a test sends a
+  hand-built version-5 handshake, rotation, poll, result, ack and heartbeat to a
+  version-6 server and checks every answer against them.
+- **The version-6 handshake states the range** in its answer, so a node learns it
+  without guessing: `"serves": {"min": 5, "max": 6}`.
+- **Any other version is refused** `400 protocol_incompatible`, and the message
+  names the range:
+
+  ```text
+  channel protocol version 4 is not supported; this server serves {"min": 5, "max": 6}
+  ```
+
+- **Every versioned message may carry `extensions`** from version 6: optional
+  data a reader may ignore, keyed `<namespace>.<name>`, on which the server
+  decides nothing and, while no key is registered as preserved, stores nothing.
+  At most 16 keys, each at most 64 bytes, and 4,096 bytes of compact JSON in
+  all; anything else is refused `400 invalid_extensions`, and so is the slot on a
+  version-5 request, which has no such field:
+
+  ```text
+  `extensions` is not part of channel version 5; send version 6
+  ```
+
+  The slot is not part of the handshake's or the rotation's signed bytes, which
+  are the same fields in both versions: an extension decides nothing, and data
+  that must be authenticated belongs in the core, as a new version.
+
+Upgrade the server first, then the nodes: a version-6 node against a version-5
+server is refused `protocol_incompatible`. ⚠️ The handshake's `nonce`
+([below](#a-captured-proof-cannot-be-replayed)) became a required field without a
+version bump, so a node written before it is refused for the missing field
+rather than as `protocol_incompatible`; ADR-036 rules it part of version 5 as
+shipped, though under its rule (any change to a message's core fields is a new
+version) it would have needed a version of its own. ⚠️ Enrolment carries no
+`channel_version` yet (`PHASE-8.6.4.5`).
 
 ⚠️ Corrected 2026-10-01 (`SIGNOFF-REPAIR.11.78`): the handshake example below said
 `"channel_version": 4` and had no `nonce`, and the result receipt said
@@ -54,6 +90,7 @@ the message it shows.
 `heartbeat-response`. They are generated from the types the server reads and
 writes, and a test fails if one drifts from its type, so a node written without
 this repository's code can be built against them (`PHASE-8.6.3.1`, ADR-036).
+Version 5's are kept beside them, frozen, in `node-channel/5/`.
 ⚠️ Enrolment is the one exchange that carries no `channel_version`.
 
 ### Every request is bounded
@@ -138,7 +175,7 @@ secret, but the CHANNEL identity is the certificate:
 
    ```json
    {
-     "channel_version": 5,
+     "channel_version": 6,
      "node_id": "rol_…",
      "last_acked_cursor": 3,
      "pending_operations": ["op_…"],
@@ -1199,7 +1236,7 @@ charged nowhere. The reservation settled is the one the **server** put on the
 work item, never an id the node's payload names. And the receipt now says so:
 
 ```json
-{ "channel_version": 5, "accepted": true,
+{ "channel_version": 6, "accepted": true,
   "refused": { "code": "unauthorized", "message": "authorization denied (…): …" } }
 ```
 

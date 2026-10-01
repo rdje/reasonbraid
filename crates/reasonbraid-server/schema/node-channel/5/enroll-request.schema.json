@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NodeEnrollRequest",
+  "description": "The `POST /v1/nodes/enroll` body: the one-time token an administrator of the\ntenant issued (`POST /v1/nodes/enroll-tokens`), the node's id, the host claim\nthe token was bound to, the token's nonce, and a secret the node chooses. ⚠️\nSince channel version 3 the handshake is proven with the workload certificate\nthis enrolment returns, and nothing reads the secret after it is stored. The\nprovider, model, harness and configuration the node starts with ride the same\nbody and are recorded as its incarnation when the node id is the role id it\nserves (a plain `nod_…` node serves no role and records none).",
+  "type": "object",
+  "properties": {
+    "config": {
+      "description": "§8.1: free-form configuration facts (stored verbatim, never interpreted).",
+      "default": null
+    },
+    "harness": {
+      "description": "§8.1: the harness (the adapter family — `claude`, `codex`, `fake`, …).",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "host_claim": {
+      "type": "string"
+    },
+    "key_secret": {
+      "description": "A secret the node chooses; the server stores it with a fingerprint of it. ⚠️\nSince channel version 3 nothing reads either: the handshake is proven with\nthe workload certificate this enrolment issues. Removing the field is a core\nchange, so a new channel version (ADR-036).",
+      "type": "string"
+    },
+    "model": {
+      "description": "§8.1: the model/harness version the node starts with.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "node_id": {
+      "type": "string"
+    },
+    "nonce": {
+      "type": "string"
+    },
+    "provider": {
+      "description": "§8.1: the provider backend (e.g. `anthropic`, `openai`, `fake`).",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "token_id": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "token_id",
+    "node_id",
+    "host_claim",
+    "nonce",
+    "key_secret"
+  ]
+}

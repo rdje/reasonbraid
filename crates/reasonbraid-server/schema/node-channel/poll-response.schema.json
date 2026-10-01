@@ -18,6 +18,17 @@
       "type": "integer",
       "format": "int64"
     },
+    "extensions": {
+      "description": "Optional data for readers that know it (ADR-036), new in channel version\n6: never sent in an answer to version 5, and a reader may ignore any key.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Extensions"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "revocation_epochs": {
       "description": "Every held tenant's CURRENT revocation epoch, as the handshake carries it —\nthe node's freshness reference for each cached admission decision, per\ntenant.",
       "type": "object",
@@ -41,6 +52,15 @@
     "server_time"
   ],
   "$defs": {
+    "Extensions": {
+      "description": "Optional data for readers that know it (ADR-036): keys `<namespace>.<name>`, `rb` being ReasonBraid's namespace; a reader may ignore any key, and nothing is decided on one. At most 16 keys of at most 64 bytes, and at most 4096 bytes of compact JSON in all; a slot outside these bounds is refused `invalid_extensions`.",
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "maxLength": 64,
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+      }
+    },
     "ReplayCommand": {
       "description": "One inbox row replayed to the node, in cursor order. The decision fields\n(ADR-008) carry the ADMISSION decision the node caches: a row enqueued before\nmigration 0013 has none — the node treats that as fail-closed (no cached\ndecision, no dispatch).",
       "type": "object",

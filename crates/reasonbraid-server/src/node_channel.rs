@@ -65,21 +65,27 @@ use axum::{
     Json, Router,
 };
 use chrono::{DateTime, Duration as ChronoDuration, Utc};
+use reasonbraid_core::Extensions;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use sqlx::{PgPool, Postgres};
 
-/// The node channel's wire protocol version. Both sides must agree; a mismatch is a
-/// `protocol_incompatible` error, never a silent downgrade. History, as
+/// The node channel's wire protocol version. History, as
 /// `docs/book/src/node-channel.md` states it: 1 the cursor-resuming channel
 /// (`PHASE-0.3.2`); 2 the key-proof handshake, fencing-token leases and heartbeats
 /// (`PHASE-1.2.2`); 3 the certificate proof and rotation (`PHASE-2.1.2.2`); 4 the
-/// cached-decision fields (`PHASE-2.1.5.2`); 5 the lease epoch (`PHASE-2.2.2`).
-/// ⚠️ The handshake's required `nonce` (`SIGNOFF-REPAIR.4.2.2`) came without a bump;
-/// `PHASE-8.6.2` decides when a change needs one.
-pub const CHANNEL_VERSION: u32 = 5;
+/// cached-decision fields (`PHASE-2.1.5.2`); 5 the lease epoch (`PHASE-2.2.2`),
+/// and the handshake's required `nonce` (`SIGNOFF-REPAIR.4.2.2`), which ADR-036
+/// rules part of version 5 as shipped; 6 the `extensions` slot and the served
+/// range (`PHASE-8.6.4.4`, ADR-036).
+pub const CHANNEL_VERSION: u32 = 6;
+
+/// The previous channel version, which this server still serves (ADR-036's
+/// window): version 6's messages without `extensions`, and a handshake answer
+/// without `serves`. A request in any other version is `protocol_incompatible`.
+pub const PREVIOUS_CHANNEL_VERSION: u32 = 5;
 
 /// The dev-profile lease TTL: a heartbeat renews a LIVE lease by this much. 60 s
 /// gives the demo's 15 s heartbeat cadence a 4× margin; a process that stops
@@ -230,6 +236,13 @@ pub struct HandshakeRequest {
     /// coverage and is consumed once, so a captured request is refused the second
     /// time it is presented.
     pub nonce: String,
+    // Leaves: PHASE-8.6.4.4.
+    /// Optional data for readers that know it (ADR-036), new in channel version
+    /// 6 and refused in version 5. It is not part of the signed bytes; the
+    /// server decides nothing on it and, while no key is registered as
+    /// preserved, stores none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
 }
 
 // Leaves: .1.2.2.
@@ -247,6 +260,13 @@ pub struct RotateRequest {
     /// rides the signed coverage and is consumed once, so a captured rotation is
     /// refused the second time it is presented.
     pub nonce: String,
+    // Leaves: PHASE-8.6.4.4.
+    /// Optional data for readers that know it (ADR-036), new in channel version
+    /// 6 and refused in version 5. It is not part of the signed bytes; the
+    /// server decides nothing on it and, while no key is registered as
+    /// preserved, stores none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
 }
 
 /// The exact fields the rotate proof covers, in canonical (serde field) order.
@@ -267,6 +287,11 @@ pub struct RotateResponse {
     pub key_der: String,
     pub cert_fingerprint: String,
     pub cert_expires_at: DateTime<Utc>,
+    // Leaves: PHASE-8.6.4.4.
+    /// Optional data for readers that know it (ADR-036), new in channel version
+    /// 6: never sent in an answer to version 5, and a reader may ignore any key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
 }
 
 /// One ambiguous attempt the node reports for reconciliation.
@@ -367,6 +392,34 @@ pub struct HandshakeResponse {
     /// nothing to run, so it never rides the inbox; the node reads the offers as
     /// its role (`GET /v1/calls/offered`). Zero when the node is not a role's node.
     pub offers_pending: i64,
+    // Leaves: PHASE-8.6.4.4.
+    /// The oldest and newest channel versions this server serves: in every
+    /// answer to a version-6 handshake, and absent from an answer to version 5.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub serves: Option<ChannelVersionRange>,
+    /// Optional data for readers that know it (ADR-036), new in channel version
+    /// 6: never sent in an answer to version 5, and a reader may ignore any key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
+}
+
+// Leaves: PHASE-8.6.4.4.
+/// The channel versions a server serves (ADR-036 §4): its own, `max`, and the
+/// one before it, `min`. A request in a version outside them is refused
+/// `protocol_incompatible`, and the refusal's message names them.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ChannelVersionRange {
+    pub min: u32,
+    pub max: u32,
+}
+
+impl ChannelVersionRange {
+    /// This server's range.
+    pub const SERVED: Self = Self {
+        min: PREVIOUS_CHANNEL_VERSION,
+        max: CHANNEL_VERSION,
+    };
 }
 
 /// A node-emitted event (a result, with its ORIGINAL id — `§17.4` step 5).
@@ -384,6 +437,12 @@ pub struct EventSubmission {
     /// The lease epoch the fencing token was issued under: a write from a fenced
     /// epoch is refused even if its token check raced past a newer handshake.
     pub lease_epoch: i64,
+    // Leaves: PHASE-8.6.4.4.
+    /// Optional data for readers that know it (ADR-036), new in channel version
+    /// 6 and refused in version 5. The server decides nothing on it and, while
+    /// no key is registered as preserved, stores none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
@@ -399,6 +458,11 @@ pub struct EventReceipt {
     /// redelivery.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub refused: Option<ResultRefusal>,
+    // Leaves: PHASE-8.6.4.4.
+    /// Optional data for readers that know it (ADR-036), new in channel version
+    /// 6: never sent in an answer to version 5, and a reader may ignore any key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
 }
 
 /// Why the server refused to fold a node's work result: the stable §9.8 code
@@ -422,6 +486,12 @@ pub struct AckRequest {
     // Leaves: .2.2.
     /// The lease epoch the fencing token was issued under.
     pub lease_epoch: i64,
+    // Leaves: PHASE-8.6.4.4.
+    /// Optional data for readers that know it (ADR-036), new in channel version
+    /// 6 and refused in version 5. The server decides nothing on it and, while
+    /// no key is registered as preserved, stores none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
@@ -430,6 +500,11 @@ pub struct AckResponse {
     pub channel_version: u32,
     /// Inbox rows this acknowledgement marked (idempotent: 0 on a re-ack).
     pub acknowledged: i64,
+    // Leaves: PHASE-8.6.4.4.
+    /// Optional data for readers that know it (ADR-036), new in channel version
+    /// 6: never sent in an answer to version 5, and a reader may ignore any key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
 }
 
 // Leaves: .1.2.2.
@@ -446,6 +521,12 @@ pub struct PollRequest {
     // Leaves: .2.2.
     /// The lease epoch the fencing token was issued under.
     pub lease_epoch: i64,
+    // Leaves: PHASE-8.6.4.4.
+    /// Optional data for readers that know it (ADR-036), new in channel version
+    /// 6 and refused in version 5. The server decides nothing on it and, while
+    /// no key is registered as preserved, stores none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, JsonSchema)]
@@ -465,6 +546,11 @@ pub struct PollResponse {
     /// server's terms, instead of comparing them to its own clock and calling the
     /// difference staleness.
     pub server_time: DateTime<Utc>,
+    // Leaves: PHASE-8.6.4.4.
+    /// Optional data for readers that know it (ADR-036), new in channel version
+    /// 6: never sent in an answer to version 5, and a reader may ignore any key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
 }
 
 // Leaves: backlog 13.
@@ -482,6 +568,12 @@ pub struct HeartbeatRequest {
     /// if the row STILL carries that epoch — a heartbeat racing a newer handshake
     /// loses instead of extending the new session.
     pub lease_epoch: i64,
+    // Leaves: PHASE-8.6.4.4.
+    /// Optional data for readers that know it (ADR-036), new in channel version
+    /// 6 and refused in version 5. The server decides nothing on it and, while
+    /// no key is registered as preserved, stores none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, JsonSchema)]
@@ -492,6 +584,11 @@ pub struct HeartbeatResponse {
     /// handshake is the only rotation point).
     pub fencing_token: String,
     pub lease_expires_at: DateTime<Utc>,
+    // Leaves: PHASE-8.6.4.4.
+    /// Optional data for readers that know it (ADR-036), new in channel version
+    /// 6: never sent in an answer to version 5, and a reader may ignore any key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
 }
 
 /// One node's observable presence (`GET /v1/nodes/presence`): `online` is DERIVED
@@ -535,13 +632,28 @@ pub struct ApiError {
 }
 
 impl ApiError {
+    /// A channel version outside ADR-036's window. The message names the range
+    /// the server serves, as the version-6 handshake states it, so a node learns
+    /// it without guessing.
     fn protocol_incompatible(got: u32) -> Self {
+        let ChannelVersionRange { min, max } = ChannelVersionRange::SERVED;
         ApiError {
             status: StatusCode::BAD_REQUEST,
             code: "protocol_incompatible",
             message: format!(
-                "channel protocol version {got} is not supported (expected {CHANNEL_VERSION})"
+                "channel protocol version {got} is not supported; this server serves \
+                 {{\"min\": {min}, \"max\": {max}}}"
             ),
+        }
+    }
+
+    /// A message's `extensions` slot refused (ADR-036 §3): sent in a version
+    /// that has none, or outside its bounds.
+    fn invalid_extensions(message: String) -> Self {
+        ApiError {
+            status: StatusCode::BAD_REQUEST,
+            code: "invalid_extensions",
+            message,
         }
     }
 
@@ -2153,19 +2265,33 @@ pub fn node_router_with_ca_set(pool: PgPool, cas: Arc<crate::ca::CaSet>) -> Rout
         .with_state(state)
 }
 
-fn check_version(version: u32) -> Result<(), ApiError> {
-    if version == CHANNEL_VERSION {
-        Ok(())
-    } else {
-        Err(ApiError::protocol_incompatible(version))
+/// ADR-036's window on the node channel (`PHASE-8.6.4.4`): the current version
+/// and the one before it, each request answered in its own. The `extensions`
+/// slot is the current version's alone, and is validated there; the server
+/// decides nothing on it.
+fn check_version(version: u32, extensions: Option<&Extensions>) -> Result<(), ApiError> {
+    if version != CHANNEL_VERSION && version != PREVIOUS_CHANNEL_VERSION {
+        return Err(ApiError::protocol_incompatible(version));
     }
+    if let Some(extensions) = extensions {
+        if version == PREVIOUS_CHANNEL_VERSION {
+            return Err(ApiError::invalid_extensions(format!(
+                "`extensions` is not part of channel version {PREVIOUS_CHANNEL_VERSION}; \
+                 send version {CHANNEL_VERSION}"
+            )));
+        }
+        extensions
+            .validate()
+            .map_err(|refusal| ApiError::invalid_extensions(refusal.to_string()))?;
+    }
+    Ok(())
 }
 
 async fn handshake(
     State(state): State<Arc<NodeChannelState>>,
     NodeJson(req): NodeJson<HandshakeRequest>,
 ) -> Result<Json<HandshakeResponse>, ApiError> {
-    check_version(req.channel_version)?;
+    check_version(req.channel_version, req.extensions.as_ref())?;
     // Authentication FIRST: a handshake without a valid certificate proof is
     // refused before any ledger fact (cursor, replay, receipts) is read.
     state.verify_cert_proof(&req).await?;
@@ -2258,8 +2384,10 @@ async fn handshake(
     // node is told how many offers await its role, and reads them as its role.
     let offers_pending = state.offers_pending(&req.node_id).await?;
 
+    // Answered in the request's own version (ADR-036 §4): a version-5 node, whose
+    // reader refuses unknown fields, is not sent the range it has no field for.
     Ok(Json(HandshakeResponse {
-        channel_version: CHANNEL_VERSION,
+        channel_version: req.channel_version,
         current_cursor: current,
         replay,
         directives,
@@ -2270,6 +2398,8 @@ async fn handshake(
         lease_epoch,
         server_time,
         offers_pending,
+        serves: (req.channel_version == CHANNEL_VERSION).then_some(ChannelVersionRange::SERVED),
+        extensions: None,
     }))
 }
 
@@ -2282,7 +2412,7 @@ async fn rotate(
     State(state): State<Arc<NodeChannelState>>,
     NodeJson(req): NodeJson<RotateRequest>,
 ) -> Result<Json<RotateResponse>, ApiError> {
-    check_version(req.channel_version)?;
+    check_version(req.channel_version, req.extensions.as_ref())?;
 
     // ONE transaction, and the node row is locked FIRST
     // (`SIGNOFF-REPAIR.4.2.1`). The proof check, the host lookup and the insert
@@ -2356,6 +2486,7 @@ async fn rotate(
         key_der: crate::ca::to_hex(&key_der),
         cert_fingerprint,
         cert_expires_at,
+        extensions: None,
     }))
 }
 
@@ -2363,7 +2494,7 @@ async fn events(
     State(state): State<Arc<NodeChannelState>>,
     NodeJson(req): NodeJson<EventSubmission>,
 ) -> Result<Json<EventReceipt>, ApiError> {
-    check_version(req.channel_version)?;
+    check_version(req.channel_version, req.extensions.as_ref())?;
     state
         .verify_fencing(&req.node_id, &req.fencing_token, req.lease_epoch)
         .await?;
@@ -2436,9 +2567,10 @@ async fn events(
     sqlx::query("SELECT 1").execute(&mut *tx).await?;
     tx.commit().await?;
     Ok(Json(EventReceipt {
-        channel_version: CHANNEL_VERSION,
+        channel_version: req.channel_version,
         accepted,
         refused,
+        extensions: None,
     }))
 }
 
@@ -2472,7 +2604,7 @@ async fn ack(
     State(state): State<Arc<NodeChannelState>>,
     NodeJson(req): NodeJson<AckRequest>,
 ) -> Result<Json<AckResponse>, ApiError> {
-    check_version(req.channel_version)?;
+    check_version(req.channel_version, req.extensions.as_ref())?;
     state
         .verify_fencing(&req.node_id, &req.fencing_token, req.lease_epoch)
         .await?;
@@ -2492,8 +2624,9 @@ async fn ack(
         .await?;
     tx.commit().await?;
     Ok(Json(AckResponse {
-        channel_version: CHANNEL_VERSION,
+        channel_version: req.channel_version,
         acknowledged,
+        extensions: None,
     }))
 }
 
@@ -2501,7 +2634,7 @@ async fn poll(
     State(state): State<Arc<NodeChannelState>>,
     NodeJson(req): NodeJson<PollRequest>,
 ) -> Result<Json<PollResponse>, ApiError> {
-    check_version(req.channel_version)?;
+    check_version(req.channel_version, req.extensions.as_ref())?;
     if req.node_id.is_empty() {
         return Err(ApiError::bad_request("node_id is required".to_string()));
     }
@@ -2515,11 +2648,12 @@ async fn poll(
     let commands = state.replay(&req.node_id, req.after_cursor).await?;
     let (revocation_epochs, server_time) = state.epochs_and_server_time(&req.node_id).await?;
     Ok(Json(PollResponse {
-        channel_version: CHANNEL_VERSION,
+        channel_version: req.channel_version,
         current_cursor: current,
         commands,
         revocation_epochs,
         server_time,
+        extensions: None,
     }))
 }
 
@@ -2540,7 +2674,7 @@ async fn heartbeat(
     State(state): State<Arc<NodeChannelState>>,
     NodeJson(req): NodeJson<HeartbeatRequest>,
 ) -> Result<Json<HeartbeatResponse>, ApiError> {
-    check_version(req.channel_version)?;
+    check_version(req.channel_version, req.extensions.as_ref())?;
     state
         .verify_fencing(&req.node_id, &req.fencing_token, req.lease_epoch)
         .await?;
@@ -2556,9 +2690,10 @@ async fn heartbeat(
         }
     };
     Ok(Json(HeartbeatResponse {
-        channel_version: CHANNEL_VERSION,
+        channel_version: req.channel_version,
         fencing_token: req.fencing_token,
         lease_expires_at,
+        extensions: None,
     }))
 }
 
@@ -3250,6 +3385,105 @@ mod published_schemas {
         ]
     }
 
+    /// Version 5's published schemas, frozen as they were published
+    /// (`PHASE-8.6.4.4`): nothing generates a previous version any more, so these
+    /// files are exactly what a version-5 implementation was built against.
+    fn frozen_version_5() -> Vec<(&'static str, &'static str)> {
+        vec![
+            (
+                "enroll-request",
+                include_str!("../schema/node-channel/5/enroll-request.schema.json"),
+            ),
+            (
+                "enroll-response",
+                include_str!("../schema/node-channel/5/enroll-response.schema.json"),
+            ),
+            (
+                "handshake-request",
+                include_str!("../schema/node-channel/5/handshake-request.schema.json"),
+            ),
+            (
+                "handshake-response",
+                include_str!("../schema/node-channel/5/handshake-response.schema.json"),
+            ),
+            (
+                "rotate-request",
+                include_str!("../schema/node-channel/5/rotate-request.schema.json"),
+            ),
+            (
+                "rotate-response",
+                include_str!("../schema/node-channel/5/rotate-response.schema.json"),
+            ),
+            (
+                "events-request",
+                include_str!("../schema/node-channel/5/events-request.schema.json"),
+            ),
+            (
+                "events-receipt",
+                include_str!("../schema/node-channel/5/events-receipt.schema.json"),
+            ),
+            (
+                "ack-request",
+                include_str!("../schema/node-channel/5/ack-request.schema.json"),
+            ),
+            (
+                "ack-response",
+                include_str!("../schema/node-channel/5/ack-response.schema.json"),
+            ),
+            (
+                "poll-request",
+                include_str!("../schema/node-channel/5/poll-request.schema.json"),
+            ),
+            (
+                "poll-response",
+                include_str!("../schema/node-channel/5/poll-response.schema.json"),
+            ),
+            (
+                "heartbeat-request",
+                include_str!("../schema/node-channel/5/heartbeat-request.schema.json"),
+            ),
+            (
+                "heartbeat-response",
+                include_str!("../schema/node-channel/5/heartbeat-response.schema.json"),
+            ),
+        ]
+    }
+
+    /// `PHASE-8.6.4.4` (ADR-036): each message's version-6 schema is its frozen
+    /// version-5 schema plus exactly what version 6 added — the `extensions` slot
+    /// and, on the handshake's answer, `serves`. So the bump changed nothing else,
+    /// and a version-5 node is served the vocabulary it was built against.
+    #[test]
+    fn version_6_is_version_5_with_the_slot_and_the_range() {
+        let frozen = frozen_version_5();
+        let current = messages();
+        assert_eq!(
+            frozen.iter().map(|(name, _)| *name).collect::<Vec<_>>(),
+            current.iter().map(|(name, ..)| *name).collect::<Vec<_>>(),
+            "every published message has its frozen version-5 copy"
+        );
+        for ((name, frozen), (_, _, generated)) in frozen.into_iter().zip(current) {
+            let mut without_additions = serde_json::to_value(&generated).unwrap();
+            let schema = without_additions.as_object_mut().unwrap();
+            let properties = schema["properties"].as_object_mut().unwrap();
+            properties.remove("extensions");
+            properties.remove("serves");
+            if let Some(definitions) = schema.get_mut("$defs").and_then(Value::as_object_mut) {
+                definitions.remove("Extensions");
+                definitions.remove("ChannelVersionRange");
+                if definitions.is_empty() {
+                    schema.remove("$defs");
+                }
+            }
+            let frozen: Value = serde_json::from_str(frozen)
+                .unwrap_or_else(|error| panic!("`5/{name}.schema.json` is not JSON: {error}"));
+            assert_eq!(
+                without_additions, frozen,
+                "`{name}`: version 6 changed more than ADR-036's slot and range"
+            );
+        }
+    }
+
     #[test]
     fn the_published_schemas_are_the_wire_types() {
         for (name, published, generated) in messages() {
@@ -3361,6 +3595,71 @@ mod published_proof {
             "the page's rotation signed bytes are not what the server verifies"
         );
         assert_eq!(request.channel_version, CHANNEL_VERSION);
+    }
+}
+
+/// `PHASE-8.6.4.4` (ADR-036 §4): the window every channel handler applies first.
+#[cfg(test)]
+mod version_window {
+    use super::*;
+
+    fn slot(value: Value) -> Extensions {
+        serde_json::from_value(value).expect("a JSON object is a slot")
+    }
+
+    #[test]
+    fn both_versions_are_served_and_the_slot_is_the_current_ones() {
+        assert!(check_version(CHANNEL_VERSION, None).is_ok());
+        assert!(check_version(PREVIOUS_CHANNEL_VERSION, None).is_ok());
+        assert!(check_version(CHANNEL_VERSION, Some(&slot(json!({ "acme.trace": "t" })))).is_ok());
+        assert_eq!(
+            PREVIOUS_CHANNEL_VERSION + 1,
+            CHANNEL_VERSION,
+            "one version back"
+        );
+    }
+
+    #[test]
+    fn the_slot_is_refused_in_the_previous_version_and_outside_its_bounds() {
+        let refused = check_version(
+            PREVIOUS_CHANNEL_VERSION,
+            Some(&slot(json!({ "acme.trace": "t" }))),
+        )
+        .expect_err("version 5 has no slot");
+        assert_eq!(
+            (refused.status, refused.code),
+            (StatusCode::BAD_REQUEST, "invalid_extensions")
+        );
+        assert_eq!(
+            refused.message,
+            "`extensions` is not part of channel version 5; send version 6"
+        );
+
+        let refused = check_version(CHANNEL_VERSION, Some(&slot(json!({ "Trace": 1 }))))
+            .expect_err("a malformed key");
+        assert_eq!(
+            (refused.status, refused.code),
+            (StatusCode::BAD_REQUEST, "invalid_extensions")
+        );
+        assert!(refused.message.contains("`Trace`"), "{}", refused.message);
+    }
+
+    #[test]
+    fn a_version_outside_the_window_is_refused_with_the_range_named() {
+        for outside in [0, PREVIOUS_CHANNEL_VERSION - 1, CHANNEL_VERSION + 1] {
+            let refused = check_version(outside, None).expect_err("outside the window");
+            assert_eq!(
+                (refused.status, refused.code),
+                (StatusCode::BAD_REQUEST, "protocol_incompatible")
+            );
+            assert_eq!(
+                refused.message,
+                format!(
+                    "channel protocol version {outside} is not supported; this server \
+                     serves {{\"min\": 5, \"max\": 6}}"
+                )
+            );
+        }
     }
 }
 

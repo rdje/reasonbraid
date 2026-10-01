@@ -482,7 +482,7 @@ FENCE_A="$(lease_field fencing_token)"
 EPOCH_A="$(lease_field lease_epoch)"
 EVENTS_JSON="$(node_journal "$NODE_A_DIR" events node.db --json)"
 DUP_BODY="$(printf '%s' "$EVENTS_JSON" | jq -c --arg n "$ROLE_A" --arg f "$FENCE_A" --argjson e "$EPOCH_A" '
-    { channel_version: 5,
+    { channel_version: 6,
       node_id: $n,
       event_id: .events[0].event_id,
       operation_id: .events[0].operation_id,

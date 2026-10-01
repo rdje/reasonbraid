@@ -29,7 +29,8 @@ use chrono::Utc;
 use reasonbraid_core::fixture::Fixture;
 use reasonbraid_node::{Journal, Node, NodeState};
 use reasonbraid_server::{
-    api_router, ca::ensure_server_ca, node_router, NodeChannelState, LEASE_TTL, PRINCIPAL_HEADER,
+    api_router, ca::ensure_server_ca, node_router, NodeChannelState, CHANNEL_VERSION, LEASE_TTL,
+    PREVIOUS_CHANNEL_VERSION, PRINCIPAL_HEADER,
 };
 use serde_json::{json, Value};
 use sqlx::PgPool;
@@ -411,6 +412,7 @@ async fn an_online_node_is_told_how_many_offers_await_its_role() {
                     cert_der: String::new(),
                     proof_signature: String::new(),
                     nonce: String::new(),
+                    extensions: None,
                 })
                 .await
                 .expect("handshake")
@@ -1475,6 +1477,7 @@ async fn poll_returns_the_tail_after_a_cursor() {
             cert_der: String::new(),
             proof_signature: String::new(),
             nonce: String::new(),
+            extensions: None,
         })
         .await
         .expect("handshake");
@@ -1539,6 +1542,7 @@ async fn the_handshake_and_poll_carry_the_epochs_of_the_tenants_the_node_serves(
             cert_der: String::new(),
             proof_signature: String::new(),
             nonce: String::new(),
+            extensions: None,
         })
         .await
         .expect("handshake");
@@ -1624,6 +1628,263 @@ async fn handshake_rejects_version_mismatch_and_unknown_fields() {
         422,
         "a forged authoritative field is rejected"
     );
+    server.crash();
+}
+
+/// Version 5's published schema for `message`, frozen as it was published.
+fn frozen_version_5(message: &str) -> Value {
+    let text = match message {
+        "handshake-response" => {
+            include_str!("../schema/node-channel/5/handshake-response.schema.json")
+        }
+        "rotate-response" => include_str!("../schema/node-channel/5/rotate-response.schema.json"),
+        "poll-response" => include_str!("../schema/node-channel/5/poll-response.schema.json"),
+        "events-receipt" => include_str!("../schema/node-channel/5/events-receipt.schema.json"),
+        "ack-response" => include_str!("../schema/node-channel/5/ack-response.schema.json"),
+        "heartbeat-response" => {
+            include_str!("../schema/node-channel/5/heartbeat-response.schema.json")
+        }
+        other => panic!("no frozen version-5 schema is read for `{other}`"),
+    };
+    serde_json::from_str(text).expect("a frozen schema is JSON")
+}
+
+/// `answer` holds exactly the vocabulary of `message`'s frozen version-5 schema:
+/// every field it carries is one the schema names, every field the schema
+/// requires is there, and a versioned answer says version 5. A version-5 node
+/// refuses an unknown field, so the first is what keeps it served.
+fn assert_answered_in_version_5(message: &str, answer: &Value) {
+    let schema = frozen_version_5(message);
+    let named: Vec<&str> = schema["properties"]
+        .as_object()
+        .expect("the schema names its fields")
+        .keys()
+        .map(String::as_str)
+        .collect();
+    let carried = answer.as_object().expect("an answer is an object");
+    for field in carried.keys() {
+        assert!(
+            named.contains(&field.as_str()),
+            "`{message}` carries `{field}`, which version 5 does not name: {answer}"
+        );
+    }
+    for required in schema["required"].as_array().into_iter().flatten() {
+        let required = required.as_str().unwrap();
+        assert!(
+            carried.contains_key(required),
+            "`{message}` lacks version 5's required `{required}`: {answer}"
+        );
+    }
+    if named.contains(&"channel_version") {
+        assert_eq!(answer["channel_version"], json!(PREVIOUS_CHANNEL_VERSION));
+    }
+}
+
+/// `PHASE-8.6.4.4` (ADR-036 §4): a server at channel version 6 serves a version-5
+/// node unchanged. Every exchange is built by hand, as a node written from the
+/// version-5 schemas builds it — handshake, rotation, poll, a result, an ack and a
+/// heartbeat — and each answer holds only the fields version 5's frozen schema
+/// names. The `extensions` slot is version 6's alone, validated there and stored
+/// nowhere; version 6's handshake states the range, and a version outside it is
+/// refused with the range named.
+#[tokio::test]
+async fn the_channel_serves_one_version_back() {
+    let _guard = channel_guard().await;
+    let Some(pool) = pool().await else { return };
+    let ca = Arc::new(ensure_server_ca(&pool).await.expect("server CA"));
+    let state = NodeChannelState::new(pool.clone(), ca);
+    let server = TestServer::start(&pool).await;
+    let base = server.base_url();
+    let client = reqwest::Client::new();
+    let node_id = "nod_00000000-0000-7000-8000-000000000641".to_string();
+    let (cert_der, key_der) = seed_node(&pool, &node_id).await;
+    let key = key_from_der(&key_der);
+    let cert_hex = reasonbraid_server::ca::to_hex(&cert_der);
+    enqueue(&state, &node_id, "cmd_window").await;
+
+    let post = |route: &'static str, body: Value| {
+        let client = client.clone();
+        let base = base.clone();
+        async move {
+            let response = client
+                .post(format!("{base}/v1/nodes/{route}"))
+                .json(&body)
+                .send()
+                .await
+                .expect("the channel answers");
+            (
+                response.status().as_u16(),
+                response.json::<Value>().await.expect("a JSON answer"),
+            )
+        }
+    };
+    let handshake = |version: u32, extensions: Option<Value>| {
+        let nonce = reasonbraid_node::fresh_proof_nonce();
+        let proof =
+            reasonbraid_node::compute_cert_proof(&key, version, &node_id, 0, &[], &[], &nonce);
+        let mut body = json!({
+            "channel_version": version,
+            "node_id": node_id,
+            "last_acked_cursor": 0,
+            "pending_operations": [],
+            "ambiguous_attempts": [],
+            "cert_der": cert_hex,
+            "proof_signature": proof,
+            "nonce": nonce,
+        });
+        if let Some(extensions) = extensions {
+            body["extensions"] = extensions;
+        }
+        body
+    };
+
+    // ── Version 5, by hand.
+    let (status, shook) = post("handshake", handshake(PREVIOUS_CHANNEL_VERSION, None)).await;
+    assert_eq!(status, 200, "a version-5 handshake is served: {shook}");
+    assert_answered_in_version_5("handshake-response", &shook);
+    assert_eq!(shook["replay"].as_array().map(Vec::len), Some(1), "{shook}");
+    let token = shook["fencing_token"].clone();
+    let epoch = shook["lease_epoch"].clone();
+    let fenced = |extra: Value| {
+        let mut body = json!({
+            "channel_version": PREVIOUS_CHANNEL_VERSION,
+            "node_id": node_id,
+            "fencing_token": token,
+            "lease_epoch": epoch,
+        });
+        body.as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        body
+    };
+
+    let (status, polled) = post("poll", fenced(json!({ "after_cursor": 0 }))).await;
+    assert_eq!(status, 200, "a version-5 poll is served: {polled}");
+    assert_answered_in_version_5("poll-response", &polled);
+
+    let (status, receipt) = post(
+        "events",
+        fenced(json!({
+            "event_id": "evt_window_5",
+            "operation_id": "op_window_5",
+            "payload": { "event_type": "ready" },
+        })),
+    )
+    .await;
+    assert_eq!(status, 200, "a version-5 result is served: {receipt}");
+    assert_answered_in_version_5("events-receipt", &receipt);
+    assert_eq!(receipt["accepted"], json!(true));
+
+    let (status, acked) = post("ack", fenced(json!({ "ack_cursor": 1 }))).await;
+    assert_eq!(status, 200, "a version-5 ack is served: {acked}");
+    assert_answered_in_version_5("ack-response", &acked);
+
+    let (status, beat) = post("heartbeat", fenced(json!({}))).await;
+    assert_eq!(status, 200, "a version-5 heartbeat is served: {beat}");
+    assert_answered_in_version_5("heartbeat-response", &beat);
+
+    let rotate_nonce = reasonbraid_node::fresh_proof_nonce();
+    let (status, rotated) = post(
+        "rotate",
+        json!({
+            "channel_version": PREVIOUS_CHANNEL_VERSION,
+            "node_id": node_id,
+            "cert_der": cert_hex,
+            "proof_signature": reasonbraid_node::compute_rotate_proof(
+                &key,
+                PREVIOUS_CHANNEL_VERSION,
+                &node_id,
+                &cert_hex,
+                &rotate_nonce,
+            ),
+            "nonce": rotate_nonce,
+        }),
+    )
+    .await;
+    assert_eq!(status, 200, "a version-5 rotation is served: {rotated}");
+    assert_answered_in_version_5("rotate-response", &rotated);
+
+    // The slot is not version 5's vocabulary, on any message.
+    let slot = json!({ "acme.trace": "t-5" });
+    let (status, refused) = post("heartbeat", fenced(json!({ "extensions": slot.clone() }))).await;
+    assert_eq!(status, 400, "{refused}");
+    assert_eq!(refused["code"], json!("invalid_extensions"));
+    assert_eq!(
+        refused["message"],
+        json!("`extensions` is not part of channel version 5; send version 6")
+    );
+    let (status, refused) = post(
+        "handshake",
+        handshake(PREVIOUS_CHANNEL_VERSION, Some(slot.clone())),
+    )
+    .await;
+    assert_eq!(status, 400, "{refused}");
+    assert_eq!(refused["code"], json!("invalid_extensions"));
+
+    // ── Version 6: the range stated, a valid slot served and stored nowhere.
+    let (status, shook) = post(
+        "handshake",
+        handshake(CHANNEL_VERSION, Some(json!({ "acme.trace": "t-6" }))),
+    )
+    .await;
+    assert_eq!(status, 200, "a version-6 handshake with a slot: {shook}");
+    assert_eq!(shook["channel_version"], json!(CHANNEL_VERSION));
+    assert_eq!(
+        shook["serves"],
+        json!({ "min": PREVIOUS_CHANNEL_VERSION, "max": CHANNEL_VERSION })
+    );
+    let (status, receipt) = post(
+        "events",
+        json!({
+            "channel_version": CHANNEL_VERSION,
+            "node_id": node_id,
+            "event_id": "evt_window_6",
+            "operation_id": "op_window_6",
+            "payload": { "event_type": "ready" },
+            "fencing_token": shook["fencing_token"],
+            "lease_epoch": shook["lease_epoch"],
+            "extensions": { "acme.trace": "t-6" },
+        }),
+    )
+    .await;
+    assert_eq!(status, 200, "a version-6 result with a slot: {receipt}");
+    assert_eq!(receipt["channel_version"], json!(CHANNEL_VERSION));
+    let stored: String =
+        sqlx::query_scalar("SELECT payload::text FROM node_events WHERE event_id = 'evt_window_6'")
+            .fetch_one(&pool)
+            .await
+            .expect("the receipt is stored");
+    assert!(
+        !stored.contains("acme.trace"),
+        "an extension no registry preserves is not stored: {stored}"
+    );
+    let (status, refused) = post(
+        "heartbeat",
+        json!({
+            "channel_version": CHANNEL_VERSION,
+            "node_id": node_id,
+            "fencing_token": shook["fencing_token"],
+            "lease_epoch": shook["lease_epoch"],
+            "extensions": { "Trace": 1 },
+        }),
+    )
+    .await;
+    assert_eq!(status, 400, "a malformed slot: {refused}");
+    assert_eq!(refused["code"], json!("invalid_extensions"));
+
+    // ── Outside the window: refused, the range named.
+    for outside in [PREVIOUS_CHANNEL_VERSION - 1, CHANNEL_VERSION + 1] {
+        let (status, refused) = post("handshake", handshake(outside, None)).await;
+        assert_eq!(status, 400, "{refused}");
+        assert_eq!(refused["code"], json!("protocol_incompatible"));
+        let message = refused["message"].as_str().unwrap();
+        assert!(
+            message.ends_with(&format!(
+                "serves {{\"min\": {PREVIOUS_CHANNEL_VERSION}, \"max\": {CHANNEL_VERSION}}}"
+            )),
+            "the refusal names the range: {message}"
+        );
+    }
     server.crash();
 }
 
@@ -1823,7 +2084,7 @@ async fn handshake_without_a_valid_certificate_proof_is_refused() {
         let base = server.base_url();
         async move {
             let mut body = json!({
-                "channel_version": 5,
+                "channel_version": CHANNEL_VERSION,
                 "node_id": node_id,
                 "last_acked_cursor": 0,
                 "pending_operations": [],
@@ -1874,7 +2135,7 @@ async fn handshake_without_a_valid_certificate_proof_is_refused() {
     let stranger = client
         .post(format!("{}/v1/nodes/handshake", server.base_url()))
         .json(&json!({
-            "channel_version": 5,
+            "channel_version": CHANNEL_VERSION,
             "node_id": "nod_00000000-0000-7000-8000-0000000001ff",
             "last_acked_cursor": 0,
             "pending_operations": [],
@@ -1894,7 +2155,7 @@ async fn handshake_without_a_valid_certificate_proof_is_refused() {
     let malformed = client
         .post(format!("{}/v1/nodes/events", server.base_url()))
         .json(&json!({
-            "channel_version": 5,
+            "channel_version": CHANNEL_VERSION,
             "node_id": node_id,
             "event_id": "evt_00000000-0000-7000-8000-000000000101",
             "operation_id": "op_00000000-0000-7000-8000-000000000101",
@@ -1911,7 +2172,7 @@ async fn handshake_without_a_valid_certificate_proof_is_refused() {
     let unauthenticated = client
         .post(format!("{}/v1/nodes/events", server.base_url()))
         .json(&json!({
-            "channel_version": 5,
+            "channel_version": CHANNEL_VERSION,
             "node_id": node_id,
             "event_id": "evt_00000000-0000-7000-8000-000000000101",
             "operation_id": "op_00000000-0000-7000-8000-000000000101",
@@ -1969,6 +2230,7 @@ async fn heartbeat_renews_the_lease_and_presence_shows_online() {
             cert_der: String::new(),
             proof_signature: String::new(),
             nonce: String::new(),
+            extensions: None,
         })
         .await
         .expect("handshake");
@@ -2047,6 +2309,7 @@ async fn a_second_handshake_fences_the_previous_lease() {
                 cert_der: String::new(),
                 proof_signature: String::new(),
                 nonce: String::new(),
+                extensions: None,
             })
             .await
             .expect("handshake");
@@ -2156,6 +2419,7 @@ async fn lease_expiry_flips_presence_offline_and_refuses_channel_traffic() {
         cert_der: String::new(),
         proof_signature: String::new(),
         nonce: String::new(),
+        extensions: None,
     };
     let first = channel.handshake(&handshake_req).await.expect("handshake");
     assert_eq!(
@@ -2254,7 +2518,7 @@ async fn rotation_issues_a_fresh_certificate_and_both_identities_handshake() {
     channel.install_identity(fresh_cert, fresh_key);
     channel
         .handshake(&reasonbraid_node::HandshakeRequest {
-            channel_version: 5,
+            channel_version: CHANNEL_VERSION,
             node_id: node_id.clone(),
             last_acked_cursor: 0,
             pending_operations: vec![],
@@ -2262,6 +2526,7 @@ async fn rotation_issues_a_fresh_certificate_and_both_identities_handshake() {
             cert_der: String::new(),
             proof_signature: String::new(),
             nonce: String::new(),
+            extensions: None,
         })
         .await
         .expect("the fresh identity handshakes");
@@ -2275,7 +2540,7 @@ async fn rotation_issues_a_fresh_certificate_and_both_identities_handshake() {
     );
     old_channel
         .handshake(&reasonbraid_node::HandshakeRequest {
-            channel_version: 5,
+            channel_version: CHANNEL_VERSION,
             node_id,
             last_acked_cursor: 0,
             pending_operations: vec![],
@@ -2283,6 +2548,7 @@ async fn rotation_issues_a_fresh_certificate_and_both_identities_handshake() {
             cert_der: String::new(),
             proof_signature: String::new(),
             nonce: String::new(),
+            extensions: None,
         })
         .await
         .expect("the pre-rotation leaf stays valid");
@@ -2304,7 +2570,7 @@ async fn rotation_without_a_valid_certificate_proof_is_refused() {
     let forged = client
         .post(format!("{}/v1/nodes/rotate", server.base_url()))
         .json(&json!({
-            "channel_version": 5,
+            "channel_version": CHANNEL_VERSION,
             "node_id": node_id,
             "cert_der": "00",
             "proof_signature": "00",
@@ -3298,7 +3564,7 @@ async fn revoking_a_node_refuses_the_next_handshake_and_flips_presence_suspended
     );
     channel
         .handshake(&reasonbraid_node::HandshakeRequest {
-            channel_version: 5,
+            channel_version: CHANNEL_VERSION,
             node_id: node_id.clone(),
             last_acked_cursor: 0,
             pending_operations: vec![],
@@ -3306,6 +3572,7 @@ async fn revoking_a_node_refuses_the_next_handshake_and_flips_presence_suspended
             cert_der: String::new(),
             proof_signature: String::new(),
             nonce: String::new(),
+            extensions: None,
         })
         .await
         .expect("pre-revocation handshake");
@@ -3328,7 +3595,7 @@ async fn revoking_a_node_refuses_the_next_handshake_and_flips_presence_suspended
     // The NEXT handshake is refused: the ladder sees the revoked row.
     let refused = channel
         .handshake(&reasonbraid_node::HandshakeRequest {
-            channel_version: 5,
+            channel_version: CHANNEL_VERSION,
             node_id: node_id.clone(),
             last_acked_cursor: 0,
             pending_operations: vec![],
@@ -3336,6 +3603,7 @@ async fn revoking_a_node_refuses_the_next_handshake_and_flips_presence_suspended
             cert_der: String::new(),
             proof_signature: String::new(),
             nonce: String::new(),
+            extensions: None,
         })
         .await;
     assert!(
@@ -3412,6 +3680,7 @@ async fn a_revoked_nodes_live_lease_stops_being_extended() {
             cert_der: String::new(),
             proof_signature: String::new(),
             nonce: String::new(),
+            extensions: None,
         })
         .await
         .expect("the pre-revocation handshake opens a live lease");
@@ -3482,6 +3751,7 @@ async fn a_revoked_nodes_live_lease_stops_being_extended() {
             cert_der: String::new(),
             proof_signature: String::new(),
             nonce: String::new(),
+            extensions: None,
         })
         .await;
     say("handshake", show(&rehandshake));
@@ -3602,6 +3872,7 @@ async fn a_revoked_nodes_withheld_work_is_delivered_to_its_replacement() {
             cert_der: String::new(),
             proof_signature: String::new(),
             nonce: String::new(),
+            extensions: None,
         })
         .await
         .expect("the pre-revocation handshake opens a live lease");
@@ -4692,6 +4963,7 @@ async fn every_rung_of_the_proof_ladder_has_its_own_negative() {
                     cert_der: String::new(),
                     proof_signature: String::new(),
                     nonce: String::new(),
+                    extensions: None,
                 })
                 .await
         }
@@ -5060,6 +5332,7 @@ async fn a_heartbeat_cannot_revive_a_lease_that_lapsed_mid_request() {
             cert_der: String::new(),
             proof_signature: String::new(),
             nonce: String::new(),
+            extensions: None,
         })
         .await
         .expect("handshake");
@@ -5183,6 +5456,7 @@ async fn a_heartbeat_cannot_revive_a_lease_that_lapsed_mid_request() {
             cert_der: String::new(),
             proof_signature: String::new(),
             nonce: String::new(),
+            extensions: None,
         })
         .await
         .expect("re-handshake");
@@ -5381,6 +5655,7 @@ async fn a_fenced_acknowledgement_cannot_mark_another_sessions_delivery() {
         cert_der: String::new(),
         proof_signature: String::new(),
         nonce: String::new(),
+        extensions: None,
     };
     channel
         .handshake(&handshake_req)
@@ -5752,6 +6027,7 @@ async fn leased_channel(
             cert_der: String::new(),
             proof_signature: String::new(),
             nonce: String::new(),
+            extensions: None,
         })
         .await
         .expect("handshake");
@@ -5869,6 +6145,7 @@ async fn a_foreign_receipt_neither_adjudicates_nor_is_disclosed() {
         cert_der: String::new(),
         proof_signature: String::new(),
         nonce: String::new(),
+        extensions: None,
     };
     let first = channel.handshake(&req).await.expect("handshake");
     assert!(
@@ -6134,6 +6411,7 @@ async fn a_receipt_that_is_not_this_attempts_result_does_not_adjudicate_it() {
         cert_der: String::new(),
         proof_signature: String::new(),
         nonce: String::new(),
+        extensions: None,
     };
     let still_open = |directives: &[reasonbraid_node::Directive]| {
         matches!(

@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-10-01 — Node channel version 6, with version-5 nodes still served (`PHASE-8.6.4.4`)
+
+`REASONBRAID-REPAIR-0644`.
+
+- 🆕 **New version:** nodes now speak channel version 6, which adds the optional "extensions" area to every message except enrolment (next), and a node that connects is told which versions the server serves (5 and 6). Nodes still on version 5 keep working unchanged: a test plays a version-5 node by hand through connecting, renewing its certificate, fetching work, reporting a result, confirming receipt and renewing its lease, and checks that every answer holds only the fields version 5 knows. A version outside the range is refused with a message naming the range. The book's node-channel, protocol and error pages describe both versions.
+- 🐞 **Fixed:** inside the node program, the description of the certificate-renewal message had lacked one required field since the replay protection was added; nothing used it, so nothing failed. The node now sends its renewal through it.
+
 ## 2026-10-01 — Command protocol 0.5, with the previous version still served (`PHASE-8.6.4.3`)
 
 `REASONBRAID-REPAIR-0643`.

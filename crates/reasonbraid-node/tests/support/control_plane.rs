@@ -25,7 +25,8 @@ use axum::http::StatusCode;
 use axum::routing::post;
 use axum::{Json, Router};
 use reasonbraid_node::{
-    AckResponse, EventReceipt, HandshakeResponse, Node, PollResponse, CHANNEL_VERSION,
+    AckResponse, ChannelVersionRange, EventReceipt, HandshakeResponse, Node, PollResponse,
+    CHANNEL_VERSION,
 };
 use serde_json::Value;
 
@@ -174,6 +175,11 @@ async fn handshake(State(recorded): State<Arc<Mutex<Recorded>>>) -> Json<Handsha
         revocation_epochs,
         server_time: now,
         offers_pending: 0,
+        serves: Some(ChannelVersionRange {
+            min: CHANNEL_VERSION - 1,
+            max: CHANNEL_VERSION,
+        }),
+        extensions: None,
     })
 }
 
@@ -196,6 +202,7 @@ async fn poll(
         commands: Vec::new(),
         revocation_epochs,
         server_time: chrono::Utc::now(),
+        extensions: None,
     }))
 }
 
@@ -244,6 +251,7 @@ async fn events(
         channel_version: CHANNEL_VERSION,
         accepted,
         refused: None,
+        extensions: None,
     }))
 }
 
@@ -254,6 +262,7 @@ async fn ack(Json(body): Json<Value>) -> Result<Json<AckResponse>, StatusCode> {
     Ok(Json(AckResponse {
         channel_version: CHANNEL_VERSION,
         acknowledged: body["ack_cursor"].as_i64().unwrap_or_default(),
+        extensions: None,
     }))
 }
 

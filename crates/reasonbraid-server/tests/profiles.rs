@@ -5054,6 +5054,7 @@ async fn an_origin_bound_identity_runs_on_the_origin_node_while_the_agreement_st
             cert_der: String::new(),
             proof_signature: String::new(),
             nonce: String::new(),
+            extensions: None,
         })
         .await
         .expect("the origin node handshakes");

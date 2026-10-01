@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AckResponse",
+  "type": "object",
+  "properties": {
+    "acknowledged": {
+      "description": "Inbox rows this acknowledgement marked (idempotent: 0 on a re-ack).",
+      "type": "integer",
+      "format": "int64"
+    },
+    "channel_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "channel_version",
+    "acknowledged"
+  ]
+}

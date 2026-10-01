@@ -200,10 +200,11 @@ struct ProofCoverage<'a> {
     nonce: &'a str,
 }
 
+// Leaves: .1.2.2.
 /// The reconnect exchange (`§17.4` steps 2–3): the node reports its durable resume
-/// facts and proves possession of its workload certificate's key (`.1.2.2`); the
-/// server replies with the replay, the reconciliation guidance, and a fresh lease
-/// (fencing token + expiry).
+/// facts and proves possession of its workload certificate's key; the server
+/// replies with the replay, the reconciliation guidance, and a fresh lease (fencing
+/// token + expiry).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct HandshakeRequest {
@@ -215,22 +216,25 @@ pub struct HandshakeRequest {
     pub pending_operations: Vec<String>,
     /// Attempts the node's recovery classified `outcome_unknown`.
     pub ambiguous_attempts: Vec<AmbiguousAttempt>,
-    /// The node's workload certificate (hex DER) — the leaf the `.1.2.1`
-    /// enrollment issued (or `.1.2.2` rotation refreshed).
+    // Leaves: .1.2.1, .1.2.2.
+    /// The node's workload certificate (hex DER) — the leaf the enrollment issued
+    /// (or rotation refreshed).
     pub cert_der: String,
-    /// ECDSA P-256 signature over the canonical coverage (see
-    /// [`ProofCoverage`]), hex-encoded, made with the certificate's private
-    /// key. A handshake without a valid proof is refused `401 unauthorized`
-    /// before any ledger fact is read.
+    /// ECDSA P-256 signature, hex-encoded, over the coverage bytes the published
+    /// protocol page specifies (`docs/book/src/protocol.md`), made with the
+    /// certificate's private key. A handshake without a valid proof is refused
+    /// `401 unauthorized` before any ledger fact is read.
     pub proof_signature: String,
-    /// A fresh value the node chooses for THIS request
-    /// (`SIGNOFF-REPAIR.4.2.2`). It rides the signed coverage and is consumed
-    /// once, so a captured request is refused the second time it is presented.
+    // Leaves: SIGNOFF-REPAIR.4.2.2.
+    /// A fresh value the node chooses for THIS request. It rides the signed
+    /// coverage and is consumed once, so a captured request is refused the second
+    /// time it is presented.
     pub nonce: String,
 }
 
-/// The rotate exchange (`.1.2.2`): the node presents its CURRENT certificate
-/// and receives a FRESH key + certificate for the same node id.
+// Leaves: .1.2.2.
+/// The rotate exchange: the node presents its CURRENT certificate and receives a
+/// FRESH key + certificate for the same node id.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct RotateRequest {
@@ -238,7 +242,10 @@ pub struct RotateRequest {
     pub node_id: String,
     pub cert_der: String,
     pub proof_signature: String,
-    /// `SIGNOFF-REPAIR.4.2.2` — see [`HandshakeRequest::nonce`].
+    // Leaves: SIGNOFF-REPAIR.4.2.2.
+    /// A fresh value the node chooses for this request, as on the handshake: it
+    /// rides the signed coverage and is consumed once, so a captured rotation is
+    /// refused the second time it is presented.
     pub nonce: String,
 }
 
@@ -270,10 +277,11 @@ pub struct AmbiguousAttempt {
     pub operation_id: String,
 }
 
+// Leaves: .1.5.2.
 /// One inbox row replayed to the node, in cursor order. The decision fields
-/// (`.1.5.2`, ADR-008) carry the ADMISSION decision the node caches: a row
-/// enqueued before migration 0013 has none — the node treats that as
-/// fail-closed (no cached decision, no dispatch).
+/// (ADR-008) carry the ADMISSION decision the node caches: a row enqueued before
+/// migration 0013 has none — the node treats that as fail-closed (no cached
+/// decision, no dispatch).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ReplayCommand {
@@ -333,29 +341,31 @@ pub struct HandshakeResponse {
     /// that renews the lease or guards `events`/`ack`/`poll`) and its expiry.
     pub fencing_token: String,
     pub lease_expires_at: DateTime<Utc>,
-    /// The lease EPOCH this handshake's token was issued under (`.2.2`): every
-    /// fenced write carries it, so a stale session's writes and renewals are
-    /// refused even when they race a newer handshake.
+    // Leaves: .2.2.
+    /// The lease EPOCH this handshake's token was issued under: every fenced write
+    /// carries it, so a stale session's writes and renewals are refused even when
+    /// they race a newer handshake.
     pub lease_epoch: i64,
-    /// The CURRENT revocation epoch of every tenant this node may act for NOW —
-    /// its own, and each tenant with an identity bound to it
-    /// (`SIGNOFF-REPAIR.5.3.5.3.2`, ADR-008; the complete set since `.5.3.6`,
-    /// which the node adopts wholesale). The node stores them per tenant
-    /// and evaluates each cached admission decision against ITS tenant's
-    /// epoch at the dispatch boundary. Until this map the response carried one
-    /// epoch, the node's own tenant's, and a node holding two tenants' work
-    /// would have judged one tenant's admission by the other's revocations.
+    // Leaves: SIGNOFF-REPAIR.5.3.5.3.2, .5.3.6.
+    /// The CURRENT revocation epoch of every tenant this node may act for NOW — its
+    /// own, and each tenant with an identity bound to it (ADR-008); the node adopts
+    /// the set wholesale. The node stores them per tenant and
+    /// evaluates each cached admission decision against ITS tenant's epoch at the
+    /// dispatch boundary. Until this map the response carried one epoch, the node's
+    /// own tenant's, and a node holding two tenants' work would have judged one
+    /// tenant's admission by the other's revocations.
     pub revocation_epochs: BTreeMap<String, i64>,
-    /// The server's own clock at the moment it answered
-    /// (`SIGNOFF-REPAIR.3.4.3.1.2`). The node measures its offset against this
-    /// and evaluates the server instants it was sent in the server's terms.
+    // Leaves: SIGNOFF-REPAIR.3.4.3.1.2.
+    /// The server's own clock at the moment it answered. The node measures its
+    /// offset against this and evaluates the server instants it was sent in the
+    /// server's terms.
     pub server_time: DateTime<Utc>,
-    /// How many OPEN recruitment calls, inside their join window, are offered
-    /// to this node's role and unanswered by it (`SIGNOFF-REPAIR.5.3.5.1.1`) —
-    /// the prompt half of §10.5's advertisement. It is a NOTIFICATION, not
-    /// work: an offer has no admission and nothing to run, so it never rides
-    /// the inbox; the node reads the offers as its role (`GET /v1/calls/offered`).
-    /// Zero when the node is not a role's node.
+    // Leaves: SIGNOFF-REPAIR.5.3.5.1.1.
+    /// How many OPEN recruitment calls, inside their join window, are offered to
+    /// this node's role and unanswered by it — the prompt half of §10.5's
+    /// advertisement. It is a NOTIFICATION, not work: an offer has no admission and
+    /// nothing to run, so it never rides the inbox; the node reads the offers as
+    /// its role (`GET /v1/calls/offered`). Zero when the node is not a role's node.
     pub offers_pending: i64,
 }
 
@@ -370,9 +380,9 @@ pub struct EventSubmission {
     pub payload: Value,
     /// The fencing token this node's latest handshake issued.
     pub fencing_token: String,
-    /// The lease epoch the fencing token was issued under (`.2.2`): a write
-    /// from a fenced epoch is refused even if its token check raced past a
-    /// newer handshake.
+    // Leaves: .2.2.
+    /// The lease epoch the fencing token was issued under: a write from a fenced
+    /// epoch is refused even if its token check raced past a newer handshake.
     pub lease_epoch: i64,
 }
 
@@ -382,10 +392,11 @@ pub struct EventReceipt {
     pub channel_version: u32,
     /// `false` when the server already holds this event id (a redelivery).
     pub accepted: bool,
-    /// Present when the event was a work result the server REFUSED to fold
-    /// (`SIGNOFF-REPAIR.4.4.2`): the receipt still commits — the node did emit
-    /// it — but the node is told the work did not land, and why. Absent on a
-    /// plain receipt, an applied result and a redelivery.
+    // Leaves: SIGNOFF-REPAIR.4.4.2.
+    /// Present when the event was a work result the server REFUSED to fold: the
+    /// receipt still commits — the node did emit it — but the node is told the work
+    /// did not land, and why. Absent on a plain receipt, an applied result and a
+    /// redelivery.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub refused: Option<ResultRefusal>,
 }
@@ -408,7 +419,8 @@ pub struct AckRequest {
     pub ack_cursor: i64,
     /// The fencing token this node's latest handshake issued.
     pub fencing_token: String,
-    /// The lease epoch the fencing token was issued under (`.2.2`).
+    // Leaves: .2.2.
+    /// The lease epoch the fencing token was issued under.
     pub lease_epoch: i64,
 }
 
@@ -420,8 +432,9 @@ pub struct AckResponse {
     pub acknowledged: i64,
 }
 
-/// The live delivery tail request (`.1.2.2`: `poll` is a POST — the fencing token
-/// is a credential and never rides a query string).
+// Leaves: .1.2.2.
+/// The live delivery tail request. `poll` is a POST because the fencing token is a
+/// credential and never rides a query string.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct PollRequest {
@@ -430,7 +443,8 @@ pub struct PollRequest {
     pub after_cursor: i64,
     /// The fencing token this node's latest handshake issued.
     pub fencing_token: String,
-    /// The lease epoch the fencing token was issued under (`.2.2`).
+    // Leaves: .2.2.
+    /// The lease epoch the fencing token was issued under.
     pub lease_epoch: i64,
 }
 
@@ -440,30 +454,33 @@ pub struct PollResponse {
     pub channel_version: u32,
     pub current_cursor: i64,
     pub commands: Vec<ReplayCommand>,
-    /// Every held tenant's CURRENT revocation epoch, as the handshake carries
-    /// it (`SIGNOFF-REPAIR.5.3.5.3.2`) — the node's freshness reference for
-    /// each cached admission decision, per tenant.
+    // Leaves: SIGNOFF-REPAIR.5.3.5.3.2.
+    /// Every held tenant's CURRENT revocation epoch, as the handshake carries it —
+    /// the node's freshness reference for each cached admission decision, per
+    /// tenant.
     pub revocation_epochs: BTreeMap<String, i64>,
-    /// The server's own clock at the moment it answered
-    /// (`SIGNOFF-REPAIR.3.4.3.1.2`). The node measures its offset against this
-    /// and evaluates the server instants it was sent in the server's terms,
-    /// instead of comparing them to its own clock and calling the difference
-    /// staleness.
+    // Leaves: SIGNOFF-REPAIR.3.4.3.1.2.
+    /// The server's own clock at the moment it answered. The node measures its
+    /// offset against this and evaluates the server instants it was sent in the
+    /// server's terms, instead of comparing them to its own clock and calling the
+    /// difference staleness.
     pub server_time: DateTime<Utc>,
 }
 
-/// The lease renewal (`backlog 13`): a heartbeat extends a LIVE lease — the
-/// fencing token must be the one the latest handshake issued. An expired or
-/// fenced lease is refused; only a fresh handshake (a new certificate proof) restores it.
+// Leaves: backlog 13.
+/// The lease renewal: a heartbeat extends a LIVE lease — the fencing token must be the
+/// one the latest handshake issued. An expired or fenced lease is refused; only a fresh
+/// handshake (a new certificate proof) restores it.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct HeartbeatRequest {
     pub channel_version: u32,
     pub node_id: String,
     pub fencing_token: String,
-    /// The lease epoch the fencing token was issued under (`.2.2`): the
-    /// renewal only lands if the row STILL carries that epoch — a heartbeat
-    /// racing a newer handshake loses instead of extending the new session.
+    // Leaves: .2.2.
+    /// The lease epoch the fencing token was issued under: the renewal only lands
+    /// if the row STILL carries that epoch — a heartbeat racing a newer handshake
+    /// loses instead of extending the new session.
     pub lease_epoch: i64,
 }
 
@@ -2595,19 +2612,15 @@ async fn presence(
 
 // ── Node enrollment (PHASE-1.2.1; backlog 11) ───────────────────────────────────
 
-/// The `POST /v1/nodes/enroll` body: the one-time token (issued by an authorized
-/// principal holding `TenantAdmin` at `/v1/nodes/enroll-tokens` — a human or an
-/// agent role; see that route's note, `SIGNOFF-REPAIR.4.1.4`), the node's id,
-/// the host claim the token was
-/// bound to, the token nonce, and the node's dev signing secret (the server IS the
-/// dev trust store — the `.6.1` stance). ⚠️ Since channel version 3 the handshake
-/// is proven with the workload certificate, and nothing reads the secret or its
-/// fingerprint after this write; `PHASE-8.6.3`'s published contract states what it
-/// is for. The §8.1 incarnation facts (`.1.6.1`) ride the
-/// same body: the provider/model/harness/configuration the node KNOWS at start —
-/// written to the `incarnations` row when the node id is the role wire id it
-/// serves (the dev wiring; a plain `nod_…` node serves no role, so it has no
-/// incarnation row).
+// Leaves: SIGNOFF-REPAIR.4.1.4, .6.1, PHASE-8.6.3, .1.6.1.
+/// The `POST /v1/nodes/enroll` body: the one-time token an administrator of the
+/// tenant issued (`POST /v1/nodes/enroll-tokens`), the node's id, the host claim
+/// the token was bound to, the token's nonce, and a secret the node chooses. ⚠️
+/// Since channel version 3 the handshake is proven with the workload certificate
+/// this enrolment returns, and nothing reads the secret after it is stored. The
+/// provider, model, harness and configuration the node starts with ride the same
+/// body and are recorded as its incarnation when the node id is the role id it
+/// serves (a plain `nod_…` node serves no role and records none).
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct NodeEnrollRequest {
@@ -2615,10 +2628,11 @@ pub struct NodeEnrollRequest {
     pub node_id: String,
     pub host_claim: String,
     pub nonce: String,
-    /// A secret the node chooses; the server stores it with a fingerprint of it.
-    /// ⚠️ Since channel version 3 nothing reads either: the handshake is proven
-    /// with the workload certificate this enrolment issues. Removing the field is
-    /// a core change under ADR-036, owned by `PHASE-8.6.4`.
+    // Leaves: PHASE-8.6.4.
+    /// A secret the node chooses; the server stores it with a fingerprint of it. ⚠️
+    /// Since channel version 3 nothing reads either: the handshake is proven with
+    /// the workload certificate this enrolment issues. Removing the field is a core
+    /// change, so a new channel version (ADR-036).
     pub key_secret: String,
     /// §8.1: the provider backend (e.g. `anthropic`, `openai`, `fake`).
     #[serde(default)]
@@ -2638,19 +2652,23 @@ pub struct NodeEnrollRequest {
 pub struct NodeEnrollResponse {
     pub node_id: String,
     pub host_id: String,
-    /// The issued workload leaf (hex DER): CN `node:<node_id>`, SAN = the
-    /// token's host claim, 10-minute validity (`.1.2.1`, ADR-007).
+    // Leaves: .1.2.1.
+    /// The issued workload leaf (hex DER): CN `node:<node_id>`, SAN = the token's
+    /// host claim, 10-minute validity (ADR-007).
     pub cert_der: String,
-    /// The leaf's private key (hex DER) — server-generated, dev-escrowed
-    /// (the `.1.2.1` trust-store stance; the Internet profile re-evaluates).
+    // Leaves: .1.2.1.
+    /// The leaf's private key (hex DER) — server-generated, dev-escrowed (the
+    /// trust-store stance; the Internet profile re-evaluates).
     pub key_der: String,
-    /// sha256 over the cert DER — the node-id → current-fingerprint binding
-    /// the `.1.2.2` handshake gates on.
+    // Leaves: .1.2.2.
+    /// sha256 over the cert DER — the node-id → current-fingerprint binding the
+    /// handshake gates on.
     pub cert_fingerprint: String,
     pub cert_expires_at: DateTime<Utc>,
-    /// The incarnation row this enrollment wrote (`.1.6.1`) — present when the
-    /// node id is the role wire id it serves (a plain `nod_…` node serves no
-    /// role and records no incarnation).
+    // Leaves: .1.6.1.
+    /// The incarnation row this enrollment wrote — present when the node id is the
+    /// role wire id it serves (a plain `nod_…` node serves no role and records no
+    /// incarnation).
     pub incarnation_id: Option<String>,
 }
 
@@ -3244,6 +3262,28 @@ mod published_schemas {
                  and bump CHANNEL_VERSION if a core field changed (ADR-036)"
             );
         }
+    }
+
+    /// `PHASE-8.6.3.6`: the descriptions speak to someone without this
+    /// repository: no task leaf, backlog number or Rust item (`crate::published`).
+    #[test]
+    fn the_published_descriptions_speak_to_an_outside_reader() {
+        let mut internal = Vec::new();
+        for (name, published, _) in messages() {
+            let published: Value =
+                serde_json::from_str(published).expect("a published schema is JSON");
+            internal.extend(
+                crate::published::internal_references(&published)
+                    .into_iter()
+                    .map(|description| format!("{name}: {description}")),
+            );
+        }
+        assert!(
+            internal.is_empty(),
+            "{} description(s) cite the codebase:\n{}",
+            internal.len(),
+            internal.join("\n---\n")
+        );
     }
 
     #[test]

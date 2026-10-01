@@ -140,13 +140,13 @@ pub const DEFAULT_BUDGET: BudgetDimensions = BudgetDimensions {
 
 // ── Operation bodies (client-supplied intent) ────────────────────────────────────
 
+// Leaves: .1.4.3, SIGNOFF-REPAIR.11.74.1.
 /// Thread classification (`ROADMAP.md` §3.2's scope fields, the dev registry):
 /// `general` is the default; `confidential` marks a thread whose provider use and
 /// retention are restricted. Two controls act on it: work on a `confidential`
-/// thread is not dispatched to a node unless the deployment registers an
-/// evaluator qualified for it, and none is registered (`.1.4.3`, ADR-034); and a
-/// tenant holding a `confidential` thread cannot be exported
-/// (`SIGNOFF-REPAIR.11.74.1`). Nothing else reads it.
+/// thread is not dispatched to a node unless the deployment registers an evaluator
+/// qualified for it, and none is registered (ADR-034); and a tenant holding a
+/// `confidential` thread cannot be exported. Nothing else reads it.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Classification {
@@ -176,9 +176,10 @@ impl Classification {
     }
 }
 
+// Leaves: .1.3.2.
 /// Participant rules (`ROADMAP.md` §20.3: explicit participants first): explicit
 /// invites on by default, join requests off by default. A thread that turns join
-/// requests on admits a role that asks through `thread.join` (`.1.3.2`).
+/// requests on admits a role that asks through `thread.join`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ParticipantRules {
@@ -227,27 +228,30 @@ pub struct CreateBody {
     /// create boundary).
     #[serde(default)]
     pub workflow_profile: Option<String>,
-    /// The routing case class (`.5.2`, ADR-031): a submitted input the
-    /// create boundary routes through the rule table ONLY when no explicit
-    /// profile is named — the explicit profile always outranks the rule.
+    // Leaves: .5.2.
+    /// The routing case class (ADR-031): a submitted input the create boundary
+    /// routes through the rule table ONLY when no explicit profile is named — the
+    /// explicit profile always outranks the rule.
     #[serde(default)]
     pub routing_class: Option<String>,
     #[serde(default)]
     pub participant_rules: Option<ParticipantRules>,
-    /// The rule the thread is decided under (`SIGNOFF-REPAIR.8.1.1.2`, ROADMAP
-    /// §3.2 + §13.3). Typed, so a name outside §13.3's seven families is the
-    /// deserialization refusal; the create boundary then refuses a family
-    /// nothing can evaluate, and the command transaction checks the tenant's
-    /// charter after authorization. Absent → the thread declares no rule and
-    /// its close stays caller-asserted, visibly
-    /// (`docs/decisions/2026-09-22_a-counted-rule-derives-its-outcome-and-a-rule-it-cannot-count-is-refused.md` §6).
+    // Leaves: SIGNOFF-REPAIR.8.1.1.2.
+    /// The rule the thread is decided under (ROADMAP §3.2 + §13.3). Typed, so a
+    /// name outside §13.3's seven families is the deserialization refusal; the
+    /// create boundary then refuses a family nothing can evaluate, and the command
+    /// transaction checks the tenant's charter after authorization. Absent → the
+    /// thread declares no rule and its close stays caller-asserted, visibly
+    /// (`docs/decisions/2026-09-22_a-counted-rule-derives-its-outcome-and-a-rule-it-cannot-count-is-refused.md`
+    /// §6).
     #[serde(default)]
     pub decision_rule: Option<DecisionRule>,
-    /// What the thread is expected to produce (`SIGNOFF-REPAIR.11.4.7.2.1.2.2`;
-    /// ROADMAP §26 step 2 names it beside the objective). Free text, read by the
-    /// human who closes the thread and shown beside the stop reason; nothing
-    /// evaluates it. Optional: an advisory thread has no artifact. Checked by
-    /// [`validate_expected_artifact`] before authorization.
+    // Leaves: SIGNOFF-REPAIR.11.4.7.2.1.2.2.
+    /// What the thread is expected to produce (ROADMAP §26 step 2 names it beside
+    /// the objective). Free text, read by the human who closes the thread and shown
+    /// beside the stop reason; nothing evaluates it. Optional: an advisory thread
+    /// has no artifact. Refused before authorization when blank, longer than 2,000
+    /// characters, or holding a control character other than a newline or a tab.
     #[serde(default)]
     pub expected_artifact: Option<String>,
     /// The causation lineage of an AUTONOMOUS initiation
@@ -432,8 +436,9 @@ pub fn validate_declared_rule(rule: DecisionRule, steps: &[String]) -> Result<()
     }
 }
 
-/// A budget specification for a new thread; unspecified dimensions take the
-/// [`DEFAULT_BUDGET`] value (all dimensions metered in the dev profile).
+/// A budget specification for a new thread; an unspecified dimension takes the
+/// default: 10 calls, 10,000 input tokens, 10,000 output tokens and 600 seconds of
+/// wall clock.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct BudgetSpec {
@@ -453,9 +458,10 @@ pub struct BudgetSpec {
 /// `TimeDelta::seconds` or at the addition.
 pub const INVITATION_TTL_MAX_SECONDS: i64 = 365 * 24 * 60 * 60;
 
-/// `expires_in_seconds` is the typed optional invitation TTL (`.1.3.1`); `None` =
-/// the invitation never expires — expiry is DERIVED from the recorded `expires_at`
-/// at read/accept time, never swept.
+// Leaves: .1.3.1.
+/// `expires_in_seconds` is the typed optional invitation TTL; `None` = the
+/// invitation never expires — expiry is DERIVED from the recorded `expires_at` at
+/// read/accept time, never swept.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct InviteBody {
@@ -463,18 +469,18 @@ pub struct InviteBody {
     pub agent_role: String,
     #[serde(default)]
     pub expires_in_seconds: Option<i64>,
-    /// The seat the role is invited to (`SIGNOFF-REPAIR.11.4.7.2.1.3.1`);
-    /// absent → an ordinary participant.
+    // Leaves: SIGNOFF-REPAIR.11.4.7.2.1.3.1.
+    /// The seat the role is invited to; absent → an ordinary participant.
     #[serde(default)]
     pub seat: Seat,
 }
 
-/// A participant's seat (`SIGNOFF-REPAIR.11.4.7.2.1.3.1`, ROADMAP §13.5).
+// Leaves: SIGNOFF-REPAIR.11.4.7.2.1.3.1.
+/// A participant's seat (ROADMAP §13.5).
 ///
-/// ⛔ A `moderator` is a participant RESTRICTED to ADR-030's five moderation
-/// kinds — the closed vocabulary that already carries §13.5's permitted acts —
-/// and refused every other verb by [`ThreadError::ModeratorRestricted`]. The
-/// seat adds no authority; it removes it
+/// ⛔ A `moderator` is a participant RESTRICTED to ADR-030's five moderation kinds —
+/// the closed vocabulary that already carries §13.5's permitted acts — and every
+/// other verb is refused `unauthorized`. The seat adds no authority; it removes it
 /// (`docs/decisions/2026-09-22_a-moderator-is-a-seat-restricted-to-the-moderation-vocabulary.md`).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
@@ -484,24 +490,27 @@ pub enum Seat {
     Moderator,
 }
 
-/// `thread.accept_invitation` body (`.1.3.1`): the actor IS the invited role —
-/// the invitation (a pending record naming this actor) is the acceptance
-/// capability; the scope field rides like every other command body.
+// Leaves: .1.3.1.
+/// `thread.accept_invitation` body: the actor IS the invited role — the invitation
+/// (a pending record naming this actor) is the acceptance capability; the scope
+/// field rides like every other command body.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct AcceptInvitationBody {
     pub tenant_id: TenantId,
 }
 
-/// `thread.decline_invitation` body (`.1.3.1`): same shape as the accept — the
-/// invited role refuses the pending offer.
+// Leaves: .1.3.1.
+/// `thread.decline_invitation` body: same shape as the accept — the invited role
+/// refuses the pending offer.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct DeclineInvitationBody {
     pub tenant_id: TenantId,
 }
 
-/// `thread.join` body (`.1.3.2`): the actor is the joining role — a thread whose
+// Leaves: .1.3.2.
+/// `thread.join` body: the actor is the joining role — a thread whose
 /// `allow_join_requests` is on admits it as an ACCEPTED participant through the
 /// self-request path (no invitation; the event records `via: "join_request"`).
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
@@ -510,17 +519,19 @@ pub struct JoinBody {
     pub tenant_id: TenantId,
 }
 
-/// `thread.advance_round` body (`.1.5.2`): the scope only — the new round is
-/// SERVER-assigned (current + 1); the client never names one.
+// Leaves: .1.5.2.
+/// `thread.advance_round` body: the scope only — the new round is SERVER-assigned
+/// (current + 1); the client never names one.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct AdvanceRoundBody {
     pub tenant_id: TenantId,
 }
 
-/// `thread.remove_participant` body (`.1.3.1`): a tenant_admin revokes one
-/// participant (invited or accepted) — `revoked` in the projection, the event
-/// names the removed principal.
+// Leaves: .1.3.1.
+/// `thread.remove_participant` body: a tenant_admin revokes one participant
+/// (invited or accepted) — `revoked` in the projection, the event names the removed
+/// principal.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct RemoveParticipantBody {
@@ -528,15 +539,15 @@ pub struct RemoveParticipantBody {
     pub participant: String,
 }
 
-/// `thread.contribute` body: the scope and the contribution content.
-/// The structured contribution kinds (`ROADMAP.md` §8.5's initial message kinds a
-/// CONTRIBUTION can carry, `PHASE-1.5.1`): `position` is the stated default — a
-/// contribution without a `kind` IS a position. `evidence_reference` marks a
-/// contribution whose whole point is a reference; ANY kind may carry
-/// `evidence_refs` alongside it, and every one of them REGISTERS the §12.1
-/// resource reference it names (`.11.14.3.2`, ROADMAP §13.2 step 2).
-/// Out-of-registry values are typed refusals (deny-unknown at the body
-/// boundary), never silently stored.
+// Leaves: PHASE-1.5.1, .11.14.3.2.
+/// `thread.contribute` body: the scope and the contribution content. The structured
+/// contribution kinds (`ROADMAP.md` §8.5's initial message kinds a CONTRIBUTION can
+/// carry): `position` is the stated default — a contribution without a `kind` IS a
+/// position. `evidence_reference` marks a contribution whose whole point is a
+/// reference; ANY kind may carry `evidence_refs` alongside it, and every one of
+/// them REGISTERS the §12.1 resource reference it names (ROADMAP §13.2 step 2).
+/// Out-of-registry values are typed refusals (deny-unknown at the body boundary),
+/// never silently stored.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum ContributionKind {
@@ -545,32 +556,34 @@ pub enum ContributionKind {
     Claim,
     Assumption,
     EvidenceReference,
-    /// `.2.4.2` (ADR-029): the evidence request — targets ONE claim digest of
-    /// THIS thread (the `target_claim_digest` body field) and is NOT an
-    /// acquisition (no budget, no resolver authority).
+    // Leaves: .2.4.2.
+    /// The evidence request — targets ONE claim digest of THIS thread (the
+    /// `target_claim_digest` body field) and is NOT an acquisition (no budget, no
+    /// resolver authority).
     EvidenceRequest,
     Question,
     Summary,
-    /// `.2.4.2` (ADR-029): the adjudication verdict — the attributable record
-    /// (`verdict` body field: the judged digest + the rule + the §13.4
-    /// outcome), legal on the `adjudicate` step only.
+    // Leaves: .2.4.2.
+    /// The adjudication verdict — the attributable record (`verdict` body field:
+    /// the judged digest + the rule + the §13.4 outcome), legal on the `adjudicate`
+    /// step only.
     Verdict,
-    /// `.11.14.3.1` (ROADMAP §13.2 step 6): the evidence assessment — the
-    /// §12.7 record linking ONE claim of this thread to ONE snapshot this
-    /// tenant cited, legal on the `assess` step only. This is the step's
-    /// payload; before it existed, `assess` was a step two shipped profiles
-    /// declared and nothing could execute on.
+    // Leaves: .11.14.3.1.
+    /// The evidence assessment — the §12.7 record linking ONE claim of this thread
+    /// to ONE snapshot this tenant cited, legal on the `assess` step only. This is
+    /// the step's payload; before it existed, `assess` was a step two shipped
+    /// profiles declared and nothing could execute on.
     Assessment,
-    /// `SIGNOFF-REPAIR.8.1.1.2` (ROADMAP §13.2 step 10): one electorate
-    /// member's ballot under the thread's declared rule — legal on the `vote`
-    /// step only, once per member. The close counts these; nobody asserts the
-    /// count.
+    // Leaves: SIGNOFF-REPAIR.8.1.1.2.
+    /// One electorate member's ballot under the thread's declared rule — legal on
+    /// the `vote` step only, once per member. The close counts these; nobody
+    /// asserts the count.
     Ballot,
-    /// `.3.2` (ADR-030): the moderation kinds — the CLOSED vocabulary. A
-    /// moderation action is a contribution, never a new authority: the
-    /// capability-shaped fields (verdict/claims/evidence_refs/target) are
-    /// refused on these kinds, so the §13.5 prohibitions hold by
-    /// construction.
+    // Leaves: .3.2.
+    /// The moderation kinds — the CLOSED vocabulary. A moderation action is a
+    /// contribution, never a new authority: the capability-shaped fields
+    /// (verdict/claims/evidence_refs/target) are refused on these kinds, so the
+    /// §13.5 prohibitions hold by construction.
     Classify,
     RequestClarification,
     ProposeClose,
@@ -593,10 +606,11 @@ impl ContributionKind {
     }
 }
 
-/// One evidence reference attached to a contribution (`PHASE-1.5.1`): a URI, an
-/// optional expected digest, and an optional human note. REFERENCES only —
-/// accepting a reference is not a promise the core can resolve it, and
-/// acquisition stays Phase 4 (`ROADMAP.md` §3.7).
+// Leaves: PHASE-1.5.1.
+/// One evidence reference attached to a contribution: a URI, an optional expected
+/// digest, and an optional human note. REFERENCES only — accepting a reference is
+/// not a promise the core can resolve it, and acquisition stays Phase 4
+/// (`ROADMAP.md` §3.7).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct EvidenceRef {
@@ -630,9 +644,10 @@ pub struct RegisteredEvidenceRef {
     pub resource_id: String,
 }
 
+// Leaves: .2.2.
 /// `thread.contribute` body: the scope, the contribution content, the structured
-/// kind (default `position`), the evidence references it cites, and (`.2.2`,
-/// ADR-029) the structured claims riding the contribution.
+/// kind (default `position`), the evidence references it cites, and (ADR-029) the
+/// structured claims riding the contribution.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ContributeBody {
@@ -646,51 +661,59 @@ pub struct ContributeBody {
     /// the digest is computed server-side and never trusted from the wire.
     #[serde(default)]
     pub claims: Vec<ClaimInput>,
-    /// `.2.4.2`: the evidence request's target — ONE claim digest of THIS
-    /// thread. Legal only on an `evidence_request`-kind contribution.
+    // Leaves: .2.4.2.
+    /// The evidence request's target — ONE claim digest of THIS thread. Legal only
+    /// on an `evidence_request`-kind contribution.
     #[serde(default)]
     pub target_claim_digest: Option<String>,
-    /// `.2.4.2`: the adjudication verdict — legal only on a `verdict`-kind
-    /// contribution.
+    // Leaves: .2.4.2.
+    /// The adjudication verdict — legal only on a `verdict`-kind contribution.
     #[serde(default)]
     pub verdict: Option<VerdictInput>,
-    /// `.11.14.3.1`: the assessment. Legal only on an `assessment`-kind
-    /// contribution, on the `assess` step.
+    // Leaves: .11.14.3.1.
+    /// The assessment. Legal only on an `assessment`-kind contribution, on the
+    /// `assess` step.
     #[serde(default)]
     pub assessment: Option<AssessmentInput>,
-    /// `.3.2` (ADR-030): the moderated event's id — legal only on a
-    /// moderation-kind contribution; the reference must exist in the thread.
+    // Leaves: .3.2.
+    /// The moderated event's id — legal only on a moderation-kind contribution; the
+    /// reference must exist in the thread.
     #[serde(default)]
     pub ref_event_id: Option<String>,
-    /// `.3.3` (ADR-030): the synthesis record — legal only on a
-    /// `summary`-kind contribution during the `synthesize` step.
+    // Leaves: .3.3.
+    /// The synthesis record — legal only on a `summary`-kind contribution during
+    /// the `synthesize` step.
     #[serde(default)]
     pub synthesis: Option<SynthesisInput>,
-    /// `SIGNOFF-REPAIR.8.1.1.2`: the ballot — legal only on a `ballot`-kind
-    /// contribution.
+    // Leaves: SIGNOFF-REPAIR.8.1.1.2.
+    /// The ballot — legal only on a `ballot`-kind contribution.
     #[serde(default)]
     pub ballot: Option<BallotInput>,
-    /// `SIGNOFF-REPAIR.4.4.10.3.1`: where `content` holds a U+FFFD that stands
-    /// for a U+0000 no store can hold. Validated by [`check_nul_positions`].
+    // Leaves: SIGNOFF-REPAIR.4.4.10.3.1.
+    /// Where `content` holds a U+FFFD that stands for a U+0000 no store can hold:
+    /// `[start, length]` runs over the content's Unicode scalars, each non-empty,
+    /// in ascending order without touching, inside the content, and covering only
+    /// U+FFFD.
     #[serde(default)]
     pub nul_positions: Vec<[u64; 2]>,
 }
 
-/// One ballot (`SIGNOFF-REPAIR.8.1.1.2`). The choice is the whole record: the
-/// voter is the contribution's author, and the electorate it counts against
-/// was fixed when the `vote` step opened.
+// Leaves: SIGNOFF-REPAIR.8.1.1.2.
+/// One ballot. The choice is the whole record: the voter is the contribution's
+/// author, and the electorate it counts against was fixed when the `vote` step
+/// opened.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct BallotInput {
     pub choice: BallotChoice,
 }
 
-/// The synthesis record (`.3.3`, ADR-030): derived content, auditable by
-/// construction — the synthesizer identity/configuration, the INPUT EVENT
-/// RANGE (the event log's version range — the transformation is
-/// re-derivable from the named events), the source links, and the coverage
-/// report (the `.2.4.1` shapes, generalized). The synthesis never mutates a
-/// prior event: it is itself an event.
+// Leaves: .3.3, .2.4.1.
+/// The synthesis record (ADR-030): derived content, auditable by construction — the
+/// synthesizer identity/configuration, the INPUT EVENT RANGE (the event log's
+/// version range — the transformation is re-derivable from the named events), the
+/// source links, and the coverage report (the shapes, generalized). The synthesis
+/// never mutates a prior event: it is itself an event.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct SynthesisInput {
@@ -701,16 +724,17 @@ pub struct SynthesisInput {
     pub coverage: Vec<CoverageItem>,
 }
 
-/// The adjudication verdict input (`.2.4.2`, ADR-029): the judged digest and
-/// the §13.4 outcome declared. The record is attributable (the contribution's
-/// author rides the event) — never a silent rewrite; the canonical outcome
-/// persists (the legacy aliases never do).
+// Leaves: .2.4.2, SIGNOFF-REPAIR.8.1.1.3.
+/// The adjudication verdict input (ADR-029): the judged digest and the §13.4
+/// outcome declared. The record is attributable (the contribution's author rides
+/// the event) — never a silent rewrite; the canonical outcome persists (the legacy
+/// aliases never do).
 ///
-/// ⛔ **The rule is NOT an input** (`SIGNOFF-REPAIR.8.1.1.3`). ADR-029 has the
-/// verdict name *the rule it applies*, and the rule a verdict applies is the
-/// thread's: the event records the thread's declared `decision_rule` (or null),
-/// derived by the server. It used to be free text, so one adjudicator could
-/// record `rule: "unanimity"` on a thread that declared no rule at all
+/// ⛔ **The rule is NOT an input**. ADR-029 has the verdict name *the rule it
+/// applies*, and the rule a verdict applies is the thread's: the event records the
+/// thread's declared `decision_rule` (or null), derived by the server. It used to
+/// be free text, so one adjudicator could record `rule: "unanimity"` on a thread
+/// that declared no rule at all
 /// (`docs/decisions/2026-09-22_a-verdict-applies-its-threads-rule-and-cannot-claim-a-count.md`).
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -743,14 +767,14 @@ pub struct ClaimRecord {
     pub digest: String,
 }
 
-/// One evidence assessment riding an `assess`-step contribution
-/// (`SIGNOFF-REPAIR.11.14.3.1`, ROADMAP §12.7 + §13.2 step 6).
+// Leaves: SIGNOFF-REPAIR.11.14.3.1, SIGNOFF-REPAIR.11.14.2, SIGNOFF-REPAIR.11.14.1.
+/// One evidence assessment riding an `assess`-step contribution (ROADMAP §12.7 +
+/// §13.2 step 6).
 ///
-/// The claim is named by its SERVER-COMPUTED digest and checked for membership
-/// of THIS thread, so the identifier cannot be invented — the defect
-/// `SIGNOFF-REPAIR.11.14.2` measured on the standalone route. The snapshot must
-/// be one this tenant CITED (`SIGNOFF-REPAIR.11.14.1`), and the excerpt must
-/// appear in its acquired bytes, because §12.7 is explicit that citation
+/// The claim is named by its SERVER-COMPUTED digest and checked for membership of
+/// THIS thread, so the identifier cannot be invented — the defect measured on the
+/// standalone route. The snapshot must be one this tenant CITED, and the excerpt
+/// must appear in its acquired bytes, because §12.7 is explicit that citation
 /// existence alone never satisfies an evidence gate.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -784,16 +808,18 @@ fn unassessed() -> String {
     "unassessed".to_owned()
 }
 
-/// The client-side claim input: content only (`PHASE-5.2.2`).
+// Leaves: PHASE-5.2.2.
+/// The client-side claim input: content only.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ClaimInput {
     pub content: String,
 }
 
+// Leaves: .2.2.
 /// `thread.challenge` body: the scope, the challenged contribution event, the
-/// challenge text, and (`.2.2`, ADR-029) the optional targeted claim digest —
-/// the structured objection names ONE claim inside the target contribution.
+/// challenge text, and (ADR-029) the optional targeted claim digest — the
+/// structured objection names ONE claim inside the target contribution.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ChallengeBody {
@@ -811,7 +837,9 @@ pub struct ReviseBody {
     pub tenant_id: TenantId,
     pub target_event_id: String,
     pub content: String,
-    /// `SIGNOFF-REPAIR.4.4.10.3.1`, as on [`ContributeBody`].
+    // Leaves: SIGNOFF-REPAIR.4.4.10.3.1.
+    /// Where `content` holds a U+FFFD that stands for a U+0000 no store can hold,
+    /// in the same `[start, length]` runs as on `thread.contribute`.
     #[serde(default)]
     pub nul_positions: Vec<[u64; 2]>,
 }
@@ -867,14 +895,14 @@ fn with_nul_positions(mut body: Value, runs: &[[u64; 2]]) -> Value {
     body
 }
 
-/// The close outcome (`.2.4.1`, §13.4): the TWELVE valid terminals with the two
-/// legacy wire words kept as aliases — `decided` (the stated default, a close
-/// without an outcome IS a decision) → `accepted_by_rule`, `inconclusive` →
-/// `deadlocked`. The canonical names persist (the event + the projection); the
-/// legacy words never do. The family rule (the `.1.5.3` refusal, generalized):
-/// a DECISION-family terminal carrying a non-empty unresolved register is the
-/// typed refusal — listing what prevented a decision while claiming one would
-/// be dishonest.
+// Leaves: .2.4.1, .1.5.3.
+/// The close outcome (§13.4): the TWELVE valid terminals with the two legacy wire
+/// words kept as aliases — `decided` (the stated default, a close without an
+/// outcome IS a decision) → `accepted_by_rule`, `inconclusive` → `deadlocked`. The
+/// canonical names persist (the event + the projection); the legacy words never do.
+/// The family rule (the refusal, generalized): a DECISION-family terminal carrying
+/// a non-empty unresolved register is the typed refusal — listing what prevented a
+/// decision while claiming one would be dishonest.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum CloseOutcome {
@@ -933,10 +961,11 @@ impl CloseOutcome {
     }
 }
 
-/// One coverage item of the minority report (`.2.4.1`, ADR-029 + §13.5): the
-/// objection/uncertainty item, whether the synthesis INCLUDED it, and the
-/// reason when it was excluded. The coverage report makes the synthesizer's
-/// choices checkable.
+// Leaves: .2.4.1.
+/// One coverage item of the minority report (ADR-029 + §13.5): the
+/// objection/uncertainty item, whether the synthesis INCLUDED it, and the reason
+/// when it was excluded. The coverage report makes the synthesizer's choices
+/// checkable.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CoverageItem {
@@ -946,10 +975,11 @@ pub struct CoverageItem {
     pub reason: Option<String>,
 }
 
-/// The minority report riding the close (`.2.4.1`, ADR-029 + §13.5): derived
-/// content — the synthesizer identity/configuration, the input event range,
-/// the source links, and the coverage report. It rides the close EVENT; the
-/// ledger carries it, the inspection reconstructs it.
+// Leaves: .2.4.1.
+/// The minority report riding the close (ADR-029 + §13.5): derived content — the
+/// synthesizer identity/configuration, the input event range, the source links, and
+/// the coverage report. It rides the close EVENT; the ledger carries it, the
+/// inspection reconstructs it.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct MinorityReportInput {
@@ -959,16 +989,15 @@ pub struct MinorityReportInput {
     pub coverage: Vec<CoverageItem>,
 }
 
-/// `thread.close` body: the scope, the stop reason (preserved for the audit
-/// view), the outcome (the §13.4 terminal; `decided`/`inconclusive` stay
-/// accepted aliases), the unresolved register (the items that prevented a
-/// decision — refused on a decision-family terminal), and the minority report
-/// (`.2.4.1`).
+// Leaves: .2.4.1, SIGNOFF-REPAIR.8.1.1.2.
+/// `thread.close` body: the scope, the stop reason (preserved for the audit view),
+/// the outcome (the §13.4 terminal; `decided`/`inconclusive` stay accepted
+/// aliases), the unresolved register (the items that prevented a decision — refused
+/// on a decision-family terminal), and the minority report.
 ///
-/// The outcome is OPTIONAL (`SIGNOFF-REPAIR.8.1.1.2`): under a declared rule an
-/// omitted outcome closes with the one the server derives, and an asserted one
-/// must agree with it. A thread that declares no rule reads an omitted outcome
-/// as `decided`, exactly as before.
+/// The outcome is OPTIONAL: under a declared rule an omitted outcome closes with
+/// the one the server derives, and an asserted one must agree with it. A thread
+/// that declares no rule reads an omitted outcome as `decided`, exactly as before.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CloseBody {
@@ -982,8 +1011,9 @@ pub struct CloseBody {
     pub minority_report: Option<MinorityReportInput>,
 }
 
-/// `thread.cancel` body: the scope and the abandonment reason (`PHASE-1.1.3`) —
-/// preserved for the audit view, distinct from a decided close.
+// Leaves: PHASE-1.1.3.
+/// `thread.cancel` body: the scope and the abandonment reason — preserved for the
+/// audit view, distinct from a decided close.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CancelBody {
@@ -3401,6 +3431,28 @@ mod published_schemas {
             catalogue(),
             published,
             "the published catalogue is not the operations'"
+        );
+    }
+
+    /// `PHASE-8.6.3.6`: the descriptions speak to someone without this
+    /// repository: no task leaf, backlog number or Rust item (`crate::published`).
+    #[test]
+    fn the_published_descriptions_speak_to_an_outside_reader() {
+        let mut internal = Vec::new();
+        for (operation, published, _) in operations() {
+            let published: Value =
+                serde_json::from_str(published).expect("a published schema is JSON");
+            internal.extend(
+                crate::published::internal_references(&published)
+                    .into_iter()
+                    .map(|description| format!("{operation}: {description}")),
+            );
+        }
+        assert!(
+            internal.is_empty(),
+            "{} description(s) cite the codebase:\n{}",
+            internal.len(),
+            internal.join("\n---\n")
         );
     }
 

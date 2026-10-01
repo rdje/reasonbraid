@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "NodeEnrollRequest",
-  "description": "The `POST /v1/nodes/enroll` body: the one-time token (issued by an authorized\nprincipal holding `TenantAdmin` at `/v1/nodes/enroll-tokens` — a human or an\nagent role; see that route's note, `SIGNOFF-REPAIR.4.1.4`), the node's id,\nthe host claim the token was\nbound to, the token nonce, and the node's dev signing secret (the server IS the\ndev trust store — the `.6.1` stance). ⚠️ Since channel version 3 the handshake\nis proven with the workload certificate, and nothing reads the secret or its\nfingerprint after this write; `PHASE-8.6.3`'s published contract states what it\nis for. The §8.1 incarnation facts (`.1.6.1`) ride the\nsame body: the provider/model/harness/configuration the node KNOWS at start —\nwritten to the `incarnations` row when the node id is the role wire id it\nserves (the dev wiring; a plain `nod_…` node serves no role, so it has no\nincarnation row).",
+  "description": "The `POST /v1/nodes/enroll` body: the one-time token an administrator of the\ntenant issued (`POST /v1/nodes/enroll-tokens`), the node's id, the host claim\nthe token was bound to, the token's nonce, and a secret the node chooses. ⚠️\nSince channel version 3 the handshake is proven with the workload certificate\nthis enrolment returns, and nothing reads the secret after it is stored. The\nprovider, model, harness and configuration the node starts with ride the same\nbody and are recorded as its incarnation when the node id is the role id it\nserves (a plain `nod_…` node serves no role and records none).",
   "type": "object",
   "properties": {
     "config": {
@@ -20,7 +20,7 @@
       "type": "string"
     },
     "key_secret": {
-      "description": "A secret the node chooses; the server stores it with a fingerprint of it.\n⚠️ Since channel version 3 nothing reads either: the handshake is proven\nwith the workload certificate this enrolment issues. Removing the field is\na core change under ADR-036, owned by `PHASE-8.6.4`.",
+      "description": "A secret the node chooses; the server stores it with a fingerprint of it. ⚠️\nSince channel version 3 nothing reads either: the handshake is proven with\nthe workload certificate this enrolment issues. Removing the field is a core\nchange, so a new channel version (ADR-036).",
       "type": "string"
     },
     "model": {

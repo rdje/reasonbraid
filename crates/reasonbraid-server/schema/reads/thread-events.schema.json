@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "ThreadEventsPage",
-  "description": "The answer to `GET /v1/threads/{thread_id}/events`: one page of a thread's\nevent log, in commit order, as this reader may see it. Published as\n`crates/reasonbraid-server/schema/reads/thread-events.schema.json`\n(`PHASE-8.6.3.3`, ADR-036).",
+  "description": "The answer to `GET /v1/threads/{thread_id}/events`: one page of a thread's event\nlog, in commit order, as this reader may see it. Published as\n`crates/reasonbraid-server/schema/reads/thread-events.schema.json` (ADR-036).",
   "type": "object",
   "properties": {
     "events": {

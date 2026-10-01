@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "HandshakeRequest",
-  "description": "The reconnect exchange (`§17.4` steps 2–3): the node reports its durable resume\nfacts and proves possession of its workload certificate's key (`.1.2.2`); the\nserver replies with the replay, the reconciliation guidance, and a fresh lease\n(fencing token + expiry).",
+  "description": "The reconnect exchange (`§17.4` steps 2–3): the node reports its durable resume\nfacts and proves possession of its workload certificate's key; the server\nreplies with the replay, the reconciliation guidance, and a fresh lease (fencing\ntoken + expiry).",
   "type": "object",
   "properties": {
     "ambiguous_attempts": {
@@ -12,7 +12,7 @@
       }
     },
     "cert_der": {
-      "description": "The node's workload certificate (hex DER) — the leaf the `.1.2.1`\nenrollment issued (or `.1.2.2` rotation refreshed).",
+      "description": "The node's workload certificate (hex DER) — the leaf the enrollment issued\n(or rotation refreshed).",
       "type": "string"
     },
     "channel_version": {
@@ -29,7 +29,7 @@
       "type": "string"
     },
     "nonce": {
-      "description": "A fresh value the node chooses for THIS request\n(`SIGNOFF-REPAIR.4.2.2`). It rides the signed coverage and is consumed\nonce, so a captured request is refused the second time it is presented.",
+      "description": "A fresh value the node chooses for THIS request. It rides the signed\ncoverage and is consumed once, so a captured request is refused the second\ntime it is presented.",
       "type": "string"
     },
     "pending_operations": {
@@ -40,7 +40,7 @@
       }
     },
     "proof_signature": {
-      "description": "ECDSA P-256 signature over the canonical coverage (see\n[`ProofCoverage`]), hex-encoded, made with the certificate's private\nkey. A handshake without a valid proof is refused `401 unauthorized`\nbefore any ledger fact is read.",
+      "description": "ECDSA P-256 signature, hex-encoded, over the coverage bytes the published\nprotocol page specifies (`docs/book/src/protocol.md`), made with the\ncertificate's private key. A handshake without a valid proof is refused\n`401 unauthorized` before any ledger fact is read.",
       "type": "string"
     }
   },

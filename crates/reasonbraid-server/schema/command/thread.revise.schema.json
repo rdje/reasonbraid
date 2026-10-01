@@ -8,7 +8,7 @@
       "type": "string"
     },
     "nul_positions": {
-      "description": "`SIGNOFF-REPAIR.4.4.10.3.1`, as on [`ContributeBody`].",
+      "description": "Where `content` holds a U+FFFD that stands for a U+0000 no store can hold,\nin the same `[start, length]` runs as on `thread.contribute`.",
       "type": "array",
       "default": [],
       "items": {

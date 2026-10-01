@@ -10517,10 +10517,10 @@ pub(crate) async fn thread_inspection(
     }
 }
 
-/// The answer to `GET /v1/threads/{thread_id}/events`: one page of a thread's
-/// event log, in commit order, as this reader may see it. Published as
-/// `crates/reasonbraid-server/schema/reads/thread-events.schema.json`
-/// (`PHASE-8.6.3.3`, ADR-036).
+// Leaves: PHASE-8.6.3.3.
+/// The answer to `GET /v1/threads/{thread_id}/events`: one page of a thread's event
+/// log, in commit order, as this reader may see it. Published as
+/// `crates/reasonbraid-server/schema/reads/thread-events.schema.json` (ADR-036).
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ThreadEventsPage {
@@ -11896,6 +11896,19 @@ mod published_read_schemas {
             serde_json::to_value(schema_for!(ThreadEventsPage)).unwrap(),
             published,
             "the published events-page schema is not the served type's; regenerate it"
+        );
+    }
+
+    /// `PHASE-8.6.3.6`: the descriptions speak to someone without this repository.
+    #[test]
+    fn the_published_events_page_speaks_to_an_outside_reader() {
+        let published: Value =
+            serde_json::from_str(include_str!("../schema/reads/thread-events.schema.json"))
+                .expect("the published schema is JSON");
+        let internal = crate::published::internal_references(&published);
+        assert!(
+            internal.is_empty(),
+            "descriptions cite the codebase: {internal:#?}"
         );
     }
 

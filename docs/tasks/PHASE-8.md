@@ -2870,7 +2870,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: the ADR is the promotion.
 
   - ID: `PHASE-8.6.3`
-    Status: `active` — taken 2026-10-01 and decomposed into `.6.3.1`–`.6.3.5` (`REASONBRAID-DOC-0226`).
+    Status: `done` — its six children: `.6.3.1` (REPAIR-0636, the node channel's schemas), `.6.3.2` (REPAIR-0637, the command schemas and catalogue), `.6.3.3` (REPAIR-0638, the events read typed and published), `.6.3.4` (REPAIR-0639, the published protocol page), `.6.3.5` (REPAIR-0640, the extension registry), `.6.3.6` (REPAIR-0641, the descriptions written for an outside reader). Taken and decomposed 2026-10-01 (`REASONBRAID-DOC-0226`), closed the same day.
     Goal: the published contract: machine-readable schemas for what an
       independent node and client must speak (the node channel's messages,
       the command bodies they need), generated from the types and
@@ -3094,7 +3094,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         that reader and the schemas regenerated.
 
     - ID: `PHASE-8.6.3.6`
-      Status: `proposed`
+      Status: `done` — `REASONBRAID-REPAIR-0641`; taken and closed 2026-10-01.
       Goal: the published schemas' descriptions written for an outside
         reader: the doc comments of every published type, read from the
         schemas (`.6.3.1`–`.6.3.3` found leaf ids such as `.1.2.2` and Rust
@@ -3103,6 +3103,46 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `docs/book/src/protocol.md` where they referred to code; then the
         schemas regenerated. Split from `.6.3.4` on 2026-10-01: it is a
         separate edit of about 120 comments.
+      - [x] **MEASURED** — of the 123 distinct published descriptions, 67 cited
+        the codebase: 64 a leaf or tree id, 7 a Rust doc link, 1 a backlog
+        number (`target/p8_6_3_6/worklist.txt` maps each to its doc comment).
+      - [x] **FIX** — the rule first: `crates/reasonbraid-server/src/published.rs`
+        (test-only, with its own two-sided test) names what a description may
+        not carry, and each published-schema module asserts it over its
+        schemas. RED: *"27 description(s) cite the codebase"* (the channel),
+        *"43"* (the commands), and the events page's own (`target/p8_6_3_6/red.log`).
+        Then the comments: a script took the references out of the 67 blocks
+        and kept each block's provenance on a `// Leaves:` line above it, which
+        is not published. ⚠️ Its first, line-by-line form collapsed the
+        indentation of field comments and left dangling punctuation; the three
+        files were restored from `HEAD` (this leaf's three tests re-applied and
+        compared with their earlier text) and a paragraph-level form re-ran,
+        with blocks over 88 columns re-wrapped at 84. Eleven sentences had used
+        a reference as a noun or linked a Rust item, and were rewritten by hand
+        from the code's facts: the enrolment body, `key_secret`, the revocation
+        epochs, the rotation nonce, `poll`, the proof signature (now pointing to
+        `docs/book/src/protocol.md`), `expected_artifact`'s refusals (blank,
+        over 2,000 characters, a control character other than newline or tab),
+        the default budget (10 calls, 10,000 input and output tokens, 600 s),
+        the moderator's `unauthorized`, and `nul_positions`' runs on both
+        bodies.
+      - [x] **ADDRESSED** — regenerated (24 schema files); the rule and the drift
+        checks → *"11 passed"*; a scan for broken grammar left by removal
+        (`(:`, `by.`, a stray `'s`, `[\``, …) over all 123 descriptions → 0
+        flagged.
+      - [x] **FALSIFIED** — in the worktree (`target/p8_6_3_6/hand.sh`), a leaf id
+        put back into `poll`'s doc comment and the schemas REGENERATED, so the
+        drift check passes: `write exit=0`, then *"1 passed; 1 failed"*, the
+        rule alone failing (*"1 description(s) cite the codebase"*); touched
+        files restored (`touched files restored=0`).
+      - [x] **NO REGRESSION** — `cargo fmt --all -- --check` → `fmt exit=0`;
+        `cargo test -p reasonbraid-server --lib --locked` → *"272 passed"*;
+        strict `cargo clippy -p reasonbraid-server --all-targets --locked --
+        -D warnings` → `clippy exit=0`, 0 warnings.
+      - [x] **LOCKSTEP** — the 24 regenerated schemas, `docs/TASK_TREE.md`,
+        `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`. The book's protocol page
+        already pointed outside readers to the schemas; nothing on it changed.
+      - promotion: the rule is the promotion.
 
     - ID: `PHASE-8.6.3.5`
       Status: `done` — `REASONBRAID-REPAIR-0640`; taken and closed 2026-10-01.
@@ -3182,7 +3222,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.3.6` | `proposed` | ⭐ CURRENT WORK: the published schemas' descriptions written for an outside reader — the doc comments of the published types rewritten without leaf ids or Rust doc links, pointing to `docs/book/src/protocol.md`, and the schemas regenerated. Then `.6.3` closes; then `.6.4` (channel 6, `reasonbraid/0.5`, the slot and the window). |
+| 1 | `PHASE-8.6.4` | `proposed` | ⭐ CURRENT WORK (`.6.3` done): the old-node window as ADR-036 decides — channel `6` and `reasonbraid/0.5` with the `extensions` slot (bounded, registered), the stated supported range, and a server that serves version 5 nodes and `reasonbraid/0.4` clients unchanged, answering each request in its own version; enrolment versioned and its unread `key_secret` settled. Decompose it first. |
+| 1a | `PHASE-8.6.3.6` | `done` | ✅ REPAIR-0641 — the published schemas' 67 descriptions that cited the codebase rewritten for an outside reader, a rule asserting it on every published schema, provenance kept in unpublished `//` comments. `.6.3` closed. |
 | 1a | `PHASE-8.6.3.5` | `done` | ✅ REPAIR-0640 — ADR-036's extension registry is a table on the published protocol page (empty), and `EXTENSION-REGISTRY` refuses an unregistered `rb.` key in product code. |
 | 1a | `PHASE-8.6.3.4` | `done` | ✅ REPAIR-0639 — the book's *published protocol* page: both protocols and their versions, every schema's location, the strict rule, commands, enrolment and the lease, the certificate proof to the byte, errors, and what a second implementation cannot do yet; its proof and command examples are held to the code by tests. |
 | 1a | `PHASE-8.6.3.3` | `done` | ✅ REPAIR-0638 — the events read serves a typed `ThreadEventsPage`, published as a schema and proven by live tests to be what is served; `CommittedEvent`'s schema says no route serves it. |

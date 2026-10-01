@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "PollRequest",
-  "description": "The live delivery tail request (`.1.2.2`: `poll` is a POST — the fencing token\nis a credential and never rides a query string).",
+  "description": "The live delivery tail request. `poll` is a POST because the fencing token is a\ncredential and never rides a query string.",
   "type": "object",
   "properties": {
     "after_cursor": {
@@ -18,7 +18,7 @@
       "type": "string"
     },
     "lease_epoch": {
-      "description": "The lease epoch the fencing token was issued under (`.2.2`).",
+      "description": "The lease epoch the fencing token was issued under.",
       "type": "integer",
       "format": "int64"
     },

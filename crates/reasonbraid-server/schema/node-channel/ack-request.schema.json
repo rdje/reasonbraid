@@ -18,7 +18,7 @@
       "type": "string"
     },
     "lease_epoch": {
-      "description": "The lease epoch the fencing token was issued under (`.2.2`).",
+      "description": "The lease epoch the fencing token was issued under.",
       "type": "integer",
       "format": "int64"
     },

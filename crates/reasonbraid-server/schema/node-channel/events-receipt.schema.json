@@ -13,7 +13,7 @@
       "minimum": 0
     },
     "refused": {
-      "description": "Present when the event was a work result the server REFUSED to fold\n(`SIGNOFF-REPAIR.4.4.2`): the receipt still commits — the node did emit\nit — but the node is told the work did not land, and why. Absent on a\nplain receipt, an applied result and a redelivery.",
+      "description": "Present when the event was a work result the server REFUSED to fold: the\nreceipt still commits — the node did emit it — but the node is told the work\ndid not land, and why. Absent on a plain receipt, an applied result and a\nredelivery.",
       "anyOf": [
         {
           "$ref": "#/$defs/ResultRefusal"

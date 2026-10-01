@@ -4,7 +4,7 @@
   "type": "object",
   "properties": {
     "cert_der": {
-      "description": "The issued workload leaf (hex DER): CN `node:<node_id>`, SAN = the\ntoken's host claim, 10-minute validity (`.1.2.1`, ADR-007).",
+      "description": "The issued workload leaf (hex DER): CN `node:<node_id>`, SAN = the token's\nhost claim, 10-minute validity (ADR-007).",
       "type": "string"
     },
     "cert_expires_at": {
@@ -12,21 +12,21 @@
       "format": "date-time"
     },
     "cert_fingerprint": {
-      "description": "sha256 over the cert DER — the node-id → current-fingerprint binding\nthe `.1.2.2` handshake gates on.",
+      "description": "sha256 over the cert DER — the node-id → current-fingerprint binding the\nhandshake gates on.",
       "type": "string"
     },
     "host_id": {
       "type": "string"
     },
     "incarnation_id": {
-      "description": "The incarnation row this enrollment wrote (`.1.6.1`) — present when the\nnode id is the role wire id it serves (a plain `nod_…` node serves no\nrole and records no incarnation).",
+      "description": "The incarnation row this enrollment wrote — present when the node id is the\nrole wire id it serves (a plain `nod_…` node serves no role and records no\nincarnation).",
       "type": [
         "string",
         "null"
       ]
     },
     "key_der": {
-      "description": "The leaf's private key (hex DER) — server-generated, dev-escrowed\n(the `.1.2.1` trust-store stance; the Internet profile re-evaluates).",
+      "description": "The leaf's private key (hex DER) — server-generated, dev-escrowed (the\ntrust-store stance; the Internet profile re-evaluates).",
       "type": "string"
     },
     "node_id": {

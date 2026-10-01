@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "RotateRequest",
-  "description": "The rotate exchange (`.1.2.2`): the node presents its CURRENT certificate\nand receives a FRESH key + certificate for the same node id.",
+  "description": "The rotate exchange: the node presents its CURRENT certificate and receives a\nFRESH key + certificate for the same node id.",
   "type": "object",
   "properties": {
     "cert_der": {
@@ -16,7 +16,7 @@
       "type": "string"
     },
     "nonce": {
-      "description": "`SIGNOFF-REPAIR.4.2.2` — see [`HandshakeRequest::nonce`].",
+      "description": "A fresh value the node chooses for this request, as on the handshake: it\nrides the signed coverage and is consumed once, so a captured rotation is\nrefused the second time it is presented.",
       "type": "string"
     },
     "proof_signature": {

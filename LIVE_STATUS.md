@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-01 — The published message descriptions are written for outside developers (`PHASE-8.6.3.6`)
+
+`REASONBRAID-REPAIR-0641`.
+
+- ✍️ **Rewritten:** 67 of the 123 explanations inside the published message files referred to internal task numbers or code names that outside developers cannot look up. They now say what each field means in plain protocol terms, and a check fails if an internal reference creeps back. This completes the published protocol (the "contract" step of the compatibility gate).
+
 ## 2026-10-01 — A registry for the protocol's optional extras, and a check that keeps it complete (`PHASE-8.6.3.5`)
 
 `REASONBRAID-REPAIR-0640`.

@@ -160,6 +160,8 @@ mod bind_exposure_tests {
         }
     }
 }
+#[cfg(test)]
+mod published;
 pub mod snapshots;
 pub mod ssrf;
 mod telemetry;

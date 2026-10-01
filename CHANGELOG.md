@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-01 — The published message descriptions are written for outside developers (`PHASE-8.6.3.6`)
+
+`REASONBRAID-REPAIR-0641`.
+
+- ✍️ **Rewritten:** 67 of the 123 explanations inside the published message files referred to internal task numbers or code names that outside developers cannot look up. They now say what each field means in plain protocol terms, and a check fails if an internal reference creeps back. This completes the published protocol (the "contract" step of the compatibility gate).
+
 ## 2026-10-01 — A registry for the protocol's optional extras, and a check that keeps it complete (`PHASE-8.6.3.5`)
 
 `REASONBRAID-REPAIR-0640`.

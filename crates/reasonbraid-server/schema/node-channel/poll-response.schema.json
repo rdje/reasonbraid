@@ -19,7 +19,7 @@
       "format": "int64"
     },
     "revocation_epochs": {
-      "description": "Every held tenant's CURRENT revocation epoch, as the handshake carries\nit (`SIGNOFF-REPAIR.5.3.5.3.2`) — the node's freshness reference for\neach cached admission decision, per tenant.",
+      "description": "Every held tenant's CURRENT revocation epoch, as the handshake carries it —\nthe node's freshness reference for each cached admission decision, per\ntenant.",
       "type": "object",
       "additionalProperties": {
         "type": "integer",
@@ -27,7 +27,7 @@
       }
     },
     "server_time": {
-      "description": "The server's own clock at the moment it answered\n(`SIGNOFF-REPAIR.3.4.3.1.2`). The node measures its offset against this\nand evaluates the server instants it was sent in the server's terms,\ninstead of comparing them to its own clock and calling the difference\nstaleness.",
+      "description": "The server's own clock at the moment it answered. The node measures its\noffset against this and evaluates the server instants it was sent in the\nserver's terms, instead of comparing them to its own clock and calling the\ndifference staleness.",
       "type": "string",
       "format": "date-time"
     }
@@ -42,7 +42,7 @@
   ],
   "$defs": {
     "ReplayCommand": {
-      "description": "One inbox row replayed to the node, in cursor order. The decision fields\n(`.1.5.2`, ADR-008) carry the ADMISSION decision the node caches: a row\nenqueued before migration 0013 has none — the node treats that as\nfail-closed (no cached decision, no dispatch).",
+      "description": "One inbox row replayed to the node, in cursor order. The decision fields\n(ADR-008) carry the ADMISSION decision the node caches: a row enqueued before\nmigration 0013 has none — the node treats that as fail-closed (no cached\ndecision, no dispatch).",
       "type": "object",
       "properties": {
         "authz_ref": {

@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "ContributeBody",
-  "description": "`thread.contribute` body: the scope, the contribution content, the structured\nkind (default `position`), the evidence references it cites, and (`.2.2`,\nADR-029) the structured claims riding the contribution.",
+  "description": "`thread.contribute` body: the scope, the contribution content, the structured\nkind (default `position`), the evidence references it cites, and (ADR-029) the\nstructured claims riding the contribution.",
   "type": "object",
   "properties": {
     "assessment": {
-      "description": "`.11.14.3.1`: the assessment. Legal only on an `assessment`-kind\ncontribution, on the `assess` step.",
+      "description": "The assessment. Legal only on an `assessment`-kind contribution, on the\n`assess` step.",
       "anyOf": [
         {
           "$ref": "#/$defs/AssessmentInput"
@@ -17,7 +17,7 @@
       "default": null
     },
     "ballot": {
-      "description": "`SIGNOFF-REPAIR.8.1.1.2`: the ballot — legal only on a `ballot`-kind\ncontribution.",
+      "description": "The ballot — legal only on a `ballot`-kind contribution.",
       "anyOf": [
         {
           "$ref": "#/$defs/BallotInput"
@@ -49,7 +49,7 @@
       "default": "position"
     },
     "nul_positions": {
-      "description": "`SIGNOFF-REPAIR.4.4.10.3.1`: where `content` holds a U+FFFD that stands\nfor a U+0000 no store can hold. Validated by [`check_nul_positions`].",
+      "description": "Where `content` holds a U+FFFD that stands for a U+0000 no store can hold:\n`[start, length]` runs over the content's Unicode scalars, each non-empty,\nin ascending order without touching, inside the content, and covering only\nU+FFFD.",
       "type": "array",
       "default": [],
       "items": {
@@ -64,7 +64,7 @@
       }
     },
     "ref_event_id": {
-      "description": "`.3.2` (ADR-030): the moderated event's id — legal only on a\nmoderation-kind contribution; the reference must exist in the thread.",
+      "description": "The moderated event's id — legal only on a moderation-kind contribution; the\nreference must exist in the thread.",
       "type": [
         "string",
         "null"
@@ -72,7 +72,7 @@
       "default": null
     },
     "synthesis": {
-      "description": "`.3.3` (ADR-030): the synthesis record — legal only on a\n`summary`-kind contribution during the `synthesize` step.",
+      "description": "The synthesis record — legal only on a `summary`-kind contribution during\nthe `synthesize` step.",
       "anyOf": [
         {
           "$ref": "#/$defs/SynthesisInput"
@@ -84,7 +84,7 @@
       "default": null
     },
     "target_claim_digest": {
-      "description": "`.2.4.2`: the evidence request's target — ONE claim digest of THIS\nthread. Legal only on an `evidence_request`-kind contribution.",
+      "description": "The evidence request's target — ONE claim digest of THIS thread. Legal only\non an `evidence_request`-kind contribution.",
       "type": [
         "string",
         "null"
@@ -95,7 +95,7 @@
       "$ref": "#/$defs/TenantId"
     },
     "verdict": {
-      "description": "`.2.4.2`: the adjudication verdict — legal only on a `verdict`-kind\ncontribution.",
+      "description": "The adjudication verdict — legal only on a `verdict`-kind contribution.",
       "anyOf": [
         {
           "$ref": "#/$defs/VerdictInput"
@@ -113,7 +113,7 @@
   ],
   "$defs": {
     "AssessmentInput": {
-      "description": "One evidence assessment riding an `assess`-step contribution\n(`SIGNOFF-REPAIR.11.14.3.1`, ROADMAP §12.7 + §13.2 step 6).\n\nThe claim is named by its SERVER-COMPUTED digest and checked for membership\nof THIS thread, so the identifier cannot be invented — the defect\n`SIGNOFF-REPAIR.11.14.2` measured on the standalone route. The snapshot must\nbe one this tenant CITED (`SIGNOFF-REPAIR.11.14.1`), and the excerpt must\nappear in its acquired bytes, because §12.7 is explicit that citation\nexistence alone never satisfies an evidence gate.",
+      "description": "One evidence assessment riding an `assess`-step contribution (ROADMAP §12.7 +\n§13.2 step 6).\n\nThe claim is named by its SERVER-COMPUTED digest and checked for membership of\nTHIS thread, so the identifier cannot be invented — the defect measured on the\nstandalone route. The snapshot must be one this tenant CITED, and the excerpt\nmust appear in its acquired bytes, because §12.7 is explicit that citation\nexistence alone never satisfies an evidence gate.",
       "type": "object",
       "properties": {
         "assessment": {
@@ -178,7 +178,7 @@
       ]
     },
     "BallotInput": {
-      "description": "One ballot (`SIGNOFF-REPAIR.8.1.1.2`). The choice is the whole record: the\nvoter is the contribution's author, and the electorate it counts against\nwas fixed when the `vote` step opened.",
+      "description": "One ballot. The choice is the whole record: the voter is the contribution's\nauthor, and the electorate it counts against was fixed when the `vote` step\nopened.",
       "type": "object",
       "properties": {
         "choice": {
@@ -191,7 +191,7 @@
       ]
     },
     "ClaimInput": {
-      "description": "The client-side claim input: content only (`PHASE-5.2.2`).",
+      "description": "The client-side claim input: content only.",
       "type": "object",
       "properties": {
         "content": {
@@ -204,7 +204,7 @@
       ]
     },
     "CloseOutcome": {
-      "description": "The close outcome (`.2.4.1`, §13.4): the TWELVE valid terminals with the two\nlegacy wire words kept as aliases — `decided` (the stated default, a close\nwithout an outcome IS a decision) → `accepted_by_rule`, `inconclusive` →\n`deadlocked`. The canonical names persist (the event + the projection); the\nlegacy words never do. The family rule (the `.1.5.3` refusal, generalized):\na DECISION-family terminal carrying a non-empty unresolved register is the\ntyped refusal — listing what prevented a decision while claiming one would\nbe dishonest.",
+      "description": "The close outcome (§13.4): the TWELVE valid terminals with the two legacy wire\nwords kept as aliases — `decided` (the stated default, a close without an\noutcome IS a decision) → `accepted_by_rule`, `inconclusive` → `deadlocked`. The\ncanonical names persist (the event + the projection); the legacy words never do.\nThe family rule (the refusal, generalized): a DECISION-family terminal carrying\na non-empty unresolved register is the typed refusal — listing what prevented a\ndecision while claiming one would be dishonest.",
       "oneOf": [
         {
           "type": "string",
@@ -236,7 +236,7 @@
       ]
     },
     "ContributionKind": {
-      "description": "`thread.contribute` body: the scope and the contribution content.\nThe structured contribution kinds (`ROADMAP.md` §8.5's initial message kinds a\nCONTRIBUTION can carry, `PHASE-1.5.1`): `position` is the stated default — a\ncontribution without a `kind` IS a position. `evidence_reference` marks a\ncontribution whose whole point is a reference; ANY kind may carry\n`evidence_refs` alongside it, and every one of them REGISTERS the §12.1\nresource reference it names (`.11.14.3.2`, ROADMAP §13.2 step 2).\nOut-of-registry values are typed refusals (deny-unknown at the body\nboundary), never silently stored.",
+      "description": "`thread.contribute` body: the scope and the contribution content. The structured\ncontribution kinds (`ROADMAP.md` §8.5's initial message kinds a CONTRIBUTION can\ncarry): `position` is the stated default — a contribution without a `kind` IS a\nposition. `evidence_reference` marks a contribution whose whole point is a\nreference; ANY kind may carry `evidence_refs` alongside it, and every one of\nthem REGISTERS the §12.1 resource reference it names (ROADMAP §13.2 step 2).\nOut-of-registry values are typed refusals (deny-unknown at the body boundary),\nnever silently stored.",
       "oneOf": [
         {
           "type": "string",
@@ -254,34 +254,34 @@
           ]
         },
         {
-          "description": "`.2.4.2` (ADR-029): the evidence request — targets ONE claim digest of\nTHIS thread (the `target_claim_digest` body field) and is NOT an\nacquisition (no budget, no resolver authority).",
+          "description": "The evidence request — targets ONE claim digest of THIS thread (the\n`target_claim_digest` body field) and is NOT an acquisition (no budget, no\nresolver authority).",
           "type": "string",
           "const": "evidence_request"
         },
         {
-          "description": "`.2.4.2` (ADR-029): the adjudication verdict — the attributable record\n(`verdict` body field: the judged digest + the rule + the §13.4\noutcome), legal on the `adjudicate` step only.",
+          "description": "The adjudication verdict — the attributable record (`verdict` body field:\nthe judged digest + the rule + the §13.4 outcome), legal on the `adjudicate`\nstep only.",
           "type": "string",
           "const": "verdict"
         },
         {
-          "description": "`.11.14.3.1` (ROADMAP §13.2 step 6): the evidence assessment — the\n§12.7 record linking ONE claim of this thread to ONE snapshot this\ntenant cited, legal on the `assess` step only. This is the step's\npayload; before it existed, `assess` was a step two shipped profiles\ndeclared and nothing could execute on.",
+          "description": "The evidence assessment — the §12.7 record linking ONE claim of this thread\nto ONE snapshot this tenant cited, legal on the `assess` step only. This is\nthe step's payload; before it existed, `assess` was a step two shipped\nprofiles declared and nothing could execute on.",
           "type": "string",
           "const": "assessment"
         },
         {
-          "description": "`SIGNOFF-REPAIR.8.1.1.2` (ROADMAP §13.2 step 10): one electorate\nmember's ballot under the thread's declared rule — legal on the `vote`\nstep only, once per member. The close counts these; nobody asserts the\ncount.",
+          "description": "One electorate member's ballot under the thread's declared rule — legal on\nthe `vote` step only, once per member. The close counts these; nobody\nasserts the count.",
           "type": "string",
           "const": "ballot"
         },
         {
-          "description": "`.3.2` (ADR-030): the moderation kinds — the CLOSED vocabulary. A\nmoderation action is a contribution, never a new authority: the\ncapability-shaped fields (verdict/claims/evidence_refs/target) are\nrefused on these kinds, so the §13.5 prohibitions hold by\nconstruction.",
+          "description": "The moderation kinds — the CLOSED vocabulary. A moderation action is a\ncontribution, never a new authority: the capability-shaped fields\n(verdict/claims/evidence_refs/target) are refused on these kinds, so the\n§13.5 prohibitions hold by construction.",
           "type": "string",
           "const": "classify"
         }
       ]
     },
     "CoverageItem": {
-      "description": "One coverage item of the minority report (`.2.4.1`, ADR-029 + §13.5): the\nobjection/uncertainty item, whether the synthesis INCLUDED it, and the\nreason when it was excluded. The coverage report makes the synthesizer's\nchoices checkable.",
+      "description": "One coverage item of the minority report (ADR-029 + §13.5): the\nobjection/uncertainty item, whether the synthesis INCLUDED it, and the reason\nwhen it was excluded. The coverage report makes the synthesizer's choices\ncheckable.",
       "type": "object",
       "properties": {
         "included": {
@@ -305,7 +305,7 @@
       ]
     },
     "EvidenceRef": {
-      "description": "One evidence reference attached to a contribution (`PHASE-1.5.1`): a URI, an\noptional expected digest, and an optional human note. REFERENCES only —\naccepting a reference is not a promise the core can resolve it, and\nacquisition stays Phase 4 (`ROADMAP.md` §3.7).",
+      "description": "One evidence reference attached to a contribution: a URI, an optional expected\ndigest, and an optional human note. REFERENCES only — accepting a reference is\nnot a promise the core can resolve it, and acquisition stays Phase 4\n(`ROADMAP.md` §3.7).",
       "type": "object",
       "properties": {
         "digest": {
@@ -331,7 +331,7 @@
       ]
     },
     "SynthesisInput": {
-      "description": "The synthesis record (`.3.3`, ADR-030): derived content, auditable by\nconstruction — the synthesizer identity/configuration, the INPUT EVENT\nRANGE (the event log's version range — the transformation is\nre-derivable from the named events), the source links, and the coverage\nreport (the `.2.4.1` shapes, generalized). The synthesis never mutates a\nprior event: it is itself an event.",
+      "description": "The synthesis record (ADR-030): derived content, auditable by construction — the\nsynthesizer identity/configuration, the INPUT EVENT RANGE (the event log's\nversion range — the transformation is re-derivable from the named events), the\nsource links, and the coverage report (the shapes, generalized). The synthesis\nnever mutates a prior event: it is itself an event.",
       "type": "object",
       "properties": {
         "coverage": {
@@ -373,7 +373,7 @@
       "pattern": "^ten_"
     },
     "VerdictInput": {
-      "description": "The adjudication verdict input (`.2.4.2`, ADR-029): the judged digest and\nthe §13.4 outcome declared. The record is attributable (the contribution's\nauthor rides the event) — never a silent rewrite; the canonical outcome\npersists (the legacy aliases never do).\n\n⛔ **The rule is NOT an input** (`SIGNOFF-REPAIR.8.1.1.3`). ADR-029 has the\nverdict name *the rule it applies*, and the rule a verdict applies is the\nthread's: the event records the thread's declared `decision_rule` (or null),\nderived by the server. It used to be free text, so one adjudicator could\nrecord `rule: \"unanimity\"` on a thread that declared no rule at all\n(`docs/decisions/2026-09-22_a-verdict-applies-its-threads-rule-and-cannot-claim-a-count.md`).",
+      "description": "The adjudication verdict input (ADR-029): the judged digest and the §13.4\noutcome declared. The record is attributable (the contribution's author rides\nthe event) — never a silent rewrite; the canonical outcome persists (the legacy\naliases never do).\n\n⛔ **The rule is NOT an input**. ADR-029 has the verdict name *the rule it\napplies*, and the rule a verdict applies is the thread's: the event records the\nthread's declared `decision_rule` (or null), derived by the server. It used to\nbe free text, so one adjudicator could record `rule: \"unanimity\"` on a thread\nthat declared no rule at all\n(`docs/decisions/2026-09-22_a-verdict-applies-its-threads-rule-and-cannot-claim-a-count.md`).",
       "type": "object",
       "properties": {
         "outcome": {

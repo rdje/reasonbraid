@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "ChallengeBody",
-  "description": "`thread.challenge` body: the scope, the challenged contribution event, the\nchallenge text, and (`.2.2`, ADR-029) the optional targeted claim digest —\nthe structured objection names ONE claim inside the target contribution.",
+  "description": "`thread.challenge` body: the scope, the challenged contribution event, the\nchallenge text, and (ADR-029) the optional targeted claim digest — the\nstructured objection names ONE claim inside the target contribution.",
   "type": "object",
   "properties": {
     "claim_digest": {

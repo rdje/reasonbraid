@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "AdvanceRoundBody",
-  "description": "`thread.advance_round` body (`.1.5.2`): the scope only — the new round is\nSERVER-assigned (current + 1); the client never names one.",
+  "description": "`thread.advance_round` body: the scope only — the new round is SERVER-assigned\n(current + 1); the client never names one.",
   "type": "object",
   "properties": {
     "tenant_id": {

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "CloseBody",
-  "description": "`thread.close` body: the scope, the stop reason (preserved for the audit\nview), the outcome (the §13.4 terminal; `decided`/`inconclusive` stay\naccepted aliases), the unresolved register (the items that prevented a\ndecision — refused on a decision-family terminal), and the minority report\n(`.2.4.1`).\n\nThe outcome is OPTIONAL (`SIGNOFF-REPAIR.8.1.1.2`): under a declared rule an\nomitted outcome closes with the one the server derives, and an asserted one\nmust agree with it. A thread that declares no rule reads an omitted outcome\nas `decided`, exactly as before.",
+  "description": "`thread.close` body: the scope, the stop reason (preserved for the audit view),\nthe outcome (the §13.4 terminal; `decided`/`inconclusive` stay accepted\naliases), the unresolved register (the items that prevented a decision — refused\non a decision-family terminal), and the minority report.\n\nThe outcome is OPTIONAL: under a declared rule an omitted outcome closes with\nthe one the server derives, and an asserted one must agree with it. A thread\nthat declares no rule reads an omitted outcome as `decided`, exactly as before.",
   "type": "object",
   "properties": {
     "minority_report": {
@@ -47,7 +47,7 @@
   ],
   "$defs": {
     "CloseOutcome": {
-      "description": "The close outcome (`.2.4.1`, §13.4): the TWELVE valid terminals with the two\nlegacy wire words kept as aliases — `decided` (the stated default, a close\nwithout an outcome IS a decision) → `accepted_by_rule`, `inconclusive` →\n`deadlocked`. The canonical names persist (the event + the projection); the\nlegacy words never do. The family rule (the `.1.5.3` refusal, generalized):\na DECISION-family terminal carrying a non-empty unresolved register is the\ntyped refusal — listing what prevented a decision while claiming one would\nbe dishonest.",
+      "description": "The close outcome (§13.4): the TWELVE valid terminals with the two legacy wire\nwords kept as aliases — `decided` (the stated default, a close without an\noutcome IS a decision) → `accepted_by_rule`, `inconclusive` → `deadlocked`. The\ncanonical names persist (the event + the projection); the legacy words never do.\nThe family rule (the refusal, generalized): a DECISION-family terminal carrying\na non-empty unresolved register is the typed refusal — listing what prevented a\ndecision while claiming one would be dishonest.",
       "oneOf": [
         {
           "type": "string",
@@ -79,7 +79,7 @@
       ]
     },
     "CoverageItem": {
-      "description": "One coverage item of the minority report (`.2.4.1`, ADR-029 + §13.5): the\nobjection/uncertainty item, whether the synthesis INCLUDED it, and the\nreason when it was excluded. The coverage report makes the synthesizer's\nchoices checkable.",
+      "description": "One coverage item of the minority report (ADR-029 + §13.5): the\nobjection/uncertainty item, whether the synthesis INCLUDED it, and the reason\nwhen it was excluded. The coverage report makes the synthesizer's choices\ncheckable.",
       "type": "object",
       "properties": {
         "included": {
@@ -103,7 +103,7 @@
       ]
     },
     "MinorityReportInput": {
-      "description": "The minority report riding the close (`.2.4.1`, ADR-029 + §13.5): derived\ncontent — the synthesizer identity/configuration, the input event range,\nthe source links, and the coverage report. It rides the close EVENT; the\nledger carries it, the inspection reconstructs it.",
+      "description": "The minority report riding the close (ADR-029 + §13.5): derived content — the\nsynthesizer identity/configuration, the input event range, the source links, and\nthe coverage report. It rides the close EVENT; the ledger carries it, the\ninspection reconstructs it.",
       "type": "object",
       "properties": {
         "coverage": {

@@ -175,6 +175,26 @@ A proof that does not verify, and a certificate that is foreign, expired,
 unregistered for the node or revoked, are all refused the same way:
 `401 unauthorized`, saying nothing about which.
 
+## Extensions
+
+ADR-036 gives every message an optional `extensions` object for data a reader
+may ignore: keys of the form `<namespace>.<name>`, lowercase and dot-separated.
+The `rb` namespace is ReasonBraid's; any other belongs to whoever defines it. An
+extension never grants or decides anything: the server makes no decision on an
+extension key. The slot itself arrives with channel `6` and `reasonbraid/0.5`
+(`PHASE-8.6.4`).
+
+Every `rb` key is listed in this table, and a commit that uses an `rb` key in the
+product's code without listing it here is refused (`EXTENSION-REGISTRY`).
+*Preserved* says whether the server stores the key with what it rides and
+returns it on reads; a key not preserved is accepted and dropped.
+
+<!-- extension-registry -->
+| Key | Carried on | Type | Preserved | Owner |
+| --- | --- | --- | --- | --- |
+
+No `rb` key is registered yet.
+
 ## Errors
 
 Every refusal is a JSON body with a stable `code` and a human `message`:

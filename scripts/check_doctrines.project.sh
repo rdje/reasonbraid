@@ -581,4 +581,16 @@ if ! python3 -B scripts/check_string_continuation.py >/dev/null 2>&1; then
     exit 1
 fi
 
+# EXTENSION-REGISTRY (`PHASE-8.6.3.5`, ADR-036): every `rb.` extension key the
+# product's code spells is a row of the registry on `docs/book/src/protocol.md`,
+# which is how an outside implementer learns the key exists. Test code is not
+# read (a test may send an unregistered key to prove it is ignored), nor are other
+# namespaces. At the leaf that built it the population was 0, so it guards what
+# `PHASE-8.6.4` adds next.
+# ⚠️ Priced before registering: 0.04 s over three runs.
+if ! python3 -B scripts/check_extension_registry.py >/dev/null 2>&1; then
+    python3 -B scripts/check_extension_registry.py >&2
+    exit 1
+fi
+
 exit 0

@@ -3105,11 +3105,40 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         separate edit of about 120 comments.
 
     - ID: `PHASE-8.6.3.5`
-      Status: `proposed`
+      Status: `done` — `REASONBRAID-REPAIR-0640`; taken and closed 2026-10-01.
       Goal: ADR-036's extension registry, published in the book (empty
         until `.6.4` registers the first `rb` key), and a check that refuses
         an `rb.` extension key used in code and missing from it, with a
         two-sided self-test.
+      - [x] **MEASURED** — the population before the check: `git grep -E
+        '"rb\.[A-Za-z0-9_]' -- '*.rs'` → 0 lines, so the pattern starts with
+        no false positive and the check guards what `.6.4` adds.
+      - [x] **FIX** — the registry is a table on the published protocol page
+        (`docs/book/src/protocol.md`, *Extensions*, under `<!--
+        extension-registry -->`), one source of truth, empty with a sentence
+        saying so; `scripts/check_extension_registry.py`
+        (`EXTENSION-REGISTRY`, the project slot, a row in
+        `DOCTRINE_ENFORCEMENT.md`) refuses a product string literal that spells
+        an `rb.` key the table does not list, and a malformed or repeated row.
+        It reuses `STRING-CONTINUATION`'s tokenizer and the route censuses'
+        test-code spans, and a sound pre-filter brings it to 0.04 s.
+      - [x] **REPRODUCED / ADDRESSED** — against the page before the section
+        existed → `red rc=1`, *"docs/book/src/protocol.md has no `<!--
+        extension-registry -->` registry"* (`target/p8_6_3_5/red.log`); with
+        it → `check rc=0`, *"registered: 0 … used in product code: 0"*. The
+        `--self-test` is two-sided, 9 cases: a registered key, an unregistered
+        one, one in test code, a third party's, text that merely starts with
+        `rb.`, a key in a comment, a malformed row, a repeated row, no registry.
+      - [x] **FALSIFIED** — in the worktree, `pub const PROBE_EXTENSION: &str =
+        "rb.probe";` planted in `crates/reasonbraid-server/src/budget.rs` → `mutant rc=1`,
+        *"`crates/reasonbraid-server/src/budget.rs:623` uses `rb.probe`, which … registry does not list"*;
+        `restored=0`.
+      - [x] **NO REGRESSION** — Python and docs only: `bash
+        scripts/check_doctrines.project.sh` → `project rc=0`; `make book` → `book exit=0`.
+      - [x] **LOCKSTEP** — `docs/book/src/protocol.md`,
+        `scripts/check_doctrines.project.sh`, `DOCTRINE_ENFORCEMENT.md`,
+        `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+      - promotion: the check is the promotion.
 
   - ID: `PHASE-8.6.4`
     Status: `proposed`
@@ -3153,7 +3182,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.3.5` | `proposed` | ⭐ CURRENT WORK: ADR-036's extension registry, published in the book (empty until `.6.4` registers the first `rb` key), and a check refusing an `rb.` extension key used in code and missing from it, with a two-sided self-test. Then `.6.3.6` (the schema descriptions for an outside reader); then `.6.4`. |
+| 1 | `PHASE-8.6.3.6` | `proposed` | ⭐ CURRENT WORK: the published schemas' descriptions written for an outside reader — the doc comments of the published types rewritten without leaf ids or Rust doc links, pointing to `docs/book/src/protocol.md`, and the schemas regenerated. Then `.6.3` closes; then `.6.4` (channel 6, `reasonbraid/0.5`, the slot and the window). |
+| 1a | `PHASE-8.6.3.5` | `done` | ✅ REPAIR-0640 — ADR-036's extension registry is a table on the published protocol page (empty), and `EXTENSION-REGISTRY` refuses an unregistered `rb.` key in product code. |
 | 1a | `PHASE-8.6.3.4` | `done` | ✅ REPAIR-0639 — the book's *published protocol* page: both protocols and their versions, every schema's location, the strict rule, commands, enrolment and the lease, the certificate proof to the byte, errors, and what a second implementation cannot do yet; its proof and command examples are held to the code by tests. |
 | 1a | `PHASE-8.6.3.3` | `done` | ✅ REPAIR-0638 — the events read serves a typed `ThreadEventsPage`, published as a schema and proven by live tests to be what is served; `CommittedEvent`'s schema says no route serves it. |
 | 1a | `PHASE-8.6.3.2` | `done` | ✅ REPAIR-0637 — the command protocol's twelve operation bodies and their catalogue published as JSON Schemas held to the types, the catalogue checked against every `OP_` constant in the source; two published descriptions corrected (`Classification`'s controls, `ParticipantRules`' join path). |

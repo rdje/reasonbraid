@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-01 — The live mutation-testing tool is kept in the repository (`SIGNOFF-REPAIR.11.80`)
+
+`REASONBRAID-REPAIR-0645`.
+
+- 🧰 **Tooling:** the tool that checks whether the database-backed tests catch deliberately broken code lived only in a scratch folder that is not saved with the project, although four completed tasks cite it as how their checks ran. It is now a tracked script with its own self-test, listed in the toolbox. On the way it lost a flaw: when an argument separator was left out, the old copy passed the tool's settings to the tests instead. No past run used that form, so no recorded result is affected.
+
 ## 2026-10-01 — Node channel version 6, with version-5 nodes still served (`PHASE-8.6.4.4`)
 
 `REASONBRAID-REPAIR-0644`.

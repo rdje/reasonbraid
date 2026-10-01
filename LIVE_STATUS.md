@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-01 — The live mutation-testing tool is kept in the repository (`SIGNOFF-REPAIR.11.80`)
+
+`REASONBRAID-REPAIR-0645`.
+
+- 🧰 **Tooling:** the tool that checks whether the database-backed tests catch deliberately broken code lived only in a scratch folder that is not saved with the project, although four completed tasks cite it as how their checks ran. It is now a tracked script with its own self-test, listed in the toolbox. On the way it lost a flaw: when an argument separator was left out, the old copy passed the tool's settings to the tests instead. No past run used that form, so no recorded result is affected.
+
 ## 2026-10-01 — Node channel version 6, with version-5 nodes still served (`PHASE-8.6.4.4`)
 
 `REASONBRAID-REPAIR-0644`.
@@ -450,107 +456,23 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 - 🔴 **Before:** if a request was cancelled (for example, its client disconnected) in the instant its database transaction was starting, the connection went back into use still inside that transaction, and a later request's saved change could be silently undone by an unrelated rollback. Reproduced by pausing the database process at that instant.
 - ✅ **Now:** every transaction starts on its own background task, so a cancel can no longer leave one half-open; a check keeps all 27 places that way. The full regression run is still finishing.
 
-## 2026-09-29 — Three of the template's own scripts fixed (`SIGNOFF-REPAIR.11.2.13`)
-
-`REASONBRAID-REPAIR-0582`.
-
-- 🔴 **Before:** the first-time setup script used a text-editing command that fails on a Mac halfway through; a check could keep citing a test that had been switched off; and pulling updates from a local copy also pulled its unsaved edits and every stray file.
-- ✅ **Now:** the setup edit works on Mac and Linux, the check refuses a switched-off test, and a local copy is read from its saved history only.
-
-## 2026-09-29 — A count of risky input readers was three short, and is corrected (`SIGNOFF-REPAIR.11.4.7.2.1.1.1`)
-
-`REASONBRAID-REPAIR-0581`.
-
-- 🔴 **Before:** the tool that lists every piece of code reading untrusted input skipped the rest of a file once it met a test-only item, so it missed the node's connection to the server and reported 25 readers instead of 28.
-- ✅ **Now:** it skips exactly the test code, and the record lists and classifies all 28. None of the three it missed needed the random-input testing, so that conclusion still holds.
-
-## 2026-09-29 — GitHub's checks are green again, and the last blocking items are closed (`SIGNOFF-REPAIR.11.4.3.1.2.17`)
-
-`REASONBRAID-DOC-0205`.
-
-- ✅ **Now:** all three of GitHub's automatic check groups passed on the pushed code, for the first time since 2026-09-20. Five items that could only be confirmed on GitHub's Linux machines are confirmed there and closed, and no blocking item is open.
-- ⭐ **Pushing:** that push was a one-off exception; from here, pushes go back to batches of about 300 commits.
-
-## 2026-09-29 — The end-of-session check no longer overlooks a job because of a word in its command (`SIGNOFF-REPAIR.11.2.11`)
-
-`REASONBRAID-REPAIR-0580`.
-
-- 🔴 **Before:** the check that must say "no background job is running" before a session ends skipped any process whose command mentioned certain tool folders, before looking at what it was doing. Every command this project's assistant starts mentions one of them, so the check could say "OK" while such a job held the project's files.
-- ✅ **Now:** only the check itself is skipped; everything else is judged by what it holds. A new self-test proves it on every commit.
-
-## 2026-09-29 — Cleanup code can no longer delete a folder it did not make, on Linux (`SIGNOFF-REPAIR.11.4.3.1.2.31`)
-
-`REASONBRAID-REPAIR-0579`.
-
-- 🔴 **Before:** four pieces of cleanup code checked "is this still my folder?" by remembering the folder's serial number on disk. Linux gives a deleted folder's number to the next new folder straight away, so a stranger's folder at the same place could pass the check and be deleted. One of the four is the browser worker's own workspace; GitHub's Linux machines caught it in a test.
-- ✅ **Now:** each keeps its folder open while it owns it, which stops the number from being handed on, and a new commit-time check refuses anyone remembering the number again.
-
-## 2026-09-29 — A self-check no longer fails on a fresh machine for a folder it cannot have (`SIGNOFF-REPAIR.11.4.3.1.2.30`)
-
-`REASONBRAID-REPAIR-0578`.
-
-- 🔴 **Before:** one of the project's self-checks read a folder of downloaded library sources. On GitHub's fresh machines that folder doesn't exist, so it read "nothing found" as an answer and failed.
-- ✅ **Now:** where the folder is missing, it says it cannot answer there and skips that one check aloud, and a second check makes sure "cannot answer" is never reported as a result.
-
-## 2026-09-29 — The online test run can find its compiler again (`SIGNOFF-REPAIR.11.4.3.1.2.29`)
-
-`REASONBRAID-REPAIR-0577`.
-
-- 🔴 **Before:** on GitHub's test machines, a helper added last week rebuilt its settings from scratch and lost track of the compiler the run had just installed, so the database tests could not start.
-- ✅ **Now:** the helper keeps the compiler it was given. Nothing changes when the tests run on this machine.
-
-## 2026-09-29 — A library the Git support relies on was updated for a published safety flaw (`SIGNOFF-REPAIR.11.69`)
-
-`REASONBRAID-REPAIR-0576`.
-
-- 🔴 **Before:** a small library used to read Git fingerprints had a published flaw. On Intel and AMD processors it could read slightly past the end of its data. The check that runs before every upload caught it and stopped the upload.
-- ✅ **Now:** the library is on the fixed version, nothing else changed, and the Git features' tests pass.
-
-## 2026-09-29 — The system now tests its handling of malformed and hostile files automatically (`SIGNOFF-REPAIR.11.4.7.2.1.1`)
-
-`REASONBRAID-REPAIR-0575`.
-
-- 🔴 **Before:** a plan made at the start said that once the system began reading untrusted files and pages from the internet, it would get "fuzz" testing: feeding it deliberately damaged inputs to find crashes. The system started doing that, and the testing never happened.
-- ✅ **Now:** every code path that reads outside data (PDF, ZIP, TAR, news feeds, compressed pages, certificates and a few smaller ones) is fed thousands of deliberately damaged versions of valid inputs on every test run. A tool finds those code paths automatically, so new ones can't be forgotten. No crash was found in over 100,000 attempts, and the tests were shown to catch a crash deliberately planted to check them. The guide says what this testing doesn't cover.
-
-## 2026-09-29 — A discussion an agent starts by itself keeps the confidentiality level it declared (`SIGNOFF-REPAIR.11.65`)
-
-`REASONBRAID-REPAIR-0574`.
-
-- 🔴 **Before:** an agent starting a discussion on its own could declare it confidential. The check passed, and the discussion was then created as ordinary, so its work could go to evaluators that confidential work is kept from. Measured: a discussion declared "internal" was stored as general.
-- ✅ **Now:** the discussion keeps its level, and anything the agent declares other than "general" is treated as confidential, the safe choice. The guide also says plainly that the declared money budget is only checked against the agent's permission, because nothing counts money yet. The real limit is the discussion's allowance of calls, tokens and time.
-
-## 2026-09-29 — The agent search no longer reveals details another organisation hid (`SIGNOFF-REPAIR.11.66`)
-
-`REASONBRAID-REPAIR-0573`.
-
-- 🔴 **Before:** when searching for suitable agents, one organisation could learn details another had chosen to hide. Measured: asking for agents that handle "at least 7 jobs at once" found the other organisation's agent, and asking for 8 did not. The answer even said "declared concurrency 7 meets 7", although that agent's owner had hidden the number from other organisations. The preferred speed/cost setting leaked the same way.
-- ✅ **Now:** the search sees each agent exactly as the asker is allowed to, so a hidden detail counts as unknown and is never shown. An explanation that said "matches" when it didn't is fixed too. The guide says what the search shares and what it keeps back.
-
-## 2026-09-29 — The code review's last batch is checked; four more problems found, one possibly a leak between organisations (`SIGNOFF-REPAIR.11.9.1.6`)
-
-`REASONBRAID-DOC-0201`.
-
-- 🔍 **What was checked:** the last 12 notes from the original code review, split into 39 points. Every one of the review's 131 notes has now been checked against the code. In this batch 21 points were already fixed and 2 are known limits.
-- 🔴 **Found:** the search for suitable agents may reveal details another organisation chose to hide, such as how many jobs its agent takes at once. That is being tested first. An agent that starts a discussion by itself declares a budget and a confidentiality level that the discussion then doesn't keep. Two protections are weaker than the guide implied: the database's own per-organisation filter isn't active in the standard setup, and nothing in the database ties a machine to its organisation. The guide's qualification page now says all of this.
-
 The entries before those above were rotated into reachable Git history at the
-**twenty-fourth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**twenty-fifth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 03199f297ac4caf0cf5ab2faa320c81a10fc0084:LIVE_STATUS.md
+git show c19d60df43a484a7d4f728a1345b02ea06f39874:LIVE_STATUS.md
 ```
 
-That snapshot is 53910 bytes and 552 lines, and contains 75 dated
-entries; its Git blob is `51dd13b33507948fc98063bbfe080ed5da441373` and its SHA-256 is
-`f35d8b5de67bff785796c2422f82268b5e6b77158fdebf4d5542552dd0e5a2dc`. It carries the twenty-third rotation's
+That snapshot is 53564 bytes and 558 lines, and contains 78 dated
+entries; its Git blob is `344e33d2c5904d6e0e52638b200bc8eb34e95d79` and its SHA-256 is
+`0aa9c9b1225fad1998f71b496bb33f0086d6f9ca2e698994b63dcdb248e2c449`. It carries the twenty-fourth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **11 record(s) rotated out, 65 kept, lossless** — every retired heading was retrieved from the
+⛔ **12 record(s) rotated out, 67 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

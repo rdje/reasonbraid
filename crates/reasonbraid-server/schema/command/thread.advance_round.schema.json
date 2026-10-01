@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AdvanceRoundBody",
+  "description": "`thread.advance_round` body (`.1.5.2`): the scope only — the new round is\nSERVER-assigned (current + 1); the client never names one.",
+  "type": "object",
+  "properties": {
+    "tenant_id": {
+      "$ref": "#/$defs/TenantId"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "tenant_id"
+  ],
+  "$defs": {
+    "TenantId": {
+      "description": "Tenant identifier; wire form `ten_{uuid}` (UUIDv7).",
+      "type": "string",
+      "pattern": "^ten_"
+    }
+  }
+}

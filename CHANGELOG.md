@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-01 — The client commands are published as schemas (`PHASE-8.6.3.2`)
+
+`REASONBRAID-REPAIR-0637`.
+
+- 📄 **New:** the twelve commands a client sends (create a thread, invite, contribute, close, and the rest) are now published as JSON Schemas, with an index file listing each one and where to send it. They are generated from the code, and a test fails if one drifts or a new command is left out. Two descriptions that had become untrue were corrected on the way: what a "confidential" thread actually restricts, and how a thread admits someone who asks to join.
+
 ## 2026-10-01 — The node channel's messages are published as schemas (`PHASE-8.6.3.1`)
 
 `REASONBRAID-REPAIR-0636`.

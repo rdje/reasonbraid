@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CancelBody",
+  "description": "`thread.cancel` body: the scope and the abandonment reason (`PHASE-1.1.3`) —\npreserved for the audit view, distinct from a decided close.",
+  "type": "object",
+  "properties": {
+    "reason": {
+      "type": "string"
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/TenantId"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "tenant_id",
+    "reason"
+  ],
+  "$defs": {
+    "TenantId": {
+      "description": "Tenant identifier; wire form `ten_{uuid}` (UUIDv7).",
+      "type": "string",
+      "pattern": "^ten_"
+    }
+  }
+}

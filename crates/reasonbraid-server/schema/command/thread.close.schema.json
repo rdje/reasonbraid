@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CloseBody",
+  "description": "`thread.close` body: the scope, the stop reason (preserved for the audit\nview), the outcome (the §13.4 terminal; `decided`/`inconclusive` stay\naccepted aliases), the unresolved register (the items that prevented a\ndecision — refused on a decision-family terminal), and the minority report\n(`.2.4.1`).\n\nThe outcome is OPTIONAL (`SIGNOFF-REPAIR.8.1.1.2`): under a declared rule an\nomitted outcome closes with the one the server derives, and an asserted one\nmust agree with it. A thread that declares no rule reads an omitted outcome\nas `decided`, exactly as before.",
+  "type": "object",
+  "properties": {
+    "minority_report": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MinorityReportInput"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "outcome": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CloseOutcome"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "reason": {
+      "type": "string"
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/TenantId"
+    },
+    "unresolved": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "tenant_id",
+    "reason"
+  ],
+  "$defs": {
+    "CloseOutcome": {
+      "description": "The close outcome (`.2.4.1`, §13.4): the TWELVE valid terminals with the two\nlegacy wire words kept as aliases — `decided` (the stated default, a close\nwithout an outcome IS a decision) → `accepted_by_rule`, `inconclusive` →\n`deadlocked`. The canonical names persist (the event + the projection); the\nlegacy words never do. The family rule (the `.1.5.3` refusal, generalized):\na DECISION-family terminal carrying a non-empty unresolved register is the\ntyped refusal — listing what prevented a decision while claiming one would\nbe dishonest.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "accepted_unanimously",
+            "accepted_with_recorded_objections",
+            "accepted_by_rule",
+            "advisory_answer_only",
+            "deadlocked",
+            "no_quorum",
+            "insufficient_evidence",
+            "budget_exhausted",
+            "expired",
+            "cancelled",
+            "human_decision_required",
+            "unsafe_to_continue"
+          ]
+        },
+        {
+          "description": "The legacy wire word — canonicalized to `accepted_by_rule` at persist.",
+          "type": "string",
+          "const": "decided"
+        },
+        {
+          "description": "The legacy wire word — canonicalized to `deadlocked` at persist.",
+          "type": "string",
+          "const": "inconclusive"
+        }
+      ]
+    },
+    "CoverageItem": {
+      "description": "One coverage item of the minority report (`.2.4.1`, ADR-029 + §13.5): the\nobjection/uncertainty item, whether the synthesis INCLUDED it, and the\nreason when it was excluded. The coverage report makes the synthesizer's\nchoices checkable.",
+      "type": "object",
+      "properties": {
+        "included": {
+          "type": "boolean"
+        },
+        "item": {
+          "type": "string"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "item",
+        "included"
+      ]
+    },
+    "MinorityReportInput": {
+      "description": "The minority report riding the close (`.2.4.1`, ADR-029 + §13.5): derived\ncontent — the synthesizer identity/configuration, the input event range,\nthe source links, and the coverage report. It rides the close EVENT; the\nledger carries it, the inspection reconstructs it.",
+      "type": "object",
+      "properties": {
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CoverageItem"
+          }
+        },
+        "input_event_range": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "synthesizer": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "synthesizer",
+        "input_event_range",
+        "sources",
+        "coverage"
+      ]
+    },
+    "TenantId": {
+      "description": "Tenant identifier; wire form `ten_{uuid}` (UUIDv7).",
+      "type": "string",
+      "pattern": "^ten_"
+    }
+  }
+}

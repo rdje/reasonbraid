@@ -38,6 +38,7 @@ use reasonbraid_core::{
     AgentRoleId, BudgetDimensions, EventId, ParticipationState, TenantId, ThreadId, ThreadState,
     ThreadTransition, TransitionError,
 };
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sqlx::Postgres;
@@ -141,9 +142,12 @@ pub const DEFAULT_BUDGET: BudgetDimensions = BudgetDimensions {
 
 /// Thread classification (`ROADMAP.md` §3.2's scope fields, the dev registry):
 /// `general` is the default; `confidential` marks a thread whose provider use and
-/// retention later phases tighten. Recorded and inspectable today — enforcement
-/// arrives with the classification-aware policies (`PHASE-1.1.3`).
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+/// retention are restricted. Two controls act on it: work on a `confidential`
+/// thread is not dispatched to a node unless the deployment registers an
+/// evaluator qualified for it, and none is registered (`.1.4.3`, ADR-034); and a
+/// tenant holding a `confidential` thread cannot be exported
+/// (`SIGNOFF-REPAIR.11.74.1`). Nothing else reads it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Classification {
     #[default]
@@ -172,13 +176,10 @@ impl Classification {
     }
 }
 
-/// The workflow profile (ADR-016, `PHASE-5.1.2`): the VALIDATED reference
-/// to a registered profile — the id string, defaulting to `quick_advice`
-/// at the create boundary.
 /// Participant rules (`ROADMAP.md` §20.3: explicit participants first): explicit
-/// invites on by default, join requests off — the trusted-LAN slice has no
-/// request flow yet (`PHASE-1.1.3`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+/// invites on by default, join requests off by default. A thread that turns join
+/// requests on admits a role that asks through `thread.join` (`.1.3.2`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ParticipantRules {
     #[serde(default = "default_true")]
@@ -211,7 +212,7 @@ impl Default for ParticipantRules {
 /// `thread.create` body: the tenant the thread belongs to, the subject/objective,
 /// and the optional budget, classification, workflow profile, and participant
 /// rules. The thread id itself is server-assigned.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CreateBody {
     pub tenant_id: TenantId,
@@ -433,7 +434,7 @@ pub fn validate_declared_rule(rule: DecisionRule, steps: &[String]) -> Result<()
 
 /// A budget specification for a new thread; unspecified dimensions take the
 /// [`DEFAULT_BUDGET`] value (all dimensions metered in the dev profile).
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct BudgetSpec {
     #[serde(default)]
@@ -455,7 +456,7 @@ pub const INVITATION_TTL_MAX_SECONDS: i64 = 365 * 24 * 60 * 60;
 /// `expires_in_seconds` is the typed optional invitation TTL (`.1.3.1`); `None` =
 /// the invitation never expires — expiry is DERIVED from the recorded `expires_at`
 /// at read/accept time, never swept.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct InviteBody {
     pub tenant_id: TenantId,
@@ -475,7 +476,7 @@ pub struct InviteBody {
 /// and refused every other verb by [`ThreadError::ModeratorRestricted`]. The
 /// seat adds no authority; it removes it
 /// (`docs/decisions/2026-09-22_a-moderator-is-a-seat-restricted-to-the-moderation-vocabulary.md`).
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Seat {
     #[default]
@@ -486,7 +487,7 @@ pub enum Seat {
 /// `thread.accept_invitation` body (`.1.3.1`): the actor IS the invited role —
 /// the invitation (a pending record naming this actor) is the acceptance
 /// capability; the scope field rides like every other command body.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct AcceptInvitationBody {
     pub tenant_id: TenantId,
@@ -494,7 +495,7 @@ pub struct AcceptInvitationBody {
 
 /// `thread.decline_invitation` body (`.1.3.1`): same shape as the accept — the
 /// invited role refuses the pending offer.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct DeclineInvitationBody {
     pub tenant_id: TenantId,
@@ -503,7 +504,7 @@ pub struct DeclineInvitationBody {
 /// `thread.join` body (`.1.3.2`): the actor is the joining role — a thread whose
 /// `allow_join_requests` is on admits it as an ACCEPTED participant through the
 /// self-request path (no invitation; the event records `via: "join_request"`).
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct JoinBody {
     pub tenant_id: TenantId,
@@ -511,7 +512,7 @@ pub struct JoinBody {
 
 /// `thread.advance_round` body (`.1.5.2`): the scope only — the new round is
 /// SERVER-assigned (current + 1); the client never names one.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct AdvanceRoundBody {
     pub tenant_id: TenantId,
@@ -520,7 +521,7 @@ pub struct AdvanceRoundBody {
 /// `thread.remove_participant` body (`.1.3.1`): a tenant_admin revokes one
 /// participant (invited or accepted) — `revoked` in the projection, the event
 /// names the removed principal.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct RemoveParticipantBody {
     pub tenant_id: TenantId,
@@ -536,7 +537,7 @@ pub struct RemoveParticipantBody {
 /// resource reference it names (`.11.14.3.2`, ROADMAP §13.2 step 2).
 /// Out-of-registry values are typed refusals (deny-unknown at the body
 /// boundary), never silently stored.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum ContributionKind {
     #[default]
@@ -596,7 +597,7 @@ impl ContributionKind {
 /// optional expected digest, and an optional human note. REFERENCES only —
 /// accepting a reference is not a promise the core can resolve it, and
 /// acquisition stays Phase 4 (`ROADMAP.md` §3.7).
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct EvidenceRef {
     pub uri: String,
@@ -632,7 +633,7 @@ pub struct RegisteredEvidenceRef {
 /// `thread.contribute` body: the scope, the contribution content, the structured
 /// kind (default `position`), the evidence references it cites, and (`.2.2`,
 /// ADR-029) the structured claims riding the contribution.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ContributeBody {
     pub tenant_id: TenantId,
@@ -678,7 +679,7 @@ pub struct ContributeBody {
 /// One ballot (`SIGNOFF-REPAIR.8.1.1.2`). The choice is the whole record: the
 /// voter is the contribution's author, and the electorate it counts against
 /// was fixed when the `vote` step opened.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct BallotInput {
     pub choice: BallotChoice,
@@ -690,7 +691,7 @@ pub struct BallotInput {
 /// re-derivable from the named events), the source links, and the coverage
 /// report (the `.2.4.1` shapes, generalized). The synthesis never mutates a
 /// prior event: it is itself an event.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct SynthesisInput {
     pub synthesizer: String,
@@ -711,7 +712,7 @@ pub struct SynthesisInput {
 /// derived by the server. It used to be free text, so one adjudicator could
 /// record `rule: "unanimity"` on a thread that declared no rule at all
 /// (`docs/decisions/2026-09-22_a-verdict-applies-its-threads-rule-and-cannot-claim-a-count.md`).
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct VerdictInput {
     pub target_digest: String,
@@ -751,7 +752,7 @@ pub struct ClaimRecord {
 /// be one this tenant CITED (`SIGNOFF-REPAIR.11.14.1`), and the excerpt must
 /// appear in its acquired bytes, because §12.7 is explicit that citation
 /// existence alone never satisfies an evidence gate.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct AssessmentInput {
     /// A claim digest of THIS thread.
@@ -784,7 +785,7 @@ fn unassessed() -> String {
 }
 
 /// The client-side claim input: content only (`PHASE-5.2.2`).
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ClaimInput {
     pub content: String,
@@ -793,7 +794,7 @@ pub struct ClaimInput {
 /// `thread.challenge` body: the scope, the challenged contribution event, the
 /// challenge text, and (`.2.2`, ADR-029) the optional targeted claim digest —
 /// the structured objection names ONE claim inside the target contribution.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ChallengeBody {
     pub tenant_id: TenantId,
@@ -804,7 +805,7 @@ pub struct ChallengeBody {
 }
 
 /// `thread.revise` body: the scope, the challenge being answered, and the revision.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ReviseBody {
     pub tenant_id: TenantId,
@@ -874,7 +875,7 @@ fn with_nul_positions(mut body: Value, runs: &[[u64; 2]]) -> Value {
 /// a DECISION-family terminal carrying a non-empty unresolved register is the
 /// typed refusal — listing what prevented a decision while claiming one would
 /// be dishonest.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum CloseOutcome {
     /// The legacy wire word — canonicalized to `accepted_by_rule` at persist.
@@ -936,7 +937,7 @@ impl CloseOutcome {
 /// objection/uncertainty item, whether the synthesis INCLUDED it, and the
 /// reason when it was excluded. The coverage report makes the synthesizer's
 /// choices checkable.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CoverageItem {
     pub item: String,
@@ -949,7 +950,7 @@ pub struct CoverageItem {
 /// content — the synthesizer identity/configuration, the input event range,
 /// the source links, and the coverage report. It rides the close EVENT; the
 /// ledger carries it, the inspection reconstructs it.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct MinorityReportInput {
     pub synthesizer: String,
@@ -968,7 +969,7 @@ pub struct MinorityReportInput {
 /// omitted outcome closes with the one the server derives, and an asserted one
 /// must agree with it. A thread that declares no rule reads an omitted outcome
 /// as `decided`, exactly as before.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CloseBody {
     pub tenant_id: TenantId,
@@ -983,7 +984,7 @@ pub struct CloseBody {
 
 /// `thread.cancel` body: the scope and the abandonment reason (`PHASE-1.1.3`) —
 /// preserved for the audit view, distinct from a decided close.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CancelBody {
     pub tenant_id: TenantId,
@@ -3272,5 +3273,172 @@ mod tests {
         for op in [OP_CLOSE, OP_CANCEL] {
             refused(op, json!({}), "change its quorum");
         }
+    }
+}
+
+/// `PHASE-8.6.3.2` (ADR-036): the command protocol's published schemas. Each
+/// operation's body has a JSON Schema in `crates/reasonbraid-server/schema/command/`,
+/// generated from the body type and held to it here, and `catalogue.json` there
+/// lists every operation with its endpoint and the protocol version it belongs
+/// to. The envelope that carries a body is `reasonbraid-core`'s, published in
+/// `crates/reasonbraid-core/schema/`. After changing a body, regenerate with
+/// `cargo test -p reasonbraid-server --lib write_command_schemas -- --ignored`;
+/// under ADR-036 a changed core field is also a new `PROTOCOL_VERSION`.
+#[cfg(test)]
+mod published_schemas {
+    use super::*;
+    use schemars::{schema_for, Schema};
+    use serde_json::{json, Value};
+
+    /// Each operation: its name, its published body schema, and the schema its
+    /// body type generates now.
+    fn operations() -> Vec<(&'static str, &'static str, Schema)> {
+        vec![
+            (
+                OP_CREATE,
+                include_str!("../schema/command/thread.create.schema.json"),
+                schema_for!(CreateBody),
+            ),
+            (
+                OP_INVITE,
+                include_str!("../schema/command/thread.invite.schema.json"),
+                schema_for!(InviteBody),
+            ),
+            (
+                OP_ACCEPT_INVITATION,
+                include_str!("../schema/command/thread.accept_invitation.schema.json"),
+                schema_for!(AcceptInvitationBody),
+            ),
+            (
+                OP_DECLINE_INVITATION,
+                include_str!("../schema/command/thread.decline_invitation.schema.json"),
+                schema_for!(DeclineInvitationBody),
+            ),
+            (
+                OP_REMOVE_PARTICIPANT,
+                include_str!("../schema/command/thread.remove_participant.schema.json"),
+                schema_for!(RemoveParticipantBody),
+            ),
+            (
+                OP_JOIN,
+                include_str!("../schema/command/thread.join.schema.json"),
+                schema_for!(JoinBody),
+            ),
+            (
+                OP_ADVANCE_ROUND,
+                include_str!("../schema/command/thread.advance_round.schema.json"),
+                schema_for!(AdvanceRoundBody),
+            ),
+            (
+                OP_CONTRIBUTE,
+                include_str!("../schema/command/thread.contribute.schema.json"),
+                schema_for!(ContributeBody),
+            ),
+            (
+                OP_CHALLENGE,
+                include_str!("../schema/command/thread.challenge.schema.json"),
+                schema_for!(ChallengeBody),
+            ),
+            (
+                OP_REVISE,
+                include_str!("../schema/command/thread.revise.schema.json"),
+                schema_for!(ReviseBody),
+            ),
+            (
+                OP_CLOSE,
+                include_str!("../schema/command/thread.close.schema.json"),
+                schema_for!(CloseBody),
+            ),
+            (
+                OP_CANCEL,
+                include_str!("../schema/command/thread.cancel.schema.json"),
+                schema_for!(CancelBody),
+            ),
+        ]
+    }
+
+    /// The catalogue as it should read: the version, the envelope, and each
+    /// operation's endpoint and body schema.
+    fn catalogue() -> Value {
+        let operations: Vec<Value> = operations()
+            .into_iter()
+            .map(|(operation, _, _)| {
+                let endpoint = if operation == OP_CREATE {
+                    "POST /v1/threads"
+                } else {
+                    "POST /v1/threads/{thread_id}/commands"
+                };
+                json!({
+                    "operation": operation,
+                    "endpoint": endpoint,
+                    "body_schema": format!("{operation}.schema.json"),
+                })
+            })
+            .collect();
+        json!({
+            "protocol_version": reasonbraid_core::PROTOCOL_VERSION,
+            "envelope_schema": "crates/reasonbraid-core/schema/command-envelope.schema.json",
+            "operations": operations,
+        })
+    }
+
+    #[test]
+    fn the_published_schemas_are_the_body_types() {
+        for (operation, published, generated) in operations() {
+            let published: Value = serde_json::from_str(published)
+                .unwrap_or_else(|error| panic!("`{operation}.schema.json` is not JSON: {error}"));
+            assert_eq!(
+                serde_json::to_value(&generated).unwrap(),
+                published,
+                "the published schema of `{operation}` is not its body type's; regenerate \
+                 it, and bump PROTOCOL_VERSION if a core field changed (ADR-036)"
+            );
+        }
+        let published: Value =
+            serde_json::from_str(include_str!("../schema/command/catalogue.json"))
+                .expect("the catalogue is JSON");
+        assert_eq!(
+            catalogue(),
+            published,
+            "the published catalogue is not the operations'"
+        );
+    }
+
+    /// The catalogue names every operation this module defines, read from the
+    /// source rather than listed, so a new `OP_` constant cannot ship unpublished.
+    #[test]
+    fn the_catalogue_names_every_operation() {
+        let source = include_str!("threads.rs");
+        let defined: std::collections::BTreeSet<&str> = source
+            .lines()
+            .filter_map(|line| line.strip_prefix("pub const OP_"))
+            .filter_map(|rest| rest.split('"').nth(1))
+            .collect();
+        let published: std::collections::BTreeSet<&str> = operations()
+            .into_iter()
+            .map(|(operation, _, _)| operation)
+            .collect();
+        assert_eq!(
+            defined.len(),
+            12,
+            "the operations this module defines: {defined:?}"
+        );
+        assert_eq!(
+            defined, published,
+            "an operation is defined and not published, or the reverse"
+        );
+    }
+
+    #[test]
+    #[ignore = "writes the published schemas; run after changing an operation's body"]
+    fn write_command_schemas() {
+        let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("schema/command");
+        std::fs::create_dir_all(&directory).unwrap();
+        for (operation, _, generated) in operations() {
+            let text = serde_json::to_string_pretty(&generated).unwrap() + "\n";
+            std::fs::write(directory.join(format!("{operation}.schema.json")), text).unwrap();
+        }
+        let text = serde_json::to_string_pretty(&catalogue()).unwrap() + "\n";
+        std::fs::write(directory.join("catalogue.json"), text).unwrap();
     }
 }

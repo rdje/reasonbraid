@@ -437,6 +437,16 @@ existence is never confirmed), `unauthenticated` (the dev principal header is
 missing or malformed). A retried command with the same idempotency key and body
 returns the ORIGINAL result — including a rejection's original status.
 
+**Every verb is a command of the published command protocol** (`reasonbraid/0.4`),
+so a client written without the CLI can send the same requests. The envelope is
+published in `crates/reasonbraid-core/schema/command-envelope.schema.json`; each of
+the twelve operations' bodies, from `thread.create` to `thread.cancel`, is a JSON
+Schema in `crates/reasonbraid-server/schema/command/`, and `catalogue.json` there
+lists every operation with its endpoint (`POST /v1/threads` for a create,
+`POST /v1/threads/{thread_id}/commands` for the rest). They are generated from the
+types the server reads, and a test fails if one drifts or an operation is left out
+(`PHASE-8.6.3.2`, ADR-036).
+
 ## Inspecting
 
 ```text

@@ -2936,12 +2936,53 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         an outside reader meets the schemas.
 
     - ID: `PHASE-8.6.3.2`
-      Status: `proposed`
+      Status: `done` — `REASONBRAID-REPAIR-0637`; taken and closed 2026-10-01.
       Goal: the command protocol's published schemas: the operation
         catalogue (each operation's name and its body schema) for the
         operations a client sends, generated from the body types and
         golden-checked; the envelope schema's `protocol_version` pinned to the
         version it describes.
+      - [x] **FIX** — `JsonSchema` derived on the 28 types the twelve
+        operation bodies reach (26 in `crates/reasonbraid-server/src/threads.rs`,
+        `DecisionRule`, `BallotChoice`); the server-set `lineage` stays out by
+        its `#[serde(skip)]`. Published in `crates/reasonbraid-server/schema/command/`:
+        one schema per operation (`thread.create` … `thread.cancel`) and
+        `catalogue.json`, which states the protocol version, the envelope schema,
+        and each operation's endpoint, read from the routes (`thread.create`
+        alone to `POST /v1/threads`; the other eleven are exactly the ones
+        `thread_command` dispatches). The version is pinned there rather than in
+        `reasonbraid-core`'s envelope schema, which this leaf leaves unchanged.
+      - [x] **REPRODUCED / ADDRESSED** — against placeholders the body check
+        fails, naming `thread.create`, while the catalogue's coverage check
+        passes (it reads the source); generated, both pass, and the server's
+        unit suite → *"264 passed"*. `the_catalogue_names_every_operation`
+        reads the `pub const OP_` lines of `threads.rs`, so an operation added
+        there fails until it is published.
+      - [x] **THE PUBLISHED DESCRIPTIONS WERE READ — TWO WERE FALSE.**
+        `Classification` said enforcement *"arrives with the
+        classification-aware policies"*: two controls act on it (dispatch to a
+        node is refused without a qualified evaluator, `crates/reasonbraid-server/src/api.rs:9471`; the
+        export refuses a tenant holding a `confidential` thread,
+        `crates/reasonbraid-server/src/tenant_export.rs:229`), and a census of every read of a thread's
+        classification in the server finds no third, so it now says that.
+        `ParticipantRules` opened with an orphaned paragraph about workflow
+        profiles and said the slice *"has no request flow yet"*, while
+        `thread.join` admits a role when join requests are on; rewritten. The
+        other 61 are true, codebase-flavoured, and `.6.3.4`'s input.
+      - [x] **FALSIFIED** — hand mutants in the worktree
+        (`target/p8_6_3_2/hand.sh`): M1, an `OP_PROBE` constant added and not
+        published → *"1 failed"*, the catalogue guard listing the thirteen
+        defined operations; M2, a field added to `CancelBody`, schemas not
+        regenerated → *"1 failed"*, *"the published schema of `thread.cancel` is
+        not its body type's"*; touched files restored (0).
+      - [x] **NO REGRESSION** — `cargo fmt --all -- --check` → `fmt exit=0`;
+        the unit suite *"264 passed"*; strict `cargo clippy -p
+        reasonbraid-server --all-targets --locked -- -D warnings` → `clippy
+        exit=0`, 0 warnings, after the description fixes too.
+      - [x] **LOCKSTEP** — `docs/book/src/cli.md` (every verb is a published
+        command, where the schemas and catalogue are), `docs/TASK_TREE.md`,
+        `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`, `DEV_NOTES.md`.
+      - promotion: declined — the checks are the tests.
 
     - ID: `PHASE-8.6.3.3`
       Status: `proposed`
@@ -3018,7 +3059,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.3.2` | `proposed` | ⭐ CURRENT WORK: the command protocol's published schemas — the operation catalogue and each operation's body schema, golden-checked like `.6.3.1`'s; the envelope schema's `protocol_version` pinned. Then `.6.3.3` → `.6.3.4` → `.6.3.5`; then `.6.4`. |
+| 1 | `PHASE-8.6.3.3` | `proposed` | ⭐ CURRENT WORK: the events read and the committed-event schema made to agree — nothing emits `CommittedEvent`, and `GET /v1/threads/{id}/events` returns its own shape; decide the contract, publish what is true now, and leave a change of what is served to `.6.4`'s `reasonbraid/0.5`. Then `.6.3.4` → `.6.3.5`; then `.6.4`. |
+| 1a | `PHASE-8.6.3.2` | `done` | ✅ REPAIR-0637 — the command protocol's twelve operation bodies and their catalogue published as JSON Schemas held to the types, the catalogue checked against every `OP_` constant in the source; two published descriptions corrected (`Classification`'s controls, `ParticipantRules`' join path). |
 | 1a | `PHASE-8.6.3.1` | `done` | ✅ REPAIR-0636 — the node channel's 14 messages published as JSON Schemas generated from their types and held to them by a test; all 53 published descriptions read for truth (one stale *key-proof* fixed). |
 | 1a | `PHASE-8.6.2` | `done` | ✅ DOC-0225 — the director chose a strict core with an `extensions` slot and one version back; ADR-036 holds the rules and names channel 6 and `reasonbraid/0.5` as the first versions under them. |
 | 1a | `PHASE-8.6.1` | `done` | ✅ DOC-0224 — G8 counted against what exists: upgrade built; rollback never run; no old-node window; conformance in-process only; no extension process; no independent implementation. Seven children, in order. |

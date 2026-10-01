@@ -29,6 +29,7 @@
 
 use std::collections::BTreeMap;
 
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -40,7 +41,9 @@ use sqlx::PgPool;
 /// a threshold, and *role-weighted or chambered* is one family whose weighting
 /// §13.3 says the charter defines. Inventing extra wire names would be a
 /// vocabulary this module chose rather than one the roadmap states.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum DecisionRule {
     /// *owner decides after consultation*

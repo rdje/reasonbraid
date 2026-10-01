@@ -1,5 +1,11 @@
 # DEV_NOTES.md
 
+## 2026-10-01 — command schemas and catalogue (`PHASE-8.6.3.2`)
+
+`REASONBRAID-REPAIR-0637`.
+
+- `threads::published_schemas` mirrors `.6.3.1`'s module and adds `catalogue.json` (version, envelope, each operation's endpoint and body schema). `the_catalogue_names_every_operation` reads the `pub const OP_` lines of `threads.rs` itself, so a new operation fails the test until it is published.
+
 ## 2026-10-01 — node-channel schemas (`PHASE-8.6.3.1`)
 
 `REASONBRAID-REPAIR-0636`.

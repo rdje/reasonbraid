@@ -16,6 +16,7 @@
 //! the ballots; this module only reads a [`Tally`] of them, so every boundary of
 //! the count is a unit test rather than a database fixture.
 
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::charters::DecisionRule;
@@ -23,7 +24,7 @@ use crate::threads::CloseOutcome;
 
 /// One ballot's choice (§4). An abstention is a CAST ballot — never outstanding,
 /// never an approval — and what it means depends on the family.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum BallotChoice {
     Approve,

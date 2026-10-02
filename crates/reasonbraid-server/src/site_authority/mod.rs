@@ -596,3 +596,39 @@ async fn evaluate(
         checks: json!(checks),
     })
 }
+
+/// `BOOK.9`: the book's capability table names every site action, once. Two rows
+/// once sat below a paragraph that split the table, so mdBook rendered them as
+/// text, and a hand-kept list further down the chapter named nine of the actions.
+/// The variants come from the `clap::ValueEnum` derive, which is exhaustive.
+#[cfg(test)]
+mod book_capability_table {
+    use super::Action;
+
+    #[test]
+    fn the_books_capability_table_names_every_site_action_once() {
+        let book = include_str!("../../../../docs/book/src/site-authority.md");
+        let section = book
+            .split_once("## Capabilities and examples")
+            .expect("the chapter's capability section")
+            .1;
+        let named: Vec<&str> = section
+            .lines()
+            .skip_while(|line| !line.starts_with('|'))
+            .take_while(|line| line.starts_with('|'))
+            .skip(2)
+            .map(|row| row.split('|').nth(1).unwrap_or("").trim().trim_matches('`'))
+            .collect();
+        let mut documented = named.clone();
+        documented.sort_unstable();
+        let mut actions: Vec<&str> = <Action as clap::ValueEnum>::value_variants()
+            .iter()
+            .map(|action| action.as_str())
+            .collect();
+        actions.sort_unstable();
+        assert_eq!(
+            documented, actions,
+            "the table, in its own order: {named:?}"
+        );
+    }
+}

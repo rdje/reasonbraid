@@ -51,9 +51,9 @@ use super::*;
 /// with no site authority an existence oracle over the site's grants and over a
 /// registry it may not write. They stay inside, as DOMAIN refusals — audited
 /// `denied` WITH the grant and boundary attached, because the caller did hold
-/// the authority — and surface as 403 with an audit id rather than the 400 they
-/// used to be. That status change is a wire change and is named in
-/// `docs/book/src/site-authority.md`.
+/// the authority. They surface as 400 with an audit id: `SIGNOFF-REPAIR.16`
+/// reverted the brief 403, because a caller who passed the gate is owed the
+/// domain answer, not a permission failure (`docs/book/src/site-authority.md`).
 ///
 /// [`crate::policy::register`] re-validates regardless: the registry never
 /// stores an invalid document, whatever called it.

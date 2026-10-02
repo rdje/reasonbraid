@@ -31,6 +31,13 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — Nine places where the book contradicted itself or the code, corrected (`BOOK.9`)
+
+`REASONBRAID-DOC-0243`.
+
+- 📖 **Book:** each was checked against the code, and the code won. The evaluation harness's writes need a site grant; only its reads are open to any enrolled member. A gate that compares nothing is refused with 400, not 403. Approving a policy needs a grant. Two capabilities had fallen out of the site-authority table, which rendered them as stray text. A tenant id was misspelled. And the adapter boundary still said its deadline was someone else's job. Six code comments with the same wrong status were corrected too.
+- 🛡️ **Guarded:** the book check now refuses a table row that would render as text, a rule measured on mdBook itself. A test fails if the site-authority table and the code's list of site actions ever differ.
+
 ## 2026-10-02 — Every chapter now opens with a plain summary (`BOOK.6.5`)
 
 `REASONBRAID-DOC-0242`.

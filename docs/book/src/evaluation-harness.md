@@ -37,7 +37,8 @@ GET    /v1/evaluations/gates/{gate_id}/evaluations  the gate's results
 
 ## Who may call them
 
-Every route here admits any **enrolled principal** and nothing more.
+Every **read** here admits any enrolled principal; every **write** is a site act
+and takes a site grant, as the rest of this section says.
 
 ⛔ **The harness is deployment-wide, not tenant-scoped, and that is the design.**
 None of the seven `evaluation_*` tables carries a `tenant_id` column, because
@@ -280,7 +281,7 @@ pass on nothing — and before `SIGNOFF-REPAIR.8.2.1` that case returned
 `passed: true` and appended it to the gate's durable results.
 
 ```bash
-# 403, audited: compares no case (only the stored baseline can answer this)
+# 400, audited: compares no case (only the stored baseline can answer this)
 curl -s -X POST ".../evaluations" -d '{"scores": {}, "reason": "..."}'
 # 400, before the gate: the measurement is not a number / is outside [0, 1]
 curl -s -X POST ".../evaluations" -d '{"scores": {"c1": "oops"}, "reason": "..."}'
@@ -320,5 +321,5 @@ run or gate — stays a 400.
 
 ⛔ **A recorded result is a claim by whoever posted it.** The server checks
 shapes, references and vocabularies. It does not run the workflow, does not
-verify that the scores came from the corpus they name, and — per the admission
-note above — does not check who the caller is beyond enrolment.
+verify that the scores came from the corpus they name. The site grant says who
+may post a result; nothing checks that the poster measured it.

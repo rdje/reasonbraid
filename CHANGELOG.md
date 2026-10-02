@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-10-02 — Nine places where the book contradicted itself or the code, corrected (`BOOK.9`)
+
+`REASONBRAID-DOC-0243`.
+
+- 📖 **Book:** each was checked against the code, and the code won. The evaluation harness's writes need a site grant; only its reads are open to any enrolled member. A gate that compares nothing is refused with 400, not 403. Approving a policy needs a grant. Two capabilities had fallen out of the site-authority table, which rendered them as stray text. A tenant id was misspelled. And the adapter boundary still said its deadline was someone else's job. Six code comments with the same wrong status were corrected too.
+- 🛡️ **Guarded:** the book check now refuses a table row that would render as text, a rule measured on mdBook itself. A test fails if the site-authority table and the code's list of site actions ever differ.
+
 ## 2026-10-02 — Every chapter now opens with a plain summary (`BOOK.6.5`)
 
 `REASONBRAID-DOC-0242`.

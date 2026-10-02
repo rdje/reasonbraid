@@ -659,8 +659,8 @@ async fn the_shadow_trials_record_the_seeded_assignment_and_the_cohorts() {
         );
     }
     // ⚠️ The phantom corpus is the contrast: whether `ghost` is registered is a
-    // question about the database, so it is an in-gate domain refusal — 403,
-    // audited, with its class on the wire.
+    // question about the database, so it is an in-gate domain refusal — 400,
+    // audited, with its class on the wire (`SIGNOFF-REPAIR.16`).
     let (status, refused) = post(
         &client,
         &base,
@@ -1018,8 +1018,9 @@ async fn the_calibration_accumulates_and_the_gate_only_blocks() {
             "reason": "the suite records an evaluation site act", "scores": {  } }),
     )
     .await;
-    // ⚠️ 403 since `SIGNOFF-REPAIR.8.2.5.3`, and the neighbours below are still
-    // 400 — which is the whole point of `.8.2.5.2`. *Compares no case* is a fact
+    // ⚠️ Answered INSIDE the gate since `SIGNOFF-REPAIR.8.2.5.3` (a 400 with an
+    // audit id since `.16`), while the neighbours below are refused BEFORE it —
+    // which is the whole point of `.8.2.5.2`. *Compares no case* is a fact
     // about the BASELINE's intersection with these scores, so only the stored
     // row can answer it and the answer is a domain refusal inside the site act.
     // A malformed or out-of-range score needs no row, so it is refused by the
@@ -1172,8 +1173,8 @@ async fn the_calibration_accumulates_and_the_gate_only_blocks() {
         }),
     )
     .await;
-    // ⚠️ 403 since `SIGNOFF-REPAIR.8.2.5.3`: whether a coordinate is taken is a
-    // question about the DATABASE, answered inside the gate. ⛔ What `.8.2.2`
+    // ⚠️ Inside the gate since `SIGNOFF-REPAIR.8.2.5.3` (400 with an audit id since
+    // `.16`): whether a coordinate is taken is a question about the DATABASE. ⛔ What `.8.2.2`
     // established is UNCHANGED and is what the next two lines assert — a real
     // duplicate is still the CALLER's refusal, told apart from a store fault,
     // and it is audited rather than returned as a 500.
@@ -1208,8 +1209,8 @@ async fn the_calibration_accumulates_and_the_gate_only_blocks() {
         }),
     )
     .await;
-    // ⚠️ 403 since `.8.2.5.3`, for the same reason: existence is a question
-    // about the database. ⛔ The DISTINCTION `.8.2.2` rests on survives and is
+    // ⚠️ Inside the gate since `.8.2.5.3` (400 with an audit id since `.16`), for
+    // the same reason: existence is a question about the database. ⛔ The DISTINCTION `.8.2.2` rests on survives and is
     // asserted here — this reaches the caller through the existence BOOLEAN, so
     // it is a refusal with an audit id and not a `dependency_unavailable` 500.
     assert_eq!(

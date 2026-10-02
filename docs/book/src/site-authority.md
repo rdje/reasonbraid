@@ -57,6 +57,8 @@ and the development HTTP principal header remains a development assumption.
 | `policy_register` | Register a policy version in the site-wide governance library. |
 | `evaluation_record` | Set the evaluation standard: register a corpus, record a run, create a trial, record its results, record a calibration, record a gate. |
 | `gate_evaluate` | Measure against that standard: run a gate. Separate from `evaluation_record` because a party that measures must not be able to move the standard. |
+| `charter_register` | Register a [governance charter](governance-charter.md) version for a tenant. |
+| `resolver_register` | Register a new resolver in the site-wide resolver registry that every tenant's acquisition ranks. |
 
 Regions and pairs decide where work may be delivered. The site has one home
 region (`dev-local` in the development profile), and a node's region is its host's.
@@ -65,8 +67,6 @@ from home; otherwise the dispatch is refused as `region_route_refused` and nothi
 queued. A host is placed with `host_place`; one never placed is in the home region.
 `GET /v1/admin/regions` names the home region beside the declared regions and pairs.
 Which threads or evidence a reader may see does not depend on region.
-| `charter_register` | Register a [governance charter](governance-charter.md) version for a tenant. |
-| `resolver_register` | Register a new resolver in the site-wide resolver registry that every tenant's acquisition ranks. |
 
 Every action in this table can be held by a boundary and a grant. That was not
 always true. `charter_register` was added to the code without the migration that
@@ -150,7 +150,7 @@ curl --fail-with-body -i -H "x-reasonbraid-principal: $RB_SITE_SUBJECT" \
 
 Both regions must already be declared before pairing. Pairs are directed:
 `dev-local` → `eu-site` conveys no reverse route. An ordinary tenant administrator
-receives 403 for all seven operations, even if its tenant boundary is active.
+receives 403 for every route in the table above, even if its tenant boundary is active.
 Revoking that tenant boundary cannot confer site access. A separately issued site
 grant remains governed by its own actual site boundary.
 
@@ -408,12 +408,11 @@ python3 -B scripts/project_env.py target/debug/rb-site grant revoke "$RB_SITE_GR
 python3 -B scripts/project_env.py target/debug/rb-site boundary revoke "$RB_SITE_BOUNDARY" --reason 'retire ceiling'
 ```
 
-The site actions are `registry_inspect`, `adapter_allow`, `adapter_revoke`,
-`region_declare`, `region_pair`, `region_unpair`, `evidence_expire`,
-`workflow_register` and `policy_register` — `evidence_expire` being the evidence
-retention sweep (see [Deployment](deployment.md)), and the last two the two
-site-wide registries described below: the workflow profiles and the governance
-library. Repeat `--action` to grant additional capabilities. A request to issue beyond the
+The site actions are the capabilities in
+[Capabilities and examples](#capabilities-and-examples), `evidence_expire` being
+the evidence retention sweep (see
+[who may run it](evidence-rules.md#who-may-run-the-retention-sweep)); the
+site-wide registries are described [below](#what-site-authority-does-not-cover-yet). Repeat `--action` to grant additional capabilities. A request to issue beyond the
 parent's action set or window is refused and audited. Suspension cannot be undone
 by this tool: issue replacement authority when access must be restored. Repeated
 revocation returns `changed: false` and creates a no-op audit. There is no automatic

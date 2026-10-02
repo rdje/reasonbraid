@@ -4603,12 +4603,14 @@ async fn list_routing_recommendations(
 /// read under that governance id was the first caller's. It now takes the
 /// `policy_register` site capability and is audited like every other site act.
 ///
-/// ⚠️ The body gained a required `reason`, and two refusals moved from 400 to
-/// 403 with an audit id — a ghost owning authority and a taken coordinate. Both
-/// are wire changes and both are stated in `docs/book/src/site-authority.md`.
-/// They moved because each is a question about the DATABASE, and answering
-/// either before the gate would hand a caller with no site authority an
-/// existence oracle over the site's grants and over a registry it may not write.
+/// ⚠️ The body gained a required `reason`, and two refusals moved inside the
+/// gate — a ghost owning authority and a taken coordinate — because each is a
+/// question about the DATABASE, and answering either before the gate would hand
+/// a caller with no site authority an existence oracle over the site's grants
+/// and over a registry it may not write. They stay 400, now with an audit id:
+/// they briefly answered 403, which `SIGNOFF-REPAIR.16` reverted, since the
+/// order is what the oracle argument requires, not the status
+/// (`docs/book/src/site-authority.md`).
 /// The five refusals that ask only about the SUBMISSION stay a typed 400.
 ///
 /// ⛔ `GET /v1/policies`, `POST /v1/policies/resolve`, the impact map and the MCP

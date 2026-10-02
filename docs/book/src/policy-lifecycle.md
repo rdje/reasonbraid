@@ -74,10 +74,12 @@ POST   /v1/policy-reviews/{review_id}/done         the due → done transition
 
 ## Who may call them
 
-Every route on this page admits an **enrolled principal** and binds the result to
-that principal's own tenant. There is no separate grant: enrolment is the
-admission, and the tenant is taken from the enrolment rather than from the
-request.
+Every route on this page admits an **enrolled principal**, and the lifecycle rows
+it writes and reads are bound to that principal's own tenant, taken from the
+enrolment rather than from the request. Three things on the page go further or
+wider, each stated where it is described: an [approval](#approvals) also cites a
+grant the caller holds; [resolving a policy set](#resolving-a-policy-set) reads
+the deployment-wide policy library; and the impact map is the one site-level read.
 
 - An unenrolled principal is refused — `an unenrolled principal registers no
   proposal`, `… reads no proposals`, and the equivalent for each verb.
@@ -86,9 +88,10 @@ request.
   trail to any enrolled caller; they now pass the caller's tenant into the query
   itself.
 
-⚠️ **The grant requirement begins at publication, not here.** Recording a
-decision or an outcome takes enrolment; *staging, publishing and marking a
-publication effective or failed* require an `owning_authority` the caller holds
+⚠️ **Recording takes enrolment; approving and publishing take a grant.** Recording
+a decision or an outcome takes enrolment; an approval cites a grant covering
+`policy_proposal_approve`; and *staging, publishing and marking a publication
+effective or failed* require an `owning_authority` the caller holds
 (`SIGNOFF-REPAIR.9.2.1.2`). So this trail records what a tenant decided — it is
 not itself the authority to put a policy into force.
 

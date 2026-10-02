@@ -68,7 +68,7 @@ POST /v1/governance-charters
 
 ```json
 {
-  "tenant_id": "tnt_<tenant-UUID>",
+  "tenant_id": "ten_<tenant-UUID>",
   "allowed_decision_rules": ["majority_of_electorate", "consensus"],
   "approval_thresholds": {"majority_of_electorate": 0.67},
   "reason": "the platform team's governance baseline"
@@ -80,7 +80,7 @@ The response carries the digest the server derived:
 ```json
 {
   "charter_digest": "sha256:<64 hex>",
-  "tenant_id": "tnt_<tenant-UUID>",
+  "tenant_id": "ten_<tenant-UUID>",
   "allowed_decision_rules": ["majority_of_electorate", "consensus"],
   "approval_thresholds": {"majority_of_electorate": 0.67}
 }
@@ -125,7 +125,7 @@ the calling principal's own tenant.
 
 ```json
 {
-  "tenant_id": "tnt_<tenant-UUID>",
+  "tenant_id": "ten_<tenant-UUID>",
   "decision_rule": "majority_of_electorate",
   "allowed": true,
   "approval_threshold": 0.67

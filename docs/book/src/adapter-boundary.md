@@ -389,4 +389,7 @@ gap is a stated limit rather than something inferred from an absence.
   ledger revalidation triggers cover releases).
 - A confirmed cancellation still leaves the result unknowable, so it lands on
   `outcome_unknown` — `cancelled_known` remains out of Phase 1.
-- Deadline and budget enforcement are the caller's (WP5 types the reservations).
+- The adapter enforces neither bound itself. The supervisor enforces the request's
+  deadline and an output limit ([Two bounds on every attempt](#two-bounds-on-every-attempt)),
+  and the budget holds because no dispatch begins without a reservation
+  ([Budgets](budget.md#reserve-before-dispatch)).

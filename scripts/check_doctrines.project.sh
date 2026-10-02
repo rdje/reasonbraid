@@ -611,8 +611,9 @@ fi
 # refuses an anchored link to a heading that does not exist: the link checker strips
 # anchors, and three such links sat unnoticed until `BOOK.3`. And (`BOOK.6.5`, the
 # director's request that the book build up for newcomers) every chapter opens with
-# an *In short* carrying no task reference, roadmap section number or code block.
-# ⚠️ Priced before registering: 1.35-1.40 s over three runs; 1.70-1.82 s with the opening check (`BOOK.6.5`).
+# an *In short* carrying no task reference, roadmap section number or code block; and
+# (`BOOK.9`) no table row is glued to the prose above it, where mdBook renders it as text.
+# ⚠️ Priced before registering: 1.35-1.40 s over three runs; 1.70-1.82 s with the opening check (`BOOK.6.5`); 1.56-1.61 s with the glued-row check too (`BOOK.9`), a quieter machine.
 if ! python3 -B scripts/build_book_pages.py --check >/dev/null 2>&1; then
     python3 -B scripts/build_book_pages.py --check >&2
     exit 1

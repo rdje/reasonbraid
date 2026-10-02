@@ -24,7 +24,11 @@ Usage:
 every page `SUMMARY.md` lists but the derived pages and the glossary opens with
 one, and it carries no work-tracking reference, no roadmap section number and no
 code block. The chapter's own detail starts at the next heading, so an expert
-skips the *In short* by skipping one section.
+skips the *In short* by skipping one section. And (`BOOK.9`) it refuses a table
+row glued to the paragraph above it with no delimiter row after it: mdBook
+renders that row as text, which is how two capabilities fell out of a table. A
+header and delimiter row directly under a paragraph do render, as a table does
+after an HTML comment; both were measured on mdBook itself, not assumed.
 """
 
 from __future__ import annotations
@@ -258,6 +262,32 @@ def opening_problems(summary: str, pages: dict[str, str]) -> list[str]:
     return problems
 
 
+DELIMITER_ROW = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
+
+
+def glued_rows(pages: dict[str, str]) -> list[str]:
+    """Table rows that render as text: a line that starts AND ends with `|` (a
+    wrapped list item may start with one and is prose) directly under a line of
+    prose (not a row, not blank, not the end of an HTML comment), and that does
+    not start a table, because no delimiter row follows it."""
+    found = []
+    for name, text in sorted(pages.items()):
+        lines, inside = text.splitlines(), False
+        for number, line in enumerate(lines, start=1):
+            if FENCE.match(line):
+                inside = not inside
+                continue
+            row = line.strip()
+            if inside or not (row.startswith("|") and row.endswith("|") and len(row) > 1) or number == 1:
+                continue
+            above = lines[number - 2].strip()
+            below = lines[number] if number < len(lines) else ""
+            if above and not above.startswith("|") and not above.endswith("-->") \
+                    and not DELIMITER_ROW.match(below):
+                found.append(f"{name}:{number} is a table row glued to the line above; it renders as text")
+    return found
+
+
 def derive() -> dict[str, str]:
     summary = (BOOK / "SUMMARY.md").read_text()
     pages = {path.name: path.read_text() for path in BOOK.glob("*.md")}
@@ -345,9 +375,15 @@ def self_test() -> int:
     ]:
         got = opening_problems(summary, {"a.md": page})
         expect(label, len(got) == 1 and want in got[0], True)
+    expect("a row glued to prose is found; a header under prose, a table after a comment,"
+           " a pipe in code and a list item wrapped at a pipe are not",
+           glued_rows({"t.md": "# T\n\nProse.\n| a | b |\n| --- | --- |\n| 1 | 2 |\n\nMore prose.\n"
+                                "| x | y |\n\n<!-- m -->\n| k | v |\n| --- | --- |\n\n```\nok\n| z |\n```\n\n"
+                                "- one of `a`\n  | `b` (prose)\n"}),
+           ["t.md:9 is a table row glued to the line above; it renders as text"])
     if failed:
         return 1
-    print("self-test: 26 cases pass")
+    print("self-test: 27 cases pass")
     return 0
 
 
@@ -384,7 +420,8 @@ def main(argv: list[str]) -> int:
         stale = [name for name, text in derived.items()
                  if not (BOOK / name).exists() or (BOOK / name).read_text() != text]
         pages = {path.name: path.read_text() for path in BOOK.glob("*.md")}
-        broken = broken_anchors(pages) + opening_problems((BOOK / "SUMMARY.md").read_text(), pages)
+        broken = (broken_anchors(pages) + opening_problems((BOOK / "SUMMARY.md").read_text(), pages)
+                  + glued_rows(pages))
         if stale:
             print("BOOK-PAGES: derived page(s) out of date: " + ", ".join(stale)
                   + " — run python3 -B scripts/build_book_pages.py", file=sys.stderr)
@@ -393,7 +430,8 @@ def main(argv: list[str]) -> int:
         if stale or broken:
             return 1
         print(f"BOOK-PAGES: OK — {', '.join(sorted(derived))} match what is derived now; "
-              f"every anchored link names a heading; every chapter opens with a plain In short")
+              f"every anchored link names a heading; every chapter opens with a plain In short; "
+              f"no table row renders as text")
         return 0
     for name, text in derived.items():
         (BOOK / name).write_text(text)

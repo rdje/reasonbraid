@@ -10,6 +10,18 @@
 
 > 🔴 **Corrected by `SIGNOFF-REPAIR.11.79` (2026-10-01).** *"The protocol profile — the MCP 2026-07-28 baseline"*, in the version-profile bullet below, is not what ReasonBraid serves: `rb-mcp` negotiates MCP **`2025-11-25`** (`docs/book/src/mcp.md`), the `rmcp 3.2.0` SDK's `LATEST`. `2026-07-28` is a version that SDK knows and does not offer, which `SIGNOFF-REPAIR.6.8` measured in the pinned source and corrected in `crates/reasonbraid-mcp/Cargo.toml`'s header, not here. The G8 census found this one (`docs/decisions/2026-10-01_the-g8-census.md`).
 
+> 🔴 **Corrected by `SIGNOFF-REPAIR.11.82.3` (2026-10-02)** — the surface below is not all
+> built, and the book's MCP chapter (*What ADR-024 names and this surface does not expose*)
+> is the current statement.
+> - **`ask_network` is not implemented**: it appears in no crate.
+> - **No MCP resource is exposed**: thread timelines, evidence and policy sets are read
+>   through tools only.
+> - **The identity rides each tool call, not an mTLS transport identity**: the server is
+>   stdio-first, stdio carries no header, and every tool takes the caller's `principal`
+>   (`docs/decisions/2026-09-20_the-mcp-server-transport-is-stdio-first.md`).
+>
+> What reopens the first two is owned by `SIGNOFF-REPAIR.11.82.5`.
+
 ## Context
 
 The `.3` census measured the greenfield: nothing ships for MCP; the

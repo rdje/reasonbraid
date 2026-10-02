@@ -8,6 +8,18 @@
 - **Leaf:** `PHASE-8.1.1`
 - **Requirements:** `ROADMAP.md` §6.6 (the Federation profile)
 
+> 🔴 **Corrected by `SIGNOFF-REPAIR.11.82.3` (2026-10-02)** — two statements below are not
+> what was built.
+> - **The card ladder has four rungs, not five, and no signature.** An imported card runs
+>   the digest (its canonical bytes re-derived), the compatibility (`agent-card/1`), the
+>   allowlist (an effective recruitment agreement with the origin) and the capability (a
+>   fresh local role under a boundary-checked local grant): `crates/reasonbraid-server/src/cards.rs`,
+>   `PHASE-8.1.3`. A card carries a digest, not a signature; signed agreement bundles stay
+>   deferred beyond v1 (the qualification review states it).
+> - **"Network pseudonym" is the network view.** `SIGNOFF-REPAIR.11.46` measured that a
+>   role id seen without an agreement reaches nothing beyond that view, and the book says
+>   *network view*; read the word below in that sense.
+
 ## Context
 
 The `.1` census lifted the block (the trust + the compatibility

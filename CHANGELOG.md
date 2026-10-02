@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — Three design records now say how their part was actually built (`SIGNOFF-REPAIR.11.82.3`)
+
+`REASONBRAID-REPAIR-0666`.
+
+- 📝 **Records:** three accepted design records described things that were built differently or not at all. One promised a signature check on imported agent cards; there is none, only a digest. One listed network tools and data views the connector for chat apps never shipped. One described the tenant export as a database dump checked in four steps; it is a single-tenant file checked in six. Each record keeps its original text and now opens with a correction saying what was built. A build-file comment that promised network crates for agent-to-agent messaging now says they are not used yet, and names what would bring them in.
+
 ## 2026-10-02 — Phase 8's task records point where the work actually went (`SIGNOFF-REPAIR.11.82.2`)
 
 `REASONBRAID-DOC-0248`.

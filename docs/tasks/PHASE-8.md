@@ -476,7 +476,10 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       "test only the profiles actually needed" rule:
       no external A2A peer exists in the dev profile,
       so the transport profile is NOT needed yet (its
-      pins are the `.2.2` decision's). The broad
+      pins are the `.2.2` decision's; its trigger is
+      `SIGNOFF-REPAIR.6.3.2`'s, the first product
+      surface that accepts an A2A message, noted by
+      `SIGNOFF-REPAIR.11.82.3`). The broad
       Internet agent interoperability claim stays
       GATED; the gateway remains deployable-off.
       **The `.2` lane is COMPLETE.** Frontier → `.3`.

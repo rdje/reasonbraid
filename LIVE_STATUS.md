@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — Three design records now say how their part was actually built (`SIGNOFF-REPAIR.11.82.3`)
+
+`REASONBRAID-REPAIR-0666`.
+
+- 📝 **Records:** three accepted design records described things that were built differently or not at all. One promised a signature check on imported agent cards; there is none, only a digest. One listed network tools and data views the connector for chat apps never shipped. One described the tenant export as a database dump checked in four steps; it is a single-tenant file checked in six. Each record keeps its original text and now opens with a correction saying what was built. A build-file comment that promised network crates for agent-to-agent messaging now says they are not used yet, and names what would bring them in.
+
 ## 2026-10-02 — Phase 8's task records point where the work actually went (`SIGNOFF-REPAIR.11.82.2`)
 
 `REASONBRAID-DOC-0248`.

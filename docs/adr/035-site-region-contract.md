@@ -7,6 +7,18 @@
 - **Leaf:** `PHASE-8.5.1`
 - **Requirements:** `ROADMAP.md` §20.10 (the Phase-8 regional routing)
 
+> 🔴 **Corrected by `SIGNOFF-REPAIR.11.82.3` (2026-10-02)** — the export and import were
+> built differently from the paragraph *"The export is the exit path's machinery"* below;
+> `docs/decisions/2026-09-29_the-tenant-export-bundle-and-its-import-ladder.md` is the
+> record of what was built.
+> - **The bundle is one canonical JSON file** (`reasonbraid.tenant-export/1`), digest-pinned
+>   and signed, carrying one tenant; the whole-database dump was rejected because it
+>   carries every tenant.
+> - **The import ladder has six rungs**: digest, signature, agreement (the importing site's
+>   allowlist of exporters), schema, dependencies, authority.
+> - **Export and import are the site operator's acts**, audited, not grants a principal
+>   holds.
+
 ## Context
 
 The `.5` census measured the seams: the node-level store-and-forward

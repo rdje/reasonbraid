@@ -4125,7 +4125,7 @@ git grep -il reconnect -- crates              # -> 12 files
 
 #### SIGNOFF-REPAIR.6.3.2 — Wire A2A messages through local grants, and a real independent peer
 
-- Status: `pending`; opened by `.6.3`'s census (DOC-0187); deferred with a trigger.
+- Status: `deferred` — opened by `.6.3`'s census (DOC-0187), deferred with the trigger below. It read `pending` against its own bar until `SIGNOFF-REPAIR.11.82.3` (2026-10-02).
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): **deferred with a trigger**. Nothing in the product accepts an A2A message, so there is no effect for a local grant to authorize and no peer to connect. The qualification review already states A2A as serialization-only.
 - **Trigger**: the first product surface that accepts an A2A message (a server route, an MCP tool or a node path), or any claim that A2A interoperates. The surface must then authorize each mapped message through the caller's local grants, and a control must connect an independently implemented peer (the `a2a-lf` transport crates, `a2a-server-lf`/`a2a-client-lf`) end to end.
 
@@ -13542,8 +13542,13 @@ done
 
 #### SIGNOFF-REPAIR.11.82.3 — ADRs and a crate comment describing what was not built (findings 7–10, 16)
 
-- Status: `pending`.
+- Status: `done` — `REASONBRAID-REPAIR-0666`; taken and closed 2026-10-02.
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3: accepted ADRs describe a surface or ladder that was not built, with no correction a reader meets.
+- [x] **REPRODUCED** — re-read at `0a40a963`: ADR-026 promises imported cards *"the five-rung ladder (allowlist → digest → signature → compatibility → capability)"*, while `crates/reasonbraid-server/src/cards.rs`'s header lists four rungs and no signature (7), and still says *"network pseudonym"* (8); ADR-024 lists `ask_network` and resources and an mTLS client identity, while `docs/book/src/mcp.md` says `ask_network` is *"**not implemented**"*, no resource is exposed and *"The identity rides each tool call, not the transport"* (9); `crates/reasonbraid-a2a/Cargo.toml` says the transport crates *"ride the `.2.4` demonstration"*, which closed without them, and `PHASE-8.2.4` gives a reason but no trigger (10); ADR-035 describes a bundle *"over the backup/restore's dump shape"* and a four-rung ladder ending in *"the local-grant capability"*, while the 2026-09-29 decision built canonical JSON, six rungs and operator acts (16).
+- [x] **FOUND ONE MORE** — `SIGNOFF-REPAIR.6.3.2`, the A2A transport's owner, read `pending` under a bar saying *"**deferred with a trigger**"*, the contradiction `.11.82.2` repaired in `PHASE-8.5.3.3`.
+- [x] **FIX** — each ADR keeps its text and gains a `🔴 Corrected by` blockquote above its context, stating what was built and where it is described; the crate comment says the transport crates are not taken and names `.6.3.2`'s trigger; `PHASE-8.2.4` points to that trigger; `.6.3.2` reads `deferred`.
+- [x] **NO REGRESSION** — `cargo clippy -p reasonbraid-a2a --all-targets --all-features -- -D warnings` rc=0 (`target/s11_82/clippy_a2a.txt`; the Cargo.toml change is a comment); the doctrine gate at commit.
+- [x] **LOCKSTEP** — ADR-024, ADR-026, ADR-035, `crates/reasonbraid-a2a/Cargo.toml`, `docs/tasks/PHASE-8.md`, `docs/book/src/qualification-review.md` (its A2A row names `SIGNOFF-REPAIR.6.3.2` in full in its text, as `TREE-CLOSURE` rule 2 requires of a deferred leaf, and keeps `.6.3.2` in its last cell, where `QUALIFICATION-CURRENCY` reads the corrective tree's leaves); this tree, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
 #### SIGNOFF-REPAIR.11.82.4 — Records that disagree with each other (findings 12–15, 21)
 

@@ -813,7 +813,9 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
         .route("/v1/admin/incidents", get(list_active_incidents))
         .route("/v1/directory/presence", get(directory_presence))
         .route("/v1/directory/match", post(directory_match))
-        .route("/v1/messages", post(send_message))
+        .route("/v1/messages", post(send_message).get(list_messages))
+        .route("/v1/messages/sent", get(list_sent_messages))
+        .route("/v1/messages/{message_id}/ack", post(acknowledge_message))
         .route("/v1/calls", post(open_recruitment_call))
         .route("/v1/calls/offered", get(list_offered_calls))
         .route("/v1/calls/{call_id}/respond", post(respond_to_call))
@@ -7411,6 +7413,168 @@ fn redelivery(
     let mut receipt = stored.receipt(now);
     receipt["replayed"] = json!(true);
     Ok((StatusCode::OK, Json(receipt)).into_response())
+}
+
+/// `GET /v1/messages` and `GET /v1/messages/sent` query: a page starts after
+/// one of the reader's own messages and holds at most `limit`.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct MessagePageQuery {
+    #[serde(default)]
+    after: Option<String>,
+    #[serde(default)]
+    limit: Option<i64>,
+}
+
+/// One page of the reader's side, or the caller's refusal: a `limit` outside
+/// 1..=200, or an `after` that is not one of the reader's own messages.
+async fn message_page(
+    pool: &PgPool,
+    side: crate::messages::Side,
+    tenant: &str,
+    reader: &str,
+    query: &MessagePageQuery,
+) -> Result<(Vec<crate::messages::Stored>, Option<String>), ControlApiError> {
+    let limit = query.limit.unwrap_or(crate::messages::DEFAULT_PAGE);
+    if !(1..=crate::messages::MAX_PAGE).contains(&limit) {
+        return Err(ControlApiError::invalid_command(format!(
+            "limit must be between 1 and {}; got {limit}",
+            crate::messages::MAX_PAGE
+        )));
+    }
+    let mut connection = pool.acquire().await?;
+    if let Some(after) = &query.after {
+        if !crate::messages::on_side(&mut connection, side, tenant, reader, after).await? {
+            return Err(ControlApiError::invalid_command(format!(
+                "after `{after}` is not a message of this reader"
+            )));
+        }
+    }
+    let rows = crate::messages::page(
+        &mut connection,
+        side,
+        tenant,
+        reader,
+        query.after.as_deref(),
+        limit,
+    )
+    .await?;
+    // A full page may have a next one; a short page is the end.
+    let next = (rows.len() as i64 == limit)
+        .then(|| rows.last().map(|row| row.message_id.clone()))
+        .flatten();
+    Ok((rows, next))
+}
+
+/// The calling ROLE and its tenant: a mailbox is a role's.
+async fn mailbox_owner(pool: &PgPool, principal: &GrantSubject) -> Result<String, ControlApiError> {
+    let GrantSubject::Role(_) = principal else {
+        return Err(ControlApiError::unauthorized(
+            "a mailbox is a role's; a person reads what it sent at GET /v1/messages/sent",
+        ));
+    };
+    reader_tenant(pool, principal)
+        .await?
+        .ok_or_else(|| ControlApiError::unauthorized("an unenrolled principal has no mailbox"))
+}
+
+/// `GET /v1/messages` — the calling role's messages still waiting, neither
+/// acknowledged nor expired, oldest first (`PARTICIPATION.2.3`). This is the
+/// `GET /v1/calls/offered` precedent: a role reads its own mailbox by asking,
+/// whether its node was online when each message arrived or not.
+async fn list_messages(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Query(query): Query<MessagePageQuery>,
+) -> Result<Json<Value>, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let tenant = mailbox_owner(&state.pool, &principal).await?;
+    let (rows, next) = message_page(
+        &state.pool,
+        crate::messages::Side::Mailbox,
+        &tenant,
+        &principal.id_string(),
+        &query,
+    )
+    .await?;
+    Ok(Json(json!({
+        "messages": rows.iter().map(crate::messages::Stored::delivery).collect::<Vec<_>>(),
+        "next": next,
+    })))
+}
+
+/// `GET /v1/messages/sent` — what the caller sent, oldest first, each with what
+/// became of it: `queued`, `acknowledged` (with when) or `expired`
+/// (`PARTICIPATION.2.3`). A role or a person.
+async fn list_sent_messages(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Query(query): Query<MessagePageQuery>,
+) -> Result<Json<Value>, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let Some(tenant) = reader_tenant(&state.pool, &principal).await? else {
+        return Err(ControlApiError::unauthorized(
+            "an unenrolled principal has sent nothing",
+        ));
+    };
+    let (rows, next) = message_page(
+        &state.pool,
+        crate::messages::Side::Sent,
+        &tenant,
+        &principal.id_string(),
+        &query,
+    )
+    .await?;
+    // Each state at the database's clock, the one expiry is written against.
+    let now: DateTime<Utc> = sqlx::query_scalar("SELECT now()")
+        .fetch_one(&state.pool)
+        .await?;
+    Ok(Json(json!({
+        "messages": rows.iter().map(|row| row.receipt(now)).collect::<Vec<_>>(),
+        "next": next,
+    })))
+}
+
+/// `POST /v1/messages/{message_id}/ack` — the recipient acknowledges a message
+/// (`PARTICIPATION.2.3`). The first acknowledgement stands and a repeat is
+/// answered with it; a message that expired unread stays expired, `409`; a
+/// message not in the caller's mailbox is `404`, whoever it belongs to.
+async fn acknowledge_message(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Path(message_id): Path<String>,
+) -> Result<Json<Value>, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let tenant = mailbox_owner(&state.pool, &principal).await?;
+    let mut connection = state.pool.acquire().await?;
+    let outcome = crate::messages::acknowledge(
+        &mut connection,
+        &tenant,
+        &principal.id_string(),
+        &message_id,
+    )
+    .await?;
+    let (stored, replayed) = match outcome {
+        crate::messages::Acknowledged::Now(stored) => (stored, false),
+        crate::messages::Acknowledged::Already(stored) => (stored, true),
+        crate::messages::Acknowledged::Expired(stored) => {
+            return Err(ControlApiError::invalid_transition(format!(
+                "message `{message_id}` expired unread at {}",
+                stored.expires_at.to_rfc3339()
+            )));
+        }
+        crate::messages::Acknowledged::Missing => {
+            return Err(ControlApiError::not_found(format!(
+                "no message `{message_id}` in this mailbox"
+            )));
+        }
+    };
+    Ok(Json(json!({
+        "message_id": stored.message_id,
+        "acknowledged_at": stored.acknowledged_at.map(|at| at.to_rfc3339()),
+        "state": "acknowledged",
+        "replayed": replayed,
+    })))
 }
 
 /// `GET /v1/calls/{call_id}` — the inspection: the spec + the responses + the

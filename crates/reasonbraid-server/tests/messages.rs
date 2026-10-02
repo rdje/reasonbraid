@@ -14,7 +14,9 @@ mod pg_cleanup;
 use std::net::SocketAddr;
 use std::sync::{Arc, OnceLock};
 
-use reasonbraid_server::{api_router, ca::ensure_server_ca, node_router, PRINCIPAL_HEADER};
+use reasonbraid_server::{
+    api_router, ca::ensure_server_ca, node_router, CHANNEL_VERSION, PRINCIPAL_HEADER,
+};
 use serde_json::{json, Value};
 use sqlx::PgPool;
 
@@ -702,4 +704,385 @@ async fn a_tenant_whose_boundary_predates_the_action_keeps_enrolling_and_sends_n
         400,
         "an explicit request beyond the boundary is refused"
     );
+}
+
+// ── Reading and acknowledging (`PARTICIPATION.2.3`) ──────────────────────────
+
+async fn read(client: &reqwest::Client, base: &str, reader: &str, path: &str) -> (u16, Value) {
+    let response = client
+        .get(format!("{base}{path}"))
+        .header(PRINCIPAL_HEADER, reader)
+        .send()
+        .await
+        .expect("read request");
+    let status = response.status().as_u16();
+    (status, response.json().await.expect("read json"))
+}
+
+async fn ack(client: &reqwest::Client, base: &str, reader: &str, id: &str) -> (u16, Value) {
+    let response = client
+        .post(format!("{base}/v1/messages/{id}/ack"))
+        .header(PRINCIPAL_HEADER, reader)
+        .send()
+        .await
+        .expect("ack request");
+    let status = response.status().as_u16();
+    (status, response.json().await.expect("ack json"))
+}
+
+fn ids(page: &Value) -> Vec<String> {
+    page["messages"]
+        .as_array()
+        .expect("a page lists messages")
+        .iter()
+        .map(|m| m["message_id"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+/// The recipient reads what waits for it, oldest first, whole, page by page.
+#[tokio::test]
+async fn a_role_reads_its_waiting_messages_oldest_first_page_by_page() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let (_, _, a, b) = tenant_with_two_roles(&client, &server.base(), "read").await;
+    let mut sent = Vec::new();
+    for key in ["k1", "k2", "k3"] {
+        let (status, receipt) = send(&client, &server.base(), &a, question(&b, key)).await;
+        assert_eq!(status, 201, "{receipt}");
+        sent.push(receipt["message_id"].as_str().unwrap().to_owned());
+    }
+
+    let (status, first) = read(&client, &server.base(), &b, "/v1/messages?limit=2").await;
+    assert_eq!(status, 200, "{first}");
+    assert_eq!(ids(&first), sent[..2].to_vec(), "oldest first");
+    assert_eq!(
+        first["next"], sent[1],
+        "a full page names where the next starts"
+    );
+    assert_eq!(first["messages"][0]["body"], "which build broke?");
+    assert_eq!(first["messages"][0]["sender_id"], a);
+    let (status, second) = read(
+        &client,
+        &server.base(),
+        &b,
+        &format!("/v1/messages?limit=2&after={}", sent[1]),
+    )
+    .await;
+    assert_eq!(status, 200, "{second}");
+    assert_eq!(ids(&second), sent[2..].to_vec());
+    assert!(second["next"].is_null(), "a short page is the end");
+
+    for limit in ["0", "201"] {
+        let (status, answer) = read(
+            &client,
+            &server.base(),
+            &b,
+            &format!("/v1/messages?limit={limit}"),
+        )
+        .await;
+        assert_eq!(status, 400, "{limit}: {answer}");
+    }
+}
+
+/// ⛔ The class-1 control for reading: a mailbox is its role's alone. Another
+/// role of the same tenant, a role of another tenant and a person read none
+/// of it; a page may not start after another reader's message, which is
+/// answered as one that does not exist; and nobody acknowledges for another.
+#[tokio::test]
+async fn a_mailbox_is_read_and_acknowledged_by_its_role_alone() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let (tenant, admin, a, b) = tenant_with_two_roles(&client, &server.base(), "own").await;
+    let c = enroll(
+        &client,
+        &server.base(),
+        json!({ "kind": "role", "name": "c-own", "tenant_id": tenant }),
+    )
+    .await;
+    let c = c["principal_id"].as_str().unwrap().to_owned();
+    let (_, _, foreign, _) = tenant_with_two_roles(&client, &server.base(), "own-two").await;
+    let (_, receipt) = send(&client, &server.base(), &a, question(&b, "k1")).await;
+    let id = receipt["message_id"].as_str().unwrap().to_owned();
+
+    for reader in [&c, &foreign] {
+        let (status, page) = read(&client, &server.base(), reader, "/v1/messages").await;
+        assert_eq!(status, 200, "{page}");
+        assert!(
+            ids(&page).is_empty(),
+            "{reader} reads none of another's mailbox"
+        );
+    }
+    let (status, answer) = read(&client, &server.base(), &admin, "/v1/messages").await;
+    assert_eq!(status, 403, "{answer}");
+
+    let (theirs, theirs_answer) = read(
+        &client,
+        &server.base(),
+        &c,
+        &format!("/v1/messages?after={id}"),
+    )
+    .await;
+    let (none, none_answer) =
+        read(&client, &server.base(), &c, "/v1/messages?after=msg_none").await;
+    assert_eq!((theirs, none), (400, 400));
+    assert_eq!(
+        theirs_answer["message"]
+            .as_str()
+            .unwrap()
+            .replace(&id, "ID"),
+        none_answer["message"]
+            .as_str()
+            .unwrap()
+            .replace("msg_none", "ID"),
+    );
+
+    for reader in [&c, &foreign] {
+        let (theirs, theirs_answer) = ack(&client, &server.base(), reader, &id).await;
+        let (none, none_answer) = ack(&client, &server.base(), reader, "msg_none").await;
+        assert_eq!((theirs, none), (404, 404), "{theirs_answer}");
+        assert_eq!(
+            theirs_answer["message"]
+                .as_str()
+                .unwrap()
+                .replace(&id, "ID"),
+            none_answer["message"]
+                .as_str()
+                .unwrap()
+                .replace("msg_none", "ID"),
+        );
+    }
+    let acknowledged: Option<String> =
+        sqlx::query_scalar("SELECT acknowledged_at::TEXT FROM role_messages WHERE message_id = $1")
+            .bind(&id)
+            .fetch_one(&pool)
+            .await
+            .expect("the message");
+    assert!(
+        acknowledged.is_none(),
+        "nobody acknowledged for its recipient"
+    );
+}
+
+/// An acknowledgement takes the message out of the mailbox; the first stands
+/// and a repeat is answered with it; the sender sees it acknowledged.
+#[tokio::test]
+async fn an_acknowledged_message_leaves_the_mailbox_and_its_sender_sees_when() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let (_, _, a, b) = tenant_with_two_roles(&client, &server.base(), "ack").await;
+    let (_, receipt) = send(&client, &server.base(), &a, question(&b, "k1")).await;
+    let id = receipt["message_id"].as_str().unwrap().to_owned();
+
+    let (status, first) = ack(&client, &server.base(), &b, &id).await;
+    assert_eq!(status, 200, "{first}");
+    assert_eq!(first["state"], "acknowledged");
+    assert_eq!(first["replayed"], false);
+    let (status, again) = ack(&client, &server.base(), &b, &id).await;
+    assert_eq!(status, 200, "{again}");
+    assert_eq!(again["replayed"], true);
+    assert_eq!(
+        again["acknowledged_at"], first["acknowledged_at"],
+        "the first stands"
+    );
+
+    let (_, page) = read(&client, &server.base(), &b, "/v1/messages").await;
+    assert!(ids(&page).is_empty(), "{page}");
+    let (status, sent) = read(&client, &server.base(), &a, "/v1/messages/sent").await;
+    assert_eq!(status, 200, "{sent}");
+    assert_eq!(ids(&sent), vec![id.clone()]);
+    assert_eq!(sent["messages"][0]["state"], "acknowledged");
+    assert_eq!(
+        sent["messages"][0]["acknowledged_at"],
+        first["acknowledged_at"]
+    );
+    assert!(sent["messages"][0].get("body").is_none());
+}
+
+/// A message that expires unread leaves the mailbox, reads `expired` to its
+/// sender, and cannot be acknowledged afterwards, so the state its sender may
+/// already have read never changes.
+#[tokio::test]
+async fn a_message_that_expires_unread_stays_expired() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let (_, _, a, b) = tenant_with_two_roles(&client, &server.base(), "expire").await;
+    let (_, old) = send(&client, &server.base(), &a, question(&b, "old")).await;
+    let (_, fresh) = send(&client, &server.base(), &a, question(&b, "fresh")).await;
+    let old = old["message_id"].as_str().unwrap().to_owned();
+    let fresh = fresh["message_id"].as_str().unwrap().to_owned();
+    // The clock runs out for one of them (a real expiry is only time).
+    sqlx::query(
+        "UPDATE role_messages SET created_at = now() - interval '2 days', \
+         expires_at = now() - interval '1 day' WHERE message_id = $1",
+    )
+    .bind(&old)
+    .execute(&pool)
+    .await
+    .expect("backdate one message");
+
+    let (_, page) = read(&client, &server.base(), &b, "/v1/messages").await;
+    assert_eq!(ids(&page), vec![fresh.clone()]);
+    let (status, answer) = ack(&client, &server.base(), &b, &old).await;
+    assert_eq!(status, 409, "{answer}");
+    assert_eq!(answer["code"], "invalid_transition");
+    let (_, sent) = read(&client, &server.base(), &a, "/v1/messages/sent").await;
+    let states: Vec<(&str, &str)> = sent["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| {
+            (
+                m["message_id"].as_str().unwrap(),
+                m["state"].as_str().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        states,
+        vec![(old.as_str(), "expired"), (fresh.as_str(), "queued")]
+    );
+}
+
+// The node helpers, as `node_inbox` builds them: a node seeded under the dev
+// rule that a node's id is the role it serves (`NODE-BINDING-001`), and the
+// authenticated handshake that brings it online.
+const DEV_SECRET: &str = "dev-secret";
+
+fn from_hex(s: &str) -> Result<Vec<u8>, String> {
+    if !s.len().is_multiple_of(2) {
+        return Err("odd-length hex".to_string());
+    }
+    (0..s.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&s[i..i + 2], 16).map_err(|e| e.to_string()))
+        .collect()
+}
+
+async fn seed_node_in(pool: &PgPool, node_id: &str, tenant: &str) -> (String, String) {
+    let host_id = format!("hst_seed_{}", &node_id[4..]);
+    let host_name = format!("seed-{node_id}");
+    sqlx::query("INSERT INTO hosts (host_id, tenant_id, name) VALUES ($1, $2, $3)")
+        .bind(&host_id)
+        .bind(tenant)
+        .bind(&host_name)
+        .execute(pool)
+        .await
+        .expect("seed host");
+    sqlx::query("INSERT INTO nodes (node_id, host_id, tenant_id) VALUES ($1, $2, $3)")
+        .bind(node_id)
+        .bind(&host_id)
+        .bind(tenant)
+        .execute(pool)
+        .await
+        .expect("seed node");
+    sqlx::query("INSERT INTO node_keys (node_id, key_fingerprint, key_secret) VALUES ($1, $2, $3)")
+        .bind(node_id)
+        .bind(format!("seed-fingerprint-{node_id}"))
+        .bind(DEV_SECRET)
+        .execute(pool)
+        .await
+        .expect("seed key");
+    let ca = ensure_server_ca(pool).await.expect("server CA");
+    let leaf = reasonbraid_server::ca::issue_node_leaf(&ca, node_id, &host_name)
+        .expect("the fixture host claim is a valid SAN");
+    let fingerprint = reasonbraid_server::ca::cert_fingerprint(&leaf.cert_der);
+    sqlx::query(
+        "INSERT INTO node_certificates \
+         (cert_fingerprint, node_id, cert_der, key_der, issued_at, expires_at) \
+         VALUES ($1, $2, $3, $4, now(), now() + interval '10 minutes')",
+    )
+    .bind(&fingerprint)
+    .bind(node_id)
+    .bind(&leaf.cert_der)
+    .bind(&leaf.key_der)
+    .execute(pool)
+    .await
+    .expect("seed certificate");
+    (
+        reasonbraid_server::ca::to_hex(&leaf.cert_der),
+        reasonbraid_server::ca::to_hex(&leaf.key_der),
+    )
+}
+
+async fn handshake(client: &reqwest::Client, base: &str, node_id: &str, cert: &str, key: &str) {
+    let key_der = from_hex(key).expect("key hex");
+    let der = rustls_pki_types::PrivateKeyDer::try_from(key_der).expect("key DER");
+    let key = rcgen::KeyPair::from_der_and_sign_algo(&der, &rcgen::PKCS_ECDSA_P256_SHA256)
+        .expect("key parses");
+    let nonce = reasonbraid_node::fresh_proof_nonce();
+    let proof =
+        reasonbraid_node::compute_cert_proof(&key, CHANNEL_VERSION, node_id, 0, &[], &[], &nonce);
+    let response = client
+        .post(format!("{base}/v1/nodes/handshake"))
+        .json(&json!({
+            "channel_version": CHANNEL_VERSION,
+            "node_id": node_id,
+            "last_acked_cursor": 0,
+            "pending_operations": [],
+            "ambiguous_attempts": [],
+            "cert_der": cert,
+            "proof_signature": proof,
+            "nonce": nonce,
+        }))
+        .send()
+        .await
+        .expect("handshake request");
+    assert_eq!(response.status().as_u16(), 200, "handshake succeeds");
+}
+
+async fn lease_live(pool: &PgPool, node_id: &str) -> bool {
+    sqlx::query_scalar("SELECT lease_expires_at > now() FROM node_leases WHERE node_id = $1")
+        .bind(node_id)
+        .fetch_one(pool)
+        .await
+        .expect("the node's lease")
+}
+
+/// DOC-0255's control: a message is written while its recipient's node is
+/// OFFLINE, its lease run out, and the role reads it once the node is back.
+#[tokio::test]
+async fn a_message_sent_while_the_recipients_node_is_offline_is_read_when_it_returns() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let (tenant, _, a, b) = tenant_with_two_roles(&client, &server.base(), "offline").await;
+    let (cert, key) = seed_node_in(&pool, &b, &tenant).await;
+    handshake(&client, &server.base(), &b, &cert, &key).await;
+    assert!(
+        lease_live(&pool, &b).await,
+        "the recipient's node is online"
+    );
+    sqlx::query(
+        "UPDATE node_leases SET lease_expires_at = now() - interval '1 second' WHERE node_id = $1",
+    )
+    .bind(&b)
+    .execute(&pool)
+    .await
+    .expect("the lease runs out");
+    assert!(
+        !lease_live(&pool, &b).await,
+        "the recipient's node is offline"
+    );
+
+    let (status, receipt) = send(&client, &server.base(), &a, question(&b, "while-away")).await;
+    assert_eq!(status, 201, "{receipt}");
+
+    handshake(&client, &server.base(), &b, &cert, &key).await;
+    assert!(lease_live(&pool, &b).await, "the node is back");
+    let (status, page) = read(&client, &server.base(), &b, "/v1/messages").await;
+    assert_eq!(status, 200, "{page}");
+    assert_eq!(
+        ids(&page),
+        vec![receipt["message_id"].as_str().unwrap().to_owned()]
+    );
+    assert_eq!(page["messages"][0]["body"], "which build broke?");
 }

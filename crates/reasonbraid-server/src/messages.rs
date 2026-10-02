@@ -173,6 +173,19 @@ impl Stored {
             && (self.expires_at - self.created_at).num_seconds() == ttl
     }
 
+    /// The recipient's view: the message whole, with who sent it.
+    pub fn delivery(&self) -> serde_json::Value {
+        serde_json::json!({
+            "message_id": self.message_id,
+            "sender_id": self.sender_id,
+            "kind": self.kind,
+            "body": self.body,
+            "reply_to": self.reply_to,
+            "created_at": self.created_at.to_rfc3339(),
+            "expires_at": self.expires_at.to_rfc3339(),
+        })
+    }
+
     /// The sender's view: everything but the body, which it wrote.
     pub fn receipt(&self, now: DateTime<Utc>) -> serde_json::Value {
         serde_json::json!({
@@ -282,6 +295,144 @@ pub async fn insert(
     .await
 }
 
+/// The most messages one read returns, and the default.
+pub const MAX_PAGE: i64 = 200;
+pub const DEFAULT_PAGE: i64 = 50;
+
+/// Which side of a message a reader stands on: the recipient's mailbox lists
+/// what is waiting for it, the sender's view lists what it sent.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Side {
+    Mailbox,
+    Sent,
+}
+
+/// Whether `after` names a message on the reader's side: a page may only
+/// start after one of the reader's own messages. ⛔ Another principal's
+/// message, or another tenant's, is answered as one that does not exist.
+pub async fn on_side(
+    connection: &mut PgConnection,
+    side: Side,
+    tenant_id: &str,
+    reader: &str,
+    message_id: &str,
+) -> Result<bool, sqlx::Error> {
+    let sql = match side {
+        Side::Mailbox => {
+            "SELECT EXISTS (SELECT 1 FROM role_messages \
+             WHERE tenant_id = $1 AND recipient_role = $2 AND message_id = $3)"
+        }
+        Side::Sent => {
+            "SELECT EXISTS (SELECT 1 FROM role_messages \
+             WHERE tenant_id = $1 AND sender_id = $2 AND message_id = $3)"
+        }
+    };
+    sqlx::query_scalar(sql)
+        .bind(tenant_id)
+        .bind(reader)
+        .bind(message_id)
+        .fetch_one(connection)
+        .await
+}
+
+/// One page of the reader's side, oldest first by `(created_at, message_id)`,
+/// starting after `after`. The mailbox holds what is neither acknowledged nor
+/// expired, so a read with no `after` starts at the oldest message still
+/// waiting and nothing waiting is skipped for good; the sent view holds
+/// everything the reader sent, whatever became of it.
+pub async fn page(
+    connection: &mut PgConnection,
+    side: Side,
+    tenant_id: &str,
+    reader: &str,
+    after: Option<&str>,
+    limit: i64,
+) -> Result<Vec<Stored>, sqlx::Error> {
+    let sql = match side {
+        Side::Mailbox => {
+            "SELECT message_id, sender_id, recipient_role, kind, body, reply_to, \
+             created_at, expires_at, acknowledged_at FROM role_messages m \
+             WHERE m.tenant_id = $1 AND m.recipient_role = $2 \
+             AND m.acknowledged_at IS NULL AND m.expires_at > now() \
+             AND ($3::TEXT IS NULL OR (m.created_at, m.message_id) > \
+             (SELECT c.created_at, c.message_id FROM role_messages c \
+              WHERE c.tenant_id = $1 AND c.recipient_role = $2 AND c.message_id = $3)) \
+             ORDER BY m.created_at, m.message_id LIMIT $4"
+        }
+        Side::Sent => {
+            "SELECT message_id, sender_id, recipient_role, kind, body, reply_to, \
+             created_at, expires_at, acknowledged_at FROM role_messages m \
+             WHERE m.tenant_id = $1 AND m.sender_id = $2 \
+             AND ($3::TEXT IS NULL OR (m.created_at, m.message_id) > \
+             (SELECT c.created_at, c.message_id FROM role_messages c \
+              WHERE c.tenant_id = $1 AND c.sender_id = $2 AND c.message_id = $3)) \
+             ORDER BY m.created_at, m.message_id LIMIT $4"
+        }
+    };
+    sqlx::query_as(sql)
+        .bind(tenant_id)
+        .bind(reader)
+        .bind(after)
+        .bind(limit)
+        .fetch_all(connection)
+        .await
+}
+
+/// What an acknowledgement found.
+#[derive(Debug)]
+pub enum Acknowledged {
+    /// This call acknowledged it.
+    Now(Stored),
+    /// It was acknowledged before; the first acknowledgement stands.
+    Already(Stored),
+    /// It expired unread, and stays expired: the sender may already have
+    /// read that state, and an acknowledgement does not rewrite it.
+    Expired(Stored),
+    /// No message of this id is in the caller's mailbox.
+    Missing,
+}
+
+/// Acknowledge `message_id` for its recipient, at the database's clock.
+/// ⛔ Another role's message, or another tenant's, is `Missing`, the answer a
+/// message that does not exist gets.
+pub async fn acknowledge(
+    connection: &mut PgConnection,
+    tenant_id: &str,
+    recipient: &str,
+    message_id: &str,
+) -> Result<Acknowledged, sqlx::Error> {
+    let now: Option<Stored> = sqlx::query_as(
+        "UPDATE role_messages SET acknowledged_at = now() \
+         WHERE tenant_id = $1 AND recipient_role = $2 AND message_id = $3 \
+         AND acknowledged_at IS NULL AND expires_at > now() \
+         RETURNING message_id, sender_id, recipient_role, kind, body, reply_to, \
+         created_at, expires_at, acknowledged_at",
+    )
+    .bind(tenant_id)
+    .bind(recipient)
+    .bind(message_id)
+    .fetch_optional(&mut *connection)
+    .await?;
+    if let Some(stored) = now {
+        return Ok(Acknowledged::Now(stored));
+    }
+    let stored: Option<Stored> = sqlx::query_as(
+        "SELECT message_id, sender_id, recipient_role, kind, body, reply_to, \
+         created_at, expires_at, acknowledged_at FROM role_messages \
+         WHERE tenant_id = $1 AND recipient_role = $2 AND message_id = $3",
+    )
+    .bind(tenant_id)
+    .bind(recipient)
+    .bind(message_id)
+    .fetch_optional(&mut *connection)
+    .await?;
+    Ok(match stored {
+        None => Acknowledged::Missing,
+        Some(stored) if stored.acknowledged_at.is_some() => Acknowledged::Already(stored),
+        Some(stored) => Acknowledged::Expired(stored),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -354,8 +505,15 @@ mod tests {
 
     #[test]
     fn a_key_is_one_to_two_hundred_fifty_five_bytes() {
+        // Both edges: the longest key is accepted, one byte more is not.
+        let full = "k".repeat(MAX_KEY_BYTES);
         let long = "k".repeat(MAX_KEY_BYTES + 1);
-        for (key, ok) in [("", false), ("k", true), (long.as_str(), false)] {
+        for (key, ok) in [
+            ("", false),
+            ("k", true),
+            (full.as_str(), true),
+            (long.as_str(), false),
+        ] {
             let d = Draft {
                 idempotency_key: key,
                 ..draft("question", "q")
@@ -375,6 +533,28 @@ mod tests {
             ..draft("reply", "yes")
         };
         assert!(check(&d).is_ok());
+    }
+
+    #[test]
+    fn the_recipient_reads_the_body_and_the_sender_does_not() {
+        let created = DateTime::parse_from_rfc3339("2026-10-02T00:00:00Z")
+            .unwrap()
+            .with_timezone(&Utc);
+        let stored = Stored {
+            message_id: "msg_1".into(),
+            sender_id: "role_a".into(),
+            recipient_role: "role_b".into(),
+            kind: "question".into(),
+            body: "which build broke?".into(),
+            reply_to: None,
+            created_at: created,
+            expires_at: created + chrono::Duration::seconds(60),
+            acknowledged_at: None,
+        };
+        assert_eq!(stored.delivery()["body"], "which build broke?");
+        assert_eq!(stored.delivery()["sender_id"], "role_a");
+        assert!(stored.receipt(created).get("body").is_none());
+        assert_eq!(stored.receipt(created)["state"], "queued");
     }
 
     #[test]

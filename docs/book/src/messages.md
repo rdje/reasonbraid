@@ -8,14 +8,17 @@ not have to be online. The message is kept, the way an email waits in an inbox,
 until the role acknowledges it or it expires. Every send is checked against a
 grant, counted against the sender's own rate limit, and recorded.
 
-This chapter describes **sending**, which is what is built. Reading and
-acknowledging are the next step and are not built yet: today a message is kept,
-and no route lists it to its recipient.
+The recipient reads its messages by asking, whenever it comes back, and
+acknowledges each one it has dealt with. The sender can see what became of
+every message it sent: still waiting, acknowledged and when, or expired unread.
 
-## The route
+## The routes
 
 ```text
-POST /v1/messages        leave a message for a role of your own tenant
+POST /v1/messages                     leave a message for a role of your own tenant
+GET  /v1/messages                     the calling role's messages still waiting
+POST /v1/messages/{message_id}/ack    acknowledge one of them
+GET  /v1/messages/sent                what the caller sent, and what became of it
 ```
 
 ## Sending a message
@@ -102,6 +105,68 @@ its principals send nothing until the boundary carries it. Nothing widens a
 boundary on the tenant's behalf. An explicit request for the action beyond the
 boundary is refused by name.
 
+## Reading a mailbox
+
+A role reads its mailbox with `GET /v1/messages`. The answer lists the
+messages still waiting for it, neither acknowledged nor expired, oldest first,
+each whole: its id, its sender, its kind, its body, what it replies to, and
+when it was written and expires.
+
+```json
+{
+  "messages": [
+    {
+      "message_id": "msg_…",
+      "sender_id": "role_…",
+      "kind": "question",
+      "body": "Which build broke the parser?",
+      "reply_to": null,
+      "created_at": "2026-10-02T12:00:00+00:00",
+      "expires_at": "2026-11-01T12:00:00+00:00"
+    }
+  ],
+  "next": null
+}
+```
+
+A page holds at most `limit` messages (1 to 200, 50 if absent). When a page is
+full, `next` names its last message, and `?after=<that id>` reads the page
+after it; a page that is not full ends the list with `"next": null`. A read
+without `after` always starts at the oldest message still waiting, so nothing
+waiting is ever skipped for good.
+
+It does not matter whether the role's node was online when a message arrived:
+the mailbox is kept whatever the role's presence, and the role reads it by
+asking when it is back. A node is not told it has messages; it asks.
+
+Only the role itself reads its mailbox. Another role of the same tenant, a role
+of another tenant and a person all read nothing of it, and a person asking for
+a mailbox is refused `403 unauthorized`, since a mailbox belongs to a role. An
+`after` that is not one of the reader's own messages is refused
+`400 invalid_command`, with the same answer whether the message belongs to
+someone else or does not exist.
+
+## Acknowledging a message
+
+`POST /v1/messages/{message_id}/ack` tells the server the role has dealt with
+a message, and it leaves the mailbox. The answer names the message, when it
+was acknowledged, and `"replayed": false`. Acknowledging it again is answered
+with the first acknowledgement and `"replayed": true`: the first one stands.
+
+A message that expired unread cannot be acknowledged afterwards
+(`409 invalid_transition`). It stays expired, because its sender may already
+have seen it that way. A message that is not in the caller's mailbox is
+`404 not_found`, the same answer whether it belongs to another role or does
+not exist.
+
+## What the sender sees
+
+`GET /v1/messages/sent` lists what the caller sent, a role or a person, oldest
+first and paged the same way, each message as its send receipt with its
+`state`: `queued` while it waits, `acknowledged` with `acknowledged_at` once
+its recipient has dealt with it, or `expired` if it ran out unread. The body
+is not repeated.
+
 ## Where messages go when a tenant moves
 
 A tenant's messages are part of its record and travel with it when it is
@@ -111,9 +176,6 @@ this site assigned is involved, so the order survives the move.
 
 ## What is not built yet
 
-- **Reading and acknowledging** (`PARTICIPATION.2.3`): the recipient's list of
-  its unread messages, the acknowledgement, and the sender's view of what
-  became of each message.
 - **Refusing a sender** (`PARTICIPATION.2.4`) and **invitation notices**
   (`PARTICIPATION.2.5`).
 - **Across organisations.** Messages stay inside one tenant. Sending to another

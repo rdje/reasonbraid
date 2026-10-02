@@ -194,16 +194,23 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
       - [x] **MUTANTS (core)** — `cargo mutants -p reasonbraid-core --in-place
         --in-diff` over this diff, in `target/mutants-wt` → *"5 mutants tested
         in 40s: 4 caught, 1 unviable"* (`mutants_core.log`).
-      - ⏳ **MUTANTS (server)** — 65 mutants over the diff against the
-        `messages` suite, about two to three hours on this machine, so they
-        run against this commit; the result is recorded here by the next one.
-        By hand, three were likely to survive the first controls and each
-        control was sharpened before the run: the recipient check stubbed true
-        (the table's key refused the row in other words, so the control now
-        holds the route's own sentence), the enrolment filter's kind test
-        inverted (an explicit `["message_send"]` request now carries a second
-        action), and `Refusal`'s text emptied (two refusals' sentences are now
-        held whole).
+      - [x] **MUTANTS (server)** — run against `e45fb17e` and recorded by the
+        next commit (`REPAIR-0670`): `python3 -B scripts/run_mutants_live.py
+        target/p2_2/mutants target/p2_2/diff.patch --cargo-arg=--lib
+        --cargo-arg=--test=messages` in `target/mutants-wt` → *"65 mutants
+        tested in 50m: 1 missed, 54 caught, 10 unviable"*
+        (`target/mutants-wt/target/p2_2/mutants_server.log`). The miss,
+        `crates/reasonbraid-server/src/messages.rs:117:72: replace > with >= in check`, refused a key of
+        exactly 255 bytes and no control tried one; the unit test now holds
+        both edges, and the same mutant re-run against it is caught
+        (`target/p2_2/recheck`: *"2 mutants tested in 62s: 2 caught"*). By
+        hand, three were likely to survive the first controls and each was
+        sharpened before the run: the recipient check stubbed true (the
+        table's key refused the row in other words, so the control holds the
+        route's own sentence), the enrolment filter's kind test inverted (an
+        explicit `["message_send"]` request carries a second action), and
+        `Refusal`'s text emptied (two refusals' sentences are held whole);
+        all three were caught.
       - [x] **LOCKSTEP** — the book: `messages.md` (new), `authority.md`,
         `annex-authority.md`, `cli.md`, `site-authority.md` (the operator's
         export and import grants), `SUMMARY.md`, `contents.md`,
@@ -276,12 +283,70 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
           `format!`-built write it cannot read rather than skip it.
 
     - ID: `PARTICIPATION.2.3`
-      Status: `pending`
+      Status: `done` — `REASONBRAID-REPAIR-0670`; taken and closed 2026-10-02. Security class **1**.
       Goal: reading and acknowledging: `GET /v1/messages` after a cursor,
         `POST /v1/messages/{id}/ack`, dedup by the sender's idempotency key,
         expiry derived on read, `GET /v1/messages/sent` with each message's
         state; a control writes a message while the recipient's node is offline
         and reads it after the node returns.
+      - [x] **BUILT** — `crates/reasonbraid-server/src/messages.rs`: `on_side`,
+        `page` (a reader's side, `Mailbox` or `Sent`, oldest first by
+        `(created_at, message_id)` after an `after` cursor), `acknowledge` (one
+        `UPDATE` at the database's clock, then one read that tells `Already`,
+        `Expired` and `Missing` apart) and `Stored::delivery`, the recipient's
+        whole view. `crates/reasonbraid-server/src/api.rs`: `GET /v1/messages`
+        (the calling role only), `POST /v1/messages/{message_id}/ack` (the
+        recipient only), `GET /v1/messages/sent` (a role or a person). The
+        sender's key deduplicates since `.2.2`, and every state is derived when
+        read.
+      - [x] **DECIDED** — (1) the cursor is a message id the reader is shown to
+        own before the page is read, so a page cannot start inside another's
+        mailbox, and a cursor that is not the reader's is answered as a missing
+        one. (2) A read with no cursor starts at the oldest waiting message:
+        a cursor only pages, so a send that commits behind a reader's cursor is
+        never lost, only found by the next read from the start. (3) The first
+        acknowledgement stands and a repeat is answered with it. (4) An expired
+        message cannot be acknowledged (`409`), so the sender's view never
+        turns `expired` into `acknowledged`. (5) Reading is the calling role's
+        own act, admitted by identity alone, as `GET /v1/calls/offered` is.
+      - [x] **ROOT CAUSE** — after `.2.2` a message was kept and nothing
+        listed it: `git grep -n '"/v1/messages' crates/reasonbraid-server/src/api.rs`
+        at `e45fb17e` → one route, `POST /v1/messages`; no reader, no
+        acknowledgement, no sender's view.
+      - [x] **FIX** — as BUILT above; the book's chapter gained reading,
+        acknowledging and the sender's view, and its *not built* list lost them.
+      - [x] **ADDRESSED** — `RB_DEMO=0 bash scripts/run_pg_tests.sh messages` →
+        *"test result: ok. 15 passed; 0 failed"*
+        (`target/participation_2_2/live_messages_23.log`), the five new
+        controls: three messages read oldest first two by two, the second page
+        ending with `"next": null`, a limit of 0 or 201 refused; another role,
+        another tenant's role and a person read nothing of a mailbox (the
+        person 403), a cursor of another's message refused as a missing one,
+        and neither of the two others acknowledges it, the row's
+        `acknowledged_at` still null; an acknowledgement leaves the mailbox,
+        its repeat answers with the first, the sender reads `acknowledged` at
+        that instant; a message backdated past its expiry leaves the mailbox,
+        reads `expired` to its sender beside a `queued` one, and its
+        acknowledgement is `409 invalid_transition`; and DOC-0255's control —
+        the recipient's node online by handshake, its lease run out, the
+        message sent while it is offline, the node back by a second handshake,
+        and the role reading the message whole. The suite ran before two edits
+        that change no product behaviour: formatting, and a unit test's
+        255-byte key (`.2.2`'s mutation finding).
+      - [x] **STRICT LINT** — `cargo clippy -p reasonbraid-server --all-targets
+        --all-features --locked -- -D warnings` on the final tree → *"Finished
+        `dev` profile … in 11m 12s"*, rc=0 (`clippy_23.log`); `cargo fmt --all
+        -- --check` clean.
+      - [x] **NO REGRESSION** — `cargo test -p reasonbraid-server --lib
+        --locked` → *"ok. 290 passed; 0 failed; 4 ignored"* (`libtests_23.log`),
+        `.2.2`'s 289 and the new one on the two views. The change adds three
+        routes and leaves the send, the schema and every other route as they
+        were, so the 52-suite run of `.2.2` stands; the full run comes back at
+        the next milestone, as the CI policy asks.
+      - [x] **LOCKSTEP** — `docs/book/src/messages.md` (three sections, the
+        routes, the *not built* list), `contents.md`, `book-index.md`;
+        `.doctrine/book_surface_verdicts.tsv` re-judged at `3:-`; this tree,
+        `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PARTICIPATION.2.4`
       Status: `pending`
@@ -370,7 +435,8 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PARTICIPATION.2.3` | `pending` | ⭐ NEXT (engine work, security class 1): reading and acknowledging — `GET /v1/messages`, the ack, `GET /v1/messages/sent` (DOC-0255). Then `.2.4` refusal, `.2.5` invitations announced, `.2.6` the book. |
+| 1 | `PARTICIPATION.2.4` | `pending` | ⭐ NEXT (engine work, security class 1): refusal by the recipient — a refusal list the recipient sets and clears, a refused send `403 recipient_refuses` (DOC-0255 §6). Then `.2.5` invitations announced, `.2.6` the book. |
+| 1a | `PARTICIPATION.2.3` | `done` | ✅ REPAIR-0670 — reading and acknowledging: `GET /v1/messages`, `POST /v1/messages/{message_id}/ack`, `GET /v1/messages/sent`; read after the recipient's node returns. |
 | 1a | `PARTICIPATION.2.2` | `done` | ✅ REPAIR-0669 — sending: `POST /v1/messages`, `message_send`, the `sender` quota, one tenant held by the route and the table's key; `.2.2.1` fixed `MIGRATION-EXPAND`. |
 | 1a | `PARTICIPATION.2.1` | `done` | ✅ DOC-0255 — addressed delivery is a role's mailbox, read like offered calls, one tenant first. |
 | 1a | `PARTICIPATION.1` | `done` | ✅ DOC-0254 — the census of the two engine-side requirements: requirement 1 mostly absent, requirement 2's *gone* absent; order `.2` then `.3`. |

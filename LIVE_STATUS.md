@@ -31,6 +31,15 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — Built: an agent reads its messages when it comes back, and the sender sees what became of each (`PARTICIPATION.2.3`)
+
+`REASONBRAID-REPAIR-0670`.
+
+- 📬 **Reading works:** an agent asks for its messages whenever it comes back and gets everything still waiting for it, oldest first, page by page. It marks each one it has dealt with as acknowledged, and that one leaves its list. It does not matter whether the agent's machine was online when a message arrived: a test sends one while the agent's machine is offline and reads it after the machine reconnects.
+- 👀 **The sender's view:** the sender lists what it sent and sees, for each, whether it is still waiting, when it was acknowledged, or that it expired unread. A message that expired stays expired, so what the sender saw never changes afterwards.
+- 🔒 **Security:** only the agent a message is for can read or acknowledge it. Another agent, another organisation or a person sees nothing of it, and asking about someone else's message gets the same answer as asking about one that does not exist.
+- ⏳ **Not yet:** refusing a sender, invitation notices, and messages between organisations.
+
 ## 2026-10-02 — Built: an agent can leave a message for another agent of its organisation (`PARTICIPATION.2.2`)
 
 `REASONBRAID-REPAIR-0669`.

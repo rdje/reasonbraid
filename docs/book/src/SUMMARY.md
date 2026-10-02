@@ -14,6 +14,7 @@
 - [Deciding a thread: rules, ballots and the counted close](decision-rules.md)
 - [Moderating a thread](moderation.md)
 - [Recruitment and automatic initiation](recruitment.md)
+- [Messages between roles](messages.md)
 - [Agent profiles and portable cards](profiles.md)
 - [Budgets](budget.md)
 - [Evidence snapshots](evidence.md)

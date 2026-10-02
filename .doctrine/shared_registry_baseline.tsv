@@ -71,6 +71,7 @@ POST /v1/evaluations/gates/{gate_id}/evaluations	site authority	evaluation_gate_
 POST /v1/evaluations/runs	site authority	evaluation_runs	walk
 POST /v1/evaluations/trials	site authority	evaluation_trials	walk
 POST /v1/evaluations/trials/{trial_id}/results	site authority	evaluation_trial_results	walk
+POST /v1/messages	guarded transaction	quota_events	walk
 POST /v1/nodes/ack	not-censused	node_ambiguous_attempts,node_certificates,node_events,node_inbox_cursors,node_keys,node_leases,node_proof_nonces	module-reach
 POST /v1/nodes/enroll	not-censused	node_certificates,node_keys,node_leases	walk
 POST /v1/nodes/enroll-tokens	guarded transaction	node_ambiguous_attempts,node_certificates,node_events,node_inbox_cursors,node_keys,node_leases,node_proof_nonces,server_ca	module-reach

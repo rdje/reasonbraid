@@ -1,0 +1,407 @@
+//! The per-ROLE mailbox (`PARTICIPATION.2.2`, REASONBRAID-DOC-0255,
+//! `docs/decisions/2026-10-02_addressed-delivery-is-a-role-mailbox.md`): a
+//! principal leaves a question, a bug report or any demand for a named role of
+//! its own tenant, written whether or not that role is online, kept until the
+//! role acknowledges it or it expires.
+//!
+//! This module holds the rules a message is checked against and the store's
+//! reads and writes; `POST /v1/messages` (`api.rs`) admits the send — the
+//! tenant guard, the `message_send` authorization, the per-sender quota — and
+//! calls them on its one transaction.
+//!
+//! ⛔ Security class 1 (REASONBRAID-DOC-0162): a send writes into another
+//! principal's pending items. A recipient is a role of the SENDER's tenant,
+//! checked here and held by the table's key into `agent_roles (role_id,
+//! tenant_id)`; a role of another tenant is refused with the answer a role that
+//! does not exist gets, so a refusal reveals no other tenant's roles.
+
+use chrono::{DateTime, Utc};
+use serde::Serialize;
+use sqlx::PgConnection;
+
+/// Every kind a message can carry (`migrations/0122`'s CHECK).
+pub const KINDS: [&str; 6] = [
+    "question",
+    "bug_report",
+    "feature_request",
+    "reply",
+    "invitation",
+    "other",
+];
+
+/// The kind the SERVER writes when a role is invited (`PARTICIPATION.2.5`); a
+/// principal may not send one, so an invitation notice is always a real one.
+pub const SERVER_KIND: &str = "invitation";
+
+/// The largest body, in bytes: 64 KiB (the design's bound, and the table's).
+pub const MAX_BODY_BYTES: usize = 64 * 1024;
+
+/// The expiry a send that names none gets: 30 days.
+pub const DEFAULT_TTL_SECONDS: i64 = 30 * 24 * 60 * 60;
+
+/// The longest expiry: the invitation's bound, a year.
+pub const MAX_TTL_SECONDS: i64 = crate::threads::INVITATION_TTL_MAX_SECONDS;
+
+/// The longest idempotency key, in bytes. The key is part of a unique index,
+/// whose entries PostgreSQL bounds near 2.7 KB, so an unbounded key would be a
+/// storage failure instead of the caller's refusal.
+pub const MAX_KEY_BYTES: usize = 255;
+
+/// What a sender asks for, before anything is stored.
+#[derive(Debug, Clone, Copy)]
+pub struct Draft<'a> {
+    pub recipient_role: &'a str,
+    pub kind: &'a str,
+    pub body: &'a str,
+    pub reply_to: Option<&'a str>,
+    pub idempotency_key: &'a str,
+    pub expires_in_seconds: Option<i64>,
+}
+
+/// Why a draft is refused before any row is read. Each is the caller's input.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Refusal {
+    UnknownKind(String),
+    ServerKind,
+    EmptyBody,
+    BodyTooLarge(usize),
+    Key,
+    Ttl(i64),
+    ReplyWithoutTarget,
+}
+
+impl std::fmt::Display for Refusal {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Refusal::UnknownKind(kind) => write!(
+                f,
+                "kind `{kind}` is not one of question, bug_report, feature_request, reply, other"
+            ),
+            Refusal::ServerKind => write!(
+                f,
+                "kind `invitation` is written by the server when a role is invited, never sent"
+            ),
+            Refusal::EmptyBody => write!(f, "body must not be empty"),
+            Refusal::BodyTooLarge(bytes) => write!(
+                f,
+                "body is {bytes} bytes; a message holds at most {MAX_BODY_BYTES}"
+            ),
+            Refusal::Key => write!(
+                f,
+                "idempotency_key must name this send, in 1 to {MAX_KEY_BYTES} bytes"
+            ),
+            Refusal::Ttl(secs) => write!(
+                f,
+                "expires_in_seconds must be between 1 and {MAX_TTL_SECONDS} (365 days); got {secs}"
+            ),
+            Refusal::ReplyWithoutTarget => write!(f, "a message of kind `reply` names reply_to"),
+        }
+    }
+}
+
+/// The checks that need no row: the kind, the body's size, the key, the expiry.
+/// Returns the expiry in seconds the message will carry.
+pub fn check(draft: &Draft<'_>) -> Result<i64, Refusal> {
+    if draft.kind == SERVER_KIND {
+        return Err(Refusal::ServerKind);
+    }
+    if !KINDS.contains(&draft.kind) {
+        return Err(Refusal::UnknownKind(draft.kind.to_owned()));
+    }
+    if draft.body.is_empty() {
+        return Err(Refusal::EmptyBody);
+    }
+    if draft.body.len() > MAX_BODY_BYTES {
+        return Err(Refusal::BodyTooLarge(draft.body.len()));
+    }
+    if draft.idempotency_key.is_empty() || draft.idempotency_key.len() > MAX_KEY_BYTES {
+        return Err(Refusal::Key);
+    }
+    if draft.kind == "reply" && draft.reply_to.is_none() {
+        return Err(Refusal::ReplyWithoutTarget);
+    }
+    let ttl = draft.expires_in_seconds.unwrap_or(DEFAULT_TTL_SECONDS);
+    if !(1..=MAX_TTL_SECONDS).contains(&ttl) {
+        return Err(Refusal::Ttl(ttl));
+    }
+    Ok(ttl)
+}
+
+/// A stored message.
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct Stored {
+    pub message_id: String,
+    pub sender_id: String,
+    pub recipient_role: String,
+    pub kind: String,
+    pub body: String,
+    pub reply_to: Option<String>,
+    pub created_at: DateTime<Utc>,
+    pub expires_at: DateTime<Utc>,
+    pub acknowledged_at: Option<DateTime<Utc>>,
+}
+
+/// What became of a message, derived when read (nothing sweeps): the design's
+/// `queued`, `acknowledged` and `expired`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum State {
+    Queued,
+    Acknowledged,
+    Expired,
+}
+
+impl Stored {
+    /// Its state at `now`. An acknowledgement made before expiry stands.
+    pub fn state(&self, now: DateTime<Utc>) -> State {
+        if self.acknowledged_at.is_some() {
+            State::Acknowledged
+        } else if self.expires_at <= now {
+            State::Expired
+        } else {
+            State::Queued
+        }
+    }
+
+    /// Whether `draft`, sent with the same key, asks for this message again: a
+    /// redelivery is answered with it, anything else is a key reused.
+    pub fn answers(&self, draft: &Draft<'_>, ttl: i64) -> bool {
+        self.recipient_role == draft.recipient_role
+            && self.kind == draft.kind
+            && self.body == draft.body
+            && self.reply_to.as_deref() == draft.reply_to
+            && (self.expires_at - self.created_at).num_seconds() == ttl
+    }
+
+    /// The sender's view: everything but the body, which it wrote.
+    pub fn receipt(&self, now: DateTime<Utc>) -> serde_json::Value {
+        serde_json::json!({
+            "message_id": self.message_id,
+            "sender_id": self.sender_id,
+            "recipient_role": self.recipient_role,
+            "kind": self.kind,
+            "reply_to": self.reply_to,
+            "created_at": self.created_at.to_rfc3339(),
+            "expires_at": self.expires_at.to_rfc3339(),
+            "acknowledged_at": self.acknowledged_at.map(|at| at.to_rfc3339()),
+            "state": self.state(now),
+        })
+    }
+}
+
+const COLUMNS: &str = "message_id, sender_id, recipient_role, kind, body, reply_to, \
+     created_at, expires_at, acknowledged_at";
+
+/// The message a sender already sent under `key`, if any.
+pub async fn by_key(
+    connection: &mut PgConnection,
+    tenant_id: &str,
+    sender_id: &str,
+    key: &str,
+) -> Result<Option<Stored>, sqlx::Error> {
+    sqlx::query_as(&format!(
+        "SELECT {COLUMNS} FROM role_messages \
+         WHERE tenant_id = $1 AND sender_id = $2 AND idempotency_key = $3"
+    ))
+    .bind(tenant_id)
+    .bind(sender_id)
+    .bind(key)
+    .fetch_optional(connection)
+    .await
+}
+
+/// Whether `role_id` is a role of `tenant_id`. ⛔ One question for a role that
+/// does not exist and a role of another tenant, so the answer cannot tell them
+/// apart.
+pub async fn recipient_in_tenant(
+    connection: &mut PgConnection,
+    tenant_id: &str,
+    role_id: &str,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM agent_roles WHERE role_id = $1 AND tenant_id = $2)",
+    )
+    .bind(role_id)
+    .bind(tenant_id)
+    .fetch_one(connection)
+    .await
+}
+
+/// Whether `message_id` is a message of `tenant_id` that `principal_id` sent or
+/// received: the only messages it may reply to. ⛔ Asked within the tenant, so
+/// another tenant's message id is answered as one that does not exist.
+pub async fn visible_to(
+    connection: &mut PgConnection,
+    tenant_id: &str,
+    principal_id: &str,
+    message_id: &str,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM role_messages WHERE tenant_id = $1 AND message_id = $2 \
+         AND (sender_id = $3 OR recipient_role = $3))",
+    )
+    .bind(tenant_id)
+    .bind(message_id)
+    .bind(principal_id)
+    .fetch_one(connection)
+    .await
+}
+
+/// Write the message, created at `now` and expiring `ttl` seconds later.
+/// `None` when a concurrent send with the same key committed first: the caller
+/// rolls back and answers with that one.
+pub async fn insert(
+    connection: &mut PgConnection,
+    tenant_id: &str,
+    sender_id: &str,
+    draft: &Draft<'_>,
+    ttl: i64,
+    now: DateTime<Utc>,
+) -> Result<Option<Stored>, sqlx::Error> {
+    // A literal, not `format!`: the bound-instant census reads only literal SQL
+    // (`scripts/census_bound_instants.py`), and `created_at` is bound from Rust.
+    sqlx::query_as(
+        "INSERT INTO role_messages (message_id, tenant_id, sender_id, recipient_role, kind, \
+         body, reply_to, idempotency_key, created_at, expires_at) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9 + make_interval(secs => $10)) \
+         ON CONFLICT (tenant_id, sender_id, idempotency_key) DO NOTHING \
+         RETURNING message_id, sender_id, recipient_role, kind, body, reply_to, \
+         created_at, expires_at, acknowledged_at",
+    )
+    .bind(format!("msg_{}", uuid::Uuid::now_v7().simple()))
+    .bind(tenant_id)
+    .bind(sender_id)
+    .bind(draft.recipient_role)
+    .bind(draft.kind)
+    .bind(draft.body)
+    .bind(draft.reply_to)
+    .bind(draft.idempotency_key)
+    .bind(now)
+    .bind(ttl as f64)
+    .fetch_optional(connection)
+    .await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn draft<'a>(kind: &'a str, body: &'a str) -> Draft<'a> {
+        Draft {
+            recipient_role: "role_b",
+            kind,
+            body,
+            reply_to: None,
+            idempotency_key: "k1",
+            expires_in_seconds: None,
+        }
+    }
+
+    #[test]
+    fn a_draft_gets_the_default_expiry() {
+        assert_eq!(check(&draft("question", "why?")), Ok(DEFAULT_TTL_SECONDS));
+    }
+
+    #[test]
+    fn a_principal_never_sends_an_invitation() {
+        assert_eq!(
+            check(&draft("invitation", "join us")),
+            Err(Refusal::ServerKind)
+        );
+        assert_eq!(
+            check(&draft("memo", "x")),
+            Err(Refusal::UnknownKind("memo".into()))
+        );
+    }
+
+    #[test]
+    fn the_body_is_one_byte_to_sixty_four_kibibytes() {
+        let full = "a".repeat(MAX_BODY_BYTES);
+        assert!(check(&draft("other", &full)).is_ok());
+        let over = "a".repeat(MAX_BODY_BYTES + 1);
+        assert_eq!(
+            check(&draft("other", &over)),
+            Err(Refusal::BodyTooLarge(MAX_BODY_BYTES + 1))
+        );
+        assert_eq!(check(&draft("other", "")), Err(Refusal::EmptyBody));
+        // Bytes, not characters: 16,384 four-byte characters fill it exactly.
+        let wide = "😀".repeat(MAX_BODY_BYTES / 4);
+        assert!(check(&draft("other", &wide)).is_ok());
+        let wider = format!("{wide}a");
+        assert_eq!(
+            check(&draft("other", &wider)),
+            Err(Refusal::BodyTooLarge(MAX_BODY_BYTES + 1))
+        );
+    }
+
+    #[test]
+    fn the_expiry_is_one_second_to_a_year() {
+        for (asked, ok) in [
+            (Some(1), true),
+            (Some(MAX_TTL_SECONDS), true),
+            (Some(0), false),
+            (Some(-5), false),
+            (Some(MAX_TTL_SECONDS + 1), false),
+            (Some(i64::MAX), false),
+        ] {
+            let d = Draft {
+                expires_in_seconds: asked,
+                ..draft("question", "q")
+            };
+            assert_eq!(check(&d).is_ok(), ok, "{asked:?}");
+        }
+    }
+
+    #[test]
+    fn a_key_is_one_to_two_hundred_fifty_five_bytes() {
+        let long = "k".repeat(MAX_KEY_BYTES + 1);
+        for (key, ok) in [("", false), ("k", true), (long.as_str(), false)] {
+            let d = Draft {
+                idempotency_key: key,
+                ..draft("question", "q")
+            };
+            assert_eq!(check(&d).is_ok(), ok, "{} bytes", key.len());
+        }
+    }
+
+    #[test]
+    fn a_reply_names_what_it_answers() {
+        assert_eq!(
+            check(&draft("reply", "yes")),
+            Err(Refusal::ReplyWithoutTarget)
+        );
+        let d = Draft {
+            reply_to: Some("msg_1"),
+            ..draft("reply", "yes")
+        };
+        assert!(check(&d).is_ok());
+    }
+
+    #[test]
+    fn the_state_is_derived_when_read() {
+        let created = DateTime::parse_from_rfc3339("2026-10-02T00:00:00Z")
+            .unwrap()
+            .with_timezone(&Utc);
+        let mut stored = Stored {
+            message_id: "msg_1".into(),
+            sender_id: "role_a".into(),
+            recipient_role: "role_b".into(),
+            kind: "question".into(),
+            body: "q".into(),
+            reply_to: None,
+            created_at: created,
+            expires_at: created + chrono::Duration::seconds(60),
+            acknowledged_at: None,
+        };
+        assert_eq!(stored.state(created), State::Queued);
+        assert_eq!(
+            stored.state(created + chrono::Duration::seconds(60)),
+            State::Expired
+        );
+        stored.acknowledged_at = Some(created + chrono::Duration::seconds(30));
+        assert_eq!(
+            stored.state(created + chrono::Duration::seconds(90)),
+            State::Acknowledged
+        );
+    }
+}

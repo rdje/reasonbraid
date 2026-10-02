@@ -71,7 +71,7 @@ authority at 12:00:00. An active status alone cannot extend that window.
 
 | Action | Supported target | Required selector coverage |
 | --- | --- | --- |
-| `thread_create`, `thread_create_auto`, `tenant_admin` | Tenant | `tenant_wide` |
+| `thread_create`, `thread_create_auto`, `tenant_admin`, `message_send` | Tenant | `tenant_wide` |
 | `policy_version_register`, `policy_proposal_approve`, `policy_publication_write`, `policy_correction_record`, `deployment_target_register` | Tenant | `tenant_wide` |
 | `thread_inspect` for listing all tenant threads | Tenant | `tenant_wide` |
 | `thread_inspect` for one thread | Thread | `tenant_wide` or a set containing that thread |

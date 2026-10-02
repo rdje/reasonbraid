@@ -57,9 +57,70 @@ RULES = [
 ]
 
 
+DOLLAR = re.compile(r"\$([A-Za-z_][A-Za-z0-9_]*)?\$")
+
+
+def lex(sql: str) -> list[tuple[str, str]]:
+    """Each statement as (its code, its comments), split at the semicolons
+    that end a statement (`PARTICIPATION.2.2.1`). A `;` inside a comment, a
+    string, a quoted name or a dollar-quoted body ends nothing. In the code a
+    comment becomes a space, so a rule never reads prose as SQL, and the
+    comments are kept apart, `--` and all, for the `-- expand-safe:` reason.
+
+    ⛔ A literal and a dollar-quoted body stay in the code, keyword and all: a
+    `DO` block runs at migration time and `EXECUTE` runs a string, so a
+    contraction written inside one is still refused. A keyword that is only
+    text there is a refusal a reason waives, which is the safe direction."""
+    out, code, notes, i, n = [], [], [], 0, len(sql)
+    while i < n:
+        c = sql[i]
+        if sql.startswith("--", i):
+            end = sql.find("\n", i)
+            end = n if end < 0 else end
+            notes.append(sql[i:end] + "\n")
+            code.append(" ")
+            i = end
+        elif sql.startswith("/*", i):
+            depth, j = 1, i + 2
+            while j < n and depth:
+                if sql.startswith("/*", j):
+                    depth, j = depth + 1, j + 2
+                elif sql.startswith("*/", j):
+                    depth, j = depth - 1, j + 2
+                else:
+                    j += 1
+            notes.append(sql[i:j] + "\n")
+            code.append(" ")
+            i = j
+        elif c in "'\"":
+            j = i + 1
+            while j < n:
+                if sql[j] == c and sql[j + 1:j + 2] == c:
+                    j += 2
+                elif sql[j] == c:
+                    break
+                else:
+                    j += 1
+            code.append(sql[i:j + 1])
+            i = j + 1
+        elif c == "$" and (m := DOLLAR.match(sql, i)):
+            end = sql.find(m.group(0), m.end())
+            end = n if end < 0 else end + len(m.group(0))
+            code.append(sql[i:end])
+            i = end
+        elif c == ";":
+            out.append(("".join(code), "".join(notes)))
+            code, notes = [], []
+            i += 1
+        else:
+            code.append(c)
+            i += 1
+    out.append(("".join(code), "".join(notes)))
+    return out
+
+
 def strip_comments(sql: str) -> str:
-    sql = re.sub(r"/\*.*?\*/", " ", sql, flags=re.S)
-    return re.sub(r"--[^\n]*", " ", sql)
+    return ";".join(code for code, _ in lex(sql))
 
 
 WAIVER = re.compile(r"--\s*expand-safe:\s*(\S[^\n]*)")
@@ -69,10 +130,10 @@ def statements(sql: str) -> list[tuple[str, str | None]]:
     """Each statement with its comments removed, and the reason its
     `-- expand-safe:` comment gives, if it has one with a reason."""
     out = []
-    for raw in sql.split(";"):
-        text = strip_comments(raw).strip()
+    for code, notes in lex(sql):
+        text = code.strip()
         if text:
-            waiver = WAIVER.search(raw)
+            waiver = WAIVER.search(notes)
             out.append((text, waiver.group(1).strip() if waiver else None))
     return out
 
@@ -143,6 +204,28 @@ def self_test() -> int:
          "drops a column"),
         ("an exception without a reason is none", "0122_x.sql",
          "ALTER TABLE outbox ADD CONSTRAINT c CHECK (a > 0); -- expand-safe:", "adds a constraint to `outbox`"),
+        # `PARTICIPATION.2.2.1`: a semicolon in a comment or a literal is not the
+        # end of a statement. Split on every `;`, the statement after a comment
+        # holding one began with the comment's tail, the anchored match missed
+        # it, and the unique index below passed unseen.
+        ("a semicolon in a comment hides nothing", "0122_x.sql",
+         "-- one; two\nCREATE UNIQUE INDEX t_a ON threads (a);", "adds a unique index to `threads`"),
+        ("a semicolon in a comment inside a statement hides nothing", "0122_x.sql",
+         "ALTER TABLE outbox ADD COLUMN a TEXT NULL,\n  -- a note; more\n  ADD CONSTRAINT c CHECK (a > 0);",
+         "adds a constraint to `outbox`"),
+        ("a reason holding a semicolon covers its whole statement", "0122_x.sql",
+         "ALTER TABLE outbox ADD COLUMN a TEXT NULL,\n  -- expand-safe: only the new column; nothing older writes it\n"
+         "  ADD CONSTRAINT c CHECK (a IS NULL OR a <> '');", None),
+        ("a semicolon in a literal ends nothing", "0122_x.sql",
+         "ALTER TABLE threads ADD COLUMN a TEXT DEFAULT 'x;y',\n  ADD CONSTRAINT c CHECK (a <> '');",
+         "adds a constraint to `threads`"),
+        ("a contraction a DO block executes is refused", "0122_x.sql",
+         "DO $$ BEGIN EXECUTE 'ALTER TABLE threads DROP COLUMN note'; END $$;", "drops a column"),
+        ("a semicolon in a dollar-quoted body ends nothing", "0122_x.sql",
+         "CREATE FUNCTION f() RETURNS int AS $body$ SELECT 1; $body$ LANGUAGE sql;\n"
+         "CREATE UNIQUE INDEX t_a ON threads (a);", "adds a unique index to `threads`"),
+        ("a block comment holding a semicolon hides nothing", "0122_x.sql",
+         "/* a; b */ ALTER TABLE threads DROP COLUMN note;", "drops a column"),
     ]
     failed = 0
     for label, name, sql, expected in cases:

@@ -186,8 +186,9 @@ fn assert_one_bootstrap(before: &Snapshot, after: &Snapshot) {
             (*table, after - before.as_array().unwrap().len())
         })
         .collect();
-    // ⛔ The `usage_quotas` entry is FOUR and it is derived below rather than
-    // written here (`SIGNOFF-REPAIR.11.28`). It was 2 until
+    // ⛔ The `usage_quotas` entry is FIVE and it is derived below rather than
+    // written here (`SIGNOFF-REPAIR.11.28`); `PARTICIPATION.2.2` added the
+    // principal's send bound. It was 2 until
     // `SIGNOFF-REPAIR.11.14.3.14` gave every tenant two acquisition defaults,
     // and this array said 2 for three days because a growth COUNT has no
     // producer — nothing in it names which rows it expects. Each count is now
@@ -201,17 +202,17 @@ fn assert_one_bootstrap(before: &Snapshot, after: &Snapshot) {
             ("human_principals", 1),
             ("card_imports", 0),
             ("agent_roles", 0),
-            ("usage_quotas", 4),
+            ("usage_quotas", 5),
             ("enrollments", 1),
             ("tenant_authority_guards", 1),
             ("tenant_bootstrap_requests", 1),
         ]),
         "no losing provisional row or guard may survive"
     );
-    // The four quota rows a bootstrap creates, NAMED: the tenant's invite
-    // ceiling, the two acquisition defaults, and the principal's write
-    // ceiling. A fifth row, or the wrong four, fails here rather than passing
-    // an arithmetic that happens to total four.
+    // The five quota rows a bootstrap creates, NAMED: the tenant's invite
+    // ceiling, the two acquisition defaults, the principal's write ceiling and
+    // its send bound. A sixth row, or the wrong five, fails here rather than
+    // passing an arithmetic that happens to total five.
     let quota_scopes = |snapshot: &Value| -> Vec<String> {
         let mut kinds: Vec<String> = snapshot
             .as_array()
@@ -230,9 +231,9 @@ fn assert_one_bootstrap(before: &Snapshot, after: &Snapshot) {
     }
     assert_eq!(
         added,
-        vec!["destination", "principal", "resolver", "tenant"],
-        "the bootstrap's quota rows are one tenant ceiling, two acquisition defaults \
-         and one principal ceiling"
+        vec!["destination", "principal", "resolver", "sender", "tenant"],
+        "the bootstrap's quota rows are one tenant ceiling, two acquisition defaults, \
+         one principal ceiling and one send bound"
     );
 }
 

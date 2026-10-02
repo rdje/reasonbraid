@@ -898,8 +898,14 @@ def self_test() -> int:
     # only`, so the second number does not move. `resolver_capabilities` is
     # still site-global and is meant to be: a resolver describes what this
     # SERVER can acquire through.
-    arms.append(("the published 24/9 are derived from the rows, not stored",
-                 len(precise) == 24
+    # ⛔ 24/9 → 25/9 at `PARTICIPATION.2.2`, one cause: `POST /v1/messages`
+    # joined the precise walk through `quota_events`, the `sender` quota's
+    # use or denial, written as the three thread-creating routes write theirs
+    # and admitted the same way, by a guarded transaction. It is not `identity
+    # only`, so the second number does not move. `quota_events` has no tenant
+    # column; each row reaches its tenant through its quota row.
+    arms.append(("the published 25/9 are derived from the rows, not stored",
+                 len(precise) == 25
                  and sum(1 for r in precise if r["admission"] == "identity only") == 9))
 
     # ── The OTHER two published figures (`SIGNOFF-REPAIR.7.1.2.2.3`) ─────────

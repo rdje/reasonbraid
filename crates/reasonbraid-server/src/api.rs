@@ -813,6 +813,7 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
         .route("/v1/admin/incidents", get(list_active_incidents))
         .route("/v1/directory/presence", get(directory_presence))
         .route("/v1/directory/match", post(directory_match))
+        .route("/v1/messages", post(send_message))
         .route("/v1/calls", post(open_recruitment_call))
         .route("/v1/calls/offered", get(list_offered_calls))
         .route("/v1/calls/{call_id}/respond", post(respond_to_call))
@@ -1018,8 +1019,8 @@ pub struct EnrollRequest {
     /// `"human"` or `"role"`.
     pub kind: String,
     pub name: String,
-    /// For a role: the granted actions (wire names). Defaults: thread_contribute
-    /// and thread_invitation_respond.
+    /// For a role: the granted actions (wire names). Defaults: thread_contribute,
+    /// thread_invitation_respond and message_send.
     /// For a human: always the dev admin set (bootstrap trust — documented).
     #[serde(default)]
     pub actions: Option<Vec<String>>,
@@ -1078,8 +1079,12 @@ pub struct EnrollResponse {
 ///
 /// ⛔ `ThreadCreateAuto` is still excluded, and its absence is the reason this
 /// is a DECISION and not a default: node-initiated thread creation is never
-/// implied (§11.5), so the set is 14 of the 15 registered actions.
-const ADMIN_ACTIONS: [GrantAction; 14] = [
+/// implied (§11.5), so the set is 15 of the 16 registered actions.
+///
+/// `MessageSend` joins in `PARTICIPATION.2.2`: a bootstrap human may write to a
+/// role's mailbox, and because this list is also the development boundary, a
+/// tenant enrolled from now on may grant it to its roles.
+const ADMIN_ACTIONS: [GrantAction; 15] = [
     GrantAction::ThreadCreate,
     GrantAction::ThreadInvite,
     GrantAction::ThreadContribute,
@@ -1094,6 +1099,7 @@ const ADMIN_ACTIONS: [GrantAction; 14] = [
     GrantAction::PolicyPublicationWrite,
     GrantAction::PolicyCorrectionRecord,
     GrantAction::DeploymentTargetRegister,
+    GrantAction::MessageSend,
 ];
 
 /// The dev enrollment boundary for a fresh tenant (one ACTIVE per tenant).
@@ -1286,6 +1292,10 @@ async fn enroll_in_guard(
                 // `.1.3.1`: the invitation-response right every role's default
                 // carries — the invitation itself stays the real capability.
                 GrantAction::ThreadInvitationRespond,
+                // `PARTICIPATION.2.2`: a role may write to another role's
+                // mailbox in its own tenant — the director's "within one
+                // organisation by default" (DOC-0173).
+                GrantAction::MessageSend,
             ],
             Some(names) => names
                 .iter()
@@ -1304,6 +1314,24 @@ async fn enroll_in_guard(
                 .collect::<Result<Vec<_>, _>>()?,
         }
     };
+    // `PARTICIPATION.2.2`: a DEFAULT set carries `message_send` only where the
+    // tenant's boundary covers it. A boundary written before the action existed
+    // does not, and `tenant_admin` does not imply it, so without this every
+    // default enrolment into such a tenant — a role's or a second person's —
+    // would exceed its boundary and be refused. That tenant keeps enrolling as
+    // before and sends no message until its boundary carries the action; no
+    // migration widens a boundary, which only its issuer may do. ⛔ Only this
+    // action, and only in the defaults: an explicit `actions` list beyond the
+    // boundary is still refused by name.
+    let mut actions = actions;
+    if (kind == "human" || req.actions.is_none())
+        && !reasonbraid_core::action_covered(
+            &boundary_ref.permitted_actions,
+            GrantAction::MessageSend,
+        )
+    {
+        actions.retain(|action| *action != GrantAction::MessageSend);
+    }
 
     // The auto grant's bounds have a producer
     // (`SIGNOFF-REPAIR.11.4.7.2.1.5.3.2.3.1`): this body, the one dev-profile
@@ -1379,6 +1407,14 @@ async fn enroll_in_guard(
     // implies its quota row — the fail-closed check refuses an unbound
     // principal, so the bound must exist from the principal's creation.
     crate::quota::insert_principal_default_in_tx(
+        tx.connection(tenant_id, GuardMode::Exclusive)?,
+        &tenant_id.to_string(),
+        &principal.id_string(),
+    )
+    .await?;
+    // And its send bound (`PARTICIPATION.2.2`): `POST /v1/messages` checks the
+    // `sender` scope fail-closed, and enrolment grants `message_send` by default.
+    crate::quota::insert_sender_default_in_tx(
         tx.connection(tenant_id, GuardMode::Exclusive)?,
         &tenant_id.to_string(),
         &principal.id_string(),
@@ -7209,6 +7245,172 @@ async fn list_offered_calls(
             )
             .collect::<Vec<_>>(),
     })))
+}
+
+// ── The per-role mailbox (PARTICIPATION.2.2, REASONBRAID-DOC-0255) ─────────────────
+
+/// `POST /v1/messages` body.
+#[derive(Debug, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SendMessageRequest {
+    /// The role the message is for: a role of the sender's own tenant.
+    recipient_role: String,
+    /// `question`, `bug_report`, `feature_request`, `reply` or `other`.
+    kind: String,
+    /// One byte to 64 KiB.
+    body: String,
+    /// The message this answers: one the sender sent or received. Required
+    /// for kind `reply`.
+    #[serde(default)]
+    reply_to: Option<String>,
+    /// Seconds until the message expires unread: 1 to a year, 30 days if absent.
+    #[serde(default)]
+    expires_in_seconds: Option<i64>,
+    /// The sender's key for THIS send: a redelivery with the same key and the
+    /// same message is answered with the stored one, never sent twice.
+    idempotency_key: String,
+}
+
+/// `POST /v1/messages` — leave a message for a role of the sender's tenant,
+/// whether or not that role is online (`PARTICIPATION.2.2`).
+///
+/// One transaction under the tenant's SHARED guard: the redelivery check, the
+/// `message_send` authorization (its record commits allowed or denied), the
+/// recipient, the reply target, the `sender` quota (its use or denial commits
+/// with the outcome), the row. A redelivery is answered before the
+/// authorization, as a thread command's is, so it consumes nothing.
+///
+/// ⛔ A recipient of another tenant is refused with the answer a role that does
+/// not exist gets (`messages::recipient_in_tenant`); the table's key into
+/// `agent_roles (role_id, tenant_id)` holds the same rule underneath.
+async fn send_message(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    ApiJson(req): ApiJson<SendMessageRequest>,
+) -> Result<Response, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let draft = crate::messages::Draft {
+        recipient_role: &req.recipient_role,
+        kind: &req.kind,
+        body: &req.body,
+        reply_to: req.reply_to.as_deref(),
+        idempotency_key: &req.idempotency_key,
+        expires_in_seconds: req.expires_in_seconds,
+    };
+    let ttl = crate::messages::check(&draft)
+        .map_err(|refusal| ControlApiError::invalid_command(refusal.to_string()))?;
+    let Some(tenant) = reader_tenant(&state.pool, &principal).await? else {
+        return Err(ControlApiError::unauthorized(
+            "an unenrolled principal sends no message",
+        ));
+    };
+    let tenant_id: TenantId = tenant.parse().map_err(|_| {
+        ControlApiError::internal_with_log(format!("stored tenant id `{tenant}` is malformed"))
+    })?;
+    let sender = principal.id_string();
+
+    let mut tx = crate::db::begin(&state.pool).await?;
+    authority::transaction::acquire_in_tx(&mut tx, tenant_id, GuardMode::Shared).await?;
+    let now = authority::transaction::database_now_in_tx(&mut tx).await?;
+    if let Some(stored) =
+        crate::messages::by_key(&mut tx, &tenant, &sender, &req.idempotency_key).await?
+    {
+        tx.commit().await?;
+        return redelivery(&stored, &draft, ttl, now);
+    }
+
+    let authz = CommandAuthz {
+        actor: actor_handle_for_subject(&principal),
+        principal: principal.clone(),
+        delegation: None,
+        action: GrantAction::MessageSend,
+        target: ResourceTarget::Tenant { tenant_id },
+    };
+    if let AuthorizationOutcome::Denied { reason, record_id } =
+        authorize_in_tx(&mut *tx, &authz, now).await?
+    {
+        crate::telemetry::metrics().incr("authorization_denials");
+        tx.commit().await?;
+        return Err(ControlApiError::unauthorized(format!(
+            "authorization denied ({record_id}): {reason}"
+        )));
+    }
+    // The checks that read rows, each a refusal the caller's input earns; the
+    // allowed authorization record still commits, as a thread command's does.
+    if !crate::messages::recipient_in_tenant(&mut tx, &tenant, &req.recipient_role).await? {
+        tx.commit().await?;
+        return Err(ControlApiError::invalid_command(format!(
+            "recipient_role `{}` is not a role enrolled in this tenant",
+            req.recipient_role
+        )));
+    }
+    if let Some(reply_to) = &req.reply_to {
+        if !crate::messages::visible_to(&mut tx, &tenant, &sender, reply_to).await? {
+            tx.commit().await?;
+            return Err(ControlApiError::invalid_command(format!(
+                "reply_to `{reply_to}` is not a message this principal sent or received"
+            )));
+        }
+    }
+    if let Err(refusal) =
+        crate::quota::check_in_tx(&mut *tx, &tenant, crate::quota::SCOPE_SENDER, &sender, now).await
+    {
+        tx.commit().await?;
+        return Err(match refusal {
+            crate::quota::QuotaError::Exceeded { .. } => {
+                ControlApiError::quota_exceeded(refusal.to_string())
+            }
+            crate::quota::QuotaError::Unconfigured { .. } => {
+                ControlApiError::quota_unconfigured(refusal.to_string())
+            }
+            crate::quota::QuotaError::Storage(cause) => {
+                storage_failure(cause, "the send quota could not be read")
+            }
+        });
+    }
+    let Some(stored) = crate::messages::insert(&mut tx, &tenant, &sender, &draft, ttl, now).await?
+    else {
+        // A concurrent send with the same key committed first. This one's
+        // authorization record and quota use go with it: a redelivery
+        // consumes nothing, and the one that landed carries its own.
+        tx.rollback().await?;
+        let mut connection = state.pool.acquire().await?;
+        let Some(stored) =
+            crate::messages::by_key(&mut connection, &tenant, &sender, &req.idempotency_key)
+                .await?
+        else {
+            return Err(ControlApiError::internal_with_log(format!(
+                "message key `{}` conflicted and holds no message",
+                req.idempotency_key
+            )));
+        };
+        return redelivery(&stored, &draft, ttl, now);
+    };
+    tx.commit().await?;
+    Ok((StatusCode::CREATED, Json(stored.receipt(now))).into_response())
+}
+
+/// The answer to a send whose key already holds a message: that message when
+/// the send asks for it again, `409 idempotency_mismatch` when it does not.
+fn redelivery(
+    stored: &crate::messages::Stored,
+    draft: &crate::messages::Draft<'_>,
+    ttl: i64,
+    now: DateTime<Utc>,
+) -> Result<Response, ControlApiError> {
+    if !stored.answers(draft, ttl) {
+        return Err(ControlApiError {
+            status: StatusCode::CONFLICT,
+            code: "idempotency_mismatch",
+            message: format!(
+                "idempotency_key `{}` already sent a different message ({})",
+                draft.idempotency_key, stored.message_id
+            ),
+        });
+    }
+    let mut receipt = stored.receipt(now);
+    receipt["replayed"] = json!(true);
+    Ok((StatusCode::OK, Json(receipt)).into_response())
 }
 
 /// `GET /v1/calls/{call_id}` — the inspection: the spec + the responses + the

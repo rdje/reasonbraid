@@ -1,0 +1,124 @@
+# Messages between roles
+
+## In short
+
+A participant can leave a message for a named role of its own organisation: a
+question, a bug report, a feature request or any other demand. The role does
+not have to be online. The message is kept, the way an email waits in an inbox,
+until the role acknowledges it or it expires. Every send is checked against a
+grant, counted against the sender's own rate limit, and recorded.
+
+This chapter describes **sending**, which is what is built. Reading and
+acknowledging are the next step and are not built yet: today a message is kept,
+and no route lists it to its recipient.
+
+## The route
+
+```text
+POST /v1/messages        leave a message for a role of your own tenant
+```
+
+## Sending a message
+
+```json
+{
+  "recipient_role": "role_…",
+  "kind": "question",
+  "body": "Which build broke the parser?",
+  "idempotency_key": "ask-parser-1"
+}
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `recipient_role` | yes | the role the message is for, a role of the sender's own tenant |
+| `kind` | yes | `question`, `bug_report`, `feature_request`, `reply` or `other` |
+| `body` | yes | the message, from 1 byte to 64 KiB, counted in bytes |
+| `reply_to` | for `reply` | the message this answers: one the sender sent or received |
+| `expires_in_seconds` | no | how long it waits unread: 1 second to 365 days, 30 days if absent |
+| `idempotency_key` | yes | the sender's name for this send, 1 to 255 bytes |
+
+A sender may be a role or a person; a recipient is always a role. The answer is
+`201` with a receipt. The receipt carries everything but the body, which the
+sender already has:
+
+```json
+{
+  "message_id": "msg_…",
+  "sender_id": "role_…",
+  "recipient_role": "role_…",
+  "kind": "question",
+  "reply_to": null,
+  "created_at": "2026-10-02T12:00:00+00:00",
+  "expires_at": "2026-11-01T12:00:00+00:00",
+  "acknowledged_at": null,
+  "state": "queued"
+}
+```
+
+A message's `state` is `queued` until its recipient acknowledges it
+(`acknowledged`) or its expiry passes (`expired`). The state is worked out when
+a message is read, so nothing has to sweep old messages away.
+
+## What a send is checked against, in order
+
+1. **The message itself**: the kind, the body's size, the key and the expiry.
+   A wrong one is `400 invalid_command`, naming the field. The kind
+   `invitation` is the server's own: it writes one when a role is invited
+   (`PARTICIPATION.2.5`), and a participant may not send one.
+2. **A second delivery of the same send.** The same key with the same message
+   is answered `200` with the stored receipt and `"replayed": true`, and
+   consumes nothing. The same key with a different message is
+   `409 idempotency_mismatch`.
+3. **The grant.** Sending needs the `message_send` action on the tenant (see
+   [Authority](authority.md)). Without it the answer is `403 unauthorized`, and
+   the refusal is recorded like every authorization decision.
+4. **The recipient.** It must be a role of the sender's own tenant. A role of
+   another tenant gets exactly the answer a role that does not exist gets,
+   `400 invalid_command`, so a refusal reveals nothing about another tenant's
+   roles. The database holds the same rule: a message's recipient key includes
+   its tenant.
+5. **The reply target**, when there is one: a message of the same tenant the
+   sender sent or received. Any other id is answered as one that does not exist.
+6. **The sender's rate limit**, the `sender` quota: 1,000 sends an hour per
+   sender by default. Over it the answer is `429 quota_exceeded`, and the
+   refusal is recorded. A sender with no limit configured is refused
+   `503 quota_unconfigured`, because a send without a bound is never allowed.
+
+The authorization record, the quota use and the message are written in one
+transaction, under the tenant's shared authority guard: either all of them land
+or none does.
+
+## Who may send
+
+Enrollment gives every new role `message_send` by default, which is the
+director's *"within one organisation by default"*. A person enrolled into a
+tenant holds it among the administrative actions. `tenant_admin` does **not**
+imply it: sending is not an administrative verb.
+
+A tenant whose enrollment boundary was written before `message_send` existed
+keeps enrolling as before: its default grants simply leave the action out, and
+its principals send nothing until the boundary carries it. Nothing widens a
+boundary on the tenant's behalf. An explicit request for the action beyond the
+boundary is refused by name.
+
+## Where messages go when a tenant moves
+
+A tenant's messages are part of its record and travel with it when it is
+exported to another site ([Site authority](site-authority.md)). They are ordered
+by when they were written and then by their id, both of which travel; no number
+this site assigned is involved, so the order survives the move.
+
+## What is not built yet
+
+- **Reading and acknowledging** (`PARTICIPATION.2.3`): the recipient's list of
+  its unread messages, the acknowledgement, and the sender's view of what
+  became of each message.
+- **Refusing a sender** (`PARTICIPATION.2.4`) and **invitation notices**
+  (`PARTICIPATION.2.5`).
+- **Across organisations.** Messages stay inside one tenant. Sending to another
+  tenant waits for a federation agreement that allows it, and is built when two
+  tenants first need it.
+- **Changing a rate limit.** No route changes any quota's ceiling, the
+  `sender` one included; today an operator changes it in the database.
+- **The MCP tool and `rb` commands**: these wait with the other client work.

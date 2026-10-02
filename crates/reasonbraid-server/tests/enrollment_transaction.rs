@@ -443,13 +443,14 @@ async fn concurrent_same_name_enrollment_has_one_new_identity_and_one_honest_rep
     assert_eq!(role_count(&f.pool, &a, "same-name").await, 1);
     let counts: (i64,i64,i64)=sqlx::query_as("SELECT (SELECT count(*) FROM authority_grants WHERE tenant_id = $1), (SELECT count(*) FROM enrollments WHERE tenant_id = $1), (SELECT count(*) FROM usage_quotas WHERE tenant_id = $1)")
         .bind(a["tenant_id"].as_str().unwrap()).fetch_one(&f.pool).await.unwrap();
-    // 6 quota rows, and they are NAMED rather than counted: one tenant-scoped
+    // 8 quota rows, and they are NAMED rather than counted: one tenant-scoped
     // invite ceiling, the two acquisition defaults `.11.14.3.14` added, one
-    // write ceiling per principal — two principals here — and the role's
-    // initiation ceiling `.11.4.7.2.1.5.3.2.1` added (a human gets none).
+    // write ceiling per principal — two principals here — the role's
+    // initiation ceiling `.11.4.7.2.1.5.3.2.1` added (a human gets none), and
+    // one send bound per principal `PARTICIPATION.2.2` added.
     assert_eq!(
         counts,
-        (2, 2, 6),
+        (2, 2, 8),
         "quota scopes: {:?}",
         quota_scopes(&f.pool, a["tenant_id"].as_str().unwrap()).await
     );
@@ -464,9 +465,11 @@ async fn concurrent_same_name_enrollment_has_one_new_identity_and_one_honest_rep
             "principal",
             "principal",
             "resolver",
+            "sender",
+            "sender",
             "tenant"
         ],
-        "the six rows are one per acquisition scope, one per principal, one for the role's initiations, one tenant: {scopes:?}"
+        "the eight rows are one per acquisition scope, one write and one send bound per principal, one for the role's initiations, one tenant: {scopes:?}"
     );
     for (kind, id) in &scopes {
         match kind.as_str() {
@@ -474,7 +477,9 @@ async fn concurrent_same_name_enrollment_has_one_new_identity_and_one_honest_rep
                 assert_eq!(id, "*", "an acquisition default is the `*` row")
             }
             "tenant" => assert_eq!(id, &tenant_id),
-            "principal" => assert!(id.starts_with("rol_") || id.starts_with("hpr_"), "{id}"),
+            "principal" | "sender" => {
+                assert!(id.starts_with("rol_") || id.starts_with("hpr_"), "{id}")
+            }
             "initiator" => assert!(
                 id.starts_with("rol_"),
                 "an initiation bound is a role's: {id}"
@@ -586,9 +591,15 @@ async fn enrollment_policy_errors_roll_back_new_anchors_and_preserve_validation_
             .fetch_one(&f.pool)
             .await
             .unwrap();
+    // `PARTICIPATION.2.2`: `message_send` joins the role default — the
+    // director's "within one organisation by default".
     assert_eq!(
         actions,
-        json!(["thread_contribute", "thread_invitation_respond"])
+        json!([
+            "thread_contribute",
+            "thread_invitation_respond",
+            "message_send"
+        ])
     );
     // ⛔ `SIGNOFF-REPAIR.9.3.4.1`: a ROLE's default carries NONE of the five
     // administrative verbs, and asserting that is half the point of the
@@ -640,8 +651,9 @@ async fn enrollment_policy_errors_roll_back_new_anchors_and_preserve_validation_
             "policy_publication_write",
             "policy_correction_record",
             "deployment_target_register",
+            "message_send",
         ]),
-        "the bootstrap human's set: 14 of the 15 registered actions"
+        "the bootstrap human's set: 15 of the 16 registered actions"
     );
     // ⛔ `thread_create_auto` is EXCLUDED, and its absence is the reason this
     // is a decision: node-initiated thread creation is never implied (§11.5).
@@ -856,10 +868,10 @@ async fn unconfirmed_no_key_bootstrap_can_commit_before_a_distinct_repeated_requ
     for tenant in tenants {
         let counts: (i64,i64,i64,i64,i64,i64,i64) = sqlx::query_as("SELECT (SELECT count(*) FROM tenants WHERE tenant_id = $1), (SELECT count(*) FROM enrollment_boundaries WHERE tenant_id = $1), (SELECT count(*) FROM authority_grants WHERE tenant_id = $1), (SELECT count(*) FROM human_principals WHERE tenant_id = $1), (SELECT count(*) FROM usage_quotas WHERE tenant_id = $1), (SELECT count(*) FROM enrollments WHERE tenant_id = $1), (SELECT count(*) FROM tenant_authority_guards WHERE tenant_id = $1)")
             .bind(&tenant).fetch_one(&f.pool).await.unwrap();
-        // 4 quota rows per tenant, NAMED rather than counted (see `quota_scopes`).
+        // 5 quota rows per tenant, NAMED rather than counted (see `quota_scopes`).
         assert_eq!(
             counts,
-            (1, 1, 1, 1, 4, 1, 1),
+            (1, 1, 1, 1, 5, 1, 1),
             "quota scopes: {:?}",
             quota_scopes(&f.pool, &tenant).await
         );
@@ -867,8 +879,8 @@ async fn unconfirmed_no_key_bootstrap_can_commit_before_a_distinct_repeated_requ
         let kinds: Vec<&str> = scopes.iter().map(|(kind, _)| kind.as_str()).collect();
         assert_eq!(
             kinds,
-            vec!["destination", "principal", "resolver", "tenant"],
-            "one tenant invite ceiling, the two acquisition defaults, one principal write ceiling: {scopes:?}"
+            vec!["destination", "principal", "resolver", "sender", "tenant"],
+            "one tenant invite ceiling, the two acquisition defaults, one principal write ceiling, one send bound: {scopes:?}"
         );
     }
 }

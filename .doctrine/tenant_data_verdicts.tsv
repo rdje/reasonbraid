@@ -110,3 +110,4 @@ site_audit	exclude	this site's own audit
 site_authority_guard	exclude	lock anchor of this site's authority transactions
 tenant_exporters	exclude	which exporters THIS site trusts to import tenants from; the importing site's own decision, never carried by a bundle
 workflow_profiles	name	carried thread states record the workflow profile id and version they resolved; the importer must hold the same version
+role_messages	carry	a tenant's correspondence between its roles is its record; ordered by (created_at, message_id), both carried, never by a site sequence

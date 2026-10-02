@@ -770,7 +770,8 @@ concurrent revocation ordering remain open under `.3.4`/`.3.3.4.4`. Evidence:
   ADR-006/ADR-007, Phase 2).
 - Enroll is the dev bootstrap: a human creates the tenant boundary and its own
   admin grant (grant issuance is dev-trusted); a role's grant comes from
-  `--actions` (default `thread_contribute` plus `thread_invitation_respond`).
+  `--actions` (default `thread_contribute`, `thread_invitation_respond` and,
+  where the tenant's boundary covers it, `message_send`).
   Human action input is ignored in favor of the explicit development admin set;
   a role grant records a fresh human issuer handle, without authenticated issuer
   provenance. The complete server transaction and its limits are described in

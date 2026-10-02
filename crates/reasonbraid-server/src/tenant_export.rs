@@ -90,6 +90,7 @@ pub const CARRIED: &[(&str, &str)] = &[
     ("reference_registrations", "tenant_id = $1"),
     ("resolution_refusals", "tenant_id = $1"),
     ("resource_references", shared::REFERENCES),
+    ("role_messages", "tenant_id = $1"),
     ("routing_recommendations", "tenant_id = $1"),
     ("routing_resolutions", "tenant_id = $1"),
     ("runs", "tenant_id = $1"),

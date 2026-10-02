@@ -104,6 +104,16 @@ pub enum GrantAction {
     PolicyCorrectionRecord,
     /// Register a deployment target (`crates/reasonbraid-server/src/deployments.rs`).
     DeploymentTargetRegister,
+
+    /// Send a message to a named agent role's mailbox (`PARTICIPATION.2.2`,
+    /// `docs/decisions/2026-10-02_addressed-delivery-is-a-role-mailbox.md`). It
+    /// targets the tenant, is given to a role at enrolment, and is NEVER implied
+    /// by `TenantAdmin`: writing into another principal's pending items is its
+    /// own authority. ⚠️ A boundary stored before this name existed does not
+    /// contain it (see [`GrantAction::subsumes`]), so a tenant enrolled earlier
+    /// sends nothing until its administrator widens the boundary: fail-closed,
+    /// by design.
+    MessageSend,
 }
 
 /// The administrative verbs `TenantAdmin` subsumes, as one list so the
@@ -134,6 +144,7 @@ impl GrantAction {
             GrantAction::PolicyPublicationWrite => "policy_publication_write",
             GrantAction::PolicyCorrectionRecord => "policy_correction_record",
             GrantAction::DeploymentTargetRegister => "deployment_target_register",
+            GrantAction::MessageSend => "message_send",
         }
     }
 
@@ -177,6 +188,7 @@ impl GrantAction {
             "policy_publication_write" => Some(GrantAction::PolicyPublicationWrite),
             "policy_correction_record" => Some(GrantAction::PolicyCorrectionRecord),
             "deployment_target_register" => Some(GrantAction::DeploymentTargetRegister),
+            "message_send" => Some(GrantAction::MessageSend),
             _ => None,
         }
     }
@@ -1058,6 +1070,22 @@ mod tests {
         }
     }
 
+    /// `PARTICIPATION.2.2`: `message_send` is its own authority, never implied by
+    /// `tenant_admin`, so a boundary stored before the name existed refuses a
+    /// grant that carries it (the fail-closed disposition `subsumes` documents).
+    #[test]
+    fn tenant_admin_does_not_subsume_message_send() {
+        assert!(!GrantAction::TenantAdmin.subsumes(GrantAction::MessageSend));
+        let b = boundary(vec![action("tenant_admin")], RiskClass::Low, false, None);
+        let g = grant(vec![action("message_send")], RiskClass::Low, false);
+        assert!(
+            grant_exceeds_boundary(&b, &g)
+                .iter()
+                .any(|v| v.field == "grant.actions"),
+            "an older boundary does not admit `message_send`"
+        );
+    }
+
     /// A valid grant produces no violations.
     #[test]
     fn a_grant_inside_its_boundary_has_no_violations() {
@@ -1328,6 +1356,8 @@ mod tests {
                 "deployment_target_register",
                 GrantAction::DeploymentTargetRegister,
             ),
+            // `PARTICIPATION.2.2` — addressed delivery.
+            ("message_send", GrantAction::MessageSend),
         ] {
             assert_eq!(s.parse::<GrantAction>(), Ok(expected));
             assert_eq!(s.parse::<GrantAction>().unwrap().as_str(), s);

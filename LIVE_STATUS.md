@@ -31,6 +31,15 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — Built: an agent can leave a message for another agent of its organisation (`PARTICIPATION.2.2`)
+
+`REASONBRAID-REPAIR-0669`.
+
+- ✉️ **Sending works:** an agent, or a person, can now leave a question, a bug report, a feature request or any other request for a named agent of the same organisation, whether that agent is online or not. The message is kept until it is read or it expires: 30 days unless the sender chooses otherwise, never more than a year. A message holds at most 64 KiB, and each sender may send at most 1,000 an hour unless that limit is changed. Every send is checked against a permission, counted against the sender's limit and recorded, all in one step: either all of it happens or none of it does.
+- 🔒 **Security:** a message can never reach another organisation's agent. Trying gets exactly the answer a non-existent agent gets, so it reveals nothing, and the database itself refuses such a message even if the server's check were ever skipped.
+- ⏳ **Not yet:** the recipient cannot list or acknowledge its messages; that is the next step. Refusing a sender, invitation notices and messages between organisations come after it.
+- 🐛 **Found and fixed:** the check that stops a database change from breaking the previous release could miss a statement whenever a comment before it held a semicolon, and a third of the existing database changes contain one. Also found while building: an organisation created before today would no longer have been able to enrol new agents; it now enrols as before and simply cannot send until its permissions include sending. Also found: no rate limit of any kind can be changed except directly in the database; that is now a tracked item.
+
 ## 2026-10-02 — Designed: how one agent will message another, like email (`PARTICIPATION.2.1`)
 
 `REASONBRAID-DOC-0255`.

@@ -24,14 +24,20 @@ pub const SCOPE_DESTINATION: &str = "destination";
 /// a quota row's scope has ONE meaning per surface and `principal` already
 /// counts MCP write calls.
 pub const SCOPE_INITIATOR: &str = "initiator";
+/// A principal as the SENDER of messages (`PARTICIPATION.2.2`, REASONBRAID-DOC-0255
+/// §5): the `sender` scope counts `POST /v1/messages` sends, keyed by the
+/// principal id. ⛔ Its own scope for the reason `initiator` is: `principal`
+/// already counts MCP write calls.
+pub const SCOPE_SENDER: &str = "sender";
 
 /// The complete vocabulary (the check validates its argument against it).
-pub const SCOPE_KINDS: [&str; 5] = [
+pub const SCOPE_KINDS: [&str; 6] = [
     SCOPE_TENANT,
     SCOPE_PRINCIPAL,
     SCOPE_RESOLVER,
     SCOPE_DESTINATION,
     SCOPE_INITIATOR,
+    SCOPE_SENDER,
 ];
 
 /// The dev-profile default bound (the invite-storm quota): 1000 per hour.
@@ -58,6 +64,12 @@ pub const DEV_DEFAULT_ACQUISITION_CEILING: i64 = 1000;
 /// what it counts. `migrations/0089` backfills the row for roles that existed
 /// before this binding.
 pub const DEV_DEFAULT_INITIATION_CEILING: i64 = 1000;
+
+/// The dev-profile default bound for the `sender` scope (`PARTICIPATION.2.2`):
+/// 1000 messages per hour, per principal. The same shape and the same honesty
+/// as the five above — ⛔ not a measured figure. `migrations/0122` backfills the
+/// row for every principal that existed before this binding.
+pub const DEV_DEFAULT_SEND_CEILING: i64 = 1000;
 
 /// The wildcard scope id: a tenant's DEFAULT bound for a scope whose member
 /// space the server does not control (`SIGNOFF-REPAIR.11.14.3.14`).
@@ -218,6 +230,34 @@ where
     .bind(SCOPE_INITIATOR)
     .bind(role_id)
     .bind(DEV_DEFAULT_INITIATION_CEILING)
+    .bind(DEV_DEFAULT_WINDOW_SECS)
+    .execute(&mut *tx)
+    .await?;
+    Ok(())
+}
+
+/// Insert the dev-profile default `sender` quota for a NEW principal
+/// (`PARTICIPATION.2.2`), role or human, beside [`insert_principal_default_in_tx`]:
+/// `POST /v1/messages` checks the scope fail-closed, so a principal exists with
+/// its send bound.
+pub(crate) async fn insert_sender_default_in_tx<'e, E>(
+    mut tx: E,
+    tenant_id: &str,
+    principal_id: &str,
+) -> Result<(), sqlx::Error>
+where
+    E: std::ops::DerefMut,
+    for<'c> &'c mut <E as std::ops::Deref>::Target: sqlx::Executor<'c, Database = sqlx::Postgres>,
+{
+    sqlx::query(
+        "INSERT INTO usage_quotas (quota_id, tenant_id, scope_kind, scope_id, ceiling, window_seconds) \
+         VALUES ($1, $2, $3, $4, $5, $6)",
+    )
+    .bind(format!("quo_{principal_id}_sends"))
+    .bind(tenant_id)
+    .bind(SCOPE_SENDER)
+    .bind(principal_id)
+    .bind(DEV_DEFAULT_SEND_CEILING)
     .bind(DEV_DEFAULT_WINDOW_SECS)
     .execute(&mut *tx)
     .await?;

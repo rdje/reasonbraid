@@ -68,6 +68,7 @@ async fn pool() -> Option<PgPool> {
             "incarnations",
             "recruitment_offers",
             "card_imports",
+            "role_messages",
             "agent_roles",
             "human_principals",
             "idempotency",

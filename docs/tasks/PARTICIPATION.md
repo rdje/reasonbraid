@@ -107,12 +107,173 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
         tree; `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PARTICIPATION.2.2`
-      Status: `pending`
+      Status: `done` — `REASONBRAID-REPAIR-0669`; taken and closed 2026-10-02; its child `.2.2.2` stays `proposed` with its trigger. Security class **1**.
       Goal: the mailbox, sending and the grant: `role_messages`, `message_send`,
         `POST /v1/messages`, one tenant only, the per-sender quota, the 64 KiB
         bound, the audit in one guarded transaction, the tenant-data verdict;
         controls for a same-tenant send, a cross-tenant one refused like a
         missing role, a missing grant, the quota and the bound.
+      - [x] **BUILT** — `migrations/0122_role_messages.sql`: the table, its
+        recipient key `(recipient_role, tenant_id)` into `agent_roles (role_id,
+        tenant_id)` (a new unique index, waived as expand-safe: `role_id` is
+        already the key), so a message to another tenant's role cannot exist
+        even if a route forgets; the 64 KiB and expiry CHECKs; the `sender`
+        quota scope (the CHECK widened in one waived statement) backfilled for
+        every existing role and person. `crates/reasonbraid-server/src/messages.rs`:
+        the draft checks, the reads and the insert. `POST /v1/messages` in
+        `crates/reasonbraid-server/src/api.rs`: one transaction under the
+        tenant's SHARED guard — redelivery, `message_send` authorization
+        (recorded either way), recipient, reply target, `sender` quota, row.
+        `GrantAction::MessageSend` targets the tenant, is in the admin set and
+        a role's defaults, and `tenant_admin` does not subsume it.
+      - [x] **DECIDED, beyond DOC-0255** — (1) no `BIGSERIAL` cursor: the
+        export drops database-assigned columns and orders a table's rows by
+        their text, so a sequence would be renumbered in that order on import;
+        the order is `(created_at, message_id)`, both carried. (2) No foreign
+        key from `reply_to` to the table: the import refuses a table that needs
+        itself (`tenant_import::ordered`); the route checks the target instead.
+        (3) A person may send; the recipient is always a role. (4) The default
+        sets carry `message_send` only where the tenant's boundary covers it,
+        or every default enrolment into a tenant created before this change
+        would have exceeded its boundary and failed; DOC-0255 carries the
+        correction. (5) The receipt omits the body.
+      - [x] **FOUND** — `.2.2.1` (the expand gate's statement split, class 4,
+        fixed here); `.2.2.2` (the bound-instant census reads only literal SQL;
+        census: nothing escapes it today); `.2.10` (no route changes any quota
+        ceiling, which DOC-0255 §5 assumed; corrected there).
+      - [x] **ROOT CAUSE** — the census (DOC-0254) graded *a participant can
+        send a demand to a NAMED other agent* **absent**: `git grep -n -E
+        '\.route\("/v1/[^"]*(invit|inbox|offer|message)'` found only
+        `/v1/nodes/inbox` and `/v1/calls/offered`, and nothing let one
+        principal leave an item for another.
+      - [x] **FIX** — as BUILT above. Two consequences found while building and
+        fixed in the same change: every principal now has a `sender` quota row,
+        so the controls that NAME a tenant's quota rows gained it —
+        `enrollment_transaction` (6 → 8 and 4 → 5 rows, each `sender` row a
+        role's or a person's) and `bootstrap_recovery` (4 → 5); and
+        `role_messages`' key into `agent_roles` made every cleanup plan that
+        deletes `agent_roles` or `tenants` name it first — 29 server suites,
+        `cli_end_to_end` and the MCP crate's (`check_fixture_plan_children.py`
+        found the last two my first sweep missed).
+      - [x] **ADDRESSED** — `RB_DEMO=0 bash scripts/run_pg_tests.sh messages`
+        → *"test result: ok. 10 passed; 0 failed"*
+        (`target/participation_2_2/live_messages.log`): a same-tenant send
+        kept for a role with no node, 30 days, one `sender` use, one allowed
+        record; another tenant's role refused with the route's own words,
+        exactly as a missing role, and the table's key refusing the row with
+        `23503` when the route is bypassed; no grant → 403 and a denied
+        record; a person sends; over the bound → 429 and a denial; 64 KiB
+        accepted, one byte more refused by the route and by the table
+        (`23514`); a redelivery answered once and consuming nothing, a reused
+        key → 409; a reply only to a message its sender received; a tenant
+        whose boundary predates the action keeps enrolling and sends nothing;
+        the export carries the row whole.
+      - [x] **STRICT LINT** — `cargo clippy --workspace --all-targets
+        --all-features --locked -- -D warnings` → *"Finished `dev` profile …
+        in 23m 08s"*, rc=0 (`target/participation_2_2/clippy2.log`); `cargo
+        fmt --all -- --check` clean.
+      - [x] **NO REGRESSION (libraries)** — `cargo test -p reasonbraid-core -p
+        reasonbraid-server --lib --locked` → *"ok. 85 passed"* and *"ok. 289
+        passed"* (`libtests.log`), including the export's two grant tests held
+        to the book's SQL; `bash scripts/check_self_tests.sh` rc=0.
+      - [x] **TWO LIVE RUNS STOPPED** — the first at `enrollment_transaction`,
+        7 passed and 2 failed: the named quota rows above
+        (`live_all_run1.log`). After the fix: *"ok. 9 passed"*
+        (`live_two.log`), where `messages` then failed 2 of 10 on my controls,
+        not the route: they read the audit row's `subject_id`, which only a
+        delegation fills; they now count by the test's own tenant. The second
+        full run stopped at `bootstrap_recovery`, 5 passed and 6 failed, on
+        the same named quota rows (`live_all_run2.log`).
+      - [x] **NO REGRESSION (live)** — every one of the 52 live suites passes
+        on this tree: the second run's first eight (`pg_guard` through
+        `enrollment_transaction`, `live_all_run2.log`) and the other 44 in one
+        run from `bootstrap_recovery` (`live_all.log`, *"pg-tests: stopped and
+        removed"*): **625 passed, 0 failed, 0 ignored** — the Phase 8 guard's
+        615 and this leaf's 10. The library source did not change between the
+        two runs; only test files did.
+      - [x] **MUTANTS (core)** — `cargo mutants -p reasonbraid-core --in-place
+        --in-diff` over this diff, in `target/mutants-wt` → *"5 mutants tested
+        in 40s: 4 caught, 1 unviable"* (`mutants_core.log`).
+      - ⏳ **MUTANTS (server)** — 65 mutants over the diff against the
+        `messages` suite, about two to three hours on this machine, so they
+        run against this commit; the result is recorded here by the next one.
+        By hand, three were likely to survive the first controls and each
+        control was sharpened before the run: the recipient check stubbed true
+        (the table's key refused the row in other words, so the control now
+        holds the route's own sentence), the enrolment filter's kind test
+        inverted (an explicit `["message_send"]` request now carries a second
+        action), and `Refusal`'s text emptied (two refusals' sentences are now
+        held whole).
+      - [x] **LOCKSTEP** — the book: `messages.md` (new), `authority.md`,
+        `annex-authority.md`, `cli.md`, `site-authority.md` (the operator's
+        export and import grants), `SUMMARY.md`, `contents.md`,
+        `book-index.md`; the ledgers `.doctrine/tenant_data_verdicts.tsv`
+        (`carry`), `.doctrine/book_surface_verdicts.tsv` (the `messages`
+        family, covered) and `.doctrine/shared_registry_baseline.tsv` (the
+        route's `quota_events` write adjudicated, the published pair 24/9 →
+        25/9 in `scripts/census_shared_registry_writes.py`, restated in no
+        live document); DOC-0255's two corrections; this tree,
+        `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+
+      - ID: `PARTICIPATION.2.2.1`
+        Status: `done` — `REASONBRAID-REPAIR-0669`, with `.2.2`; found and fixed 2026-10-02. Bug bar class **4** (a lying gate).
+        Goal: `MIGRATION-EXPAND` reads a migration statement by statement. It
+          split on every `;` before removing comments, so a `;` inside a comment
+          cut the statement there: the next statement began with the comment's
+          tail, the anchored match missed it, and a contraction in it passed
+          unseen. `0122`'s first draft passed with an unwaived unique index on
+          `agent_roles`.
+        - [x] **ROOT CAUSE** — `scripts/check_migration_expand.py`'s
+          `statements()` split the raw SQL with `sql.split(";")` and stripped
+          comments per piece afterwards. The old split and the new one disagree on
+          the statement count of 38 of the 122 server migrations
+          (`target/participation_2_2/expand_lexer_census.txt`: *"migrations
+          whose statement count changed: 38"*): 37 up to the `0121` baseline,
+          which the gate does not judge, and `0122`, the first judged file it
+          reached:
+          *"0122_role_messages.sql: `the index only lets the CREATE UNIQUE INDEX agent_roles_role_tenant …` | None"*.
+        - [x] **FIX** — `lex()`: one pass that knows `--` and nested `/* */`
+          comments, `'…'` and `"…"` with doubled quotes, and `$tag$` bodies,
+          splitting only at a `;` outside them. Comments become a space in the
+          code and are kept apart for the `-- expand-safe:` reason, which is now
+          read from its own statement's comments only. ⛔ A literal and a
+          dollar-quoted body stay in the code: a `DO` block runs at migration
+          time and `EXECUTE` runs a string, so a contraction inside one is
+          refused, and a keyword that is only text there is a refusal a reason
+          waives. `scripts/tests/test_migration_expand.py` holds the corpus: every
+          statement of every migration starts with a SQL keyword, and the count
+          read equals the files on disk, so the control cannot pass on nothing.
+        - [x] **FALSIFIED** — the new cases against the committed gate
+          (`target/participation_2_2/expand_new_cases_on_old_gate.txt`): *"old
+          gate: 21/24 cases right"*, the three wrong ones a semicolon in a
+          comment, in a comment inside a statement, and in a literal, each
+          hiding the statement after it. The control module against the
+          committed gate (`expand_controls_on_old_gate.txt`): all three tests
+          FAIL, the corpus one on *"a statement begins `NULL when the item is
+          unclaimed …`"* in `migrations/0002_outbox_worker.sql`. `0122` with its
+          two reasons removed (`expand_unwaived_0122.txt`): three refusals —
+          the unique index, the dropped constraint, the added constraint.
+        - [x] **ADDRESSED** — `python3 -B scripts/check_migration_expand.py
+          --self-test` → *"self-test: 24 cases pass"*; the gate on the tree →
+          both of `0122`'s reasons accepted and *"MIGRATION-EXPAND: OK — 1
+          migration(s) after the baselines"*; `python3 -B -m unittest
+          scripts/tests/test_migration_expand.py` → *"Ran 3 tests … OK"*.
+        - [x] **NO REGRESSION** — `bash scripts/check_self_tests.sh` rc=0 (it
+          runs this gate's `--self-test` on every commit, and always has);
+          `SCRIPT-CONTROLS` runs the new module when the script is staged.
+        - [x] **STRICT LINT** — the commit's Rust is `.2.2`'s, linted once:
+          `cargo clippy --workspace --all-targets --all-features --locked -- -D
+          warnings` → *"Finished `dev` profile … in 23m 08s"*, rc=0
+          (`target/participation_2_2/clippy2.log`).
+
+      - ID: `PARTICIPATION.2.2.2`
+        Status: `proposed` — opens when a `format!`-built INSERT or UPDATE first binds a Rust instant.
+        Goal: `BOUND-INSTANTS` reads only SQL written as a literal in the
+          `sqlx::query*` call. Census at `.2.2`: two writes in product code are
+          built with `format!` — `messages::insert` (rewritten as a literal by
+          `.2.2`) and `tenant_import::write`, which binds a JSON array and no
+          instant — so nothing escapes it today. The census should refuse a
+          `format!`-built write it cannot read rather than skip it.
 
     - ID: `PARTICIPATION.2.3`
       Status: `pending`
@@ -148,6 +309,14 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
       Status: `proposed` — opens when a node must be told of its messages rather than ask.
       Goal: the handshake or poll carrying a message count or the messages:
         node channel version 7 under ADR-036.
+
+    - ID: `PARTICIPATION.2.10`
+      Status: `proposed` — opens when a tenant first needs a ceiling other than the default, or with the owner-only Internet gate's first real use.
+      Goal: a route for a tenant administrator to read and change its quota
+        ceilings. None exists for any of the six scopes: DOC-0255 §5 said the
+        `sender` ceiling changes "on the existing surface", and `.2.2` found no
+        surface (`git grep -n "UPDATE usage_quotas" -- 'crates/*/src/*'` finds
+        none). Today a ceiling changes in the database.
 
     - ID: `PARTICIPATION.2.9`
       Status: `proposed` — opens when the first autonomous agent must answer a message.
@@ -201,7 +370,8 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PARTICIPATION.2.2` | `pending` | ⭐ NEXT (engine work, security class 1): the mailbox, sending and the grant (DOC-0255). Then `.2.3` reading and acknowledging, `.2.4` refusal, `.2.5` invitations announced, `.2.6` the book. |
+| 1 | `PARTICIPATION.2.3` | `pending` | ⭐ NEXT (engine work, security class 1): reading and acknowledging — `GET /v1/messages`, the ack, `GET /v1/messages/sent` (DOC-0255). Then `.2.4` refusal, `.2.5` invitations announced, `.2.6` the book. |
+| 1a | `PARTICIPATION.2.2` | `done` | ✅ REPAIR-0669 — sending: `POST /v1/messages`, `message_send`, the `sender` quota, one tenant held by the route and the table's key; `.2.2.1` fixed `MIGRATION-EXPAND`. |
 | 1a | `PARTICIPATION.2.1` | `done` | ✅ DOC-0255 — addressed delivery is a role's mailbox, read like offered calls, one tenant first. |
 | 1a | `PARTICIPATION.1` | `done` | ✅ DOC-0254 — the census of the two engine-side requirements: requirement 1 mostly absent, requirement 2's *gone* absent; order `.2` then `.3`. |
 

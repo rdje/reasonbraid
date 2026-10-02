@@ -88,6 +88,7 @@ pub mod regions_internal {
     pub use crate::regions::{route, RegionRefusal, RouteError};
 }
 pub mod mediated;
+mod messages;
 pub mod mtls;
 mod node_channel;
 mod outbox;

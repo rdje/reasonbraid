@@ -476,8 +476,10 @@ and both `boundary_id` and `grant_id`. Supply that tenant ID when enrolling a ro
 ```
 
 A new role response includes `grant_id` and omits `boundary_id`. Omitting `actions`
-grants both `thread_contribute` and `thread_invitation_respond`. To request a
-specific action set on first enrollment, use for example:
+grants `thread_contribute`, `thread_invitation_respond` and `message_send`; a
+tenant whose boundary predates `message_send` gets the first two only
+([Messages between roles](messages.md#who-may-send)). To request a specific
+action set on first enrollment, use for example:
 
 ```json
 {"tenant_id":"ten_…","kind":"role","name":"observer","actions":["thread_inspect"]}

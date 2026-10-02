@@ -843,7 +843,10 @@ fn evaluate(
         | GrantAction::PolicyProposalApprove
         | GrantAction::PolicyPublicationWrite
         | GrantAction::PolicyCorrectionRecord
-        | GrantAction::DeploymentTargetRegister => {
+        | GrantAction::DeploymentTargetRegister
+        // `PARTICIPATION.2.2`: a message is a tenant-level record, addressed to
+        // a role of that tenant; it reaches no thread.
+        | GrantAction::MessageSend => {
             matches!(authz.target, ResourceTarget::Tenant { .. })
         }
         GrantAction::ThreadInspect => true,

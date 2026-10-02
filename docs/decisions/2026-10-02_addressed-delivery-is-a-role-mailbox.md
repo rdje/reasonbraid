@@ -63,6 +63,13 @@ denied), and is never implied by `tenant_admin`. Enrolment gives a role
 `message_send` by default, which is the director's *"within one organisation by
 default"*.
 
+> 🔴 **Corrected by `PARTICIPATION.2.2` (2026-10-02).** "By default" holds only
+> where the tenant's enrolment boundary covers the action. A boundary written
+> before `message_send` existed does not, and `tenant_admin` does not imply it,
+> so giving it by default there made every default enrolment into that tenant
+> exceed its boundary and fail. The default sets leave it out in that case; no
+> migration widens a boundary, which only its issuer may do.
+
 **4. One tenant only, in this build.** A message whose recipient role is not in
 the sender's tenant is refused with the same answer as a role that does not
 exist, so a refusal does not reveal another tenant's roles. Cross-tenant messaging
@@ -75,6 +82,14 @@ through `quota::check_in_tx` in the send's transaction: over it, `429
 quota_exceeded`, the denial recorded. The default is set where enrolment sets the
 other scopes' defaults; the tenant administrator changes it on the existing
 surface. Widening the scope kind's CHECK carries an `-- expand-safe` reason.
+
+> 🔴 **Corrected by `PARTICIPATION.2.2` (2026-10-02).** *"the tenant administrator
+> changes it on the existing surface"* is false: no route changes any quota's
+> ceiling, of any scope (`git grep -n "UPDATE usage_quotas" -- 'crates/*/src/*'`
+> finds none; only test fixtures write a ceiling).
+> The `sender` ceiling, like the other five, is changed in the database today;
+> a route for it is `PARTICIPATION.2.10`. The scope is keyed by the sender
+> PRINCIPAL, role or person, since a person may send too.
 
 **6. Refusable by the recipient.** A recipient refuses a named sender, or every
 sender; a refused send answers `403` with the reason code `recipient_refuses`, and

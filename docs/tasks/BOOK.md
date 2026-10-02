@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `BOOK`
-- Status: `active`
+- Status: `done` — every leaf closed 2026-10-02 (`REASONBRAID-DOC-0231` to `-0245`).
 - Roadmap lane: none — the director's requirement on the documentation surface, off the frozen v0.4.1 roadmap. It changes how the book is organised and read; it adds no product surface.
 - Created: `2026-10-02`
 - Owner: repo-local workflow
@@ -176,9 +176,13 @@ too technical for a chapter has an annex that the chapter points to.
 
 ### BOOK.8 — The task references inside chapter bodies
 
-- Status: `pending` — opened 2026-10-02 by `BOOK.6.2`.
+- Status: `done` — `REASONBRAID-DOC-0245`; opened 2026-10-02 by `BOOK.6.2`, taken and closed the same day.
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): not blocking; a reading question with a traceability cost either way, decided after `BOOK.6`.
 - Owns: 845 work-tracking references sit inside chapter sentences (`census_book_shape.py`), mostly provenance tags such as *"the tenant's charter (`SIGNOFF-REPAIR.11.4.7.2.1.5.4.1`)"*. They are how the director and an auditor trace a rule to its evidence, and they are noise to a newcomer. The options: keep them inline; gather each section's into a closing *Where this comes from* line; or move the trail to the annexes with a link. Measure what each would cost and what it would lose, then decide, and if the choice is the director's, ask with the measurements.
+- [x] **MEASURED** — `python3 -B scripts/census_book_shape.py --parts`, a mode new in this leaf, with self-test cases for its tag classification (14 pass). By part: *Start here* 0 references; *Using ReasonBraid* 145 (4.0 per thousand words: 75 tags, 70 other); *Governing a site* 113 (3.5: 50, 63); *Running it* 118 (5.3: 65, 53); *Reference* 9 (1.8: 3, 6); *The project* 245 (15.0: 87, 158); *Annexes* 217 (7.2: 72, 145). A *tag* is a parenthesis holding nothing but references, so it could leave its sentence without rewording it. A second route agreed: an ad hoc prose-only classifier, run first, found 193 tags and 191 others in the four product parts, where the census finds 193 and 192; the one between them is inside a code block.
+- [x] **DECIDED** — keep them inline (`docs/decisions/2026-10-02_the-book-keeps-its-task-references-inline.md`). The newcomer's path already carries none: *Start here* has none, and every *In short* has none, which `BOOK-PAGES` holds. Gathering per section moves only the 193 tags; the other 192 would each be rewritten by hand, and they are sentences stating rules. A gathered line also no longer says which sentence a leaf backs. Moving the trail to the annexes has the same split, and puts the evidence a link away. Why this is not the director's to choose: their requests were about the reader's path, which is met and held by gates, and keeping the references is the reversible choice. It is reported to them with the numbers. `docs/decisions/2026-10-02_the-book-builds-up.md`'s *answers* line, which said the references *move to the annexes*, now says what was done.
+- [x] **NO REGRESSION** — `census_book_shape.py --self-test` → *"14 cases pass"*; its page table unchanged (851 references); `build_book_pages.py --check` OK; `check_glossary.py` OK; `check_book_spelling.py` OK.
+- [x] **LOCKSTEP** — `scripts/census_book_shape.py`, `TOOLBOX.md`; `docs/decisions/2026-10-02_the-book-keeps-its-task-references-inline.md`, `docs/decisions/2026-10-02_the-book-builds-up.md`, `docs/decisions/INDEX.md`, the knowledge map; `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
 ### BOOK.9 — What the chapters say against themselves
 
@@ -207,7 +211,7 @@ too technical for a chapter has an annex that the chapter points to.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK.8` | `pending` | ⭐ NEXT: the inline task references: keep, gather per section, or move to the annexes, measured first; the director decides if the choice is theirs. |
+| — | `BOOK.8` | `done` | ✅ DOC-0245 — the inline task references stay inline: the newcomer's path carries none, and moving them would rewrite 192 rule sentences. The tree is complete. |
 | 1a | `BOOK.7` | `done` | ✅ DOC-0244 — one spelling each (*enrollment*, *journaled*), 60 words on 20 pages, held by `BOOK-SPELLING`. |
 | 1a | `BOOK.9` | `done` | ✅ DOC-0243 — nine self-contradictions decided against the code; a glued-row check and a capability-table test. |
 | 1a | `BOOK.6.5` | `done` | ✅ DOC-0242 — every chapter opens with a plain *In short*, and `BOOK-PAGES` holds them to it; the introduction's project sections to *About this project* and Annex A. |

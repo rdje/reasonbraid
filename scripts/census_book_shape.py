@@ -24,8 +24,14 @@ Per page, in `SUMMARY.md` order:
 - `paths` — how many tracked files outside the book name the page, which a
   move must carry with it (tests that read the page, gates that quote it).
 
+`--parts` sums the references by the book's parts (`BOOK.8`) and splits them:
+`tags` are provenance tags, a parenthesis holding nothing but references,
+roadmap sections and connective words, such as *(`SIGNOFF-REPAIR.16`)*, which
+could leave the sentence without rewording it; `other` are the rest, references
+a sentence is built around, or ones inside code.
+
 Usage:
-    python3 -B scripts/census_book_shape.py [--json]
+    python3 -B scripts/census_book_shape.py [--json | --parts]
     python3 -B scripts/census_book_shape.py --self-test
 
 ⛔ A census, never a gate: what a newcomer can read is a judgement over prose,
@@ -88,6 +94,49 @@ def measure(text: str) -> dict[str, float]:
         "marks": sum(text.count(mark) for mark in MARKS),
         "code_pct": round(100 * fenced / len(lines)) if lines else 0,
     }
+
+
+PAREN = re.compile(r"\(([^()]*)\)")
+TAG_RESIDUE = re.compile(r"§\d+(?:\.\d+)*|\b(?:and|or|see|since|until|also|then|via|by)\b|[`,;:–—\-\s]")
+
+
+def tags(text: str) -> int:
+    """References in provenance tags (see the module notes), outside fenced code."""
+    prose, inside = [], False
+    for line in text.splitlines():
+        if FENCE.match(line):
+            inside = not inside
+        elif not inside:
+            prose.append(line)
+    count = 0
+    for m in PAREN.finditer("\n".join(prose)):
+        found = REF.findall(m.group(1))
+        if found and not TAG_RESIDUE.sub("", REF.sub("", m.group(1))):
+            count += len(found)
+    return count
+
+
+def parts_table(summary: str, pages: dict[str, str]) -> list[dict[str, object]]:
+    """Per part of `SUMMARY.md`, in order: words, refs, refs per thousand words,
+    tags and other. Pages listed before the first part go under *(no part)*; the
+    derived pages and the glossary, which follow the last part, are left out."""
+    from build_book_pages import DERIVED, GLOSSARY, summary_entries  # one parser of SUMMARY.md
+    rows: dict[str, dict[str, int]] = {}
+    part = "(no part)"
+    for kind, _, title, file in summary_entries(summary):
+        if kind == "part":
+            part = title
+            continue
+        if file not in pages or file in DERIVED + (GLOSSARY,):
+            continue
+        row = rows.setdefault(part, {"words": 0, "refs": 0, "tags": 0})
+        shape = measure(pages[file])
+        row["words"] += int(shape["words"])
+        row["refs"] += int(shape["refs"])
+        row["tags"] += tags(pages[file])
+    return [{"part": name, **row,
+             "refs_per_kw": round(1000 * row["refs"] / row["words"], 1) if row["words"] else 0.0,
+             "other": row["refs"] - row["tags"]} for name, row in rows.items()]
 
 
 def citing_files(page: str) -> int:
@@ -153,19 +202,43 @@ def self_test() -> int:
     if shorts != (0, None, 1):
         failed += 1
         print(f"self-test FAILED: the In short column: {shorts}", file=sys.stderr)
+    tagged = [tags(text) for text in (
+        "the charter (`SIGNOFF-REPAIR.11.4`)", "both (`.8.2.5`, `.16`)",
+        "(see PHASE-8.6.4 and §9.5)", "`SIGNOFF-REPAIR.16` split the two",
+        "(the repair `SIGNOFF-REPAIR.16` made)", "```\n(PHASE-1.2)\n```\n")]
+    if tagged != [1, 2, 1, 0, 0, 0]:
+        failed += 1
+        print(f"self-test FAILED: provenance tags: {tagged}", file=sys.stderr)
+    table = parts_table("# Summary\n\n[I](i.md)\n\n# One\n\n- [A](a.md)\n\n# Two\n\n- [B](b.md)\n\n"
+                        "[Glossary](glossary.md)\n",
+                        {"i.md": "intro", "a.md": "x (PHASE-1.2) and PHASE-1.3 y",
+                         "b.md": "plain words here", "glossary.md": "PHASE-9.9 words"})
+    if [(r["part"], r["refs"], r["tags"], r["other"]) for r in table] != \
+            [("(no part)", 0, 0, 0), ("One", 2, 1, 1), ("Two", 0, 0, 0)]:
+        failed += 1
+        print(f"self-test FAILED: the parts table: {table}", file=sys.stderr)
     order = summary_pages("- [A](a.md)\n  - [B](sub/b.md#x)\n- [C](c.md)")
     if order != ["a.md", "sub/b.md", "c.md"]:
         failed += 1
         print(f"self-test FAILED: summary order: {order}", file=sys.stderr)
     if failed:
         return 1
-    print(f"self-test: {len(cases) + 4} cases pass")
+    print(f"self-test: {len(cases) + 6} cases pass")
     return 0
 
 
 def main(argv: list[str]) -> int:
     if "--self-test" in argv:
         return self_test()
+    if "--parts" in argv:
+        summary = (BOOK / "SUMMARY.md").read_text()
+        pages = {page: (BOOK / page).read_text() for page in summary_pages(summary)}
+        table = parts_table(summary, pages)
+        print(f"{'part':24} {'words':>7} {'refs':>5} {'refs/kw':>8} {'tags':>5} {'other':>6}")
+        for row in table:
+            print(f"{row['part']:24} {row['words']:>7} {row['refs']:>5} {row['refs_per_kw']:>8} "
+                  f"{row['tags']:>5} {row['other']:>6}")
+        return 0
     rows = census()
     if "--json" in argv:
         print(json.dumps(rows, indent=2))

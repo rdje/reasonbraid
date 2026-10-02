@@ -113,7 +113,11 @@ page first, one page per child.
 - **Why not drop the task references from the book altogether?** They are how
   the director and an auditor trace a claim to its evidence. They move to the
   annexes, where the trail is kept whole, instead of sitting in a newcomer's
-  first screen.
+  first screen. ⚠️ What was done (`BOOK.8`, 2026-10-02): the technical
+  histories moved to the annexes with `BOOK.6`, and the newcomer's first screen,
+  the *In short*, carries none. The references left in chapter bodies stay
+  there, priced in
+  `2026-10-02_the-book-keeps-its-task-references-inline.md`.
 - **Why derive the index from the glossary rather than mark terms in the text?**
   One source: a term is either defined, and then indexed, or it is not a term.
   Inline markers would be a second list to keep in step with the first.

@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-10-02 — The book's task references stay where they are, and the book work is complete (`BOOK.8`)
+
+`REASONBRAID-DOC-0245`.
+
+- 📖 **Book:** a newcomer's path through the book (the *Start here* part and every chapter's opening summary) now carries no task numbers, and a check keeps it so. The ones left in chapter details stay. About half are part of the sentence that states a rule, so moving them would mean rewriting rules by hand, and they are how a claim is traced to its evidence. The numbers behind this are in the decision record, and it can be reversed if wanted.
+- ✅ **Done:** the book work the director asked for on 2026-10-02 is complete: parts in reading order, a plain summary on every chapter, five annexes, a glossary, a derived contents page and index, one spelling per word, and the roadmap's departures recorded. Engine work (`PHASE-8.6.5.2`) resumes.
+
 ## 2026-10-02 — The book spells each word one way (`BOOK.7`)
 
 `REASONBRAID-DOC-0244`.
@@ -878,114 +885,23 @@
 - 🔴 **Correction:** the entry below this one said no documentation-honesty problems remained open. That was wrong: seven do. I had counted by hand from one kind of status line, and those seven record their state another way.
 - ✅ **Now:** a tool counts every open task the way the release rule needs (60 open, 13 of them blocking), and every commit is refused if an open task has no severity. Four unclassified tasks were classified on the triggers they already named.
 
-## 2026-09-26 — The agent-to-agent module now records what it loses (`SIGNOFF-REPAIR.6.3.1`)
-
-`REASONBRAID-REPAIR-0546`.
-
-- 🔴 **Before:** the agent-to-agent (A2A) module recorded "nothing was lost in translation" while its description said everything is, two of its tests passed on that contradiction, and its replies dropped the other side's task number.
-- ✅ **Now:** every translation records all five kinds of loss, the tests check each one, and replies carry the task number. No problems of the data-loss, cross-organisation or false-documentation kinds remain open; what is left is checks and CI work.
-
-## 2026-09-26 — What is left of the agent-to-agent module, measured (`SIGNOFF-REPAIR.6.3`)
-
-`REASONBRAID-DOC-0187`.
-
-- 🔍 **Found:** nothing in the product uses the agent-to-agent (A2A) module yet, and the qualification page already says it only converts message formats. Inside the module, it records "nothing was lost in translation" while its own description says everything is, a test passes on that contradiction, and replies drop the external task number.
-- 📋 **Next:** fix the record, the test and the replies. Connecting real outside agents waits until the product first accepts their messages.
-
-## 2026-09-26 — Re-collecting evidence now counts as fresh again, per organisation (`SIGNOFF-REPAIR.7.4.9`)
-
-`REASONBRAID-REPAIR-0545`.
-
-- 🔴 **Before:** the guide said collecting the same evidence again renews its "fresh until" date, but nothing was renewed, so evidence stayed on the "needs re-collecting" list. And because two organisations citing the same document share one record, the first one to collect it decided the other's date.
-- ✅ **Now:** each organisation has its own date for the evidence it cites, re-collecting renews it, and no organisation's choice changes another's. Existing records kept their dates when the database was upgraded.
-
-## 2026-09-26 — The tool recovers from being killed at any moment of its own saves (`SIGNOFF-REPAIR.3.3.4.3.3.3.3.3.3`)
-
-`REASONBRAID-REPAIR-0544`.
-
-- ✅ **Checked:** the tool was killed outright at seven exact moments between its own saves, including half-way through writing its file. Every time, running the same command again finished the job correctly: the same enrollment and no duplicate. Nothing needed fixing.
-- ✅ **Closed:** this finishes the enrollment-recovery work and five parent tasks with it. The only kind of blocking issue that could lose or corrupt data now has no open items left.
-
-## 2026-09-26 — A killed tool's leftover helper no longer gets a misleading error (`SIGNOFF-REPAIR.3.3.4.3.3.3.3.3.2`)
-
-`REASONBRAID-REPAIR-0543`.
-
-- ✅ **Checked:** if a program using the tool is killed while a process it started still holds the tool's lock, other runs are refused at once, nothing is damaged, and everything works again once that process ends, including a pending enrollment.
-- 🔴 **Fixed:** the refusal said to wait for "another writer" to finish, but in this case there is no writer left to finish. It now names the real holder and says what to do; the guide explains how to find and end it safely.
-
-## 2026-09-26 — Enrollment recovery survives a server restart (`SIGNOFF-REPAIR.3.3.4.3.3.3.3.3.1`)
-
-`REASONBRAID-REPAIR-0542`.
-
-- ✅ **Checked:** if the server restarts after an enrollment whose answer was lost, retrying fails while the server is down (keeping its key), then returns the original person and organisation once it is back, with no duplicate. Nothing needed fixing.
-- 📝 **Corrected:** the guide said write failures were untested; they are tested at every step of a save. It now lists exactly what is and is not tested.
-
-## 2026-09-26 — What is left of testing the tool's recovery under interruption, measured (`SIGNOFF-REPAIR.3.3.4.3.3.3.3.3`)
-
-`REASONBRAID-DOC-0186`.
-
-- 🔍 **Found:** six of the nine situations this task names are already tested. Three are not: the server restarting between a lost answer and the retry, the tool being killed while a child process still holds its lock, and a kill at the moments between the tool's own saves.
-- 📋 **Next:** one sub-task each, in that order.
-
-## 2026-09-26 — The command-line guide describes the recovery the tool has (`SIGNOFF-REPAIR.3.3.4.3.3.3.3.2.4.2`)
-
-`REASONBRAID-REPAIR-0541`.
-
-- 🔴 **Before:** the guide said the tool could not recover a lost enrollment ("not implemented yet"), which it has done since an earlier repair; another chapter said the same, and said an enrolled person gets nine admin rights where the code grants fourteen.
-- ✅ **Now:** the chapters describe what the tool does, with the output and refusals it actually prints, and a test checks every example against the code that reads the real files. This finishes the request-recovery task; its testing under interruption (a killed process, a restarted server) is next.
-
-## 2026-09-26 — The command-line tool checks the server's reply before saving it (`SIGNOFF-REPAIR.3.3.4.3.3.3.3.2.4.1`)
-
-`REASONBRAID-REPAIR-0540`.
-
-- 🔴 **Before:** when enrolling someone into an existing organisation or creating a thread, the tool saved what the server answered without checking it. A reply naming a different organisation was saved as the person's organisation, and a reply missing an ID produced an error blaming the tool's own files.
-- ✅ **Now:** a reply that does not answer the request is refused as the server's error and nothing is saved. Checked against a real server, and by deliberately breaking the check 14 ways (every way that compiles was caught).
-
-## 2026-09-26 — What is left of the command-line tool's enrollment recovery, measured (`SIGNOFF-REPAIR.3.3.4.3.3.3.3.2.4`)
-
-`REASONBRAID-DOC-0185`.
-
-- 🔍 **Found:** the task list expected old recovery code to remove, and there is none. What is left: the command-line guide still says the tool cannot recover a lost enrollment, which it has done for weeks; ordinary enrollment and thread creation save the server's reply without checking it against the request.
-- 📋 **Next:** the reply check first, then the guide. A smaller display issue (a missing list printed as "0") is deferred, with its trigger named in the qualification chapter.
-
-## 2026-09-26 — Every malformed request now gets a reason code (`SIGNOFF-REPAIR.11.36`)
-
-`REASONBRAID-REPAIR-0539`.
-
-- 🔴 **Before:** on 52 of the server's routes, a request whose body was not valid for the route got back a plain sentence with no reason code, although the error reference promises every refusal a code a program can act on.
-- ✅ **Now:** every such refusal carries the code `invalid_command` and a message naming the problem field, on both the main API and the node channel. The status numbers stay as they were: 422 means the body has the wrong shape, 400 that it is not JSON at all.
-
-## 2026-09-26 — Tests no longer leave empty folders behind, and the scripts review is complete (`SIGNOFF-REPAIR.11.3.6`)
-
-`REASONBRAID-REPAIR-0538`.
-
-- 🔴 **Before:** every successful run of the backup test left an empty folder behind (46 had piled up).
-- ✅ **Now:** a successful run cleans up after itself and the test checks that it did; a failed run keeps its folder for inspection. The 46 empty folders are gone. This completes the review of the operational scripts (`.11.3`): backup, restore, development environment, demonstration and load test.
-
-## 2026-09-26 — The demonstration's "this did not happen" checks can no longer pass by accident (`SIGNOFF-REPAIR.11.3.7`)
-
-`REASONBRAID-REPAIR-0537`.
-
-- 🔴 **Before:** three of the demonstration's checks that something did NOT happen would also pass if the tool doing the checking failed, and the responses it keeps as evidence were kept without noticing when a request had failed.
-- ✅ **Now:** each of those checks first requires the tool to have worked, a failed request in the evidence is reported as a failure, and the check that the restarted server accepts a node requires a genuine acceptance.
-
 The entries before those above were rotated into reachable Git history at the
-**sixty-fourth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**sixty-fifth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show c36bc3da75aecd3e20b84e6ad3e39a337cc025dd:CHANGELOG.md
+git show 65d11c92bb0d7f6a3443a7772a8a94a38a341410:CHANGELOG.md
 ```
 
-That snapshot is 95086 bytes and 1009 lines, and contains 147 dated
-entries; its Git blob is `560c6ed6b17d58970547e50a0bc38d423ac51212` and its SHA-256 is
-`9e75b8ff2246487fa9d2ad15f8dd79d8c95f0dcc647c7b9e20aa6bff12a2e635`. It carries the sixty-third rotation's
+That snapshot is 94268 bytes and 993 lines, and contains 146 dated
+entries; its Git blob is `b7b891e32c09a1c8bf5e1965c64580ef339191c9` and its SHA-256 is
+`fbfe5023f866d60495f0bb02cdcc66e835131f4a029e7e58366ac45fbdef3d46`. It carries the sixty-fourth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **13 record(s) rotated out, 135 kept, lossless** — every retired heading was retrieved from the
+⛔ **13 record(s) rotated out, 134 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

@@ -31,6 +31,13 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — The book's task references stay where they are, and the book work is complete (`BOOK.8`)
+
+`REASONBRAID-DOC-0245`.
+
+- 📖 **Book:** a newcomer's path through the book (the *Start here* part and every chapter's opening summary) now carries no task numbers, and a check keeps it so. The ones left in chapter details stay. About half are part of the sentence that states a rule, so moving them would mean rewriting rules by hand, and they are how a claim is traced to its evidence. The numbers behind this are in the decision record, and it can be reversed if wanted.
+- ✅ **Done:** the book work the director asked for on 2026-10-02 is complete: parts in reading order, a plain summary on every chapter, five annexes, a glossary, a derived contents page and index, one spelling per word, and the roadmap's departures recorded. Engine work (`PHASE-8.6.5.2`) resumes.
+
 ## 2026-10-02 — The book spells each word one way (`BOOK.7`)
 
 `REASONBRAID-DOC-0244`.
@@ -410,84 +417,23 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 - ✅ **Now:** the command the status page points to for open work lists every task list's open tasks, not only the review's. With that, all of the project's task checks read both styles of list.
 - ⚠️ **Found:** several plans marked finished (phases 0 to 3) still contain tasks that say they are in progress or not started, including the observability work. Either the record is out of date or the work is not finished. This is being sorted out next, task by task.
 
-## 2026-09-30 — Every task-list check now reads the engine's lists (`SIGNOFF-REPAIR.11.70.7`)
-
-`REASONBRAID-REPAIR-0607`.
-
-- ✅ **Now:** the last check that could not read the engine's task lists, the one requiring a claim like "nothing checks this" to show how it was counted, reads them, and a count written in one task no longer vouches for a claim in another. The measuring tool now finds no check blind to either style of list. Past records needed no change.
-
-## 2026-09-30 — The check that a "documents updated" claim is true now reads the whole claim (`SIGNOFF-REPAIR.11.70.6`)
-
-`REASONBRAID-REPAIR-0606`.
-
-- ✅ **Now:** when a finished task says which of the project's records it updated, the check reads the whole statement even when it wraps onto several lines, and an exemption written in one task no longer covers another. It now catches the incomplete save that started this repair, which it had let through.
-
-## 2026-09-30 — The check that a finished task records its evidence now reads the engine's tasks (`SIGNOFF-REPAIR.11.70.5`)
-
-`REASONBRAID-REPAIR-0605`.
-
-- ✅ **Now:** the check that every finished task records what was found, what was changed and proof nothing else broke, each with real tool output, reads both styles of task list. Until now it had never checked a single engine task: it quietly said "not checked" every time. Replayed over 284 past saves, it gives the same answer as before on every save in the older style, and judges the thirteen recent engine saves for the first time, all of which pass. It also now reads evidence kept in a separate checklist section, and no longer mistakes a comment inside a code sample for a section break.
-
-## 2026-09-30 — The check that the "what's next" table agrees with the tasks now reads the engine's lists (`SIGNOFF-REPAIR.11.70.4`)
-
-`REASONBRAID-REPAIR-0604`.
-
-- ✅ **Now:** the check that each task list's "what's next" table agrees with the tasks it names reads both styles of list. Replayed over 1,062 past saves, it would have stopped two, both real mistakes, one of them the incomplete save that started this repair.
-
-## 2026-09-30 — The check that a task states one status now reads the engine's task lists (`SIGNOFF-REPAIR.11.70.3`)
-
-`REASONBRAID-REPAIR-0603`.
-
-- ✅ **Now:** the check that no task contradicts itself with two different states reads both ways task lists are written, so the engine's lists are checked too. None of the 1,061 past saves would have been refused, so nothing was hiding there; the check guards the future. The tool that found the blind spot now measures the checks as they are being repaired.
-
-## 2026-09-30 — One shared way to read a task, for both ways tasks are written (`SIGNOFF-REPAIR.11.70.2`)
-
-`REASONBRAID-REPAIR-0602`.
-
-- ✅ **Now:** there is one piece of code that reads a task and its state, whichever of the two styles its list is written in, and it reads long entries that wrap onto several lines as one entry. It reads all 1,114 tasks, and on the older style it agrees exactly with what the checks read today. The checks move onto it next, one at a time.
-
-## 2026-09-30 — Several of the project's own checks were shown not to read the engine's task lists (`SIGNOFF-REPAIR.11.70.1`)
-
-`REASONBRAID-REPAIR-0601`.
-
-- ⚠️ **Found:** the project checks every change against its task lists before it is saved, but four of those checks only understand the older way one list is written, and the lists for all the engine work use the newer way the project's own template prescribes. On the engine's lists they quietly checked nothing: whether a finished task records its evidence, whether a task has two contradictory states, whether the "what's next" table agrees with the tasks, whether a "nothing checks this" claim is backed. A fifth check misses a claim that wraps onto a second line. A new tool now measures this by planting the same mistake in each style and seeing which checks catch it. Repairing the checks comes next.
-
-## 2026-09-30 — The engine can write an exported organisation into a site, exactly as it left (`PHASE-8.5.4.4.4.3`)
-
-`REASONBRAID-REPAIR-0600`, `REASONBRAID-DOC-0218`.
-
-- ✅ **Now:** the engine can write an organisation from its exported file into a site in one step, table by table in an order the site's links allow, and then reads everything back to confirm it arrived exactly as it left. If anything would arrive changed, or the organisation is already there, nothing is written and the reason is named. A test removes an organisation, brings it back, and finds it identical row for row. The site operator's command for this comes next.
-- ⚠️ **Found while recording it:** two of the project's own commit checks could not read most of the task lists, so they let an incomplete record through. That is being repaired next.
-
-## 2026-09-30 — The engine can check an organisation's dependencies before bringing it in (`PHASE-8.5.4.4.4.2`)
-
-`REASONBRAID-REPAIR-0599`.
-
-- ✅ **Now:** before an organisation is brought into a site, the engine checks that the site already has everything its records rely on: the tools that fetched its evidence, the routing rules and workflows its conversations used, the other organisations it has agreements with, and every record another one points at. It also checks each stored file still matches its fingerprint. Anything missing is listed in one refusal. Writing the organisation in comes next.
-
-## 2026-09-29 — The engine can check an exported organisation fits this site before bringing it in (`PHASE-8.5.4.4.4.1`)
-
-`REASONBRAID-REPAIR-0598`.
-
-- ✅ **Now:** the first part of bringing an organisation into a site checks that its exported file has exactly this site's shape: the same file format, the same database version, the same set of tables, and the same columns in every row. A file from a site at another version is refused rather than brought in half-fitting. Checking what the organisation depends on, and writing it, come next.
-
 The entries before those above were rotated into reachable Git history at the
-**twenty-sixth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**twenty-seventh rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show d45ceca8acd946b7631e4630e07f3c206cf2bcc1:LIVE_STATUS.md
+git show 65d11c92bb0d7f6a3443a7772a8a94a38a341410:LIVE_STATUS.md
 ```
 
-That snapshot is 54107 bytes and 550 lines, and contains 78 dated
-entries; its Git blob is `274adb6a838983430ff53e453d8fe87c17187648` and its SHA-256 is
-`9f799c4910acd54cbd61ec52d9f8c59e0ca2eea2c0f70a86c9dd6694327c91b0`. It carries the twenty-fifth rotation's
+That snapshot is 50047 bytes and 495 lines, and contains 69 dated
+entries; its Git blob is `06de9df64e5f77e0ac94f0beae5434e1331a551a` and its SHA-256 is
+`4a1ad85017b789ee6f61107a62f113d856e55add19d86f513ad4d62453ba89a8`. It carries the twenty-sixth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **16 record(s) rotated out, 63 kept, lossless** — every retired heading was retrieved from the
+⛔ **10 record(s) rotated out, 60 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

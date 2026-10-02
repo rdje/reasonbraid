@@ -1,8 +1,16 @@
 # The evaluation harness
 
-The harness records how a workflow performed against a fixed corpus: the corpus
-version, the runs taken against it, shadow routing trials, calibration over named
-runs, and gates that block on a regression against a baseline.
+## In short
+
+The evaluation harness records how a workflow performed against a fixed corpus.
+It keeps corpus versions, runs against them, shadow routing trials,
+calibrations, and gates that block on a regression against a baseline. It is
+shared by the whole deployment rather than owned by any tenant. A gate only
+blocks: passing one is not evidence of improvement. A recorded result is a claim
+by whoever posted it; the server does not run the workflow. Nothing in it shows
+that deliberation improves an answer.
+
+## Before you use it as evidence
 
 ⛔ **Read the [limits](#what-this-harness-does-not-establish) at the foot of this
 chapter before using any of it as evidence.** Several are known defects with an

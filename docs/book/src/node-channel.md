@@ -10,6 +10,8 @@ their own ids, and a node that crashed recovers from its journal. This chapter
 gives the protocol and its guarantees; the mechanics behind a few of them are
 [Annex E](annex-channel.md).
 
+## Outbound only
+
 The node connects **outbound** to the control plane (`ROADMAP.md` §9.3: nodes
 initiate connections; ordinary deployments expose no inbound ports). This
 chapter describes the Phase 1 channel: the authenticated reconnect exchange,

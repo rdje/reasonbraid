@@ -1,5 +1,17 @@
 # The policy lifecycle
 
+## In short
+
+A policy is proposed against a deliberation thread, decided by a frozen
+electorate, approved, projected into a target's own dialect, and published. Once
+live, drift, outcomes and automatic reviews record what actually happens. A
+policy decision is not a second vote: it records the counted close of the
+proposal's thread. Recording a decision needs only enrolment; publishing needs
+an owning authority the caller holds. None of it enforces a policy on a running
+system; it records decisions and observations.
+
+## From proposal to publication
+
 A policy does not go from written to enforced in one step. It is **proposed**
 against a deliberation thread, **decided** by a frozen electorate, **approved**,
 **projected** into a target's own dialect, and **published**. Once it is live,

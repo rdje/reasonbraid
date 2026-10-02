@@ -1,5 +1,18 @@
 # The node journal
 
+## In short
+
+Every ReasonBraid node keeps a durable local journal in SQLite. It records what
+the node observes locally: commands received, local operations, provider
+attempts, emitted events and acknowledgements. Its central rule is that a fact
+is saved before the boundary it describes is crossed, above all before work is
+dispatched to a provider. So after a crash, an attempt that may have reached the
+provider becomes `outcome_unknown`, and the node neither guesses nor retries
+silently. Operators can inspect the journal with the read-only `rb-journal`
+tool.
+
+## What the journal owns
+
 Every ReasonBraid node keeps a durable local journal in SQLite
 (`ROADMAP.md` §11.4, §17.1, §17.4). The journal owns **locally observed facts** —
 received commands, local operations, provider attempts, emitted events, and

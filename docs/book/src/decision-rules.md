@@ -1,9 +1,16 @@
 # Deciding a thread: rules, ballots and the counted close
 
-A thread can declare the rule it will be decided under. When it does, the server
-works out the result: it counts the ballots, or it checks who closed the thread. The
-person closing the thread no longer states the outcome. If they state one anyway and
-it does not match, the close is refused.
+## In short
+
+A thread can declare the decision rule it will be decided under. When it does,
+the server works out the result by counting the ballots or checking who closed
+the thread. The person closing the thread need not state the outcome; a close
+stating an outcome that does not match is refused. The electorate is fixed when
+the thread first enters its `vote` step: it is the participants who have
+accepted then. A thread that declares no rule closes on the closer's word, and
+the record says so.
+
+## What this chapter covers
 
 This chapter covers declaring a rule, casting a ballot, and how the close works out
 its outcome. ROADMAP §13.2 steps 10–11 and §13.3 define it. The binding record is

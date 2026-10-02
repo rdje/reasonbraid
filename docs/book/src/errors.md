@@ -1,5 +1,17 @@
 # Errors and reason codes
 
+## In short
+
+Every refusal from ReasonBraid carries a stable reason code in its `code` field,
+plus an HTTP status and a human message. A client should branch on the code; the
+message is for a person and may change. The chapter lists every code the server
+emits, and the build fails if one is left out. Preserve a code you do not
+recognize: the registry is versioned and will grow. Treat
+`commit_outcome_unconfirmed` as unknown, not failed, because retrying blindly
+can duplicate an effect.
+
+## The shape of a refusal
+
 Every refusal this product returns carries a **stable reason code** — a
 snake_case string in the response body's `code` field — alongside an HTTP status
 and a safe human message. The code is what a client should branch on; the

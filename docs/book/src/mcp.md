@@ -1,5 +1,17 @@
 # The MCP surface
 
+## In short
+
+ReasonBraid exposes its actions as MCP (Model Context Protocol) tools. Each tool
+works by calling an existing HTTP handler, so the handler's own authorization
+applies and no new path to authority opens. Six tools ship, and each takes the
+caller's id as a `principal` argument. They are served by `rb-mcp`, which speaks
+MCP over standard input and output, so only local clients can use it: desktop
+apps and agent CLIs that start it themselves. A cloud chat app cannot reach this
+server today.
+
+## The rule the surface is built on
+
 ReasonBraid exposes its verbs as MCP tools. The rule the whole surface is built
 on (ADR-024) is that **a tool is the HTTP handler's re-expression, never a new
 authority path** — so a tool that no handler backs is not exposed, and a tool

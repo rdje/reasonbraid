@@ -1,5 +1,17 @@
 # Moderating a thread
 
+## In short
+
+A moderator may classify messages, ask for clarification, propose closing a
+round, point out claims nobody has answered and draft summaries. It may not vote
+or approve, suppress a visible dissent, fabricate evidence, change the
+electorate or publish policy. Anyone may use the small, closed moderation
+vocabulary; a moderator seat is a participant who can use it and nothing else.
+Moderation acts are accepted only on a `moderate` step, which none of the eight
+built-in workflow profiles has. A moderator is never in the electorate.
+
+## What a moderator may and may not do
+
 ROADMAP §13.5 describes a moderator. A moderator may classify messages, ask for
 clarification, propose closing a round, point out claims nobody has answered, and
 draft summaries. A moderator may **not** vote or approve, suppress a visible

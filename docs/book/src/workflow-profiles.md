@@ -1,8 +1,16 @@
 # Workflow profiles
 
+## In short
+
 A workflow profile is the shape of a deliberation: the ordered steps a thread
-goes through, from asking to deciding. Every thread runs one. A thread that names
-none runs `quick_advice`.
+goes through, from asking to deciding. Every thread runs one, and a thread that
+names none runs `quick_advice`. You name the profile when you create the thread.
+Seven of the steps change what the server accepts or shows. For example, a
+ballot is accepted only on a `vote` step. A profile is only configuration: it
+cannot add an operation or a permission, or skip an authorization or budget
+check.
+
+## Configuration, not capability
 
 A profile is configuration, not a capability (ADR-016). Its steps arrange verbs
 the server already has, so a profile cannot add an operation, a permission or a

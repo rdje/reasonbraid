@@ -1,5 +1,17 @@
 # Roadmap and progress
 
+## In short
+
+This chapter describes ReasonBraid's frozen plan and where each phase stands.
+Phases 0 and 1 run in order; later phases are work packages on parallel tracks.
+Phase 1, a trustworthy slice of the system on a local network, is complete.
+Internet exposure is not qualified. The chapter also lists five requirements the
+project's director set so that any human or agent can take part, none of them
+built yet. The maintained view of current progress is the Current qualification
+and repairs page.
+
+## The two plan files
+
 ReasonBraid is planned from two companion files at the repository root:
 
 | File | Role |

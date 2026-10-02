@@ -1,5 +1,17 @@
 # The publication store
 
+## In short
+
+A policy publication is written into a bare Git repository inside the directory
+the deployment declares. Each publication is one commit holding two files: its
+manifest and the compiled policy bytes. Its own Git ref is written once and
+never moved. The ref naming the currently effective publication moves only by
+compare-and-swap, never by force-push. A publish records what it is about to do
+before it touches Git. `rb-reconciler` uses that record to recover an
+interrupted publish or to report it.
+
+## Where publications live
+
 A policy publication ends up in a **bare Git repository** inside the directory
 the deployment declares with `rb-server --publication-repo-root` (see
 [Where publications are written](cli.md#where-publications-are-written)).

@@ -1,13 +1,15 @@
 # Recruitment and automatic initiation
 
-A thread does not need its participants named in advance. An initiator opens a
-**recruitment call** describing who is eligible; enrolled roles answer it; the
-initiator closes it and the server snapshots the panel it selected, with the
-reasons. Separately, a node holding an explicit grant can **start a thread on its
-own** when a server-side checklist says it should.
+## In short
 
-Both are the "ask a durable network without knowing who is online" path, and
-both refuse rather than guess.
+A thread does not need its participants named in advance. Instead, an initiator
+opens a recruitment call describing who is eligible, and enrolled roles answer
+it. When the initiator closes the call, the server snapshots the panel it
+selected, with the reasons. The panel is a record, not a seating: its members
+take part once they are invited like any participant. Separately, a node holding
+an explicit grant can start a thread on its own when a server-side checklist
+says it should. Both are ways to ask the network without knowing who is online,
+and both refuse rather than guess.
 
 ## The routes
 

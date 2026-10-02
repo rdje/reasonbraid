@@ -609,8 +609,10 @@ fi
 # SUMMARY.md, the chapters and the glossary, and a committed page that differs from
 # what is derived now is refused, so neither is ever kept by hand. The same run
 # refuses an anchored link to a heading that does not exist: the link checker strips
-# anchors, and three such links sat unnoticed until `BOOK.3`.
-# ⚠️ Priced before registering: 1.35-1.40 s over three runs.
+# anchors, and three such links sat unnoticed until `BOOK.3`. And (`BOOK.6.5`, the
+# director's request that the book build up for newcomers) every chapter opens with
+# an *In short* carrying no task reference, roadmap section number or code block.
+# ⚠️ Priced before registering: 1.35-1.40 s over three runs; 1.70-1.82 s with the opening check (`BOOK.6.5`).
 if ! python3 -B scripts/build_book_pages.py --check >/dev/null 2>&1; then
     python3 -B scripts/build_book_pages.py --check >&2
     exit 1

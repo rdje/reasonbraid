@@ -1,5 +1,17 @@
 # Site authority for shared registries
 
+## In short
+
+Site authority is the explicit permission needed to use the registries the whole
+site shares, such as the adapter and region registries. A deployment operator
+issues a site boundary, the maximum set of permitted actions, then a site grant
+naming a human or agent role. Tenant enrollment conveys no site capability.
+Grants are issued with the protected `rb-site` operator tool; there is no HTTP
+endpoint for issuing them. Every change must give a reason. Successful acts and
+refusals for lack of a grant both leave an audit record.
+
+## What is verified
+
 The shared adapter and region HTTP registries now use explicit site authority.
 The service and protected `rb-site` CLI are verified under
 `SIGNOFF-REPAIR.3.2.1` and `.3.2.2`. HTTP enforcement is implemented under `.3.2.3`;

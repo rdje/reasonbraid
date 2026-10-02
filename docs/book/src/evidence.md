@@ -1,5 +1,17 @@
 # Evidence snapshots
 
+## In short
+
+A deliberation cites evidence, but a live page or a code branch can change under
+it. So a citation never points at a URL: it points at an evidence snapshot, an
+unchangeable record of one acquisition. The snapshot records where the content
+came from, who fetched it and with what, and the source's fixed version where
+one exists. A snapshot expires after 30 days by default, 1 day if `temporary`,
+and never if `audit`. Expiry marks the snapshot as expired instead of removing
+it, and stored content stays readable.
+
+## Why a snapshot, not a URL
+
 A deliberation cites evidence, and a live page or a branch can change under it.
 So a citation never points at a URL: it points at an **evidence snapshot**, an
 immutable record of one acquisition (ROADMAP §12.6). The snapshot records where

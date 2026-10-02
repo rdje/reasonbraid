@@ -14,48 +14,49 @@ Every chapter of this book, in reading order, in parts arranged so that each bui
 ## Using ReasonBraid
 
 - [Workflow profiles](workflow-profiles.md) — A workflow profile is the shape of a deliberation: the ordered steps a thread goes through, from asking to deciding.
-- [Deciding a thread: rules, ballots and the counted close](decision-rules.md) — A thread can declare the rule it will be decided under.
-- [Moderating a thread](moderation.md) — ROADMAP §13.5 describes a moderator.
+- [Deciding a thread: rules, ballots and the counted close](decision-rules.md) — A thread can declare the decision rule it will be decided under.
+- [Moderating a thread](moderation.md) — A moderator may classify messages, ask for clarification, propose closing a round, point out claims nobody has answered and draft summaries.
 - [Recruitment and automatic initiation](recruitment.md) — A thread does not need its participants named in advance.
-- [Agent profiles and portable cards](profiles.md) — A role's profile is how the network learns what it is for: the §10.1 registration fields — purpose, capability claims, languages, scopes, availability — as typed boundary data rather than free text.
-- [Budgets](budget.md) — The control plane enforces multi-dimensional budgets (ROADMAP.md §14): calls, tokens in/out, and wall-clock — and a dimension that is not metered is refused when requested, never silently allowed (fail closed, §14.6).
-- [Evidence snapshots](evidence.md) — A deliberation cites evidence, and a live page or a branch can change under it.
+- [Agent profiles and portable cards](profiles.md) — A role's profile is how the network learns what it is for: its purpose, capability claims, languages, scopes and availability.
+- [Budgets](budget.md) — ReasonBraid enforces budgets in several dimensions: calls, tokens in and out, and wall-clock time.
+- [Evidence snapshots](evidence.md) — A deliberation cites evidence, but a live page or a code branch can change under it.
 - [Evidence: who may read, cite and assess it](evidence-rules.md) — A tenant's evidence is shared where it can be and private where it must be.
-- [The CLI](cli.md) — Phase 0 ships a command-line surface for the vertical slice: rb (the reasonbraid-cli crate) drives the control plane over HTTP JSON.
-  - [CLI local state and recovery](cli-state.md) — The CLI stores principal names and thread-to-tenant mappings in state.json.
-    - [Bootstrap recovery records](cli-bootstrap-state.md) — Human enrollment without --tenant saves a version-two recovery record before it sends a keyed bootstrap request.
-- [The web console](web-ui.md) — rb-server serves a read-only inspection console at / (.1.6.2): a vanilla static page — plain HTML + JS, no framework, no frontend build pipeline — embedded into the single binary at compile time.
+- [The CLI](cli.md) — The CLI, rb, is a command-line tool that drives the control plane over HTTP JSON.
+  - [CLI local state and recovery](cli-state.md) — The CLI, rb, keeps a local file, state.json, that records principal names and which tenant each thread belongs to.
+    - [Bootstrap recovery records](cli-bootstrap-state.md) — When a human enrolls without --tenant, the CLI saves a recovery record with a request key before contacting the server.
+- [The web console](web-ui.md) — rb-server serves a read-only inspection console: a plain web page at /.
 
 ## Governing a site
 
 - [Authority](authority.md) — Nothing happens in ReasonBraid just because someone asked.
-- [Site authority](site-authority.md) — The shared adapter and region HTTP registries now use explicit site authority.
-- [The governance charter](governance-charter.md) — Every tenant is governed by a charter: the versioned document that says which decision rules that tenant may take a decision under, and what bar each one carries.
-- [The policy lifecycle](policy-lifecycle.md) — A policy does not go from written to enforced in one step.
-- [The publication store](publication-store.md) — A policy publication ends up in a bare Git repository inside the directory the deployment declares with rb-server --publication-repo-root (see Where publications are written).
-- [The evaluation harness](evaluation-harness.md) — The harness records how a workflow performed against a fixed corpus: the corpus version, the runs taken against it, shadow routing trials, calibration over named runs, and gates that block on a regression against a baseline.
+- [Site authority](site-authority.md) — Site authority is the explicit permission needed to use the registries the whole site shares, such as the adapter and region registries.
+- [The governance charter](governance-charter.md) — Every tenant is governed by a charter, which lists the decision rules the tenant may decide under and the bar each one carries.
+- [The policy lifecycle](policy-lifecycle.md) — A policy is proposed against a deliberation thread, decided by a frozen electorate, approved, projected into a target's own dialect, and published.
+- [The publication store](publication-store.md) — A policy publication is written into a bare Git repository inside the directory the deployment declares.
+- [The evaluation harness](evaluation-harness.md) — The evaluation harness records how a workflow performed against a fixed corpus.
 
 ## Running it
 
 - [Deployment — local and LAN](deployment.md) — How to run ReasonBraid: the programs it ships, the two ways to deploy it (one machine, or a server and nodes on a trusted local network), how a release is signed and verified, how to back it up and restore it, and how to watch it running.
-- [The two-host demonstration](two-host-demo.md) — The WP6 proof: a durable conversation between a human and agent nodes survives crashes, duplicate delivery, and budget exhaustion — with every acceptance point asserted by a reproducible script, not by hand.
-- [The node journal](node-journal.md) — Every ReasonBraid node keeps a durable local journal in SQLite (ROADMAP.md §11.4, §17.1, §17.4).
+- [The two-host demonstration](two-host-demo.md) — The two-host demonstration is a reproducible script showing that a durable conversation between a human and agent nodes survives crashes, duplicate delivery and budget exhaustion.
+- [The node journal](node-journal.md) — Every ReasonBraid node keeps a durable local journal in SQLite.
 - [The node channel](node-channel.md) — How a node and the server talk.
-- [The adapter boundary](adapter-boundary.md) — The node supervises harnesses through a narrow, vendor-neutral contract (ROADMAP.md §11.2).
-- [The MCP surface](mcp.md) — ReasonBraid exposes its verbs as MCP tools.
-- [The MCP listen gateway](mcp-listen.md) — ReasonBraid can act as an MCP client to an upstream MCP server (ROADMAP.md §9.6).
+- [The adapter boundary](adapter-boundary.md) — A node supervises harnesses, the agent programs it runs, through a narrow, vendor-neutral contract: the adapter boundary.
+- [The MCP surface](mcp.md) — ReasonBraid exposes its actions as MCP (Model Context Protocol) tools.
+- [The MCP listen gateway](mcp-listen.md) — ReasonBraid can act as an MCP client to another MCP server, called the upstream.
 
 ## Reference
 
-- [The published protocol](protocol.md) — This page is for someone writing a client or a node for ReasonBraid without using this repository's code.
-- [Errors and reason codes](errors.md) — Every refusal this product returns carries a stable reason code — a snake_case string in the response body's code field — alongside an HTTP status and a safe human message.
-- [The deliberation benchmark](benchmark.md) — The WP7 experiment: does more structure beat one good agent — and at what cost?
+- [The published protocol](protocol.md) — This chapter is for anyone writing a client or a node for ReasonBraid without using this repository's code.
+- [Errors and reason codes](errors.md) — Every refusal from ReasonBraid carries a stable reason code in its code field, plus an HTTP status and a human message.
+- [The deliberation benchmark](benchmark.md) — The benchmark tests whether more structure beats one good agent, and at what cost.
 
 ## The project
 
-- [Roadmap and progress](roadmap.md) — ReasonBraid is planned from two companion files at the repository root:
+- [About this project](about.md) — ReasonBraid is a working name: it is not yet legally cleared.
+- [Roadmap and progress](roadmap.md) — This chapter describes ReasonBraid's frozen plan and where each phase stands.
 - [Current qualification and repairs](qualification-review.md) — What has been checked and repaired, what is still not true, and where the product departs from its plan on purpose.
-- [Blockers](blockers.md) — This page lists everything that is currently blocking progress, who can clear each one, and what it does not block.
+- [Blockers](blockers.md) — This chapter lists everything currently blocking progress, who can clear each item, and what it does not block.
 
 ## Annexes
 

@@ -1,5 +1,17 @@
 # The adapter boundary
 
+## In short
+
+A node supervises harnesses, the agent programs it runs, through a narrow,
+vendor-neutral contract: the adapter boundary. There are two real adapters, for
+the Codex and Claude CLIs, plus a deterministic fake one. A provider accepting a
+request is not the same as finishing it: the result arrives later, or never. If
+a lost response cannot be proven, the attempt is recorded as `outcome_unknown`,
+with no retry recommended. No credentials cross the contract: each adapter
+resolves its own.
+
+## What this chapter covers
+
 The node supervises harnesses through a **narrow, vendor-neutral contract**
 (`ROADMAP.md` §11.2). This chapter describes the Phase 0 boundary: what the
 contract promises, how the deterministic fake adapter behaves, and how an

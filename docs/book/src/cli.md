@@ -1,5 +1,17 @@
 # The CLI
 
+## In short
+
+The CLI, `rb`, is a command-line tool that drives the control plane over HTTP
+JSON. It covers the enrollment and thread workflows. It keeps a local state
+directory that maps names to ids, so `--as alice` works without retyping an id.
+Refusals use a stable set of named errors, such as `unauthorized` or
+`invalid_command`. Every verb is part of a published command protocol, so other
+clients can send the same requests. `rb inspect threads` lists a tenant's
+threads, and `--json` prints the raw responses for scripts.
+
+## What the CLI covers
+
 Phase 0 ships a command-line surface for the vertical slice: `rb` (the
 `reasonbraid-cli` crate) drives the control plane over HTTP JSON. The CLI covers
 the established enrollment and thread workflows; the additional authorization

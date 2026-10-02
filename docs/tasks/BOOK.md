@@ -112,7 +112,7 @@ too technical for a chapter has an annex that the chapter points to.
 
 ### BOOK.6 — The annexes, and each chapter's *In short*
 
-- Status: `active` — taken 2026-10-02, one page per child, largest first.
+- Status: `done` — taken 2026-10-02, one page per child, largest first; closed with `.6.5` (`REASONBRAID-DOC-0242`).
 - Owns: material too technical for a chapter moved to annexes the chapter links to, page by page, largest first, each move keeping its claims and the tests that hold them; and each chapter opening with an *In short* a newcomer can read (no task reference, no roadmap section number: `census_book_shape.py`'s `short` column at 0; the `first` column was the first target and was a proxy, corrected by `BOOK.6.2`). The introduction's working-name, dev-loop and changelog-history sections go to *The project* or an annex in its turn.
 
 #### BOOK.6.1 — `deployment.md`: four documents in one, separated
@@ -156,7 +156,12 @@ too technical for a chapter has an annex that the chapter points to.
 
 #### BOOK.6.5 — Every other chapter's *In short*, and the introduction's project sections
 
-- Status: `pending`.
+- Status: `done` — `REASONBRAID-DOC-0242`; taken and closed 2026-10-02.
+- [x] **MEASURED** — `census_book_shape.py`: 28 chapters with no *In short* (`short` "-"): the introduction, the showcase and 26 more. The introduction also held three sections about the project rather than the product: the working name, the development loop and how to read the changelog's history.
+- [x] **FIX** — the 26 *In shorts* were drafted by three read-only agents, each sentence backed by a verbatim quote from its chapter. All 149 quotes were found in their chapters by a script, and every draft was read against its chapter. Two were narrowed: site authority covers *the adapter and region registries*, not an *adapter allowlist and regions*; and the adapter boundary says what a harness is. The showcase's was written from its page. Each went in through `scripts/move_book_sections.py` with an empty move list, so its conservation check ran on every page. ⚠️ Found by reading the result, and fixed: in 25 chapters the old opening ran on under the new *In short*, so 12 of them carried roadmap section numbers inside it, and an expert had to read the summary to reach the detail. Each old opening now has a heading of its own. Six paragraphs that only restated the new summary are removed, and their two phrases that added something are folded into it (the showcase's *"the book describes the system; the showcase lets you use it"*, recruitment's *ask the network without knowing who is online*). The introduction's three plain paragraphs are now its *In short*. Its working-name, lockstep and history sections go to a new *About this project* (`about.md`, first in *The project*). The development loop goes to Annex A after *Repository-local development and verification*, as *The development loop*. For that, the mover gains `after`, which inserts into an existing page and refuses an insertion that would renumber one of that page's anchors: 15 self-test cases, and 7 hand mutants of the new code, all killed (one survived the first test set; two cases were added for it). `BOOK-PAGES` gains the opening check: every chapter `SUMMARY.md` lists, except the derived pages and the glossary (40 pages), opens with an *In short* that has no work-tracking reference, no roadmap section number and no code. It has 5 new self-test cases, and positive controls on the real book (a `§14` planted in `budget.md`, a renamed heading in `mcp.md`, each refused by name). `census_book_coverage.py` sets `about.md` aside as a fifth project page, and no longer copies the binary count it derives: its notes said *ten* while it printed 11.
+- [x] **ADDRESSED (verified)** — `census_book_shape.py`: `short` 0 on every page that has one, and none missing but the derived pages and the glossary. All 26 drafted *In shorts* on disk equal their verified drafts, whitespace aside. The book's work-tracking references are 851 at `HEAD` and 851 after, so none was added or lost. The opening check passes on the 40 pages.
+- [x] **NO REGRESSION** — `cargo test -p reasonbraid-server --lib -- published_proof the_published_protocol_page book_examples` → *"4 passed"*; `cargo test -p reasonbraid-cli --lib -- book_examples` → *"1 passed"* (the tests that read `protocol.md`, `node-channel.md` and `cli-bootstrap-state.md`); `site_operator_cli`'s section *Deployment permissions* is unchanged. `check_glossary.py` OK; `build_book_pages.py --check` OK, 1.70–1.82 s (was 1.35–1.40); `--renderer` → *"605 headings, 0"*; `check_book_links.sh` rc=0; `make book` exit 0; `census_surface_judgement.py --check` rc=0; `check_roadmap_departures.py` OK; the self-tests of the mover, the page builder, the shape census and the coverage census pass.
+- [x] **LOCKSTEP** — 28 chapters and `about.md`, `SUMMARY.md`, the derived `contents.md` and `book-index.md`, `annex-building.md`; `scripts/move_book_sections.py`, `scripts/build_book_pages.py`, `scripts/census_book_coverage.py`, `scripts/check_doctrines.project.sh`, `DOCTRINE_ENFORCEMENT.md`; `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`. `BOOK.9` owns what the drafting agents found the chapters saying against themselves.
 
 ### BOOK.7 — One spelling for each word
 
@@ -170,11 +175,29 @@ too technical for a chapter has an annex that the chapter points to.
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): not blocking; a reading question with a traceability cost either way, decided after `BOOK.6`.
 - Owns: 845 work-tracking references sit inside chapter sentences (`census_book_shape.py`), mostly provenance tags such as *"the tenant's charter (`SIGNOFF-REPAIR.11.4.7.2.1.5.4.1`)"*. They are how the director and an auditor trace a rule to its evidence, and they are noise to a newcomer. The options: keep them inline; gather each section's into a closing *Where this comes from* line; or move the trail to the annexes with a link. Measure what each would cost and what it would lose, then decide, and if the choice is the director's, ask with the measurements.
 
+### BOOK.9 — What the chapters say against themselves
+
+- Status: `pending` — opened 2026-10-02 by `BOOK.6.5`, whose drafting agents read 27 chapters whole and reported ten places where a chapter contradicts itself or the code.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): a statement in the book that the code contradicts is a false claim, a blocking class, so this is taken next, before `BOOK.7`.
+- Owns the nine that were checked against the page on 2026-10-02 (line numbers at `REASONBRAID-DOC-0242`):
+  1. `evaluation-harness.md:40` *"Every route here admits any **enrolled principal** and nothing more"*, against `:48` *"Every write is a site act"* and `:324`, which says the server *"does not check who the caller is beyond enrolment"*.
+  2. `evaluation-harness.md:278` says such scores *"are refused with `400`"*; the example at `:283` says `# 403, audited`.
+  3. `policy-lifecycle.md:89` *"The grant requirement begins at publication, not here"*, against `:367`, where an approver cites a grant covering `policy_proposal_approve`.
+  4. `policy-lifecycle.md:78`: every route binds the result to the caller's own tenant, against `:139` *"The impact map is the one site-level read"*.
+  5. `site-authority.md`: a paragraph splits the capability table, so the `charter_register` and `resolver_register` rows render as loose text, not rows.
+  6. `site-authority.md:153` *"403 for all seven operations"*; the HTTP table above it lists eleven routes.
+  7. `site-authority.md:411` lists nine site actions; the capability table lists fourteen (`host_place`, `evaluation_record`, `gate_evaluate`, `charter_register` and `resolver_register` are missing).
+  8. `governance-charter.md` writes tenant ids as `tnt_…` three times; the code mints `ten_` (`crates/reasonbraid-core/src/id.rs:352`).
+  9. `adapter-boundary.md:392` *"Deadline and budget enforcement are the caller's"*, against `:158` *Two bounds on every attempt*, where the supervisor enforces the deadline (`:180` says *the caller's* was the state before that repair).
+- Not taken: `roadmap.md` says *"None is built yet"* beside a table of partial pieces. That is consistent: the sentence is about the five requirements, none of which is met, and the table says what exists toward each.
+- Each one is decided against the code, which is the truth unless a decision record says otherwise, and the page is corrected in the same commit. Where the class is mechanical, a check is considered: a table split by a paragraph, or an id prefix the code does not mint.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK.6.5` | `pending` | ⭐ NEXT: every other chapter's *In short* (`census_book_shape.py`'s `short` column), and the introduction's project sections to *The project*. Then `BOOK.7` (one spelling), `BOOK.8` (inline references). |
+| 1 | `BOOK.9` | `pending` | ⭐ NEXT: nine places where a chapter contradicts itself or the code, each decided against the code. Then `BOOK.7` (one spelling), `BOOK.8` (inline references). |
+| 1a | `BOOK.6.5` | `done` | ✅ DOC-0242 — every chapter opens with a plain *In short*, and `BOOK-PAGES` holds them to it; the introduction's project sections to *About this project* and Annex A. |
 | 1a | `BOOK.6.4` | `done` | ✅ DOC-0240 — ten node-channel mechanics to Annex E; the tested examples kept. |
 | 1a | `BOOK.6.3` | `done` | ✅ DOC-0239 — the review's records to Annex D; its limits stay, three of them newly in the *Deferred* table. A first attempt that took the limits too was refused by `QUALIFICATION-CURRENCY` and reverted. |
 | 1a | `BOOK.8` | `pending` | the inline task references: keep, gather per section, or move to the annexes, measured first. |

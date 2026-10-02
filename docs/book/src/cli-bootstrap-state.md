@@ -1,5 +1,17 @@
 # Bootstrap recovery records
 
+## In short
+
+When a human enrolls without `--tenant`, the CLI saves a recovery record with a
+request key before contacting the server. While the request is pending, running
+the same command again resends it with the same key. Other commands that write
+local state refuse to run meanwhile. If the request completed but its output was
+lost, `--resume-bootstrap` recovers the saved receipt. Once nothing is pending,
+the plain command deliberately creates a new tenant, even under the same name. A
+saved receipt is neither a credential nor proof of current authority.
+
+## Recovery, and what is tested
+
 Human enrollment without `--tenant` saves a version-two recovery record before it
 sends a keyed bootstrap request. Running the same command again while that request
 is pending resends it with the same key; `--resume-bootstrap` recovers the most

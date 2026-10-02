@@ -19,7 +19,12 @@ Usage:
     python3 -B scripts/build_book_pages.py --self-test
     python3 -B scripts/build_book_pages.py --renderer   # anchors against the built book
 
-`--check` refuses when a committed page differs from what this derives now.
+`--check` refuses when a committed page differs from what this derives now, and
+(`BOOK.6.5`) when a chapter does not open with an *In short* a newcomer can read:
+every page `SUMMARY.md` lists but the derived pages and the glossary opens with
+one, and it carries no work-tracking reference, no roadmap section number and no
+code block. The chapter's own detail starts at the next heading, so an expert
+skips the *In short* by skipping one section.
 """
 
 from __future__ import annotations
@@ -44,6 +49,8 @@ PART = re.compile(r"^# (?!Summary\s*$)(.+?)\s*$")
 HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
 FENCE = re.compile(r"^\s*(```|~~~)")
 ALSO = re.compile(r"<!--\s*also:\s*(.*?)\s*-->")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from census_book_shape import REF, in_short  # noqa: E402  one definition of a reference
 
 
 def plain(markdown: str) -> str:
@@ -233,6 +240,24 @@ def broken_anchors(pages: dict[str, str]) -> list[str]:
     return broken
 
 
+def opening_problems(summary: str, pages: dict[str, str]) -> list[str]:
+    """Each chapter's *In short*: present, and plain (see the module notes)."""
+    problems = []
+    for kind, _, _, file in summary_entries(summary):
+        if kind != "chapter" or file in DERIVED + (GLOSSARY,) or file not in pages:
+            continue
+        body = in_short(pages[file])
+        if body is None:
+            problems.append(f"{file} opens with no `## In short`")
+            continue
+        for what, pattern in (("a work-tracking reference", REF),
+                              ("a roadmap section number", re.compile(r"§\s*\d")),
+                              ("a code block", re.compile(r"^\s*(```|~~~)", re.MULTILINE))):
+            if m := pattern.search(body):
+                problems.append(f"{file}: its In short carries {what} (`{m.group(0).strip()}`)")
+    return problems
+
+
 def derive() -> dict[str, str]:
     summary = (BOOK / "SUMMARY.md").read_text()
     pages = {path.name: path.read_text() for path in BOOK.glob("*.md")}
@@ -306,9 +331,23 @@ def self_test() -> int:
            broken_anchors({"a.md": "# A\n\n## Here\n\n[x](b.md#there) [y](b.md#gone) [z](#here)\n",
                            "b.md": "# B\n\n## There\n"}),
            ["a.md:5 links to b.md#gone, which is no heading"])
+    summary = "# Summary\n\n- [A](a.md)\n\n[Glossary](glossary.md)\n"
+    plain_page = "# A\n\n## In short\n\nPlain words.\n\n## Detail\n\nSee PHASE-1.2 and §4.1.\n"
+    expect("a plain In short passes, its detail may cite, and the glossary needs none",
+           opening_problems(summary, {"a.md": plain_page, "glossary.md": "# Glossary\n"}), [])
+    for label, page, want in [
+        ("an In short citing a task", plain_page.replace("Plain words.", "Plain (PHASE-1.2)."),
+         "a work-tracking reference (`PHASE-1.2`)"),
+        ("an In short citing the roadmap", plain_page.replace("Plain words.", "See §14."),
+         "a roadmap section number (`§1`)"),
+        ("an In short holding code", plain_page.replace("Plain words.", "```\nrb\n```"), "a code block"),
+        ("a chapter with no In short", "# A\n\nWords.\n", "opens with no `## In short`"),
+    ]:
+        got = opening_problems(summary, {"a.md": page})
+        expect(label, len(got) == 1 and want in got[0], True)
     if failed:
         return 1
-    print("self-test: 21 cases pass")
+    print("self-test: 26 cases pass")
     return 0
 
 
@@ -345,7 +384,7 @@ def main(argv: list[str]) -> int:
         stale = [name for name, text in derived.items()
                  if not (BOOK / name).exists() or (BOOK / name).read_text() != text]
         pages = {path.name: path.read_text() for path in BOOK.glob("*.md")}
-        broken = broken_anchors(pages)
+        broken = broken_anchors(pages) + opening_problems((BOOK / "SUMMARY.md").read_text(), pages)
         if stale:
             print("BOOK-PAGES: derived page(s) out of date: " + ", ".join(stale)
                   + " — run python3 -B scripts/build_book_pages.py", file=sys.stderr)
@@ -354,7 +393,7 @@ def main(argv: list[str]) -> int:
         if stale or broken:
             return 1
         print(f"BOOK-PAGES: OK — {', '.join(sorted(derived))} match what is derived now; "
-              f"every anchored link names a heading")
+              f"every anchored link names a heading; every chapter opens with a plain In short")
         return 0
     for name, text in derived.items():
         (BOOK / name).write_text(text)

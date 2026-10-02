@@ -9,6 +9,8 @@ running. How the project builds and tests itself is [Annex A](annex-building.md)
 who may read and cite evidence is [its own chapter](evidence-rules.md), and how
 evidence is fetched is [Annex B](annex-acquisition.md).
 
+## The programs and the runbook
+
 ReasonBraid ships as a set of self-contained programs, listed below, and a
 runbook. This chapter is the product view; the operator's step-by-step runbook is
 `deploy/README.md` in the repository.

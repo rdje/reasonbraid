@@ -1,5 +1,17 @@
 # Blockers
 
+## In short
+
+This chapter lists everything currently blocking progress, who can clear each
+item, and what it does not block. When a blocker is cleared, it moves to a
+Cleared section with the date and the reason. Three blockers, B1 to B3, hold
+back Internet exposure, and the Internet-exposure gate is still not met. The
+first Internet version will admit only the project's director and their own
+agents. An independent review and a penetration test must come before it opens
+to anyone else.
+
+## How this register is kept
+
 This page lists **everything that is currently blocking progress**, who can clear
 each one, and what it does *not* block. It is maintained as a register rather
 than as a narrative: a blocker leaves this page when it is cleared, never because

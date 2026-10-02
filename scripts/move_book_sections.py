@@ -13,6 +13,11 @@ below it until one at its own level or higher); `shift` re-levels the moved
 headings, never a `#` inside fenced code. Destinations are written in the
 source's order of sections.
 
+A destination that exists already takes the moved sections where the plan says,
+`"after": "<anchor>"`, just past that section's subtree; its own anchors must not
+change, so an insertion that would renumber one (a duplicate title placed above
+a heading of the same title) is refused.
+
     {"page": "authority.md",
      "in_short": ["How authority works …"],
      "moves": [{"to": "annex-authority.md",
@@ -89,6 +94,21 @@ def plan_move(plan: dict, pages: dict[str, str]) -> dict[str, str]:
     heading_lines = {line for *_, line in heads}
     fenced = fenced_lines(lines)
     owner: dict[int, tuple[str, int]] = {}
+    hosts: dict[str, tuple[list[str], int]] = {}
+    for move in plan["moves"]:
+        to = move["to"]
+        if to == source:
+            raise PlanError(f"`{to}` cannot take sections from itself")
+        if to not in pages:
+            if "after" in move:
+                raise PlanError(f"`{to}` does not exist, so there is nothing to insert after")
+            continue
+        if "after" not in move:
+            raise PlanError(f"`{to}` exists already; name the section to insert `after`")
+        host = pages[to].split("\n")
+        host_last = len(host) - (1 if host[-1] == "" else 0)
+        _, end, _ = subtree(headings(pages[to]), move["after"], host_last)
+        hosts[to] = (host[:host_last], end)
     for move in plan["moves"]:
         for section in move["sections"]:
             first, end, _ = subtree(heads, section["anchor"], last)
@@ -96,10 +116,7 @@ def plan_move(plan: dict, pages: dict[str, str]) -> dict[str, str]:
                 if number in owner:
                     raise PlanError(f"line {number} is claimed twice (`{section['anchor']}`)")
                 owner[number] = (move["to"], int(section.get("shift", 0)))
-    out: dict[str, list[str]] = {move["to"]: list(move["opening"]) for move in plan["moves"]}
-    for move in plan["moves"]:
-        if move["to"] in pages and move["to"] != source:
-            raise PlanError(f"`{move['to']}` exists already; a plan creates its destinations")
+    out: dict[str, list[str]] = {move["to"]: list(move.get("opening", [])) for move in plan["moves"]}
     kept: list[str] = []
     for number, line in enumerate(lines[:last], start=1):
         if number not in owner:
@@ -118,15 +135,29 @@ def plan_move(plan: dict, pages: dict[str, str]) -> dict[str, str]:
             raise PlanError(f"`{source}` does not open with its title")
         kept[1:1] = ["", "## In short", ""] + list(plan["in_short"])
     result = {source: "\n".join(kept).rstrip("\n") + "\n"}
+    inserted_at: dict[str, tuple[int, int]] = {}  # a host's inserted lines, 0-based [start, stop)
     for name, body in out.items():
-        result[name] = "\n".join(body).rstrip("\n") + "\n"
+        if name not in hosts:
+            result[name] = "\n".join(body).rstrip("\n") + "\n"
+            continue
+        host, end = hosts[name]
+        before_part, after_part = host[:end], host[end:]
+        if before_part and before_part[-1].strip():
+            before_part = before_part + [""]
+        while body and not body[-1].strip():
+            body = body[:-1]
+        block = body + ([""] if after_part else [])
+        inserted_at[name] = (len(before_part), len(before_part) + len(block))
+        result[name] = "\n".join(before_part + block + after_part).rstrip("\n") + "\n"
     # Conservation: every non-blank source line exactly once, openings aside.
     inserted = Counter()
     for move in plan["moves"]:
-        inserted.update(normalise(x) for x in move["opening"] if x.strip())
+        inserted.update(normalise(x) for x in move.get("opening", []) if x.strip())
     if plan.get("in_short"):
         inserted.update(normalise(x) for x in ["## In short"] + list(plan["in_short"]) if x.strip())
     before = Counter(normalise(x) for x in lines[:last] if x.strip())
+    for host, _ in hosts.values():
+        before.update(normalise(x) for x in host if x.strip())
     after = Counter(normalise(x) for body in result.values() for x in body.split("\n") if x.strip())
     after.subtract(inserted)
     after = +after
@@ -138,6 +169,12 @@ def plan_move(plan: dict, pages: dict[str, str]) -> dict[str, str]:
     moved: dict[str, tuple[str, str]] = {}
     new_heads = {name: [h for h in headings(body)] for name, body in result.items()}
     for name, body_heads in new_heads.items():
+        if name in inserted_at:
+            start, stop = inserted_at[name]
+            kept_slugs = [h[2] for h in body_heads if not start < h[3] <= stop]
+            if kept_slugs != [h[2] for h in headings(pages[name])]:
+                raise PlanError(f"inserting into `{name}` would renumber one of its own anchors")
+            body_heads = [h for h in body_heads if start < h[3] <= stop]
         titles = [(h[1], h[2]) for h in body_heads]
         for level, title, slug, line in heads:
             if owner.get(line, (source, 0))[0] != name:
@@ -164,7 +201,14 @@ def plan_move(plan: dict, pages: dict[str, str]) -> dict[str, str]:
 
     final = {}
     for name, body in result.items():
-        final[name] = rewrite(name, body, True)
+        if name not in inserted_at:
+            final[name] = rewrite(name, body, True)
+            continue
+        start, stop = inserted_at[name]
+        parts = body.split("\n")
+        final[name] = "\n".join([rewrite(name, "\n".join(parts[:start]), False),
+                                 rewrite(name, "\n".join(parts[start:stop]), True),
+                                 rewrite(name, "\n".join(parts[stop:]), False)])
     for name, body in pages.items():
         if name in final:
             continue
@@ -203,6 +247,40 @@ def self_test() -> int:
                          "sections": [{"anchor": "detail", "shift": -1}]}]}, {"page.md": page})
     expect("a shift re-levels headings only", "## Detail" in shifted["annex.md"]
            and "# not a heading" in shifted["annex.md"], True)
+    host = "# Host\n\n## First\n\nSee [first](#first).\n\n## Last\n\nEnd.\n"
+    into = {"page": "page.md", "moves": [{"to": "host.md", "after": "first",
+                                          "sections": [{"anchor": "guard"}]}]}
+    out = plan_move(into, {"page.md": page, "host.md": host, "other.md": other})
+    expect("an existing page takes the section after the named one, its own links untouched",
+           out["host.md"], "# Host\n\n## First\n\nSee [first](#first).\n\n## Guard\n\nInternals.\n\n"
+           "### Detail\n\n```\n# not a heading\n```\n\n## Last\n\nEnd.\n")
+    expect("and links follow the section into it",
+           "[guard](host.md#guard)" in out["other.md"] and "[the guard](host.md#guard)" in out["page.md"], True)
+    out = plan_move(into, {"page.md": page.replace("Internals.", "Internals; see [keep](#keep)."),
+                           "host.md": host})
+    expect("a moved section's link to what stayed now names the page it stayed on",
+           "Internals; see [keep](page.md#keep)." in out["host.md"], True)
+    own = "# Host\n\n## Detail\n\nSee [mine](#detail).\n\n## After\n\nAgain [mine](#detail).\n"
+    out = plan_move({**into, "moves": [{**into["moves"][0], "after": "detail"}]},
+                    {"page.md": page, "host.md": own})
+    expect("a host's own link keeps its anchor when a moved heading shares the title",
+           "See [mine](#detail)." in out["host.md"] and "Again [mine](#detail)." in out["host.md"]
+           and "### Detail" in out["host.md"], True)
+    for label, bad, pages_, message in [
+        ("an insertion that renumbers the host's anchors", into,
+         {"page.md": page, "host.md": host.replace("## Last", "## Guard")}, "renumber"),
+        ("inserting after a section of a page that does not exist",
+         {**into, "moves": [{**into["moves"][0], "to": "nowhere.md"}]}, {"page.md": page}, "does not exist"),
+        ("an existing page with no place named",
+         {**into, "moves": [{k: v for k, v in into["moves"][0].items() if k != "after"}]},
+         {"page.md": page, "host.md": host}, "insert `after`"),
+    ]:
+        try:
+            plan_move(bad, pages_)
+            got = "accepted"
+        except PlanError as error:
+            got = str(error)
+        expect(label, message in got, True)
     for label, bad, message in [
         ("an unknown anchor", {**plan, "moves": [{**plan["moves"][0], "sections": [{"anchor": "nope"}]}]},
          "no heading"),
@@ -219,7 +297,7 @@ def self_test() -> int:
         expect(label, message in got, True)
     if failed:
         return 1
-    print("self-test: 8 cases pass")
+    print("self-test: 15 cases pass")
     return 0
 
 

@@ -1,5 +1,18 @@
 # Budgets
 
+## In short
+
+ReasonBraid enforces budgets in several dimensions: calls, tokens in and out,
+and wall-clock time. A dimension that is not metered is refused when requested,
+never silently allowed. The central rule is that no work is dispatched to a
+provider without a reservation. When it creates a reservation, the server checks
+the budget's ceiling against everything currently held. Afterwards, settlement
+records actual usage: using less frees the difference, and using more is an
+overrun reported in full. A token count nobody measured is charged at the
+reserved amount.
+
+## The budget dimensions
+
 The control plane enforces multi-dimensional budgets (`ROADMAP.md` §14):
 calls, tokens in/out, and wall-clock — and a dimension that is not metered is
 refused when requested, never silently allowed (fail closed, §14.6).

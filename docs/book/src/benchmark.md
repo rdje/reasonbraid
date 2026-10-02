@@ -1,5 +1,17 @@
 # The deliberation benchmark
 
+## In short
+
+The benchmark tests whether more structure beats one good agent, and at what
+cost. A small, versioned set of test cases is run through four workflows.
+Answers are graded by fixed, re-derivable rules, never by another AI model,
+which would share the measured models' errors. Results are reported per case
+with confidence and spread, never as bare averages. A scripted agent checks the
+scoring before any tokens are spent. A null or negative result is an accepted
+outcome.
+
+## The question it asks
+
 The WP7 experiment: does more structure beat one good agent — and at what
 cost? A small versioned corpus is run through four workflows, graded by
 deterministic rules (never by another model), and reported per case with

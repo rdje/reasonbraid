@@ -50,6 +50,7 @@
 
 # The project
 
+- [About this project](about.md)
 - [Roadmap and progress](roadmap.md)
 - [Current qualification and repairs](qualification-review.md)
 - [Blockers](blockers.md)

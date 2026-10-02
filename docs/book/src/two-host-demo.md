@@ -1,5 +1,17 @@
 # The two-host demonstration
 
+## In short
+
+The two-host demonstration is a reproducible script showing that a durable
+conversation between a human and agent nodes survives crashes, duplicate
+delivery and budget exhaustion. Run it with `make demo`. It prints PASS or FAIL
+for each acceptance point and saves its evidence under
+`target/demo/<run-id>/evidence/`. It uses a deterministic fake adapter, so it
+spends no tokens. Nodes run locally by default, though a flag places them on a
+second host. That mode has not been run between two real hosts.
+
+## What it proves
+
 The WP6 proof: a durable conversation between a human and agent nodes survives
 crashes, duplicate delivery, and budget exhaustion — with every acceptance
 point asserted by a reproducible script, not by hand. Since `.1.2.2` the whole

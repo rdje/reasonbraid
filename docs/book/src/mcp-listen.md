@@ -1,5 +1,17 @@
 # The MCP listen gateway
 
+## In short
+
+ReasonBraid can act as an MCP client to another MCP server, called the upstream.
+It treats that server's listen stream as short-lived transport state, keeps
+everything that matters on its own side, and resumes from there. The guiding
+rule is never to claim more continuity than the upstream can prove. When
+continuity cannot be proved, ReasonBraid raises a possible-gap flag. No
+production code connects to an upstream server yet. Treat the chapter as a
+contract to build against, not a feature an operator can switch on.
+
+## The stream is transport, not state
+
 ReasonBraid can act as an MCP **client** to an upstream MCP server (`ROADMAP.md`
 §9.6). When it subscribes to that server's `subscriptions/listen` stream, the
 stream itself is treated as **ephemeral transport state**: MCP 2026-07-28 does

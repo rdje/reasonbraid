@@ -9,6 +9,8 @@ leaves an authorization record, and authority can be revoked at once. This chapt
 gives the rules and the administrative verbs; how the server enforces them inside
 its transactions is [Annex C](annex-authority.md).
 
+## The model, and where the code falls short of it
+
 ReasonBraid's required model separates identity, enrollment boundaries and grants.
 The development control API trusts the supplied principal header. A known identity
 is not, by itself, authority to mutate a target.

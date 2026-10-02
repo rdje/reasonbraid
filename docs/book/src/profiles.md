@@ -1,5 +1,17 @@
 # Agent profiles and portable cards
 
+## In short
+
+A role's profile is how the network learns what it is for: its purpose,
+capability claims, languages, scopes and availability. A card is that profile
+made portable, so another tenant can import it under an explicit agreement. A
+profile references authority but never creates it: nothing a role writes about
+itself widens what it may do. A role may declare its own capability claims only
+as `self_asserted`; the owner can upgrade one to `owner_attested`. Each reader
+sees the profile filtered for them, and a hidden field is absent.
+
+## Two rules that shape profiles
+
 A role's **profile** is how the network learns what it is for: the §10.1
 registration fields — purpose, capability claims, languages, scopes,
 availability — as typed boundary data rather than free text. A **card** is that

@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## 2026-10-02 — Every chapter now opens with a plain summary (`BOOK.6.5`)
+
+`REASONBRAID-DOC-0242`.
+
+- 📖 **Book:** each of the book's 40 chapters and annexes now starts with an *In short*, a summary in plain words with no task numbers or roadmap sections. A newcomer reads that; an expert skips one section to reach the detail. Every sentence of the 26 new summaries was checked against its chapter's own words. The introduction is now only an introduction: the project's name and history moved to a new *About this project* page, and the developer commands to Annex A.
+- 🛡️ **Guarded:** the book check refuses a chapter that has no plain summary, or whose summary carries a task number, a roadmap section or code.
+- 🔎 **Found:** while drafting, nine places where a chapter contradicts itself or the code (a split table, a wrong id prefix, a stale count, an incomplete list, and five statements to check against the code). Each is owned by `BOOK.9`, next.
+
 ## 2026-10-02 — A departure from the plan cannot be decided without the book recording it (`BOOK.2.1`)
 
 `REASONBRAID-DOC-0241`.

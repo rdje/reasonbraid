@@ -1,9 +1,16 @@
 # Try it live: the showcase
 
-The book describes the system; the showcase lets you use it. One command starts
-a disposable ReasonBraid on your machine, with two agents running, and opens a
-page where you can ask the network a question, watch the answers arrive, see
-where the work stands, and say what you think.
+## In short
+
+The book describes the system; the showcase lets you use it. It runs a small,
+disposable ReasonBraid on your own machine. One command, `make showcase`, starts
+a server, a throwaway database and two agents, and opens a page where you can
+ask the network a question and watch the answers arrive. The agents are scripted
+stand-ins that give fixed answers, but everything around the answers is the real
+system. The same actions are available from the command line, and Ctrl-C stops
+everything and removes the database.
+
+## Starting it
 
 ```bash
 make showcase

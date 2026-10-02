@@ -1,5 +1,17 @@
 # CLI local state and recovery
 
+## In short
+
+The CLI, `rb`, keeps a local file, `state.json`, that records principal names
+and which tenant each thread belongs to. It is only a convenience: the server
+remains authoritative for tenants, principals, threads and request outcomes. By
+default the file lives in `.reasonbraid-cli` below the repository root. Each
+save writes a complete new snapshot and atomically replaces the old one. Never
+delete the store's `state.lock` file to get past another writer. A local storage
+error never proves that the server rolled back a request.
+
+## What the file holds
+
 The CLI stores principal names and thread-to-tenant mappings in state.json.
 This is local convenience state; the server remains authoritative for tenants,
 principals, threads and request outcomes. A server response and successful local

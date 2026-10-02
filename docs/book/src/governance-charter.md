@@ -1,5 +1,17 @@
 # The governance charter and its decision rules
 
+## In short
+
+Every tenant is governed by a charter, which lists the decision rules the tenant
+may decide under and the bar each one carries. Only `majority_of_electorate`
+takes a threshold: the fraction of the electorate that carries a decision. A
+charter's identity is its content, so changing it writes a new charter while the
+old one stays readable. Registering a charter is a site act, not a tenant one.
+When a thread is created, its declared decision rule is checked against the
+charter. A rule is never allowed by default.
+
+## What a charter is
+
 Every tenant is governed by a **charter**: the versioned document that says which
 decision rules that tenant may take a decision under, and what bar each one
 carries. ROADMAP §4.1 defines it; §13.3 names the rule families.

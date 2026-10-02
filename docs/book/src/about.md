@@ -1,0 +1,52 @@
+# About this project
+
+## In short
+
+ReasonBraid is a working name: it is not yet legally cleared. The project is
+public and stays public. This book is kept in step with the code, so a change
+to behavior the book already describes updates its chapter in the same commit.
+The project's older history is kept in Git, and the last section says how to
+reach it.
+
+## The working name and this book
+
+**Working name.** `ReasonBraid` is not yet legally cleared, and ADR-001 records
+that open naming gate. Repository visibility is authorized independently of it:
+this project is public and must remain public (the director's 2026-09-09
+correction). Wire type names stay product-neutral where practical, so a rename
+stays mechanical. A public repository cannot provide a confidential embargo —
+`SECURITY.md` describes how to report something sensitively.
+
+This book is the public documentation surface. It stays in lockstep with the
+code: when a slice changes user-visible behavior this book already covers, the
+same commit updates the chapter (`COMMIT.md`).
+
+Build locally with `make book` (requires `mdbook`).
+
+## Reading historical changes
+
+The root `CHANGELOG.md` is a recent digest; older entries rotate into reachable
+Git history under the existing README policy. The digest's own **"Historical
+entries and exact retrieval"** footer is the authoritative pointer, and it states
+how many rotations there have been: each one names the commit and blob holding
+the ledger immediately before it, so following that chain reaches every dated
+record back to the original 130.
+
+Read the footer rather than anything copied here — a second copy of a fact the
+footer already carries is stale the next time the file rotates. ⚠️ **This
+paragraph is its own example, twice.** It once copied the newest commit id and
+went stale between the first rotation and the fourth; it then copied the ROTATION
+COUNT, said "four" while the footer said nineteen, and was corrected by
+`SIGNOFF-REPAIR.11.14.3.2` only because that leaf happened to read both. The
+count is gone rather than updated: `SIGNOFF-REPAIR.11.16` owns the general
+question of numbers restated where nothing derives them.
+
+```bash
+sed -n '/^## Historical entries/,$p' CHANGELOG.md
+```
+
+`git log --follow -- CHANGELOG.md` finds earlier versions. Preserve reachable Git
+history during handoff; a shallow checkout may need the named commit before
+retrieval. A missing object is a failed retrieval. Historical success statements
+concern their recorded revisions; [current qualification](qualification-review.md)
+remains the current view.

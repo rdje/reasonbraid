@@ -1,5 +1,16 @@
 # The published protocol
 
+## In short
+
+This chapter is for anyone writing a client or a node for ReasonBraid without
+using this repository's code. It lists everything a program sends or receives
+and the rules for what is accepted. ReasonBraid speaks two versioned protocols
+over HTTP with JSON bodies. A server serves its version and the one before it,
+so it can be upgraded before its clients and nodes. Every message is strict: an
+unknown field is refused, not ignored.
+
+## Who this is for
+
 This page is for someone writing a client or a node for ReasonBraid without
 using this repository's code. Everything a program sends or receives is listed
 here, with the files that describe it exactly and the rules that decide what is

@@ -21,15 +21,16 @@ because both were published unpinned: *29* is 30 and *15* is 22. Hence this file
     same 30 — `node_channel.rs`'s `/v1/nodes/*` belong to a family `api.rs`
     already declares — so the narrow command was right by luck rather than by
     construction. Luck is not a property to build a census on.
-  - **Binaries** come from `cargo metadata --no-deps`. Only four of the ten
-    carry an explicit `[[bin]]` stanza; the rest are discovered by cargo from
-    `src/bin/`, so a manifest grep sees 4 of 10.
+  - **Binaries** come from `cargo metadata --no-deps`. Not every binary
+    carries an explicit `[[bin]]` stanza; the rest are discovered by cargo from
+    `src/bin/`, so a manifest grep undercounts (4 of 10 when this was written;
+    the census prints the count it derives, and this note no longer copies it).
   - **Chapters** come from `SUMMARY.md`, which is the book's own table of
     contents — a file present in `src/` but absent from `SUMMARY.md` is not in
     the book.
 
 ⛔ AND THE HTTP ROUTES ARE NOT THE WHOLE SURFACE. A census scoped to route
-families would have missed all ten binaries — `.11.2.1.3.2.1.1`'s defect one
+families would have missed every binary — `.11.2.1.3.2.1.1`'s defect one
 lane over: a correct derivation over a corpus that was typed rather than derived.
 
 ⛔ THIS REPORTS A MECHANICAL SIGNAL, NOT A JUDGEMENT, and the difference is the
@@ -71,10 +72,10 @@ REGISTERS = re.compile(r"\.route\(")
 FAMILY = re.compile(r'"/v1/([a-z0-9][a-z0-9-]*)')
 # A chapter link in the book's own table of contents.
 CHAPTER = re.compile(r"\]\(([A-Za-z0-9_-]+\.md)\)")
-# The four pages that describe the project's state rather than a surface. They
+# The five pages that describe the project's state rather than a surface. They
 # are SET ASIDE in the report, never dropped: the count of content chapters is
 # what a coverage question is about, and the total is what the book has.
-META = ("introduction.md", "qualification-review.md", "blockers.md", "roadmap.md")
+META = ("introduction.md", "about.md", "qualification-review.md", "blockers.md", "roadmap.md")
 
 
 def git(*args: str) -> str:
@@ -184,7 +185,7 @@ def report(as_json: bool) -> int:
     print("\n  ⚠️ THE TWO SIGNALS ARE NOT EQUALLY STRONG, and the weaker one is the\n"
           "     cheerful-looking number. A route family is matched by its own `/v1/` path,\n"
           "     which nothing else in prose looks like. A BINARY is matched by its bare\n"
-          "     name, and `rb` is two letters — so `0 of 10 unmentioned` is a weak claim,\n"
+          "     name, and `rb` is two letters — so `0 of N unmentioned` is a weak claim,\n"
           "     and a chapter that merely contains the letters counts. Read the binary\n"
           "     half as `no binary is obviously absent`, never as `every binary is\n"
           "     documented`.")
@@ -242,8 +243,8 @@ def self_test() -> int:
                    bool(pattern.search("see /v1/policy-drift for drift")), False))
     checks.append(("and it still matches its own family",
                    bool(pattern.search("see /v1/policies for the bundle")), True))
-    checks.append(("the four meta pages are set aside, not dropped",
-                   len(META), 4))
+    checks.append(("the five meta pages are set aside, not dropped",
+                   len(META), 5))
 
     for name, got, want in checks:
         if got != want:

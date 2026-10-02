@@ -1,5 +1,17 @@
 # The web console
 
+## In short
+
+`rb-server` serves a read-only inspection console: a plain web page at `/`. It
+is a convenience window over the same endpoints the CLI uses; the CLI remains
+the primary tool. Each view shows one existing read, such as a thread's
+timeline, audit or budget. You enter a principal id and a tenant id, the same
+two facts the CLI presents. The server applies its authorization, audit and
+visibility checks exactly as for the CLI. Every value is shown as text, and HTML
+is never built from thread content.
+
+## What the console is
+
 `rb-server` serves a **read-only inspection console** at `/` (`.1.6.2`): a
 vanilla static page — plain HTML + JS, no framework, no frontend build
 pipeline — embedded into the single binary at compile time. The CLI remains

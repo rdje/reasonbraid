@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-10-02 — Rolling back a release that changed the database does not work yet, and the instructions now say so (`PHASE-8.6.6.1`)
+
+`REASONBRAID-REPAIR-0653`.
+
+- 🔎 **Found:** the recovery instructions said a bad release could be undone by going back to the previous program, with the data kept. A new rehearsal tool tried exactly that and it failed. The previous program refused to start on a database the new one had updated. Going back by program alone works only for a release that did not change the database.
+- 📖 **Book and runbook:** both now say what was measured. Today, recovering from a bad release that changed the database means shipping a fix, or restoring the backup taken before the upgrade, which loses what was written since. Making a real rollback possible is the next task.
+
 ## 2026-10-02 — The outside agent node recovers after a crash, and the interoperability exercise is complete (`PHASE-8.6.5.6`)
 
 `REASONBRAID-REPAIR-0652`.

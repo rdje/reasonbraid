@@ -321,6 +321,33 @@ recorded authorization (`x-reasonbraid-authorization`).
 procedure ran, not proof against a hostile operator
 (`docs/decisions/2026-09-22_an-incident-is-an-open-incident-review-thread-and-a-backup-is-reported-by-its-receipts.md`).
 
+## Upgrading, and rolling back
+
+`rb-server` migrates its database when it starts. ⚠️ **It cannot be rolled back
+by starting the previous binary after an upgrade that added a migration.**
+Measured on 2026-10-02 (`PHASE-8.6.6.1`): `scripts/rehearse_rollback.py` let
+the new binary upgrade a database and write a thread through the API, then
+started the previous binary on the same database. It refused to start:
+
+```text
+Error: VersionMissing(121)
+```
+
+At start, `rb-server` refuses a database that holds a migration it does not
+know, so a database a newer binary migrated is closed to the older one. A
+release that adds no migration still rolls back by changing the binary alone,
+and the same rehearsal with one binary on both sides passes. Until binary
+rollback is made possible (`PHASE-8.6.6.2`), recovering from a bad release that
+changed the schema means rolling forward with a fix, or restoring the dump taken
+before the upgrade ([Backup and restore](#backup-and-restore-41)), which loses
+what was written since. That restore path is supported by the tools, but has not
+been rehearsed end to end yet.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/rehearse_rollback.py \
+    --new target/debug/rb-server --old <the previous release's rb-server>
+```
+
 ## Observability, SLOs, and the runbook (`.5`)
 
 - **Metrics:** `GET /v1/admin/metrics` exposes the seven process-wide

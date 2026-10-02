@@ -49,6 +49,16 @@
   digests name the artifacts — the signed manifest is the rollback target's
   identity) + the migration status it expects; the data survives (the
   versioned migrations are additive).
+  ⚠️ **Measured false across a release that added a migration** (2026-10-02,
+  `PHASE-8.6.6.1`, `scripts/rehearse_rollback.py`): the previous binary
+  refuses to start on the database the new one migrated, with
+  `Error: VersionMissing(121)`. `rb-server` applies its embedded migrations at
+  boot, and refuses a database that holds one it does not know. Until
+  `PHASE-8.6.6.2` makes binary rollback possible, a release that changed the
+  schema is recovered by rolling forward, or by restoring the dump taken before
+  the upgrade into an empty database and starting the previous binary there
+  (writes since the upgrade are lost, and this path is not yet rehearsed). A
+  release that adds no migration still rolls back by binary alone.
 - **Suspension lift:** after the cause, the boundary re-issues (the freeze
   is reversible only by a superseding act — the recorded decision).
 - **Full DR:** the database rebuilds from the migrations + the last dump;

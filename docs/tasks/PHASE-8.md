@@ -4013,10 +4013,74 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
   - ID: `PHASE-8.6.6`
-    Status: `proposed`
+    Status: `active` — taken 2026-10-02; open: `.6.6.2` (binary rollback made possible, and the restore path rehearsed); `.6.6.1` done.
     Goal: upgrade and rollback exercised: the rollback runbook run, an
       upgrade then a rollback to the previous binary by the documented path,
       the data checked.
+
+    - ID: `PHASE-8.6.6.1`
+      Status: `done` — `REASONBRAID-REPAIR-0653`; taken and closed 2026-10-02.
+      Goal: a tracked rehearsal, `scripts/rehearse_rollback.py`, that does
+        what `docs/runbooks/rollback-suspension-disaster-recovery.md` says on a
+        disposable cluster: the new `rb-server` upgrades a database and writes
+        data through the API, then the previous binary starts on it. Measured,
+        not assumed: the runbook says the previous binary needs only *"the
+        migration status it expects"* and that the data survives because the
+        migrations are additive, while `rb-server` applies its embedded
+        migrations at boot with sqlx's defaults, which refuse a database holding
+        a migration the binary does not know. The first run decides the rest
+        of `.6.6`.
+      - [x] **REPRODUCED** — the previous release is `6efd034e`, the commit
+        before `fb4e674f` added migration `0121`. It was built in a worktree,
+        `target/rollback-wt`, with its cargo cache seeded from the main one,
+        since the worktree's repository-local cache started empty and an
+        offline resolution failed. `scripts/rehearse_rollback.py --new
+        target/debug/rb-server --old target/rollback-wt/target/debug/rb-server`
+        → exit 1: *"the previous binary did not start on the upgraded
+        database"*, 121 migrations applied, 1 event written, the old binary's
+        log *"Error: VersionMissing(121)"*. The control, the same binary on
+        both sides → exit 0, *"the previous binary started and read the data
+        back"*, so the instrument can report success.
+      - [x] **ROOT CAUSE** — `rb-server` runs
+        `sqlx::migrate!("../../migrations").run(&pool)` at boot
+        (`crates/reasonbraid-server/src/bin/rb-server.rs`), and sqlx's default
+        refuses a database whose applied migrations include one the binary does
+        not embed. The runbook's *"the migration status it expects"* has no
+        mechanism behind it. And nothing ever ran the rollback: the closure
+        tests the runbook names are the restore and upgrade suites and the
+        demo, none of which starts an older binary.
+      - [x] **FIX** — the instrument, `scripts/rehearse_rollback.py`, new.
+        It uses a disposable cluster through `run_pg_tests.Cluster`. The new
+        binary migrates, writes an organizer and a thread through the API and
+        stops; the old binary starts on the same database and reads the thread
+        back. A JSON verdict follows: migrations, events written, whether the
+        old binary came up, what it read, its log's tail. The cluster is kept
+        as the evidence unless the rollback held. Self-test, 5 cases. The false
+        claim is corrected where it was made: the runbook says what was measured
+        and what recovers a schema-changing release today (roll forward, or
+        restore the pre-upgrade dump, with writes since lost and that path not
+        yet rehearsed). The operator's chapter gains *Upgrading, and rolling
+        back*, with the same facts and the command. Owned next: `.6.6.2`.
+      - [x] **NO REGRESSION** — `rehearse_rollback.py --self-test` → *"5
+        cases pass"*; `build_book_pages.py --check` OK, `check_book_spelling.py`
+        OK, `check_glossary.py` OK, `make book` exit 0, `--renderer` → *"631
+        headings, 0"*, `check_book_links.sh` rc=0.
+      - [x] **LOCKSTEP** — `scripts/rehearse_rollback.py`,
+        `docs/runbooks/rollback-suspension-disaster-recovery.md`,
+        `docs/book/src/deployment.md` and the derived pages; this tree,
+        `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+
+    - ID: `PHASE-8.6.6.2`
+      Status: `proposed`
+      Goal: a release can be rolled back by binary, and the restore path is
+        rehearsed. Decide and build what lets the previous binary start on a
+        database one release ahead: an additive-only rule each migration is
+        checked against, and a boot that tolerates migrations newer than the
+        binary. It reaches back only from the release that ships it, since a
+        binary already shipped cannot learn to. Then make
+        `scripts/rehearse_rollback.py` a release check. Rehearse the
+        restore-then-previous-binary path too, and correct the runbook and the
+        chapter by what that measures.
 
   - ID: `PHASE-8.6.7`
     Status: `proposed`
@@ -4034,7 +4098,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.6` | `proposed` | ⭐ CURRENT WORK: upgrade and rollback exercised: the rollback runbook run, an upgrade then a rollback to the previous binary by the documented path, the data checked. Then `.6.7` (conformance judged), `.6.8` (the G8 record). |
+| 1 | `PHASE-8.6.6.2` | `proposed` | ⭐ CURRENT WORK: binary rollback made possible (an additive-only migration rule, a boot that tolerates a newer schema, the rehearsal as a release check) and the restore path rehearsed. Then `.6.7`, `.6.8`. |
+| 1a | `PHASE-8.6.6.1` | `done` | ✅ REPAIR-0653 — the rollback rehearsed: the previous binary refuses the upgraded database (`VersionMissing(121)`); the runbook's false claim corrected, the operator's chapter told. |
 | 1a | `PHASE-8.6.5.6` | `done` | ✅ REPAIR-0652 — the outside node recovers after a crash: a lost receipt trusted, not re-sent; an attempt it cannot vouch for given up with `retry_requires_authorization`, live (6 of 6). `.6.5` closed. |
 | 1a | `PHASE-8.6.5.5` | `done` | ✅ REPAIR-0651 — the outside node rotates its certificate with the page's proof, keeps the new identity, and holds its lease past a minute by heartbeating, live (4 of 4). |
 | 1a | `PHASE-8.6.5.4` | `done` | ✅ REPAIR-0650 — the outside node applies the cached decision's whole rule from the page and refuses a stale epoch, live; the protocol page says what an outside node has and has not done, and what the server holds anyway; rotation, lease and recovery owned. |

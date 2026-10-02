@@ -117,6 +117,7 @@ mod resources;
 pub mod reviews;
 mod rls;
 pub mod routing;
+pub mod schema_window;
 pub mod secret_store;
 
 /// How far a bind address reaches, as a word an operator can read in one line

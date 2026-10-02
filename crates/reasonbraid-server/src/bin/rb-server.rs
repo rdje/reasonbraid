@@ -93,7 +93,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         })?;
 
     let pool = sqlx::PgPool::connect(&args.database_url).await?;
-    sqlx::migrate!("../../migrations").run(&pool).await?;
+    // ROADMAP §17.6's rollback window (`PHASE-8.6.6.2`): a database a newer
+    // binary EXPANDED is tolerated and named; one it CONTRACTED is refused, since
+    // a rollback across a contraction is a restore. The plain `migrate!().run()`
+    // this replaces refused every newer schema, so no binary could roll back.
+    let ahead = reasonbraid_server::schema_window::migrate(&pool)
+        .await
+        .map_err(|e| e.to_string())?;
+    if !ahead.is_empty() {
+        let named: Vec<String> = ahead.iter().map(ToString::to_string).collect();
+        eprintln!(
+            "rb-server: the database is {} migration(s) ahead of this binary, all expansions \
+             ({}); running on it under ROADMAP §17.6's expand rule",
+            ahead.len(),
+            named.join(", ")
+        );
+    }
 
     // The workload-identity CA (`.1.2.1`, ADR-007): loaded from `server_ca` or
     // generated on first boot — it must survive restarts so issued leaves chain.

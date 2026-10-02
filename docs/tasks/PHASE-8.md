@@ -4013,7 +4013,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
   - ID: `PHASE-8.6.6`
-    Status: `active` — taken 2026-10-02; open: `.6.6.2` (binary rollback made possible, and the restore path rehearsed); `.6.6.1` done.
+    Status: `active` — taken 2026-10-02; open: `.6.6.3` (the restore path), `.6.6.4` (the node journal), `.6.6.5` (a release check); `.6.6.1` and `.6.6.2` done.
     Goal: upgrade and rollback exercised: the rollback runbook run, an
       upgrade then a rollback to the previous binary by the documented path,
       the data checked.
@@ -4071,16 +4071,87 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.6.2`
+      Status: `done` — `REASONBRAID-REPAIR-0654`; taken and closed 2026-10-02.
+      Goal: the server rolls back one release by binary, as ROADMAP §17.6
+        requires (*"Use expand/migrate/contract schema changes … destructive
+        contraction occurs only after compatibility windows and rollback
+        points"*). The build departed from it: every binary refuses any newer
+        schema. At boot, `rb-server` tolerates a database that is expansions
+        ahead of it, and names them in its log. It refuses, plainly, one holding
+        a contraction it does not know: a migration named `NNNN_contract_…`,
+        across which a rollback is a restore. A gate, `MIGRATION-EXPAND`,
+        refuses destructive SQL in any new migration not so named. It is proven
+        by rehearsing a synthetic next release: one expansion rolls back, one
+        contraction is refused with that message. It reaches back only from the
+        release that ships it.
+      - [x] **ROOT CAUSE** — `.6.6.1`'s, measured: the boot's
+        `sqlx::migrate!(…).run()` refuses any database ahead of the binary. And
+        nothing kept migrations additive: run against history, the new gate
+        flags 33 of the 121 (for example `0018` drops a constraint and adds a
+        unique index to an existing table). Spot-checked: `0002`'s `CHECK`
+        covers only the columns the same statement adds, which is safe and the
+        reason the reviewed exception exists.
+      - [x] **FIX** — `crates/reasonbraid-server/src/schema_window.rs`, new:
+        `judge` (the applied migrations this binary does not know, or a refusal
+        when any is a contraction), `is_contraction` (sqlx's description of
+        `NNNN_contract_…`), and `migrate`, which reads `_sqlx_migrations` when
+        it exists, judges, then runs with `set_ignore_missing(true)`; 4 unit
+        tests. `rb-server` calls it at boot and logs the expansions it is
+        ahead of. `scripts/check_migration_expand.py`, new, and the gate
+        `MIGRATION-EXPAND` (0.02–0.04 s): 16 self-test cases, including a
+        comment mentioning `DROP TABLE` (not refused), a named contraction
+        (allowed), the reviewed exception (allowed, printed) and one without
+        a reason (refused). The decision record
+        `docs/decisions/2026-10-02_a-release-rolls-back-across-expansions.md`.
+        The runbook, the operator's chapter (*Upgrading, and rolling back*) and
+        Annex A (*Writing a migration*) say what holds now.
+      - [x] **ADDRESSED (verified)** — rehearsed, the current binary (with the
+        window) as the previous one, against a synthetic next release built
+        in `target/rollback-wt` from `HEAD`, this leaf's files and one extra
+        migration, never committed. With
+        `0122_rehearsal_expand_note.sql` (`ALTER TABLE tenants ADD COLUMN
+        rehearsal_note TEXT`): `rehearse_rollback.py` → exit 0, *"the previous
+        binary started and read the data back"*, 122 migrations, its log
+        *"the database is 1 migration(s) ahead of this binary, all expansions
+        (0122 rehearsal expand note)"*. With `0122_contract_rehearsal.sql`:
+        exit 1, its log *"… 0122 contract rehearsal removed or narrowed what an
+        older binary may use, so this binary cannot run on it: a rollback across
+        a contraction is a restore …"*. Each run started on an empty database,
+        so the window's path also migrates a fresh one.
+      - [x] **NO REGRESSION** — `cargo test -p reasonbraid-server --lib
+        schema_window` → *"4 passed"*; `--test server_boot` → *"3 passed"* (the
+        boot's refusals before the database still come first);
+        `check_migration_expand.py` OK on the tree (0 after `0121`);
+        `cargo fmt --all --check` rc=0; `build_book_pages.py --check` OK,
+        `check_book_spelling.py` OK, `check_glossary.py` OK, `make book` exit 0,
+        `--renderer` → *"632 headings, 0"*, `check_book_links.sh` rc=0.
+      - [x] **LOCKSTEP** — `crates/reasonbraid-server/src/schema_window.rs`,
+        `lib.rs`, `bin/rb-server.rs`; `scripts/check_migration_expand.py`,
+        `scripts/check_doctrines.project.sh`, `DOCTRINE_ENFORCEMENT.md`,
+        `TOOLBOX.md`; `docs/runbooks/rollback-suspension-disaster-recovery.md`;
+        `docs/book/src/deployment.md`, `annex-building.md` and the derived pages;
+        the decision record and its index row, the knowledge map; this tree,
+        `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+
+    - ID: `PHASE-8.6.6.3`
       Status: `proposed`
-      Goal: a release can be rolled back by binary, and the restore path is
-        rehearsed. Decide and build what lets the previous binary start on a
-        database one release ahead: an additive-only rule each migration is
-        checked against, and a boot that tolerates migrations newer than the
-        binary. It reaches back only from the release that ships it, since a
-        binary already shipped cannot learn to. Then make
-        `scripts/rehearse_rollback.py` a release check. Rehearse the
-        restore-then-previous-binary path too, and correct the runbook and the
-        chapter by what that measures.
+      Goal: the restore path rehearsed end to end: a dump before the upgrade,
+        the upgrade, then the dump restored into an empty database and the
+        previous binary started on it, the data read back. The runbook and the
+        operator's chapter corrected by what that measures.
+
+    - ID: `PHASE-8.6.6.4`
+      Status: `proposed`
+      Goal: the node's local journal under the same rule. A node binary
+        rolled back after a journal migration meets the same refusal, measured
+        first; then the same tolerance and contraction rule, rehearsed.
+
+    - ID: `PHASE-8.6.6.5`
+      Status: `proposed`
+      Goal: the rollback rehearsal as a release check: `make release`, or the
+        checkpoint before a push, rehearses the new server against the
+        previous release's, so a release that cannot roll back says so before
+        it ships.
 
   - ID: `PHASE-8.6.7`
     Status: `proposed`
@@ -4098,7 +4169,10 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.6.2` | `proposed` | ⭐ CURRENT WORK: binary rollback made possible (an additive-only migration rule, a boot that tolerates a newer schema, the rehearsal as a release check) and the restore path rehearsed. Then `.6.7`, `.6.8`. |
+| 1 | `PHASE-8.6.6.3` | `proposed` | ⭐ CURRENT WORK: the restore path rehearsed end to end (dump, upgrade, restore into an empty database, the previous binary on it). Then `.6.6.4` (the node journal), `.6.6.5` (a release check). |
+| 1a | `PHASE-8.6.6.2` | `done` | ✅ REPAIR-0654 — the server rolls back by binary across expansions and refuses a named contraction, rehearsed both ways; `MIGRATION-EXPAND` keeps new migrations additive. |
+| 1a | `PHASE-8.6.6.4` | `proposed` | the node's journal under the same rule. |
+| 1a | `PHASE-8.6.6.5` | `proposed` | the rehearsal as a release check. |
 | 1a | `PHASE-8.6.6.1` | `done` | ✅ REPAIR-0653 — the rollback rehearsed: the previous binary refuses the upgraded database (`VersionMissing(121)`); the runbook's false claim corrected, the operator's chapter told. |
 | 1a | `PHASE-8.6.5.6` | `done` | ✅ REPAIR-0652 — the outside node recovers after a crash: a lost receipt trusted, not re-sent; an attempt it cannot vouch for given up with `retry_requires_authorization`, live (6 of 6). `.6.5` closed. |
 | 1a | `PHASE-8.6.5.5` | `done` | ✅ REPAIR-0651 — the outside node rotates its certificate with the page's proof, keeps the new identity, and holds its lease past a minute by heartbeating, live (4 of 4). |

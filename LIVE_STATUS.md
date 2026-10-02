@@ -31,6 +31,13 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — A release can now be undone by going back to the previous program (`PHASE-8.6.6.2`)
+
+`REASONBRAID-REPAIR-0654`.
+
+- 🔧 **Engine:** the server now starts on a database that a newer version has only added to, and says so in its log, so a bad release can be undone by going back to the previous program. A change that removes something must now be labelled as such. An older program then refuses that database with a clear message: undoing that release means restoring a backup. Both cases were rehearsed on a practice release. This works from this release onward; programs built before it cannot do it.
+- 🛡️ **Guarded:** a new check refuses a database change that removes or narrows something without that label.
+
 ## 2026-10-02 — Rolling back a release that changed the database does not work yet, and the instructions now say so (`PHASE-8.6.6.1`)
 
 `REASONBRAID-REPAIR-0653`.

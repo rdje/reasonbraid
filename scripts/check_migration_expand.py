@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""A new migration expands; a contraction says so in its name (`PHASE-8.6.6.2`).
+
+ROADMAP §17.6: *"Use expand/migrate/contract schema changes … destructive
+contraction occurs only after compatibility windows and rollback points."*
+`rb-server` now starts on a database that a newer binary EXPANDED, so a release
+rolls back by binary (`crates/reasonbraid-server/src/schema_window.rs`). That
+holds only while what a newer binary added leaves everything an older binary
+uses in place. A migration that removes or narrows something is a CONTRACTION:
+it must be named `NNNN_contract_<what>.sql`, which makes every older binary
+refuse the database plainly instead of failing somewhere later.
+
+This refuses, in any migration after the baseline that is not so named:
+
+- dropping or renaming anything (`DROP TABLE|COLUMN|VIEW|INDEX|…`, `RENAME`);
+- changing a column's type, or making it `NOT NULL`;
+- adding a `NOT NULL` column without a `DEFAULT`;
+- adding a constraint, or a unique index, to a table the same file did not
+  create, since an older binary may write what the constraint forbids;
+- deleting or truncating rows.
+
+A table the same migration creates is the file's own, and changes to it are
+allowed. A statement the rule cannot see is safe, such as a `CHECK` over
+columns the same statement adds, which an older binary never writes, may carry
+`-- expand-safe: <why>` inside it, and the gate prints each one it accepts. The
+baseline is `0121`, the last migration before the rule: earlier files were
+written without it (33 of them would have needed the contraction name or a
+reason), and the rollback window starts at the next one.
+
+Usage:
+    python3 -B scripts/check_migration_expand.py [--self-test]
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MIGRATIONS = ROOT / "migrations"
+BASELINE = 121
+NAME = re.compile(r"^(\d{4})_([a-z0-9_]+)\.sql$")
+IDENT = r'"?([a-z_][a-z0-9_]*)"?'
+TABLE = rf"(?:public\.)?{IDENT}"
+RULES = [
+    (re.compile(r"\bDROP\s+(TABLE|COLUMN|VIEW|INDEX|TYPE|SCHEMA|FUNCTION|TRIGGER|CONSTRAINT|MATERIALIZED\s+VIEW)\b", re.I),
+     "drops a {0}"),
+    (re.compile(r"\bRENAME\b", re.I), "renames something"),
+    (re.compile(r"\bALTER\s+COLUMN\s+\w+\s+(SET\s+DATA\s+)?TYPE\b", re.I), "changes a column's type"),
+    (re.compile(r"\bSET\s+NOT\s+NULL\b", re.I), "makes a column NOT NULL"),
+    (re.compile(r"\b(DELETE\s+FROM|TRUNCATE)\b", re.I), "deletes rows"),
+]
+
+
+def strip_comments(sql: str) -> str:
+    sql = re.sub(r"/\*.*?\*/", " ", sql, flags=re.S)
+    return re.sub(r"--[^\n]*", " ", sql)
+
+
+WAIVER = re.compile(r"--\s*expand-safe:\s*(\S[^\n]*)")
+
+
+def statements(sql: str) -> list[tuple[str, str | None]]:
+    """Each statement with its comments removed, and the reason its
+    `-- expand-safe:` comment gives, if it has one with a reason."""
+    out = []
+    for raw in sql.split(";"):
+        text = strip_comments(raw).strip()
+        if text:
+            waiver = WAIVER.search(raw)
+            out.append((text, waiver.group(1).strip() if waiver else None))
+    return out
+
+
+def waivers(name: str, sql: str) -> list[str]:
+    match = NAME.match(name)
+    if not match or int(match.group(1)) <= BASELINE:
+        return []
+    return [f"{name}: `{' '.join(text.split())[:60]}` — {why}" for text, why in statements(sql) if why]
+
+
+def findings(name: str, sql: str) -> list[str]:
+    match = NAME.match(name)
+    if not match or int(match.group(1)) <= BASELINE or match.group(2).startswith("contract_"):
+        return []
+    own = {m.group(1).lower() for m in re.finditer(rf"\bCREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?{TABLE}", strip_comments(sql), re.I)}
+    problems = []
+    for statement, waived in statements(sql):
+        if waived:
+            continue
+        altered = re.match(rf"ALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?{TABLE}", statement, re.I)
+        indexed = re.match(rf"CREATE\s+UNIQUE\s+INDEX\b.*?\bON\s+(?:ONLY\s+)?{TABLE}", statement, re.I | re.S)
+        target = (altered or indexed).group(1).lower() if (altered or indexed) else None
+        if target in own:
+            continue
+        first = " ".join(statement.split())[:80]
+        for pattern, what in RULES:
+            m = pattern.search(statement)
+            if m:
+                problems.append(f"{name}: {what.format(m.group(1).lower() if m.groups() and m.group(1) else '')} "
+                                f"in `{first}`")
+        if altered and re.search(r"\bADD\s+(COLUMN\s+)?(?:IF\s+NOT\s+EXISTS\s+)?\w+[^,]*\bNOT\s+NULL\b", statement, re.I) \
+                and not re.search(r"\bDEFAULT\b", statement, re.I):
+            problems.append(f"{name}: adds a NOT NULL column without a DEFAULT in `{first}`")
+        if altered and re.search(r"\bADD\s+CONSTRAINT\b|\bADD\s+(CHECK|UNIQUE|FOREIGN\s+KEY|PRIMARY\s+KEY)\b", statement, re.I):
+            problems.append(f"{name}: adds a constraint to `{target}`, which it did not create, in `{first}`")
+        if indexed:
+            problems.append(f"{name}: adds a unique index to `{target}`, which it did not create, in `{first}`")
+    return problems
+
+
+def self_test() -> int:
+    cases = [
+        ("an added nullable column", "0122_add_note.sql", "ALTER TABLE threads ADD COLUMN note TEXT;", None),
+        ("a NOT NULL column with a default", "0122_add_flag.sql",
+         "ALTER TABLE threads ADD COLUMN flag BOOLEAN NOT NULL DEFAULT false;", None),
+        ("a new table with its own constraints", "0122_new.sql",
+         "CREATE TABLE notes (id TEXT PRIMARY KEY);\nALTER TABLE notes ADD CONSTRAINT c CHECK (id <> '');\n"
+         "CREATE UNIQUE INDEX notes_id ON notes (id);", None),
+        ("a comment that mentions DROP TABLE", "0122_c.sql", "-- we never DROP TABLE here\nSELECT 1;", None),
+        ("a baseline migration", "0121_old.sql", "ALTER TABLE threads DROP COLUMN note;", None),
+        ("a named contraction", "0122_contract_drop_note.sql", "ALTER TABLE threads DROP COLUMN note;", None),
+        ("a dropped column", "0122_x.sql", "ALTER TABLE threads DROP COLUMN note;", "drops a column"),
+        ("a rename", "0122_x.sql", "ALTER TABLE threads RENAME COLUMN a TO b;", "renames something"),
+        ("a type change", "0122_x.sql", "ALTER TABLE threads ALTER COLUMN a TYPE BIGINT;", "changes a column's type"),
+        ("SET NOT NULL", "0122_x.sql", "ALTER TABLE threads ALTER COLUMN a SET NOT NULL;", "makes a column NOT NULL"),
+        ("a NOT NULL column without a default", "0122_x.sql",
+         "ALTER TABLE threads ADD COLUMN a TEXT NOT NULL;", "adds a NOT NULL column without a DEFAULT"),
+        ("a constraint on an existing table", "0122_x.sql",
+         "ALTER TABLE threads ADD CONSTRAINT c CHECK (a > 0);", "adds a constraint to `threads`"),
+        ("a unique index on an existing table", "0122_x.sql",
+         "CREATE UNIQUE INDEX t_a ON threads (a);", "adds a unique index to `threads`"),
+        ("deleted rows", "0122_x.sql", "DELETE FROM threads WHERE a IS NULL;", "deletes rows"),
+        ("a reviewed exception", "0122_x.sql",
+         "ALTER TABLE outbox ADD COLUMN a TEXT NULL,\n  -- expand-safe: the check covers only the new column\n"
+         "  ADD CONSTRAINT c CHECK (a IS NULL OR a <> '');", None),
+        ("an exception without a reason is none", "0122_x.sql",
+         "ALTER TABLE outbox ADD CONSTRAINT c CHECK (a > 0); -- expand-safe:", "adds a constraint to `outbox`"),
+    ]
+    failed = 0
+    for label, name, sql, expected in cases:
+        got = findings(name, sql)
+        ok = (not got) if expected is None else (len(got) == 1 and expected in got[0])
+        if not ok:
+            failed += 1
+            print(f"self-test FAILED: {label}: expected {expected or 'nothing'!r}, got {got}", file=sys.stderr)
+    if failed:
+        return 1
+    print(f"self-test: {len(cases)} cases pass")
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    if "--self-test" in argv:
+        return self_test()
+    files = sorted(MIGRATIONS.glob("*.sql"))
+    problems = [p for f in files for p in findings(f.name, f.read_text())]
+    if problems:
+        print("MIGRATION-EXPAND: a migration after the rollback window opened contracts without "
+              "saying so (ROADMAP §17.6):", file=sys.stderr)
+        for problem in problems:
+            print(f"  {problem}", file=sys.stderr)
+        print("  Make it additive, or name it NNNN_contract_<what>.sql so every older binary "
+              "refuses the database plainly.", file=sys.stderr)
+        return 1
+    newer = [f for f in files if NAME.match(f.name) and int(NAME.match(f.name).group(1)) > BASELINE]
+    for waiver in [w for f in newer for w in waivers(f.name, f.read_text())]:
+        print(f"MIGRATION-EXPAND: accepted as expand-safe: {waiver}")
+    print(f"MIGRATION-EXPAND: OK — {len(newer)} migration(s) after {BASELINE:04d}, each additive "
+          "or named a contraction")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

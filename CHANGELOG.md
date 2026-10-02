@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-10-02 — A release can now be undone by going back to the previous program (`PHASE-8.6.6.2`)
+
+`REASONBRAID-REPAIR-0654`.
+
+- 🔧 **Engine:** the server now starts on a database that a newer version has only added to, and says so in its log, so a bad release can be undone by going back to the previous program. A change that removes something must now be labelled as such. An older program then refuses that database with a clear message: undoing that release means restoring a backup. Both cases were rehearsed on a practice release. This works from this release onward; programs built before it cannot do it.
+- 🛡️ **Guarded:** a new check refuses a database change that removes or narrows something without that label.
+
 ## 2026-10-02 — Rolling back a release that changed the database does not work yet, and the instructions now say so (`PHASE-8.6.6.1`)
 
 `REASONBRAID-REPAIR-0653`.

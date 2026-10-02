@@ -53,12 +53,20 @@
   `PHASE-8.6.6.1`, `scripts/rehearse_rollback.py`): the previous binary
   refuses to start on the database the new one migrated, with
   `Error: VersionMissing(121)`. `rb-server` applies its embedded migrations at
-  boot, and refuses a database that holds one it does not know. Until
-  `PHASE-8.6.6.2` makes binary rollback possible, a release that changed the
-  schema is recovered by rolling forward, or by restoring the dump taken before
-  the upgrade into an empty database and starting the previous binary there
-  (writes since the upgrade are lost, and this path is not yet rehearsed). A
-  release that adds no migration still rolls back by binary alone.
+  boot, and refuses a database that holds one it does not know.
+  ✅ **Since `PHASE-8.6.6.2`, a binary starts on a database a newer one
+  EXPANDED**, and names the migrations it does not know in its log; it refuses
+  one a newer binary CONTRACTED (a migration named `NNNN_contract_…`), saying a
+  rollback across a contraction is a restore. Rehearsed on a synthetic next
+  release: across one expansion the previous binary started and read the data;
+  across one contraction it refused with that message. ⚠️ This reaches back
+  only from the release that shipped it: a binary built before it cannot start
+  on any newer schema, so rolling back to one is still a restore. So, for a bad
+  release: if every migration it added is an expansion and the previous
+  binary has the window, start the previous binary; otherwise roll forward with
+  a fix, or restore the dump taken before the upgrade into an empty database and
+  start the previous binary there. Writes since the upgrade are then lost, and
+  that path is not yet rehearsed (`PHASE-8.6.6.3`).
 - **Suspension lift:** after the cause, the boundary re-issues (the freeze
   is reversible only by a superseding act — the recorded decision).
 - **Full DR:** the database rebuilds from the migrations + the last dump;

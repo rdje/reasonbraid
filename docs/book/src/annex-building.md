@@ -67,6 +67,28 @@ the cluster only once no database server is running on it, and says so plainly
 if it cannot confirm that, leaving the directory for you. It always builds this
 repository, wherever you run it from (`SIGNOFF-REPAIR.11.3.3`).
 
+## Writing a migration
+
+A migration expands the schema, and a later one may contract it (ROADMAP §17.6),
+so a release can be rolled back by starting the previous binary on the database
+the new one migrated ([Upgrading, and rolling back](deployment.md#upgrading-and-rolling-back)).
+`MIGRATION-EXPAND` (`scripts/check_migration_expand.py`) refuses, in any
+migration after `0121`: dropping or renaming anything, changing a column's type
+or making it `NOT NULL`, adding a `NOT NULL` column without a `DEFAULT`, adding a
+constraint or a unique index to a table the same file did not create, and
+deleting rows.
+
+- **Something that must go is a contraction**, in a later release than the one
+  that stopped using it. Name the file `NNNN_contract_<what>.sql`. Every older
+  binary then refuses the database plainly, and a rollback across it is a
+  restore.
+- **A statement the rule cannot see is safe**, such as a `CHECK` over columns
+  the same statement adds, which an older binary never writes. It may carry
+  `-- expand-safe: <why>`, and the gate prints each one.
+
+`scripts/rehearse_rollback.py --new <next rb-server> --old <current rb-server>`
+shows whether a release rolls back.
+
 ## Focused PostgreSQL verification
 
 ```bash

@@ -323,25 +323,37 @@ procedure ran, not proof against a hostile operator
 
 ## Upgrading, and rolling back
 
-`rb-server` migrates its database when it starts. ⚠️ **It cannot be rolled back
-by starting the previous binary after an upgrade that added a migration.**
-Measured on 2026-10-02 (`PHASE-8.6.6.1`): `scripts/rehearse_rollback.py` let
-the new binary upgrade a database and write a thread through the API, then
-started the previous binary on the same database. It refused to start:
+`rb-server` migrates its database when it starts. On 2026-10-02
+(`PHASE-8.6.6.1`), `scripts/rehearse_rollback.py` let a new binary upgrade a
+database and write a thread through the API, then started the previous binary on
+the same database. It refused to start:
 
 ```text
 Error: VersionMissing(121)
 ```
 
-At start, `rb-server` refuses a database that holds a migration it does not
-know, so a database a newer binary migrated is closed to the older one. A
-release that adds no migration still rolls back by changing the binary alone,
-and the same rehearsal with one binary on both sides passes. Until binary
-rollback is made possible (`PHASE-8.6.6.2`), recovering from a bad release that
-changed the schema means rolling forward with a fix, or restoring the dump taken
-before the upgrade ([Backup and restore](#backup-and-restore-41)), which loses
-what was written since. That restore path is supported by the tools, but has not
-been rehearsed end to end yet.
+The previous binary refused because it did not know a migration the database
+held. Since `PHASE-8.6.6.2`, a binary starts on a database a newer binary
+**expanded**, and its log names the migrations it does not know:
+
+```text
+rb-server: the database is 1 migration(s) ahead of this binary, all expansions (0122 rehearsal expand note); running on it under ROADMAP §17.6's expand rule
+```
+
+It refuses a database a newer binary **contracted**, meaning a migration named
+`NNNN_contract_…` that removed or narrowed something. A rollback across that is
+a restore, and the refusal says so. The `MIGRATION-EXPAND` check keeps every new
+migration additive unless it is named a contraction
+([Annex A](annex-building.md#writing-a-migration)). Both cases were rehearsed on
+a synthetic next release. ⚠️ The window reaches back only from the release that
+shipped it: a binary built before it cannot start on any newer schema.
+
+So, for a bad release: if it added only expansions and the previous binary has
+the window, start the previous binary. Otherwise roll forward with a fix, or
+restore the dump taken before the upgrade ([Backup and restore](#backup-and-restore-41))
+into an empty database and start the previous binary there, which loses what was
+written since. That restore path has not been rehearsed end to end yet
+(`PHASE-8.6.6.3`).
 
 ```bash
 python3 -B scripts/project_env.py python3 -B scripts/rehearse_rollback.py \

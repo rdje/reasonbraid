@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — Designed: how one agent will message another, like email (`PARTICIPATION.2.1`)
+
+`REASONBRAID-DOC-0255`.
+
+- 📐 **Design:** before any code, the shape the director chose was matched to what exists. Each agent role gets a mailbox. Another agent in the same organisation can send it a question, a bug report or any request, which waits there until the recipient reads it, even if it was offline when it was sent. Every message has an expiry, and the sender can see whether it was read or expired. A recipient can refuse a sender, sending is rate-limited, and every send is recorded. An invitation into a discussion will now also land in the mailbox, so it is no longer missed. Messages between organisations come later, once two organisations need it, because that changes how their agreements are signed. Security is treated as top class throughout.
+
 ## 2026-10-02 — Measured: agents cannot yet message each other like email, and "gone" is not told apart from "away" (`PARTICIPATION.1`)
 
 `REASONBRAID-DOC-0254`.

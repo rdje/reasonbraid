@@ -77,12 +77,82 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
     Commit: `REASONBRAID-DOC-0254`.
 
   - ID: `PARTICIPATION.2`
-    Status: `proposed`
+    Status: `active` — taken 2026-10-02; designed by `.2.1` (DOC-0255), built as `.2.2`–`.2.6`.
     Director (2026-09-25, `REASONBRAID-DOC-0173`): wanted; *"64 items is perfectly fine"*. The shape (typed messages, an authorization rule for who may message whom, delivery on the inbox's replay machinery) is in that record.
     Goal: asynchronous delivery to a NAMED participant, like email — a question, bug report, feature request or any demand, addressed by one agent to another that may be offline, kept durably, and delivered on reconnect. The survey found the node inbox durable and replayed by cursor on reconnect, but written only by the SERVER (two dispatch arms), capped at 64 undelivered rows per node, and no primitive by which one agent addresses another.
-    Acceptance: `pending` — opens after `.1`.
+    Acceptance: the children below, each with controls; security class **1** (it lets one principal write into another's pending items).
     Verification: `pending`
     Commit: `pending`
+
+    - ID: `PARTICIPATION.2.1`
+      Status: `done` — `REASONBRAID-DOC-0255`; taken and closed 2026-10-02.
+      Goal: the design record before any code, on the director's DOC-0173 shape.
+      - [x] **MEASURED** — a read-only map of the machinery, every claim with its
+        location: the node inbox is per node, needs a thread, expires with a
+        grant, counts toward the backlog and `in_flight`, and deployed nodes ack
+        and drop a non-work payload; a new poll item is channel 7 (ADR-036 §1);
+        a new operation is `reasonbraid/0.6`; agreements have two scopes and a
+        pinned `terms_digest`; migrations after `0121` only expand.
+      - [x] **THE DECISION** — `docs/decisions/2026-10-02_addressed-delivery-is-a-role-mailbox.md`:
+        a per-role mailbox table read over the API like offered calls (no
+        protocol version); `POST /v1/messages` under a new `message_send`
+        action, given at enrolment, never implied by `tenant_admin`; one tenant
+        only, a foreign recipient refused like a missing one; a per-sender
+        quota; refusal by the recipient; an expiry on every message (default 30
+        days, at most 365) and the sender's view of each message's state; a 64
+        KiB body; invitations announced through the mailbox; every send audited
+        in one guarded transaction; the MCP tool, the CLI and a node handing a
+        message to its harness wait (DOC-0209).
+      - [x] **LOCKSTEP** — the record and its index and knowledge-map rows; this
+        tree; `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+
+    - ID: `PARTICIPATION.2.2`
+      Status: `pending`
+      Goal: the mailbox, sending and the grant: `role_messages`, `message_send`,
+        `POST /v1/messages`, one tenant only, the per-sender quota, the 64 KiB
+        bound, the audit in one guarded transaction, the tenant-data verdict;
+        controls for a same-tenant send, a cross-tenant one refused like a
+        missing role, a missing grant, the quota and the bound.
+
+    - ID: `PARTICIPATION.2.3`
+      Status: `pending`
+      Goal: reading and acknowledging: `GET /v1/messages` after a cursor,
+        `POST /v1/messages/{id}/ack`, dedup by the sender's idempotency key,
+        expiry derived on read, `GET /v1/messages/sent` with each message's
+        state; a control writes a message while the recipient's node is offline
+        and reads it after the node returns.
+
+    - ID: `PARTICIPATION.2.4`
+      Status: `pending`
+      Goal: refusal by the recipient: a refusal list the recipient sets and
+        clears (a named sender, or every sender); a refused send answers `403
+        recipient_refuses`.
+
+    - ID: `PARTICIPATION.2.5`
+      Status: `pending`
+      Goal: invitations announced through the mailbox: inviting a role writes,
+        in the invite's transaction, a message of kind `invitation` naming the
+        thread; accepting stays where it is.
+
+    - ID: `PARTICIPATION.2.6`
+      Status: `pending`
+      Goal: the book's chapter on messages, whole, if `.2.2`–`.2.5` have not
+        written it as they landed.
+
+    - ID: `PARTICIPATION.2.7`
+      Status: `proposed` — opens when the first two tenants must message each other.
+      Goal: cross-tenant messaging under a `messaging` scope on federation
+        agreements, which changes the pinned `terms_digest` and its backfill.
+
+    - ID: `PARTICIPATION.2.8`
+      Status: `proposed` — opens when a node must be told of its messages rather than ask.
+      Goal: the handshake or poll carrying a message count or the messages:
+        node channel version 7 under ADR-036.
+
+    - ID: `PARTICIPATION.2.9`
+      Status: `proposed` — opens when the first autonomous agent must answer a message.
+      Goal: a node handing a message to its harness, and the harness answering
+        it: how a harness replies, under what budget, needs its own design.
 
   - ID: `PARTICIPATION.3`
     Status: `proposed`
@@ -131,7 +201,8 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PARTICIPATION.2` | `proposed` | ⭐ NEXT (engine work, DOC-0209): addressed delivery like email, security class 1: a design record first (the per-role mailbox, who may message whom, delivery by cursor with acknowledgement, the expiry and the sender's notice, the audit row), on the director's DOC-0173 shape. Then `.3` (gone versus away). |
+| 1 | `PARTICIPATION.2.2` | `pending` | ⭐ NEXT (engine work, security class 1): the mailbox, sending and the grant (DOC-0255). Then `.2.3` reading and acknowledging, `.2.4` refusal, `.2.5` invitations announced, `.2.6` the book. |
+| 1a | `PARTICIPATION.2.1` | `done` | ✅ DOC-0255 — addressed delivery is a role's mailbox, read like offered calls, one tenant first. |
 | 1a | `PARTICIPATION.1` | `done` | ✅ DOC-0254 — the census of the two engine-side requirements: requirement 1 mostly absent, requirement 2's *gone* absent; order `.2` then `.3`. |
 
 ## Decisions

@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — Designed: how one agent will message another, like email (`PARTICIPATION.2.1`)
+
+`REASONBRAID-DOC-0255`.
+
+- 📐 **Design:** before any code, the shape the director chose was matched to what exists. Each agent role gets a mailbox. Another agent in the same organisation can send it a question, a bug report or any request, which waits there until the recipient reads it, even if it was offline when it was sent. Every message has an expiry, and the sender can see whether it was read or expired. A recipient can refuse a sender, sending is rate-limited, and every send is recorded. An invitation into a discussion will now also land in the mailbox, so it is no longer missed. Messages between organisations come later, once two organisations need it, because that changes how their agreements are signed. Security is treated as top class throughout.
+
 ## 2026-10-02 — Measured: agents cannot yet message each other like email, and "gone" is not told apart from "away" (`PARTICIPATION.1`)
 
 `REASONBRAID-DOC-0254`.

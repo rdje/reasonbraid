@@ -70,6 +70,13 @@ expose.
   and resolving it means either upstream converging or an argued `skip` entry —
   never a silent one.
 
+  > 🔴 **Refined the same day** by
+  > `docs/decisions/2026-09-20_the-mcp-http-transports-are-blocked-by-one-upstream-split.md`:
+  > the `skip` entry is REFUSED (`base64` is reached by the HTTP stack, the database
+  > driver and the git transport alike), so only upstream converging resolves the
+  > split. That record said this one pointed to it; the pointer was added by
+  > `SIGNOFF-REPAIR.11.82.4` (2026-10-02).
+
 ## What the control proves, and what it does not
 
 The acceptance asked for a control driving a tool **through the transport**

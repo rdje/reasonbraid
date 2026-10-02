@@ -16,7 +16,7 @@ answers:
 - **Date:** 2026-09-23
 - **Cites:** `docs/adr/026-federation-trust-agreement.md`; ROADMAP §20.10 (*explicit federation
   trust agreements, tenant-to-tenant visibility, remote recruitment, portable agent cards/profiles,
-  and cross-domain audit receipts*) and ROADMAP:596 (*Federation — independent ReasonBraid domains —
+  and cross-domain audit receipts*) and ROADMAP §6.6's *Federation* row (*Federation — independent ReasonBraid domains —
   federated trust policy and signed bundles — Post-v1*); `migrations/0048_federation_agreements.sql`,
   `migrations/0049_cross_domain_receipts.sql`; `docs/tasks/artifacts/signoff_review/RECONCILIATION.md`
   (`R-43-4` clauses 3–5); `docs/decisions/2026-09-23_no-call-transition-is-one-transaction-and-the-minimum-is-checked-before-the-filter.md`
@@ -46,7 +46,7 @@ agreement's only consumer. 🔴 And the "explicit local grant" is issued by nobo
 fresh id that names no principal — while the admitting administrator is passed in as
 `_principal` and never read. Enrolment does the same for a role's grant (`crates/reasonbraid-server/src/api.rs:1147`) as a
 recorded dev limitation, but enrolment is un-admitted by design (DOC-0141) and the import is
-admitted, so the import can name a real issuer and does not. ROADMAP:596 places federation
+admitted, so the import can name a real issuer and does not. ROADMAP §6.6's *Federation* row places federation
 between independent domains post-v1; within one deployment the remote form of a CALL is an offer
 reaching a federated tenant's subscribers under the directory agreement and a join that requires
 the import — nothing of which is built.
@@ -94,7 +94,7 @@ item 2's receipt, once a direction has a digest.
 
 **Clause 4 — no version, expiry or signature.** Version: the terms digest (with item 2).
 Expiry: none; a direction lapses only by revocation. Signature: post-v1's signed bundles
-(ROADMAP:596), the trigger DOC-0141 already records for the issuance signature; recorded here,
+(ROADMAP §6.6's *Federation* row), the trigger DOC-0141 already records for the issuance signature; recorded here,
 not built.
 
 **The routing follow-up** ✅ discharged by `REASONBRAID-REPAIR-0172` (`SIGNOFF-REPAIR.11.10`):

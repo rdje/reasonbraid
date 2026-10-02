@@ -21,6 +21,11 @@ dependencies the importer must hold, and **35 are excluded** as state bound to t
 exporting site. The export follows the ledger and nothing else, so a table added
 later is exported or left behind by the verdict it was given when it was created.
 
+> 🔴 **Corrected by `SIGNOFF-REPAIR.11.82.4` (2026-10-02).** The counts above are the
+> ledger's on 2026-09-29. It holds 48 carry, 3 name and 37 exclude today
+> (`cut -f2 .doctrine/tenant_data_verdicts.tsv | sort | uniq -c`), tables having been
+> judged since; the ledger, not this paragraph, is the count.
+
 The rows a carried table contributes are the tenant's own: by its tenant column, by
 the foreign-key chain the census prints for an owned table, and, for shared content,
 the rows the carried rows reach: the evidence snapshots the tenant cites or assesses,
@@ -147,6 +152,12 @@ today. A `NOT NULL` column's JSON `null` is unambiguous and is restored exactly.
 import there after that site has listed the exporter's key. What stays behind is
 named by the ledger, so a tenant knows before it leaves that its nodes must enrol
 again and that its agreements with other tenants arrive as history.
+
+> 🔴 **Corrected by `SIGNOFF-REPAIR.11.82.4` (2026-10-02).** *"Arrive as history"*
+> contradicts this record's own refinement of rung 5 above: an agreement with another
+> tenant arrives only when that tenant is present at the importing site, and takes
+> effect there once both tenants' rows are accepted. The runbook said the same and is
+> corrected.
 
 ## Rejected
 

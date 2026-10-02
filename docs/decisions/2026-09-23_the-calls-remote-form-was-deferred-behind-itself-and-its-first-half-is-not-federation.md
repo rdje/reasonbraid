@@ -17,7 +17,7 @@ answers:
   advertisement window*), ROADMAP:296 (*advertise calls to eligible online agents and retain
   durable inbox entries for eligible offline agents*), ROADMAP:743 (`CallForParticipation`:
   *audience, eligibility query, advertisement window*), ROADMAP:549 (*federation gateways* as a
-  later boundary), ROADMAP:596 (federation between deployments post-v1); `docs/tasks/PHASE-8.md`
+  later boundary), ROADMAP §6.6's *Federation* row (federation between deployments post-v1); `docs/tasks/PHASE-8.md`
   (`PHASE-8.1.2`'s Done note); `docs/decisions/2026-09-23_the-federation-goal-line-two-items-met-two-live-defects-and-the-calls-remote-form-unbuilt.md`
   (DOC-0143); `docs/decisions/2026-09-23_the-node-to-role-binding-is-a-ledger-fact-not-a-registry-before-g9.md`
   (DOC-0139)
@@ -65,7 +65,7 @@ remote domain vouches for its records and the local grant acts locally, but WHOS
 the imported identity's turns? Either the origin tenant's node runs a local identity's work
 (the foreign operator executes what the importing tenant authorized), or a federated
 participant runs on a node the importing tenant enrols (the identity crosses, the machine does
-not). ROADMAP:549 puts *federation gateways* among later boundaries and ROADMAP:596 puts
+not). ROADMAP:549 puts *federation gateways* among later boundaries and ROADMAP §6.6's *Federation* row puts
 federation between deployments post-v1; neither says which of the two shapes holds inside one
 deployment. 💡 **That is the director's, and it is surfaced as such.**
 

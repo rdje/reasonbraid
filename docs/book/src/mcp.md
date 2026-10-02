@@ -154,9 +154,12 @@ reachable one waits on the Internet-exposure gate ([Blockers](blockers.md)).
 ⛔ **There is no HTTP transport.** The Streamable-HTTP server profile was priced
 and deferred: it adds three crates, one of which is a second major of `base64`,
 and this workspace's supply-chain policy denies duplicate versions outright.
-Taking it means resolving that split deliberately rather than silently —
+Waving the duplicate through was refused, so the transport waits for upstream to
+converge on one `base64`:
 `docs/decisions/2026-09-20_the-mcp-server-transport-is-stdio-first.md` records
-the measurement and what a later leaf owes.
+the measurement, and
+`docs/decisions/2026-09-20_the-mcp-http-transports-are-blocked-by-one-upstream-split.md`
+why this project has no move of its own.
 
 ⛔ **ReasonBraid is an MCP server here, not an MCP client.** Consuming an
 upstream MCP server's listen stream through the SDK is a separate dependency and

@@ -97,7 +97,9 @@ What to do with each refusal:
 5. **The tenant redoes what cannot travel.** Its nodes enrol again at site B:
    workload identity belongs to a site, not to a tenant. Values the database
    assigns, such as a quota event's sequence number, are assigned afresh.
-   Agreements with other tenants arrive as history.
+   An agreement with another tenant arrives only if that tenant is already at
+   site B (the import refuses the bundle otherwise, at its dependencies rung),
+   and takes effect there once both tenants' rows are accepted.
 
 ## Evidence preservation
 

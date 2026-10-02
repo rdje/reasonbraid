@@ -11,7 +11,7 @@ answers:
 - **Status:** accepted — decided under the director's delegation of 2026-09-23 (*why not both … your decision, state of the art and signoff-grade, in the project's best interest*)
 - **Owner:** `SIGNOFF-REPAIR.5.3.5.3`
 - **Date:** 2026-09-23
-- **Cites:** `docs/adr/026-federation-trust-agreement.md` (*the remote domain vouches for its own records, the local domain acts on its own grants*; *the portable cards verify through the ladder before they confer anything*); ROADMAP §20.10 (*remote recruitment, portable agent cards/profiles*), ROADMAP:549 (*federation gateways* as a later boundary), ROADMAP:596 (federation between deployments post-v1);
+- **Cites:** `docs/adr/026-federation-trust-agreement.md` (*the remote domain vouches for its own records, the local domain acts on its own grants*; *the portable cards verify through the ladder before they confer anything*); ROADMAP §20.10 (*remote recruitment, portable agent cards/profiles*), ROADMAP:549 (*federation gateways* as a later boundary), ROADMAP §6.6's *Federation* row (federation between deployments post-v1);
   `docs/decisions/2026-09-23_the-calls-remote-form-was-deferred-behind-itself-and-its-first-half-is-not-federation.md` (DOC-0144, item 4);
   `docs/decisions/2026-09-23_the-node-to-role-binding-is-a-ledger-fact-not-a-registry-before-g9.md` (DOC-0139);
   `docs/decisions/2026-09-23_a-federated-join-is-a-request-carrying-the-roles-own-card.md` (DOC-0145)
@@ -47,7 +47,7 @@ different roadmap items, which is why neither alone is right.**
    agent federation converged on: the remote agent is invoked where it lives; the local system
    holds an identity and a mandate for it, never a copy of the agent. Consent is already on
    the ledger twice — the recruitment agreement (the operators, both sides) and the join request
-   (the participant, DOC-0145) — and ROADMAP:596 keeps this inside one deployment for now:
+   (the participant, DOC-0145) — and ROADMAP §6.6's *Federation* row keeps this inside one deployment for now:
    the origin node is enrolled in the same server, so delivery is a routing fact, not a gateway.
 
 ## What `origin` needs, in order

@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — Records that contradicted each other now agree, and the exit runbook is corrected (`SIGNOFF-REPAIR.11.82.4`)
+
+`REASONBRAID-DOC-0249`.
+
+- 📝 **Records:** the fourth batch. The tenant-exit runbook told operators that a tenant's agreements with other tenants travel as history. They do not: such an agreement arrives only if the other tenant is already at the new site, and then takes effect once both are accepted. The runbook and its record now say so. Two decision records about the chat-app connector disagreed on whether a supply-chain exception was acceptable; the later one refused it, and the earlier now points to it. Ten citations of a line in the plan had drifted after an edit above them; they now cite the section. One of this family's own earlier corrections went too far, and is withdrawn here.
+
 ## 2026-10-02 — Three design records now say how their part was actually built (`SIGNOFF-REPAIR.11.82.3`)
 
 `REASONBRAID-REPAIR-0666`.

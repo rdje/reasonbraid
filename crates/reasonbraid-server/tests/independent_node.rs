@@ -397,3 +397,64 @@ async fn a_node_written_from_the_page_alone_gives_up_work_it_may_not_run() {
         "with the node's reason: {reason:?}"
     );
 }
+
+/// `PHASE-8.6.5.4`: the cached admission decision's rule, from the node-channel
+/// page alone. A revocation anywhere in the tenant moves its epoch; work delivered
+/// under the old epoch is still delivered (its own grant stands), and the node
+/// must refuse it at the dispatch boundary. The server cannot see whether an
+/// outside node does, which is why this runs one.
+#[tokio::test]
+async fn a_node_written_from_the_page_alone_refuses_a_decision_a_revocation_made_stale() {
+    let _g = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let scene = scene(&client, &server.base(), None).await;
+    let (status, bystander) = post(
+        &client,
+        &server.base(),
+        "/v1/enrollments",
+        None,
+        &json!({ "kind": "role", "name": "bystander", "tenant_id": scene.tenant }),
+    )
+    .await;
+    assert_eq!(status, 200, "a second role enrolls: {bystander}");
+    let grant: String = sqlx::query_scalar(
+        "SELECT grant_id FROM authority_grants WHERE tenant_id = $1 AND status = 'active' \
+         AND subject_kind = 'role' AND subject_id = $2",
+    )
+    .bind(&scene.tenant)
+    .bind(bystander["principal_id"].as_str().unwrap())
+    .fetch_one(&pool)
+    .await
+    .expect("the bystander's grant");
+    let (status, revoked) = post(
+        &client,
+        &server.base(),
+        &format!("/v1/admin/grants/{grant}/revoke"),
+        Some(&scene.human),
+        &json!({ "tenant_id": scene.tenant, "reason": "an unrelated revocation" }),
+    )
+    .await;
+    assert_eq!(status, 200, "the bystander's grant is revoked: {revoked}");
+    let state = Fixture::create("independent-node", "stale-epoch").expect("a new fixture");
+
+    let stderr = run_independent_node(&server.base(), &scene, &state, "unused").await;
+    assert!(
+        stderr.contains("recorded epoch 0, current epoch 1"),
+        "the node refused by the epoch:\n{stderr}"
+    );
+    let reason: Option<String> =
+        sqlx::query_scalar("SELECT quarantine_reason FROM node_inbox WHERE node_id = $1")
+            .bind(&scene.role)
+            .fetch_one(&pool)
+            .await
+            .expect("the work item");
+    assert!(
+        reason
+            .as_deref()
+            .unwrap_or("")
+            .contains("recorded epoch 0, current epoch 1"),
+        "the work is given up with the node's reason: {reason:?}"
+    );
+}

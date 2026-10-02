@@ -12,7 +12,9 @@ refuses the node when:
 - it names a Rust source path (`*.rs`), which is how reading the code instead
   of the page would show;
 - a function that sends a message does not say, in a `source:` note, which
-  page section or schema it follows.
+  page section or schema it follows;
+- its own `--self-test`, which holds its cached-decision rule to the cases the
+  node-channel page names, fails (`PHASE-8.6.5.4`).
 
 Usage:
     python3 -B scripts/check_independent_node.py [--self-test]
@@ -22,6 +24,7 @@ from __future__ import annotations
 
 import ast
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -86,6 +89,12 @@ def main(argv: list[str]) -> int:
     if "--self-test" in argv:
         return self_test()
     problems = findings(NODE.read_text())
+    # The node's own self-test holds its cached-decision rule to the cases the
+    # page names (`PHASE-8.6.5.4`); a node whose rule drifted is refused too.
+    own = subprocess.run([sys.executable, "-B", str(NODE), "--self-test"],
+                         capture_output=True, text=True)
+    if own.returncode != 0:
+        problems.append(f"its own --self-test fails: {own.stderr.strip() or own.stdout.strip()}")
     if problems:
         print(f"INDEPENDENT-NODE: {NODE.relative_to(ROOT)} is no longer written from the page alone:",
               file=sys.stderr)
@@ -93,7 +102,7 @@ def main(argv: list[str]) -> int:
             print(f"  {problem}", file=sys.stderr)
         return 1
     print(f"INDEPENDENT-NODE: OK — {NODE.relative_to(ROOT)} imports only the standard library, "
-          "names no Rust source, and every message names its source")
+          "names no Rust source, every message names its source, and its own self-test passes")
     return 0
 
 

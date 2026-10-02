@@ -3652,7 +3652,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `LIVE_STATUS.md`.
 
   - ID: `PHASE-8.6.5`
-    Status: `active` — taken 2026-10-02 and decomposed by its census `.6.5.1` (`REASONBRAID-DOC-0229`).
+    Status: `active` — taken 2026-10-02 and decomposed by its census `.6.5.1` (`REASONBRAID-DOC-0229`); open: `.6.5.5` (rotation and the lease) and `.6.5.6` (recovery), owned by `.6.5.4`.
     Goal: the independent implementation exercise: a node written in Python
       from the published schemas and the book alone (enrol, hand-shake with
       the certificate proof, take a work item, report a result) against a
@@ -3871,11 +3871,68 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.5.4`
-      Status: `proposed`
+      Status: `done` — `REASONBRAID-REPAIR-0650`; taken and closed 2026-10-02.
       Goal: what the Python node could not do, each item recorded and owned
         (the cached admission decision's rule first, since the server cannot
         see whether an outside node honours it), and the book's *what a second
         implementation cannot do yet* brought up to date.
+      - [x] **MEASURED** — `.6.5.3`'s list, re-read against the page: the
+        cached admission decision's rule is published whole on the node-channel
+        page (*Cached decisions*: 60 s from `decided_at` on the server's clock,
+        the command's epoch against its own tenant's current one from
+        `revocation_epochs` adopted wholesale, fail closed), so it was a node
+        gap, not a page gap. What the server guarantees anyway: the fold
+        authorizes the result again (`authorize_in_tx` in
+        `apply_node_result_in_tx`, and the role must still run on the node), so
+        a node that ignores the rule folds only with authority the role still
+        holds; a refusal is stored and the reservation settles. Rotation, lease
+        renewal and crash recovery are published and unexercised by an outside
+        node. `usage` is not a gap: a node that measured nothing sends none and is
+        charged the reservation, as published.
+      - [x] **FIX** — the Python node applies the whole rule
+        (`decision_refusal`, every clause sourced to the section), adopting
+        `revocation_epochs` from each handshake and poll; its own `--self-test`
+        holds the rule to 7 cases, and `INDEPENDENT-NODE` now runs it. A third
+        live test,
+        `a_node_written_from_the_page_alone_refuses_a_decision_a_revocation_made_stale`:
+        a second role's grant is revoked through the API, the tenant's epoch
+        moves to 1, the first role's work (decided under 0, its own grant
+        standing) is still delivered, and the outside node gives it up with
+        *"recorded epoch 0, current epoch 1"*, which the server stores as the
+        quarantine reason. The protocol page's *What a second implementation
+        cannot do yet* now says what an outside node has done, what it has not
+        (each owned below), and what holds on the server whatever a node does.
+        Owned: `.6.5.5` (rotation and the lease) and `.6.5.6` (recovery).
+      - [x] **ADDRESSED (verified)** — `bash scripts/run_pg_tests.sh
+        independent_node` → *"3 passed"*; `node.py --self-test` → *"7 cases
+        pass"*; `check_independent_node.py` OK, its self-test *"6 cases pass"*.
+      - [x] **NO REGRESSION** — `build_book_pages.py --check` OK (the new
+        anchored link included), `check_book_spelling.py` OK,
+        `check_glossary.py` OK; `cargo fmt --all --check` rc=0; `make book`
+        exit 0; `--renderer` → *"630 headings, 0"*; `check_book_links.sh` rc=0.
+      - [x] **LOCKSTEP** — `scripts/independent_node/node.py`,
+        `scripts/check_independent_node.py`,
+        `crates/reasonbraid-server/tests/independent_node.rs`,
+        `docs/book/src/protocol.md` and the derived `book-index.md`; this tree,
+        `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+
+    - ID: `PHASE-8.6.5.5`
+      Status: `proposed`
+      Goal: the outside node rotates its certificate and keeps a lease past
+        its first minute, from the page alone, exercised live: rotation is
+        specified to the byte (`protocol.md`) but no outside node has used it,
+        and a 10-minute certificate means any longer-running node must. The
+        node rotates on the page's rule or on demand; the suite proves the new
+        certificate works for the next handshake and that heartbeats keep the
+        lease.
+
+    - ID: `PHASE-8.6.5.6`
+      Status: `proposed`
+      Goal: the outside node recovers after a crash, from the page alone,
+        exercised live: it keeps its pending operations and ambiguous attempts,
+        reports them in the handshake, and acts on the answer's `directives` and
+        `known_events`, so a crash between reporting and acknowledging neither
+        loses nor doubles an answer.
 
   - ID: `PHASE-8.6.6`
     Status: `proposed`
@@ -3899,7 +3956,9 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.5.4` | `proposed` | ⭐ CURRENT WORK: what the Python node could not do, each item recorded and owned (the cached admission decision's rule first), and the protocol page's *what a second implementation cannot do yet* brought up to date. Then `.6.6` (rollback run). |
+| 1 | `PHASE-8.6.5.5` | `proposed` | ⭐ CURRENT WORK: the outside node rotates its certificate and keeps its lease past a minute, live. Then `.6.5.6` (recovery after a crash), `.6.6` (rollback run). |
+| 1a | `PHASE-8.6.5.6` | `proposed` | the outside node's recovery: pending operations, ambiguous attempts, directives. |
+| 1a | `PHASE-8.6.5.4` | `done` | ✅ REPAIR-0650 — the outside node applies the cached decision's whole rule from the page and refuses a stale epoch, live; the protocol page says what an outside node has and has not done, and what the server holds anyway; rotation, lease and recovery owned. |
 | 1a | `PHASE-8.6.5.3` | `done` | ✅ REPAIR-0649 — a Python node written from the page alone (stdlib + `openssl`) enrolls, proves its certificate, answers a thread and gives up work it may not run, against a live server; `INDEPENDENT-NODE` holds it to the page. |
 | 1a | `PHASE-8.6.5.2` | `done` | ✅ REPAIR-0648 — the work item and the work report published (`work-item`, `work-report`), built and read through `reasonbraid-core`'s types; the work item unchanged on the wire, the report strict with the Rust node's four unread fields still accepted; the book's examples parsed as the types. |
 | 1a | `PHASE-8.6.5.1` | `done` | ✅ DOC-0229 — the independent node counted: enrolment, proof, poll, ack and heartbeat are published; the work item and the result are not (both payloads are `true`). Publish them first; the node is Python plus `openssl`. |

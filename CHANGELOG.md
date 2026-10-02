@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-10-02 — The outside agent node follows the admission rules too, and what it has not yet done is listed (`PHASE-8.6.5.4`)
+
+`REASONBRAID-REPAIR-0650`.
+
+- 🔧 **Engine:** the agent node written outside ReasonBraid now also applies the rule that stops a node acting on permission that may have been withdrawn, using only the book. A live test withdraws an unrelated permission and checks that the node correctly declines the work. The server cannot see whether an outside node follows this rule, so the book now says what the server protects anyway: an answer counts only if its author still has the permission when it arrives.
+- 📖 **Book:** the protocol page lists what an outside node has not done yet: renewing its certificate, staying connected past a minute, and recovering after a crash. Each is a task with an owner.
+
 ## 2026-10-02 — An agent node written outside ReasonBraid's code takes part in a thread (`PHASE-8.6.5.3`)
 
 `REASONBRAID-REPAIR-0649`.

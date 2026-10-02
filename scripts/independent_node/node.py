@@ -48,6 +48,34 @@ from pathlib import Path
 CHANNEL_VERSION = 6
 # source: node-channel.md, "Authentication", step 5 — a node heartbeats every ~15 s.
 HEARTBEAT_SECONDS = 15
+# source: node-channel.md, "Cached decisions" — a cached allow stands for at most
+# 60 s from `decided_at`.
+FRESHNESS_SECONDS = 60
+
+
+def decision_refusal(command: dict, epochs: dict, server_time: datetime) -> str | None:
+    """Why a delivered command's cached admission decision does not allow a
+    dispatch, or None when it does.
+
+    source: node-channel.md, "Cached decisions" — evaluated at the dispatch
+    boundary, before any provider contact: *Freshness* (at most 60 s from
+    `decided_at`, compared on the server's clock, which `server_time` gives in the
+    same response), *Revocation epoch* (the command's `revocation_epoch` must equal
+    its OWN tenant's current one, from the latest `revocation_epochs`; a tenant no
+    response has named has no reference), and *Fail closed* (no cached decision
+    is a refusal). poll-response.schema.json, `ReplayCommand`, names the fields."""
+    if command.get("authz_ref") is None or command.get("decided_at") is None:
+        return "no cached admission decision: the command carries none"
+    tenant = command["tenant_id"]
+    if tenant not in epochs:
+        return f"no revocation epoch reference for tenant `{tenant}`"
+    if command.get("revocation_epoch") != epochs[tenant]:
+        return (f"the cached admission decision is revoked: recorded epoch "
+                f"{command.get('revocation_epoch')}, current epoch {epochs[tenant]}")
+    age = (server_time - server_instant(command["decided_at"])).total_seconds()
+    if age > FRESHNESS_SECONDS:
+        return f"the cached admission decision is stale: decided {age:.0f} s ago"
+    return None
 
 
 class Refused(Exception):
@@ -105,6 +133,7 @@ class Node:
         self.epoch = 0
         self.last_heartbeat = 0.0
         self.reports = 0
+        self.epochs: dict = {}
 
     def save(self) -> None:
         tmp = self.state_file.with_suffix(".next")
@@ -191,6 +220,9 @@ class Node:
         # source: handshake-response.schema.json — the lease: `fencing_token`
         # and `lease_epoch`, carried by every later events, ack, poll, heartbeat.
         self.token, self.epoch = answer["fencing_token"], answer["lease_epoch"]
+        # source: node-channel.md, "Cached decisions" — the node adopts the map
+        # wholesale: a tenant the response does not name is dropped.
+        self.epochs = dict(answer["revocation_epochs"])
         self.last_heartbeat = time.monotonic()
         log(f"hand-shook: lease epoch {self.epoch}, {len(answer['replay'])} command(s) replayed, "
             f"serves {answer.get('serves')}")
@@ -214,7 +246,10 @@ class Node:
     def poll(self) -> dict:
         # source: protocol.md, "Running a node", step 3; poll-request.schema.json
         # and poll-response.schema.json (`commands`, `server_time`).
-        return post(self.server, "/v1/nodes/poll", self.leased({"after_cursor": self.state["cursor"]}))
+        answer = post(self.server, "/v1/nodes/poll", self.leased({"after_cursor": self.state["cursor"]}))
+        # source: node-channel.md, "Cached decisions" — adopted wholesale, as above.
+        self.epochs = dict(answer["revocation_epochs"])
+        return answer
 
     def ack(self, cursor: int) -> None:
         # source: ack-request.schema.json — `ack_cursor`; node-channel.md,
@@ -254,18 +289,15 @@ class Node:
             log(f"{command_id} is not a work item; acknowledged and left alone")
             self.ack(command["cursor"])
             return
-        reason = None
-        # source: poll-response.schema.json, `ReplayCommand` — "a row ... has
-        # none [no decision fields] — the node treats that as fail-closed (no
-        # cached decision, no dispatch)".
-        if command.get("authz_ref") is None:
-            reason = "no cached admission decision: the command carries none"
+        # source: node-channel.md, "Cached decisions" (see `decision_refusal`).
+        reason = decision_refusal(command, self.epochs, server_time)
+        reservation = payload.get("reservation")
         # source: work-item.schema.json, `reservation` — a node contacts no
         # provider without one that is still held; null means the server refused
         # to reserve, and `reservation_reason` says why.
-        elif payload.get("reservation") is None:
+        if reason is None and reservation is None:
             reason = f"no reservation: {payload.get('reservation_reason') or 'none was given'}"
-        elif server_instant(payload["reservation"]["expires_at"]) <= server_time:
+        elif reason is None and server_instant(reservation["expires_at"]) <= server_time:
             reason = "the reservation is no longer held"
         if reason is not None:
             # source: work-report.schema.json, `work_dead_lettered`.
@@ -304,7 +336,36 @@ class Node:
             commands, server_time = polled["commands"], server_instant(polled["server_time"])
 
 
+def self_test() -> int:
+    """The cached-decision rule, on the cases "Cached decisions" names."""
+    now = server_instant("2026-10-02T10:01:00Z")
+    fresh = {"tenant_id": "ten_a", "authz_ref": "authz_1", "decided_at": "2026-10-02T10:00:30Z",
+             "revocation_epoch": 3}
+    cases = [
+        ("a fresh, epoch-current decision dispatches", fresh, {"ten_a": 3}, None),
+        ("no decision is fail-closed", {**fresh, "authz_ref": None}, {"ten_a": 3}, "no cached admission"),
+        ("a tenant no response named has no reference", fresh, {"ten_b": 3}, "no revocation epoch reference"),
+        ("an epoch moved by a revocation", fresh, {"ten_a": 4}, "recorded epoch 3, current epoch 4"),
+        ("another tenant's epoch is not this one's", fresh, {"ten_a": 3, "ten_b": 9}, None),
+        ("older than 60 s by the server's clock", {**fresh, "decided_at": "2026-10-02T09:59:59Z"},
+         {"ten_a": 3}, "stale: decided 61 s ago"),
+        ("exactly 60 s still stands", {**fresh, "decided_at": "2026-10-02T10:00:00Z"}, {"ten_a": 3}, None),
+    ]
+    failed = 0
+    for label, command, epochs, expected in cases:
+        got = decision_refusal(command, epochs, now)
+        if (got is None) != (expected is None) or (expected and expected not in got):
+            failed += 1
+            print(f"self-test FAILED: {label}: expected {expected!r}, got {got!r}", file=sys.stderr)
+    if failed:
+        return 1
+    print(f"self-test: {len(cases)} cases pass")
+    return 0
+
+
 def main(argv: list[str]) -> int:
+    if argv == ["--self-test"]:
+        return self_test()
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--server", required=True)
     parser.add_argument("--node-id", required=True)

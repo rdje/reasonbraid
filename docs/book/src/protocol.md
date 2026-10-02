@@ -243,11 +243,26 @@ The codes, and what a client should do with each, are in
 ## What a second implementation cannot do yet
 
 - Authenticate a client other than through the development profile's header.
-
-The exercise that proves this page is enough is a node written in another
-language from it alone: `scripts/independent_node/node.py`, Python with the
-standard library and the `openssl` command, each message it sends naming the
-section or schema it follows. A live server suite (`independent_node`) runs it:
-it enrolls, hand-shakes with the certificate proof, answers a thread's work and
-gives up work it may not run (`PHASE-8.6.5.3`). A check refuses the program if it
-imports anything outside the standard library or names a Rust source file.
+- **Some of a node's life is specified here but has not yet been done by a node
+  written outside this repository.** A node built from this page alone,
+  `scripts/independent_node/node.py` (Python, the standard library and the
+  `openssl` command), does the rest against a live server. It enrolls, proves its
+  certificate, applies the cached admission decision's rule from
+  [the node channel](node-channel.md#cached-decisions-152-adr-008), answers a
+  thread's work, and gives up work it may not run. The `independent_node` suite
+  runs it each time, and a check refuses it if it imports anything outside the
+  standard library or names a Rust source file. What no outside node has done
+  yet:
+  - **Rotate its certificate.** The rotation proof is given to the byte above,
+    but a run so far is shorter than the 10-minute certificate (`PHASE-8.6.5.5`).
+  - **Keep a lease past its first minute** by heartbeating
+    (`PHASE-8.6.5.5`).
+  - **Recover after a crash**: report its pending operations and ambiguous
+    attempts in the handshake, and act on the answer's `directives` and
+    `known_events` (`PHASE-8.6.5.6`).
+- **The server cannot see whether a node honours the cached admission
+  decision.** What holds whatever a node does: a result is authorized again when
+  it arrives, so it folds only while the role still holds the authority. A
+  refused result is kept as that work item's answer, and its reservation still
+  settles. The rule keeps a node from spending provider calls on work whose
+  authority may be gone; the thread is protected by the check on arrival.

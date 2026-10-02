@@ -5,11 +5,9 @@
 //!
 //! The stub is a POSIX shell script written under the build dir, so the tests cover
 //! the REAL subprocess boundary (spawn, JSONL parsing, exit-status verdicts, kill) —
-//! only the provider behind the binary is fake. The cross-adapter invariants (the
-//! capability manifest, the unsupported-operation honesty, the dispatch boundary, the
-//! lost-response honesty, the cancellation ceiling, the usage-accounting floor) run in
-//! the shared conformance harness (`tests/conformance/`); this file owns the
-//! CODEX-specific mechanics.
+//! only the provider behind the binary is fake. The cross-adapter checks (the seven
+//! of `reasonbraid_adapter::INVARIANTS`) run in the shared conformance harness
+//! (`tests/conformance/`); this file owns the CODEX-specific mechanics.
 
 #[path = "conformance/stubs.rs"]
 #[allow(dead_code)]

@@ -2,6 +2,25 @@
 
 - Date: 2026-09-07 · Leaf: `PHASE-2.6.3` · Decision record
 
+> 🔴 **Corrected by `PHASE-8.6.7.4` (2026-10-02).** The count below is wrong: it calls five
+> items built and five deferred, but secret containment is in neither list, and the third
+> item (timeouts, cancellation, streaming, output size) is split across both. Re-judged
+> against the code:
+> - **Output-size limits are built** since this record: the node's supervisor fails an
+>   attempt whose output passes 256 KiB (`SIGNOFF-REPAIR.4.4.6`) and both CLI adapters
+>   refuse a line over 2 MiB (`SIGNOFF-REPAIR.10.1.2`). That deferral is closed.
+> - **Projection fidelity's trigger fired in letter only**: the server's projection
+>   compiler exists (`PHASE-6.3.2`), but every adapter declares `policy_injection: none`,
+>   so no projection reaches one. Restated trigger: the first adapter declaring a
+>   policy-injection mode.
+> - Rate-limit normalization, tool-call validation and the provider error taxonomy: their
+>   triggers have not fired (`git grep` finds no rate-limit signal parsed, no adapter
+>   declaring tool support, and nothing branching on a provider failure's text).
+>
+> The current map of all ten items is the book's adapter-boundary page, *What §19.4 asks,
+> item by item*, held to the fixture vocabulary by `crates/reasonbraid-adapter/tests/conformance_map.rs`;
+> what remains uncovered is owned by `PHASE-8.6.7.6`.
+
 ## Context
 
 §19.4's adapter conformance kit lists ten items. The `.6` census found the

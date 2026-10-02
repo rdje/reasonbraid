@@ -5,11 +5,9 @@
 //!
 //! The stub is a POSIX shell script written under the build dir, so the tests cover
 //! the REAL subprocess boundary (spawn, JSONL parsing, exit-status verdicts, kill) —
-//! only the provider behind the binary is fake. The cross-adapter invariants (the
-//! capability manifest, the unsupported-operation honesty, the dispatch boundary, the
-//! lost-response honesty, the cancellation ceiling, the usage-accounting floor) run in
-//! the shared conformance harness (`tests/conformance/`); this file owns the
-//! CLAUDE-specific mechanics.
+//! only the provider behind the binary is fake. The cross-adapter checks (the seven
+//! of `reasonbraid_adapter::INVARIANTS`) run in the shared conformance harness
+//! (`tests/conformance/`); this file owns the CLAUDE-specific mechanics.
 
 #[path = "conformance/stubs.rs"]
 #[allow(dead_code)]
@@ -190,6 +188,36 @@ async fn a_multibyte_stderr_tail_is_a_failure_not_a_panic() {
     assert!(
         reason.contains('é'),
         "the tail is carried, whole characters only: {reason}"
+    );
+}
+
+/// `PHASE-8.6.7.4`: the Claude mirror of the codex control. An event line
+/// longer than the adapter's 2 MiB bound is a known failure naming the bound;
+/// the bound was in the code (`SIGNOFF-REPAIR.10.1.2`) and only Codex's test
+/// drove it.
+#[tokio::test]
+async fn an_over_long_stdout_line_is_refused_by_name() {
+    let adapter = adapter_with_stub("long-line");
+    let InvokeOutcome::Accepted(_, mut handle) = adapter
+        .invoke(&request_with("long-line"), "op_long_line")
+        .await
+    else {
+        panic!("expected an accepted dispatch");
+    };
+    let mut last = None;
+    let drained = tokio::time::timeout(Duration::from_secs(30), async {
+        while let Some(event) = handle.next().await {
+            last = Some(event);
+        }
+    })
+    .await;
+    assert!(drained.is_ok(), "the attempt ends");
+    let Some(AttemptEvent::FailedKnown { reason }) = last else {
+        panic!("an over-long line is a known failure: {last:?}");
+    };
+    assert!(
+        reason.contains("byte bound"),
+        "the refusal names the bound: {reason}"
     );
 }
 

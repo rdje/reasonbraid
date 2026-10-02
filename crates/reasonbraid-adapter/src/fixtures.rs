@@ -79,10 +79,12 @@ pub fn raw_fixtures() -> Vec<(&'static str, &'static str)> {
     ]
 }
 
-/// The §19.4 conformance items a fixture can prove in the dev profile (the item list
-/// the manifest maps against; the items with no dev-profile machinery — rate-limit/
-/// backoff normalization, output-size limits, tool-call validation, projection
-/// fidelity — are the `.6.3` deferrals, not fixture material).
+/// §19.4's ten conformance items, the vocabulary the corpus manifest maps against.
+/// Four have no fixture: rate-limit/backoff normalization, tool-call validation and
+/// projection fidelity have no machinery to replay, and secret containment is held
+/// by the contract's shape and the corpus scan rather than by a replay. How each of
+/// the ten is covered is the adapter-boundary page's *What §19.4 asks, item by item*
+/// (`PHASE-8.6.7.4`), which `tests/conformance_map.rs` holds to this list.
 pub const CONFORMANCE_ITEMS: [&str; 10] = [
     "capability_declaration",
     "secret_containment",
@@ -271,8 +273,8 @@ mod tests {
             .copied()
             .filter(|key| !covered.contains(key))
             .collect();
-        // The dev profile has no machinery for these four (the `.6.3` deferrals) —
-        // every OTHER item must be replayed by the corpus.
+        // Three have no machinery to replay and secret containment is not a
+        // replay (see `CONFORMANCE_ITEMS`) — every OTHER item must be replayed.
         for key in unmapped {
             assert!(
                 matches!(

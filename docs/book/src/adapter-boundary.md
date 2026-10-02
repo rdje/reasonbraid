@@ -162,6 +162,29 @@ manifest (`fixtures/MANIFEST.json`) records one entry per fixture — the §19.4
 items it proves, the adding leaf, the reason — and the corpus drift-checks
 against it, so the oracle can only change additively with a recorded reason.
 
+### What §19.4 asks, item by item
+
+The roadmap's §19.4 lists ten things every adapter must be checked for. The seven
+checks above are the conformance kit's own, and they cover parts of five of the
+ten. This table shows, for each item, the kit's checks, what else covers it, and
+what nothing checks yet, with the event that reopens it (`PHASE-8.6.7.4`). The
+item names in brackets are the fixture corpus's vocabulary (`CONFORMANCE_ITEMS`),
+and `tests/conformance_map.rs` holds this table to that vocabulary and to the
+kit's checks.
+
+| §19.4 item | Kit checks | Also covered by | Not checked yet, and what reopens it |
+| --- | --- | --- | --- |
+| Capabilities declared, unsupported operations answered honestly (`capability_declaration`) | `capability_manifest_agreement`, `unsupported_lookup_honesty` | the declared capabilities in the contract | — |
+| Authentication and secret containment (`secret_containment`) | — | the contract has no credential field; the six-box `credential_containment` entry; the fixture corpus is scanned for credential-shaped text (`corpus_is_credential_free`) | Nothing scans what an adapter streams for secrets. The CLI adapters never hold a credential (they use the CLI's own login), so there is nothing for them to echo. Reopens: the first adapter that holds a credential itself |
+| Timeouts, cancellation, streaming and output size (`timeout_cancellation_streaming_limits`) | `cancellation_matches_declaration` | the node's supervisor abandons an attempt at the request's deadline and fails one whose output passes 256 KiB (`crates/reasonbraid-node/tests/supervisor_bounds.rs`); the CLI adapters refuse an output line over 2 MiB (`an_over_long_stdout_line_is_refused_by_name`) | Nothing checks that an adapter declaring `streaming: false` sends its answer in one piece, and only the load ladder's capability limit reads the flag. Reopens: the first code that acts on it |
+| Local idempotency and ambiguous outcomes (`idempotency_ambiguity`) | `ambiguous_outcome_honesty`, `terminal_completion` | the node's journal records a command once and redelivers safely after a crash (`record_command_is_idempotent_by_command_id`, `crash_before_dispatch_is_safe_to_redeliver`) | `provider_idempotency` is declared (false for both real adapters) and read by nothing. Reopens: the first adapter declaring it true, or the first code that reads it |
+| Rate limits and backoff (`rate_limit_backoff`) | — | — | No adapter reads a provider's rate-limit signal. Reopens: the first provider answer carrying one an adapter can parse |
+| Usage, tokens and cost, with provenance and confidence (`usage_accounting`) | `usage_accounting_honesty` | each adapter's receipt mapping, in its own tests | The mapping has been checked against the providers' documentation only, never against a real receipt (`SIGNOFF-REPAIR.10.1.5`) |
+| Tool calls and the side-effect boundary (`tool_validation`) | `dispatch_boundary` | every adapter declares `tool_support: false`, held by the `ACTION-BOUNDARY` check | No tool-call validator exists. Reopens: the first adapter that declares tool support |
+| Prompt and policy projection (`projection_fidelity`) | — | every adapter declares `policy_injection: none`; the server's projection compiler is tested on its own (`reasonbraid-policy-compiler`) | No projection reaches an adapter. Reopens: the first adapter declaring a policy-injection mode |
+| Provider error taxonomy (`error_taxonomy`) | — | a failure is `failed_known` with the provider's own text | There are no typed reason codes, and nothing branches on the text. Reopens: the first provider failure a caller must tell apart by code |
+| A sanitized replay fixture and the manual checklist (`replay_qualification`) | — | the fixture corpus and its manifest (`fixtures/MANIFEST.json`), the six-box `stub_mechanics` entry, and the checklist in *Qualifying a new adapter* below | — |
+
 ## The fake adapter
 
 `FakeAdapter` (`§11.6`'s conformance oracle) plays a per-operation script:

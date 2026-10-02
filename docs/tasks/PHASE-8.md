@@ -4271,7 +4271,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         tree, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
   - ID: `PHASE-8.6.7`
-    Status: `active` — judged 2026-10-02 (`REASONBRAID-DOC-0246`); its build is the children `.6.7.1`–`.6.7.4`, and `.6.7.5` is deferred.
+    Status: `done` — judged 2026-10-02 (`REASONBRAID-DOC-0246`) and closed the same day with `.6.7.4` (`REASONBRAID-REPAIR-0663`); its builds `.6.7.1`–`.6.7.4` are done (REPAIR-0658, 0661–0663); `.6.7.5` (the out-of-process kit) and `.6.7.6` (seven §19.4 gaps, censused there) are deferred, each with its trigger.
     Goal: adapter conformance judged for G8: what the gate requires given
       the in-process suite, its deferred defects (`SIGNOFF-REPAIR.10.2`) and
       the unbuilt out-of-process kit; built, or deferred with a trigger the
@@ -4500,7 +4500,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.7.4`
-      Status: `pending`
+      Status: `done` — `REASONBRAID-REPAIR-0663`; taken and closed 2026-10-02.
       Goal: §19.4's ten items mapped. Each item of `CONFORMANCE_ITEMS`
         (`crates/reasonbraid-adapter/src/fixtures.rs`) judged against the
         code and mapped to the kit's check, a six-box entry, a declared
@@ -4510,12 +4510,100 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         policy projection since `PHASE-6.3.2`) and its count corrected; the
         map on the adapter-boundary page, held by a test to
         `CONFORMANCE_ITEMS` and the kit's check names.
+      - [x] **MEASURED** — each item against the code, by command: the request's
+        deadline is enforced by the node's supervisor
+        (`crates/reasonbraid-node/src/supervisor.rs:398`,
+        `crates/reasonbraid-node/tests/supervisor_bounds.rs`: abandoned at the
+        deadline, unacknowledged or unanswered; output failed past 256 KiB,
+        whole at it); both CLI adapters bound a line at `MAX_LINE_BYTES` (2 MiB,
+        `crates/reasonbraid-adapter/src/claude.rs:292`,
+        `crates/reasonbraid-adapter/src/codex.rs:261`) but only Codex's test drove it; the
+        journal records a command once and redelivers safely
+        (`record_command_is_idempotent_by_command_id`,
+        `crash_before_dispatch_is_safe_to_redeliver`); `streaming` is read only
+        by the ladder's ceiling and `provider_idempotency` by nothing but a fake
+        test (`git grep -n '\.streaming\b'`, `'\.provider_idempotency'`); no
+        rate-limit signal is parsed (`git grep -n -i '429|rate.limit|retry.after'`
+        in the adapter and node sources → none); the projection compiler is a
+        dependency of the server only and every adapter declares
+        `policy_injection: none`; nothing branches on a provider failure's text
+        (the `reason.contains` hits are resolver tests); every adapter declares
+        `tool_support: false`, held by `ACTION-BOUNDARY`.
+      - [x] **THE MAP** — `docs/book/src/adapter-boundary.md`, *What §19.4 asks,
+        item by item*: the ten items by their `CONFORMANCE_ITEMS` keys, the kit's
+        checks covering five of them, what else covers each, and, for seven
+        gaps, the event that reopens each. Those seven are owned by
+        `.6.7.6`, deferred, and stated in the qualification review.
+        `docs/decisions/2026-09-07_phase2-adapter-conformance-deferrals.md`
+        keeps its text and gains a correction: its count dropped secret
+        containment and split the third item; output size is built (the
+        deferral closes); projection's trigger fired in letter only and is
+        restated. `fixtures.rs`'s comments, which named output size as
+        unreplayed and secret containment as a deferral, corrected.
+      - [x] **FIX** — the gap the census found in the coverage: Claude's line
+        bound was untested. `tests/conformance/stubs.rs` gains Claude's
+        `long-line` mode; `claude_adapter.rs` gains
+        `an_over_long_stdout_line_is_refused_by_name`. Both test files' headers,
+        which listed the old six checks, name `INVARIANTS`.
+        `tests/conformance_map.rs` holds the page's table: its keys are the ten,
+        once each; its kit checks are exactly `INVARIANTS`.
+      - [x] **FALSIFIED** — in `target/mutants-wt` (moved to `aaecd6c2`, its
+        overlay an older copy with no unique line): Claude's read bound raised
+        to 4 MiB → the new test *"1 failed"* at its assertion, restored; the
+        page's rate-limit row removed → `conformance_map` *"1 failed"* at the
+        item set; `dispatch_boundary` misspelt in the table → *"1 failed"* at
+        the check set; the page restored (`cmp`).
+      - [x] **NO REGRESSION** — `cargo test -p reasonbraid-adapter` → rc=0: 20
+        unit, 4 conformance, 5 bench, 13 Claude, 16 Codex, 1 map, 13 fake, 5
+        harness-bound, 9 third-party (`target/s6_7_4/tests.txt`); `cargo clippy
+        -p reasonbraid-adapter --all-targets -- -D warnings` rc=0; `cargo fmt
+        --all -- --check` rc=0; `build_book_pages.py --check`,
+        `check_book_spelling.py`, `check_glossary.py` OK; `check_book_links.sh`
+        rc=0; `make book` rc=0. The derived index links *Command*, *Journal* and
+        *Projection* to the new section, each in its glossary sense.
+      - [x] **LOCKSTEP** — `crates/reasonbraid-adapter/src/fixtures.rs`,
+        `tests/conformance/stubs.rs`, `tests/claude_adapter.rs`,
+        `tests/codex_adapter.rs`, `tests/conformance_map.rs` (new);
+        `docs/book/src/adapter-boundary.md`, `qualification-review.md`, the
+        derived index; the 2026-09-07 record; this tree (`.6.7.6` opened,
+        `.6.7` closed), `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`,
+        `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.7.5`
       Status: `deferred` — trigger: a resolver worker protocol, or any adapter contract carried over a wire, is published as an SDK surface. Limit stated in `docs/book/src/qualification-review.md`.
       Goal: an out-of-process conformance kit: the same invariants run
         against an adapter or resolver worker speaking a published wire
         protocol, without its Rust type.
+
+    - ID: `PHASE-8.6.7.6`
+      Status: `deferred` — opened 2026-10-02 by `.6.7.4`; seven items, each reopened by its own event below. Limit stated in `docs/book/src/qualification-review.md` and, item by item, on the adapter-boundary page.
+      Goal: what §19.4 asks and nothing checks yet, each with the event that
+        makes it checkable: (1) an adapter's handling of provider rate limits —
+        the first provider answer carrying a rate-limit signal an adapter can
+        parse; (2) tool-call validation — the first adapter declaring tool
+        support; (3) policy projection into an adapter — the first adapter
+        declaring a policy-injection mode; (4) typed provider error codes — the
+        first provider failure a caller must tell apart by code; (5) that
+        `streaming: false` means one piece — the first code acting on the flag;
+        (6) the declared `provider_idempotency`, read by nothing — the first
+        adapter declaring it true or the first code reading it; (7) secrets in
+        what an adapter streams — the first adapter holding a credential
+        itself.
+      - Census, 2026-10-02, at `aaecd6c2` (the commands behind each gap):
+        (1) `git grep -n -i '429\|rate.limit\|retry.after' --
+        crates/reasonbraid-adapter/src crates/reasonbraid-node/src` → only the
+        corpus vocabulary and `reconcile_backoff`, which paces the node's
+        reconciliation, not a provider; (2) `scripts/check_action_boundary.sh`
+        holds every `tool_support: false`, and no validator exists; (3) `git grep
+        -l policy_compiler -- 'crates/*/Cargo.toml'` → the compiler and the
+        server only, and every adapter declares `policy_injection: none`; (4)
+        `git grep -n -E 'reason\.(contains|starts_with)' -- crates/reasonbraid-node/src
+        crates/reasonbraid-server/src` → resolver tests only, none on a provider
+        failure; (5) `git grep -n '\.streaming\b'` → the load ladder's ceiling
+        only (`crates/reasonbraid-adapter/src/allowlist.rs:153`); (6) `git grep -n '\.provider_idempotency'` →
+        one fake test; (7) the CLI adapters hold no credential (ambient login),
+        and no code scans an attempt's chunks for credential shapes (the scan
+        reads the fixture corpus, `fixtures.rs` `corpus_is_credential_free`).
 
   - ID: `PHASE-8.6.8`
     Status: `proposed`
@@ -4526,11 +4614,12 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.7.4` | `pending` | ⭐ CURRENT WORK: §19.4's ten items mapped (re-judge the 2026-09-07 deferrals: output bounds since `SIGNOFF-REPAIR.10.1.2`, projection since `PHASE-6.3.2`; correct their count), held by a test. `.6.7.5` deferred; then `.6.8` (the G8 record). |
+| 1 | `PHASE-8.6.8` | `proposed` | ⭐ CURRENT WORK: the G8 gate record and its subtraction record, with ROADMAP §19.8's fields. |
+| 1a | `PHASE-8.6.7` | `done` | ✅ DOC-0246, REPAIR-0658, 0661–0663 — adapter conformance for G8: the kit's verdict made true (a failed run refused, every call bounded, one record per adapter naming seven checks), §19.4's ten items mapped and held by a test; `.6.7.5` and `.6.7.6` deferred with triggers. |
+| 1a | `PHASE-8.6.7.4` | `done` | ✅ REPAIR-0663 — §19.4's ten items mapped on the adapter page, held to the corpus vocabulary and the kit's checks; the 2026-09-07 deferrals corrected; Claude's line bound tested. |
 | 1a | `PHASE-8.6.7.3` | `done` | ✅ REPAIR-0662 — one record per adapter over its whole scenario set, seven checks named, refused for any check unexercised or contract versions that disagree; the book's example is the real record, held by a test. |
 | 1a | `PHASE-8.6.7.2` | `done` | ✅ REPAIR-0661 — the kit terminates: every call and the whole stream time-bounded, the stream capped at 10,000 events and 1 MiB, a breach refused by name; refusals summarise the stream; 33 mutants, none missed. |
 | 1a | `PHASE-8.6.7.1` | `done` | ✅ REPAIR-0658 — a run that ends `FailedKnown` is refused `terminal_completion` with the provider's reason; it certified before. |
-| 1a | `PHASE-8.6.7` | `active` | ✅ DOC-0246 — adapter conformance judged: the kit's three measured defects (three checks attested as six; a failed run certified; no bound) are G8's and move from `SIGNOFF-REPAIR.10.2`; §19.4's ten items to be mapped; the out-of-process kit deferred (`.6.7.5`). |
 | 1a | `PHASE-8.6.6.5` | `done` | ✅ REPAIR-0657 — the rollback rehearsal as a release check: `scripts/rehearse_release.py` and CI's `rollback-rehearsal` job (unrun remotely); held locally against the last push. `.6.6` closed. |
 | 1a | `PHASE-8.6.6.4` | `done` | ✅ REPAIR-0656 — the node's journal under §17.6: the old node refused a newer journal (`VersionMissing(5)`); now an expansion is tolerated and a contraction refused, rehearsed; one rule in core. |
 | 1a | `PHASE-8.6.6.3` | `done` | ✅ REPAIR-0655 — the restore path rehearsed on the real pair (`6efd034e` and `HEAD`): the earlier thread read back whole, the later one gone. |

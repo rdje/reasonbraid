@@ -193,6 +193,13 @@ const CLAUDE_SCRIPT: &str = r#"#!/bin/sh
 # The adapter invokes: <binary> -p ... -- <prompt> — the prompt is the LAST arg.
 for last in "$@"; do :; done
 case "$last" in
+  *long-line*)
+    # `PHASE-8.6.7.4`: the Claude mirror of the codex control: one 3 MiB stdout
+    # line with no newline after the init event, then a clean exit.
+    echo '{"type":"system","subtype":"init","session_id":"stub_long","model":"stub"}'
+    head -c 3145728 /dev/zero | tr '\0' 'a'
+    exit 0
+    ;;
   *linger*)
     # `SIGNOFF-REPAIR.10.1.3`: the Claude mirror: a result, then a second alive.
     echo '{"type":"system","subtype":"init","session_id":"stub_linger","model":"stub"}'

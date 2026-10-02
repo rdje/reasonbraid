@@ -31,6 +31,13 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — The ten things the plan asks of an adapter, each with what checks it (`PHASE-8.6.7.4`)
+
+`REASONBRAID-REPAIR-0663`.
+
+- 📏 **Measured:** the plan lists ten things every agent adapter must be checked for. The adapter chapter now has one table: what checks each, what else covers it, and, where nothing does yet, what event will make it checkable. Two are fully covered, one (an adapter's handling of rate limits) not at all, and seven in part; each of the eight gaps is recorded with the event that reopens it. A test keeps the table in step with the code.
+- 🧪 **Tested harder:** the Claude adapter's limit on very long output lines was in the code but no test exercised it; one does now. An older record that miscounted these ten items has been corrected.
+
 ## 2026-10-02 — An adapter's qualification record now says exactly what was checked (`PHASE-8.6.7.3`)
 
 `REASONBRAID-REPAIR-0662`.

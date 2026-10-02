@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — Changing a script now runs that script's own tests (`SIGNOFF-REPAIR.11.84.1`)
+
+`REASONBRAID-REPAIR-0668`.
+
+- 🛡️ **Guarded:** the project's helper scripts have their own tests, but those ran only before a push, so a broken script could sit unnoticed for sixty commits, as one just did. A commit that changes a script now runs exactly the tests that exercise it, found by reading the tests themselves. Replayed over the last 300 changes, it would have run tests for 18 of them, including the one that broke the checker, and would cost nothing for the rest.
+
 ## 2026-10-02 — The tests of the commit checker pass again (`SIGNOFF-REPAIR.11.84`)
 
 `REASONBRAID-REPAIR-0667`.

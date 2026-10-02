@@ -56,6 +56,9 @@ apply to code changes.
    The leaf the commit closes cites the strict clippy run, command and result:
    `TASK-ACCEPTANCE` refuses a Rust-changing commit whose closing leaf names none
    (`.doctrine/conditional_evidence.txt`, `SIGNOFF-REPAIR.11.81.1`).
+   A commit that changes a script also runs the Python controls that exercise it
+   (`SCRIPT-CONTROLS`, `SIGNOFF-REPAIR.11.84.1`); the whole suite still runs before
+   a push.
 3. Update every relevant tracked doc (`MEMORY.md`, `CHANGELOG.md`, `DEV_NOTES.md`,
    `LIVE_STATUS.md`, `README.md`, the owning `docs/tasks/<TREE>.md`, `docs/decisions/`,
    `docs/book/` as applicable). Treat markdown sync as systematic, not optional.

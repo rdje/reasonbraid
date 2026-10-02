@@ -666,4 +666,17 @@ if ! python3 -B scripts/check_migration_expand.py >/dev/null 2>&1; then
     exit 1
 fi
 
+# SCRIPT-CONTROLS (`SIGNOFF-REPAIR.11.84.1`): a commit that stages a script runs the
+# Python controls under scripts/tests/ that exercise it. They ran before a push and
+# on no commit, so `REPAIR-0605` broke check_task_acceptance.sh for its own suite and
+# sixty commits passed before a checkpoint saw it. Which modules a commit asks is
+# derived from the modules (the script files they name, the scripts they import).
+# ⚠️ Priced before registering: over the last 300 commits 18 would ask (39 module
+# runs); a commit staging no script costs nothing, one asking test_task_acceptance
+# 2.6 s, and the worst case, project_env.py, every module that names it (~20 s).
+if ! python3 -B scripts/check_script_controls.py >/dev/null 2>&1; then
+    python3 -B scripts/check_script_controls.py >&2
+    exit 1
+fi
+
 exit 0

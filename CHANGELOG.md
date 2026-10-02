@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — Changing a script now runs that script's own tests (`SIGNOFF-REPAIR.11.84.1`)
+
+`REASONBRAID-REPAIR-0668`.
+
+- 🛡️ **Guarded:** the project's helper scripts have their own tests, but those ran only before a push, so a broken script could sit unnoticed for sixty commits, as one just did. A commit that changes a script now runs exactly the tests that exercise it, found by reading the tests themselves. Replayed over the last 300 changes, it would have run tests for 18 of them, including the one that broke the checker, and would cost nothing for the rest.
+
 ## 2026-10-02 — The tests of the commit checker pass again (`SIGNOFF-REPAIR.11.84`)
 
 `REASONBRAID-REPAIR-0667`.

@@ -113,13 +113,18 @@ impl Fixture {
                     .filter(|n| *n > 1)
                     .and_then(Pid::from_raw)
                     .ok_or("invalid browser group receipt")?;
-                let present =
-                    observe_group(|| group_exists(pid), Instant::now() + SHUTDOWN_LIMIT).await?;
+                // The browser's group is not this process's child: its parent reaps it.
+                let present = observe_group(
+                    || Ok(()),
+                    || group_exists(pid),
+                    Instant::now() + SHUTDOWN_LIMIT,
+                )
+                .await?;
                 if present {
                     self.safe_to_delete.store(false, Ordering::SeqCst);
                     request_group_stop(pid, Signal::KILL)?;
                     let deadline = Instant::now() + SHUTDOWN_LIMIT;
-                    while observe_group(|| group_exists(pid), deadline).await? {
+                    while observe_group(|| Ok(()), || group_exists(pid), deadline).await? {
                         if Instant::now() >= deadline {
                             return Err("browser group remains; retain fixture".to_owned());
                         }
@@ -295,11 +300,27 @@ fn group_exists(pid: Pid) -> rustix::io::Result<bool> {
     }
 }
 
+/// Reap the worker if it has exited, so its group can be seen to go.
+fn reap(child: &mut Child) -> Result<(), String> {
+    child.try_wait().map(drop).map_err(|e| e.to_string())
+}
+
+/// Whether the group is present, waiting out Darwin's denials until `deadline`.
+///
+/// `reap` runs before EVERY probe (`SIGNOFF-REPAIR.11.83`). Darwin answers `EPERM`
+/// for a group that holds only an unreaped zombie, and only reaping changes that
+/// answer, so a wait that reaped only between observations waited for nothing: a
+/// worker that died just after one reap stayed a zombie for the whole wait, which
+/// then reported cleanup unconfirmed while the code under test was correct. A group
+/// whose processes are not this process's children passes a no-op: their own
+/// parent reaps them.
 async fn observe_group(
+    mut reap: impl FnMut() -> Result<(), String>,
     mut probe: impl FnMut() -> rustix::io::Result<bool>,
     deadline: Instant,
 ) -> Result<bool, String> {
     loop {
+        reap()?;
         match probe() {
             Ok(present) => return Ok(present),
             Err(rustix::io::Errno::PERM) if Instant::now() < deadline => {
@@ -352,16 +373,20 @@ impl WorkerGroup {
     }
 
     async fn finish(&mut self) -> Result<bool, String> {
-        self.child.try_wait().map_err(|e| e.to_string())?;
-        let requested =
-            observe_group(|| group_exists(self.pid), Instant::now() + SHUTDOWN_LIMIT).await?;
+        let pid = self.pid;
+        let child = &mut self.child;
+        let requested = observe_group(
+            || reap(child),
+            || group_exists(pid),
+            Instant::now() + SHUTDOWN_LIMIT,
+        )
+        .await?;
         if requested {
-            request_group_stop(self.pid, Signal::TERM)?;
+            request_group_stop(pid, Signal::TERM)?;
         }
         let deadline = Instant::now() + SHUTDOWN_LIMIT;
         loop {
-            self.child.try_wait().map_err(|e| e.to_string())?;
-            if !observe_group(|| group_exists(self.pid), deadline).await? {
+            if !observe_group(|| reap(child), || group_exists(pid), deadline).await? {
                 self.finished = true;
                 return Ok(requested);
             }
@@ -370,13 +395,13 @@ impl WorkerGroup {
             }
             sleep(Duration::from_millis(20)).await;
         }
-        request_group_stop(self.pid, Signal::KILL)?;
-        timeout(SHUTDOWN_LIMIT, self.child.wait())
+        request_group_stop(pid, Signal::KILL)?;
+        timeout(SHUTDOWN_LIMIT, child.wait())
             .await
             .map_err(|_| "worker reap deadline")?
             .map_err(|e| e.to_string())?;
         let deadline = Instant::now() + SHUTDOWN_LIMIT;
-        while observe_group(|| group_exists(self.pid), deadline).await? {
+        while observe_group(|| reap(child), || group_exists(pid), deadline).await? {
             if Instant::now() >= deadline {
                 return Err("worker group removal not confirmed".to_owned());
             }
@@ -441,6 +466,7 @@ pub fn skip_without_browser(unqualified: &str) {
 async fn transient_group_denial_requires_a_later_absence_observation() {
     let mut calls = 0;
     let observed = observe_group(
+        || Ok(()),
         || {
             calls += 1;
             if calls == 1 {
@@ -463,6 +489,7 @@ async fn persistent_group_denial_remains_unconfirmed_at_the_deadline() {
     let result = timeout(
         Duration::from_secs(1),
         observe_group(
+            || Ok(()),
             || Err(rustix::io::Errno::PERM),
             started + Duration::from_millis(60),
         ),
@@ -471,4 +498,95 @@ async fn persistent_group_denial_remains_unconfirmed_at_the_deadline() {
     .expect("observation has a finite bound");
     assert!(result.unwrap_err().contains("cleanup unconfirmed"));
     assert!(started.elapsed() >= Duration::from_millis(60));
+}
+
+/// `SIGNOFF-REPAIR.11.83`: the observation reaps before it probes. The probe stands
+/// for Darwin: the group is denied until the worker is reaped, then absent. An
+/// observation that reaped only between waits could never see the absence, and
+/// reported cleanup unconfirmed at its deadline.
+#[tokio::test]
+async fn the_observation_reaps_before_it_probes() {
+    let reaped = std::cell::Cell::new(false);
+    let observed = observe_group(
+        || {
+            reaped.set(true);
+            Ok(())
+        },
+        || {
+            if reaped.get() {
+                Ok(false)
+            } else {
+                Err(rustix::io::Errno::PERM)
+            }
+        },
+        Instant::now() + Duration::from_millis(200),
+    )
+    .await;
+    assert_eq!(
+        observed,
+        Ok(false),
+        "reaping inside the wait lets absence be seen"
+    );
+}
+
+/// `SIGNOFF-REPAIR.11.83`, on a real process: a worker that has exited and is not
+/// reaped. On Darwin its group answers `EPERM` until it is reaped, so an observation
+/// without the reap stays denied to its deadline; on Linux the zombie still counts
+/// as present. With the reap, the group is observed gone on both.
+#[tokio::test]
+async fn an_exited_worker_left_unreaped_is_seen_gone_once_reaped() {
+    let mut child = Command::new("sh")
+        .args(["-c", "exit 0"])
+        .process_group(0)
+        .spawn()
+        .expect("the stand-in worker starts");
+    let pid = Pid::from_raw(i32::try_from(child.id().expect("a live child")).unwrap())
+        .expect("a valid pid");
+    // Wait until the zombie is observable, never for a guessed interval.
+    let until = Instant::now() + Duration::from_secs(5);
+    loop {
+        let zombie = if cfg!(target_os = "macos") {
+            matches!(group_exists(pid), Err(rustix::io::Errno::PERM))
+        } else {
+            std::fs::read_to_string(format!("/proc/{}/stat", pid.as_raw_nonzero()))
+                .map(|stat| {
+                    stat.rsplit(')')
+                        .next()
+                        .unwrap_or("")
+                        .trim_start()
+                        .starts_with('Z')
+                })
+                .unwrap_or(false)
+        };
+        if zombie {
+            break;
+        }
+        assert!(Instant::now() < until, "the stand-in worker did not exit");
+        sleep(Duration::from_millis(10)).await;
+    }
+    let unreaped = observe_group(
+        || Ok(()),
+        || group_exists(pid),
+        Instant::now() + Duration::from_millis(100),
+    )
+    .await;
+    if cfg!(target_os = "macos") {
+        assert!(
+            unreaped.unwrap_err().contains("remained denied"),
+            "without the reap the zombie's group stays denied"
+        );
+    } else {
+        assert_eq!(
+            unreaped,
+            Ok(true),
+            "without the reap the zombie counts as present"
+        );
+    }
+    let reaped = observe_group(
+        || reap(&mut child),
+        || group_exists(pid),
+        Instant::now() + Duration::from_secs(2),
+    )
+    .await;
+    assert_eq!(reaped, Ok(false), "once reaped, the group is observed gone");
 }

@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — A browser test no longer fails by chance when the machine is busy (`SIGNOFF-REPAIR.11.83`)
+
+`REASONBRAID-REPAIR-0665`.
+
+- 🧪 **Tests:** the full check stopped on one browser-worker test that passes on its own. The product was right. The test's helper waited for a finished worker to disappear, but on macOS a finished process stays visible until its parent collects it, and the helper never collected it while waiting. When the machine was busy, the timing went wrong and the test reported a cleanup failure. The helper now collects the worker on every check, and two new tests show the old way failing and the new way working.
+
 ## 2026-10-02 — The full pre-push check has a tracked driver (`PHASE-8.6.8.1`)
 
 `REASONBRAID-REPAIR-0664`.

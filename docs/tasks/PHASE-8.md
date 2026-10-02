@@ -4649,7 +4649,17 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.8.2`
-      Status: `pending`
+      Status: `active` — taken 2026-10-02.
+      - ⚠️ The first run, at `7d5a3bb5`, STOPPED: *"CHECKPOINT STOPPED at
+        02-check (rc=2)"* after 01-build passed in 168.5 s and 02-check ran
+        3,169.1 s (`target/checkpoint/20261002T091859Z-7d5a3bb5-s3s4ie_a/`).
+        One failure in the workspace, a browser worker control whose
+        observation waited on a zombie it never reaped; production was correct.
+        Owned and repaired by `SIGNOFF-REPAIR.11.83` (REPAIR-0665). A launch
+        before it (`…-ecm28eq0`) was stopped by hand within seconds: started
+        under the background tool's two-hour limit, it was relaunched detached.
+        The census for `.6.8.3`, read while it ran, opened
+        `SIGNOFF-REPAIR.11.82` (22 findings in Phase 8's pages and records).
       Goal: the guard of record: `scripts/run_checkpoint.py` on the
         evidence revision, the receipts read, and Phase 8's evidence manifest
         (`docs/evidence/`) written from them, as Phase 7's was.
@@ -4672,7 +4682,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.8.2` | `pending` | ⭐ CURRENT WORK: the guard of record, `scripts/run_checkpoint.py` on the evidence revision, then the evidence manifest. Then `.6.8.3` (the subtraction record), `.6.8.4` (the G8 gate record). |
+| 1 | `PHASE-8.6.8.2` | `active` | ⭐ CURRENT WORK: the guard of record, `scripts/run_checkpoint.py` on the evidence revision, then the evidence manifest. Then `.6.8.3` (the subtraction record), `.6.8.4` (the G8 gate record). |
 | 1a | `PHASE-8.6.8.1` | `done` | ✅ REPAIR-0664 — the checkpoint driver tracked: eight commands, a receipt each, stop at the first failure, a clean tree required. |
 | 1a | `PHASE-8.6.7` | `done` | ✅ DOC-0246, REPAIR-0658, 0661–0663 — adapter conformance for G8: the kit's verdict made true (a failed run refused, every call bounded, one record per adapter naming seven checks), §19.4's ten items mapped and held by a test; `.6.7.5` and `.6.7.6` deferred with triggers. |
 | 1a | `PHASE-8.6.7.4` | `done` | ✅ REPAIR-0663 — §19.4's ten items mapped on the adapter page, held to the corpus vocabulary and the kit's checks; the 2026-09-07 deferrals corrected; Claude's line bound tested. |

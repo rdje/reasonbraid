@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — A browser test no longer fails by chance when the machine is busy (`SIGNOFF-REPAIR.11.83`)
+
+`REASONBRAID-REPAIR-0665`.
+
+- 🧪 **Tests:** the full check stopped on one browser-worker test that passes on its own. The product was right. The test's helper waited for a finished worker to disappear, but on macOS a finished process stays visible until its parent collects it, and the helper never collected it while waiting. When the machine was busy, the timing went wrong and the test reported a cleanup failure. The helper now collects the worker on every check, and two new tests show the old way failing and the new way working.
+
 ## 2026-10-02 — The full pre-push check has a tracked driver (`PHASE-8.6.8.1`)
 
 `REASONBRAID-REPAIR-0664`.

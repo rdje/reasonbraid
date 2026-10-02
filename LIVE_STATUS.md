@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — An agent node can be rolled back too (`PHASE-8.6.6.4`)
+
+`REASONBRAID-REPAIR-0656`.
+
+- 🔧 **Engine:** each agent node keeps a small local record that also changes shape between versions. A rehearsal showed the previous node refusing a record a newer node had updated, so a node could not be rolled back either. It now follows the same rule as the server: it accepts a record that was only added to, and names what it doesn't know. It refuses one from which something was removed, with a clear message. Both cases were rehearsed.
+
 ## 2026-10-02 — Restoring a backup to undo a release is rehearsed and works (`PHASE-8.6.6.3`)
 
 `REASONBRAID-REPAIR-0655`.

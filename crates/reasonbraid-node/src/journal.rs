@@ -79,6 +79,10 @@ pub enum JournalError {
     Sql(sqlx::Error),
     /// The embedded schema migrations failed to apply.
     Migration(sqlx::migrate::MigrateError),
+    /// A newer node binary CONTRACTED this journal (a migration named
+    /// `NNNN_contract_…` this binary does not know), so it cannot run on it: a
+    /// rollback across a contraction is a restore (ROADMAP §17.6, `PHASE-8.6.6.4`).
+    Contraction(String),
     /// The domain state machine refused the move (carries aggregate/from/event).
     InvalidTransition(TransitionError),
     /// The file is not a ReasonBraid node journal (missing meta, wrong mode, or not a database).
@@ -101,6 +105,7 @@ impl fmt::Display for JournalError {
         match self {
             JournalError::Sql(e) => write!(f, "journal database error: {e}"),
             JournalError::Migration(e) => write!(f, "journal migration error: {e}"),
+            JournalError::Contraction(refusal) => f.write_str(refusal),
             JournalError::InvalidTransition(e) => write!(f, "invalid attempt transition: {e}"),
             JournalError::NotAJournal(reason) => {
                 write!(f, "not a ReasonBraid node journal: {reason}")
@@ -342,10 +347,43 @@ impl Journal {
             .max_connections(1)
             .connect_with(options)
             .await?;
-        sqlx::migrate!("./migrations")
-            .run(&pool)
-            .await
-            .map_err(JournalError::Migration)?;
+        // ROADMAP §17.6's rollback window (`PHASE-8.6.6.4`): a journal a newer
+        // node EXPANDED is tolerated and named; one it CONTRACTED is refused. The
+        // plain `migrate!().run()` this replaces refused every newer journal, so a
+        // node binary could not be rolled back across a journal migration:
+        // `scripts/rehearse_rollback.py --node` measured `VersionMissing(5)`.
+        let mut migrator = sqlx::migrate!("./migrations");
+        let known: Vec<i64> = migrator.iter().map(|m| m.version).collect();
+        let exists: bool = sqlx::query_scalar(
+            "SELECT EXISTS (SELECT 1 FROM sqlite_master \
+             WHERE type = 'table' AND name = '_sqlx_migrations')",
+        )
+        .fetch_one(&pool)
+        .await?;
+        let applied: Vec<(i64, String)> = if exists {
+            sqlx::query_as(
+                "SELECT version, description FROM _sqlx_migrations \
+                 WHERE success = 1 ORDER BY version",
+            )
+            .fetch_all(&pool)
+            .await?
+        } else {
+            Vec::new()
+        };
+        match reasonbraid_core::schema_window::judge(&known, &applied) {
+            Err(ahead) => {
+                return Err(JournalError::Contraction(
+                    reasonbraid_core::schema_window::contraction_refusal("journal", &ahead),
+                ))
+            }
+            Ok(ahead) if !ahead.is_empty() => eprintln!(
+                "rb-node: {}",
+                reasonbraid_core::schema_window::expansions_notice("journal", &ahead)
+            ),
+            Ok(_) => {}
+        }
+        migrator.set_ignore_missing(true);
+        migrator.run(&pool).await.map_err(JournalError::Migration)?;
         let journal = Self { pool, path };
         journal.verify_durability_profile().await?;
         Ok(journal)

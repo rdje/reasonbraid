@@ -19,6 +19,9 @@ This refuses, in any migration after the baseline that is not so named:
   create, since an older binary may write what the constraint forbids;
 - deleting or truncating rows.
 
+The node's journal (`crates/reasonbraid-node/migrations`, SQLite) is under the
+same rule since `PHASE-8.6.6.4`, from its own baseline, `0005`.
+
 A table the same migration creates is the file's own, and changes to it are
 allowed. A statement the rule cannot see is safe, such as a `CHECK` over
 columns the same statement adds, which an older binary never writes, may carry
@@ -38,7 +41,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MIGRATIONS = ROOT / "migrations"
+# Each migrations directory, and the last migration written before the rule.
+DIRECTORIES = [(ROOT / "migrations", 121), (ROOT / "crates" / "reasonbraid-node" / "migrations", 5)]
 BASELINE = 121
 NAME = re.compile(r"^(\d{4})_([a-z0-9_]+)\.sql$")
 IDENT = r'"?([a-z_][a-z0-9_]*)"?'
@@ -73,16 +77,16 @@ def statements(sql: str) -> list[tuple[str, str | None]]:
     return out
 
 
-def waivers(name: str, sql: str) -> list[str]:
+def waivers(name: str, sql: str, baseline: int = BASELINE) -> list[str]:
     match = NAME.match(name)
-    if not match or int(match.group(1)) <= BASELINE:
+    if not match or int(match.group(1)) <= baseline:
         return []
     return [f"{name}: `{' '.join(text.split())[:60]}` — {why}" for text, why in statements(sql) if why]
 
 
-def findings(name: str, sql: str) -> list[str]:
+def findings(name: str, sql: str, baseline: int = BASELINE) -> list[str]:
     match = NAME.match(name)
-    if not match or int(match.group(1)) <= BASELINE or match.group(2).startswith("contract_"):
+    if not match or int(match.group(1)) <= baseline or match.group(2).startswith("contract_"):
         return []
     own = {m.group(1).lower() for m in re.finditer(rf"\bCREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?{TABLE}", strip_comments(sql), re.I)}
     problems = []
@@ -135,12 +139,14 @@ def self_test() -> int:
         ("a reviewed exception", "0122_x.sql",
          "ALTER TABLE outbox ADD COLUMN a TEXT NULL,\n  -- expand-safe: the check covers only the new column\n"
          "  ADD CONSTRAINT c CHECK (a IS NULL OR a <> '');", None),
+        ("the node journal's own baseline", "0006_x.sql", "ALTER TABLE attempts DROP COLUMN note;",
+         "drops a column"),
         ("an exception without a reason is none", "0122_x.sql",
          "ALTER TABLE outbox ADD CONSTRAINT c CHECK (a > 0); -- expand-safe:", "adds a constraint to `outbox`"),
     ]
     failed = 0
     for label, name, sql, expected in cases:
-        got = findings(name, sql)
+        got = findings(name, sql, 5 if label == "the node journal's own baseline" else BASELINE)
         ok = (not got) if expected is None else (len(got) == 1 and expected in got[0])
         if not ok:
             failed += 1
@@ -154,8 +160,9 @@ def self_test() -> int:
 def main(argv: list[str]) -> int:
     if "--self-test" in argv:
         return self_test()
-    files = sorted(MIGRATIONS.glob("*.sql"))
-    problems = [p for f in files for p in findings(f.name, f.read_text())]
+    files = [(f, base) for directory, base in DIRECTORIES for f in sorted(directory.glob("*.sql"))]
+    problems = [f"{f.parent.relative_to(ROOT)}/{p}" for f, base in files
+                for p in findings(f.name, f.read_text(), base)]
     if problems:
         print("MIGRATION-EXPAND: a migration after the rollback window opened contracts without "
               "saying so (ROADMAP §17.6):", file=sys.stderr)
@@ -164,11 +171,12 @@ def main(argv: list[str]) -> int:
         print("  Make it additive, or name it NNNN_contract_<what>.sql so every older binary "
               "refuses the database plainly.", file=sys.stderr)
         return 1
-    newer = [f for f in files if NAME.match(f.name) and int(NAME.match(f.name).group(1)) > BASELINE]
-    for waiver in [w for f in newer for w in waivers(f.name, f.read_text())]:
+    newer = [(f, base) for f, base in files
+             if NAME.match(f.name) and int(NAME.match(f.name).group(1)) > base]
+    for waiver in [w for f, base in newer for w in waivers(f.name, f.read_text(), base)]:
         print(f"MIGRATION-EXPAND: accepted as expand-safe: {waiver}")
-    print(f"MIGRATION-EXPAND: OK — {len(newer)} migration(s) after {BASELINE:04d}, each additive "
-          "or named a contraction")
+    print(f"MIGRATION-EXPAND: OK — {len(newer)} migration(s) after the baselines (server 0121, "
+          "node journal 0005), each additive or named a contraction")
     return 0
 
 

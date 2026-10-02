@@ -348,6 +348,12 @@ migration additive unless it is named a contraction
 a synthetic next release. ⚠️ The window reaches back only from the release that
 shipped it: a binary built before it cannot start on any newer schema.
 
+A node's local journal is under the same rule (`PHASE-8.6.6.4`). The previous
+`rb-node` refused a journal a newer one had migrated
+(`Error: Journal(Migration(VersionMissing(5)))`). Now it opens one a newer node
+expanded, naming the migrations it does not know, and refuses one a newer node
+contracted. `rehearse_rollback.py --node` rehearses a node pair without a server.
+
 So, for a bad release: if it added only expansions and the previous binary has
 the window, start the previous binary. Otherwise roll forward with a fix, or
 restore the dump taken before the upgrade ([Backup and restore](#backup-and-restore-41))

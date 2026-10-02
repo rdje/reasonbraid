@@ -17,6 +17,13 @@ The verdict is printed as JSON: the migrations the database holds, whether the
 old binary came up (and if not, the last lines of its log), and whether the data
 written by the new one reads back through the old one.
 
+`--node` rehearses a NODE binary instead (`PHASE-8.6.6.4`): the node keeps a
+local journal it migrates at start, so the question is the same. The new `rb-node`
+opens a fresh journal, with a throwaway `openssl` identity beside it and a
+server address nothing answers, so it migrates the journal and then stops at the
+connection; the old `rb-node` then opens the same journal. Whether it stopped at
+the journal or got past it to the connection is the verdict. No cluster is used.
+
 `--via-restore` rehearses the other path the runbook gives, a restore
 (`PHASE-8.6.6.3`): the OLD binary starts on an empty database and writes a
 thread; `scripts/backup.sh` dumps it; the NEW binary upgrades it and writes a
@@ -30,6 +37,7 @@ Usage (from the repository root, through the project's environment):
         --new target/debug/rb-server --old target/rollback-wt/target/debug/rb-server
     python3 -B scripts/project_env.py python3 -B scripts/rehearse_rollback.py \
         --via-restore --new BIN --old BIN
+    python3 -B scripts/rehearse_rollback.py --node --new BIN --old BIN
     python3 -B scripts/rehearse_rollback.py --self-test
 
 Exit status: 0 when the old binary came up and read the new one's data; 1 when
@@ -216,6 +224,68 @@ def restore_path(args, cluster, run_pg_tests, root: Path) -> tuple[int, dict]:
     return (0 if held else 1), report
 
 
+def node_stage(output: str) -> str:
+    """Where a node run stopped, on positive evidence only: its arguments, its
+    journal, or past the journal at the server (which nothing answers). Anything
+    else is `unknown`, never taken for success: a first draft read "no migration
+    error" as "past the journal" and passed two runs that had died parsing their
+    arguments."""
+    lowered = output.lower()
+    if "usage:" in lowered:
+        return "arguments"
+    # The journal's own refusals, by their words: sqlx's, and the window's. A
+    # bare "migration" is not one: the window's notice for a journal that is
+    # expansions ahead says "migration(s) ahead" on a node that goes on.
+    if any(sign in lowered for sign in ("versionmissing", "journal migration error", "cannot run on it")):
+        return "journal"
+    if any(sign in lowered for sign in ("connection refused", "error sending request", "reconcile")):
+        return "past the journal"
+    return "unknown"
+
+
+def node_path(args, root: Path) -> tuple[int, dict]:
+    """The `--node` rehearsal (see the module notes)."""
+    import socket
+    work = root / "target" / "rollback-rehearsal" / f"node-{uuid.uuid4()}"
+    work.mkdir(parents=True)
+    for command in (
+        ["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes",
+         "-keyout", "key.pem", "-out", "cert.pem", "-subj", "/CN=rehearsal", "-days", "1"],
+        ["openssl", "pkcs8", "-topk8", "-nocrypt", "-in", "key.pem", "-outform", "DER", "-out", "key.der"],
+        ["openssl", "x509", "-in", "cert.pem", "-outform", "DER", "-out", "cert.der"],
+    ):
+        subprocess.run(command, cwd=work, check=True, capture_output=True)
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]  # closed again: nothing answers there
+    runs = {}
+    for which in ("new", "old"):
+        done = subprocess.run(
+            [str(getattr(args, which)), "--journal", str(work / "journal.db"),
+             "--server", f"http://127.0.0.1:{port}",
+             "--node-id", "rol_00000000-0000-7000-8000-000000000001",
+             "--fake-script", '[{"step":"complete"}]',
+             # An older node required its enrollment secret, unread since the
+             # certificate became the identity; a newer one ignores it, warned.
+             "--node-secret", "unused"],
+            capture_output=True, text=True, timeout=60)
+        output = (done.stdout + done.stderr).strip()
+        runs[which] = {"exit": done.returncode, "stage": node_stage(output),
+                       "tail": output.splitlines()[-3:]}
+    held = runs["new"]["stage"] == "past the journal" and runs["old"]["stage"] == "past the journal"
+    report = {
+        "verdict": ("the previous node opened the journal the new one migrated" if held else
+                    "the previous node stopped at the journal the new one migrated"
+                    if runs["new"]["stage"] == "past the journal" else
+                    "the new node did not get past its own journal"),
+        "new": runs["new"], "old": runs["old"], "evidence": str(work.relative_to(root)),
+    }
+    if held:
+        import shutil
+        shutil.rmtree(work)
+    return (0 if held else 1), report
+
+
 def self_test() -> int:
     failed = 0
 
@@ -236,9 +306,19 @@ def self_test() -> int:
            "the restored database still holds what was written after the dump")
     expect("a restore the old binary refused", restore_verdict(False, None, 1, None),
            "the previous binary did not start on the restored database")
+    expect("a node stopped by its journal", node_stage("Error: Migration(VersionMissing(5))"), "journal")
+    expect("a node stopped by the server", node_stage("rb-node: reconcile failed: connection refused"),
+           "past the journal")
+    expect("a node stopped by its arguments", node_stage("Usage: rb-node --journal <JOURNAL>"), "arguments")
+    expect("silence is not success", node_stage("rb-node: started"), "unknown")
+    expect("a journal expansions ahead, then the server",
+           node_stage("rb-node: the journal is 1 migration(s) ahead of this binary, all expansions\n"
+                      "Error: Channel(… Connection refused …)"), "past the journal")
+    expect("a journal contracted", node_stage("Error: the journal holds 1 migration(s) newer than this "
+                                              "binary, … so this binary cannot run on it"), "journal")
     if failed:
         return 1
-    print("self-test: 8 cases pass")
+    print("self-test: 14 cases pass")
     return 0
 
 
@@ -249,11 +329,17 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--new", required=True, type=Path)
     parser.add_argument("--old", required=True, type=Path)
     parser.add_argument("--via-restore", action="store_true")
+    parser.add_argument("--node", action="store_true")
     args = parser.parse_args(argv)
     for binary in (args.new, args.old):
         if not binary.is_file():
             print(f"rehearse_rollback: no binary at {binary}", file=sys.stderr)
             return 2
+    if args.node:
+        from project_env import ROOT as root
+        code, report = node_path(args, root)
+        print(json.dumps(report, indent=1))
+        return code
     # Imported here so the self-test needs neither PostgreSQL nor the toolchain.
     import run_pg_tests
     from project_env import ROOT, project_environment, toolchain_directory

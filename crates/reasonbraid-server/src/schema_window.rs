@@ -23,18 +23,7 @@ use std::fmt;
 
 use sqlx::PgPool;
 
-/// A migration the database holds and this binary does not embed.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Ahead {
-    pub version: i64,
-    pub description: String,
-}
-
-impl fmt::Display for Ahead {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{:04} {}", self.version, self.description)
-    }
-}
+pub use reasonbraid_core::schema_window::{is_contraction, judge, Ahead};
 
 /// Why the boot's migration step did not complete.
 #[derive(Debug)]
@@ -50,22 +39,9 @@ pub enum WindowError {
 impl fmt::Display for WindowError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Contraction(ahead) => {
-                let contractions: Vec<String> = ahead
-                    .iter()
-                    .filter(|a| is_contraction(&a.description))
-                    .map(ToString::to_string)
-                    .collect();
-                write!(
-                    f,
-                    "the database holds {} migration(s) newer than this binary, and {} \
-                     removed or narrowed what an older binary may use, so this binary \
-                     cannot run on it: a rollback across a contraction is a restore \
-                     (docs/runbooks/rollback-suspension-disaster-recovery.md)",
-                    ahead.len(),
-                    contractions.join(", ")
-                )
-            }
+            Self::Contraction(ahead) => f.write_str(
+                &reasonbraid_core::schema_window::contraction_refusal("database", ahead),
+            ),
             Self::Read(error) => write!(f, "reading the applied migrations failed: {error}"),
             Self::Migrate(error) => write!(f, "{error}"),
         }
@@ -73,30 +49,6 @@ impl fmt::Display for WindowError {
 }
 
 impl std::error::Error for WindowError {}
-
-/// sqlx records a migration's description from its file name, underscores as
-/// spaces: `0130_contract_drop_x.sql` is `contract drop x`.
-pub fn is_contraction(description: &str) -> bool {
-    description.split_whitespace().next() == Some("contract")
-}
-
-/// The applied migrations this binary does not know, or every one of them when
-/// any is a contraction, which closes the database to this binary.
-pub fn judge(known: &[i64], applied: &[(i64, String)]) -> Result<Vec<Ahead>, Vec<Ahead>> {
-    let ahead: Vec<Ahead> = applied
-        .iter()
-        .filter(|(version, _)| !known.contains(version))
-        .map(|(version, description)| Ahead {
-            version: *version,
-            description: description.clone(),
-        })
-        .collect();
-    if ahead.iter().any(|a| is_contraction(&a.description)) {
-        Err(ahead)
-    } else {
-        Ok(ahead)
-    }
-}
 
 /// Apply this binary's migrations, tolerating expansions a newer binary
 /// applied; returns them, for the boot to name.
@@ -129,58 +81,16 @@ pub async fn migrate(pool: &PgPool) -> Result<Vec<Ahead>, WindowError> {
 mod tests {
     use super::*;
 
-    fn applied(rows: &[(i64, &str)]) -> Vec<(i64, String)> {
-        rows.iter().map(|(v, d)| (*v, d.to_string())).collect()
-    }
-
+    /// The rule itself is tested in `reasonbraid_core::schema_window`; this holds
+    /// the server's refusal to it.
     #[test]
-    fn a_database_this_binary_knows_is_not_ahead() {
-        assert_eq!(judge(&[1, 2], &applied(&[(1, "a"), (2, "b")])), Ok(vec![]));
-        assert_eq!(
-            judge(&[1, 2], &applied(&[(1, "a")])),
-            Ok(vec![]),
-            "behind is migrated, not judged"
-        );
-    }
-
-    #[test]
-    fn expansions_ahead_are_tolerated_and_named() {
-        assert_eq!(
-            judge(&[1], &applied(&[(1, "a"), (2, "rehearsal expand column")])),
-            Ok(vec![Ahead {
-                version: 2,
-                description: "rehearsal expand column".into()
-            }])
-        );
-    }
-
-    #[test]
-    fn a_contraction_ahead_closes_the_database() {
-        let refused = judge(
-            &[1],
-            &applied(&[
-                (1, "a"),
-                (2, "an expansion"),
-                (3, "contract drop old column"),
-            ]),
-        )
-        .expect_err("a contraction refuses");
-        assert_eq!(refused.len(), 2, "every migration ahead is named");
+    fn the_servers_refusal_names_the_contraction_and_the_restore() {
+        let refused = judge(&[1], &[(1, "a".into()), (2, "contract drop x".into())]).unwrap_err();
         let message = WindowError::Contraction(refused).to_string();
         assert!(
-            message.contains("0003 contract drop old column"),
+            message.starts_with("the database holds 1 migration(s)"),
             "{message}"
         );
-        assert!(
-            message.contains("a rollback across a contraction is a restore"),
-            "{message}"
-        );
-    }
-
-    #[test]
-    fn only_a_leading_contract_word_is_a_contraction() {
-        assert!(is_contraction("contract drop x"));
-        assert!(!is_contraction("contractor rates"));
-        assert!(!is_contraction("a contract column"));
+        assert!(message.contains("0002 contract drop x"), "{message}");
     }
 }

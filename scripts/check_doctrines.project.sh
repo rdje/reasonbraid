@@ -656,7 +656,8 @@ fi
 # MIGRATION-EXPAND (`PHASE-8.6.6.2`, ROADMAP §17.6 expand/migrate/contract): `rb-server`
 # now starts on a database a newer binary EXPANDED, so a release rolls back by binary;
 # that holds only while every new migration leaves what an older binary uses in place.
-# A migration after 0121 that drops, renames, retypes, narrows or deletes is refused
+# A server migration after 0121, or a node-journal one after 0005 (`PHASE-8.6.6.4`), that
+# drops, renames, retypes, narrows or deletes is refused
 # unless it is named `NNNN_contract_<what>.sql`, which every older binary then refuses
 # plainly, or the statement carries `-- expand-safe: <why>`, which the gate prints.
 # ⚠️ Priced before registering: 0.02-0.04 s over three runs.

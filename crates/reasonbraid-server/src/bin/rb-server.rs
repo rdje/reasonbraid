@@ -101,12 +101,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .await
         .map_err(|e| e.to_string())?;
     if !ahead.is_empty() {
-        let named: Vec<String> = ahead.iter().map(ToString::to_string).collect();
         eprintln!(
-            "rb-server: the database is {} migration(s) ahead of this binary, all expansions \
-             ({}); running on it under ROADMAP §17.6's expand rule",
-            ahead.len(),
-            named.join(", ")
+            "rb-server: {}",
+            reasonbraid_core::schema_window::expansions_notice("database", &ahead)
         );
     }
 

@@ -55,6 +55,7 @@ pub mod fixture;
 mod id;
 mod paths;
 mod retry;
+pub mod schema_window;
 mod state;
 mod work;
 mod workload;

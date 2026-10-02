@@ -66,6 +66,12 @@
   binary has the window, start the previous binary; otherwise roll forward with
   a fix, or restore the dump taken before the upgrade into an empty database and
   start the previous binary there. Writes since the upgrade are then lost.
+  ✅ **A node binary rolls back the same way** (`PHASE-8.6.6.4`): its local
+  journal migrates at start, and the previous node refused one a newer node had
+  migrated (`Error: Journal(Migration(VersionMissing(5)))`, measured by
+  `scripts/rehearse_rollback.py --node`). Now it opens a journal a newer node
+  expanded, and refuses one a newer node contracted, with the same rule, both
+  rehearsed. The same limit applies: only from the node release that shipped it.
   ✅ That restore path is rehearsed (`PHASE-8.6.6.3`, `scripts/rehearse_rollback.py
   --via-restore`) on the real pair, today's server and the release before it
   (`6efd034e`, which predates the window). The previous binary wrote a thread,

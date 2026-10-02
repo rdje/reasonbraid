@@ -73,7 +73,8 @@ A migration expands the schema, and a later one may contract it (ROADMAP §17.6)
 so a release can be rolled back by starting the previous binary on the database
 the new one migrated ([Upgrading, and rolling back](deployment.md#upgrading-and-rolling-back)).
 `MIGRATION-EXPAND` (`scripts/check_migration_expand.py`) refuses, in any
-migration after `0121`: dropping or renaming anything, changing a column's type
+server migration after `0121` and any node-journal migration
+(`crates/reasonbraid-node/migrations`) after `0005`: dropping or renaming anything, changing a column's type
 or making it `NOT NULL`, adding a `NOT NULL` column without a `DEFAULT`, adding a
 constraint or a unique index to a table the same file did not create, and
 deleting rows.

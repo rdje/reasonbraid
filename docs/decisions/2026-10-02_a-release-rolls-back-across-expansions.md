@@ -51,8 +51,13 @@ read the data back. Across one contraction it refused with the restore message.
   value an older binary misreads, such as a new enum word in a text column,
   passes the gate; only a rehearsal finds it. Making the rehearsal a release
   check is `PHASE-8.6.6.5`.
-- **The node's journal is not covered yet** (`PHASE-8.6.6.4`), and the restore
-  path is unrehearsed (`PHASE-8.6.6.3`).
+- ⚠️ **Since covered:** the restore path was rehearsed by `PHASE-8.6.6.3` on
+  the real release pair. The node's journal is under the same rule since
+  `PHASE-8.6.6.4`: the judgement moved to `reasonbraid_core::schema_window`,
+  one definition for the server's PostgreSQL and the node's SQLite journal, and
+  `MIGRATION-EXPAND` reads the journal's migrations from their own baseline,
+  `0005`. The previous node had refused a newer journal with
+  `VersionMissing(5)`; both cases were rehearsed with `--node`.
 
 ## answers:
 

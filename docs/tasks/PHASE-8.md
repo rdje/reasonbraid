@@ -4013,7 +4013,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
   - ID: `PHASE-8.6.6`
-    Status: `active` — taken 2026-10-02; open: `.6.6.4` (the node journal), `.6.6.5` (a release check); `.6.6.1`–`.6.6.3` done.
+    Status: `active` — taken 2026-10-02; open: `.6.6.5` (a release check); `.6.6.1`–`.6.6.4` done.
     Goal: upgrade and rollback exercised: the rollback runbook run, an
       upgrade then a rollback to the previous binary by the documented path,
       the data checked.
@@ -4171,10 +4171,60 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         tree, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.6.4`
-      Status: `proposed`
+      Status: `done` — `REASONBRAID-REPAIR-0656`; taken and closed 2026-10-02.
       Goal: the node's local journal under the same rule. A node binary
         rolled back after a journal migration meets the same refusal, measured
         first; then the same tolerance and contraction rule, rehearsed.
+      - [x] **REPRODUCED** — `scripts/rehearse_rollback.py --node`, new: a
+        throwaway `openssl` identity beside a fresh journal, and a server
+        address nothing answers, so each node migrates its journal and then
+        stops at the connection. The real pair was today's `rb-node` and the one
+        before journal migration `0005` (`9824ffcf`, built in
+        `target/rollback-wt`). The new node got past its journal (*"Connection
+        refused"* at the handshake). The old one stopped at it: *"Error:
+        Journal(Migration(VersionMissing(5)))"*. Exit 1.
+      - [x] **ROOT CAUSE** — `.6.6.2`'s, in `Journal::open`:
+        `sqlx::migrate!("./migrations").run()`.
+      - [x] **FIX** — the judgement moved to `reasonbraid_core::schema_window`
+        (`judge`, `is_contraction`, `contraction_refusal`, `expansions_notice`;
+        4 tests), one definition for both. The server's module keeps its
+        PostgreSQL wrapper and a test of its message. `Journal::open` reads
+        `_sqlx_migrations` from SQLite, judges, refuses a contraction with the
+        new `JournalError::Contraction`, logs expansions, and runs with
+        `set_ignore_missing(true)`. `MIGRATION-EXPAND` reads the journal's
+        migrations from baseline `0005` (17 self-test cases). ⚠️ The
+        instrument was wrong twice before it was right, and each time its own
+        output showed it. The first draft read the absence of a migration error
+        as success, and passed two runs that had died parsing their arguments.
+        The second read the word *migration* in the window's own notice as a
+        refusal. It now classifies only on positive markers (14 self-test cases,
+        those two shapes included).
+      - [x] **ADDRESSED (verified)** — a synthetic next node built in the
+        worktree from `HEAD`, this leaf's files and one journal migration,
+        never committed, against today's node (with the window). With
+        `0006_rehearsal_expand_note.sql`: exit 0, *"the previous node opened the
+        journal the new one migrated"*, its log *"the journal is 1 migration(s)
+        ahead of this binary, all expansions (0006 rehearsal expand note)"*. With
+        `0006_contract_rehearsal.sql`: exit 1, *"Error:
+        Journal(Contraction(\"the journal holds 1 migration(s) newer than this
+        binary, and 0006 contract rehearsal … cannot run on it: a rollback across
+        a contraction is a restore …\"))"*.
+      - [x] **NO REGRESSION** — `cargo test --no-fail-fast -p reasonbraid-node
+        -p reasonbraid-core` → 224 passed, 0 failed (every node test opens a
+        journal through the new path); `cargo test -p reasonbraid-server --lib
+        schema_window` → *"1 passed"*; `check_migration_expand.py` OK on the
+        tree; `cargo fmt --all --check` rc=0; `build_book_pages.py --check` OK,
+        `check_book_spelling.py` OK, `make book` exit 0, `--renderer` → *"632
+        headings, 0"*, `check_book_links.sh` rc=0.
+      - [x] **LOCKSTEP** — `crates/reasonbraid-core/src/schema_window.rs`,
+        `lib.rs`; `crates/reasonbraid-server/src/schema_window.rs`,
+        `bin/rb-server.rs`; `crates/reasonbraid-node/src/journal.rs`;
+        `scripts/rehearse_rollback.py`, `scripts/check_migration_expand.py`,
+        `scripts/check_doctrines.project.sh`, `DOCTRINE_ENFORCEMENT.md`,
+        `TOOLBOX.md`; the runbook, `docs/book/src/deployment.md`,
+        `annex-building.md` and the derived pages; the decision record, the
+        knowledge map; this tree, `docs/TASK_TREE.md`, `MEMORY.md`,
+        `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.6.5`
       Status: `proposed`
@@ -4199,10 +4249,10 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.6.4` | `proposed` | ⭐ CURRENT WORK: the node's journal under §17.6: a node binary rolled back after a journal migration, measured first, then the same window. Then `.6.6.5` (a release check). |
+| 1 | `PHASE-8.6.6.5` | `proposed` | ⭐ CURRENT WORK: the rollback rehearsal as a release check, the new server and node against the previous release's, so a release that cannot roll back says so before it ships. Then `.6.7`, `.6.8`. |
+| 1a | `PHASE-8.6.6.4` | `done` | ✅ REPAIR-0656 — the node's journal under §17.6: the old node refused a newer journal (`VersionMissing(5)`); now an expansion is tolerated and a contraction refused, rehearsed; one rule in core. |
 | 1a | `PHASE-8.6.6.3` | `done` | ✅ REPAIR-0655 — the restore path rehearsed on the real pair (`6efd034e` and `HEAD`): the earlier thread read back whole, the later one gone. |
 | 1a | `PHASE-8.6.6.2` | `done` | ✅ REPAIR-0654 — the server rolls back by binary across expansions and refuses a named contraction, rehearsed both ways; `MIGRATION-EXPAND` keeps new migrations additive. |
-| 1a | `PHASE-8.6.6.5` | `proposed` | the rehearsal as a release check. |
 | 1a | `PHASE-8.6.6.1` | `done` | ✅ REPAIR-0653 — the rollback rehearsed: the previous binary refuses the upgraded database (`VersionMissing(121)`); the runbook's false claim corrected, the operator's chapter told. |
 | 1a | `PHASE-8.6.5.6` | `done` | ✅ REPAIR-0652 — the outside node recovers after a crash: a lost receipt trusted, not re-sent; an attempt it cannot vouch for given up with `retry_requires_authorization`, live (6 of 6). `.6.5` closed. |
 | 1a | `PHASE-8.6.5.5` | `done` | ✅ REPAIR-0651 — the outside node rotates its certificate with the page's proof, keeps the new identity, and holds its lease past a minute by heartbeating, live (4 of 4). |

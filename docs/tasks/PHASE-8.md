@@ -2843,11 +2843,16 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - promotion: declined (the findings are leaves)
 
   - ID: `PHASE-8.5.5`
-    Status: `deferred` — trigger: the first requirement that what a reader may see depend on region, such as a data-residency rule a profile or a tenant states. Opened by `SIGNOFF-REPAIR.11.82.5` (2026-10-02); limit stated in `docs/book/src/qualification-review.md`.
-    Goal: region-scoped visibility, `.5.2`'s other goal
+    Status: `deferred` — two items, each with its trigger below. Opened by `SIGNOFF-REPAIR.11.82.5` (2026-10-02); the second added by `PHASE-8.6.8.3`, whose census listed it with no trigger; limit stated in `docs/book/src/qualification-review.md`.
+    Goal: what regions do beyond routing
       (`docs/decisions/2026-09-29_store-and-forward-in-a-one-site-engine.md`,
-      *What it does not cover*): which threads or evidence a reader may see
-      depends on region. Today regions decide only where work may be sent.
+      *What it does not cover*). (1) Region-scoped visibility, `.5.2`'s other
+      goal: which threads or evidence a reader may see depends on region —
+      the first requirement that visibility depend on region, such as a
+      data-residency rule a profile or tenant states. (2) Tenant-chosen
+      regions: today the pairs are site-wide and a tenant chooses none — the
+      first tenant that must choose its own regions, such as a residency rule
+      that differs by tenant. Today regions decide only where work may be sent.
 
 - ID: `PHASE-8.6`
   Status: `active` — taken 2026-10-01 after `SIGNOFF-REPAIR.11.72`–`.11.77` closed; census first (`.6.1`).
@@ -4749,12 +4754,34 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         (`docs/evidence/`) written from them, as Phase 7's was.
 
     - ID: `PHASE-8.6.8.3`
-      Status: `pending`
+      Status: `done` — `REASONBRAID-DOC-0252`; taken and closed 2026-10-02.
       Goal: Phase 8's subtraction record, every lane's, in §19.8's fields by
         name: features removed; deferred, each with its trigger; claims
         narrowed; abstractions rejected; dependencies avoided; manual fallbacks
         with limits; operations and entities eliminated; effort and risk
         removed; the parking lot; owner, reviewers, rationale, signatures.
+      - [x] **MEASURED** — a read-only census of all six lanes, their records,
+        the book and the parking lot, quotes with file and line
+        (`target/s6_8_3/phase8_subtraction_census.md`): 8 removed, 30 deferred
+        (13 more since discharged), 33 narrowed, 36 rejected, 14 avoided, 11
+        manual, 7 eliminated, no effort estimate, 5 parking-lot items, and 22
+        contradictions, which `SIGNOFF-REPAIR.11.82` repaired or decided before
+        this record (two more found on the way). Writing it found one deferral
+        the repair had missed, tenant-chosen regions, now `PHASE-8.5.5`'s second
+        item with its trigger and in the qualification review.
+      - [x] **THE RECORD** — `docs/decisions/2026-10-02_phase8-subtraction-record.md`,
+        §19.8's fields by name and in order: the 30 census deferrals re-grouped
+        to 19 rows by owner (8 here, 11 elsewhere), each with its trigger as the
+        owner states it (D12, D17, D18 re-read and tightened against their
+        leaves); items cite leaves and records, never line numbers; the effort
+        field explains why it is empty rather than inventing a figure;
+        signatures pending, owned by `PHASE-9.6.1`.
+      - [x] **VERIFIED** — every full leaf id the record cites resolves through
+        `scripts/leaf_reader.py --statuses` on its tree: *"70 full leaf ids
+        cited; missing: []"*; the shorthand ones checked against their parents.
+      - [x] **LOCKSTEP** — the record and its index and knowledge-map rows;
+        `PHASE-8.5.5`, the qualification review's region row; this tree,
+        `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.8.4`
       Status: `pending`
@@ -4778,7 +4805,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.8.3` | `pending` | ⭐ CURRENT WORK: Phase 8's subtraction record in §19.8's fields. Then `.6.8.4` (the G8 gate record). |
+| 1 | `PHASE-8.6.8.4` | `pending` | ⭐ CURRENT WORK: the G8 gate record, each line judged against its evidence; then `.6.8`, `.6` and the tree closed or left open as the verdict says. |
+| 1a | `PHASE-8.6.8.3` | `done` | ✅ DOC-0252 — Phase 8's subtraction record in §19.8's fields; signatures pending (`PHASE-9.6.1`). |
 | 1a | `PHASE-8.6.8.2` | `done` | ✅ DOC-0251 — the guard of record passed at `7b21f961` (third run; the first two stopped on controls repaired by `SIGNOFF-REPAIR.11.83`, `.11.84`); the evidence manifest. |
 | 1a | `PHASE-8.6.8.1` | `done` | ✅ REPAIR-0664 — the checkpoint driver tracked: eight commands, a receipt each, stop at the first failure, a clean tree required. |
 | 1a | `PHASE-8.6.7` | `done` | ✅ DOC-0246, REPAIR-0658, 0661–0663 — adapter conformance for G8: the kit's verdict made true (a failed run refused, every call bounded, one record per adapter naming seven checks), §19.4's ten items mapped and held by a test; `.6.7.5` and `.6.7.6` deferred with triggers. |

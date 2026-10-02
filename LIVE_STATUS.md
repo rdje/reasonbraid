@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — Phase 8's list of what it set aside, in the plan's own format (`PHASE-8.6.8.3`)
+
+`REASONBRAID-DOC-0252`.
+
+- 📝 **Records:** the plan asks every phase to list what it removed or postponed, not only what it built. Phase 8's list is written in the plan's own headings. It covers 8 things removed; 19 postponed, each with an owner and the event that brings it back; 33 claims made smaller; 36 designs turned down; 14 dependencies avoided; 11 manual workarounds and their limits; and 7 things the system no longer stores. No record ever estimated the effort saved, so none is made up. The list is not signed yet: no gate record is, and that is now owned for the stable release.
+
 ## 2026-10-02 — The full check passes, and its record is written (`PHASE-8.6.8.2`)
 
 `REASONBRAID-DOC-0251`.

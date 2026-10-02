@@ -311,6 +311,7 @@
 - [`2026-10-02_the-book-builds-up.md`](docs/decisions/2026-10-02_the-book-builds-up.md)
 - [`2026-10-02_the-book-keeps-its-task-references-inline.md`](docs/decisions/2026-10-02_the-book-keeps-its-task-references-inline.md)
 - [`2026-10-02_the-independent-node-census.md`](docs/decisions/2026-10-02_the-independent-node-census.md)
+- [`2026-10-02_the-participation-engine-census.md`](docs/decisions/2026-10-02_the-participation-engine-census.md)
 
 ## Promoted lessons
 

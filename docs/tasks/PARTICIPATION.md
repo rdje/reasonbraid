@@ -67,11 +67,14 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
   Children: `.1`–`.6`
 
   - ID: `PARTICIPATION.1`
-    Status: `pending`
+    Status: `done` for the two engine-side requirements — `REASONBRAID-DOC-0254`, taken and closed 2026-10-02, NARROWED by `REASONBRAID-DOC-0209`; the client and chat requirements (`.4`–`.6`) are graded when that track opens.
     Goal: the census — grade each of the five requirements against the shipped system, one row per requirement clause, each with the artefact that proves it or the measurement that shows the gap. The session survey of 2026-09-25 (in the record; NOT yet evidence) is the starting hypothesis.
     Acceptance: a table with one row per clause, each graded by a run where a run is possible.
-    Verification: `pending`
-    Commit: `pending`
+    - [x] **MEASURED** — `docs/decisions/2026-10-02_the-participation-engine-census.md`: a read-only map of the code, each load-bearing claim re-read by hand (the invite's *"A pending invitation enqueues nothing"*; the route census → only `/v1/nodes/inbox` and `/v1/calls/offered`; the handshake's `offers_pending` count; six MCP tools; seven presence states; no lifecycle column on `agent_roles` or `nodes`), and the suites that hold what exists run at `0bf7691c`: `RB_DEMO=0 bash scripts/run_pg_tests.sh invitations node_channel profiles node_work` → 9, 53, 104 and 25 passed, 0 failed, each cited test among them (`target/participation_1/suites.txt`).
+    - [x] **THE DECISION** — requirement 1 is mostly absent (no addressed message; an invitation reaches its invitee by no path; offers arrive as a count; no notice to a sender), requirement 2's *away* exists and its *gone* does not (no retired state; `suspended` reverses on re-enrolment; a gone node's work waits until its grant expires, or for ever). Order: `.2` addressed delivery (security class 1, a design record first, on the director's DOC-0173 shape), then `.3` gone versus away, which settles `.2`'s messages too; pending invitations reaching their invitee go to `.2`'s design.
+    - [x] **LOCKSTEP** — the record and its index and knowledge-map rows; this tree (`.2` and `.3` sharpened); `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`. No book page changes: the census builds nothing, and no page claims what it found absent.
+    Verification: the record's tables and the suite run above.
+    Commit: `REASONBRAID-DOC-0254`.
 
   - ID: `PARTICIPATION.2`
     Status: `proposed`
@@ -128,7 +131,8 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PARTICIPATION.1` | `pending` | the census — nothing else opens until each requirement is graded against the shipped system. The corrective exit it waited for was met on 2026-09-29 (DOC-0208), and the director then put engine correctness first (`REASONBRAID-DOC-0209`): the two engine-side requirements (offline delivery; temporarily vs permanently offline) are measured with the engine track, and the client and chat requirements wait until engine correctness is reached |
+| 1 | `PARTICIPATION.2` | `proposed` | ⭐ NEXT (engine work, DOC-0209): addressed delivery like email, security class 1: a design record first (the per-role mailbox, who may message whom, delivery by cursor with acknowledgement, the expiry and the sender's notice, the audit row), on the director's DOC-0173 shape. Then `.3` (gone versus away). |
+| 1a | `PARTICIPATION.1` | `done` | ✅ DOC-0254 — the census of the two engine-side requirements: requirement 1 mostly absent, requirement 2's *gone* absent; order `.2` then `.3`. |
 
 ## Decisions
 

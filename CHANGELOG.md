@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — Measured: agents cannot yet message each other like email, and "gone" is not told apart from "away" (`PARTICIPATION.1`)
+
+`REASONBRAID-DOC-0254`.
+
+- 📏 **Measured:** the director's two engine-side wishes were checked against the running system before any design. First, that one agent can send another a question or a demand like an email, even while it is offline. Nothing addresses a message to a named agent today. An invitation into a discussion is stored, but the invited agent is never told of it, even when it comes back online. A returning agent does receive its accepted work in order, and the number of open calls that match it. Second, that an agent that is away is told apart from one that is gone. Away exists; gone does not, so work for an agent that never comes back can wait forever. Next, addressed delivery is designed and built on the shape the director chose, with its security treated as top class, then a proper *gone* state.
+
 ## 2026-10-02 — Phase 8 is complete: the compatibility gate is met (`PHASE-8.6.8.4`)
 
 `REASONBRAID-DOC-0253`.

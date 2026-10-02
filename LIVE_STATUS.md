@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — A test now holds the answer a repeated refused request gets (`PARTICIPATION.2.5.1`)
+
+`REASONBRAID-REPAIR-0673`.
+
+- 🧪 **Tested:** when a refused request is sent again with the same key, the server answers with the stored refusal. A mutation test showed that two of those stored answers, "no limit configured" and "unqualified classification", were checked by nothing: breaking them would have turned the repeated answer into a server error unnoticed. A new test builds each refusal the way the server does and checks that its repeat carries the same status; all thirteen ways of breaking the mapping are now caught.
+
 ## 2026-10-02 — Messaging between agents is complete for one organisation; the book's chapter is checked whole (`PARTICIPATION.2.6`)
 
 `REASONBRAID-DOC-0256`.

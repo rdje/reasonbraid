@@ -486,7 +486,52 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
         `contents.md`, `book-index.md`; `.doctrine/book_surface_verdicts.tsv`'s
         `messages` judgement names the notice; this tree, `docs/TASK_TREE.md`,
         `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
-      - ⏳ **MUTANTS** — run against this commit; recorded by the next one.
+      - [x] **MUTANTS** — run against `8e7ab03d` and recorded by `.2.5.1`'s
+        commit: *"16 mutants tested … 10 caught, 3 unviable"* and 3 missed
+        (`target/mutants-wt/target/p2_5/mutants_server.log`), all in
+        `ControlApiError::status_for_code`, which removing `.2.4`'s dead arm
+        brought into the diff: the function stubbed, and its
+        `quota_unconfigured` and `classification_unqualified` arms deleted.
+        Owned and closed by `.2.5.1`.
+
+      - ID: `PARTICIPATION.2.5.1`
+        Status: `done` — `REASONBRAID-REPAIR-0673`; found by `.2.5`'s mutation run and closed 2026-10-02.
+        Goal: every arm of `ControlApiError::status_for_code`, the status a
+          REPLAYED stored rejection answers with, held by a control. Removing
+          `.2.4`'s dead arm put the function and its neighbouring arms into
+          `.2.5`'s diff, and the run found two of them held by nothing.
+        - [x] **ROOT CAUSE** — the map serves only a replayed stored rejection
+          (`store_rejection` stores `unauthorized`, `quota_exceeded`,
+          `quota_unconfigured` and the fold's own refusals), and the only live
+          control that replays one asserts a `quota_exceeded`
+          (`crates/reasonbraid-server/tests/profiles.rs`,
+          `a_role_initiates_repeatedly_and_the_initiator_quota_bounds_it`).
+          Census, over every suite: `git grep -n -E
+          "quota_unconfigured|classification_unqualified" -- 'crates/*/tests/*.rs'
+          | grep -c -i replay` → `0`; the four suites naming either code hold
+          seven `["replayed"], true` assertions, all in `profiles.rs`, six
+          replaying a success (`200`) and one the `quota_exceeded` refusal
+          (`429`). So deleting either arm made such a replay a 500 and nothing
+          noticed.
+        - [x] **FIX** — `crates/reasonbraid-server/src/api.rs`, test module
+          `replayed_rejections`: each refusal built by its OWN constructor,
+          its replay required to carry the status that constructor gave (the
+          invariant, not a copy of the table), the reused key at 409, and an
+          unknown code at 500.
+        - [x] **FALSIFIED** — every `status_for_code` mutant against the new
+          unit tests, in `target/mutants-wt` with this tree's `api.rs`: the
+          function stubbed and each of its twelve arms deleted, **13 of 13
+          caught** (`target/mutants-wt/target/p2_5_1/mutants.out/caught.txt`).
+          The filter also swept in three field deletions in `directory_match`
+          and `ApiState::with_publication_root`, which only the live suites
+          exercise; they are not judged by a library-only run.
+        - [x] **STRICT LINT** — `cargo clippy -p reasonbraid-server --all-targets
+          --all-features --locked -- -D warnings` → *"Finished `dev` profile …
+          in 11m 42s"*, rc=0 (`target/participation_2_2/clippy_251.log`).
+        - [x] **NO REGRESSION** — `cargo test -p reasonbraid-server --lib
+          --locked` → *"ok. 292 passed; 0 failed; 4 ignored"* (`libtests_251.log`):
+          the 290 before and these 2. Test code only; no product behaviour
+          changes.
 
     - ID: `PARTICIPATION.2.6`
       Status: `done` — `REASONBRAID-DOC-0256`; taken and closed 2026-10-02.
@@ -534,11 +579,19 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
         it: how a harness replies, under what budget, needs its own design.
 
   - ID: `PARTICIPATION.3`
-    Status: `pending` — next; opens with its design record, as `.2` did.
+    Status: `active` — taken 2026-10-02; designed by `.3.1`.
     Goal: temporarily vs permanently offline — a participant that is away (its items wait) is distinguished from one that is gone (its items are not left waiting for ever). The survey found seven presence states, `offline` and `held` covering "away", revocation reading as a REVERSIBLE `suspended`, no retired or decommissioned state, and a revoked node's queued rows staying `queued` indefinitely.
-    Acceptance: `pending` — opens after `.1`.
+    Acceptance: the children below, each with controls.
     Verification: `pending`
     Commit: `pending`
+
+    - ID: `PARTICIPATION.3.1`
+      Status: `active` — taken 2026-10-02.
+      Goal: the design record before any code: what *gone* is, who declares
+        it, that re-enrolment does not undo it, and what becomes of each kind
+        of item waiting for a gone role — invitations, recruitment offers,
+        queued work and messages — with the notice its sender gets; from a
+        sourced map of the machinery it must change.
 
   - ID: `PARTICIPATION.4`
     Status: `proposed`
@@ -580,7 +633,7 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PARTICIPATION.3` | `pending` | ⭐ NEXT (engine work): gone versus away — a retired state for a role and its node that re-enrolment does not undo, and what becomes of their pending items (invitations, offers, queued work, messages): expire with a notice to their senders rather than wait for ever (DOC-0254). Its design record first. |
+| 1 | `PARTICIPATION.3.1` | `active` | ⭐ NEXT (engine work): the design record for gone versus away — a retired state for a role and its node that re-enrolment does not undo, and what becomes of their pending items (invitations, offers, queued work, messages): expire with a notice to their senders rather than wait for ever (DOC-0254). Its design record first. |
 | 1a | `PARTICIPATION.2.6` | `done` | ✅ DOC-0256 — the messages chapter checked whole against DOC-0255; the glossary's *Mailbox*. `PARTICIPATION.2` is done. |
 | 1a | `PARTICIPATION.2.5` | `done` | ✅ REPAIR-0672 — invitations announced through the mailbox: a notice naming the thread, written in the invite's transaction. |
 | 1a | `PARTICIPATION.2.4` | `done` | ✅ REPAIR-0671 — refusal by the recipient: `PUT`/`DELETE /v1/messages/refusals/{sender_id}`, `*` for every sender, `403 recipient_refuses`. |

@@ -12475,3 +12475,56 @@ mod published_read_schemas {
         std::fs::write(directory.join("thread-events.schema.json"), text).unwrap();
     }
 }
+
+#[cfg(test)]
+mod replayed_rejections {
+    //! `ControlApiError::status_for_code` (`PARTICIPATION.2.5.1`): a replayed
+    //! stored rejection answers with the status its code had when it was
+    //! refused. The live suites replay only a stored `quota_exceeded`
+    //! (`a_role_initiates_repeatedly_and_the_initiator_quota_bounds_it`), so
+    //! `.2.5`'s mutation run found the `quota_unconfigured` and
+    //! `classification_unqualified` arms held by nothing: deleting either made
+    //! a replayed refusal a 500. Every arm is held here.
+    use super::{unrepresentable, ControlApiError};
+    use axum::http::StatusCode;
+
+    /// The invariant is the ORIGINAL answer: each refusal is built by its own
+    /// constructor, and its replay must carry the status that constructor gave.
+    #[test]
+    fn a_replay_answers_with_the_status_the_refusal_had() {
+        for refusal in [
+            ControlApiError::unauthenticated("x"),
+            ControlApiError::unauthorized("x"),
+            ControlApiError::invalid_command("x"),
+            ControlApiError::invalid_transition("x"),
+            ControlApiError::scope_hidden(),
+            ControlApiError::protocol_incompatible("x"),
+            ControlApiError::quota_exceeded("x"),
+            ControlApiError::quota_unconfigured("x"),
+            ControlApiError::classification_unqualified("x"),
+            ControlApiError::publication_conflict("x"),
+            unrepresentable(),
+        ] {
+            assert_eq!(
+                ControlApiError::status_for_code(refusal.code),
+                refusal.status,
+                "{}",
+                refusal.code
+            );
+        }
+        // A reused key has no constructor of its own; `From<ApplyError>`
+        // builds it at 409.
+        assert_eq!(
+            ControlApiError::status_for_code("idempotency_mismatch"),
+            StatusCode::CONFLICT
+        );
+    }
+
+    #[test]
+    fn a_code_the_map_does_not_know_replays_as_the_servers_failure() {
+        assert_eq!(
+            ControlApiError::status_for_code("not_a_code"),
+            StatusCode::INTERNAL_SERVER_ERROR
+        );
+    }
+}

@@ -3652,7 +3652,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `LIVE_STATUS.md`.
 
   - ID: `PHASE-8.6.5`
-    Status: `active` — taken 2026-10-02 and decomposed by its census `.6.5.1` (`REASONBRAID-DOC-0229`); open: `.6.5.5` (rotation and the lease) and `.6.5.6` (recovery), owned by `.6.5.4`.
+    Status: `active` — taken 2026-10-02 and decomposed by its census `.6.5.1` (`REASONBRAID-DOC-0229`); open: `.6.5.6` (recovery), owned by `.6.5.4`; `.6.5.5` done.
     Goal: the independent implementation exercise: a node written in Python
       from the published schemas and the book alone (enrol, hand-shake with
       the certificate proof, take a work item, report a result) against a
@@ -3917,7 +3917,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.5.5`
-      Status: `proposed`
+      Status: `done` — `REASONBRAID-REPAIR-0651`; taken and closed 2026-10-02.
       Goal: the outside node rotates its certificate and keeps a lease past
         its first minute, from the page alone, exercised live: rotation is
         specified to the byte (`protocol.md`) but no outside node has used it,
@@ -3925,6 +3925,41 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         node rotates on the page's rule or on demand; the suite proves the new
         certificate works for the next handshake and that heartbeats keep the
         lease.
+      - [x] **MEASURED** — the page gives rotation to the byte (`protocol.md`:
+        four fields, `cert_der` as the request carries it), the rule (rotate
+        when less than 300 s of the 10-minute leaf remain; write the new
+        identity to disk before using it), the lease (60 s, renewed by a
+        heartbeat every ~15 s, only while live), and the schemas
+        `rotate-request` and `rotate-response`. A test cannot wait out a leaf,
+        so the node needs a way to rotate on demand. Rotation is additive, so
+        the rule alone never fires in a short run.
+      - [x] **FIX** — the Python node: `rotation_due` applies the page's rule
+        on the server's clock (2 more self-test cases, 9 in all); `rotate`
+        signs the four-field proof with `openssl`; `keep_identity` writes the
+        key to `key.der.next` and moves it into place, then records the
+        certificate and its expiry, before either is used. After a rotation it
+        hand-shakes again with the new certificate. `--rotate-now` rotates
+        once at the start, and `--stay` keeps the session (polling, and
+        heartbeating every 15 s, each logged) for a given time. A fourth live
+        test, `a_node_written_from_the_page_alone_rotates_and_keeps_its_lease`,
+        runs it with `--rotate-now --stay 70` and checks the server's ledger,
+        not the node's word. There are two certificates for the node. The
+        state the node kept holds the newest one's DER. The run lasted more than
+        60 s by the database's clock, and the lease is live at its end, which a
+        lease nobody renewed cannot be. The answer folded after the rotation.
+        The protocol page's *cannot do yet* keeps only recovery.
+      - [x] **ADDRESSED (verified)** — `bash scripts/run_pg_tests.sh
+        independent_node` → *"4 passed"* (110 s; the new test asserts the node
+        said `rotated` and `heartbeat renewed the lease`); `node.py
+        --self-test` → *"9 cases pass"*; `check_independent_node.py` OK.
+      - [x] **NO REGRESSION** — the three earlier live tests in the same run;
+        `cargo fmt --all --check` rc=0; `build_book_pages.py --check` OK,
+        `check_book_spelling.py` OK, `make book` exit 0, `--renderer` →
+        *"630 headings, 0"*, `check_book_links.sh` rc=0.
+      - [x] **LOCKSTEP** — `scripts/independent_node/node.py`,
+        `crates/reasonbraid-server/tests/independent_node.rs`,
+        `docs/book/src/protocol.md` and the derived `book-index.md`; this tree,
+        `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.5.6`
       Status: `proposed`
@@ -3956,8 +3991,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.5.5` | `proposed` | ⭐ CURRENT WORK: the outside node rotates its certificate and keeps its lease past a minute, live. Then `.6.5.6` (recovery after a crash), `.6.6` (rollback run). |
-| 1a | `PHASE-8.6.5.6` | `proposed` | the outside node's recovery: pending operations, ambiguous attempts, directives. |
+| 1 | `PHASE-8.6.5.6` | `proposed` | ⭐ CURRENT WORK: the outside node recovers after a crash: pending operations and ambiguous attempts reported, `directives` and `known_events` acted on, nothing lost or doubled, live. Then `.6.6` (rollback run). |
+| 1a | `PHASE-8.6.5.5` | `done` | ✅ REPAIR-0651 — the outside node rotates its certificate with the page's proof, keeps the new identity, and holds its lease past a minute by heartbeating, live (4 of 4). |
 | 1a | `PHASE-8.6.5.4` | `done` | ✅ REPAIR-0650 — the outside node applies the cached decision's whole rule from the page and refuses a stale epoch, live; the protocol page says what an outside node has and has not done, and what the server holds anyway; rotation, lease and recovery owned. |
 | 1a | `PHASE-8.6.5.3` | `done` | ✅ REPAIR-0649 — a Python node written from the page alone (stdlib + `openssl`) enrolls, proves its certificate, answers a thread and gives up work it may not run, against a live server; `INDEPENDENT-NODE` holds it to the page. |
 | 1a | `PHASE-8.6.5.2` | `done` | ✅ REPAIR-0648 — the work item and the work report published (`work-item`, `work-report`), built and read through `reasonbraid-core`'s types; the work item unchanged on the wire, the report strict with the Rust node's four unread fields still accepted; the book's examples parsed as the types. |

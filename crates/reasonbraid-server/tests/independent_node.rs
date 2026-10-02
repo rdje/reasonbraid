@@ -290,6 +290,17 @@ async fn scene(client: &reqwest::Client, base: &str, budget: Option<Value>) -> S
 
 /// Run the Python node until it has sent one report, and return its stderr.
 async fn run_independent_node(base: &str, scene: &Scene, state: &Fixture, answer: &str) -> String {
+    run_independent_node_with(base, scene, state, answer, &[]).await
+}
+
+/// The same, with extra arguments for the node.
+async fn run_independent_node_with(
+    base: &str,
+    scene: &Scene,
+    state: &Fixture,
+    answer: &str,
+    extra: &[&str],
+) -> String {
     let root = pg_test_support::repository_root().expect("the repository root");
     let run = tokio::process::Command::new("python3")
         .current_dir(&root)
@@ -303,9 +314,10 @@ async fn run_independent_node(base: &str, scene: &Scene, state: &Fixture, answer
         .arg("--state-dir")
         .arg(state.path())
         .args(["--answer", answer])
-        .args(["--reports", "1", "--timeout", "60"])
+        .args(["--reports", "1", "--timeout", "120"])
+        .args(extra)
         .output();
-    let output = tokio::time::timeout(Duration::from_secs(120), run)
+    let output = tokio::time::timeout(Duration::from_secs(180), run)
         .await
         .expect("the node finishes within its own timeout")
         .expect("python3 runs");
@@ -457,4 +469,95 @@ async fn a_node_written_from_the_page_alone_refuses_a_decision_a_revocation_made
             .contains("recorded epoch 0, current epoch 1"),
         "the work is given up with the node's reason: {reason:?}"
     );
+}
+
+/// `PHASE-8.6.5.5`: rotation and the lease, from the page alone. The node rotates
+/// its certificate with the proof the protocol page gives to the byte, keeps the
+/// new identity, hand-shakes with it, answers, and stays connected past its
+/// lease's first minute by heartbeating.
+#[tokio::test]
+async fn a_node_written_from_the_page_alone_rotates_and_keeps_its_lease() {
+    let _g = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let scene = scene(&client, &server.base(), None).await;
+    let state = Fixture::create("independent-node", "rotates").expect("a new fixture");
+    let started: chrono::DateTime<chrono::Utc> = sqlx::query_scalar("SELECT now()")
+        .fetch_one(&pool)
+        .await
+        .expect("the database clock");
+
+    let stderr = run_independent_node_with(
+        &server.base(),
+        &scene,
+        &state,
+        "An answer after a rotation.",
+        &["--rotate-now", "--stay", "70"],
+    )
+    .await;
+    assert!(stderr.contains("rotated"), "the node rotated:\n{stderr}");
+    assert!(
+        stderr.contains("heartbeat renewed the lease"),
+        "and heartbeat:\n{stderr}"
+    );
+
+    // Two certificates now, and the node holds the newest.
+    let fingerprints: Vec<String> = sqlx::query_scalar(
+        "SELECT cert_fingerprint FROM node_certificates WHERE node_id = $1 ORDER BY issued_at",
+    )
+    .bind(&scene.role)
+    .fetch_all(&pool)
+    .await
+    .expect("the certificates");
+    assert_eq!(
+        fingerprints.len(),
+        2,
+        "enrollment and rotation each issued one"
+    );
+    let kept: Value = serde_json::from_str(
+        &std::fs::read_to_string(state.join("state.json")).expect("the node's state"),
+    )
+    .expect("state json");
+    let held = hex_der(kept["cert_der"].as_str().unwrap());
+    let newest: Vec<u8> =
+        sqlx::query_scalar("SELECT cert_der FROM node_certificates WHERE cert_fingerprint = $1")
+            .bind(&fingerprints[1])
+            .fetch_one(&pool)
+            .await
+            .expect("the newest certificate");
+    assert_eq!(held, newest, "the node keeps the rotated certificate");
+
+    // More than a minute in, and the lease is still live: heartbeats renewed it.
+    let (live, elapsed): (bool, f64) = sqlx::query_as(
+        "SELECT lease_expires_at > now(), EXTRACT(EPOCH FROM now() - $2)::float8 \
+         FROM node_leases WHERE node_id = $1",
+    )
+    .bind(&scene.role)
+    .bind(started)
+    .fetch_one(&pool)
+    .await
+    .expect("the lease");
+    assert!(
+        elapsed > 60.0,
+        "the run outlasted the 60 s lease ({elapsed:.0} s)"
+    );
+    assert!(live, "and the lease is live at its end");
+
+    let contributed: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM event_log WHERE aggregate_id = $1 \
+         AND event_type = 'thread.contribution_submitted'",
+    )
+    .bind(&scene.thread)
+    .fetch_one(&pool)
+    .await
+    .expect("the contributions");
+    assert_eq!(contributed, 1, "the answer folded after the rotation");
+}
+
+fn hex_der(text: &str) -> Vec<u8> {
+    (0..text.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&text[i..i + 2], 16).expect("hex"))
+        .collect()
 }

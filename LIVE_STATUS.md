@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — The outside agent node renews its certificate and stays connected (`PHASE-8.6.5.5`)
+
+`REASONBRAID-REPAIR-0651`.
+
+- 🔧 **Engine:** the agent node written outside ReasonBraid now renews its short-lived certificate and keeps its connection alive past the first minute, using only the book. A live test checks this on the server's own records: two certificates issued, the node holding the new one, and the connection still valid after more than a minute. Recovering after a crash is the one part of a node's life an outside node has not yet done.
+
 ## 2026-10-02 — The outside agent node follows the admission rules too, and what it has not yet done is listed (`PHASE-8.6.5.4`)
 
 `REASONBRAID-REPAIR-0650`.

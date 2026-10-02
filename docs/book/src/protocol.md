@@ -249,17 +249,14 @@ The codes, and what a client should do with each, are in
   `openssl` command), does the rest against a live server. It enrolls, proves its
   certificate, applies the cached admission decision's rule from
   [the node channel](node-channel.md#cached-decisions-152-adr-008), answers a
-  thread's work, and gives up work it may not run. The `independent_node` suite
+  thread's work, and gives up work it may not run. It also rotates its
+  certificate with the rotation proof above, hand-shakes with the new one, and
+  keeps its lease past its first minute by heartbeating. The `independent_node` suite
   runs it each time, and a check refuses it if it imports anything outside the
   standard library or names a Rust source file. What no outside node has done
-  yet:
-  - **Rotate its certificate.** The rotation proof is given to the byte above,
-    but a run so far is shorter than the 10-minute certificate (`PHASE-8.6.5.5`).
-  - **Keep a lease past its first minute** by heartbeating
-    (`PHASE-8.6.5.5`).
-  - **Recover after a crash**: report its pending operations and ambiguous
-    attempts in the handshake, and act on the answer's `directives` and
-    `known_events` (`PHASE-8.6.5.6`).
+  yet: **recover after a crash**, which means reporting its pending operations
+  and ambiguous attempts in the handshake and acting on the answer's
+  `directives` and `known_events` (`PHASE-8.6.5.6`).
 - **The server cannot see whether a node honours the cached admission
   decision.** What holds whatever a node does: a result is authorized again when
   it arrives, so it folds only while the role still holds the authority. A

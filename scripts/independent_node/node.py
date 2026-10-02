@@ -18,12 +18,14 @@ from the code.
 What it does: enrolls once with a one-time token; hand-shakes with the
 certificate proof, signed by `openssl`; answers each work item it is handed with
 a fixed text (it calls no model); gives up a work item it may not run; acks;
-heartbeats; and exits after a given number of reports (answers or give-ups).
+heartbeats; rotates its certificate when the page's rule says (or at once, with
+`--rotate-now`) and hand-shakes again with the new one; and exits after a given
+number of reports (answers or give-ups), once `--stay` seconds have passed.
 
 Usage:
     python3 -B scripts/independent_node/node.py --server URL --node-id ID \\
         --token-id TOK --token-nonce NONCE --host-claim HOST --state-dir DIR \\
-        [--answer TEXT] [--reports N] [--timeout SECONDS]
+        [--answer TEXT] [--reports N] [--timeout SECONDS] [--rotate-now] [--stay SECONDS]
 
 Exit status: 0 after N reports were accepted; 2 on a timeout; 3 when the server
 refused a report or a request.
@@ -51,6 +53,16 @@ HEARTBEAT_SECONDS = 15
 # source: node-channel.md, "Cached decisions" — a cached allow stands for at most
 # 60 s from `decided_at`.
 FRESHNESS_SECONDS = 60
+# source: node-channel.md, "Authentication", step 3 — the node rotates when less
+# than half the leaf's lifetime remains (300 s of a 10-minute leaf).
+ROTATE_REMAINING_SECONDS = 300
+
+
+def rotation_due(cert_expires_at: str, server_time: datetime) -> bool:
+    """source: node-channel.md, "Authentication", step 3 — rotate when less than
+    half the leaf's lifetime remains, judged on the server's clock (the expiry
+    is the server's, and `server_time` comes with each answer)."""
+    return (server_instant(cert_expires_at) - server_time).total_seconds() < ROTATE_REMAINING_SECONDS
 
 
 def decision_refusal(command: dict, epochs: dict, server_time: datetime) -> str | None:
@@ -134,6 +146,7 @@ class Node:
         self.last_heartbeat = 0.0
         self.reports = 0
         self.epochs: dict = {}
+        self.started = time.monotonic()
 
     def save(self) -> None:
         tmp = self.state_file.with_suffix(".next")
@@ -159,12 +172,44 @@ class Node:
         })
         # source: enroll-response.schema.json — `cert_der` and `key_der` are
         # hex-encoded DER; protocol.md: the key is PKCS#8, ECDSA P-256.
-        self.state["cert_der"] = answer["cert_der"]
-        key = self.dir / "key.der"
-        key.write_bytes(bytes.fromhex(answer["key_der"]))
-        os.chmod(key, 0o600)
-        self.save()
+        self.keep_identity(answer)
         log(f"enrolled {self.node_id}; certificate expires {answer['cert_expires_at']}")
+
+    def keep_identity(self, answer: dict) -> None:
+        """Write a certificate and its key to disk before they are used.
+        source: node-channel.md, "Authentication", step 3 — "A rotated identity
+        is written to disk before it is used", so a restart finds the current one."""
+        next_key = self.dir / "key.der.next"
+        next_key.write_bytes(bytes.fromhex(answer["key_der"]))
+        os.chmod(next_key, 0o600)
+        os.replace(next_key, self.dir / "key.der")
+        self.state["cert_der"] = answer["cert_der"]
+        self.state["cert_expires_at"] = answer["cert_expires_at"]
+        self.save()
+
+    def rotate(self) -> None:
+        """source: protocol.md, "The certificate proof, to the byte" (Rotation:
+        four fields, `cert_der` exactly as the request carries it);
+        node-channel.md, "Authentication", step 3; schemas
+        `rotate-request.schema.json` and `rotate-response.schema.json`."""
+        nonce = str(uuid.uuid4())
+        current = self.state["cert_der"]
+        signed = self.coverage([
+            ("channel_version", CHANNEL_VERSION),
+            ("node_id", self.node_id),
+            ("cert_der", current),
+            ("nonce", nonce),
+        ])
+        answer = post(self.server, "/v1/nodes/rotate", {
+            "channel_version": CHANNEL_VERSION,
+            "node_id": self.node_id,
+            "cert_der": current,
+            "proof_signature": self.sign(signed),
+            "nonce": nonce,
+        })
+        self.keep_identity(answer)
+        log(f"rotated: new certificate {answer['cert_fingerprint'][:16]}…, "
+            f"expires {answer['cert_expires_at']}")
 
     # --- the certificate proof ----------------------------------------------
 
@@ -242,6 +287,7 @@ class Node:
         # heartbeat-request.schema.json.
         post(self.server, "/v1/nodes/heartbeat", self.leased({}))
         self.last_heartbeat = time.monotonic()
+        log(f"heartbeat renewed the lease, {time.monotonic() - self.started:.0f} s in")
 
     def poll(self) -> dict:
         # source: protocol.md, "Running a node", step 3; poll-request.schema.json
@@ -321,11 +367,21 @@ class Node:
         hello = self.handshake()
         deadline = time.monotonic() + self.args.timeout
         commands, server_time = hello["replay"], server_instant(hello["server_time"])
+        rotate_now = self.args.rotate_now
         while True:
+            if rotate_now or rotation_due(self.state["cert_expires_at"], server_time):
+                rotate_now = False
+                self.rotate()
+                # The new certificate is the identity from here: a fresh handshake
+                # proves it (node-channel.md, "Authentication", step 4).
+                hello = self.handshake()
+                commands, server_time = hello["replay"], server_instant(hello["server_time"])
             for command in sorted(commands, key=lambda c: c["cursor"]):
                 self.handle(command, server_time)
-            if self.reports >= self.args.reports:
-                log(f"done: {self.reports} report(s) accepted")
+            stayed = time.monotonic() - self.started >= self.args.stay
+            if self.reports >= self.args.reports and stayed:
+                log(f"done: {self.reports} report(s) accepted, "
+                    f"{time.monotonic() - self.started:.0f} s in")
                 return 0
             if time.monotonic() > deadline:
                 log(f"timed out with {self.reports} of {self.args.reports} report(s)")
@@ -352,6 +408,11 @@ def self_test() -> int:
         ("exactly 60 s still stands", {**fresh, "decided_at": "2026-10-02T10:00:00Z"}, {"ten_a": 3}, None),
     ]
     failed = 0
+    for label, expires, due in [("301 s left is not due", "2026-10-02T10:06:01Z", False),
+                                ("299 s left is due", "2026-10-02T10:05:59Z", True)]:
+        if rotation_due(expires, now) != due:
+            failed += 1
+            print(f"self-test FAILED: rotation: {label}", file=sys.stderr)
     for label, command, epochs, expected in cases:
         got = decision_refusal(command, epochs, now)
         if (got is None) != (expected is None) or (expected and expected not in got):
@@ -359,7 +420,7 @@ def self_test() -> int:
             print(f"self-test FAILED: {label}: expected {expected!r}, got {got!r}", file=sys.stderr)
     if failed:
         return 1
-    print(f"self-test: {len(cases)} cases pass")
+    print(f"self-test: {len(cases) + 2} cases pass")
     return 0
 
 
@@ -376,6 +437,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--answer")
     parser.add_argument("--reports", type=int, default=1)
     parser.add_argument("--timeout", type=float, default=60.0)
+    parser.add_argument("--rotate-now", action="store_true")
+    parser.add_argument("--stay", type=float, default=0.0)
     args = parser.parse_args(argv)
     try:
         return Node(args).run()

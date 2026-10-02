@@ -205,12 +205,17 @@ host in a region; visibility does not depend on region. Store-and-forward within
 the site is that routed delivery through each node's durable inbox, which holds work
 while a node is away and replays it in order when it returns; store-and-forward
 between two sites is not built, because there is one site and a second could only
-reach it through Internet exposure. A tenant can be exported as a signed bundle
-and verified offline (`rb-site tenant export` and `verify`); importing one, the
-exit-path runbook and G8 remain incomplete. (Until 2026-09-29 this
-page said Phase 8 *"has reached regional routing"*, which claimed more than the
-code does.) Phase 9 has not started. `PHASE-8.5.3`
-resumes after its corrective prerequisites.
+reach it through Internet exposure. A tenant can be exported as a signed bundle,
+verified offline and imported at another site (`rb-site tenant export`, `verify`
+and `import`), and leaving a site follows a runbook
+(`docs/runbooks/tenant-exit.md`); an export copies a tenant, and nothing removes it
+from the site it left. The protocol and the node channel are versioned and serve
+one version back, their messages are published as schemas, additions go through a
+registered extension slot, and a node written in Python from the published pages
+alone takes part against a live server. G8, the compatibility gate, is being judged
+(`PHASE-8.6.8`). (Until 2026-09-29 this page said Phase 8 *"has reached regional
+routing"*, which claimed more than the code does; until 2026-10-02 it said import
+and the exit runbook were still to come.) Phase 9 has not started.
 
 This page describes the frozen plan and the phase-level position. It does not
 restate the corrective frontier: that moves with every committed leaf, and a

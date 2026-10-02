@@ -13517,10 +13517,39 @@ done
 
 ### SIGNOFF-REPAIR.11.82 — Phase 8's pages and records contradict the code and each other
 
-- Status: `pending` — opened 2026-10-02 by `PHASE-8.6.8.3`'s census (a read-only survey of every Phase 8 lane, its records and the book), before the subtraction record relies on them.
+- Status: `active` — opened 2026-10-02 by `PHASE-8.6.8.3`'s census (a read-only survey of every Phase 8 lane, its records and the book), before the subtraction record relies on them; taken 2026-10-02, worked as five children `.11.82.1`–`.11.82.5`.
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3 for the false statements a reader meets (pages and the live status saying finished work remains; ADRs describing what was not built with no pointer); the rest are records that disagree with each other.
 - Found: 22 findings, listed with file and line in the census (`target/s6_8_3/phase8_subtraction_census.md`, copied from the session scratchpad); 16 re-derived by hand so far (1–13, 15, 18, 22), the rest to be re-derived as each is repaired. Two are this session's own: the qualification review's `.6.7.6` row drops the trigger *"the first adapter declaring it true"* (13), and `docs/decisions/2026-10-02_adapter-conformance-judged-for-g8.md` lists five children where the tree has six (22).
 - Owns: every finding repaired or decided, by cluster: the live pages that say finished work remains; ADRs that describe what was not built, without a pointer; statuses and triggers that disagree, and deferrals with no trigger or no open owner; drifted citations.
+
+#### SIGNOFF-REPAIR.11.82.1 — Pages that say finished work remains (findings 3–6, and a 23rd)
+
+- Status: `done` — `REASONBRAID-DOC-0247`; taken and closed 2026-10-02.
+- [x] **REPRODUCED** — each read at `380be1fc`: `docs/book/src/roadmap.md` said *"importing one, the exit-path runbook and G8 remain incomplete"* and *"`PHASE-8.5.3` resumes after its corrective prerequisites"*, while the import (`PHASE-8.5.4.4.5.2`, REPAIR-0618), the runbook (`.5.4.5.2`, REPAIR-0620) and `.5.3` (DOC-0213) are done; `LIVE_STATUS.md`'s Phase 8 row said *"The exit runbook and its round trip, and the G8 gate, remain"*; `qualification-review.md` said *"The next roadmap features remain store-and-forward, verified export/import and the independent G8 implementation exercise"*; ADR-036 said `PHASE-8.6.5` *"is still to come"* above its own `.6.5.2` row.
+- [x] **THE CENSUS FOUND ONE MORE** — `git grep -n -i -E 'still to come|remain(s)? incomplete|import(ing)? .{0,30}(remain|to come)|exit(-path)? runbook.{0,40}(remain|to come)|independent (G8 )?implementation.{0,40}(remain|to come)' -- docs/book/src LIVE_STATUS.md README.md docs/adr` → `docs/book/src/authority.md:292`, *"complete import transaction integration remains `SIGNOFF-REPAIR.3.3.4.11`"*: that leaf is `done`, its atomic card import `.3.3.4.11.3` landed (REPAIR-0122).
+- [x] **FIX** — the roadmap page states what Phase 8 has built (import, the exit runbook and that an export copies, the versioned and published protocol, the outside node) and that G8 is being judged, and says when it changed; the live status row the same in plain words, with no leaf id (`PLAN-STATES-TARGETS`); the review says the three features were built; ADR-036's status names `.6.5` built, with its work units; `authority.md` says the import's atomicity came with `.3.3.4.11`.
+- [x] **NO REGRESSION** — docs only; the book's checks and the doctrine gate at commit. ⚠️ The roadmap page's *"G8 is being judged"* moves when `PHASE-8.6.8.4` closes; that leaf owns it.
+- [x] **LOCKSTEP** — the four pages, ADR-036; this tree, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md` (its entry and its row).
+
+#### SIGNOFF-REPAIR.11.82.2 — Tree statuses, pointers and a consumed parking-lot row (findings 1, 2, 11, 18–20, 22)
+
+- Status: `pending`.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3: a leaf whose status contradicts its own bar, a `done` lane hiding an open child, and pointers that name the wrong leaf or none.
+
+#### SIGNOFF-REPAIR.11.82.3 — ADRs and a crate comment describing what was not built (findings 7–10, 16)
+
+- Status: `pending`.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3: accepted ADRs describe a surface or ladder that was not built, with no correction a reader meets.
+
+#### SIGNOFF-REPAIR.11.82.4 — Records that disagree with each other (findings 12–15, 21)
+
+- Status: `pending`.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3: two records state different facts or triggers for one thing, so at least one is false.
+
+#### SIGNOFF-REPAIR.11.82.5 — Deferrals with no trigger, or only a closed owner (finding 17, seven items)
+
+- Status: `pending`.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**: the bar admits a deferral only with an owner and a trigger, and these have neither or an owner that closed.
 
 ### SIGNOFF-REPAIR.11.81 — Strict lint fails on `reasonbraid-core` since `REPAIR-0648`, and the Rust-changing leaves since ran none
 

@@ -288,8 +288,9 @@ All 56 live authority/HTTP/card controls and focused strict lint pass under
 owned verification clusters are absent.
 
 The matched grant-insertion fault controls check complete enrollment/import table
-snapshots and recovery. They do not establish atomicity for every later card-import
-step: complete import transaction integration remains `SIGNOFF-REPAIR.3.3.4.11`.
+snapshots and recovery. They do not by themselves establish atomicity for every
+later card-import step; that came with `SIGNOFF-REPAIR.3.3.4.11`, whose atomic import
+(`.3.3.4.11.3`) landed with the rest of that leaf.
 Standalone writers and complete development enrollment now use the tenant guard
 and issuance-time parent liveness described below; development issuer policy is
 unchanged. Card import retains its separately owned transaction integration.

@@ -116,8 +116,9 @@ measured revocation controls above. Each row has executable repair ownership rat
 
 Full records: `docs/tasks/artifacts/signoff_review/INDEX.md`. The corrective tree
 must give every finding a reproducible fixed or refuted disposition before its
-requalification leaf closes. The next roadmap features remain store-and-forward,
-verified export/import and the independent G8 implementation exercise.
+requalification leaf closes. Store-and-forward within the site, verified
+export and import, and the independent implementation exercise have since been
+built; what remains of Phase 8 is the G8 gate's own record.
 
 
 ## Where the build departs from the plan on purpose

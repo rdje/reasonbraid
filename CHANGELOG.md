@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — Pages that said finished work was still to come now say what is built (`SIGNOFF-REPAIR.11.82.1`)
+
+`REASONBRAID-DOC-0247`.
+
+- 📝 **Docs:** before writing Phase 8's closing record, a survey of its pages and records found 22 places that contradict the code or each other, plus one more found while fixing them. This first batch: the book's roadmap page, the live status, the qualification review and one design record all said that importing a tenant, the exit runbook and the outside-implementation test were still to come. All are built. One authority page also pointed at finished work as still open. The rest are owned and follow.
+
 ## 2026-10-02 — A browser test no longer fails by chance when the machine is busy (`SIGNOFF-REPAIR.11.83`)
 
 `REASONBRAID-REPAIR-0665`.

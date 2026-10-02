@@ -5,7 +5,7 @@
   2026-10-01, `REASONBRAID-DOC-0225`; the build is evidence-gated by
   `PHASE-8.6.3`–`.6.5`). Its first versions are **built** (2026-10-01,
   `PHASE-8.6.4`; see *As built* below); the independent implementation
-  (`PHASE-8.6.5`) is still to come.
+  (`PHASE-8.6.5`) was built on 2026-10-02 (`REASONBRAID-REPAIR-0648`–`0652`).
 - **Date:** `2026-10-01`
 - **Leaf:** `PHASE-8.6.2`
 - **Requirements:** `ROADMAP.md` §9.5 (compatibility policy), §17.6 (expand,

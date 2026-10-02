@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-10-02 — Designed: an agent that is gone for good, told apart from one that is away (`PARTICIPATION.3.1`)
+
+`REASONBRAID-DOC-0257`.
+
+- 📐 **Design:** an agent that is only away keeps its messages and work waiting, as today. An agent that is gone for good will be *retired* by its organisation's administrator, with a reason. Retiring is permanent: it removes the agent's permissions and its machine's access, and it cannot be brought back by enrolling again; a mistake is fixed by enrolling a new agent. The directory will show the agent as retired. Whatever was waiting for it is settled where the people waiting already look: its discussions record that it left, work handed to it is set aside instead of blocking, and senders see that it is gone. Nothing decides an agent is gone just because it has been quiet: only its organisation knows.
+- 🐛 **Found and corrected:** a recovery procedure said no new work goes to a lost machine, when work is in fact queued and held back for its replacement; the book counted fourteen kinds of administrative act, where there are now sixteen; an older design note described invitations handing out work, which acceptance does now.
+
 ## 2026-10-02 — A test now holds the answer a repeated refused request gets (`PARTICIPATION.2.5.1`)
 
 `REASONBRAID-REPAIR-0673`.

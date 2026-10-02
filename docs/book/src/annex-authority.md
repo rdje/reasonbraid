@@ -97,8 +97,8 @@ An effect record names four things:
 | Part | Meaning |
 | --- | --- |
 | The admission | The `authz_…` record that permitted this request. It IS the effect's own identifier, so an effect with no admission cannot be represented and there is no second key to keep in step with the first. |
-| The operation | One of a closed set of fourteen administrative mutations, each carrying its own tenant-bound target. |
-| The submitted reason | What the caller wrote, when the operation takes a reason. Four of the fourteen do today; the rest record `null`, and adding a reason requirement to any of them is a wire change that has to be documented and tested as one. |
+| The operation | One of a closed set of sixteen administrative mutations, each carrying its own tenant-bound target. |
+| The submitted reason | What the caller wrote, when the operation takes a reason. Six of the sixteen do today; the rest record `null`, and adding a reason requirement to any of them is a wire change that has to be documented and tested as one. |
 | The outcome | `applied`, `no_op`, or `refused`. |
 
 The outcome is the fact an admission cannot carry:
@@ -109,11 +109,13 @@ The outcome is the fact an admission cannot carry:
 | `no_op` | The request was already satisfied — the repeated-revocation shape. No protected state and no revocation epoch changed, and the detail says what was already true. |
 | `refused` | A domain rule refused AFTER admission. No protected state and no revocation epoch changed. It carries the exact code the request's own response used — `invalid_command`, `invalid_transition` or `not_found` — so the record and the response cannot disagree about which refusal happened. |
 
-The fourteen operations are the administrative mutations this repair family owns:
+The sixteen operations are the administrative mutations this repair family owns:
 grant and boundary revocation; breaker arm and reset; node enrollment-token
-issuance, node revocation, inbox command replay, quarantine and prune; profile
-card import and capability-claim attestation; and the three federation direction
-verbs. They were not chosen by taste — the population was measured first, and the
+issuance, node revocation, inbox command replay, quarantine and prune, an
+ambiguous attempt's adjudication, and a replay that may run a command twice;
+profile card import and capability-claim attestation; and the three federation
+direction verbs. The six that take a reason are the two revocations, node
+revocation, quarantine, adjudication and the possibly duplicating replay. They were not chosen by taste — the population was measured first, and the
 three other `tenant_admin`-gated mutations (automatic thread creation, recruitment
 open and close) are deliberately absent because they are owned elsewhere and this
 family cannot certify their gates. Resolver registration was a fourth until
@@ -545,9 +547,10 @@ no-key request. Keyed callers recover through the protocol below, and the CLI is
 one: it persists its request key before sending
 ([bootstrap recovery records](cli-bootstrap-state.md)).
 
-Enrollment remains a development trust mechanism. A human receives the fourteen
-explicit dev admin actions (every registered action except `thread_create_auto`)
-regardless of an `actions` field, and its grant names
+Enrollment remains a development trust mechanism. A human receives the fifteen
+explicit dev admin actions (every registered action except `thread_create_auto`;
+fourteen in a tenant whose boundary predates `message_send`, which then leaves it
+out) regardless of an `actions` field, and its grant names
 that human as issuer. A role's grant records a newly generated human issuer handle;
 that handle is not authenticated issuer provenance. Caller/issuer policy remains
 owned by `.3.5`; enrollment cannot issue site-operator grants. Qualification and

@@ -586,12 +586,77 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
     Commit: `pending`
 
     - ID: `PARTICIPATION.3.1`
-      Status: `active` — taken 2026-10-02.
+      Status: `done` — `REASONBRAID-DOC-0257`; taken and closed 2026-10-02.
       Goal: the design record before any code: what *gone* is, who declares
         it, that re-enrolment does not undo it, and what becomes of each kind
         of item waiting for a gone role — invitations, recruitment offers,
         queued work and messages — with the notice its sender gets; from a
         sourced map of the machinery it must change.
+      - [x] **MEASURED** — a read-only map, every claim with its location: no
+        role lifecycle anywhere (`agent_roles` has none and no production code
+        updates or deletes a role, a node or an enrolment); presence's seven
+        states and its five readers; `suspended` undone by a replacement
+        enrolment by design (`migrations/0017`, `0076`); a revoked node back
+        on any `tenant_admin`'s token; seven paths checking only that the role
+        row exists; an invitation changing only through a thread command, the
+        only third-party close `thread.remove_participant`; queued work's
+        terminals derived from the ADMITTING grant, so revise work outlives its
+        role; offers stateless, re-resolved by presence at close; the mailbox
+        role-only.
+      - [x] **THE DECISION** — `docs/decisions/2026-10-02_gone-is-a-retired-role-declared-by-its-tenant.md`:
+        gone is a RETIRED role, declared by the tenant's administrator with a
+        reason (`POST /v1/admin/roles/{role_id}/retire`, EXCLUSIVE guard, a new
+        effect kind `role_retire`), never inferred and never undone; grants and
+        certificates revoked; re-enrolment and tokens refused; the role refused
+        as a principal on every path; presence's eighth state `retired`
+        (ROADMAP §10.2 amended where it is built); what waited for it settled
+        where its sender looks (thread removals, quarantined revise work,
+        offers and messages read as retired). People out of scope.
+      - [x] **FOUND** — three stale claims, corrected here: the runbook
+        `docs/runbooks/node-lost-replaced.md` said no new work is dispatched to
+        a lost node, and dispatch enqueues and withholds; the book's
+        `annex-authority.md` and `qualification-review.md` counted fourteen
+        administrative operations (sixteen since `node_attempt_adjudicate` and
+        `node_command_replay_possible_duplicate`; six take a reason, not four);
+        and `docs/decisions/2026-09-07_node-channel-wiring.md`'s `DISPATCH-001`
+        had the invite enqueue work, which the accept does now (a 🔴
+        correction). Also a lockstep miss of `.2.2`: the annex gave a person
+        fourteen dev actions, fifteen since `message_send`. Two comments in
+        `crates/reasonbraid-core/src/authority/effect.rs` still say fourteen;
+        `.3.2` changes that file and corrects them.
+      - [x] **LOCKSTEP** — the record and its `INDEX.md` row, `KNOWLEDGE_MAP.md`;
+        this tree; `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`,
+        `LIVE_STATUS.md`.
+
+    - ID: `PARTICIPATION.3.2`
+      Status: `pending`
+      Goal: the act and its consequences for the role: `role_retirements`, the
+        route, the effect kind `role_retire` (and `effect.rs`'s two stale
+        *fourteen*), grants and certificates revoked, enrolment and tokens
+        refused, the retired role refused as a principal on every path the
+        census finds, `recipient_retired`, presence `retired` with ROADMAP §10.2
+        amended; controls for each.
+
+    - ID: `PARTICIPATION.3.3`
+      Status: `pending`
+      Goal: what waited for the role: its open threads' removals, its revise
+        work quarantined, its offers and messages read as retired; a control
+        that leaves an invitation, an offer, queued work and a message waiting,
+        retires the role, and sees each settled where its sender looks.
+
+    - ID: `PARTICIPATION.3.4`
+      Status: `pending`
+      Goal: the book: presence's eighth state and a section on retiring a role,
+        if `.3.2`–`.3.3` have not written it whole.
+
+    - ID: `PARTICIPATION.3.5`
+      Status: `proposed` — opens when a tenant first needs a person retired rather than their grants revoked.
+      Goal: a retired PERSON.
+
+    - ID: `PARTICIPATION.3.6`
+      Status: `proposed` — opens when a vote must close without a retired elector's ballot.
+      Goal: a retired role's ballot in a vote already counting, whose
+        electorate is fixed at vote entry.
 
   - ID: `PARTICIPATION.4`
     Status: `proposed`
@@ -633,7 +698,8 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PARTICIPATION.3.1` | `active` | ⭐ NEXT (engine work): the design record for gone versus away — a retired state for a role and its node that re-enrolment does not undo, and what becomes of their pending items (invitations, offers, queued work, messages): expire with a notice to their senders rather than wait for ever (DOC-0254). Its design record first. |
+| 1 | `PARTICIPATION.3.2` | `pending` | ⭐ NEXT (engine work, security class 1): the retire act and its consequences for the role — `role_retirements`, `POST /v1/admin/roles/{role_id}/retire`, grants and certificates revoked, re-enrolment refused, refused as a principal everywhere, presence `retired` (DOC-0257). Then `.3.3` what waited for it, `.3.4` the book. |
+| 1a | `PARTICIPATION.3.1` | `done` | ✅ DOC-0257 — gone is a retired role, declared by its tenant, never undone; what waited for it is settled where its sender looks. |
 | 1a | `PARTICIPATION.2.6` | `done` | ✅ DOC-0256 — the messages chapter checked whole against DOC-0255; the glossary's *Mailbox*. `PARTICIPATION.2` is done. |
 | 1a | `PARTICIPATION.2.5` | `done` | ✅ REPAIR-0672 — invitations announced through the mailbox: a notice naming the thread, written in the invite's transaction. |
 | 1a | `PARTICIPATION.2.4` | `done` | ✅ REPAIR-0671 — refusal by the recipient: `PUT`/`DELETE /v1/messages/refusals/{sender_id}`, `*` for every sender, `403 recipient_refuses`. |

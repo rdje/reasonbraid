@@ -55,7 +55,12 @@
 - Revoke the node cert (`rb node revoke`): the handshake refuses, presence is
   suspended, and the tenant revocation epoch bumps — every cached admission
   decision the dead node holds becomes stale (the `.1.5.2` dispatch gate).
-- No new work is dispatched to the lost node; its inbox rows wait for replay.
+- Work dispatched to the lost node is still queued, and withheld: dispatch does
+  not read presence, and a node with no usable certificate is handed nothing, so
+  its inbox rows wait for its replacement (the control
+  `a_revoked_nodes_withheld_work_is_delivered_to_its_replacement`). Meanwhile
+  they count toward its 64-row offline backlog. (Corrected by
+  `PARTICIPATION.3.1`: this line used to say no new work is dispatched.)
 
 ## Recovery
 

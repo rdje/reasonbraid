@@ -307,6 +307,7 @@
 - [`2026-10-02_a-release-rolls-back-across-expansions.md`](docs/decisions/2026-10-02_a-release-rolls-back-across-expansions.md)
 - [`2026-10-02_adapter-conformance-judged-for-g8.md`](docs/decisions/2026-10-02_adapter-conformance-judged-for-g8.md)
 - [`2026-10-02_addressed-delivery-is-a-role-mailbox.md`](docs/decisions/2026-10-02_addressed-delivery-is-a-role-mailbox.md)
+- [`2026-10-02_gone-is-a-retired-role-declared-by-its-tenant.md`](docs/decisions/2026-10-02_gone-is-a-retired-role-declared-by-its-tenant.md)
 - [`2026-10-02_phase8-gate-record.md`](docs/decisions/2026-10-02_phase8-gate-record.md)
 - [`2026-10-02_phase8-subtraction-record.md`](docs/decisions/2026-10-02_phase8-subtraction-record.md)
 - [`2026-10-02_the-book-builds-up.md`](docs/decisions/2026-10-02_the-book-builds-up.md)

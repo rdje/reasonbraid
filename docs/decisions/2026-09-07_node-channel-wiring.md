@@ -24,6 +24,13 @@
    exists iff its work does. The work item's command id is `work_{event_id}`,
    correlating the work with the event that produced it.
 
+   > 🔴 **Corrected by `PARTICIPATION.3.1` (2026-10-02).** The invite no longer
+   > enqueues work: since `.1.3.1` a pending invitation enqueues nothing, and the
+   > work item rides the invitee's ACCEPT (`run_thread_command`'s step 5 in
+   > `crates/reasonbraid-server/src/api.rs`), so an ACCEPTED invitation exists iff
+   > its work does. The challenge still enqueues its revise work in its own
+   > transaction.
+
 3. **Reserve before dispatch, at the server, best-effort with a visible denial**
    (`DISPATCH-002`). The dispatch transaction reserves `WORK_RESERVATION`
    (1 call, 2k/2k tokens, 120 s wall-clock) against the thread ceiling. When the

@@ -5939,6 +5939,7 @@ async fn a_node_holding_its_declared_capacity_reads_busy_and_leaves_it() {
                 .expect("presence inputs");
             reasonbraid_server::presence_internal::presence_state(
                 true,
+                false,
                 suspended,
                 online,
                 concurrency,

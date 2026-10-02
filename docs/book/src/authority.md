@@ -910,9 +910,11 @@ threads, messages and records name it.
 | The caller does not administer the named tenant | 403; nothing changes and no effect is recorded. |
 | The reason is blank, over 1 024 bytes, or carries a control character | 400 before any effect is recorded; the admission still commits. |
 
+Presence reads `retired` for the role's node from the moment it is retired
+([the node channel](node-channel.md#presence-has-eight-states-and-busy-held-and-retired-are-three-of-them)).
 What becomes of what was waiting for a retired role — its threads, its queued
-work, its offers and its messages — is being built next, as is the `retired`
-state in presence and the refusal of a retired role on every route.
+work, its offers and its messages — is being built next, as is the refusal of a
+retired role on every route.
 
 ### Administering a node's inbox
 

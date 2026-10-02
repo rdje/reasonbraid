@@ -1,4 +1,4 @@
-//! The presence state machine (`PHASE-3.2.1`, backlog 27): the seven §10.2
+//! The presence state machine (`PHASE-3.2.1`, backlog 27): the eight §10.2
 //! states as a DETERMINISTIC derivation — presence READS, it never writes
 //! (presence does not change enrollment). The inputs: the enrollment fact,
 //! the suspension flag (the 0017 view), the lease clock, the profile's
@@ -7,7 +7,7 @@
 
 use crate::wake::Hold;
 
-/// The seven §10.2 presence states.
+/// The eight §10.2 presence states.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PresenceState {
     /// A live lease and the profile's availability admits work.
@@ -32,6 +32,10 @@ pub enum PresenceState {
     /// The workload certificate is revoked (the 0017 view) — whatever the
     /// lease says, a revoked node cannot re-handshake.
     Suspended,
+    /// The node's role is RETIRED (`PARTICIPATION.3.2.2`, REASONBRAID-DOC-0257):
+    /// gone, not away. Its tenant declared it, nothing undoes it, and unlike
+    /// `suspended` a replacement node does not lift it.
+    Retired,
     /// No enrollment row exists for the id.
     Unknown,
 }
@@ -45,13 +49,16 @@ impl PresenceState {
             PresenceState::Held => "held",
             PresenceState::Offline => "offline",
             PresenceState::Suspended => "suspended",
+            PresenceState::Retired => "retired",
             PresenceState::Unknown => "unknown",
         }
     }
 }
 
 /// The deterministic derivation. The precedence answers the §10.2 honesty
-/// order: an UNKNOWN id is never fabricated into an offline node; a SUSPENDED
+/// order: an UNKNOWN id is never fabricated into an offline node; a RETIRED
+/// role's node reads retired whatever else is true of it, since retirement is
+/// the most durable fact there is (`PARTICIPATION.3.2.2`); a SUSPENDED
 /// node reads suspended whatever the lease says (the 0017 rule); an expired
 /// lease reads OFFLINE; a live lease with zero declared concurrency reads
 /// DRAINING; a live lease the wake evaluator HOLDS by policy — `manual_only`,
@@ -93,6 +100,7 @@ impl PresenceState {
 /// derivation and that definition are argued in `migrations/0079`.
 pub fn presence_state(
     enrolled: bool,
+    retired: bool,
     suspended: bool,
     lease_live: bool,
     concurrency: Option<i64>,
@@ -101,6 +109,9 @@ pub fn presence_state(
 ) -> PresenceState {
     if !enrolled {
         return PresenceState::Unknown;
+    }
+    if retired {
+        return PresenceState::Retired;
     }
     if suspended {
         return PresenceState::Suspended;
@@ -147,6 +158,37 @@ pub fn hold_from_stored(
 mod tests {
     use super::*;
 
+    /// `PARTICIPATION.3.2.2`: a retired role's node reads `retired` whatever its
+    /// certificates, lease or load say — and an unknown id stays unknown.
+    #[test]
+    fn retired_outranks_every_state_but_unknown() {
+        for (suspended, lease_live, concurrency, in_flight) in [
+            (true, true, Some(2), 0),
+            (false, false, Some(2), 0),
+            (false, true, Some(0), 0),
+            (false, true, Some(2), 2),
+            (false, true, None, 0),
+        ] {
+            assert_eq!(
+                presence_state(
+                    true,
+                    true,
+                    suspended,
+                    lease_live,
+                    concurrency,
+                    in_flight,
+                    None
+                ),
+                PresenceState::Retired
+            );
+        }
+        assert_eq!(
+            presence_state(false, true, false, true, None, 0, None),
+            PresenceState::Unknown
+        );
+        assert_eq!(PresenceState::Retired.as_str(), "retired");
+    }
+
     /// `SIGNOFF-REPAIR.11.4.7.2.1.5.3.2.2.1` — §10.2's seventh state: a role
     /// the wake evaluator holds by policy reads `held`, below `draining` and
     /// above `busy`. Before this state such a role read `available` while the
@@ -158,40 +200,40 @@ mod tests {
             window: "22:00-06:00".into(),
         };
         assert_eq!(
-            presence_state(true, false, true, Some(2), 0, Some(&manual)),
+            presence_state(true, false, false, true, Some(2), 0, Some(&manual)),
             PresenceState::Held
         );
         assert_eq!(
-            presence_state(true, false, true, None, 0, Some(&off)),
+            presence_state(true, false, false, true, None, 0, Some(&off)),
             PresenceState::Held
         );
         // Above busy: a held role at declared capacity is held, not busy.
         assert_eq!(
-            presence_state(true, false, true, Some(2), 2, Some(&manual)),
+            presence_state(true, false, false, true, Some(2), 2, Some(&manual)),
             PresenceState::Held
         );
         // Below draining: zero capacity outranks the policy hold, and the
         // evaluator's own draining verdict is the same fact.
         assert_eq!(
-            presence_state(true, false, true, Some(0), 0, Some(&manual)),
+            presence_state(true, false, false, true, Some(0), 0, Some(&manual)),
             PresenceState::Draining
         );
         assert_eq!(
-            presence_state(true, false, true, Some(2), 0, Some(&Hold::Draining)),
+            presence_state(true, false, false, true, Some(2), 0, Some(&Hold::Draining)),
             PresenceState::Draining
         );
         // Below offline and suspended, like everything after the lease.
         assert_eq!(
-            presence_state(true, false, false, Some(2), 0, Some(&manual)),
+            presence_state(true, false, false, false, Some(2), 0, Some(&manual)),
             PresenceState::Offline
         );
         assert_eq!(
-            presence_state(true, true, true, Some(2), 0, Some(&manual)),
+            presence_state(true, false, true, true, Some(2), 0, Some(&manual)),
             PresenceState::Suspended
         );
         // No hold: unchanged.
         assert_eq!(
-            presence_state(true, false, true, Some(2), 0, None),
+            presence_state(true, false, false, true, Some(2), 0, None),
             PresenceState::Available
         );
     }
@@ -214,23 +256,23 @@ mod tests {
     fn a_node_at_its_declared_capacity_is_busy_and_below_it_is_available() {
         // One under: work is still accepted.
         assert_eq!(
-            presence_state(true, false, true, Some(2), 1, None),
+            presence_state(true, false, false, true, Some(2), 1, None),
             PresenceState::Available
         );
         // AT the declared capacity is already busy — "at capacity", not past it.
         assert_eq!(
-            presence_state(true, false, true, Some(2), 2, None),
+            presence_state(true, false, false, true, Some(2), 2, None),
             PresenceState::Busy
         );
         // Over, which a re-delivery or a raised ceiling can produce.
         assert_eq!(
-            presence_state(true, false, true, Some(2), 3, None),
+            presence_state(true, false, false, true, Some(2), 3, None),
             PresenceState::Busy
         );
         // ⛔ The negative arm the acceptance demands: `busy` is not simply
         // reported once a concurrency is declared.
         assert_eq!(
-            presence_state(true, false, true, Some(2), 0, None),
+            presence_state(true, false, false, true, Some(2), 0, None),
             PresenceState::Available
         );
     }
@@ -242,7 +284,7 @@ mod tests {
     fn an_undeclared_concurrency_is_never_at_capacity() {
         for in_flight in [0, 1, 99] {
             assert_eq!(
-                presence_state(true, false, true, None, in_flight, None),
+                presence_state(true, false, false, true, None, in_flight, None),
                 PresenceState::Available,
                 "no declaration, so no capacity to be at ({in_flight} in flight)"
             );
@@ -260,7 +302,7 @@ mod tests {
     fn a_node_declaring_no_capacity_is_draining_rather_than_busy() {
         for in_flight in [0, 1, 7] {
             assert_eq!(
-                presence_state(true, false, true, Some(0), in_flight, None),
+                presence_state(true, false, false, true, Some(0), in_flight, None),
                 PresenceState::Draining,
                 "a declaration outranks a measurement ({in_flight} in flight)"
             );
@@ -272,15 +314,15 @@ mod tests {
     #[test]
     fn work_in_flight_does_not_outrank_suspension_offline_or_unknown() {
         assert_eq!(
-            presence_state(false, false, true, Some(1), 5, None),
+            presence_state(false, false, false, true, Some(1), 5, None),
             PresenceState::Unknown
         );
         assert_eq!(
-            presence_state(true, true, true, Some(1), 5, None),
+            presence_state(true, false, true, true, Some(1), 5, None),
             PresenceState::Suspended
         );
         assert_eq!(
-            presence_state(true, false, false, Some(1), 5, None),
+            presence_state(true, false, false, false, Some(1), 5, None),
             PresenceState::Offline
         );
     }
@@ -289,11 +331,11 @@ mod tests {
     #[test]
     fn an_unenrolled_node_is_unknown_whatever_the_other_inputs_say() {
         assert_eq!(
-            presence_state(false, true, true, None, 0, None),
+            presence_state(false, false, true, true, None, 0, None),
             PresenceState::Unknown
         );
         assert_eq!(
-            presence_state(false, false, false, None, 0, None),
+            presence_state(false, false, false, false, None, 0, None),
             PresenceState::Unknown
         );
     }
@@ -302,11 +344,11 @@ mod tests {
     #[test]
     fn a_suspended_node_reads_suspended_whatever_the_lease_says() {
         assert_eq!(
-            presence_state(true, true, true, None, 0, None),
+            presence_state(true, false, true, true, None, 0, None),
             PresenceState::Suspended
         );
         assert_eq!(
-            presence_state(true, true, false, None, 0, None),
+            presence_state(true, false, true, false, None, 0, None),
             PresenceState::Suspended
         );
     }
@@ -315,7 +357,7 @@ mod tests {
     #[test]
     fn an_enrolled_node_with_an_expired_lease_reads_offline() {
         assert_eq!(
-            presence_state(true, false, false, None, 0, None),
+            presence_state(true, false, false, false, None, 0, None),
             PresenceState::Offline
         );
     }
@@ -324,7 +366,7 @@ mod tests {
     #[test]
     fn a_live_lease_with_zero_declared_concurrency_reads_draining() {
         assert_eq!(
-            presence_state(true, false, true, Some(0), 0, None),
+            presence_state(true, false, false, true, Some(0), 0, None),
             PresenceState::Draining
         );
     }
@@ -333,11 +375,11 @@ mod tests {
     #[test]
     fn a_live_lease_with_capacity_reads_available() {
         assert_eq!(
-            presence_state(true, false, true, None, 0, None),
+            presence_state(true, false, false, true, None, 0, None),
             PresenceState::Available
         );
         assert_eq!(
-            presence_state(true, false, true, Some(2), 0, None),
+            presence_state(true, false, false, true, Some(2), 0, None),
             PresenceState::Available
         );
     }

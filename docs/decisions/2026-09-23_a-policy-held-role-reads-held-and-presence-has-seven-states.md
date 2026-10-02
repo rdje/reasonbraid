@@ -16,6 +16,11 @@ answers:
   (the honest-state repair for `busy`); `crates/reasonbraid-server/src/presence.rs`,
   `crates/reasonbraid-server/src/wake.rs`
 
+> ⭐ **Updated by `PARTICIPATION.3.2.2` (2026-10-03).** Presence has EIGHT states now:
+> `retired`, gone for good, outranks every state but `unknown`
+> (`docs/decisions/2026-10-02_gone-is-a-retired-role-declared-by-its-tenant.md`). This
+> record's precedence for the other seven stands.
+
 ## Context
 
 REPAIR-0419 made two declared-and-unread profile fields into gates: a role whose `wake_policy` is

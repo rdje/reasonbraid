@@ -699,13 +699,68 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
           `.doctrine/book_surface_verdicts.tsv` (the `admin` family at
           `25:-`); this tree, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`,
           `LIVE_STATUS.md`.
-        - ⏳ **MUTANTS** — run against this commit; recorded by the next one.
+        - [x] **MUTANTS** — run against `bcc62abd` and recorded by the next
+          commit (`REPAIR-0675`). Server, against `retirement`: *"19 mutants
+          tested … 6 caught, 11 unviable"*, 2 missed
+          (`target/mutants-wt/target/p3_2_1/mutants_server.log`): the token
+          refusal's guard forced true, and `role_retired` stubbed true — each
+          a refusal no control asked of a LIVE role. The suite now replays a
+          live role's enrolment (`replayed`, its own id) and asks a live node
+          for a second token (`invalid_command`); both mutants re-run against
+          it are caught (`target/p3_2_1/recheck2`: *"2 mutants tested in 2m: 2
+          caught"*). Core, with its effect round trip: *"3 mutants tested in
+          50s: 2 caught, 1 unviable"* (`core2.log`); a first core run with the
+          library tests alone missed the two `kind()` stubs, which only that
+          round trip holds.
 
       - ID: `PARTICIPATION.3.2.2`
-        Status: `pending`
+        Status: `done` — `REASONBRAID-REPAIR-0675`; taken and closed 2026-10-03.
         Goal: presence's eighth state `retired`: an appended `node_presence`
           column, the five readers, recruitment never offering to it, ROADMAP
           §10.2 amended, the book.
+        - [x] **BUILT** — `migrations/0126_node_presence_retired.sql` (`retired`
+          appended by `CREATE OR REPLACE`, every other column as `0079` wrote
+          it); `PresenceState::Retired` in `crates/reasonbraid-server/src/presence.rs`,
+          second only to `unknown`, and `presence_state` taking `retired`; the
+          five readers — the node read (`node_channel.rs`), the administrative
+          list, the call respondent gate, `directory_match` and
+          `directory_presence` (`api.rs`) — passing it; ROADMAP §10.2 amended.
+        - [x] **DECIDED** — the two readers that resolve a ROLE through
+          `role_execution` (the respondent gate, and the directory's
+          imported-role branch) ask whether the role itself is retired as well
+          as its node: an origin-bound import runs on another tenant's node,
+          where the view's tenant-bound test cannot see this tenant's act.
+        - [x] **ROOT CAUSE** — presence had seven states and none permanent
+          (DOC-0254's census): a retired role's node read `suspended`, which a
+          replacement lifts, or `offline`, which only means away.
+        - [x] **FIX** — as BUILT above; the book's `node-channel.md` (*Presence
+          has eight states*), `glossary.md` (*Presence*), `authority.md`
+          (*Retiring a role* now points to it) and `roadmap.md` (the second
+          requirement's row); a ⭐ note on the seven-states decision record.
+        - [x] **ADDRESSED** — `retirement`, *"ok. 4 passed"* inside the full
+          run (`target/participation_2_2/live_all_322.log`): the enrolled,
+          never-leased node of a role reads `offline` at the node read and the
+          administrative list, and `retired` at both once the role is retired —
+          though its certificate is revoked too, which alone would read
+          `suspended`. `migration_upgrade`'s new control migrates a populated
+          database through `0125` and then `0126`: `retired` is the only
+          column added, `false` for a node nobody retired, every other column
+          unchanged. `presence::tests::retired_outranks_every_state_but_unknown`
+          holds the precedence over five other combinations.
+        - [x] **STRICT LINT** — `cargo clippy -p reasonbraid-server --all-targets
+          --all-features --locked -- -D warnings` → *"Finished `dev` profile …
+          in 10m 29s"*, rc=0 (`clippy_322.log`).
+        - [x] **NO REGRESSION** — the full live run: **53 suites, 640 passed, 0
+          failed** (the five presence readers' suites among them:
+          `node_channel`, `profiles`, `regions`, `operator_surfaces`); `cargo
+          test -p reasonbraid-server --lib` → *"ok. 293 passed"*
+          (`libtests_322.log`).
+        - [x] **LOCKSTEP** — ROADMAP §10.2; `node-channel.md`, `glossary.md`,
+          `authority.md`, `roadmap.md`, `contents.md`, `book-index.md`; the
+          seven-states record; `docs/ARTIFACT_CLEANUP.md` (the §8 cleanup of
+          2026-10-03, run in this leaf); this tree, `docs/TASK_TREE.md`,
+          `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+        - ⏳ **MUTANTS** — run against this commit; recorded by the next one.
 
       - ID: `PARTICIPATION.3.2.3`
         Status: `pending`
@@ -774,7 +829,8 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PARTICIPATION.3.2.2` | `pending` | ⭐ NEXT (engine work): presence's eighth state `retired` — an appended `node_presence` column, the five readers, recruitment never offering to it, ROADMAP §10.2 amended (DOC-0257). Then `.3.2.3` refused everywhere, `.3.3` what waited for it. |
+| 1 | `PARTICIPATION.3.2.3` | `pending` | ⭐ NEXT (engine work, security class 1): a retired role refused as a principal everywhere — one gate in front of every API route — and `recipient_retired` for a send to it; invites and new offers skip it (DOC-0257). Then `.3.3` what waited for it. |
+| 1a | `PARTICIPATION.3.2.2` | `done` | ✅ REPAIR-0675 — presence's eighth state `retired`, at all five readers; ROADMAP §10.2 amended. |
 | 1a | `PARTICIPATION.3.2.1` | `done` | ✅ REPAIR-0674 — the retire act: `POST /v1/admin/roles/{role_id}/retire`, grants and certificates revoked, tokens, redemption and the name refused. |
 | 1a | `PARTICIPATION.3.1` | `done` | ✅ DOC-0257 — gone is a retired role, declared by its tenant, never undone; what waited for it is settled where its sender looks. |
 | 1a | `PARTICIPATION.2.6` | `done` | ✅ DOC-0256 — the messages chapter checked whole against DOC-0255; the glossary's *Mailbox*. `PARTICIPATION.2` is done. |

@@ -2531,6 +2531,7 @@ async fn list_node_presence(
                 String,
                 bool,
                 bool,
+                bool,
                 Option<chrono::DateTime<chrono::Utc>>,
                 Option<chrono::DateTime<chrono::Utc>>,
                 Option<i64>,
@@ -2542,7 +2543,7 @@ async fn list_node_presence(
                 Option<String>,
             );
             let rows: Vec<Row> = sqlx::query_as(
-        "SELECT np.node_id, np.online, np.suspended, np.last_seen_at, np.lease_expires_at, \
+        "SELECT np.node_id, np.online, np.suspended, np.retired, np.last_seen_at, np.lease_expires_at, \
                 (SELECT (v.profile->'availability'->>'concurrency')::bigint \
                  FROM profile_versions v JOIN agent_profiles p ON p.role_id = v.role_id \
                  WHERE v.role_id = np.node_id AND v.version = p.current_version), \
@@ -2567,6 +2568,7 @@ async fn list_node_presence(
                 node_id,
                 online,
                 suspended,
+                retired,
                 last_seen_at,
                 lease_expires_at,
                 concurrency,
@@ -2604,7 +2606,7 @@ async fn list_node_presence(
                 nodes.push(json!({
                     "node_id": node_id,
                     "state": crate::presence::presence_state(
-                        true, suspended, online, concurrency, in_flight, hold.as_ref(),
+                        true, retired, suspended, online, concurrency, in_flight, hold.as_ref(),
                     )
                     .as_str(),
                     "hold": hold.as_ref().map(|h| h.wire_name()),
@@ -6870,10 +6872,15 @@ async fn respondent_candidate<'e>(
     crate::matching::EligibilityCandidate,
     crate::presence::PresenceState,
 )> {
-    // online, suspended, declared concurrency, profile, in flight.
-    type CandidateRow = (bool, bool, Option<i64>, Option<Value>, i64);
+    // online, suspended, retired, declared concurrency, profile, in flight.
+    // Retired is asked of the ROLE as well as of its node: an origin-bound
+    // import runs on another tenant's node, where the view's own retirement
+    // test does not see this tenant's act (`PARTICIPATION.3.2.2`).
+    type CandidateRow = (bool, bool, bool, Option<i64>, Option<Value>, i64);
     let row: Option<CandidateRow> = sqlx::query_as(
         "SELECT np.online, np.suspended, \
+                (np.retired OR EXISTS (SELECT 1 FROM role_retirements r \
+                                       WHERE r.role_id = re.role_id)) AS retired, \
                 (SELECT (v.profile->'availability'->>'concurrency')::bigint \
                  FROM profile_versions v JOIN agent_profiles p ON p.role_id = v.role_id \
                  WHERE v.role_id = re.role_id AND v.version = p.current_version) AS concurrency, \
@@ -6888,11 +6895,12 @@ async fn respondent_candidate<'e>(
     .fetch_optional(executor)
     .await
     .ok()?;
-    let (online, suspended, concurrency, profile, in_flight) = row?;
+    let (online, suspended, retired, concurrency, profile, in_flight) = row?;
     let hold =
         crate::presence::hold_from_stored(profile.as_ref().and_then(|p| p.get("availability")), at);
     let state = crate::presence::presence_state(
         true,
+        retired,
         suspended,
         online,
         concurrency,
@@ -7873,11 +7881,13 @@ struct MatchRequest {
 /// presence columns are always the NODE's.
 const DIRECTORY_ROWS: &str = "(\
     SELECT np.node_id AS role_id, np.node_id, np.tenant_id, np.online, np.suspended, \
-           np.last_seen_at, np.lease_expires_at, np.in_flight \
+           np.last_seen_at, np.lease_expires_at, np.in_flight, np.retired \
     FROM node_presence np \
     UNION ALL \
     SELECT re.role_id, np.node_id, re.tenant_id, np.online, np.suspended, \
-           np.last_seen_at, np.lease_expires_at, np.in_flight \
+           np.last_seen_at, np.lease_expires_at, np.in_flight, \
+           (np.retired OR EXISTS (SELECT 1 FROM role_retirements r \
+                                  WHERE r.role_id = re.role_id)) AS retired \
     FROM role_execution re JOIN node_presence np ON np.node_id = re.node_id \
     WHERE re.node_id <> re.role_id\
 ) d";
@@ -7892,7 +7902,7 @@ const DIRECTORY_COLUMNS: &str = "d.role_id, d.node_id, d.tenant_id, d.online, d.
     (SELECT v.profile \
      FROM profile_versions v JOIN agent_profiles p ON p.role_id = v.role_id \
      WHERE v.role_id = d.role_id AND v.version = p.current_version) AS profile, \
-    d.in_flight";
+    d.in_flight, d.retired";
 
 /// One directory row, as [`DIRECTORY_COLUMNS`] selects it.
 type DirectoryRow = (
@@ -7906,6 +7916,7 @@ type DirectoryRow = (
     Option<i64>,
     Option<Value>,
     i64,
+    bool,
 );
 
 /// The reader's class toward ANOTHER tenant's directory entries, memoised per
@@ -8031,6 +8042,7 @@ async fn directory_match(
         concurrency,
         profile,
         in_flight,
+        retired,
     ) in rows
     {
         let Some(stored) = profile else {
@@ -8057,6 +8069,7 @@ async fn directory_match(
         let hold = crate::wake::hold(parsed.availability.as_ref(), at);
         let state_now = crate::presence::presence_state(
             true,
+            retired,
             suspended,
             online,
             concurrency,
@@ -8194,6 +8207,7 @@ async fn directory_presence(
         concurrency,
         profile,
         in_flight,
+        retired,
     ) in rows
     {
         let hold = crate::presence::hold_from_stored(
@@ -8202,6 +8216,7 @@ async fn directory_presence(
         );
         let state = crate::presence::presence_state(
             true,
+            retired,
             suspended,
             online,
             concurrency,

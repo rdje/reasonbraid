@@ -1567,6 +1567,84 @@ async fn node_presence_in_flight_upgrade_appends_without_dropping_the_view() {
     }
 }
 
+/// `PARTICIPATION.3.2.2`, migration 0126: `node_presence` gains `retired` by
+/// the same `CREATE OR REPLACE` append `0079` made, over a POPULATED database,
+/// where the replacement path actually runs. The append is an append: every
+/// column the view had is unchanged, and `retired` is the only addition.
+#[tokio::test]
+async fn node_presence_retired_upgrade_appends_without_dropping_the_view() {
+    let _g = guard().await;
+    let Some(pool) = pg_test_support::pool().await else {
+        return;
+    };
+    let migrator =
+        Migrator::new(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../migrations"))
+            .await
+            .unwrap();
+    recreate_public_schema(&pool).await;
+    let through = |version| Migrator {
+        migrations: std::borrow::Cow::Owned(
+            migrator
+                .migrations
+                .iter()
+                .filter(|m| m.version <= version)
+                .cloned()
+                .collect(),
+        ),
+        ignore_missing: false,
+        no_tx: false,
+        locking: true,
+    };
+    assert!(migrator.migrations.iter().any(|m| m.version == 126));
+    through(125).run(&pool).await.unwrap();
+
+    let tenant = "ten_00000000-0000-7000-8000-000000000326";
+    let node = "nod_00000000-0000-7000-8000-000000000326";
+    sqlx::query("INSERT INTO tenants (tenant_id) VALUES ($1)")
+        .bind(tenant)
+        .execute(&pool)
+        .await
+        .unwrap();
+    sqlx::query("INSERT INTO hosts (host_id, tenant_id, name) VALUES ('hst_326', $1, 'h')")
+        .bind(tenant)
+        .execute(&pool)
+        .await
+        .unwrap();
+    sqlx::query("INSERT INTO nodes (node_id, host_id, tenant_id) VALUES ($1, 'hst_326', $2)")
+        .bind(node)
+        .bind(tenant)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let before: Vec<Value> =
+        sqlx::query_scalar("SELECT to_jsonb(p) FROM node_presence p ORDER BY node_id")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    assert!(
+        before[0].get("retired").is_none(),
+        "retired arrives with 0126"
+    );
+
+    through(126).run(&pool).await.unwrap();
+
+    let after: Vec<Value> =
+        sqlx::query_scalar("SELECT to_jsonb(p) FROM node_presence p ORDER BY node_id")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    assert_eq!(after.len(), before.len(), "the view still has one row");
+    for (old, mut upgraded) in before.into_iter().zip(after) {
+        let added = upgraded.as_object_mut().unwrap().remove("retired");
+        assert_eq!(
+            added,
+            Some(Value::Bool(false)),
+            "a node nobody retired reads false"
+        );
+        assert_eq!(upgraded, old, "every pre-existing column is unchanged");
+    }
+}
+
 /// `SIGNOFF-REPAIR.7.4.9`, migration 0116: every existing citation takes its
 /// snapshot's freshness horizon, the only one ever recorded; a snapshot with
 /// none leaves its citations with none; and the shared column is gone, so no

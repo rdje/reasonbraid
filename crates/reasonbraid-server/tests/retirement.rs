@@ -398,12 +398,31 @@ async fn a_retired_role_does_not_come_back() {
     let server = TestServer::start(&pool).await;
     let client = reqwest::Client::new();
     let base = server.base();
-    let (tenant, admin, _, b) = tenant_with_two_roles(&client, &base, "back").await;
+    let (tenant, admin, a, b) = tenant_with_two_roles(&client, &base, "back").await;
     let (status, early) = issue_token(&client, &base, &admin, &tenant, &b).await;
     assert_eq!(
         status, 200,
         "a token issued while the role is live: {early}"
     );
+
+    // The refusals below are a RETIRED role's, not every role's: a live role's
+    // name still replays, and a live node with a token outstanding still gets
+    // the established answer, `invalid_command`.
+    let (status, replay) = post(
+        &client,
+        format!("{base}/v1/enrollments"),
+        None,
+        json!({ "kind": "role", "name": "a-back", "tenant_id": tenant }),
+    )
+    .await;
+    assert_eq!(status, 200, "{replay}");
+    assert_eq!(replay["replayed"], true);
+    assert_eq!(replay["principal_id"], a);
+    let (status, _) = issue_token(&client, &base, &admin, &tenant, &a).await;
+    assert_eq!(status, 200);
+    let (status, outstanding) = issue_token(&client, &base, &admin, &tenant, &a).await;
+    assert_eq!(status, 409, "{outstanding}");
+    assert_eq!(outstanding["code"], "invalid_command");
 
     let (status, _) = retire(&client, &base, &admin, &tenant, &b).await;
     assert_eq!(status, 200);
@@ -449,4 +468,80 @@ async fn a_retired_role_does_not_come_back() {
         "the name is not replayed back into use: {answer}"
     );
     assert_eq!(answer["code"], "invalid_transition");
+}
+
+// ── Presence's eighth state (`PARTICIPATION.3.2.2`) ──────────────────────────
+
+async fn get(client: &reqwest::Client, url: String, principal: &str) -> (u16, Value) {
+    let response = client
+        .get(url)
+        .header(PRINCIPAL_HEADER, principal)
+        .send()
+        .await
+        .expect("request");
+    let status = response.status().as_u16();
+    (status, response.json().await.expect("json response"))
+}
+
+async fn states(
+    client: &reqwest::Client,
+    base: &str,
+    admin: &str,
+    tenant: &str,
+    node: &str,
+) -> (String, String) {
+    let (status, own) = get(
+        client,
+        format!("{base}/v1/nodes/presence?node_id={node}"),
+        admin,
+    )
+    .await;
+    assert_eq!(status, 200, "{own}");
+    let (status, listed) = get(
+        client,
+        format!("{base}/v1/admin/nodes/presence?tenant_id={tenant}"),
+        admin,
+    )
+    .await;
+    assert_eq!(status, 200, "{listed}");
+    let entry = listed["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|n| n["node_id"] == node)
+        .cloned()
+        .expect("the node is listed");
+    (
+        own["state"].as_str().unwrap().to_owned(),
+        entry["state"].as_str().unwrap().to_owned(),
+    )
+}
+
+/// A retired role's node reads `retired` at the node read and the tenant's
+/// administrative list, where before it read `offline`: retirement outranks a
+/// lapsed lease and a revoked certificate alike.
+#[tokio::test]
+async fn a_retired_roles_node_reads_retired() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let base = server.base();
+    let (tenant, admin, _, b) = tenant_with_two_roles(&client, &base, "presence").await;
+    let (_, token) = issue_token(&client, &base, &admin, &tenant, &b).await;
+    let (status, enrolled) = redeem(&client, &base, &token, &b).await;
+    assert_eq!(status, 200, "{enrolled}");
+
+    assert_eq!(
+        states(&client, &base, &admin, &tenant, &b).await,
+        ("offline".to_owned(), "offline".to_owned()),
+        "enrolled and never leased: away"
+    );
+    let (status, _) = retire(&client, &base, &admin, &tenant, &b).await;
+    assert_eq!(status, 200);
+    assert_eq!(
+        states(&client, &base, &admin, &tenant, &b).await,
+        ("retired".to_owned(), "retired".to_owned()),
+        "gone, not away — though its certificate is revoked too, which alone reads suspended"
+    );
 }

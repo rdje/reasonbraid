@@ -397,8 +397,9 @@ it will be deliberated. See [proposals](policy-lifecycle.md#proposals).
 
 <!-- also: online, offline -->
 Whether a role is available to work, derived from its node's lease rather than
-stored: `available`, `busy`, `draining`, `held`, `offline`, `suspended` or
-`unknown`. See [presence and leases](node-channel.md#presence-and-leases).
+stored: `available`, `busy`, `draining`, `held`, `offline`, `suspended`,
+`retired` or `unknown`. `offline` and `held` mean away; `retired` means gone for
+good. See [presence and leases](node-channel.md#presence-and-leases).
 
 ### Principal
 

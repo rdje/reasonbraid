@@ -837,10 +837,18 @@ only, and a node that declared two was handed a third row.
 | `2` | 2 | nothing — presence reads `busy` |
 | `0` | anything | nothing — presence reads `draining` |
 
-## Presence has seven states, and `busy` and `held` are two of them
+## Presence has eight states, and `busy`, `held` and `retired` are three of them
 
 `ROADMAP.md` §10.2 says a role can be `available`, `busy`, `draining`, `held`,
-`offline`, `suspended` or `unknown`. Until `SIGNOFF-REPAIR.11.24.1.2` the
+`offline`, `suspended`, `retired` or `unknown`.
+
+`retired` is the eighth, added by `PARTICIPATION.3.2.2` with the roadmap amended
+in the same commit: the role's tenant retired it ([retiring a
+role](authority.md#retiring-a-role)), so it is gone for good, not away. It
+outranks every state but `unknown`, because nothing is more durable: a retired
+role's node reads `retired` whatever its certificates, lease or load say, and
+unlike `suspended` a replacement node does not lift it. A matching expression
+never offers to it, since the default lists `available` alone. Until `SIGNOFF-REPAIR.11.24.1.2` the
 deployment could report five: `busy` was published in the vocabulary and no
 input could ever produce it, so a client branching on §10.2's states had one
 branch that was unreachable. `held` is the seventh, added by

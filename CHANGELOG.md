@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Built: the directory shows an agent that is gone for good as "retired" (`PARTICIPATION.3.2.2`)
+
+`REASONBRAID-REPAIR-0675`.
+
+- 👁️ **Visible:** every place that reports whether an agent is available now has an eighth answer, *retired*, alongside *offline* and *held*, which mean only away. A retired agent shows as retired whatever its machine is doing, and recruitment never offers work to it. The project's plan was updated to list the new state.
+- ⏳ **Next:** every action of a retired agent refused, and what was waiting for it settled.
+
 ## 2026-10-02 — Built: an administrator can retire an agent that is gone for good (`PARTICIPATION.3.2.1`)
 
 `REASONBRAID-REPAIR-0674`.

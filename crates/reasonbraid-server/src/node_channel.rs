@@ -1955,6 +1955,7 @@ impl NodeChannelState {
         struct PresenceRow {
             online: bool,
             suspended: bool,
+            retired: bool,
             last_seen_at: Option<DateTime<Utc>>,
             lease_expires_at: Option<DateTime<Utc>>,
             concurrency: Option<i64>,
@@ -1963,7 +1964,7 @@ impl NodeChannelState {
             now: DateTime<Utc>,
         }
         let row: Option<PresenceRow> = sqlx::query_as(
-            "SELECT online, suspended, last_seen_at, lease_expires_at, \
+            "SELECT online, suspended, retired, last_seen_at, lease_expires_at, \
                     (SELECT v.profile->'availability' \
                      FROM profile_versions v JOIN agent_profiles p ON p.role_id = v.role_id \
                      WHERE v.role_id = node_presence.node_id AND v.version = p.current_version) AS availability, \
@@ -1988,6 +1989,7 @@ impl NodeChannelState {
                 lease_expires_at: r.lease_expires_at,
                 state: crate::presence::presence_state(
                     true,
+                    r.retired,
                     r.suspended,
                     r.online,
                     r.concurrency,

@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — The check that qualifies an agent adapter turned out to be wrong in three ways (`PHASE-8.6.7`)
+
+`REASONBRAID-DOC-0246`.
+
+- 📏 **Measured:** an adapter is the piece that lets a node drive an agent program such as Codex or Claude. A built-in check is supposed to qualify one, and the compatibility gate relies on its answer. Running it against deliberately broken adapters showed three faults: each report checks three things and says six passed; an adapter whose run failed is passed as if it had finished; and an adapter that never stops sending output keeps the check from ever ending. These were known and set aside for the first signed release; because the gate now relies on the answer, they are fixed first, one at a time. A check for adapters that run as separate programs is not built, because no protocol for such an adapter is published yet; the qualification review says so.
+
 ## 2026-10-02 — Every push now rehearses undoing it (`PHASE-8.6.6.5`)
 
 `REASONBRAID-REPAIR-0657`.

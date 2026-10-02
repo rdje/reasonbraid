@@ -4271,11 +4271,86 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         tree, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
   - ID: `PHASE-8.6.7`
-    Status: `proposed`
+    Status: `active` — judged 2026-10-02 (`REASONBRAID-DOC-0246`); its build is the children `.6.7.1`–`.6.7.4`, and `.6.7.5` is deferred.
     Goal: adapter conformance judged for G8: what the gate requires given
       the in-process suite, its deferred defects (`SIGNOFF-REPAIR.10.2`) and
       the unbuilt out-of-process kit; built, or deferred with a trigger the
       qualification review states.
+    - [x] **MEASURED** — `docs/decisions/2026-10-02_adapter-conformance-judged-for-g8.md`.
+      Baseline at `47258db4`: `cargo test -p reasonbraid-adapter --lib --test
+      adapter_conformance --test third_party_certification` → *"20 passed"*,
+      *"4 passed"*, *"2 passed"*. A census probe (removed after the run; its
+      output in `target/g8_conformance_census/probe_output.txt`) measured three
+      defects, each also read in `certification.rs`: every passing report
+      holds `checks=3` and its box reads *"the six §19.4 invariants passed"*
+      (five fake scenarios, one per trigger family); an adapter whose stream
+      ends `FailedKnown` under `Trigger::Complete` gets `verdict=Passed`; an
+      endless stream under `Trigger::Lose` gives `returned_within_3s=false`.
+      The record's two claims about later work were checked before the
+      commit: output is bounded (`supervisor::MAX_OUTPUT_BYTES` 256 KiB,
+      `subprocess::MAX_LINE_BYTES` 2 MiB) and policy projection exists
+      (`reasonbraid-policy-compiler`, `PHASE-6.3.2`).
+    - [x] **THE JUDGMENT** — the three defects are G8's: the gate cites the
+      kit's verdict, and the false sentence is in every report, signed or
+      not. They move from `SIGNOFF-REPAIR.10.2` to `.6.7.1`–`.6.7.3`; `.10.2`
+      keeps the release-signing scope, deferred to G9. §19.4's ten items get
+      one map (`.6.7.4`), re-judging `2026-09-07_phase2-adapter-conformance-deferrals.md`,
+      whose count drops secret containment and two of whose triggers may have
+      fired. An out-of-process kit is not G8's: a harness adapter is a Rust
+      type by design, the out-of-process surface §20.10 names is the node
+      channel (`.6.5`, `INDEPENDENT-NODE`), and the resolver worker protocol is
+      unpublished by decision; `.6.7.5` deferred, its limit stated.
+    - [x] **LOCKSTEP** — the record and its index and knowledge-map rows;
+      this tree; `SIGNOFF-REPAIR.10.2` (the three clauses marked moved);
+      `docs/book/src/qualification-review.md` (the deferred row, the
+      adapters row); `docs/book/src/annex-review.md` (the row's owner);
+      `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+
+    - ID: `PHASE-8.6.7.1`
+      Status: `pending`
+      Goal: a failed run is not completion. `certify`'s `Trigger::Complete`
+        arm accepts a `FailedKnown` terminal as the completion it checks
+        (`R-6-27-2` clause 2, moved from `SIGNOFF-REPAIR.10.2`). A
+        third-party adapter whose run fails is refused `terminal_completion`,
+        by a test that passes on today's code and must fail first.
+
+    - ID: `PHASE-8.6.7.2`
+      Status: `pending`
+      Goal: the kit terminates on any adapter. `drain` has no ceiling and
+        no call into the adapter is time-bounded (`R-6-27-2` clause 3, moved
+        from `SIGNOFF-REPAIR.10.2`). Every call and every stream event is
+        bounded by time, the drain by count and bytes; a breach is a named
+        refusal, never a hang and never a pass; an endless stream and a
+        call that never returns are its controls.
+
+    - ID: `PHASE-8.6.7.3`
+      Status: `pending`
+      Goal: one record covers every invariant. A certification takes the
+        adapter's scenario set, refuses a set that leaves an invariant
+        unexercised, names every invariant passed (usage accounting among
+        them), and states the contract version and the capabilities checked;
+        the conformance box names the invariants and their count, never
+        *"the six §19.4 invariants"* (`R-6-27-2` clause 1, moved from
+        `SIGNOFF-REPAIR.10.2`). The harness, the third-party test, the release
+        tool's `certify` verb and the adapter-boundary page move with it.
+
+    - ID: `PHASE-8.6.7.4`
+      Status: `pending`
+      Goal: §19.4's ten items mapped. Each item of `CONFORMANCE_ITEMS`
+        (`crates/reasonbraid-adapter/src/fixtures.rs`) judged against the
+        code and mapped to the kit's check, a six-box entry, a declared
+        capability, the adapter's own tests, or a stated limit with a
+        trigger; `2026-09-07_phase2-adapter-conformance-deferrals.md`'s five
+        deferrals re-judged (output bounds since `SIGNOFF-REPAIR.10.1.2`,
+        policy projection since `PHASE-6.3.2`) and its count corrected; the
+        map on the adapter-boundary page, held by a test to
+        `CONFORMANCE_ITEMS` and the kit's check names.
+
+    - ID: `PHASE-8.6.7.5`
+      Status: `deferred` — trigger: a resolver worker protocol, or any adapter contract carried over a wire, is published as an SDK surface. Limit stated in `docs/book/src/qualification-review.md`.
+      Goal: an out-of-process conformance kit: the same invariants run
+        against an adapter or resolver worker speaking a published wire
+        protocol, without its Rust type.
 
   - ID: `PHASE-8.6.8`
     Status: `proposed`
@@ -4286,7 +4361,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.7` | `proposed` | ⭐ CURRENT WORK: adapter conformance judged for G8: what the gate requires given the in-process suite, its deferred defects and the unbuilt out-of-process kit; built, or deferred with a trigger the qualification review states. Then `.6.8` (the G8 record). |
+| 1 | `PHASE-8.6.7.1` | `pending` | ⭐ CURRENT WORK: a failed run is not completion — the kit's completion invariant accepts `FailedKnown`. Then `.6.7.2` (the kit terminates), `.6.7.3` (one record covers every invariant), `.6.7.4` (§19.4's ten items mapped); `.6.7.5` deferred; then `.6.8` (the G8 record). |
+| 1a | `PHASE-8.6.7` | `active` | ✅ DOC-0246 — adapter conformance judged: the kit's three measured defects (three checks attested as six; a failed run certified; no bound) are G8's and move from `SIGNOFF-REPAIR.10.2`; §19.4's ten items to be mapped; the out-of-process kit deferred (`.6.7.5`). |
 | 1a | `PHASE-8.6.6.5` | `done` | ✅ REPAIR-0657 — the rollback rehearsal as a release check: `scripts/rehearse_release.py` and CI's `rollback-rehearsal` job (unrun remotely); held locally against the last push. `.6.6` closed. |
 | 1a | `PHASE-8.6.6.4` | `done` | ✅ REPAIR-0656 — the node's journal under §17.6: the old node refused a newer journal (`VersionMissing(5)`); now an expansion is tolerated and a contraction refused, rehearsed; one rule in core. |
 | 1a | `PHASE-8.6.6.3` | `done` | ✅ REPAIR-0655 — the restore path rehearsed on the real pair (`6efd034e` and `HEAD`): the earlier thread read back whole, the later one gone. |

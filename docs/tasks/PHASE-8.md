@@ -4335,7 +4335,9 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         clippy, `cargo clippy -p reasonbraid-adapter --all-targets -- -D
         warnings`, fails rc=101, and not here: `reasonbraid-core`'s `WorkReport`
         (`work.rs:88`, `clippy::large_enum_variant`), in the tree since
-        `REPAIR-0648` and unlinted by the ten leaves since. With that one lint
+        `REPAIR-0648` and unlinted by the six Rust-changing leaves since (the
+        other four changed no Rust; corrected by `SIGNOFF-REPAIR.11.81`, which
+        counted them). With that one lint
         allowed (`-A clippy::large_enum_variant`) the crate is clean, rc=0
         (`6.7.1_clippy_scoped.txt`). Logged and owned as
         `SIGNOFF-REPAIR.11.81`, taken next; its closing strict run covers this
@@ -4397,7 +4399,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.7.2` | `pending` | ⭐ CURRENT WORK, after `SIGNOFF-REPAIR.11.81` (strict lint fails on `reasonbraid-core`; taken first): the kit terminates on any adapter. Then `.6.7.3` (one record covers every invariant), `.6.7.4` (§19.4's ten items mapped); `.6.7.5` deferred; then `.6.8` (the G8 record). |
+| 1 | `PHASE-8.6.7.2` | `pending` | ⭐ CURRENT WORK, after `SIGNOFF-REPAIR.11.81.1` (a check that a Rust-changing commit cites a strict clippy; `.11.81` done, REPAIR-0659): the kit terminates on any adapter. Then `.6.7.3` (one record covers every invariant), `.6.7.4` (§19.4's ten items mapped); `.6.7.5` deferred; then `.6.8` (the G8 record). |
 | 1a | `PHASE-8.6.7.1` | `done` | ✅ REPAIR-0658 — a run that ends `FailedKnown` is refused `terminal_completion` with the provider's reason; it certified before. |
 | 1a | `PHASE-8.6.7` | `active` | ✅ DOC-0246 — adapter conformance judged: the kit's three measured defects (three checks attested as six; a failed run certified; no bound) are G8's and move from `SIGNOFF-REPAIR.10.2`; §19.4's ten items to be mapped; the out-of-process kit deferred (`.6.7.5`). |
 | 1a | `PHASE-8.6.6.5` | `done` | ✅ REPAIR-0657 — the rollback rehearsal as a release check: `scripts/rehearse_release.py` and CI's `rollback-rehearsal` job (unrun remotely); held locally against the last push. `.6.6` closed. |

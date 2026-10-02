@@ -1,11 +1,18 @@
 # CHANGELOG.md
 
+## 2026-10-02 — The strict code-style check passes again everywhere (`SIGNOFF-REPAIR.11.81`)
+
+`REASONBRAID-REPAIR-0659`.
+
+- 🔧 **Engine:** the strict code-style check that runs before every push failed in one place, a type added earlier today, and the next push would have failed on it. A full check of every crate found that one place and nothing else; it is fixed the way the project already handles the same warning elsewhere, and the whole check now passes. What a node sends over the wire is unchanged, and a test compares it with the published format.
+- 🔎 **Why it happened:** eight code changes in a row that day skipped the style check, because nothing enforces it before a commit. A small automatic guard is next (`SIGNOFF-REPAIR.11.81.1`).
+
 ## 2026-10-02 — An adapter whose run fails no longer passes as finished (`PHASE-8.6.7.1`)
 
 `REASONBRAID-REPAIR-0658`.
 
 - 🔧 **Engine:** the check that qualifies an agent adapter used to pass an adapter whose run had failed, as if it had finished. It now refuses it and repeats the provider's reason. A test with a deliberately failing adapter proves it, and the real Codex and Claude adapters still pass.
-- 🔎 **Found on the way:** the strict code-style check fails in the shared core library, and has since a change made earlier today; ten changes in a row skipped that check. It is logged and is being fixed next (`SIGNOFF-REPAIR.11.81`).
+- 🔎 **Found on the way:** the strict code-style check fails in the shared core library, and has since a change made earlier today; eight code changes in a row that day skipped that check. It is logged and is being fixed next (`SIGNOFF-REPAIR.11.81`).
 
 ## 2026-10-02 — The check that qualifies an agent adapter turned out to be wrong in three ways (`PHASE-8.6.7`)
 

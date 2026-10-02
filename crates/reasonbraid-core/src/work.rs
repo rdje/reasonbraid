@@ -86,7 +86,10 @@ pub struct WorkItem {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum WorkReport {
-    WorkResult(WorkResult),
+    // Boxed: a result carries its content, usage and runs, several times a dead
+    // letter's size (`clippy::large_enum_variant`). The wire and the schema are
+    // the same either way.
+    WorkResult(Box<WorkResult>),
     WorkDeadLettered(WorkDeadLettered),
 }
 

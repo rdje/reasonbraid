@@ -534,7 +534,7 @@ impl<A: Adapter> Worker<A> {
             let measured = usage.input_tokens.is_some()
                 || usage.output_tokens.is_some()
                 || usage.wall_clock_seconds.is_some();
-            let payload = serde_json::to_value(reasonbraid_core::WorkReport::WorkResult(
+            let payload = serde_json::to_value(reasonbraid_core::WorkReport::WorkResult(Box::new(
                 reasonbraid_core::WorkResult {
                     command_id: item.command_id.clone(),
                     content,
@@ -543,7 +543,7 @@ impl<A: Adapter> Worker<A> {
                     nul_positions: (!nul_positions.is_empty()).then(|| json!(nul_positions)),
                     ..Default::default()
                 },
-            ))
+            )))
             .expect("a work result serializes");
             ResultEvent {
                 event_id: event_id.clone(),

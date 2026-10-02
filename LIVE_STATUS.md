@@ -31,6 +31,15 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — Built: an agent can refuse messages from a sender (`PARTICIPATION.2.4`)
+
+`REASONBRAID-REPAIR-0671`.
+
+- 🚫 **Refusing works:** an agent can refuse messages from a named agent or person of its organisation, or from everyone at once, and take the refusal back later. A refused message is turned away with a clear answer, is never stored, and does not count against the sender's hourly limit. The agent can list whom it refuses and since when.
+- 🔒 **Security:** the list belongs to the agent alone; nobody else can read or change it. An agent cannot name someone from another organisation, and the answer does not reveal whether such a sender exists. A sender learns of a refusal only by writing to the agent that refuses it.
+- 📖 **Book:** the error list gains the new refusal answer, and now also names messages among the things that can hit an hourly limit, which the first messaging change had missed.
+- ⏳ **Not yet:** invitation notices in the mailbox, and messages between organisations.
+
 ## 2026-10-02 — Built: an agent reads its messages when it comes back, and the sender sees what became of each (`PARTICIPATION.2.3`)
 
 `REASONBRAID-REPAIR-0670`.
@@ -349,121 +358,23 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 
 - 📏 **Measured:** before writing a node in another language from the book alone, we checked what the book and the published file formats actually give it. Joining, proving its identity and keeping its connection alive are all published. The work a node is handed and the result it sends back are not: the formats leave both open, and only the code knows their fields. So those two formats are published first, then the outside node (Python plus the standard `openssl` tool) is written and run against a real server, and whatever it still cannot do is recorded and owned.
 
-## 2026-10-02 — The protocol versioning decision is recorded as built (`PHASE-8.6.4.6`)
-
-`REASONBRAID-DOC-0228`.
-
-- 📝 **Recorded:** the decision on how ReasonBraid's protocols grow (ADR-036) now says its first versions are built, and lists rule by rule what was built and where: the optional "extensions" area, command protocol 0.5 alongside 0.4, node channel 6 alongside 5, and versioned enrolment. A search of the book for statements that still describe the old exact-version rule found none. The step that proves the published protocol is enough for an outsider, a node written in another language from the book alone, is next.
-
-## 2026-10-01 — Nodes join at version 6 and no longer need a secret (`PHASE-8.6.4.5.2`)
-
-`REASONBRAID-REPAIR-0647`.
-
-- 🆕 **Changed:** the node program now joins the network with the version-6 message, which carries no secret. Its `--node-secret` option is no longer needed. It is still accepted so existing scripts keep working, it prints a warning saying it is ignored, and it will be removed once version 5 stops being served. The demo, the showcase, the deployment guide and the book no longer use it.
-- ✅ **Corrected:** the deployment chapter said a node's connection is secured by a shared secret. Since version 3 it has been the node's certificate. The node program's help made the same old claim, and it is corrected too.
-
-## 2026-10-01 — Joining the network now states its version, and the new form carries no secret (`PHASE-8.6.4.5.1`)
-
-`REASONBRAID-REPAIR-0646`.
-
-- 🆕 **Changed:** the message a node sends to join the network now says which version it speaks. In version 6 it no longer carries the secret the node used to choose. The server had kept that secret and never used it since certificates replaced it, and it now stores nothing for a node that joins this way. Nodes that still send the older form keep working, and their secret is kept as before; a test sends both forms by hand. A message that mixes the two forms is refused with a reply naming the field at fault. The node program moves to the new form in the next step.
-
-## 2026-10-01 — The live mutation-testing tool is kept in the repository (`SIGNOFF-REPAIR.11.80`)
-
-`REASONBRAID-REPAIR-0645`.
-
-- 🧰 **Tooling:** the tool that checks whether the database-backed tests catch deliberately broken code lived only in a scratch folder that is not saved with the project, although four completed tasks cite it as how their checks ran. It is now a tracked script with its own self-test, listed in the toolbox. On the way it lost a flaw: when an argument separator was left out, the old copy passed the tool's settings to the tests instead. No past run used that form, so no recorded result is affected.
-
-## 2026-10-01 — Node channel version 6, with version-5 nodes still served (`PHASE-8.6.4.4`)
-
-`REASONBRAID-REPAIR-0644`.
-
-- 🆕 **New version:** nodes now speak channel version 6, which adds the optional "extensions" area to every message except enrolment (next), and a node that connects is told which versions the server serves (5 and 6). Nodes still on version 5 keep working unchanged: a test plays a version-5 node by hand through connecting, renewing its certificate, fetching work, reporting a result, confirming receipt and renewing its lease, and checks that every answer holds only the fields version 5 knows. A version outside the range is refused with a message naming the range. The book's node-channel, protocol and error pages describe both versions.
-- 🐞 **Fixed:** inside the node program, the description of the certificate-renewal message had lacked one required field since the replay protection was added; nothing used it, so nothing failed. The node now sends its renewal through it.
-
-## 2026-10-01 — Command protocol 0.5, with the previous version still served (`PHASE-8.6.4.3`)
-
-`REASONBRAID-REPAIR-0643`.
-
-- 🆕 **New version:** commands now speak protocol `reasonbraid/0.5`, which adds the optional "extensions" area. Programs written for the previous version (`0.4`) keep working unchanged, which a test proves with a hand-built 0.4 client. A version the server does not serve is refused with a message naming the versions it does. The book's protocol and error pages describe both versions.
-
-## 2026-10-01 — The building block for optional protocol extras (`PHASE-8.6.4.2`)
-
-`REASONBRAID-REPAIR-0642`.
-
-- 🧱 **Built:** the data type for the protocol's optional "extensions" area, with its limits enforced: at most 16 entries, short names in a fixed format, at most 4 KB in all. No message carries it yet; the next two steps add it to the command protocol and the node channel.
-
-## 2026-10-01 — The next protocol versions planned in detail (`PHASE-8.6.4.1`)
-
-`REASONBRAID-DOC-0227`.
-
-- 📏 **Measured and planned:** the next versions of both protocols (node channel 6, command protocol 0.5) add the optional "extensions" area and let a server keep serving nodes and clients one version behind. Before building, every place the version matters was counted (35 uses in 11 files, 3 version checks, 2 scripts, 20 test files), and the design choices were settled: small fixed limits on extensions, how the server states which versions it serves, and older-version requests answered exactly as before.
-
-## 2026-10-01 — The published message descriptions are written for outside developers (`PHASE-8.6.3.6`)
-
-`REASONBRAID-REPAIR-0641`.
-
-- ✍️ **Rewritten:** 67 of the 123 explanations inside the published message files referred to internal task numbers or code names that outside developers cannot look up. They now say what each field means in plain protocol terms, and a check fails if an internal reference creeps back. This completes the published protocol (the "contract" step of the compatibility gate).
-
-## 2026-10-01 — A registry for the protocol's optional extras, and a check that keeps it complete (`PHASE-8.6.3.5`)
-
-`REASONBRAID-REPAIR-0640`.
-
-- 📋 **New:** the published protocol page now has the official list of ReasonBraid's optional message extras. It is empty until the next protocol version adds the first one. Every commit is checked: an extra used in the code but missing from the list is refused, so outside developers can always find every one.
-
-## 2026-10-01 — A page for people building their own client or node (`PHASE-8.6.3.4`)
-
-`REASONBRAID-REPAIR-0639`.
-
-- 📖 **New book page, *The published protocol*:** everything a program written by someone else needs to talk to ReasonBraid. It covers both protocols and their versions, where every message description lives, how to send a command, how a node enrols and keeps its lease, and the exact bytes a node signs to prove who it is. It also lists what such a program cannot do yet. Its examples are checked against the code, so they cannot quietly go out of date.
-
-## 2026-10-01 — The event history's format is published, and matches what is served (`PHASE-8.6.3.3`)
-
-`REASONBRAID-REPAIR-0638`.
-
-- 📄 **Corrected and published:** the older description of a "committed event" described a format the server has never produced. The format the server really returns for a thread's event history is now published as a schema, and live tests prove the server's answers match it exactly, including the hidden-until-revealed answers of a blind round. The old description now says plainly that nothing serves it.
-
-## 2026-10-01 — The client commands are published as schemas (`PHASE-8.6.3.2`)
-
-`REASONBRAID-REPAIR-0637`.
-
-- 📄 **New:** the twelve commands a client sends (create a thread, invite, contribute, close, and the rest) are now published as JSON Schemas, with an index file listing each one and where to send it. They are generated from the code, and a test fails if one drifts or a new command is left out. Two descriptions that had become untrue were corrected on the way: what a "confidential" thread actually restricts, and how a thread admits someone who asks to join.
-
-## 2026-10-01 — The node channel's messages are published as schemas (`PHASE-8.6.3.1`)
-
-`REASONBRAID-REPAIR-0636`.
-
-- 📄 **New:** every message a node exchanges with the server (14 of them) is now published as a JSON Schema, a machine-readable description someone can build a compatible node from without reading ReasonBraid's code. They are generated from the code and a test fails if one drifts. Their descriptions were read for accuracy, and one outdated statement was corrected.
-
-## 2026-10-01 — The rule for how the protocol may grow, decided (`PHASE-8.6.2`)
-
-`REASONBRAID-DOC-0225`.
-
-- 🧭 **Decided (the director's choice):** messages keep rejecting fields they don't know, so forged or misspelled fields still fail loudly. Each message also gets an "extensions" area for optional extras that readers may ignore and that can never grant anything. Any other change to a message means a new protocol version, and a server will keep serving nodes one version behind, so servers can be upgraded before their nodes. The full rules are in ADR-036; building them is the next steps of the compatibility gate.
-
-## 2026-10-01 — Three records now name the MCP version the server actually speaks (`SIGNOFF-REPAIR.11.79`)
-
-`REASONBRAID-REPAIR-0635`.
-
-- ✅ **Corrected:** a design record, the MCP decision record and the Phase 8 task notes said ReasonBraid's MCP connection was built on the 2026-07-28 version of that protocol. It actually speaks the 2025-11-25 version. Each record keeps its original text with a visible correction, and a search of every mention confirmed nothing else repeats the mistake.
-
 The entries before those above were rotated into reachable Git history at the
-**twenty-ninth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**thirtieth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 88b36d321c2f6afb2f227a02e4713bd4c917dc1e:LIVE_STATUS.md
+git show 7f17de0f634021c20e881a8cf4320784ffda1aff:LIVE_STATUS.md
 ```
 
-That snapshot is 53907 bytes and 506 lines, and contains 71 dated
-entries; its Git blob is `b2dadb80b561722595accba19ad91dce94fd1f8f` and its SHA-256 is
-`acb73560a6c3df9747898881794ba4e413636964c30af33a43b2e2a5d0081e34`. It carries the twenty-eighth rotation's
+That snapshot is 53337 bytes and 471 lines, and contains 65 dated
+entries; its Git blob is `e5a40a83a3be1d5124b873d841f83f9c13948e9a` and its SHA-256 is
+`16a971beae89e1fbe5426f54016a278d36deb11f21bffaef23c4aed812e9a17a`. It carries the twenty-ninth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **15 record(s) rotated out, 57 kept, lossless** — every retired heading was retrieved from the
+⛔ **16 record(s) rotated out, 50 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

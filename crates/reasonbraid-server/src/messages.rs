@@ -433,6 +433,100 @@ pub async fn acknowledge(
     })
 }
 
+/// The refusal that stands for every sender (`PARTICIPATION.2.4`).
+pub const EVERY_SENDER: &str = "*";
+
+/// Whether `recipient` refuses `sender`, by name or as every sender.
+pub async fn refuses(
+    connection: &mut PgConnection,
+    tenant_id: &str,
+    recipient: &str,
+    sender: &str,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM message_refusals \
+         WHERE tenant_id = $1 AND recipient_role = $2 AND sender_id IN ($3, '*'))",
+    )
+    .bind(tenant_id)
+    .bind(recipient)
+    .bind(sender)
+    .fetch_one(connection)
+    .await
+}
+
+/// Whether `principal_id` is a role or a person of `tenant_id`: the only
+/// senders a recipient may name. ⛔ A principal of another tenant and one
+/// that does not exist get the same answer.
+pub async fn principal_in_tenant(
+    connection: &mut PgConnection,
+    tenant_id: &str,
+    principal_id: &str,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM agent_roles WHERE role_id = $1 AND tenant_id = $2) \
+         OR EXISTS (SELECT 1 FROM human_principals WHERE principal_id = $1 AND tenant_id = $2)",
+    )
+    .bind(principal_id)
+    .bind(tenant_id)
+    .fetch_one(connection)
+    .await
+}
+
+/// The recipient's refusals, oldest first: each refused sender and since when.
+pub async fn refusals(
+    connection: &mut PgConnection,
+    tenant_id: &str,
+    recipient: &str,
+) -> Result<Vec<(String, DateTime<Utc>)>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT sender_id, created_at FROM message_refusals \
+         WHERE tenant_id = $1 AND recipient_role = $2 ORDER BY created_at, sender_id",
+    )
+    .bind(tenant_id)
+    .bind(recipient)
+    .fetch_all(connection)
+    .await
+}
+
+/// Refuse `sender` (or [`EVERY_SENDER`]). `true` when this call wrote the
+/// refusal, `false` when it already stood.
+pub async fn refuse(
+    connection: &mut PgConnection,
+    tenant_id: &str,
+    recipient: &str,
+    sender: &str,
+) -> Result<bool, sqlx::Error> {
+    let written: Option<String> = sqlx::query_scalar(
+        "INSERT INTO message_refusals (tenant_id, recipient_role, sender_id) \
+         VALUES ($1, $2, $3) ON CONFLICT DO NOTHING RETURNING sender_id",
+    )
+    .bind(tenant_id)
+    .bind(recipient)
+    .bind(sender)
+    .fetch_optional(connection)
+    .await?;
+    Ok(written.is_some())
+}
+
+/// Clear a refusal. `true` when one stood and is gone.
+pub async fn clear_refusal(
+    connection: &mut PgConnection,
+    tenant_id: &str,
+    recipient: &str,
+    sender: &str,
+) -> Result<bool, sqlx::Error> {
+    let done = sqlx::query(
+        "DELETE FROM message_refusals \
+         WHERE tenant_id = $1 AND recipient_role = $2 AND sender_id = $3",
+    )
+    .bind(tenant_id)
+    .bind(recipient)
+    .bind(sender)
+    .execute(connection)
+    .await?;
+    Ok(done.rows_affected() > 0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

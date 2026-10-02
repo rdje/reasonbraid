@@ -52,6 +52,7 @@ pub const CARRIED: &[(&str, &str)] = &[
     ("governance_charters", "tenant_id = $1"),
     ("human_principals", "tenant_id = $1"),
     ("incarnations", "tenant_id = $1"),
+    ("message_refusals", "tenant_id = $1"),
     ("policy_approvals", "tenant_id = $1"),
     ("policy_corrections", "tenant_id = $1"),
     ("policy_decisions", "tenant_id = $1"),

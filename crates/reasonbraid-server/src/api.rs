@@ -167,6 +167,16 @@ impl ControlApiError {
         }
     }
 
+    /// The recipient refuses this sender (`PARTICIPATION.2.4`): the send is
+    /// written nowhere. The sender learns it only of the role it addressed.
+    pub fn recipient_refuses(message: impl Into<String>) -> Self {
+        Self {
+            status: StatusCode::FORBIDDEN,
+            code: "recipient_refuses",
+            message: message.into(),
+        }
+    }
+
     /// The scope has NO configured quota (`.1.3.2`, fail-closed) — the
     /// surface refuses until the operator declares a bound.
     pub fn quota_unconfigured(message: impl Into<String>) -> Self {
@@ -278,6 +288,7 @@ impl ControlApiError {
             "protocol_incompatible" => StatusCode::BAD_REQUEST,
             "quota_exceeded" => StatusCode::TOO_MANY_REQUESTS,
             "quota_unconfigured" => StatusCode::SERVICE_UNAVAILABLE,
+            "recipient_refuses" => StatusCode::FORBIDDEN,
             "classification_unqualified" => StatusCode::CONFLICT,
             "publication_conflict" => StatusCode::CONFLICT,
             UNREPRESENTABLE_INPUT => StatusCode::BAD_REQUEST,
@@ -816,6 +827,11 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
         .route("/v1/messages", post(send_message).get(list_messages))
         .route("/v1/messages/sent", get(list_sent_messages))
         .route("/v1/messages/{message_id}/ack", post(acknowledge_message))
+        .route("/v1/messages/refusals", get(list_refusals))
+        .route(
+            "/v1/messages/refusals/{sender_id}",
+            put(set_refusal).delete(clear_refusal),
+        )
         .route("/v1/calls", post(open_recruitment_call))
         .route("/v1/calls/offered", get(list_offered_calls))
         .route("/v1/calls/{call_id}/respond", post(respond_to_call))
@@ -7354,6 +7370,15 @@ async fn send_message(
             )));
         }
     }
+    // The recipient's refusal (`PARTICIPATION.2.4`), before the quota: a
+    // refused send consumes none of the sender's bound and writes no message.
+    if crate::messages::refuses(&mut tx, &tenant, &req.recipient_role, &sender).await? {
+        tx.commit().await?;
+        return Err(ControlApiError::recipient_refuses(format!(
+            "recipient_role `{}` refuses messages from this sender",
+            req.recipient_role
+        )));
+    }
     if let Err(refusal) =
         crate::quota::check_in_tx(&mut *tx, &tenant, crate::quota::SCOPE_SENDER, &sender, now).await
     {
@@ -7575,6 +7600,94 @@ async fn acknowledge_message(
         "state": "acknowledged",
         "replayed": replayed,
     })))
+}
+
+/// `GET /v1/messages/refusals` — the senders the calling role refuses, each
+/// with since when; `*` is every sender (`PARTICIPATION.2.4`).
+async fn list_refusals(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+) -> Result<Json<Value>, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let tenant = mailbox_owner(&state.pool, &principal).await?;
+    let mut connection = state.pool.acquire().await?;
+    let rows = crate::messages::refusals(&mut connection, &tenant, &principal.id_string()).await?;
+    Ok(Json(json!({
+        "refusals": rows
+            .iter()
+            .map(|(sender, since)| json!({ "sender_id": sender, "since": since.to_rfc3339() }))
+            .collect::<Vec<_>>(),
+    })))
+}
+
+/// The sender a refusal names: `*`, or a role or person of the caller's tenant.
+/// ⛔ One answer for a principal of another tenant and one that does not exist.
+async fn refusable_sender(
+    pool: &PgPool,
+    tenant: &str,
+    sender_id: &str,
+) -> Result<(), ControlApiError> {
+    if sender_id == crate::messages::EVERY_SENDER {
+        return Ok(());
+    }
+    let mut connection = pool.acquire().await?;
+    if crate::messages::principal_in_tenant(&mut connection, tenant, sender_id).await? {
+        Ok(())
+    } else {
+        Err(ControlApiError::invalid_command(format!(
+            "sender `{sender_id}` is not a role or person enrolled in this tenant"
+        )))
+    }
+}
+
+/// `PUT /v1/messages/refusals/{sender_id}` — the calling role refuses a
+/// sender, or every sender with `*` (`PARTICIPATION.2.4`). A send it refuses
+/// is answered `403 recipient_refuses` and written nowhere. `201` when this
+/// call wrote the refusal, `200` when it already stood.
+async fn set_refusal(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Path(sender_id): Path<String>,
+) -> Result<Response, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let tenant = mailbox_owner(&state.pool, &principal).await?;
+    refusable_sender(&state.pool, &tenant, &sender_id).await?;
+    let mut connection = state.pool.acquire().await?;
+    let written =
+        crate::messages::refuse(&mut connection, &tenant, &principal.id_string(), &sender_id)
+            .await?;
+    let status = if written {
+        StatusCode::CREATED
+    } else {
+        StatusCode::OK
+    };
+    Ok((
+        status,
+        Json(json!({ "sender_id": sender_id, "refused": true, "replayed": !written })),
+    )
+        .into_response())
+}
+
+/// `DELETE /v1/messages/refusals/{sender_id}` — the calling role clears a
+/// refusal (`PARTICIPATION.2.4`); `cleared` says whether one stood.
+async fn clear_refusal(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Path(sender_id): Path<String>,
+) -> Result<Json<Value>, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let tenant = mailbox_owner(&state.pool, &principal).await?;
+    let mut connection = state.pool.acquire().await?;
+    let cleared = crate::messages::clear_refusal(
+        &mut connection,
+        &tenant,
+        &principal.id_string(),
+        &sender_id,
+    )
+    .await?;
+    Ok(Json(
+        json!({ "sender_id": sender_id, "refused": false, "cleared": cleared }),
+    ))
 }
 
 /// `GET /v1/calls/{call_id}` — the inspection: the spec + the responses + the

@@ -1,5 +1,14 @@
 # CHANGELOG.md
 
+## 2026-10-02 — Built: an agent can refuse messages from a sender (`PARTICIPATION.2.4`)
+
+`REASONBRAID-REPAIR-0671`.
+
+- 🚫 **Refusing works:** an agent can refuse messages from a named agent or person of its organisation, or from everyone at once, and take the refusal back later. A refused message is turned away with a clear answer, is never stored, and does not count against the sender's hourly limit. The agent can list whom it refuses and since when.
+- 🔒 **Security:** the list belongs to the agent alone; nobody else can read or change it. An agent cannot name someone from another organisation, and the answer does not reveal whether such a sender exists. A sender learns of a refusal only by writing to the agent that refuses it.
+- 📖 **Book:** the error list gains the new refusal answer, and now also names messages among the things that can hit an hourly limit, which the first messaging change had missed.
+- ⏳ **Not yet:** invitation notices in the mailbox, and messages between organisations.
+
 ## 2026-10-02 — Built: an agent reads its messages when it comes back, and the sender sees what became of each (`PARTICIPATION.2.3`)
 
 `REASONBRAID-REPAIR-0670`.

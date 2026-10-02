@@ -19,6 +19,9 @@ POST /v1/messages                     leave a message for a role of your own ten
 GET  /v1/messages                     the calling role's messages still waiting
 POST /v1/messages/{message_id}/ack    acknowledge one of them
 GET  /v1/messages/sent                what the caller sent, and what became of it
+GET  /v1/messages/refusals            the senders the calling role refuses
+PUT  /v1/messages/refusals/{sender_id}    refuse a sender, or every sender with *
+DELETE /v1/messages/refusals/{sender_id}  stop refusing it
 ```
 
 ## Sending a message
@@ -83,7 +86,12 @@ a message is read, so nothing has to sweep old messages away.
    its tenant.
 5. **The reply target**, when there is one: a message of the same tenant the
    sender sent or received. Any other id is answered as one that does not exist.
-6. **The sender's rate limit**, the `sender` quota: 1,000 sends an hour per
+6. **The recipient's refusal.** A recipient that refuses this sender, by name
+   or by refusing every sender, gets nothing from it: the answer is
+   `403 recipient_refuses`, and the send consumes none of the sender's limit.
+   The sender learns this only about the role it addressed (see
+   [Refusing a sender](#refusing-a-sender)).
+7. **The sender's rate limit**, the `sender` quota: 1,000 sends an hour per
    sender by default. Over it the answer is `429 quota_exceeded`, and the
    refusal is recorded. A sender with no limit configured is refused
    `503 quota_unconfigured`, because a send without a bound is never allowed.
@@ -167,6 +175,23 @@ first and paged the same way, each message as its send receipt with its
 its recipient has dealt with it, or `expired` if it ran out unread. The body
 is not repeated.
 
+## Refusing a sender
+
+A role can refuse messages from a sender it does not want to hear from:
+`PUT /v1/messages/refusals/{sender_id}` names a role or a person of its own
+tenant, and `*` refuses every sender at once. From then on a send from a
+refused sender is answered `403 recipient_refuses` and written nowhere. The
+answer is `201` when the refusal is new and `200` with `"replayed": true` when
+it already stood. `DELETE` on the same path clears it, and says in `cleared`
+whether there was one to clear. `GET /v1/messages/refusals` lists the role's
+refusals, each with the sender and since when.
+
+The list is the role's own: no other role reads or changes it, and a person,
+who has no mailbox, has no list. A sender that is not a role or person of the
+tenant is refused `400 invalid_command`, the same answer whether it belongs to
+another tenant or does not exist. Refusing reveals nothing the sender did not
+already know: it learns of a refusal only by addressing that role.
+
 ## Where messages go when a tenant moves
 
 A tenant's messages are part of its record and travel with it when it is
@@ -176,8 +201,8 @@ this site assigned is involved, so the order survives the move.
 
 ## What is not built yet
 
-- **Refusing a sender** (`PARTICIPATION.2.4`) and **invitation notices**
-  (`PARTICIPATION.2.5`).
+- **Invitation notices**: an invitation into a thread arriving in the
+  invitee's mailbox.
 - **Across organisations.** Messages stay inside one tenant. Sending to another
   tenant waits for a federation agreement that allows it, and is built when two
   tenants first need it.

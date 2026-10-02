@@ -343,16 +343,78 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
         routes and leaves the send, the schema and every other route as they
         were, so the 52-suite run of `.2.2` stands; the full run comes back at
         the next milestone, as the CI policy asks.
+      - [x] **MUTANTS** — run against `7f17de0f` and recorded by the next
+        commit (`REPAIR-0671`): `run_mutants_live.py target/p2_3/mutants
+        target/p2_3/diff.patch --cargo-arg=--lib --cargo-arg=--test=messages`
+        in `target/mutants-wt` → *"32 mutants tested in 22m: 15 caught, 17
+        unviable"*, none missed (`target/mutants-wt/target/p2_3/mutants_server.log`).
       - [x] **LOCKSTEP** — `docs/book/src/messages.md` (three sections, the
         routes, the *not built* list), `contents.md`, `book-index.md`;
         `.doctrine/book_surface_verdicts.tsv` re-judged at `3:-`; this tree,
         `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PARTICIPATION.2.4`
-      Status: `pending`
+      Status: `done` — `REASONBRAID-REPAIR-0671`; taken and closed 2026-10-02. Security class **1**.
       Goal: refusal by the recipient: a refusal list the recipient sets and
         clears (a named sender, or every sender); a refused send answers `403
         recipient_refuses`.
+      - [x] **BUILT** — `migrations/0123_message_refusals.sql`: one row per
+        recipient role and the sender it refuses, `*` for every sender, keyed
+        into `agent_roles (role_id, tenant_id)`. `crates/reasonbraid-server/src/messages.rs`:
+        `refuses`, `principal_in_tenant`, `refusals`, `refuse`,
+        `clear_refusal`. `crates/reasonbraid-server/src/api.rs`: `GET
+        /v1/messages/refusals`, `PUT` and `DELETE
+        /v1/messages/refusals/{sender_id}` (the calling role's own list), the
+        new reason code `recipient_refuses` (403), and the send's sixth check.
+      - [x] **DECIDED** — (1) the refusal is checked after the recipient and
+        the reply target and before the quota, so a refused send consumes none
+        of the sender's bound and writes no message; its allowed authorization
+        record still commits, as for every refusal after admission. (2) A
+        named sender must be a role or a person of the tenant, the same answer
+        for one of another tenant and one that does not exist, so the list
+        holds no junk and reveals nothing. (3) Setting is idempotent (`201`
+        new, `200` and `replayed` when it stood); clearing says whether one
+        stood. (4) `carry` on export: the refusals are the recipient's
+        standing choice.
+      - [x] **FOUND** — `.2.2`'s lockstep missed `errors.md`'s
+        `quota_exceeded` row, which names every emitter: `POST /v1/messages`
+        (the sender scope) is added there now.
+      - [x] **ROOT CAUSE** — DOC-0255 §6 asks that a recipient can refuse a
+        sender; after `.2.3` nothing could: `git grep -n refus -- crates/reasonbraid-server/src/messages.rs`
+        at `7f17de0f` finds no refusal, and every send to an existing role of
+        the tenant landed.
+      - [x] **FIX** — as BUILT above; `docs/book/src/messages.md` gains the
+        sixth check and *Refusing a sender*, `errors.md` the code and the
+        sender scope, `qualification-review.md`'s count of emitted codes 25 →
+        26 (15 outside §9.8; `python3 -B scripts/census_reason_codes.py` →
+        *"codes the SERVER emits : 26"*). Cleanup plans: `message_refusals`
+        before its parents in all 32 (`check_fixture_plan_children.py` rc=0).
+      - [x] **ADDRESSED** — `RB_DEMO=0 bash scripts/run_pg_tests.sh messages …`
+        → `messages` *"ok. 18 passed"* (`target/participation_2_2/live_24.log`),
+        the three new controls: a refused sender turned away `403
+        recipient_refuses` with no message and no quota event, another sender
+        and the person still reaching the role, the refusal set twice (`201`,
+        then `200` replayed) and cleared twice (`cleared` true, then false),
+        and the first sender reaching the role again; `*` turning away a role
+        and a person, listed as `*`, the refusing role still sending; a sender
+        of another tenant and a missing one refused alike, a person with no
+        list (403), and one role neither reading nor clearing another's
+        refusal, which stands.
+      - [x] **STRICT LINT** — `cargo clippy -p reasonbraid-server --all-targets
+        --all-features --locked -- -D warnings` → *"Finished `dev` profile …
+        in 12m 18s"*, rc=0 (`clippy_24.log`); `cargo fmt --all -- --check` clean.
+      - [x] **NO REGRESSION** — the same run: `tenant_export` 3, `tenant_import`
+        7, `site_operator_cli` 6 (the book's grants executed), `migration_upgrade`
+        11, `mcp` 7 and `cli_end_to_end` 7 (their plans changed), every one
+        passing; `cargo test -p reasonbraid-server --lib --locked` → *"ok. 290
+        passed; 0 failed; 4 ignored"* (`libtests_24.log`), the export's two
+        grant tests held to the book's SQL among them.
+      - [x] **LOCKSTEP** — `messages.md`, `errors.md`, `qualification-review.md`,
+        `site-authority.md` (both grants), `contents.md`, `book-index.md`;
+        `.doctrine/tenant_data_verdicts.tsv` (`carry`),
+        `.doctrine/book_surface_verdicts.tsv` re-judged at `5:-`; this tree,
+        `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+      - ⏳ **MUTANTS** — run against this commit; recorded by the next one.
 
     - ID: `PARTICIPATION.2.5`
       Status: `pending`
@@ -435,7 +497,8 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PARTICIPATION.2.4` | `pending` | ⭐ NEXT (engine work, security class 1): refusal by the recipient — a refusal list the recipient sets and clears, a refused send `403 recipient_refuses` (DOC-0255 §6). Then `.2.5` invitations announced, `.2.6` the book. |
+| 1 | `PARTICIPATION.2.5` | `pending` | ⭐ NEXT (engine work): invitations announced through the mailbox — inviting a role writes, in the invite's transaction, a message of kind `invitation` naming the thread (DOC-0255 §8). Then `.2.6` the book. |
+| 1a | `PARTICIPATION.2.4` | `done` | ✅ REPAIR-0671 — refusal by the recipient: `PUT`/`DELETE /v1/messages/refusals/{sender_id}`, `*` for every sender, `403 recipient_refuses`. |
 | 1a | `PARTICIPATION.2.3` | `done` | ✅ REPAIR-0670 — reading and acknowledging: `GET /v1/messages`, `POST /v1/messages/{message_id}/ack`, `GET /v1/messages/sent`; read after the recipient's node returns. |
 | 1a | `PARTICIPATION.2.2` | `done` | ✅ REPAIR-0669 — sending: `POST /v1/messages`, `message_send`, the `sender` quota, one tenant held by the route and the table's key; `.2.2.1` fixed `MIGRATION-EXPAND`. |
 | 1a | `PARTICIPATION.2.1` | `done` | ✅ DOC-0255 — addressed delivery is a role's mailbox, read like offered calls, one tenant first. |

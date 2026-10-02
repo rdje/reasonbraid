@@ -71,6 +71,7 @@ async fn pool() -> Option<PgPool> {
             "recruitment_calls",
             "card_imports",
             "role_messages",
+            "message_refusals",
             "agent_roles",
             "human_principals",
             "evidence_citations",
@@ -1085,4 +1086,152 @@ async fn a_message_sent_while_the_recipients_node_is_offline_is_read_when_it_ret
         vec![receipt["message_id"].as_str().unwrap().to_owned()]
     );
     assert_eq!(page["messages"][0]["body"], "which build broke?");
+}
+
+// ── Refusal by the recipient (`PARTICIPATION.2.4`) ───────────────────────────
+
+async fn refusal(
+    client: &reqwest::Client,
+    base: &str,
+    method: reqwest::Method,
+    recipient: &str,
+    sender: &str,
+) -> (u16, Value) {
+    let response = client
+        .request(method, format!("{base}/v1/messages/refusals/{sender}"))
+        .header(PRINCIPAL_HEADER, recipient)
+        .send()
+        .await
+        .expect("refusal request");
+    let status = response.status().as_u16();
+    (status, response.json().await.expect("refusal json"))
+}
+
+async fn quota_events_of(pool: &PgPool, sender: &str) -> i64 {
+    count(
+        pool,
+        "SELECT count(*) FROM quota_events e JOIN usage_quotas q ON q.quota_id = e.quota_id \
+         WHERE q.scope_kind = 'sender' AND q.scope_id = $1",
+        sender,
+    )
+    .await
+}
+
+/// A recipient refuses one sender: that sender's send is `403
+/// recipient_refuses`, written nowhere and consuming nothing; another sender
+/// still reaches it; clearing the refusal lets the first one through again.
+#[tokio::test]
+async fn a_refused_sender_is_turned_away_and_others_are_not() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let (_, admin, a, b) = tenant_with_two_roles(&client, &server.base(), "refuse").await;
+
+    let (status, set) = refusal(&client, &server.base(), reqwest::Method::PUT, &b, &a).await;
+    assert_eq!(status, 201, "{set}");
+    let (status, again) = refusal(&client, &server.base(), reqwest::Method::PUT, &b, &a).await;
+    assert_eq!(status, 200, "{again}");
+    assert_eq!(again["replayed"], true);
+
+    let (status, answer) = send(&client, &server.base(), &a, question(&b, "k1")).await;
+    assert_eq!(status, 403, "{answer}");
+    assert_eq!(answer["code"], "recipient_refuses");
+    assert_eq!(
+        count(
+            &pool,
+            "SELECT count(*) FROM role_messages WHERE sender_id = $1",
+            &a
+        )
+        .await,
+        0
+    );
+    assert_eq!(
+        quota_events_of(&pool, &a).await,
+        0,
+        "a refused send consumes nothing"
+    );
+    let (status, receipt) = send(&client, &server.base(), &admin, question(&b, "k1")).await;
+    assert_eq!(status, 201, "another sender still reaches it: {receipt}");
+
+    let (status, cleared) = refusal(&client, &server.base(), reqwest::Method::DELETE, &b, &a).await;
+    assert_eq!(status, 200, "{cleared}");
+    assert_eq!(cleared["cleared"], true);
+    let (status, cleared) = refusal(&client, &server.base(), reqwest::Method::DELETE, &b, &a).await;
+    assert_eq!((status, &cleared["cleared"]), (200, &json!(false)));
+    let (status, receipt) = send(&client, &server.base(), &a, question(&b, "k2")).await;
+    assert_eq!(status, 201, "{receipt}");
+}
+
+/// `*` refuses every sender, a person included, and is listed as such.
+#[tokio::test]
+async fn refusing_every_sender_turns_every_sender_away() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let (_, admin, a, b) = tenant_with_two_roles(&client, &server.base(), "refuse-all").await;
+    let (status, set) = refusal(&client, &server.base(), reqwest::Method::PUT, &b, "*").await;
+    assert_eq!(status, 201, "{set}");
+    for sender in [&a, &admin] {
+        let (status, answer) = send(&client, &server.base(), sender, question(&b, "k1")).await;
+        assert_eq!(status, 403, "{sender}: {answer}");
+        assert_eq!(answer["code"], "recipient_refuses");
+    }
+    let (status, list) = read(&client, &server.base(), &b, "/v1/messages/refusals").await;
+    assert_eq!(status, 200, "{list}");
+    assert_eq!(list["refusals"].as_array().unwrap().len(), 1);
+    assert_eq!(list["refusals"][0]["sender_id"], "*");
+    // The recipient's own other mailbox traffic is untouched: it still sends.
+    let (status, receipt) = send(&client, &server.base(), &b, question(&a, "k1")).await;
+    assert_eq!(status, 201, "{receipt}");
+}
+
+/// ⛔ The refusal list is the recipient's own. A sender of another tenant and
+/// one that does not exist get one answer; a person has no list; and one
+/// role's refusals are neither read nor cleared by another.
+#[tokio::test]
+async fn a_refusal_list_is_its_recipients_own() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let (tenant, admin, a, b) = tenant_with_two_roles(&client, &server.base(), "own-list").await;
+    let (_, _, foreign, _) = tenant_with_two_roles(&client, &server.base(), "own-list-two").await;
+    let missing = "rol_00000000-0000-7000-8000-0000000000ff";
+    let (theirs, theirs_answer) =
+        refusal(&client, &server.base(), reqwest::Method::PUT, &b, &foreign).await;
+    let (none, none_answer) =
+        refusal(&client, &server.base(), reqwest::Method::PUT, &b, missing).await;
+    assert_eq!((theirs, none), (400, 400), "{theirs_answer}");
+    assert_eq!(
+        theirs_answer["message"]
+            .as_str()
+            .unwrap()
+            .replace(&foreign, "ID"),
+        none_answer["message"]
+            .as_str()
+            .unwrap()
+            .replace(missing, "ID"),
+    );
+    let (status, _) = refusal(&client, &server.base(), reqwest::Method::PUT, &admin, &a).await;
+    assert_eq!(status, 403, "a person has no mailbox, so no refusal list");
+
+    let (status, _) = refusal(&client, &server.base(), reqwest::Method::PUT, &b, &a).await;
+    assert_eq!(status, 201);
+    let (status, list) = read(&client, &server.base(), &a, "/v1/messages/refusals").await;
+    assert_eq!(status, 200);
+    assert!(list["refusals"].as_array().unwrap().is_empty(), "{list}");
+    let (status, cleared) = refusal(&client, &server.base(), reqwest::Method::DELETE, &a, &a).await;
+    assert_eq!((status, &cleared["cleared"]), (200, &json!(false)));
+    assert_eq!(
+        count(
+            &pool,
+            "SELECT count(*) FROM message_refusals WHERE tenant_id = $1",
+            &tenant
+        )
+        .await,
+        1,
+        "b's refusal stands"
+    );
 }

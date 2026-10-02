@@ -82,6 +82,7 @@ async fn pool() -> Option<PgPool> {
             "recruitment_calls",
             "card_imports",
             "role_messages",
+            "message_refusals",
             "agent_roles",
             "human_principals",
             "evidence_citations",

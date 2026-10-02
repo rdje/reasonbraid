@@ -243,20 +243,23 @@ The codes, and what a client should do with each, are in
 ## What a second implementation cannot do yet
 
 - Authenticate a client other than through the development profile's header.
-- **Some of a node's life is specified here but has not yet been done by a node
-  written outside this repository.** A node built from this page alone,
-  `scripts/independent_node/node.py` (Python, the standard library and the
-  `openssl` command), does the rest against a live server. It enrolls, proves its
-  certificate, applies the cached admission decision's rule from
+- **Everything above has been done by a node written outside this
+  repository, but by only one.** `scripts/independent_node/node.py` is Python
+  with the standard library and the `openssl` command, built from this page,
+  [the node channel](node-channel.md) and the schemas alone. Against a live
+  server it enrolls, proves its certificate, applies the cached admission
+  decision's rule from
   [the node channel](node-channel.md#cached-decisions-152-adr-008), answers a
-  thread's work, and gives up work it may not run. It also rotates its
-  certificate with the rotation proof above, hand-shakes with the new one, and
-  keeps its lease past its first minute by heartbeating. The `independent_node` suite
-  runs it each time, and a check refuses it if it imports anything outside the
-  standard library or names a Rust source file. What no outside node has done
-  yet: **recover after a crash**, which means reporting its pending operations
-  and ambiguous attempts in the handshake and acting on the answer's
-  `directives` and `known_events` (`PHASE-8.6.5.6`).
+  thread's work, and gives up work it may not run. It rotates its certificate
+  with the rotation proof above and keeps its lease past its first minute. After
+  a crash it reports its pending operations and ambiguous attempts, trusts
+  `known_events` instead of resending, and gives up an attempt the server cannot
+  vouch for. The `independent_node` suite runs it each time, and a check refuses
+  it if it imports anything outside the standard library or names a Rust source
+  file. It was written by the same hand that knows the code: the page has been
+  shown to be enough for that author, not yet for a stranger, and it calls no
+  model provider, so a provider's own failures are exercised only by
+  ReasonBraid's node.
 - **The server cannot see whether a node honours the cached admission
   decision.** What holds whatever a node does: a result is authorized again when
   it arrives, so it folds only while the role still holds the authority. A

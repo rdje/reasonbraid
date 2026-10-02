@@ -301,6 +301,23 @@ async fn run_independent_node_with(
     answer: &str,
     extra: &[&str],
 ) -> String {
+    let (code, stderr) = run_node(base, scene, state, answer, extra).await;
+    assert_eq!(
+        code,
+        Some(0),
+        "the independent node exited {code:?}:\n{stderr}"
+    );
+    stderr
+}
+
+/// Run the Python node and return its exit code and stderr, whatever they are.
+async fn run_node(
+    base: &str,
+    scene: &Scene,
+    state: &Fixture,
+    answer: &str,
+    extra: &[&str],
+) -> (Option<i32>, String) {
     let root = pg_test_support::repository_root().expect("the repository root");
     let run = tokio::process::Command::new("python3")
         .current_dir(&root)
@@ -321,13 +338,10 @@ async fn run_independent_node_with(
         .await
         .expect("the node finishes within its own timeout")
         .expect("python3 runs");
-    let stderr = String::from_utf8_lossy(&output.stderr).to_string();
-    assert!(
-        output.status.success(),
-        "the independent node exited {:?}:\n{stderr}",
-        output.status.code()
-    );
-    stderr
+    (
+        output.status.code(),
+        String::from_utf8_lossy(&output.stderr).to_string(),
+    )
 }
 
 #[tokio::test]
@@ -560,4 +574,115 @@ fn hex_der(text: &str) -> Vec<u8> {
         .step_by(2)
         .map(|i| u8::from_str_radix(&text[i..i + 2], 16).expect("hex"))
         .collect()
+}
+
+/// `PHASE-8.6.5.6`: a crash after the report was sent and before its receipt was
+/// recorded. On restart the node reports the operation as pending; the
+/// handshake's `known_events` says the server holds its receipt, so the report is
+/// not sent again, and the thread has its one answer.
+#[tokio::test]
+async fn a_node_written_from_the_page_alone_recovers_a_report_whose_receipt_it_lost() {
+    let _g = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let scene = scene(&client, &server.base(), None).await;
+    let state = Fixture::create("independent-node", "lost-receipt").expect("a new fixture");
+    let answer = "An answer sent just before a crash.";
+
+    let (code, stderr) = run_node(
+        &server.base(),
+        &scene,
+        &state,
+        answer,
+        &["--crash-at", "after-report"],
+    )
+    .await;
+    assert_eq!(
+        code,
+        Some(70),
+        "the node crashed where it was told:\n{stderr}"
+    );
+    let stderr = run_independent_node(&server.base(), &scene, &state, answer).await;
+    assert!(
+        stderr.contains("1 pending operation(s), 0 ambiguous attempt(s)"),
+        "the restart reported its pending operation:\n{stderr}"
+    );
+    assert!(
+        stderr.contains("the server holds its receipt: not re-sent"),
+        "and trusted the known event:\n{stderr}"
+    );
+    let (events, contributions): (i64, i64) = sqlx::query_as(
+        "SELECT (SELECT COUNT(*) FROM node_events WHERE node_id = $1), \
+                (SELECT COUNT(*) FROM event_log WHERE aggregate_id = $2 \
+                   AND event_type = 'thread.contribution_submitted')",
+    )
+    .bind(&scene.role)
+    .bind(&scene.thread)
+    .fetch_one(&pool)
+    .await
+    .expect("the counts");
+    assert_eq!((events, contributions), (1, 1), "one report, one answer");
+}
+
+/// `PHASE-8.6.5.6`: a crash after the attempt was journaled as dispatched and
+/// before its answer existed. On restart the node reports the attempt as
+/// ambiguous; the server holds no receipt, so the directive is
+/// `needs_adjudication`, and the node, which may not run the work twice, gives it
+/// up with `retry_requires_authorization`. The server keeps the reservation
+/// counted and lists the attempt for an operator.
+#[tokio::test]
+async fn a_node_written_from_the_page_alone_gives_up_an_attempt_it_cannot_vouch_for() {
+    let _g = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let scene = scene(&client, &server.base(), None).await;
+    let state = Fixture::create("independent-node", "ambiguous").expect("a new fixture");
+
+    let (code, stderr) = run_node(
+        &server.base(),
+        &scene,
+        &state,
+        "unused",
+        &["--crash-at", "after-dispatch"],
+    )
+    .await;
+    assert_eq!(
+        code,
+        Some(70),
+        "the node crashed where it was told:\n{stderr}"
+    );
+    let stderr = run_independent_node(&server.base(), &scene, &state, "unused").await;
+    assert!(
+        stderr.contains("1 pending operation(s), 1 ambiguous attempt(s)"),
+        "the restart reported the ambiguous attempt:\n{stderr}"
+    );
+    assert!(
+        stderr.contains("given up, retry_requires_authorization"),
+        "and gave the work up:\n{stderr}"
+    );
+    let (reason, held, ambiguous): (Option<String>, bool, i64) = sqlx::query_as(
+        "SELECT i.quarantine_reason, r.outcome_unknown_at IS NOT NULL, \
+                (SELECT COUNT(*) FROM node_ambiguous_attempts a WHERE a.node_id = i.node_id) \
+         FROM node_inbox i \
+         JOIN budget_reservations r ON r.reservation_id = i.payload->'reservation'->>'reservation_id' \
+         WHERE i.node_id = $1",
+    )
+    .bind(&scene.role)
+    .fetch_one(&pool)
+    .await
+    .expect("the work item");
+    assert!(
+        reason
+            .as_deref()
+            .unwrap_or("")
+            .contains("retry_requires_authorization"),
+        "out of delivery with the reason: {reason:?}"
+    );
+    assert!(
+        held,
+        "the reservation stays counted: the provider may have run"
+    );
+    assert_eq!(ambiguous, 1, "and the attempt is on the operator surface");
 }

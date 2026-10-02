@@ -26,6 +26,7 @@ Usage:
     python3 -B scripts/independent_node/node.py --server URL --node-id ID \\
         --token-id TOK --token-nonce NONCE --host-claim HOST --state-dir DIR \\
         [--answer TEXT] [--reports N] [--timeout SECONDS] [--rotate-now] [--stay SECONDS]
+        [--crash-at after-dispatch|after-report]
 
 Exit status: 0 after N reports were accepted; 2 on a timeout; 3 when the server
 refused a report or a request.
@@ -141,6 +142,10 @@ class Node:
         self.state = json.loads(self.state_file.read_text()) if self.state_file.exists() else {}
         self.state.setdefault("cursor", 0)
         self.state.setdefault("reported", [])
+        # source: node-channel.md, "Reconnect and cursor resume" — the node is
+        # authoritative for what it durably holds: each operation, its event, and
+        # its attempt, written before the boundary it describes is crossed.
+        self.state.setdefault("operations", {})
         self.token = ""
         self.epoch = 0
         self.last_heartbeat = 0.0
@@ -239,14 +244,21 @@ class Node:
         proof, to the byte"; schemas `handshake-request.schema.json`,
         `handshake-response.schema.json`."""
         nonce = str(uuid.uuid4())  # source: protocol.md — "A UUID is enough."
-        # This node keeps no attempt the server could adjudicate: it answers in
-        # one step, so it reports no pending operation and no ambiguous attempt.
+        # source: node-channel.md, "Reconnect and cursor resume" — the node reports
+        # what it durably holds: its operations not yet terminal, and the attempts
+        # whose outcome it does not know (dispatched, with no completion recorded).
+        # handshake-request.schema.json, `AmbiguousAttempt`: attempt_id, then
+        # operation_id, the order protocol.md gives the signed bytes.
+        operations = self.state["operations"]
+        pending = sorted(op for op, entry in operations.items() if entry["state"] == "pending")
+        ambiguous = [{"attempt_id": operations[op]["attempt_id"], "operation_id": op}
+                     for op in pending if operations[op]["attempt"] == "dispatched"]
         signed = self.coverage([
             ("channel_version", CHANNEL_VERSION),
             ("node_id", self.node_id),
             ("last_acked_cursor", self.state["cursor"]),
-            ("pending_operations", []),
-            ("ambiguous_attempts", []),
+            ("pending_operations", pending),
+            ("ambiguous_attempts", ambiguous),
             ("nonce", nonce),
         ])
         # source: handshake-request.schema.json — required: channel_version,
@@ -256,8 +268,8 @@ class Node:
             "channel_version": CHANNEL_VERSION,
             "node_id": self.node_id,
             "last_acked_cursor": self.state["cursor"],
-            "pending_operations": [],
-            "ambiguous_attempts": [],
+            "pending_operations": pending,
+            "ambiguous_attempts": ambiguous,
             "cert_der": self.state["cert_der"],
             "proof_signature": self.sign(signed),
             "nonce": nonce,
@@ -270,8 +282,60 @@ class Node:
         self.epochs = dict(answer["revocation_epochs"])
         self.last_heartbeat = time.monotonic()
         log(f"hand-shook: lease epoch {self.epoch}, {len(answer['replay'])} command(s) replayed, "
+            f"{len(pending)} pending operation(s), {len(ambiguous)} ambiguous attempt(s), "
             f"serves {answer.get('serves')}")
+        self.recover(answer)
         return answer
+
+    def recover(self, answer: dict) -> None:
+        """Settle what a crash left unfinished. source: node-channel.md,
+        "Reconnect and cursor resume" — `known_events` are this node's receipts
+        for its pending operations, "so a result whose acknowledgement was lost is
+        not re-sent"; `directives` answer each ambiguous attempt: `adjudicated`
+        when the server holds this node's receipt for the operation's event,
+        `needs_adjudication` otherwise, when the attempt stays `outcome_unknown`,
+        "never silently retried". handshake-response.schema.json, `KnownEvent`
+        and `Directive`."""
+        operations = self.state["operations"]
+        for known in answer["known_events"]:
+            entry = operations.get(known["operation_id"])
+            if entry and entry["state"] == "pending" and entry.get("event_id") == known["event_id"]:
+                self.settled(known["operation_id"], "the server holds its receipt: not re-sent")
+        for directive in answer["directives"]:
+            op = next((op for op, e in operations.items()
+                       if e.get("attempt_id") == directive["attempt_id"]), None)
+            if op is None or operations[op]["state"] != "pending":
+                continue
+            if directive["action"] == "adjudicated":
+                self.settled(op, f"its attempt is adjudicated: {directive['evidence']}")
+                continue
+            # source: node-channel.md, "The work a node is handed, and what it
+            # reports" — with `allow_possible_duplicate` false, a node that does not
+            # know whether an attempt reached the provider gives the work up with
+            # `retry_requires_authorization`, naming the attempt
+            # (work-report.schema.json, `work_dead_lettered.attempt_id`).
+            entry = operations[op]
+            self.report({"kind": "work_dead_lettered", "command_id": entry["command_id"],
+                         "reason": "retry_requires_authorization",
+                         "attempt_id": entry["attempt_id"]})
+            self.settled(op, "its attempt's outcome is unknown: given up, "
+                             "retry_requires_authorization")
+        for op, entry in operations.items():
+            if entry["state"] == "pending" and entry.get("payload"):
+                # A report sent or about to be when the node stopped, and no receipt
+                # came back: send the same event again. source: node-channel.md,
+                # "Transport" — events are deduplicated per node by its own event id.
+                self.send(op, entry)
+                self.settled(op, "re-sent its report under the same event id")
+
+    def settled(self, op: str, how: str) -> None:
+        entry = self.state["operations"][op]
+        entry["state"] = "done"
+        if entry["command_id"] not in self.state["reported"]:
+            self.state["reported"].append(entry["command_id"])
+        self.reports += 1
+        self.save()
+        log(f"recovered {op} ({entry['command_id']}): {how}")
 
     def leased(self, extra: dict) -> dict:
         """The fields every fenced message carries. source: node-channel.md,
@@ -305,19 +369,33 @@ class Node:
         self.save()
 
     def report(self, payload: dict) -> dict:
+        """Send a report that needs no recovery (a give-up decided now)."""
+        op = f"op_{uuid.uuid4()}"
+        entry = {"command_id": payload["command_id"], "state": "pending", "attempt": "none",
+                 "event_id": f"evt_{uuid.uuid4()}", "payload": payload}
+        return self.send(op, entry)
+
+    def send(self, op: str, entry: dict) -> dict:
         """Send a work report in an event. source: node-channel.md, "The work a
         node is handed, and what it reports"; events-request.schema.json (the
         node's own `event_id` and `operation_id`), work-report.schema.json, and
         events-receipt.schema.json (`accepted`, `refused`)."""
+        payload = entry["payload"]
         receipt = post(self.server, "/v1/nodes/events", self.leased({
-            "event_id": f"evt_{uuid.uuid4()}",
-            "operation_id": f"op_{uuid.uuid4()}",
+            "event_id": entry["event_id"],
+            "operation_id": op,
             "payload": payload,
         }))
         if receipt.get("refused"):
             raise Refused(f"the {payload['kind']} report for {payload['command_id']} was refused: "
                           f"{receipt['refused']}")
         return receipt
+
+    def crash_if(self, point: str) -> None:
+        """For the recovery suite: stop dead at a named point, as a kill would."""
+        if self.args.crash_at == point:
+            log(f"crashing at {point}")
+            os._exit(70)
 
     # --- the work ---------------------------------------------------------------
 
@@ -351,11 +429,26 @@ class Node:
             self.reports += 1
             log(f"gave up {command_id}: {reason}")
         else:
+            # The attempt is journaled as dispatched BEFORE the answer exists, so
+            # a crash between the two leaves an attempt this node cannot vouch
+            # for: it reports it as ambiguous at the next handshake.
+            op = f"op_{uuid.uuid4()}"
+            entry = {"command_id": command_id, "state": "pending",
+                     "attempt_id": f"patt_{uuid.uuid4()}", "attempt": "dispatched"}
+            self.state["operations"][op] = entry
+            self.save()
+            self.crash_if("after-dispatch")
             answer = self.args.answer or f"An answer from the independent node: {payload['objective']}"
             # source: work-report.schema.json, `work_result` — this node calls
             # no provider and measures nothing, so it sends no `usage`, which the
             # server charges at the reserved amount (node-channel.md).
-            self.report({"kind": "work_result", "command_id": command_id, "content": answer})
+            entry.update(attempt="completed", event_id=f"evt_{uuid.uuid4()}",
+                         payload={"kind": "work_result", "command_id": command_id,
+                                  "content": answer, "attempt_id": entry["attempt_id"]})
+            self.save()
+            self.send(op, entry)
+            self.crash_if("after-report")
+            entry["state"] = "done"
             self.reports += 1
             log(f"answered {command_id} ({payload['kind']})")
         self.state["reported"].append(command_id)
@@ -438,6 +531,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--reports", type=int, default=1)
     parser.add_argument("--timeout", type=float, default=60.0)
     parser.add_argument("--rotate-now", action="store_true")
+    parser.add_argument("--crash-at", choices=["after-dispatch", "after-report"])
     parser.add_argument("--stay", type=float, default=0.0)
     args = parser.parse_args(argv)
     try:

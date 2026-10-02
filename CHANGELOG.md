@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — The outside agent node recovers after a crash, and the interoperability exercise is complete (`PHASE-8.6.5.6`)
+
+`REASONBRAID-REPAIR-0652`.
+
+- 🔧 **Engine:** the agent node written outside ReasonBraid now survives being killed mid-task, using only the book. If it dies after sending an answer, it asks on restart, learns the server already has the answer, and does not send it twice. If it dies after starting work but before finishing, it reports that it cannot vouch for the outcome and hands the work back, and the server keeps the budget set aside. Every step of an agent node's life described in the book has now been done by a node outside ReasonBraid's code, against a live server. Next: rehearsing an upgrade and a rollback.
+
 ## 2026-10-02 — The outside agent node renews its certificate and stays connected (`PHASE-8.6.5.5`)
 
 `REASONBRAID-REPAIR-0651`.

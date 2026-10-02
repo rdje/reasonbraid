@@ -3652,7 +3652,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `LIVE_STATUS.md`.
 
   - ID: `PHASE-8.6.5`
-    Status: `active` — taken 2026-10-02 and decomposed by its census `.6.5.1` (`REASONBRAID-DOC-0229`); open: `.6.5.6` (recovery), owned by `.6.5.4`; `.6.5.5` done.
+    Status: `done` — taken 2026-10-02 and decomposed by its census `.6.5.1` (`REASONBRAID-DOC-0229`); closed the same day with `.6.5.6` (`REASONBRAID-REPAIR-0652`): the Python node does every step of a node's life the page specifies, live.
     Goal: the independent implementation exercise: a node written in Python
       from the published schemas and the book alone (enrol, hand-shake with
       the certificate proof, take a work item, report a result) against a
@@ -3962,12 +3962,55 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.5.6`
-      Status: `proposed`
+      Status: `done` — `REASONBRAID-REPAIR-0652`; taken and closed 2026-10-02.
       Goal: the outside node recovers after a crash, from the page alone,
         exercised live: it keeps its pending operations and ambiguous attempts,
         reports them in the handshake, and acts on the answer's `directives` and
         `known_events`, so a crash between reporting and acknowledging neither
         loses nor doubles an answer.
+      - [x] **MEASURED** — the page (*Reconnect and cursor resume*): a node is
+        authoritative for what it durably holds and reports its pending
+        operations and ambiguous attempts in the handshake, which the proof
+        covers; `known_events` are its own receipts for those operations, so a
+        result whose acknowledgement was lost is not re-sent; `directives` answer
+        each ambiguous attempt, `adjudicated` or `needs_adjudication`, never
+        silently retried; the work item's `allow_possible_duplicate` false means
+        giving the work up with `retry_requires_authorization`. The schemas name
+        `AmbiguousAttempt`, `KnownEvent` and `Directive`.
+      - [x] **FIX** — the Python node keeps a journal of operations in its state
+        file. The attempt is written as `dispatched` before the answer exists,
+        and the answer and its event id are written before it is sent. At the
+        handshake it reports the operations not yet done, and as ambiguous those
+        whose attempt never completed. `recover` then trusts `known_events`,
+        settles an `adjudicated` attempt, gives up a `needs_adjudication` one
+        with `retry_requires_authorization` naming the attempt, and re-sends an
+        unacknowledged report under its own event id, which the server
+        deduplicates. `--crash-at after-dispatch | after-report` exits
+        abruptly (`os._exit(70)`) at those two boundaries. Two live tests. The
+        first, `..._recovers_a_report_whose_receipt_it_lost`, crashes after
+        sending: the restart reports *"1 pending operation(s), 0 ambiguous
+        attempt(s)"* and logs *"the server holds its receipt: not re-sent"*, and
+        the server has one event and one contribution. A re-send would keep both
+        counts at 1, since the event id is the same, so the log line is the
+        discriminator. The second, `..._gives_up_an_attempt_it_cannot_vouch_for`,
+        crashes after journaling the dispatch: the restart reports *"1 pending
+        operation(s), 1 ambiguous attempt(s)"* and gives the work up. The server
+        quarantines it with `retry_requires_authorization`, keeps the
+        reservation counted (`outcome_unknown_at` set) and lists the attempt in
+        `node_ambiguous_attempts`. The protocol page's limits now say every step
+        has been done by one outside node, written by the hand that knows the
+        code, which calls no provider.
+      - [x] **ADDRESSED (verified)** — `bash scripts/run_pg_tests.sh
+        independent_node` → *"6 passed"* (111 s); `node.py --self-test` → *"9
+        cases pass"*; `check_independent_node.py` OK.
+      - [x] **NO REGRESSION** — the four earlier live tests in the same run;
+        `cargo fmt --all --check` rc=0; `build_book_pages.py --check` OK,
+        `check_book_spelling.py` OK, `make book` exit 0, `--renderer` →
+        *"630 headings, 0"*, `check_book_links.sh` rc=0.
+      - [x] **LOCKSTEP** — `scripts/independent_node/node.py`,
+        `crates/reasonbraid-server/tests/independent_node.rs`,
+        `docs/book/src/protocol.md` and the derived `book-index.md`; this tree,
+        `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
   - ID: `PHASE-8.6.6`
     Status: `proposed`
@@ -3991,7 +4034,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.5.6` | `proposed` | ⭐ CURRENT WORK: the outside node recovers after a crash: pending operations and ambiguous attempts reported, `directives` and `known_events` acted on, nothing lost or doubled, live. Then `.6.6` (rollback run). |
+| 1 | `PHASE-8.6.6` | `proposed` | ⭐ CURRENT WORK: upgrade and rollback exercised: the rollback runbook run, an upgrade then a rollback to the previous binary by the documented path, the data checked. Then `.6.7` (conformance judged), `.6.8` (the G8 record). |
+| 1a | `PHASE-8.6.5.6` | `done` | ✅ REPAIR-0652 — the outside node recovers after a crash: a lost receipt trusted, not re-sent; an attempt it cannot vouch for given up with `retry_requires_authorization`, live (6 of 6). `.6.5` closed. |
 | 1a | `PHASE-8.6.5.5` | `done` | ✅ REPAIR-0651 — the outside node rotates its certificate with the page's proof, keeps the new identity, and holds its lease past a minute by heartbeating, live (4 of 4). |
 | 1a | `PHASE-8.6.5.4` | `done` | ✅ REPAIR-0650 — the outside node applies the cached decision's whole rule from the page and refuses a stale epoch, live; the protocol page says what an outside node has and has not done, and what the server holds anyway; rotation, lease and recovery owned. |
 | 1a | `PHASE-8.6.5.3` | `done` | ✅ REPAIR-0649 — a Python node written from the page alone (stdlib + `openssl`) enrolls, proves its certificate, answers a thread and gives up work it may not run, against a live server; `INDEPENDENT-NODE` holds it to the page. |

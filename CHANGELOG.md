@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — Every push now rehearses undoing it (`PHASE-8.6.6.5`)
+
+`REASONBRAID-REPAIR-0657`.
+
+- 🔧 **Engine:** a new automatic check builds the previous release next to the new one and rehearses going back: restoring the backup must always work, and going back to the previous program must work whenever the rules allow it. It runs in CI on every push and can be run by hand. Run by hand against the last push, it passed. The CI copy has not run yet: the next push is its first, and its result will be read.
+
 ## 2026-10-02 — An agent node can be rolled back too (`PHASE-8.6.6.4`)
 
 `REASONBRAID-REPAIR-0656`.

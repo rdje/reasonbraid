@@ -348,6 +348,13 @@ migration additive unless it is named a contraction
 a synthetic next release. ⚠️ The window reaches back only from the release that
 shipped it: a binary built before it cannot start on any newer schema.
 
+Every push rehearses this against the release it replaced (`PHASE-8.6.6.5`,
+`scripts/rehearse_release.py`, CI's `rollback-rehearsal` job). The restore path
+must hold. Rollback by binary must hold too when that release has the window and
+nothing was contracted since. Run against the last push before the window, it
+reported the server's binary rollback as not promised (the old binary predates
+the window), and the restore path held.
+
 A node's local journal is under the same rule (`PHASE-8.6.6.4`). The previous
 `rb-node` refused a journal a newer one had migrated
 (`Error: Journal(Migration(VersionMissing(5)))`). Now it opens one a newer node

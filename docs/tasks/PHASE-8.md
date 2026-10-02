@@ -4013,7 +4013,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
   - ID: `PHASE-8.6.6`
-    Status: `active` — taken 2026-10-02; open: `.6.6.5` (a release check); `.6.6.1`–`.6.6.4` done.
+    Status: `done` — taken 2026-10-02 and closed the same day with `.6.6.5` (`REASONBRAID-REPAIR-0657`): the runbook's paths rehearsed, binary rollback made possible for server and node from this release, and every push rehearsing it.
     Goal: upgrade and rollback exercised: the rollback runbook run, an
       upgrade then a rollback to the previous binary by the documented path,
       the data checked.
@@ -4227,11 +4227,48 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.6.5`
-      Status: `proposed`
+      Status: `done` — `REASONBRAID-REPAIR-0657`; taken and closed 2026-10-02.
       Goal: the rollback rehearsal as a release check: `make release`, or the
         checkpoint before a push, rehearses the new server against the
         previous release's, so a release that cannot roll back says so before
         it ships.
+      - [x] **MEASURED** — what a "release" is here: no tags, and pushes go out
+        in batches; the remote CI is the authoritative pre-push gate
+        (`docs/ci.md`), and the full local checkpoint takes hours. So the
+        previous release is the commit a push replaced (`github.event.before`),
+        and the check is a CI job, with the same script runnable locally.
+      - [x] **FIX** — `scripts/rehearse_release.py`, new. It builds the current
+        `rb-server` and `rb-node`, then the previous release's in a temporary
+        worktree (cache seeded; offline first, the network if the old lock
+        needs it), and runs `rehearse_rollback.py` three ways. `requirements`
+        judges each rehearsal. The restore is always required. The server's and
+        the node's binary rollbacks are required when the previous release has
+        `reasonbraid_core::schema_window` and no `NNNN_contract_…` landed in that
+        half since; otherwise they are informational, with the reason. 4
+        self-test cases; a receipt under `target/rehearse-release/`; the
+        worktree is removed. `.github/workflows/rust.yml` gains the job
+        `rollback-rehearsal`, on push only, with full history, uploading the
+        receipt (the YAML parses: jobs `check`, `pg-tests`,
+        `rollback-rehearsal`, `book`). ⚠️ It has not run remotely: its first
+        push must be consumed, as `docs/ci.md` now says.
+      - [x] **ADDRESSED (verified)** — run locally against the last push,
+        `origin/main` = `ad1c5b97`, which predates the window:
+        `rehearse_release.py --previous origin/main` → exit 0, *"held":
+        true*. The restore was required and held (*"the restore held: the
+        earlier data read back, the later data is gone as documented"*). The
+        server's binary rollback was informational and failed, as expected
+        (*"predates the rollback window"*). The node's held: no journal
+        migration landed since `ad1c5b97`. ⚠️ The failing path of the check
+        (a required rehearsal that does not hold) is covered by the self-test of
+        `requirements` and by reading `main`, not by a live failure.
+      - [x] **NO REGRESSION** — `rehearse_release.py --self-test` → *"4 cases
+        pass"*; `rehearse_rollback.py --self-test` → *"14 cases pass"*;
+        `build_book_pages.py --check` OK, `check_book_spelling.py` OK, `make book`
+        exit 0, `--renderer` → *"632 headings, 0"*, `check_book_links.sh` rc=0.
+      - [x] **LOCKSTEP** — `scripts/rehearse_release.py`,
+        `.github/workflows/rust.yml`, `docs/ci.md`, the runbook,
+        `docs/book/src/deployment.md` and the derived pages, `TOOLBOX.md`; this
+        tree, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
   - ID: `PHASE-8.6.7`
     Status: `proposed`
@@ -4249,7 +4286,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.6.5` | `proposed` | ⭐ CURRENT WORK: the rollback rehearsal as a release check, the new server and node against the previous release's, so a release that cannot roll back says so before it ships. Then `.6.7`, `.6.8`. |
+| 1 | `PHASE-8.6.7` | `proposed` | ⭐ CURRENT WORK: adapter conformance judged for G8: what the gate requires given the in-process suite, its deferred defects and the unbuilt out-of-process kit; built, or deferred with a trigger the qualification review states. Then `.6.8` (the G8 record). |
+| 1a | `PHASE-8.6.6.5` | `done` | ✅ REPAIR-0657 — the rollback rehearsal as a release check: `scripts/rehearse_release.py` and CI's `rollback-rehearsal` job (unrun remotely); held locally against the last push. `.6.6` closed. |
 | 1a | `PHASE-8.6.6.4` | `done` | ✅ REPAIR-0656 — the node's journal under §17.6: the old node refused a newer journal (`VersionMissing(5)`); now an expansion is tolerated and a contraction refused, rehearsed; one rule in core. |
 | 1a | `PHASE-8.6.6.3` | `done` | ✅ REPAIR-0655 — the restore path rehearsed on the real pair (`6efd034e` and `HEAD`): the earlier thread read back whole, the later one gone. |
 | 1a | `PHASE-8.6.6.2` | `done` | ✅ REPAIR-0654 — the server rolls back by binary across expansions and refuses a named contraction, rehearsed both ways; `MIGRATION-EXPAND` keeps new migrations additive. |

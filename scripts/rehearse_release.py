@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Rehearse rolling back to the previous release, as a release check (`PHASE-8.6.6.5`).
+
+`scripts/rehearse_rollback.py` answers whether one pair of binaries rolls back.
+This makes it a check on a release: it builds `rb-server` and `rb-node` at the
+previous release in a temporary worktree, builds the current ones, runs the three
+rehearsals, and judges them by what ROADMAP §17.6 and the runbook promise.
+
+- **The restore path must hold, always**: the previous server starts on the
+  pre-upgrade dump and reads what was written before it.
+- **Rollback by binary must hold** for the server and for the node when the
+  previous release has the rollback window (`reasonbraid_core::schema_window`,
+  from `PHASE-8.6.6.4`) and no contraction (`NNNN_contract_…`) has landed in
+  that half's migrations since. Otherwise binary rollback is not promised, and
+  its result is reported but not required: the runbook already says that rolling
+  back across a contraction, or to a release before the window, is a restore.
+
+The previous release is the commit the last push replaced: in CI the push's
+`before`, locally `origin/main` by default.
+
+Usage (through the project's environment):
+    python3 -B scripts/project_env.py python3 -B scripts/rehearse_release.py [--previous REV]
+    python3 -B scripts/rehearse_release.py --self-test
+
+Exit status: 0 when every required rehearsal held; 1 when one did not; 2 on a
+harness error. A receipt is written under `target/rehearse-release/`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKTREE = ROOT / "target" / "rehearse-release-wt"
+WINDOW = "crates/reasonbraid-core/src/schema_window.rs"
+MIGRATIONS = {"server": "migrations", "node": "crates/reasonbraid-node/migrations"}
+
+
+def git(*args: str, cwd: Path = ROOT) -> str:
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout
+
+
+def requirements(has_window: bool, contracted: dict[str, list[str]]) -> dict[str, str]:
+    """Which rehearsals must hold, and why, for a previous release with or
+    without the window and the contractions landed since, per half."""
+    required = {"restore": "the runbook's restore path is always promised"}
+    for half in ("server", "node"):
+        if not has_window:
+            required[half] = "informational: the previous release predates the rollback window"
+        elif contracted[half]:
+            required[half] = f"informational: contraction(s) since — {', '.join(contracted[half])}"
+        else:
+            required[half] = "required: the previous release has the window, and only expansions landed"
+    return required
+
+
+def build(cwd: Path, packages: list[str]) -> None:
+    command = ["python3", "-B", "scripts/project_env.py", "cargo", "build", "--locked"]
+    for package, binary in packages:
+        command += ["-p", package, "--bin", binary]
+    offline = subprocess.run(command[:6] + ["--offline"] + command[6:], cwd=cwd, capture_output=True, text=True)
+    if offline.returncode != 0:
+        # The previous release may lock a crate the local cache lacks; CI has the
+        # network, and a local run can seed the cache first.
+        subprocess.run(command, cwd=cwd, check=True, capture_output=True, text=True)
+
+
+def rehearse(mode: list[str], new: Path, old: Path) -> dict:
+    done = subprocess.run(
+        ["python3", "-B", "scripts/project_env.py", "python3", "-B", "scripts/rehearse_rollback.py",
+         *mode, "--new", str(new), "--old", str(old)],
+        cwd=ROOT, capture_output=True, text=True)
+    text = done.stdout
+    start = text.find("{\n")
+    report = json.loads(text[start:text.rfind("}") + 1]) if start >= 0 else {"raw": text[-1500:]}
+    return {"exit": done.returncode, "verdict": report.get("verdict"), "report": report}
+
+
+def self_test() -> int:
+    failed = 0
+
+    def expect(label, got, want):
+        nonlocal failed
+        if got != want:
+            failed += 1
+            print(f"self-test FAILED: {label}: got {got!r}, want {want!r}", file=sys.stderr)
+
+    before = requirements(False, {"server": [], "node": []})
+    expect("before the window, only the restore is required",
+           [k for k, v in before.items() if not v.startswith("informational")], ["restore"])
+    after = requirements(True, {"server": [], "node": []})
+    expect("with the window and only expansions, all three are required",
+           [k for k, v in after.items() if not v.startswith("informational")], ["restore", "server", "node"])
+    contracted = requirements(True, {"server": ["0130_contract_drop_x.sql"], "node": []})
+    expect("a server contraction makes the server's binary rollback informational",
+           contracted["server"].startswith("informational: contraction"), True)
+    expect("and leaves the node's required", contracted["node"].startswith("required"), True)
+    if failed:
+        return 1
+    print("self-test: 4 cases pass")
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    if argv == ["--self-test"]:
+        return self_test()
+    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    parser.add_argument("--previous", default="origin/main")
+    args = parser.parse_args(argv)
+    previous = git("rev-parse", "--verify", f"{args.previous}^{{commit}}").strip()
+    current = git("rev-parse", "HEAD").strip()
+    contracted = {half: [Path(f).name for f in git("diff", "--name-only", previous, "HEAD", "--", path).split()
+                         if "_contract_" in Path(f).name]
+                  for half, path in MIGRATIONS.items()}
+    if WORKTREE.exists():
+        subprocess.run(["git", "worktree", "remove", "--force", str(WORKTREE)], cwd=ROOT, capture_output=True)
+        shutil.rmtree(WORKTREE, ignore_errors=True)
+    git("worktree", "add", "--detach", str(WORKTREE), previous)
+    try:
+        has_window = (WORKTREE / WINDOW).exists()
+        need = requirements(has_window, contracted)
+        cache = ROOT / ".project-data" / "cargo"
+        if cache.exists() and not (WORKTREE / ".project-data" / "cargo").exists():
+            subprocess.run(["python3", "-B", "scripts/project_env.py", "--seed-cargo-cache", str(cache)],
+                           cwd=WORKTREE, check=True, capture_output=True)
+        packages = [("reasonbraid-server", "rb-server"), ("reasonbraid-node", "rb-node")]
+        build(ROOT, packages)
+        build(WORKTREE, packages)
+        holding = ROOT / "target" / "rehearse-release" / f"{previous[:8]}-binaries"
+        holding.mkdir(parents=True, exist_ok=True)
+        for name in ("rb-server", "rb-node"):
+            shutil.copy2(WORKTREE / "target" / "debug" / name, holding / f"{name}-previous")
+        new_server, new_node = ROOT / "target/debug/rb-server", ROOT / "target/debug/rb-node"
+        old_server, old_node = holding / "rb-server-previous", holding / "rb-node-previous"
+        results = {
+            "restore": rehearse(["--via-restore"], new_server, old_server),
+            "server": rehearse([], new_server, old_server),
+            "node": rehearse(["--node"], new_node, old_node),
+        }
+    finally:
+        subprocess.run(["git", "worktree", "remove", "--force", str(WORKTREE)], cwd=ROOT, capture_output=True)
+    failures = [half for half, why in need.items()
+                if not why.startswith("informational") and results[half]["exit"] != 0]
+    receipt = {
+        "previous": previous, "current": current, "previous_has_window": has_window,
+        "contractions_since": contracted,
+        "rehearsals": {half: {"required": need[half], "exit": r["exit"], "verdict": r["verdict"]}
+                       for half, r in results.items()},
+        "held": not failures,
+    }
+    out = ROOT / "target" / "rehearse-release" / f"{previous[:8]}-{time.strftime('%Y%m%dT%H%M%S')}.json"
+    out.write_text(json.dumps({**receipt, "reports": {h: r["report"] for h, r in results.items()}}, indent=1))
+    print(json.dumps(receipt, indent=1))
+    print(f"rehearse-release: receipt {out.relative_to(ROOT)}")
+    if failures:
+        print(f"rehearse-release: a required rehearsal did not hold: {', '.join(failures)}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

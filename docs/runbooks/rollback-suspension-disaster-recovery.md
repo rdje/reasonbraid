@@ -99,6 +99,12 @@
 
 ## Closure tests
 
+- **The rollback rehearsal, every push** (`PHASE-8.6.6.5`): CI's
+  `rollback-rehearsal` job runs `scripts/rehearse_release.py` against the
+  release the push replaced. The restore path is always required. Rollback by
+  binary is required whenever that release has the window and nothing was
+  contracted since. Its receipt says which, and why.
+
 - The restore suite + the migration-upgrade suite + the demo's kill points
   on every guard pass.
 - The release-built demo proof (the debug AND release-built acceptance)

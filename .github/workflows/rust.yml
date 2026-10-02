@@ -87,6 +87,34 @@ jobs:
             target/console-browser/**
           if-no-files-found: ignore
 
+  rollback-rehearsal:
+    # PHASE-8.6.6.5, ROADMAP §17.6: a push must leave the release it replaced a
+    # way back. The previous release's server and node are built in a worktree
+    # and rehearsed against this one: the restore path always, and rollback by
+    # binary whenever the previous release has the window and nothing was
+    # contracted since (scripts/rehearse_release.py says which, and why).
+    if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Rehearse rolling back to the release this push replaced
+        run: |
+          python3 -B scripts/ci_env.py --rust -- bash -euo pipefail <<'REHEARSE'
+          export PG_BIN="$(pg_config --bindir)"
+          python3 -B scripts/rehearse_release.py --previous "${{ github.event.before }}"
+          REHEARSE
+      - name: Retain the rehearsal receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rollback-rehearsal
+          path: target/rehearse-release/*.json
+          if-no-files-found: ignore
+
   book:
     runs-on: ubuntu-24.04
     timeout-minutes: 45

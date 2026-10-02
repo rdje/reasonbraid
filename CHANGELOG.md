@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-10-02 — The adapter check always finishes now (`PHASE-8.6.7.2`)
+
+`REASONBRAID-REPAIR-0661`.
+
+- 🔧 **Engine:** the check that qualifies an agent adapter could run forever on an adapter that never stopped sending output, using more and more memory; one test run had to be killed. Every step of the check now has a time limit, and an adapter's output has a size limit. An adapter that goes past one is refused, and the refusal says which limit it broke. An honest limit remains, and the book states it: an adapter whose code spins without ever pausing cannot be interrupted from inside the program.
+- 🧪 **Tested harder:** an automatic tool tried 33 small sabotages of the new code; every one that compiled was caught. Reading its plan first showed five weak spots in the existing tests, such as an adapter lying about just one kind of usage, and tests for them were added first.
+
 ## 2026-10-02 — A code change can no longer skip the style check unnoticed (`SIGNOFF-REPAIR.11.81.1`)
 
 `REASONBRAID-REPAIR-0660`.

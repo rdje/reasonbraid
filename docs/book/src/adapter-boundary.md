@@ -61,6 +61,31 @@ Each adapter registers scenarios (name + trigger + declared capabilities + the
 tripping request) — a new adapter conforms by registering, not by re-proving the
 contract in its own file.
 
+The check always finishes, whatever the adapter does (`PHASE-8.6.7.2`). Every call
+into the adapter, and the whole stream it returns, has a time limit, and the stream
+has a limit on events and on output bytes. An adapter that goes past one is
+refused, and the refusal names the check it was being put through and the limit it
+broke:
+
+```text
+ambiguous_outcome_honesty: the harness bound: the stream yielded more than 10000 events
+cancellation_matches_declaration: the harness bound: `cancel` did not return within 30s
+```
+
+| Limit | Default |
+| --- | --- |
+| One call (`invoke`, `cancel`, `query_status`), or the whole stream | 30 seconds |
+| Events in one stream | 10,000 |
+| Output bytes in one stream | 1 MiB |
+
+`certify_with_limits` takes other values; `certify` uses these. A refusal describes
+the stream by the kinds of its events (`[provider_request_id, output_chunk ×3,
+completed]`), never by their content, so the record stays small. ⚠️ The time limit
+only reaches an adapter that hands control back while it waits. An adapter whose
+code spins without ever pausing cannot be interrupted from inside the same program;
+the event and byte limits stop a stream that never pauses, but not a method that
+never returns.
+
 The fixture corpus behind the fake is a PERMANENT replay oracle: a versioned
 manifest (`fixtures/MANIFEST.json`) records one entry per fixture — the §19.4
 items it proves, the adding leaf, the reason — and the corpus drift-checks

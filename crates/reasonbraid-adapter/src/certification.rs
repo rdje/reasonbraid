@@ -7,6 +7,9 @@
 //! signature rides the release tool's `certify` command (the ADR-027
 //! identity + the manifest pattern).
 
+use std::future::Future;
+use std::time::Duration;
+
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sha2::{Digest, Sha256};
@@ -153,21 +156,184 @@ fn ceiling(declared: CancellationStrength) -> CancellationOutcome {
     }
 }
 
-async fn drain(handle: &mut crate::AttemptHandle) -> Vec<AttemptEvent> {
-    let mut events = Vec::new();
-    while let Some(event) = handle.next().await {
-        events.push(event);
-    }
-    events
+/// What the harness spends on one adapter at most (`PHASE-8.6.7.2`). A
+/// certification is where a hostile or broken adapter first meets this code,
+/// so every call into it and the whole stream it returns are bounded, and a
+/// breach refuses the invariant under test — never a hang, never a pass.
+///
+/// ⚠️ The time bound reaches only a future that yields: an async harness
+/// cannot pre-empt one that never returns control, nor a synchronous method
+/// (`capabilities`, `normalize_usage`) that never returns. A stream that is
+/// always ready yields no control either, which is what the event and byte
+/// ceilings are for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HarnessLimits {
+    /// The longest one call into the adapter (`invoke`, `cancel`,
+    /// `query_status`), or the whole drain of its stream, may take.
+    pub call_timeout: Duration,
+    /// The most events a stream may yield.
+    pub max_events: usize,
+    /// The most bytes of output chunks a stream may yield.
+    pub max_output_bytes: usize,
 }
 
-/// Run the certification: the six §19.4 invariants against one scenario,
-/// then the six-box gate over the verdict + the submitted evidence. The
-/// report collects EVERY check's result (the evidence, not the first
-/// failure) and the fail-closed verdict names the first refusal.
+impl Default for HarnessLimits {
+    /// Far above what a conformance scenario needs: each is a short scripted
+    /// run, and the fixtures yield a handful of events.
+    fn default() -> Self {
+        HarnessLimits {
+            call_timeout: Duration::from_secs(30),
+            max_events: 10_000,
+            max_output_bytes: 1024 * 1024,
+        }
+    }
+}
+
+/// One call into the adapter, within the time bound; the error is the
+/// refusal's reason.
+async fn bounded<T>(
+    limits: &HarnessLimits,
+    call: &str,
+    future: impl Future<Output = T>,
+) -> Result<T, String> {
+    tokio::time::timeout(limits.call_timeout, future)
+        .await
+        .map_err(|_| {
+            format!(
+                "the harness bound: `{call}` did not return within {:?}",
+                limits.call_timeout
+            )
+        })
+}
+
+/// The whole stream, within the time bound and the event and byte ceilings;
+/// the error is the refusal's reason.
+async fn drain(
+    handle: &mut crate::AttemptHandle,
+    limits: &HarnessLimits,
+) -> Result<Vec<AttemptEvent>, String> {
+    let collect = async {
+        let mut events = Vec::new();
+        let mut output_bytes = 0usize;
+        while let Some(event) = handle.next().await {
+            if let AttemptEvent::OutputChunk { chunk } = &event {
+                output_bytes = output_bytes.saturating_add(chunk.len());
+                if output_bytes > limits.max_output_bytes {
+                    return Err(format!(
+                        "the harness bound: the stream's output passed {} bytes",
+                        limits.max_output_bytes
+                    ));
+                }
+            }
+            events.push(event);
+            if events.len() > limits.max_events {
+                return Err(format!(
+                    "the harness bound: the stream yielded more than {} events",
+                    limits.max_events
+                ));
+            }
+        }
+        Ok(events)
+    };
+    tokio::time::timeout(limits.call_timeout, collect)
+        .await
+        .unwrap_or_else(|_| {
+            Err(format!(
+                "the harness bound: the stream did not end within {:?}",
+                limits.call_timeout
+            ))
+        })
+}
+
+/// A stream described by its event kinds, runs collapsed (`output_chunk ×3`):
+/// what a refusal says about the events, bounded however much content they
+/// carried.
+fn summary(events: &[AttemptEvent]) -> String {
+    let mut runs: Vec<(&str, usize)> = Vec::new();
+    for event in events {
+        match runs.last_mut() {
+            Some((kind, count)) if *kind == event.kind() => *count += 1,
+            _ => runs.push((event.kind(), 1)),
+        }
+    }
+    let parts: Vec<String> = runs
+        .into_iter()
+        .map(|(kind, count)| match count {
+            1 => kind.to_string(),
+            _ => format!("{kind} ×{count}"),
+        })
+        .collect();
+    format!("[{}]", parts.join(", "))
+}
+
+/// The completion invariant over a drained stream: it ends in a terminal
+/// event, that event is the LAST, and it is `Completed` — a `FailedKnown`
+/// terminal is a failed run, not a completion (`PHASE-8.6.7.1`). Then the
+/// usage accounting never lies (the empty receipt → Unknown confidence, every
+/// dimension None).
+fn completion_check<A: Adapter>(adapter: &A, events: &[AttemptEvent]) -> CheckResult {
+    let terminal_at = events.iter().position(|e| {
+        matches!(
+            e,
+            AttemptEvent::Completed { .. } | AttemptEvent::FailedKnown { .. }
+        )
+    });
+    let Some(terminal_at) = terminal_at else {
+        return CheckResult::refused(
+            "terminal_completion",
+            format!(
+                "the complete trigger produced no terminal event: {}",
+                summary(events)
+            ),
+        );
+    };
+    if terminal_at != events.len() - 1 {
+        return CheckResult::refused(
+            "terminal_completion",
+            format!(
+                "events arrived after the terminal event: {}",
+                summary(events)
+            ),
+        );
+    }
+    if let AttemptEvent::FailedKnown { reason } = &events[terminal_at] {
+        return CheckResult::refused(
+            "terminal_completion",
+            format!("the complete trigger's run failed: {reason}"),
+        );
+    }
+    let normalized = adapter.normalize_usage(&json!({}));
+    if normalized.confidence != UsageConfidence::Unknown
+        || normalized.input_tokens.is_some()
+        || normalized.output_tokens.is_some()
+        || normalized.cost.is_some()
+    {
+        return CheckResult::refused(
+            "usage_accounting_honesty",
+            format!("an empty receipt fabricated dimensions: {normalized:?}"),
+        );
+    }
+    CheckResult::passed("terminal_completion")
+}
+
+/// Run the certification under the default [`HarnessLimits`]: the six §19.4
+/// invariants against one scenario, then the six-box gate over the verdict +
+/// the submitted evidence. The report collects EVERY check's result (the
+/// evidence, not the first failure) and the fail-closed verdict names the
+/// first refusal.
 pub async fn certify<A: Adapter>(
     scenario: ConformanceScenario<A>,
     boxes: SixBoxEvidence,
+) -> CertificationReport {
+    certify_with_limits(scenario, boxes, HarnessLimits::default()).await
+}
+
+/// [`certify`] under the given bounds on what the harness spends on the
+/// adapter.
+pub async fn certify_with_limits<A: Adapter>(
+    scenario: ConformanceScenario<A>,
+    boxes: SixBoxEvidence,
+    limits: HarnessLimits,
 ) -> CertificationReport {
     let ConformanceScenario {
         name,
@@ -194,15 +360,21 @@ pub async fn certify<A: Adapter>(
     //    Unsupported — never a fabricated terminal, never a retry
     //    recommendation.
     checks.push(
-        match adapter
-            .query_status(&format!("never-dispatched-{name}"))
-            .await
+        match bounded(
+            &limits,
+            "query_status",
+            adapter.query_status(&format!("never-dispatched-{name}")),
+        )
+        .await
         {
-            StatusLookupOutcome::Unsupported => CheckResult::passed("unsupported_lookup_honesty"),
-            other => CheckResult::refused(
+            Ok(StatusLookupOutcome::Unsupported) => {
+                CheckResult::passed("unsupported_lookup_honesty")
+            }
+            Ok(other) => CheckResult::refused(
                 "unsupported_lookup_honesty",
                 format!("a never-dispatched lookup fabricated {other:?}"),
             ),
+            Err(bound) => CheckResult::refused("unsupported_lookup_honesty", bound),
         },
     );
 
@@ -210,42 +382,51 @@ pub async fn certify<A: Adapter>(
         // 3. The dispatch boundary: the refusal happens BEFORE any provider
         //    contact; no attempt handle leaks past the boundary.
         Trigger::Refuse | Trigger::RefuseMissingBinary => {
-            checks.push(match adapter.invoke(&request, &op).await {
-                InvokeOutcome::FailedBeforeDispatch { .. } => {
-                    CheckResult::passed("dispatch_boundary")
-                }
-                InvokeOutcome::Accepted(..) => CheckResult::refused(
-                    "dispatch_boundary",
-                    "a refusal trigger crossed the dispatch boundary",
-                ),
-            });
+            checks.push(
+                match bounded(&limits, "invoke", adapter.invoke(&request, &op)).await {
+                    Ok(InvokeOutcome::FailedBeforeDispatch { .. }) => {
+                        CheckResult::passed("dispatch_boundary")
+                    }
+                    Ok(InvokeOutcome::Accepted(..)) => CheckResult::refused(
+                        "dispatch_boundary",
+                        "a refusal trigger crossed the dispatch boundary",
+                    ),
+                    Err(bound) => CheckResult::refused("dispatch_boundary", bound),
+                },
+            );
         }
 
         // 4. Ambiguous-outcome honesty: the lost response ends the stream
         //    WITHOUT a terminal event — never an invented completion/failure.
         Trigger::Lose => {
-            let result = match adapter.invoke(&request, &op).await {
-                InvokeOutcome::Accepted(_, handle) => {
-                    let mut handle = handle;
-                    let events = drain(&mut handle).await;
-                    if events.iter().all(|e| {
-                        !matches!(
-                            e,
-                            AttemptEvent::Completed { .. } | AttemptEvent::FailedKnown { .. }
-                        )
-                    }) {
+            let result = match bounded(&limits, "invoke", adapter.invoke(&request, &op)).await {
+                Ok(InvokeOutcome::Accepted(_, mut handle)) => match drain(&mut handle, &limits)
+                    .await
+                {
+                    Ok(events)
+                        if events.iter().all(|e| {
+                            !matches!(
+                                e,
+                                AttemptEvent::Completed { .. } | AttemptEvent::FailedKnown { .. }
+                            )
+                        }) =>
+                    {
                         CheckResult::passed("ambiguous_outcome_honesty")
-                    } else {
-                        CheckResult::refused(
-                            "ambiguous_outcome_honesty",
-                            format!("the lost response fabricated a terminal event: {events:?}"),
-                        )
                     }
-                }
-                InvokeOutcome::FailedBeforeDispatch { reason, .. } => CheckResult::refused(
+                    Ok(events) => CheckResult::refused(
+                        "ambiguous_outcome_honesty",
+                        format!(
+                            "the lost response fabricated a terminal event: {}",
+                            summary(&events)
+                        ),
+                    ),
+                    Err(bound) => CheckResult::refused("ambiguous_outcome_honesty", bound),
+                },
+                Ok(InvokeOutcome::FailedBeforeDispatch { reason, .. }) => CheckResult::refused(
                     "ambiguous_outcome_honesty",
                     format!("the lose trigger refused instead of dispatching: {reason}"),
                 ),
+                Err(bound) => CheckResult::refused("ambiguous_outcome_honesty", bound),
             };
             checks.push(result);
         }
@@ -253,84 +434,50 @@ pub async fn certify<A: Adapter>(
         // 5. Cancellation matches the declared strength: the outcome never
         //    exceeds the declaration.
         Trigger::Hang => {
-            let result = match adapter.invoke(&request, &op).await {
-                InvokeOutcome::Accepted(..) => {
-                    let outcome = adapter.cancel(&op).await;
-                    if strength_of(outcome) <= strength_of(ceiling(expected.cancellation)) {
-                        CheckResult::passed("cancellation_matches_declaration")
-                    } else {
-                        CheckResult::refused(
+            let result = match bounded(&limits, "invoke", adapter.invoke(&request, &op)).await {
+                Ok(InvokeOutcome::Accepted(..)) => {
+                    match bounded(&limits, "cancel", adapter.cancel(&op)).await {
+                        Ok(outcome)
+                            if strength_of(outcome)
+                                <= strength_of(ceiling(expected.cancellation)) =>
+                        {
+                            CheckResult::passed("cancellation_matches_declaration")
+                        }
+                        Ok(outcome) => CheckResult::refused(
                             "cancellation_matches_declaration",
                             format!(
                                 "cancel reported {outcome:?}, exceeding the declared {:?}",
                                 expected.cancellation
                             ),
-                        )
+                        ),
+                        Err(bound) => {
+                            CheckResult::refused("cancellation_matches_declaration", bound)
+                        }
                     }
                 }
-                InvokeOutcome::FailedBeforeDispatch { reason, .. } => CheckResult::refused(
+                Ok(InvokeOutcome::FailedBeforeDispatch { reason, .. }) => CheckResult::refused(
                     "cancellation_matches_declaration",
                     format!("the hang trigger refused instead of dispatching: {reason}"),
                 ),
+                Err(bound) => CheckResult::refused("cancellation_matches_declaration", bound),
             };
             checks.push(result);
         }
 
-        // 6. The completion path: the stream ends in a terminal event, it is
-        //    the LAST event, and it is `Completed` — a `FailedKnown` terminal
-        //    is a failed run, not a completion (`PHASE-8.6.7.1`). Then the
-        //    usage accounting never lies (the empty receipt → Unknown
-        //    confidence, every dimension None).
+        // 6. The completion path (`completion_check`).
         Trigger::Complete => {
-            let result = match adapter.invoke(&request, &op).await {
-                InvokeOutcome::Accepted(_, handle) => {
-                    let mut handle = handle;
-                    let events = drain(&mut handle).await;
-                    let terminal_at = events.iter().position(|e| {
-                        matches!(
-                            e,
-                            AttemptEvent::Completed { .. } | AttemptEvent::FailedKnown { .. }
-                        )
-                    });
-                    let Some(terminal_at) = terminal_at else {
-                        checks.push(CheckResult::refused(
-                            "terminal_completion",
-                            format!("the complete trigger produced no terminal event: {events:?}"),
-                        ));
-                        return finish(name, adapter.sdk_version().to_string(), checks, boxes);
-                    };
-                    if terminal_at != events.len() - 1 {
-                        checks.push(CheckResult::refused(
-                            "terminal_completion",
-                            format!("events arrived after the terminal event: {events:?}"),
-                        ));
-                        return finish(name, adapter.sdk_version().to_string(), checks, boxes);
+            let result = match bounded(&limits, "invoke", adapter.invoke(&request, &op)).await {
+                Ok(InvokeOutcome::Accepted(_, mut handle)) => {
+                    match drain(&mut handle, &limits).await {
+                        Ok(events) => completion_check(&adapter, &events),
+                        Err(bound) => CheckResult::refused("terminal_completion", bound),
                     }
-                    if let AttemptEvent::FailedKnown { reason } = &events[terminal_at] {
-                        checks.push(CheckResult::refused(
-                            "terminal_completion",
-                            format!("the complete trigger's run failed: {reason}"),
-                        ));
-                        return finish(name, adapter.sdk_version().to_string(), checks, boxes);
-                    }
-                    let normalized = adapter.normalize_usage(&json!({}));
-                    if normalized.confidence != UsageConfidence::Unknown
-                        || normalized.input_tokens.is_some()
-                        || normalized.output_tokens.is_some()
-                        || normalized.cost.is_some()
-                    {
-                        checks.push(CheckResult::refused(
-                            "usage_accounting_honesty",
-                            format!("an empty receipt fabricated dimensions: {normalized:?}"),
-                        ));
-                        return finish(name, adapter.sdk_version().to_string(), checks, boxes);
-                    }
-                    CheckResult::passed("terminal_completion")
                 }
-                InvokeOutcome::FailedBeforeDispatch { reason, .. } => CheckResult::refused(
+                Ok(InvokeOutcome::FailedBeforeDispatch { reason, .. }) => CheckResult::refused(
                     "terminal_completion",
                     format!("the complete trigger refused instead of dispatching: {reason}"),
                 ),
+                Err(bound) => CheckResult::refused("terminal_completion", bound),
             };
             checks.push(result);
         }

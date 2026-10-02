@@ -31,6 +31,13 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — The adapter check always finishes now (`PHASE-8.6.7.2`)
+
+`REASONBRAID-REPAIR-0661`.
+
+- 🔧 **Engine:** the check that qualifies an agent adapter could run forever on an adapter that never stopped sending output, using more and more memory; one test run had to be killed. Every step of the check now has a time limit, and an adapter's output has a size limit. An adapter that goes past one is refused, and the refusal says which limit it broke. An honest limit remains, and the book states it: an adapter whose code spins without ever pausing cannot be interrupted from inside the program.
+- 🧪 **Tested harder:** an automatic tool tried 33 small sabotages of the new code; every one that compiled was caught. Reading its plan first showed five weak spots in the existing tests, such as an adapter lying about just one kind of usage, and tests for them were added first.
+
 ## 2026-10-02 — A code change can no longer skip the style check unnoticed (`SIGNOFF-REPAIR.11.81.1`)
 
 `REASONBRAID-REPAIR-0660`.

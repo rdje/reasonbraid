@@ -4353,13 +4353,76 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         there.
 
     - ID: `PHASE-8.6.7.2`
-      Status: `pending`
+      Status: `done` — `REASONBRAID-REPAIR-0661`; taken and closed 2026-10-02.
       Goal: the kit terminates on any adapter. `drain` has no ceiling and
         no call into the adapter is time-bounded (`R-6-27-2` clause 3, moved
         from `SIGNOFF-REPAIR.10.2`). Every call and every stream event is
         bounded by time, the drain by count and bytes; a breach is a named
         refusal, never a hang and never a pass; an endless stream and a
         call that never returns are its controls.
+      - [x] **REPRODUCED** — `tests/harness_bounds.rs`'s first test, an adapter
+        whose stream is always ready and never ends, through the plain
+        `certify` under an outer 20 s deadline: on the old harness the deadline
+        never fired and the process ran past 60 s until it was terminated,
+        *"signal: 15, SIGTERM"*, its memory growing
+        (`target/s6_7_2/before.txt`). ⭐ The deadline could not fire: a stream
+        that is always ready yields the runtime no control, so no timeout can
+        pre-empt the drain. Only a count reaches it.
+      - [x] **FIX** — `certification.rs`: `HarnessLimits` (one call, or the
+        whole drain, 30 s; 10,000 events; 1 MiB of output, defaults far above
+        any scenario) and `certify_with_limits`, `certify` using the defaults.
+        `query_status`, `invoke` and `cancel` run through `bounded`, the stream
+        through `drain`; a breach refuses the invariant under test,
+        *"<check>: the harness bound: …"*. Refusals describe a stream by its
+        event kinds (`summary`, *"[provider_request_id, output_chunk ×3,
+        completed]"*) instead of `{events:?}`, so a record stays small. The
+        completion arm's early returns became `completion_check`. ⚠️ Stated in
+        the type and the book: the time bound reaches only a future that
+        yields; a synchronous method, or a future that never returns control,
+        cannot be pre-empted from inside the program.
+      - [x] **ADDRESSED** — `cargo test -p reasonbraid-adapter --lib --test
+        harness_bounds --test third_party_certification --test
+        adapter_conformance` → *"20 passed"*, *"5 passed"* (0.81 s),
+        *"5 passed"*, *"4 passed"* (`target/s6_7_2/final_tests.txt`): the
+        endless stream refused at 10,000 events through plain `certify`; 64 KiB
+        chunks refused at the byte limit; a stalled `invoke`, `query_status` and
+        `cancel` and a silent stream each refused at 200 ms with the exact
+        text; the limits exact (3 events and 4 bytes judged, one more
+        refused). The test stream carries its own tripwire (a panic past a
+        million events or 16 MiB), so a harness without a limit fails in
+        bounded memory instead of exhausting the machine.
+      - [x] **FALSIFIED** — `cargo mutants --in-place --in-diff` over this
+        leaf's diff of `certification.rs`, in `target/mutants-wt` (its earlier
+        overlay saved to `target/s6_7_2/` first; its three untracked files
+        were byte-identical to `a0e5f0e6`), `--cargo-arg=--lib` and the three
+        suites: *"33 mutants tested in 7m: 28 caught, 5 unviable"*, none
+        missed (`target/s6_7_2/mutants/`). Reading the mutant list BEFORE the
+        run found five that today's tests could not catch, each a blind spot
+        of code this leaf moved: the limits' off-by-one, `summary`'s text, the
+        usage check's `||` chain (the only liar fabricated all four dimensions
+        at once), the cancellation guard (no adapter over-claimed) and the
+        lost-response guard. Tests for each were added first:
+        `fabricating_any_one_usage_dimension_is_refused`,
+        `a_cancel_claiming_more_than_its_declaration_is_refused`, and the
+        boundary and summary tests.
+      - [x] **NO REGRESSION** — `cargo clippy -p reasonbraid-adapter
+        --all-targets -- -D warnings` rc=0 (`target/s6_7_2/clippy.txt`);
+        `cargo fmt --all -- --check` rc=0 after formatting the two test files
+        (whitespace only, after the mutation run; the tests re-ran on the
+        final text); `cargo check -p reasonbraid-release-tool` rc=0 (it reads
+        the report type, unchanged); the book's `build_book_pages.py --check`,
+        `check_book_spelling.py`, `check_glossary.py` OK, `check_book_links.sh`
+        rc=0. The first wording said *ceiling*, which the glossary defines as a
+        budget's limit and the derived index linked to it; the book says
+        *limit*.
+      - [x] **LOCKSTEP** — `crates/reasonbraid-adapter/src/certification.rs`,
+        `src/lib.rs`, `tests/harness_bounds.rs` (new),
+        `tests/third_party_certification.rs`; `docs/book/src/adapter-boundary.md`
+        (the limits, their defaults, the refusal's shape and the honest
+        limit), `docs/book/src/qualification-review.md`; this tree,
+        `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+        `.6.7.3` owns the checklist's older *"cancellation ceiling"*, which it
+        rewrites.
 
     - ID: `PHASE-8.6.7.3`
       Status: `pending`
@@ -4399,7 +4462,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.7.2` | `pending` | ⭐ CURRENT WORK (`SIGNOFF-REPAIR.11.81` and `.11.81.1` done, REPAIR-0659/0660: strict lint passes again, and a Rust change's closing leaf must cite it): the kit terminates on any adapter. Then `.6.7.3` (one record covers every invariant), `.6.7.4` (§19.4's ten items mapped); `.6.7.5` deferred; then `.6.8` (the G8 record). |
+| 1 | `PHASE-8.6.7.3` | `pending` | ⭐ CURRENT WORK: one record covers every invariant (a certification over the adapter's scenario set; every invariant named; the contract version and capabilities stated). Then `.6.7.4` (§19.4's ten items mapped); `.6.7.5` deferred; then `.6.8` (the G8 record). |
+| 1a | `PHASE-8.6.7.2` | `done` | ✅ REPAIR-0661 — the kit terminates: every call and the whole stream time-bounded, the stream capped at 10,000 events and 1 MiB, a breach refused by name; refusals summarise the stream; 33 mutants, none missed. |
 | 1a | `PHASE-8.6.7.1` | `done` | ✅ REPAIR-0658 — a run that ends `FailedKnown` is refused `terminal_completion` with the provider's reason; it certified before. |
 | 1a | `PHASE-8.6.7` | `active` | ✅ DOC-0246 — adapter conformance judged: the kit's three measured defects (three checks attested as six; a failed run certified; no bound) are G8's and move from `SIGNOFF-REPAIR.10.2`; §19.4's ten items to be mapped; the out-of-process kit deferred (`.6.7.5`). |
 | 1a | `PHASE-8.6.6.5` | `done` | ✅ REPAIR-0657 — the rollback rehearsal as a release check: `scripts/rehearse_release.py` and CI's `rollback-rehearsal` job (unrun remotely); held locally against the last push. `.6.6` closed. |

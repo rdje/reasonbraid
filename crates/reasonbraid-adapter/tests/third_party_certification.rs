@@ -254,3 +254,134 @@ async fn a_failed_run_is_refused_as_completion() {
         BoxStatus::Untested { .. }
     ));
 }
+
+/// A vendor adapter that completes, with its cancellation outcome and its
+/// reading of an empty receipt chosen by the test: each refusal below trips
+/// exactly one condition of one invariant.
+struct ConfiguredAdapter {
+    cancel: CancellationOutcome,
+    usage: NormalizedUsage,
+}
+
+impl Adapter for ConfiguredAdapter {
+    fn capabilities(&self) -> AdapterCapabilities {
+        caps()
+    }
+
+    async fn invoke(&self, _request: &RunRequest, _operation_id: &str) -> InvokeOutcome {
+        InvokeOutcome::Accepted(
+            DispatchAck {
+                provider_request_id: None,
+            },
+            AttemptHandle::new(Box::new(OneShotStream {
+                state: Some(AttemptEvent::Completed { usage: None }),
+            })),
+        )
+    }
+
+    async fn cancel(&self, _operation_id: &str) -> CancellationOutcome {
+        self.cancel
+    }
+
+    async fn query_status(&self, _operation_id: &str) -> StatusLookupOutcome {
+        StatusLookupOutcome::Unsupported
+    }
+
+    fn normalize_usage(&self, _raw_receipt: &serde_json::Value) -> NormalizedUsage {
+        self.usage.clone()
+    }
+}
+
+fn unknown_usage() -> NormalizedUsage {
+    NormalizedUsage {
+        input_tokens: None,
+        output_tokens: None,
+        cost: None,
+        confidence: UsageConfidence::Unknown,
+    }
+}
+
+/// An empty receipt is unknown in EVERY dimension: fabricating any one of
+/// them, alone, is refused. The lying adapter above fabricates all four at
+/// once, which could not tell one condition from another.
+#[tokio::test]
+async fn fabricating_any_one_usage_dimension_is_refused() {
+    let one_lie: [(&str, NormalizedUsage); 4] = [
+        (
+            "input_tokens",
+            NormalizedUsage {
+                input_tokens: Some(0),
+                ..unknown_usage()
+            },
+        ),
+        (
+            "output_tokens",
+            NormalizedUsage {
+                output_tokens: Some(0),
+                ..unknown_usage()
+            },
+        ),
+        (
+            "cost",
+            NormalizedUsage {
+                cost: Some(json!(0)),
+                ..unknown_usage()
+            },
+        ),
+        (
+            "confidence",
+            NormalizedUsage {
+                confidence: UsageConfidence::Exact,
+                ..unknown_usage()
+            },
+        ),
+    ];
+    for (lie, usage) in one_lie {
+        let report = certify(
+            complete_scenario(
+                "vendor:one-lie",
+                ConfiguredAdapter {
+                    cancel: CancellationOutcome::BestEffort,
+                    usage,
+                },
+            ),
+            dev_six_box_evidence(),
+        )
+        .await;
+        match &report.verdict {
+            Verdict::Refused { first_refusal } => assert!(
+                first_refusal.starts_with("usage_accounting_honesty: "),
+                "{lie}: {first_refusal}"
+            ),
+            Verdict::Passed => panic!("an empty receipt read with a fabricated {lie} certified"),
+        }
+    }
+}
+
+/// A cancel that reports more than the adapter declared is refused: the
+/// adapter declares best-effort and reports a confirmed cancellation.
+#[tokio::test]
+async fn a_cancel_claiming_more_than_its_declaration_is_refused() {
+    let report = certify(
+        ConformanceScenario {
+            trigger: Trigger::Hang,
+            ..complete_scenario(
+                "vendor:over-claiming",
+                ConfiguredAdapter {
+                    cancel: CancellationOutcome::Confirmed,
+                    usage: unknown_usage(),
+                },
+            )
+        },
+        dev_six_box_evidence(),
+    )
+    .await;
+    match &report.verdict {
+        Verdict::Refused { first_refusal } => assert!(
+            first_refusal
+                .starts_with("cancellation_matches_declaration: cancel reported Confirmed"),
+            "{first_refusal}"
+        ),
+        Verdict::Passed => panic!("a cancel exceeding its declaration certified"),
+    }
+}

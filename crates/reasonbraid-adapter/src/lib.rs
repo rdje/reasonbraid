@@ -59,8 +59,9 @@ pub mod certification;
 
 pub use allowlist::{capabilities_within, verify_ladder, AllowedCapabilities, RungRefusal};
 pub use certification::{
-    certify, dev_six_box_evidence, BoxStatus, CertificationReport, CheckResult,
-    ConformanceScenario, SixBoxEvidence, SixBoxRecord, Trigger, Verdict,
+    certify, certify_with_limits, dev_six_box_evidence, BoxStatus, CertificationReport,
+    CheckResult, ConformanceScenario, HarnessLimits, SixBoxEvidence, SixBoxRecord, Trigger,
+    Verdict,
 };
 pub use claude::ClaudeCliAdapter;
 pub use codex::CodexCliAdapter;

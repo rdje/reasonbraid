@@ -17,9 +17,19 @@ The verdict is printed as JSON: the migrations the database holds, whether the
 old binary came up (and if not, the last lines of its log), and whether the data
 written by the new one reads back through the old one.
 
+`--via-restore` rehearses the other path the runbook gives, a restore
+(`PHASE-8.6.6.3`): the OLD binary starts on an empty database and writes a
+thread; `scripts/backup.sh` dumps it; the NEW binary upgrades it and writes a
+second thread; `scripts/restore.sh` restores the dump into an empty database;
+and the OLD binary starts on that one. The path holds when the first thread
+reads back whole and the second, written after the dump, is gone, as the
+runbook says it will be.
+
 Usage (from the repository root, through the project's environment):
     python3 -B scripts/project_env.py python3 -B scripts/rehearse_rollback.py \\
         --new target/debug/rb-server --old target/rollback-wt/target/debug/rb-server
+    python3 -B scripts/project_env.py python3 -B scripts/rehearse_rollback.py \
+        --via-restore --new BIN --old BIN
     python3 -B scripts/rehearse_rollback.py --self-test
 
 Exit status: 0 when the old binary came up and read the new one's data; 1 when
@@ -145,6 +155,67 @@ def verdict(old_up: bool, read: tuple[int, int] | None, written_events: int) -> 
     return "the previous binary started and read the data back"
 
 
+def restore_verdict(old_up: bool, before: tuple[int, int] | None, before_events: int,
+                    after_status: int | None) -> str:
+    if not old_up:
+        return "the previous binary did not start on the restored database"
+    if before is None or before != (200, before_events):
+        return "the restored database did not read back what was written before the dump"
+    if after_status == 200:
+        return "the restored database still holds what was written after the dump"
+    return "the restore held: the earlier data read back, the later data is gone as documented"
+
+
+def restore_path(args, cluster, run_pg_tests, root: Path) -> tuple[int, dict]:
+    """The `--via-restore` rehearsal (see the module notes)."""
+    old = Server(args.old, cluster.env, run_pg_tests.available_port(0), cluster.path / "old-before.log")
+    if not old.wait_ready():
+        old.stop()
+        return 2, {"verdict": "the old binary did not start on an empty database", "old_log": old.tail()}
+    before = write_through(old.base())
+    before_events = read_back(old.base(), before)[1]
+    old.stop()
+    backups = cluster.path / "backups"
+    backups.mkdir()
+    subprocess.run(["bash", "scripts/backup.sh"], cwd=root, check=True,
+                   env={**cluster.env, "BACKUP_DIR": str(backups)}, capture_output=True)
+    dump = next(backups.glob("*.dump"))
+    new = Server(args.new, cluster.env, run_pg_tests.available_port(0), cluster.path / "new-server.log")
+    if not new.wait_ready():
+        new.stop()
+        return 2, {"verdict": "the new binary did not start", "new_log": new.tail()}
+    after = write_through(new.base())
+    new.stop()
+    target = cluster.database + "_restored"
+    subprocess.run(cluster.sql_args(cluster.database) + ["-c", f"CREATE DATABASE {target}"],
+                   env=cluster.env, check=True, capture_output=True)
+    restore_url = cluster.env["DATABASE_URL"].replace(f"/{cluster.database}?", f"/{target}?")
+    restored = subprocess.run(["bash", "scripts/restore.sh"], cwd=root,
+                              env={**cluster.env, "BACKUP_FILE": str(dump), "RESTORE_DATABASE_URL": restore_url},
+                              capture_output=True, text=True)
+    if restored.returncode != 0:
+        return 1, {"verdict": "the restore failed", "restore_log": restored.stdout[-800:] + restored.stderr[-800:]}
+    old = Server(args.old, {**cluster.env, "DATABASE_URL": restore_url}, run_pg_tests.available_port(0),
+                 cluster.path / "old-restored.log")
+    old_up = old.wait_ready()
+    read_before = read_back(old.base(), before) if old_up else None
+    after_status = read_back(old.base(), after)[0] if old_up else None
+    tail = old.tail()
+    old.stop()
+    report = {
+        "verdict": restore_verdict(old_up, read_before, before_events, after_status),
+        "dump": str(dump.relative_to(root)),
+        "events_before_dump": before_events,
+        "old_came_up_on_restore": old_up,
+        "read_before": read_before,
+        "read_after_status": after_status,
+        "old_log_tail": tail,
+        "evidence": str(cluster.path.relative_to(root)),
+    }
+    held = old_up and read_before == (200, before_events) and after_status != 200
+    return (0 if held else 1), report
+
+
 def self_test() -> int:
     failed = 0
 
@@ -159,9 +230,15 @@ def self_test() -> int:
     expect("a refused boot", verdict(False, None, 1), "the previous binary did not start on the upgraded database")
     expect("a short read", verdict(True, (200, 0), 1), "the previous binary read 0 event(s) of 1")
     expect("a clean rollback", verdict(True, (200, 1), 1), "the previous binary started and read the data back")
+    expect("a restore that held", restore_verdict(True, (200, 1), 1, 404),
+           "the restore held: the earlier data read back, the later data is gone as documented")
+    expect("a restore that kept the later data", restore_verdict(True, (200, 1), 1, 200),
+           "the restored database still holds what was written after the dump")
+    expect("a restore the old binary refused", restore_verdict(False, None, 1, None),
+           "the previous binary did not start on the restored database")
     if failed:
         return 1
-    print("self-test: 5 cases pass")
+    print("self-test: 8 cases pass")
     return 0
 
 
@@ -171,6 +248,7 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--new", required=True, type=Path)
     parser.add_argument("--old", required=True, type=Path)
+    parser.add_argument("--via-restore", action="store_true")
     args = parser.parse_args(argv)
     for binary in (args.new, args.old):
         if not binary.is_file():
@@ -186,6 +264,9 @@ def main(argv: list[str]) -> int:
     code, report = 2, {}
     try:
         cluster.start()
+        if args.via_restore:
+            code, report = restore_path(args, cluster, run_pg_tests, ROOT)
+            return code
         new = Server(args.new, cluster.env, run_pg_tests.available_port(0), cluster.path / "new-server.log")
         if not new.wait_ready():
             new.stop()

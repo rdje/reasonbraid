@@ -352,12 +352,16 @@ So, for a bad release: if it added only expansions and the previous binary has
 the window, start the previous binary. Otherwise roll forward with a fix, or
 restore the dump taken before the upgrade ([Backup and restore](#backup-and-restore-41))
 into an empty database and start the previous binary there, which loses what was
-written since. That restore path has not been rehearsed end to end yet
-(`PHASE-8.6.6.3`).
+written since. That path is rehearsed (`PHASE-8.6.6.3`), with `--via-restore`
+below, on today's server and the release before it, which predates the window.
+The thread written before the dump read back whole through the previous binary,
+and the one written after it was gone.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B scripts/rehearse_rollback.py \
     --new target/debug/rb-server --old <the previous release's rb-server>
+python3 -B scripts/project_env.py python3 -B scripts/rehearse_rollback.py \
+    --via-restore --new target/debug/rb-server --old <the previous release's rb-server>
 ```
 
 ## Observability, SLOs, and the runbook (`.5`)

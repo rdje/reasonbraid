@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — Restoring a backup to undo a release is rehearsed and works (`PHASE-8.6.6.3`)
+
+`REASONBRAID-REPAIR-0655`.
+
+- 🔧 **Engine:** undoing a release by restoring the backup taken before it was only described, never tried. It has now been rehearsed with today's server and the release before it. The older program started on the restored backup and found everything written before the backup. As the instructions say, what was written after the backup was gone.
+
 ## 2026-10-02 — A release can now be undone by going back to the previous program (`PHASE-8.6.6.2`)
 
 `REASONBRAID-REPAIR-0654`.

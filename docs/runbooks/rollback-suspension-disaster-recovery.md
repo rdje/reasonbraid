@@ -65,8 +65,14 @@
   release: if every migration it added is an expansion and the previous
   binary has the window, start the previous binary; otherwise roll forward with
   a fix, or restore the dump taken before the upgrade into an empty database and
-  start the previous binary there. Writes since the upgrade are then lost, and
-  that path is not yet rehearsed (`PHASE-8.6.6.3`).
+  start the previous binary there. Writes since the upgrade are then lost.
+  ✅ That restore path is rehearsed (`PHASE-8.6.6.3`, `scripts/rehearse_rollback.py
+  --via-restore`) on the real pair, today's server and the release before it
+  (`6efd034e`, which predates the window). The previous binary wrote a thread,
+  `scripts/backup.sh` dumped the database, and the new binary upgraded it and
+  wrote a second thread. `scripts/restore.sh` restored the dump into an empty
+  database, and the previous binary started on that. The first thread read back
+  whole, and the second was gone.
 - **Suspension lift:** after the cause, the boundary re-issues (the freeze
   is reversible only by a superseding act — the recorded decision).
 - **Full DR:** the database rebuilds from the migrations + the last dump;

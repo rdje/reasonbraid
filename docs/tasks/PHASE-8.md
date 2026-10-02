@@ -4013,7 +4013,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
   - ID: `PHASE-8.6.6`
-    Status: `active` — taken 2026-10-02; open: `.6.6.3` (the restore path), `.6.6.4` (the node journal), `.6.6.5` (a release check); `.6.6.1` and `.6.6.2` done.
+    Status: `active` — taken 2026-10-02; open: `.6.6.4` (the node journal), `.6.6.5` (a release check); `.6.6.1`–`.6.6.3` done.
     Goal: upgrade and rollback exercised: the rollback runbook run, an
       upgrade then a rollback to the previous binary by the documented path,
       the data checked.
@@ -4134,11 +4134,41 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.6.3`
-      Status: `proposed`
+      Status: `done` — `REASONBRAID-REPAIR-0655`; taken and closed 2026-10-02.
       Goal: the restore path rehearsed end to end: a dump before the upgrade,
         the upgrade, then the dump restored into an empty database and the
         previous binary started on it, the data read back. The runbook and the
         operator's chapter corrected by what that measures.
+      - [x] **MEASURED** — the runbook's restore path was a sentence: `backup.sh`
+        and `restore.sh` were each tested alone (the `backup_restore` suite,
+        their receipts), and no run had restored a dump and started an older
+        binary on it.
+      - [x] **FIX** — `scripts/rehearse_rollback.py --via-restore`. The OLD binary
+        starts on an empty database and writes a thread, and `scripts/backup.sh`
+        dumps it. The NEW binary upgrades the database and writes a second
+        thread. A `CREATE DATABASE` makes the empty target, `scripts/restore.sh`
+        restores the dump into it (its checks and receipt included), and the OLD
+        binary starts there. The verdict holds when the first thread reads back
+        whole and the second is gone. 3 more self-test cases (8 in all). The
+        runbook and *Upgrading, and rolling back* now say the path is rehearsed,
+        with the command.
+      - [x] **ADDRESSED (verified)** — the real pair, today's server (`HEAD`,
+        built before this leaf's script change, which touches no Rust) and the
+        release before it (`6efd034e`, rebuilt in `target/rollback-wt`):
+        `rehearse_rollback.py --via-restore --new …/rb-server-head --old
+        …/rb-server-6efd034e` → exit 0, *"the restore held: the earlier data read
+        back, the later data is gone as documented"*. The first thread read
+        `[200, 1]` through the previous binary on the restored database; the
+        second, `403`, since its organizer does not exist there. The cluster was
+        removed on success.
+      - [x] **NO REGRESSION** — `rehearse_rollback.py --self-test` → *"8 cases
+        pass"*; `build_book_pages.py --check` OK, `check_book_spelling.py` OK,
+        `make book` exit 0, `--renderer` → *"632 headings, 0"*,
+        `check_book_links.sh` rc=0.
+      - [x] **LOCKSTEP** — `scripts/rehearse_rollback.py`,
+        `docs/runbooks/rollback-suspension-disaster-recovery.md`,
+        `docs/book/src/deployment.md` and the derived pages, `TOOLBOX.md`; this
+        tree, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.6.4`
       Status: `proposed`
@@ -4169,9 +4199,9 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.6.3` | `proposed` | ⭐ CURRENT WORK: the restore path rehearsed end to end (dump, upgrade, restore into an empty database, the previous binary on it). Then `.6.6.4` (the node journal), `.6.6.5` (a release check). |
+| 1 | `PHASE-8.6.6.4` | `proposed` | ⭐ CURRENT WORK: the node's journal under §17.6: a node binary rolled back after a journal migration, measured first, then the same window. Then `.6.6.5` (a release check). |
+| 1a | `PHASE-8.6.6.3` | `done` | ✅ REPAIR-0655 — the restore path rehearsed on the real pair (`6efd034e` and `HEAD`): the earlier thread read back whole, the later one gone. |
 | 1a | `PHASE-8.6.6.2` | `done` | ✅ REPAIR-0654 — the server rolls back by binary across expansions and refuses a named contraction, rehearsed both ways; `MIGRATION-EXPAND` keeps new migrations additive. |
-| 1a | `PHASE-8.6.6.4` | `proposed` | the node's journal under the same rule. |
 | 1a | `PHASE-8.6.6.5` | `proposed` | the rehearsal as a release check. |
 | 1a | `PHASE-8.6.6.1` | `done` | ✅ REPAIR-0653 — the rollback rehearsed: the previous binary refuses the upgraded database (`VersionMissing(121)`); the runbook's false claim corrected, the operator's chapter told. |
 | 1a | `PHASE-8.6.5.6` | `done` | ✅ REPAIR-0652 — the outside node recovers after a crash: a lost receipt trusted, not re-sent; an attempt it cannot vouch for given up with `retry_requires_authorization`, live (6 of 6). `.6.5` closed. |

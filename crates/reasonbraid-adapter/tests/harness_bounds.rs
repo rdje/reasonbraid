@@ -10,8 +10,9 @@ use std::time::Duration;
 use reasonbraid_adapter::{
     certify, certify_with_limits, dev_six_box_evidence, Adapter, AdapterCapabilities, AttemptEvent,
     AttemptHandle, AttemptStream, CancellationOutcome, CancellationStrength, CertificationReport,
-    ConformanceScenario, DispatchAck, HarnessLimits, InvokeOutcome, NormalizedUsage,
-    PolicyInjectionMode, RunRequest, StatusLookupOutcome, Trigger, UsageConfidence, Verdict,
+    CheckResult, ConformanceScenario, ConformanceSuite, DispatchAck, HarnessLimits, InvokeOutcome,
+    NormalizedUsage, PolicyInjectionMode, RunRequest, StatusLookupOutcome, Trigger,
+    UsageConfidence, Verdict,
 };
 use serde_json::json;
 
@@ -106,17 +107,22 @@ impl Adapter for EndlessAdapter {
     }
 }
 
-fn scenario<A: Adapter>(name: &str, adapter: A, trigger: Trigger) -> ConformanceScenario<A> {
-    ConformanceScenario {
-        name: name.to_string(),
-        adapter,
-        trigger,
-        expected: caps(),
-        request: RunRequest {
-            payload: json!({ "prompt": "bound me" }),
-            deadline: None,
-            budget_hint: None,
-        },
+/// A one-scenario suite: each test here judges one scenario's refusal, which
+/// the record reports before what went unexercised.
+fn single<A: Adapter>(name: &str, adapter: A, trigger: Trigger) -> ConformanceSuite<A> {
+    ConformanceSuite {
+        adapter: name.to_string(),
+        scenarios: vec![ConformanceScenario {
+            name: name.to_string(),
+            adapter,
+            trigger,
+            expected: caps(),
+            request: RunRequest {
+                payload: json!({ "prompt": "bound me" }),
+                deadline: None,
+                budget_hint: None,
+            },
+        }],
     }
 }
 
@@ -133,7 +139,7 @@ fn first_refusal(report: &CertificationReport) -> &str {
 #[tokio::test]
 async fn an_endless_stream_is_refused_not_drained_forever() {
     let certification = certify(
-        scenario(
+        single(
             "vendor:endless",
             EndlessAdapter {
                 chunk: "x".to_string(),
@@ -163,7 +169,7 @@ async fn an_endless_stream_is_refused_not_drained_forever() {
 #[tokio::test]
 async fn a_flood_of_output_is_refused_at_the_byte_ceiling() {
     let certification = certify(
-        scenario(
+        single(
             "vendor:flood",
             EndlessAdapter {
                 chunk: "x".repeat(64 * 1024),
@@ -283,7 +289,7 @@ async fn a_call_or_stream_that_never_answers_is_refused_at_the_time_bound() {
         ),
     ] {
         let certification = certify_with_limits(
-            scenario(&format!("vendor:stall-{at:?}"), StallingAdapter { at }, trigger),
+            single(&format!("vendor:stall-{at:?}"), StallingAdapter { at }, trigger),
             dev_six_box_evidence(),
             limits,
         );
@@ -371,18 +377,26 @@ async fn a_stream_at_a_ceiling_is_judged_and_one_past_it_is_refused() {
     ] {
         let shape = format!("{} events", events.len());
         let report = certify_with_limits(
-            scenario("vendor:scripted", ScriptedAdapter { events }, Trigger::Lose),
+            single("vendor:scripted", ScriptedAdapter { events }, Trigger::Lose),
             dev_six_box_evidence(),
             limits,
         )
         .await;
-        match (refused, &report.verdict) {
-            (None, Verdict::Passed) => {}
-            (Some(bound), Verdict::Refused { first_refusal }) => assert!(
-                first_refusal.ends_with(bound),
-                "{shape}: refused by the wrong bound: {first_refusal}"
+        // Judged: the scenario's own checks all passed (the one-scenario
+        // record still refuses for what it left unexercised).
+        let checks = &report.scenarios[0].checks;
+        match refused {
+            None => assert!(
+                checks
+                    .iter()
+                    .all(|c| matches!(c, CheckResult::Passed { .. })),
+                "{shape}: a stream at the limits was refused: {checks:?}"
             ),
-            (expected, verdict) => panic!("{shape}: expected {expected:?}, got {verdict:?}"),
+            Some(bound) => assert!(
+                first_refusal(&report).ends_with(bound),
+                "{shape}: refused by the wrong bound: {}",
+                first_refusal(&report)
+            ),
         }
     }
 }
@@ -397,7 +411,7 @@ async fn a_refusal_summarises_the_stream_it_judged() {
     events.extend(chunks(&[4096, 4096, 4096]));
     events.push(AttemptEvent::Completed { usage: None });
     let report = certify(
-        scenario(
+        single(
             "vendor:fabricating",
             ScriptedAdapter { events },
             Trigger::Lose,

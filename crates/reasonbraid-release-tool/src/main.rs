@@ -520,9 +520,10 @@ fn main() -> Result<(), String> {
                     ));
                 }
                 eprintln!(
-                    "the record {} verifies (the signature + the self-digest, scenario {})",
+                    "the record {} verifies (the signature + the self-digest, adapter {} over {} scenarios)",
                     record.display(),
-                    report.scenario
+                    report.adapter,
+                    report.scenarios.len()
                 );
                 Ok(())
             }

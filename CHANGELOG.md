@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-10-02 — An adapter's qualification record now says exactly what was checked (`PHASE-8.6.7.3`)
+
+`REASONBRAID-REPAIR-0662`.
+
+- 🔧 **Engine:** an adapter is qualified by putting it through a set of scripted situations: refusing a request, losing a reply, hanging, finishing. Each situation used to produce its own record, which checked three things and claimed six. Now one record covers the whole set. It names every check each situation ran, passes only when all seven checks passed somewhere, and refuses a set that misses one, saying which. The book shows a real record, and a test keeps that example identical to what the code produces.
+- 🔎 **Found on the way:** the not-yet-used step that would load a downloaded adapter does not look at whether its record passed. Nothing uses that step today; it is logged with the release work that will (`SIGNOFF-REPAIR.10.2`).
+
 ## 2026-10-02 — The adapter check always finishes now (`PHASE-8.6.7.2`)
 
 `REASONBRAID-REPAIR-0661`.

@@ -1,11 +1,18 @@
-//! The certification suite (`PHASE-8.4.3`, ADR-027, §19.4): the SAME six
-//! cross-adapter invariants the conformance harness asserts, run as the
-//! REPORT-producing certification a third-party adapter goes through. The
-//! verdict is FAIL-CLOSED — ANY refusal refuses the whole certification
-//! (never a partial trust) — and the report is the digest-pinned
-//! qualification record (`sha256:<hex>` over the canonical JSON); the
-//! signature rides the release tool's `certify` command (the ADR-027
-//! identity + the manifest pattern).
+//! The certification suite (`PHASE-8.4.3`, ADR-027): the cross-adapter
+//! invariants of [`INVARIANTS`], run over an adapter's scenarios as the
+//! REPORT-producing certification every adapter goes through, the built-in
+//! ones and a third party's alike.
+//!
+//! One record certifies one adapter over its whole scenario set
+//! (`PHASE-8.6.7.3`): it names every invariant each scenario passed, and it
+//! passes only when EVERY invariant passed in some scenario and nothing was
+//! refused anywhere. The verdict is FAIL-CLOSED — any refusal, or any
+//! invariant no scenario exercised, refuses the whole certification — and the
+//! report is the digest-pinned qualification record (`sha256:<hex>` over the
+//! canonical JSON); the signature rides the release tool's `certify` command.
+//!
+//! These invariants are the kit's own, not §19.4's ten items; how each of the
+//! ten is covered is mapped separately.
 
 use std::future::Future;
 use std::time::Duration;
@@ -20,7 +27,8 @@ use crate::{
 };
 
 /// What a certification scenario's adapter is wired to do when invoked.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Trigger {
     /// `invoke` refuses before any dispatch.
     Refuse,
@@ -47,6 +55,28 @@ pub struct ConformanceScenario<A> {
     pub expected: AdapterCapabilities,
     pub request: RunRequest,
 }
+
+/// An adapter's scenario set: what one certification runs. It needs a
+/// scenario of each trigger family — a refusal, a lost response, a hang and a
+/// completion — or an invariant goes unexercised and the record refuses.
+pub struct ConformanceSuite<A> {
+    /// The adapter's qualified identity in the record.
+    pub adapter: String,
+    pub scenarios: Vec<ConformanceScenario<A>>,
+}
+
+/// The invariants a certification asserts, in the order a scenario reports
+/// them. The first two run in every scenario; each of the others belongs to a
+/// trigger family, `usage_accounting_honesty` running after a completion.
+pub const INVARIANTS: [&str; 7] = [
+    "capability_manifest_agreement",
+    "unsupported_lookup_honesty",
+    "dispatch_boundary",
+    "ambiguous_outcome_honesty",
+    "cancellation_matches_declaration",
+    "terminal_completion",
+    "usage_accounting_honesty",
+];
 
 /// One invariant's result — a typed pass or a typed refusal (the refusal
 /// vocabulary: the invariant's name + the reason, never a bare false).
@@ -108,17 +138,19 @@ pub struct SixBoxEvidence {
     pub dependency_ledger: BoxStatus,
 }
 
-/// The certification report — the digest-pinned qualification record.
+/// The certification report — the digest-pinned qualification record of one
+/// adapter over its scenario set.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct CertificationReport {
-    /// The scenario's name (the adapter's qualified identity in the record).
-    pub scenario: String,
-    /// The contract version the adapter reported.
+    /// The adapter's qualified identity.
+    pub adapter: String,
+    /// The contract version the adapter reported, the same in every scenario.
     pub sdk_version: String,
-    /// The six invariants' results.
-    pub checks: Vec<CheckResult>,
-    /// The fail-closed verdict.
+    /// Each scenario: its trigger, the capabilities the adapter declared in it,
+    /// and every check it ran, passed or refused, by name.
+    pub scenarios: Vec<ScenarioRecord>,
+    /// The fail-closed verdict over every scenario and every invariant.
     pub verdict: Verdict,
     /// The six-box gate's evaluation (the conformance box mirrors the
     /// verdict; the rest ride the submitted evidence).
@@ -126,6 +158,18 @@ pub struct CertificationReport {
     /// The record's own digest (`sha256:<hex>` over the canonical JSON
     /// WITHOUT this field) — the ADR-027 re-derivation anchor.
     pub digest: String,
+}
+
+/// One scenario's part of the record.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct ScenarioRecord {
+    pub scenario: String,
+    pub trigger: Trigger,
+    /// The capabilities the adapter declared in this scenario.
+    pub capabilities: AdapterCapabilities,
+    /// The checks this scenario ran, in [`INVARIANTS`] order.
+    pub checks: Vec<CheckResult>,
 }
 
 /// The six-box gate's evaluated record.
@@ -266,12 +310,19 @@ fn summary(events: &[AttemptEvent]) -> String {
     format!("[{}]", parts.join(", "))
 }
 
-/// The completion invariant over a drained stream: it ends in a terminal
-/// event, that event is the LAST, and it is `Completed` — a `FailedKnown`
-/// terminal is a failed run, not a completion (`PHASE-8.6.7.1`). Then the
-/// usage accounting never lies (the empty receipt → Unknown confidence, every
-/// dimension None).
-fn completion_check<A: Adapter>(adapter: &A, events: &[AttemptEvent]) -> CheckResult {
+/// The completion invariants over a drained stream. `terminal_completion`:
+/// it ends in a terminal event, that event is the LAST, and it is `Completed`
+/// — a `FailedKnown` terminal is a failed run, not a completion
+/// (`PHASE-8.6.7.1`). Then, after a completion only, `usage_accounting_honesty`:
+/// the empty receipt reads Unknown confidence with every dimension None.
+fn completion_checks<A: Adapter>(adapter: &A, events: &[AttemptEvent]) -> Vec<CheckResult> {
+    match terminal_check(events) {
+        refused @ CheckResult::Refused { .. } => vec![refused],
+        passed => vec![passed, usage_check(adapter)],
+    }
+}
+
+fn terminal_check(events: &[AttemptEvent]) -> CheckResult {
     let terminal_at = events.iter().position(|e| {
         matches!(
             e,
@@ -302,6 +353,10 @@ fn completion_check<A: Adapter>(adapter: &A, events: &[AttemptEvent]) -> CheckRe
             format!("the complete trigger's run failed: {reason}"),
         );
     }
+    CheckResult::passed("terminal_completion")
+}
+
+fn usage_check<A: Adapter>(adapter: &A) -> CheckResult {
     let normalized = adapter.normalize_usage(&json!({}));
     if normalized.confidence != UsageConfidence::Unknown
         || normalized.input_tokens.is_some()
@@ -313,28 +368,46 @@ fn completion_check<A: Adapter>(adapter: &A, events: &[AttemptEvent]) -> CheckRe
             format!("an empty receipt fabricated dimensions: {normalized:?}"),
         );
     }
-    CheckResult::passed("terminal_completion")
+    CheckResult::passed("usage_accounting_honesty")
 }
 
-/// Run the certification under the default [`HarnessLimits`]: the six §19.4
-/// invariants against one scenario, then the six-box gate over the verdict +
-/// the submitted evidence. The report collects EVERY check's result (the
-/// evidence, not the first failure) and the fail-closed verdict names the
-/// first refusal.
+/// Certify one adapter over its scenario set under the default
+/// [`HarnessLimits`]: every scenario's checks, then the six-box gate over the
+/// verdict and the submitted evidence. The report collects EVERY check's
+/// result (the evidence, not the first failure); the fail-closed verdict names
+/// the first refusal, or the invariants no scenario exercised.
 pub async fn certify<A: Adapter>(
-    scenario: ConformanceScenario<A>,
+    suite: ConformanceSuite<A>,
     boxes: SixBoxEvidence,
 ) -> CertificationReport {
-    certify_with_limits(scenario, boxes, HarnessLimits::default()).await
+    certify_with_limits(suite, boxes, HarnessLimits::default()).await
 }
 
 /// [`certify`] under the given bounds on what the harness spends on the
 /// adapter.
 pub async fn certify_with_limits<A: Adapter>(
-    scenario: ConformanceScenario<A>,
+    suite: ConformanceSuite<A>,
     boxes: SixBoxEvidence,
     limits: HarnessLimits,
 ) -> CertificationReport {
+    let mut versions: Vec<&'static str> = Vec::new();
+    let mut scenarios = Vec::with_capacity(suite.scenarios.len());
+    for scenario in suite.scenarios {
+        let (record, version) = run_scenario(scenario, limits).await;
+        if !versions.contains(&version) {
+            versions.push(version);
+        }
+        scenarios.push(record);
+    }
+    finish(suite.adapter, &versions, scenarios, boxes)
+}
+
+/// One scenario's checks, in [`INVARIANTS`] order, and the contract version
+/// its adapter reported.
+async fn run_scenario<A: Adapter>(
+    scenario: ConformanceScenario<A>,
+    limits: HarnessLimits,
+) -> (ScenarioRecord, &'static str) {
     let ConformanceScenario {
         name,
         adapter,
@@ -464,57 +537,92 @@ pub async fn certify_with_limits<A: Adapter>(
             checks.push(result);
         }
 
-        // 6. The completion path (`completion_check`).
+        // 6 and 7. The completion path (`completion_checks`).
         Trigger::Complete => {
-            let result = match bounded(&limits, "invoke", adapter.invoke(&request, &op)).await {
+            let results = match bounded(&limits, "invoke", adapter.invoke(&request, &op)).await {
                 Ok(InvokeOutcome::Accepted(_, mut handle)) => {
                     match drain(&mut handle, &limits).await {
-                        Ok(events) => completion_check(&adapter, &events),
-                        Err(bound) => CheckResult::refused("terminal_completion", bound),
+                        Ok(events) => completion_checks(&adapter, &events),
+                        Err(bound) => vec![CheckResult::refused("terminal_completion", bound)],
                     }
                 }
-                Ok(InvokeOutcome::FailedBeforeDispatch { reason, .. }) => CheckResult::refused(
-                    "terminal_completion",
-                    format!("the complete trigger refused instead of dispatching: {reason}"),
-                ),
-                Err(bound) => CheckResult::refused("terminal_completion", bound),
+                Ok(InvokeOutcome::FailedBeforeDispatch { reason, .. }) => {
+                    vec![CheckResult::refused(
+                        "terminal_completion",
+                        format!("the complete trigger refused instead of dispatching: {reason}"),
+                    )]
+                }
+                Err(bound) => vec![CheckResult::refused("terminal_completion", bound)],
             };
-            checks.push(result);
+            checks.extend(results);
         }
     }
 
-    finish(name, adapter.sdk_version().to_string(), checks, boxes)
+    let record = ScenarioRecord {
+        scenario: name,
+        trigger,
+        capabilities: caps,
+        checks,
+    };
+    (record, adapter.sdk_version())
 }
 
+/// The verdict over the whole record and the six-box gate. Refusals, in
+/// order: the first refused check in scenario order; scenarios reporting
+/// different contract versions; the invariants no scenario passed or refused.
 fn finish(
-    name: String,
-    sdk_version: String,
-    checks: Vec<CheckResult>,
+    adapter: String,
+    versions: &[&'static str],
+    scenarios: Vec<ScenarioRecord>,
     boxes: SixBoxEvidence,
 ) -> CertificationReport {
-    let first_refusal = checks.iter().find_map(|c| match c {
+    let checks = || scenarios.iter().flat_map(|s| s.checks.iter());
+    let first_refused = checks().find_map(|c| match c {
         CheckResult::Refused { check, reason } => Some(format!("{check}: {reason}")),
         CheckResult::Passed { .. } => None,
     });
-    let verdict = match first_refusal {
+    let version_disagreement = (versions.len() > 1).then(|| {
+        format!(
+            "contract_version: the scenarios report contract versions {}",
+            versions.join(", ")
+        )
+    });
+    let unexercised: Vec<&str> = INVARIANTS
+        .iter()
+        .copied()
+        .filter(|invariant| !checks().any(|c| check_name(c) == *invariant))
+        .collect();
+    let unexercised = (!unexercised.is_empty()).then(|| {
+        format!(
+            "invariant_not_exercised: no scenario exercised {}",
+            unexercised.join(", ")
+        )
+    });
+    let verdict = match first_refused.or(version_disagreement).or(unexercised) {
         Some(first) => Verdict::Refused {
             first_refusal: first,
         },
         None => Verdict::Passed,
     };
-    // The conformance box mirrors the verdict (the caller cannot self-attest it).
+    // The conformance box mirrors the verdict (the caller cannot self-attest
+    // it), and names exactly what passed.
     let conformance = match &verdict {
         Verdict::Passed => BoxStatus::Qualified {
-            evidence: "the six §19.4 invariants passed".to_string(),
+            evidence: format!(
+                "{} invariants passed across {} scenarios: {}",
+                INVARIANTS.len(),
+                scenarios.len(),
+                INVARIANTS.join(", ")
+            ),
         },
         Verdict::Refused { first_refusal } => BoxStatus::Untested {
             reason: format!("the certification refused: {first_refusal}"),
         },
     };
     let mut report = CertificationReport {
-        scenario: name,
-        sdk_version,
-        checks,
+        adapter,
+        sdk_version: versions.first().copied().unwrap_or_default().to_string(),
+        scenarios,
         verdict,
         six_box: SixBoxRecord {
             conformance,
@@ -528,6 +636,12 @@ fn finish(
     };
     report.digest = report.digest_hex();
     report
+}
+
+fn check_name(check: &CheckResult) -> &str {
+    match check {
+        CheckResult::Passed { check } | CheckResult::Refused { check, .. } => check,
+    }
 }
 
 impl CertificationReport {

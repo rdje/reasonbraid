@@ -4425,7 +4425,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         rewrites.
 
     - ID: `PHASE-8.6.7.3`
-      Status: `pending`
+      Status: `done` — `REASONBRAID-REPAIR-0662`; taken and closed 2026-10-02.
       Goal: one record covers every invariant. A certification takes the
         adapter's scenario set, refuses a set that leaves an invariant
         unexercised, names every invariant passed (usage accounting among
@@ -4434,6 +4434,70 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         *"the six §19.4 invariants"* (`R-6-27-2` clause 1, moved from
         `SIGNOFF-REPAIR.10.2`). The harness, the third-party test, the release
         tool's `certify` verb and the adapter-boundary page move with it.
+      - [x] **REPRODUCED** — the census probe (`PHASE-8.6.7`): five fake
+        scenarios, `checks=3` each, every box *"the six §19.4 invariants
+        passed"*; `usage_accounting_honesty` appeared only when it refused.
+        The cause: `certify` took ONE scenario with ONE trigger, so a record
+        could never hold more than three checks, and `finish` wrote a fixed
+        sentence whatever ran.
+      - [x] **FIX** — `certification.rs`: `INVARIANTS`, the seven checks by
+        name (the old *six* folded completion and usage into one); a
+        `ConformanceSuite` (the adapter and its scenarios) is what `certify`
+        takes; `ScenarioRecord` (scenario, `Trigger`, now serialized, the
+        capabilities the adapter declared, every check); the report names the
+        `adapter` and holds its `scenarios`. `finish` refuses, in order: the
+        first refused check; scenarios reporting different contract versions
+        (*"contract_version: …"*); every invariant no scenario reached
+        (*"invariant_not_exercised: no scenario exercised …"*). A passing box
+        reads *"7 invariants passed across N scenarios: <the seven>"*.
+        `usage_check` is its own passed check after a completion. Moved with
+        it: the harness runs one certification per adapter
+        (`tests/conformance/mod.rs`, which now asserts the box's exact text),
+        the third-party vendor acts on each trigger as the stubs do, the
+        ladder's test record, and the release tool's verify line (*"adapter …
+        over N scenarios"*).
+      - [x] **ADDRESSED** — `cargo test -p reasonbraid-adapter -p
+        reasonbraid-release-tool` → rc=0: 20 unit, 4 conformance (the fake
+        over 5 scenarios, Codex and Claude over 4 each, 7 invariants passed in
+        each record), 5 bench, 12 Claude, 16 Codex, 13 fake, 5 harness-bound,
+        9 third-party, 3 release-tool (`target/s6_7_3/final_tests.txt`). New:
+        `the_record_names_every_check_each_scenario_ran` (four triggers, every
+        check named, usage passed), `a_set_that_leaves_an_invariant_unexercised_is_refused`
+        (a single complete scenario, all its checks passed, refused naming the
+        three it missed; an empty set naming all seven),
+        `scenarios_reporting_different_contract_versions_are_refused`, and
+        `the_book_shows_the_record_the_certification_produces`.
+      - [x] **FALSIFIED** — `cargo mutants --in-place --in-diff` over this
+        leaf's diff of `certification.rs` in `target/mutants-wt` (moved to
+        `6d38baf0` after checking its overlay was that commit, the two test
+        files differing only by rustfmt): *"18 mutants tested in 3m: 10
+        caught, 8 unviable"*, none missed (`target/s6_7_3/mutants/`). The book
+        test: the page's `"adapter"` changed to `vendor:honesty` → *"1
+        failed"*; the page restored byte for byte (`cmp`).
+      - [x] **NO REGRESSION** — `cargo clippy -p reasonbraid-adapter -p
+        reasonbraid-release-tool --all-targets -- -D warnings` rc=0
+        (`target/s6_7_3/clippy.txt`); `cargo fmt --all -- --check` rc=0;
+        `build_book_pages.py --check`, `check_book_spelling.py`,
+        `check_glossary.py` OK; `check_book_links.sh` rc=0; `make book` rc=0.
+      - [x] **FOUND ON THE WAY** — `verify_ladder`
+        (`crates/reasonbraid-adapter/src/allowlist.rs`) never reads the
+        record's verdict, so a signed record of a REFUSED certification would
+        pass all five rungs; and its rung 5 judges capabilities passed in
+        beside the record, not the ones the record certified. It has no
+        production caller (its own documentation says so), so nothing is
+        exposed; a verdict rung changes ADR-027's ladder, which is
+        `SIGNOFF-REPAIR.10.2`'s load-side scope (G9). Attached there as clause
+        3, with the binding the record now makes possible.
+      - [x] **LOCKSTEP** — `crates/reasonbraid-adapter/src/certification.rs`,
+        `src/lib.rs`, `src/allowlist.rs` (test record), `tests/conformance/mod.rs`,
+        `tests/adapter_conformance.rs`, `tests/third_party_certification.rs`,
+        `tests/harness_bounds.rs`; `crates/reasonbraid-release-tool/src/main.rs`;
+        `docs/book/src/adapter-boundary.md` (the seven checks, the one-record
+        rule and its refusals, the real record held by a test, the checklist's
+        *"cancellation ceiling"* gone), `qualification-review.md`,
+        `annex-review.md` (the row repaired), the derived index;
+        `SIGNOFF-REPAIR.md` (`.10.2` clause 3); this tree,
+        `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.7.4`
       Status: `pending`
@@ -4462,7 +4526,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.7.3` | `pending` | ⭐ CURRENT WORK: one record covers every invariant (a certification over the adapter's scenario set; every invariant named; the contract version and capabilities stated). Then `.6.7.4` (§19.4's ten items mapped); `.6.7.5` deferred; then `.6.8` (the G8 record). |
+| 1 | `PHASE-8.6.7.4` | `pending` | ⭐ CURRENT WORK: §19.4's ten items mapped (re-judge the 2026-09-07 deferrals: output bounds since `SIGNOFF-REPAIR.10.1.2`, projection since `PHASE-6.3.2`; correct their count), held by a test. `.6.7.5` deferred; then `.6.8` (the G8 record). |
+| 1a | `PHASE-8.6.7.3` | `done` | ✅ REPAIR-0662 — one record per adapter over its whole scenario set, seven checks named, refused for any check unexercised or contract versions that disagree; the book's example is the real record, held by a test. |
 | 1a | `PHASE-8.6.7.2` | `done` | ✅ REPAIR-0661 — the kit terminates: every call and the whole stream time-bounded, the stream capped at 10,000 events and 1 MiB, a breach refused by name; refusals summarise the stream; 33 mutants, none missed. |
 | 1a | `PHASE-8.6.7.1` | `done` | ✅ REPAIR-0658 — a run that ends `FailedKnown` is refused `terminal_completion` with the provider's reason; it certified before. |
 | 1a | `PHASE-8.6.7` | `active` | ✅ DOC-0246 — adapter conformance judged: the kit's three measured defects (three checks attested as six; a failed run certified; no bound) are G8's and move from `SIGNOFF-REPAIR.10.2`; §19.4's ten items to be mapped; the out-of-process kit deferred (`.6.7.5`). |

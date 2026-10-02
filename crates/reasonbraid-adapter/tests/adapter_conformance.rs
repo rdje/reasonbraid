@@ -122,30 +122,49 @@ fn holding_one_stub_path_means_every_stub_is_already_written() {
     }
 }
 
-/// The fake adapter passes every §19.4 checkable item against its own corpus.
+/// The fake adapter passes every invariant against its own corpus, in one
+/// certification over all five scenarios.
 #[tokio::test]
 async fn fake_adapter_passes_the_conformance_suite() {
-    conformance::run(fake("fail_before_dispatch", Trigger::Refuse)).await;
-    conformance::run(fake("lose_response_no_lookup", Trigger::Lose)).await;
-    conformance::run(fake("hang_forever", Trigger::Hang)).await;
-    conformance::run(fake("complete_streaming", Trigger::Complete)).await;
-    conformance::run(fake("complete_single", Trigger::Complete)).await;
+    conformance::run(
+        "fake",
+        vec![
+            fake("fail_before_dispatch", Trigger::Refuse),
+            fake("lose_response_no_lookup", Trigger::Lose),
+            fake("hang_forever", Trigger::Hang),
+            fake("complete_streaming", Trigger::Complete),
+            fake("complete_single", Trigger::Complete),
+        ],
+    )
+    .await;
 }
 
 /// The Codex CLI adapter passes the same suite behind a stub `codex` binary.
 #[tokio::test]
 async fn codex_adapter_passes_the_conformance_suite() {
-    conformance::run(codex("refuse", "never used", Trigger::RefuseMissingBinary)).await;
-    conformance::run(codex("lose", "please lose the response", Trigger::Lose)).await;
-    conformance::run(codex("hang", "please sleep forever", Trigger::Hang)).await;
-    conformance::run(codex("complete", "hello", Trigger::Complete)).await;
+    conformance::run(
+        "codex",
+        vec![
+            codex("refuse", "never used", Trigger::RefuseMissingBinary),
+            codex("lose", "please lose the response", Trigger::Lose),
+            codex("hang", "please sleep forever", Trigger::Hang),
+            codex("complete", "hello", Trigger::Complete),
+        ],
+    )
+    .await;
 }
 
 /// The Claude CLI adapter passes the same suite behind a stub `claude` binary.
 #[tokio::test]
 async fn claude_adapter_passes_the_conformance_suite() {
-    conformance::run(claude("refuse", "never used", Trigger::RefuseMissingBinary)).await;
-    conformance::run(claude("lose", "please lose the response", Trigger::Lose)).await;
-    conformance::run(claude("hang", "please sleep forever", Trigger::Hang)).await;
-    conformance::run(claude("complete", "hello", Trigger::Complete)).await;
+    conformance::run(
+        "claude",
+        vec![
+            claude("refuse", "never used", Trigger::RefuseMissingBinary),
+            claude("lose", "please lose the response", Trigger::Lose),
+            claude("hang", "please sleep forever", Trigger::Hang),
+            claude("complete", "hello", Trigger::Complete),
+        ],
+    )
+    .await;
 }

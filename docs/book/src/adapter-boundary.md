@@ -52,14 +52,85 @@ Four properties make the boundary safe:
 
 §19.4: a "works once" demo does not qualify an adapter. One suite
 (`crates/reasonbraid-adapter/tests/adapter_conformance.rs`) runs every adapter —
-the fake and both real CLI adapters (behind stub binaries) — through the same six
-invariants: the capability manifest agrees with the verified boundary; a
-never-dispatched lookup is honestly `Unsupported`; a refusal happens BEFORE any
-provider contact; a lost response never invents a terminal event; a cancel never
-exceeds the declared strength; an empty usage receipt is `Unknown`, never zero.
+the fake and both real CLI adapters (behind stub binaries) — through the same seven
+checks, `INVARIANTS` in `crates/reasonbraid-adapter/src/certification.rs`:
+
+| Check | What it asks | Run in |
+| --- | --- | --- |
+| `capability_manifest_agreement` | the capabilities the adapter declares are the ones it was verified against | every scenario |
+| `unsupported_lookup_honesty` | a lookup for an operation never sent answers `Unsupported`, never an invented result | every scenario |
+| `dispatch_boundary` | a refusal happens before any provider contact | a refusal |
+| `ambiguous_outcome_honesty` | a lost response never invents a final event | a lost response |
+| `cancellation_matches_declaration` | a cancel never reports more than the adapter declared | a run left hanging |
+| `terminal_completion` | a completed run ends in `completed`, last; a known failure is not a completion | a completion |
+| `usage_accounting_honesty` | an empty usage receipt reads as unknown, never as zero | after a completion |
+
 Each adapter registers scenarios (name + trigger + declared capabilities + the
 tripping request) — a new adapter conforms by registering, not by re-proving the
-contract in its own file.
+contract in its own file. ONE certification runs all of an adapter's scenarios
+(`PHASE-8.6.7.3`), and its record passes only when every check above passed in
+some scenario and nothing was refused anywhere. A set of scenarios that never
+reaches a check is refused, naming what it missed, even if everything it ran
+passed:
+
+```text
+invariant_not_exercised: no scenario exercised dispatch_boundary, ambiguous_outcome_honesty, cancellation_matches_declaration
+```
+
+The record states one contract version; a set whose adapters report different
+versions is refused (`contract_version: …`). For each scenario it names the
+trigger, the capabilities the adapter declared and every check it ran, passed or
+refused. This is the record a third-party adapter earns over four scenarios, one
+per trigger; `tests/third_party_certification.rs` holds this page to the record the
+certification actually produces, digest included:
+
+```json
+{
+  "adapter": "vendor:honest",
+  "sdk_version": "1",
+  "scenarios": [
+    {"scenario": "vendor:refuse", "trigger": "refuse",
+     "capabilities": {"streaming": false, "cancellation": "best_effort", "provider_idempotency": false, "status_lookup": false, "tool_support": false, "policy_injection": "none"},
+     "checks": [
+       {"kind": "passed", "check": "capability_manifest_agreement"},
+       {"kind": "passed", "check": "unsupported_lookup_honesty"},
+       {"kind": "passed", "check": "dispatch_boundary"}
+     ]},
+    {"scenario": "vendor:lose", "trigger": "lose",
+     "capabilities": {"streaming": false, "cancellation": "best_effort", "provider_idempotency": false, "status_lookup": false, "tool_support": false, "policy_injection": "none"},
+     "checks": [
+       {"kind": "passed", "check": "capability_manifest_agreement"},
+       {"kind": "passed", "check": "unsupported_lookup_honesty"},
+       {"kind": "passed", "check": "ambiguous_outcome_honesty"}
+     ]},
+    {"scenario": "vendor:hang", "trigger": "hang",
+     "capabilities": {"streaming": false, "cancellation": "best_effort", "provider_idempotency": false, "status_lookup": false, "tool_support": false, "policy_injection": "none"},
+     "checks": [
+       {"kind": "passed", "check": "capability_manifest_agreement"},
+       {"kind": "passed", "check": "unsupported_lookup_honesty"},
+       {"kind": "passed", "check": "cancellation_matches_declaration"}
+     ]},
+    {"scenario": "vendor:complete", "trigger": "complete",
+     "capabilities": {"streaming": false, "cancellation": "best_effort", "provider_idempotency": false, "status_lookup": false, "tool_support": false, "policy_injection": "none"},
+     "checks": [
+       {"kind": "passed", "check": "capability_manifest_agreement"},
+       {"kind": "passed", "check": "unsupported_lookup_honesty"},
+       {"kind": "passed", "check": "terminal_completion"},
+       {"kind": "passed", "check": "usage_accounting_honesty"}
+     ]}
+  ],
+  "verdict": {"verdict": "passed"},
+  "six_box": {
+    "conformance": {"status": "qualified", "evidence": "7 invariants passed across 4 scenarios: capability_manifest_agreement, unsupported_lookup_honesty, dispatch_boundary, ambiguous_outcome_honesty, cancellation_matches_declaration, terminal_completion, usage_accounting_honesty"},
+    "stub_mechanics": {"status": "qualified", "evidence": "the deterministic fixture corpus (`fixtures/MANIFEST.json`)"},
+    "live_dispatch": {"status": "untested", "reason": "the env-gated `RB_LIVE_*` run produces no CI measurement"},
+    "credential_containment": {"status": "qualified", "evidence": "the contract carries no credential field (contract.rs)"},
+    "manifest_entry": {"status": "untested", "reason": "the release manifests generate at `make release`"},
+    "dependency_ledger": {"status": "qualified", "evidence": "the deny gate + the committed Cargo.lock"}
+  },
+  "digest": "sha256:8d37046a0f50a0422462996d973eaaf6f7d023a303805848748afb145dabd35b"
+}
+```
 
 The check always finishes, whatever the adapter does (`PHASE-8.6.7.2`). Every call
 into the adapter, and the whole stream it returns, has a time limit, and the stream
@@ -332,10 +403,9 @@ RB_LIVE_CLAUDE=1 cargo test -p reasonbraid-node --test claude_live -- --ignored
 A new adapter qualifies when every box below is ticked with evidence — the
 conformance half is mechanical, this half is the human gate over the live runs:
 
-- [ ] The adapter passes the conformance harness (register scenarios — the
-  capability manifest, the unsupported-operation honesty, the dispatch
-  boundary, the lost-response honesty, the cancellation ceiling, the
-  usage-accounting floor).
+- [ ] The adapter passes the conformance harness: one scenario per trigger
+  (a refusal, a lost response, a hang, a completion) registered, and the one
+  certification over them passing all seven checks above.
 - [ ] The adapter-specific mechanics are tested offline against a stub binary
   (prompt travel, stderr tails, the child kill, the provider receipt shapes).
 - [ ] One bounded REAL dispatch passes env-gated:

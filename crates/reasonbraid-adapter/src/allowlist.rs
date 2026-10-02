@@ -229,14 +229,19 @@ pub fn verify_ladder(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{BoxStatus, CheckResult, SixBoxRecord, Verdict};
+    use crate::{BoxStatus, CheckResult, ScenarioRecord, SixBoxRecord, Trigger, Verdict};
 
     fn record(sdk_version: &str) -> CertificationReport {
         let mut report = CertificationReport {
-            scenario: "vendor:test".to_string(),
+            adapter: "vendor:test".to_string(),
             sdk_version: sdk_version.to_string(),
-            checks: vec![CheckResult::Passed {
-                check: "dispatch_boundary".to_string(),
+            scenarios: vec![ScenarioRecord {
+                scenario: "vendor:test-refuse".to_string(),
+                trigger: Trigger::Refuse,
+                capabilities: caps(),
+                checks: vec![CheckResult::Passed {
+                    check: "dispatch_boundary".to_string(),
+                }],
             }],
             verdict: Verdict::Passed,
             six_box: SixBoxRecord {

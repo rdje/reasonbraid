@@ -4606,15 +4606,74 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         reads the fixture corpus, `fixtures.rs` `corpus_is_credential_free`).
 
   - ID: `PHASE-8.6.8`
-    Status: `proposed`
+    Status: `active` — taken 2026-10-02; Phase 8's exit, since every other lane is done (`.1`–`.5`, `.6.1`–`.6.7`). Split so a multi-hour evidence run strands nothing: `.6.8.1` the checkpoint driver, `.6.8.2` the guard of record, `.6.8.3` the subtraction record, `.6.8.4` the gate record.
     Goal: the G8 gate record and its subtraction record, with ROADMAP
       §19.8's fields.
+
+    - ID: `PHASE-8.6.8.1`
+      Status: `done` — `REASONBRAID-REPAIR-0664`; taken and closed 2026-10-02.
+      Goal: the full checkpoint's driver, tracked. `docs/ci.md` asks for a
+        script that runs its eight commands in order, records a receipt per
+        command and STOPS at the first failure, and reads those receipts rather
+        than a caller's exit status; none is tracked (every earlier checkpoint
+        used a `target/` throwaway, and one reported success while it had
+        stopped). `scripts/run_checkpoint.py`: refuses a dirty tree, so its
+        evidence names a revision; writes `target/checkpoint/<run>/` with a log
+        and a receipt per command and a summary; `--from` resumes after a named
+        step; a fast `--self-test` on stand-in commands.
+      - [x] **ROOT CAUSE** — `git ls-files scripts | grep -i checkpoint` → none:
+        `docs/ci.md` describes the driver it asks for, and every checkpoint so
+        far was driven from `target/`, so the instrument behind each gate's
+        evidence was untracked; one (at `165cb3a`) was read as passing while
+        its own summary said *"CHECKPOINT STOPPED at 04-pg-demo"*.
+      - [x] **FIX** — `scripts/run_checkpoint.py`: the eight commands of
+        `docs/ci.md` as data, in its order (`--list`); a clean tree required
+        (`--allow-dirty` marks every receipt); `target/checkpoint/<run>/` with
+        `NN-name.log`, `receipts.jsonl` and `summary.json`; stop at the first
+        failure, *"CHECKPOINT STOPPED at …"*, exit 1; `--from` resumes, the
+        summary naming what it skipped. Its own self-test found a defect in
+        it: run directories named by the second collided, and a second run in
+        the same second died with `FileExistsError`; the directory is now made
+        by exclusive creation (`tempfile.mkdtemp`), the time kept as a prefix.
+      - [x] **ADDRESSED** — `python3 -B scripts/run_checkpoint.py --self-test` →
+        *"self-test: 7 cases pass"* in 0.26 s, in a scratch git repository
+        under `target/doctrine_scratch/`, on stand-in commands.
+      - [x] **FALSIFIED** — scratch copies (`target/s6_8_1/`): a failure
+        that does not stop the run → *"SELF-TEST FAILED: stop at the first
+        failure: rc=0, receipts=[… ('03-later', 0)]"*; the dirty-tree check
+        removed → *"a dirty tree is refused: rc=0, run written=True"*.
+      - [x] **NO REGRESSION** — `bash scripts/check_self_tests.sh` discovers it
+        by its flag and runs it on every commit; the doctrine gate at commit.
+      - [x] **LOCKSTEP** — `scripts/run_checkpoint.py` (new), `TOOLBOX.md`,
+        `docs/ci.md`; this tree (`.6.8` split into `.6.8.1`–`.6.8.4`),
+        `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+
+    - ID: `PHASE-8.6.8.2`
+      Status: `pending`
+      Goal: the guard of record: `scripts/run_checkpoint.py` on the
+        evidence revision, the receipts read, and Phase 8's evidence manifest
+        (`docs/evidence/`) written from them, as Phase 7's was.
+
+    - ID: `PHASE-8.6.8.3`
+      Status: `pending`
+      Goal: Phase 8's subtraction record, every lane's, in §19.8's fields by
+        name: features removed; deferred, each with its trigger; claims
+        narrowed; abstractions rejected; dependencies avoided; manual fallbacks
+        with limits; operations and entities eliminated; effort and risk
+        removed; the parking lot; owner, reviewers, rationale, signatures.
+
+    - ID: `PHASE-8.6.8.4`
+      Status: `pending`
+      Goal: the G8 gate record: each line of §19.6's row and of §20.10's
+        exit judged against its evidence, the verdict and its limits; the
+        lanes `.6` and the tree closed or left open as the verdict says.
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.8` | `proposed` | ⭐ CURRENT WORK: the G8 gate record and its subtraction record, with ROADMAP §19.8's fields. |
+| 1 | `PHASE-8.6.8.2` | `pending` | ⭐ CURRENT WORK: the guard of record, `scripts/run_checkpoint.py` on the evidence revision, then the evidence manifest. Then `.6.8.3` (the subtraction record), `.6.8.4` (the G8 gate record). |
+| 1a | `PHASE-8.6.8.1` | `done` | ✅ REPAIR-0664 — the checkpoint driver tracked: eight commands, a receipt each, stop at the first failure, a clean tree required. |
 | 1a | `PHASE-8.6.7` | `done` | ✅ DOC-0246, REPAIR-0658, 0661–0663 — adapter conformance for G8: the kit's verdict made true (a failed run refused, every call bounded, one record per adapter naming seven checks), §19.4's ten items mapped and held by a test; `.6.7.5` and `.6.7.6` deferred with triggers. |
 | 1a | `PHASE-8.6.7.4` | `done` | ✅ REPAIR-0663 — §19.4's ten items mapped on the adapter page, held to the corpus vocabulary and the kit's checks; the 2026-09-07 deferrals corrected; Claude's line bound tested. |
 | 1a | `PHASE-8.6.7.3` | `done` | ✅ REPAIR-0662 — one record per adapter over its whole scenario set, seven checks named, refused for any check unexercised or contract versions that disagree; the book's example is the real record, held by a test. |

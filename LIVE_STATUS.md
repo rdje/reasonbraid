@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — The full pre-push check has a tracked driver (`PHASE-8.6.8.1`)
+
+`REASONBRAID-REPAIR-0664`.
+
+- 🧰 **Tooling:** the project's full check is eight commands that take hours here, and until now each run was driven by a throwaway script that was never saved. One such run was read as a pass while it had actually stopped half way. A tracked script now runs them in order, keeps a log and a receipt for each, stops at the first failure, and refuses to run on uncommitted changes, so every result names exactly what it tested.
+
 ## 2026-10-02 — The ten things the plan asks of an adapter, each with what checks it (`PHASE-8.6.7.4`)
 
 `REASONBRAID-REPAIR-0663`.

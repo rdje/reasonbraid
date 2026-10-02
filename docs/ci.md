@@ -170,7 +170,11 @@ make book
 ```
 
 Drive them with a script that records a receipt per command and STOPS at the
-first failure, and read those receipts — never the driver's exit status. A
+first failure, and read those receipts — never the driver's exit status. That
+script is `scripts/run_checkpoint.py` (`PHASE-8.6.8.1`): it refuses an
+uncommitted tree, so its evidence names a revision, and writes
+`target/checkpoint/<run>/` with a log and a receipt per command and a
+`summary.json` saying where it stopped; `--from NAME` resumes, and says so. A
 `165cb3a` checkpoint run was reported "completed (exit code 0)" by its caller
 because the invocation ended `run.sh …; echo "DRIVER EXIT rc=$?"`: the shell's
 status was the echo's, and the real result — `CHECKPOINT STOPPED at 04-pg-demo`

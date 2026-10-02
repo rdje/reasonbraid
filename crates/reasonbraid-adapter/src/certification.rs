@@ -276,9 +276,11 @@ pub async fn certify<A: Adapter>(
             checks.push(result);
         }
 
-        // 6. The completion path: a terminal Completed event exists, it is
-        //    the LAST event, and the usage accounting never lies (the empty
-        //    receipt → Unknown confidence, every dimension None).
+        // 6. The completion path: the stream ends in a terminal event, it is
+        //    the LAST event, and it is `Completed` — a `FailedKnown` terminal
+        //    is a failed run, not a completion (`PHASE-8.6.7.1`). Then the
+        //    usage accounting never lies (the empty receipt → Unknown
+        //    confidence, every dimension None).
         Trigger::Complete => {
             let result = match adapter.invoke(&request, &op).await {
                 InvokeOutcome::Accepted(_, handle) => {
@@ -301,6 +303,13 @@ pub async fn certify<A: Adapter>(
                         checks.push(CheckResult::refused(
                             "terminal_completion",
                             format!("events arrived after the terminal event: {events:?}"),
+                        ));
+                        return finish(name, adapter.sdk_version().to_string(), checks, boxes);
+                    }
+                    if let AttemptEvent::FailedKnown { reason } = &events[terminal_at] {
+                        checks.push(CheckResult::refused(
+                            "terminal_completion",
+                            format!("the complete trigger's run failed: {reason}"),
                         ));
                         return finish(name, adapter.sdk_version().to_string(), checks, boxes);
                     }

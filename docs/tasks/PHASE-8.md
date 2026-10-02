@@ -4307,12 +4307,48 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.7.1`
-      Status: `pending`
+      Status: `done` — `REASONBRAID-REPAIR-0658`; taken and closed 2026-10-02.
       Goal: a failed run is not completion. `certify`'s `Trigger::Complete`
         arm accepts a `FailedKnown` terminal as the completion it checks
         (`R-6-27-2` clause 2, moved from `SIGNOFF-REPAIR.10.2`). A
         third-party adapter whose run fails is refused `terminal_completion`,
         by a test that passes on today's code and must fail first.
+      - [x] **ROOT CAUSE** — `crates/reasonbraid-adapter/src/certification.rs`,
+        the `Trigger::Complete` arm: it found the terminal event with
+        `Completed { .. } | FailedKnown { .. }` to check it came last, and then
+        passed on that position alone, so either terminal satisfied it while
+        its comment said *"a terminal Completed event exists"*.
+      - [x] **FAILING CASE** — `tests/third_party_certification.rs`, new
+        `FailingAdapter` (honest except that its run ends `FailedKnown`) and
+        `a_failed_run_is_refused_as_completion`. On the old arm → *"1 failed"*,
+        panicking at *"an adapter whose run failed must not certify as
+        completing"* (`target/g8_conformance_census/6.7.1_before.txt`).
+      - [x] **FIX** — after the last-event check, a `FailedKnown` terminal is
+        refused `terminal_completion: the complete trigger's run failed:
+        <reason>`, with the provider's reason; the comment says what is checked.
+      - [x] **ADDRESSED** — `cargo test -p reasonbraid-adapter --lib --test
+        third_party_certification --test adapter_conformance` → *"20 passed"*,
+        *"3 passed"*, *"4 passed"* (`6.7.1_after.txt`). The independent
+        control is the over-refusal side: the honest vendor and the fake's,
+        Codex's and Claude's completion scenarios still certify.
+      - [x] **NO REGRESSION** — `cargo fmt --all -- --check` rc=0. ⚠️ Strict
+        clippy, `cargo clippy -p reasonbraid-adapter --all-targets -- -D
+        warnings`, fails rc=101, and not here: `reasonbraid-core`'s `WorkReport`
+        (`work.rs:88`, `clippy::large_enum_variant`), in the tree since
+        `REPAIR-0648` and unlinted by the ten leaves since. With that one lint
+        allowed (`-A clippy::large_enum_variant`) the crate is clean, rc=0
+        (`6.7.1_clippy_scoped.txt`). Logged and owned as
+        `SIGNOFF-REPAIR.11.81`, taken next; its closing strict run covers this
+        crate.
+      - [x] **LOCKSTEP** — `docs/book/src/qualification-review.md` (the
+        adapters row), `docs/book/src/annex-review.md` (the row), this tree,
+        `SIGNOFF-REPAIR.md` (`.11.81` opened), `docs/TASK_TREE.md`,
+        `MEMORY.md`, `CHANGELOG.md` (rotated in this commit by
+        `python3 -B scripts/rotate_changelog.py --apply`, which `LEDGER-RUNWAY`
+        asked for: 560 bytes of headroom against a p90 entry of 863; 14 records
+        retired, 9,266 bytes left), `LIVE_STATUS.md`. The adapter-boundary
+        page names no completion check today; `.6.7.3` lists every invariant
+        there.
 
     - ID: `PHASE-8.6.7.2`
       Status: `pending`
@@ -4361,7 +4397,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.7.1` | `pending` | ⭐ CURRENT WORK: a failed run is not completion — the kit's completion invariant accepts `FailedKnown`. Then `.6.7.2` (the kit terminates), `.6.7.3` (one record covers every invariant), `.6.7.4` (§19.4's ten items mapped); `.6.7.5` deferred; then `.6.8` (the G8 record). |
+| 1 | `PHASE-8.6.7.2` | `pending` | ⭐ CURRENT WORK, after `SIGNOFF-REPAIR.11.81` (strict lint fails on `reasonbraid-core`; taken first): the kit terminates on any adapter. Then `.6.7.3` (one record covers every invariant), `.6.7.4` (§19.4's ten items mapped); `.6.7.5` deferred; then `.6.8` (the G8 record). |
+| 1a | `PHASE-8.6.7.1` | `done` | ✅ REPAIR-0658 — a run that ends `FailedKnown` is refused `terminal_completion` with the provider's reason; it certified before. |
 | 1a | `PHASE-8.6.7` | `active` | ✅ DOC-0246 — adapter conformance judged: the kit's three measured defects (three checks attested as six; a failed run certified; no bound) are G8's and move from `SIGNOFF-REPAIR.10.2`; §19.4's ten items to be mapped; the out-of-process kit deferred (`.6.7.5`). |
 | 1a | `PHASE-8.6.6.5` | `done` | ✅ REPAIR-0657 — the rollback rehearsal as a release check: `scripts/rehearse_release.py` and CI's `rollback-rehearsal` job (unrun remotely); held locally against the last push. `.6.6` closed. |
 | 1a | `PHASE-8.6.6.4` | `done` | ✅ REPAIR-0656 — the node's journal under §17.6: the old node refused a newer journal (`VersionMissing(5)`); now an expansion is tolerated and a contraction refused, rehearsed; one rule in core. |

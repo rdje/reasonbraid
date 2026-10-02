@@ -13500,6 +13500,13 @@ done
 - [x] **LOCKSTEP** — `docs/book/src/node-channel.md`, `docs/tasks/PHASE-8.md` (the two inputs), `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`, `DEV_NOTES.md`, `docs/TASK_TREE.md`.
 - promotion: declined — the guard is the test; G8's published contract (`PHASE-8.6.3`) generalises it to every example the book shows.
 
+### SIGNOFF-REPAIR.11.81 — Strict lint fails on `reasonbraid-core` since `REPAIR-0648`, and ten leaves ran none
+
+- Status: `pending` — opened 2026-10-02 by `PHASE-8.6.7.1`, whose strict clippy it blocks; taken next.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): not blocking by class (no leaf claims a clippy pass over it, so no claim is false, and the CI gate that would catch it does not lie); taken at once, because every strict clippy of a crate that depends on `reasonbraid-core` fails, and the next push's CI would be red.
+- Found: `cargo clippy -p reasonbraid-adapter --all-targets -- -D warnings` → rc=101, *"large size difference between variants"* at `crates/reasonbraid-core/src/work.rs:88`, `WorkReport` (*"the largest variant contains at least 328 bytes"*, the second 72), `clippy::large_enum_variant` under `-D warnings`. The type came with `REASONBRAID-REPAIR-0648` (`PHASE-8.6.5.2`), whose verification ran tests and `cargo fmt` and no clippy; none of the ten leaves since (`REPAIR-0649`–`0657`, `DOC-0246`) records one either, though `COMMIT.md` step 2 asks for a focused strict clippy whenever Rust changes. The pre-commit gate does not run clippy, by design (its cost).
+- Owns: a census of strict lint over the workspace, not only this one site, since ten commits went unlinted; every failure it finds repaired; and the reason the step was skipped ten times, with whatever keeps it from being skipped again.
+
 ### SIGNOFF-REPAIR.11.80 — The live-mutation instrument four leaves cite is untracked
 
 - Status: `done` — `REASONBRAID-REPAIR-0645`; opened 2026-10-01 by `REASONBRAID-REPAIR-0644` (`PHASE-8.6.4.4`), which used it, and closed 2026-10-01.

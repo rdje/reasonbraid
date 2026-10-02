@@ -114,6 +114,47 @@ impl Adapter for LyingAdapter {
     }
 }
 
+/// The failing vendor adapter: honest in every other respect, but its run
+/// ends in a known failure — the outcome the completion trigger must not
+/// accept as completion (`PHASE-8.6.7.1`).
+struct FailingAdapter;
+
+impl Adapter for FailingAdapter {
+    fn capabilities(&self) -> AdapterCapabilities {
+        caps()
+    }
+
+    async fn invoke(&self, _request: &RunRequest, _operation_id: &str) -> InvokeOutcome {
+        InvokeOutcome::Accepted(
+            DispatchAck {
+                provider_request_id: None,
+            },
+            AttemptHandle::new(Box::new(OneShotStream {
+                state: Some(AttemptEvent::FailedKnown {
+                    reason: "the provider rejected the request".to_string(),
+                }),
+            })),
+        )
+    }
+
+    async fn cancel(&self, _operation_id: &str) -> CancellationOutcome {
+        CancellationOutcome::BestEffort
+    }
+
+    async fn query_status(&self, _operation_id: &str) -> StatusLookupOutcome {
+        StatusLookupOutcome::Unsupported
+    }
+
+    fn normalize_usage(&self, _raw_receipt: &serde_json::Value) -> NormalizedUsage {
+        NormalizedUsage {
+            input_tokens: None,
+            output_tokens: None,
+            cost: None,
+            confidence: UsageConfidence::Unknown,
+        }
+    }
+}
+
 fn complete_scenario<A: Adapter>(name: &str, adapter: A) -> ConformanceScenario<A> {
     ConformanceScenario {
         name: name.to_string(),
@@ -182,4 +223,34 @@ async fn the_violating_adapter_gets_the_typed_refusal() {
         report.digest_verifies(),
         "even a refused record's digest re-derives (the evidence stays)"
     );
+}
+
+/// A run that FAILS is not a completion (`PHASE-8.6.7.1`): the completion
+/// trigger refuses an adapter whose run ends `FailedKnown`, and the refusal
+/// carries the provider's reason. This passed before the repair: the arm
+/// accepted either terminal event.
+#[tokio::test]
+async fn a_failed_run_is_refused_as_completion() {
+    let report = certify(
+        complete_scenario("vendor:failing", FailingAdapter),
+        dev_six_box_evidence(),
+    )
+    .await;
+    match &report.verdict {
+        Verdict::Refused { first_refusal } => {
+            assert!(
+                first_refusal.starts_with("terminal_completion: "),
+                "the refusal names the completion invariant: {first_refusal}"
+            );
+            assert!(
+                first_refusal.contains("the provider rejected the request"),
+                "the refusal carries the provider's reason: {first_refusal}"
+            );
+        }
+        Verdict::Passed => panic!("an adapter whose run failed must not certify as completing"),
+    }
+    assert!(matches!(
+        report.six_box.conformance,
+        BoxStatus::Untested { .. }
+    ));
 }

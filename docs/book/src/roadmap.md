@@ -212,8 +212,10 @@ and `import`), and leaving a site follows a runbook
 from the site it left. The protocol and the node channel are versioned and serve
 one version back, their messages are published as schemas, additions go through a
 registered extension slot, and a node written in Python from the published pages
-alone takes part against a live server. G8, the compatibility gate, is being judged
-(`PHASE-8.6.8`). (Until 2026-09-29 this page said Phase 8 *"has reached regional
+alone takes part against a live server. G8, the compatibility gate, was met on
+2026-10-02 on the local guard of record, every line within a stated limit
+(`docs/decisions/2026-10-02_phase8-gate-record.md`); its remote run follows at the
+next push, and the director has not yet signed it. (Until 2026-09-29 this page said Phase 8 *"has reached regional
 routing"*, which claimed more than the code does; until 2026-10-02 it said import
 and the exit runbook were still to come.) Phase 9 has not started.
 

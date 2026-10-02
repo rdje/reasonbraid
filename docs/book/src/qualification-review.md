@@ -118,7 +118,7 @@ Full records: `docs/tasks/artifacts/signoff_review/INDEX.md`. The corrective tre
 must give every finding a reproducible fixed or refuted disposition before its
 requalification leaf closes. Store-and-forward within the site, verified
 export and import, and the independent implementation exercise have since been
-built; what remains of Phase 8 is the G8 gate's own record.
+built, and the G8 gate record says Phase 8's exit is met on the local guard of record, its remote run and signature pending (`docs/decisions/2026-10-02_phase8-gate-record.md`).
 
 
 ## Where the build departs from the plan on purpose
@@ -200,7 +200,10 @@ These are the rest. A row leaves this table when its leaf closes.
 
 Five gate records exist — for G1–G2, G3, G4, G5 and G6–G7 — and between them they
 count **35 verdict claims and 19 named deferrals**. Every one of those counts was
-taken *before* the full source review.
+taken *before* the full source review. A sixth, G8's
+(`docs/decisions/2026-10-02_phase8-gate-record.md`), was written on 2026-10-02,
+after the review, from evidence the guard of record re-ran that day; the counts
+above are the first five's.
 
 ⛔ **The records are not dishonest.** Each claims the evidence its test suites
 carried at the time, and that is true. What none of them could know is whether

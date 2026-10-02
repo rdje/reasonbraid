@@ -3,11 +3,7 @@
 ## Metadata
 
 - Tree ID: `PHASE-8`
-- Status: `active` (opened `2026-09-08` — the `.1` block LIFTS: the
-  trust contracts (the workload identity, the enrollment policy, the
-  revocation ladder, the audit groundwork) and the compatibility
-  contracts (the wire envelopes, the ADR-027 adapter ladder) ship +
-  are measured by the Phase-7 guard of record)
+- Status: `done` — closed 2026-10-02: G8 Met on the local guard of record (`docs/decisions/2026-10-02_phase8-gate-record.md`), its subtraction record `docs/decisions/2026-10-02_phase8-subtraction-record.md`; deferred leaves `.1.5`, `.3.6`, `.5.3.3`, `.5.5`, `.6.7.5`, `.6.7.6`, `.6.9`, each named on the qualification review. Opened `2026-09-08`.
 - Roadmap lane: Phase 8 (`ROADMAP.md` §20.10)
 - Created: `2026-09-05`
 - Estimate: 16–30 engineer-weeks
@@ -2855,7 +2851,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       that differs by tenant. Today regions decide only where work may be sent.
 
 - ID: `PHASE-8.6`
-  Status: `active` — taken 2026-10-01 after `SIGNOFF-REPAIR.11.72`–`.11.77` closed; census first (`.6.1`).
+  Status: `done` — closed 2026-10-02 with `.6.8` (G8 Met on the local guard of record); deferred children `.6.7.5`, `.6.7.6`, `.6.9`. Taken 2026-10-01 after `SIGNOFF-REPAIR.11.72`–`.11.77` closed; census first (`.6.1`).
   Goal: protocol extension process and independent implementation exercise; G8 exit
   Gate: G8; subtraction record required
 
@@ -4666,7 +4662,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         reads the fixture corpus, `fixtures.rs` `corpus_is_credential_free`).
 
   - ID: `PHASE-8.6.8`
-    Status: `active` — taken 2026-10-02; Phase 8's exit, since every other lane is done (`.1`–`.5`, `.6.1`–`.6.7`). Split so a multi-hour evidence run strands nothing: `.6.8.1` the checkpoint driver, `.6.8.2` the guard of record, `.6.8.3` the subtraction record, `.6.8.4` the gate record.
+    Status: `done` — closed 2026-10-02 with `.6.8.4` (`REASONBRAID-DOC-0253`): G8 Met on the local guard of record. Taken 2026-10-02; Phase 8's exit, since every other lane is done (`.1`–`.5`, `.6.1`–`.6.7`). Split so a multi-hour evidence run strands nothing: `.6.8.1` the checkpoint driver, `.6.8.2` the guard of record, `.6.8.3` the subtraction record, `.6.8.4` the gate record.
     Goal: the G8 gate record and its subtraction record, with ROADMAP
       §19.8's fields.
 
@@ -4784,10 +4780,25 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.8.4`
-      Status: `pending`
+      Status: `done` — `REASONBRAID-DOC-0253`; taken and closed 2026-10-02.
       Goal: the G8 gate record: each line of §19.6's row and of §20.10's
         exit judged against its evidence, the verdict and its limits; the
         lanes `.6` and the tree closed or left open as the verdict says.
+      - [x] **MEASURED** — each line against what `.6.2`–`.6.7` built and the guard
+        of record re-ran at `7b21f961` (`migration_upgrade` 11 of 11,
+        `independent_node` 6 of 6, among 1,364 workspace and 615 live tests).
+      - [x] **THE DECISION** — `docs/decisions/2026-10-02_phase8-gate-record.md`:
+        G8 **Met** on the local guard of record, every line within a stated limit
+        owned by a deferred leaf with its trigger; not discharged and said so: the
+        remote run and the `rollback-rehearsal` job's first run (the next push),
+        and the director's signature (`PHASE-9.6.1`). Every full leaf id it cites
+        resolves (17).
+      - [x] **LOCKSTEP** — the record, its index and knowledge-map rows;
+        `docs/book/src/roadmap.md` (G8 met, with what is pending),
+        `qualification-review.md` (Phase 8's line and the release-gate section:
+        a sixth record, written after the review); `LIVE_STATUS.md` (Phase 8
+        *Mostly Done*, as every phase with a complete tree reads); `.6.8`, `.6`
+        and this tree closed; `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`.
 
   - ID: `PHASE-8.6.9`
     Status: `deferred` — trigger: an outside client that must call a route beyond the command protocol and the node channel, or a profile that publishes the HTTP API as a contract. Opened by `SIGNOFF-REPAIR.11.82.5` (2026-10-02); limit stated in `docs/book/src/qualification-review.md`.
@@ -4805,7 +4816,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.8.4` | `pending` | ⭐ CURRENT WORK: the G8 gate record, each line judged against its evidence; then `.6.8`, `.6` and the tree closed or left open as the verdict says. |
+| — | — | `done` | ✅ Tree complete (2026-10-02, DOC-0253): G8 Met on the local guard of record. The next push consumes the remote run and the `rollback-rehearsal` job's first run, and the gate record gains the result. |
+| 1a | `PHASE-8.6.8.4` | `done` | ✅ DOC-0253 — the G8 gate record. |
 | 1a | `PHASE-8.6.8.3` | `done` | ✅ DOC-0252 — Phase 8's subtraction record in §19.8's fields; signatures pending (`PHASE-9.6.1`). |
 | 1a | `PHASE-8.6.8.2` | `done` | ✅ DOC-0251 — the guard of record passed at `7b21f961` (third run; the first two stopped on controls repaired by `SIGNOFF-REPAIR.11.83`, `.11.84`); the evidence manifest. |
 | 1a | `PHASE-8.6.8.1` | `done` | ✅ REPAIR-0664 — the checkpoint driver tracked: eight commands, a receipt each, stop at the first failure, a clean tree required. |

@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-10-02 — Phase 8 is complete: the compatibility gate is met (`PHASE-8.6.8.4`)
+
+`REASONBRAID-DOC-0253`.
+
+- ✅ **Milestone:** Phase 8 (federation, interoperability and compatibility) is closed. Its gate, G8, is met, judged line by line against the full check that passed this afternoon. Upgrades and roll-backs are rehearsed; a node one protocol version behind is still served; the check that qualifies an agent adapter reports only what it checked; the protocol is published; and a program written by an outsider from the book alone takes part. Each limit has an owner and the event that would reopen it. Two things remain open: the online check runs at the next upload, and the record awaits the director's signature.
+- ➡️ **Next:** the two engine-side participation requirements: delivery to an agent that is offline should work like email, and the engine should tell an agent that is temporarily away from one that is gone for good.
+
 ## 2026-10-02 — Phase 8's list of what it set aside, in the plan's own format (`PHASE-8.6.8.3`)
 
 `REASONBRAID-DOC-0252`.

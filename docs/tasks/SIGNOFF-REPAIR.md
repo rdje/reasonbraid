@@ -13502,6 +13502,26 @@ done
 - [x] **LOCKSTEP** — `docs/book/src/node-channel.md`, `docs/tasks/PHASE-8.md` (the two inputs), `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`, `DEV_NOTES.md`, `docs/TASK_TREE.md`.
 - promotion: declined — the guard is the test; G8's published contract (`PHASE-8.6.3`) generalises it to every example the book shows.
 
+### SIGNOFF-REPAIR.11.84 — Three checks read leaves through the checked repository's copy of the reader, and the task-acceptance tests have failed since `REPAIR-0605`
+
+- Status: `done` — `REASONBRAID-REPAIR-0667`; opened, taken and closed 2026-10-02 by `PHASE-8.6.8.2`, whose second guard-of-record run it stopped. Its guard is the child `.11.84.1`.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 4: a control suite that fails for a reason unrelated to the code it controls stops the checkpoint and the next push's CI, and it stood for every commit since `REPAIR-0605`.
+- Found: `scripts/run_checkpoint.py` at `88b36d32` → *"CHECKPOINT STOPPED at 03-python (rc=1)"* (`target/checkpoint/20261002T110808Z-88b36d32-02wyujrr/03-python.log`): *"Ran 109 tests … FAILED (failures=8)"*, all eight in `scripts/tests/test_task_acceptance.py`, each *"task-acceptance: NOT CHECKED — this commit closes no task-tree leaf"*. The same suite at `8f87dddb`, before this session's `REPAIR-0660` touched the checker, fails the same eight (`target/mutants-wt`). `git log -S leaf_reader -- scripts/check_task_acceptance.sh` → `0425d7d5`, `REPAIR-0605` (2026-09-30), after the last push `ad1c5b97`.
+- Root cause: the checker does `cd "$(git rev-parse --show-toplevel)"` and then runs `python3 -B scripts/leaf_reader.py`, so the reader is the CHECKED repository's. In this repository that is the same file, and the commit hook works; the suite runs the checker inside a scratch repository that has no `scripts/`, so every leaf read failed silently and no leaf closed. `check_lockstep_claim.sh` and `check_task_status.sh` carry the same call; `check_gap_claims.sh` derives its root from its own location and is unaffected.
+- Owns: the reader resolved beside the script in all three; the suite green; and why the Python controls ran on no commit for sixty.
+- [x] **FIX** — `check_task_acceptance.sh`, `check_lockstep_claim.sh` and `check_task_status.sh` resolve `LEAF_READER` from `${BASH_SOURCE[0]}` before they change directory, and call `python3 -B "$LEAF_READER"` (5, 2 and 1 calls). A comment in each says why.
+- [x] **ADDRESSED** — `python3 -B -m unittest scripts.tests.test_task_acceptance` → *"Ran 13 tests … OK"*; the whole suite, `unittest discover -s scripts/tests -p 'test_*.py'` → *"Ran 109 tests in 21.023s OK"* (`target/s11_84/python_suite.txt`). The failing case is the measured one: the same eight at `8f87dddb` and at `88b36d32`, each closing no leaf.
+- [x] **NO REGRESSION** — the three scripts' `--self-test` rc=0; `bash scripts/check_self_tests.sh` rc=0; the doctrine gate at commit runs all three on this repository.
+- [x] **WHY SIXTY COMMITS MISSED IT** — the Python controls run before a push (`COMMIT.md`'s cheap pre-push gates, CI's job) and on no commit; `REPAIR-0605` changed the checker and ran its `--self-test`, which calls the reader from inside this repository, where the relative path happened to resolve. The guard is the child `.11.84.1`.
+- [x] **LOCKSTEP** — the three scripts; this tree, `docs/tasks/PHASE-8.md` (`.6.8.2` records the second stopped run), `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md` (rotated in this commit by `python3 -B scripts/rotate_changelog.py --ledger live-status --apply`, which `LEDGER-RUNWAY` asked for).
+
+#### SIGNOFF-REPAIR.11.84.1 — A commit that changes a script runs none of the Python controls that exercise it
+
+- Status: `pending` — opened 2026-10-02 by `.11.84`; taken next.
+- ⚖️ Bar (`REASONBRAID-DOC-0162`): not blocking by class; taken at once, because a control suite that runs only before a push let a broken checker stand for sixty commits.
+- Census: `ls scripts/tests` → 11 modules; each names the scripts it exercises in its own source (`test_task_acceptance.py`: `scripts/check_task_acceptance.sh`). `git grep -n -i 'unittest' -- .githooks scripts/check_doctrines.sh scripts/check_doctrines.project.sh` is to be run when it is taken, to show what runs them per commit.
+- Owns: a check that runs, at commit, the test modules whose source names a staged script, the mapping derived from the modules rather than kept by hand; priced; a self-test.
+
 ### SIGNOFF-REPAIR.11.83 — The browser worker controls' group observation waits on a zombie it never reaps
 
 - Status: `done` — `REASONBRAID-REPAIR-0665`; opened, taken and closed 2026-10-02 by `PHASE-8.6.8.2`, whose guard of record it stopped.

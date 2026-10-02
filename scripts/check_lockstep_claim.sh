@@ -32,6 +32,11 @@
 #   scripts/check_lockstep_claim.sh --self-test  the predicate, both directions
 #   scripts/check_lockstep_claim.sh --against SHA  re-run over a past commit
 set -uo pipefail
+# The leaf reader sits BESIDE this script, not in the repository being checked
+# (`SIGNOFF-REPAIR.11.84`): resolved after `cd "$ROOT"`, `scripts/leaf_reader.py`
+# named the checked repository's copy, which a test fixture or any other
+# repository does not have, so every leaf read failed and nothing closed.
+LEAF_READER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/leaf_reader.py"
 ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
 
 HEADLINE="LOCKSTEP-CLAIM"
@@ -100,7 +105,7 @@ section_of() {
 # Whether a leaf discloses a document as deliberately unchanged, anywhere in its own section or a
 # section attached to it: `lockstep: <doc> unchanged (<why>)`.
 leaf_escape() {  # $1: the post-image, $2: the leaf, $3: the document
-  python3 -B scripts/leaf_reader.py --sections "$1" | awk -F'\t' -v want="$2" '$1 == want { print $3 " " $4 }' \
+  python3 -B "$LEAF_READER" --sections "$1" | awk -F'\t' -v want="$2" '$1 == want { print $3 " " $4 }' \
     | while read -r start end; do sed -n "${start},${end}p" "$1"; done \
     | awk -v doc="$3" '{ if (tolower($0) ~ ("lockstep: *" tolower(doc) " +unchanged")) found = 1 } END { exit !found }'
 }
@@ -133,7 +138,7 @@ judge() {
       fi
       echo "    $file:$start names $doc, which is not in the changed set"
     done < <(named_docs "$text")
-  done < <(python3 -B scripts/leaf_reader.py --bullets-at "$snapshot" "$added.lines")
+  done < <(python3 -B "$LEAF_READER" --bullets-at "$snapshot" "$added.lines")
   rm -f "$added.lines"
 }
 

@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — The tests of the commit checker pass again (`SIGNOFF-REPAIR.11.84`)
+
+`REASONBRAID-REPAIR-0667`.
+
+- 🧪 **Tests:** the second full check stopped on eight tests of the checker that reviews every commit's task record. They had been failing since a change three days ago. The checker looked for a helper program inside whichever project it was checking, not beside itself. That works here, but not in the tests' scratch projects or in any other project that adopts these checks. Three checkers now find the helper beside themselves, and all 109 of the scripts' tests pass. Why nobody saw it for sixty commits is next: those tests only run before a push.
+
 ## 2026-10-02 — Every set-aside piece of Phase 8 now has an owner and the event that reopens it (`SIGNOFF-REPAIR.11.82.5`)
 
 `REASONBRAID-DOC-0250`.
@@ -386,119 +392,23 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 
 - ✅ **Corrected:** a design record, the MCP decision record and the Phase 8 task notes said ReasonBraid's MCP connection was built on the 2026-07-28 version of that protocol. It actually speaks the 2025-11-25 version. Each record keeps its original text with a visible correction, and a search of every mention confirmed nothing else repeats the mistake.
 
-## 2026-10-01 — The node-channel page's examples work again (`SIGNOFF-REPAIR.11.78`)
-
-`REASONBRAID-REPAIR-0634`.
-
-- ✅ **Fixed:** the page that explains how a node talks to the server showed two example messages the server would refuse: one used an old protocol version and lacked a field that became required, the other used a version from the very first release. Both are current now, the page lists what each protocol version added, and a test checks every example on the page against the real message formats, so the next protocol change cannot leave one behind.
-
-## 2026-10-01 — The compatibility gate (G8) measured before building it (`PHASE-8.6.1`)
-
-`REASONBRAID-DOC-0224`.
-
-- 📏 **Measured:** the last gate of Phase 8 asks that programs written by others can work with ReasonBraid using only its published protocol. Most of what it needs does not exist yet: versions must match exactly (an older node is refused), going back to a previous release is written down but has never been tried, the conformance tests cover only Rust plug-ins, nothing says how the protocol may grow, and nobody has written a second implementation. The plan, in order: decide the compatibility rules, publish the protocol as schemas, let one older node version keep working, write a small independent node in Python, run the rollback, judge plug-in conformance, then the gate record.
-- 🔎 **Found and owned:** the node-channel page's examples use protocol versions the server refuses (`SIGNOFF-REPAIR.11.78`, next), and a record names an MCP version the server does not serve (`.11.79`).
-
-## 2026-10-01 — The clean-up tool sees old test databases left by mutation runs (`SIGNOFF-REPAIR.11.77`)
-
-`REASONBRAID-REPAIR-0633`.
-
-- ✅ **Fixed:** the tool that clears old test databases could not see the ones left in the separate copy of the repository used for mutation testing, and reported that none existed. It now finds that copy itself, applies the same safety checks there, and says how far it looked. It then removed 9 old test databases (0.56 GB).
-
-## 2026-10-01 — Eight messages lose their stray spaces, and a check keeps it that way (`SIGNOFF-REPAIR.11.75`)
-
-`REASONBRAID-REPAIR-0632`.
-
-- ✅ **Fixed:** eight pieces of text carried a long run of spaces mid-sentence, left behind when a line break was joined badly. Five are text people read or the database keeps: four refusal messages (a contribution on the wrong step, an invitation not yet accepted, a decision that lists open items, an evaluation that compared nothing) and the note stored with every Git evidence record. All read as normal sentences now.
-- 🛡️ **New check:** every commit now scans the Rust code for this mistake (`STRING-CONTINUATION`), so it cannot come back unnoticed. The first search found only three of the eight, which is why the check reads the code properly instead of matching a pattern.
-
-## 2026-10-01 — The command-line help offers workflows that actually exist (`SIGNOFF-REPAIR.11.76`)
-
-`REASONBRAID-REPAIR-0631`.
-
-- ✅ **Fixed:** `rb thread create --help` and the CLI page offered four workflow names (`single-agent`, `blind-independent`, `critique-revise`, `moderator`) left over from Phase 1. The server had refused all four since 2026-09-07, and its real default is `quick_advice`. The help and the page now list the eight built-in workflows and the right default, and a test reads the help the program prints and starts a thread on every name it offers.
-
-## 2026-10-01 — The built-in "architecture decision" workflow can be used at last (`SIGNOFF-REPAIR.11.74.3`)
-
-`REASONBRAID-REPAIR-0630`.
-
-- ✅ **Fixed:** `architecture_decision`, one of the eight built-in workflows, had never been usable. Its steps broke one of the server's own rules, so every attempt to start a thread with it was refused. Version 2 gathers the options blind, so no proposal can anchor another, then critiques them, judges them and decides. A site whose operator had already made their own version keeps it.
-- 📖 **New book chapter:** [Workflow profiles](docs/book/src/workflow-profiles.md) lists the eight built-ins, their steps and what each step does. No page listed them before, which is how one could be broken unnoticed.
-- 🔎 **Found and owned:** the command-line help and the CLI page offer four workflow names the server refuses (`SIGNOFF-REPAIR.11.76`, next); three messages carry a run of stray spaces (`SIGNOFF-REPAIR.11.75`).
-
-## 2026-09-30 — A recruitment call's "no recommendations" setting is now enforced (`SIGNOFF-REPAIR.11.74.2`)
-
-`REASONBRAID-REPAIR-0629`.
-
-- ✅ **Fixed:** the book said a call's "recommendations allowed" setting decides whether a respondent may point to someone else. The setting was saved and never checked. Now a recommendation to a call that does not allow it is refused, and one to a call that does is recorded.
-
-## 2026-09-30 — Four postponed backup and storage items are picked up again (`SIGNOFF-REPAIR.11.74.5`)
-
-`REASONBRAID-REPAIR-0628`.
-
-- ✅ **Now:** four items postponed in phase 2 had their "pick this up when…" conditions met long ago, and nobody noticed. Two turned out to be covered already (the evidence store is inside the database backup; a lost signing key has a written, tested procedure). One waits on something not yet built (a policy repository to mirror). Backups are still unencrypted: that is now its own postponed task, due before any real deployment, and the book says so.
-
-## 2026-09-30 — A tenant with a confidential conversation can no longer be exported unnoticed (`SIGNOFF-REPAIR.11.74.1`)
-
-`REASONBRAID-REPAIR-0627`.
-
-- ✅ **Fixed:** exporting a tenant used to carry its "confidential" conversations like any other, although nothing yet decides whether confidential content may leave a site. The export now refuses such a tenant, names the conversations, and records the refusal. The book and the exit runbook say so, and the list of limits states what is still missing.
-
-## 2026-09-30 — Five pages and records that said something untrue are corrected (`SIGNOFF-REPAIR.11.74.4`)
-
-`REASONBRAID-REPAIR-0626`.
-
-- ✅ **Corrected:** a runbook named flood limits per conversation that never existed; the budget page said estimate errors adjust routing, which nothing does; a Phase 6 record called the policy publication "signed", which it is not; another pointed to a follow-up task that was never created; and the node journal page named owners for its storage defaults that closed without writing any. Each now says what is true and that it was corrected.
-
-## 2026-09-30 — Every promise in the plan checked against the work: 94 had nothing behind them (`SIGNOFF-REPAIR.11.72.3`)
-
-`REASONBRAID-REPAIR-0625`.
-
-- 🔎 **Checked:** all 1,302 promises in the plan. 701 are built, 395 are partly built, 62 are owned by a task, 50 are written down as limits, and 94 had nothing at all behind them. All 94 are now listed in one record, with where each was looked for, and the book's list of limits points to it.
-- ⚠️ **Found:** a few pages and records say things that are not true, and a few postponed items should have been picked up again. The most important: exporting a tenant does not respect a "confidential" conversation. These are the next tasks, starting with that one.
-
-## 2026-09-30 — A finished task can no longer leave part of its work open without saying so (`SIGNOFF-REPAIR.11.73.3`)
-
-`REASONBRAID-REPAIR-0624`.
-
-- ✅ **Now:** every change is checked so that a task marked finished names any part of its work that is still open. Looking back, most of the project's history had at least one task that did not, which is why a reader could not trust "finished" on its own.
-
-## 2026-09-30 — Finished tasks that left a deferred piece open now say so (`SIGNOFF-REPAIR.11.73.2`)
-
-`REASONBRAID-REPAIR-0623`.
-
-- ✅ **Now:** thirteen tasks marked finished had deliberately left one part for later, each with a named condition for picking it up again, but did not mention it. Each now names the part it left open.
-
-## 2026-09-30 — The task checks can now read ten finished tasks they could not read before (`SIGNOFF-REPAIR.11.73.1`)
-
-`REASONBRAID-REPAIR-0622`.
-
-- ✅ **Fixed:** ten tasks recorded as "opened and closed" in one step looked to the project's task checks as if they had no status at all, while another check read them as finished. Both now agree they are finished.
-
-## 2026-09-30 — The book now says a deletion request cannot be honoured yet (`SIGNOFF-REPAIR.11.72.1`)
-
-`REASONBRAID-REPAIR-0621`.
-
-- ⚠️ **Stated:** the plan promises that a request to delete data is carried out. Today only evidence is deleted, when its retention period ends. Nothing deletes a tenant or its conversations on request, and a tenant that moves to another site is still held by the old one. The book's list of limits now says this, and a deferred task owns building it, due before the site takes in tenants other than its owner's.
-- 🔎 **Next:** a full check of the plan's other promises against the work, since two unowned ones turned up today.
-
 The entries before those above were rotated into reachable Git history at the
-**twenty-eighth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**twenty-ninth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 31a0eb9c719095c254dffb7c0a4c3a9d1fc81fa4:LIVE_STATUS.md
+git show 88b36d321c2f6afb2f227a02e4713bd4c917dc1e:LIVE_STATUS.md
 ```
 
-That snapshot is 53401 bytes and 518 lines, and contains 72 dated
-entries; its Git blob is `73db3cc8e5365bfa0ba402fbe793d6dc49eb9379` and its SHA-256 is
-`8790cad2cd4f0f29ce236d6e105dcf5baf2118a914c4cd341027ef33c3ca469f`. It carries the twenty-seventh rotation's
+That snapshot is 53907 bytes and 506 lines, and contains 71 dated
+entries; its Git blob is `b2dadb80b561722595accba19ad91dce94fd1f8f` and its SHA-256 is
+`acb73560a6c3df9747898881794ba4e413636964c30af33a43b2e2a5d0081e34`. It carries the twenty-eighth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **13 record(s) rotated out, 60 kept, lossless** — every retired heading was retrieved from the
+⛔ **15 record(s) rotated out, 57 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

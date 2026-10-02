@@ -30,12 +30,17 @@
 #
 # Self-test: scripts/check_task_status.sh --self-test
 set -uo pipefail
+# The leaf reader sits BESIDE this script, not in the repository being checked
+# (`SIGNOFF-REPAIR.11.84`): resolved after `cd "$ROOT"`, `scripts/leaf_reader.py`
+# named the checked repository's copy, which a test fixture or any other
+# repository does not have, so every leaf read failed and nothing closed.
+LEAF_READER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/leaf_reader.py"
 ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
 
 # The LIST-form leaves, which a heading section cannot see: a list-form tree is
 # one heading section holding every leaf. Print "path:line:leaf:count".
 scan_leaves() {
-  python3 -B scripts/leaf_reader.py --statuses "$@" | awk -F'\t' '
+  python3 -B "$LEAF_READER" --statuses "$@" | awk -F'\t' '
     $3 != "list" { next }
     { key = $1 SUBSEP $2; n[key]++; if (!(key in first)) { first[key] = $4; order[++k] = key } }
     END {

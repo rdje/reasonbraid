@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — The tests of the commit checker pass again (`SIGNOFF-REPAIR.11.84`)
+
+`REASONBRAID-REPAIR-0667`.
+
+- 🧪 **Tests:** the second full check stopped on eight tests of the checker that reviews every commit's task record. They had been failing since a change three days ago. The checker looked for a helper program inside whichever project it was checking, not beside itself. That works here, but not in the tests' scratch projects or in any other project that adopts these checks. Three checkers now find the helper beside themselves, and all 109 of the scripts' tests pass. Why nobody saw it for sixty commits is next: those tests only run before a push.
+
 ## 2026-10-02 — Every set-aside piece of Phase 8 now has an owner and the event that reopens it (`SIGNOFF-REPAIR.11.82.5`)
 
 `REASONBRAID-DOC-0250`.

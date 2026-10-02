@@ -4715,6 +4715,13 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         under the background tool's two-hour limit, it was relaunched detached.
         The census for `.6.8.3`, read while it ran, opened
         `SIGNOFF-REPAIR.11.82` (22 findings in Phase 8's pages and records).
+      - ⚠️ The second run, at `88b36d32`, STOPPED at 03-python: 01-build
+        passed in 1.2 s, 02-check in 852.1 s (the browser control repaired by
+        `.11.83` held), then eight Python controls failed, all in
+        `test_task_acceptance`, broken since `REPAIR-0605`: the checker read
+        leaves through the CHECKED repository's reader. Owned and repaired by
+        `SIGNOFF-REPAIR.11.84` (REPAIR-0667)
+        (`target/checkpoint/20261002T110808Z-88b36d32-02wyujrr/`).
       Goal: the guard of record: `scripts/run_checkpoint.py` on the
         evidence revision, the receipts read, and Phase 8's evidence manifest
         (`docs/evidence/`) written from them, as Phase 7's was.

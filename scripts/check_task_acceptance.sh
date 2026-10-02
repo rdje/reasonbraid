@@ -61,6 +61,11 @@
 # CONTRACT (DOCTRINE_ENFORCEMENT.md §4): exit code is the verdict; explains on stderr;
 # deterministic; read-only; staged-scope-aware; path-agnostic.
 set -uo pipefail
+# The leaf reader sits BESIDE this script, not in the repository being checked
+# (`SIGNOFF-REPAIR.11.84`): resolved after `cd "$ROOT"`, `scripts/leaf_reader.py`
+# named the checked repository's copy, which a test fixture or any other
+# repository does not have, so every leaf read failed and nothing closed.
+LEAF_READER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/leaf_reader.py"
 ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
 
 # ── what counts as a code change ─────────────────────────────────────────────────────────────
@@ -103,7 +108,7 @@ hunk_lines() {
 # The leaves a set of added lines CLOSES: a status line of the leaf's OWN, `done`, landing on an
 # added line. Emits "<depth>\t<leaf>", the depth being the number of dots in the id.
 closed_from() {  # $1: added line numbers, $2: the blob they index
-  python3 -B scripts/leaf_reader.py --statuses "$2" | awk -F'\t' '
+  python3 -B "$LEAF_READER" --statuses "$2" | awk -F'\t' '
     FNR == NR { add[$1 + 0] = 1; next }
     tolower($5) == "done" && (($4 + 0) in add) && !seen[$2]++ { print split($2, part, ".") - 1 "\t" $2 }
   ' "$1" -
@@ -114,7 +119,7 @@ closed_from() {  # $1: added line numbers, $2: the blob they index
 # opening line. A child's opening ends the parent's own section, so a parent never inherits its
 # child's evidence.
 leaf_section() {  # $1: the blob, $2: the leaf
-  python3 -B scripts/leaf_reader.py --sections "$1" | awk -F'\t' -v want="$2" '$1 == want { print $3 " " $4 }' \
+  python3 -B "$LEAF_READER" --sections "$1" | awk -F'\t' -v want="$2" '$1 == want { print $3 " " $4 }' \
     | while read -r start end; do
         [ $((start + 1)) -le "$end" ] || continue
         sed -n "$((start + 1)),${end}p" "$1"
@@ -159,7 +164,7 @@ closed_leaves() {  # $1: the staged file, $2: its staged blob
 leaf_bullets() {  # $1: the blob, $2: the leaf
   local listing
   listing="$(mktemp "$ROOT/target/doctrine_scratch/task-acceptance-bullets.XXXXXX")"
-  python3 -B scripts/leaf_reader.py --all-bullets "$1" > "$listing"
+  python3 -B "$LEAF_READER" --all-bullets "$1" > "$listing"
   bullets_of "$listing" "$2"
   rm -f "$listing"
 }
@@ -473,8 +478,8 @@ fi
 if [ "${1:-}" = "--debt" ]; then
   : > "$tmp/debt.txt"; total=0
   for tree in $(git ls-files 'docs/tasks/*.md' | grep -vE '(^|/)TEMPLATE\.md$'); do
-    python3 -B scripts/leaf_reader.py --all-bullets "$tree" > "$tmp/all.tsv"
-    python3 -B scripts/leaf_reader.py --statuses "$tree" \
+    python3 -B "$LEAF_READER" --all-bullets "$tree" > "$tmp/all.tsv"
+    python3 -B "$LEAF_READER" --statuses "$tree" \
       | awk -F'\t' 'tolower($5) == "done" && !seen[$2]++ { print $2 }' > "$tmp/closed.txt"
     while IFS= read -r id; do
       [ -n "$id" ] || continue

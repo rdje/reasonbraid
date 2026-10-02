@@ -60,6 +60,7 @@
 - [Annex B — How evidence is acquired](annex-acquisition.md)
 - [Annex C — How authority is enforced](annex-authority.md)
 - [Annex D — The corrective review's records](annex-review.md)
+- [Annex E — The node channel in depth](annex-channel.md)
 
 [Glossary](glossary.md)
 [Index](book-index.md)

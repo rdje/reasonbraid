@@ -40,7 +40,7 @@ Every chapter of this book, in reading order, in parts arranged so that each bui
 - [Deployment — local and LAN](deployment.md) — How to run ReasonBraid: the programs it ships, the two ways to deploy it (one machine, or a server and nodes on a trusted local network), how a release is signed and verified, how to back it up and restore it, and how to watch it running.
 - [The two-host demonstration](two-host-demo.md) — The WP6 proof: a durable conversation between a human and agent nodes survives crashes, duplicate delivery, and budget exhaustion — with every acceptance point asserted by a reproducible script, not by hand.
 - [The node journal](node-journal.md) — Every ReasonBraid node keeps a durable local journal in SQLite (ROADMAP.md §11.4, §17.1, §17.4).
-- [The node channel](node-channel.md) — The node connects outbound to the control plane (ROADMAP.md §9.3: nodes initiate connections; ordinary deployments expose no inbound ports).
+- [The node channel](node-channel.md) — How a node and the server talk.
 - [The adapter boundary](adapter-boundary.md) — The node supervises harnesses through a narrow, vendor-neutral contract (ROADMAP.md §11.2).
 - [The MCP surface](mcp.md) — ReasonBraid exposes its verbs as MCP tools.
 - [The MCP listen gateway](mcp-listen.md) — ReasonBraid can act as an MCP client to an upstream MCP server (ROADMAP.md §9.6).
@@ -63,5 +63,6 @@ Every chapter of this book, in reading order, in parts arranged so that each bui
 - [Annex B — How evidence is acquired](annex-acquisition.md) — What happens when ReasonBraid fetches evidence: where each kind of acquisition works and when its files are removed, what bounds it, what a rendered page may fetch, what each acquisition pack advertises and enforces, where credentials go …
 - [Annex C — How authority is enforced](annex-authority.md) — How the server makes authority hold under concurrency and failure: the guard each tenant's transactions take and how long it is held, the order in which a command checks authority, what the record of an administrative effect adds to the …
 - [Annex D — The corrective review's records](annex-review.md) — The records behind the current qualification: the source review's findings reconciled clause by clause, the census behind the release-gate position, and a proposal the review did not assess.
+- [Annex E — The node channel in depth](annex-channel.md) — The mechanics behind some of the node channel's guarantees: why input the database cannot hold is refused for good, what stops a node's work loop, when a command counts as offered, how a result and its event are written together, and how …
 - [Glossary](glossary.md) — Every word this book uses in a sense of its own, defined once in plain words, with a link to where the book explains it.
 - [Index](book-index.md) — Every term the glossary defines, with its definition first and then each chapter that uses it, linked to the first section it appears in.

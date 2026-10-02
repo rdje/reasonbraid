@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — The node channel chapter keeps its protocol; ten mechanics move to an annex (`BOOK.6.4`)
+
+`REASONBRAID-DOC-0240`.
+
+- 📖 **Reorganised:** the node channel chapter opens with a plain summary of how a node and the server talk and what is guaranteed. Ten sections on the mechanics behind those guarantees, such as how revocation, replacement and replayed proofs interact with a running connection, moved to a new Annex E. The examples a test checks stay in the chapter.
+
 ## 2026-10-02 — The qualification page keeps what a reader must know; its records move to an annex (`BOOK.6.3`)
 
 `REASONBRAID-DOC-0239`.

@@ -137,9 +137,14 @@ too technical for a chapter has an annex that the chapter points to.
 - [x] **NO REGRESSION** — `check_glossary.py` OK; `build_book_pages.py --check` OK; `--renderer` → *"565 headings, 0"*; `check_book_links.sh` rc=0; `census_surface_judgement.py --check` rc=0; `make book` → `book exit=0`; `bash scripts/check_doctrines.sh` → *"all doctrines green"*.
 - [x] **LOCKSTEP** — `docs/book/src/qualification-review.md`, `docs/book/src/annex-review.md`, `docs/book/src/SUMMARY.md`, the derived `book-index.md` and `contents.md`, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
-#### BOOK.6.4 — `node-channel.md`
+#### BOOK.6.4 — `node-channel.md`: the protocol and its guarantees stay, ten mechanics go to Annex E
 
-- Status: `pending`.
+- Status: `done` — `REASONBRAID-DOC-0240`; taken and closed 2026-10-02.
+- Map: 13,214 words; a test reads the page (`node_channel::book_examples`, every JSON example carrying `channel_version` must parse as a current message), and its examples sit in *Authentication*, *Presence*, *Ambiguous attempts*, *Delivery state*, the rejected-result section and *Cached decisions*, all kept.
+- [x] **FIX** — `scripts/move_book_sections.py` with `target/book6/channel_plan.json`: ten sections with no tested example, each a mechanic behind a guarantee (input the store cannot hold, what stops the work loop, the offered instant, the two journal-ordering sections, and the five revocation, replacement, replayed-proof and rotation subsections of *Inbox hardening*), to `docs/book/src/annex-channel.md`, *Annex E — The node channel in depth*, with an *In short*; the chapter gains its own. A first draft of it said the server *"never loses or duplicates work"*; what the chapter establishes is narrower, that work waits while a node is away and a duplicated delivery has one effect, and that is what it says.
+- [x] **ADDRESSED (verified)** — the move passed its conservation check; the chapter 13,214 → 10,159 words, `short` 0; `cargo test -p reasonbraid-server --lib book_examples` → *"1 passed"*.
+- [x] **NO REGRESSION** — `check_glossary.py` OK; `build_book_pages.py --check` OK; `--renderer` → *"569 headings, 0"*; `check_book_links.sh` rc=0; `census_surface_judgement.py --check` rc=0; `make book` → `book exit=0`; `bash scripts/check_doctrines.sh` → *"all doctrines green"*.
+- [x] **LOCKSTEP** — `docs/book/src/node-channel.md`, `docs/book/src/annex-channel.md`, `docs/book/src/SUMMARY.md`, the derived `book-index.md` and `contents.md`, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
 #### BOOK.6.5 — Every other chapter's *In short*, and the introduction's project sections
 
@@ -161,7 +166,8 @@ too technical for a chapter has an annex that the chapter points to.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK.6.4` | `pending` | ⭐ NEXT: `node-channel.md` (13,214 words): the channel a reader needs, its repair histories and internals to an annex, an *In short*. Then `.6.5` every other chapter's *In short*; `BOOK.7`, `BOOK.8` and `BOOK.2.1` beside them. |
+| 1 | `BOOK.6.5` | `pending` | ⭐ NEXT: every other chapter's *In short* (`census_book_shape.py`'s `short` column), and the introduction's project sections to *The project*. Then `BOOK.7` (one spelling), `BOOK.8` (inline references), `BOOK.2.1` (the departure guard). |
+| 1a | `BOOK.6.4` | `done` | ✅ DOC-0240 — ten node-channel mechanics to Annex E; the tested examples kept. |
 | 1a | `BOOK.6.3` | `done` | ✅ DOC-0239 — the review's records to Annex D; its limits stay, three of them newly in the *Deferred* table. A first attempt that took the limits too was refused by `QUALIFICATION-CURRENCY` and reverted. |
 | 1a | `BOOK.8` | `pending` | the inline task references: keep, gather per section, or move to the annexes, measured first. |
 | 1a | `BOOK.6.2` | `done` | ✅ DOC-0238 — `authority.md`'s enforcement internals to Annex C by a tracked, self-checking mover; the opening target corrected to `short`. |

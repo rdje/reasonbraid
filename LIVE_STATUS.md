@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — The node channel chapter keeps its protocol; ten mechanics move to an annex (`BOOK.6.4`)
+
+`REASONBRAID-DOC-0240`.
+
+- 📖 **Reorganised:** the node channel chapter opens with a plain summary of how a node and the server talk and what is guaranteed. Ten sections on the mechanics behind those guarantees, such as how revocation, replacement and replayed proofs interact with a running connection, moved to a new Annex E. The examples a test checks stay in the chapter.
+
 ## 2026-10-02 — The qualification page keeps what a reader must know; its records move to an annex (`BOOK.6.3`)
 
 `REASONBRAID-DOC-0239`.

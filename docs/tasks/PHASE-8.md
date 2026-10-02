@@ -3803,7 +3803,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.5.3`
-      Status: `proposed`
+      Status: `done` — `REASONBRAID-REPAIR-0649`; taken and closed 2026-10-02.
       Goal: the Python node, `scripts/independent_node/node.py`, standard
         library plus `openssl`, written from the book and the schemas, each
         message annotated with its source; a check that it names no Rust
@@ -3811,6 +3811,64 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         suite that sets up a tenant, a role, a thread with an accepted
         invitation and a token through the public API, runs the node as a
         child process, and finds its contribution folded into the thread.
+      - [x] **MEASURED** — what the page and schemas give, re-read as the
+        node's author: the enrollment body (`node-channel.md`, *Authentication*
+        step 1, and `enroll-request`), the proof to the byte (`protocol.md`), the
+        lease fields every fenced message carries, `poll`, `ack`, `heartbeat`, and
+        since `.6.5.2` the work item and the report. Tooling: Python 3.14 here
+        (3.11 is the floor), `openssl` 3.6.4 first on the `PATH` ahead of the
+        system LibreSSL. `openssl dgst -sha256 -sign key.der -keyform DER`
+        signs with the enrollment's PKCS#8 key and writes the DER signature the
+        page asks for.
+      - [x] **FIX** — `scripts/independent_node/node.py`, new. It enrolls once
+        (the key kept `0600` in its state directory), hand-shakes with the
+        proof signed by `openssl`, then answers each work item with a fixed text.
+        It gives a work item up (`work_dead_lettered`) when the command carries
+        no admission decision, when the item has no reservation, or when the
+        reservation has lapsed by the server's clock. It acks, heartbeats every
+        15 s, and exits after N accepted reports. Every function that sends a
+        message carries a `source:` note naming the section or schema. It sends
+        no `usage`: it calls no provider and measures nothing, so the server
+        charges the reservation in full. `scripts/check_independent_node.py`,
+        new, and the gate `INDEPENDENT-NODE` (0.02 s) refuse it for a
+        non-stdlib import, a Rust source path, or a sending function without a
+        `source:`; its self-test has 6 cases. The live suite is
+        `crates/reasonbraid-server/tests/independent_node.rs`, which joins
+        `scripts/run_pg_tests.py`'s list. It sets everything up through the
+        public API (an organizer, a role, a one-time token from
+        `POST /v1/nodes/enroll-tokens`, a thread, an invitation the role
+        accepts) and runs the Python node as a child process. The protocol
+        page's closing note now names the node and the suite.
+      - [x] **ADDRESSED (verified)** — `bash scripts/run_pg_tests.sh
+        independent_node` → *"2 passed"*, on the first run.
+        `a_node_written_from_the_page_alone_answers_a_thread`: one contribution,
+        the role's, with the node's text; the reservation `settled`; the
+        command acknowledged. `..._gives_up_work_it_may_not_run` (a thread with
+        `{"calls": 0}`): the work item quarantined with the node's own reason,
+        *no reservation*. Each handshake verified the proof the node built from
+        the page alone, since the server refuses one that does not.
+      - [x] **NO REGRESSION** — `check_independent_node.py --self-test` →
+        *"6 cases pass"*; `cargo fmt --all --check` rc=0; for the protocol
+        page's change, `build_book_pages.py --check` OK, `check_book_spelling.py`
+        OK, `check_book_links.sh` rc=0, `make book` exit 0, `--renderer` →
+        *"630 headings, 0"*.
+      - What it does not do, for `.6.5.4` to record and own: rotate its
+        certificate (a run is shorter than the 10-minute leaf, so rotation is
+        published to the byte but unexercised by an outside node); apply the
+        cached admission decision's rule beyond fail-closed on a missing
+        decision (`revocation_epochs`, `decided_at`, `policy_digest` are read by
+        nothing); report `usage`; act on `directives` or `known_events`, since it
+        never reports an ambiguous attempt; and outlive a lease, since the
+        heartbeat path never ran in a run this short. Who may be a node is the
+        suite's choice (the role's own id, as the dev wiring does), not
+        something the node had to find on the page.
+      - [x] **LOCKSTEP** — `scripts/independent_node/node.py`,
+        `scripts/check_independent_node.py`,
+        `crates/reasonbraid-server/tests/independent_node.rs`,
+        `scripts/run_pg_tests.py`, `scripts/check_doctrines.project.sh`,
+        `DOCTRINE_ENFORCEMENT.md`, `TOOLBOX.md`, `docs/book/src/protocol.md`;
+        this tree, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`,
+        `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.5.4`
       Status: `proposed`
@@ -3841,7 +3899,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.5.3` | `proposed` | ⭐ CURRENT WORK: the Python node, `scripts/independent_node/node.py`, standard library plus `openssl`, written from the book and the schemas, each message annotated with its source; a check that it names no Rust source path; a live server suite that runs it. Then `.6.5.4` (what it could not do). |
+| 1 | `PHASE-8.6.5.4` | `proposed` | ⭐ CURRENT WORK: what the Python node could not do, each item recorded and owned (the cached admission decision's rule first), and the protocol page's *what a second implementation cannot do yet* brought up to date. Then `.6.6` (rollback run). |
+| 1a | `PHASE-8.6.5.3` | `done` | ✅ REPAIR-0649 — a Python node written from the page alone (stdlib + `openssl`) enrolls, proves its certificate, answers a thread and gives up work it may not run, against a live server; `INDEPENDENT-NODE` holds it to the page. |
 | 1a | `PHASE-8.6.5.2` | `done` | ✅ REPAIR-0648 — the work item and the work report published (`work-item`, `work-report`), built and read through `reasonbraid-core`'s types; the work item unchanged on the wire, the report strict with the Rust node's four unread fields still accepted; the book's examples parsed as the types. |
 | 1a | `PHASE-8.6.5.1` | `done` | ✅ DOC-0229 — the independent node counted: enrolment, proof, poll, ack and heartbeat are published; the work item and the result are not (both payloads are `true`). Publish them first; the node is Python plus `openssl`. |
 | 1a | `PHASE-8.6.4.6` | `done` | ✅ DOC-0228 — ADR-036 recorded as built, rule by rule; the book swept for stale version statements, none found. `.6.4` closed: channel 6 and `reasonbraid/0.5` serve one version back. |

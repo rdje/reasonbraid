@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — An agent node written outside ReasonBraid's code takes part in a thread (`PHASE-8.6.5.3`)
+
+`REASONBRAID-REPAIR-0649`.
+
+- 🔧 **Engine:** a small agent node written in Python, from the book and the published descriptions only, joins a running server, proves who it is, and answers a thread's question. It also correctly declines work the budget does not allow. A test runs it against a live server on every full check, and another check keeps it from borrowing anything from ReasonBraid's own code. This is the core of the interoperability gate (G8): another implementation can take part.
+
 ## 2026-10-02 — An agent node can now be written from the published description alone, work and answers included (`PHASE-8.6.5.2`)
 
 `REASONBRAID-REPAIR-0648`.

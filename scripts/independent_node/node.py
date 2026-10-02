@@ -1,0 +1,327 @@
+#!/usr/bin/env python3
+"""A ReasonBraid agent node written from the published protocol alone (`PHASE-8.6.5.3`).
+
+G8 asks that an implementation written without this repository's code can take
+part. This is that exercise: a node in Python, standard library plus the
+`openssl` command, built from the book (`docs/book/src/protocol.md`,
+`docs/book/src/node-channel.md`) and the published schemas
+(`crates/reasonbraid-server/schema/node-channel/`), and nothing else. It
+imports nothing from the repository, and a check refuses it if it names a Rust
+source path (`scripts/check_independent_node.py`). Every message it sends or
+reads names, in a `# source:` comment, the page section or schema it follows.
+
+⚠️ Stated plainly: it was written by the same hand that knows the code, so
+"from the page alone" is a discipline, not an experiment with a stranger. Where
+the page did not say enough, the gap is recorded (`PHASE-8.6.5.4`), not filled
+from the code.
+
+What it does: enrolls once with a one-time token; hand-shakes with the
+certificate proof, signed by `openssl`; answers each work item it is handed with
+a fixed text (it calls no model); gives up a work item it may not run; acks;
+heartbeats; and exits after a given number of reports (answers or give-ups).
+
+Usage:
+    python3 -B scripts/independent_node/node.py --server URL --node-id ID \\
+        --token-id TOK --token-nonce NONCE --host-claim HOST --state-dir DIR \\
+        [--answer TEXT] [--reports N] [--timeout SECONDS]
+
+Exit status: 0 after N reports were accepted; 2 on a timeout; 3 when the server
+refused a report or a request.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+import uuid
+from datetime import datetime
+from pathlib import Path
+
+# source: protocol.md, "The two protocols" — the node channel is at version 6.
+CHANNEL_VERSION = 6
+# source: node-channel.md, "Authentication", step 5 — a node heartbeats every ~15 s.
+HEARTBEAT_SECONDS = 15
+
+
+class Refused(Exception):
+    """The server refused a request or a report."""
+
+
+def log(message: str) -> None:
+    print(f"independent-node: {message}", file=sys.stderr, flush=True)
+
+
+def post(server: str, path: str, body: dict) -> dict:
+    """POST a JSON body and return the JSON answer.
+
+    source: protocol.md, "Errors" — every refusal is a JSON body with a stable
+    `code` and a human `message`; a program branches on `code`."""
+    request = urllib.request.Request(
+        server.rstrip("/") + path,
+        data=json.dumps(body).encode("utf-8"),
+        headers={"content-type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        text = error.read().decode("utf-8", errors="replace")
+        try:
+            refusal = json.loads(text)
+            code, message = refusal.get("code"), refusal.get("message")
+        except ValueError:
+            code, message = None, text
+        raise Refused(f"{path} answered {error.code} {code}: {message}") from None
+
+
+def server_instant(text: str) -> datetime:
+    """An RFC 3339 instant the server sent (the schemas' `date-time`). Fractional
+    seconds past microseconds are dropped, which older Pythons cannot parse."""
+    text = text.replace("Z", "+00:00")
+    text = re.sub(r"(\.\d{6})\d+", r"\1", text)
+    return datetime.fromisoformat(text)
+
+
+class Node:
+    def __init__(self, args: argparse.Namespace):
+        self.args = args
+        self.server = args.server
+        self.node_id = args.node_id
+        self.dir = Path(args.state_dir)
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.state_file = self.dir / "state.json"
+        self.state = json.loads(self.state_file.read_text()) if self.state_file.exists() else {}
+        self.state.setdefault("cursor", 0)
+        self.state.setdefault("reported", [])
+        self.token = ""
+        self.epoch = 0
+        self.last_heartbeat = 0.0
+        self.reports = 0
+
+    def save(self) -> None:
+        tmp = self.state_file.with_suffix(".next")
+        tmp.write_text(json.dumps(self.state, indent=1))
+        os.replace(tmp, self.state_file)
+
+    # --- enrollment -----------------------------------------------------------
+
+    def enroll(self) -> None:
+        """source: protocol.md, "Running a node", step 1, and node-channel.md,
+        "Authentication", step 1 (the version-6 body); schemas
+        `enroll-request.schema.json` and `enroll-response.schema.json`."""
+        if self.state.get("cert_der"):
+            return
+        # source: enroll-request.schema.json — required: channel_version,
+        # token_id, node_id, host_claim, nonce (the token's nonce).
+        answer = post(self.server, "/v1/nodes/enroll", {
+            "channel_version": CHANNEL_VERSION,
+            "token_id": self.args.token_id,
+            "node_id": self.node_id,
+            "host_claim": self.args.host_claim,
+            "nonce": self.args.token_nonce,
+        })
+        # source: enroll-response.schema.json — `cert_der` and `key_der` are
+        # hex-encoded DER; protocol.md: the key is PKCS#8, ECDSA P-256.
+        self.state["cert_der"] = answer["cert_der"]
+        key = self.dir / "key.der"
+        key.write_bytes(bytes.fromhex(answer["key_der"]))
+        os.chmod(key, 0o600)
+        self.save()
+        log(f"enrolled {self.node_id}; certificate expires {answer['cert_expires_at']}")
+
+    # --- the certificate proof ----------------------------------------------
+
+    @staticmethod
+    def coverage(fields: list[tuple[str, object]]) -> bytes:
+        """The signed bytes. source: protocol.md, "The certificate proof, to the
+        byte" — the fields as one JSON object, in the order given, no whitespace;
+        `"` and `\\` escaped, control characters escaped, other characters
+        (non-ASCII included) as UTF-8, `/` not escaped; plain integers."""
+        return json.dumps(dict(fields), separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+    def sign(self, data: bytes) -> str:
+        """source: protocol.md, "The certificate proof, to the byte" — ECDSA over
+        P-256 with SHA-256, DER `ECDSA-Sig-Value`, lowercase hex."""
+        done = subprocess.run(
+            ["openssl", "dgst", "-sha256", "-sign", str(self.dir / "key.der"), "-keyform", "DER"],
+            input=data, capture_output=True, check=False,
+        )
+        if done.returncode != 0:
+            raise SystemExit(f"independent-node: openssl could not sign: {done.stderr.decode()}")
+        return done.stdout.hex()
+
+    # --- the channel ----------------------------------------------------------
+
+    def handshake(self) -> dict:
+        """source: protocol.md, "Running a node", step 2, and "The certificate
+        proof, to the byte"; schemas `handshake-request.schema.json`,
+        `handshake-response.schema.json`."""
+        nonce = str(uuid.uuid4())  # source: protocol.md — "A UUID is enough."
+        # This node keeps no attempt the server could adjudicate: it answers in
+        # one step, so it reports no pending operation and no ambiguous attempt.
+        signed = self.coverage([
+            ("channel_version", CHANNEL_VERSION),
+            ("node_id", self.node_id),
+            ("last_acked_cursor", self.state["cursor"]),
+            ("pending_operations", []),
+            ("ambiguous_attempts", []),
+            ("nonce", nonce),
+        ])
+        # source: handshake-request.schema.json — required: channel_version,
+        # node_id, last_acked_cursor, pending_operations, ambiguous_attempts,
+        # cert_der, proof_signature, nonce.
+        answer = post(self.server, "/v1/nodes/handshake", {
+            "channel_version": CHANNEL_VERSION,
+            "node_id": self.node_id,
+            "last_acked_cursor": self.state["cursor"],
+            "pending_operations": [],
+            "ambiguous_attempts": [],
+            "cert_der": self.state["cert_der"],
+            "proof_signature": self.sign(signed),
+            "nonce": nonce,
+        })
+        # source: handshake-response.schema.json — the lease: `fencing_token`
+        # and `lease_epoch`, carried by every later events, ack, poll, heartbeat.
+        self.token, self.epoch = answer["fencing_token"], answer["lease_epoch"]
+        self.last_heartbeat = time.monotonic()
+        log(f"hand-shook: lease epoch {self.epoch}, {len(answer['replay'])} command(s) replayed, "
+            f"serves {answer.get('serves')}")
+        return answer
+
+    def leased(self, extra: dict) -> dict:
+        """The fields every fenced message carries. source: node-channel.md,
+        "Authentication", step 4; the `fencing_token` and `lease_epoch` of
+        `events-request`, `ack-request`, `poll-request`, `heartbeat-request`."""
+        return {"channel_version": CHANNEL_VERSION, "node_id": self.node_id,
+                "fencing_token": self.token, "lease_epoch": self.epoch, **extra}
+
+    def heartbeat_if_due(self) -> None:
+        if time.monotonic() - self.last_heartbeat < HEARTBEAT_SECONDS:
+            return
+        # source: node-channel.md, "Authentication", step 5;
+        # heartbeat-request.schema.json.
+        post(self.server, "/v1/nodes/heartbeat", self.leased({}))
+        self.last_heartbeat = time.monotonic()
+
+    def poll(self) -> dict:
+        # source: protocol.md, "Running a node", step 3; poll-request.schema.json
+        # and poll-response.schema.json (`commands`, `server_time`).
+        return post(self.server, "/v1/nodes/poll", self.leased({"after_cursor": self.state["cursor"]}))
+
+    def ack(self, cursor: int) -> None:
+        # source: ack-request.schema.json — `ack_cursor`; node-channel.md,
+        # "Delivery state": the acknowledgement records that the node holds it.
+        post(self.server, "/v1/nodes/ack", self.leased({"ack_cursor": cursor}))
+        self.state["cursor"] = max(self.state["cursor"], cursor)
+        self.save()
+
+    def report(self, payload: dict) -> dict:
+        """Send a work report in an event. source: node-channel.md, "The work a
+        node is handed, and what it reports"; events-request.schema.json (the
+        node's own `event_id` and `operation_id`), work-report.schema.json, and
+        events-receipt.schema.json (`accepted`, `refused`)."""
+        receipt = post(self.server, "/v1/nodes/events", self.leased({
+            "event_id": f"evt_{uuid.uuid4()}",
+            "operation_id": f"op_{uuid.uuid4()}",
+            "payload": payload,
+        }))
+        if receipt.get("refused"):
+            raise Refused(f"the {payload['kind']} report for {payload['command_id']} was refused: "
+                          f"{receipt['refused']}")
+        return receipt
+
+    # --- the work ---------------------------------------------------------------
+
+    def handle(self, command: dict, server_time: datetime) -> None:
+        """One replayed or polled command. source: poll-response.schema.json,
+        `ReplayCommand`; node-channel.md, "The work a node is handed, and what it
+        reports"; work-item.schema.json."""
+        command_id, payload = command["command_id"], command["payload"]
+        if command_id in self.state["reported"]:
+            self.ack(command["cursor"])
+            return
+        # source: node-channel.md — a command's payload is a work item when the
+        # server hands thread work; anything else is not this node's to answer.
+        if not isinstance(payload, dict) or payload.get("kind") not in ("contribute", "revise"):
+            log(f"{command_id} is not a work item; acknowledged and left alone")
+            self.ack(command["cursor"])
+            return
+        reason = None
+        # source: poll-response.schema.json, `ReplayCommand` — "a row ... has
+        # none [no decision fields] — the node treats that as fail-closed (no
+        # cached decision, no dispatch)".
+        if command.get("authz_ref") is None:
+            reason = "no cached admission decision: the command carries none"
+        # source: work-item.schema.json, `reservation` — a node contacts no
+        # provider without one that is still held; null means the server refused
+        # to reserve, and `reservation_reason` says why.
+        elif payload.get("reservation") is None:
+            reason = f"no reservation: {payload.get('reservation_reason') or 'none was given'}"
+        elif server_instant(payload["reservation"]["expires_at"]) <= server_time:
+            reason = "the reservation is no longer held"
+        if reason is not None:
+            # source: work-report.schema.json, `work_dead_lettered`.
+            self.report({"kind": "work_dead_lettered", "command_id": command_id, "reason": reason})
+            self.reports += 1
+            log(f"gave up {command_id}: {reason}")
+        else:
+            answer = self.args.answer or f"An answer from the independent node: {payload['objective']}"
+            # source: work-report.schema.json, `work_result` — this node calls
+            # no provider and measures nothing, so it sends no `usage`, which the
+            # server charges at the reserved amount (node-channel.md).
+            self.report({"kind": "work_result", "command_id": command_id, "content": answer})
+            self.reports += 1
+            log(f"answered {command_id} ({payload['kind']})")
+        self.state["reported"].append(command_id)
+        self.save()
+        self.ack(command["cursor"])
+
+    def run(self) -> int:
+        self.enroll()
+        hello = self.handshake()
+        deadline = time.monotonic() + self.args.timeout
+        commands, server_time = hello["replay"], server_instant(hello["server_time"])
+        while True:
+            for command in sorted(commands, key=lambda c: c["cursor"]):
+                self.handle(command, server_time)
+            if self.reports >= self.args.reports:
+                log(f"done: {self.reports} report(s) accepted")
+                return 0
+            if time.monotonic() > deadline:
+                log(f"timed out with {self.reports} of {self.args.reports} report(s)")
+                return 2
+            time.sleep(0.5)
+            self.heartbeat_if_due()
+            polled = self.poll()
+            commands, server_time = polled["commands"], server_instant(polled["server_time"])
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    parser.add_argument("--server", required=True)
+    parser.add_argument("--node-id", required=True)
+    parser.add_argument("--token-id", required=True)
+    parser.add_argument("--token-nonce", required=True)
+    parser.add_argument("--host-claim", required=True)
+    parser.add_argument("--state-dir", required=True)
+    parser.add_argument("--answer")
+    parser.add_argument("--reports", type=int, default=1)
+    parser.add_argument("--timeout", type=float, default=60.0)
+    args = parser.parse_args(argv)
+    try:
+        return Node(args).run()
+    except Refused as refusal:
+        log(str(refusal))
+        return 3
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

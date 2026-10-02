@@ -642,4 +642,15 @@ if ! python3 -B scripts/check_book_spelling.py >/dev/null 2>&1; then
     exit 1
 fi
 
+# INDEPENDENT-NODE (`PHASE-8.6.5.3`, G8's interoperability question): the Python
+# node in `scripts/independent_node/` is written from the published protocol alone,
+# and a live suite runs it. The discipline is mechanical where it can be: the node
+# imports only the standard library, names no Rust source path, and every function
+# that sends a message names, in a `source:` note, the page or schema it follows.
+# ⚠️ Priced before registering: 0.02 s over three runs.
+if ! python3 -B scripts/check_independent_node.py >/dev/null 2>&1; then
+    python3 -B scripts/check_independent_node.py >&2
+    exit 1
+fi
+
 exit 0

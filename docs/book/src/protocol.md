@@ -244,5 +244,10 @@ The codes, and what a client should do with each, are in
 
 - Authenticate a client other than through the development profile's header.
 
-The exercise that proves this page is enough, a node written in another language
-from it alone, is `PHASE-8.6.5`.
+The exercise that proves this page is enough is a node written in another
+language from it alone: `scripts/independent_node/node.py`, Python with the
+standard library and the `openssl` command, each message it sends naming the
+section or schema it follows. A live server suite (`independent_node`) runs it:
+it enrolls, hand-shakes with the certificate proof, answers a thread's work and
+gives up work it may not run (`PHASE-8.6.5.3`). A check refuses the program if it
+imports anything outside the standard library or names a Rust source file.

@@ -50,7 +50,7 @@ declared-and-unread field is the defect the vocabulary exists to prevent
 The core evaluator checks the supplied grant against the supplied boundary and returns
 an allowed or denied decision.
 
-Bounds are declared where a role's actions are: in the enrolment body, the
+Bounds are declared where a role's actions are: in the enrollment body, the
 development profile's issuer (`SIGNOFF-REPAIR.11.4.7.2.1.5.3.2.3.1`). A human's
 dev grant carries none. What they may say is checked once, in the one path every
 grant takes, and refused with the same `400 invalid_command` a boundary overrun
@@ -1152,7 +1152,7 @@ the local record of every interaction that crossed into another tenant's domain.
 Accepting a federation direction writes one in the same commit as the
 acceptance, which is what makes the trail complete rather than best-effort.
 
-⛔ **This read is `tenant_admin`-gated**, not merely enrolment-gated. It takes the
+⛔ **This read is `tenant_admin`-gated**, not merely enrollment-gated. It takes the
 tenant explicitly as `tenant_id` and the caller must hold tenant administration
 over *that* tenant — it is the read carve-out's surface, and it is read-only.
 
@@ -1370,11 +1370,11 @@ and only their conjunction was wrong.
 **Who issued the local grant.** Its `issuer` is the administrator the import was
 admitted under — the human named in the `x-reasonbraid-authorization` receipt's
 record (`SIGNOFF-REPAIR.5.3.3`). Until that repair the import minted a fresh
-human id as the issuer, an id that named no enrolled principal, the way enrolment
-still does for a role's dev grant; enrolment has no admitting principal to name
+human id as the issuer, an id that named no enrolled principal, the way enrollment
+still does for a role's dev grant; enrollment has no admitting principal to name
 (it is un-admitted by design until the first non-loopback deployment), while an
 import does. A tenant administered by a role rather than a person keeps the
-enrolment limitation, and the source says so beside it.
+enrollment limitation, and the source says so beside it.
 
 The effect record's target is the digest the server **re-derives** from the
 submitted card, not the one the caller presented. On every path but one they are

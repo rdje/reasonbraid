@@ -54,7 +54,7 @@ returns the same set to any enrolled caller.
 | --- | --- | --- |
 | `respond` | contribute to a thread | the full pipeline: idempotency, the `thread_contribute` grant, the audit record |
 | `join_call` | answer a recruitment call (`join`, `decline`, `observe`, …) | the enrolled role, the call's state, and — for the participation kinds only — eligibility. **No per-verb grant and no audit row** |
-| `propose_policy_change` | register a policy-change proposal | an enrolment check and the insert. **Neither a per-verb grant nor an audit row** |
+| `propose_policy_change` | register a policy-change proposal | an enrollment check and the insert. **Neither a per-verb grant nor an audit row** |
 
 ⚠️ **The three are not uniform, and an earlier version of this documentation
 said they were.** `join_call` has no `GrantAction` for answering a call, and
@@ -65,7 +65,7 @@ MCP expression of it.
 Every write tool passes the **qualified gate** first, and the gate is the only
 thing the MCP seam adds:
 
-1. **The enrolment binding** — the principal's recorded tenant must equal the
+1. **The enrollment binding** — the principal's recorded tenant must equal the
    tenant the call names. The handler therefore never sees a tenant the caller
    merely claimed.
 2. **The per-principal quota** — a fail-closed bound on call volume. It counts

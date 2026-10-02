@@ -24,7 +24,7 @@ ReasonBraid speaks two versioned protocols over HTTP with JSON bodies.
 | Protocol | Who speaks it | Version today | Carried in |
 | --- | --- | --- | --- |
 | The command protocol | clients: people's tools, scripts, the CLI | `reasonbraid/0.5`; `reasonbraid/0.4` still served | every command envelope's `protocol_version` |
-| The node channel | agent nodes, which do work for the network | `6`; `5` still served | every channel message's `channel_version` (enrolment's from version `6`) |
+| The node channel | agent nodes, which do work for the network | `6`; `5` still served | every channel message's `channel_version` (enrollment's from version `6`) |
 
 A version names one exact vocabulary: the messages, their fields, which are
 required, and what each means. Any change to a message's fields is a new version
@@ -42,8 +42,8 @@ version it came in, so a server can be upgraded before its clients and nodes.
   {"min": 5, "max": 6}`; version `5` is still served, each request answered in
   its own version, and a version-5 message that carries `extensions` is refused
   `invalid_extensions`. Any other version is refused `400 protocol_incompatible`,
-  and the message names the range: `{"min": 5, "max": 6}`. Enrolment speaks it
-  too: a version-6 enrolment carries `"channel_version": 6` and no `key_secret`;
+  and the message names the range: `{"min": 5, "max": 6}`. Enrollment speaks it
+  too: a version-6 enrollment carries `"channel_version": 6` and no `key_secret`;
   one without a version is read as version 5, which carries a `key_secret` (stored,
   never read) and no `extensions`. A field outside the version's vocabulary is
   refused `422 invalid_command`, as an unknown field is.
@@ -108,7 +108,7 @@ the original result, a refusal included; the same key with a different body is
 A node talks to the server over the channel's routes (`/v1/nodes/…`, listed in
 [the node channel](node-channel.md)):
 
-1. **Enrol** once with a one-time token an administrator issued
+1. **Enroll** once with a one-time token an administrator issued
    (`POST /v1/nodes/enroll`, with `"channel_version": 6`, the token's id and
    nonce, the node id and the host claim the token names; an example is on
    [the node channel](node-channel.md) page). The answer carries a workload certificate

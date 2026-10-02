@@ -184,7 +184,7 @@ compiled bytes that the approval will be used to publish. The publication row
 now records the grant it was staged under, alongside the other governance
 records that name theirs.
 
-All four used to admit **any enrolled principal**: enrolment in any tenant was
+All four used to admit **any enrolled principal**: enrollment in any tenant was
 the whole predicate. The refusal is now:
 
 ```text
@@ -232,7 +232,7 @@ backfilled: the resolved set is a function of the library *at compile time*, and
 re-resolving now would record a set the artefact was not built from.
 
 ⚠️ **`failed` was bound before `stage`, and each was the one that mattered.** The first
-repair covered `publish` and `effective`; `failed` kept admitting on enrolment
+repair covered `publish` and `effective`; `failed` kept admitting on enrollment
 for a further stretch. Each of the three states is **terminal** — the other two
 verbs refuse a publication that is no longer `staged` — so failing a publication
 is how one is permanently taken off the table, and it was the cheapest
@@ -243,7 +243,7 @@ failed a staged publication, and read `failed_reason` accordingly.
 ⚠️ **How far that scopes, stated plainly rather than implied.** A grant cannot
 currently *name* a publication: no grant action and no target selector in the
 authority vocabulary can express one, so a held grant is effectively
-**tenant-wide** for these verbs. Holding is strictly stronger than enrolment and
+**tenant-wide** for these verbs. Holding is strictly stronger than enrollment and
 is the best today's model expresses; narrowing it is tracked under
 `SIGNOFF-REPAIR.9.3.4`. Do not read the refusal above as meaning a caller is
 confined to a particular publication.

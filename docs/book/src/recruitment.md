@@ -368,7 +368,7 @@ separate permission.
 (`SIGNOFF-REPAIR.11.4.7.2.1.5.3.2.3.2`) — the one the authorization record
 names — never from the largest value across the role's grants. An expired or
 not-yet-valid grant cannot admit, so it cannot raise a bound either. The bounds
-a grant may carry, declared at enrolment ([authority](authority.md#enrollment-boundaries-and-grants)):
+a grant may carry, declared at enrollment ([authority](authority.md#enrollment-boundaries-and-grants)):
 
 | bound | on the grant | how the initiation reads it |
 | --- | --- | --- |

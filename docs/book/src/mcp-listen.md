@@ -109,8 +109,8 @@ to.
 What that half owes before it gets a surface is recorded in
 `docs/decisions/2026-09-20_the-listen-gateway-owes-a-dialler-before-an-operator-surface.md`:
 a production dialler first, whose destination goes through the same SSRF
-classification every other outbound dial in this server passes, whose enrolment
-rides a named site authority rather than enrolment alone, and whose credential
+classification every other outbound dial in this server passes, whose enrollment
+rides a named site authority rather than enrollment alone, and whose credential
 holder is decided rather than invented.
 
 Treat this chapter as the contract that half is built against, not as a feature

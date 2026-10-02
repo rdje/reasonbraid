@@ -631,4 +631,15 @@ if ! python3 -B scripts/check_roadmap_departures.py >/dev/null 2>&1; then
     exit 1
 fi
 
+# BOOK-SPELLING (`BOOK.7`, the director's request of 2026-10-02 that the book build
+# up for newcomers): one spelling for each word, the US one the code's identifiers and
+# routes use. The book spelled *enrolment* 51 times beside *enrollment* 130, so a
+# reader searching for one missed the other. Prose only: code, link targets and HTML
+# comments hold identifiers, file names and the server's own words, and are left alone.
+# ⚠️ Priced before registering: 0.05 s over three runs.
+if ! python3 -B scripts/check_book_spelling.py >/dev/null 2>&1; then
+    python3 -B scripts/check_book_spelling.py >&2
+    exit 1
+fi
+
 exit 0

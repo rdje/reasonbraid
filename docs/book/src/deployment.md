@@ -201,7 +201,7 @@ build.
 ## Honest boundaries (Phase 1)
 
 - **Trusted LAN only:** the channel credential is the workload certificate the
-  enrolment issues (a certificate proof on the handshake since channel version 3,
+  enrollment issues (a certificate proof on the handshake since channel version 3,
   a fencing token after it), but its private key is generated and escrowed by the
   server (the dev trust-store stance), and the wire is plain HTTP with no mTLS
   (ADR-006/ADR-007). Public exposure waits for the G6 Internet-qualification

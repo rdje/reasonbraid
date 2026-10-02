@@ -241,7 +241,7 @@ publication transitions admitting any enrolled principal. All are repaired.
 
 ⚠️ That list said *both publish verbs* until 2026-09-20. There are **three**
 publication transitions — `effective`, `publish` and `failed` — and the third
-kept admitting on enrolment for a further stretch after the first two were
+kept admitting on enrollment for a further stretch after the first two were
 bound, while a comment in the server asserted all three were covered
 (`SIGNOFF-REPAIR.9.2.1.2.1`). The count is corrected here rather than quietly
 grown, because the gap between the two numbers is how long the third verb was

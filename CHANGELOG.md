@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-10-02 — The book spells each word one way (`BOOK.7`)
+
+`REASONBRAID-DOC-0244`.
+
+- 📖 **Book:** the book used both *enrollment* and *enrolment*, and both *journaled* and *journalled*, so a search for one missed the other. It now uses the US spelling throughout, as the code's names do: 60 words on 20 pages. Code, file names and the server's own messages are left as they are.
+- 🛡️ **Guarded:** a new check refuses the other spelling in the book's prose.
+
 ## 2026-10-02 — Nine places where the book contradicted itself or the code, corrected (`BOOK.9`)
 
 `REASONBRAID-DOC-0243`.

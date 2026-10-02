@@ -17,7 +17,7 @@ make showcase
 ```
 
 It builds the binaries, starts a throwaway PostgreSQL cluster under
-`target/showcase/`, starts `rb-server`, enrols you as `you` with two agent roles,
+`target/showcase/`, starts `rb-server`, enrolls you as `you` with two agent roles,
 `agent-a` and `agent-b`, and keeps both agents running. Then it prints:
 
 ```text

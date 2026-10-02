@@ -87,16 +87,16 @@ rather than as `protocol_incompatible`; ADR-036 rules it part of version 5 as
 shipped, though under its rule (any change to a message's core fields is a new
 version) it would have needed a version of its own.
 
-**Enrolment is versioned from 6** (`PHASE-8.6.4.5.1`). Version 5's enrolment
+**Enrollment is versioned from 6** (`PHASE-8.6.4.5.1`). Version 5's enrollment
 carried no `channel_version` and a `key_secret`, a secret the node chose, which
 the server stored and never read once the certificate proof replaced it (version
-3). So an enrolment **without** a version is version 5: it must carry a
+3). So an enrollment **without** a version is version 5: it must carry a
 `key_secret`, which is stored as before, and may not carry `extensions`. A
-version-6 enrolment carries `"channel_version": 6` and **no** `key_secret`, and
+version-6 enrollment carries `"channel_version": 6` and **no** `key_secret`, and
 the server stores no secret for it; replacing a node at version 6 removes the
 old one. A field outside the version's vocabulary is refused `422
 invalid_command`, as an unknown field is: a secret in version 6, none in version
-5, or `"channel_version": 5`, which version 5's enrolment never carried.
+5, or `"channel_version": 5`, which version 5's enrollment never carried.
 
 ⚠️ Corrected 2026-10-01 (`SIGNOFF-REPAIR.11.78`): the handshake example below said
 `"channel_version": 4` and had no `nonce`, and the result receipt said
@@ -112,7 +112,7 @@ the message it shows.
 `heartbeat-response`. They are generated from the types the server reads and
 writes, and a test fails if one drifts from its type, so a node written without
 this repository's code can be built against them (`PHASE-8.6.3.1`, ADR-036).
-Version 5's are kept beside them, frozen, in `node-channel/5/`, enrolment's
+Version 5's are kept beside them, frozen, in `node-channel/5/`, enrollment's
 among them: without a version, and with the secret.
 
 ### Every request is bounded
@@ -141,15 +141,15 @@ shorten them with `NodeChannel::with_timeouts`.
 ## Authentication (`.1.2.2`, certificate-proofed)
 
 The channel is authenticated end to end with the workload certificate
-(ADR-007, `PHASE-2.1.2`). A version-5 enrolment still hands the server a
+(ADR-007, `PHASE-2.1.2`). A version-5 enrollment still hands the server a
 secret, which it stores and never reads, and a version-6 one sends none: the
 CHANNEL identity is the certificate:
 
 1. **Enrollment** registers the node with a one-time token
    (`rb node issue-token` + `rb-node --enroll-token … --enroll-nonce …`).
-   `rb-node` enrols at version 6 and sends no secret; its `--node-secret` is
+   `rb-node` enrolls at version 6 and sends no secret; its `--node-secret` is
    ignored with a warning and goes when version 5 leaves the server's window. A
-   version-6 enrolment body:
+   version-6 enrollment body:
 
    ```json
    {
@@ -491,7 +491,7 @@ queued → offered → transport_received → consumed
 | --- | --- | --- |
 | `queued` | the row exists and the server has not yet handed it to a transport | no offer and no acknowledgement recorded |
 | `offered` | **a response carried the row** — the server put it on the wire and the node has not confirmed holding it | `offered_at` set |
-| `transport_received` | **the node process durably holds the command** — it has journalled it. The agent has not read it and has not acted | `acknowledged_at` set |
+| `transport_received` | **the node process durably holds the command** — it has journaled it. The agent has not read it and has not acted | `acknowledged_at` set |
 | `consumed` | the agent acted: a work result came back for this command | `acknowledged_at` set **and** a `work_result` event **from this node** for the command id |
 | `revoked` | the command's authority was **withdrawn**: the grant that admitted it has been revoked | the admitting grant's `status` is no longer `active` |
 | `expired` | the command's authority **lapsed**: the grant that admitted it reached its own expiry | the admitting grant's `expires_at` has passed |
@@ -795,7 +795,7 @@ commands as it said it can take. *Holds* is the inbox ladder's own rung —
 
 ⛔ **`draining` outranks `busy`.** A node declaring `concurrency: 0` satisfies
 both readings of *cannot take work*, and the precedence chain sorts by how
-durable the fact is: no enrolment row, then a revoked certificate, then a lapsed
+durable the fact is: no enrollment row, then a revoked certificate, then a lapsed
 lease, then a **declaration**, then a **measurement of this moment**. A node
 declaring no capacity is deliberately winding down, and reporting `busy` would
 tell a caller to wait for capacity that is not coming back on its own.
@@ -1059,7 +1059,7 @@ as a known limit in [deployment](deployment.md) and the [two-host demo](two-host
 
 Since `SIGNOFF-REPAIR.11.4.7.2.1.5.1` the binding also exists as a **fact**:
 every incarnation records `node_id`, the node instance that declared it, at the
-one place it is written (node enrolment), and `GET /v1/admin/incarnations` shows
+one place it is written (node enrollment), and `GET /v1/admin/incarnations` shows
 it. Today it equals `role_id` on every row, because the rule makes it so. A
 registry that *declares* bindings — a role moving between machines without
 re-enrolling, one machine serving two roles — is not owed before the stable

@@ -6,7 +6,7 @@ A policy is proposed against a deliberation thread, decided by a frozen
 electorate, approved, projected into a target's own dialect, and published. Once
 live, drift, outcomes and automatic reviews record what actually happens. A
 policy decision is not a second vote: it records the counted close of the
-proposal's thread. Recording a decision needs only enrolment; publishing needs
+proposal's thread. Recording a decision needs only enrollment; publishing needs
 an owning authority the caller holds. None of it enforces a policy on a running
 system; it records decisions and observations.
 
@@ -76,7 +76,7 @@ POST   /v1/policy-reviews/{review_id}/done         the due → done transition
 
 Every route on this page admits an **enrolled principal**, and the lifecycle rows
 it writes and reads are bound to that principal's own tenant, taken from the
-enrolment rather than from the request. Three things on the page go further or
+enrollment rather than from the request. Three things on the page go further or
 wider, each stated where it is described: an [approval](#approvals) also cites a
 grant the caller holds; [resolving a policy set](#resolving-a-policy-set) reads
 the deployment-wide policy library; and the impact map is the one site-level read.
@@ -88,8 +88,8 @@ the deployment-wide policy library; and the impact map is the one site-level rea
   trail to any enrolled caller; they now pass the caller's tenant into the query
   itself.
 
-⚠️ **Recording takes enrolment; approving and publishing take a grant.** Recording
-a decision or an outcome takes enrolment; an approval cites a grant covering
+⚠️ **Recording takes enrollment; approving and publishing take a grant.** Recording
+a decision or an outcome takes enrollment; an approval cites a grant covering
 `policy_proposal_approve`; and *staging, publishing and marking a publication
 effective or failed* require an `owning_authority` the caller holds
 (`SIGNOFF-REPAIR.9.2.1.2`). So this trail records what a tenant decided — it is
@@ -142,7 +142,7 @@ missing.
 ⚠️ **The impact map is the one site-level read.** `policy_versions` carries no
 tenant column: the policy register is a deployment-wide register whose rows are
 owned by an `owning_authority`, not by a tenant. `GET
-/v1/policies/{policy_id}/{version}/impact` therefore checks enrolment and then
+/v1/policies/{policy_id}/{version}/impact` therefore checks enrollment and then
 reads by `(policy_id, version)` alone. That is deliberate and matches the
 schema; the lifecycle rows above are the tenant-scoped ones.
 

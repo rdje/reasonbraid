@@ -34,7 +34,7 @@ inspections, both node-journal dumps, the ambiguous-attempt record, the
 duplicate-delivery receipt, the presence probes, the audit/event/budget
 fetches (`audit-a.json`, `events-a.json`, `audit-b.json`, `budget-b.json`),
 `channel-auth.txt` (the run's
-node ids and enrolment tokens), and a `summary.md` mapping every acceptance point to
+node ids and enrollment tokens), and a `summary.md` mapping every acceptance point to
 its evidence.
 
 ## The scenario

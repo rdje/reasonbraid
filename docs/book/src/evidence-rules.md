@@ -37,7 +37,7 @@ confirm that an identifier exists, which is the enumeration the binding closes.
 
 A principal that is enrolled nowhere is refused earlier and differently: a
 well-formed but unknown principal receives **403** `unauthorized` from the
-enrolment gate, and a principal whose identifier is not of the right shape
+enrollment gate, and a principal whose identifier is not of the right shape
 receives **401** `unauthenticated` from the header parser, before any gate
 runs.
 
@@ -259,7 +259,7 @@ Retention is enforced by `POST /v1/snapshots/expire-due`, which tombstones every
 live snapshot whose class TTL has passed. It is a **site-operator** act, not a
 tenant one, and it requires the `evidence_expire` capability on an explicitly
 issued site grant — the same machinery the shared adapter and region registries
-use. Tenant enrolment, and tenant-administrator authority, convey none of it.
+use. Tenant enrollment, and tenant-administrator authority, convey none of it.
 
 The reason is in the schema rather than in a policy preference: `retention_class`
 is a column on the shared snapshot row, not on a citation, so *which rows are

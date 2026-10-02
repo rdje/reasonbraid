@@ -223,7 +223,7 @@ Two properties make that safe, and both are pinned by controls:
 
 - **The work is withheld, not dropped.** The rows stay in the inbox with their
   cursors. This is why the filter sits on the delivery read rather than on the
-  dispatch: the replacement ritual re-enrols the *same* node id with a fresh
+  dispatch: the replacement ritual re-enrolls the *same* node id with a fresh
   certificate, and the withheld tail then replays to it in cursor order. A
   refusal at dispatch time would have destroyed that work instead.
 - **It is a filter, not a refusal.** `poll` still admits on its fencing check

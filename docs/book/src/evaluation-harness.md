@@ -47,7 +47,7 @@ the harness is release engineering — gate records, corpus versions, CI manifes
 site-wide by design, gated by **site-operator** grants.
 
 ✅ **Every write is a site act** (`SIGNOFF-REPAIR.8.2.5`). Until it, each one
-admitted on bare enrolment, so any enrolled principal in the deployment set the
+admitted on bare enrollment, so any enrolled principal in the deployment set the
 standard the whole site measured against. Two capabilities, not one:
 
 | capability | the verbs it carries |
@@ -64,7 +64,7 @@ baselines, while CI evaluates gates against them continuously. A holder of
 Every write therefore takes a **`reason`**, and a refused act returns its
 `audit_id` alongside the class that was refused.
 
-⚠️ **READS STAY ON ENROLMENT, deliberately.** The tables are site-wide by
+⚠️ **READS STAY ON ENROLLMENT, deliberately.** The tables are site-wide by
 design, and §19.7's gate manifest is meant to be auditable; nothing in the
 roadmap makes a corpus version or a gate result confidential. Gating the reads
 would be a separate decision about confidentiality, and it is **not taken here

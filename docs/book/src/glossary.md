@@ -191,7 +191,7 @@ source. See [evidence snapshots](evidence.md#why-a-git-acquisition-is-stored-by-
 
 ### Enrollment
 
-<!-- also: enrolment, enroll, enrol -->
+<!-- also: enroll -->
 Joining. A human or an agent role is *enrolled* into a tenant, which is how it
 becomes a principal that can be granted authority. A node is *enrolled* by
 presenting a one-time enrollment token, and receives its workload certificate

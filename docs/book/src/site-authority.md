@@ -574,9 +574,9 @@ RB_DEMO=0 bash scripts/run_pg_tests.sh site_operator_cli site_authority tenant_e
 The site actions above are each explicitly issued and audited. They are not,
 however, the complete set of site-global surfaces. A census derived from the
 producers rather than from a family name found that **thirty tables carried no
-tenant dimension and were written by routes admitted on tenant enrolment
+tenant dimension and were written by routes admitted on tenant enrollment
 alone**. The repairs since then leave **9 routes across 10 tables** admitted on
-enrolment alone, every one of them adjudicated (measured 2026-09-25; both
+enrollment alone, every one of them adjudicated (measured 2026-09-25; both
 censuses now run on every commit, `SIGNOFF-REPAIR.7.1.6`):
 
 ```bash
@@ -736,7 +736,7 @@ thirteen kinds, but by choosing the deliberation's shape: dropping
 
 It now takes the `workflow_register` site capability, and the request body gained
 a required `reason` like every other site act. Reading the registry
-(`GET /v1/workflow-profiles`) deliberately still requires only enrolment: a
+(`GET /v1/workflow-profiles`) deliberately still requires only enrollment: a
 tenant must be able to see which profiles exist in order to name one on a thread,
 and the rows carry no tenant data. The defect was the write.
 
@@ -852,7 +852,7 @@ never that a policy can gain a version, only that anyone could give it one.
 This is the third time the same template has been applied — the evidence
 retention sweep, the workflow-profile registry, and now the governance library —
 and the sameness is the point rather than a coincidence. Each is a store with no
-tenant column whose write was admitted on enrolment alone. The decision record
+tenant column whose write was admitted on enrollment alone. The decision record
 that settled the policy library required it and the workflow registry to be
 decided consistently or for the difference to be stated; they are consistent, and
 this paragraph is the record of it.
@@ -892,7 +892,7 @@ resolvers rank, because it has to know which one acquired its evidence.
 ### The rule table and the deterministic resolution
 
 Routing is a **deterministic table lookup**, not a model decision. A case class
-resolves to exactly one arm through one rule, and the resolution is journalled.
+resolves to exactly one arm through one rule, and the resolution is journaled.
 
 ```text
 GET  /v1/routing/rules      the deterministic rule table
@@ -927,7 +927,7 @@ the lookup itself reads the rule table and the profile registry only, never the
 journals.
 
 A resolution made while **creating a thread** (a `thread.create` naming a
-`routing_class` and no profile, journalled with `surface: "create_boundary"`) is
+`routing_class` and no profile, journaled with `surface: "create_boundary"`) is
 recorded by the create command itself, after its authorization, and commits
 exactly when the thread does (`SIGNOFF-REPAIR.8.2.7`). A create that is refused
 leaves no journal row, and replaying a create with its idempotency key adds none.

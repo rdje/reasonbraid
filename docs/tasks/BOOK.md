@@ -165,9 +165,14 @@ too technical for a chapter has an annex that the chapter points to.
 
 ### BOOK.7 — One spelling for each word
 
-- Status: `pending` — opened 2026-10-02 by `BOOK.3`'s census.
+- Status: `done` — `REASONBRAID-DOC-0244`; opened 2026-10-02 by `BOOK.3`'s census, taken and closed the same day.
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): not blocking; a reader-facing inconsistency, owned and scheduled after `BOOK.6`, when the chapters are being rewritten anyway.
 - Owns: the book spells *enrollment* 117 times and *enrolment* 50 (the code and its routes say `enroll`), and *journaled* 14 times and *journalled* 3; one spelling each, US English as the code is, quoted text and wire names left as they are, and a check that refuses the other spelling in new text.
+- [x] **MEASURED** — in the chapters, the derived pages aside, at `REASONBRAID-DOC-0243`: *enrollment* 130 and *enrolment* 51, *enroll* 31 and *enrol* 3, *enrolls* 5 and *enrols* 5, *journaled* 14 and *journalled* 3. (`BOOK.3`'s 117 and 50 were counted before the annexes; the 178 a first recount gave here included the derived index, and is not the chapters' figure.) Every British form was in the book's own prose: none was in code, and the one in quotation marks, *"re-enrol"* in `errors.md`, is the book's own phrase. The code is not one spelling either: its identifiers and routes are US (`enroll`, `NodeEnrollRequest`), and some of its messages say *enrolment*, for example *"missing field `key_secret`, which a version-5 enrolment requires"*. The book quotes no such message, so no quoted text changes.
+- [x] **FIX** — a new tool, `scripts/check_book_spelling.py`. It finds the other spelling in prose only, leaving fenced code, inline code (including a span that wraps a line), link targets and HTML comments alone. `--fix` respells in place, keeping the case, and refuses to change a heading, since that would move its anchor; no heading needed it. It has 5 self-test cases. `--fix` respelled 60 words on 20 pages, and the glossary's alternate-spellings comment for *Enrollment* drops the two British forms by hand. The new `BOOK-SPELLING` gate (0.05 s) runs the check. `TOOLBOX.md` gains the tool and, found while writing it, the two features `BOOK.6.5` and `BOOK.9` added to `move_book_sections.py` and `build_book_pages.py` without saying so there.
+- [x] **ADDRESSED (verified)** — recounted the same way after the fix: *enrolment* 51 → 0, *enrol* 3 → 0, *enrols* 5 → 0, *journalled* 3 → 0; *enrollment* +50, *enroll* +2, *enrolls* +5, *journaled* +3. That is the 60 words, plus the comment's two. A planted *enrolment* in `budget.md` is refused by line.
+- [x] **NO REGRESSION** — `check_book_spelling.py` OK on 41 pages; `build_book_pages.py --check` OK, its derived pages unchanged; `check_glossary.py` OK; `check_book_links.sh` rc=0; `make book` exit 0; `--renderer` → *"629 headings, 0"* after the last book edit; `cargo test -p reasonbraid-server --lib -- book_capability_table the_documented_export_grant the_documented_import_grant published_proof the_published_protocol_page book_examples` → *"7 passed"*; `cargo test -p reasonbraid-cli --lib -- book_examples` → *"1 passed"*.
+- [x] **LOCKSTEP** — 21 book pages (20 respelled, and the glossary); `scripts/check_book_spelling.py`, `scripts/check_doctrines.project.sh`, `DOCTRINE_ENFORCEMENT.md`, `TOOLBOX.md`; `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
 ### BOOK.8 — The task references inside chapter bodies
 
@@ -202,12 +207,12 @@ too technical for a chapter has an annex that the chapter points to.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK.7` | `pending` | ⭐ NEXT: one spelling of *enrollment* and *journaled*, and a check that refuses the other. Then `BOOK.8` (inline references). |
+| 1 | `BOOK.8` | `pending` | ⭐ NEXT: the inline task references: keep, gather per section, or move to the annexes, measured first; the director decides if the choice is theirs. |
+| 1a | `BOOK.7` | `done` | ✅ DOC-0244 — one spelling each (*enrollment*, *journaled*), 60 words on 20 pages, held by `BOOK-SPELLING`. |
 | 1a | `BOOK.9` | `done` | ✅ DOC-0243 — nine self-contradictions decided against the code; a glued-row check and a capability-table test. |
 | 1a | `BOOK.6.5` | `done` | ✅ DOC-0242 — every chapter opens with a plain *In short*, and `BOOK-PAGES` holds them to it; the introduction's project sections to *About this project* and Annex A. |
 | 1a | `BOOK.6.4` | `done` | ✅ DOC-0240 — ten node-channel mechanics to Annex E; the tested examples kept. |
 | 1a | `BOOK.6.3` | `done` | ✅ DOC-0239 — the review's records to Annex D; its limits stay, three of them newly in the *Deferred* table. A first attempt that took the limits too was refused by `QUALIFICATION-CURRENCY` and reverted. |
-| 1a | `BOOK.8` | `pending` | the inline task references: keep, gather per section, or move to the annexes, measured first. |
 | 1a | `BOOK.6.2` | `done` | ✅ DOC-0238 — `authority.md`'s enforcement internals to Annex C by a tracked, self-checking mover; the opening target corrected to `short`. |
 | 1a | `BOOK.6.1` | `done` | ✅ DOC-0237 — `deployment.md` separated into the operator chapter, an evidence-rules chapter and two annexes, 2,463 lines conserved; a false *four binaries* corrected. |
 | 1a | `BOOK.5` | `done` | ✅ DOC-0236 — six parts in reading order, a *Core ideas* chapter, a reading guide in the introduction. |

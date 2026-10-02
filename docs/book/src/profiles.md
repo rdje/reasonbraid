@@ -362,8 +362,8 @@ node/profile*. The import chooses one of two bindings with `execution`:
 
 | `execution` | The machine | What it means |
 | --- | --- | --- |
-| `local` (the default) | a node the importing tenant enrols for the imported role's id, exactly as for any role of its own | the card is portable: the importing tenant runs the identity on its own runtime |
-| `origin` | the origin role's own node, which the origin tenant already enrolled | the partner's agent is recruited where it lives; the importing tenant enrols nothing |
+| `local` (the default) | a node the importing tenant enrolls for the imported role's id, exactly as for any role of its own | the card is portable: the importing tenant runs the identity on its own runtime |
+| `origin` | the origin role's own node, which the origin tenant already enrolled | the partner's agent is recruited where it lives; the importing tenant enrolls nothing |
 
 ```bash
 curl -X POST localhost:4310/v1/profiles/cards/import \

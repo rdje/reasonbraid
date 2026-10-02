@@ -1,0 +1,17 @@
+# TASK-ACCEPTANCE conditional evidence — scripts/check_task_acceptance.sh
+#
+# Each line is one family of evidence that a staged PATH demands of the leaf a commit closes:
+#
+#     <NAME><TAB><staged-path extended regex><TAB><evidence extended regex>
+#
+# Asked only when a staged path matches the second field; answered when one of the closing
+# leaf's TICKED boxes (`- [x]`) matches the third, case-insensitively. A plain bullet never
+# answers: the first control in place passed on a note quoting CI's clippy command. Read from the INDEX, so a
+# commit is judged by the families it carries. Price a row before adopting it:
+#     scripts/check_task_acceptance.sh --calibrate-conditional 300
+#
+# STRICT LINT (`SIGNOFF-REPAIR.11.81.1`): COMMIT.md step 2 asks for a focused strict clippy
+# whenever Rust changes, and nothing checked that it ran. Eight Rust-changing commits in a row
+# on 2026-10-02 named none; the second brought a lint failure the next push would have met
+# (`SIGNOFF-REPAIR.11.81`). The pre-commit gate cannot run clippy itself: it costs minutes.
+STRICT LINT	\.rs$|(^|/)Cargo\.(toml|lock)$	clippy.*-D[[:space:]]*warnings

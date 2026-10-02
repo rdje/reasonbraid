@@ -128,6 +128,24 @@ bullets_of() {  # $1: an --all-bullets listing, $2: the leaf
     | grep -vE '^[[:space:]]*-[[:space:]]*\[[[:space:]]\]' || true
 }
 
+# The evidence a commit's paths DEMAND of the leaf it closes, a project seam:
+# .doctrine/conditional_evidence.txt, <NAME><TAB><path ERE><TAB><evidence ERE> per line, the NAME
+# first as in acceptance_labels.txt. A family is asked only when a staged path matches its second
+# field, and answered when one of the leaf's TICKED boxes matches its third, case-insensitively,
+# anywhere in the box: what is asked is that a run is CITED, not that a label leads.
+# ⛔ A ticked box, never any bullet: the first control in place passed on a census note quoting
+# CI's own clippy command — incidental prose, hole (2) above, walking back in through the new
+# family (`SIGNOFF-REPAIR.11.81.1`). Prints "<NAME>\t<path ERE>" for each family asked and not
+# answered. ONE definition, used by the gate, by `--calibrate-conditional` and by the self-test.
+unanswered_conditions() {  # $1: the staged paths, $2: the leaf's bullets, $3: the seam's rows
+  while IFS="$(printf '\t')" read -r name paths evidence; do
+    [ -n "$paths" ] && [ -n "$evidence" ] || continue
+    grep -qE "$paths" "$1" || continue
+    grep -E '^[[:space:]]*-[[:space:]]*\[[xX]\]' "$2" | grep -qiE "$evidence" \
+      || printf '%s\t%s\n' "$name" "$paths"
+  done < "$3"
+}
+
 # The staged diff's added lines of one file: the only git read in the closure, so the self-test
 # replaces this one function and runs everything else as the gate does.
 added_lines() { git diff --cached -U0 -- "$1" | hunk_lines; }
@@ -298,10 +316,43 @@ FIXTURE
     echo "SELF-TEST: list form: the parent inherited its child's evidence" >&2; fails=$((fails+1))
   fi
 
+  # (9) CONDITIONAL EVIDENCE (`SIGNOFF-REPAIR.11.81.1`): a family a staged path demands. Asked only
+  #     when a staged path matches; answered by a ticked box citing the run, its command wrapped
+  #     onto a continuation line included; an unticked box answers nothing, and neither does a
+  #     plain bullet QUOTING the command (PROJ.7's census note, the shape the first control met).
+  printf 'TOOL-RAN\t\\.src$\tthe-tool[^|]*--strict\n' > "$st/cond.txt"
+  printf '%s\n' 'docs/notes.md' 'lib/core.src' > "$st/staged-code.txt"
+  printf '%s\n' 'docs/notes.md' > "$st/staged-docs.txt"
+  cat > "$st/cond.md" <<'FIXTURE'
+- ID: `PROJ.6`
+  Status: `done`
+  - [x] **FIX** — the repair; test result: ok. 2 passed
+  - [x] **NO REGRESSION** — `the-tool --all
+    --strict` rc=0
+
+- ID: `PROJ.7`
+  Status: `done`
+  - Census: CI runs `the-tool --all --strict` at push, and nothing else does.
+  - [x] **NO REGRESSION** — test result: ok. 2 passed
+  - [ ] **LINT** — `the-tool --strict`, not run yet
+FIXTURE
+  leaf_bullets "$st/cond.md" PROJ.6 > "$st/cond-answered.txt"
+  leaf_bullets "$st/cond.md" PROJ.7 > "$st/cond-unanswered.txt"
+  got="$(unanswered_conditions "$st/staged-code.txt" "$st/cond-unanswered.txt" "$st/cond.txt" | cut -f1)"
+  [ "$got" = "TOOL-RAN" ] || {
+    echo "SELF-TEST: conditional: a staged path's family went unasked, or an unticked box or a prose note answered it (got '$got')" >&2
+    fails=$((fails+1)); }
+  [ -z "$(unanswered_conditions "$st/staged-code.txt" "$st/cond-answered.txt" "$st/cond.txt")" ] || {
+    echo "SELF-TEST: conditional: a ticked box citing the run, wrapped onto its continuation line, did not answer" >&2
+    fails=$((fails+1)); }
+  [ -z "$(unanswered_conditions "$st/staged-docs.txt" "$st/cond-unanswered.txt" "$st/cond.txt")" ] || {
+    echo "SELF-TEST: conditional: a family was asked although no staged path matches it" >&2
+    fails=$((fails+1)); }
+
   if [ "$fails" -ne 0 ]; then
     echo "SELF-TEST FAILED: $fails arm(s)" >&2; exit 1
   fi
-  echo "SELF-TEST: deepest-closed-leaf chosen over a complete sibling checklist, parent does not inherit its child's evidence, all three families answered in the project's spellings, incidental prose about a label answers nothing, the replaced first-box scan picks the WRONG leaf, an unticked box answers nothing, hunk parser reads post-image line numbers; and in the LIST form the closing leaf found, its wrapped boxes answering every family with evidence on a continuation line, its parent inheriting nothing"
+  echo "SELF-TEST: deepest-closed-leaf chosen over a complete sibling checklist, parent does not inherit its child's evidence, all three families answered in the project's spellings, incidental prose about a label answers nothing, the replaced first-box scan picks the WRONG leaf, an unticked box answers nothing, hunk parser reads post-image line numbers; in the LIST form the closing leaf found, its wrapped boxes answering every family with evidence on a continuation line, its parent inheriting nothing; and a conditional family asked only for a matching staged path, answered by a wrapped ticked citation, never by an unticked box or a note quoting the command"
   exit 0
 fi
 
@@ -349,6 +400,62 @@ fi
 [ -s "$tmp/labels.txt" ] || { echo "TASK-ACCEPTANCE: $LABEL_FILE declares no label families." >&2; exit 1; }
 
 # LEAD, the lead-in rule, is defined ONCE with the shared reading above.
+
+# ── the evidence a staged path demands, a project seam (`SIGNOFF-REPAIR.11.81.1`) ─────────────
+# Read from the INDEX, like the code-path seam: a commit is judged by the families it carries.
+# Absent ⇒ no family is conditional. unanswered_conditions, defined with the shared reading
+# above, judges one leaf against it.
+COND_FILE=".doctrine/conditional_evidence.txt"
+{ git show ":$COND_FILE" 2>/dev/null || true; } | grep -vE '^[[:space:]]*(#|$)' > "$tmp/conditional.txt" || true
+
+# ── pricing a conditional family against history, before it is relied on ────────────────────
+#     scripts/check_task_acceptance.sh --calibrate-conditional [N]
+# Replays the last N commits that touch a task tree (default 300). For each, the files it changed
+# stand in for the staged set and its own tree for the index; the gate's functions find the
+# DEEPEST leaf it closes and judge that leaf's bullets against the seam as staged NOW. Prints how
+# many commits a family was asked of, how many would have been refused, and which.
+if [ "${1:-}" = "--calibrate-conditional" ]; then
+  limit="${2:-300}"
+  [ -s "$tmp/conditional.txt" ] || { echo "TASK-ACCEPTANCE: $COND_FILE declares no family (stage it first)." >&2; exit 1; }
+  asked=0; refused=0; : > "$tmp/refusals.txt"
+  for c in $(git log --format=%H -n "$limit" -- 'docs/tasks/*.md'); do
+    git diff --name-only --no-renames "$c^" "$c" > "$tmp/c-staged.txt" 2>/dev/null || continue
+    : > "$tmp/c-owners.txt"
+    git diff --name-only --no-renames --diff-filter=d "$c^" "$c" -- 'docs/tasks/*.md' \
+      | grep -E '^docs/tasks/[^/]+\.md$' | grep -vE '(^|/)TEMPLATE\.md$' > "$tmp/c-trees.txt" || true
+    while IFS= read -r tree; do
+      [ -n "$tree" ] || continue
+      git show "$c:$tree" > "$tmp/c-blob.md" 2>/dev/null || continue
+      git diff -U0 "$c^" "$c" -- "$tree" | hunk_lines > "$tmp/c-added.txt"
+      closed_from "$tmp/c-added.txt" "$tmp/c-blob.md" | while IFS="$(printf '\t')" read -r depth id; do
+        printf '%s\t%s\t%s\n' "$depth" "$tree" "$id"
+      done >> "$tmp/c-owners.txt"
+    done < "$tmp/c-trees.txt"
+    [ -s "$tmp/c-owners.txt" ] || continue          # closes no leaf: the gate does not ask
+    deepest="$(cut -f1 "$tmp/c-owners.txt" | sort -n | tail -1)"
+    : > "$tmp/c-unanswered.txt"; : > "$tmp/c-asked.txt"
+    while IFS="$(printf '\t')" read -r depth tree id; do
+      [ "$depth" = "$deepest" ] || continue
+      git show "$c:$tree" > "$tmp/c-blob.md"
+      leaf_bullets "$tmp/c-blob.md" "$id" > "$tmp/c-bullets.txt"
+      : > "$tmp/c-none.txt"
+      [ -n "$(unanswered_conditions "$tmp/c-staged.txt" "$tmp/c-none.txt" "$tmp/conditional.txt")" ] \
+        && echo asked >> "$tmp/c-asked.txt"
+      unanswered_conditions "$tmp/c-staged.txt" "$tmp/c-bullets.txt" "$tmp/conditional.txt" \
+        | while IFS="$(printf '\t')" read -r name _; do printf '%s\t%s\n' "$id" "$name"; done >> "$tmp/c-unanswered.txt"
+    done < "$tmp/c-owners.txt"
+    [ -s "$tmp/c-asked.txt" ] || continue           # no staged path asks a family
+    asked=$((asked + 1))
+    if [ -s "$tmp/c-unanswered.txt" ]; then
+      refused=$((refused + 1))
+      sed "s/^/$(git log -1 --format='%h %ad' --date=short "$c")	/" "$tmp/c-unanswered.txt" >> "$tmp/refusals.txt"
+    fi
+  done
+  echo "TASK-ACCEPTANCE conditional evidence, over the last $limit commits touching a task tree:"
+  echo "  $asked closed a leaf while staging a path a family asks about; $refused would have been refused."
+  sed 's/^/    /' "$tmp/refusals.txt"
+  exit 0
+fi
 
 # ── the debt this gate did not ask about while it was inert ──────────────────────────────────
 # ⛔ PRINTED, NEVER RESTATED IN PROSE. The gate was vacuous for ~200 commits, so leaves closed
@@ -505,6 +612,18 @@ while IFS="$(printf '\t')" read -r depth file id blob; do
     } >&2
     fail=1
   fi
+
+  # The evidence this commit's paths demand of it, declared in the conditional seam.
+  unanswered_conditions "$tmp/staged.txt" "$tmp/bullets.txt" "$tmp/conditional.txt" > "$tmp/unanswered.txt"
+  while IFS="$(printf '\t')" read -r name paths; do
+    [ -n "$name" ] || continue
+    {
+      echo "TASK-ACCEPTANCE: $file — leaf $id closes in this commit, which stages a path matching"
+      echo "  '$paths', and no ticked box of the leaf cites '$name' ($COND_FILE)."
+      echo "  Run it, and paste the invocation with its result into a ticked box of the leaf."
+    } >&2
+    fail=1
+  done < "$tmp/unanswered.txt"
 done < "$tmp/owners.txt"
 
 [ "$fail" -eq 0 ] || exit 1

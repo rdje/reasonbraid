@@ -53,6 +53,9 @@ apply to code changes.
    `cargo fmt --all -- --check`). Strict lint must pass. A whole-workspace `make check`
    is the pre-push instrument, not the per-commit one (§16, and the gate-authority
    record above): it costs over two hours here and the remote run covers it.
+   The leaf the commit closes cites the strict clippy run, command and result:
+   `TASK-ACCEPTANCE` refuses a Rust-changing commit whose closing leaf names none
+   (`.doctrine/conditional_evidence.txt`, `SIGNOFF-REPAIR.11.81.1`).
 3. Update every relevant tracked doc (`MEMORY.md`, `CHANGELOG.md`, `DEV_NOTES.md`,
    `LIVE_STATUS.md`, `README.md`, the owning `docs/tasks/<TREE>.md`, `docs/decisions/`,
    `docs/book/` as applicable). Treat markdown sync as systematic, not optional.

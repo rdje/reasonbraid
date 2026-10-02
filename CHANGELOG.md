@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — A code change can no longer skip the style check unnoticed (`SIGNOFF-REPAIR.11.81.1`)
+
+`REASONBRAID-REPAIR-0660`.
+
+- 🛡️ **Guarded:** a commit that changes the Rust code must now show, in the task it completes, that the strict style check was run, with its result. Tested against the last 300 commits, the rule would have stopped 22, including the eight that let today's problem in. Its first live test found a loophole: a note merely quoting the check's command counted as proof. Only a ticked checklist item counts now.
+
 ## 2026-10-02 — The strict code-style check passes again everywhere (`SIGNOFF-REPAIR.11.81`)
 
 `REASONBRAID-REPAIR-0659`.

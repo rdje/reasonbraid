@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — Every set-aside piece of Phase 8 now has an owner and the event that reopens it (`SIGNOFF-REPAIR.11.82.5`)
+
+`REASONBRAID-DOC-0250`.
+
+- 📝 **Records:** the last batch of the survey. Seven pieces of Phase 8 had been set aside with nothing saying what would bring them back, or with an owner that had already closed. They are: richer fields for the chat-app connector; its unbuilt `ask_network` tool and data views; a way for the server to connect out to another connector; a web transport for it; region-based visibility; signatures on agreements that cross between deployments; and formal API description files. Each now has an owner task and the event that would reopen it, and the qualification review lists every one. For the two protocols an outside program speaks, the published schemas and the protocol page stand in for formal API files.
+
 ## 2026-10-02 — Records that contradicted each other now agree, and the exit runbook is corrected (`SIGNOFF-REPAIR.11.82.4`)
 
 `REASONBRAID-DOC-0249`.

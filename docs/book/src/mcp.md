@@ -95,10 +95,15 @@ error rather than a tool result.
 ## What ADR-024 names and this surface does not expose
 
 - **`ask_network`** — named in the ADR's vocabulary and **not implemented**. It
-  appears in no crate.
+  appears in no crate. Reopened by the first MCP client that must open a thread
+  through MCP (`PHASE-8.3.6`).
 - **MCP resources** — the ADR names thread timelines, evidence and authorized
   policy sets as read *resources*. None is exposed; the equivalent reads are
-  available as tools only.
+  available as tools only. Reopened by the first MCP client that must read by
+  resource rather than by tool (`PHASE-8.3.6`).
+- **Advanced contribution fields and extended response kinds** — the write tools
+  carry the minimal profile. Reopened by the first MCP client that needs a field
+  or a kind it lacks (`PHASE-8.3.6`).
 - **The listen stream** has its own chapter: [The MCP listen gateway](mcp-listen.md).
 
 ## Connecting a client: `rb-mcp` over stdio

@@ -20,7 +20,7 @@
 >   stdio-first, stdio carries no header, and every tool takes the caller's `principal`
 >   (`docs/decisions/2026-09-20_the-mcp-server-transport-is-stdio-first.md`).
 >
-> What reopens the first two is owned by `SIGNOFF-REPAIR.11.82.5`.
+> What reopens the first two is owned by `PHASE-8.3.6`, deferred with a trigger for each.
 
 ## Context
 

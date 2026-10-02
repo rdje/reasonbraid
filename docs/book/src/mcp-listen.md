@@ -111,7 +111,9 @@ What that half owes before it gets a surface is recorded in
 a production dialler first, whose destination goes through the same SSRF
 classification every other outbound dial in this server passes, whose enrollment
 rides a named site authority rather than enrollment alone, and whose credential
-holder is decided rather than invented.
+holder is decided rather than invented. It is deferred until the first deployment
+whose operator must have the server dial an upstream MCP server
+(`PHASE-8.3.6`).
 
 Treat this chapter as the contract that half is built against, not as a feature
 an operator can switch on.

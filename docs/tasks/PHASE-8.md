@@ -287,6 +287,13 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
     - [x] **LESSON PROMOTED** — none new: the FK-purge
       ripple is the known recurring lesson.
 
+  - ID: `PHASE-8.1.5`
+    Status: `deferred` — trigger: federation between independent ReasonBraid deployments, which ROADMAP §6.6's *Federation* row places post-v1, the trigger `REASONBRAID-DOC-0141` records for the issuance signature. Opened by `SIGNOFF-REPAIR.11.82.5` (2026-10-02); limit stated in `docs/book/src/qualification-review.md`.
+    Goal: signed agreement bundles: an agreement, a card or a receipt that
+      crosses a deployment boundary carries a signature the receiving
+      deployment verifies, not only a digest. Within one deployment the
+      digest and the agreement suffice (ADR-026, as corrected).
+
 - ID: `PHASE-8.2`
   Status: `done`
   Goal: current A2A interoperability for compatible task/message exchange
@@ -1049,6 +1056,26 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       wire-demonstration discipline applied to MCP
       (the compatibility demonstrated, never
       inferred). **The `.3` lane is COMPLETE.**
+
+  - ID: `PHASE-8.3.6`
+    Status: `deferred` — four items, each reopened by its own event below. Opened by `SIGNOFF-REPAIR.11.82.5` (2026-10-02), which found them deferred with no trigger or with only a closed owner; limit stated in `docs/book/src/qualification-review.md` and on the MCP chapter.
+    Goal: the MCP surface beyond the minimal profile. (1) The advanced
+      contribution fields and the extended response vocabulary (`.3.5`'s
+      named follow-on) — the first MCP client that must send a field, or
+      read a response kind, the minimal profile lacks. (2) `ask_network` and
+      MCP resources (ADR-024's vocabulary, never built) — the first MCP
+      client that must open a thread through MCP, or read by resource rather
+      than by tool. (3) The listen gateway's production dialler, then its
+      operator surface, in that order
+      (`docs/decisions/2026-09-20_the-listen-gateway-owes-a-dialler-before-an-operator-surface.md`,
+      whose three requirements it inherits; its owner `SIGNOFF-REPAIR.6.7`
+      closed) — the first deployment whose operator must have the server dial
+      an upstream MCP server. (4) The Streamable-HTTP transports — the
+      workspace resolving to one `base64` version (the command in
+      `docs/decisions/2026-09-20_the-mcp-http-transports-are-blocked-by-one-upstream-split.md`
+      prints one), then a client that cannot spawn a process; that record
+      declined a frontier leaf for a third party's work, and a deferred leaf
+      is not one.
 
 - ID: `PHASE-8.4`
   Status: `done`
@@ -2814,6 +2841,13 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       `docs/book/src/site-authority.md`, `CHANGELOG.md`, `DEV_NOTES.md`,
       `LIVE_STATUS.md`, `MEMORY.md`.
     - promotion: declined (the findings are leaves)
+
+  - ID: `PHASE-8.5.5`
+    Status: `deferred` — trigger: the first requirement that what a reader may see depend on region, such as a data-residency rule a profile or a tenant states. Opened by `SIGNOFF-REPAIR.11.82.5` (2026-10-02); limit stated in `docs/book/src/qualification-review.md`.
+    Goal: region-scoped visibility, `.5.2`'s other goal
+      (`docs/decisions/2026-09-29_store-and-forward-in-a-one-site-engine.md`,
+      *What it does not cover*): which threads or evidence a reader may see
+      depends on region. Today regions decide only where work may be sent.
 
 - ID: `PHASE-8.6`
   Status: `active` — taken 2026-10-01 after `SIGNOFF-REPAIR.11.72`–`.11.77` closed; census first (`.6.1`).
@@ -4698,6 +4732,18 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       Goal: the G8 gate record: each line of §19.6's row and of §20.10's
         exit judged against its evidence, the verdict and its limits; the
         lanes `.6` and the tree closed or left open as the verdict says.
+
+  - ID: `PHASE-8.6.9`
+    Status: `deferred` — trigger: an outside client that must call a route beyond the command protocol and the node channel, or a profile that publishes the HTTP API as a contract. Opened by `SIGNOFF-REPAIR.11.82.5` (2026-10-02); limit stated in `docs/book/src/qualification-review.md`.
+    Goal: an OpenAPI document for the HTTP surface and an AsyncAPI one for
+      the event streams (§19.1, *"JSON Schema, OpenAPI, AsyncAPI or
+      equivalent"*). Decided meanwhile: for the two protocols an outside
+      implementation speaks, the command protocol and the node channel, the
+      published JSON Schemas (`.6.3`) and the protocol page are §19.1's
+      *equivalent*, held to the types by tests and exercised by `.6.5`'s
+      outside node. The G8 census listed both formats as absent
+      (`docs/decisions/2026-10-01_the-g8-census.md`), and nothing had built
+      or declined them.
 
 ## Current Frontier
 

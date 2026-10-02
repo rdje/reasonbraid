@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — A departure from the plan cannot be decided without the book recording it (`BOOK.2.1`)
+
+`REASONBRAID-DOC-0241`.
+
+- 🛡️ **Guarded:** each of the sixteen decisions behind the book's table of departures from the plan now says so in its own header. A new check refuses three things: a decision that says it departs from the plan but is missing from the table, a table entry whose decision does not say so, and a departure whose plan section the table does not quote. The roadmap and the book can no longer drift apart silently.
+
 ## 2026-10-02 — The node channel chapter keeps its protocol; ten mechanics move to an annex (`BOOK.6.4`)
 
 `REASONBRAID-DOC-0240`.

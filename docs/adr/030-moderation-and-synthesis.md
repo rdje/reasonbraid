@@ -1,5 +1,6 @@
 # ADR-030 — Moderation and synthesis: the prohibition is the vocabulary's negative space — the moderator gets no new verbs
 
+- **Departs from:** `ROADMAP.md` §13.5 — recorded in the book's *Where the build departs from the plan on purpose* (`docs/book/src/qualification-review.md`)
 - **Status:** `accepted` (evidence-gated — the §13.5 contract: the
   moderation kinds, the structural prohibitions, the appealable
   action, and the synthesis record are the shapes the `.3.2`/`.3.3`

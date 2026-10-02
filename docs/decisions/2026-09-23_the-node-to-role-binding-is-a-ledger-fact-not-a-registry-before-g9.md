@@ -6,6 +6,7 @@ answers:
 ---
 # The node-to-role binding is a ledger fact, not a registry, before G9
 
+- **Departs from:** `ROADMAP.md` §16.2 — recorded in the book's *Where the build departs from the plan on purpose* (`docs/book/src/qualification-review.md`)
 - **Type:** decision
 - **Status:** accepted
 - **Owner:** `SIGNOFF-REPAIR.11.4.7.2.1.5.1`

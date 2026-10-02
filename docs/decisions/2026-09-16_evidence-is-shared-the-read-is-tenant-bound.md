@@ -11,6 +11,7 @@ answers:
 ---
 # The evidence chain is shared by design; what must be tenant-bound is the authorization decision, not the row
 
+- **Departs from:** `ROADMAP.md` §16.8 — recorded in the book's *Where the build departs from the plan on purpose* (`docs/book/src/qualification-review.md`)
 - **Type:** decision
 - **Status:** accepted
 - **Owner:** `SIGNOFF-REPAIR.11.14`; the live defect it found is `SIGNOFF-REPAIR.11.14.1`

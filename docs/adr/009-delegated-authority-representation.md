@@ -1,5 +1,6 @@
 # ADR-009 — Delegated authority representation: chain-in-envelope for the dev profile
 
+- **Departs from:** `ROADMAP.md` §16.3 — recorded in the book's *Where the build departs from the plan on purpose* (`docs/book/src/qualification-review.md`)
 - **Status:** `accepted` for the development envelope. The original comparative
   wire-size evidence was withdrawn by `SIGNOFF-REPAIR.3.3.1`; `SIGNOFF-REPAIR.3.4.5`
   replaces it with an actual measurement at depths 1–3 (below), which supports the

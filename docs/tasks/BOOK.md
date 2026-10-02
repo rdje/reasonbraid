@@ -51,7 +51,7 @@ too technical for a chapter has an annex that the chapter points to.
 
 ### BOOK.2 — Lockstep: the book records where the build differs from the frozen roadmap
 
-- Status: `done` — `REASONBRAID-DOC-0232`; opened 2026-10-02 by the director's first message, closed the same day. ⏸️ `BOOK.2.1` stays open: the guard that keeps the table complete, pending, scheduled beside `BOOK.3`.
+- Status: `done` — `REASONBRAID-DOC-0232`; opened 2026-10-02 by the director's first message, closed the same day; its guard `BOOK.2.1` closed by DOC-0241.
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): a false-claim risk (class 3) if a divergence is unrecorded; small, so taken first after the census.
 - Owns: the divergences this project's recent work created, each recorded where the book says the build differs from the plan: the command protocol at `reasonbraid/0.5` and the channel at 6 where `ROADMAP.md` §9.1 shows `reasonbraid/0.4`; ADR-036's strict core with an extension slot where §9.5 asks for tolerant readers. Then a census of the book for any other divergence it states nowhere.
 - [x] **THE CENSUS** — a pattern search of `docs/decisions` and `docs/adr` for amending language found one record (the owner-only Internet gate). A delegated read of every ADR (001–036) against the roadmap sections each cites, and of the decision records that decline, narrow or depart, found ten departures, six borderline cases and one in-place amendment of the frozen plan. Re-derived here before publishing, not taken on trust: all 16 roadmap lines quoted were read at their line numbers (`sed -n <n>p ROADMAP.md`, each matching), the build-side quotes spot-checked in ADR-006, ADR-009, ADR-031 and five records, the reason-code sets re-run (`scripts/census_reason_codes.py --json` → `emitted_unregistered` 14, `registered_unemitted` 9), and each record's work unit taken from the commit that added it (`git log --diff-filter=A`): DOC-0029, DOC-0126, REPAIR-0394, REPAIR-0398, REPAIR-0395, REPAIR-0439 and DOC-0086 for the reason codes, where the read had said REPAIR-0347. `git grep` over the qualification review for ADR-036, *tolerant*, `§16.12` and *owner-only* as an amendment found none recorded.
@@ -62,9 +62,17 @@ too technical for a chapter has an annex that the chapter points to.
 
 #### BOOK.2.1 — A departure cannot be decided without the book recording it
 
-- Status: `pending` — opened 2026-10-02 by `BOOK.2`.
+- Status: `done` — `REASONBRAID-DOC-0241`; opened 2026-10-02 by `BOOK.2`, closed the same day.
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): not blocking (the table is complete today); a guard so it stays so.
 - Owns: a marker a decision record or ADR carries when it departs from `ROADMAP.md` (a `Departs from` line naming the section), put on the thirteen recorded today; and a check that refuses a marked record the qualification review's table does not name, and a row naming a record that carries no marker.
+- [x] **REPRODUCE / ISSUE** — the table `BOOK.2` wrote had no tie to its records: a decision departing from the plan tomorrow would leave it incomplete without anything noticing, which is how the thirteen went unrecorded until a delegated read of every ADR found them.
+- [x] **ROOT CAUSE (WHY + WHERE)** — nothing in a record said it departs, so no instrument could ask the table about it.
+- [x] **FIX** — a header line, `- **Departs from:** \`ROADMAP.md\` §N — recorded in the book's …`, right after the title of each of the sixteen records the thirteen rows name (six ADRs, ten decision records); `scripts/check_roadmap_departures.py`, registered as `ROADMAP-DEPARTURES` (project slot, 0.03 s over three runs): a marked record no row names, a named record without the line, and a marked section that no row naming the record quotes are refused, each by name.
+- [x] **ADDRESSED (verified)** — before the markers → *"16 problem(s)"*, one per named record; after → *"ROADMAP-DEPARTURES: OK — 13 departures, each decided by a record that says so"*.
+- [x] **FALSIFIED** — `--self-test` → *"6 cases pass"*, each asserting its reason (one fixture first tripped two rules, a renamed row also unnaming a marked record, and was narrowed to add a name rather than swap one). On the real tree: a `Departs from: \`ROADMAP.md\` §2.7` line planted in ADR-001 → `mutant rc=1`, *"adr/001 departs from `ROADMAP.md` §2.7 and the table names it in no row"*; the file restored, `cmp` equal (`target/book21/`).
+- [x] **NO REGRESSION** — `bash scripts/check_doctrines.sh` → *"all doctrines green"*, the Knowledge Map unchanged by the header lines.
+- [x] **LOCKSTEP** — the sixteen records, `scripts/check_doctrines.project.sh`, `DOCTRINE_ENFORCEMENT.md`, `TOOLBOX.md`, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`. No book change: the table is `BOOK.2`'s.
+- promotion: the gate is the promotion.
 
 ### BOOK.3 — The glossary
 
@@ -166,7 +174,7 @@ too technical for a chapter has an annex that the chapter points to.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK.6.5` | `pending` | ⭐ NEXT: every other chapter's *In short* (`census_book_shape.py`'s `short` column), and the introduction's project sections to *The project*. Then `BOOK.7` (one spelling), `BOOK.8` (inline references), `BOOK.2.1` (the departure guard). |
+| 1 | `BOOK.6.5` | `pending` | ⭐ NEXT: every other chapter's *In short* (`census_book_shape.py`'s `short` column), and the introduction's project sections to *The project*. Then `BOOK.7` (one spelling), `BOOK.8` (inline references). |
 | 1a | `BOOK.6.4` | `done` | ✅ DOC-0240 — ten node-channel mechanics to Annex E; the tested examples kept. |
 | 1a | `BOOK.6.3` | `done` | ✅ DOC-0239 — the review's records to Annex D; its limits stay, three of them newly in the *Deferred* table. A first attempt that took the limits too was refused by `QUALIFICATION-CURRENCY` and reverted. |
 | 1a | `BOOK.8` | `pending` | the inline task references: keep, gather per section, or move to the annexes, measured first. |
@@ -176,7 +184,7 @@ too technical for a chapter has an annex that the chapter points to.
 | 1a | `BOOK.4` | `done` | ✅ DOC-0235 — a derived *Contents* page and *Index*, the `BOOK-PAGES` gate, every anchored link checked. |
 | 1a | `BOOK.7` | `pending` | one spelling of *enrollment* and *journaled*, after `BOOK.6`. |
 | 1a | `BOOK.3` | `done` | ✅ DOC-0234 — a 77-term glossary and the `GLOSSARY` gate; three broken anchors fixed, two of them old. |
-| 1a | `BOOK.2.1` | `pending` | the guard that keeps *Where the build departs from the plan on purpose* complete: a marker on departing records and a check against the table. |
+| 1a | `BOOK.2.1` | `done` | ✅ DOC-0241 — `Departs from` lines on the sixteen deciding records and `ROADMAP-DEPARTURES` holding the table to them. |
 | 1a | `BOOK.2` | `done` | ✅ DOC-0232 — thirteen deliberate departures from the frozen roadmap recorded in the qualification review, each re-derived; one in-place amendment noted. |
 | 1a | `BOOK.1` | `done` | ✅ DOC-0231 — the book measured (32 pages, 138,812 words, no glossary, annex or index, 845 task references) and its shape decided: six parts in reading order, a plain *In short* per chapter, technical annexes, a glossary, a derived index. |
 

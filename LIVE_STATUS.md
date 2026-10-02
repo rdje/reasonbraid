@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — A departure from the plan cannot be decided without the book recording it (`BOOK.2.1`)
+
+`REASONBRAID-DOC-0241`.
+
+- 🛡️ **Guarded:** each of the sixteen decisions behind the book's table of departures from the plan now says so in its own header. A new check refuses three things: a decision that says it departs from the plan but is missing from the table, a table entry whose decision does not say so, and a departure whose plan section the table does not quote. The roadmap and the book can no longer drift apart silently.
+
 ## 2026-10-02 — The node channel chapter keeps its protocol; ten mechanics move to an annex (`BOOK.6.4`)
 
 `REASONBRAID-DOC-0240`.

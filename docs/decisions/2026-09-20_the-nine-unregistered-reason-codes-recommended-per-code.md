@@ -2,6 +2,8 @@ answers: should §9.8 gain the reason codes this build emits beyond it; what is 
 
 # The nine unregistered reason codes, recommended one by one (`SIGNOFF-REPAIR.11.7.1`)
 
+- **Departs from:** `ROADMAP.md` §9.8 — recorded in the book's *Where the build departs from the plan on purpose* (`docs/book/src/qualification-review.md`)
+
 🔴 **CORRECTED 2026-09-20 BY `SIGNOFF-REPAIR.13.4.6.1`: THE POPULATION IS TEN.**
 The tenth is `undeclared_region`, and it was missing for a reason worth more
 than the code itself — `census_reason_codes.py` matched only `code: "…"`, a Rust

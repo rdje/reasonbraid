@@ -492,7 +492,7 @@ fi
 # from the routers every run, through the same parser `SURFACE-JUDGEMENT` uses.
 # ⛔ A blocked part (bullet 8's checkpoint age, ADR-022) is reported `partial`,
 # never counted exposed.
-# ⚠️ Priced before registering: 0.06 s over three runs.
+# ⚠️ Priced before registering: 0.03 s over three runs.
 if ! python3 -B scripts/census_operator_surfaces.py --check >/dev/null 2>&1; then
     python3 -B scripts/census_operator_surfaces.py --check >&2
     exit 1
@@ -613,6 +613,18 @@ fi
 # ⚠️ Priced before registering: 1.35-1.40 s over three runs.
 if ! python3 -B scripts/build_book_pages.py --check >/dev/null 2>&1; then
     python3 -B scripts/build_book_pages.py --check >&2
+    exit 1
+fi
+
+# ROADMAP-DEPARTURES (`BOOK.2.1`, the director's lockstep request of 2026-10-02):
+# `ROADMAP.md` v0.4.1 is frozen, so a deliberate departure from it is listed in the
+# qualification review's *Where the build departs from the plan on purpose*, and the
+# record that decided it says so in a `Departs from` header line. A marked record the
+# table does not name, a named record without the line, or a section the row does not
+# quote is refused, so a departure cannot be decided without the book telling it.
+# ⚠️ Priced before registering: 0.03 s over three runs.
+if ! python3 -B scripts/check_roadmap_departures.py >/dev/null 2>&1; then
+    python3 -B scripts/check_roadmap_departures.py >&2
     exit 1
 fi
 

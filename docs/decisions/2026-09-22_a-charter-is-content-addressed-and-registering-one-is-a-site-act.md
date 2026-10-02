@@ -9,6 +9,7 @@ answers:
 ---
 # A charter is content-addressed, and registering one is a site act
 
+- **Departs from:** `ROADMAP.md` §4.1 — recorded in the book's *Where the build departs from the plan on purpose* (`docs/book/src/qualification-review.md`)
 - **Type:** decision
 - **Status:** accepted
 - **Owner:** `SIGNOFF-REPAIR.11.4.7.2.1.2.1`

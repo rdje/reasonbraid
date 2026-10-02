@@ -1,5 +1,6 @@
 # ADR-031 — The routing policy: deterministic rules with the human authority outranking them — the learned routing is a shadow recommendation, never a raise
 
+- **Departs from:** `ROADMAP.md` §13.8 — recorded in the book's *Where the build departs from the plan on purpose* (`docs/book/src/qualification-review.md`)
 - **Status:** `accepted` (evidence-gated — the §13.8 contract:
   the case-class vocabulary, the rule-based policy, and the
   shadow recommendation are the shapes the `.5.2`/`.5.3` leaves

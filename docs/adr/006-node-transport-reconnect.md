@@ -1,5 +1,6 @@
 # ADR-006 — Node transport and reconnect protocol: the authenticated outbound channel, accepted with evidence
 
+- **Departs from:** `ROADMAP.md` §9.3 — recorded in the book's *Where the build departs from the plan on purpose* (`docs/book/src/qualification-review.md`)
 - **Status:** `accepted` (evidence-gated — the decisions this record promotes were
   proven by WP3 and hardened by `PHASE-1.2.2` before this ADR was written)
 - **Date:** `2026-09-07`

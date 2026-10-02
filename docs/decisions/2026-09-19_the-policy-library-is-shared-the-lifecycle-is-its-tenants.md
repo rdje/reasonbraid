@@ -10,6 +10,7 @@ answers:
 ---
 # The policy LIBRARY is shared by design; the policy LIFECYCLE is its tenants', by omission
 
+- **Departs from:** `ROADMAP.md` §16.8 — recorded in the book's *Where the build departs from the plan on purpose* (`docs/book/src/qualification-review.md`)
 - **Type:** decision
 - **Status:** accepted
 - **Owner:** `SIGNOFF-REPAIR.6.1.5`

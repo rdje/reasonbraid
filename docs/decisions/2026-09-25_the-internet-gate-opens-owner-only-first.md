@@ -6,6 +6,7 @@ answers:
 ---
 # The Internet gate opens owner-only first
 
+- **Departs from:** `ROADMAP.md` §16.12 — recorded in the book's *Where the build departs from the plan on purpose* (`docs/book/src/qualification-review.md`)
 - **Type:** decision
 - **Status:** active — amends `ROADMAP.md` §16.12 for one profile; to be folded into v0.5.0, since v0.4.1 is frozen
 - **Owner:** `SIGNOFF-REPAIR.14` (the exposure candidate), `PARTICIPATION.4` and `.5` (sign-in, the web client, the connector), `SIGNOFF-REPAIR.13.1` (the external lines)

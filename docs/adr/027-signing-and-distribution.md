@@ -1,5 +1,6 @@
 # ADR-027 — Plugin/adapter signing and distribution: the release identity signs the digest-pinned manifest, and a downloaded adapter verifies against the allowlist ladder
 
+- **Departs from:** `ROADMAP.md` §16.10 — recorded in the book's *Where the build departs from the plan on purpose* (`docs/book/src/qualification-review.md`)
 - **Status:** `accepted` (evidence-gated — the §16.10 contract: the
   release-identity key hierarchy, the digest-pinned manifest + the
   signature scheme, the allowlist verification ladder; the

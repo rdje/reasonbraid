@@ -9,6 +9,7 @@ answers:
 ---
 # The publication store is built; the gap is that nothing reads it and nothing operates it
 
+- **Departs from:** `ROADMAP.md` §6.3 — recorded in the book's *Where the build departs from the plan on purpose* (`docs/book/src/qualification-review.md`)
 - **Type:** decision
 - **Status:** accepted
 - **Owner:** `SIGNOFF-REPAIR.9.3.5`

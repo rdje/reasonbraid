@@ -1,5 +1,6 @@
 # ADR-036 — Protocol compatibility and extension: a strict core, an extension slot, and one version back
 
+- **Departs from:** `ROADMAP.md` §9.5, §9.1 — recorded in the book's *Where the build departs from the plan on purpose* (`docs/book/src/qualification-review.md`)
 - **Status:** `accepted` (the director chose the rule and the window on
   2026-10-01, `REASONBRAID-DOC-0225`; the build is evidence-gated by
   `PHASE-8.6.3`–`.6.5`). Its first versions are **built** (2026-10-01,

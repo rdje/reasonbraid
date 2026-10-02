@@ -9,6 +9,7 @@ answers:
 ---
 # The moderator is a role boundary, not a feature — five of its six acts already ship, and none of them is bounded
 
+- **Departs from:** `ROADMAP.md` §13.5 — recorded in the book's *Where the build departs from the plan on purpose* (`docs/book/src/qualification-review.md`)
 - **Type:** decision
 - **Status:** accepted
 - **Owner:** `SIGNOFF-REPAIR.11.4.7.2.1.3`

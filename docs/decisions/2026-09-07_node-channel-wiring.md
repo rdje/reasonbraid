@@ -1,5 +1,6 @@
 # Node-channel wiring and the two-host demonstration (PHASE-0.6.2)
 
+- **Departs from:** `ROADMAP.md` §16.2 — recorded in the book's *Where the build departs from the plan on purpose* (`docs/book/src/qualification-review.md`)
 - Date: 2026-09-07
 - Status: accepted
 - Owners: Richard DJE (engineering + product)

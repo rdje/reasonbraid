@@ -8,6 +8,7 @@ answers:
 ---
 # A policy decision is its thread's counted close, and an approval copies it
 
+- **Departs from:** `ROADMAP.md` §15.6 — recorded in the book's *Where the build departs from the plan on purpose* (`docs/book/src/qualification-review.md`)
 - **Type:** decision
 - **Status:** accepted
 - **Owner:** `SIGNOFF-REPAIR.11.4.7.2.1.2.3`

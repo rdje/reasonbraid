@@ -136,7 +136,11 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       The recruitment scope column ships as the
       vocabulary — the cross-tenant CALL-panel widening
       is the named deferral (the trigger: the call
-      machinery's remote-panel surface). The measured
+      machinery's remote-panel surface). ✅ Built
+      since: that trigger was the feature itself
+      (`docs/decisions/2026-09-23_the-calls-remote-form-was-deferred-behind-itself-and-its-first-half-is-not-federation.md`),
+      and `SIGNOFF-REPAIR.5.3.5` built the call's remote
+      form (REPAIR-0453); noted by `SIGNOFF-REPAIR.11.82.2`. The measured
       suite (`tests/federation.rs`, LIVE — the guard's
       26th): the no-agreement network view, the
       one-sided no-widening, the typed 409 (the accept
@@ -1105,7 +1109,12 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       validation) — the server's registry re-imports
       the single shape (the dep promoted from
       dev-dependencies). The acquisition-execution
-      trait is the named `.4.4` follow-on.
+      trait is the named `.4.4` follow-on. ⛔ Not
+      built, by decision: `.4.4` closed without it and
+      `SIGNOFF-REPAIR.11.24.1.5` decided there is no
+      in-process acquisition trait
+      (`docs/decisions/2026-09-20_resolution-is-not-third-party-implementable-in-process.md`);
+      noted by `SIGNOFF-REPAIR.11.82.2`.
     - The matrix schema accepted:
       `docs/decisions/2026-09-08_sdk-compatibility-matrix-schema.md`
       (top-level `answers:`): the six columns, the
@@ -1289,10 +1298,19 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       allow/re-allow/revoke, the non-admin 403).
     - The load-path WIRING is the named follow-on:
       no download mechanism exists (the
-      `PHASE-7.2.3` distribution-channel
-      deferral) — the ladder + the ledger + the
+      `PHASE-7.2.1` distribution-channel
+      deferral, ADR-027's public-beta trigger;
+      corrected from `PHASE-7.2.3`, the SBOM leaf, by
+      `SIGNOFF-REPAIR.11.82.2`) — the ladder + the ledger + the
       verbs ship measured; the first downloaded
-      adapter rides them.
+      adapter rides them. Three records name this
+      trigger: the first downloaded adapter (here),
+      ADR-027's public beta (the distribution channel)
+      and the first signed release
+      (`SIGNOFF-REPAIR.10.2`'s load side, G9). No
+      adapter can be downloaded before a channel
+      exists, so whichever comes first reopens the
+      load path.
       ⚠️ Written in FULL by
       `SIGNOFF-REPAIR.11.24.1.6`, which found this
       exact sentence: a bare `.2.3` here reads as
@@ -1324,7 +1342,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       mechanical. **The `.4` lane is COMPLETE.**
 
 - ID: `PHASE-8.5`
-  Status: `done`
+  Status: `done` — with one deferred descendant, `.5.3.3` (store-and-forward between sites, reopened by a second site).
   Goal: regional routing, store-and-forward for intermittent sites, export/import, documented exit path
   Done (`2026-09-08`): the census at the seams —
     decomposed. Measured — SHIPPED: the node-level
@@ -1715,7 +1733,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
       `site-authority.md` and `roadmap.md` (`.5.3.2.1`, `.5.3.2.2`).
 
   - ID: `PHASE-8.5.3.3`
-    Status: `pending`
+    Status: `deferred` — trigger: a second ReasonBraid site (the bar below); limit stated in `docs/book/src/qualification-review.md`. It read `pending` against its own bar until `SIGNOFF-REPAIR.11.82.2` (2026-10-02).
     ⚖️ Bar (`REASONBRAID-DOC-0162`): **deferred**. Trigger: a second
       ReasonBraid site, which needs non-loopback exposure (G6/G7) and
       the director's decision to federate across deployments. Limit,

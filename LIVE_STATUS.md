@@ -31,6 +31,12 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — Phase 8's task records point where the work actually went (`SIGNOFF-REPAIR.11.82.2`)
+
+`REASONBRAID-DOC-0248`.
+
+- 📝 **Records:** the second batch of the survey's findings. A deferred task read as merely pending; a finished section did not name the part it set aside; one note blamed the wrong earlier task; two notes still promised follow-ons that were later built or decided against; an idea in the parking lot was still listed as waiting after a phase took it up. Each now says what happened. Store-and-forward between sites, set aside until there is a second site, now has its line in the qualification review.
+
 ## 2026-10-02 — Pages that said finished work was still to come now say what is built (`SIGNOFF-REPAIR.11.82.1`)
 
 `REASONBRAID-DOC-0247`.

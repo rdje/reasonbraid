@@ -111,6 +111,10 @@ states the limit.
    adapter-boundary page and held by a test.
 5. **`.6.7.5` the out-of-process kit,** `deferred`, as judgment 4 says.
 
+> A sixth child came later: `.6.7.4`'s re-judgment opened **`.6.7.6`**, deferred,
+> for the seven §19.4 gaps nothing checks yet, each with its own trigger
+> (`REASONBRAID-REPAIR-0663`). Noted by `SIGNOFF-REPAIR.11.82.2`.
+
 Then `.6.8`, the G8 gate record.
 
 ## answers:

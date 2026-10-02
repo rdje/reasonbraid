@@ -13533,8 +13533,12 @@ done
 
 #### SIGNOFF-REPAIR.11.82.2 — Tree statuses, pointers and a consumed parking-lot row (findings 1, 2, 11, 18–20, 22)
 
-- Status: `pending`.
+- Status: `done` — `REASONBRAID-DOC-0248`; taken and closed 2026-10-02.
 - ⚖️ Bar (`REASONBRAID-DOC-0162`): **blocking**, class 3: a leaf whose status contradicts its own bar, a `done` lane hiding an open child, and pointers that name the wrong leaf or none.
+- [x] **REPRODUCED** — each re-read at `be86079d`: `PHASE-8.5.3.3` read `pending` under a bar saying *"**deferred**. Trigger: a second ReasonBraid site"* (1), and `PHASE-8.5` read `done` without naming it (2); `PHASE-8.4.4` blamed *"the `PHASE-7.2.3` distribution-channel deferral"*, while `PHASE-7.2.3` is the SBOM leaf and `PHASE-7.2.1` names *"the distribution channel + the reproducible builders … the named deferrals"* (11); `docs/parking-lot.md` still listed the MCP introspection row under *Parked* though `PHASE-8.3` names it *"this lane's trigger"* (18); `PHASE-8.1.2` kept the call-panel deferral though `SIGNOFF-REPAIR.5.3.5` is `done` (REPAIR-0453) (19); `PHASE-8.4.1` named the acquisition trait a `.4.4` follow-on with no pointer to the no-trait decision (20); DOC-0246 listed five children (22). The census's 17a is narrower than it read: the MCP write tools were built (`.3.5`); only the advanced contribution fields are the follow-on, left to `.11.82.5`.
+- [x] **FIX** — `.5.3.3` `deferred` with its trigger, and its limit a new row in the qualification review's deferred table (the rule `docs/TASK_TREE.md` states); `.5` names its deferred descendant; `.4.4` names `PHASE-7.2.1` and reconciles the three statements of the load path's trigger; `.1.2` and `.4.1` gain in-place notes pointing to what built or decided their follow-ons; the parking lot gains a *Consumed* section holding the row and what consumed it; DOC-0246 notes the sixth child. Each note names this leaf.
+- [x] **NO REGRESSION** — docs only; the book's checks and the doctrine gate at commit.
+- [x] **LOCKSTEP** — `docs/tasks/PHASE-8.md`, `docs/parking-lot.md`, `docs/book/src/qualification-review.md`, DOC-0246; this tree, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
 #### SIGNOFF-REPAIR.11.82.3 — ADRs and a crate comment describing what was not built (findings 7–10, 16)
 

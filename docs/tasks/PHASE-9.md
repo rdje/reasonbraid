@@ -51,6 +51,15 @@ sufficient (`ROADMAP.md` §24.5).
   Gate: G9; subtraction record required
   Roadmap: §21 Stable 1.0, §24.5
 
+  - ID: `PHASE-9.6.1`
+    Status: `proposed` — opened 2026-10-02 by `PHASE-8.6.8.2`, whose evidence manifest is unsigned.
+    Goal: gate records signed and the gate manifest produced by a machine
+      (`ROADMAP.md` §19.7, §19.8). Every phase's subtraction and gate record so
+      far is unsigned or *"director-attested"*, and every evidence manifest is
+      written by hand from the checkpoint's receipts: the roadmap-promise census
+      lists the signing as unowned (`docs/evidence/2026-09-30_roadmap-promise-census.tsv`,
+      §19.8). Owned here, with G9's named release authority, who signs.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |

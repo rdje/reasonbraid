@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-10-02 — The full check passes, and its record is written (`PHASE-8.6.8.2`)
+
+`REASONBRAID-DOC-0251`.
+
+- ✅ **Verified:** the project's full check ran from start to finish on the final code and passed all eight steps in about an hour and a half: 1,364 workspace tests, 615 tests against a real database, the two-machine demonstration, every project rule, the supply-chain and secret scans, and the book. Two earlier attempts stopped on faulty tests, not faulty product code; both tests were fixed first. A written record now lists every result and how to re-check it. It also states what it does not cover: the online check that runs at the next upload, and a signature, which no gate record has yet.
+
 ## 2026-10-02 — Changing a script now runs that script's own tests (`SIGNOFF-REPAIR.11.84.1`)
 
 `REASONBRAID-REPAIR-0668`.

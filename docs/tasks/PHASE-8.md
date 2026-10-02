@@ -4704,7 +4704,7 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.8.2`
-      Status: `active` — taken 2026-10-02.
+      Status: `done` — `REASONBRAID-DOC-0251`; taken and closed 2026-10-02.
       - ⚠️ The first run, at `7d5a3bb5`, STOPPED: *"CHECKPOINT STOPPED at
         02-check (rc=2)"* after 01-build passed in 168.5 s and 02-check ran
         3,169.1 s (`target/checkpoint/20261002T091859Z-7d5a3bb5-s3s4ie_a/`).
@@ -4722,6 +4722,28 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         leaves through the CHECKED repository's reader. Owned and repaired by
         `SIGNOFF-REPAIR.11.84` (REPAIR-0667)
         (`target/checkpoint/20261002T110808Z-88b36d32-02wyujrr/`).
+      - [x] **MEASURED** — the third run, at `7b21f961`: *"CHECKPOINT PASSED"*,
+        nothing skipped, 11:38:57Z → 13:11:57Z
+        (`target/checkpoint/20261002T113857Z-7b21f961-ykdmx0cu/`): 01-build rc=0
+        1.4 s; 02-check rc=0 789.5 s, 123 test binaries, 1,364 passed, 0
+        failed, 9 ignored; 03-python rc=0 23.6 s; 04-pg-demo rc=0 4,662.4 s, 52
+        suites, 615 passed, 0 failed, *"ALL acceptance checks passed"*; 05-gate
+        rc=0 97.2 s, *"all doctrines green"*; 06-deny rc=0 1.0 s, *"advisories ok,
+        bans ok, licenses ok, sources ok"*, its advisory database refreshed in
+        the run (the directory stamped at the step's time); 07-secret-scan rc=0,
+        *"1183 commits scanned … no leaks found"*; 08-book rc=0. The two short
+        steps' logs were read rather than their exit status trusted.
+      - [x] **THE MANIFEST** — `docs/evidence/2026-10-02_phase8-evidence-manifest.md`:
+        the guard of record, how to re-derive its counts, the two stopped runs
+        and their repairs, G8's evidence line by line, and what it does not
+        show (the remote run, a signature, the documentation commits after
+        `7b21f961`). The signing is owned by `PHASE-9.6.1`, opened here, since
+        the roadmap-promise census lists it unowned.
+      - [x] **NO REGRESSION** — documentation only after the evidence revision;
+        the doctrine gate at commit.
+      - [x] **LOCKSTEP** — the manifest and `docs/evidence/INDEX.md`;
+        `docs/tasks/PHASE-9.md` (`.6.1`); this tree, `docs/TASK_TREE.md`,
+        `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
       Goal: the guard of record: `scripts/run_checkpoint.py` on the
         evidence revision, the receipts read, and Phase 8's evidence manifest
         (`docs/evidence/`) written from them, as Phase 7's was.
@@ -4756,7 +4778,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.8.2` | `active` | ⭐ CURRENT WORK: the guard of record, `scripts/run_checkpoint.py` on the evidence revision, then the evidence manifest. Then `.6.8.3` (the subtraction record), `.6.8.4` (the G8 gate record). |
+| 1 | `PHASE-8.6.8.3` | `pending` | ⭐ CURRENT WORK: Phase 8's subtraction record in §19.8's fields. Then `.6.8.4` (the G8 gate record). |
+| 1a | `PHASE-8.6.8.2` | `done` | ✅ DOC-0251 — the guard of record passed at `7b21f961` (third run; the first two stopped on controls repaired by `SIGNOFF-REPAIR.11.83`, `.11.84`); the evidence manifest. |
 | 1a | `PHASE-8.6.8.1` | `done` | ✅ REPAIR-0664 — the checkpoint driver tracked: eight commands, a receipt each, stop at the first failure, a clean tree required. |
 | 1a | `PHASE-8.6.7` | `done` | ✅ DOC-0246, REPAIR-0658, 0661–0663 — adapter conformance for G8: the kit's verdict made true (a failed run refused, every call bounded, one record per adapter naming seven checks), §19.4's ten items mapped and held by a test; `.6.7.5` and `.6.7.6` deferred with triggers. |
 | 1a | `PHASE-8.6.7.4` | `done` | ✅ REPAIR-0663 — §19.4's ten items mapped on the adapter page, held to the corpus vocabulary and the kit's checks; the 2026-09-07 deferrals corrected; Claude's line bound tested. |

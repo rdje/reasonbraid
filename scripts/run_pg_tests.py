@@ -22,7 +22,7 @@ from project_env import ROOT, local_directory, project_environment, toolchain_di
 
 SERVER_SUITES = (
     "pg_guard atomic_transaction outbox_worker node_channel authority authority_transaction authority_issuance enrollment_transaction bootstrap_recovery budget command_api node_work "
-    "aggregate_library identity_store node_enrollment node_inbox invitations messages backup_restore "
+    "aggregate_library identity_store node_enrollment node_inbox invitations messages retirement backup_restore "
     "migration_upgrade escalation node_replacement profiles evaluation routing policy rls command_ordering node_result_ordering administrative_effects "
     "quota quarantine classification federation cards mcp_listen mcp_write allowlist regions site_authority site_operator_cli site_registry_http evidence_git_snapshot charters health operator_surfaces console_browser tenant_export tenant_import independent_node"
 ).split()

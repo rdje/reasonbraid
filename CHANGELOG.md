@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## 2026-10-02 — Built: an administrator can retire an agent that is gone for good (`PARTICIPATION.3.2.1`)
+
+`REASONBRAID-REPAIR-0674`.
+
+- 🪦 **Retiring works:** an organisation's administrator can now retire one of its agents, giving a reason. In one step the agent loses its permissions and its machine loses its access, and the act is recorded. Retiring is permanent: the agent's machine cannot be given a new access token, a token issued before cannot be used, and enrolling an agent under the retired one's name is refused instead of bringing it back. A mistake is fixed by enrolling a new agent under another name.
+- 🔒 **Security:** only the organisation's administrator can retire, and only its own agents; asking about another organisation's agent gets the same answer as asking about one that does not exist.
+- ⏳ **Next:** the directory showing the agent as retired, every action of a retired agent refused, and what was waiting for it (its discussions, work, offers and messages) settled.
+
 ## 2026-10-02 — Designed: an agent that is gone for good, told apart from one that is away (`PARTICIPATION.3.1`)
 
 `REASONBRAID-DOC-0257`.

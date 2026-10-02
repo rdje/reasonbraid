@@ -629,13 +629,89 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
         `LIVE_STATUS.md`.
 
     - ID: `PARTICIPATION.3.2`
-      Status: `pending`
+      Status: `active` — taken 2026-10-02; split into `.3.2.1`–`.3.2.3`. Security class **1**.
       Goal: the act and its consequences for the role: `role_retirements`, the
         route, the effect kind `role_retire` (and `effect.rs`'s two stale
         *fourteen*), grants and certificates revoked, enrolment and tokens
         refused, the retired role refused as a principal on every path the
         census finds, `recipient_retired`, presence `retired` with ROADMAP §10.2
         amended; controls for each.
+
+      - ID: `PARTICIPATION.3.2.1`
+        Status: `done` — `REASONBRAID-REPAIR-0674`; taken 2026-10-02, closed 2026-10-03.
+        Goal: the act: `role_retirements`, `POST /v1/admin/roles/{role_id}/retire`
+          in one EXCLUSIVE-guard transaction (admission, reason, the role
+          locked, its grants and its node's certificates revoked, the epoch
+          bumped once, the `role_retire` effect recorded), and coming back
+          refused: a token for its node, a token redeemed after it, and an
+          enrolment by its name.
+        - [x] **BUILT** — `migrations/0125_role_retirements.sql` (the table,
+          keyed into `agent_roles` and into its admission; the effects CHECK
+          widened by `role_retire` in one waived statement);
+          `crates/reasonbraid-core/src/authority/effect.rs` (`RoleRetire`, its
+          wire form, `KINDS` 17, and the stale *fourteen*/*sixteen* sentences
+          rewritten to count nothing); `crates/reasonbraid-server/src/authority/role_admin.rs`
+          (`retire_role_in_one_transaction`, `role_retired`);
+          `POST /v1/admin/roles/{role_id}/retire` in `api.rs`; the refusals in
+          `issue_enrollment_token_in_one_transaction` (a recorded
+          `invalid_transition` effect), in `/v1/nodes/enroll` (an audited
+          refusal) and in `enroll_in_guard` (409 instead of the replay).
+        - [x] **DECIDED** — (1) the epoch is bumped once even when the role
+          held nothing active: its cached node-side decisions must go stale with
+          it. (2) A malformed role id is refused 400 before the admission, as
+          every typed path id is; a well-formed id of another tenant or none is
+          one 404 after it. (3) The node a role runs on is found both by the dev
+          rule's own id and through `role_execution`, so an origin-bound import
+          is covered too. (4) `carry` on export: which roles are gone is the
+          tenant's record.
+        - [x] **ROOT CAUSE** — the map behind DOC-0257: no role lifecycle
+          exists (`agent_roles` has none and `git grep -n -E "UPDATE agent_roles|DELETE FROM agent_roles" -- 'crates/*/src/*'`
+          → nothing), and a revoked node returns on any administrator's token.
+        - [x] **FIX** — as BUILT above; `docs/book/src/authority.md` gains
+          *Retiring a role*; the export, the operator's two grants and all 33
+          cleanup plans name `role_retirements` (the `authority` suite's plan
+          was the one a sweep keyed on `role_messages` missed, and
+          `check_fixture_plan_children.py` found it); `BOUND-INSTANTS` judges
+          its two bound instants as the database's clock.
+        - [x] **ADDRESSED** — the new suite `retirement`, *"ok. 3 passed"*
+          inside the full run (`target/participation_2_2/live_all_321.log`): a
+          role whose node enrolled for real is retired, `revoked_grants` ≥ 1
+          and `revoked_certificates` 1, no grant or certificate of it active
+          after, the epoch advanced by exactly one, the `role_retire` effect
+          `applied` with the reason; a repeat 409 recorded `no_op`, another
+          tenant's role and a missing one one 404 (and the foreign role
+          untouched), a malformed id 400, a role without `tenant_admin` 403;
+          and a token issued before the retirement refused on redemption with
+          the audited reason and no certificate written, a fresh token refused
+          `invalid_transition`, and an enrolment by the retired name 409.
+        - [x] **STRICT LINT** — `cargo clippy -p reasonbraid-core -p
+          reasonbraid-server --all-targets --all-features --locked -- -D
+          warnings` → *"Finished `dev` profile … in 2m 44s"*, rc=0
+          (`clippy_321.log`).
+        - [x] **NO REGRESSION** — the full live run: **53 suites, 638 passed, 0
+          failed** (*"pg-tests: stopped and removed"*); `cargo test -p
+          reasonbraid-core` rc=0 (the effect round trip over all 17 kinds);
+          `cargo test -p reasonbraid-server --lib` → *"ok. 292 passed"*
+          (`libtests_321.log`); `administrative_effects` holds the CHECK equal
+          to `KINDS` and passes.
+        - [x] **LOCKSTEP** — `authority.md`, `site-authority.md`, `contents.md`,
+          `book-index.md`; `.doctrine/tenant_data_verdicts.tsv`,
+          `.doctrine/book_surface_verdicts.tsv` (the `admin` family at
+          `25:-`); this tree, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`,
+          `LIVE_STATUS.md`.
+        - ⏳ **MUTANTS** — run against this commit; recorded by the next one.
+
+      - ID: `PARTICIPATION.3.2.2`
+        Status: `pending`
+        Goal: presence's eighth state `retired`: an appended `node_presence`
+          column, the five readers, recruitment never offering to it, ROADMAP
+          §10.2 amended, the book.
+
+      - ID: `PARTICIPATION.3.2.3`
+        Status: `pending`
+        Goal: a retired role refused as a principal on every path the census
+          finds (sender, respondent, reader of its mailbox and offers, invitee,
+          offered role, recipient), and `recipient_retired`.
 
     - ID: `PARTICIPATION.3.3`
       Status: `pending`
@@ -698,7 +774,8 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PARTICIPATION.3.2` | `pending` | ⭐ NEXT (engine work, security class 1): the retire act and its consequences for the role — `role_retirements`, `POST /v1/admin/roles/{role_id}/retire`, grants and certificates revoked, re-enrolment refused, refused as a principal everywhere, presence `retired` (DOC-0257). Then `.3.3` what waited for it, `.3.4` the book. |
+| 1 | `PARTICIPATION.3.2.2` | `pending` | ⭐ NEXT (engine work): presence's eighth state `retired` — an appended `node_presence` column, the five readers, recruitment never offering to it, ROADMAP §10.2 amended (DOC-0257). Then `.3.2.3` refused everywhere, `.3.3` what waited for it. |
+| 1a | `PARTICIPATION.3.2.1` | `done` | ✅ REPAIR-0674 — the retire act: `POST /v1/admin/roles/{role_id}/retire`, grants and certificates revoked, tokens, redemption and the name refused. |
 | 1a | `PARTICIPATION.3.1` | `done` | ✅ DOC-0257 — gone is a retired role, declared by its tenant, never undone; what waited for it is settled where its sender looks. |
 | 1a | `PARTICIPATION.2.6` | `done` | ✅ DOC-0256 — the messages chapter checked whole against DOC-0255; the glossary's *Mailbox*. `PARTICIPATION.2` is done. |
 | 1a | `PARTICIPATION.2.5` | `done` | ✅ REPAIR-0672 — invitations announced through the mailbox: a notice naming the thread, written in the invite's transaction. |

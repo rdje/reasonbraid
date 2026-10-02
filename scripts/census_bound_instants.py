@@ -522,6 +522,16 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
      "propose_direction_in_one_transaction", "federation_agreements.expires_at"):
         ("caller_supplied", "contained", "contained",
          "the request's expiry is written and never read back into Rust; its one comparison, `IS DISTINCT FROM EXCLUDED.expires_at`, runs inside the database between two values already truncated to microseconds"),
+    # `PARTICIPATION.3.2.1` (2026-10-02): the role retirement binds the one
+    # instant its transaction samples, and returns it as `retired_at`.
+    ("reasonbraid-server/src/authority/role_admin.rs",
+     "retire_role_in_one_transaction", "role_retirements.retired_at"):
+        ("database_clock", "reaches_return", "database_clock",
+         "`at` is tx.database_now() in the same transaction"),
+    ("reasonbraid-server/src/authority/role_admin.rs",
+     "retire_role_in_one_transaction", "authority_grants.revoked_at"):
+        ("database_clock", "reaches_return", "database_clock",
+         "`at` is tx.database_now() in the same transaction"),
     ("reasonbraid-server/src/authority/node_admin.rs",
      "adjudicate_ambiguous_attempt_in_one_transaction", "node_ambiguous_attempts.adjudicated_at"):
         ("database_clock", "reaches_return", "database_clock",

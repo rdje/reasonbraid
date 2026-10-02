@@ -1,0 +1,222 @@
+//! Role retirement (`PARTICIPATION.3.2.1`, REASONBRAID-DOC-0257,
+//! `docs/decisions/2026-10-02_gone-is-a-retired-role-declared-by-its-tenant.md`):
+//! a role that is GONE, not away, declared by its tenant's administrator.
+//!
+//! # Why the exclusive guard
+//!
+//! Retirement revokes the role's grants and its node's certificates and bumps
+//! the tenant's revocation epoch, so it is a revocation in the sense the guard
+//! contract means (`node_admin`'s revocation is the precedent): the exclusive
+//! mode fences every admission that has not already selected its evidence.
+//!
+//! # Why it cannot be undone
+//!
+//! Nothing deletes from `role_retirements`. What waited for the role is settled
+//! when it is retired, and settling is not reversible, so an un-retired role
+//! would come back to threads that removed it; a new role starts clean.
+
+use chrono::{DateTime, Utc};
+use reasonbraid_core::{
+    actor_handle_for_subject, AdministrativeEffectRecord, AdministrativeOperation,
+    AdministrativeOutcome, AdministrativeReason, AdministrativeRefusal, AgentRoleId, GrantAction,
+    GrantSubject, ResourceTarget, TenantId,
+};
+
+use super::effects::{bounded_detail, record_administrative_effect_in_tx};
+use super::transaction::{transact, GuardError, GuardMode};
+use super::{authorize_in_tx, AuthorityTransactionError, CommandAuthz};
+
+/// What the one transaction decided. Every variant COMMITTED.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RoleRetireResult {
+    /// The role is now retired: this many active grants and node certificates
+    /// were revoked, and the tenant's epoch advanced once.
+    Retired { grants: i64, certificates: i64 },
+    /// The role was already retired — the repeated shape. Nothing changed.
+    AlreadyRetired,
+    /// No such role in the admitted tenant — missing and foreign are one answer.
+    NotFound,
+    /// The caller was refused by the authority evaluated inside the guard.
+    Denied { reason: String },
+    /// The submitted reason is outside its documented bounds.
+    InvalidReason(String),
+}
+
+/// One admitted retirement and what it did.
+#[derive(Debug, Clone)]
+pub struct RoleRetirement {
+    pub record_id: String,
+    /// Database time sampled inside the transaction, after the guard wait — the
+    /// instant the decision, the revocations and the record share.
+    pub effected_at: DateTime<Utc>,
+    pub result: RoleRetireResult,
+}
+
+/// Admit, select, retire, revoke and record in ONE exclusive-guard transaction.
+pub(crate) async fn retire_role_in_one_transaction(
+    pool: &sqlx::PgPool,
+    principal: &GrantSubject,
+    tenant_id: TenantId,
+    role_id: AgentRoleId,
+    submitted_reason: &str,
+) -> Result<RoleRetirement, AuthorityTransactionError> {
+    let principal = principal.clone();
+    let submitted_reason = submitted_reason.to_owned();
+    transact(pool, &[(tenant_id, GuardMode::Exclusive)], move |tx| {
+        Box::pin(async move {
+            // Database time AFTER the guard wait: authority that ended while this
+            // retirement queued must be evaluated as ended.
+            let at = tx.database_now().await?;
+            let conn = tx.connection(tenant_id, GuardMode::Exclusive)?;
+            let authz = CommandAuthz {
+                actor: actor_handle_for_subject(&principal),
+                principal: principal.clone(),
+                delegation: None,
+                action: GrantAction::TenantAdmin,
+                target: ResourceTarget::Tenant { tenant_id },
+            };
+            let record_id = match authorize_in_tx(&mut *conn, &authz, at).await? {
+                super::AuthorizationOutcome::Allowed { record_id, .. } => record_id,
+                super::AuthorizationOutcome::Denied { record_id, reason } => {
+                    return Ok(RoleRetirement {
+                        record_id,
+                        effected_at: at,
+                        result: RoleRetireResult::Denied { reason },
+                    });
+                }
+            };
+
+            // The reason is checked AFTER admission, so a malformed request
+            // still leaves its audit record (`node_admin`'s order).
+            let reason = match AdministrativeReason::new(submitted_reason.clone()) {
+                Ok(reason) => reason,
+                Err(error) => {
+                    return Ok(RoleRetirement {
+                        record_id,
+                        effected_at: at,
+                        result: RoleRetireResult::InvalidReason(error.to_string()),
+                    })
+                }
+            };
+            let role = role_id.to_string();
+            let tenant = tenant_id.to_string();
+
+            // Tenant-bound selection inside the guard, locked before the change.
+            let found: Option<(String,)> = sqlx::query_as(
+                "SELECT role_id FROM agent_roles WHERE role_id = $1 AND tenant_id = $2 FOR UPDATE",
+            )
+            .bind(&role)
+            .bind(&tenant)
+            .fetch_optional(&mut *conn)
+            .await?;
+            let retired_before: bool = sqlx::query_scalar(
+                "SELECT EXISTS (SELECT 1 FROM role_retirements WHERE role_id = $1)",
+            )
+            .bind(&role)
+            .fetch_one(&mut *conn)
+            .await?;
+
+            let (result, effect) = if found.is_none() {
+                (
+                    RoleRetireResult::NotFound,
+                    AdministrativeOutcome::Refused {
+                        code: AdministrativeRefusal::NotFound,
+                        detail: bounded_detail("no enrolled role with that id in this tenant".into()),
+                    },
+                )
+            } else if retired_before {
+                (
+                    RoleRetireResult::AlreadyRetired,
+                    AdministrativeOutcome::NoOp {
+                        detail: bounded_detail("the role was already retired".into()),
+                    },
+                )
+            } else {
+                sqlx::query(
+                    "INSERT INTO role_retirements (role_id, tenant_id, retired_at, reason, record_id) \
+                     VALUES ($1, $2, $3, $4, $5)",
+                )
+                .bind(&role)
+                .bind(&tenant)
+                .bind(at)
+                .bind(reason.as_str())
+                .bind(&record_id)
+                .execute(&mut *conn)
+                .await?;
+                // Its authority: every active grant whose subject is the role.
+                let grants = sqlx::query(
+                    "UPDATE authority_grants SET status = 'revoked', revoked_at = $3 \
+                     WHERE tenant_id = $1 AND subject_kind = 'role' AND subject_id = $2 \
+                       AND status = 'active'",
+                )
+                .bind(&tenant)
+                .bind(&role)
+                .bind(at)
+                .execute(&mut *conn)
+                .await?
+                .rows_affected() as i64;
+                // Its machine: every active certificate of the node that runs
+                // its work (`role_execution`), bound to this tenant's nodes.
+                let certificates = sqlx::query(
+                    "UPDATE node_certificates c SET revoked_at = $3 \
+                     WHERE c.revoked_at IS NULL \
+                       AND c.node_id IN (SELECT e.node_id FROM role_execution e WHERE e.role_id = $2) \
+                       AND EXISTS (SELECT 1 FROM nodes n \
+                                   WHERE n.node_id = c.node_id AND n.tenant_id = $1)",
+                )
+                .bind(&tenant)
+                .bind(&role)
+                .bind(at)
+                .execute(&mut *conn)
+                .await?
+                .rows_affected() as i64;
+                // Once, even when nothing was active: a retired role's cached
+                // node-side decisions must go stale with it.
+                super::bump_revocation_epoch(&mut *conn, &tenant).await?;
+                (
+                    RoleRetireResult::Retired {
+                        grants,
+                        certificates,
+                    },
+                    AdministrativeOutcome::Applied {},
+                )
+            };
+
+            record_administrative_effect_in_tx(
+                &mut *conn,
+                &AdministrativeEffectRecord {
+                    record_id: record_id.parse().map_err(|_| {
+                        GuardError::Storage(sqlx::Error::Protocol(
+                            "the admission this effect names is not a record id".into(),
+                        ))
+                    })?,
+                    tenant_id,
+                    operation: AdministrativeOperation::RoleRetire { role_id },
+                    submitted_reason: Some(reason),
+                    outcome: effect,
+                    effected_at: at,
+                },
+            )
+            .await?;
+
+            Ok(RoleRetirement {
+                record_id,
+                effected_at: at,
+                result,
+            })
+        })
+    })
+    .await
+}
+
+/// Whether `role_id` is retired. The one question every refusal of a retired
+/// role asks (`PARTICIPATION.3.2.1`).
+pub(crate) async fn role_retired(
+    connection: &mut sqlx::PgConnection,
+    role_id: &str,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM role_retirements WHERE role_id = $1)")
+        .bind(role_id)
+        .fetch_one(connection)
+        .await
+}

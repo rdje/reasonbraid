@@ -9,10 +9,11 @@
 //!
 //! # The closed sets are census-derived, not invented
 //!
-//! [`AdministrativeOperation`] contains exactly the sixteen administrative
-//! mutations the `SIGNOFF-REPAIR.3.3.4` parent owns through its `.8`–`.12`
-//! integration children, plus `SIGNOFF-REPAIR.4.4.7.2.2`'s possible-duplicate
-//! replay. The population was measured before the set was written
+//! [`AdministrativeOperation`] contains exactly the administrative mutations the
+//! `SIGNOFF-REPAIR.3.3.4` parent owns through its `.8`–`.12` integration
+//! children, plus `SIGNOFF-REPAIR.4.4.7.2.2`'s possible-duplicate replay and
+//! `PARTICIPATION.3.2.1`'s role retirement; [`AdministrativeOperation::KINDS`]
+//! counts them, so no sentence here has to. The population was measured before the set was written
 //! (the census command and its classification are in that leaf); the four
 //! remaining `tenant_admin`-gated mutations are routed to other owners and are
 //! deliberately absent, because this parent cannot certify their gates.
@@ -251,9 +252,10 @@ impl<'de> Deserialize<'de> for AdministrativeRefusal {
 
 /// One administrative mutation and the tenant-bound target it names.
 ///
-/// The fourteen variants are the mutations owned by `SIGNOFF-REPAIR.3.3.4.8`
-/// through `.12`. Breaker administration names no target field because its
-/// target IS the tenant, which the enclosing record already carries.
+/// The variants are the mutations owned by `SIGNOFF-REPAIR.3.3.4.8` through
+/// `.12` and the later ones each names (`KINDS` counts them). Breaker
+/// administration names no target field because its target IS the tenant,
+/// which the enclosing record already carries.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum AdministrativeOperation {
@@ -321,6 +323,11 @@ pub enum AdministrativeOperation {
     FederationDirectionRevoke {
         remote_tenant_id: TenantId,
     },
+    /// `PARTICIPATION.3.2.1` (REASONBRAID-DOC-0257) — the tenant's administrator
+    /// retires a role: gone, not away, and never undone.
+    RoleRetire {
+        role_id: AgentRoleId,
+    },
 }
 
 impl AdministrativeOperation {
@@ -345,13 +352,14 @@ impl AdministrativeOperation {
             Self::FederationDirectionPropose { .. } => "federation_direction_propose",
             Self::FederationDirectionAccept { .. } => "federation_direction_accept",
             Self::FederationDirectionRevoke { .. } => "federation_direction_revoke",
+            Self::RoleRetire { .. } => "role_retire",
         }
     }
 
     /// Every discriminant, in declaration order. The migration's CHECK and this
     /// list are the same vocabulary; a control asserts they agree, so a variant
     /// added without its constraint cannot pass silently.
-    pub const KINDS: [&'static str; 16] = [
+    pub const KINDS: [&'static str; 17] = [
         "grant_revoke",
         "boundary_revoke",
         "breaker_arm",
@@ -368,6 +376,7 @@ impl AdministrativeOperation {
         "federation_direction_propose",
         "federation_direction_accept",
         "federation_direction_revoke",
+        "role_retire",
     ];
 }
 
@@ -426,8 +435,9 @@ impl AdministrativeOutcome {
 /// derived source over N copies, and an effect record with no admission is not
 /// a thing this model can represent.
 ///
-/// `submitted_reason` is `Option` because the census found four of the fourteen
-/// operations take a caller reason today. It is deliberately NOT `#[serde(default)]`:
+/// `submitted_reason` is `Option` because not every operation takes a caller
+/// reason: the census found four of the fourteen of its day, and the later
+/// node and role operations all do. It is deliberately NOT `#[serde(default)]`:
 /// this record has no history, so a missing field is malformed evidence rather
 /// than an absent reason.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -512,6 +522,9 @@ enum OperationWire {
     FederationDirectionRevoke {
         remote_tenant_id: TenantId,
     },
+    RoleRetire {
+        role_id: AgentRoleId,
+    },
 }
 
 impl<'de> Deserialize<'de> for AdministrativeOperation {
@@ -573,6 +586,7 @@ impl<'de> Deserialize<'de> for AdministrativeOperation {
             OperationWire::FederationDirectionRevoke { remote_tenant_id } => {
                 Self::FederationDirectionRevoke { remote_tenant_id }
             }
+            OperationWire::RoleRetire { role_id } => Self::RoleRetire { role_id },
         })
     }
 }

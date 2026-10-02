@@ -80,6 +80,7 @@ fn every_operation() -> Vec<AdministrativeOperation> {
         AdministrativeOperation::FederationDirectionRevoke {
             remote_tenant_id: remote,
         },
+        AdministrativeOperation::RoleRetire { role_id: role() },
     ];
     // An exhaustive match over a borrowed value: adding a variant to the enum
     // without adding it here stops compiling, so the coverage claim below is
@@ -101,7 +102,8 @@ fn every_operation() -> Vec<AdministrativeOperation> {
             | AdministrativeOperation::CapabilityClaimAttest { .. }
             | AdministrativeOperation::FederationDirectionPropose { .. }
             | AdministrativeOperation::FederationDirectionAccept { .. }
-            | AdministrativeOperation::FederationDirectionRevoke { .. } => {}
+            | AdministrativeOperation::FederationDirectionRevoke { .. }
+            | AdministrativeOperation::RoleRetire { .. } => {}
         }
     }
     all

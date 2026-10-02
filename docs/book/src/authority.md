@@ -873,6 +873,47 @@ What a revoked node then experiences — the refused handshake, the suspended
 presence, the lease that is not cut — is unchanged and documented in
 [the node channel](node-channel.md).
 
+### Retiring a role
+
+```text
+POST /v1/admin/roles/{role_id}/retire    retire a role: gone for good, never undone
+```
+
+A role that is only away keeps everything waiting for it. A role that is gone
+for good is **retired** by its tenant's administrator, with a reason, in a body of
+`{"tenant_id": "ten_…", "reason": "…"}`. Nothing infers that a role is gone from
+a long silence: only the tenant knows, so only the tenant declares it
+(`docs/decisions/2026-10-02_gone-is-a-retired-role-declared-by-its-tenant.md`).
+
+Retiring is one transaction under the tenant's **exclusive** guard, as revoking a
+node is, because it revokes authority: the role is recorded as retired, every
+active grant whose subject is the role is revoked, every active certificate of
+the node that runs its work is revoked, the revocation epoch advances once, and
+the effect records `role_retire` with the reason.
+
+It is permanent. No route un-retires a role, and nothing brings it back:
+
+- an enrollment token for its node is refused (409), and a token issued before
+  the retirement is refused when it is redeemed, in the node's enrollment audit;
+- enrolling a role by its name is refused (409) instead of replaying the retired
+  role; a new role takes another name.
+
+A mistake is recovered by enrolling a new role. The role keeps its id, because
+threads, messages and records name it.
+
+| Request | Result |
+| --- | --- |
+| An eligible administrator retires an enrolled role | 200 with `retired_at`, `revoked_grants` and `revoked_certificates`; the effect records `applied`. |
+| The same role is retired again | 409 and no further change, with the effect recording `no_op`. |
+| The role is missing, or belongs to another tenant | One identical 404, with the effect recording `refused`/`not_found`. |
+| The role id is malformed | 400 before the admission. |
+| The caller does not administer the named tenant | 403; nothing changes and no effect is recorded. |
+| The reason is blank, over 1 024 bytes, or carries a control character | 400 before any effect is recorded; the admission still commits. |
+
+What becomes of what was waiting for a retired role — its threads, its queued
+work, its offers and its messages — is being built next, as is the `retired`
+state in presence and the refusal of a retired role on every route.
+
 ### Administering a node's inbox
 
 ```text

@@ -51,6 +51,7 @@ mod node_admin;
 mod profile_admin;
 mod records;
 mod revocation;
+mod role_admin;
 mod selection;
 
 pub(crate) use breaker::{administer_breaker_in_one_transaction, BreakerCommand, BreakerResult};
@@ -73,6 +74,7 @@ pub(crate) use profile_admin::{
 pub use records::load_authorization_record;
 pub(crate) use records::{load_tenant_authorization_record, load_thread_authorization_records};
 pub(crate) use revocation::{revoke_in_one_transaction, RevocationResult, RevocationTarget};
+pub(crate) use role_admin::{retire_role_in_one_transaction, role_retired, RoleRetireResult};
 
 /// One request's delegation: the subject the actor acts on behalf of, and the
 /// attenuation the delegator applied — held together because neither is

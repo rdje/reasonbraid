@@ -66,6 +66,7 @@ async fn pool() -> Option<PgPool> {
         &[
             "administrative_effects",
             "node_enrollment_tokens",
+            "role_retirements",
             "authorization_records",
             "authority_grants",
             "enrollment_boundaries",

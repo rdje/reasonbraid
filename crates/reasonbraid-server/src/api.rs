@@ -777,6 +777,7 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
             post(revoke_federation_agreement),
         )
         .route("/v1/admin/grants/{grant_id}/revoke", post(revoke_grant))
+        .route("/v1/admin/roles/{role_id}/retire", post(retire_role))
         .route(
             "/v1/admin/boundaries/{boundary_id}/revoke",
             post(revoke_boundary),
@@ -1239,6 +1240,20 @@ async fn enroll_in_guard(
     .fetch_optional(tx.connection(tenant_id, GuardMode::Exclusive)?)
     .await?;
     if let Some((principal_id, stored_kind)) = existing {
+        // `PARTICIPATION.3.2.1` (DOC-0257): a RETIRED role is not replayed back
+        // into use by its name — retirement is never undone, so the name stays
+        // with the retired role and a new role takes another.
+        if crate::authority::role_retired(
+            tx.connection(tenant_id, GuardMode::Exclusive)?,
+            &principal_id,
+        )
+        .await?
+        {
+            return Err(ControlApiError::invalid_transition(format!(
+                "`{}` names a retired role; enrol a new role under another name",
+                req.name
+            )));
+        }
         return Ok(Json(EnrollResponse {
             tenant_id: tenant_id.to_string(),
             principal_id,
@@ -1627,6 +1642,13 @@ async fn issue_node_enroll_token(
                 req.node_id
             ),
         }
+        .into_response(),
+        // `PARTICIPATION.3.2.1`: a retired role does not come back on a new
+        // machine.
+        authority::TokenIssueResult::RoleRetired => ControlApiError::invalid_transition(format!(
+            "node `{}` serves a retired role; enrol a new role instead",
+            req.node_id
+        ))
         .into_response(),
         authority::TokenIssueResult::Issued {
             token_id,
@@ -2236,6 +2258,82 @@ async fn revoke_node(
             // Database time from inside the transaction, so the response, the
             // certificate rows and the effect record report the same instant.
             revoked_at: revocation.effected_at.to_rfc3339(),
+        })
+        .into_response(),
+    };
+    Ok(([("x-reasonbraid-authorization", receipt)], response).into_response())
+}
+
+/// `POST /v1/admin/roles/{role_id}/retire` body (`PARTICIPATION.3.2.1`).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RetireRoleRequest {
+    pub tenant_id: TenantId,
+    pub reason: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct RetireRoleResponse {
+    pub role_id: String,
+    pub retired_at: String,
+    pub revoked_grants: i64,
+    pub revoked_certificates: i64,
+}
+
+/// Retire a role: gone, not away, and never undone (`PARTICIPATION.3.2.1`,
+/// REASONBRAID-DOC-0257).
+///
+/// The admission (`tenant_admin`), the tenant-bound role selection, the
+/// retirement row, the revocation of the role's grants and of its node's
+/// certificates, the epoch bump and the effect record share ONE transaction
+/// under the tenant's EXCLUSIVE guard, as a node revocation does. Every answer
+/// carries the `x-reasonbraid-authorization` receipt.
+async fn retire_role(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Path(role_id_raw): Path<String>,
+    ApiJson(req): ApiJson<RetireRoleRequest>,
+) -> Result<Response, ControlApiError> {
+    let principal = resolve_principal(&headers)?;
+    let role_id: AgentRoleId = role_id_raw.parse().map_err(|_| {
+        ControlApiError::invalid_command(format!("role_id `{role_id_raw}` is malformed"))
+    })?;
+    let retirement = authority::retire_role_in_one_transaction(
+        &state.pool,
+        &principal,
+        req.tenant_id,
+        role_id,
+        &req.reason,
+    )
+    .await?;
+    let receipt = retirement.record_id;
+    let response = match retirement.result {
+        authority::RoleRetireResult::Denied { reason } => {
+            crate::telemetry::metrics().incr("authorization_denials");
+            ControlApiError::unauthorized(format!("authorization denied ({receipt}): {reason}"))
+                .into_response()
+        }
+        authority::RoleRetireResult::InvalidReason(detail) => {
+            ControlApiError::invalid_command(format!("the retirement reason is required: {detail}"))
+                .into_response()
+        }
+        // Missing and foreign are ONE answer, as for a node.
+        authority::RoleRetireResult::NotFound => {
+            ControlApiError::not_found(format!("no enrolled role `{role_id_raw}` in this tenant"))
+                .into_response()
+        }
+        authority::RoleRetireResult::AlreadyRetired => {
+            ControlApiError::invalid_transition(format!("role `{role_id_raw}` is already retired"))
+                .into_response()
+        }
+        authority::RoleRetireResult::Retired {
+            grants,
+            certificates,
+        } => Json(RetireRoleResponse {
+            role_id: role_id_raw.clone(),
+            retired_at: retirement.effected_at.to_rfc3339(),
+            revoked_grants: grants,
+            revoked_certificates: certificates,
         })
         .into_response(),
     };

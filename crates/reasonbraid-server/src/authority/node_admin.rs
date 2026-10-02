@@ -59,6 +59,9 @@ pub enum TokenIssueResult {
     /// An unused token for this node is already outstanding. The established
     /// `409 invalid_command` contract, preserved exactly.
     AlreadyOutstanding,
+    /// The node serves a RETIRED role (`PARTICIPATION.3.2.1`): a retired role
+    /// does not come back through a new machine, so no token is issued.
+    RoleRetired,
     /// The caller was refused by the authority evaluated inside the guard.
     Denied { reason: String },
 }
@@ -114,6 +117,20 @@ pub(crate) async fn issue_enrollment_token_in_one_transaction(
                 }
             };
 
+            // `PARTICIPATION.3.2.1` (DOC-0257): a node that serves a RETIRED role
+            // gets no token, by the dev rule's own id (a node's id is its
+            // role's) or by the role it runs (`role_execution`). Checked after
+            // the admission, so the refusal is recorded like any other.
+            let serves_retired: bool = sqlx::query_scalar(
+                "SELECT EXISTS (SELECT 1 FROM role_retirements r WHERE r.tenant_id = $2 \
+                 AND (r.role_id = $1 OR r.role_id IN \
+                      (SELECT e.role_id FROM role_execution e WHERE e.node_id = $1)))",
+            )
+            .bind(&node_id)
+            .bind(tenant_id.to_string())
+            .fetch_one(&mut *conn)
+            .await?;
+
             // A token that LAPSED unused is stamped superseded first, in THIS
             // transaction (`SIGNOFF-REPAIR.4.1.1`). 0018's partial index keyed
             // `used_at IS NULL`, and an expired token still satisfies that, so a
@@ -160,21 +177,25 @@ pub(crate) async fn issue_enrollment_token_in_one_transaction(
             // in this same transaction and already carries the `grant_id` and
             // `boundary_id` it selected, so revoking either can later void exactly
             // the tokens that authority issued — never a whole tenant's.
-            let issued: Option<(String, String, DateTime<Utc>)> = sqlx::query_as(
-                "INSERT INTO node_enrollment_tokens \
+            let issued: Option<(String, String, DateTime<Utc>)> = if serves_retired {
+                None
+            } else {
+                sqlx::query_as(
+                    "INSERT INTO node_enrollment_tokens \
                  (token_id, tenant_id, node_id, host_claim, nonce, expires_at, issued_under) \
                  VALUES ('ntk_' || gen_random_uuid()::text, $1, $2, $3, \
                          gen_random_uuid()::text, $4, $5) \
                  ON CONFLICT DO NOTHING \
                  RETURNING token_id, nonce, expires_at",
-            )
-            .bind(tenant_id.to_string())
-            .bind(&node_id)
-            .bind(&host_claim)
-            .bind(at + ttl)
-            .bind(&record_id)
-            .fetch_optional(&mut *conn)
-            .await?;
+                )
+                .bind(tenant_id.to_string())
+                .bind(&node_id)
+                .bind(&host_claim)
+                .bind(at + ttl)
+                .bind(&record_id)
+                .fetch_optional(&mut *conn)
+                .await?
+            };
 
             let (result, effect) = match issued {
                 Some((token_id, nonce, expires_at)) => (
@@ -184,6 +205,13 @@ pub(crate) async fn issue_enrollment_token_in_one_transaction(
                         expires_at,
                     },
                     AdministrativeOutcome::Applied {},
+                ),
+                None if serves_retired => (
+                    TokenIssueResult::RoleRetired,
+                    AdministrativeOutcome::Refused {
+                        code: AdministrativeRefusal::InvalidTransition,
+                        detail: bounded_detail("the role this node serves is retired".to_owned()),
+                    },
                 ),
                 None => (
                     TokenIssueResult::AlreadyOutstanding,

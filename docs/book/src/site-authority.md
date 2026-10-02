@@ -327,7 +327,7 @@ GRANT SELECT ON
     public.recruitment_offers, public.recruitment_panels,
     public.recruitment_responses, public.reference_registrations,
     public.resolution_refusals, public.resource_references,
-    public.role_messages, public.routing_recommendations,
+    public.role_messages, public.role_retirements, public.routing_recommendations,
     public.routing_resolutions, public.runs,
     public.snapshot_objects, public.spend_breakers, public.storm_refusals,
     public.tenants, public.usage_quotas
@@ -357,7 +357,7 @@ GRANT INSERT ON
     public.quota_events, public.recruitment_calls, public.recruitment_offers,
     public.recruitment_panels, public.recruitment_responses,
     public.reference_registrations, public.resolution_refusals,
-    public.resource_references, public.role_messages,
+    public.resource_references, public.role_messages, public.role_retirements,
     public.routing_recommendations,
     public.routing_resolutions, public.runs, public.snapshot_objects,
     public.spend_breakers, public.storm_refusals, public.tenants,

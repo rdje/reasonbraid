@@ -3019,6 +3019,32 @@ async fn enroll(
     let token = token.expect("refusal none implies the token exists");
     let tenant_id = token.tenant_id;
 
+    // `PARTICIPATION.3.2.1` (DOC-0257): a token issued before its role was
+    // RETIRED is redeemed by nothing — a retired role does not come back on a
+    // new machine. Audited like every other refusal.
+    let serves_retired: bool = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM role_retirements r WHERE r.tenant_id = $2 \
+         AND (r.role_id = $1 OR r.role_id IN \
+              (SELECT e.role_id FROM role_execution e WHERE e.node_id = $1)))",
+    )
+    .bind(&req.node_id)
+    .bind(&tenant_id)
+    .fetch_one(&mut *tx)
+    .await?;
+    if serves_retired {
+        let reason = "the role this node serves is retired";
+        let record = insert_refusal_audit(
+            &mut tx,
+            Some(tenant_id.as_str()),
+            &req.node_id,
+            &req.token_id,
+            reason,
+        )
+        .await?;
+        tx.commit().await?;
+        return Err(enrollment_refused(format!("{reason} (audit {record})")));
+    }
+
     // Get-or-create the host row (the 0008 partial unique index keys it).
     sqlx::query(
         "INSERT INTO hosts (host_id, tenant_id, name) \

@@ -596,6 +596,7 @@ mod tests {
                 "spend_breakers",
                 "administrative_effects",
                 "node_enrollment_tokens",
+                "role_retirements",
                 "authorization_records",
                 "authority_grants",
                 "enrollments",

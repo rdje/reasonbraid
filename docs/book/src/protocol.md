@@ -64,6 +64,7 @@ and the book's examples are checked against the same types.
 | Each command's body, and the catalogue of operations | `crates/reasonbraid-server/schema/command/` (`thread.create.schema.json` … `thread.cancel.schema.json`, `catalogue.json`) |
 | The node channel's 14 messages, version `6` | `crates/reasonbraid-server/schema/node-channel/` (`enroll-request` … `heartbeat-response`) |
 | The node channel's 14 messages, version `5`, frozen as they were published | `crates/reasonbraid-server/schema/node-channel/5/` |
+| The work a node is handed and the report it sends back, the two payloads inside the channel's commands and events, the same in versions `5` and `6` | `crates/reasonbraid-server/schema/node-channel/` (`work-item`, `work-report`); [the node channel](node-channel.md#the-work-a-node-is-handed-and-what-it-reports) explains them |
 | A thread's event history, as the events read serves it | `crates/reasonbraid-server/schema/reads/thread-events.schema.json` |
 
 ⚠️ `crates/reasonbraid-core/schema/committed-event.schema.json` describes a

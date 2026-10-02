@@ -353,6 +353,90 @@ row enqueued or replayed afterwards took a cursor ≤ N that its `cursor > N`
 replay never offered — hidden work, held against the backlog cap. The mark
 never goes down: pruning removes rows, never numbers.
 
+## The work a node is handed, and what it reports
+
+A polled command's `payload` is a **work item** when the server hands the node
+thread work: an accepted invitation hands the invited role a `contribute`, and a
+challenge of a role's contribution hands that role a `revise`. The node answers
+with an event whose `payload` is a **work report**: a `work_result` carrying the
+answer, or a `work_dead_lettered` when it gives the work up. The channel's
+messages type `payload` as any JSON, since a command or an event may carry
+something else. These two payloads have schemas of their own,
+`work-item.schema.json` and `work-report.schema.json`, beside the channel's
+([where the schemas are](protocol.md#where-the-schemas-are)). The server builds
+the one and reads the other through the types those schemas are generated from
+(`PHASE-8.6.5.2`).
+
+A work item, as a poll returns it inside a command:
+
+<!-- work-item-example -->
+```json
+{ "kind": "contribute",
+  "agent_role": "rol_0192…",
+  "subject": "Should the parser accept a trailing comma?",
+  "objective": "A recommendation with its reason",
+  "reservation": { "reservation_id": "res_0192…",
+                   "dimensions": { "calls": 1, "input_tokens": 4000,
+                                   "output_tokens": 2000, "wall_clock_seconds": 120 },
+                   "issued_at": "2026-10-02T10:00:00Z",
+                   "expires_at": "2026-10-02T10:10:00Z" },
+  "reservation_reason": null,
+  "allow_possible_duplicate": false }
+```
+
+The node acts as `agent_role`. It contacts no provider without a reservation that
+covers a call and is still held. `reservation` is `null` when the server refused
+to reserve, and `reservation_reason` then says why. A `revise` also carries
+`target_event_id`, the contribution to revise. `allow_possible_duplicate` is
+`false`: a node that does not know whether an attempt reached the provider does
+not run it again, and gives the work up instead, with the reason
+`retry_requires_authorization`.
+
+A result, sent in an event once the attempt completed:
+
+<!-- work-result-example -->
+```json
+{ "kind": "work_result",
+  "command_id": "work_evt_0192…",
+  "content": "Accept it: the grammar already allows one in arrays.",
+  "usage": { "input_tokens": 812, "output_tokens": 240, "wall_clock_seconds": 9 },
+  "attempt_id": "patt_0192…" }
+```
+
+And the work given up:
+
+<!-- work-dead-lettered-example -->
+```json
+{ "kind": "work_dead_lettered",
+  "command_id": "work_evt_0192…",
+  "reason": "retry_requires_authorization",
+  "attempt_id": "patt_0192…" }
+```
+
+- **The server folds `content` into the thread** as the role's contribution or
+  revision, and settles the reservation against `usage`. A count that is absent,
+  null or not a whole number is charged at the reserved amount, never as nothing
+  spent. When the thread refuses the result (it closed while the node held the
+  work, say), the receipt's `refused` says why, and the refusal is kept as that
+  work item's answer, as [Delivery state](#delivery-state) shows.
+- **A report is strict.** One with a field the server does not read, or without
+  `content` (a result) or `reason` (a dead letter), is answered in the receipt's
+  `refused` with `invalid_command`, and changes nothing else: no fold, no
+  settlement, no quarantine. A corrected report can follow under a new event id.
+  An event whose `kind` is neither of these two, or that names no `command_id`,
+  is not a report: the receipt records it, and nothing else happens. Four fields
+  are the exception, accepted and ignored, because ReasonBraid's own node sent
+  them before the report was published: `work_kind` and `reservation_id` beside
+  the result, and `cost` and `confidence` inside `usage`. The next channel
+  version drops them.
+- **A dead letter takes the command out of delivery**, recording the reason,
+  unless this node already delivered its result. With
+  `retry_requires_authorization`, the server keeps the reservation counted,
+  because the provider may have run.
+- `nul_positions` marks where the node replaced a U+0000 in `content` with
+  U+FFFD, which the server cannot store; the schema states the rule the runs
+  follow, and a result whose runs do not hold is refused.
+
 ## Ambiguous attempts on the operator surface
 
 An attempt is **ambiguous** when the node crossed the dispatch boundary and never

@@ -3686,13 +3686,121 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
         `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.5.2`
-      Status: `proposed`
+      Status: `done` — `REASONBRAID-REPAIR-0648`; taken and closed 2026-10-02.
       Goal: the work item and the work result published as typed messages:
         the server builds the work item and reads both result kinds
         (`work_result`, `work_dead_lettered`) through the types; schemas
         generated beside the channel's and held to them; the node-channel page
         documents both with examples a test parses as the types; a field the
         server ignores is not published.
+      - [x] **MEASURED** — the census (`.6.5.1`) re-read in the code: the
+        server built the work item with `json!` (`threads::work_payload`, eight
+        fields) and read the report by hand in `apply_node_result_in_tx` and
+        `settle_work_item_reservation`: `kind`, `command_id`, `reason`,
+        `attempt_id`, `content`, `nul_positions`, and `usage`'s
+        `input_tokens`, `output_tokens` and `wall_clock_seconds`. An unknown
+        field was ignored, a missing `content` read as empty, and a dead letter
+        without a `reason` dropped in silence. The Rust node sent four fields
+        nothing read: `work_kind` and `reservation_id`, and `cost` and
+        `confidence` inside `usage`. The events receipt already carries
+        `refused` in both versions (`5/events-receipt.schema.json` included),
+        so a refusal has a typed way back.
+      - [x] **THE DECISION** — the types live in `reasonbraid-core`
+        (`work.rs`: `WorkItem`, `WorkKind`, `WorkReport`, `WorkResult`,
+        `WorkDeadLettered`, `WorkUsage`), so the server and the Rust node share
+        them. The report is strict, as every channel message is (ADR-036), but
+        accepts and ignores the four fields above, unpublished, so a node built
+        before keeps working within version 6; the next channel version drops
+        them. A report that does not parse is refused in the receipt and changes
+        nothing else, so a corrected one can follow. The usage counts are read
+        as JSON, so a count that is not a whole number stays *charged at the
+        hold* (`SIGNOFF-REPAIR.11.62`) rather than refusing the result. This
+        narrows what version 6 accepts, which the census record said would not
+        change; its *what was done* note says how and why.
+      - [x] **FIX** — `crates/reasonbraid-core/src/work.rs`, new: `WorkItem`,
+        `WorkKind`, `WorkReport` (tagged by `kind`), `WorkResult`,
+        `WorkDeadLettered` and `WorkUsage`, whose doc comments are the published
+        descriptions; `BudgetDimensions` and `ReservationReference` gain
+        `JsonSchema` with plain descriptions, and core's `schemars` the
+        `chrono04` feature. The server builds the work item through `WorkItem`
+        (`threads::work_payload`, `DispatchSpec.kind` now a `WorkKind`) and reads
+        the report through `WorkReport` in `apply_node_result_in_tx`, before any
+        claim or effect; the dead letter moves to `apply_dead_letter_in_tx`, and
+        `settle_work_item_reservation` reads `WorkUsage`. The schemas
+        `work-item.schema.json` and `work-report.schema.json` are written by
+        `write_node_channel_schemas` and held by
+        `the_published_schemas_are_the_wire_types` and the outside-reader
+        description check, listed apart from the fourteen messages so the
+        version-5 comparison is unchanged. The Rust node builds both reports
+        through `WorkReport`, so it no longer sends the four unread fields; the
+        one test that read `reservation_id` from a result now reads the payload
+        the adapter was handed, through a request log new on the fake adapter.
+        The book: *The work a node is handed, and what it reports* on the
+        node-channel page with three marked examples, a row in the protocol
+        page's schema table, the glossary's *Work item* pointed at it; the
+        census record's *what was done* note, the 2026-09-07 wiring record's
+        supersession note, and an *As built* row in ADR-036 for the exception.
+        ⚠️ Found by the commit gate: `ACTION-BOUNDARY` (blocker B3's pinned
+        facts) parsed `work_payload`'s `json!` keys and found none. The fact had
+        not moved: the same eight keys are now `WorkItem`'s fields. So
+        `scripts/check_action_boundary.sh` reads the struct, its renames
+        included, with a `flatten` reported as a key no pin admits. Two
+        self-test cases cover it, one planting a field in the real `WorkItem`
+        and seeing it: *"--self-test ok (20 audit cases, 3 real-file parses,
+        2 struct cases)"*, and the real run says *"B3 remains correctly
+        deferred"*. And `REGISTRY-READ-REACH` saw `node_events`' reader move
+        from `apply_node_result_in_tx` to `apply_dead_letter_in_tx`. Re-adjudicated
+        as the same read: the dead letter's `NOT EXISTS` over this node's
+        `work_result` for the command, inside an `UPDATE` bound to the inbox row's
+        node, command and guarded tenant, moved unchanged with the path. The
+        baseline line names the new function, and the verdict and count (31)
+        are unchanged. `BOUND-INSTANTS` saw the same move: the dead letter writes
+        `node_inbox.quarantined_at` from the process clock and never reads it
+        back, and that verdict's key in `scripts/census_bound_instants.py`
+        now names `apply_dead_letter_in_tx`.
+      - [x] **ADDRESSED (verified)** — `threads::typed_work_item` compares the
+        typed work item with the hand-built object for `contribute`, `revise`
+        and a budget denial: equal. `node_channel::book_work_examples` parses the
+        three examples as the types, and a planted unknown field is refused.
+        Core's three `work::tests` hold the report's strictness, the four
+        tolerated fields (accepted, never written back) and a malformed count
+        read as unknown. `node_work`'s new
+        `an_unreadable_report_is_refused_in_its_receipt_and_changes_nothing`,
+        live: an unknown field and a reasonless dead letter are refused
+        `invalid_command` in the receipt with no contribution, settlement or
+        quarantine, and the correction, carrying the four old fields, folds once
+        and settles. `cargo mutants` over the changed lines of `api.rs`, live
+        against `node_work` through `scripts/run_mutants_live.py` in
+        `target/mutants-wt`: *"8 mutants tested in 6m: 8 caught"*. ⚠️ No
+        mutant it generates swallows the parse error; that path's evidence is
+        the suite test above, which asserts the refusal's code.
+      - [x] **NO REGRESSION** — `cargo test -p reasonbraid-server --lib` →
+        *"281 passed"*; `cargo test --no-fail-fast -p reasonbraid-node
+        -p reasonbraid-adapter -p reasonbraid-core` → 292 passed, 0 failed;
+        `bash scripts/run_pg_tests.sh node_work node_channel
+        node_result_ordering profiles node_replacement node_enrollment
+        node_inbox quarantine budget invitations` → 24, 53, 7, 104, 2, 26, 12,
+        1, 14 and 9 passed (the suites that send results or run the Rust
+        node), and `node_work` again with the new test → *"25 passed"*;
+        `cargo fmt --all --check` rc=0; `check_book_spelling.py`,
+        `check_glossary.py`, `build_book_pages.py --check` OK; `make book`
+        exit 0; `--renderer` → *"630 headings, 0"*; `check_book_links.sh`
+        rc=0. ⚠️ Not run: `make demo` and the showcase, which the full
+        checkpoint before the next push runs.
+      - [x] **LOCKSTEP** — `crates/reasonbraid-core/` (`work.rs`, `lib.rs`,
+        `budget.rs`, `Cargo.toml`); `crates/reasonbraid-server/src/`
+        (`threads.rs`, `api.rs`, `node_channel.rs`) and
+        `schema/node-channel/work-item.schema.json`,
+        `work-report.schema.json`; `crates/reasonbraid-server/tests/node_work.rs`;
+        `crates/reasonbraid-node/src/worker.rs`,
+        `crates/reasonbraid-node/tests/worker_retry_policy.rs`;
+        `crates/reasonbraid-adapter/src/fake.rs`; `scripts/check_action_boundary.sh`;
+        `docs/book/src/node-channel.md`,
+        `protocol.md`, `glossary.md` and the derived `book-index.md`;
+        `docs/adr/036-protocol-compatibility-and-extension.md`,
+        `docs/decisions/2026-10-02_the-independent-node-census.md`,
+        `docs/decisions/2026-09-07_node-channel-wiring.md`; this tree,
+        `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PHASE-8.6.5.3`
       Status: `proposed`
@@ -3733,7 +3841,8 @@ Implementation ownership and remaining verification are in `docs/tasks/SIGNOFF-R
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PHASE-8.6.5.2` | `proposed` | ⭐ CURRENT WORK: the work item and the work result published as typed messages, built and read through the types, schemas generated and held, the node-channel page's examples parsed as the types. Then `.6.5.3` (the Python node and its live suite), `.6.5.4` (what it could not do). |
+| 1 | `PHASE-8.6.5.3` | `proposed` | ⭐ CURRENT WORK: the Python node, `scripts/independent_node/node.py`, standard library plus `openssl`, written from the book and the schemas, each message annotated with its source; a check that it names no Rust source path; a live server suite that runs it. Then `.6.5.4` (what it could not do). |
+| 1a | `PHASE-8.6.5.2` | `done` | ✅ REPAIR-0648 — the work item and the work report published (`work-item`, `work-report`), built and read through `reasonbraid-core`'s types; the work item unchanged on the wire, the report strict with the Rust node's four unread fields still accepted; the book's examples parsed as the types. |
 | 1a | `PHASE-8.6.5.1` | `done` | ✅ DOC-0229 — the independent node counted: enrolment, proof, poll, ack and heartbeat are published; the work item and the result are not (both payloads are `true`). Publish them first; the node is Python plus `openssl`. |
 | 1a | `PHASE-8.6.4.6` | `done` | ✅ DOC-0228 — ADR-036 recorded as built, rule by rule; the book swept for stale version statements, none found. `.6.4` closed: channel 6 and `reasonbraid/0.5` serve one version back. |
 | 1a | `PHASE-8.6.4.5.2` | `done` | ✅ REPAIR-0647 — the node enrols at version 6 with no secret; `rb-node --node-secret` accepted, warned about and ignored; its callers, the book and the surface ledger moved; the server suites' enrolments at version 6; a false *Honest boundaries* claim corrected. |

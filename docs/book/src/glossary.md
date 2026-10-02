@@ -543,8 +543,10 @@ before its clients and nodes. See [the two protocols](protocol.md#the-two-protoc
 
 <!-- also: work items -->
 One piece of work for one role, held in its node's inbox and identified by the
-node and the command id. Accepting an invitation is what creates one. See
-[the CLI](cli.md#the-flow).
+node and the command id. Accepting an invitation creates one, and so does a
+challenge of the role's contribution, which asks for a revision. See
+[the node channel](node-channel.md#the-work-a-node-is-handed-and-what-it-reports)
+for what a node is handed and what it reports, and [the CLI](cli.md#the-flow).
 
 ### Workflow profile
 

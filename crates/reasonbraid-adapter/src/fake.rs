@@ -203,6 +203,7 @@ pub struct FakeAdapter {
     capabilities: AdapterCapabilities,
     ops: Mutex<HashMap<String, Arc<FakeOpState>>>,
     invocations: Arc<AtomicU32>,
+    requests: Arc<std::sync::Mutex<Vec<Value>>>,
 }
 
 impl FakeAdapter {
@@ -217,6 +218,7 @@ impl FakeAdapter {
             capabilities,
             ops: Mutex::new(HashMap::new()),
             invocations: Arc::new(AtomicU32::new(0)),
+            requests: Arc::new(std::sync::Mutex::new(Vec::new())),
         }
     }
 
@@ -227,6 +229,16 @@ impl FakeAdapter {
     /// handle before giving the fake away (`SIGNOFF-REPAIR.4.4.3`).
     pub fn invocation_counter(&self) -> Arc<AtomicU32> {
         Arc::clone(&self.invocations)
+    }
+
+    /// A shared handle on the payload of every request [`Adapter::invoke`] was
+    /// given, in order — what the node actually dispatched, for a test that must
+    /// see which work item, and which reservation in it, an attempt ran under
+    /// (`PHASE-8.6.5.2`: the node's result no longer carries the reservation id,
+    /// which the server never read). A handle for the reason the invocation
+    /// counter is one.
+    pub fn request_log(&self) -> Arc<std::sync::Mutex<Vec<Value>>> {
+        Arc::clone(&self.requests)
     }
 
     /// Build the fake from a corpus fixture.
@@ -255,8 +267,12 @@ impl Adapter for FakeAdapter {
         self.capabilities
     }
 
-    async fn invoke(&self, _request: &RunRequest, operation_id: &str) -> InvokeOutcome {
+    async fn invoke(&self, request: &RunRequest, operation_id: &str) -> InvokeOutcome {
         self.invocations.fetch_add(1, Ordering::SeqCst);
+        self.requests
+            .lock()
+            .expect("the request log is never poisoned")
+            .push(request.payload.clone());
         match self.script.first() {
             Some(ScriptStep::FailBeforeDispatch { reason }) => {
                 InvokeOutcome::FailedBeforeDispatch {

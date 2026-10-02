@@ -116,8 +116,8 @@ pub const EVENT_ROUND_ADVANCED: &str = "thread.round_advanced";
 /// dispatches a `contribute` work item to the invited role's node; a challenge of a
 /// role's contribution dispatches a `revise` work item to that role's node. The
 /// node's journal treats exactly these kinds as thread work.
-pub const WORK_CONTRIBUTE: &str = "contribute";
-pub const WORK_REVISE: &str = "revise";
+pub const WORK_CONTRIBUTE: &str = reasonbraid_core::WorkKind::Contribute.as_str();
+pub const WORK_REVISE: &str = reasonbraid_core::WorkKind::Revise.as_str();
 
 /// The reservation dimensions one work item requests (a single provider call with
 /// a modest token and wall-clock allowance — covered by [`DEFAULT_BUDGET`]).
@@ -1707,8 +1707,12 @@ where
 /// kind, the role it is for, the thread context the node's request carries, the
 /// revise target when present, and the reservation (or the denial reason when the
 /// ceiling refused to reserve).
+///
+/// Built through [`reasonbraid_core::WorkItem`] since `PHASE-8.6.5.2`, the type the
+/// published `work-item` schema is generated from, so what is served cannot drift
+/// from what is published.
 pub fn work_payload(
-    kind: &str,
+    kind: reasonbraid_core::WorkKind,
     agent_role: &str,
     subject: &str,
     objective: &str,
@@ -1716,23 +1720,21 @@ pub fn work_payload(
     reservation: Option<&reasonbraid_core::ReservationReference>,
     reservation_reason: Option<&str>,
 ) -> Value {
-    let mut payload = json!({
-        "kind": kind,
-        "agent_role": agent_role,
-        "subject": subject,
-        "objective": objective,
-        "reservation": reservation,
-        "reservation_reason": reservation_reason,
+    serde_json::to_value(reasonbraid_core::WorkItem {
+        kind,
+        agent_role: agent_role.to_string(),
+        subject: subject.to_string(),
+        objective: objective.to_string(),
+        reservation: reservation.cloned(),
+        reservation_reason: reservation_reason.map(str::to_string),
         // The §14.6 retry authorization (`.2.3`): the dev profile dispatches
         // nothing with a possible-duplicate risk — the flag rides the wire so
         // the node's retry gate is typed, and it stays false until a surface
         // (Phase 5+ correction machinery) authorizes a risky re-run.
-        "allow_possible_duplicate": false,
-    });
-    if let Some(target) = target_event_id {
-        payload["target_event_id"] = json!(target);
-    }
-    payload
+        allow_possible_duplicate: false,
+        target_event_id: target_event_id.map(str::to_string),
+    })
+    .expect("a work item serializes")
 }
 
 /// Prepare a command against an EXISTING thread: read the locked projection, validate
@@ -3520,5 +3522,76 @@ mod published_schemas {
         }
         let text = serde_json::to_string_pretty(&catalogue()).unwrap() + "\n";
         std::fs::write(directory.join("catalogue.json"), text).unwrap();
+    }
+}
+
+/// `PHASE-8.6.5.2`: building the work item through [`reasonbraid_core::WorkItem`]
+/// changed nothing on the wire. Each case is compared with the object the
+/// hand-built `json!` produced before, so a node that read the old payload reads
+/// this one.
+#[cfg(test)]
+mod typed_work_item {
+    use super::*;
+    use reasonbraid_core::{BudgetDimensions, ReservationReference, WorkKind};
+
+    /// The payload exactly as the hand-built version wrote it.
+    fn as_before(
+        kind: &str,
+        target_event_id: Option<&str>,
+        reservation: Option<&ReservationReference>,
+        reservation_reason: Option<&str>,
+    ) -> Value {
+        let mut payload = json!({
+            "kind": kind,
+            "agent_role": "rol_00000000-0000-7000-8000-000000000001",
+            "subject": "a subject",
+            "objective": "an objective",
+            "reservation": reservation,
+            "reservation_reason": reservation_reason,
+            "allow_possible_duplicate": false,
+        });
+        if let Some(target) = target_event_id {
+            payload["target_event_id"] = json!(target);
+        }
+        payload
+    }
+
+    #[test]
+    fn the_typed_work_item_is_the_payload_it_replaced() {
+        let reservation = ReservationReference {
+            reservation_id: "res_1".to_string(),
+            dimensions: BudgetDimensions {
+                calls: Some(1),
+                input_tokens: Some(4000),
+                output_tokens: Some(2000),
+                wall_clock_seconds: Some(120),
+            },
+            issued_at: "2026-10-02T10:00:00Z".parse().unwrap(),
+            expires_at: "2026-10-02T10:10:00Z".parse().unwrap(),
+        };
+        let role = "rol_00000000-0000-7000-8000-000000000001";
+        for (kind, target, reservation, reason) in [
+            (WorkKind::Contribute, None, Some(&reservation), None),
+            (WorkKind::Revise, Some("evt_1"), Some(&reservation), None),
+            (
+                WorkKind::Contribute,
+                None,
+                None,
+                Some("budget denied the dispatch: spent"),
+            ),
+        ] {
+            let built = work_payload(
+                kind,
+                role,
+                "a subject",
+                "an objective",
+                target,
+                reservation,
+                reason,
+            );
+            assert_eq!(built, as_before(kind.as_str(), target, reservation, reason));
+            let read: reasonbraid_core::WorkItem = serde_json::from_value(built).unwrap();
+            assert_eq!(read.kind, kind, "and it reads back as the type");
+        }
     }
 }

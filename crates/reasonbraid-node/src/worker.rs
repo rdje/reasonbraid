@@ -514,27 +514,37 @@ impl<A: Adapter> Worker<A> {
         let event_id = EventId::new().to_string();
         let build_result = |report: &ExecutionReport| {
             let (content, nul_positions) = storable_content(&report.chunks);
-            // The wall-clock seconds ride with the tokens (`SIGNOFF-REPAIR.4.4.6.1`):
-            // the control plane settles them against the reservation's clock.
-            let mut usage = json!(report.usage);
-            if let Some(seconds) = report.wall_clock_seconds {
-                if !usage.is_object() {
-                    usage = json!({});
-                }
-                usage["wall_clock_seconds"] = json!(seconds);
-            }
-            let mut payload = json!({
-                "kind": "work_result",
-                "work_kind": work_kind,
-                "command_id": item.command_id,
-                "reservation_id": report.reservation_id,
-                "attempt_id": report.attempt_id,
-                "content": content,
-                "usage": usage,
-            });
-            if !nul_positions.is_empty() {
-                payload["nul_positions"] = json!(nul_positions);
-            }
+            // Built through the published report type (`PHASE-8.6.5.2`), so the
+            // node sends what the `work-report` schema says and nothing the server
+            // ignores: no `work_kind` or `reservation_id` (the server settles the
+            // reservation on its own work item, never one a node names), and no
+            // usage `cost` or `confidence`. The wall-clock seconds ride with the
+            // tokens (`SIGNOFF-REPAIR.4.4.6.1`): the control plane settles them
+            // against the reservation's clock. Nothing measured is no usage at
+            // all, which the server charges at the hold, as it did `null`.
+            let tokens = report.usage.as_ref();
+            let usage = reasonbraid_core::WorkUsage {
+                input_tokens: tokens.and_then(|usage| usage.input_tokens).map(Value::from),
+                output_tokens: tokens
+                    .and_then(|usage| usage.output_tokens)
+                    .map(Value::from),
+                wall_clock_seconds: report.wall_clock_seconds.map(Value::from),
+                ..Default::default()
+            };
+            let measured = usage.input_tokens.is_some()
+                || usage.output_tokens.is_some()
+                || usage.wall_clock_seconds.is_some();
+            let payload = serde_json::to_value(reasonbraid_core::WorkReport::WorkResult(
+                reasonbraid_core::WorkResult {
+                    command_id: item.command_id.clone(),
+                    content,
+                    usage: measured.then_some(usage),
+                    attempt_id: Some(report.attempt_id.clone()),
+                    nul_positions: (!nul_positions.is_empty()).then(|| json!(nul_positions)),
+                    ..Default::default()
+                },
+            ))
+            .expect("a work result serializes");
             ResultEvent {
                 event_id: event_id.clone(),
                 payload,
@@ -662,17 +672,18 @@ impl<A: Adapter> Worker<A> {
         if self.node.journal().has_dead_letter(&operation_id).await? {
             return Ok(());
         }
-        let mut payload = json!({
-            "kind": "work_dead_lettered",
-            "command_id": item.command_id,
-            "reason": reason,
-        });
         // The attempt the refusal is about (`SIGNOFF-REPAIR.4.5.1.1`): for an
         // unknown outcome, the server keys the hold it keeps counted by it, and
-        // an operator's verdict on that attempt settles exactly that hold.
-        if let Some(attempt_id) = &item.latest_attempt_id {
-            payload["attempt_id"] = json!(attempt_id);
-        }
+        // an operator's verdict on that attempt settles exactly that hold. Built
+        // through the published report type (`PHASE-8.6.5.2`).
+        let payload = serde_json::to_value(reasonbraid_core::WorkReport::WorkDeadLettered(
+            reasonbraid_core::WorkDeadLettered {
+                command_id: item.command_id.clone(),
+                reason: reason.to_string(),
+                attempt_id: item.latest_attempt_id.clone(),
+            },
+        ))
+        .expect("a dead-letter report serializes");
         let event_id = EventId::new().to_string();
         self.node
             .journal()

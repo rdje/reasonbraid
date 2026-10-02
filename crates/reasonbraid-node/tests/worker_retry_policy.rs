@@ -417,12 +417,9 @@ async fn a_reask_redelivery_authorizes_the_possible_duplicate_retry() {
     reasked["reservation"]["reservation_id"] = json!("res_00000000-0000-7000-8000-00000000000b");
     redeliver(node.journal(), &command_id, &reasked).await;
 
-    let worker = Worker::new(
-        node.clone(),
-        completing_adapter(),
-        local(),
-        Duration::from_secs(1),
-    );
+    let adapter = completing_adapter();
+    let dispatched = adapter.request_log();
+    let worker = Worker::new(node.clone(), adapter, local(), Duration::from_secs(1));
     let item = node
         .journal()
         .work_items()
@@ -440,13 +437,18 @@ async fn a_reask_redelivery_authorizes_the_possible_duplicate_retry() {
         2,
         "the re-ask re-dispatched exactly one more attempt"
     );
-    let delivered = stub
-        .events()
-        .into_iter()
-        .find(|e| e.payload["kind"] == "work_result")
-        .expect("the re-run's result");
+    assert!(
+        stub.events()
+            .into_iter()
+            .any(|e| e.payload["kind"] == "work_result"),
+        "the re-run reported its result"
+    );
+    // The result no longer names a reservation (`PHASE-8.6.5.2`: the server
+    // never read it), so the witness is what the adapter was handed.
+    let dispatched = dispatched.lock().unwrap().clone();
+    assert_eq!(dispatched.len(), 1, "one dispatch reached the adapter");
     assert_eq!(
-        delivered.payload["reservation_id"], "res_00000000-0000-7000-8000-00000000000b",
+        dispatched[0]["reservation"]["reservation_id"], "res_00000000-0000-7000-8000-00000000000b",
         "and ran under the NEW reservation"
     );
 }

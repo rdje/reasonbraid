@@ -3485,6 +3485,27 @@ mod published_schemas {
         ]
     }
 
+    /// The two payloads that ride inside the channel's messages (`PHASE-8.6.5.2`):
+    /// the work item a polled command carries, and the report a node submits as
+    /// an event's payload. The envelopes still type `payload` as any JSON, since
+    /// a command or an event may carry something else; these say what the work
+    /// payloads are. They were published without a channel version change, so
+    /// version 5 has no frozen copy: the payloads are the same in both versions.
+    fn payloads() -> Vec<(&'static str, &'static str, Schema)> {
+        vec![
+            (
+                "work-item",
+                include_str!("../schema/node-channel/work-item.schema.json"),
+                schema_for!(reasonbraid_core::WorkItem),
+            ),
+            (
+                "work-report",
+                include_str!("../schema/node-channel/work-report.schema.json"),
+                schema_for!(reasonbraid_core::WorkReport),
+            ),
+        ]
+    }
+
     /// Version 5's published schemas, frozen as they were published
     /// (`PHASE-8.6.4.4`): nothing generates a previous version any more, so these
     /// files are exactly what a version-5 implementation was built against.
@@ -3656,7 +3677,7 @@ mod published_schemas {
 
     #[test]
     fn the_published_schemas_are_the_wire_types() {
-        for (name, published, generated) in messages() {
+        for (name, published, generated) in messages().into_iter().chain(payloads()) {
             let published: Value = serde_json::from_str(published)
                 .unwrap_or_else(|error| panic!("`{name}.schema.json` is not JSON: {error}"));
             assert_eq!(
@@ -3673,7 +3694,7 @@ mod published_schemas {
     #[test]
     fn the_published_descriptions_speak_to_an_outside_reader() {
         let mut internal = Vec::new();
-        for (name, published, _) in messages() {
+        for (name, published, _) in messages().into_iter().chain(payloads()) {
             let published: Value =
                 serde_json::from_str(published).expect("a published schema is JSON");
             internal.extend(
@@ -3696,10 +3717,56 @@ mod published_schemas {
         let directory =
             std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("schema/node-channel");
         std::fs::create_dir_all(&directory).unwrap();
-        for (name, _, generated) in messages() {
+        for (name, _, generated) in messages().into_iter().chain(payloads()) {
             let text = serde_json::to_string_pretty(&generated).unwrap() + "\n";
             std::fs::write(directory.join(format!("{name}.schema.json")), text).unwrap();
         }
+    }
+}
+
+/// `PHASE-8.6.5.2`: the node-channel page shows a work item, a result and a dead
+/// letter, and each is what the published types read. A planted unknown field is
+/// refused, so the examples are checked by a type that can say no.
+#[cfg(test)]
+mod book_work_examples {
+    use reasonbraid_core::{WorkItem, WorkKind, WorkReport};
+
+    const PAGE: &str = include_str!("../../../docs/book/src/node-channel.md");
+
+    /// The first JSON block after `<!-- {marker} -->` on the page.
+    fn block(marker: &str) -> &'static str {
+        let after = PAGE
+            .split_once(&format!("<!-- {marker} -->"))
+            .unwrap_or_else(|| panic!("the page has no `{marker}` example"))
+            .1;
+        let after = after.split_once("```json\n").expect("a JSON block").1;
+        after.split_once("```").expect("the block ends").0
+    }
+
+    #[test]
+    fn the_work_payload_examples_are_what_the_types_read() {
+        let item: WorkItem =
+            serde_json::from_str(block("work-item-example")).expect("the work item example");
+        assert_eq!(item.kind, WorkKind::Contribute);
+        assert!(
+            item.reservation.is_some(),
+            "the example carries a reservation"
+        );
+        let result: WorkReport =
+            serde_json::from_str(block("work-result-example")).expect("the result example");
+        assert!(matches!(result, WorkReport::WorkResult(ref r) if r.usage.is_some()));
+        let dead: WorkReport = serde_json::from_str(block("work-dead-lettered-example"))
+            .expect("the dead-letter example");
+        assert!(matches!(
+            dead,
+            WorkReport::WorkDeadLettered(ref d) if d.reason == reasonbraid_core::RETRY_REQUIRES_AUTHORIZATION
+        ));
+        let planted =
+            block("work-item-example").replacen("\"subject\"", "\"colour\": 1, \"subject\"", 1);
+        assert!(
+            serde_json::from_str::<WorkItem>(&planted).is_err(),
+            "the control: an unknown field is refused"
+        );
     }
 }
 

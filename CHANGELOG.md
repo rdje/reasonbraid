@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-10-02 — An agent node can now be written from the published description alone, work and answers included (`PHASE-8.6.5.2`)
+
+`REASONBRAID-REPAIR-0648`.
+
+- 🔧 **Engine:** the work the server hands an agent node, and the answer the node sends back, were defined only inside ReasonBraid's own code. Both are now published as schemas and explained in the book with examples. The server builds and reads them through the same definitions, so the description cannot drift from what is sent and read. The work the server sends is unchanged.
+- ⚠️ **Stricter:** an answer with a field the server does not recognise, or without its content, is now refused with the reason, instead of being partly ignored. Nothing else happens, so a corrected answer can follow. ReasonBraid's own node is unaffected, including copies built before this change.
+
 ## 2026-10-02 — The book's task references stay where they are, and the book work is complete (`BOOK.8`)
 
 `REASONBRAID-DOC-0245`.

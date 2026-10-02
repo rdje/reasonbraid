@@ -162,6 +162,7 @@ The first versions under this ADR, and where each rule lives:
 | Channel 6: the slot on the twelve versioned messages; `serves: {"min": 5, "max": 6}` in the version-6 handshake; version 5 answered in its own shape; the range in `protocol_incompatible`; version 5's fourteen schemas frozen in `schema/node-channel/5/` | `PHASE-8.6.4.4` | `REASONBRAID-REPAIR-0644` |
 | Enrolment versioned: no version is 5 with its `key_secret`; version 6 carries `channel_version` and no secret, and stores none | `PHASE-8.6.4.5.1` | `REASONBRAID-REPAIR-0646` |
 | The node and `rb-node` at 6; `--node-secret` accepted with a warning for the window | `PHASE-8.6.4.5.2` | `REASONBRAID-REPAIR-0647` |
+| The work payloads published, `work-item` and `work-report`, the same in 5 and 6. The report is strict, which narrows what version 6 accepts without a new version: an exception to this ADR, taken because no implementation outside this repository existed, and because the four fields the Rust node sent and nothing read are accepted and ignored until the next version (`docs/decisions/2026-10-02_the-independent-node-census.md`) | `PHASE-8.6.5.2` | `REASONBRAID-REPAIR-0648` |
 
 The previous versions are proven, not assumed: raw `reasonbraid/0.4` envelopes
 (`the_command_protocol_serves_one_version_back`), a hand-built version-5 node

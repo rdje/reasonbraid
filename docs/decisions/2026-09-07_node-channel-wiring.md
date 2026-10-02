@@ -74,6 +74,12 @@
   target_event_id?, reservation: ReservationReference|null, reservation_reason?}`.
 - Node `work_result` event: `{kind: work_result, work_kind, command_id,
   reservation_id, attempt_id, content (verbatim chunks), usage}`.
+- ⚠️ Superseded in part, 2026-10-02 (`PHASE-8.6.5.2`): both payloads are published
+  as `crates/reasonbraid-server/schema/node-channel/work-item.schema.json` and
+  `work-report.schema.json`, generated from `reasonbraid_core::WorkItem` and
+  `WorkReport`. The server never read `work_kind` or `reservation_id`; the node
+  no longer sends them, and the server still accepts and ignores them from a
+  node built before.
 - The node journal treats exactly `kind ∈ {contribute, revise}` as thread work;
   `rb-journal events` exposes the emitted events (original ids + payloads).
 

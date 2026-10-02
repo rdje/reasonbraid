@@ -17,19 +17,29 @@
 //! saturating arithmetic.
 
 use chrono::{DateTime, Utc};
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 /// The dev-profile budget dimensions (§14.1's subset): calls, tokens in/out, and
 /// wall-clock. `None` = not tracked (no constraint from THIS side).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+// Published as part of a work item's reservation (`PHASE-8.6.5.2`); the schema's
+// description is the one below, for a reader without this repository.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+#[schemars(
+    description = "An amount in each budget dimension. A dimension that is null or absent is not tracked."
+)]
 pub struct BudgetDimensions {
+    /// Provider calls.
     #[serde(default)]
     pub calls: Option<u64>,
+    /// Tokens sent to the provider.
     #[serde(default)]
     pub input_tokens: Option<u64>,
+    /// Tokens the provider returns.
     #[serde(default)]
     pub output_tokens: Option<u64>,
+    /// Seconds of wall-clock time.
     #[serde(default)]
     pub wall_clock_seconds: Option<u64>,
 }
@@ -237,11 +247,17 @@ impl std::error::Error for BudgetError {}
 /// step 4 — *verify an applicable reservation before dispatch* — against a proof
 /// it could not date, and the two halves of the same rule read different clocks:
 /// the allowance was re-lent while the work item still claimed it.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+#[schemars(
+    description = "A reservation the server holds for a work item. A node checks that it covers a call and is still held before contacting a provider; the server settles it against the usage the node reports."
+)]
 pub struct ReservationReference {
+    /// The reservation's id.
     pub reservation_id: String,
+    /// What it holds.
     pub dimensions: BudgetDimensions,
+    /// When the server issued it.
     pub issued_at: DateTime<Utc>,
     /// The instant the issuing ledger stops holding this reservation's dimensions.
     pub expires_at: DateTime<Utc>,

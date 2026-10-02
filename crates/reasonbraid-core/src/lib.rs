@@ -56,6 +56,7 @@ mod id;
 mod paths;
 mod retry;
 mod state;
+mod work;
 mod workload;
 
 pub use authority::{
@@ -94,4 +95,5 @@ pub use state::{
     ParticipationState, ParticipationTransition, ProviderAttemptState, ProviderAttemptTransition,
     ThreadState, ThreadTransition, TransitionError, UnknownProviderAttemptState,
 };
+pub use work::{WorkDeadLettered, WorkItem, WorkKind, WorkReport, WorkResult, WorkUsage};
 pub use workload::LEAF_ROTATE_REMAINING_SECS;

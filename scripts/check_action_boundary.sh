@@ -36,7 +36,11 @@
 #      `objective`, `reservation`, `reservation_reason`,
 #      `allow_possible_duplicate` and an optional `target_event_id` — no
 #      acquired bytes, no evidence, no derivations. Acquisition terminates in
-#      STORED EVIDENCE rather than in a dispatched run.
+#      STORED EVIDENCE rather than in a dispatched run. Since `PHASE-8.6.5.2`
+#      the function builds `reasonbraid_core::WorkItem`
+#      (`crates/reasonbraid-core/src/work.rs`), so the keys are that struct's
+#      fields, under any serde rename, read together with any key the function
+#      still writes by hand.
 #   4. Every `Adapter` implementer DECLARES `tool_support: false`. ⭐ This is the
 #      real control, and `SIGNOFF-REPAIR.13.1.1` is why it is pinned here rather
 #      than left to the admission ladder: `verify_ladder` — the five-rung
@@ -75,6 +79,7 @@ SELF_TEST = (sys.argv[1] if len(sys.argv) > 1 else "") == "--self-test"
 CLAUDE = "crates/reasonbraid-adapter/src/claude.rs"
 CODEX = "crates/reasonbraid-adapter/src/codex.rs"
 THREADS = "crates/reasonbraid-server/src/threads.rs"
+WORK = "crates/reasonbraid-core/src/work.rs"
 ADAPTER_SRC = "crates/reasonbraid-adapter/src"
 
 # The payload keys the dispatch is allowed to carry. A NEW key is the breach:
@@ -106,7 +111,51 @@ def exec_args(src, marker="const EXEC_ARGS"):
     return re.findall(r'"((?:[^"\\]|\\.)*)"', src[i:j])
 
 
-def payload_keys(src):
+def braced(src, start):
+    """The text from the first `{` at or after `start` to its matching `}`."""
+    open_i = src.find("{", start)
+    if open_i < 0:
+        return None
+    depth, j = 0, open_i
+    while j < len(src):
+        if src[j] == "{":
+            depth += 1
+        elif src[j] == "}":
+            depth -= 1
+            if depth == 0:
+                return src[open_i:j + 1]
+        j += 1
+    return None
+
+
+def struct_keys(src, name):
+    """The wire keys of `pub struct <name>`: each `pub` field's name, or the
+    `rename` its serde attribute gives it. A `flatten`ed field carries keys this
+    cannot see, so it is reported as the key `<flatten>`, which no pin admits."""
+    i = src.find(f"pub struct {name} ")
+    if i < 0:
+        i = src.find(f"pub struct {name}{{")
+    if i < 0:
+        return None
+    body = braced(src, i)
+    if body is None:
+        return None
+    keys, pending = set(), None
+    for line in body.splitlines():
+        line = line.strip()
+        if line.startswith("#[serde(") and "flatten" in line:
+            pending = "<flatten>"
+        elif line.startswith("#[serde(") and "rename" in line:
+            m = re.search(r'rename\s*=\s*"([^"]+)"', line)
+            pending = m.group(1) if m else pending
+        m = re.match(r"pub\s+([a-z_][a-z0-9_]*)\s*:", line)
+        if m:
+            keys.add(pending or m.group(1))
+            pending = None
+    return keys
+
+
+def payload_keys(src, work_src=""):
     """The JSON keys `work_payload` writes: the json! block plus any
     payload["..."] assignment inside the function.
 
@@ -116,7 +165,10 @@ def payload_keys(src):
     `pub(crate) async fn`, which does not match, so the slice ran to the end of a
     5,000-line file and the gate reported 26 phantom "new fields" from unrelated
     functions. A terminator that depends on how the NEXT declaration happens to be
-    spelled is not a delimiter."""
+    spelled is not a delimiter.
+
+    When the function builds a `WorkItem` (`PHASE-8.6.5.2`), that struct's keys
+    are what it dispatches, so they are read from `work_src`."""
     i = src.find("pub fn work_payload")
     if i < 0:
         return None
@@ -135,6 +187,11 @@ def payload_keys(src):
     body = src[open_i:j + 1]
     keys = set(re.findall(r'"([a-z_]+)"\s*:', body))
     keys |= set(re.findall(r'payload\[\s*"([a-z_]+)"\s*\]', body))
+    if "WorkItem" in body:
+        fields = struct_keys(work_src, "WorkItem")
+        if fields is None:
+            return None
+        keys |= fields
     return keys
 
 
@@ -297,7 +354,7 @@ if SELF_TEST:
     # broken parser returned 30-odd keys and passed a non-empty check happily.
     tp = pathlib.Path(THREADS)
     if tp.is_file():
-        got = payload_keys(tp.read_text())
+        got = payload_keys(tp.read_text(), pathlib.Path(WORK).read_text())
         if got is None:
             print("SELF-TEST: work_payload not found in the real file",
                   file=sys.stderr)
@@ -312,11 +369,30 @@ if SELF_TEST:
                   f"this probe's.", file=sys.stderr)
             fails += 1
 
+    # `PHASE-8.6.5.2`: the dispatch is a struct now. Its keys are its fields,
+    # under a rename; a flattened field is a key no pin admits; and a field
+    # planted in the REAL `WorkItem` is seen, so the struct parse can say no.
+    fixture = ('pub struct WorkItem {\n    pub kind: WorkKind,\n'
+               '    #[serde(rename = "evidence")]\n    pub bytes: Vec<u8>,\n'
+               '    #[serde(flatten)]\n    pub more: Value,\n}\n')
+    got = struct_keys(fixture, "WorkItem")
+    if got != {"kind", "evidence", "<flatten>"}:
+        print(f"SELF-TEST: struct keys: {got}", file=sys.stderr); fails += 1
+    wp = pathlib.Path(WORK)
+    if tp.is_file() and wp.is_file():
+        work = wp.read_text()
+        planted = work.replace("pub struct WorkItem {", "pub struct WorkItem {\n    pub evidence: Vec<u8>,", 1)
+        got = payload_keys(tp.read_text(), planted) or set()
+        if planted == work or "evidence" not in got:
+            print("SELF-TEST: a field planted in the real WorkItem was not seen",
+                  file=sys.stderr)
+            fails += 1
+
     if fails:
         print(f"ACTION-BOUNDARY: --self-test FAILED ({fails})", file=sys.stderr)
         sys.exit(1)
     print(f"ACTION-BOUNDARY: --self-test ok ({len(cases)} audit cases, "
-          f"3 real-file parses)")
+          f"3 real-file parses, 2 struct cases)")
     sys.exit(0)
 
 # --- the real run ---
@@ -330,7 +406,7 @@ impls = len(subprocess.run(
 
 decls = tool_declarations({p: read(p) for p in TOOL_DECL_FILES})
 breaches = audit(exec_args(read(CLAUDE)), exec_args(read(CODEX)),
-                 payload_keys(read(THREADS)), impls, decls)
+                 payload_keys(read(THREADS), read(WORK)), impls, decls)
 
 if breaches:
     print("ACTION-BOUNDARY: the facts B3's deferral rests on have MOVED",

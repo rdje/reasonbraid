@@ -3531,3 +3531,151 @@ async fn an_operator_verdict_releases_or_charges_the_unknown_outcomes_hold() {
         );
     }
 }
+
+/// `PHASE-8.6.5.2`: a work report is read through the published type. One the
+/// type cannot read — an unknown field on a result, a dead letter with no
+/// reason — is refused in its receipt and changes NOTHING else: no
+/// contribution, no settlement, no quarantine. A corrected report under a new
+/// event id then folds, and it may still carry the four fields an older node
+/// sent, which are accepted and ignored.
+#[tokio::test]
+async fn an_unreadable_report_is_refused_in_its_receipt_and_changes_nothing() {
+    let _g = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let (tenant, human, role, thread, cert_hex, key_hex) = bootstrap(&client, &server.base()).await;
+    let (status, _) = command(
+        &client,
+        &server.base(),
+        &format!("/v1/threads/{thread}/commands"),
+        &human,
+        &envelope(
+            "thread.invite",
+            "key-invite",
+            json!({ "tenant_id": tenant, "agent_role": role }),
+        ),
+    )
+    .await;
+    assert_eq!(status, 200, "invite succeeds");
+    accept_invitation(
+        &client,
+        &server.base(),
+        &role,
+        &thread,
+        &tenant,
+        "key-accept-typed",
+    )
+    .await;
+    let (handshake, token, epoch) =
+        handshake(&client, &server.base(), &role, &cert_hex, &key_hex).await;
+    let work = handshake["replay"][0].clone();
+    let command_id = work["command_id"].as_str().unwrap().to_string();
+    let reservation_id = work["payload"]["reservation"]["reservation_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let reservation_status = || async {
+        sqlx::query_scalar::<_, String>(
+            "SELECT status FROM budget_reservations WHERE reservation_id = $1",
+        )
+        .bind(&reservation_id)
+        .fetch_one(&pool)
+        .await
+        .expect("the reservation")
+    };
+    let contributions = || async {
+        thread_events(&client, &server.base(), &thread, &tenant, &human)
+            .await
+            .iter()
+            .filter(|e| e["event_type"] == "thread.contribution_submitted")
+            .count()
+    };
+
+    let unreadable = json!({
+        "kind": "work_result", "command_id": command_id, "content": "an answer",
+        "usage": { "input_tokens": 41, "output_tokens": 17 }, "colour": "red",
+    });
+    let (status, receipt) = submit_event(
+        &client,
+        &server.base(),
+        &role,
+        &token,
+        epoch,
+        "evt_00000000-0000-7000-8000-0000000000a1",
+        "op_00000000-0000-7000-8000-0000000000a1",
+        &unreadable,
+    )
+    .await;
+    assert_eq!(status, 200, "the event is received: {receipt}");
+    assert_eq!(receipt["accepted"], json!(true), "{receipt}");
+    assert_eq!(receipt["refused"]["code"], "invalid_command", "{receipt}");
+    assert!(
+        receipt["refused"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("colour"),
+        "the refusal names the field: {receipt}"
+    );
+    assert_eq!(contributions().await, 0, "nothing folded");
+    assert_eq!(reservation_status().await, "active", "nothing settled");
+
+    let (_, receipt) = submit_event(
+        &client,
+        &server.base(),
+        &role,
+        &token,
+        epoch,
+        "evt_00000000-0000-7000-8000-0000000000a2",
+        "op_00000000-0000-7000-8000-0000000000a2",
+        &json!({ "kind": "work_dead_lettered", "command_id": command_id }),
+    )
+    .await;
+    assert_eq!(receipt["refused"]["code"], "invalid_command", "{receipt}");
+    let quarantined: Option<chrono::DateTime<chrono::Utc>> = sqlx::query_scalar(
+        "SELECT quarantined_at FROM node_inbox WHERE node_id = $1 AND command_id = $2",
+    )
+    .bind(&role)
+    .bind(&command_id)
+    .fetch_one(&pool)
+    .await
+    .expect("the inbox row");
+    assert!(
+        quarantined.is_none(),
+        "a dead letter without a reason quarantines nothing"
+    );
+
+    // The correction, as an older node would send it: the four ignored fields
+    // ride along and are accepted.
+    let mut corrected = work_result(
+        &command_id,
+        "contribute",
+        "an answer",
+        &reservation_id,
+        "att_00000000-0000-7000-8000-0000000000a3",
+    );
+    corrected["usage"]["cost"] = json!(null);
+    corrected["usage"]["confidence"] = json!("exact");
+    let (_, receipt) = submit_event(
+        &client,
+        &server.base(),
+        &role,
+        &token,
+        epoch,
+        "evt_00000000-0000-7000-8000-0000000000a3",
+        "op_00000000-0000-7000-8000-0000000000a3",
+        &corrected,
+    )
+    .await;
+    assert_eq!(receipt["accepted"], json!(true), "{receipt}");
+    assert!(
+        receipt["refused"].is_null(),
+        "the correction is applied: {receipt}"
+    );
+    assert_eq!(contributions().await, 1, "the correction folded once");
+    assert_eq!(
+        reservation_status().await,
+        "settled",
+        "and settled the reservation"
+    );
+}

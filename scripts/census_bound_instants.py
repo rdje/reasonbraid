@@ -542,8 +542,10 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
      "settle_adjudicated_hold_in_tx", "budget_reservations.settled_at"):
         ("caller_supplied", "contained", "contained",
          "bound from the caller's Utc::now() and never read back: the function returns the reservation id alone, and the settlement it also writes is judged at settle_reservation_in_tx"),
+    # `PHASE-8.6.5.2`: the dead letter's write moved, unchanged, from
+    # `apply_node_result_in_tx` into its own function; the verdict moved with it.
     ("reasonbraid-server/src/api.rs",
-     "apply_node_result_in_tx", "node_inbox.quarantined_at"):
+     "apply_dead_letter_in_tx", "node_inbox.quarantined_at"):
         ("rust_clock", "contained", "contained",
          "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
     ("reasonbraid-server/src/authority.rs",

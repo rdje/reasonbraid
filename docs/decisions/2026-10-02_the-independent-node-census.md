@@ -68,6 +68,21 @@ OpenSSL 3.6.4 on this host does it. So the node can be standard library plus the
    admission-decision rule is the first candidate, since a node outside this
    repository is trusted to honour it and nothing on the server can tell.
 
+⚠️ **What was done, and where it differs from point 1** (`PHASE-8.6.5.2`,
+2026-10-02). The work item is byte-for-byte what the server sent before: a test
+compares the typed one with the hand-built object for `contribute`, `revise` and a
+budget denial. The report is not quite: reading it through a strict type narrows
+what the server accepts within version 6. A report with a field the server does
+not read, or without `content` or `reason`, is now refused in the receipt, where
+before an unknown field was ignored and a missing `content` was read as empty.
+That is a wire change ADR-036 would
+normally put behind a version, and it is taken without one for two reasons. No
+implementation outside this repository exists yet. The one inside it, the Rust
+node, keeps working: the four fields it sent and the server never read
+(`work_kind`, `reservation_id`, and `cost` and `confidence` in `usage`) are
+accepted and ignored, unpublished, and the next channel version drops them. A
+refused report changes nothing but its receipt, so a corrected one can follow.
+
 ## The children
 
 In this order: `.6.5.2` the work item and the result published as typed

@@ -9276,7 +9276,7 @@ pub(crate) async fn run_thread_command(
                                 tenant_id,
                                 thread_id: &thread_id,
                                 trigger_event_id: &event_id,
-                                kind: threads::WORK_CONTRIBUTE,
+                                kind: reasonbraid_core::WorkKind::Contribute,
                                 agent_role: &role.to_string(),
                                 target_event_id: None,
                                 projection: &projection,
@@ -9336,7 +9336,7 @@ pub(crate) async fn run_thread_command(
                                 tenant_id,
                                 thread_id: &thread_id,
                                 trigger_event_id: &event_id,
-                                kind: threads::WORK_REVISE,
+                                kind: reasonbraid_core::WorkKind::Revise,
                                 agent_role: &author,
                                 target_event_id: Some(event_id.as_str()),
                                 projection: &projection,
@@ -9394,7 +9394,7 @@ struct DispatchSpec<'a> {
     tenant_id: &'a TenantId,
     thread_id: &'a ThreadId,
     trigger_event_id: &'a str,
-    kind: &'a str,
+    kind: reasonbraid_core::WorkKind,
     agent_role: &'a str,
     target_event_id: Option<&'a str>,
     projection: &'a threads::ThreadProjection,
@@ -9508,7 +9508,7 @@ where
         Err(BudgetError::Unavailable { detail }) => {
             eprintln!(
                 "control api: budget denied a {} dispatch: {detail}",
-                spec.kind
+                spec.kind.as_str()
             );
             (None, Some(format!("budget denied the dispatch: {detail}")))
         }
@@ -9518,7 +9518,7 @@ where
         Err(other) => {
             eprintln!(
                 "control api: budget refused a {} dispatch: {other}",
-                spec.kind
+                spec.kind.as_str()
             );
             (None, Some(format!("budget refused the dispatch: {other}")))
         }
@@ -9626,76 +9626,24 @@ pub(crate) async fn apply_node_result_in_tx(
         // Ordinary channel events (WP3) are receipts only — nothing to fold.
         return Ok(());
     };
-    // A node's dead-letter report (`.2.4`): auto-quarantine the inbox row WITH
-    // the refusal reason — the terminal fact the operator later replays.
-    //
-    // ⛔ NOT a row whose result this node already delivered
-    // (`SIGNOFF-REPAIR.4.4.8`): its work is done, and a dead letter for it is a
-    // contradiction. Such a report was sent for EVERY successful item, one tick
-    // after its success, and the quarantine outranks every other delivery state,
-    // so finished work read `dead_lettered`. The node no longer sends it; this
-    // guard keeps any report, of any origin, from undoing a delivered result.
-    // The result is found by the command it names (`payload->>'command_id'`,
-    // what the fold itself reads), never by its operation id, which is the
-    // node's own and never the command's.
-    if kind == "work_dead_lettered" {
-        let Some(reason) = payload.get("reason").and_then(|v| v.as_str()) else {
-            return Ok(()); // malformed report — the receipt stands, no domain effect
-        };
-        crate::telemetry::metrics().incr("dead_letters");
-        sqlx::query(
-            "UPDATE node_inbox SET quarantined_at = $4, quarantine_reason = $5 \
-             WHERE node_id = $1 AND command_id = $2 AND tenant_id = $3 \
-               AND quarantined_at IS NULL \
-               AND NOT EXISTS (SELECT 1 FROM node_events e \
-                               WHERE e.node_id = node_inbox.node_id \
-                                 AND e.payload->>'kind' = 'work_result' \
-                                 AND e.payload->>'command_id' = node_inbox.command_id)",
-        )
-        .bind(node_id)
-        .bind(command_id)
-        .bind(guarded_tenant.to_string())
-        .bind(Utc::now())
-        .bind(format!("dead-lettered: {reason}"))
-        .execute(&mut *tx)
-        .await?;
-        // `retry_requires_authorization` is the node's report that the attempt's
-        // provider response was LOST, so its outcome is unknown and the lost call
-        // may have consumed the hold: keep it counted past its window
-        // (`SIGNOFF-REPAIR.4.5.1`). The reservation is the one the server stored
-        // on the inbox row, read under the guarded tenant, never one the node
-        // names.
-        if reason == reasonbraid_core::RETRY_REQUIRES_AUTHORIZATION {
-            if let Some((_, _, work)) = node_channel::load_command_for_tenant_in_tx(
-                &mut *tx,
-                node_id,
-                command_id,
-                &guarded_tenant.to_string(),
-            )
-            .await?
-            {
-                if let Some(reservation_id) = work
-                    .get("reservation")
-                    .and_then(|r| r.get("reservation_id"))
-                    .and_then(|v| v.as_str())
-                {
-                    let attempt = payload
-                        .get("attempt_id")
-                        .and_then(|v| v.as_str())
-                        .map(|attempt| (node_id, attempt));
-                    budget::hold_for_unknown_outcome_in_tx(
-                        &mut *tx,
-                        reservation_id,
-                        &guarded_tenant.to_string(),
-                        attempt,
-                        Utc::now(),
-                    )
-                    .await?;
-                }
-            }
+    // Read through the published type (`PHASE-8.6.5.2`), so what the server reads
+    // is what the `work-report` schema says. A report that does not parse is
+    // refused in the receipt and changes NOTHING else — no claim, no stored
+    // rejection, no settlement — so the node can send a corrected one. A dead
+    // letter without a reason used to be dropped here in silence.
+    let report: reasonbraid_core::WorkReport =
+        serde_json::from_value(payload.clone()).map_err(|error| {
+            ControlApiError::invalid_command(format!(
+                "the `{kind}` report for `{command_id}` is not one the channel reads: {error}"
+            ))
+        })?;
+    let result = match &report {
+        reasonbraid_core::WorkReport::WorkResult(result) => result,
+        reasonbraid_core::WorkReport::WorkDeadLettered(dead) => {
+            return apply_dead_letter_in_tx(&mut *tx, node_id, command_id, dead, guarded_tenant)
+                .await;
         }
-        return Ok(());
-    }
+    };
 
     // The inbox row binds the result to its tenant/thread scope and work kind —
     // selected BY the guarded tenant, so the row this fold uses is the row whose
@@ -9740,10 +9688,7 @@ pub(crate) async fn apply_node_result_in_tx(
     };
     let principal = GrantSubject::Role(role);
 
-    let content = payload
-        .get("content")
-        .and_then(|v| v.as_str())
-        .unwrap_or("");
+    let content = result.content.as_str();
     let mut body = if operation == threads::OP_REVISE {
         let target = work
             .get("target_event_id")
@@ -9761,7 +9706,7 @@ pub(crate) async fn apply_node_result_in_tx(
     // forwarded as the node stated it, and validated by the command like any
     // author's, so a false claim is this result's rejection. Absent when the
     // node replaced nothing, which keeps every other result's hash unchanged.
-    if let Some(runs) = payload.get("nul_positions") {
+    if let Some(runs) = &result.nul_positions {
         body["nul_positions"] = runs.clone();
     }
     // `None` for the target: this path's idempotency key is the server-assigned
@@ -9807,7 +9752,7 @@ pub(crate) async fn apply_node_result_in_tx(
             "the node `{node_id}` does not run role `{role_raw}`: its result is not the role's"
         ));
         store_rejection(&mut *tx, &tenant_id, &fold_key, &err.failure_result()).await?;
-        settle_work_item_reservation(&mut *tx, &work, payload).await?;
+        settle_work_item_reservation(&mut *tx, &work, result.usage.as_ref()).await?;
         return Err(err);
     }
 
@@ -9823,7 +9768,7 @@ pub(crate) async fn apply_node_result_in_tx(
                 "authorization denied ({record_id}): {reason}"
             ));
             store_rejection(&mut *tx, &tenant_id, &fold_key, &err.failure_result()).await?;
-            settle_work_item_reservation(&mut *tx, &work, payload).await?;
+            settle_work_item_reservation(&mut *tx, &work, result.usage.as_ref()).await?;
             return Err(err);
         }
         AuthorizationOutcome::Allowed { .. } => {}
@@ -9835,7 +9780,7 @@ pub(crate) async fn apply_node_result_in_tx(
     // BEFORE this write — one result = one run, ever. A result without an
     // attempt id (or a role with no incarnation) still folds: the run row is
     // best-effort linkage, not a gate.
-    if let Some(attempt_id) = payload.get("attempt_id").and_then(|v| v.as_str()) {
+    if let Some(attempt_id) = result.attempt_id.as_deref() {
         let current_incarnation: Option<String> = sqlx::query_scalar(
             "SELECT incarnation_id FROM incarnations \
              WHERE role_id = $1 AND valid_to IS NULL \
@@ -9871,7 +9816,7 @@ pub(crate) async fn apply_node_result_in_tx(
         Err(e) => {
             let err: ControlApiError = e.into();
             store_rejection(&mut *tx, &tenant_id, &fold_key, &err.failure_result()).await?;
-            settle_work_item_reservation(&mut *tx, &work, payload).await?;
+            settle_work_item_reservation(&mut *tx, &work, result.usage.as_ref()).await?;
             return Err(err);
         }
     };
@@ -9890,9 +9835,80 @@ pub(crate) async fn apply_node_result_in_tx(
     };
     tx::apply_fresh_in_tx(&mut *tx, &cmd).await?;
 
-    settle_work_item_reservation(&mut *tx, &work, payload).await?;
+    settle_work_item_reservation(&mut *tx, &work, result.usage.as_ref()).await?;
 
     crate::telemetry::metrics().incr("results_folded");
+    Ok(())
+}
+
+/// A node's dead-letter report (`.2.4`): auto-quarantine the inbox row WITH the
+/// refusal reason — the terminal fact the operator later replays.
+///
+/// ⛔ NOT a row whose result this node already delivered
+/// (`SIGNOFF-REPAIR.4.4.8`): its work is done, and a dead letter for it is a
+/// contradiction. Such a report was sent for EVERY successful item, one tick
+/// after its success, and the quarantine outranks every other delivery state,
+/// so finished work read `dead_lettered`. The node no longer sends it; this
+/// guard keeps any report, of any origin, from undoing a delivered result.
+/// The result is found by the command it names (`payload->>'command_id'`,
+/// what the fold itself reads), never by its operation id, which is the
+/// node's own and never the command's.
+async fn apply_dead_letter_in_tx(
+    tx: &mut sqlx::PgConnection,
+    node_id: &str,
+    command_id: &str,
+    dead: &reasonbraid_core::WorkDeadLettered,
+    guarded_tenant: TenantId,
+) -> Result<(), ControlApiError> {
+    crate::telemetry::metrics().incr("dead_letters");
+    sqlx::query(
+        "UPDATE node_inbox SET quarantined_at = $4, quarantine_reason = $5 \
+         WHERE node_id = $1 AND command_id = $2 AND tenant_id = $3 \
+           AND quarantined_at IS NULL \
+           AND NOT EXISTS (SELECT 1 FROM node_events e \
+                           WHERE e.node_id = node_inbox.node_id \
+                             AND e.payload->>'kind' = 'work_result' \
+                             AND e.payload->>'command_id' = node_inbox.command_id)",
+    )
+    .bind(node_id)
+    .bind(command_id)
+    .bind(guarded_tenant.to_string())
+    .bind(Utc::now())
+    .bind(format!("dead-lettered: {}", dead.reason))
+    .execute(&mut *tx)
+    .await?;
+    // `retry_requires_authorization` is the node's report that the attempt's
+    // provider response was LOST, so its outcome is unknown and the lost call
+    // may have consumed the hold: keep it counted past its window
+    // (`SIGNOFF-REPAIR.4.5.1`). The reservation is the one the server stored
+    // on the inbox row, read under the guarded tenant, never one the node
+    // names.
+    if dead.reason == reasonbraid_core::RETRY_REQUIRES_AUTHORIZATION {
+        if let Some((_, _, work)) = node_channel::load_command_for_tenant_in_tx(
+            &mut *tx,
+            node_id,
+            command_id,
+            &guarded_tenant.to_string(),
+        )
+        .await?
+        {
+            if let Some(reservation_id) = work
+                .get("reservation")
+                .and_then(|r| r.get("reservation_id"))
+                .and_then(|v| v.as_str())
+            {
+                let attempt = dead.attempt_id.as_deref().map(|attempt| (node_id, attempt));
+                budget::hold_for_unknown_outcome_in_tx(
+                    &mut *tx,
+                    reservation_id,
+                    &guarded_tenant.to_string(),
+                    attempt,
+                    Utc::now(),
+                )
+                .await?;
+            }
+        }
+    }
     Ok(())
 }
 
@@ -9912,7 +9928,7 @@ pub(crate) async fn apply_node_result_in_tx(
 async fn settle_work_item_reservation<'e, E>(
     mut tx: E,
     work: &Value,
-    payload: &Value,
+    usage: Option<&reasonbraid_core::WorkUsage>,
 ) -> Result<(), ControlApiError>
 where
     E: std::ops::DerefMut,
@@ -9926,19 +9942,18 @@ where
     else {
         return Ok(()); // a budget-denied dispatch carries no reservation
     };
-    let reported = |field: &str| {
-        payload
-            .get("usage")
-            .and_then(|u| u.get(field))
-            .and_then(|v| v.as_u64())
+    // Read through the typed report (`PHASE-8.6.5.2`); a count that is not a
+    // whole number is still unknown here, as before.
+    let count = |field: fn(&reasonbraid_core::WorkUsage) -> &Option<Value>| {
+        usage.and_then(|usage| reasonbraid_core::WorkUsage::count(field(usage)))
     };
     // The node measures the attempt's wall-clock seconds and reports them with
     // its tokens (`SIGNOFF-REPAIR.4.4.6.1`); settled, they are spent against the
     // ceiling's clock like the tokens are against its token dimensions.
     let usage = BudgetDimensions::attempt_usage(
-        reported("input_tokens"),
-        reported("output_tokens"),
-        reported("wall_clock_seconds"),
+        count(|usage| &usage.input_tokens),
+        count(|usage| &usage.output_tokens),
+        count(|usage| &usage.wall_clock_seconds),
     );
     // `SIGNOFF-REPAIR.11.62`: a result is a COMPLETED attempt (a known failure
     // sends none), so a count it leaves unknown, or reports as anything but a

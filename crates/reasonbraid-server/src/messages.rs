@@ -139,6 +139,9 @@ pub struct Stored {
     pub created_at: DateTime<Utc>,
     pub expires_at: DateTime<Utc>,
     pub acknowledged_at: Option<DateTime<Utc>>,
+    /// The thread an `invitation` names (`PARTICIPATION.2.5`); a principal's
+    /// send names none.
+    pub thread_id: Option<String>,
 }
 
 /// What became of a message, derived when read (nothing sweeps): the design's
@@ -181,6 +184,7 @@ impl Stored {
             "kind": self.kind,
             "body": self.body,
             "reply_to": self.reply_to,
+            "thread_id": self.thread_id,
             "created_at": self.created_at.to_rfc3339(),
             "expires_at": self.expires_at.to_rfc3339(),
         })
@@ -194,6 +198,7 @@ impl Stored {
             "recipient_role": self.recipient_role,
             "kind": self.kind,
             "reply_to": self.reply_to,
+            "thread_id": self.thread_id,
             "created_at": self.created_at.to_rfc3339(),
             "expires_at": self.expires_at.to_rfc3339(),
             "acknowledged_at": self.acknowledged_at.map(|at| at.to_rfc3339()),
@@ -203,7 +208,7 @@ impl Stored {
 }
 
 const COLUMNS: &str = "message_id, sender_id, recipient_role, kind, body, reply_to, \
-     created_at, expires_at, acknowledged_at";
+     created_at, expires_at, acknowledged_at, thread_id";
 
 /// The message a sender already sent under `key`, if any.
 pub async fn by_key(
@@ -279,7 +284,7 @@ pub async fn insert(
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9 + make_interval(secs => $10)) \
          ON CONFLICT (tenant_id, sender_id, idempotency_key) DO NOTHING \
          RETURNING message_id, sender_id, recipient_role, kind, body, reply_to, \
-         created_at, expires_at, acknowledged_at",
+         created_at, expires_at, acknowledged_at, thread_id",
     )
     .bind(format!("msg_{}", uuid::Uuid::now_v7().simple()))
     .bind(tenant_id)
@@ -351,7 +356,7 @@ pub async fn page(
     let sql = match side {
         Side::Mailbox => {
             "SELECT message_id, sender_id, recipient_role, kind, body, reply_to, \
-             created_at, expires_at, acknowledged_at FROM role_messages m \
+             created_at, expires_at, acknowledged_at, thread_id FROM role_messages m \
              WHERE m.tenant_id = $1 AND m.recipient_role = $2 \
              AND m.acknowledged_at IS NULL AND m.expires_at > now() \
              AND ($3::TEXT IS NULL OR (m.created_at, m.message_id) > \
@@ -361,7 +366,7 @@ pub async fn page(
         }
         Side::Sent => {
             "SELECT message_id, sender_id, recipient_role, kind, body, reply_to, \
-             created_at, expires_at, acknowledged_at FROM role_messages m \
+             created_at, expires_at, acknowledged_at, thread_id FROM role_messages m \
              WHERE m.tenant_id = $1 AND m.sender_id = $2 \
              AND ($3::TEXT IS NULL OR (m.created_at, m.message_id) > \
              (SELECT c.created_at, c.message_id FROM role_messages c \
@@ -406,7 +411,7 @@ pub async fn acknowledge(
          WHERE tenant_id = $1 AND recipient_role = $2 AND message_id = $3 \
          AND acknowledged_at IS NULL AND expires_at > now() \
          RETURNING message_id, sender_id, recipient_role, kind, body, reply_to, \
-         created_at, expires_at, acknowledged_at",
+         created_at, expires_at, acknowledged_at, thread_id",
     )
     .bind(tenant_id)
     .bind(recipient)
@@ -418,7 +423,7 @@ pub async fn acknowledge(
     }
     let stored: Option<Stored> = sqlx::query_as(
         "SELECT message_id, sender_id, recipient_role, kind, body, reply_to, \
-         created_at, expires_at, acknowledged_at FROM role_messages \
+         created_at, expires_at, acknowledged_at, thread_id FROM role_messages \
          WHERE tenant_id = $1 AND recipient_role = $2 AND message_id = $3",
     )
     .bind(tenant_id)
@@ -431,6 +436,61 @@ pub async fn acknowledge(
         Some(stored) if stored.acknowledged_at.is_some() => Acknowledged::Already(stored),
         Some(stored) => Acknowledged::Expired(stored),
     })
+}
+
+/// An invitation's notice (`PARTICIPATION.2.5`): what the invite's transaction
+/// writes into the invitee's mailbox.
+#[derive(Debug, Clone, Copy)]
+pub struct Notice<'a> {
+    pub inviter: &'a str,
+    pub invitee: &'a str,
+    pub thread_id: &'a str,
+    /// The invite's event: one notice per invitation, so a replayed invite
+    /// command writes nothing new and a re-invitation writes a fresh one.
+    pub event_id: &'a str,
+    pub ttl: i64,
+}
+
+impl Notice<'_> {
+    /// ⛔ The body names the thread and the inviter, never the subject: an
+    /// invitee that has not accepted may not be entitled to read the thread,
+    /// so the notice tells it only that the invitation exists.
+    pub fn body(&self) -> String {
+        format!(
+            "`{}` invites you to thread `{}`; accept or decline it on the thread",
+            self.inviter, self.thread_id
+        )
+    }
+}
+
+/// Write an invitation's notice. The server's own write: no `message_send`
+/// grant and no `sender` quota apply, the invite having passed its own. Its
+/// instant is the database's clock, read once in the statement, so no Rust
+/// copy of it exists to disagree with the stored one.
+pub async fn insert_notice(
+    connection: &mut PgConnection,
+    tenant_id: &str,
+    notice: &Notice<'_>,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "WITH t AS (SELECT clock_timestamp() AS at) \
+         INSERT INTO role_messages (message_id, tenant_id, sender_id, recipient_role, kind, \
+         body, idempotency_key, created_at, expires_at, thread_id) \
+         SELECT $1, $2, $3, $4, 'invitation', $5, $6, t.at, \
+         t.at + make_interval(secs => $7), $8 FROM t \
+         ON CONFLICT (tenant_id, sender_id, idempotency_key) DO NOTHING",
+    )
+    .bind(format!("msg_{}", uuid::Uuid::now_v7().simple()))
+    .bind(tenant_id)
+    .bind(notice.inviter)
+    .bind(notice.invitee)
+    .bind(notice.body())
+    .bind(format!("invitation:{}", notice.event_id))
+    .bind(notice.ttl as f64)
+    .bind(notice.thread_id)
+    .execute(connection)
+    .await?;
+    Ok(())
 }
 
 /// The refusal that stands for every sender (`PARTICIPATION.2.4`).
@@ -644,6 +704,7 @@ mod tests {
             created_at: created,
             expires_at: created + chrono::Duration::seconds(60),
             acknowledged_at: None,
+            thread_id: None,
         };
         assert_eq!(stored.delivery()["body"], "which build broke?");
         assert_eq!(stored.delivery()["sender_id"], "role_a");
@@ -666,6 +727,7 @@ mod tests {
             created_at: created,
             expires_at: created + chrono::Duration::seconds(60),
             acknowledged_at: None,
+            thread_id: None,
         };
         assert_eq!(stored.state(created), State::Queued);
         assert_eq!(

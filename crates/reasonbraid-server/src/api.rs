@@ -288,7 +288,6 @@ impl ControlApiError {
             "protocol_incompatible" => StatusCode::BAD_REQUEST,
             "quota_exceeded" => StatusCode::TOO_MANY_REQUESTS,
             "quota_unconfigured" => StatusCode::SERVICE_UNAVAILABLE,
-            "recipient_refuses" => StatusCode::FORBIDDEN,
             "classification_unqualified" => StatusCode::CONFLICT,
             "publication_conflict" => StatusCode::CONFLICT,
             UNREPRESENTABLE_INPUT => StatusCode::BAD_REQUEST,
@@ -9743,6 +9742,39 @@ pub(crate) async fn run_thread_command(
     } = &target
     {
         match *operation {
+            // `PARTICIPATION.2.5`: a pending invitation reaches its invitee
+            // through the mailbox, written with the invitation it announces,
+            // so an invitee offline when it was invited learns of it when it
+            // reads its mailbox. The invitation itself stays in the thread,
+            // where accepting it works as before. A recipient that refuses the
+            // inviter gets no notice; the invitation still stands.
+            threads::OP_INVITE => {
+                let invite: threads::InviteBody =
+                    serde_json::from_value((*body).clone()).map_err(|e| {
+                        ControlApiError::internal_with_log(format!(
+                            "a prepared invite body no longer parses: {e}"
+                        ))
+                    })?;
+                let tenant = tenant_id.to_string();
+                let inviter = principal.id_string();
+                if !crate::messages::refuses(&mut tx, &tenant, &invite.agent_role, &inviter).await?
+                {
+                    crate::messages::insert_notice(
+                        &mut tx,
+                        &tenant,
+                        &crate::messages::Notice {
+                            inviter: &inviter,
+                            invitee: &invite.agent_role,
+                            thread_id: &thread_id.to_string(),
+                            event_id: &event_id,
+                            ttl: invite
+                                .expires_in_seconds
+                                .unwrap_or(crate::messages::DEFAULT_TTL_SECONDS),
+                        },
+                    )
+                    .await?;
+                }
+            }
             // `.1.3.1`: the invite records the invitation ONLY — the work item
             // rides the ACCEPT transaction (an accepted invitation exists iff
             // its work does). A pending invitation enqueues nothing.

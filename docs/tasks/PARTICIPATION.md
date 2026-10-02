@@ -414,13 +414,79 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
         `.doctrine/tenant_data_verdicts.tsv` (`carry`),
         `.doctrine/book_surface_verdicts.tsv` re-judged at `5:-`; this tree,
         `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
-      - ⏳ **MUTANTS** — run against this commit; recorded by the next one.
+      - [x] **MUTANTS** — run against `ddaa8d8d` and recorded by the next
+        commit (`REPAIR-0672`): *"36 mutants tested … 17 caught, 17 unviable"*
+        and 2 missed (`target/mutants-wt/target/p2_4/mutants_server.log`), both
+        in `ControlApiError::status_for_code`, which this diff touched. The
+        deleted `recipient_refuses` arm was unreachable — the map serves only a
+        replayed stored rejection and none carries that code — and `.2.5`
+        removes it. The whole-function replacement belongs to code this leaf
+        did not write and the `messages` suite never replays a stored failure;
+        the profiles control that replays a stored `quota_exceeded` refusal
+        catches it (`target/p2_4/recheck`: *"1 mutant tested in 2m: 1
+        caught"*).
 
     - ID: `PARTICIPATION.2.5`
-      Status: `pending`
+      Status: `done` — `REASONBRAID-REPAIR-0672`; taken and closed 2026-10-02.
       Goal: invitations announced through the mailbox: inviting a role writes,
         in the invite's transaction, a message of kind `invitation` naming the
         thread; accepting stays where it is.
+      - [x] **BUILT** — `migrations/0124_role_message_thread.sql`: a nullable
+        `thread_id` on `role_messages` and a CHECK that an `invitation` names
+        one (waived as expand-safe: nothing wrote the kind before it).
+        `crates/reasonbraid-server/src/messages.rs`: `Notice` and
+        `insert_notice`; both views carry `thread_id`. `crates/reasonbraid-server/src/api.rs`:
+        a `thread.invite` arm in the command path's step 5, beside the accept's
+        dispatch, writing the notice in the invite's transaction.
+      - [x] **DECIDED** — (1) the notice names the thread and the inviter, never
+        the subject: an invitee that has not accepted may not be entitled to
+        read the thread. (2) One notice per invitation EVENT (`invitation:{event_id}`
+        as its key): a replayed invite returns before step 5 and writes
+        nothing, a re-invitation writes a fresh notice. (3) It expires with the
+        invitation, or after the 30-day default when the invitation never
+        does. (4) It is the server's write, not a send: no `message_send`
+        grant, no `sender` quota, the invite having passed its own tenant
+        quota. (5) A recipient that refuses the inviter gets no notice and the
+        invitation stands. (6) Its instant is the database's clock, read once
+        in the statement, so no Rust copy can disagree with the stored one.
+      - [x] **FOUND** — `.2.4`'s mutation run (against `ddaa8d8d`) missed the
+        `recipient_refuses` arm it added to `ControlApiError::status_for_code`:
+        that map serves only a REPLAYED stored rejection, and no path stores a
+        `recipient_refuses` one, so the arm was unreachable. Removed here.
+      - [x] **FOUND** — a lockstep miss of `.2.2`–`.2.4`: the book's
+        `roadmap.md`, the page that reports the director's five requirements,
+        still said *"None is built yet"* and *"one agent cannot address
+        another"*. Its first requirement's row now says what is built and what
+        is not.
+      - [x] **ROOT CAUSE** — the census (DOC-0254) graded a pending invitation
+        reaching its invitee on return as **absent**: *"a pending INVITATION
+        reaches it by no path: not the inbox, not the handshake, and no route
+        lists a role's invitations"*; at `ddaa8d8d` the command path's step 5
+        acted on the accept and the challenge only.
+      - [x] **FIX** — as BUILT above; `docs/book/src/messages.md` gains
+        *Invitations in the mailbox* and `thread_id` in both views' examples.
+      - [x] **ADDRESSED** — the full live run (`target/participation_2_2/live_all_25.log`),
+        `messages` among it with 20 controls, the two new: an invite writes one
+        notice naming the thread and the inviter and not the subject
+        (*"the confidential merger"* absent), expiring with the invitation's
+        600 seconds; a replayed invite writes nothing more; a re-invitation
+        after a decline writes a second; and an invitee refusing the inviter
+        gets no notice while the invitation stands and is accepted (`200`).
+      - [x] **NO REGRESSION** — every one of the 52 live suites in one run,
+        *"pg-tests: stopped and removed"*: **635 passed, 0 failed, 0 ignored**
+        (`.2.2`'s 625 and the 5, 3 and 2 controls of `.2.3`–`.2.5`). Every
+        suite that invites a role now writes a notice in the same transaction,
+        and every one passes; their cleanup plans already named
+        `role_messages`.
+      - [x] **STRICT LINT** — `cargo clippy -p reasonbraid-server --all-targets
+        --all-features --locked -- -D warnings` on the final tree → *"Finished
+        `dev` profile … in 11m 32s"*, rc=0 (`clippy_25.log`); `cargo test -p
+        reasonbraid-server --lib --locked` → *"ok. 290 passed"* (`libtests_25.log`).
+      - [x] **LOCKSTEP** — `docs/book/src/messages.md`, `roadmap.md`,
+        `contents.md`, `book-index.md`; `.doctrine/book_surface_verdicts.tsv`'s
+        `messages` judgement names the notice; this tree, `docs/TASK_TREE.md`,
+        `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+      - ⏳ **MUTANTS** — run against this commit; recorded by the next one.
 
     - ID: `PARTICIPATION.2.6`
       Status: `pending`
@@ -497,7 +563,8 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PARTICIPATION.2.5` | `pending` | ⭐ NEXT (engine work): invitations announced through the mailbox — inviting a role writes, in the invite's transaction, a message of kind `invitation` naming the thread (DOC-0255 §8). Then `.2.6` the book. |
+| 1 | `PARTICIPATION.2.6` | `pending` | ⭐ NEXT: the book's chapter on messages, whole, checked against DOC-0255; then `PARTICIPATION.2` closes and `.3` (gone versus away) opens. |
+| 1a | `PARTICIPATION.2.5` | `done` | ✅ REPAIR-0672 — invitations announced through the mailbox: a notice naming the thread, written in the invite's transaction. |
 | 1a | `PARTICIPATION.2.4` | `done` | ✅ REPAIR-0671 — refusal by the recipient: `PUT`/`DELETE /v1/messages/refusals/{sender_id}`, `*` for every sender, `403 recipient_refuses`. |
 | 1a | `PARTICIPATION.2.3` | `done` | ✅ REPAIR-0670 — reading and acknowledging: `GET /v1/messages`, `POST /v1/messages/{message_id}/ack`, `GET /v1/messages/sent`; read after the recipient's node returns. |
 | 1a | `PARTICIPATION.2.2` | `done` | ✅ REPAIR-0669 — sending: `POST /v1/messages`, `message_send`, the `sender` quota, one tenant held by the route and the table's key; `.2.2.1` fixed `MIGRATION-EXPAND`. |

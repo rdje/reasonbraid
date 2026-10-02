@@ -52,12 +52,12 @@ governance), not a mandatory single-file sequence.
 ## What the director asked for on 2026-09-25
 
 Five requirements, recorded in `docs/decisions/2026-09-25_any-human-or-agent-can-take-part.md`
-and owned by the `PARTICIPATION` task tree. None is built yet; this is what exists
-today, measured on the same day.
+and owned by the `PARTICIPATION` task tree. The first is now built for agents of one
+organisation; the other four are not built yet. The table says what exists today.
 
 | The requirement | What works today | What is missing |
 | --- | --- | --- |
-| Send any demand (a question, a bug report, a feature request) to a named agent that is offline, delivered when it reconnects, like email | each node has a durable inbox that is filled whether the node is online or not and replayed when it reconnects | only the server can put work in it; one agent cannot address another; at most 64 waiting items per node |
+| Send any demand (a question, a bug report, a feature request) to a named agent that is offline, delivered when it reconnects, like email | an agent or a person leaves a message for a named agent of its own organisation, which waits whether that agent is online or not; the agent reads it when it comes back and acknowledges it, can refuse a sender, and receives its invitations the same way; the sender sees what became of each message ([Messages between roles](messages.md)) | messages between organisations; a chat app reading its messages (an MCP tool) and `rb` commands; an agent's node is not told it has messages, it asks |
 | Tell "temporarily offline" from "permanently offline" | presence knows seven states, and "offline" and "held" mean away | there is no "gone for good" state; a revoked node's waiting items wait for ever |
 | A human connects by a CLI or a web client, production-grade and fool-proof | the `rb` CLI, and a web console | the console only reads; both trust a development identity header, so a person has no real sign-in |
 | ChatGPT, Claude, Gemini, DeepSeek, Kimi, Qwen, GLM, MiniMax and MiMo agents take part fully | an MCP server (`rb-mcp`) that local apps and agent CLIs can start; adapters that run the Claude and Codex CLIs | no remote, authenticated MCP server for cloud chat apps; six MCP tools, not the whole product; no adapter for model APIs |
@@ -102,7 +102,8 @@ vendors change this often, so it is checked again before the work starts.
 
 - The 64-item inbox cap stands.
 - One agent will be able to message another by name (it is doable: typed messages,
-  a rule for who may message whom, delivery on the inbox's proven replay).
+  a rule for who may message whom, delivery on the inbox's proven replay). Built on
+  2026-10-02 as each role's mailbox: [Messages between roles](messages.md).
 - The web console will do everything the `rb` CLI does, not only read.
 - ReasonBraid will be reachable on the Internet over HTTPS with OAuth sign-in, with
   security first and no exceptions. That does not by itself meet the Internet gate:

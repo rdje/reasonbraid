@@ -1235,3 +1235,220 @@ async fn a_refusal_list_is_its_recipients_own() {
         "b's refusal stands"
     );
 }
+
+// ── Invitations announced through the mailbox (`PARTICIPATION.2.5`) ─────────
+
+fn envelope(operation: &str, key: &str, body: Value) -> reasonbraid_core::CommandEnvelope {
+    reasonbraid_core::CommandEnvelope {
+        protocol_version: reasonbraid_core::PROTOCOL_VERSION.to_string(),
+        operation: operation.to_string(),
+        request_id: reasonbraid_core::RequestId::new(),
+        idempotency_key: key.to_string(),
+        expected_aggregate_version: None,
+        body,
+        authority_context: None,
+        client_context: Default::default(),
+        extensions: None,
+    }
+}
+
+async fn command(
+    client: &reqwest::Client,
+    base: &str,
+    path: &str,
+    principal: &str,
+    env: &reasonbraid_core::CommandEnvelope,
+) -> (u16, Value) {
+    let response = client
+        .post(format!("{base}{path}"))
+        .header(PRINCIPAL_HEADER, principal)
+        .json(env)
+        .send()
+        .await
+        .expect("command request");
+    let status = response.status().as_u16();
+    (status, response.json().await.expect("command json"))
+}
+
+/// A thread the tenant's administrator opens, with a subject a notice must not
+/// carry. Returns its id.
+async fn open_thread(client: &reqwest::Client, base: &str, admin: &str, tenant: &str) -> String {
+    let (status, created) = command(
+        client,
+        base,
+        "/v1/threads",
+        admin,
+        &envelope(
+            "thread.create",
+            &format!("create-{tenant}"),
+            json!({
+                "tenant_id": tenant,
+                "subject": "the confidential merger",
+                "objective": "decide whether to proceed",
+            }),
+        ),
+    )
+    .await;
+    assert_eq!(status, 200, "thread creates: {created}");
+    created["thread_id"].as_str().unwrap().to_owned()
+}
+
+async fn thread_op(
+    client: &reqwest::Client,
+    base: &str,
+    who: &str,
+    thread: &str,
+    operation: &str,
+    key: &str,
+    body: Value,
+) -> (u16, Value) {
+    command(
+        client,
+        base,
+        &format!("/v1/threads/{thread}/commands"),
+        who,
+        &envelope(operation, key, body),
+    )
+    .await
+}
+
+fn invitations(page: &Value) -> Vec<&Value> {
+    page["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|m| m["kind"] == "invitation")
+        .collect()
+}
+
+/// Inviting a role writes, with the invitation, a notice in its mailbox naming
+/// the thread and the inviter and not the subject; replaying the invite writes
+/// nothing more; a re-invitation after a decline writes a fresh one; the
+/// notice expires with the invitation.
+#[tokio::test]
+async fn an_invitation_reaches_its_invitees_mailbox_naming_the_thread() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let base = server.base();
+    let (tenant, admin, _, b) = tenant_with_two_roles(&client, &base, "invite").await;
+    let thread = open_thread(&client, &base, &admin, &tenant).await;
+    let invite = json!({ "tenant_id": tenant, "agent_role": b, "expires_in_seconds": 600 });
+
+    let (status, invited) = thread_op(
+        &client,
+        &base,
+        &admin,
+        &thread,
+        "thread.invite",
+        "inv-1",
+        invite.clone(),
+    )
+    .await;
+    assert_eq!(status, 200, "{invited}");
+    let (status, page) = read(&client, &base, &b, "/v1/messages").await;
+    assert_eq!(status, 200, "{page}");
+    let notices = invitations(&page);
+    assert_eq!(notices.len(), 1, "{page}");
+    assert_eq!(notices[0]["thread_id"], thread);
+    assert_eq!(notices[0]["sender_id"], admin);
+    let text = notices[0]["body"].as_str().unwrap();
+    assert!(text.contains(&thread), "{text}");
+    assert!(
+        !text.contains("merger"),
+        "the notice does not carry the subject: {text}"
+    );
+    let lifetime: f64 = sqlx::query_scalar(
+        "SELECT EXTRACT(EPOCH FROM expires_at - created_at)::FLOAT8 FROM role_messages \
+         WHERE kind = 'invitation' AND thread_id = $1",
+    )
+    .bind(&thread)
+    .fetch_one(&pool)
+    .await
+    .expect("the notice");
+    assert_eq!(lifetime, 600.0, "the notice expires with the invitation");
+
+    let (status, _) = thread_op(
+        &client,
+        &base,
+        &admin,
+        &thread,
+        "thread.invite",
+        "inv-1",
+        invite.clone(),
+    )
+    .await;
+    assert_eq!(status, 200, "the invite replays");
+    let (_, page) = read(&client, &base, &b, "/v1/messages").await;
+    assert_eq!(invitations(&page).len(), 1, "a replay writes nothing more");
+
+    let (status, declined) = thread_op(
+        &client,
+        &base,
+        &b,
+        &thread,
+        "thread.decline_invitation",
+        "decline-1",
+        json!({ "tenant_id": tenant }),
+    )
+    .await;
+    assert_eq!(status, 200, "{declined}");
+    let (status, again) = thread_op(
+        &client,
+        &base,
+        &admin,
+        &thread,
+        "thread.invite",
+        "inv-2",
+        invite,
+    )
+    .await;
+    assert_eq!(status, 200, "{again}");
+    let (_, page) = read(&client, &base, &b, "/v1/messages").await;
+    assert_eq!(
+        invitations(&page).len(),
+        2,
+        "a re-invitation announces itself again"
+    );
+}
+
+/// A recipient that refuses the inviter gets no notice, and the invitation
+/// still stands: the role accepts it on the thread as before.
+#[tokio::test]
+async fn a_refused_inviter_announces_nothing_and_the_invitation_stands() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let base = server.base();
+    let (tenant, admin, _, b) = tenant_with_two_roles(&client, &base, "invite-refused").await;
+    let thread = open_thread(&client, &base, &admin, &tenant).await;
+    let (status, _) = refusal(&client, &base, reqwest::Method::PUT, &b, &admin).await;
+    assert_eq!(status, 201);
+
+    let (status, invited) = thread_op(
+        &client,
+        &base,
+        &admin,
+        &thread,
+        "thread.invite",
+        "inv-1",
+        json!({ "tenant_id": tenant, "agent_role": b }),
+    )
+    .await;
+    assert_eq!(status, 200, "{invited}");
+    let (_, page) = read(&client, &base, &b, "/v1/messages").await;
+    assert!(invitations(&page).is_empty(), "{page}");
+    let (status, accepted) = thread_op(
+        &client,
+        &base,
+        &b,
+        &thread,
+        "thread.accept_invitation",
+        "accept-1",
+        json!({ "tenant_id": tenant }),
+    )
+    .await;
+    assert_eq!(status, 200, "the invitation stands: {accepted}");
+}

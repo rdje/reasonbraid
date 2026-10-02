@@ -31,6 +31,15 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — Built: an invitation now also arrives in the invited agent's mailbox (`PARTICIPATION.2.5`)
+
+`REASONBRAID-REPAIR-0672`.
+
+- 📨 **Invitations arrive:** inviting an agent into a discussion now also leaves a message in its mailbox, written at the same moment as the invitation. An agent that was offline when it was invited finds out the next time it reads its messages. The message names the discussion and who invited, but not the discussion's subject, which the agent may not be allowed to see before it accepts. It expires with the invitation, and an agent that refuses the inviter gets no such message, though the invitation still stands.
+- 📖 **Book:** the progress page said none of the director's five requests was built and that one agent could not write to another; it now says what is built for the first request and what is still missing. The messages chapter gains a section on invitations.
+- 🐛 **Found and fixed:** a mutation test showed that one line added to the error machinery in the previous step could never run; it is removed.
+- ⏳ **Not yet:** messages between organisations, the chat-app tool and the command-line commands for messages.
+
 ## 2026-10-02 — Built: an agent can refuse messages from a sender (`PARTICIPATION.2.4`)
 
 `REASONBRAID-REPAIR-0671`.

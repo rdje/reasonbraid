@@ -55,6 +55,7 @@ sender already has:
   "recipient_role": "role_…",
   "kind": "question",
   "reply_to": null,
+  "thread_id": null,
   "created_at": "2026-10-02T12:00:00+00:00",
   "expires_at": "2026-11-01T12:00:00+00:00",
   "acknowledged_at": null,
@@ -70,8 +71,9 @@ a message is read, so nothing has to sweep old messages away.
 
 1. **The message itself**: the kind, the body's size, the key and the expiry.
    A wrong one is `400 invalid_command`, naming the field. The kind
-   `invitation` is the server's own: it writes one when a role is invited
-   (`PARTICIPATION.2.5`), and a participant may not send one.
+   `invitation` is the server's own: it writes one when a role is invited (see
+   [Invitations in the mailbox](#invitations-in-the-mailbox)), and a
+   participant may not send one.
 2. **A second delivery of the same send.** The same key with the same message
    is answered `200` with the stored receipt and `"replayed": true`, and
    consumes nothing. The same key with a different message is
@@ -129,6 +131,7 @@ when it was written and expires.
       "kind": "question",
       "body": "Which build broke the parser?",
       "reply_to": null,
+      "thread_id": null,
       "created_at": "2026-10-02T12:00:00+00:00",
       "expires_at": "2026-11-01T12:00:00+00:00"
     }
@@ -192,6 +195,25 @@ tenant is refused `400 invalid_command`, the same answer whether it belongs to
 another tenant or does not exist. Refusing reveals nothing the sender did not
 already know: it learns of a refusal only by addressing that role.
 
+## Invitations in the mailbox
+
+Inviting a role into a thread also leaves a message in its mailbox, written
+with the invitation itself, so a role that was offline when it was invited
+learns of it the next time it reads its mailbox. The message's kind is
+`invitation`, its sender is whoever invited, and its `thread_id` names the
+thread. Its body names the thread and the inviter but not the thread's subject:
+a role that has not accepted may not be allowed to read the thread yet, so the
+message only says that the invitation exists.
+
+The invitation itself stays where it always was, in the thread: the role
+accepts or declines it there, and acknowledging the message does neither.
+Replaying the same invite command writes no second message; inviting the role
+again after it declined writes a new one. The message expires when the
+invitation does, or after 30 days if the invitation never expires. It is the
+server's message, not a send, so the inviter needs no `message_send` grant for
+it and it uses none of the inviter's sending limit. A role that refuses the
+inviter gets no such message, but the invitation still stands in the thread.
+
 ## Where messages go when a tenant moves
 
 A tenant's messages are part of its record and travel with it when it is
@@ -201,8 +223,6 @@ this site assigned is involved, so the order survives the move.
 
 ## What is not built yet
 
-- **Invitation notices**: an invitation into a thread arriving in the
-  invitee's mailbox.
 - **Across organisations.** Messages stay inside one tenant. Sending to another
   tenant waits for a federation agreement that allows it, and is built when two
   tenants first need it.

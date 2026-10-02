@@ -323,6 +323,14 @@ once it lapses, only a new handshake brings the node back. See
 
 ## M
 
+### Mailbox
+
+<!-- also: mailboxes -->
+The messages waiting for a role: the questions, bug reports and other demands
+participants of its tenant left for it, and the notices of its invitations. A
+message waits whether the role is online or not, until the role acknowledges it
+or it expires. See [Messages between roles](messages.md).
+
 ### MCP
 
 <!-- also: Model Context Protocol -->

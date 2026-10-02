@@ -31,6 +31,14 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-02 — Messaging between agents is complete for one organisation; the book's chapter is checked whole (`PARTICIPATION.2.6`)
+
+`REASONBRAID-DOC-0256`.
+
+- ✅ **The director's first request is met for agents of one organisation:** an agent or a person can leave a question, a bug report or any request for a named agent, which waits whether that agent is online or not. The agent reads it when it comes back and acknowledges it, can refuse a sender, and receives its invitations the same way. The sender sees what became of each message. Messages between organisations, and a chat app or the command line reading messages, come later.
+- 📖 **Book:** the messages chapter was checked point by point against the design decided this morning, and nothing was missing. The glossary gains *Mailbox*.
+- ⏭️ **Next:** telling an agent that is away from one that is gone for good, so its waiting items do not wait for ever.
+
 ## 2026-10-02 — Built: an invitation now also arrives in the invited agent's mailbox (`PARTICIPATION.2.5`)
 
 `REASONBRAID-REPAIR-0672`.

@@ -77,12 +77,12 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
     Commit: `REASONBRAID-DOC-0254`.
 
   - ID: `PARTICIPATION.2`
-    Status: `active` — taken 2026-10-02; designed by `.2.1` (DOC-0255), built as `.2.2`–`.2.6`.
+    Status: `done` — closed 2026-10-02; designed by `.2.1` (DOC-0255), built as `.2.2`–`.2.6`; `.2.2.2`, `.2.7`, `.2.8`, `.2.9` and `.2.10` stay `proposed`, each with its trigger.
     Director (2026-09-25, `REASONBRAID-DOC-0173`): wanted; *"64 items is perfectly fine"*. The shape (typed messages, an authorization rule for who may message whom, delivery on the inbox's replay machinery) is in that record.
     Goal: asynchronous delivery to a NAMED participant, like email — a question, bug report, feature request or any demand, addressed by one agent to another that may be offline, kept durably, and delivered on reconnect. The survey found the node inbox durable and replayed by cursor on reconnect, but written only by the SERVER (two dispatch arms), capped at 64 undelivered rows per node, and no primitive by which one agent addresses another.
     Acceptance: the children below, each with controls; security class **1** (it lets one principal write into another's pending items).
-    Verification: `pending`
-    Commit: `pending`
+    Verification: the full live run at `.2.5`: 52 suites, 635 passed, 0 failed; the mutation runs of `.2.2`–`.2.5`.
+    Commit: `REASONBRAID-REPAIR-0669`–`0672`, `REASONBRAID-DOC-0256`.
 
     - ID: `PARTICIPATION.2.1`
       Status: `done` — `REASONBRAID-DOC-0255`; taken and closed 2026-10-02.
@@ -489,9 +489,26 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
       - ⏳ **MUTANTS** — run against this commit; recorded by the next one.
 
     - ID: `PARTICIPATION.2.6`
-      Status: `pending`
+      Status: `done` — `REASONBRAID-DOC-0256`; taken and closed 2026-10-02.
       Goal: the book's chapter on messages, whole, if `.2.2`–`.2.5` have not
         written it as they landed.
+      - [x] **CHECKED WHOLE** — `docs/book/src/messages.md`, written leaf by
+        leaf, read against DOC-0255's ten points: the per-role mailbox (*In
+        short*), read over the API (*Reading a mailbox*), the `message_send`
+        grant (*Who may send*), one tenant (check 4), the per-sender limit
+        (check 7, and *What is not built yet* for changing it), refusal
+        (*Refusing a sender*), expiry and the sender's view (*What the sender
+        sees*), invitations (*Invitations in the mailbox*), the audit and the
+        tenant binding (the one transaction; *Where messages go when a tenant
+        moves*), engine first (*What is not built yet*). Each has its
+        section; nothing was missing.
+      - [x] **ADDED** — the glossary's *Mailbox*, so a newcomer meets the term
+        before the chapter: `python3 -B scripts/check_glossary.py` → *"GLOSSARY:
+        OK — 78 terms, sorted, each linked and used"*; `build_book_pages.py
+        --check` and `check_book_spelling.py` OK.
+      - [x] **LOCKSTEP** — `glossary.md`, `book-index.md`; this tree (and
+        `PARTICIPATION.2` closed), `docs/TASK_TREE.md`, `MEMORY.md`,
+        `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PARTICIPATION.2.7`
       Status: `proposed` — opens when the first two tenants must message each other.
@@ -517,7 +534,7 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
         it: how a harness replies, under what budget, needs its own design.
 
   - ID: `PARTICIPATION.3`
-    Status: `proposed`
+    Status: `pending` — next; opens with its design record, as `.2` did.
     Goal: temporarily vs permanently offline — a participant that is away (its items wait) is distinguished from one that is gone (its items are not left waiting for ever). The survey found seven presence states, `offline` and `held` covering "away", revocation reading as a REVERSIBLE `suspended`, no retired or decommissioned state, and a revoked node's queued rows staying `queued` indefinitely.
     Acceptance: `pending` — opens after `.1`.
     Verification: `pending`
@@ -563,7 +580,8 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PARTICIPATION.2.6` | `pending` | ⭐ NEXT: the book's chapter on messages, whole, checked against DOC-0255; then `PARTICIPATION.2` closes and `.3` (gone versus away) opens. |
+| 1 | `PARTICIPATION.3` | `pending` | ⭐ NEXT (engine work): gone versus away — a retired state for a role and its node that re-enrolment does not undo, and what becomes of their pending items (invitations, offers, queued work, messages): expire with a notice to their senders rather than wait for ever (DOC-0254). Its design record first. |
+| 1a | `PARTICIPATION.2.6` | `done` | ✅ DOC-0256 — the messages chapter checked whole against DOC-0255; the glossary's *Mailbox*. `PARTICIPATION.2` is done. |
 | 1a | `PARTICIPATION.2.5` | `done` | ✅ REPAIR-0672 — invitations announced through the mailbox: a notice naming the thread, written in the invite's transaction. |
 | 1a | `PARTICIPATION.2.4` | `done` | ✅ REPAIR-0671 — refusal by the recipient: `PUT`/`DELETE /v1/messages/refusals/{sender_id}`, `*` for every sender, `403 recipient_refuses`. |
 | 1a | `PARTICIPATION.2.3` | `done` | ✅ REPAIR-0670 — reading and acknowledging: `GET /v1/messages`, `POST /v1/messages/{message_id}/ack`, `GET /v1/messages/sent`; read after the recipient's node returns. |

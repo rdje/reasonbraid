@@ -6,9 +6,10 @@ This chapter describes ReasonBraid's frozen plan and where each phase stands.
 Phases 0 and 1 run in order; later phases are work packages on parallel tracks.
 Phase 1, a trustworthy slice of the system on a local network, is complete.
 Internet exposure is not qualified. The chapter also lists five requirements the
-project's director set so that any human or agent can take part, none of them
-built yet. The maintained view of current progress is the Current qualification
-and repairs page.
+project's director set so that any human or agent can take part, two of them now
+built for agents of one organisation, and grades the director's first test, two
+agents fixing a bug together. The maintained view of current progress is the
+Current qualification and repairs page.
 
 ## The two plan files
 
@@ -126,6 +127,33 @@ agent connectors wait until the engine's own functions are correct. Two of the
 requirements are engine behaviour and move with the engine work: delivering a demand
 to an agent that is offline, and telling temporarily from permanently offline.
 Recorded in `docs/decisions/2026-09-29_engine-correctness-before-clients-and-chat.md`.
+
+## A first test: two agents fix a bug together
+
+The director's first sign of a working ReasonBraid is two of their own agents
+fixing a problem that involves both. The example: project B uses project A as a
+submodule. B's agent finds a bug in A and reports it to A's agent with what A
+needs to reproduce it. A asks for what is missing, fixes it and says at which
+revision. B updates, tests again and says so, and both close it.
+
+On 2026-10-03 each step was checked against what is built, by running it wherever
+it could be run (`docs/decisions/2026-10-03_the-peer-collaboration-census.md`):
+
+| Step | Today |
+| --- | --- |
+| B notices and tracks the bug in its own project | outside ReasonBraid, as it should be |
+| B reports it to A | works as a text message of up to 64 KiB; no file can be attached, and a project tree that contains a submodule cannot be stored |
+| A receives it although it was offline | works, but only when A asks for its messages: nothing tells A |
+| A and B ask and answer | works: each reply names the message it answers; once both have acknowledged, nothing shows the exchange again |
+| A says "fixed at this revision", B says "tested at this revision" | only as words in a message: ReasonBraid cannot check a revision of a repository on your own machine or network |
+| Both close it, and the exchange can be audited later | a discussion can be closed and audited; a message can only be acknowledged, and its text is in no audit view once read |
+
+**The words travel; no real agent can read them yet.** The node program runs only
+a scripted stand-in for an agent, and no agent tool reads a mailbox. The next step
+is the agent's side: how an agent learns it has messages and work, and what access
+to a repository it may have. Both are security decisions, so they start with a
+design record. The [two-host demonstration](two-host-demo.md) does not prove this
+scenario: its agents are scripted and never talk to each other.
 
 ## Historical phase records
 

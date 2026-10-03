@@ -51,10 +51,10 @@ silently promoted.
 - ID: `PEER-COLLAB`
   Status: `active`
   Goal: the director's peer-collaboration scenario, measured then closed
-  Children: `.1`–`.4`
+  Children: `.1`, `.2`, `.3`, `.4`, `.5`
 
   - ID: `PEER-COLLAB.1`
-    Status: `pending`
+    Status: `done` — `REASONBRAID-REPAIR-0678`; taken and closed 2026-10-03.
     Goal: the census — walk the scenario step by step against the shipped
       system and grade each step with an artefact. The first pass (session
       note, NOT yet evidence) put most of it on Demonstration A's machinery:
@@ -66,23 +66,55 @@ silently promoted.
     Acceptance: a table with one row per scenario step, each carrying the
       artefact that proves it or the measurement that shows the gap; no row
       graded from reading alone where a run is possible.
-    Verification: `pending`
-    Commit: `pending`
+    Record: `docs/decisions/2026-10-03_the-peer-collaboration-census.md`.
+    - [x] **THE CENSUS** — seven steps graded: S1 outside ReasonBraid; S2
+      partly; S3 exists, by asking; S4 exists, with no read-back once
+      acknowledged; S5, S6 and S7 partly. The first pass's mapping REFUTED: the
+      two-host demonstration (`python3 -B scripts/run_pg_tests.py --demo
+      messages retirement` → *"ALL acceptance checks passed"*, 34 checks, rc=0)
+      runs a scripted fake on two threads that never exchange anything, so it
+      proves S3 for thread work and S7's reconstruction and nothing of S2, S4,
+      S5 or S6. Measured on the runs in `target/peer_collab_1/`: `rb-node
+      --help` → `Usage: rb-node [OPTIONS] --journal <JOURNAL> --node-id
+      <NODE_ID> --fake-script <JSON>`, rc=0 (the shipped node runs only the
+      fake); the library claims (`git::tests::the_submodule_and_lfs_entries_refuse_with_their_names`,
+      `git::tests::the_acquired_object_database_is_not_a_stable_identity`,
+      `ssrf::tests::every_non_public_class_refuses_with_its_name`,
+      `messages::tests`) → test result: ok. 1, 1, 1 and 8 passed; the live
+      suites (`RB_DEMO=0 bash scripts/run_pg_tests.sh messages evidence_git_snapshot command_api mcp profiles`) → test result: ok. 21, 5, 46, 6 + 1 and 104 passed; 0 failed; rc=0.
+    - [x] **THE PROBE** — the one claim no test covered, a bug report run as a
+      conversation: `a_bug_report_runs_as_a_chain_of_replies_between_two_roles`
+      (`crates/reasonbraid-server/tests/messages.rs`), B → A `bug_report`, then
+      four `reply` turns each naming the one before, each read whole by its
+      recipient and acknowledged; at the end both mailboxes are empty and no
+      sent view carries a body — `cargo test --test messages` → test result:
+      ok. 21 passed; 0 failed.
+    - [x] **THE DECISION** — the channel carries the conversation inside one
+      tenant; the first gap is the agent (`.4`, opening with a design record);
+      `.2` and `.3` re-scoped on measured constraints; a fourth gap, read-back
+      after acknowledgement, owned as `.5`.
+    - [x] **STRICT LINT** — `cargo clippy -p reasonbraid-server --all-targets
+      --all-features --locked -- -D warnings` → `Finished`, rc=0
+      (`target/peer_collab_1/clippy.log`).
+    - [x] **NO REGRESSION** — a test added, no code changed: `cargo test
+      --test messages` → test result: ok. 21 passed (the 20 before it
+      unchanged); `rustfmt --check --edition 2021` on the file → rc=0.
 
   - ID: `PEER-COLLAB.2`
     Status: `proposed`
     Goal: peer artifact exchange — what B attaches to a bug report and A
-      retrieves. Blocked on a MEASURED constraint, not a preference:
-      `snapshot_objects.bytes` is `BYTEA NOT NULL`, so the evidence store can
-      only hold a byte string already in process memory, and
-      `SIGNOFF-REPAIR.11.24.1.3` recorded that the git pack's product is an
-      on-disk object database addressed by a path, which that column cannot
-      hold. `SIGNOFF-REPAIR.11.24.1.3.2` already owns the storage question and
-      is this leaf's prerequisite.
-    Acceptance: `pending` — opens only after `.1` grades what the scenario
-      actually needs to cross the wire. ⛔ Do NOT design a transfer
-      surface before that: a single log or patch fits the existing snapshot
-      bytes today, and a tree does not, and those are different features.
+      retrieves. The census (`.1`) measured the constraints:
+      - storage is no longer the blocker — `SIGNOFF-REPAIR.11.24.1.3.2` is
+        closed (REPAIR-0325);
+      - a message carries no attachment, only a text body of at most 64 KiB;
+      - a snapshot's bytes are stored, but no route returns them (only the
+        excerpt check and the tenant export read `snapshot_objects`), so A can
+        verify a digest and read only what is re-posted as text;
+      - a repository tree holding a submodule cannot be acquired: R1 refuses
+        a gitlink (`the_submodule_and_lfs_entries_refuse_with_their_names`).
+    Acceptance: `pending` — opens when an agent's report first needs more
+      than 64 KiB of text, or a file A must read whole. ⛔ A log or a patch fits
+      a message body today; a tree does not, and those are different features.
     Verification: `pending`
     Commit: `pending`
 
@@ -90,44 +122,70 @@ silently promoted.
     Status: `proposed`
     Goal: a source-revision pin vocabulary — "I fixed it at `<sha>`" and "I
       tested your fix at `<sha>`" as facts the thread can carry and verify,
-      rather than prose in a message body. The scenario's closing handshake
-      (update the submodule, re-test) is unverifiable without it.
-    Acceptance: `pending` — needs `.1`'s grade on whether the existing
-      evidence-reference machinery (`.1.5.1`, demonstrated in the two-host
-      run) already carries this.
+      rather than prose in a message body. The census (`.1`) graded the
+      existing machinery INSUFFICIENT for it, on three measurements:
+      - an evidence reference is a URL registered and never resolved;
+      - R1 git pins a commit only from a public https remote: a loopback or LAN
+        remote is refused (`every_non_public_class_refuses_with_its_name`), and
+        the director's repositories are local;
+      - a thread citation's digest must be `sha256:`, so a commit id cannot be
+        one; and nothing records *tested*.
+    Acceptance: `pending` — its first question is a resolver decision: how a
+      revision in a local or LAN repository is verified without opening R1's
+      public-only rule.
     Verification: `pending`
     Commit: `pending`
 
   - ID: `PEER-COLLAB.4`
     Status: `proposed`
-    Goal: the end-to-end run with the director's REAL agents. The live
-      adapters exist — `crates/reasonbraid-adapter/src/claude.rs` shells to the
-      `claude` binary and `codex.rs` to `codex` — while
-      `scripts/demo_two_host.sh` uses the scripted fake, so the demonstration
-      that passes today does NOT prove this step.
-    Acceptance: `pending`
+    Goal: the end-to-end run with the director's REAL agents. The census
+      (`.1`) measured why no real agent takes part today:
+      - `rb-node` builds only the scripted fake adapter (`--fake-script` is a
+        required argument);
+      - the Claude and Codex adapters (`crates/reasonbraid-adapter/src/claude.rs`,
+        `codex.rs`) are library types driven only by tests and `rb-bench`, one
+        with no tools and the other in a read-only sandbox;
+      - a node's work item carries the thread's subject and objective, not
+        another participant's words, and no node is told of its messages
+        (`PARTICIPATION.2.8`) or hands one to its harness (`PARTICIPATION.2.9`);
+      - no MCP tool and no `rb` command reads a mailbox.
+    Acceptance: `pending` — opens with a design record, as `PARTICIPATION.2`
+      and `.3` did: how an agent learns of its messages and work, and what
+      repository access an adapter may have, are security decisions before
+      they are code.
     Verification: `pending`
     Commit: `pending`
+
+  - ID: `PEER-COLLAB.5`
+    Status: `proposed` — opens when an agent first needs to re-read an exchange it acknowledged.
+    Goal: a conversation's read-back. Found by `.1`'s probe: once both sides
+      acknowledge, no route shows the exchange again — the mailbox lists only
+      unacknowledged messages and the sender's view carries no body.
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.1` | `pending` | the census — nothing else may open until the scenario is graded against the shipped system with artefacts; `.2` and `.3` are guesses about which gaps are real until it runs |
+| 1 | `PEER-COLLAB.4` | `proposed` | the first gap is the agent, not the wire (`.1`): it opens with a design record of how an agent learns of its messages and what repository access an adapter may have |
+| 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
+| 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
+| 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
+| 5 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
 
 ## Decisions
 
 - `2026-09-20`: the scenario is NOT added to `ROADMAP.md` §26 as Demonstration C. The roadmap is frozen at v0.4.1 and §68 sends new features to a parking lot; a demonstration added to the frozen plan without executable evidence is exactly the architecture ratchet `docs/risks.md` R-SCOPE tracks. The tree measures; §26 changes at v0.5.0 if the measurement justifies it.
+- `2026-10-03`: the census (`docs/decisions/2026-10-03_the-peer-collaboration-census.md`) orders the tree `.4` first: the mailbox already carries the conversation, and what is missing is an agent able to read it.
 - `2026-09-20`: the two capability gaps are parked in `docs/parking-lot.md` rather than opened as build leaves. The director's greenlight is recorded as the trigger that opened THIS tree; it does not by itself establish that either feature is the right answer, because `.1` has not yet graded what the scenario needs.
 
 ## Open Questions
 
-- Does the scenario need a directory to cross the channel, or only a patch and a log? Owner: `.1`. It does not block `.1`; it blocks `.2`, which is why `.2` is `proposed` rather than `pending`.
-- Are the two peers one tenant or two? The scenario says "my agents", which suggests one — and that keeps `PHASE-8`'s federation question out of scope. Owner: `.1`.
+- Does the scenario need a directory to cross the channel, or only a patch and a log? Answered by `.1`: a bug report's text and a patch fit a message body; a tree with a submodule cannot be acquired at all, so `.2` opens on the first report that needs more.
+- Are the two peers one tenant or two? Answered by `.1`: one — a message, an invitation and a thread stay inside one tenant, so the director's agents are roles of one tenant; two tenants exchange nothing until `PARTICIPATION.2.7`.
 
 ## Blockers
 
-- `PEER-COLLAB.2` is blocked on `SIGNOFF-REPAIR.11.24.1.3.2` (the evidence-storage question). Not a blocker for the tree's frontier.
+- None. `PEER-COLLAB.2`'s former blocker, `SIGNOFF-REPAIR.11.24.1.3.2`, closed as REPAIR-0325.
 
 ## Acceptance Checklist (required for any leaf that lands a CODE change)
 
@@ -138,12 +196,13 @@ silently promoted.
 
 ## Verification Log
 
-- `pending`
+- `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
 
-- `pending`
+- `REASONBRAID-REPAIR-0678` (`.1`): the census, its record and the probe.
 
 ## Changelog
 
+- `2026-10-03`: `.1` closed — the census graded; `.2`, `.3` and `.4` re-scoped on its measurements; `.5` opened as proposed.
 - `2026-09-20`: tree opened at the director's greenlight, after the A↔B bug-report scenario was raised as `[DBINP]` and then explicitly greenlit for task-tree ownership.

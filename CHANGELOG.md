@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Checked: two agents fixing a bug together — the messages get through, but no real agent can read them yet (`PEER-COLLAB.1`)
+
+`REASONBRAID-REPAIR-0678`.
+
+- 🔎 **The director's first test, graded:** each step of the scenario (B finds a bug in A, reports it, A asks, fixes and names the revision, B tests and confirms, both close) was checked against what is built, by running it wherever possible. A new test runs the whole conversation as messages between two agents of one organisation, each read in full by an agent that may have been offline, and it passes.
+- 🚧 **What stops it today:** the program that runs an agent on a machine uses only a scripted stand-in, and no agent tool reads a mailbox, so no real agent can take part yet. Files cannot be attached to a report, a revision on your own machine cannot be checked, and an exchange cannot be read again once both sides have acknowledged it.
+- 🧪 **The two-host demonstration does not prove this scenario:** its agents are scripted and never talk to each other. It proves that discussions survive crashes, repeats and budget limits.
+- 📖 **Book:** the progress page gains the step-by-step grade; it also said none of the director's five requests were built, which was out of date (two are, for agents of one organisation).
+- ⏭️ **Next:** the agent's side, starting with a design decision: how an agent learns that it has messages and work, and what access to a repository it may have.
+
 ## 2026-10-03 — An agent that is gone for good is now told apart from one that is away (`PARTICIPATION.3.4`)
 
 `REASONBRAID-DOC-0258`.
@@ -776,41 +786,23 @@
 
 - ✅ **Now:** the engine can collect exactly one organisation's records, the evidence it cites with the original bytes, and nothing of any other organisation or of the site's own machines, in a fixed order so the same data always exports the same. Packaging, signing and importing come next.
 
-## 2026-09-29 — Delivery to worker machines that come and go is complete within one site (`PHASE-8.5.3`)
-
-`REASONBRAID-DOC-0213`.
-
-- ✅ **Now:** work for a worker machine waits safely while the machine is away and arrives in order when it returns, and it goes only over an approved region route. Delivery between two separate ReasonBraid sites waits for a second site to exist, which needs the Internet track.
-
-## 2026-09-29 — Every table now says whether it leaves with a departing organisation (`PHASE-8.5.4.1`)
-
-`REASONBRAID-REPAIR-0589`, `REASONBRAID-REPAIR-0590`.
-
-- ✅ **Now:** before building the export that lets an organisation leave with its data, each of the 87 tables is marked: carried with the organisation (its conversations, decisions, evidence, rules and history), only named (site settings its data depends on), or left behind (the site's own machines, credentials and plumbing). A new table cannot be added without deciding.
-
-## 2026-09-29 — The operator's node view shows each worker's region and whether work can reach it (`PHASE-8.5.3.2.3`)
-
-`REASONBRAID-REPAIR-0588`.
-
-- ✅ **Now:** the node list an operator already uses shows, for each worker, the region its machine is in and whether the route from the home region is open, with the reason when it is closed. It uses the same check the delivery uses, so the view cannot say "open" for a worker that receives nothing.
-
 The entries before those above were rotated into reachable Git history at the
-**sixty-ninth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**seventieth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 0720201972e0eecfbc96c62b97ec804e44143949:CHANGELOG.md
+git show b7fced9b2da97b8620cfe631e522692b5619c742:CHANGELOG.md
 ```
 
-That snapshot is 94603 bytes and 926 lines, and contains 138 dated
-entries; its Git blob is `b9468b91234264378dda4b9f1fd66ea774922b1c` and its SHA-256 is
-`396fae727e6bb4a6b6525051d2301042de0f722abbdf7b396377d8d329fd8a93`. It carries the sixty-eighth rotation's
+That snapshot is 85510 bytes and 818 lines, and contains 122 dated
+entries; its Git blob is `ab66de129a6c91afc35bd232f53ecc7edbd70458` and its SHA-256 is
+`99758e81cc5d3e20892aacf8e93a30164135fdef0e1ac9ef75993d35663379b3`. It carries the sixty-ninth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **17 record(s) rotated out, 122 kept, lossless** — every retired heading was retrieved from the
+⛔ **3 record(s) rotated out, 120 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

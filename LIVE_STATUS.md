@@ -31,6 +31,16 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-03 — Checked: two agents fixing a bug together — the messages get through, but no real agent can read them yet (`PEER-COLLAB.1`)
+
+`REASONBRAID-REPAIR-0678`.
+
+- 🔎 **The director's first test, graded:** each step of the scenario (B finds a bug in A, reports it, A asks, fixes and names the revision, B tests and confirms, both close) was checked against what is built, by running it wherever possible. A new test runs the whole conversation as messages between two agents of one organisation, each read in full by an agent that may have been offline, and it passes.
+- 🚧 **What stops it today:** the program that runs an agent on a machine uses only a scripted stand-in, and no agent tool reads a mailbox, so no real agent can take part yet. Files cannot be attached to a report, a revision on your own machine cannot be checked, and an exchange cannot be read again once both sides have acknowledged it.
+- 🧪 **The two-host demonstration does not prove this scenario:** its agents are scripted and never talk to each other. It proves that discussions survive crashes, repeats and budget limits.
+- 📖 **Book:** the progress page gains the step-by-step grade; it also said none of the director's five requests were built, which was out of date (two are, for agents of one organisation).
+- ⏭️ **Next:** the agent's side, starting with a design decision: how an agent learns that it has messages and work, and what access to a repository it may have.
+
 ## 2026-10-03 — An agent that is gone for good is now told apart from one that is away (`PARTICIPATION.3.4`)
 
 `REASONBRAID-DOC-0258`.
@@ -323,127 +333,23 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 - 🔧 **Engine:** the work the server hands an agent node, and the answer the node sends back, were defined only inside ReasonBraid's own code. Both are now published as schemas and explained in the book with examples. The server builds and reads them through the same definitions, so the description cannot drift from what is sent and read. The work the server sends is unchanged.
 - ⚠️ **Stricter:** an answer with a field the server does not recognise, or without its content, is now refused with the reason, instead of being partly ignored. Nothing else happens, so a corrected answer can follow. ReasonBraid's own node is unaffected, including copies built before this change.
 
-## 2026-10-02 — The book's task references stay where they are, and the book work is complete (`BOOK.8`)
-
-`REASONBRAID-DOC-0245`.
-
-- 📖 **Book:** a newcomer's path through the book (the *Start here* part and every chapter's opening summary) now carries no task numbers, and a check keeps it so. The ones left in chapter details stay. About half are part of the sentence that states a rule, so moving them would mean rewriting rules by hand, and they are how a claim is traced to its evidence. The numbers behind this are in the decision record, and it can be reversed if wanted.
-- ✅ **Done:** the book work the director asked for on 2026-10-02 is complete: parts in reading order, a plain summary on every chapter, five annexes, a glossary, a derived contents page and index, one spelling per word, and the roadmap's departures recorded. Engine work (`PHASE-8.6.5.2`) resumes.
-
-## 2026-10-02 — The book spells each word one way (`BOOK.7`)
-
-`REASONBRAID-DOC-0244`.
-
-- 📖 **Book:** the book used both *enrollment* and *enrolment*, and both *journaled* and *journalled*, so a search for one missed the other. It now uses the US spelling throughout, as the code's names do: 60 words on 20 pages. Code, file names and the server's own messages are left as they are.
-- 🛡️ **Guarded:** a new check refuses the other spelling in the book's prose.
-
-## 2026-10-02 — Nine places where the book contradicted itself or the code, corrected (`BOOK.9`)
-
-`REASONBRAID-DOC-0243`.
-
-- 📖 **Book:** each was checked against the code, and the code won. The evaluation harness's writes need a site grant; only its reads are open to any enrolled member. A gate that compares nothing is refused with 400, not 403. Approving a policy needs a grant. Two capabilities had fallen out of the site-authority table, which rendered them as stray text. A tenant id was misspelled. And the adapter boundary still said its deadline was someone else's job. Six code comments with the same wrong status were corrected too.
-- 🛡️ **Guarded:** the book check now refuses a table row that would render as text, a rule measured on mdBook itself. A test fails if the site-authority table and the code's list of site actions ever differ.
-
-## 2026-10-02 — Every chapter now opens with a plain summary (`BOOK.6.5`)
-
-`REASONBRAID-DOC-0242`.
-
-- 📖 **Book:** each of the book's 40 chapters and annexes now starts with an *In short*, a summary in plain words with no task numbers or roadmap sections. A newcomer reads that; an expert skips one section to reach the detail. Every sentence of the 26 new summaries was checked against its chapter's own words. The introduction is now only an introduction: the project's name and history moved to a new *About this project* page, and the developer commands to Annex A.
-- 🛡️ **Guarded:** the book check refuses a chapter that has no plain summary, or whose summary carries a task number, a roadmap section or code.
-- 🔎 **Found:** while drafting, nine places where a chapter contradicts itself or the code (a split table, a wrong id prefix, a stale count, an incomplete list, and five statements to check against the code). Each is owned by `BOOK.9`, next.
-
-## 2026-10-02 — A departure from the plan cannot be decided without the book recording it (`BOOK.2.1`)
-
-`REASONBRAID-DOC-0241`.
-
-- 🛡️ **Guarded:** each of the sixteen decisions behind the book's table of departures from the plan now says so in its own header. A new check refuses three things: a decision that says it departs from the plan but is missing from the table, a table entry whose decision does not say so, and a departure whose plan section the table does not quote. The roadmap and the book can no longer drift apart silently.
-
-## 2026-10-02 — The node channel chapter keeps its protocol; ten mechanics move to an annex (`BOOK.6.4`)
-
-`REASONBRAID-DOC-0240`.
-
-- 📖 **Reorganised:** the node channel chapter opens with a plain summary of how a node and the server talk and what is guaranteed. Ten sections on the mechanics behind those guarantees, such as how revocation, replacement and replayed proofs interact with a running connection, moved to a new Annex E. The examples a test checks stay in the chapter.
-
-## 2026-10-02 — The qualification page keeps what a reader must know; its records move to an annex (`BOOK.6.3`)
-
-`REASONBRAID-DOC-0239`.
-
-- 📖 **Reorganised:** the qualification page now opens with a plain summary: what has been checked, what is still not true, and that the project claims a development or trusted-network deployment, not the Internet. The detailed records behind it (clause-by-clause reconciliation, census detail and a proposal) moved to a new Annex D. Each area's limits stay on the page. A first attempt moved those limits too; the book's own check refused it, and it was undone. Three limits that were only stated inside the moved records now appear in the page's list of deferred limits.
-
-## 2026-10-02 — The authority chapter keeps its rules, and how they are enforced moves to an annex (`BOOK.6.2`)
-
-`REASONBRAID-DOC-0238`.
-
-- 📖 **Reorganised:** the authority chapter (about 19,500 words) now opens with a plain summary and keeps the rules a reader needs: who may do what, the administrative actions, revocation, and federation. The eight sections on how the server enforces those rules inside its transactions moved to a new Annex C. A new tool did the move: it refuses to write if any line would be lost or duplicated, and it re-points every link that moved.
-
-## 2026-10-02 — The deployment chapter is separated into the four things it held (`BOOK.6.1`)
-
-`REASONBRAID-DOC-0237`.
-
-- 📖 **Reorganised:** the deployment chapter had grown to 25,000 words holding four different things. It is now four pages. The operator's guide stays: the programs, how to deploy, releases, backups and monitoring. The rules on who may read, cite and assess evidence become a chapter after *Evidence snapshots*. How the project builds and tests itself becomes Annex A, and how evidence is fetched becomes Annex B. Each opens with a plain summary. Every line was moved exactly once, which a check confirmed, and every link still points where it did.
-- ✅ **Corrected:** the chapter said ReasonBraid ships four programs; it ships eleven.
-
-## 2026-10-02 — The book is now in parts, in reading order, with a Core ideas chapter (`BOOK.5`)
-
-`REASONBRAID-DOC-0236`.
-
-- 📖 **Reorganised:** the book now reads in six parts, each building on the ones before it: Start here, Using ReasonBraid, Governing a site, Running it, Reference, and The project. A new *Core ideas* chapter follows one question through the system in plain words and introduces the vocabulary the rest of the book uses. The introduction now says how to read the book, and the hands-on page moved from 29th to third. No chapter was removed.
-
-## 2026-10-02 — The book has a table of contents and an index (`BOOK.4`)
-
-`REASONBRAID-DOC-0235`.
-
-- 🆕 **New:** the book now opens with a Contents page listing every chapter with the sentence it opens with, and closes with an Index. The Index lists each glossary term with every chapter that uses it, linked to the exact section. A tool builds both pages, and the book's checks refuse either one if it falls out of date, so neither is ever maintained by hand. The same check now refuses any link pointing at a section that does not exist.
-
-## 2026-10-02 — The book has a glossary (`BOOK.3`)
-
-`REASONBRAID-DOC-0234`.
-
-- 🆕 **New:** the book now ends with a glossary of 77 terms. Each is defined once in plain words and links to the section that explains it. Eleven of them, among them tenant, thread, node, participant and role, were used throughout the book and never defined anywhere. A check keeps the glossary in order and its links pointing at sections that exist.
-- 🐞 **Fixed:** building the glossary found two links in the book that pointed at sections that do not exist, so a reader landed at the top of the page instead; both now go to the right section. It also found that the book spells "enrollment" two ways; making that consistent is scheduled.
-
-## 2026-10-02 — The book now lists where the product departs from its plan (`BOOK.2`)
-
-`REASONBRAID-DOC-0232`.
-
-- 📝 **Recorded:** the plan (`ROADMAP.md`) is frozen and is not edited, so where the product deliberately does something else, the book now says so in one table on the qualification page. It has thirteen entries, each quoting the plan, saying what the product does instead and naming the decision. Examples: strict protocol messages instead of messages that tolerate unknown fields; a node channel that polls over plain HTTP instead of streaming; an Internet gate that opens first for the owner alone. The list came from reading all 36 architecture decisions against the plan, and every quote was checked again before publishing. The evidence chapter now also says where evidence bytes are stored. A check that keeps the table complete is next.
-
-## 2026-10-02 — The book measured, and its new shape decided (`BOOK.1`)
-
-`REASONBRAID-DOC-0231`.
-
-- 📏 **Measured:** the book has 32 pages and about 139,000 words in one list. It is ordered by when each part was built, not by how a reader learns: the repair record comes second and the hands-on page twenty-ninth. It has no glossary, annexes or index, and many pages open with internal task references a newcomer cannot follow. A new tool measures each page so that progress can be re-checked.
-- 📋 **Decided:** six parts, each needing only the ones before it (Start here, Using ReasonBraid, Governing a site, Running it, Reference, The project), then annexes, a glossary and an index, with a table of contents at the front. Every chapter will open with a plain-language summary. Repair histories, measurements and internals will move to annexes that the chapter links to. The table of contents and the index will both be generated, so neither can fall out of date.
-
-## 2026-10-02 — The book will build up step by step, with a glossary, annexes and an index (`BOOK`)
-
-`REASONBRAID-DOC-0230`.
-
-- 📋 **Planned:** at the director's request, the book is being reorganised. It will lead a newcomer from first principles, with each chapter opening in plain language before the detail. It will gain a glossary of its terms, annexes for material too technical for a chapter, and an index built by a tool. Wherever the build differs from the frozen roadmap, the book will say so. The first step measures the book as it is (about 139,000 words in 32 pages, with no glossary, annexes or index) before anything moves.
-
-## 2026-10-02 — Planning the test of the published protocol by an outside program (`PHASE-8.6.5.1`)
-
-`REASONBRAID-DOC-0229`.
-
-- 📏 **Measured:** before writing a node in another language from the book alone, we checked what the book and the published file formats actually give it. Joining, proving its identity and keeping its connection alive are all published. The work a node is handed and the result it sends back are not: the formats leave both open, and only the code knows their fields. So those two formats are published first, then the outside node (Python plus the standard `openssl` tool) is written and run against a real server, and whatever it still cannot do is recorded and owned.
-
 The entries before those above were rotated into reachable Git history at the
-**thirtieth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**thirty-first rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 7f17de0f634021c20e881a8cf4320784ffda1aff:LIVE_STATUS.md
+git show b7fced9b2da97b8620cfe631e522692b5619c742:LIVE_STATUS.md
 ```
 
-That snapshot is 53337 bytes and 471 lines, and contains 65 dated
-entries; its Git blob is `e5a40a83a3be1d5124b873d841f83f9c13948e9a` and its SHA-256 is
-`16a971beae89e1fbe5426f54016a278d36deb11f21bffaef23c4aed812e9a17a`. It carries the twenty-ninth rotation's
+That snapshot is 53414 bytes and 451 lines, and contains 59 dated
+entries; its Git blob is `635c1952322776e97a9b0ba3e5482141f5ae09d7` and its SHA-256 is
+`59143fd9c2e744f2598d84a7534c8f29bdb402be5207026e30b4bb86bdae4ad7`. It carries the thirtieth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **16 record(s) rotated out, 50 kept, lossless** — every retired heading was retrieved from the
+⛔ **16 record(s) rotated out, 44 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

@@ -16,7 +16,10 @@ The WP6 proof: a durable conversation between a human and agent nodes survives
 crashes, duplicate delivery, and budget exhaustion — with every acceptance
 point asserted by a reproducible script, not by hand. Since `.1.2.2` the whole
 scenario rides the **authenticated channel**: enrolled nodes, key-proof
-handshakes, leases, and observable presence.
+handshakes, leases, and observable presence. It does not show two agents working together:
+its agents are scripted and never exchange anything, which is why the
+director's first test is graded on its own ([Roadmap and
+progress](roadmap.md#a-first-test-two-agents-fix-a-bug-together)).
 
 ## Run it
 

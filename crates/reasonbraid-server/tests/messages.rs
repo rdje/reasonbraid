@@ -1453,3 +1453,89 @@ async fn a_refused_inviter_announces_nothing_and_the_invitation_stands() {
     .await;
     assert_eq!(status, 200, "the invitation stands: {accepted}");
 }
+
+// ── The peer-collaboration scenario's exchange (`PEER-COLLAB.1`) ─────────────
+
+/// The director's bug-report scenario as the mailbox carries it: B reports a
+/// bug to A, A asks for what is missing, B answers, A says it is fixed at a
+/// revision, B says it tested that revision — five messages, each a reply to
+/// the one before, each read whole by its recipient. A census probe: until it,
+/// no control had sent a `bug_report` or followed a reply chain past one hop.
+#[tokio::test]
+async fn a_bug_report_runs_as_a_chain_of_replies_between_two_roles() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let base = server.base();
+    let (_, _, a, b) = tenant_with_two_roles(&client, &base, "peer").await;
+
+    let report = "parse_header() returns Ok on a truncated header.\n\
+                  Reproduce: cargo test -p feature parse_truncated -- --exact\n\
+                  Observed at A's revision 3f1c…; expected an Err(Truncated).";
+    let turns: [(&str, &str, &str, &str); 5] = [
+        (&b, &a, "bug_report", report),
+        (&a, &b, "question", "Which platform, and which flags?"),
+        (&b, &a, "reply", "aarch64-apple-darwin, default features."),
+        (
+            &a,
+            &b,
+            "reply",
+            "Fixed at 9a2e4d1; please update the submodule and re-test.",
+        ),
+        (
+            &b,
+            &a,
+            "reply",
+            "Tested at 9a2e4d1: parse_truncated passes. Closing on our side.",
+        ),
+    ];
+    let mut previous: Option<String> = None;
+    for (index, (from, to, kind, body)) in turns.iter().enumerate() {
+        let mut message = json!({
+            "recipient_role": to,
+            "kind": kind,
+            "body": body,
+            "idempotency_key": format!("turn-{index}"),
+        });
+        if let Some(previous) = &previous {
+            message["reply_to"] = json!(previous);
+        }
+        let (status, receipt) = send(&client, &base, from, message).await;
+        assert_eq!(status, 201, "turn {index}: {receipt}");
+        let id = receipt["message_id"].as_str().unwrap().to_owned();
+
+        let (status, page) = read(&client, &base, to, "/v1/messages").await;
+        assert_eq!(status, 200, "{page}");
+        let delivered = page["messages"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|m| m["message_id"] == id.as_str())
+            .cloned()
+            .unwrap_or_else(|| panic!("turn {index} reached its recipient: {page}"));
+        assert_eq!(delivered["kind"], *kind);
+        assert_eq!(delivered["body"], *body, "the recipient reads it whole");
+        assert_eq!(delivered["sender_id"], *from);
+        assert_eq!(
+            delivered["reply_to"],
+            json!(previous),
+            "turn {index} names the one before"
+        );
+        let (status, _) = ack(&client, &base, to, &id).await;
+        assert_eq!(status, 200);
+        previous = Some(id);
+    }
+    // Once both sides acknowledged, no route shows the exchange again: the
+    // mailboxes are empty and the sent views carry no body (the census's gap).
+    for role in [&a, &b] {
+        let (_, page) = read(&client, &base, role, "/v1/messages").await;
+        assert!(ids(&page).is_empty(), "{page}");
+        let (_, sent) = read(&client, &base, role, "/v1/messages/sent").await;
+        assert!(sent["messages"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|m| m.get("body").is_none()));
+    }
+}

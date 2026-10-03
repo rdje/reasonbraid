@@ -1,5 +1,17 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Actual synthetic guest inference qualified (`PEER-COLLAB.4.3.2.2.1.3.3`)
+
+`REASONBRAID-DOC-0268`.
+
+- Actual Linux Codex completes a fresh response through the no-NIC guest channel
+  and host-authenticated broker; exactly one POST, credential/private-host canary
+  absent from the model request. Failed first stream is retained and refused.
+- Paired startup-config and distinct route/budget/tool refusals pass, all 28
+  observations and eleven guest controls; book builds. Live provider, production
+  launcher/actions and durable node accounting remain unqualified.
+
+
 ## 2026-10-03 — Typed synthetic host inference qualified (`PEER-COLLAB.4.3.2.2.1.3.2`)
 
 `REASONBRAID-DOC-0267`.
@@ -831,128 +843,23 @@
 
 - ✅ **Now:** when `rb-site tenant verify` finds an exported file altered, it says which part: the lists of records that no longer match, or the file's own summary. A file signed by the exporting site whose summary disagrees with its own records is refused as that site's mistake, not mistaken for a forgery.
 
-## 2026-09-30 — "Open work" now shows the engine's open tasks, and a mismatch in the finished plans came to light (`SIGNOFF-REPAIR.11.70.8`)
-
-`REASONBRAID-REPAIR-0608`.
-
-- ✅ **Now:** the command the status page points to for open work lists every task list's open tasks, not only the review's. With that, all of the project's task checks read both styles of list.
-- ⚠️ **Found:** several plans marked finished (phases 0 to 3) still contain tasks that say they are in progress or not started, including the observability work. Either the record is out of date or the work is not finished. This is being sorted out next, task by task.
-
-## 2026-09-30 — Every task-list check now reads the engine's lists (`SIGNOFF-REPAIR.11.70.7`)
-
-`REASONBRAID-REPAIR-0607`.
-
-- ✅ **Now:** the last check that could not read the engine's task lists, the one requiring a claim like "nothing checks this" to show how it was counted, reads them, and a count written in one task no longer vouches for a claim in another. The measuring tool now finds no check blind to either style of list. Past records needed no change.
-
-## 2026-09-30 — The check that a "documents updated" claim is true now reads the whole claim (`SIGNOFF-REPAIR.11.70.6`)
-
-`REASONBRAID-REPAIR-0606`.
-
-- ✅ **Now:** when a finished task says which of the project's records it updated, the check reads the whole statement even when it wraps onto several lines, and an exemption written in one task no longer covers another. It now catches the incomplete save that started this repair, which it had let through.
-
-## 2026-09-30 — The check that a finished task records its evidence now reads the engine's tasks (`SIGNOFF-REPAIR.11.70.5`)
-
-`REASONBRAID-REPAIR-0605`.
-
-- ✅ **Now:** the check that every finished task records what was found, what was changed and proof nothing else broke, each with real tool output, reads both styles of task list. Until now it had never checked a single engine task: it quietly said "not checked" every time. Replayed over 284 past saves, it gives the same answer as before on every save in the older style, and judges the thirteen recent engine saves for the first time, all of which pass. It also now reads evidence kept in a separate checklist section, and no longer mistakes a comment inside a code sample for a section break.
-
-## 2026-09-30 — The check that the "what's next" table agrees with the tasks now reads the engine's lists (`SIGNOFF-REPAIR.11.70.4`)
-
-`REASONBRAID-REPAIR-0604`.
-
-- ✅ **Now:** the check that each task list's "what's next" table agrees with the tasks it names reads both styles of list. Replayed over 1,062 past saves, it would have stopped two, both real mistakes, one of them the incomplete save that started this repair.
-
-## 2026-09-30 — The check that a task states one status now reads the engine's task lists (`SIGNOFF-REPAIR.11.70.3`)
-
-`REASONBRAID-REPAIR-0603`.
-
-- ✅ **Now:** the check that no task contradicts itself with two different states reads both ways task lists are written, so the engine's lists are checked too. None of the 1,061 past saves would have been refused, so nothing was hiding there; the check guards the future. The tool that found the blind spot now measures the checks as they are being repaired.
-
-## 2026-09-30 — One shared way to read a task, for both ways tasks are written (`SIGNOFF-REPAIR.11.70.2`)
-
-`REASONBRAID-REPAIR-0602`.
-
-- ✅ **Now:** there is one piece of code that reads a task and its state, whichever of the two styles its list is written in, and it reads long entries that wrap onto several lines as one entry. It reads all 1,114 tasks, and on the older style it agrees exactly with what the checks read today. The checks move onto it next, one at a time.
-
-## 2026-09-30 — Several of the project's own checks were shown not to read the engine's task lists (`SIGNOFF-REPAIR.11.70.1`)
-
-`REASONBRAID-REPAIR-0601`.
-
-- ⚠️ **Found:** the project checks every change against its task lists before it is saved, but four of those checks only understand the older way one list is written, and the lists for all the engine work use the newer way the project's own template prescribes. On the engine's lists they quietly checked nothing: whether a finished task records its evidence, whether a task has two contradictory states, whether the "what's next" table agrees with the tasks, whether a "nothing checks this" claim is backed. A fifth check misses a claim that wraps onto a second line. A new tool now measures this by planting the same mistake in each style and seeing which checks catch it. Repairing the checks comes next.
-
-## 2026-09-30 — The engine can write an exported organisation into a site, exactly as it left (`PHASE-8.5.4.4.4.3`)
-
-`REASONBRAID-REPAIR-0600`, `REASONBRAID-DOC-0218`.
-
-- ✅ **Now:** the engine can write an organisation from its exported file into a site in one step, table by table in an order the site's links allow, and then reads everything back to confirm it arrived exactly as it left. If anything would arrive changed, or the organisation is already there, nothing is written and the reason is named. A test removes an organisation, brings it back, and finds it identical row for row. The site operator's command for this comes next.
-- ⚠️ **Found while recording it:** two of the project's own commit checks could not read most of the task lists, so they let an incomplete record through. That is being repaired next.
-
-## 2026-09-30 — The engine can check an organisation's dependencies before bringing it in (`PHASE-8.5.4.4.4.2`)
-
-`REASONBRAID-REPAIR-0599`.
-
-- ✅ **Now:** before an organisation is brought into a site, the engine checks that the site already has everything its records rely on: the tools that fetched its evidence, the routing rules and workflows its conversations used, the other organisations it has agreements with, and every record another one points at. It also checks each stored file still matches its fingerprint. Anything missing is listed in one refusal. Writing the organisation in comes next.
-
-## 2026-09-29 — The engine can check an exported organisation fits this site before bringing it in (`PHASE-8.5.4.4.4.1`)
-
-`REASONBRAID-REPAIR-0598`.
-
-- ✅ **Now:** the first part of bringing an organisation into a site checks that its exported file has exactly this site's shape: the same file format, the same database version, the same set of tables, and the same columns in every row. A file from a site at another version is refused rather than brought in half-fitting. Checking what the organisation depends on, and writing it, come next.
-
-## 2026-09-29 — An exported file now lists the other organisations it points at (`PHASE-8.5.4.4.3`)
-
-`REASONBRAID-REPAIR-0597`.
-
-- ✅ **Now:** when an organisation has agreements, receipts or imported agent cards involving other organisations, its exported file names those organisations, and `rb-site tenant verify` shows them. Those records can only arrive at a site where the other organisation already exists, so the departing organisation can see this before it moves. An agreement also only takes effect once both sides have accepted it at the new site.
-
-## 2026-09-29 — An exported organisation no longer carries the old site's internal numbering (`PHASE-8.5.4.4.2`)
-
-`REASONBRAID-REPAIR-0596`.
-
-- ✅ **Now:** numbers a site hands out for its own bookkeeping, such as the running number on each use of a quota, stay with that site when an organisation is exported, and the site it moves to will number its own. Carried across, those numbers would have clashed with the receiving site's. A check now refuses any future table where another record points at such a number, since that link could not survive the move.
-
-## 2026-09-29 — A site can now say which other sites it accepts organisations from (`PHASE-8.5.4.4.1`)
-
-`REASONBRAID-REPAIR-0595`.
-
-- ✅ **Now:** before an organisation's exported file can be brought into a site, that site's operator must first trust the key of the site that produced it, with `rb-site exporter trust`. Trust can be withdrawn with `rb-site exporter revoke` and reviewed with `rb-site exporter list`, and every change is recorded in the site's audit. Bringing the organisation in comes next.
-
-## 2026-09-29 — An exported organisation now keeps its conversations when the operator is not a database superuser (`PHASE-8.5.4.3.3`)
-
-`REASONBRAID-REPAIR-0594`.
-
-- ⚠️ **Was:** a site operator set up exactly as the book described could not export an organisation at all. Given read access, the export then left out every conversation and its history, yet still produced a sealed file that passed verification. Every earlier test ran with database superuser rights, which hid both problems.
-- ✅ **Now:** the book gives the operator the read access the export needs, and the export reads an organisation's conversations the way the rest of the product does. A test sets up the operator from the book's own instructions and checks the conversation arrives in the file.
-
-## 2026-09-29 — An organisation's data can be exported as a signed bundle and checked offline (`PHASE-8.5.4.3.2`)
-
-`REASONBRAID-REPAIR-0593`.
-
-- ✅ **Now:** the site operator can export one organisation with `rb-site tenant export`, which records the export in the site's audit before writing the file. Anyone holding the file can run `rb-site tenant verify` without a database to confirm it is intact and signed by the site that produced it. Importing it elsewhere comes next.
-
-## 2026-09-29 — The engine can gather one organisation's data for export (`PHASE-8.5.4.3.1`)
-
-`REASONBRAID-REPAIR-0592`.
-
-- ✅ **Now:** the engine can collect exactly one organisation's records, the evidence it cites with the original bytes, and nothing of any other organisation or of the site's own machines, in a fixed order so the same data always exports the same. Packaging, signing and importing come next.
-
 The entries before those above were rotated into reachable Git history at the
-**seventieth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**seventy-first rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show b7fced9b2da97b8620cfe631e522692b5619c742:CHANGELOG.md
+git show 6329eaa754df9a801b82f989c08478f6efe375b5:CHANGELOG.md
 ```
 
-That snapshot is 85510 bytes and 818 lines, and contains 122 dated
-entries; its Git blob is `ab66de129a6c91afc35bd232f53ecc7edbd70458` and its SHA-256 is
-`99758e81cc5d3e20892aacf8e93a30164135fdef0e1ac9ef75993d35663379b3`. It carries the sixty-ninth rotation's
+That snapshot is 94761 bytes and 960 lines, and contains 131 dated
+entries; its Git blob is `e9291adf3d9c264a5cfb321fc7d90906e308b05e` and its SHA-256 is
+`7ac1ed25a2894f8b9475f028353a45c79a4ba4827984c6c1f26bdbde439cfade`. It carries the seventieth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **3 record(s) rotated out, 120 kept, lossless** — every retired heading was retrieved from the
+⛔ **17 record(s) rotated out, 115 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

@@ -31,6 +31,15 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-03 — Qualified locally: actual synthetic guest inference (`PEER-COLLAB.4.3.2.2.1.3.3`)
+
+`REASONBRAID-DOC-0268`. Actual Linux Codex completes a fresh attributed response
+through the no-NIC guest channel and host-authenticated broker; exactly one
+synthetic POST, all 28 observations and eleven controls pass. Paired startup
+config and distinct route/budget/tool refusals pass; all results consumed/reaped,
+book builds. No live provider/cost or production integration qualification;
+overall categories and release/security gates unchanged.
+
 ## 2026-10-03 — Qualified locally: typed synthetic host broker (`PEER-COLLAB.4.3.2.2.1.3.2`)
 
 `REASONBRAID-DOC-0267`. A fixed/bounded host inference broker passes eight

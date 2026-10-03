@@ -1,5 +1,20 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — A POST is not a completed turn (`PEER-COLLAB.4.3.2.2.1.3.3`)
+
+- The actual guest bridge's accidental response+ pathname truncates a successful
+  host fixture response; Codex fails decoding and the judge correctly refuses.
+  Repair the output path, retain failure, and require one fresh attributed answer
+  plus completed turn. Shared runtime checks no longer need fabricated markers.
+- Actual final guest passes 28 observations, exactly one host-authenticated POST,
+  absent credential/host canary in request, unchanged host file and living denied
+  alternatives. Paired Linux user-config canary passes; its tool-policy refusal
+  stays distinct from the separate valid second request's exhausted-call refusal.
+- Four new and seven existing guest controls pass; book builds; all reaped.
+  Synthetic usage is not live cost. Production boundaries remain due. Promoted:
+  `docs/decisions/2026-10-03_guest-inference-needs-a-completed-attributed-turn.md`.
+
+
 ## 2026-10-03 — Charge the attempt, not the answer (`PEER-COLLAB.4.3.2.2.1.3.2`)
 
 - Prototype function-name typing and every fixture-CA path prefix now refuse

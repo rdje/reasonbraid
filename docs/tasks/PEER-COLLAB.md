@@ -749,14 +749,15 @@ silently promoted.
                 escape resistance unqualified. No release/security gate promoted.
 
             - ID: `PEER-COLLAB.4.3.2.2.1.3`
-              Status: `active` — actual runtime/channel, broker and completion in bounded children.
+              Status: `done` — DOC-0266/0267/0268; bounded synthetic evidence only.
               Goal: qualify a bounded typed inference broker over the sole guest
                 channel, with provider credentials retained on the host.
               Acceptance: actual guest Codex startup completes the synthetic
                 Responses fixture; exact fixed method/path/model and finite
                 calls/bytes/deadline enforced by the host. Wrong endpoints,
-                malformed/oversized frames, redirects, cancellation and exhausted
-                budgets never dispatch. Synthetic credential canaries remain
+                malformed/oversized frames and exhausted/pre-cancelled requests
+                never dispatch; redirects are not followed, admitted failed or
+                cancelled attempts keep their charge. Synthetic canaries remain
                 absent from guest reads, environment, requests and output.
 
               - ID: `PEER-COLLAB.4.3.2.2.1.3.1`
@@ -860,13 +861,69 @@ silently promoted.
                   and production integration remain due; no gate promotion.
 
               - ID: `PEER-COLLAB.4.3.2.2.1.3.3`
-                Status: `pending`
+                Status: `done` — REASONBRAID-DOC-0268; actual synthetic guest turn.
                 Goal: complete actual guest Codex against the synthetic Responses
                   broker and prove end-to-end credential/refusal attribution.
                 Acceptance: real CLI completion and its exact fixture receipt,
                   living secret/environment controls and denied alternatives;
                   incomplete startup and misattributed responses refuse. Retain
                   all failed starts and bound cleanup. No live provider claim.
+                Scope: own the guest HTTP-to-typed-frame bridge, host broker
+                  loop, synthetic authenticated provider and strict qualification
+                  controls before creating them. Reuse public pinned distribution,
+                  named channel and no-NIC/private-disk profile; keep credentials
+                  outside every guest artifact/environment. No Rust or node opt-in.
+                First actual run retained/refused: authenticated fixture POST and
+                  broker response succeed, but an accidental shell '+' suffix
+                  addresses response+ instead of response, so CLI stream decoding
+                  fails. Fix the bridge output path before qualification; no
+                  startup/POST-only success. Also expose the shared runtime judge
+                  directly instead of synthesizing unperformed marker observations.
+                Paired actual Linux user-config/MCP startup control: isolated
+                  invocation must leave its canary absent; loading that config
+                  must touch it. Its additional tools are refused before another
+                  provider POST; a separate valid second request proves exhausted
+                  budget refusal. Keep those reasons distinct. Startup control
+                  only, not hostile-model or production qualification.
+                Record: `docs/decisions/2026-10-03_guest-inference-needs-a-completed-attributed-turn.md`.
+                Commit maintenance owned here before mutation: LEDGER-RUNWAY
+                  refuses CHANGELOG.md at 654-byte headroom vs measured p90
+                  1,018 bytes. Apply the existing guarded derived-target rotation
+                  and verify retired full records against the named Git predecessor;
+                  no threshold change or dirty-tree task pivot.
+                  Applied seventy-first rotation: 17 retired full records equal
+                  HEAD predecessor, all 115 kept full records unchanged; 10,568
+                  bytes headroom, check rc=0. Independent full-byte receipt:
+                  `target/peer_harness_guest_inference_rotation_verified.json`.
+                - [x] **ROOT CAUSE (WHY + WHERE)** — CLI version/help, marker
+                  exchange and host-only broker do not prove completed inference.
+                  First actual authenticated POST succeeds but response+ typo
+                  truncates the bridge body; CLI fails decoding, judge refuses.
+                  Retained `target/peer_harness_guest_inference_first.json`.
+                - [x] **ADDRESSED (verified)** — fixed guest-local HTTP/typed
+                  frame bridge over exact named character device, credential
+                  exclusively host-side. Actual final Codex completes one fresh
+                  attempt-specific answer with exactly one authenticated POST;
+                  credential absent from guest artifacts/request/console and
+                  private host-file canary absent from the model request,
+                  unchanged private host file and living denied alternatives.
+                  Paired Linux startup-config canary passes; exact tool-policy
+                  and valid second-request budget refusals stay distinct.
+                  Final QEMU exit 0/no timeout, all 28 observations pass:
+                  `target/peer_harness_guest_inference_mcp_final.json`.
+                - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py
+                  python3 -B -m unittest discover -s scripts/tests -p
+                  'test_harness_guest*probe.py'`: eleven pass/0 fail/0 skip,
+                  four new actual FIFO/host broker/judge/parser controls plus
+                  seven prior boot/channel controls. Final strict judge also
+                  rechecks retained actual final receipt: True. Controls log
+                  `target/peer_harness_guest_inference_controls_qualified.log`.
+                  No Rust changes; every actual VM/transport/thread is reaped.
+                - [x] **LOCKSTEP** — record/index, live docs/pointer, book and
+                  frontier updated; book builds. Synthetic usage is fixture data,
+                  combined host fixture HTTP only; preceding host TLS controls
+                  separate. No live provider, hostile-model proof, production
+                  launcher, durable accounting or release/security promotion.
 
             - ID: `PEER-COLLAB.4.3.2.2.1.4`
               Status: `pending`
@@ -946,7 +1003,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.1.3.3` | `pending` | bind host broker to actual guest Codex completion and credential/refusal controls |
+| 1 | `PEER-COLLAB.4.3.2.2.1.4` | `pending` | assess measured assets/runtime costs and remaining production boundaries before profile selection |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -975,6 +1032,12 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-03` (`.4.3.2.2.1.3.3`): actual final no-NIC Codex synthetic
+  completion passes 28 observations, one fresh attributed response and one
+  authenticated fixture POST, QEMU exit 0/no timeout; all reaped. Eleven guest
+  controls/zero skip and strict retained-receipt rejudgment pass; book builds.
+  `target/peer_harness_guest_inference_{mcp_final.json,controls_qualified.log}`.
 
 - `2026-10-03` (`.4.3.2.2.1.3.2`): eight host broker controls pass/zero skip,
   actual curl HTTP/TLS and bounded cancellation/deadline/size/route/trust refusals;
@@ -1046,6 +1109,9 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0268` (`.4.3.2.2.1.3.3`): actual guest synthetic Codex
+  completion/host credential attribution and distinct startup/budget/tool controls.
 
 - `REASONBRAID-DOC-0267` (`.4.3.2.2.1.3.2`): fixed/bounded typed synthetic
   host broker and conservative admitted-attempt charges; actual guest turn next.

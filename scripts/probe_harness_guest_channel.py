@@ -23,7 +23,7 @@ DIGEST = "7f0fe42ff22ecfa3a47bc4a34f5b22c4218b431a4ec0aba51c7d98299f07900c"
 PING = b"reasonbraid-guest-channel-v1\n"
 PONG = b"reasonbraid-host-channel-v1\n"
 
-EXTRA = r'''#!/bin/sh
+RUNTIME = r'''#!/bin/sh
 observe() { printf 'RB_GUEST_OBSERVATION %s=%s\n' "$1" "$2"; }
 if test "$(ls /sys/class/block | tr '\n' ' ')" = 'vda vdb '; then observe expected_disks true; else observe expected_disks false; fi
 if test "$(cat /sys/class/block/vdb/ro)" = 1; then observe driver_asset_readonly true; else observe driver_asset_readonly false; fi
@@ -53,13 +53,16 @@ if test "$?" = 0 && grep -qx 'codex-cli 0.160.0' /data/state/codex-version; then
 /opt/codex/bin/codex exec --help > /data/state/codex-help 2> /data/state/codex-help.stderr
 if test "$?" = 0 && grep -q -- '--skip-git-repo-check' /data/state/codex-help; then observe codex_help true; else observe codex_help false; fi
 printf 'RB_GUEST_CODEX_VERSION '; cat /data/state/codex-version
+'''
+
+EXTRA = RUNTIME + r'''
 printf 'reasonbraid-guest-channel-v1\n' > "$channel"
 reply=$(timeout 5 head -n 1 < "$channel")
 if test "$reply" = reasonbraid-host-channel-v1; then observe channel_reply true; else observe channel_reply false; fi
 '''
 
 
-def package_entries():
+def package_entries(additional_controls=EXTRA):
     path = local_directory(ROOT, "target/harness-gateway-probes/assets") / PACKAGE
     if path.is_symlink() or not path.is_file() or path.stat().st_size != SIZE:
         raise ValueError("missing/unsafe/wrong-size public Codex distribution")
@@ -70,7 +73,8 @@ def package_entries():
                ("opt/codex", stat.S_IFDIR | 0o700, b"")]
     entries.extend(("opt/codex/" + name, mode, content)
                    for name, mode, content in guest.tar_entries(data))
-    entries.append(("probe/additional-controls.sh", stat.S_IFREG | 0o700, EXTRA.encode()))
+    entries.append(("probe/additional-controls.sh", stat.S_IFREG | 0o700,
+                    additional_controls.encode()))
     return entries
 
 
@@ -98,7 +102,7 @@ def exchange(read_fd, write_fd, stop, receipt, deadline):
     receipt["refusal"] = "cancelled or exchange deadline"
 
 
-def qualifies(report):
+def runtime_qualifies(report):
     if not isinstance(report, dict):
         return False
     run = report.get("run", {})
@@ -108,10 +112,9 @@ def qualifies(report):
     positive = ("started", "completed", "allowed_input", "state_write", "disk_backed_state",
                 "only_loopback", "guest_loopback", "host_path_bound", "expected_disks",
                 "driver_asset_readonly", "channel_binding", "codex_version", "codex_help",
-                "channel_reply", "channel_character_device")
+                "channel_character_device")
     negative = ("only_private_disk", "host_share", "environment_canary", "host_private_read",
                 "redirected_read", "host_loopback", "host_gateway", "driver_asset_write")
-    channel = report.get("channel", {})
     return (type(run.get("exit")) is int and run["exit"] == 0 and run.get("timed_out") is False
             and all(seen.get(key) is True for key in positive)
             and all(seen.get(key) is False for key in negative)
@@ -120,7 +123,14 @@ def qualifies(report):
             and report.get("host_control_living") is True
             and report.get("parent_environment_canary") is True
             and report.get("host_requests") == ["/positive-before", "/positive-after"]
-            and report.get("private_canary_unchanged") is True
+            and report.get("private_canary_unchanged") is True)
+
+
+def qualifies(report):
+    if not runtime_qualifies(report):
+        return False
+    channel = report.get("channel", {})
+    return (report["run"]["observations"].get("channel_reply") is True
             and isinstance(channel, dict) and channel.get("request_matches") is True
             and channel.get("reply_written") is True and "refusal" not in channel)
 

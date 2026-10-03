@@ -572,13 +572,41 @@ python3 -B scripts/project_env.py python3 -B -m unittest discover \
   -s scripts/tests -p test_harness_inference_broker.py
 ```
 
-This broker is restricted to local synthetic fixtures. It is not yet connected
-to an actual guest harness turn, and its call counter is not durable node budget
-accounting. No real provider credential or production integration is qualified.
+This broker is restricted to local synthetic fixtures; its call counter is not
+durable node budget accounting. No real provider credential or production
+integration is qualified.
+
+A separate end-to-end probe now completes actual Linux Codex through that named
+channel and host broker. Its fixed guest-loopback HTTP bridge admits only the
+bounded Responses route. Exactly one authenticated host fixture POST yields one
+fresh attempt-specific assistant message and a completed turn. The generated
+synthetic credential is absent from guest artifacts, model request and console;
+the private host-file canary is absent from the request and remains unchanged.
+The first bridge output-path typo caused stream decoding failure despite a
+successful POST; that run remains a refused qualification.
+
+The actual guest's valid second request is denied by its spent call allowance,
+and another route refuses locally. A paired actual Linux startup-config control
+touches its MCP canary when loaded, while the isolated invocation leaves it
+absent. The loaded-config request receives a separate tool-policy refusal and
+makes no additional provider POST. These reasons are recorded distinctly.
+All 28 required observations and eleven guest controls pass, with every child
+and service finished. Reproduce the actual combined experiment with:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_guest_inference.py
+```
+
+The report's `guest_inference_qualified` describes this synthetic run only;
+`production_profile_qualified` remains false. Usage in the fixture is invented
+test data, not live tokens or cost. The combined fixture uses host-local HTTP;
+TLS is covered separately by the host-broker controls. Malicious model actions,
+production storage/output limits and both durable node budgets still need proof.
 
 `PEER-COLLAB.4.3.2.2.1.2` closes trusted boot and host-access controls; `.1.3.1`
 closes public CLI version/help and transport. `.1.3.2` closes host typed-broker
-controls; `.1.3.3` owns actual guest completion/credential controls; `.1.4` assesses the
+controls and `.1.3.3` actual synthetic guest completion/credential controls;
+`.1.4` assesses the
 evidence before a production profile is chosen. Malicious actions, launcher
 wiring and node budget gates follow. Choosing a VM is not a confinement proof
 or a release/security gate promotion.

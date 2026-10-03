@@ -318,6 +318,7 @@
 - [`2026-10-03_a-guest-channel-binds-by-name-not-enumeration.md`](docs/decisions/2026-10-03_a-guest-channel-binds-by-name-not-enumeration.md)
 - [`2026-10-03_exact-inference-needs-a-qualified-transport.md`](docs/decisions/2026-10-03_exact-inference-needs-a-qualified-transport.md)
 - [`2026-10-03_guest-boot-is-not-harness-qualification.md`](docs/decisions/2026-10-03_guest-boot-is-not-harness-qualification.md)
+- [`2026-10-03_guest-inference-needs-a-completed-attributed-turn.md`](docs/decisions/2026-10-03_guest-inference-needs-a-completed-attributed-turn.md)
 - [`2026-10-03_identity-recovery-is-an-ordered-redo-record.md`](docs/decisions/2026-10-03_identity-recovery-is-an-ordered-redo-record.md)
 - [`2026-10-03_previous-node-rollback-needs-offline-identity-preparation.md`](docs/decisions/2026-10-03_previous-node-rollback-needs-offline-identity-preparation.md)
 - [`2026-10-03_private-identity-storage-includes-acl-refusal.md`](docs/decisions/2026-10-03_private-identity-storage-includes-acl-refusal.md)

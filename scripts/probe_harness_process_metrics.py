@@ -15,7 +15,7 @@ import uuid
 
 import harness_private_store as store
 from harness_process_metrics import OwnedMetrics
-from harness_runtime_dependencies import kill_and_reap
+from harness_owned_child import available, kill_and_reap
 
 BYTES = 64 * 1024 * 1024
 CPU_SECONDS = 0.4
@@ -100,6 +100,7 @@ def qualifies(result):
 def probe():
     if sys.platform != "darwin":
         raise store.Refused("native Darwin metric qualification required")
+    available()
     relative = "target/harness-gateway-probes/process-metrics/" + uuid.uuid4().hex
     with store.Directory.root() as root, root.walk(relative, create=True, private=True) as work:
         path = store.ROOT / relative
@@ -138,7 +139,6 @@ def probe():
                             phase = "done" if output == expected else "baseline"
                     # Query before wait/poll reaps the PID; the API permits zombies.
                     samples.append({**asdict(metric.sample()), "phase": phase})
-            child.wait(timeout=max(0, deadline - time.monotonic()))
         except (store.Refused, subprocess.TimeoutExpired) as error:
             refusal = str(error) if isinstance(error, store.Refused) else "metric calibration deadline refused"
         finally:

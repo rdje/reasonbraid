@@ -8,7 +8,7 @@ or peak-memory assertion. Installed OS libraries are read-only trusted inputs.
 import ctypes
 from dataclasses import dataclass
 import math
-import subprocess
+from subprocess import Popen as ChildProcess
 import sys
 import time
 
@@ -48,7 +48,7 @@ class OwnedMetrics:
     """
 
     def __init__(self, child):
-        if (sys.platform != "darwin" or not isinstance(child, subprocess.Popen)
+        if (sys.platform != "darwin" or not isinstance(child, ChildProcess)
                 or child.returncode is not None or type(child.pid) is not int or child.pid <= 0):
             raise Refused("owned Darwin child metric required")
         self.child = child

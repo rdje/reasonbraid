@@ -1,5 +1,17 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Owned group signals precede reaping (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.1`)
+
+`REASONBRAID-REPAIR-0685`.
+
+- Fix early wait/poll before final group signals in public queries and synthetic
+  broker/guest/metric diagnostics. Public WNOWAIT retains leader identity; only
+  a strict bounded native zombie-only census permits tested Darwin EPERM.
+- Six new/49 affected controls pass; actual five queries/metric calibration and
+  empty failed-fixture census verified, book builds. No unrelated signal observed,
+  no VM/provider workload or launch/status/gate promotion; monitored runner next.
+
+
 ## 2026-10-03 — Public direct-child counters calibrated (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.1`)
 
 `REASONBRAID-DOC-0271`.

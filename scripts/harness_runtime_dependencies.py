@@ -12,7 +12,6 @@ import os
 from pathlib import Path
 import selectors
 import shutil
-import signal
 import stat
 import subprocess
 import sys
@@ -21,6 +20,7 @@ import uuid
 
 import harness_private_store as store
 from harness_runtime_profile import QualifiedProfile, metadata_stamp
+from harness_owned_child import available, kill_and_reap
 
 MAX_OUTPUT = 16384
 QEMU_VERSION = "11.1.1"
@@ -38,27 +38,6 @@ def admitted(deadline, cancel):
             raise store.Refused("public command cancelled")
 
 
-def kill_and_reap(child):
-    # The leading process may have exited while descendants retain its pipes.
-    # Always terminate the owned group, then consume the direct child's result.
-    try:
-        os.killpg(child.pid, signal.SIGTERM)
-    except ProcessLookupError:
-        pass
-    try:
-        child.wait(timeout=0.2)
-    except subprocess.TimeoutExpired:
-        pass
-    try:
-        os.killpg(child.pid, signal.SIGKILL)
-    except ProcessLookupError:
-        pass
-    try:
-        child.wait(timeout=1)
-    except subprocess.TimeoutExpired as error:
-        raise store.Refused("public command cleanup unconfirmed") from error
-
-
 def bounded_command(arguments, work, *, deadline, cancel=None, maximum=MAX_OUTPUT):
     """Trusted public commands only; cap combined pipes before retaining bytes."""
     if (not isinstance(arguments, list) or not arguments
@@ -66,6 +45,7 @@ def bounded_command(arguments, work, *, deadline, cancel=None, maximum=MAX_OUTPU
             or type(maximum) is not int or not 0 < maximum <= MAX_OUTPUT):
         raise store.Refused("bounded public command required")
     admitted(deadline, cancel)
+    available()
     work.check()
     if not work.private:
         raise store.Refused("private command home required")
@@ -97,19 +77,15 @@ def bounded_command(arguments, work, *, deadline, cancel=None, maximum=MAX_OUTPU
                     output[key.data].extend(data)
                     total += len(data)
             admitted(deadline, cancel)
-            try:
-                code = child.wait(timeout=max(0, deadline - time.monotonic()))
-            except subprocess.TimeoutExpired as error:
-                raise store.Refused("public command deadline refused") from error
-            if code != 0:
-                raise store.Refused("public command failed")
-        return bytes(output["stdout"]), bytes(output["stderr"])
     finally:
         try:
             kill_and_reap(child)
         finally:
             child.stdout.close()
             child.stderr.close()
+    if child.returncode != 0:
+        raise store.Refused("public command failed")
+    return bytes(output["stdout"]), bytes(output["stderr"])
 
 
 class Executable:

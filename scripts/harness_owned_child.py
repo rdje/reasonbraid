@@ -1,0 +1,94 @@
+"""Observe an owned session leader without releasing its PID before signals.
+
+Trusted callers launch start_new_session=True and exclusively own reaping.
+This signals the owned group and consumes the direct child; it does not prove
+that hostile descendants cannot escape the group or claim a hard OS deadline.
+"""
+
+import ctypes
+import errno
+import math
+import os
+import signal
+import subprocess
+from subprocess import Popen as ChildProcess
+import time
+import sys
+
+from harness_private_store import Refused
+
+
+def available():
+    if (not all(hasattr(os, name) for name in ("waitid", "P_PID", "WEXITED", "WNOHANG", "WNOWAIT"))
+            or signal.getsignal(signal.SIGCHLD) != signal.SIG_DFL):
+        raise Refused("exclusive unreaped child observation unavailable")
+
+
+def exited_unreaped(child):
+    if (not isinstance(child, ChildProcess) or child.returncode is not None
+            or type(child.pid) is not int or child.pid <= 0):
+        raise Refused("unreaped owned child required")
+    try:
+        result = os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+    except (OSError, AttributeError) as error:
+        raise Refused("owned child observation unavailable") from error
+    if result is not None and (type(result.si_pid) is not int or result.si_pid != child.pid):
+        raise Refused("owned child observation changed")
+    return result is not None
+
+
+def only_exited_leader(child):
+    """Darwin EPERM is never ignored merely because the leader exited.
+
+    The public bounded group census must contain exactly our held zombie PID.
+    Anything else, including an unavailable census, remains unknown/refused.
+    """
+    if sys.platform != "darwin" or not exited_unreaped(child):
+        return False
+    try:
+        library = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+        query = library.proc_listpgrppids
+        query.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_int]
+        query.restype = ctypes.c_int
+        values = (ctypes.c_int * 2)()
+        ctypes.set_errno(0)
+        count = query(child.pid, values, ctypes.sizeof(values))
+        return count == 1 and ctypes.get_errno() == 0 and list(values) == [child.pid, 0]
+    except (OSError, AttributeError):
+        return False
+
+
+def signal_group(child, sig):
+    try:
+        os.killpg(child.pid, sig)
+    except ProcessLookupError:
+        return True  # nonexistent group, PID still held by our unreaped child
+    except OSError as error:
+        return error.errno == errno.EPERM and only_exited_leader(child)
+    return True
+
+
+def kill_and_reap(child, *, grace=0.2):
+    if type(grace) not in (int, float) or not math.isfinite(grace) or not 0 <= grace <= 3:
+        raise Refused("finite owned cleanup grace required")
+    # WNOWAIT verifies it is still our unreaped child even when already exited.
+    # No poll/wait/signal handler or other thread may consume it before us.
+    exited_unreaped(child)
+    failed = False
+    try:
+        failed = not signal_group(child, signal.SIGTERM)
+        until = time.monotonic() + grace
+        while time.monotonic() < until:
+            if exited_unreaped(child):
+                break
+            time.sleep(min(0.01, max(0, until - time.monotonic())))
+        failed = not signal_group(child, signal.SIGKILL) or failed
+    finally:
+        # The only reaping operation follows the LAST group signal. A failure
+        # still consumes the direct result where possible, never signals later.
+        try:
+            child.wait(timeout=1)
+        except subprocess.TimeoutExpired as error:
+            raise Refused("owned child cleanup unconfirmed") from error
+    if failed:
+        raise Refused("owned group signals unconfirmed")

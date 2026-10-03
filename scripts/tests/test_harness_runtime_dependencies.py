@@ -159,11 +159,15 @@ class RuntimeDependencyControls(unittest.TestCase):
                 children.append(child)
                 return child
 
-            # The real child already completed/reaped; inject uncertainty only
-            # at the cleanup-report boundary, without leaving a live process.
+            # Perform real cleanup first; inject uncertainty at its report
+            # boundary, never bypass reaping the fixture child.
+            real_cleanup = runtime.kill_and_reap
+
+            def uncertain(child):
+                real_cleanup(child)
+                raise store.Refused("public command cleanup unconfirmed")
             with mock.patch.object(runtime.subprocess, "Popen", side_effect=launched), \
-                    mock.patch.object(runtime, "kill_and_reap",
-                                      side_effect=store.Refused("public command cleanup unconfirmed")):
+                    mock.patch.object(runtime, "kill_and_reap", side_effect=uncertain):
                 with self.assertRaisesRegex(store.Refused, "cleanup unconfirmed"):
                     runtime.bounded_command(command("print('public')"), work,
                                             deadline=time.monotonic() + 3)

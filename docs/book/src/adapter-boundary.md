@@ -715,6 +715,17 @@ process-tree usage. Missing/changed/nonmonotone counters refuse. The parent
 watchdog is still next and must state its best-effort precision/overshoot and
 refuse an unsupported hard-cap or whole-tree-metering requirement before launch.
 
+Owned native cleanup now observes exit without reaping the leader, sends all
+TERM/KILL group signals while the PID stays reserved, then consumes the direct
+result. An already-reaped or unknown child refuses signalling. This fixes a
+reuse window in the diagnostic query/broker/guest helpers; no unrelated-process
+signal was observed. Native Darwin EPERM for a sole exited leader is accepted
+only after a bounded public census confirms exactly that held zombie, never
+merely because the leader exited. Six new and 49 affected controls plus actual
+query/metric regressions pass. This retains group identity; it does not prove
+hostile descendants cannot escape or provide whole-tree resource accounting.
+The monitored runner remains next; no real node or new launch claim follows.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

@@ -1,5 +1,15 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-03 — Repaired: owned native group cleanup (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.1`)
+
+`REASONBRAID-REPAIR-0685`. Public unreaped observation keeps the leader PID
+reserved until all group signals finish; diagnostic consumers share cleanup,
+strict native zombie-only census handles measured Darwin EPERM. Six new/49
+controls and actual query/metric regressions pass, book builds, jobs consumed.
+No observed unrelated-process signal, VM/provider, production or category/gate
+promotion; monitored guards/preparation remain next.
+
+
 ## 2026-10-03 — Qualified locally: direct-child public counters (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.1`)
 
 `REASONBRAID-DOC-0271`. Actual native Mach CPU conversion and living held-memory

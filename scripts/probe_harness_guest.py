@@ -11,10 +11,10 @@ import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import shutil
-import signal
 import stat
 import subprocess
 import sys
@@ -25,6 +25,7 @@ import urllib.request
 import uuid
 
 from project_env import local_directory
+from harness_owned_child import available, exited_unreaped, kill_and_reap
 
 ROOT = Path(__file__).resolve().parents[1]
 from harness_guest_assets import ALPINE_ASSETS as ASSETS
@@ -271,31 +272,26 @@ def qualifies(report):
 
 
 def bounded_child(args, env, work, timeout=40, term_grace=3):
-    """Reap the complete launched process group after a bounded run."""
+    """Signal the owned group before consuming its direct leader's result."""
+    if (type(timeout) not in (int, float) or not math.isfinite(timeout) or not 0 < timeout <= 120
+            or type(term_grace) not in (int, float) or not math.isfinite(term_grace)
+            or not 0 <= term_grace <= 3):
+        raise ValueError("finite guest diagnostic deadline/grace required")
+    available()
     started = time.monotonic()
     timed_out = False
     with (work / "stdout").open("wb") as stdout, (work / "stderr").open("wb") as stderr:
         child = subprocess.Popen(args, env=env, cwd=work, stdin=subprocess.DEVNULL,
                                  stdout=stdout, stderr=stderr, start_new_session=True)
         try:
-            child.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            timed_out = True
-            try:
-                os.killpg(child.pid, signal.SIGTERM)
-            except ProcessLookupError:
-                pass
-            try:
-                child.wait(timeout=term_grace)
-            except subprocess.TimeoutExpired:
-                pass  # final cleanup kills the remaining owned group
+            until = started + timeout
+            while not exited_unreaped(child):
+                if time.monotonic() >= until:
+                    timed_out = True
+                    break
+                time.sleep(min(0.01, max(0, until - time.monotonic())))
         finally:
-            # Descendants can outlive the leading process, including after TERM.
-            try:
-                os.killpg(child.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            child.wait()
+            kill_and_reap(child, grace=term_grace if timed_out else 0)
     return {"exit": child.returncode, "timed_out": timed_out,
             "elapsed_seconds": round(time.monotonic() - started, 3)}
 

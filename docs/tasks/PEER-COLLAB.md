@@ -1248,7 +1248,7 @@ silently promoted.
                         make book → HTML book written, rc=0; supervisor next.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.1.3.1.2.2`
-                      Status: `pending`
+                      Status: `active` — cleanup identity prerequisite then monitored runner.
                       Goal: implement parent monitored trusted-worker supervision
                         with exact qualified metric, finite output/time/cancel and
                         group cleanup; report sampling/overshoot/unknown dimensions.
@@ -1256,6 +1256,63 @@ silently promoted.
                         missing metric and cleanup controls. Unsupported hard caps
                         or whole-tree metering refuse before any child/VM launch.
                         Polling is best effort, never an OS-enforced hard ceiling.
+                      Scope: own harness_monitored_worker.py, native finite probe
+                        and controls before creation; refactor public metric API
+                        loading for pre-child availability, preserve existing metric
+                        controls. Trusted fixed worker only; no credentialed provider,
+                        guest, general untrusted command or process-tree accounting.
+                        All private receipts/logs remain repository-local.
+
+                      Children: `.4.3.2.2.2.1.3.1.2.2.1`, `.4.3.2.2.2.1.3.1.2.2.2`.
+
+                      - ID: `PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.1`
+                        Status: `done` — REASONBRAID-REPAIR-0685; consumer sequences repaired.
+                        Goal: fix group-signal identity released by early leader
+                          wait/poll before any watchdog reuses the cleanup helper.
+                        Defect: shared public-command helper waits/reaps before
+                          final KILL; guest diagnostic/broker also poll/wait before
+                          final group signal. This permits a PID/group-id reuse
+                          window; no actual unrelated-process signal observed.
+                        Impact: stale group identifier could signal a new group;
+                          priority prerequisite for owned native supervision.
+                        Scope: own harness_owned_child.py/public waitid WNOWAIT
+                          control, shared helper and all three identified diagnostic
+                          consumer sequences, regression controls/receipts/docs.
+                          Exact owned children only, no foreign PID experiment.
+                        Acceptance: before-order witness, signals before any wait
+                          reaping, already-reaped/unknown ownership zero signals,
+                          actual completed/timeout/cancel/descendant controls and
+                          native query/metric regression; no job remains.
+
+                        Record: docs/decisions/2026-10-03_group-signals-must-precede-leader-reaping.md.
+                        - [x] **ROOT CAUSE (WHY + WHERE)** — original helper
+                          TERM/wait/KILL releases PID before last signal; query,
+                          broker/guest/metric also poll/wait too early. Synthetic
+                          before-order witness, no unrelated native signal observed.
+                        - [x] **ADDRESSED (verified)** — shared WNOWAIT keeps
+                          leader unreaped through TERM/grace/KILL; only then wait.
+                          Reaped/unknown identity zero signals; native EPERM only
+                          accepts exact held zombie via bounded public census.
+                          Actual five queries/metric calibration pass, exit0/reaped.
+                        - [x] **NO REGRESSION** — project_env.py unittest affected
+                          harness suite → Ran 49 tests, OK, rc=0, zero skip,
+                          including six new controls, timeout/cancel/descendant,
+                          broker/guest/profile/metric/setup controls. Native logs:
+                          target/peer_harness_owned_cleanup_affected_controls_final.log,
+                          target/peer_harness_owned_cleanup_queries_native.json,
+                          target/peer_harness_owned_cleanup_metrics_native.json.
+                        - [x] **FIX / LOCKSTEP** — docs/book/canonical match
+                          ownership/unknown cleanup, no tree/escape/hard guarantee;
+                          make book → HTML book written, rc=0. Failed finite-fixture
+                          census empty, all jobs consumed, monitored runner next.
+
+                      - ID: `PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.2`
+                        Status: `pending`
+                        Goal: implement and qualify the parent monitored runner
+                          after group identity cleanup is repaired.
+                        Acceptance: parent acceptance above; explicit monitored
+                          capability and unavailable hard/tree bounds refuse before
+                          launch. Actual CPU/footprint/cancel/missing controls.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2`
                   Status: `pending`
@@ -1374,7 +1431,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.1.2.2` | `pending` | actual monitored guards and truthful hard-required/tree-metering refusal |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.2` | `pending` | monitored guards with preserved group identity and truthful hard/tree refusal |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -1403,6 +1460,12 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-03` (`.4.3.2.2.2.1.3.1.2.2.1`): six new/49 affected
+  controls pass, actual public five queries/metric calibration pass, failed-fixture
+  census empty and jobs consumed; target/peer_harness_owned_cleanup_* logs/receipts.
+  Native zombie-group EPERM independently diagnosed, strict public census controls.
+  Book builds, no Rust/VM/provider/status/gate promotion.
 
 - `2026-10-03` (`.4.3.2.2.2.1.3.1.2.1`): native public counter calibration
   qualifies, one child reaped, six controls/book pass; target/peer_harness_process_metrics_native_qualified.json
@@ -1514,6 +1577,10 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0685` (`.4.3.2.2.2.1.3.1.2.2.1`): fix final group
+  signals after early reaping across identified diagnostics; public WNOWAIT
+  ownership, strict native zombie-only census and affected/native regressions.
 
 - `REASONBRAID-DOC-0271` (`.4.3.2.2.2.1.3.1.2.1`): qualify public native
   direct-child Mach CPU and current footprint counters against living independent

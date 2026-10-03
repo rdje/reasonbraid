@@ -12,7 +12,6 @@ import os
 from pathlib import Path
 import re
 import select
-import signal
 import subprocess
 import threading
 import time
@@ -20,6 +19,8 @@ from urllib.parse import urlsplit
 import uuid
 
 from project_env import local_directory
+from harness_owned_child import available, exited_unreaped, kill_and_reap
+from harness_private_store import Refused as OwnershipRefused
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUEST_TAG = b"RBINF1"
@@ -248,13 +249,17 @@ class Broker:
         config = f'header = "Authorization: Bearer {self._credential}"\n'.encode()
         env = {"PATH": os.defpath, "LANG": "C", "TMPDIR": str(temporary)}
         refusal = None
+        try:
+            available()
+        except OwnershipRefused as error:
+            raise Refused("upstream ownership unavailable") from error
         with (work / "stdout").open("wb") as stdout, (work / "stderr").open("wb") as stderr:
             child = subprocess.Popen(args, env=env, stdin=subprocess.PIPE, stdout=stdout,
                                      stderr=stderr, cwd=work, start_new_session=True)
             try:
                 child.stdin.write(config)
                 child.stdin.close()
-                while child.poll() is None:
+                while not exited_unreaped(child):
                     if self.cancelled.is_set() or time.monotonic() >= self.policy.deadline:
                         refusal = "cancelled or deadline"
                         break
@@ -262,12 +267,13 @@ class Broker:
                         refusal = "upstream size refused"
                         break
                     self.cancelled.wait(0.01)
+            except OwnershipRefused as error:
+                raise Refused("upstream ownership unavailable") from error
             finally:
                 try:
-                    os.killpg(child.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-                child.wait()
+                    kill_and_reap(child, grace=0)
+                except OwnershipRefused as error:
+                    raise Refused("upstream cleanup unconfirmed") from error
         if refusal:
             raise Refused(refusal)
         if child.returncode != 0:

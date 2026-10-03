@@ -1,5 +1,22 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — Keep the group identifier owned until signalling ends (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.1`)
+
+- Original shared helper order TERM/wait/KILL/wait releases PID before final
+  signal; query/guest/broker/metric consumers also reap early. Synthetic before
+  witness owns latent reuse risk, no unrelated native signal observed. Shared
+  WNOWAIT observer now signals first/reaps once; already-reaped state refuses.
+- Native dead sole-leader group returns EPERM, also outside tool sandbox. Public
+  libproc living/zombie count1 control qualifies bounded census; accept only
+  exact held zombie plus empty slot, never blanket-ignore EPERM. Five new and
+  48 affected controls pass/zero skip; actual five queries/metric calibration pass.
+- Initial Popen factory mock invalidated dynamic type checks; retain public type
+  separately. Unknown-cleanup fixture now performs real cleanup before injected
+  uncertainty. Corrected exact finite-fixture census is empty (first matched
+  invoking shell), all test jobs consumed. Book builds. Promoted:
+  `docs/decisions/2026-10-03_group-signals-must-precede-leader-reaping.md`.
+
+
 ## 2026-10-03 — Calibrate the counter before guarding (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.1`)
 
 - Initial raw CPU-as-nanoseconds judge refuses; actual Mach125/3 conversion matches

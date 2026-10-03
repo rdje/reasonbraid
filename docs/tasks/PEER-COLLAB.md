@@ -1201,7 +1201,7 @@ silently promoted.
                       remains false; make book → HTML book written, rc=0.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.1.3.1.2`
-                    Status: `pending`
+                    Status: `active` — public metric qualification then monitored runner children.
                     Goal: qualify actual parent watchdog CPU/footprint supervision
                       with truthful strength and unsupported-hard-limit refusal.
                     Acceptance: public OS metric for exact owned PID, positive and
@@ -1210,6 +1210,52 @@ silently promoted.
                       a polling monitor a hard OS ceiling; if a hard cap is required,
                       refuse before worker/VM launch. Own any needed supported
                       enforcement alternative before streaming/production opt-in.
+
+                    Children: `.4.3.2.2.2.1.3.1.2.1`, `.4.3.2.2.2.1.3.1.2.2`.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.1.3.1.2.1`
+                      Status: `done` — REASONBRAID-DOC-0271; actual counter calibration only.
+                      Goal: qualify the public exact-owned-PID Darwin resource
+                        metric before any watchdog consumes it.
+                      Scope: own harness_process_metrics.py, native diagnostic
+                        probe and controls before creation; public installed OS
+                        libproc/Mach ABI headers/libraries are necessary read-only
+                        external inputs. No foreign process sampling/signalling,
+                        VM/provider, credential or foreign Git write.
+                      Acceptance: paired fixed finite trusted CPU/allocation
+                        observations calibrate raw units against independent worker
+                        process/rusage counters and touched byte counts; retain
+                        sampling span, start identity and direct child reaping.
+                        Missing/invalid/nonmonotone/changed-incarnation metrics
+                        refuse. No process-tree, hard-cap or unobserved-peak claim.
+                        Finite deadlines and private same-volume outputs.
+
+                      Record: docs/decisions/2026-10-03_owned-process-metrics-need-unit-and-liveness-controls.md.
+                      - [x] **ROOT CAUSE (WHY + WHERE)** — raw v0 CPU ticks are
+                        not nanoseconds locally; actual Mach125/3 conversion
+                        agrees with independent process/rusage. Late/dead phase
+                        samples obscure held allocation, living markers qualify.
+                      - [x] **ADDRESSED (verified)** — actual native final calibrated
+                        CPU0.404435167 vs0.404002 process seconds, footprint delta
+                        67,174,448B for67,108,864 touched bytes;50 samples, exit0,
+                        reaped true. target/peer_harness_process_metrics_native_qualified.json.
+                      - [x] **NO REGRESSION** — project_env.py unittest discover
+                        -p test_harness_process_metrics.py → Ran 6 tests, OK,
+                        rc=0, zero skip. ABI/conversion/identity/finite/missing/
+                        malformed controls. No Rust or dispatch path change.
+                      - [x] **FIX / LOCKSTEP** — canonical/live docs/book state
+                        direct-child current samples, no tree/peak/hard cap;
+                        make book → HTML book written, rc=0; supervisor next.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.1.3.1.2.2`
+                      Status: `pending`
+                      Goal: implement parent monitored trusted-worker supervision
+                        with exact qualified metric, finite output/time/cancel and
+                        group cleanup; report sampling/overshoot/unknown dimensions.
+                      Acceptance: actual positive, CPU/footprint denial, cancellation,
+                        missing metric and cleanup controls. Unsupported hard caps
+                        or whole-tree metering refuse before any child/VM launch.
+                        Polling is best effort, never an OS-enforced hard ceiling.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2`
                   Status: `pending`
@@ -1328,7 +1374,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.1.2` | `pending` | actual parent CPU/footprint supervision with honest strength and hard-required refusal |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.1.2.2` | `pending` | actual monitored guards and truthful hard-required/tree-metering refusal |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -1357,6 +1403,11 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-03` (`.4.3.2.2.2.1.3.1.2.1`): native public counter calibration
+  qualifies, one child reaped, six controls/book pass; target/peer_harness_process_metrics_native_qualified.json
+  and target/peer_harness_process_metrics_controls_qualified.log. Direct-process
+  samples only; corrected Mach units and living-phase comparison, no hard cap.
 
 - `2026-10-03` (`.4.3.2.2.2.1.3.1.1`): actual final six finite native
   children reaped, independent Python/public C ABI memory/CPU counterexamples,
@@ -1463,6 +1514,10 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0271` (`.4.3.2.2.2.1.3.1.2.1`): qualify public native
+  direct-child Mach CPU and current footprint counters against living independent
+  controls, strict identity/failure judge; supervisor/launch still due.
 
 - `REASONBRAID-DOC-0270` (`.4.3.2.2.2.1.3.1.1`): measured/refused native
   preparation limit premise, independent binding/counters, truthful replacement owned.

@@ -702,6 +702,19 @@ strength: a polling monitor cannot be called a hard OS ceiling, and a request
 requiring an unavailable hard cap must refuse before worker/VM launch. Streaming
 preparation and actual guest regression still follow; no real node is enabled.
 
+
+The follow-up public-counter calibration passes on local Darwin 27.0/arm64.
+Version-0 CPU uses Mach ticks: the public 125/3 timebase conversion yields
+0.4044 seconds against independent worker clocks near 0.4040 seconds. A living
+64 MiB touched allocation raises reported current footprint by about 64 MiB.
+Fifty observations and six controls qualify units, identity and refusal behavior;
+the finite child is reaped. A sample taken after exit may report zero footprint.
+These are the direct process's sampled current usage, with a stable start token
+while its PID is unreaped. They establish neither a lifetime peak nor total
+process-tree usage. Missing/changed/nonmonotone counters refuse. The parent
+watchdog is still next and must state its best-effort precision/overshoot and
+refuse an unsupported hard-cap or whole-tree-metering requirement before launch.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

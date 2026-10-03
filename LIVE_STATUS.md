@@ -1,5 +1,14 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-03 — Qualified locally: direct-child public counters (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.1`)
+
+`REASONBRAID-DOC-0271`. Actual native Mach CPU conversion and living held-memory
+observations calibrate against independent worker clocks/page touches. Six
+controls/book pass; one bounded child reaped, no VM/provider. Sampled own-process
+usage only, no peak/tree/hard-cap claim. Parent watchdog and streaming preparation
+remain due, launch false and overall categories/gates unchanged.
+
+
 Rows use only **Done · Mostly Done · In Progress · Not Started**. This is a current
 snapshot. Historical implementation and verification records live in the phase
 task-trees and git; the pre-review snapshot is `9c2d2ba:LIVE_STATUS.md`.

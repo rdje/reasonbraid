@@ -1,5 +1,16 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Public direct-child counters calibrated (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.1`)
+
+`REASONBRAID-DOC-0271`.
+
+- Native Mach CPU conversion agrees with independent worker clocks; living held
+  allocation calibrates current footprint. Counter-name and phase-selection
+  assumptions corrected; identity/missing/nonmonotone/unsupported state refuses.
+- Six controls/book pass, one finite child reaped. Sampled direct-process usage
+  only, no peak/tree/hard-limit claim; parent watchdog next, launch false.
+
+
 ## 2026-10-03 — Native limit declaration premise refused (`PEER-COLLAB.4.3.2.2.2.1.3.1.1`)
 
 `REASONBRAID-DOC-0270`.

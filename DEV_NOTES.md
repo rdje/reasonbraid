@@ -1,5 +1,20 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — Calibrate the counter before guarding (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.1`)
+
+- Initial raw CPU-as-nanoseconds judge refuses; actual Mach125/3 conversion matches
+  independent process/rusage clocks. First living marker samples avoid comparing
+  late baseline and dead zero footprint. Native final calibration qualifies:
+  CPU0.404435s vs0.404002s, held64MiB footprint increase67,174,448B,50samples.
+- Six controls pass/zero skip, typed raw conversion/identity/monotone/refusal,
+  finite native child reaped and book builds. One failed control incorrectly
+  treated a delayed phase marker with later valid done samples as invalid;
+  use an unknown marker for the intended malformed-phase falsification.
+- Direct-process current counters only; no hard cap, process-tree charge or
+  lifetime peak. Supervisor/hard-required refusal owns next. Promoted:
+  `docs/decisions/2026-10-03_owned-process-metrics-need-unit-and-liveness-controls.md`.
+
+
 ## 2026-10-03 — A setter is not enforcement (`PEER-COLLAB.4.3.2.2.2.1.3.1.1`)
 
 - Paired actual native controls: memory setup refuses in Python and C ABI/EINVAL22;

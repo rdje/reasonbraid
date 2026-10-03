@@ -758,6 +758,28 @@ or unrelated activity. This is an output primitive. Bounded archive metadata/
 member parsing and actual image assembly are still next, under the explicitly
 selected monitored guard; no prepared guest or real node is enabled yet.
 
+The gzip framing reader now qualifies over the two pinned public package streams.
+A trusted caller supplies an independently verified exact compressed extent;
+source reads and decoded chunks stay within64KiB, optional headers/members and
+expanded bytes have finite ceilings. It verifies header/payload checksums, sizes,
+member EOF and exact framing; unsupported padding/trailing data and truncation
+refuse. Cancellation preserves known IO/decoded accounting. Read-all is refused,
+no compressed or expanded package body is materialized, and no host extraction
+occurs. Earlier chunks remain provisional until the entire framing validates;
+a later failure permanently prevents completion and keeps incomplete evidence.
+
+Four fixed native children stream the actual inputs with the bounded reader and
+independent public stdlib gzip, under explicit monitored guards. Counts and SHA256
+match:8,949,760 raw decoded bytes for Alpine and401,776,640 for Codex. These include
+tar headers/padding, distinct from file-body sums. The larger bounded run observes
+about0.73CPU seconds and15.2MiB current footprint; no lifetime peak/tree/hard-cap
+claim follows. All four children exit0/reaped, stderr empty;13 new and33 total
+focused controls pass. No VM/provider is started. Tar names/links/metadata, newc,
+actual image assembly and prepared guest regression remain next. The
+[canonical gzip record](../../../docs/decisions/2026-10-03_gzip-chunks-remain-provisional-until-framing-validates.md)
+contains exact receipts, bounds and provisional-output examples. No real node
+option or production readiness follows from gzip qualification.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

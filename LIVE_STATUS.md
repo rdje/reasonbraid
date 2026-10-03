@@ -1,5 +1,13 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-03 — Qualified locally: bounded gzip streams (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.1`)
+
+`REASONBRAID-REPAIR-0688`. Exact compressed extent, bounded framing/chunks and
+provisional decoded bytes qualify over actual pinned packages against independent
+readers. Four native monitored children consumed,13 new/33 controls/book pass.
+Tar/newc/image assembly and production remain due; no VM/provider, overall status
+categories, security gates and launch qualification unchanged.
+
 ## 2026-10-03 — Qualified locally: private streamed output (`PEER-COLLAB.4.3.2.2.2.1.3.2.1`)
 
 `REASONBRAID-REPAIR-0687`. Held private prepared files reserve logical length/file

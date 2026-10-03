@@ -1,5 +1,19 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — Verify framing before publishing chunks (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.1`)
+
+- Replace whole-body gzip premise with exact caller-verified extent, 64KiB source/
+  output chunks, bounded optional headers/members/expanded bytes, CRC/ISIZE/EOF.
+  Later failure permanently poisons reader; known IO/decode bytes count before
+  after-call cancellation. Earlier emitted data stays provisional, no refund.
+- Actual pinned raw streams8949760/401776640B match independent stdlib count/SHA
+  under explicit monitored guards; largest bounded CPU0.728184333s/footprint
+  15925752B, current samples only. Four children exit0/reaped/stderr0;13 new/33
+  controls/book pass, private producer/report re-derived. Short reads corrected
+  fixture assumptions; input extent is trusted, hard/tree/peak remain unknown.
+- Tar/newc and assembly/guest regression next, no VM/provider/node promotion.
+  Promoted: `docs/decisions/2026-10-03_gzip-chunks-remain-provisional-until-framing-validates.md`.
+
 ## 2026-10-03 — Reserve the output before writing it (`PEER-COLLAB.4.3.2.2.2.1.3.2.1`)
 
 - Serial trusted prepared-output set admits finite file/logical-byte reservations

@@ -1399,13 +1399,65 @@ silently promoted.
                       make book → HTML book written, rc=0. Archive codec next.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2`
-                    Status: `pending`
+                    Status: `active` — gzip, tar and newc semantic children.
                     Goal: bounded streaming tar/gzip/newc handling with finite
                       metadata/members/expanded bytes and safe guest-only names,
                       symlinks/hardlinks, no host extraction/archive execution.
                     Acceptance: pinned real public archives and hostile/truncated/
                       expanded/metadata-bound fixtures; bounded buffers, unknown
                       unsupported archive semantics refuse, no full-package read.
+
+                    Children: `.4.3.2.2.2.1.3.2.2.1`, `.4.3.2.2.2.1.3.2.2.2`,
+                      `.4.3.2.2.2.1.3.2.2.3`.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.1`
+                      Status: `done` — REASONBRAID-REPAIR-0688.
+                      Goal: bounded streaming gzip framing/deflate reader with
+                        exact caller-verified compressed extent, finite headers/
+                        members/expanded bytes/chunks and checksum/truncation refusal.
+                      Scope: own harness_gzip_stream.py, finite pinned native probe
+                        and controls before creation; public RFC1952/zlib interface,
+                        no upstream implementation, host extraction or package body
+                        materialization. Private same-volume receipts/logs only.
+                      Acceptance: concatenated/optional-header/CRC/ISIZE/extent/
+                        truncation/metadata/expansion/member limits and cancellation,
+                        bounded read requests/output, actual pinned public gzip
+                        packages under explicit monitored guard. No tar/image/VM
+                        or production inference qualification from gzip alone.
+
+                      Verification: pinned Alpine/Codex gzip streams validate framing
+                        and exact extent; independent stdlib readers match count/SHA.
+                        Four monitored native children exit0/reaped, no VM/provider;
+                        target/peer_harness_gzip_stream_native_final.json and private
+                        producer re-derived identical, strict typed judge qualifies.
+                      Canonical: docs/decisions/2026-10-03_gzip-chunks-remain-provisional-until-framing-validates.md.
+                      - [x] **ROOT CAUSE (WHY + WHERE)** — old image diagnostics
+                        materialize whole compressed/expanded package bodies; output
+                        reservation alone cannot bound headers or decompression.
+                      - [x] **ADDRESSED (verified)** — exact trusted source extent,
+                        64KiB IO/output chunks, finite expansion/header/member bounds,
+                        checksum/truncation refusal, provisional completion, permanent
+                        poisoned state and cancel/known accounting checks.
+                      - [x] **NO REGRESSION** — project_env.py focused unittest
+                        13 new gzip and20 retained monitored/metrics/owned controls
+                        → Ran33 tests, OK, rc=0, zero skip; private SSD logs retained,
+                        all children consumed. Independent native readers match both
+                        actual packages; no upstream implementation/host extraction.
+                      - [x] **FIX / LOCKSTEP** — book/canonical/live docs separate
+                        raw archive bytes from file-body sums, monitored observations
+                        from hard guarantees; make book passes, no launch promotion.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.2`
+                      Status: `pending`
+                      Goal: strict bounded streaming tar metadata/body parser;
+                        safe guest names/links, finite entries/metadata/bytes and
+                        unsupported semantics refusal, actual publisher archives.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.3`
+                      Status: `pending`
+                      Goal: bounded newc emission with preserved guest link
+                        semantics and no host extraction; native image codec
+                        validation before assembly, inherited archive controls.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3`
                     Status: `pending`
@@ -1523,7 +1575,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.2` | `pending` | bounded streaming archive metadata/member/expanded-byte semantics before images |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.2.2` | `pending` | bounded tar metadata/guest paths/links after qualified gzip |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -1681,6 +1733,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0688` (`.4.3.2.2.2.1.3.2.2.1`): bounded gzip exact-extent framing and provisional chunks; four pinned/reference guarded streams match,33 controls/book pass, tar/newc due.
 
 - `REASONBRAID-REPAIR-0687` (`.4.3.2.2.2.1.3.2.1`): private streaming
   file/logical-length reservations, before-byte ACL/metadata checks and partial

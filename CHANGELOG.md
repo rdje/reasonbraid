@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Bounded gzip framing (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.1`)
+
+`REASONBRAID-REPAIR-0688`.
+
+- Exact-extent gzip streams bound source/output chunks, metadata/members/expansion,
+  validate checksums/truncation and keep emitted chunks provisional until EOF.
+- Four actual pinned/reference monitored streams match count/SHA;13 new/33 controls
+  and book pass, native children reaped. Raw archive bytes versus member-body sums
+  explicit; tar/newc/images and production remain due, no VM/provider/gate change.
+
 ## 2026-10-03 — Protected bounded streaming output (`PEER-COLLAB.4.3.2.2.2.1.3.2.1`)
 
 `REASONBRAID-REPAIR-0687`.

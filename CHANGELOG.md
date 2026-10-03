@@ -1,5 +1,16 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Bounded newc plan and private emitter (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.3.1`)
+
+`REASONBRAID-REPAIR-0691`.
+
+- Finite validated metadata plan computes known inode/link groups and exact output
+  geometry before bytes; explicit seconds precision, literal guest targets,
+  bounded private body chunks and retained partial failures.
+- Native synthetic public-reader fixture and9 new/101 controls/book pass; derive
+  trailer length and correct observed tool version/partial accounting. Actual
+  pinned conversion/images/production remain due, no host extraction/VM/provider.
+
 ## 2026-10-03 — Independent bounded tar entries and bodies (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.2`)
 
 `REASONBRAID-REPAIR-0690`.

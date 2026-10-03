@@ -1599,10 +1599,74 @@ silently promoted.
                             make book passes, newc/images/production remain due.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.3`
-                      Status: `pending`
+                      Status: `active`
                       Goal: bounded newc emission with preserved guest link
                         semantics and no host extraction; native image codec
                         validation before assembly, inherited archive controls.
+
+                      Scope: own harness_newc_stream.py, public codec controls and
+                        fixed native format probe before creation; published Linux
+                        newc format only, bounded private output and trusted producers,
+                        no host extraction/guest execution or full file body buffers.
+                      Acceptance: finite entries/path/metadata/headers/body/output,
+                        exact alignment/fields/trailer, guest literal symlinks and
+                        known hardlink inode groups; explicit timestamp precision/
+                        unsupported metadata refusal, partial evidence kept. Public
+                        native cpio/tar format reader controls and actual pinned entry
+                        conversion precede image/VM assembly claims.
+
+                      Children: `.4.3.2.2.2.1.3.2.2.3.1`,
+                        `.4.3.2.2.2.1.3.2.2.3.2`.
+
+                      - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.3.1`
+                        Status: `done` — REASONBRAID-REPAIR-0691.
+                        Goal: bounded newc emitter/finite metadata plan, known inode
+                          hardlink groups and literal guest symlinks; explicit seconds
+                          precision selected before output. Partial evidence retained.
+                        Scope: own harness_newc_stream.py, synthetic primitive/native
+                          public-reader fixture probe and controls before creation;
+                          held private prepared output, published Linux format only,
+                          no extraction/upstream implementation/VM/provider.
+                        Acceptance: unsigned fields/4-byte alignment/trailer/count/
+                          chunk/body/output/name/metadata bounds, deterministic link
+                          groups, invalid unknown/incomplete refusal; independent
+                          public native archive-reader recognition, all jobs consumed.
+
+                        Verification: native private620B synthetic cpio recognized
+                          by OS bsdtar3.5.3/libarchive3.7.4; names/numeric mode/uid/
+                          gid/link metadata and regular stdout payload match;4 bounded
+                          commands consumed, no host extraction or VM/provider.
+                          target/peer_harness_newc_stream_native_final.json.
+                        Corrections owned: trailer namesize hardcoded10 instead of
+                          measured11includingNUL/124B alignment; derive from name.
+                          Guessed public-reader version refuses first judge; observed
+                          version adopted. Partial known2B separate from0full chunks.
+                        Canonical: docs/decisions/2026-10-03_newc-plans-select-link-groups-and-time-precision.md.
+                        - [x] **ROOT CAUSE (WHY + WHERE)** — old diagnostic newc
+                          materializes archive and zeroes ownership/time/link fields;
+                          protected conversion needs bounded faithful representation.
+                        - [x] **ADDRESSED (verified)** — finite metadata/inode group
+                          plan validates before private output, explicit time policy,
+                          bounded body/encoded extent, alignment/trailer and retained
+                          partial failures, source/image/launch qualification false.
+                        - [x] **NO REGRESSION** — project_env.py focused unittest
+                          → Ran101 tests, OK, rc=0, zero skip:9 new plus retained tar/
+                          path/census/gzip/prepared/private/profile/runtime/monitor/
+                          metric/owned-child. Independent public native reader passes,
+                          four results consumed, private producer equality re-derived.
+                          target/peer_harness_newc_stream_affected_controls_final.log.
+                        - [x] **FIX / LOCKSTEP** — book/canonical/live docs separate
+                          representation/second precision from source/image/guest
+                          readiness, make book passes; actual conversion remains due.
+
+                      - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.3.2`
+                        Status: `pending`
+                        Goal: stream actual pinned tar distributions through bounded
+                          newc with qualified plan/source identity and explicit time
+                          representation; native protected output/reader regression.
+                        Acceptance: per-entry metadata/body hashes preserved, known
+                          second precision recorded, finite guarded lifecycle/output,
+                          no whole-body buffers/host extraction or image/VM promotion.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3`
                     Status: `pending`
@@ -1720,7 +1784,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.2.3` | `pending` | bounded newc emission preserving qualified tar guest link/inode semantics |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.2.3.2` | `pending` | actual pinned tar-to-newc conversion under explicit monitored guards |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -1878,6 +1942,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0691` (`.4.3.2.2.2.1.3.2.2.3.1`): bounded newc plan/emitter, explicit time/link representation, native synthetic public reader/101 controls/book pass; actual pinned conversion next.
 
 - `REASONBRAID-REPAIR-0690` (`.4.3.2.2.2.1.3.2.2.2.2.2`): independent bounded tar byte reader, four actual per-entry public-reference datasets equal/84 controls/book pass; tar parents close, newc next.
 

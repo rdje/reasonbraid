@@ -1,5 +1,18 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — Select representation before writing (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.3.1`)
+
+- Bounded newc metadata plan validates known inode groups/path topology/unsigned
+  fields/encoded extent before private streaming; exact-seconds or explicit floor
+  chosen upfront. Literal guest links preserved, partial failures poison/retain.
+  Source identity/image/launch remain false; kernel time retention unqualified.
+- Native620B synthetic fixture recognized by OS public bsdtar3.5.3/libarchive3.7.4:
+  numeric mode/uid/gid/nlink, hardlink/guest-absolute symlink and21B body match.
+  Four bounded commands consumed,9 new/101 controls/book pass. Wrong hard-coded
+  trailer namesize10 measured11/NUL/aligned124 and derived; guessed library
+  version corrected from public query, partial OS2B versus0full chunks explicit.
+  Failed evidence retained, actual conversion next. Promoted: `docs/decisions/2026-10-03_newc-plans-select-link-groups-and-time-precision.md`.
+
 ## 2026-10-03 — Compare every entry independently (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.2`)
 
 - Independent published-byte tar reader admits measured older GNU/POSIX+local

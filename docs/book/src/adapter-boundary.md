@@ -834,6 +834,28 @@ monitored only, not hard/peak/tree guarantees. The [tar reader record](../../../
 contains exact bounds and per-entry evidence. Bounded newc/image assembly and
 prepared guest regression are next; no real node or production launch is enabled.
 
+The bounded newc representation primitive now validates a finite metadata plan
+before private output. Known hardlinks share target inode/link count with one
+streamed data member, and guest symlinks retain their literal target. Mode and
+numeric ownership are preserved; body chunks and complete encoded geometry are
+bounded. Newc timestamps are whole seconds: exact-seconds refuses fractions,
+seconds-floor must be explicitly selected and reports affected timestamps. Kernel
+mtime retention still depends on its configuration and is not yet qualified.
+
+Private output failures retain partial evidence and prevent representation
+completion. Receipts distinguish successful OS bytes from complete encoder chunks;
+the partial-write control retains2B even when no whole header write completed.
+Representation completion alone proves neither source identity, durable storage
+completion nor a Ready image. Source/image/launch flags remain false.
+
+A fixed620B synthetic archive passes the native public OS reader: known hardlink,
+guest-absolute symlink, numeric permissions/ownership/link counts and regular
+payload agree. Nine new/101 focused controls pass; four bounded public commands
+are consumed. The [newc record](../../../docs/decisions/2026-10-03_newc-plans-select-link-groups-and-time-precision.md)
+contains exact fields, bounds, corrections and proof limits. Actual pinned
+conversion comes next, then protected image assembly and guest regression;
+no host extraction, VM/provider workload or real node is enabled here.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

@@ -1,5 +1,12 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-03 — Qualified locally: bounded newc representation (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.3.1`)
+
+`REASONBRAID-REPAIR-0691`. Finite private emitter plans link groups/explicit time
+precision, streams bounded bodies and retains partial bytes. Native synthetic
+public reader and9 new/101 controls/book pass, four commands consumed. Actual
+pinned conversion/images/guest and production still due; no category/gate promotion.
+
 ## 2026-10-03 — Qualified locally: independent bounded tar (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.2`)
 
 `REASONBRAID-REPAIR-0690`. Strict measured byte-format subset bounds provisional

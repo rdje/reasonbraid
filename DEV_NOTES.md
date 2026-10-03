@@ -1,5 +1,19 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — A mode is not the private-store premise (`PEER-COLLAB.4.3.2.2.2.1.1`)
+
+- Native before witness admits an inherited ACL under mode-only local-directory
+  semantics, without writing secrets. New host consumer checks held descriptors,
+  native ACL, owner/device/type/mode and file links before private bytes.
+- Seven local controls pass; actual inherited ACL leaves zero-byte new file,
+  replaced-parent write stays on original descriptor. Existing operator modes
+  preserved, refused descriptors closed, bounded changed reads refuse.
+- Expanded public-mode fixture initially retained the project umask's 0700;
+  explicit intended 0755 repairs the control, not implementation. Both logs
+  retained; book builds. Large-asset streaming, profile/preparation and consumers
+  remain separate owners. Promoted evidence/limits:
+  `docs/decisions/2026-10-03_private-harness-storage-holds-descriptors-before-bytes.md`.
+
 ## 2026-10-03 — The optional guest has a measured footprint (`PEER-COLLAB.4.3.2.2.1.4`)
 
 - Read-only asset/attempt census binds the completed producer receipt, rehashes
@@ -839,116 +853,23 @@
 - ✅ **Decided:** the leaf's false claim was already gone (`.8.1.1.2` refuses both at creation). What remained was the decision, recorded; the design is `.8.1.1.4.1`, deferred with a trigger. Both refusals now name the deferral (RED first on the message).
 - ⭐ `.12.2`'s instrument found this leaf: its state was only `- Opened: pending`, and my Status-only census had never listed it.
 
-## 2026-09-26 — `census_open_leaves.py` derives the exit count; REPAIR-0546's "no class 1–3 open" was false (`SIGNOFF-REPAIR.12.2`)
-
-`REASONBRAID-REPAIR-0547`.
-
-- 🔴 **Root cause:** a hand count from `- Status:` lines misses 13 open leaves recorded as `- Opened: \`pending\``, 7 of them blocking class 3. My MEMORY census used that method, and REPAIR-0546 published the false sentence.
-- ✅ **Fix:** the instrument (three state forms, bar classes, `--check` refusing an unbarred open leaf) in the project gate; 4 blocked leaves classified deferred on their named triggers.
-- ⭐ Its first version treated a shell `# comment` inside a code fence as a heading and read three closed leaves as open. Reading the closing commits before "repairing" the records caught it, and repairing them would have produced a second Status line. Verify before acting on an instrument's first output.
-
-## 2026-09-26 — `SemanticLosses` loses its `Default`; `.6.3` closes (`SIGNOFF-REPAIR.6.3.1`)
-
-`REASONBRAID-REPAIR-0546`.
-
-- 🔴 **Root cause:** `#[derive(Default)]` on a loss record means "nothing lost"; both mappers used it, and two tests asserted `== SemanticLosses::default()` under messages saying all five were lost. `response_message` never set `task_id`.
-- ✅ **Fix:** no `Default`, `SemanticLosses::ALL_LOST`, and `task_id` set. RED 4/5; `cargo mutants` made only 3 unviable mutants, so 4 hand mutants cover the literals.
-- ⭐ A test compared against the value under test (`== SemanticLosses::default()`) cannot fail when that value is wrong. The fix spells the expected record field by field in the test.
-
-## 2026-09-26 — `.6.3` censused: the A2A facade's loss record lies, and so does its test (`SIGNOFF-REPAIR.6.3`)
-
-`REASONBRAID-DOC-0187`.
-
-- 🔍 **Census:** `reasonbraid-a2a` has no consumer in the workspace. `map_message`/`map_task_request` record `SemanticLosses::default()` (all false) against docs saying all five are lost, and the test asserts that default under the message "all five dimensions lost". `response_message` drops `task_id`.
-- 📋 **Opened:** `.6.3.1` (blocking class 4/3) and `.6.3.2` (the build half, deferred until a product surface accepts A2A).
-
-## 2026-09-26 — The freshness horizon moves to the citation; a replay refreshes it (`SIGNOFF-REPAIR.7.4.9`)
-
-`REASONBRAID-REPAIR-0545`.
-
-- 🔴 **Root cause:** `snapshots::replay` wrote `refreshed_at` only, and `fresh_until` lived on the SHARED `evidence_snapshots` row, so the first acquirer decided every tenant's stale list. The replay also discarded its refresh error.
-- ✅ **Fix:** migration 0116 moves the horizon to `evidence_citations` (backfilled, shared column dropped); `record_citation` upserts it, and the reads take the reader's. RED 4/5, four live hand mutants, and an upgrade control.
-- ⭐ The bound-instants census had judged `evidence_snapshots.fresh_until` "written and never read back", yet the stale list had always read it: the right verdict for a false reason. A reason is a claim too, and only moving the site made anyone read it again.
-
-## 2026-09-26 — A real SIGKILL between the CLI's writes, qualified; `.3.3.4.3` closes (`SIGNOFF-REPAIR.3.3.4.3.3.3.3.3.3`)
-
-`REASONBRAID-REPAIR-0544`.
-
-- ✅ **Qualified:** `kill_point::reached`, a `debug_assertions`-only self-SIGKILL at `publish:<checkpoint>#n` and `bootstrap:{pending,outcome}-published`. Seven cases, every recovery exact, no repair needed. Release carries no hook (`strings target/release/rb` → 0).
-- 🔴 **Survivor:** `bootstrap_flow.rs:108:58 && → ||` (resume matching after cleanup) was uncovered, because every resume control ran while a request was pending. Now controlled.
-- ⭐ A structural cascade closed five leaves up to `.3.3.4.3`. No class-2 blocking leaf remains open.
-
-## 2026-09-26 — Abrupt writer death with a surviving descendant, qualified; the lock refusal corrected (`SIGNOFF-REPAIR.3.3.4.3.3.3.3.3.2`)
-
-`REASONBRAID-REPAIR-0543`.
-
-- ✅ **Qualified:** the test binary re-executes itself as an embedded writer (an `#[ignore]`d test gated by an env var), hands its lock description to a python descendant (witnessed by dev:ino), and is SIGKILLed. Successors refuse in under 1 s, bytes unchanged, then proceed once the descendant exits; the pending key survives.
-- 🔴 **Fixed:** the refusal told the operator to "retry after it finishes" when no writer exists. It now names "a writer, or a process a writer started".
-- ⭐ Two harness lessons. A release signalled by a file inside a fixture directory that is removed right after needs an acknowledgment, or the descendant misses it (three orphans, ended by verified path). And `pgrep -f "os.fstat(2)"` never matches: the parentheses are an ERE group.
-
-## 2026-09-26 — Keyed bootstrap recovery qualified across a server restart (`SIGNOFF-REPAIR.3.3.4.3.3.3.3.3.1`)
-
-`REASONBRAID-REPAIR-0542`.
-
-- ✅ **Qualified:** `bootstrap_recovery_survives_a_server_restart`: outage resend fails and keeps the key; a fresh `ApiState` on the same pool and address replays the original IDs; counts `(1, 1, 2)` unchanged. Server and harness hand mutants each caught.
-- ⭐ My own limit text one commit earlier said filesystem failure was untested; `publication_failures_keep_complete_snapshots_and_recover_reserved_work` injects faults at all five replacement checkpoints. A census that lists controls by name is what caught it; a limit written from memory drifted within one commit.
-
-## 2026-09-26 — `.3` censused: 6 of 9 clauses held; restart, inherited descriptor and mid-publication kills open (`SIGNOFF-REPAIR.3.3.4.3.3.3.3.3`)
-
-`REASONBRAID-DOC-0186`.
-
-- 🔍 **Census:** each clause mapped to named controls. Three residuals: a server restart (measured only within one process), abrupt death with a surviving descendant (only normal release controlled), and a real kill between publications (held only by composition).
-- 📋 **Opened:** `.3.1`–`.3.3`. `.3.3` needs a deterministic pause where nothing external happens; the candidate is a `debug_assertions`-only failpoint.
-
-## 2026-09-26 — The CLI chapters describe the recovery the CLI has; `.2.4` and `.2` close (`SIGNOFF-REPAIR.3.3.4.3.3.3.3.2.4.2`)
-
-`REASONBRAID-REPAIR-0541`.
-
-- 🔴 **Root cause:** five book statements outlived their repairs (REPAIR-0031, -0101, `.9.3.4.1`), and nothing bound the chapter to the code. `git grep -ln "cli-bootstrap-state" -- crates` was empty.
-- ✅ **Fix:** present-tense rewrite, examples checked against the printing code, and `state_store::book_examples`, which `include_str!`s the chapter and decodes each JSON block through `codec::decode` / `bootstrap_flow::decode_outcome`. An unknown shape fails. Two falsifications bite.
-- ⭐ The interruption limit was about to be written as "not tested", which is false in the pessimistic direction: two kill controls exist. A limit is a measurement too.
-
-## 2026-09-26 — The ordinary CLI writers bind the reply to the request (`SIGNOFF-REPAIR.3.3.4.3.3.3.3.2.4.1`)
-
-`REASONBRAID-REPAIR-0540`.
-
-- 🔴 **Root cause:** `run_enroll_with_recovery` (ordinary branch) and `run_thread_create_in_store` read the reply with `unwrap_or_default()`; the store validates shape, never the binding. RED 8/8: 3 recorded silently, 5 refused as LOCAL state after a 200.
-- ✅ **Fix:** `enrollment_binding` (kind, name, canonical principal of that kind, canonical tenant equal to the one asked for) and a canonical `thread_id`, both checked before `state_mut()`; `malformed server response`. 13/14 mutants caught via `cargo mutants --in-diff … --in-place`, 1 unviable.
-- ⭐ `cargo mutants --in-diff <git diff>` scopes mutants to the leaf's own lines, and `--in-place` reuses the warm target dir (6 s baseline build). Both suit a leaf whose change is a few functions in a large file.
-
-## 2026-09-26 — `.2.4` censused: no obsolete recovery path; two ordinary writers take the reply on trust (`SIGNOFF-REPAIR.3.3.4.3.3.3.3.2.4`)
-
-`REASONBRAID-DOC-0185`.
-
-- 🔍 **Census:** 3 request consumers, 3 state writers (4 open sites), 0 dead or deprecated CLI paths. `StateFile::save` has no production caller. The unkeyed server bootstrap is live (load harness), so it is not obsolete.
-- 🔴 **Opened:** `.2.4.1` (class 2): `crates/reasonbraid-cli/src/lib.rs:683/687/857` record `principal_id`/`tenant_id`/`thread_id` via `unwrap_or_default()` and never compare the tenant with `--tenant`. `.2.4.2` (class 3): `cli.md` says keyed recovery is "not implemented yet"; it has been since REPAIR-0031. `.11.38` (deferred): 19 display-only defaults.
-- ⭐ DOC-0162 classified this leaf from its Owns line ("obsolete recovery paths … remain"). Measured, that half was empty and the real residue was elsewhere. A classification made from a leaf's wording is a hypothesis until its census.
-
-## 2026-09-26 — Every malformed request now gets a reason code (`SIGNOFF-REPAIR.11.36`)
-
-`REASONBRAID-REPAIR-0539`.
-
-- 🔴 **Root cause:** 52 handlers destructured axum's `Json<T>`, whose rejection is plain text with no `code`.
-- ✅ **Fix:** `api::ApiJson` / `node_channel::NodeJson` extractors over one `api::json_rejection` (axum's status kept, `{code: invalid_command, message}`); a source guard over every file; `json_body`'s lone `400` becomes `422`.
-- ⭐ My first cut flattened `422` to `400`, reversing `.9.2.1.2.3`'s recorded two-level convention — the knowledge note that already records this mistake. The corpus refused it at once.
-
 The entries before those above were rotated into reachable Git history at the
-**twenty-fourth rotation** (`PEER-COLLAB.4.3.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**twenty-fifth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 77e93c497a11df4fac7c3ffc851212988f850e19:DEV_NOTES.md
+git show 178eb4e02eca13695135874d90436a0747c4c6a9:DEV_NOTES.md
 ```
 
-That snapshot is 74399 bytes and 923 lines, and contains 126 dated
-entries; its Git blob is `d324a4ffa957ddb7303e930b3c4a81f343958892` and its SHA-256 is
-`d81e89cc94f6f04f0dc62097b7c17cd64b7d87f7922d20845daf74273a828dda`. It carries the twenty-third rotation's
+That snapshot is 74308 bytes and 956 lines, and contains 124 dated
+entries; its Git blob is `bb979cc51d9176f0cb58005139ff79ea51be6350` and its SHA-256 is
+`e3ddb1cd36ede369d344f25d9581d58d7f5a4d2d0e1210efa68149d5c9eaa192`. It carries the twenty-fourth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **10 record(s) rotated out, 117 kept, lossless** — every retired heading was retrieved from the
+⛔ **12 record(s) rotated out, 113 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

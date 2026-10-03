@@ -1,5 +1,16 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Private runtime files checked before bytes (`PEER-COLLAB.4.3.2.2.2.1.1`)
+
+`REASONBRAID-REPAIR-0682`.
+
+- New held-descriptor host store checks owner/device/type/mode/native ACL before
+  private bytes; bounded reads and exclusive files preserve existing objects.
+  Unsafe paths, links, native ACLs and changed files refuse.
+- Seven local controls pass, including actual inherited ACL and directory
+  replacement; book builds. Small-file primitive only, profile/preparation and
+  launcher integration next; no provider/VM, production or gate promotion.
+
 ## 2026-10-03 — Conditional guest profile assessed (`PEER-COLLAB.4.3.2.2.1.4`)
 
 `REASONBRAID-DOC-0269`.

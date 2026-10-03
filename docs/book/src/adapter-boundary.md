@@ -636,6 +636,16 @@ adapter conformance; actual malicious-action controls; both node budgets; and a
 separate bounded live receipt. Guest console output cannot settle money. A
 missing prerequisite refuses opt-in; the assessment enables no real node today.
 
+The first storage primitive is implemented and tested locally. The trusted host
+sidecar can hold repository-derived directory descriptors, validate owner,
+same-volume/type/mode/native ACL, and create exclusive 0600 files before writing
+private bytes. It refuses unsafe paths, links and changed files. An actual
+inherited-ACL control refuses before the first byte; replacing a directory name
+cannot redirect a write through its held descriptor. Existing permissions are
+preserved. Seven controls pass on macOS; this is bounded private-file storage
+(up to 2 MiB), with no Linux qualification, large-image preparation or launcher
+integration yet. No node option becomes available from this primitive alone.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

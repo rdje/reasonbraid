@@ -973,7 +973,7 @@ silently promoted.
               startup/cancellation and fixture/fake compatibility verified.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.1`
-              Status: `pending`
+              Status: `active` — protected storage, profile and bounded preparation children.
               Goal: qualify prepared operator-owned assets/profile and protected
                 same-volume runtime storage before any production workload.
               Acceptance: runtime-derived root, fixed pinned public assets,
@@ -981,6 +981,72 @@ silently promoted.
                 mount escape, changed/missing asset and unsupported profile
                 refuse. Bounded preparation/storage and retained evidence, no
                 global-cache deletion or silent fallback. Public binaries only.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.1.1`
+                Status: `done` — REASONBRAID-REPAIR-0682; protected file primitive only.
+                Goal: implement a reusable held-descriptor private runtime store
+                  before profile/image files or host broker outputs use it.
+                Acceptance: runtime-derived root and same-volume component walk,
+                  owner/private-mode/native ACL checks before bytes, exclusive
+                  safe creation and bounded reads, no symlink/nonregular/hardlink
+                  or changed-parent redirection. Native inherited-ACL and directory
+                  replacement controls; synthetic only, no provider/VM/keys.
+                Scope: own scripts/harness_private_store.py and its controls
+                  plus native ACL/metadata witnesses before creation. The trusted
+                  host sidecar uses public OS descriptor/ACL APIs; no upstream
+                  implementation or external-repository writes. Existing node
+                  identity reader's public OS semantics inform the requirement,
+                  without changing its persistence implementation or SDK.
+                Native before witness: an inheritable extended ACL survives a
+                  0700 directory created/admitted by the mode-only local_directory
+                  helper. `target/harness-gateway-probes/private-store-before/receipt.json`:
+                  mode 0700, inherited ACL true, secret bytes written false.
+                  This does not prove a cross-user read through all ancestors;
+                  it disproves using mode alone as the production private-store
+                  premise. Own descriptor/ACL rejection before any private bytes.
+
+                Record: docs/decisions/2026-10-03_private-harness-storage-holds-descriptors-before-bytes.md.
+                - [x] **ROOT CAUSE (WHY + WHERE)** — actual inherited ACL under
+                  mode-only helper refutes private-storage premise, not its general
+                  contract; before receipt retained: mode 0700, inherited_acl_present true,
+                  mode_only_directory_helper_admitted true, secret_bytes_written false.
+                - [x] **ADDRESSED (verified)** — held-descriptor owner/device/type/
+                  mode/native ACL checks before bytes, exclusive private files,
+                  bounded changed reads; qualified unittest output: Ran 7 tests, OK,
+                  rc=0, including actual inherited-ACL/replaced-parent controls.
+                - [x] **NO REGRESSION** — seven Python controls pass/zero skip:
+                  project_env.py unittest discover -p test_harness_private_store.py;
+                  actual output: Ran 7 tests, OK, rc=0; existing modes preserved,
+                  refusals release descriptors. New
+                  primitive only; no Rust or existing runtime path changed.
+                - [x] **FIX / LOCKSTEP** — live docs/book/canonical record agree
+                  bounded local primitive only, profile/large preparation next;
+                  make book → HTML book written, rc=0; production/security unchanged.
+                Commit-hook maintenance: initial commit refused TASK-ACCEPTANCE
+                  missing literal outputs and DEV_NOTES LEDGER-RUNWAY (766 bytes
+                  below required 953). This leaf owns prescribed lossless rotation
+                  and predecessor/kept full-record verification before retry: twenty-fifth
+                  rotation, 12 retired/113 kept, every complete record byte-identical
+                  to HEAD/before respectively; headroom 10156 bytes, rc=0.
+                  target/peer_harness_private_store_rotation_verified.json.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.1.2`
+                Status: `pending`
+                Goal: pin and validate the operator-owned runtime profile/assets
+                  through the protected store before a workload can launch.
+                Acceptance: exact qualified platform/version/assets and fixed
+                  profile, descriptor-based digests, unsupported/missing/changed
+                  state refusal and runtime-root relocation controls; no VM or
+                  provider start on invalid state.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.1.3`
+                Status: `pending`
+                Goal: qualify bounded prepared images/attempt storage for the
+                  selected private guest profile.
+                Acceptance: preparation CPU/time/memory/storage limits and
+                  cancellation, retained receipts and safe reduction rules;
+                  actual private-disk/named-channel regression with pinned public
+                  binaries. Every generated path stays on the repository volume.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.2`
               Status: `pending`
@@ -1080,7 +1146,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1` | `pending` | qualify prepared operator-owned assets/profile and protected same-volume runtime storage |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.2` | `pending` | validate pinned protected runtime profile/assets before bounded preparation |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -1109,6 +1175,12 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-03` (`.4.3.2.2.2.1.1`): seven local Python controls pass/zero
+  skip, actual native inherited-ACL before-byte refusal and held-parent replacement
+  writing; bounded links/modes/metadata/descriptor refusals. First expanded fixture
+  mode error retained, then corrected; book builds, no provider/VM/job.
+  `target/peer_harness_private_store_controls_{final,qualified}.log`.
 
 - `2026-10-03` (`.4.3.2.2.1.4`): readonly completed-receipt/pinned-asset
   census rc=0, logical/allocated totals distinct, same-volume paths; two controls
@@ -1191,6 +1263,9 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0682` (`.4.3.2.2.2.1.1`): protected descriptor-held
+  private host file primitive, seven controls; profile/preparation next.
 
 - `REASONBRAID-DOC-0269` (`.4.3.2.2.1.4`): conditional local guest profile
   assessment, reproducible storage census and executable production prerequisites.

@@ -31,6 +31,13 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-03 — Protected: private runtime files (`PEER-COLLAB.4.3.2.2.2.1.1`)
+
+`REASONBRAID-REPAIR-0682`. Held descriptors, owner/device/type/mode/native ACL
+checks precede private bytes; actual inherited-ACL and replaced-directory controls
+pass with five further controls. Book builds; profile/assets and bounded
+preparation remain next, no node integration or overall status/gate change.
+
 ## 2026-10-03 — Assessed: conditional guest profile (`PEER-COLLAB.4.3.2.2.1.4`)
 
 `REASONBRAID-DOC-0269`. Verified public assets/completed receipt and same-volume

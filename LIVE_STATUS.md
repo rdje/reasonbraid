@@ -1,5 +1,12 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-03 — Qualified locally: actual tar contract census (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.1`)
+
+`REASONBRAID-DOC-0272`. Pinned raw/public streaming passes measure older GNU/
+POSIX+mtime and guest-root links, raw/body sums agree with prior reference.
+Two native monitored children consumed,8 new/41 controls/book pass. Strict tar
+parser/newc/images and launch remain due; no VM/provider, category/gate change.
+
 ## 2026-10-03 — Qualified locally: bounded gzip streams (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.1`)
 
 `REASONBRAID-REPAIR-0688`. Exact compressed extent, bounded framing/chunks and

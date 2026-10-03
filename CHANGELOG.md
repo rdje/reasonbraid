@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Actual tar format and guest-link census (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.1`)
+
+`REASONBRAID-DOC-0272`.
+
+- Pinned raw/public streaming census measures older GNU Alpine and POSIX+mtime
+  Codex metadata, guest-only paths/links and raw/body sums without host extraction.
+- Own guest-root preservation of306 absolute Alpine links; two native monitored
+  children/8 new/41 controls/book pass, evidence re-derived. Strict parser/newc/
+  images and launch remain due; no VM/provider/status/security-gate promotion.
+
 ## 2026-10-03 — Bounded gzip framing (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.1`)
 
 `REASONBRAID-REPAIR-0688`.

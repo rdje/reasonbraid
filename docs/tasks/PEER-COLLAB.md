@@ -1448,10 +1448,56 @@ silently promoted.
                         from hard guarantees; make book passes, no launch promotion.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.2`
-                      Status: `pending`
+                      Status: `active` — dialect census before parser.
                       Goal: strict bounded streaming tar metadata/body parser;
                         safe guest names/links, finite entries/metadata/bytes and
                         unsupported semantics refusal, actual publisher archives.
+
+                      Children: `.4.3.2.2.2.1.3.2.2.2.1`,
+                        `.4.3.2.2.2.1.3.2.2.2.2`.
+
+                      - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.1`
+                        Status: `done` — REASONBRAID-DOC-0272.
+                        Goal: census actual pinned public tar dialect, guest paths/
+                          links and bounded metadata before selecting parser semantics.
+                        Scope: own probe_harness_tar_contract.py and controls before
+                          creation; public Python/POSIX format APIs only, pinned inputs
+                          through held descriptors under monitored native worker;
+                          no host extraction, implementation inspection, image/VM.
+                        Acceptance: bounded stream/entry/metadata report, actual two
+                          publisher archives, unsupported/unsafe semantics separately
+                          owned; independent format contracts and false-judge controls.
+
+                        Verification: actual515 older GNU Alpine logical entries,
+                          Codex108 raw/54logical POSIX+PAX mtime only/max28B;
+                          raw/logical counts/SHA agree with prior independent gzip.
+                          Two native monitored children exit0/reaped/stderr0;
+                          private producer equality re-derived, no VM/provider.
+                        Finding owned: Alpine306 absolute/26 parent-containing
+                          symlinks stay within guest root; retain literal validated
+                          guest targets, never apply host path resolution/extraction.
+                          No entries beneath symlinks; parser owns strict refusal.
+                        Canonical: docs/decisions/2026-10-03_tar-links-belong-to-the-guest-root.md.
+                        - [x] **ROOT CAUSE (WHY + WHERE)** — whole-body diagnostic
+                          translation assumes tar semantics; output/gzip primitives
+                          cannot select header dialect/guest link interpretation.
+                        - [x] **ADDRESSED (verified)** — finite pinned raw/public
+                          streaming census measures metadata, safe names/targets,
+                          guest-root links and body/stream quantities before parser.
+                        - [x] **NO REGRESSION** — project_env.py focused unittest
+                          → Ran41 tests, OK, rc=0, zero skip:8 new public-format
+                          fixtures/refusals/judge controls plus retained gzip/monitor/
+                          metric/owned-child. Actual2children consumed, logs retained.
+                          target/peer_harness_tar_contract_affected_controls_final.log.
+                        - [x] **FIX / LOCKSTEP** — book/canonical/live docs retain
+                          measured dialect/subset and guest links, no host extraction;
+                          make book passes, strict parser/production remain false.
+
+                      - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2`
+                        Status: `pending`
+                        Goal: implement strict bounded tar metadata/body reader from
+                          actual census, safe guest-only paths/links and ceilings;
+                          actual archives and hostile fixtures verify semantics.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.3`
                       Status: `pending`
@@ -1575,7 +1621,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.2.2` | `pending` | bounded tar metadata/guest paths/links after qualified gzip |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2` | `pending` | bounded parser for measured GNU/POSIX+mtime guest-root semantics |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -1733,6 +1779,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0272` (`.4.3.2.2.2.1.3.2.2.2.1`): actual public tar dialect/path/link census, guest-root symlink finding owned; two native children/41 controls/book pass, strict parser next.
 
 - `REASONBRAID-REPAIR-0688` (`.4.3.2.2.2.1.3.2.2.1`): bounded gzip exact-extent framing and provisional chunks; four pinned/reference guarded streams match,33 controls/book pass, tar/newc due.
 

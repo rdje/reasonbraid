@@ -780,6 +780,24 @@ actual image assembly and prepared guest regression remain next. The
 contains exact receipts, bounds and provisional-output examples. No real node
 option or production readiness follows from gzip qualification.
 
+The actual tar contract census now identifies the subset for the next parser.
+Alpine has515 logical entries in older GNU headers, including335 symlinks;
+Codex has54 logical entries in POSIX headers plus54 short local PAX mtime
+records. Two native monitored raw/public streaming passes reconcile decoded
+counts/hashes and file-body sums. Eight new/41 focused controls pass; all children
+are consumed. This qualifies the census; the strict parser remains due.
+
+Guest links require guest-root semantics. For example, usr/bin/yes points to
+/bin/busybox inside the guest;306 Alpine links use absolute targets and26 contain
+parent components, all lexically within that root. The next parser preserves
+validated literal targets as archive data and refuses traversal above guest root,
+Git targets and unsafe entry paths. It performs no host path lookup, extraction
+or link following. Neither input has entries beneath a symlink. Unknown metadata,
+special/sparse objects, duplicate overwrites and forward/unknown hardlinks retain
+strict refusal ownership. The [tar census record](../../../docs/decisions/2026-10-03_tar-links-belong-to-the-guest-root.md)
+records the complete measured format, bounds and limitations. Newc/image/guest
+and production qualification remain next, with no real node enabled.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

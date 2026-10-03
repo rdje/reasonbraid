@@ -1,5 +1,18 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — A guest link is not a host pathname (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.1`)
+
+- Public raw header versus streaming logical census over held pinned distributions:
+  Alpine515olderGNU entries,335symlinks; Codex108raw/54logical POSIX headers with
+  54local PAX mtime bodies≤28B. No binary numerics/specials/sparse/hardlinks observed.
+- Alpine306absolute/26parent-containing links lexically stay within guest root;
+  no entries beneath symlinks. Preserve validated literal targets in next parser,
+  no host resolution/extraction. Codex401678403file-body bytes reconcile with
+  401776640raw archive bytes including framing/padding, independent gzip agrees.
+- Two monitored children exit0/reaped/stderr0, bounded metadata/census8new/41
+  controls/book pass, private producer equality/reference count/SHA re-derived.
+  Strict parser/image/launch false. Promoted: `docs/decisions/2026-10-03_tar-links-belong-to-the-guest-root.md`.
+
 ## 2026-10-03 — Verify framing before publishing chunks (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.1`)
 
 - Replace whole-body gzip premise with exact caller-verified extent, 64KiB source/

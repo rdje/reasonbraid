@@ -27,12 +27,8 @@ import uuid
 from project_env import local_directory
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = {
-    "alpine-virt-3.24.2-aarch64.iso": (
-        93304832, "a57ba668b5f6b17a670fcf8e799d5d7fe43766ed086d6ce2927b0625bf43dbf6"),
-    "alpine-minirootfs-3.24.2-aarch64.tar.gz": (
-        4028030, "9bf70a7f18ea44094cbb5f70c58f9af129c8214745743db0e68e5502cc2ce773"),
-}
+from harness_guest_assets import ALPINE_ASSETS as ASSETS
+
 INPUT = b"reasonbraid guest permitted input\n"
 MARKER = "RB_GUEST_OBSERVATION "
 

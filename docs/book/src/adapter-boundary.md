@@ -646,6 +646,16 @@ preserved. Seven controls pass on macOS; this is bounded private-file storage
 (up to 2 MiB), with no Linux qualification, large-image preparation or launcher
 integration yet. No node option becomes available from this primitive alone.
 
+Protected operator profile and publisher-asset admission is now implemented as
+a read-only prequalification tool. It accepts only the fixed local Darwin/arm64
+candidate and private repository-relative profile/assets/attempt roots. The
+verified public assets remain open through held descriptors; bounded size/hash
+and metadata checks refuse missing, linked, writable or changed assets. Seven
+profile and thirteen affected guest controls pass, including simulated root
+relocation. Actual retained Alpine/Codex assets pass. The receipt explicitly says
+asset qualification, zero VM/provider starts and launch false; installed runtime
+version/capability checks and bounded preparation still precede any opt-in.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

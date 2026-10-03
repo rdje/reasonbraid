@@ -17,9 +17,9 @@ from project_env import local_directory
 import probe_harness_guest as guest
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = "codex-package-aarch64-unknown-linux-musl.tar.gz"
-SIZE = 150934664
-DIGEST = "7f0fe42ff22ecfa3a47bc4a34f5b22c4218b431a4ec0aba51c7d98299f07900c"
+from harness_guest_assets import (CODEX_PACKAGE as PACKAGE, CODEX_SIZE as SIZE,
+                                  CODEX_DIGEST as DIGEST)
+
 PING = b"reasonbraid-guest-channel-v1\n"
 PONG = b"reasonbraid-host-channel-v1\n"
 

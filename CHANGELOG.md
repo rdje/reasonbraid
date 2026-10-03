@@ -1,5 +1,16 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Protected operator profile and held assets (`PEER-COLLAB.4.3.2.2.2.1.2.1`)
+
+`REASONBRAID-REPAIR-0683`.
+
+- Fixed bounded operator profile admits protected same-volume directories and
+  publisher files; descriptors stay open after bounded size/hash verification.
+  Unsupported/unsafe/missing/changed state refuses with zero VM/provider starts.
+- Actual retained public assets pass; seven profile and thirteen affected guest
+  controls pass, book builds. Shared publisher pins are canonical; runtime
+  dependencies/preparation remain next, launch and node integration false.
+
 ## 2026-10-03 — Private runtime files checked before bytes (`PEER-COLLAB.4.3.2.2.2.1.1`)
 
 `REASONBRAID-REPAIR-0682`.

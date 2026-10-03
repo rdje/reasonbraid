@@ -1031,13 +1031,59 @@ silently promoted.
                   target/peer_harness_private_store_rotation_verified.json.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.1.2`
-                Status: `pending`
+                Status: `active` — protected assets/profile and runtime dependency children.
                 Goal: pin and validate the operator-owned runtime profile/assets
                   through the protected store before a workload can launch.
                 Acceptance: exact qualified platform/version/assets and fixed
                   profile, descriptor-based digests, unsupported/missing/changed
                   state refusal and runtime-root relocation controls; no VM or
                   provider start on invalid state.
+
+                Children: `.4.3.2.2.2.1.2.1`, `.4.3.2.2.2.1.2.2`.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.1.2.1`
+                  Status: `done` — REASONBRAID-REPAIR-0683; launch qualification false.
+                  Goal: fixed protected operator profile and held-descriptor
+                    publisher asset verification, with one canonical pin set.
+                  Acceptance: strict bounded profile, exact local arm64/HVF
+                    candidate, protected same-volume profile/assets/attempt root,
+                    descriptor-held size/hash/change checks; unsafe/unsupported/
+                    missing state refuses with zero VM/provider starts. Runtime
+                    relocation controls; synthetic fixtures and real public assets.
+                  Scope: own new harness_guest_assets.py, harness_runtime_profile.py
+                    and controls before creation; extract existing probe pins into
+                    the shared module and run all affected probe controls. Own
+                    ignored synthetic operator-profile fixture, read-only real
+                    publisher asset assessment and related receipts. No download,
+                    provider credential or preparation/VM workload starts.
+                  Runtime executable validation remains the next bounded child;
+                    this leaf never claims launch readiness from a declaration.
+
+                  Record: docs/decisions/2026-10-03_a-runtime-profile-pins-assets-without-authorizing-launch.md.
+                  - [x] **ROOT CAUSE (WHY + WHERE)** — production prerequisites
+                    need protected operator snapshots and held assets, not legacy
+                    mode/path-only probe assumptions. Actual publisher qualification
+                    receipt: protected-assets-qualified, vm_starts 0, launch false.
+                  - [x] **ADDRESSED (verified)** — fixed strict private profile,
+                    bounded descriptor hash/size/change checks, held consumer files;
+                    actual three public pinned files qualify, tool rc=0. Seven
+                    profile controls: Ran 7 tests, OK, rc=0, zero skipped.
+                  - [x] **NO REGRESSION** — shared pin extraction preserves exact
+                    bytes/hashes; project_env.py unittest discover -p
+                    'test_harness_guest*.py' → Ran 13 tests, OK, rc=0, zero skipped.
+                    No Rust or existing node/runtime dispatch changes.
+                  - [x] **FIX / LOCKSTEP** — live docs/book/canonical record agree
+                    launch/runtime dependencies unqualified, next bounded child;
+                    make book → HTML book written, rc=0, no gate promotion.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.1.2.2`
+                  Status: `pending`
+                  Goal: bounded installed public runtime dependency qualification
+                    for the fixed profile, before any VM workload starts.
+                  Acceptance: public version/help with finite output/time/process
+                    lifecycle and required QEMU/HVF/curl versions/capabilities;
+                    unsupported/changed/missing state refuses, no ambient fallback.
+                    External OS/toolchain reads documented, no implementation read.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.1.3`
                 Status: `pending`
@@ -1146,7 +1192,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.2` | `pending` | validate pinned protected runtime profile/assets before bounded preparation |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.2.2` | `pending` | bounded installed runtime version/capability qualification before preparation |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -1175,6 +1221,12 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-03` (`.4.3.2.2.2.1.2.1`): actual retained three public assets
+  qualify through protected operator fixture, zero VM/provider starts, launch
+  false. Seven profile and thirteen affected guest controls pass/zero skip, book
+  builds; all results consumed, no jobs. Receipts/logs under
+  target/peer_harness_runtime_profile_* and target/peer_harness_profile_guest_regression.log.
 
 - `2026-10-03` (`.4.3.2.2.2.1.1`): seven local Python controls pass/zero
   skip, actual native inherited-ACL before-byte refusal and held-parent replacement
@@ -1263,6 +1315,9 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0683` (`.4.3.2.2.2.1.2.1`): bounded protected
+  operator profile/held publisher assets and shared pins; runtime dependencies next.
 
 - `REASONBRAID-REPAIR-0682` (`.4.3.2.2.2.1.1`): protected descriptor-held
   private host file primitive, seven controls; profile/preparation next.

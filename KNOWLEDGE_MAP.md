@@ -316,6 +316,7 @@
 - [`2026-10-02_the-participation-engine-census.md`](docs/decisions/2026-10-02_the-participation-engine-census.md)
 - [`2026-10-03_a-command-proxy-is-not-the-model-provider-route.md`](docs/decisions/2026-10-03_a-command-proxy-is-not-the-model-provider-route.md)
 - [`2026-10-03_a-guest-channel-binds-by-name-not-enumeration.md`](docs/decisions/2026-10-03_a-guest-channel-binds-by-name-not-enumeration.md)
+- [`2026-10-03_a-runtime-profile-pins-assets-without-authorizing-launch.md`](docs/decisions/2026-10-03_a-runtime-profile-pins-assets-without-authorizing-launch.md)
 - [`2026-10-03_exact-inference-needs-a-qualified-transport.md`](docs/decisions/2026-10-03_exact-inference-needs-a-qualified-transport.md)
 - [`2026-10-03_guest-boot-is-not-harness-qualification.md`](docs/decisions/2026-10-03_guest-boot-is-not-harness-qualification.md)
 - [`2026-10-03_guest-inference-needs-a-completed-attributed-turn.md`](docs/decisions/2026-10-03_guest-inference-needs-a-completed-attributed-turn.md)

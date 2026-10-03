@@ -1,5 +1,18 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — Hash the descriptor the consumer will use (`PEER-COLLAB.4.3.2.2.2.1.2.1`)
+
+- Strict protected operator snapshot pins the local Darwin/arm64 guest candidate;
+  unsafe configuration/paths/assets refuse before any workload. Streaming size/
+  digest/metadata validation keeps held assets for the consumer, with directory
+  binding/change rechecks. Shared publisher pins preserve the original probes.
+- Actual retained public files pass; seven profile and thirteen affected guest
+  controls pass/zero skip, including mutation, late-failure descriptor cleanup,
+  replaced names and simulated same-volume relocation. Book builds.
+- Receipt distinguishes asset qualification from unverified runtime dependencies
+  and launch. No VM/provider or Rust/node path changes. Promoted scope/limits:
+  `docs/decisions/2026-10-03_a-runtime-profile-pins-assets-without-authorizing-launch.md`.
+
 ## 2026-10-03 — A mode is not the private-store premise (`PEER-COLLAB.4.3.2.2.2.1.1`)
 
 - Native before witness admits an inherited ACL under mode-only local-directory

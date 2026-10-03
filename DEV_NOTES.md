@@ -1,5 +1,19 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — Charge the attempt, not the answer (`PEER-COLLAB.4.3.2.2.1.3.2`)
+
+- Prototype function-name typing and every fixture-CA path prefix now refuse
+  malformed tools/symlinks; host transport setup errors return a fixed refusal.
+  Typed frames and fixed policy precede call admission; admitted attempts retain
+  their charge through TLS/refusal/cancellation. No durable accounting claim.
+- Actual curl 8.7.1 provides total deadline and unknown-length size bounds;
+  ambient config/proxy/retries/redirects are disabled. Synthetic credential enters
+  host stdin only. Eight controls pass with HTTP/TLS fixtures, argv/environment
+  observation, wrong CA/name, output/reflection refusal and reaped cancellation.
+- Book builds; actual guest turn and production integration remain due. Promoted
+  evidence/limits: `docs/decisions/2026-10-03_the-host-broker-charges-the-attempt-not-the-answer.md`.
+
+
 ## 2026-10-03 — A named channel is not a device-number assumption (`PEER-COLLAB.4.3.2.2.1.3.1`)
 
 - Publisher-pinned Linux Codex 0.160.0 version/help run in the no-NIC guest.

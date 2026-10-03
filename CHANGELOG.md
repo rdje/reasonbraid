@@ -1,5 +1,17 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Typed synthetic host inference qualified (`PEER-COLLAB.4.3.2.2.1.3.2`)
+
+`REASONBRAID-DOC-0267`.
+
+- A host broker fixes route/model, call/byte/output/deadline limits and injects
+  synthetic credentials through host stdin. Refusals avoid guest diagnostics;
+  admitted failed/cancelled attempts keep their call charge, with no retry/redirect.
+- Eight actual HTTP/TLS controls pass, including trust/name, oversized output,
+  malformed requests, cancellation and transport launch failure; book builds.
+  Actual guest inference and production node integration remain unqualified.
+
+
 ## 2026-10-03 — Public Linux Codex and private channel qualified (`PEER-COLLAB.4.3.2.2.1.3.1`)
 
 `REASONBRAID-DOC-0266`.

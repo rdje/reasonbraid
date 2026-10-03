@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `f87023ff6af1fcfac9223d53c7bf60e91dfb46a6` (DOC-0265).
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.1.3.2` (`pending`).
-- next_action: Build/qualify fixed and bounded typed inference over the sole private guest channel, keeping credentials on the host; then actual synthetic Codex completion/credential attribution in .1.3.3. DOC-0266 public Linux Codex 0.160.0 version/help and bidirectional exchange pass, 23 observations and seven script controls; original one-disk boot regression passes. Exact named character-device binding replaces failed vport0p1 assumption (actual vport2p1). Pinned public assets/receipts retained. Read channel/guest/exact-transport records. Assessment, launcher, ACTION-BOUNDARY and both node budgets still precede opt-in; production false.
-- in_flight_uncommitted: none after DOC-0266 commit; final channel, original boot and seven controls consumed/reaped. Earlier missing-channel refusal retained. No inference, provider credential, Rust adapter, live or release/security qualification here.
+- latest_commit: `531cc2c14e4e9eab71a35f834c654d77759636e9` (DOC-0266).
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.1.3.3` (`pending`).
+- next_action: Bind the fixed/bounded synthetic host broker to the sole named guest channel and complete actual Linux Codex, with living credential/refusal attribution. DOC-0267 host controls: eight pass/zero skip, actual curl/TLS, fixed route/model, host-stdin auth and charged admitted attempts; read its promoted record. DOC-0266 Linux version/help/named channel and original boot regression pass. Assessment, launcher, ACTION-BOUNDARY and both node budgets still precede opt-in; production false, no real provider.
+- in_flight_uncommitted: DOC-0267 complete/verified and in its commit workflow; no background child/service remains. Clear brief and verify clean before taking .1.3.3. Host broker qualification is not an actual guest inference turn or durable accounting.
 - blockers: none for the next bounded isolation experiment; client work still waits on DOC-0209 and the next batch push's remote CI.

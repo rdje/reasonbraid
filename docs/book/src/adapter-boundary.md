@@ -551,16 +551,34 @@ Its receipt separates `runtime_channel_qualified` from production qualification,
 which stays false. Version/help and a marker exchange make no inference request.
 They do not qualify a provider credential or malicious model action.
 
-A single framed channel would carry bounded inference to a host broker. The
-broker holds provider credentials and fixes the upstream endpoint, method,
-path and model; guest bytes cannot choose host services or commands. For example,
-a permitted Responses request must reach that fixture, while a different route,
-an oversized frame or an exhausted call budget must refuse before dispatch.
-These are acceptance examples, not observed results.
+A separate host broker prototype now makes bounded synthetic inference requests.
+Its selected loopback endpoint, POST route and model are fixed by the host;
+request bytes cannot choose host services or commands. Defaults are one call,
+2 MiB request, 1 MiB response and at most 2,048 output tokens within a fixed
+deadline. For example, the permitted Responses request reaches its authenticated
+fixture; another route, malformed frame, exhausted budget or pre-cancelled work
+refuses before a POST. An admitted attempt keeps its charge when TLS, transport
+or an in-flight cancellation fails. There is no automatic redirect or retry.
+
+The synthetic credential enters only host-side curl stdin, with ambient config
+and proxy disabled. It is absent from request bodies, child argv/environment and
+guest-facing output. Eight controls pass, including trusted TLS, wrong CA/name,
+unknown-length oversized output, escaped credential reflection and cancellation
+or deadline after the fixture sees a request. All children and services finish.
+Reproduce these host-side controls with:
+
+```bash
+python3 -B scripts/project_env.py python3 -B -m unittest discover \
+  -s scripts/tests -p test_harness_inference_broker.py
+```
+
+This broker is restricted to local synthetic fixtures. It is not yet connected
+to an actual guest harness turn, and its call counter is not durable node budget
+accounting. No real provider credential or production integration is qualified.
 
 `PEER-COLLAB.4.3.2.2.1.2` closes trusted boot and host-access controls; `.1.3.1`
-closes public CLI version/help and transport. `.1.3.2` owns the typed broker and
-`.1.3.3` actual completion/credential controls; `.1.4` assesses the
+closes public CLI version/help and transport. `.1.3.2` closes host typed-broker
+controls; `.1.3.3` owns actual guest completion/credential controls; `.1.4` assesses the
 evidence before a production profile is chosen. Malicious actions, launcher
 wiring and node budget gates follow. Choosing a VM is not a confinement proof
 or a release/security gate promotion.

@@ -323,6 +323,7 @@
 - [`2026-10-03_private-identity-storage-includes-acl-refusal.md`](docs/decisions/2026-10-03_private-identity-storage-includes-acl-refusal.md)
 - [`2026-10-03_read-only-harness-commands-still-read-host-data.md`](docs/decisions/2026-10-03_read-only-harness-commands-still-read-host-data.md)
 - [`2026-10-03_the-agent-side-is-budgeted-work-not-repository-authority.md`](docs/decisions/2026-10-03_the-agent-side-is-budgeted-work-not-repository-authority.md)
+- [`2026-10-03_the-host-broker-charges-the-attempt-not-the-answer.md`](docs/decisions/2026-10-03_the-host-broker-charges-the-attempt-not-the-answer.md)
 - [`2026-10-03_the-peer-collaboration-census.md`](docs/decisions/2026-10-03_the-peer-collaboration-census.md)
 - [`2026-10-03_two-der-renames-need-a-recovery-record.md`](docs/decisions/2026-10-03_two-der-renames-need-a-recovery-record.md)
 

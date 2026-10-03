@@ -809,13 +809,55 @@ silently promoted.
                   actions and production profile remain due; no gate promotion.
 
               - ID: `PEER-COLLAB.4.3.2.2.1.3.2`
-                Status: `pending`
+                Status: `done` — REASONBRAID-DOC-0267; synthetic host controls only.
                 Goal: implement the typed host inference broker and deterministic
                   refusal controls over the qualified channel.
                 Acceptance: fixed method/path/model, calls/bytes/deadline, exact
                   upstream and credential injection; malformed frames, wrong
                   destinations, redirects and exhausted/cancelled work never
                   dispatch. Credentials never enter guest-facing responses.
+                Scope: synthetic fixture only, no real provider credential/API.
+                  Exact installed curl public interface may enforce total request
+                  deadline and response-size limits; no ambient curl config,
+                  proxy or auth. Credential enters only host-side stdin/config,
+                  never argv, guest, prompt or report. Own all script/fixture
+                  output under target before use. Gateway evidence remains
+                  separate from actual guest inference in the next child.
+                Initial prototype defects owned before qualification: a function
+                  tool with list-valued name raises TypeError instead of typed
+                  refusal; a fixture CA path through an internal directory
+                  symlink passes the lexical locality check. Pure local witnesses
+                  in `target/harness-gateway-probes/broker-before/`, no network,
+                  TLS or external file-content read. Fix name typing and every
+                  CA path prefix before positive transport controls.
+                Further failure-path defect: transport setup OSError/BrokenPipe
+                  can escape handle instead of a fixed public refusal. Own and
+                  verify a failed child launch before closing; preserve charged
+                  attempt semantics and keep host diagnostics out of responses.
+                Record: `docs/decisions/2026-10-03_the-host-broker-charges-the-attempt-not-the-answer.md`.
+                - [x] **ROOT CAUSE (WHY + WHERE)** — the qualified byte channel
+                  has no typed/fixed/bounded credential holder. Prototype tool
+                  name typing and CA-prefix defects have retained local witnesses;
+                  host setup errors also need fixed diagnostic-free refusal.
+                - [x] **ADDRESSED (verified)** — strict framed request/policy,
+                  exact loopback fixture route/model, finite call/byte/output
+                  limits and deadline; host stdin credential injection, no
+                  ambient config/proxy/retry/redirect. Charge admitted attempt
+                  before transport; cancellation/failure retains it. Typed
+                  malformed/unsafe state and launch failures refuse safely.
+                - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py
+                  python3 -B -m unittest discover -s scripts/tests -p
+                  test_harness_inference_broker.py`: eight pass/0 fail/0 skip.
+                  Actual curl 8.7.1 HTTP/TLS, argv/environment, wrong CA/name,
+                  redirect/unknown-length oversize/reflection, deadline/cancel
+                  and FIFO controls; all children/threads reaped. Retained
+                  final log `target/peer_harness_broker_controls_final.log`.
+                  Earlier misplaced TLS test block refused import, not evidence.
+                  No Rust changes; script controls exercise the new module.
+                - [x] **LOCKSTEP** — promoted record/index, live docs/pointer,
+                  book and frontier updated; book builds. Actual guest inference,
+                  real credentials, durable accounting, hostile-model actions
+                  and production integration remain due; no gate promotion.
 
               - ID: `PEER-COLLAB.4.3.2.2.1.3.3`
                 Status: `pending`
@@ -904,7 +946,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.1.3.2` | `pending` | build and qualify fixed/bounded typed inference over the private channel |
+| 1 | `PEER-COLLAB.4.3.2.2.1.3.3` | `pending` | bind host broker to actual guest Codex completion and credential/refusal controls |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -933,6 +975,11 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-03` (`.4.3.2.2.1.3.2`): eight host broker controls pass/zero skip,
+  actual curl HTTP/TLS and bounded cancellation/deadline/size/route/trust refusals;
+  all children/threads consumed/reaped. Book builds. Final retained log
+  `target/peer_harness_broker_controls_final.log`; guest inference remains due.
 
 - `2026-10-03` (`.4.3.2.2.1.3.1`): actual Linux Codex 0.160.0 version/help
   and private named character-device exchange, QEMU/HVF exit 0; all 23 required
@@ -999,6 +1046,9 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0267` (`.4.3.2.2.1.3.2`): fixed/bounded typed synthetic
+  host broker and conservative admitted-attempt charges; actual guest turn next.
 
 - `REASONBRAID-DOC-0266` (`.4.3.2.2.1.3.1`): public Linux CLI version/help
   and sole bounded named guest channel; typed broker and actual inference next.

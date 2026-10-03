@@ -1,5 +1,19 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — atomic files do not make an atomic identity (`PEER-COLLAB.4.2.2.1`)
+
+- `scripts/probe_identity_pair.py` separates a constructed, killed two-rename
+  publisher from the real binary reader. The positive controls each sign and
+  verify; the mixed pair fails verification. The reader nevertheless reaches
+  its handshake transport boundary. The root is separate publication/read
+  and private-key parsing without certificate/key matching.
+- ADR-037 selects a bounded private redo record for the next repair experiment,
+  with exact interruption ordering, fail-closed parsing, cooperative locking
+  and offline previous-binary preparation. It remains proposed; the journal
+  rollback rehearsal is not identity-interruption evidence. The durable finding
+  is promoted in
+  `docs/decisions/2026-10-03_two-der-renames-need-a-recovery-record.md`.
+
 ## 2026-10-03 — private identity replacement (`PEER-COLLAB.4.2.1`)
 
 - Enrollment's `fs::write` followed symlinks and inherited `umask 000` as mode

@@ -317,6 +317,7 @@
 - [`2026-10-03_private-identity-storage-includes-acl-refusal.md`](docs/decisions/2026-10-03_private-identity-storage-includes-acl-refusal.md)
 - [`2026-10-03_the-agent-side-is-budgeted-work-not-repository-authority.md`](docs/decisions/2026-10-03_the-agent-side-is-budgeted-work-not-repository-authority.md)
 - [`2026-10-03_the-peer-collaboration-census.md`](docs/decisions/2026-10-03_the-peer-collaboration-census.md)
+- [`2026-10-03_two-der-renames-need-a-recovery-record.md`](docs/decisions/2026-10-03_two-der-renames-need-a-recovery-record.md)
 
 ## Promoted lessons
 

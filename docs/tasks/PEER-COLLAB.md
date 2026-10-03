@@ -268,7 +268,7 @@ silently promoted.
           `LIVE_STATUS.md`; `make book` passes. Resume/frontier update at close.
 
       - ID: `PEER-COLLAB.4.2.2`
-        Status: `pending`
+        Status: `active` — `.4.2.2.1` qualifies the existing pair and selects recovery.
         Goal: assess and qualify certificate/key pair crash consistency and
           compatibility with the previous node reader; fix a confirmed torn-pair
           defect without relabeling per-file atomicity as pair atomicity.
@@ -277,6 +277,69 @@ silently promoted.
           a recorded migration/rollback decision preserves the published identity
           contract or names an explicit versioned change, with reproduction and
           restart controls.
+
+        - ID: `PEER-COLLAB.4.2.2.1`
+          Status: `done` — ✅ DOC-0261; defect remains owned by `.4.2.2.2`–`.3`.
+          Goal: reproduce the current reader's torn-pair behavior with two
+            synthetic valid identities, and choose a bounded durable recovery
+            and previous-binary rollback contract before changing persistence.
+          Acceptance: an interrupted two-rename publication and the shipped
+            reader are graded separately; synthetic signature verification
+            proves whether the stored pair is usable. The design names every
+            crash boundary, privacy requirement, concurrency rule and rollback
+            limit; it is documented as proposed, with no shipped-recovery claim.
+          Records: `docs/adr/037-local-workload-identity-recovery.md` and
+            `docs/decisions/2026-10-03_two-der-renames-need-a-recovery-record.md`.
+          - [x] **REPRODUCE / ISSUE** — `python3 -B scripts/project_env.py
+            python3 -B scripts/probe_identity_pair.py` on the `6939d38a`
+            binary: old/new pairs verify, constructed interrupted pair fails
+            signature verification, reader attempts the handshake, exit 1.
+            `target/peer_identity_pair_before.json`; no production-writer kill
+            or live-provider claim. Both child and reader are reaped.
+          - [x] **ROOT CAUSE (WHY + WHERE)** — `identity.rs` publishes the
+            certificate and key by independent renames; `rb-node.rs` reads
+            independently and parses the key without checking the cert matches.
+            The constructed native-rename interruption and cryptographic
+            negative control discriminate this mechanism.
+          - [x] **FIX** — ADR-037 specifies the next repair experiment's
+            bounded private redo record, ordered sync/retirement, no stale
+            fallback, directory serialization and explicit offline rollback.
+            This leaf fixes the missing recovery decision; the runtime defect
+            is not closed and its implementation has the next leaf's owner.
+          - [x] **ADDRESSED (verified)** — the complete design covers every
+            interruption boundary, unsafe/corrupt state, legacy migration and
+            the previous reader. Native macOS independent directory opens
+            contend and acquire after release; Linux and production kill-point
+            qualification remain explicit next-leaf requirements.
+          - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3
+            -B -m unittest discover -s scripts/tests -p
+            test_identity_pair_probe.py`: 2 passed, 0 failed. The signature
+            control observes coherent/mixed/coherent; the stage control refuses
+            storage/parser/unrelated-transport failures. `make book` passes;
+            no Rust or runtime behavior changes in this leaf.
+          - [x] **LOCKSTEP** — ADR and index, promoted finding and index,
+            node-channel book, `DEV_NOTES.md`, `CHANGELOG.md`, `LIVE_STATUS.md`,
+            resume pointer and frontier; book build rc=0 in
+            `target/peer_identity_pair_design_book.log`.
+
+        - ID: `PEER-COLLAB.4.2.2.2`
+          Status: `pending`
+          Goal: implement the selected private, bounded pair-recovery record,
+            cooperative writer/reader serialization and offline recovery path;
+            wire enrollment, rotation and startup through it.
+          Acceptance: controlled interruption at each durable boundary recovers
+            old or new coherent material; corrupted or unsafe recovery objects
+            refuse without fallback, and previous privacy controls stay green.
+
+        - ID: `PEER-COLLAB.4.2.2.3`
+          Status: `pending`
+          Goal: qualify restart and the previous-binary rollback preparation
+            with real synthetic certificates and the published CLI, including
+            existing private and unsafe legacy files; reconcile the release
+            rehearsal's limits and operator guidance.
+          Acceptance: offline recovery publishes a pair the previous reader
+            can use; corrupt/unsupported state never silently selects a stale
+            pair. Local validation and operator rollback evidence agree.
 
     - ID: `PEER-COLLAB.4.3`
       Status: `pending`
@@ -325,7 +388,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.2.2` | `pending` | qualify and repair pair crash consistency and the restart/previous-reader contract |
+| 1 | `PEER-COLLAB.4.2.2.2` | `pending` | implement the private redo record and protected cooperating reader; qualify kill points |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -355,6 +418,13 @@ silently promoted.
 
 ## Verification Log
 
+- `2026-10-03` (`.4.2.2.1`): the synthetic pair probe distinguishes both
+  coherent identities from the interrupted mixed pair; the `6939d38a` reader
+  attempts a handshake with it. Two Python probe controls pass; native macOS
+  directory locking discriminates independent opens; `make book` passes.
+  `target/peer_identity_pair_{before.json,probe_controls.log,design_book.log}`
+  and `target/peer_identity_directory_lock_probe.json`.
+
 - `2026-10-03` (`.4.2.1`): original public CLI controls 3 pass/4 expected failures;
   public ACL probe confirms inherited read grant after `0600`; repaired full node
   suite 127 pass/0 fail/2 live tests ignored; final library 41 and CLI 8 pass;
@@ -365,6 +435,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0261` (`.4.2.2.1`): torn-pair reader reproduction and ADR-037 recovery/rollback experiment.
 
 - `REASONBRAID-REPAIR-0679` (`.4.2.1`): protected replacement, common safe hex and native macOS ACL refusal.
 

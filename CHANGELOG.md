@@ -1,5 +1,21 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Torn identity pair reproduced; recovery proposed (`PEER-COLLAB.4.2.2.1`)
+
+`REASONBRAID-DOC-0261`.
+
+- A tracked synthetic probe kills a constructed two-rename publication after
+  the certificate rename. Both original pairs verify, the mixed pair does not,
+  and the real `rb-node` reader still attempts a handshake with it. No provider
+  or live credential is used; this is not production-writer fault injection.
+- ADR-037 specifies a bounded private redo record, protected pair reads,
+  cooperative directory locking and offline previous-binary preparation while
+  retaining the DER filenames. Implementation and qualification remain owned
+  next; the book labels recovery as proposed, not built.
+- Probe signature/stage controls: two passed. Native macOS directory locking
+  discriminates independent opens. The book builds; the commit hook enforces
+  staged doctrine and script controls.
+
 ## 2026-10-03 — Private workload identity replacement (`PEER-COLLAB.4.2.1`)
 
 `REASONBRAID-REPAIR-0679`.

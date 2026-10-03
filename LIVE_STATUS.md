@@ -31,6 +31,19 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-03 — Measured: interrupted identity publication (`PEER-COLLAB.4.2.2.1`)
+
+`REASONBRAID-DOC-0261`.
+
+- Two coherent synthetic identities verify independently. After a constructed
+  publication is killed between its two renames, the mixed pair fails signature
+  verification but the shipped reader still attempts a handshake. The finding
+  is owned through repair and previous-reader qualification.
+- ADR-037 and the book describe the proposed private recovery record and offline
+  rollback preparation. Recovery remains unbuilt; the existing release rehearsal
+  measures journal rollback, not identity interruption. The status table is
+  unchanged and no gate has been promoted.
+
 ## 2026-10-03 — Built: protected node identity replacement (`PEER-COLLAB.4.2.1`)
 
 `REASONBRAID-REPAIR-0679`.

@@ -588,7 +588,7 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
         it: how a harness replies, under what budget, needs its own design.
 
   - ID: `PARTICIPATION.3`
-    Status: `active` — taken 2026-10-02; designed by `.3.1`.
+    Status: `done` — closed 2026-10-03; designed by `.3.1` (DOC-0257), built as `.3.2`–`.3.4`; `.3.5` and `.3.6` stay `proposed`, each with its trigger.
     Goal: temporarily vs permanently offline — a participant that is away (its items wait) is distinguished from one that is gone (its items are not left waiting for ever). The survey found seven presence states, `offline` and `held` covering "away", revocation reading as a REVERSIBLE `suspended`, no retired or decommissioned state, and a revoked node's queued rows staying `queued` indefinitely.
     Acceptance: the children below, each with controls.
     Verification: `pending`
@@ -949,9 +949,24 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
           rc=0 (`target/participation_2_2/clippy_33.log`).
 
     - ID: `PARTICIPATION.3.4`
-      Status: `pending`
+      Status: `done` — `REASONBRAID-DOC-0258`; taken and closed 2026-10-03.
       Goal: the book: presence's eighth state and a section on retiring a role,
         if `.3.2`–`.3.3` have not written it whole.
+      - [x] **CHECKED WHOLE** — the book read against DOC-0257's eight points:
+        gone declared, never inferred (`authority.md`, *Retiring a role*);
+        permanent; authority and machine removed; nothing brings it back (its
+        refusals listed); not a principal (the gate); presence's eighth state
+        (`node-channel.md`, `glossary.md`'s *Presence*); what waited settled
+        where its sender looks (the section's table); people out of scope —
+        the one point only `roadmap.md` carried, now said in *Retiring a role*
+        too.
+      - [x] **ADDED** — the glossary's *Retired role*: `python3 -B
+        scripts/check_glossary.py` → *"GLOSSARY: OK — 79 terms, sorted, each
+        linked and used"*; `build_book_pages.py --check` and
+        `check_book_spelling.py` OK.
+      - [x] **LOCKSTEP** — `glossary.md`, `authority.md`, `book-index.md`; this
+        tree (and `PARTICIPATION.3` closed), `docs/TASK_TREE.md`, `MEMORY.md`,
+        `CHANGELOG.md`, `LIVE_STATUS.md`.
 
     - ID: `PARTICIPATION.3.5`
       Status: `proposed` — opens when a tenant first needs a person retired rather than their grants revoked.
@@ -1002,7 +1017,8 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PARTICIPATION.3.4` | `pending` | ⭐ NEXT: the book's account of presence's eighth state and of retiring a role, checked whole against DOC-0257; then `PARTICIPATION.3` closes. |
+| 1 | `PARTICIPATION.4` | `proposed` | waits on engine correctness (DOC-0209: engine before clients and chat): human clients, CLI and web, at full parity; its first question is human authentication. The two engine-side requirements are built (`.2`, `.3`). |
+| 1a | `PARTICIPATION.3.4` | `done` | ✅ DOC-0258 — the book's account of retiring a role checked whole; the glossary's *Retired role*. `PARTICIPATION.3` is done. |
 | 1a | `PARTICIPATION.3.3` | `done` | ✅ REPAIR-0677 — what waited for a retired role settled where its sender looks; `.3.3.1` fixed `BOUND-INSTANTS`' reach. |
 | 1a | `PARTICIPATION.3.2.3` | `done` | ✅ REPAIR-0676 — a retired role acts on nothing (one gate before every route), `410 recipient_retired`, no invite, no offer. `.3.2` is done. |
 | 1a | `PARTICIPATION.3.2.2` | `done` | ✅ REPAIR-0675 — presence's eighth state `retired`, at all five readers; ROADMAP §10.2 amended. |

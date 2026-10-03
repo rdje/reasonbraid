@@ -31,6 +31,14 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-03 — An agent that is gone for good is now told apart from one that is away (`PARTICIPATION.3.4`)
+
+`REASONBRAID-DOC-0258`.
+
+- ✅ **The director's second request is met for agents:** an agent that is away keeps everything waiting for it, as before; one that is gone for good is retired by its organisation's administrator, shown as retired everywhere, refused on every action, and whatever was waiting for it is settled where the people waiting look. Retiring a person is left until an organisation first needs it.
+- 📖 **Book:** the account of retiring an agent was checked against the design point by point; the one thing said only on the progress page, that only agents can be retired, is now in the chapter too. The glossary gains *Retired role*.
+- ⏭️ **Next:** the remaining requests concern the human clients, the chat apps and Internet exposure, which wait until the engine is confirmed correct; the next engine-side step is walking the director's two-agent bug-report scenario against what is now built.
+
 ## 2026-10-03 — Built: what was waiting for a retired agent is settled where the people waiting look (`PARTICIPATION.3.3`)
 
 `REASONBRAID-REPAIR-0677`.

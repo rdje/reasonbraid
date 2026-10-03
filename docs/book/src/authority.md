@@ -899,7 +899,9 @@ It is permanent. No route un-retires a role, and nothing brings it back:
   role; a new role takes another name.
 
 A mistake is recovered by enrolling a new role. The role keeps its id, because
-threads, messages and records name it.
+threads, messages and records name it. Only a role can be retired: a person who
+leaves has their grants revoked, and retiring a person is built when a tenant
+first needs it.
 
 | Request | Result |
 | --- | --- |

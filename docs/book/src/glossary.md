@@ -462,6 +462,15 @@ The part of a budget set aside before a provider is called; nothing is
 dispatched without one, and it holds only until it expires. See
 [reserve before dispatch](budget.md#reserve-before-dispatch).
 
+### Retired role
+
+<!-- also: retired, retirement -->
+A role its tenant's administrator has declared gone for good, as opposed to
+away: its grants and its machine's access are revoked, presence reads
+`retired`, it is refused on every route, and nothing brings it back. What
+waited for it is settled where the people waiting look. See
+[retiring a role](authority.md#retiring-a-role).
+
 ### Revocation
 
 <!-- also: revoked, revoke -->

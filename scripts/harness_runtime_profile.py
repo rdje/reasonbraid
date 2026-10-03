@@ -20,6 +20,10 @@ MAX_ASSET_BYTES = 256 * 1024 * 1024
 CHUNK_BYTES = 65536
 
 
+def supported_host():
+    return sys.platform == "darwin" and platform.machine() == "arm64"
+
+
 def relative_path(value):
     if not isinstance(value, str) or not 0 < len(value) <= 1024:
         raise store.Refused("bounded repository-relative path required")
@@ -129,7 +133,7 @@ class QualifiedProfile:
         self.closed = False
         try:
             # Refuse unsupported hosts before reading even an operator profile.
-            if sys.platform != "darwin" or platform.machine() != "arm64":
+            if not supported_host():
                 raise store.Refused("host profile unqualified")
             relative_path(profile_path)
             parent, separator, filename = profile_path.rpartition("/")

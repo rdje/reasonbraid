@@ -1,5 +1,16 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Public runtime queries bounded and qualified (`PEER-COLLAB.4.3.2.2.2.1.2.2`)
+
+`REASONBRAID-REPAIR-0684`.
+
+- Native public QEMU 11.1.1/curl 8.7.1 and HVF/pipe/virt properties qualify;
+  fixed environment, combined output/deadline/cancel bounds and group cleanup.
+  Correct ARM machine omission; readonly installed dependency state unchanged.
+- Fifteen controls/book pass. Isolate profile host mocks from native filesystem
+  OS selection and correct overly broad installed-Git classification. No VM or
+  provider workload, Rust/node change or launch qualification; preparation next.
+
 ## 2026-10-03 — Protected operator profile and held assets (`PEER-COLLAB.4.3.2.2.2.1.2.1`)
 
 `REASONBRAID-REPAIR-0683`.

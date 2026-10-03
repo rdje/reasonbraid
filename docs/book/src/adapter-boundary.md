@@ -652,9 +652,43 @@ candidate and private repository-relative profile/assets/attempt roots. The
 verified public assets remain open through held descriptors; bounded size/hash
 and metadata checks refuse missing, linked, writable or changed assets. Seven
 profile and thirteen affected guest controls pass, including simulated root
-relocation. Actual retained Alpine/Codex assets pass. The receipt explicitly says
-asset qualification, zero VM/provider starts and launch false; installed runtime
-version/capability checks and bounded preparation still precede any opt-in.
+relocation. Actual retained Alpine/Codex assets pass. Its receipt explicitly says
+asset qualification, zero VM/provider starts and launch false.
+
+Installed public dependency admission now also qualifies locally: actual QEMU
+11.1.1/OS curl 8.7.1, advertised HVF/pipe and ARM virt properties. Five version/help
+queries use private repository-local working, home and temporary directories, at most
+16 KiB combined output, a ten-second query deadline, cancellation and owned
+group/child cleanup. Fifteen controls pass. The first ARM chardev-help query
+needed an explicit virt machine; the corrected native query passes. Installed
+OS/toolchain binary/library reads are necessary external inputs and remain
+read-only; their administrators remain trusted. No VM/provider workload starts.
+
+An operator-prepared private profile has this bounded shape (no credentials):
+
+```json
+{
+  "version": 1,
+  "profile": "codex-0.160.0-alpine-3.24.2-darwin-arm64-hvf-v1",
+  "assets": "target/harness-gateway-probes/assets",
+  "attempts": ".project-data/harness/attempts"
+}
+```
+
+Store it as a 0600 regular file in an owned private directory without an extended
+ACL. Assets and attempts must already exist on the repository volume with safe
+permissions; the tool preserves operator objects and refuses unsafe/missing state.
+For public dependency prequalification only:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/harness_runtime_dependencies.py \
+  .project-data/harness/profile.json
+```
+
+The receipt names public-query qualification and launch false. Initial OS process
+creation is not a hard realtime guarantee. Bounded image preparation and the
+remaining credential, spend, launcher, adapter/action/node-budget and live
+prerequisites still precede any real-node opt-in.
 
 ## Qualifying a new adapter (the §19.4 manual checklist)
 

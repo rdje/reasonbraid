@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Bounded public runtime queries for the fixed operator guest profile.
+
+Installed OS/toolchain binaries and libraries are necessary read-only external
+inputs. This assumes the operator trusts their OS/toolchain administrators; it
+never certifies a VM workload, private image, inference endpoint or adapter.
+"""
+
+import json
+import math
+import os
+from pathlib import Path
+import selectors
+import shutil
+import signal
+import stat
+import subprocess
+import sys
+import time
+import uuid
+
+import harness_private_store as store
+from harness_runtime_profile import QualifiedProfile, metadata_stamp
+
+MAX_OUTPUT = 16384
+QEMU_VERSION = "11.1.1"
+CURL_VERSION = "8.7.1"
+
+
+def admitted(deadline, cancel):
+    if (type(deadline) not in (int, float) or not math.isfinite(deadline)
+            or time.monotonic() >= deadline):
+        raise store.Refused("public command deadline refused")
+    if cancel is not None:
+        if not callable(getattr(cancel, "is_set", None)):
+            raise store.Refused("public command cancellation signal refused")
+        if cancel.is_set():
+            raise store.Refused("public command cancelled")
+
+
+def kill_and_reap(child):
+    # The leading process may have exited while descendants retain its pipes.
+    # Always terminate the owned group, then consume the direct child's result.
+    try:
+        os.killpg(child.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    try:
+        child.wait(timeout=0.2)
+    except subprocess.TimeoutExpired:
+        pass
+    try:
+        os.killpg(child.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    try:
+        child.wait(timeout=1)
+    except subprocess.TimeoutExpired as error:
+        raise store.Refused("public command cleanup unconfirmed") from error
+
+
+def bounded_command(arguments, work, *, deadline, cancel=None, maximum=MAX_OUTPUT):
+    """Trusted public commands only; cap combined pipes before retaining bytes."""
+    if (not isinstance(arguments, list) or not arguments
+            or any(not isinstance(arg, str) or "\0" in arg for arg in arguments)
+            or type(maximum) is not int or not 0 < maximum <= MAX_OUTPUT):
+        raise store.Refused("bounded public command required")
+    admitted(deadline, cancel)
+    work.check()
+    if not work.private:
+        raise store.Refused("private command home required")
+    path = store.ROOT / work.relative
+    environment = {"PATH": os.defpath, "LANG": "C", "HOME": str(path), "TMPDIR": str(path)}
+    try:
+        child = subprocess.Popen(arguments, cwd=path, env=environment, stdin=subprocess.DEVNULL,
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                 start_new_session=True)
+    except OSError as error:
+        raise store.Refused("public command unavailable") from error
+    output, total = {"stdout": bytearray(), "stderr": bytearray()}, 0
+    try:
+        with selectors.DefaultSelector() as selector:
+            for name in output:
+                pipe = getattr(child, name)
+                os.set_blocking(pipe.fileno(), False)
+                selector.register(pipe, selectors.EVENT_READ, name)
+            while selector.get_map():
+                admitted(deadline, cancel)
+                events = selector.select(min(0.05, max(0, deadline - time.monotonic())))
+                for key, _ in events:
+                    data = os.read(key.fd, min(4096, maximum - total + 1))
+                    if not data:
+                        selector.unregister(key.fileobj)
+                        continue
+                    if total + len(data) > maximum:
+                        raise store.Refused("public command output refused")
+                    output[key.data].extend(data)
+                    total += len(data)
+            admitted(deadline, cancel)
+            try:
+                code = child.wait(timeout=max(0, deadline - time.monotonic()))
+            except subprocess.TimeoutExpired as error:
+                raise store.Refused("public command deadline refused") from error
+            if code != 0:
+                raise store.Refused("public command failed")
+        return bytes(output["stdout"]), bytes(output["stderr"])
+    finally:
+        try:
+            kill_and_reap(child)
+        finally:
+            child.stdout.close()
+            child.stderr.close()
+
+
+class Executable:
+    """Held metadata snapshot of an operator-trusted installed public tool."""
+
+    def __init__(self, name):
+        if name not in ("qemu-system-aarch64", "curl"):
+            raise store.Refused("fixed public runtime required")
+        # The profile's curl is the OS distribution, not a different PATH version.
+        candidate = shutil.which(name, path=os.defpath if name == "curl" else None)
+        if candidate is None:
+            raise store.Refused("required public runtime missing")
+        self.path = Path(candidate).resolve(strict=True)
+        # Public installed binaries may live beneath Homebrew's Git-backed
+        # installation prefix. Query their public interface from private local
+        # cwd/HOME/TMP; never inspect source/build or mutate that installation.
+        self.fd = os.open(self.path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        try:
+            metadata = os.fstat(self.fd)
+            if (not stat.S_ISREG(metadata.st_mode) or metadata.st_uid not in (0, os.geteuid())
+                    or metadata.st_mode & 0o022 or not metadata.st_mode & 0o111
+                    or not 0 < metadata.st_size <= 128 * 1024 * 1024):
+                raise store.Refused("owned non-writable public executable required")
+            store.no_extended_acl(self.fd)
+            self.stamp = metadata_stamp(metadata)
+            self.check()
+        except BaseException:
+            self.close()
+            raise
+
+    def check(self):
+        if self.fd < 0:
+            raise store.Refused("closed public executable")
+        held, named = os.fstat(self.fd), os.stat(self.path, follow_symlinks=False)
+        if (metadata_stamp(held) != self.stamp or metadata_stamp(named) != self.stamp
+                or not stat.S_ISREG(named.st_mode)):
+            raise store.Refused("public executable changed")
+        store.no_extended_acl(self.fd)
+
+    def query(self, arguments, work, *, deadline, cancel=None):
+        self.check()
+        stdout, stderr = bounded_command([str(self.path), *arguments], work,
+                                         deadline=deadline, cancel=cancel)
+        self.check()
+        # Raw public output stays bounded in memory and is never emitted as a
+        # host diagnostic. Callers publish only typed observations/hashes.
+        if stderr:
+            raise store.Refused("unexpected public runtime diagnostic")
+        return stdout
+
+    def close(self):
+        if self.fd >= 0:
+            os.close(self.fd)
+            self.fd = -1
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        self.close()
+
+
+def qualify(profile, *, deadline, cancel=None):
+    admitted(deadline, cancel)
+    profile.check()
+    name = "dependency-" + uuid.uuid4().hex
+    with profile.attempts.walk(name, create=True, private=True) as work:
+        with Executable("qemu-system-aarch64") as qemu, Executable("curl") as curl:
+            qemu_version = qemu.query(["-no-user-config", "--version"], work,
+                                      deadline=deadline, cancel=cancel)
+            curl_version = curl.query(["-q", "--version"], work, deadline=deadline, cancel=cancel)
+            if (qemu_version.split(b"\n", 1)[0] != b"QEMU emulator version " + QEMU_VERSION.encode()
+                    or not curl_version.startswith(b"curl " + CURL_VERSION.encode() + b" ")):
+                raise store.Refused("fixed public runtime version required")
+            accelerators = qemu.query(["-no-user-config", "-accel", "help"], work,
+                                      deadline=deadline, cancel=cancel)
+            backends = qemu.query(["-no-user-config", "-machine", "virt", "-chardev", "help"], work,
+                                  deadline=deadline, cancel=cancel)
+            machine = qemu.query(["-no-user-config", "-machine", "virt,help"], work,
+                                 deadline=deadline, cancel=cancel)
+            if (b"hvf" not in [line.strip() for line in accelerators.splitlines()]
+                    or b"pipe" not in [line.strip() for line in backends.splitlines()]
+                    or b"secure" not in machine or b"virtualization" not in machine):
+                raise store.Refused("fixed public runtime capability required")
+            profile.check()
+            receipt = {"version": 1, "profile": profile.receipt()["profile"],
+                       "state": "public-runtime-queries-qualified", "launch_qualified": False,
+                       "qemu_version": QEMU_VERSION, "curl_version": CURL_VERSION,
+                       "hvf_advertised": True, "pipe_advertised": True, "public_queries": 5,
+                       "vm_workload_starts": 0, "provider_requests": 0,
+                       "external_input_scope": "read-only installed OS/toolchain binaries and libraries",
+                       "evidence": work.relative}
+            work.create_file("receipt.json", json.dumps(receipt, sort_keys=True).encode())
+            return receipt
+
+
+def main():
+    if len(sys.argv) != 2:
+        print("one operator-selected repository-relative profile required", file=sys.stderr)
+        return 2
+    try:
+        with QualifiedProfile(sys.argv[1]) as profile:
+            receipt = qualify(profile, deadline=time.monotonic() + 10)
+        print(json.dumps(receipt, sort_keys=True))
+        return 0
+    except (store.Refused, OSError):
+        print("public runtime dependency qualification refused", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

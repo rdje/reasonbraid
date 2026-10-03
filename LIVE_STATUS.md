@@ -31,6 +31,14 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-03 — Qualified locally: public runtime queries (`PEER-COLLAB.4.3.2.2.2.1.2.2`)
+
+`REASONBRAID-REPAIR-0684`. Actual fixed QEMU/curl version/capability queries pass
+with bounded output/deadline/cancel and child/group cleanup; installed dependency
+Git state unchanged under readonly comparison. Fifteen controls/book pass.
+Protected asset/profile/dependency admission complete; bounded preparation next,
+zero VM/provider workloads, launch false, no overall status/gate promotion.
+
 ## 2026-10-03 — Qualified locally: protected profile/assets (`PEER-COLLAB.4.3.2.2.2.1.2.1`)
 
 `REASONBRAID-REPAIR-0683`. Fixed private operator snapshot and held pinned
@@ -395,120 +403,23 @@ release/security gate changed; overall status categories unchanged.
 - 🔧 **Engine:** an adapter is qualified by putting it through a set of scripted situations: refusing a request, losing a reply, hanging, finishing. Each situation used to produce its own record, which checked three things and claimed six. Now one record covers the whole set. It names every check each situation ran, passes only when all seven checks passed somewhere, and refuses a set that misses one, saying which. The book shows a real record, and a test keeps that example identical to what the code produces.
 - 🔎 **Found on the way:** the not-yet-used step that would load a downloaded adapter does not look at whether its record passed. Nothing uses that step today; it is logged with the release work that will (`SIGNOFF-REPAIR.10.2`).
 
-## 2026-10-02 — The adapter check always finishes now (`PHASE-8.6.7.2`)
-
-`REASONBRAID-REPAIR-0661`.
-
-- 🔧 **Engine:** the check that qualifies an agent adapter could run forever on an adapter that never stopped sending output, using more and more memory; one test run had to be killed. Every step of the check now has a time limit, and an adapter's output has a size limit. An adapter that goes past one is refused, and the refusal says which limit it broke. An honest limit remains, and the book states it: an adapter whose code spins without ever pausing cannot be interrupted from inside the program.
-- 🧪 **Tested harder:** an automatic tool tried 33 small sabotages of the new code; every one that compiled was caught. Reading its plan first showed five weak spots in the existing tests, such as an adapter lying about just one kind of usage, and tests for them were added first.
-
-## 2026-10-02 — A code change can no longer skip the style check unnoticed (`SIGNOFF-REPAIR.11.81.1`)
-
-`REASONBRAID-REPAIR-0660`.
-
-- 🛡️ **Guarded:** a commit that changes the Rust code must now show, in the task it completes, that the strict style check was run, with its result. Tested against the last 300 commits, the rule would have stopped 22, including the eight that let today's problem in. Its first live test found a loophole: a note merely quoting the check's command counted as proof. Only a ticked checklist item counts now.
-
-## 2026-10-02 — The strict code-style check passes again everywhere (`SIGNOFF-REPAIR.11.81`)
-
-`REASONBRAID-REPAIR-0659`.
-
-- 🔧 **Engine:** the strict code-style check that runs before every push failed in one place, a type added earlier today, and the next push would have failed on it. A full check of every crate found that one place and nothing else; it is fixed the way the project already handles the same warning elsewhere, and the whole check now passes. What a node sends over the wire is unchanged, and a test compares it with the published format.
-- 🔎 **Why it happened:** eight code changes in a row that day skipped the style check, because nothing enforces it before a commit. A small automatic guard is next (`SIGNOFF-REPAIR.11.81.1`).
-
-## 2026-10-02 — An adapter whose run fails no longer passes as finished (`PHASE-8.6.7.1`)
-
-`REASONBRAID-REPAIR-0658`.
-
-- 🔧 **Engine:** the check that qualifies an agent adapter used to pass an adapter whose run had failed, as if it had finished. It now refuses it and repeats the provider's reason. A test with a deliberately failing adapter proves it, and the real Codex and Claude adapters still pass.
-- 🔎 **Found on the way:** the strict code-style check fails in the shared core library, and has since a change made earlier today; eight code changes in a row that day skipped that check. It is logged and is being fixed next (`SIGNOFF-REPAIR.11.81`).
-
-## 2026-10-02 — The check that qualifies an agent adapter turned out to be wrong in three ways (`PHASE-8.6.7`)
-
-`REASONBRAID-DOC-0246`.
-
-- 📏 **Measured:** an adapter is the piece that lets a node drive an agent program such as Codex or Claude. A built-in check is supposed to qualify one, and the compatibility gate relies on its answer. Running it against deliberately broken adapters showed three faults: each report checks three things and says six passed; an adapter whose run failed is passed as if it had finished; and an adapter that never stops sending output keeps the check from ever ending. These were known and set aside for the first signed release; because the gate now relies on the answer, they are fixed first, one at a time. A check for adapters that run as separate programs is not built, because no protocol for such an adapter is published yet; the qualification review says so.
-
-## 2026-10-02 — Every push now rehearses undoing it (`PHASE-8.6.6.5`)
-
-`REASONBRAID-REPAIR-0657`.
-
-- 🔧 **Engine:** a new automatic check builds the previous release next to the new one and rehearses going back: restoring the backup must always work, and going back to the previous program must work whenever the rules allow it. It runs in CI on every push and can be run by hand. Run by hand against the last push, it passed. The CI copy has not run yet: the next push is its first, and its result will be read.
-
-## 2026-10-02 — An agent node can be rolled back too (`PHASE-8.6.6.4`)
-
-`REASONBRAID-REPAIR-0656`.
-
-- 🔧 **Engine:** each agent node keeps a small local record that also changes shape between versions. A rehearsal showed the previous node refusing a record a newer node had updated, so a node could not be rolled back either. It now follows the same rule as the server: it accepts a record that was only added to, and names what it doesn't know. It refuses one from which something was removed, with a clear message. Both cases were rehearsed.
-
-## 2026-10-02 — Restoring a backup to undo a release is rehearsed and works (`PHASE-8.6.6.3`)
-
-`REASONBRAID-REPAIR-0655`.
-
-- 🔧 **Engine:** undoing a release by restoring the backup taken before it was only described, never tried. It has now been rehearsed with today's server and the release before it. The older program started on the restored backup and found everything written before the backup. As the instructions say, what was written after the backup was gone.
-
-## 2026-10-02 — A release can now be undone by going back to the previous program (`PHASE-8.6.6.2`)
-
-`REASONBRAID-REPAIR-0654`.
-
-- 🔧 **Engine:** the server now starts on a database that a newer version has only added to, and says so in its log, so a bad release can be undone by going back to the previous program. A change that removes something must now be labelled as such. An older program then refuses that database with a clear message: undoing that release means restoring a backup. Both cases were rehearsed on a practice release. This works from this release onward; programs built before it cannot do it.
-- 🛡️ **Guarded:** a new check refuses a database change that removes or narrows something without that label.
-
-## 2026-10-02 — Rolling back a release that changed the database does not work yet, and the instructions now say so (`PHASE-8.6.6.1`)
-
-`REASONBRAID-REPAIR-0653`.
-
-- 🔎 **Found:** the recovery instructions said a bad release could be undone by going back to the previous program, with the data kept. A new rehearsal tool tried exactly that and it failed. The previous program refused to start on a database the new one had updated. Going back by program alone works only for a release that did not change the database.
-- 📖 **Book and runbook:** both now say what was measured. Today, recovering from a bad release that changed the database means shipping a fix, or restoring the backup taken before the upgrade, which loses what was written since. Making a real rollback possible is the next task.
-
-## 2026-10-02 — The outside agent node recovers after a crash, and the interoperability exercise is complete (`PHASE-8.6.5.6`)
-
-`REASONBRAID-REPAIR-0652`.
-
-- 🔧 **Engine:** the agent node written outside ReasonBraid now survives being killed mid-task, using only the book. If it dies after sending an answer, it asks on restart, learns the server already has the answer, and does not send it twice. If it dies after starting work but before finishing, it reports that it cannot vouch for the outcome and hands the work back, and the server keeps the budget set aside. Every step of an agent node's life described in the book has now been done by a node outside ReasonBraid's code, against a live server. Next: rehearsing an upgrade and a rollback.
-
-## 2026-10-02 — The outside agent node renews its certificate and stays connected (`PHASE-8.6.5.5`)
-
-`REASONBRAID-REPAIR-0651`.
-
-- 🔧 **Engine:** the agent node written outside ReasonBraid now renews its short-lived certificate and keeps its connection alive past the first minute, using only the book. A live test checks this on the server's own records: two certificates issued, the node holding the new one, and the connection still valid after more than a minute. Recovering after a crash is the one part of a node's life an outside node has not yet done.
-
-## 2026-10-02 — The outside agent node follows the admission rules too, and what it has not yet done is listed (`PHASE-8.6.5.4`)
-
-`REASONBRAID-REPAIR-0650`.
-
-- 🔧 **Engine:** the agent node written outside ReasonBraid now also applies the rule that stops a node acting on permission that may have been withdrawn, using only the book. A live test withdraws an unrelated permission and checks that the node correctly declines the work. The server cannot see whether an outside node follows this rule, so the book now says what the server protects anyway: an answer counts only if its author still has the permission when it arrives.
-- 📖 **Book:** the protocol page lists what an outside node has not done yet: renewing its certificate, staying connected past a minute, and recovering after a crash. Each is a task with an owner.
-
-## 2026-10-02 — An agent node written outside ReasonBraid's code takes part in a thread (`PHASE-8.6.5.3`)
-
-`REASONBRAID-REPAIR-0649`.
-
-- 🔧 **Engine:** a small agent node written in Python, from the book and the published descriptions only, joins a running server, proves who it is, and answers a thread's question. It also correctly declines work the budget does not allow. A test runs it against a live server on every full check, and another check keeps it from borrowing anything from ReasonBraid's own code. This is the core of the interoperability gate (G8): another implementation can take part.
-
-## 2026-10-02 — An agent node can now be written from the published description alone, work and answers included (`PHASE-8.6.5.2`)
-
-`REASONBRAID-REPAIR-0648`.
-
-- 🔧 **Engine:** the work the server hands an agent node, and the answer the node sends back, were defined only inside ReasonBraid's own code. Both are now published as schemas and explained in the book with examples. The server builds and reads them through the same definitions, so the description cannot drift from what is sent and read. The work the server sends is unchanged.
-- ⚠️ **Stricter:** an answer with a field the server does not recognise, or without its content, is now refused with the reason, instead of being partly ignored. Nothing else happens, so a corrected answer can follow. ReasonBraid's own node is unaffected, including copies built before this change.
-
 The entries before those above were rotated into reachable Git history at the
-**thirty-first rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**thirty-second rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show b7fced9b2da97b8620cfe631e522692b5619c742:LIVE_STATUS.md
+git show 724b2a72c1ad3e7350b8497e9f7209ca9830b5e9:LIVE_STATUS.md
 ```
 
-That snapshot is 53414 bytes and 451 lines, and contains 59 dated
-entries; its Git blob is `635c1952322776e97a9b0ba3e5482141f5ae09d7` and its SHA-256 is
-`59143fd9c2e744f2598d84a7534c8f29bdb402be5207026e30b4bb86bdae4ad7`. It carries the thirtieth rotation's
+That snapshot is 53593 bytes and 516 lines, and contains 59 dated
+entries; its Git blob is `807dfe801a181a98a9fb4eb81433573cb9f0beb9` and its SHA-256 is
+`1e15636ce2032bfd4394e8906874589e87ee71739533ba68f5553022fa0d1090`. It carries the thirty-first rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **16 record(s) rotated out, 44 kept, lossless** — every retired heading was retrieved from the
+⛔ **15 record(s) rotated out, 45 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

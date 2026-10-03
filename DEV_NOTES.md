@@ -1,5 +1,19 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — A public query needs its machine too (`PEER-COLLAB.4.3.2.2.2.1.2.2`)
+
+- First actual ARM chardev help refuses without a machine; explicit virt fixes
+  public query. Final five installed QEMU/curl queries pass, no VM/provider,
+  readonly installation status unchanged. Exact versions/capabilities required.
+- Combined bounded pipes, finite admission/deadline/cancel, clean supplied
+  environment and group/direct-child cleanup; fifteen controls pass/zero skip,
+  book builds. Failed fixture assumptions about OS-added keys, global platform
+  mocking and Homebrew Git ancestry are diagnosed and corrected, logs retained.
+- Held public executable metadata assumes trusted OS/toolchain administrators;
+  OS process creation is not a hard realtime guarantee. Prepared image CPU/
+  memory/storage and launcher remain due. Promoted evidence/limits:
+  `docs/decisions/2026-10-03_public-runtime-queries-are-bounded-prerequisites.md`.
+
 ## 2026-10-03 — Hash the descriptor the consumer will use (`PEER-COLLAB.4.3.2.2.2.1.2.1`)
 
 - Strict protected operator snapshot pins the local Darwin/arm64 guest candidate;

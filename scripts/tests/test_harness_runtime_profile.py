@@ -36,8 +36,7 @@ def fixture():
                         for filename, data in CONTENTS.items():
                             directory.create_file(filename, data)
         with mock.patch.object(store, "ROOT", path), \
-                mock.patch.object(runtime.sys, "platform", "darwin"), \
-                mock.patch.object(runtime.platform, "machine", return_value="arm64"), \
+                mock.patch.object(runtime, "supported_host", return_value=True), \
                 mock.patch.object(runtime, "ASSETS", EXPECTED), \
                 mock.patch("subprocess.Popen") as process:
             yield path, process
@@ -85,7 +84,7 @@ class RuntimeProfileControls(unittest.TestCase):
                 runtime.QualifiedProfile("config/profile.json")
 
     def test_unsupported_host_refuses_before_profile_or_child(self):
-        with fixture():
+        with mock.patch("subprocess.Popen") as process:
             for operating_system, architecture in (("linux", "arm64"), ("darwin", "x86_64")):
                 with mock.patch.object(runtime.sys, "platform", operating_system), \
                         mock.patch.object(runtime.platform, "machine", return_value=architecture), \
@@ -93,6 +92,7 @@ class RuntimeProfileControls(unittest.TestCase):
                     with self.assertRaises(store.Refused):
                         runtime.QualifiedProfile("config/profile.json")
                     opening.assert_not_called()
+            process.assert_not_called()
 
     def test_missing_symlink_hardlink_mode_size_digest_and_boundary_refuse(self):
         def mutate(path, state):

@@ -1031,7 +1031,7 @@ silently promoted.
                   target/peer_harness_private_store_rotation_verified.json.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.1.2`
-                Status: `active` — protected assets/profile and runtime dependency children.
+                Status: `done` — REPAIR-0683/0684; admission only, launch false.
                 Goal: pin and validate the operator-owned runtime profile/assets
                   through the protected store before a workload can launch.
                 Acceptance: exact qualified platform/version/assets and fixed
@@ -1077,13 +1077,65 @@ silently promoted.
                     make book → HTML book written, rc=0, no gate promotion.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.1.2.2`
-                  Status: `pending`
+                  Status: `done` — REASONBRAID-REPAIR-0684; public queries only.
                   Goal: bounded installed public runtime dependency qualification
                     for the fixed profile, before any VM workload starts.
                   Acceptance: public version/help with finite output/time/process
                     lifecycle and required QEMU/HVF/curl versions/capabilities;
                     unsupported/changed/missing state refuses, no ambient fallback.
                     External OS/toolchain reads documented, no implementation read.
+
+                  Native actual first refusal: chardev help exits 1 without
+                    selected ARM machine (public diagnostic: No machine specified).
+                    Fixed public -machine virt -chardev help exits 0 and lists pipe;
+                    no actual VM/provider started. Retain fixed refusal record and
+                    qualify corrected query with native profile before closure.
+                  Found/owned dependency classifier: actual readonly metadata
+                    shows Homebrew's installation prefix itself has .git, so a
+                    blanket Git-ancestor refusal rejects its published installed
+                    QEMU/Python binaries. Refine to trusted public binary queries
+                    with fixed flags/private cwd/HOME/TMP, not source/build/git
+                    mutation. Own readonly no-optional-locks Git-state before/after
+                    witness for installed dependency prefix; never modify it.
+                  Found/owned controls: profile fixture's sys.platform spoof
+                    changes the shared native store's OS selection too (actual
+                    alias witness retained); route host-admission mocking through
+                    a dedicated helper so Linux CI keeps native filesystem semantics.
+                    No actual Linux qualification claimed. Own the affected profile
+                    helper/control repair in this leaf before changes.
+                  Scope: own harness_runtime_dependencies.py and controls before
+                    creation; bounded public command runner and readonly installed
+                    tool snapshots, private repository-derived command HOME/TMP.
+                    Own synthetic output/hang/cancel/group/environment controls,
+                    actual installed QEMU/curl public help/version receipts. No
+                    workload/VM/provider, implementation-source or foreign Git write.
+                    External installed OS/toolchain binary/library reads are
+                    necessary to use the selected public runtime; generated state
+                    and all fixtures remain same-volume repository-local.
+
+                  Commit-hook maintenance owned here: prose slash shorthand
+                    was parsed as a home path; write clear separate words. Full
+                    retained gate also requires LIVE_STATUS rotation: 917 bytes
+                    headroom below p90 1109. Own prescribed lossless live-status
+                    rotation and complete kept/retired record verification: 15 retired/
+                    45 kept, all full records equal to HEAD/before respectively,
+                    rc=0; target/peer_harness_runtime_dependency_rotation_verified.json.
+                  Record: docs/decisions/2026-10-03_public-runtime-queries-are-bounded-prerequisites.md.
+                  - [x] **ROOT CAUSE (WHY + WHERE)** — actual first public
+                    chardev query exits 1, No machine specified; explicit ARM virt
+                    query exits 0/lists pipe. Shared sys alias and installed
+                    Homebrew Git prefix witnesses explain fixture/classifier issues.
+                  - [x] **ADDRESSED (verified)** — fixed public queries and
+                    bounded pipes/deadline/cancel/group/direct-child cleanup;
+                    final native five queries qualify, zero VM/provider, rc=0.
+                    target/peer_harness_runtime_dependency_actual_final.json.
+                  - [x] **NO REGRESSION** — project_env.py unittest discover
+                    -p 'test_harness_runtime*.py' → Ran 15 tests, OK, rc=0,
+                    zero skip; includes eight new and seven repaired profile
+                    controls, actual timeout/cancel/descendant disappearance.
+                  - [x] **FIX / LOCKSTEP** — live docs/book/canonical record
+                    agree public queries only, preparation and launch remain due;
+                    make book → HTML book written, rc=0, no status/gate change.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.1.3`
                 Status: `pending`
@@ -1192,7 +1244,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.2.2` | `pending` | bounded installed runtime version/capability qualification before preparation |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3` | `pending` | bounded prepared image/attempt storage and actual private-disk/channel regression |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -1221,6 +1273,12 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-03` (`.4.3.2.2.2.1.2.2`): actual final five public runtime
+  queries qualify QEMU/curl/HVF/pipe/virt, readonly installation state unchanged;
+  zero VM/provider workloads, launch false. First ARM machine omission retained
+  and fixed. Fifteen controls pass/zero skip, book builds, all groups/results
+  consumed. target/peer_harness_runtime_dependency_{actual_final.json,controls_qualified.log}.
 
 - `2026-10-03` (`.4.3.2.2.2.1.2.1`): actual retained three public assets
   qualify through protected operator fixture, zero VM/provider starts, launch
@@ -1315,6 +1373,9 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0684` (`.4.3.2.2.2.1.2.2`): bounded installed public
+  runtime qualification, corrected ARM/fixture/classifier semantics; preparation next.
 
 - `REASONBRAID-REPAIR-0683` (`.4.3.2.2.2.1.2.1`): bounded protected
   operator profile/held publisher assets and shared pins; runtime dependencies next.

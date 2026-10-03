@@ -1717,13 +1717,100 @@ silently promoted.
                           failures. make book passes, protected image assembly next.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3`
-                    Status: `pending`
+                    Status: `active` — public member stream, APK semantics, assembly.
                     Goal: assemble actual pinned kernel/initramfs/driver/private
                       disk through protected streaming output and monitored worker.
                     Acceptance: explicit caller-selected monitored strength,
                       unsupported hard bounds pre-child refusal, ISO public-reader
                       stream bounds/cancel/cleanup, complete/partial receipts and
                       retained evidence; no node/provider/launch promotion.
+
+
+                    Decomposition: ISO stdout streaming needs its own owned bounded
+                      subprocess contract before extraction; signed APK gzip/tar
+                      member sequences need public-format census before conversion.
+                    Children: `.4.3.2.2.2.1.3.2.3.1`, `.4.3.2.2.2.1.3.2.3.2`,
+                      `.4.3.2.2.2.1.3.2.3.3`.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.1`
+                      Status: `done` — REASONBRAID-REPAIR-0693.
+                      Goal: protected streamed public ISO members with explicit
+                        monitored direct reader guards and owned lifecycle.
+                      Scope: own shared monitored-worker refactor/file-stream sibling,
+                        fixed public ISO probe and controls before mutation. Held
+                        pinned stdin descriptor, private bounded output, no archive
+                        path on host/extraction or image/VM/provider promotion.
+                      Acceptance: before-child source/sink/strength/host/cancel
+                        admission; stdout disk extent and stderr bounds, truthful
+                        known/observed/partial state, final group signals before
+                        leader reaping; actual pinned kernel/initramfs/drivers/APK
+                        members compare independent retained public-reader hashes,
+                        cancelled/oversize/IO/metric/cleanup controls and docs/book.
+
+
+                      Defect owned and fixed (priority immediate, before commit): a
+                        BaseException during observation plus uncertain cleanup can
+                        bypass post-finally CleanupPending, losing the unreaped
+                        handle to callers. Reproduce with controlled KeyboardInterrupt
+                        and injected cleanup uncertainty while retaining the test's
+                        external handle; repair all interruption/cleanup paths and
+                        verify ownership. Also own harness_owned_child.py and its
+                        controls before mutation: its unconditional finally.wait can
+                        reap after interrupted TERM/grace before final KILL. Reproduce
+                        held real child signal/wait order, make final signal attempt
+                        precede reaping even after ordinary interruption. Preserve
+                        unknown-group refusal, no hostile-tree guarantee. No
+                        production child loss observed.
+
+                      Verification: actual fixed ISO six member sizes/hash/private
+                        output pins match, kernel/driver match retained qualified
+                        public-reader outputs;7 completed monitored readers and2
+                        native overflow/cancel readers reaped, version query consumed.
+                        Final producer 4fc3ccd558bc4c7fb52a31f4c4885bba; source child
+                        read-byte totals unknown, no artifact/image/launch promotion.
+                      Canonical: docs/decisions/2026-10-04_public-readers-stream-into-private-reserved-files.md.
+                      - [x] **ROOT CAUSE (WHY + WHERE)** — old public ISO subprocess
+                        captures whole body; ordinary monitored16KiB pipe contract
+                        cannot carry bounded kernel/driver output privately.
+                      - [x] **ADDRESSED (verified)** — shared owned loop plus held
+                        pinned-stdin/private-Writer sibling, before-child admission,
+                        stdout disk/diagnostic memory limits and known/observed bytes,
+                        source/output checkpoints, interruption deferral/actual pending
+                        handles and final KILL attempt before reaping even after TERM
+                        interruption. Both reproduced cleanup defects fixed.
+                      - [x] **NO REGRESSION** — project_env.py focused unittest:
+                        146 harness/8 census/3 ISO tests, Ran157 total, OK rc=0 zero
+                        skip;13new controls, real partial2B/7B IO, changed-source/
+                        precancel zero-child, TERM-ignore cancellation, typed judges.
+                        Original8 native guard scenarios re-run after shared refactor
+                        pass, prior actual newc judge stays green. All9 actual native
+                        reader results/version query consumed/private producer equal,
+                        six output pins and qualified independent references re-derived.
+                        target/peer_harness_iso_stream_affected_controls_final.log,
+                        target/peer_harness_iso_stream_native_after_interrupt_final.json,
+                        target/peer_harness_iso_stream_native_monitor_regression_final.json.
+                      - [x] **FIX / LOCKSTEP** — live/book/canonical records distinguish
+                        byte-copy versus APK/initramfs/image semantics, two output
+                        policies, null child-input/peak/tree counters and retained
+                        failures. make book passes; APK census/handling next.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2`
+                      Status: `pending`
+                      Goal: qualify signed Alpine APK published member/archive
+                        sequence, bounded conversion preserving required files.
+                      Acceptance: public-format and actual fixed-package census,
+                        unsupported metadata/truncation/expansion refuse; no package
+                        scripts/host extraction, identities and selected guest files
+                        explicit, finite plans/headers/body/stream/cleanup receipts.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3`
+                      Status: `pending`
+                      Goal: assemble the complete protected pinned guest artifacts
+                        and private sparse disk with bounded codecs/readers.
+                      Acceptance: actual complete kernel/initramfs/base/distribution/
+                        driver, recorded path/metadata choices, private1GiB disk and
+                        streamed gzip/newc outputs, explicit monitored guards,
+                        refusal/cancel/retention evidence, image/launch separate.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.1.3.3`
                   Status: `pending`
@@ -1832,7 +1919,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3` | `pending` | actual protected streaming kernel/initramfs/driver/disk assembly |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2` | `pending` | actual signed APK public-format census/bounded conversion prerequisite |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -1861,6 +1948,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` (`.4.3.2.2.2.1.3.2.3.1`): protected pinned-stdin six ISO members/listing stream with native overflow/cancel retention;9 monitored readers/version and8 original native guard results consumed. Thirteen new/157 controls/private rehash/book pass, APK/initramfs/image semantics still due.
 
 - `2026-10-04` (`.4.3.2.2.2.1.3.2.2.3.2`): actual two pinned tar-to-newc conversions/independent field/body/private rehash and7 public sample commands pass;15 new/144 controls, all jobs consumed/book builds. Exact extents/time choices and corrected failed diagnostics in canonical REPAIR-0692 record; no image/VM/provider/node promotion.
 
@@ -1992,6 +2081,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0693` (`.4.3.2.2.2.1.3.2.3.1`): shared owned monitored loop/private streamed-file sibling and actual ISO bytes/negative controls,13new/157 controls/native original guard/book pass; APK public semantics next.
 
 - `REASONBRAID-REPAIR-0692` (`.4.3.2.2.2.1.3.2.2.3.2`): held-source two-pass actual conversion/independent private newc readback,15 new/144 controls and7 native public commands pass; streaming codec parents done, image assembly next.
 

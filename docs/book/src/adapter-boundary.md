@@ -893,6 +893,42 @@ contains exact bounds, independent hashes and retained failed diagnostic correct
 Protected image assembly and an actual prepared guest remain necessary before
 production authority, spend or node opt-in can be considered.
 
+Public ISO members now have their own protected streaming path. A fixed public
+OS reader inherits the held pinned ISO as stdin and streams its selected member
+into an empty reserved private file. Binary stdout is never accumulated; its
+file extent and diagnostic stderr have separate ceilings. The ordinary monitor
+keeps its combined16KiB memory output policy. Both modes share direct CPU/current
+footprint sampling and owned group signals before leader reaping.
+
+The actual pinned kernel, base initramfs, driver image and three filesystem
+packages match the public selected-member sizes; all private hashes are re-derived.
+Kernel and driver also match retained outputs from the earlier qualified guest.
+Native overflow observes129B/stores0 at a128B ceiling; cancellation retains65,536B.
+Both files remain incomplete and both readers are consumed. A partial IO control
+stores2B from a7B chunk, with truthful known and observed counters.
+
+Interruption controls also repair two cleanup defects found before this commit:
+an exception combined with uncertain cleanup must return the actual owned handle,
+and interrupted TERM/grace must still attempt the final KILL before reaping. The
+original interruption propagates only after consumption or with the pending handle
+as its cause. Controlled test children are consumed; no production loss was observed.
+
+Thirteen new/157 affected tests and the original eight actual native monitor scenarios
+pass after the shared refactor. Nine ISO reader outcomes and a separate version
+query are consumed. The child input-read count, lifetime peak and whole-tree
+resource totals remain unknown; no artifact/image/launch flag is promoted. For
+example, the local fixed copy diagnostic is:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_iso_stream.py
+```
+
+It leaves private outputs beneath target/harness-gateway-probes/iso-stream and
+extracts no archive onto the host. The [ISO streaming record](../../../docs/decisions/2026-10-04_public-readers-stream-into-private-reserved-files.md)
+contains exact member pins, reservations, resource/byte scope and retained native
+controls. Signed APK archive semantics and complete image assembly still have
+their own owners before prepared-guest regression or production admission.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

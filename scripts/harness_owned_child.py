@@ -74,7 +74,7 @@ def kill_and_reap(child, *, grace=0.2):
     # WNOWAIT verifies it is still our unreaped child even when already exited.
     # No poll/wait/signal handler or other thread may consume it before us.
     exited_unreaped(child)
-    failed = False
+    failed, interruption = False, None
     try:
         failed = not signal_group(child, signal.SIGTERM)
         until = time.monotonic() + grace
@@ -82,13 +82,23 @@ def kill_and_reap(child, *, grace=0.2):
             if exited_unreaped(child):
                 break
             time.sleep(min(0.01, max(0, until - time.monotonic())))
+    except BaseException as error:
+        # TERM/grace interruption must not enter a reaping finally before KILL.
+        failed, interruption = True, error
+    try:
         failed = not signal_group(child, signal.SIGKILL) or failed
-    finally:
-        # The only reaping operation follows the LAST group signal. A failure
-        # still consumes the direct result where possible, never signals later.
-        try:
-            child.wait(timeout=1)
-        except subprocess.TimeoutExpired as error:
-            raise Refused("owned child cleanup unconfirmed") from error
+    except BaseException as error:
+        failed = True
+        if interruption is None:
+            interruption = error
+    # The only reaping operation follows the LAST group signal attempt, even
+    # after TERM/grace interruption. Failed confirmation still refuses; there
+    # is no signal after consuming the direct PID.
+    try:
+        child.wait(timeout=1)
+    except subprocess.TimeoutExpired as error:
+        raise Refused("owned child cleanup unconfirmed") from error
+    if interruption is not None:
+        raise interruption
     if failed:
         raise Refused("owned group signals unconfirmed")

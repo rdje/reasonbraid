@@ -17,10 +17,12 @@ import time
 import harness_owned_child as owned
 import harness_private_store as store
 from harness_process_metrics import OwnedMetrics, public_api
+from harness_prepared_storage import Writer
+from harness_runtime_profile import PinnedAsset
 
 
 class CleanupPending(RuntimeError):
-    """The caller must finish this owned handle; no normal result may strand it."""
+    """Own the child/group and any unclosed pipes; finish them before handoff."""
 
     def __init__(self, child, receipt):
         super().__init__("monitored worker cleanup remains owned")
@@ -83,6 +85,32 @@ def monitored_command(arguments, work, limits, *, strength, accounting_scope, ca
     Only the trusted host chooses arguments/limits. Keep the direct leader
     unreaped until final sampling and all group signals; never use poll here.
     """
+    return _run(arguments, work, limits, strength=strength, accounting_scope=accounting_scope, cancel=cancel)
+
+
+def monitored_file_command(arguments, work, limits, *, input_asset, output,
+                           strength, accounting_scope, cancel=None):
+    """Trusted public reader: held pinned stdin, private streamed stdout.
+
+    Limits.output_bytes bounds stderr only; Writer.maximum bounds disk stdout.
+    Failure receipts do not finish storage: caller propagates refusal through
+    its PreparedFiles context. Direct read-byte totals for inherited stdin are
+    unknown; held source pin/stamp checkpoints are separate from reader success.
+    """
+    admit(arguments, limits, strength, accounting_scope, cancel)
+    if (not isinstance(input_asset, PinnedAsset) or not isinstance(output, Writer)
+            or output.directory is not work):
+        raise store.Refused("held pinned input and same-directory private output required")
+    input_asset.check(); output.check()
+    if output.tell() != 0:
+        raise store.Refused("new empty streamed stdout output required")
+    os.lseek(input_asset.fd, 0, os.SEEK_SET)
+    return _run(arguments, work, limits, strength=strength, accounting_scope=accounting_scope,
+                cancel=cancel, input_asset=input_asset, stdout_file=output)
+
+
+def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
+         input_asset=None, stdout_file=None):
     admit(arguments, limits, strength, accounting_scope, cancel)
     api = public_api()  # unavailable metric refuses before creating a child
     work.check()
@@ -91,11 +119,14 @@ def monitored_command(arguments, work, limits, *, strength, accounting_scope, ca
             raise store.Refused("private bound worker directory required")
     if stop_reason(limits, cancel):
         raise store.Refused("monitored worker admission expired")
+    if input_asset is not None:
+        input_asset.check(); stdout_file.check()
     path = store.ROOT / work.relative
     environment = {"PATH": os.defpath, "LANG": "C", "HOME": str(path), "TMPDIR": str(path)}
     started = time.monotonic()
     try:
-        child = subprocess.Popen(arguments, cwd=path, env=environment, stdin=subprocess.DEVNULL,
+        child = subprocess.Popen(arguments, cwd=path, env=environment,
+                                 stdin=subprocess.DEVNULL if input_asset is None else input_asset.fd,
                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
     except OSError as error:
         raise store.Refused("monitored worker unavailable") from error
@@ -110,7 +141,14 @@ def monitored_command(arguments, work, limits, *, strength, accounting_scope, ca
                "direct_child_reaped": False, "output_retained_bytes": 0, "output_observed_bytes": 0, "output_complete": False,
                "outcome": "observation_unknown",
                "launch_qualified": False}
+    if stdout_file is not None:
+        receipt.update(stdout_observed_bytes=0, stdout_known_written_bytes=0,
+                       stdout_maximum_bytes=stdout_file.maximum, stderr_observed_bytes=0,
+                       stderr_retained_bytes=0, input_asset_bytes=input_asset.size,
+                       input_asset_sha256=input_asset.digest, input_child_read_bytes=None,
+                       input_identity_verified=False, artifact_qualified=False, image_qualified=False)
     output, previous, next_sample = {"stdout": bytearray(), "stderr": bytearray()}, None, started
+    interruption = None
     try:
         metric = OwnedMetrics(child, _api=api)
         with selectors.DefaultSelector() as selector:
@@ -159,33 +197,74 @@ def monitored_command(arguments, work, limits, *, strength, accounting_scope, ca
                 events = selector.select(min(0.05, max(0, next_sample - time.monotonic()),
                                              max(0, limits.deadline - time.monotonic())))
                 for key, _ in events:
-                    data = os.read(key.fd, min(4096, limits.output_bytes - receipt["output_retained_bytes"] + 1))
+                    disk_stdout = stdout_file is not None and key.data == "stdout"
+                    retained = receipt["stderr_retained_bytes"] if stdout_file is not None else receipt["output_retained_bytes"]
+                    remaining = (stdout_file.maximum - stdout_file.count) if disk_stdout else (limits.output_bytes - retained)
+                    data = os.read(key.fd, min(65536 if disk_stdout else 4096, remaining + 1))
                     if not data:
                         selector.unregister(key.fileobj)
                         continue
                     receipt["output_observed_bytes"] += len(data)
-                    if receipt["output_retained_bytes"] + len(data) > limits.output_bytes:
+                    if stdout_file is not None:
+                        field = "stdout_observed_bytes" if disk_stdout else "stderr_observed_bytes"
+                        receipt[field] += len(data)
+                    if len(data) > remaining:
                         receipt["outcome"] = "output_limit"
                         break
-                    output[key.data].extend(data)
+                    if disk_stdout:
+                        try:
+                            stdout_file.write(data)
+                        except (store.Refused, OSError):
+                            receipt["outcome"] = "output_io_unknown"
+                            break
+                    else:
+                        output[key.data].extend(data)
+                        if stdout_file is not None:
+                            receipt["stderr_retained_bytes"] += len(data)
                     receipt["output_retained_bytes"] += len(data)
-                if receipt["outcome"] == "output_limit":
+                if receipt["outcome"] in ("output_limit", "output_io_unknown"):
                     break
-    except (store.Refused, OSError):
-        receipt["outcome"] = "observation_unknown"
+    except BaseException as error:
+        if isinstance(error, (store.Refused, OSError)):
+            receipt["outcome"] = "observation_unknown"
+        else:
+            # Defer propagation until cleanup has either consumed the child or
+            # returned its actual owned handle. An exception escaping finally
+            # would skip the CleanupPending check below.
+            interruption = error
+            receipt["outcome"] = "interrupted"
     finally:
         try:
             owned.kill_and_reap(child)
             receipt["group_signals_confirmed"] = True
-        except store.Refused:
+        except BaseException as error:
             receipt["outcome"] = "cleanup_unknown"
+            if not isinstance(error, store.Refused) and interruption is None:
+                interruption = error
         finally:
-            child.stdout.close(); child.stderr.close()
+            for pipe in (child.stdout, child.stderr):
+                try:
+                    pipe.close()
+                except BaseException as error:
+                    receipt["outcome"] = "cleanup_unknown"
+                    if interruption is None:
+                        interruption = error
             receipt["direct_child_reaped"] = child.returncode is not None
             receipt["child_exit"] = child.returncode
             receipt["elapsed_seconds"] = time.monotonic() - started
+            if stdout_file is not None:
+                receipt["stdout_known_written_bytes"] = stdout_file.entry["known_written_bytes"]
+                receipt["output_retained_bytes"] = receipt["stdout_known_written_bytes"] + receipt["stderr_retained_bytes"]
     if not receipt["direct_child_reaped"]:
-        raise CleanupPending(child, receipt)
+        raise CleanupPending(child, receipt) from interruption
+    if interruption is not None:
+        raise interruption
     if receipt["outcome"] == "completed" and child.returncode != 0:
         receipt["outcome"] = "child_failed"
+    if input_asset is not None:
+        try:
+            input_asset.check(); stdout_file.check()
+            receipt["input_identity_verified"] = True
+        except (store.Refused, OSError):
+            receipt["outcome"] = "input_or_output_identity_unknown"
     return bytes(output["stdout"]), bytes(output["stderr"]), receipt

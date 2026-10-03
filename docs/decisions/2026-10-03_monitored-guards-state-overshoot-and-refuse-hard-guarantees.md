@@ -38,7 +38,7 @@ files between calls; OS/toolchain/host administrators remain trusted.
 
 Limits admission: CPU0.05–30 seconds, footprint16KiB–512MiB, remaining absolute
 deadline at most60 seconds, sample interval0.01–0.05 seconds, combined retained
-output1–16KiB, bounded arguments. These are accepted configuration ranges, not
+output1–16KiB for monitored_command, bounded arguments. These are accepted configuration ranges, not
 hard scheduler/OS resource guarantees. No higher authority or node budget is
 created by them. A caller requiring an unavailable hard resource bound receives
 a refusal, not an implicit fallback to monitoring.
@@ -129,3 +129,14 @@ bound refusal; never read whole public archives/packages into host memory.
 `.1.3.3` then owns actual prepared guest regression/cancel/retention. Production
 credential/spend/lifecycle/adapter/action/selection/mailbox/live prerequisites
 remain open. No Rust/node path, security/release gate or overall status changes.
+
+## 2026-10-04 — Private streamed-file sibling
+
+REPAIR-0693 adds monitored_file_command to the same owned control loop. Its
+held pinned stdin/private empty Writer are trusted caller inputs; stdout is
+streamed into the file reservation, with limits.output_bytes applying to stderr
+only. Ordinary monitored_command keeps the combined in-memory policy above.
+Known file bytes, observed refused witnesses and null child-input byte totals
+remain distinct. Thirteen new/157 controls and eight actual native guard regressions
+pass; nine actual ISO reader results qualify the copy boundary, not image/launch.
+The follow-on record is docs/decisions/2026-10-04_public-readers-stream-into-private-reserved-files.md.

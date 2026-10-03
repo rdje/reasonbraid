@@ -1,5 +1,13 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: protected ISO member stream (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.1`)
+
+`REASONBRAID-REPAIR-0693`. Held pinned stdin/private reserved stdout uses shared
+monitored reader cleanup; separate diagnostic limits and truthful partial bytes.
+Actual six members/listing/overflow/cancel and retained reference hashes pass,
+13new/157 controls/original8 native guard scenarios/book pass, all jobs consumed.
+APK/image/guest and production remain due; no category/security-gate change.
+
 ## 2026-10-04 — Qualified locally: actual pinned newc conversion (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.3.2`)
 
 `REASONBRAID-REPAIR-0692`. Held-source two-pass EOF/digest/metadata checks bind

@@ -1,5 +1,18 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Protected public ISO stdout streaming (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.1`)
+
+`REASONBRAID-REPAIR-0693`.
+
+- Shared owned monitor loop adds held pinned stdin/private reserved stdout, separate
+  diagnostics and truthful known/observed/unknown byte/resource counters.
+- Reproduce/repair interrupted observation/cleanup handle loss and premature reap
+  before final KILL; real controlled children/signals/partial evidence verified.
+- Actual six members/listing plus native overflow/cancel pass,9 reader results and
+  version consumed; kernel/driver equal qualified retained public outputs. Thirteen new/
+  157 controls, original8 native guard scenarios and book pass. APK/image/guest/
+  production remain due; no archive extraction/VM/provider/launch promotion.
+
 ## 2026-10-04 — Pinned streaming tar-to-newc conversion (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.3.2`)
 
 `REASONBRAID-REPAIR-0692`.

@@ -1,5 +1,22 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Stream public reader bytes into reservations (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.1`)
+
+- Ordinary monitor retains16KiB combined pipes; file sibling shares its control/
+  owned cleanup and admits held pinned stdin plus empty private Writer. stdout
+  streams64KiB to disk with a separate stderr ceiling, oversize witness and real
+  partial OS writes. Source read total/peak/tree stay unknown, artifact/image false.
+- Actual fixed ISO listing/six extents and private hashes pass; kernel/driver equal
+  qualified legacy public outputs, nine monitored reader outcomes/version consumed.
+  Overflow129observed/0stored and cancellation65536B retain incomplete files/reap.
+- Also reproduce/repair observation-plus-uncertain cleanup lost handle (rc130)
+  and interrupted TERM leading to reap without final KILL (real trace). Defer
+  interruption through owned cleanup, return actual pending handle/cause, and
+  attempt final KILL before wait even after interrupted grace. All controls pass.
+- Thirteen new/157 controls and eight original native guard regressions pass; prior
+  actual newc judge still green, book sync done, APK/initramfs/image semantics next.
+  Promoted: docs/decisions/2026-10-04_public-readers-stream-into-private-reserved-files.md.
+
 ## 2026-10-04 — Bind output to two complete pinned passes (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.3.2`)
 
 - Held source compressed count/hash/stamps and full gzip/tar EOF verify before

@@ -17,6 +17,7 @@ from harness_prepared_storage import PreparedFiles
 import harness_private_store as store
 from harness_runtime_profile import PinnedAsset, relative_path
 from harness_tar_stream import Entry, mtime_ns, integer
+from harness_apk_stream import pax_rows, package_info
 from harness_tar_to_newc import PinnedSource, row_bytes
 from probe_harness_tar_contract import Observed, PUBLIC_TYPES
 
@@ -30,55 +31,6 @@ PACKAGES = {
     "libcom_err.apk": (6577, "a75b5955ff57046e33fc2842cfe466dc77d8e68305d5c86c6646b38a069490a2"),
 }
 TYPES = {b"0": "file", b"\0": "file", b"1": "hardlink", b"2": "symlink", b"5": "directory"}
-
-
-def pax_rows(data):
-    if not isinstance(data, bytes) or len(data) > MAX_METADATA:
-        raise store.Refused("bounded PAX body required")
-    rows, offset = {}, 0
-    while offset < len(data):
-        separator = data.find(b" ", offset, min(len(data), offset + 10))
-        if separator < 0 or not data[offset:separator].isdigit():
-            raise store.Refused("APK PAX length refused")
-        size = int(data[offset:separator])
-        if not separator - offset + 3 <= size <= len(data) - offset:
-            raise store.Refused("APK PAX extent refused")
-        record = data[separator + 1:offset + size]
-        key, equals, value = record[:-1].partition(b"=")
-        if record[-1:] != b"\n" or not equals or not 0 < len(key) <= 128 or len(value) > 1024:
-            raise store.Refused("APK PAX field bound refused")
-        try:
-            key, value = key.decode("ascii"), value.decode("ascii")
-        except UnicodeError as error:
-            raise store.Refused("APK PAX alphabet refused") from error
-        if (any(c not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-" for c in key)
-                or any(not 32 <= ord(c) <= 126 for c in value) or key in rows or len(rows) >= 32):
-            raise store.Refused("APK PAX keys/values refused")
-        rows[key] = value; offset += size
-    return rows
-
-
-def package_info(data):
-    if not isinstance(data, bytes) or len(data) > MAX_METADATA:
-        raise store.Refused("bounded PKGINFO body required")
-    try:
-        lines = data.decode("ascii").splitlines()
-    except UnicodeError as error:
-        raise store.Refused("PKGINFO alphabet refused") from error
-    selected = {}
-    if len(lines) > 128 or any(len(line) > 1024 for line in lines):
-        raise store.Refused("PKGINFO line bound refused")
-    for line in lines:
-        if not line or line.startswith("#"):
-            continue
-        key, separator, value = line.partition(" = ")
-        if not separator:
-            raise store.Refused("PKGINFO framing refused")
-        if key in ("pkgname", "pkgver", "arch", "datahash"):
-            if key in selected or len(value) > 256:
-                raise store.Refused("PKGINFO selected field refused")
-            selected[key] = value
-    return selected
 
 
 def entry_for(member, pax):

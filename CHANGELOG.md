@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Strict APK guest payload and link checksums (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.2`)
+
+`REASONBRAID-REPAIR-0695`.
+
+- Explicit measured APK PAX/checksum/section policy returns guest data only;
+  signatures/control inert, full EOF/datahash binding before completion.
+- Own and fix actual symlink checksum coverage gap: ten literal-target hashes
+  plus eight regular bodies verify. Three strict datasets equal prior public rows,
+  fourteen new/87 controls/book pass, all workers consumed; newc/image/guest due.
+
 ## 2026-10-04 — Exact compressed APK member binding (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.1`)
 
 `REASONBRAID-REPAIR-0694`.

@@ -154,7 +154,8 @@ class Reader:
         self.count, self.headers, self.body_bytes, self.body_remaining = 0, 0, 0, 0
         self.nonzero_headers_observed = 0
         self.entries, self.parents = {}, set()
-        self.current, self.pending_mtime = None, None
+        self.current, self.pending_metadata, self.pending_start = None, None, None
+        self.current_start = None
         self.complete, self.failed = False, False
         self.max_request, self.max_body_chunk = 0, 0
         self._guard()
@@ -193,6 +194,26 @@ class Reader:
         if any(self._exact(size)):
             raise Refused("nonzero tar padding refused")
 
+    def entry_header(self, header):
+        """Measured header policy; trusted sibling codecs may narrow it."""
+        return header_entry(header)
+
+    def metadata(self, data):
+        """Default policy admits only the qualified local mtime record."""
+        return local_mtime(data)
+
+    def apply_metadata(self, entry, metadata):
+        if metadata is None:
+            return entry
+        return Entry(entry.name, entry.kind, entry.mode, entry.uid, entry.gid, entry.size,
+                     metadata, entry.target)
+
+    def observe_body(self, data):
+        """Trusted sibling codecs may verify a declared streamed body digest."""
+
+    def settle_body(self):
+        """Called only after a complete body, before admitting the next entry."""
+
     def _admit(self, entry):
         if len(self.entries) >= self.entry_max or entry.name in self.entries:
             raise Refused("tar entry count or duplicate refused")
@@ -223,12 +244,14 @@ class Reader:
             if self.body_remaining:
                 raise Refused("consume bounded tar body before next entry")
             if self.current is not None:
+                self.settle_body()
                 self._padding(-self.current.size % 512)
                 self.current = None
             while True:
+                start = self.count
                 header = self._exact(512)
                 if header == b"\0" * 512:
-                    if self.pending_mtime is not None:
+                    if self.pending_metadata is not None:
                         raise Refused("orphaned PAX metadata refused")
                     self._padding(512)
                     while True:
@@ -245,17 +268,17 @@ class Reader:
                 if self.headers >= self.header_max:
                     raise Refused("tar header limit reached")
                 self.headers += 1
-                entry = header_entry(header)
+                entry = self.entry_header(header)
                 if entry.kind == "metadata":
-                    if self.pending_mtime is not None or not 0 < entry.size <= self.metadata_max:
+                    if self.pending_metadata is not None or not 0 < entry.size <= self.metadata_max:
                         raise Refused("tar metadata bound or sequence refused")
-                    self.pending_mtime = local_mtime(self._exact(entry.size))
+                    self.pending_metadata = self.metadata(self._exact(entry.size))
+                    self.pending_start = start
                     self._padding(-entry.size % 512)
                     continue
-                if self.pending_mtime is not None:
-                    entry = Entry(entry.name, entry.kind, entry.mode, entry.uid, entry.gid, entry.size,
-                                  self.pending_mtime, entry.target)
-                    self.pending_mtime = None
+                entry = self.apply_metadata(entry, self.pending_metadata)
+                self.current_start = self.pending_start if self.pending_metadata is not None else start
+                self.pending_metadata, self.pending_start = None, None
                 return self._admit(entry)
         except Exception as error:
             self.failed = True
@@ -276,6 +299,7 @@ class Reader:
             if not data:
                 raise Refused("truncated tar body")
             self.body_remaining -= len(data)
+            self.observe_body(data)
             self.max_body_chunk = max(self.max_body_chunk, len(data))
             return data
         except Exception as error:

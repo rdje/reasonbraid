@@ -1,5 +1,13 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: strict APK selected data (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.2`)
+
+`REASONBRAID-REPAIR-0695`. Explicit measured PAX/body/link checksum and full-section/
+datahash policy selects24 guest entries from three pinned packages, matching
+independent public datasets. Ten literal-target plus eight body checksums verify,
+14new/87 controls/book pass, all workers consumed. Newc/images/guest/production
+remain due; no category/security-gate change.
+
 ## 2026-10-04 — Qualified locally: APK compressed member hashes (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.1`)
 
 `REASONBRAID-REPAIR-0694`. Bounded consumed-member extents/digests agree with public

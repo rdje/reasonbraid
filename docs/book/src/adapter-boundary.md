@@ -982,6 +982,34 @@ controls pass; three guarded workers are reaped. This verifies package consisten
 under the pinned-source authority, while RSA signatures, strict payload selection,
 assembled images and launch qualification remain due.
 
+The strict APK codec now selects only guest data after explicit measured metadata
+and section checks. Local `atime`/`ctime` must be zero; the codec preserves tar
+mtime, numeric ownership/mode and literal guest links. Unknown effects, hooks,
+wrong identity/order, missing checksums or crossed section boundaries refuse.
+Signature and control bytes are consumed as inert metadata.
+
+The first actual strict run exposed ten symlink checksum fields beyond the prior
+census's eight regular-body fields. A separate public pass proves that the link
+checksum covers its literal target, including a valid guest-absolute target;
+it never follows the referent. The repaired codec verifies all18 fields and
+returns24 selected entries, with each private dataset matching public data rows.
+Fourteen new and87 affected controls pass, every worker is consumed.
+
+After both ISO streaming and public APK census, reproduce the strict comparison:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_apk_stream.py \
+  target/harness-gateway-probes/iso-stream/<iso-work-id> \
+  target/harness-gateway-probes/apk-contract/<census-work-id>
+```
+
+The [strict selected-data record](../../../docs/decisions/2026-10-04_apk-selected-data-verifies-body-and-link-checksums.md)
+contains the checksum finding, exact selection counts/digests and retained refused
+runs. All selected bytes remain provisional until full EOF/datahash/section checks
+settle. The trusted caller proves the held source pin; the codec's own source
+identity/signature/image/launch flags stay false. Actual selected-payload newc
+conversion and complete protected image/guest qualification follow.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

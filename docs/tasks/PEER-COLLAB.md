@@ -1906,13 +1906,51 @@ silently promoted.
                             PAX/data selection and actual conversion remain children.
 
                         - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.2`
-                          Status: `pending`
+                          Status: `done` — REASONBRAID-REPAIR-0695.
+                          Scope: own shared strict tar metadata/body-settlement seams,
+                            independent harness_apk_stream.py measured metadata/section
+                            codec, fixed native/public selected-dataset probe and
+                            controls before edits; central bounded PKGINFO helper
+                            re-exported to census if needed. Preserve default tar
+                            semantics and finite held-source/monitored lifecycle.
                           Goal: strict measured APK PAX/body checksum and section
                             handling, inert signature/control and selected data only.
+                          Finding owned: first actual strict run refuses checksum on
+                            nonregular entries for all three packages. Prior census
+                            verified regular files only and did not quantify checksum
+                            semantics by link kind; qualify actual literal-target
+                            evidence before repair, retain refused workers/no promotion.
+                            Evidence: target/peer_harness_apk_stream_native_first.json,
+                            private apk-stream/d642de1122a940b399e5819f5868af10.
                           Acceptance: zero atime/ctime policy, body SHA-1 checks,
                             independently qualified source framing/hash boundaries,
                             guest topology/time/numerics/links preserved; hostile
                             unknown/script/header/checksum/padding/section refusal.
+
+                          - [x] **ROOT CAUSE (WHY + WHERE)** — fixed APK metadata/
+                            section effects require explicit strict sibling; first
+                            actual run exposes unquantified symlink checksum coverage.
+                          - [x] **ADDRESSED (verified)** — bounded measured PAX zero
+                            time/body/literal-target checksums, inert metadata, selected
+                            data only/full EOF/exact sections/datahash before completion.
+                            Separate public pin pass measures ten target fields; three
+                            actual strict datasets/24 entries/18 checksums equal prior
+                            independent data rows, producer/private SHA re-derived.
+                          - [x] **NO REGRESSION** — python3 -B scripts/project_env.py
+                            python3 -B focused unittest loader: gzip/public contract/
+                            APK framing/tar/newc/conversion/APK/stream probe → Ran87
+                            tests, OK, rc=0, zero skips, fourteen new. Actual probe →
+                            apk_stream_qualified=true, rc=0; three workers consumed.
+                            target/peer_harness_apk_stream_affected_controls_final.log,
+                            native_final.json/native_reverified.json same target prefix;
+                            private apk-stream/a51947241df640549ab57790cb5fe183.
+                          - [x] **FIX / LOCKSTEP** — docs/decisions/2026-10-04_apk-selected-data-verifies-body-and-link-checksums.md,
+                            index/book/live/frontier align; make book → rc=0. Before
+                            refusal retained, new target/referent falsification locks
+                            repaired coverage; default tar policy preserved. Signature/
+                            image/launch remain false, source pin belongs to caller;
+                            next actual newc/readback still owned. Daily cleanup due
+                            now, scheduled at clean commit boundary before next work.
 
                         - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.3`
                           Status: `pending`
@@ -2038,7 +2076,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.2` | `pending` | strict measured APK metadata/body checksums/section selection before conversion |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.3` | `pending` | actual two-pass selected APK newc conversion/readback after due cleanup |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -2067,6 +2105,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` (`.4.3.2.2.2.1.3.2.3.2.2.2`): first actual checksum-kind refusal owned, ten symlink hashes independently measured/repaired; three strict selected datasets/24 entries/18 checksums equal public reference,14new/87 controls/book pass, workers consumed. Actual newc still due.
 
 - `2026-10-04` (`.4.3.2.2.2.1.3.2.3.2.2.1`): actual pinned APK member ranges/hashes match public gzip and separate fresh slices; three declared datahash values bound, eight new/73 controls/book pass, three workers consumed. Strict payload conversion remains due.
 
@@ -2204,6 +2244,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0695` (`.4.3.2.2.2.1.3.2.3.2.2.2`): explicit strict APK PAX/body/link/section selected-data policy; actual symlink coverage gap fixed, three public dataset matches/14new/87 controls/book pass; actual newc conversion next after due cleanup.
 
 - `REASONBRAID-REPAIR-0694` (`.4.3.2.2.2.1.3.2.3.2.2.1`): bounded consumed member hashes and three actual APK datahash bindings, public/slice agreement/eight new/73 controls/book pass; strict measured APK subset next.
 

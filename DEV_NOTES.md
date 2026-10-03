@@ -1,5 +1,18 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Keep APK effects explicit and verify link targets (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.2`)
+
+- Shared strict tar seams preserve default mtime-only behavior; measured APK
+  sibling validates local zero time/checksum metadata, settles streamed file/
+  literal link hashes and bounds exact section spans before completion.
+- First actual three workers refuse checksum on nonregular entries. Prior census
+  verified regulars only; separately held-pinned public pass proves ten symlink
+  fields hash literal ASCII target, not referent/empty body. Own/repair/retain.
+- Actual24 selected entries/18checksums/private datasets equal prior independent
+  raw/public data rows. Fourteen new/87 controls/native producer rehash/book pass,
+  workers reaped, signatures/image/launch false; selected newc conversion next.
+  Promoted: docs/decisions/2026-10-04_apk-selected-data-verifies-body-and-link-checksums.md.
+
 ## 2026-10-04 — Hash consumed members, not read-ahead (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.1`)
 
 - Framer adds exact consumed prefix and completed half-open member ranges/hashes;

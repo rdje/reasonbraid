@@ -120,3 +120,13 @@ public gzip decoding and separate fresh held-source slices. This supersedes the
 census's datahash-binding limitation; RSA signatures and strict selected-payload
 conversion remain unqualified. Details:
 `docs/decisions/2026-10-04_apk-datahash-binds-the-complete-compressed-member.md`.
+
+
+## Follow-up: link checksum coverage
+
+REPAIR-0695 finds that the strict codec's first actual run refuses symlink checksum
+fields, which this census had not quantified by nonregular kind. A separate held
+public pass verifies ten literal-target fields and the repaired strict subset
+verifies all18 body-or-link checksums while its selected rows match the original
+public data. Regular-file coverage above remains accurate. Details:
+`docs/decisions/2026-10-04_apk-selected-data-verifies-body-and-link-checksums.md`.

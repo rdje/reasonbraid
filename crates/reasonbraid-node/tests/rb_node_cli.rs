@@ -67,3 +67,182 @@ fn the_help_says_the_secret_is_ignored() {
         "the help says the flag is ignored: {help}"
     );
 }
+
+/// Drive the shipped enrollment writer, stopping at key parsing with synthetic
+/// DER bytes. The transport is a stub; no provider or real credential is used.
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+async fn enroll_into(dir: &std::path::Path, response: serde_json::Value) -> std::process::Output {
+    use axum::{routing::post, Json, Router};
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind the enrollment stub");
+    let address = listener.local_addr().unwrap();
+    let app = Router::new().route(
+        "/v1/nodes/enroll",
+        post(move || {
+            let response = response.clone();
+            async move { Json(response) }
+        }),
+    );
+    let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    // Change only the child's umask. Changing the test process would race every
+    // other fixture; the binary and its arguments travel as literal argv.
+    let mut command = tokio::process::Command::new("sh");
+    command
+        .kill_on_drop(true)
+        .args(["-c", "umask 000; exec \"$@\"", "identity-probe"])
+        .arg(BIN)
+        .arg("--journal")
+        .arg(dir.join("node.db"))
+        .args(["--server", &format!("http://{address}")])
+        .args(["--node-id", "nod_00000000-0000-7000-8000-000000000661"])
+        .args(["--fake-script", r#"[{"step":"complete"}]"#])
+        .args([
+            "--enroll-token",
+            "fixture-token",
+            "--enroll-nonce",
+            "fixture-nonce",
+        ]);
+    let output = tokio::time::timeout(std::time::Duration::from_secs(60), command.output()).await;
+    server.abort();
+    let _ = server.await;
+    output
+        .expect("enrollment finishes within 60 seconds")
+        .expect("run the enrollment binary")
+}
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+fn synthetic_identity() -> serde_json::Value {
+    serde_json::json!({"cert_der": "00", "key_der": "01", "cert_fingerprint": "fixture"})
+}
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+#[tokio::test]
+async fn enrollment_keeps_identity_files_private_under_a_permissive_umask() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let fixture = Fixture::create("journal-tests", "enrollment-private").unwrap();
+    // Existing operator directories may be searchable/readable. They need not
+    // be 0700, but other users must not be able to replace their entries.
+    std::fs::set_permissions(fixture.path(), std::fs::Permissions::from_mode(0o755)).unwrap();
+    let output = enroll_into(fixture.path(), synthetic_identity()).await;
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert!(
+        stderr.contains("could not load the workload certificate"),
+        "{stderr}"
+    );
+    for (name, bytes) in [("cert.der", &[0u8][..]), ("key.der", &[1u8][..])] {
+        let path = fixture.join(name);
+        assert_eq!(std::fs::read(&path).unwrap(), bytes);
+        assert_eq!(
+            std::fs::metadata(path).unwrap().permissions().mode() & 0o777,
+            0o600,
+            "{name} must be private before any bytes are written"
+        );
+    }
+}
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+#[tokio::test]
+async fn enrollment_refuses_a_redirected_identity_without_touching_its_target() {
+    use std::os::unix::fs::symlink;
+
+    for name in ["cert.der", "key.der"] {
+        let fixture = Fixture::create("journal-tests", "enrollment-symlink").unwrap();
+        let target = fixture.join("unrelated-file");
+        std::fs::write(&target, b"keep this file").unwrap();
+        symlink(&target, fixture.join(name)).unwrap();
+        let output = enroll_into(fixture.path(), synthetic_identity()).await;
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(
+            std::fs::read(target).unwrap(),
+            b"keep this file",
+            "{name}: {stderr}"
+        );
+        assert!(
+            stderr.contains("could not store the workload certificate"),
+            "{stderr}"
+        );
+        assert!(!output.status.success());
+        let other = if name == "cert.der" {
+            "key.der"
+        } else {
+            "cert.der"
+        };
+        assert!(
+            !fixture.join(other).exists(),
+            "preflight both destinations: {stderr}"
+        );
+    }
+}
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+#[tokio::test]
+async fn enrollment_refuses_an_identity_directory_other_users_can_write() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let fixture = Fixture::create("journal-tests", "enrollment-directory").unwrap();
+    std::fs::set_permissions(fixture.path(), std::fs::Permissions::from_mode(0o777)).unwrap();
+    let output = enroll_into(fixture.path(), synthetic_identity()).await;
+    std::fs::set_permissions(fixture.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert!(
+        stderr.contains("could not store the workload certificate"),
+        "{stderr}"
+    );
+    assert!(
+        stderr.contains("not writable by group or others"),
+        "{stderr}"
+    );
+    assert!(!fixture.join("cert.der").exists());
+    assert!(!fixture.join("key.der").exists());
+}
+
+#[cfg(target_os = "macos")]
+#[tokio::test]
+async fn enrollment_refuses_inherited_acl_grants_before_writing() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let fixture = Fixture::create("journal-tests", "enrollment-acl").unwrap();
+    std::fs::set_permissions(fixture.path(), std::fs::Permissions::from_mode(0o755)).unwrap();
+    // Native macOS chmod is a test-only OS dependency. A GNU chmod from PATH
+    // does not implement this public ACL interface.
+    assert!(Command::new("/bin/chmod")
+        .args(["+a", "everyone allow read,file_inherit,directory_inherit"])
+        .arg(fixture.path())
+        .status()
+        .unwrap()
+        .success());
+    let output = enroll_into(fixture.path(), synthetic_identity()).await;
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert!(
+        stderr.contains("could not store the workload certificate"),
+        "{stderr}"
+    );
+    assert!(stderr.contains("no extended ACLs"), "{stderr}");
+    assert!(
+        std::fs::read_dir(fixture.path()).unwrap().next().is_none(),
+        "refuse before creating any identity or staging file"
+    );
+}
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+#[tokio::test]
+async fn enrollment_refuses_non_ascii_hex_without_panicking_or_writing_files() {
+    let fixture = Fixture::create("journal-tests", "enrollment-hex").unwrap();
+    let mut response = synthetic_identity();
+    response["key_der"] = serde_json::json!("€0");
+    let output = enroll_into(fixture.path(), response).await;
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert!(!stderr.contains("panicked at"), "{stderr}");
+    assert!(
+        stderr.contains("could not store the workload certificate"),
+        "{stderr}"
+    );
+    assert!(
+        !fixture.join("cert.der").exists(),
+        "validate both fields before writing"
+    );
+    assert!(!fixture.join("key.der").exists());
+}

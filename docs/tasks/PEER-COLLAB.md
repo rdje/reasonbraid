@@ -185,7 +185,7 @@ silently promoted.
         the qualification itself is unchanged.
 
     - ID: `PEER-COLLAB.4.2`
-      Status: `pending`
+      Status: `active` — `.4.2.1` protects replacement; `.4.2.2` owns pair recovery and reader qualification.
       Goal: qualify and repair node-local workload identity persistence before a
         real harness shares the host. Inspection found enrollment and rotation
         using ordinary file writes; first reproduce permissions and symlink
@@ -194,6 +194,89 @@ silently promoted.
         redirect either writer; enrollment and rotation share the protection;
         malformed material is refused without panic. Crash consistency of the
         certificate/key pair is assessed explicitly, not inferred from permissions.
+
+      - ID: `PEER-COLLAB.4.2.1`
+        Status: `done` — ✅ REPAIR-0679, including the confirmed macOS ACL gap.
+        Goal: reproduce and repair owner-only and non-redirectable identity
+          writes in enrollment and rotation; malformed enrollment hex is a
+          typed refusal rather than a panic. Existing DER filenames stay compatible.
+        Acceptance: public enrollment and rotation controls observe private
+          modes under a permissive umask, no symlink target write, intact bytes
+          on replacement, and panic-free non-ASCII hex refusal. Both callers
+          consume one protected writer; strict node lint/tests and the book pass.
+          A pair-level crash-consistency finding is owned by `.4.2.2` before
+          claiming this parent complete.
+        Reproduction (`2026-10-03`): the committed `rb-node` binary, driven
+          against a loopback enrollment stub with synthetic DER, writes both
+          files as `0666` under `umask 000`, overwrites an unrelated target
+          through either filename's symlink, and exits `101` on `key_der =
+          "€0"` after leaving `cert.der`. The probe records only modes, exit
+          status and target integrity (`target/peer_identity_probe/`); the
+          public regression controls live in
+          `crates/reasonbraid-node/tests/rb_node_cli.rs`.
+        Root cause: enrollment and `Node::open`'s rotation sink use ordinary
+          `fs::write` (umask-derived mode, followed symlink, truncated inode).
+          The enrollment-only hex decoder slices UTF-8 by byte indices; the
+          channel's earlier repair did not cover this second decoder. The
+          enrollment path writes the certificate before decoding the key.
+        Additional defect (`2026-10-03`, same owner): the first repaired public
+          writer produced `0600` files in a `0755` directory carrying an
+          inheritable read ACL, but `key.der` retained an inherited everyone-
+          read grant (`target/peer_identity_acl_probe/acl-evidence.txt`). Native
+          descriptor probes confirm no ACL as null/ENOENT and the grant as an
+          allocated ACL. The native API and Linux POSIX-mask distinction are
+          recorded in
+          `docs/decisions/2026-10-03_private-identity-storage-includes-acl-refusal.md`.
+          Fixed within this leaf: macOS directory and pre-write staged-file ACL
+          retrieval must establish absence; an ACL or other retrieval error
+          refuses before bytes. Other unqualified host platforms refuse storage.
+        - [x] **REPRODUCE / ISSUE** — `cargo test -p reasonbraid-node --test
+          rb_node_cli --locked` against the original production code (`a0d04961`): the three
+          existing CLI controls pass; all four identity controls fail on the
+          expected permission, redirected target, writable-directory and UTF-8
+          defects (`target/peer_identity_before.log`). The separate committed-
+          binary probe exercises both symlink destinations and observes the
+          partial certificate after malformed key hex.
+        - [x] **ROOT CAUSE (WHY + WHERE)** — ordinary writes in enrollment and
+          the rotation callback; a second, uncorrected string-slicing decoder
+          in the binary and certificate-first decoding/publication order. The
+          macOS ACL layer is independent of the mode bits; `fchmod(0600)` did
+          not remove its inherited read grant.
+        - [x] **FIX** — one descriptor-anchored writer stages private files and
+          replaces inodes after both preflights; unsafe destination/directory
+          types fail closed, and macOS extended ACLs are refused via the held
+          descriptor before any bytes. Both callers share it. One byte-based decoder
+          supplies enrollment and rotation; both enrollment fields decode first.
+        - [x] **ADDRESSED (verified)** — all eight CLI controls pass, including
+          private `0600` enrollment under `umask 000`, both redirected names,
+          writable-directory refusal, non-ASCII hex and macOS inherited ACL
+          refusal. Four rotation controls pass, including old hard-link bytes
+          and ACL refusal. `target/peer_identity_acl_after.log`.
+        - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo test
+          -p reasonbraid-node --locked`: 127 passed, 0 failed, 2 optional live
+          provider tests ignored. Existing channel, journal, supervisor, delivery
+          and retry controls pass. No live-provider claim.
+          After the final fixed-chunk correction, `cargo test -p reasonbraid-node
+          --lib --locked` passes 41 and `cargo test -p reasonbraid-node --test
+          rb_node_cli --locked` passes 8; both via the project environment.
+        - [x] **STRICT LINT** — `python3 -B scripts/project_env.py cargo clippy
+          -p reasonbraid-node --all-targets --locked -- -D warnings` passes.
+          Rust 1.98's fixed-chunk lint was resolved with `as_chunks::<2>()`;
+          final decoder controls follow in the verification log.
+        - [x] **LOCKSTEP** — node-channel storage contract and explicit pair
+          limit, ACL decision record/index, `DEV_NOTES.md`, `CHANGELOG.md` and
+          `LIVE_STATUS.md`; `make book` passes. Resume/frontier update at close.
+
+      - ID: `PEER-COLLAB.4.2.2`
+        Status: `pending`
+        Goal: assess and qualify certificate/key pair crash consistency and
+          compatibility with the previous node reader; fix a confirmed torn-pair
+          defect without relabeling per-file atomicity as pair atomicity.
+        Acceptance: a controlled interruption between the pair's publications
+          yields a usable old or new identity on restart, never a mixed pair;
+          a recorded migration/rollback decision preserves the published identity
+          contract or names an explicit versioned change, with reproduction and
+          restart controls.
 
     - ID: `PEER-COLLAB.4.3`
       Status: `pending`
@@ -242,7 +325,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.2` | `pending` | qualify node-local identity persistence before sharing the host with a real harness |
+| 1 | `PEER-COLLAB.4.2.2` | `pending` | qualify and repair pair crash consistency and the restart/previous-reader contract |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -272,15 +355,26 @@ silently promoted.
 
 ## Verification Log
 
+- `2026-10-03` (`.4.2.1`): original public CLI controls 3 pass/4 expected failures;
+  public ACL probe confirms inherited read grant after `0600`; repaired full node
+  suite 127 pass/0 fail/2 live tests ignored; final library 41 and CLI 8 pass;
+  strict all-targets node clippy and formatting pass; book builds; `make gate`
+  passes all 26 doctrines (`target/peer_identity_gate.log`). Logs in
+  `target/peer_identity_{before,acl_after,final_lib,final_cli,clippy,book}.log`.
+
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0679` (`.4.2.1`): protected replacement, common safe hex and native macOS ACL refusal.
 
 - `REASONBRAID-DOC-0260` (`.4.1`): the agent-side security design and executable split.
 
 - `REASONBRAID-REPAIR-0678` (`.1`): the census, its record and the probe.
 
 ## Changelog
+
+- `2026-10-03`: `.4.2.1` closed; `.4.2.2` next, with pair atomicity and reader/migration qualification explicit.
 
 - `2026-10-03`: `.4` opened; `.4.1` designed and closed; `.4.2`–`.4.6` own the engine sequence.
 

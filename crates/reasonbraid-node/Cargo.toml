@@ -56,6 +56,12 @@ tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"
 # to a `reasonbraid-core` Id family the moment an operation crosses the wire.
 uuid = { version = "1", features = ["v7"] }
 
+[target.'cfg(unix)'.dependencies]
+# Safe descriptor-relative identity replacement.
+# The workspace already resolves this release; fs/process supply *at operations
+# and the effective owner check on the supported macOS/Linux node hosts.
+rustix = { version = "1.1.4", features = ["fs", "process"] }
+
 [dev-dependencies]
 # The fixture guard (`SIGNOFF-REPAIR.11.2.1.3.2.2`): a generated fixture that
 # removes itself when its test passes and retains itself, with everything in

@@ -37,6 +37,7 @@
 //! `docs/book/src/node-journal.md` for the operator-facing documentation.
 
 mod channel;
+mod identity;
 mod journal;
 mod node;
 mod supervisor;
@@ -48,6 +49,7 @@ pub use channel::{
     HandshakeResponse, HeartbeatResponse, KnownEvent, NodeChannel, PollResponse, ProofCoverage,
     ReplayCommand, ResultRefusal, RotateRequest, RotateResponse, CHANNEL_VERSION,
 };
+pub use identity::{decode_identity_hex, persist_workload_identity};
 pub use journal::{
     AttemptSummary, CommandInput, CommandRecorded, EventSummary, Journal, JournalCounts,
     JournalError, JournalHealth, OperationRecorded, ProvenStatus, RecoveryReport, ResultEvent,

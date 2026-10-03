@@ -1,5 +1,22 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Private workload identity replacement (`PEER-COLLAB.4.2.1`)
+
+`REASONBRAID-REPAIR-0679`.
+
+- Enrollment and rotation share an owner-only replacement writer: `0600` from
+  creation, held-directory operations, both destinations preflighted, symlinks
+  refused and old hard-linked bytes preserved. Both enrollment hex fields decode
+  before storage, using the same panic-free byte decoder as rotation.
+- A further public probe found an inherited macOS everyone-read ACL surviving
+  `0600`. The writer now refuses extended ACLs on the directory and staged files
+  before bytes, through the native descriptor API. Unqualified host platforms
+  refuse protected storage. The book and decision record state the boundary.
+- Node suite: 127 passed, 0 failed, 2 optional live-provider tests ignored. Pair
+  crash consistency remains owned by `.4.2.2`; no live-provider claim.
+- Final decoder controls: library 41 and CLI 8 passed; strict all-targets node
+  clippy, formatting and the book pass.
+
 ## 2026-10-03 — Designed: real agents receive budgeted work under local policy (`PEER-COLLAB.4.1`)
 
 `REASONBRAID-DOC-0260`.

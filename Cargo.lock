@@ -3531,6 +3531,7 @@ dependencies = [
  "reasonbraid-adapter",
  "reasonbraid-core",
  "reqwest 0.12.28",
+ "rustix",
  "rustls-pki-types",
  "serde",
  "serde_json",

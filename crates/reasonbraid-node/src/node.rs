@@ -138,25 +138,22 @@ impl Node {
         // The files are the ones `rb-node` already loads at start: `cert.der`
         // and `key.der` beside the journal (ADR-007, §13 — node-local state on
         // the journal's own volume).
-        let dir = journal_path.as_ref().parent().map(|d| d.to_path_buf());
-        let channel = NodeChannel::new(base_url, node_id.clone(), cert_der, key);
-        let channel = match dir {
-            Some(dir) => channel.persisting_identity_with(Arc::new(
-                move |cert: &[u8], key: &rcgen::KeyPair| {
-                    // A failure here is reported and NOT fatal: the node is already
-                    // holding a working identity, and refusing to continue would
-                    // turn a degraded-durability condition into an outage. The next
-                    // start reports the stale certificate loudly by rotating again.
-                    if let Err(e) = std::fs::write(dir.join("cert.der"), cert) {
-                        eprintln!("node: could not persist the rotated certificate: {e}");
-                    }
-                    if let Err(e) = std::fs::write(dir.join("key.der"), key.serialize_der()) {
-                        eprintln!("node: could not persist the rotated key: {e}");
-                    }
-                },
-            )),
-            None => channel,
-        };
+        let identity_path = journal_path.as_ref().to_path_buf();
+        let channel = NodeChannel::new(base_url, node_id.clone(), cert_der, key)
+            .persisting_identity_with(Arc::new(move |cert: &[u8], key: &rcgen::KeyPair| {
+                // A failure here is reported and NOT fatal: the node is already
+                // holding a working identity, and refusing to continue would
+                // turn a degraded-durability condition into an outage. Restart
+                // may load the previous identity (or a torn pair); do not claim
+                // recovery when persistence failed. `PEER-COLLAB.4.2.2` owns it.
+                if let Err(e) = crate::identity::persist_workload_identity(
+                    &identity_path,
+                    cert,
+                    &key.serialize_der(),
+                ) {
+                    eprintln!("node: could not persist the rotated identity: {e}");
+                }
+            }));
         Ok(Self {
             node_id: node_id.clone(),
             journal: Journal::open(journal_path).await?,
@@ -508,7 +505,7 @@ impl Node {
 /// `cert.der` and `key.der` beside the journal, and until this leaf nothing ever
 /// rewrote them after enrollment. A control that checked only "a sink fires"
 /// would not have caught a sink writing to the wrong place.
-#[cfg(test)]
+#[cfg(all(test, any(target_os = "macos", target_os = "linux")))]
 mod rotated_identity_survives_restart {
     use super::*;
     use reasonbraid_core::fixture::Fixture;
@@ -526,6 +523,7 @@ mod rotated_identity_survives_restart {
         Fixture::create("identity-persistence", name).expect("the fixture directory is new")
     }
 
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
     #[tokio::test]
     async fn a_rotation_rewrites_the_files_the_next_start_reads() {
         let fixture = fixture_dir("rotation");
@@ -565,5 +563,122 @@ mod rotated_identity_survives_restart {
             rotated_key_der,
             "and so is its key — a certificate without its key restores nothing"
         );
+    }
+
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
+    #[tokio::test]
+    async fn rotation_replaces_identity_privately_without_overwriting_hard_links() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let fixture = fixture_dir("private-replacement");
+        for name in ["cert.der", "key.der"] {
+            let path = fixture.join(name);
+            std::fs::write(&path, b"previous identity").unwrap();
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o666)).unwrap();
+            std::fs::hard_link(&path, fixture.join(format!("old-{name}"))).unwrap();
+        }
+        let node = Node::open(
+            fixture.join("node.db"),
+            "http://127.0.0.1:1",
+            "nod_00000000-0000-7000-8000-000000000429".to_string(),
+            vec![1, 2],
+            key(),
+        )
+        .await
+        .unwrap();
+        let new_key = key();
+        let new_der = new_key.serialize_der();
+        node.channel().install_identity(vec![3, 4], new_key);
+        for (name, bytes) in [("cert.der", &[3u8, 4][..]), ("key.der", &new_der[..])] {
+            assert_eq!(std::fs::read(fixture.join(name)).unwrap(), bytes);
+            assert_eq!(
+                std::fs::read(fixture.join(format!("old-{name}"))).unwrap(),
+                b"previous identity",
+                "replace {name}, never truncate a potentially shared inode"
+            );
+            assert_eq!(
+                std::fs::metadata(fixture.join(name))
+                    .unwrap()
+                    .permissions()
+                    .mode()
+                    & 0o777,
+                0o600,
+                "{name} is private even when its previous inode was not"
+            );
+        }
+        assert!(
+            std::fs::read_dir(fixture.path()).unwrap().all(|entry| {
+                !entry
+                    .unwrap()
+                    .file_name()
+                    .to_string_lossy()
+                    .starts_with(".rb-identity-")
+            }),
+            "successful publication leaves no secret staging files"
+        );
+    }
+
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
+    #[tokio::test]
+    async fn rotation_refuses_symlinks_without_touching_either_target() {
+        use std::os::unix::fs::symlink;
+
+        let mut failures = Vec::new();
+        for name in ["cert.der", "key.der"] {
+            let fixture = fixture_dir("redirected-rotation");
+            let target = fixture.join("unrelated-file");
+            std::fs::write(&target, b"keep this file").unwrap();
+            symlink(&target, fixture.join(name)).unwrap();
+            let node = Node::open(
+                fixture.join("node.db"),
+                "http://127.0.0.1:1",
+                "nod_00000000-0000-7000-8000-000000000429".to_string(),
+                vec![1, 2],
+                key(),
+            )
+            .await
+            .unwrap();
+            node.channel().install_identity(vec![3, 4], key());
+            if std::fs::read(target).unwrap() != b"keep this file" {
+                failures.push(name);
+            }
+            let other = if name == "cert.der" {
+                "key.der"
+            } else {
+                "cert.der"
+            };
+            assert!(
+                !fixture.join(other).exists(),
+                "refuse before publishing either file"
+            );
+        }
+        assert!(
+            failures.is_empty(),
+            "rotation followed symlinks: {failures:?}"
+        );
+    }
+
+    #[cfg(target_os = "macos")]
+    #[tokio::test]
+    async fn rotation_refuses_an_acl_before_writing_any_identity() {
+        let fixture = fixture_dir("acl-rotation");
+        assert!(std::process::Command::new("/bin/chmod")
+            .args(["+a", "everyone allow read,file_inherit,directory_inherit"])
+            .arg(fixture.path())
+            .status()
+            .unwrap()
+            .success());
+        let node = Node::open(
+            fixture.join("node.db"),
+            "http://127.0.0.1:1",
+            "nod_00000000-0000-7000-8000-000000000429".to_string(),
+            vec![1, 2],
+            key(),
+        )
+        .await
+        .unwrap();
+        node.channel().install_identity(vec![3, 4], key());
+        assert!(!fixture.join("cert.der").exists());
+        assert!(!fixture.join("key.der").exists());
     }
 }

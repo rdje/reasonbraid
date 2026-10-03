@@ -31,6 +31,21 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-03 — Built: protected node identity replacement (`PEER-COLLAB.4.2.1`)
+
+`REASONBRAID-REPAIR-0679`.
+
+- Enrollment and rotation now share private replacement rather than ordinary
+  writes: mode `0600`, no symlink target write, no shared-inode truncation and
+  both hex fields validated before publication. A macOS inherited read ACL
+  survived the initial mode repair; descriptor-based ACL refusal closes that
+  confirmed gap before bytes are written. The current node suite passes 127
+  controls; two optional live-provider checks remain ignored.
+- The book explains the supported storage profile, refusal and recovery limits.
+  A certificate/key pair still publishes by two renames; its crash-consistency
+  repair and reader qualification are next. Real harness confinement remains
+  unbuilt. The status table's qualification is unchanged.
+
 ## 2026-10-03 — Designed: real agents receive budgeted work under local policy (`PEER-COLLAB.4.1`)
 
 `REASONBRAID-DOC-0260`.

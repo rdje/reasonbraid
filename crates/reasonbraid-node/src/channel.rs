@@ -28,6 +28,8 @@ use reasonbraid_core::Extensions;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::identity::decode_identity_hex as from_hex;
+
 /// The node channel's wire protocol version this node speaks. A server serves its
 /// own version and the one before it (ADR-036), so this node is served by a server
 /// at this version or the next; the history is on `CHANNEL_VERSION` in
@@ -1005,30 +1007,6 @@ impl NodeChannel {
 /// Lowercase hex (the wire ships DER as hex — the codebase hand-rolls hex).
 fn to_hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
-}
-
-fn from_hex(s: &str) -> Result<Vec<u8>, String> {
-    // ⛔ Decode over BYTES, never `&s[i..i + 2]` (`SIGNOFF-REPAIR.4.2.7`). `str`
-    // indexes by byte and panics on a slice that does not land on a UTF-8
-    // character boundary, so an input of EVEN byte length whose midpoint splits
-    // a multi-byte character — `"a\u{e9}b"` — aborted the process instead of
-    // returning the `Err` this signature promises. `as_bytes()` has no such
-    // failure mode: a non-ASCII byte is simply not a hex digit.
-    let bytes = s.as_bytes();
-    if !bytes.len().is_multiple_of(2) {
-        return Err("odd-length hex".to_string());
-    }
-    bytes
-        .chunks(2)
-        .map(|pair| {
-            let hi = (pair[0] as char).to_digit(16);
-            let lo = (pair[1] as char).to_digit(16);
-            match (hi, lo) {
-                (Some(hi), Some(lo)) => Ok(((hi << 4) | lo) as u8),
-                _ => Err("non-hex digit".to_string()),
-            }
-        })
-        .collect()
 }
 
 #[cfg(test)]

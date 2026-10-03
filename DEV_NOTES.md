@@ -1,5 +1,26 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — private identity replacement (`PEER-COLLAB.4.2.1`)
+
+- Enrollment's `fs::write` followed symlinks and inherited `umask 000` as mode
+  `0666`; rotation used the same primitive and truncated shared inodes. The
+  enrollment decoder additionally sliced UTF-8 by byte index and wrote the
+  certificate before decoding the key. A loopback public-binary probe observed
+  each enrollment defect with synthetic bytes; no credential was printed.
+- The shared Unix writer anchors operations to a held directory, checks owner
+  and write bits and both destinations, stages exclusive `0600` files, syncs
+  them and renames instead of truncating. Enrollment and channel rotation share
+  the byte-based hex decoder. Focused controls and strict lint are recorded in
+  the owning leaf. The two publications remain separate; `.4.2.2` owns their
+  crash consistency. A persistence error still leaves rotation live in memory,
+  with a warning; no restart guarantee is made for that error path.
+- A follow-up public probe exposed macOS inherited everyone-read ACLs on both
+  `0600` files. Directory and staged-file ACL absence is now checked via the
+  held descriptor before bytes; ACLs and unexpected native errors refuse.
+  The two-call native boundary, its ownership/safety reasoning and platform
+  limits live in
+  `docs/decisions/2026-10-03_private-identity-storage-includes-acl-refusal.md`.
+
 ## 2026-10-01 — the events read is typed (`PHASE-8.6.3.3`)
 
 `REASONBRAID-REPAIR-0638`.

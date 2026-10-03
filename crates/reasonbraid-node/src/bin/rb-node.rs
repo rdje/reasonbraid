@@ -16,7 +16,10 @@ use reasonbraid_adapter::{
     StatusLookupSpec,
 };
 use reasonbraid_core::BudgetDimensions;
-use reasonbraid_node::{reconcile_backoff, LocalBudget, Node, NodeChannel, Worker};
+use reasonbraid_node::{
+    decode_identity_hex, persist_workload_identity, reconcile_backoff, LocalBudget, Node,
+    NodeChannel, Worker,
+};
 
 #[derive(Debug, Parser)]
 #[command(name = "rb-node", version, about = "ReasonBraid node worker (Phase 0)")]
@@ -241,18 +244,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 }
 
-/// Decode a hex string (the server ships DER as hex — the codebase hand-rolls
-/// hex rather than taking a dependency).
-fn hex_decode(s: &str) -> Result<Vec<u8>, String> {
-    if !s.len().is_multiple_of(2) {
-        return Err("odd-length hex".to_string());
-    }
-    (0..s.len())
-        .step_by(2)
-        .map(|i| u8::from_str_radix(&s[i..i + 2], 16).map_err(|e| e.to_string()))
-        .collect()
-}
-
 /// Persist the workload certificate beside the journal (`PHASE-2.1.2.1`,
 /// ADR-007): `cert.der` + `key.der` in the journal's directory. The files are
 /// node-local state (the journal's own volume — §13); the `.1.2.2` handshake
@@ -261,9 +252,6 @@ fn save_workload_identity(
     journal_path: &std::path::Path,
     enroll: &serde_json::Value,
 ) -> Result<(), String> {
-    let dir = journal_path
-        .parent()
-        .ok_or_else(|| "the journal path has no parent directory".to_string())?;
     let cert = enroll
         .get("cert_der")
         .and_then(|v| v.as_str())
@@ -272,9 +260,10 @@ fn save_workload_identity(
         .get("key_der")
         .and_then(|v| v.as_str())
         .ok_or_else(|| "the enroll response lacks key_der".to_string())?;
-    std::fs::write(dir.join("cert.der"), hex_decode(cert)?).map_err(|e| e.to_string())?;
-    std::fs::write(dir.join("key.der"), hex_decode(key)?).map_err(|e| e.to_string())?;
-    Ok(())
+    // Validate both wire fields before publishing either file.
+    let cert = decode_identity_hex(cert)?;
+    let key = decode_identity_hex(key)?;
+    persist_workload_identity(journal_path, &cert, &key).map_err(|e| e.to_string())
 }
 
 /// Load the workload identity (`cert.der` + `key.der`) beside the journal —

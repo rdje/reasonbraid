@@ -165,6 +165,35 @@ CHANNEL identity is the certificate:
    certificate** — CN = the node id, SAN = the token's host claim — and the
    node persists `cert.der`/`key.der` beside its journal (the server-generated
    key is dev-escrowed: the `.1.2.1` trust-store stance).
+
+   **Local storage protection:** enrollment and rotation share a writer for
+   Linux POSIX permissions and macOS
+   that creates both files with mode `0600`, including under `umask 000`, and
+   replaces an existing file with a new inode. A hard link to the old file
+   keeps its old bytes. Both destination names must be absent or regular
+   files; a symlink, directory or other special file is refused before either
+   destination changes. A held directory handle anchors the writes and
+   replacements. The directory must belong to the running user and have no
+   group/other write bits; `0700` and `0755` both work. On macOS the directory
+   must also have **no extended ACL**, because an inherited read grant can
+   remain effective even on a `0600` file. The node checks the directory and
+   staged file through their held descriptors, refusing an ACL or a failed
+   retrieval before writing bytes. It leaves the operator's ACLs untouched.
+   Other host platforms refuse protected storage until qualified.
+   Malformed hexadecimal
+   enrollment material is refused before any file is written.
+
+   For example, a node using `target/nodes/alice/node.db` stores its identity
+   at `target/nodes/alice/cert.der` and `target/nodes/alice/key.der`. Give the
+   node its own operator-owned directory. If either name is a symlink, remove
+   that redirection through the operator's normal recovery procedure before
+   enrolling again; the node does not follow it or overwrite its target.
+
+   **Limit:** each replacement is atomic, but the certificate and key are
+   published by two renames. An interruption between them can leave a mixed
+   pair; `PEER-COLLAB.4.2.2` owns the restart repair. Mode `0600` also provides
+   no separation from a harness running as the same operating-system user.
+   Runtime isolation remains a prerequisite for real-agent execution.
 2. **The handshake carries a certificate proof** — an ECDSA signature over the
    canonical channel fields (version, node id, cursor, pending operations,
    ambiguous attempts, and a nonce the node chooses fresh for this request), made
@@ -224,9 +253,12 @@ CHANNEL identity is the certificate:
    others adopts it on its next probe. If renewal is due and fails, the
    dependency reads `down`.
 
-   **A rotated identity is written to disk before it is used** (`.4.2.9`): the
-   node persists the fresh certificate and key beside its journal, in the same
-   two files it loads at start, so a rotation survives a restart. Until it did,
+   **A rotation attempts persistence before using the identity** (`.4.2.9`):
+   the node writes the fresh certificate and key beside its journal, in the
+   same two files it loads at start. A successful write survives a restart;
+   a storage failure is reported and the node continues with the new identity
+   in memory. The pair-level interruption limit above still applies. Until
+   the persistence callback existed,
    a node that rotated and restarted came back holding the superseded
    certificate — usually harmless, because it simply rotated again on the next
    handshake, but a node that stayed down until that certificate expired could

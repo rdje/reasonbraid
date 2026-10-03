@@ -31,6 +31,18 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-03 — Qualified locally: actual harness startup (`PEER-COLLAB.4.3.2.1`)
+
+The actual Codex CLI completes a synthetic response inside the outer restricted
+native profile; allowed input/private runtime writes and denied private reads,
+forbidden writes and direct network controls pass. A paired startup-MCP canary
+distinguishes ignored from loaded user config. Three script controls and book pass.
+Inference required explicit fixture routing to the helper's actual proxy listener;
+a localhost allow rule also reaches another service port. Production confinement,
+exact gateway access, credentials outside the harness and actual malicious-action
+qualification remain due before node opt-in. No live provider, adapter runtime or
+release/security gate changed; overall status categories unchanged.
+
 ## 2026-10-03 — Measured: harness command confidentiality (`PEER-COLLAB.4.3.1`)
 
 `REASONBRAID-DOC-0262`.

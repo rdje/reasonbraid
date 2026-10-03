@@ -458,6 +458,43 @@ pins earlier premises and does not attest their sufficiency. Full runtime and
 prompt-injection qualification remain due before real-node execution. No host
 repository is granted by default, and no repository-write authority is added.
 
+### Actual CLI startup inside the outer boundary
+
+An offline experiment now wraps the installed Codex CLI itself with the public
+native sandbox. A fixed private workspace, runtime/temp state and explicit
+environment admit the required startup while keeping synthetic workload-key
+reads and host/workspace writes denied. An active proxy permits an allowed local
+HTTP fixture, rejects a different requested host and rejects direct networking.
+The CLI completes the fixture's answer with its synthetic token receipt. This
+is an actual harness process consuming a stub response, not a live provider run.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_startup.py
+```
+
+The receipt reports `startup_candidate_qualified: true` and
+`production_profile_qualified: false`. It retains each invocation's output and
+attributes the fixture POST to the corresponding attempt. Three script controls
+refuse failed/unfinished startup, a missing or another attempt's receipt, denied
+positive inputs and a dead configuration canary.
+
+Two limits matter for operators. Model traffic attempted a direct connection
+despite the command proxy environment, so the experiment explicitly routes its
+synthetic provider to the helper's actual listener. This HTTP route does not
+qualify provider TLS or credentials. Also, the `localhost` domain rule permits
+a second local service on another port; it cannot isolate a local inference
+gateway. Exact gateway access and credentials outside the harness remain due
+before the production launcher or node opt-in.
+
+The fixed run ignores its local user config and skips the synthetic startup-MCP
+command. A positive control loading that valid config creates its marker. The
+CLI's attempted ambient skills scan is denied by the outer profile. This measures
+one startup configuration control; it does not qualify every plugin/MCP path or
+model-directed tool action. The actual request still advertises command tools.
+ACTION-BOUNDARY and the malicious-action suite remain due. Full evidence and the
+selected gateway experiment are recorded in
+`docs/decisions/2026-10-03_a-command-proxy-is-not-the-model-provider-route.md`.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

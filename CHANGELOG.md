@@ -1,5 +1,20 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Actual harness startup qualified locally (`PEER-COLLAB.4.3.2.1`)
+
+`REASONBRAID-DOC-0263`.
+
+- The actual Codex CLI completes a synthetic Responses fixture inside the outer
+  restricted native profile, preserving permitted runtime writes and denied
+  private reads, forbidden writes and direct network controls.
+- A paired startup-MCP canary distinguishes ignored from loaded user config.
+  Inference needs an explicit route to the helper's actual proxy listener;
+  command-proxy variables alone did not route it.
+- A localhost domain rule reaches another service port. The production profile
+  stays unqualified; exact gateway access and credentials outside the harness
+  are owned next before launcher/node opt-in. Three Python controls and book
+  pass; no live provider, runtime adapter change or release/security promotion.
+
 ## 2026-10-03 — Read-only command boundary measured (`PEER-COLLAB.4.3.1`)
 
 `REASONBRAID-DOC-0262`.

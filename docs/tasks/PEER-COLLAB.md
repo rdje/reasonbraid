@@ -571,7 +571,7 @@ silently promoted.
           No release/security gate promoted.
 
       - ID: `PEER-COLLAB.4.3.2`
-        Status: `pending`
+        Status: `active` — bounded offline qualification first; no node enablement.
         Goal: implement the selected fail-closed local launch profile and
           compiled-in adapter selection with stub boundary controls.
         Acceptance: fixed locally selected binary/provider, private per-attempt
@@ -582,6 +582,97 @@ silently promoted.
           controls alone do not close this acceptance. Reconcile/action-test
           the `ACTION-BOUNDARY` premises before any real-node opt-in; internal
           commands are possible despite `tool_support: false`.
+
+        - ID: `PEER-COLLAB.4.3.2.1`
+          Status: `done` — ✅ DOC-0263; actual startup only, production profile unqualified.
+          Goal: qualify an outer public native sandbox around the actual Codex
+            CLI, with generated fixed configuration and explicit local state.
+          Scope: only synthetic inputs, credentials and local provider fixtures;
+            private generated data under target, public runtime contracts only.
+            Read-only installed executables are required external toolchain
+            inputs. No ambient authentication, provider spend or other repository.
+          Acceptance: positive actual CLI startup and stub response distinguish
+            launch failure from containment; startup/config/MCP controls and
+            inherited environment are observed; provider access uses an active
+            proxy with allowed/refused local controls, never a domain table alone.
+            Refuse unsupported/incomplete candidates and retain their evidence.
+            This experiment does not enable rb-node or close live qualification.
+          Record: `docs/decisions/2026-10-03_a-command-proxy-is-not-the-model-provider-route.md`.
+          - [x] **ROOT CAUSE (WHY + WHERE)** — actual CLI diagnostics show direct
+            model connections despite command-proxy environment; the public
+            helper allocates a different listener port than configured. An
+            active proxy's localhost rule also admits a second service port.
+            The first positive MCP control's invalid combined config refuses
+            startup; it was not evidence that MCP loading was disabled.
+          - [x] **FIX** — explicit routing through the supplied active listener
+            completes only the synthetic HTTP experiment; separate outer
+            profile and valid user config make the MCP control discriminatory.
+            Keep production qualification false, with exact gateway/credential
+            containment owned next by `.4.3.2.2.1`; no unsafe runtime enabled.
+          - [x] **ADDRESSED (verified)** — `python3 -B scripts/project_env.py
+            python3 -B scripts/probe_harness_startup.py`: four subprocess runs
+            exit 0; actual CLI and MCP control each complete a synthetic reply.
+            Private direct/symlink reads, forbidden writes and direct network
+            denied; permitted input/state write/proxy succeed. Fixed-run MCP
+            marker absent, loaded-config marker present. Startup qualification
+            true, production false; `target/peer_harness_startup_final.json`.
+            A second localhost service is reachable: recorded limit, not a pass
+            for exact endpoint isolation. Earlier timeout/invalid-config starts
+            retained and refused by the judge.
+          - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3
+            -B -m unittest discover -s scripts/tests -p
+            test_harness_startup_probe.py`: 3 pass/0 fail. Controls require
+            startup/completion and that attempt's provider receipt, all positive
+            and negative observations, and a living MCP canary; HTTP/SSE fixture
+            verified. Initial local socket permission failure retained; retry
+            in the authorized native/loopback execution profile passes.
+            `target/peer_harness_startup_controls_final.log`. No Rust changes.
+          - [x] **LOCKSTEP** — startup experiment and remaining network/credential
+            limits added to the book; promoted record/index, live notes, resume
+            and task frontier updated. `make book` exits 0. No release/security
+            gate or live adapter qualification promoted.
+
+        - ID: `PEER-COLLAB.4.3.2.2`
+          Status: `pending`
+          Goal: implement only the experimentally qualified fixed launch profile
+            behind the compiled-in adapter contract, including private attempt
+            storage, explicit environment and credential separation.
+          Acceptance: unsupported/unsafe profiles fail before child dispatch;
+            allowed runtime startup, synthetic secret refusal, cancellation and
+            fake adapter compatibility pass; no runtime capability inferred from
+            an adapter declaration. Credential/model network facts are explicit.
+
+          - ID: `PEER-COLLAB.4.3.2.2.1`
+            Status: `pending`
+            Goal: qualify an exact inference gateway endpoint with provider
+              credentials outside the complete harness, before launcher wiring.
+            Root cause / impact: `.4.3.2.1` actually reaches another localhost
+              port through the native domain rule; it cannot isolate one gateway
+              from other host services. Automatic inference proxying also failed.
+            Acceptance: use published runtime contracts to enforce the exact
+              gateway transport, fixed upstream method/path/model and request
+              bounds; prove credential canaries stay outside harness reads,
+              environment, requests and output. Exercise allowed and refused
+              endpoints with actual startup. If the public native mechanism
+              cannot enforce this, choose qualified stronger isolation; do not
+              enable the measured broad local-service profile.
+
+          - ID: `PEER-COLLAB.4.3.2.2.2`
+            Status: `pending`
+            Goal: implement the qualified private launcher and compiled-in
+              adapter option, with fixed operator-owned configuration.
+            Acceptance: before-dispatch refusal for unsupported/unsafe profiles;
+              private runtime-derived attempt storage/environment, actual child
+              startup/cancellation and fixture/fake compatibility verified.
+
+        - ID: `PEER-COLLAB.4.3.2.3`
+          Status: `pending`
+          Goal: reconcile ACTION-BOUNDARY with measured internal commands and
+            qualify malicious model-directed actions through the actual profile.
+          Acceptance: positive permitted actions and denied host reads/writes,
+            redirects, unapproved network/config/MCP paths are exercised; doctrine
+            controls fail when a required runtime premise changes. No skipped
+            action surface is reported as tested or safe before node opt-in.
 
       - ID: `PEER-COLLAB.4.3.3`
         Status: `pending`
@@ -635,7 +726,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2` | `pending` | enforce and qualify the complete-harness boundary before node opt-in; command profile measured |
+| 1 | `PEER-COLLAB.4.3.2.2.1` | `pending` | qualify an exact inference gateway and credentials outside the harness before launcher wiring |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -664,6 +755,14 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-03` (`.4.3.2.1`): actual CLI startup/local Responses fixture and
+  paired MCP startup control complete; four outer child exits 0. Native active
+  proxy/host-file controls discriminate permitted state from denied private
+  access, but a second localhost port is reachable. Three script controls pass;
+  book builds. `target/peer_harness_startup_final.json`,
+  `target/peer_harness_startup_controls_final.log`. Production profile false;
+  no live provider. Rejected timeout/invalid-config controls retained.
 
 - `2026-10-03` (`.4.3.1`): installed Codex 0.160.0 / Claude 2.1.288 version
   and help, five exits 0 with local state. Codex public helper baseline admits
@@ -704,6 +803,10 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0263` (`.4.3.2.1`): actual Codex startup inside the outer
+  restricted profile and synthetic provider/config controls; exact gateway and
+  credential containment owned next, production profile unqualified.
 
 - `REASONBRAID-DOC-0262` (`.4.3.1`): offline harness command-boundary measurement and scoped restricted-read experiment; complete-harness enforcement remains next.
 

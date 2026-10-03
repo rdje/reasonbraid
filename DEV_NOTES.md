@@ -1,5 +1,20 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — Actual startup is not production gateway isolation (`PEER-COLLAB.4.3.2.1`)
+
+- Actual Codex startup succeeds inside the outer restricted profile with a local
+  synthetic response. Inference first attempted direct networking despite the
+  command-proxy environment, and the helper allocated a different listener port;
+  public diagnostics identify both, explicit fixture routing completes.
+- A valid separate user config makes the paired startup-MCP canary work. The
+  initial invalid combined profile control refused startup and counted as no
+  evidence. The final judge also requires the actual invocation's provider POST.
+- The same localhost rule permits another service port, so production gateway
+  isolation is unqualified. Three controls pass; rejected starts and exact local
+  scope remain recorded. Gateway/credential containment is owned next; no node
+  enablement. Promoted in
+  `docs/decisions/2026-10-03_a-command-proxy-is-not-the-model-provider-route.md`.
+
 ## 2026-10-03 — read-only is not host-data confidentiality (`PEER-COLLAB.4.3.1`)
 
 - A synthetic command probe on Codex 0.160.0 proves private reads and subprocess

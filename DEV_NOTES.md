@@ -1,5 +1,18 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — A named channel is not a device-number assumption (`PEER-COLLAB.4.3.2.2.1.3.1`)
+
+- Publisher-pinned Linux Codex 0.160.0 version/help run in the no-NIC guest.
+  Full distribution and read-only driver artifact use repository-local images;
+  configured private disk/memory increase for this separate experimental profile.
+- The first vport0p1 assumption fails while CLI commands pass; actual enumeration
+  is vport2p1. Exact configured-name selection and character-device validation
+  repair it, then a bounded fixed marker/reply crosses both private FIFOs.
+- Three channel and four boot controls pass; original one-disk actual boot still
+  qualifies. Final channel run passes all 23 required observations, no jobs left.
+  No inference/credential-broker/action/production claim; promoted in
+  `docs/decisions/2026-10-03_a-guest-channel-binds-by-name-not-enumeration.md`.
+
 ## 2026-10-03 — Guest boot is not harness qualification (`PEER-COLLAB.4.3.2.2.1.2`)
 
 - Pinned Alpine 3.24.2 ISO/minirootfs match the live publisher's sizes/hashes.

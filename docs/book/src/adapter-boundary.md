@@ -529,6 +529,28 @@ false. OS bootstrap RAM is transient; writable workload data and outputs use the
 repository-backed disk/files. The observed native runtime is a required read-only
 external toolchain input. TCG/Linux and hypervisor escape resistance are unqualified.
 
+The next experiment also runs publisher-pinned Linux Codex 0.160.0 version/help
+inside the guest and completes one private two-way byte exchange. It configures
+2 GiB memory, a 1 GiB private root disk and one read-only public driver image.
+The observed block devices are exactly the private disk and that read-only asset;
+there is still no NIC or host-directory share. These costs belong to this probe,
+not a selected production profile.
+
+The first fixed port-number assumption fails; the actual port is `vport2p1`.
+The probe instead selects the exact configured name, requires a character device,
+then exchanges fixed markers through private FIFOs. All 23 required observations,
+three channel controls and four prior boot controls pass. The original one-disk
+guest still passes. With the pinned public Linux distribution in the same assets
+directory, reproduce this separate experiment with:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_guest_channel.py
+```
+
+Its receipt separates `runtime_channel_qualified` from production qualification,
+which stays false. Version/help and a marker exchange make no inference request.
+They do not qualify a provider credential or malicious model action.
+
 A single framed channel would carry bounded inference to a host broker. The
 broker holds provider credentials and fixes the upstream endpoint, method,
 path and model; guest bytes cannot choose host services or commands. For example,
@@ -536,8 +558,9 @@ a permitted Responses request must reach that fixture, while a different route,
 an oversized frame or an exhausted call budget must refuse before dispatch.
 These are acceptance examples, not observed results.
 
-`PEER-COLLAB.4.3.2.2.1.2` closes trusted boot and host-access controls; `.1.3` owns actual
-Codex startup and the synthetic credential/broker controls; `.1.4` assesses the
+`PEER-COLLAB.4.3.2.2.1.2` closes trusted boot and host-access controls; `.1.3.1`
+closes public CLI version/help and transport. `.1.3.2` owns the typed broker and
+`.1.3.3` actual completion/credential controls; `.1.4` assesses the
 evidence before a production profile is chosen. Malicious actions, launcher
 wiring and node budget gates follow. Choosing a VM is not a confinement proof
 or a release/security gate promotion.

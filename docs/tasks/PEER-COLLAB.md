@@ -749,7 +749,7 @@ silently promoted.
                 escape resistance unqualified. No release/security gate promoted.
 
             - ID: `PEER-COLLAB.4.3.2.2.1.3`
-              Status: `pending`
+              Status: `active` — actual runtime/channel, broker and completion in bounded children.
               Goal: qualify a bounded typed inference broker over the sole guest
                 channel, with provider credentials retained on the host.
               Acceptance: actual guest Codex startup completes the synthetic
@@ -758,6 +758,73 @@ silently promoted.
                 malformed/oversized frames, redirects, cancellation and exhausted
                 budgets never dispatch. Synthetic credential canaries remain
                 absent from guest reads, environment, requests and output.
+
+              - ID: `PEER-COLLAB.4.3.2.2.1.3.1`
+                Status: `done` — ✅ DOC-0266; public CLI version/help and bounded channel only.
+                Goal: qualify the public Linux Codex distribution and sole private
+                  bidirectional guest transport before building the typed broker.
+                Acceptance: publisher-pinned Linux binary version/help actually
+                  run in the no-NIC guest; a bounded positive channel exchange
+                  works in both directions. Read-only driver assets and private
+                  disk are observed, with no unexpected network/share/device.
+                  Public binary integration only; no upstream implementation.
+                  Generated assets/receipts stay on the repository's volume;
+                  no actual inference, credential or production claim.
+                First actual run: Linux Codex version/help pass, readonly driver
+                  image and no-NIC/disk controls pass; hardcoded vport0p1 does
+                  not bind the configured port and no reply occurs. Receipt
+                  refuses runtime/channel qualification. Exact named sysfs
+                  binding and character-device validation repair the fixture;
+                  the actual port is vport2p1. Initial refusal remains retained.
+                Record: `docs/decisions/2026-10-03_a-guest-channel-binds-by-name-not-enumeration.md`.
+                - [x] **ROOT CAUSE (WHY + WHERE)** — the private guest needs
+                  actual public Linux runtime and bidirectional transport evidence.
+                  A fixed vport0p1 assumption in the first fixture misses the
+                  configured port even while both CLI commands pass; an ordinary
+                  file at that name would not be a channel.
+                - [x] **FIX** — publisher size/digest verification and complete
+                  Linux binary distribution reuse; public readonly driver image;
+                  exact named sysfs selection plus character-device check. A
+                  bounded private fixed-byte exchange, no command/destination
+                  interpretation. Shared boot helper extensions preserve defaults.
+                - [x] **ADDRESSED (verified)** — `python3 -B scripts/project_env.py
+                  python3 -B scripts/probe_harness_guest_channel.py`: final
+                  QEMU/HVF exit 0, no timeout, all 23 observations pass; actual
+                  Codex 0.160.0 version/help and both exact channel markers.
+                  Host before/after only, live parent marker absent in guest,
+                  canary unchanged; private vda and readonly vdb observed.
+                  `target/peer_harness_guest_channel_final.json`. No inference.
+                - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py
+                  python3 -B -m unittest discover -s scripts/tests -p
+                  'test_harness_guest*probe.py'`: 7 pass/0 fail/0 skip (three
+                  channel and four boot), with real fragmented FIFO positive,
+                  wrong/oversized/cancelled silence and strict judge controls.
+                  Original actual one-disk guest still qualifies, exit 0 in
+                  `target/peer_harness_guest_channel_boot_regression.json`.
+                  Script controls: `target/peer_harness_guest_channel_controls.log`.
+                  No Rust change; all child/service/thread results consumed.
+                - [x] **LOCKSTEP** — promoted record/index, book and live
+                  ledgers/frontier/pointer updated; book builds. Typed inference,
+                  actual completion, provider credential containment, malicious
+                  actions and production profile remain due; no gate promotion.
+
+              - ID: `PEER-COLLAB.4.3.2.2.1.3.2`
+                Status: `pending`
+                Goal: implement the typed host inference broker and deterministic
+                  refusal controls over the qualified channel.
+                Acceptance: fixed method/path/model, calls/bytes/deadline, exact
+                  upstream and credential injection; malformed frames, wrong
+                  destinations, redirects and exhausted/cancelled work never
+                  dispatch. Credentials never enter guest-facing responses.
+
+              - ID: `PEER-COLLAB.4.3.2.2.1.3.3`
+                Status: `pending`
+                Goal: complete actual guest Codex against the synthetic Responses
+                  broker and prove end-to-end credential/refusal attribution.
+                Acceptance: real CLI completion and its exact fixture receipt,
+                  living secret/environment controls and denied alternatives;
+                  incomplete startup and misattributed responses refuse. Retain
+                  all failed starts and bound cleanup. No live provider claim.
 
             - ID: `PEER-COLLAB.4.3.2.2.1.4`
               Status: `pending`
@@ -837,7 +904,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.1.3` | `pending` | qualify actual Codex and the sole bounded credential-separated inference broker |
+| 1 | `PEER-COLLAB.4.3.2.2.1.3.2` | `pending` | build and qualify fixed/bounded typed inference over the private channel |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -866,6 +933,12 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-03` (`.4.3.2.2.1.3.1`): actual Linux Codex 0.160.0 version/help
+  and private named character-device exchange, QEMU/HVF exit 0; all 23 required
+  observations pass. Seven script controls/0 skip; original one-disk actual boot
+  still passes; book builds. Final channel/boot-regression and control receipts
+  under `target/peer_harness_guest_channel_*`; all results consumed/reaped.
 
 - `2026-10-03` (`.4.3.2.2.1.2`): actual QEMU 11.1.1/HVF guest exit 0,
   15 required observations pass; living host receipts before/after only, host
@@ -926,6 +999,9 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0266` (`.4.3.2.2.1.3.1`): public Linux CLI version/help
+  and sole bounded named guest channel; typed broker and actual inference next.
 
 - `REASONBRAID-DOC-0265` (`.4.3.2.2.1.2`): qualified local no-NIC/no-host-share
   trusted guest boot and repository-backed full root; actual harness/broker next.

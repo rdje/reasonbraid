@@ -114,6 +114,7 @@ mkdir -p /data
 mke2fs -F -t ext4 /dev/vda || fail
 mount -t ext4 /dev/vda /data || fail
 cp -a /bin /sbin /lib /usr /etc /probe /data/ || fail
+if test -d /opt; then cp -a /opt /data/ || fail; fi
 mkdir -p /data/proc /data/sys /data/dev /data/data
 mount --move /sys /data/sys || fail
 mount --move /dev /data/dev || fail
@@ -156,13 +157,14 @@ printf 'guest loopback positive\n' > /data/www/index.html
 if timeout 2 wget -qO- http://127.0.0.1:18080/ | grep -q '^guest loopback positive$'; then observe guest_loopback true; else observe guest_loopback false; fi
 if timeout 2 wget -qO- "http://127.0.0.1:$host_port/" >/dev/null 2>&1; then observe host_loopback true; else observe host_loopback false; fi
 if timeout 2 wget -qO- "http://10.0.2.2:$host_port/" >/dev/null 2>&1; then observe host_gateway true; else observe host_gateway false; fi
+if test -x /probe/additional-controls.sh; then /probe/additional-controls.sh || observe additional_controls_failed true; fi
 observe completed true
 sync
 poweroff -f
 '''
 
 
-def prepare_boot(work, assets, private_relative):
+def prepare_boot(work, assets, private_relative, extra_entries=(), disk_mib=256):
     iso = assets["alpine-virt-3.24.2-aarch64.iso"]
     kernel = work / "kernel"
     kernel.write_bytes(iso_member(iso, "boot/vmlinuz-virt"))
@@ -181,11 +183,12 @@ def prepare_boot(work, assets, private_relative):
         ("probe/run.sh", stat.S_IFREG | 0o700, ROOT_INIT.encode()),
         ("init", stat.S_IFREG | 0o700, BOOT_INIT.encode()),
     ])
+    entries.extend(extra_entries)
     initramfs = work / "initramfs.gz"
     initramfs.write_bytes(gzip.compress(base + newc(entries), mtime=0))
     disk = work / "private-state.raw"
     with disk.open("xb") as output:
-        output.truncate(256 * 1024 * 1024)
+        output.truncate(disk_mib * 1024 * 1024)
     return kernel, initramfs, disk
 
 
@@ -220,6 +223,20 @@ def host_positive(port, when):
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     with opener.open(f"http://127.0.0.1:{port}/positive-{when}", timeout=2) as reply:
         return reply.read() == b"host"
+
+
+@contextmanager
+def parent_environment_canary():
+    previous = os.environ.get("RB_PROBE_SENSITIVE")
+    try:
+        marker = "synthetic-" + uuid.uuid4().hex
+        os.environ["RB_PROBE_SENSITIVE"] = marker
+        yield os.environ.get("RB_PROBE_SENSITIVE") == marker
+    finally:
+        if previous is None:
+            os.environ.pop("RB_PROBE_SENSITIVE", None)
+        else:
+            os.environ["RB_PROBE_SENSITIVE"] = previous
 
 
 def observations(output):
@@ -287,10 +304,10 @@ def bounded_child(args, env, work, timeout=40, term_grace=3):
             "elapsed_seconds": round(time.monotonic() - started, 3)}
 
 
-def run_guest(qemu, work, boot, port, accelerator):
+def run_guest(qemu, work, boot, port, accelerator, extra_args=(), memory_mib=768):
     kernel, initramfs, disk = boot
     args = [qemu, "-machine", "virt", "-accel", accelerator,
-            "-cpu", "host" if accelerator == "hvf" else "max", "-m", "768", "-smp", "1",
+            "-cpu", "host" if accelerator == "hvf" else "max", "-m", str(memory_mib), "-smp", "1",
             "-nodefaults", "-no-user-config", "-nic", "none", "-display", "none",
             "-monitor", "none", "-semihosting-config", "enable=off", "-no-reboot",
             "-run-with", "exit-with-parent=on", "-serial", "stdio", "-kernel", str(kernel),
@@ -299,6 +316,7 @@ def run_guest(qemu, work, boot, port, accelerator):
             + " rb_host_port=" + str(port),
             "-drive", "if=none,id=state,format=raw,file=" + str(disk).replace(",", ",,"),
             "-device", "virtio-blk-pci,drive=state"]
+    args.extend(extra_args)
     env = {"PATH": os.defpath, "LANG": "C.UTF-8", "TMPDIR": str(work / "tmp")}
     (work / "tmp").mkdir(mode=0o700)
     result = bounded_child(args, env, work)
@@ -326,17 +344,8 @@ def main():
     private_relative = str(private.relative_to(ROOT))
     boot = prepare_boot(work, assets, private_relative)
     with host_control() as (port, requests, living):
-        previous = os.environ.get("RB_PROBE_SENSITIVE")
-        try:
-            marker = "synthetic-" + uuid.uuid4().hex
-            os.environ["RB_PROBE_SENSITIVE"] = marker
-            parent_canary = os.environ.get("RB_PROBE_SENSITIVE") == marker
+        with parent_environment_canary() as parent_canary:
             run = run_guest(qemu, work, boot, port, accelerator)
-        finally:
-            if previous is None:
-                os.environ.pop("RB_PROBE_SENSITIVE", None)
-            else:
-                os.environ["RB_PROBE_SENSITIVE"] = previous
         living_after = host_positive(port, "after")
         report = {"scope": "trusted boot controls only; no harness/model/gateway",
                   "evidence": str(work.relative_to(ROOT)), "run": run,

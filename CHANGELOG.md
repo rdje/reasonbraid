@@ -1,5 +1,17 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Public Linux Codex and private channel qualified (`PEER-COLLAB.4.3.2.2.1.3.1`)
+
+`REASONBRAID-DOC-0266`.
+
+- Actual publisher-pinned Codex 0.160.0 version/help run in the no-NIC guest;
+  read-only driver asset and full private disk root remain repository-backed.
+- Exact named character-device binding replaces a failed port-number assumption;
+  bounded fixed marker/reply works in both directions over private FIFOs.
+- Seven script controls, original actual boot regression and book pass. Typed
+  broker, actual inference and credential containment remain next; production
+  profile false, no live provider/runtime adapter/release or security promotion.
+
 ## 2026-10-03 — No-NIC guest boot qualified locally (`PEER-COLLAB.4.3.2.2.1.2`)
 
 `REASONBRAID-DOC-0265`.

@@ -1,5 +1,21 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — A monitored threshold is not a hard ceiling (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.2`)
+
+- Explicit monitored/direct-process admission only on measured Darwin27.0/arm64,
+  preloaded API, finite args/CPU/footprint/deadline/interval/output and protected
+  work binding. Hard/tree/unsupported/invalid/precancelled demands start no child.
+- Native eight-case judge passes: CPU0.2 trips0.218550958; footprint48MiB observes
+  92,521,024B, overshoot42,189,376B; TERM-ignore deadline/cancel escalate KILL.
+  Missing sensor is deliberate injection, usage remains unknown. No hard claim.
+- Retained versus observed output bytes separate, final CPU before reaping,
+  peak/tree unknown, stopped total CPU unobserved; CleanupPending preserves
+  handle if reaping unconfirmed, control recovers/reaps it. Twenty controls pass,
+  independent native calibration/book pass; all nine native children consumed.
+  Production remains false. Promoted:
+  `docs/decisions/2026-10-03_monitored-guards-state-overshoot-and-refuse-hard-guarantees.md`.
+
+
 ## 2026-10-03 — Keep the group identifier owned until signalling ends (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.1`)
 
 - Original shared helper order TERM/wait/KILL/wait releases PID before final

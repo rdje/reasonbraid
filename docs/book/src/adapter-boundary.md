@@ -726,6 +726,22 @@ query/metric regressions pass. This retains group identity; it does not prove
 hostile descendants cannot escape or provide whole-tree resource accounting.
 The monitored runner remains next; no real node or new launch claim follows.
 
+The trusted-worker monitored runner now qualifies locally on Darwin 27.0/arm64,
+with an explicit caller-selected `monitored` strength and `trusted-direct-process`
+scope. Hard-cap, whole-tree, unsupported host/API and invalid/expired requirements
+refuse before creating a child. Eight native cases and twenty controls pass,
+including bounded combined output, CPU/footprint denial, TERM-ignore deadline/
+cancellation, missing observations and nonzero exit. All results are consumed.
+
+These thresholds are visibly sampled: a 0.2-second CPU guard observes 0.2186
+seconds, and a 48 MiB footprint guard observes about 88.2 MiB in the final run.
+Receipts report the overshoot and observation gaps; they leave lifetime peak and
+whole-tree totals unknown. Interrupted CPU is an observed lower bound, not final
+settlement. Retained versus observed output bytes are separate. Unconfirmed
+reaping keeps an owned handle for its caller to finish. Native calls/process
+creation have no hard realtime promise. Streaming image preparation still comes
+next, then actual prepared guest regression; no real node is enabled.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

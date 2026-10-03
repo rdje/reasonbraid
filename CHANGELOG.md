@@ -1,5 +1,17 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Explicit monitored preparation guards (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.2`)
+
+`REASONBRAID-REPAIR-0686`.
+
+- Native trusted-worker guards bound retained output/time/cancel with sampled
+  direct CPU/current footprint; report observed overshoot and unknown peak/tree.
+  Hard/tree or unsupported host/API requirements refuse before child creation.
+- Eight native outcomes/20 controls and independent metric regression pass;
+  unfinished cleanup retains an owned handle. Book builds, no VM/provider/node
+  or status/gate promotion; streaming prepared images remain next.
+
+
 ## 2026-10-03 — Owned group signals precede reaping (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.1`)
 
 `REASONBRAID-REPAIR-0685`.

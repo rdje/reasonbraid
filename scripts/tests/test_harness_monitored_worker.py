@@ -1,0 +1,242 @@
+import copy
+from contextlib import contextmanager
+from dataclasses import replace
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import harness_monitored_worker as monitor
+import harness_private_store as store
+from harness_process_metrics import Sample
+from project_env import local_directory
+import probe_harness_monitored_worker as probe
+
+
+class FixtureMetric:
+    def __init__(self, child, **_kwargs):
+        self.child = child
+    def sample(self):
+        return Sample(self.child.pid, 10_000_000, 10_000_000, 1024 * 1024, 2 * 1024 * 1024,
+                      time.monotonic(), 0.001)
+
+
+@contextmanager
+def fixture():
+    parent = local_directory(store.ROOT, "target/harness-gateway-probes/test-tmp")
+    with tempfile.TemporaryDirectory(dir=parent) as temporary:
+        with store.Directory.root(Path(temporary)) as root, root.walk("work", create=True, private=True) as work:
+            # Simulate only metric/host admission, never global sys.platform or
+            # actual filesystem/child lifetime. No native Linux metric claim.
+            with mock.patch.object(monitor, "supported_host", return_value=True), \
+                    mock.patch.object(monitor, "public_api", return_value=object()), \
+                    mock.patch.object(monitor, "OwnedMetrics", FixtureMetric):
+                yield work
+
+
+def arguments(code):
+    return [sys.executable, "-B", "-c", code]
+
+
+def limits(**kwargs):
+    return monitor.Limits(**{"cpu_seconds": 1, "footprint_bytes": 16 * 1024 * 1024,
+                            "deadline": time.monotonic() + 3, **kwargs})
+
+
+def run(code, work, policy=None, **kwargs):
+    return monitor.monitored_command(arguments(code), work, policy or limits(),
+                                     strength="monitored", accounting_scope="trusted-direct-process", **kwargs)
+
+
+def qualified_report():
+    result = {"scope": "native-monitored-trusted-worker", "host_profile": "darwin-27.0-arm64",
+              "launch_qualified": False,
+              "vm_children": 0, "provider_calls": 0, "hard_tree_preflight_zero_children": True, "cases": {}}
+    for name, outcome in probe.CASES.items():
+        row = {"outcome": outcome, "strength": "monitored", "accounting_scope": "trusted-direct-process",
+               "hard_caps": False, "launch_qualified": False, "direct_child_reaped": True,
+               "group_signals_confirmed": True, "child_exit": -15, "elapsed_seconds": 0.4,
+               "peak_memory_bytes": None, "process_tree_cpu_seconds": None, "process_tree_memory_bytes": None,
+               "sample_count": 3, "process_start_token": 123, "cpu_observed_seconds": 0.08,
+               "footprint_max_observed_bytes": 8 * 1024 * 1024, "max_query_seconds": 0.001,
+               "cpu_guard_seconds": 0.2 if name == "cpu" else 1,
+               "footprint_guard_bytes": (48 if name == "footprint" else 128) * 1024 * 1024,
+               "interval_seconds": 0.02, "cpu_observed_overshoot_seconds": 0.01,
+               "footprint_observed_overshoot_bytes": 0, "final_cpu_observed": False,
+               "worker_marker_seen": True, "output_complete": False,
+               "output_retained_bytes": 0, "output_observed_bytes": 0}
+        if name == "positive":
+            row.update(child_exit=0, final_cpu_observed=True, output_complete=True)
+        elif name == "failed":
+            row.update(child_exit=9, final_cpu_observed=True, output_complete=True)
+        elif name in ("deadline", "cancel"):
+            row["child_exit"] = -9
+        elif name == "cpu":
+            row["cpu_observed_seconds"] = 0.21
+        elif name == "footprint":
+            row.update(footprint_max_observed_bytes=64 * 1024 * 1024,
+                       footprint_observed_overshoot_bytes=16 * 1024 * 1024)
+        elif name == "output":
+            row["output_observed_bytes"] = 129
+        elif name == "metric":
+            row.update(sample_count=0, cpu_observed_seconds=None,
+                       footprint_max_observed_bytes=None, process_start_token=None)
+        result["cases"][name] = row
+    return result
+
+
+class MonitoredWorkerControls(unittest.TestCase):
+    def test_native_judge_requires_typed_actual_outcomes_not_forged_qualification(self):
+        report = qualified_report(); self.assertTrue(probe.qualifies(report))
+        for key, bad in (("vm_children", True), ("provider_calls", 1), ("launch_qualified", True),
+                         ("hard_tree_preflight_zero_children", False)):
+            changed = copy.deepcopy(report); changed[key] = bad
+            changed["monitored_controls_qualified"] = True
+            self.assertFalse(probe.qualifies(changed), key)
+        for name in probe.CASES:
+            for key, bad in (("hard_caps", True), ("direct_child_reaped", False),
+                             ("group_signals_confirmed", False), ("child_exit", True),
+                             ("elapsed_seconds", float("nan")), ("peak_memory_bytes", 0),
+                             ("process_tree_cpu_seconds", 0), ("cpu_guard_seconds", True),
+                             ("footprint_guard_bytes", True), ("output_retained_bytes", True)):
+                changed = copy.deepcopy(report); changed["cases"][name][key] = bad
+                self.assertFalse(probe.qualifies(changed), (name, key))
+        for name, key, bad in (("cpu", "cpu_observed_seconds", 0),
+                               ("cpu", "cpu_observed_overshoot_seconds", float("inf")),
+                               ("footprint", "footprint_max_observed_bytes", 0),
+                               ("footprint", "worker_marker_seen", False),
+                               ("metric", "cpu_observed_seconds", 0),
+                               ("positive", "final_cpu_observed", False),
+                               ("output", "output_observed_bytes", 0)):
+            changed = copy.deepcopy(report); changed["cases"][name][key] = bad
+            self.assertFalse(probe.qualifies(changed), (name, key))
+        for bad in (None, {}, {"monitored_controls_qualified": True}):
+            self.assertFalse(probe.qualifies(bad))
+
+    def test_hard_tree_invalid_preexpired_and_precancelled_requirements_start_no_child(self):
+        with fixture() as work, mock.patch.object(monitor.subprocess, "Popen") as launch:
+            for strength, scope in (("hard", "trusted-direct-process"), ("monitored", "whole-tree"),
+                                    (True, "trusted-direct-process"), ("monitored", True)):
+                with self.assertRaises(store.Refused):
+                    monitor.monitored_command(arguments("pass"), work, limits(),
+                                              strength=strength, accounting_scope=scope)
+            for field, value in (("cpu_seconds", True), ("cpu_seconds", 0), ("cpu_seconds", 31),
+                                 ("footprint_bytes", True), ("footprint_bytes", 2**30),
+                                 ("deadline", float("inf")), ("deadline", time.monotonic() - 1),
+                                 ("deadline", time.monotonic() + 120), ("interval", True),
+                                 ("interval", 0), ("output_bytes", True), ("output_bytes", 16385)):
+                with self.assertRaises(store.Refused):
+                    run("pass", work, replace(limits(), **{field: value}))
+            for args in ([], ["\0"], ["x" * 1025], ["x"] * 33):
+                with self.assertRaises(store.Refused):
+                    monitor.monitored_command(args, work, limits(), strength="monitored",
+                                              accounting_scope="trusted-direct-process")
+            cancelled = threading.Event(); cancelled.set()
+            for cancel in (cancelled, True):
+                with self.assertRaises(store.Refused):
+                    run("pass", work, cancel=cancel)
+            launch.assert_not_called()
+
+    def test_missing_platform_metric_and_changed_work_binding_start_no_child(self):
+        with fixture() as work, mock.patch.object(monitor.subprocess, "Popen") as launch:
+            with mock.patch.object(monitor, "supported_host", return_value=False):
+                with self.assertRaises(store.Refused):
+                    run("pass", work)
+            with mock.patch.object(monitor, "public_api", side_effect=store.Refused("unavailable")):
+                with self.assertRaises(store.Refused):
+                    run("pass", work)
+            with mock.patch.object(work, "still_named_by", return_value=False):
+                with self.assertRaises(store.Refused):
+                    run("pass", work)
+            with mock.patch.object(monitor.owned, "available", side_effect=store.Refused("unavailable")):
+                with self.assertRaises(store.Refused):
+                    run("pass", work)
+            launch.assert_not_called()
+
+    def test_positive_and_nonzero_completion_keep_unknown_dimensions_and_final_cpu(self):
+        with fixture() as work:
+            stdout, stderr, row = run("print('positive')", work)
+            self.assertEqual((stdout, stderr), (b"positive\n", b""))
+            self.assertEqual(row["outcome"], "completed")
+            self.assertTrue(row["direct_child_reaped"] and row["group_signals_confirmed"])
+            self.assertTrue(row["final_cpu_observed"] and row["output_complete"])
+            self.assertEqual(row["output_retained_bytes"], len(stdout))
+            self.assertEqual(row["output_observed_bytes"], len(stdout))
+            self.assertFalse(row["hard_caps"] or row["launch_qualified"])
+            self.assertIsNone(row["peak_memory_bytes"])
+            self.assertIsNone(row["process_tree_cpu_seconds"])
+            self.assertIsNone(row["process_tree_memory_bytes"])
+            _, _, failed = run("raise SystemExit(9)", work)
+            self.assertEqual((failed["outcome"], failed["child_exit"]), ("child_failed", 9))
+
+    def test_cpu_footprint_and_unknown_metric_deny_and_consume_actual_child(self):
+        with fixture() as work:
+            sample = FixtureMetric.sample
+            for kind, cpu, memory in (("cpu_guard", 2_000_000_000, 1024),
+                                      ("footprint_guard", 10_000_000, 32 * 1024 * 1024)):
+                def measured(metric):
+                    original = sample(metric)
+                    return replace(original, cpu_ns=cpu, footprint_bytes=memory)
+                with mock.patch.object(FixtureMetric, "sample", measured):
+                    _, _, row = run("import time; time.sleep(3)", work)
+                self.assertEqual(row["outcome"], kind)
+                self.assertTrue(row["direct_child_reaped"])
+                self.assertFalse(row["final_cpu_observed"])
+            with mock.patch.object(FixtureMetric, "sample", side_effect=store.Refused("missing")):
+                _, _, row = run("import time; time.sleep(3)", work)
+            self.assertEqual(row["outcome"], "observation_unknown")
+            self.assertIsNone(row["cpu_observed_seconds"])
+            self.assertIsNone(row["footprint_max_observed_bytes"])
+            self.assertTrue(row["direct_child_reaped"])
+
+    def test_output_is_bounded_before_retention_and_denied_observed_bytes_are_preserved(self):
+        with fixture() as work:
+            code = "import os;os.write(1,b'x'*80);os.write(2,b'y'*80)"
+            stdout, stderr, row = run(code, work, limits(output_bytes=128))
+            self.assertEqual(row["outcome"], "output_limit")
+            self.assertLessEqual(len(stdout) + len(stderr), 128)
+            self.assertEqual(row["output_retained_bytes"], len(stdout) + len(stderr))
+            self.assertEqual(row["output_observed_bytes"], 129)
+            self.assertFalse(row["output_complete"])
+            self.assertTrue(row["direct_child_reaped"])
+
+    def test_deadline_and_cancel_escalate_for_actual_term_ignoring_child(self):
+        with fixture() as work:
+            code = "import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(3)"
+            _, _, row = run(code, work, limits(deadline=time.monotonic() + 0.15))
+            self.assertEqual((row["outcome"], row["child_exit"]), ("deadline", -signal.SIGKILL))
+            cancel = threading.Event(); timer = threading.Timer(0.15, cancel.set); timer.start()
+            try:
+                _, _, row = run(code, work, cancel=cancel)
+            finally:
+                timer.join()
+            self.assertEqual((row["outcome"], row["child_exit"]), ("cancelled", -signal.SIGKILL))
+            self.assertTrue(row["direct_child_reaped"])
+
+    def test_unconfirmed_reaping_keeps_owned_handle_until_caller_finishes_it(self):
+        with fixture() as work:
+            pending = None
+            try:
+                with mock.patch.object(monitor.owned, "kill_and_reap",
+                                       side_effect=store.Refused("synthetic cleanup uncertainty")):
+                    with self.assertRaises(monitor.CleanupPending) as caught:
+                        run("pass", work)
+                pending = caught.exception
+                self.assertEqual(pending.receipt["outcome"], "cleanup_unknown")
+                self.assertIsNone(pending.child.returncode)
+                self.assertFalse(pending.receipt["direct_child_reaped"])
+                self.assertTrue(pending.child.stdout.closed and pending.child.stderr.closed)
+            finally:
+                if pending is not None:
+                    monitor.owned.kill_and_reap(pending.child, grace=0)
+            self.assertEqual(pending.child.returncode, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

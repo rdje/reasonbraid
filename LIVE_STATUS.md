@@ -1,5 +1,15 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-03 — Qualified locally: monitored trusted-worker guards (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.2`)
+
+`REASONBRAID-REPAIR-0686`. Explicit sampled CPU/current footprint with bounded
+pipes/deadline/cancel and owned cleanup qualifies on measured native host;
+observed overshoot and unknown peak/tree retained. Hard/tree or unqualified host
+requirements refuse pre-child. Eight native cases,20 controls/calibration/book
+pass, all results consumed, no VM/provider. Streaming images next; launch false,
+no overall category/security gate promotion.
+
+
 ## 2026-10-03 — Repaired: owned native group cleanup (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.1`)
 
 `REASONBRAID-REPAIR-0685`. Public unreaped observation keeps the leader PID

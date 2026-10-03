@@ -39,6 +39,34 @@ class Sample:
     query_seconds: float
 
 
+@dataclass(frozen=True)
+class API:
+    query: object
+    numer: int
+    denom: int
+
+
+def public_api():
+    """Load the read-only public ABI before an admitted worker starts."""
+    if sys.platform != "darwin":
+        raise Refused("public process metric platform unqualified")
+    try:
+        library = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+        query = library.proc_pid_rusage
+        query.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+        query.restype = ctypes.c_int
+        mach = ctypes.CDLL(None)
+        timebase = mach.mach_timebase_info
+        timebase.argtypes = [ctypes.POINTER(Timebase)]
+        timebase.restype = ctypes.c_int
+        ratio = Timebase()
+        if timebase(ctypes.byref(ratio)) != 0 or not ratio.numer or not ratio.denom:
+            raise Refused("public Mach timebase unavailable")
+        return API(query, ratio.numer, ratio.denom)
+    except (OSError, AttributeError) as error:
+        raise Refused("public process metric unavailable") from error
+
+
 class OwnedMetrics:
     """Bind only a caller-owned Popen before its result is reaped.
 
@@ -47,26 +75,16 @@ class OwnedMetrics:
     Only the direct child's own CPU/current footprint are observed.
     """
 
-    def __init__(self, child):
+    def __init__(self, child, *, _api=None):
         if (sys.platform != "darwin" or not isinstance(child, ChildProcess)
                 or child.returncode is not None or type(child.pid) is not int or child.pid <= 0):
             raise Refused("owned Darwin child metric required")
         self.child = child
-        try:
-            library = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
-            self.query = library.proc_pid_rusage
-            self.query.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
-            self.query.restype = ctypes.c_int
-            mach = ctypes.CDLL(None)
-            timebase = mach.mach_timebase_info
-            timebase.argtypes = [ctypes.POINTER(Timebase)]
-            timebase.restype = ctypes.c_int
-            ratio = Timebase()
-            if timebase(ctypes.byref(ratio)) != 0 or not ratio.numer or not ratio.denom:
-                raise Refused("public Mach timebase unavailable")
-            self.numer, self.denom = ratio.numer, ratio.denom
-        except (OSError, AttributeError) as error:
-            raise Refused("public process metric unavailable") from error
+        api = public_api() if _api is None else _api
+        if (not isinstance(api, API) or not callable(api.query)
+                or any(type(n) is not int or not 0 < n < 2**32 for n in (api.numer, api.denom))):
+            raise Refused("qualified public metric binding required")
+        self.query, self.numer, self.denom = api.query, api.numer, api.denom
         self.previous = None
 
     def sample(self):

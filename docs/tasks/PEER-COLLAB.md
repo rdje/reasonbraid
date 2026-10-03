@@ -1150,7 +1150,7 @@ silently promoted.
                   `.4.3.2.2.2.1.3.3`.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.1.3.1`
-                  Status: `active` — native declarations and monitored guards children.
+                  Status: `done` — DOC-0270/0271, REPAIR-0685/0686; truthful capabilities, hard requests refuse.
                   Goal: qualify truthful preparation limit capabilities on actual
                     host, never equating successful limit declaration with enforcement.
                   Children: `.4.3.2.2.2.1.3.1.1`, `.4.3.2.2.2.1.3.1.2`.
@@ -1201,7 +1201,7 @@ silently promoted.
                       remains false; make book → HTML book written, rc=0.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.1.3.1.2`
-                    Status: `active` — public metric qualification then monitored runner children.
+                    Status: `done` — DOC-0271/REPAIR-0685/0686; direct sampled guards, unavailable hard bounds refuse.
                     Goal: qualify actual parent watchdog CPU/footprint supervision
                       with truthful strength and unsupported-hard-limit refusal.
                     Acceptance: public OS metric for exact owned PID, positive and
@@ -1248,7 +1248,7 @@ silently promoted.
                         make book → HTML book written, rc=0; supervisor next.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.1.3.1.2.2`
-                      Status: `active` — cleanup identity prerequisite then monitored runner.
+                      Status: `done` — REPAIR-0685/0686; owned cleanup and monitored candidate qualified.
                       Goal: implement parent monitored trusted-worker supervision
                         with exact qualified metric, finite output/time/cancel and
                         group cleanup; report sampling/overshoot/unknown dimensions.
@@ -1307,12 +1307,41 @@ silently promoted.
                           census empty, all jobs consumed, monitored runner next.
 
                       - ID: `PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.2`
-                        Status: `pending`
+                        Status: `done` — REASONBRAID-REPAIR-0686; explicit monitored guards only.
                         Goal: implement and qualify the parent monitored runner
                           after group identity cleanup is repaired.
                         Acceptance: parent acceptance above; explicit monitored
                           capability and unavailable hard/tree bounds refuse before
                           launch. Actual CPU/footprint/cancel/missing controls.
+                        Scope: own harness_monitored_worker.py, finite native
+                          diagnostic and controls before creation; public metric
+                          API preloading refactor. Restrict native guards to tested
+                          Darwin27.0/arm64 profile, other hosts refuse before child.
+                          Mandatory caller-selected monitored strength and trusted
+                          direct-process scope; unknown peak/tree never zero.
+                          No VM/provider/credential or Rust/node dispatch change.
+
+                        Record: docs/decisions/2026-10-03_monitored-guards-state-overshoot-and-refuse-hard-guarantees.md.
+                        - [x] **ROOT CAUSE (WHY + WHERE)** — native setter premise
+                          refused by prior paired controls; counters alone provide
+                          samples, not hard/tree/peak guarantees. Guard admission
+                          must require honest monitored scope and retain overshoot.
+                        - [x] **ADDRESSED (verified)** — eight actual finite cases
+                          qualify; CPU0.2→0.218550958, footprint48MiB→92,521,024B,
+                          hard/tree requests zero child, missing metrics unknown,
+                          cleanup handle retained when unconfirmed. All native
+                          results reaped, no VM/provider/launch promotion.
+                          target/peer_harness_monitored_worker_native_qualified.json.
+                        - [x] **NO REGRESSION** — project_env.py unittest focused
+                          suite → Ran 20 tests, OK, rc=0, zero skip, eight new plus
+                          six metric/six cleanup controls; independent actual native
+                          calibration still qualifies, exit0/reaped true.
+                          target/peer_harness_monitored_worker_controls_final.log,
+                          target/peer_harness_monitored_worker_metric_regression.json.
+                        - [x] **FIX / LOCKSTEP** — docs/book/canonical match scope,
+                          thresholds/overshoot/unknown dimensions, no hard claim;
+                          make book → HTML book written, rc=0. Streaming preparation
+                          follows; no real-node or overall category/gate change.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2`
                   Status: `pending`
@@ -1431,7 +1460,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.2` | `pending` | monitored guards with preserved group identity and truthful hard/tree refusal |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2` | `pending` | protected streaming prepared images with explicit monitored guard and hard-request refusal |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -1460,6 +1489,12 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-03` (`.4.3.2.2.2.1.3.1.2.2.2`): eight finite native
+  cases qualify, hard/tree zero-child refusals,20 controls and independent native
+  calibration pass; target/peer_harness_monitored_worker_{native_qualified.json,controls_final.log,metric_regression.json}.
+  Observed CPU/footprint overshoot retained, unknown peak/tree/stop totals never
+  zero, unfinished cleanup handle stays owned; all jobs consumed, book builds.
 
 - `2026-10-03` (`.4.3.2.2.2.1.3.1.2.2.1`): six new/49 affected
   controls pass, actual public five queries/metric calibration pass, failed-fixture
@@ -1577,6 +1612,10 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0686` (`.4.3.2.2.2.1.3.1.2.2.2`): explicit monitored
+  direct-process guards, pre-child hard/tree/unsupported refusal and retained
+  overshoot/unknown/cleanup ownership; actual eight cases and20 controls pass.
 
 - `REASONBRAID-REPAIR-0685` (`.4.3.2.2.2.1.3.1.2.2.1`): fix final group
   signals after early reaping across identified diagnostics; public WNOWAIT

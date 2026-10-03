@@ -68,11 +68,94 @@ fn the_help_says_the_secret_is_ignored() {
     );
 }
 
-/// Drive the shipped enrollment writer, stopping at key parsing with synthetic
-/// DER bytes. The transport is a stub; no provider or real credential is used.
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+fn valid_identity() -> (Vec<u8>, Vec<u8>) {
+    let key = rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256).unwrap();
+    let cert = rcgen::CertificateParams::new(vec!["synthetic-node.invalid".into()])
+        .unwrap()
+        .self_signed(&key)
+        .unwrap();
+    (cert.der().to_vec(), key.serialize_der())
+}
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+#[test]
+fn offline_recovery_needs_only_the_journal_path_and_starts_no_worker() {
+    let fixture = Fixture::create("journal-tests", "offline-identity").unwrap();
+    let journal = fixture.join("node.db");
+    let (cert, key) = valid_identity();
+    reasonbraid_node::persist_workload_identity(&journal, &cert, &key).unwrap();
+    let output = Command::new(BIN)
+        .arg("--journal")
+        .arg(&journal)
+        .args([
+            "--recover-identity",
+            "--server",
+            "not-a-server-url",
+            "--status-lookup",
+            "not-json",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(String::from_utf8_lossy(&output.stderr).contains("no network or provider started"));
+    assert!(
+        !journal.exists(),
+        "offline recovery opens no journal or worker"
+    );
+    assert_eq!(std::fs::read(fixture.join("key.der")).unwrap(), key);
+}
+
+#[test]
+fn offline_recovery_cannot_be_combined_with_enrollment() {
+    let fixture = Fixture::create("journal-tests", "offline-enrollment-conflict").unwrap();
+    let output = Command::new(BIN)
+        .arg("--journal")
+        .arg(fixture.join("node.db"))
+        .args(["--recover-identity", "--enroll-token", "synthetic-token"])
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("cannot be used with"));
+    assert!(!fixture.join("cert.der").exists());
+}
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+#[test]
+fn a_mixed_pair_is_refused_before_the_handshake_or_journal() {
+    let fixture = Fixture::create("journal-tests", "mixed-identity").unwrap();
+    let journal = fixture.join("node.db");
+    let (cert, key) = valid_identity();
+    let (_, foreign_key) = valid_identity();
+    reasonbraid_node::persist_workload_identity(&journal, &cert, &key).unwrap();
+    std::fs::write(fixture.join("key.der"), foreign_key).unwrap();
+    let output = Command::new(BIN)
+        .arg("--journal")
+        .arg(&journal)
+        .args([
+            "--node-id",
+            "nod_00000000-0000-7000-8000-000000000422",
+            "--fake-script",
+            r#"[{"step":"complete"}]"#,
+        ])
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(!output.status.success());
+    assert!(stderr.contains("do not match"), "{stderr}");
+    assert!(!stderr.contains("Channel(Http("), "no handshake: {stderr}");
+    assert!(!journal.exists());
+}
+
+/// Drive the shipped enrollment writer with synthetic certificates, stopping
+/// when the stub refuses the handshake. No provider or real credential is used.
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 async fn enroll_into(dir: &std::path::Path, response: serde_json::Value) -> std::process::Output {
-    use axum::{routing::post, Json, Router};
+    use axum::{http::StatusCode, routing::post, Json, Router};
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
         .await
@@ -83,6 +166,18 @@ async fn enroll_into(dir: &std::path::Path, response: serde_json::Value) -> std:
         post(move || {
             let response = response.clone();
             async move { Json(response) }
+        }),
+    );
+    let app = app.route(
+        "/v1/nodes/handshake",
+        post(|| async {
+            (
+                StatusCode::FORBIDDEN,
+                Json(serde_json::json!({
+                    "code": "enrollment_only_stub",
+                    "message": "this fixture never admits channel work"
+                })),
+            )
         }),
     );
     let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
@@ -114,7 +209,43 @@ async fn enroll_into(dir: &std::path::Path, response: serde_json::Value) -> std:
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 fn synthetic_identity() -> serde_json::Value {
-    serde_json::json!({"cert_der": "00", "key_der": "01", "cert_fingerprint": "fixture"})
+    let (cert, key) = valid_identity();
+    let hex = |bytes: &[u8]| {
+        use std::fmt::Write;
+        let mut encoded = String::with_capacity(bytes.len() * 2);
+        for byte in bytes {
+            write!(encoded, "{byte:02x}").unwrap();
+        }
+        encoded
+    };
+    serde_json::json!({"cert_der": hex(&cert), "key_der": hex(&key), "cert_fingerprint": "fixture"})
+}
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+#[tokio::test]
+async fn invalid_or_mixed_enrollment_material_preserves_the_existing_identity() {
+    for case in ["certificate", "key", "mismatch"] {
+        let fixture = Fixture::create("journal-tests", "malformed-enrollment").unwrap();
+        let (cert, key) = valid_identity();
+        reasonbraid_node::persist_workload_identity(&fixture.join("node.db"), &cert, &key).unwrap();
+        let mut response = synthetic_identity();
+        match case {
+            "certificate" => response["cert_der"] = serde_json::json!("00"),
+            "key" => response["key_der"] = serde_json::json!("01"),
+            "mismatch" => response["key_der"] = synthetic_identity()["key_der"].clone(),
+            _ => unreachable!(),
+        }
+        let output = enroll_into(fixture.path(), response).await;
+        assert!(!output.status.success());
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            stderr.contains("could not store the workload certificate"),
+            "{case}: {stderr}"
+        );
+        assert_eq!(std::fs::read(fixture.join("cert.der")).unwrap(), cert);
+        assert_eq!(std::fs::read(fixture.join("key.der")).unwrap(), key);
+        assert!(!fixture.join(".rb-identity-pending").exists());
+    }
 }
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
@@ -126,13 +257,14 @@ async fn enrollment_keeps_identity_files_private_under_a_permissive_umask() {
     // Existing operator directories may be searchable/readable. They need not
     // be 0700, but other users must not be able to replace their entries.
     std::fs::set_permissions(fixture.path(), std::fs::Permissions::from_mode(0o755)).unwrap();
-    let output = enroll_into(fixture.path(), synthetic_identity()).await;
+    let response = synthetic_identity();
+    let cert =
+        reasonbraid_node::decode_identity_hex(response["cert_der"].as_str().unwrap()).unwrap();
+    let key = reasonbraid_node::decode_identity_hex(response["key_der"].as_str().unwrap()).unwrap();
+    let output = enroll_into(fixture.path(), response).await;
     let stderr = String::from_utf8(output.stderr).unwrap();
-    assert!(
-        stderr.contains("could not load the workload certificate"),
-        "{stderr}"
-    );
-    for (name, bytes) in [("cert.der", &[0u8][..]), ("key.der", &[1u8][..])] {
+    assert!(stderr.contains("enrollment_only_stub"), "{stderr}");
+    for (name, bytes) in [("cert.der", &cert[..]), ("key.der", &key[..])] {
         let path = fixture.join(name);
         assert_eq!(std::fs::read(&path).unwrap(), bytes);
         assert_eq!(

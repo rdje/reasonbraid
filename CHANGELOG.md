@@ -1,5 +1,22 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Recoverable private identity pairs (`PEER-COLLAB.4.2.2.2`)
+
+`REASONBRAID-REPAIR-0680`.
+
+- Enrollment and rotation validate DER and matching keys before publication,
+  then publish a bounded private redo record before either final rename and
+  retire it only after both finals are synced. The protected cooperating reader
+  recovers valid intent, rejects corrupt/unsafe state without stale fallback,
+  and checks pair coherence before a handshake.
+- `rb-node --recover-identity --journal <path>` recovers and validates offline,
+  with no journal, network or provider startup. Original DER filenames remain;
+  previous-binary preparation is documented and its qualification is next.
+- Local focused checks: 49 library tests and 12 CLI tests pass; strict node
+  lint, format and book pass. Six real process terminations cover publication
+  boundaries. One CLI assertion was corrected to require a named stub refusal.
+  The broader node confirmation is running at commit; no full-suite pass claim.
+
 ## 2026-10-03 — Torn identity pair reproduced; recovery proposed (`PEER-COLLAB.4.2.2.1`)
 
 `REASONBRAID-DOC-0261`.

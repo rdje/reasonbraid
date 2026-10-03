@@ -17,8 +17,8 @@ use reasonbraid_adapter::{
 };
 use reasonbraid_core::BudgetDimensions;
 use reasonbraid_node::{
-    decode_identity_hex, persist_workload_identity, reconcile_backoff, LocalBudget, Node,
-    NodeChannel, Worker,
+    decode_identity_hex, load_workload_identity, persist_workload_identity, reconcile_backoff,
+    LocalBudget, Node, NodeChannel, Worker,
 };
 
 #[derive(Debug, Parser)]
@@ -28,18 +28,27 @@ struct Args {
     #[arg(long)]
     journal: PathBuf,
 
+    /// Recover and validate the local identity offline; stop all node processes
+    /// using this directory before preparing a previous-binary rollback.
+    #[arg(long, conflicts_with_all = ["enroll_token", "node_id", "fake_script"])]
+    recover_identity: bool,
+
     /// Control-plane base URL.
     #[arg(long, default_value = "http://127.0.0.1:4310")]
     server: String,
 
     /// The node id — in the dev profile, the agent role wire id this node serves.
-    #[arg(long)]
-    node_id: String,
+    #[arg(long, required_unless_present = "recover_identity")]
+    node_id: Option<String>,
 
     /// The fake adapter's script (a JSON array of ScriptStep, e.g.
     /// `[{"step":"emit_chunk","chunk":"..."},{"step":"complete"}]`).
-    #[arg(long, value_name = "JSON")]
-    fake_script: String,
+    #[arg(
+        long,
+        value_name = "JSON",
+        required_unless_present = "recover_identity"
+    )]
+    fake_script: Option<String>,
 
     /// The fake adapter's status lookup spec (JSON; default: unsupported).
     #[arg(long, default_value = r#"{"kind":"unsupported"}"#, value_name = "JSON")]
@@ -106,6 +115,20 @@ struct Args {
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args = Args::parse();
+    if args.recover_identity {
+        load_workload_identity(&args.journal)
+            .map_err(|e| format!("rb-node: offline identity recovery refused: {e}"))?;
+        eprintln!(
+            "rb-node: local identity recovered and validated; no network or provider started"
+        );
+        return Ok(());
+    }
+    let node_id = args
+        .node_id
+        .expect("clap requires a node id outside recovery mode");
+    let fake_script = args
+        .fake_script
+        .expect("clap requires a script outside recovery mode");
     if args.node_secret.is_some() {
         eprintln!(
             "rb-node: --node-secret is ignored since channel version 6: the node proves itself \
@@ -114,7 +137,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         );
     }
 
-    let script: Vec<ScriptStep> = serde_json::from_str(&args.fake_script)
+    let script: Vec<ScriptStep> = serde_json::from_str(&fake_script)
         .map_err(|e| format!("--fake-script is not a ScriptStep array: {e}"))?;
     let lookup: StatusLookupSpec = serde_json::from_str(&args.status_lookup)
         .map_err(|e| format!("--status-lookup is not a StatusLookupSpec: {e}"))?;
@@ -142,7 +165,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             eprintln!("rb-node: --enroll-token requires --enroll-nonce");
             std::process::exit(1);
         });
-        let channel = NodeChannel::for_enrollment(&args.server, args.node_id.clone());
+        let channel = NodeChannel::for_enrollment(&args.server, node_id.clone());
         let config: Option<serde_json::Value> = args
             .config
             .as_deref()
@@ -152,7 +175,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let enroll_resp = channel
             .enroll_with_facts(
                 token,
-                &args.node_id,
+                &node_id,
                 &args.host_claim,
                 nonce,
                 args.provider.as_deref(),
@@ -168,7 +191,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             .map_err(|e| format!("rb-node: could not store the workload certificate: {e}"))?;
         eprintln!(
             "rb-node: {} enrolled on host claim `{}` (cert fingerprint {})",
-            args.node_id,
+            node_id,
             args.host_claim,
             enroll_resp
                 .get("cert_fingerprint")
@@ -183,16 +206,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (cert_der, key) = load_workload_identity(&args.journal)
         .map_err(|e| format!("rb-node: could not load the workload certificate: {e}"))?;
 
-    let node = Node::open(
-        &args.journal,
-        &args.server,
-        args.node_id.clone(),
-        cert_der,
-        key,
-    )
-    .await?;
+    let node = Node::open(&args.journal, &args.server, node_id.clone(), cert_der, key).await?;
     node.reconcile().await?;
-    eprintln!("rb-node: {} reconciled with {}", args.node_id, args.server);
+    eprintln!("rb-node: {node_id} reconciled with {}", args.server);
 
     // The lease heartbeat (`.1.2.2`): keep the server-side lease alive while the
     // process runs. A refused heartbeat (fenced by a newer handshake, or expired)
@@ -264,21 +280,4 @@ fn save_workload_identity(
     let cert = decode_identity_hex(cert)?;
     let key = decode_identity_hex(key)?;
     persist_workload_identity(journal_path, &cert, &key).map_err(|e| e.to_string())
-}
-
-/// Load the workload identity (`cert.der` + `key.der`) beside the journal —
-/// the files `save_workload_identity` persists at enrollment.
-fn load_workload_identity(
-    journal_path: &std::path::Path,
-) -> Result<(Vec<u8>, rcgen::KeyPair), String> {
-    let dir = journal_path
-        .parent()
-        .ok_or_else(|| "the journal path has no parent directory".to_string())?;
-    let cert = std::fs::read(dir.join("cert.der")).map_err(|e| format!("missing cert.der: {e}"))?;
-    let key_bytes =
-        std::fs::read(dir.join("key.der")).map_err(|e| format!("missing key.der: {e}"))?;
-    let key = rustls_pki_types::PrivateKeyDer::try_from(key_bytes).map_err(|e| e.to_string())?;
-    let key = rcgen::KeyPair::from_der_and_sign_algo(&key, &rcgen::PKCS_ECDSA_P256_SHA256)
-        .map_err(|e| e.to_string())?;
-    Ok((cert, key))
 }

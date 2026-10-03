@@ -268,7 +268,7 @@ silently promoted.
           `LIVE_STATUS.md`; `make book` passes. Resume/frontier update at close.
 
       - ID: `PEER-COLLAB.4.2.2`
-        Status: `active` — `.4.2.2.1` qualifies the existing pair and selects recovery.
+        Status: `active` — `.4.2.2.2` implements and qualifies the recovery experiment.
         Goal: assess and qualify certificate/key pair crash consistency and
           compatibility with the previous node reader; fix a confirmed torn-pair
           defect without relabeling per-file atomicity as pair atomicity.
@@ -323,13 +323,98 @@ silently promoted.
             `target/peer_identity_pair_design_book.log`.
 
         - ID: `PEER-COLLAB.4.2.2.2`
-          Status: `pending`
+          Status: `done` — ✅ REPAIR-0680; focused verification complete, broader confirmation pending.
           Goal: implement the selected private, bounded pair-recovery record,
             cooperative writer/reader serialization and offline recovery path;
             wire enrollment, rotation and startup through it.
           Acceptance: controlled interruption at each durable boundary recovers
             old or new coherent material; corrupted or unsafe recovery objects
             refuse without fallback, and previous privacy controls stay green.
+          Implementation scope: one shared storage module; bounded version-1
+            pending record and nonblocking directory lock; protected coherent
+            reader; `rb-node --recover-identity --journal <path>` without
+            provider/server/node arguments; existing enrollment/rotation wiring.
+            Test-only hooks expose the production publication boundaries to
+            controlled child termination without adding runtime fault flags.
+          Pair-validation obligation: the earlier public enrollment probe wrote
+            hex-valid but invalid synthetic DER before failing at key parsing.
+            The redo writer must validate both DER values and their key match
+            before publishing intent, so a malformed response cannot replace
+            an existing coherent identity. Upgrade the storage fixtures to
+            real synthetic matching pairs; retain malformed/mixed negative
+            controls proving the old files and pending state stay unchanged.
+          Verification plan: terminate at staged intent, durable intent, each
+            final rename, final directory sync and intent retirement; recover
+            real synthetic old/new pairs, refuse corrupted/unsafe pending state,
+            contend on independent directory handles, and rerun node controls,
+            strict lint, formatting, book and staged doctrine checks.
+          In flight (`2026-10-03`): initial strict lint passes; the first
+            library run passes 49, fails 0 and ignores one controlled child
+            helper (invoked by the six-boundary termination control).
+            Final full node tests and strict lint are running after the final
+            material-validation and CLI-fixture updates. Retain
+            `target/peer_identity_pair_{clippy,lib,all,final_clippy}.log`.
+            No final verification or closure claim yet.
+          CLI control correction: the first focused run passed 11 and failed
+            one assertion expecting `Channel(Http)` after valid enrollment.
+            The actual node correctly received `Channel(Server { status: 404 })`
+            from the stub's absent handshake route. Add a named explicit
+            handshake refusal and require that response as positive evidence
+            of loading; this is a fixture correction, not a runtime repair.
+            `target/peer_identity_pair_cli.log` records the original result.
+          Rollback fixture dependency: `scripts/rehearse_rollback.py --node`
+            creates its synthetic certificate with tool-default permissions.
+            Its fixture must meet the protected reader profile before the
+            journal rehearsal can qualify that separate contract; `.4.2.2.3`
+            owns this alongside previous-reader preparation. The old reader
+            executable is retained and hash-verified under
+            `target/identity-rollback/previous-reader.json` (source `6939d38a`).
+          Book link correction: the rendered HTML rewrote the proposal link
+            to `../../adr/037-local-workload-identity-recovery.html`, but no such
+            output exists. Replace this newly introduced broken link with a
+            plain ADR reference; the complete operational explanation stays
+            in the node-channel page. Record/index retrieval remains canonical.
+          - [x] **REPRODUCE / ISSUE** — DOC-0261's constructed interruption
+            and real-reader probe establishes the mixed pair; REPAIR-0679's
+            public enrollment fixture additionally wrote hex-valid invalid DER
+            before key parsing failed. Both defects have concrete witnesses;
+            no production-writer fault injection is claimed for the old binary.
+          - [x] **ROOT CAUSE (WHY + WHERE)** — separate renames and reads in
+            the identity writer and CLI, no complete durable intent, no shared
+            serialization and no certificate/key coherence check before storage
+            or network activity. Mode protection alone did not make a pair.
+          - [x] **FIX** — `identity.rs` validates bounded matching DER, publishes
+            version-1 private redo intent before either final name, syncs finals
+            before retirement, recovers under a nonblocking directory lock and
+            refuses unsafe/corrupt state. Enrollment and rotation share it; the
+            CLI's protected reader and offline mode use the same recovery.
+          - [x] **ADDRESSED (verified)** — `python3 -B scripts/project_env.py
+            cargo test -p reasonbraid-node --lib --locked`: 49 pass, 0 fail,
+            1 child helper ignored in ordinary listing. The controlling test
+            explicitly invokes and kills that helper at six production boundaries,
+            then loads the coherent old/new pair. First-enrollment, corrupt record,
+            legacy permissions, mismatched material, symlink/ACL and lock controls
+            pass (`target/peer_identity_pair_lib.log`; same library leg passes
+            in `target/peer_identity_pair_all.log`).
+          - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py cargo
+            test -p reasonbraid-node --test rb_node_cli --locked`: 12 pass,
+            0 fail after the named-stub correction, including the original
+            private write and malformed-hex controls, new material preservation,
+            mixed-pair refusal and offline-only recovery. `target/peer_identity_pair_cli_after.log`.
+            Broader `cargo test -p reasonbraid-node --locked` is running at this
+            commit; it is confirmatory, not a claimed pass. Consume it before
+            starting the next leaf; no Rust changes follow the final focused runs.
+          - [x] **STRICT LINT** — `python3 -B scripts/project_env.py cargo clippy
+            -p reasonbraid-node --all-targets --locked -- -D warnings` passes
+            after the final fixture correction, rc=0 in
+            `target/peer_identity_pair_final_clippy_after.log`. `cargo fmt
+            --all --check` via the project environment passes.
+          - [x] **LOCKSTEP** — node-channel book and generated index, promoted
+            ordering record/index, `DEV_NOTES.md`, `CHANGELOG.md`, `LIVE_STATUS.md`,
+            resume/frontier and this tree; `make book` passes. Original ADR-037
+            remains the proposed experiment; no final architecture or security
+            gate sign-off is asserted. Broader confirmation is explicit in the
+            committed pointer rather than held in conversation alone.
 
         - ID: `PEER-COLLAB.4.2.2.3`
           Status: `pending`
@@ -388,7 +473,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.2.2.2` | `pending` | implement the private redo record and protected cooperating reader; qualify kill points |
+| 1 | `PEER-COLLAB.4.2.2.3` | `pending` | consume in-flight node confirmation, then qualify previous-binary recovery and secure rollback fixtures |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -418,6 +503,13 @@ silently promoted.
 
 ## Verification Log
 
+- `2026-10-03` (`.4.2.2.2`): initial and final full-run library leg: 49 pass,
+  0 fail, 1 explicitly invoked child helper ignored in ordinary listing.
+  Final focused CLI: 12 pass/0 fail, after 11 pass/1 incorrect assertion on the
+  first run. Final all-targets strict node lint rc=0; formatting and book pass.
+  Broader node suite remains in flight at commit; consume its log before pivot.
+  `target/peer_identity_pair_{lib,cli,cli_after,all,final_clippy_after}.log`.
+
 - `2026-10-03` (`.4.2.2.1`): the synthetic pair probe distinguishes both
   coherent identities from the interrupted mixed pair; the `6939d38a` reader
   attempts a handshake with it. Two Python probe controls pass; native macOS
@@ -435,6 +527,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0680` (`.4.2.2.2`): private ordered redo recovery, protected coherent reads and offline CLI; focused checks green, broader confirmation pending.
 
 - `REASONBRAID-DOC-0261` (`.4.2.2.1`): torn-pair reader reproduction and ADR-037 recovery/rollback experiment.
 

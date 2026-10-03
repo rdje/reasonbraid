@@ -189,47 +189,65 @@ CHANNEL identity is the certificate:
    that redirection through the operator's normal recovery procedure before
    enrolling again; the node does not follow it or overwrite its target.
 
-   **Limit:** each replacement is atomic, but the certificate and key are
-   published by two renames. An interruption between them can leave a mixed
-   pair; `PEER-COLLAB.4.2.2` owns the restart repair. Mode `0600` also provides
+   **Limit:** the certificate and key are published by two renames. The recovery
+   implementation below repairs a valid pending publication before the
+   cooperating reader loads the pair; earlier readers need offline preparation.
+   Mode `0600` also provides
    no separation from a harness running as the same operating-system user.
    Runtime isolation remains a prerequisite for real-agent execution.
 
-   **Recovery design, not yet built:** a synthetic interruption probe confirms
-   that the current reader loads a mixed certificate/key pair and attempts a
-   handshake; a signature made with that stored key fails against the stored
-   certificate. [ADR-037](../../adr/037-local-workload-identity-recovery.md)
-   proposes a bounded private `.rb-identity-pending` record containing the
-   complete new pair. The new reader would finish its publication before
+   **Recovery implementation, locally verified:** the previous reader's
+   synthetic interruption probe loaded a mixed pair and attempted a handshake;
+   a signature made with its key failed against its certificate.
+   The ADR-037 experiment
+   adds a bounded private `.rb-identity-pending` record containing the
+   complete new pair. The new reader finishes its publication before
    loading either DER file, with cooperating readers and writers serialized
-   on the held directory. It would refuse unsafe legacy files and mismatched
-   keys before network activity. Unsupported or corrupt pending records would
-   refuse without falling back to older files.
+   on the held directory. It refuses unsafe legacy files and mismatched
+   keys before network activity. An unsupported or corrupt pending record
+   causes a refusal without fallback to older files. New material must also
+   parse and match before the writer publishes any intent; an invalid response
+   leaves the existing pair unchanged.
 
-   The proposed record is version 1, bounded to a nonempty certificate and key
+   The record is version 1, bounded to a nonempty certificate and key
    of at most 65,536 bytes each. It uses the same owner-only creation and ACL
-   refusal as the DER writer. Publication would sync the complete record and
+   refusal as the DER writer. Publication syncs the complete record and
    its directory entry **before** either DER replacement, and sync both final
    replacements **before** retiring the record:
 
-   | Interruption in the proposed writer | Required new-reader restart |
+   | Interruption | Required new-reader restart |
    | --- | --- |
    | Before durable pending record | Keep the existing coherent pair; first enrollment has no identity yet |
    | Record durable, before or between DER renames | Complete the new pair from the record |
    | Both DER files durable, record still present | Idempotently complete the same new pair |
    | Record retired | Load the coherent final pair |
 
-   Cooperating readers and writers would use a nonblocking exclusive advisory
+   Cooperating readers and writers use a nonblocking exclusive advisory
    directory lock; contention refuses instead of waiting indefinitely. Earlier
-   binaries do not cooperate with it. Existing unsafe legacy files would need
+   binaries do not cooperate with it. Existing unsafe legacy files need
    operator correction or replacement before loading; securing an old file
-   cannot undo an earlier disclosure. Process-interruption controls are planned;
+   cannot undo an earlier disclosure. Local macOS controls kill the writer at
+   six production publication boundaries and restart with a coherent old or
+   new pair; 49 library and 12 CLI controls pass, with strict lint. Broader node
+   confirmation and previous-binary preparation qualification remain pending;
    power-loss and network-filesystem qualification are not claimed.
 
-   The proposed previous-binary rollback procedure is: stop all processes
+   The previous-binary rollback procedure is: stop all processes
    using the node directory, use the newer binary's offline recovery command
    to finish and validate the pair, then start the previous binary with the
-   original `cert.der` and `key.der`. The offline command is not shipped yet.
+   original `cert.der` and `key.der`. The implementation's command is:
+
+   ```bash
+   target/debug/rb-node --recover-identity --journal target/nodes/alice/node.db
+   ```
+
+   It requires neither `--node-id` nor `--fake-script`, starts no journal,
+   network connection or provider, and refuses combination with enrollment.
+   Success means pending recovery finished and the private final pair matches;
+   it does not authenticate the node to the server or prove its certificate is
+   still valid. If it refuses a corrupt/unsupported record, preserve the state
+   and use operator restore or re-enrollment; do not bypass recovery with the
+   old reader. Previous-binary rollback qualification is still pending.
    The existing rollback rehearsal qualifies the journal migration window;
    it starts from a coherent identity and does not test this interruption.
 2. **The handshake carries a certificate proof** — an ECDSA signature over the
@@ -295,7 +313,8 @@ CHANNEL identity is the certificate:
    the node writes the fresh certificate and key beside its journal, in the
    same two files it loads at start. A successful write survives a restart;
    a storage failure is reported and the node continues with the new identity
-   in memory. The pair-level interruption limit above still applies. Until
+   in memory. Startup completes a valid pending publication or refuses; an
+   error before intent can leave the previous identity. Until
    the persistence callback existed,
    a node that rotated and restarted came back holding the superseded
    certificate — usually harmless, because it simply rotated again on the next

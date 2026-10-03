@@ -144,8 +144,9 @@ impl Node {
                 // A failure here is reported and NOT fatal: the node is already
                 // holding a working identity, and refusing to continue would
                 // turn a degraded-durability condition into an outage. Restart
-                // may load the previous identity (or a torn pair); do not claim
-                // recovery when persistence failed. `PEER-COLLAB.4.2.2` owns it.
+                // recovers a valid pending publication or refuses; an error
+                // before intent can leave the previous identity. Do not claim
+                // that every failed persistence stored the new identity.
                 if let Err(e) = crate::identity::persist_workload_identity(
                     &identity_path,
                     cert,
@@ -514,6 +515,15 @@ mod rotated_identity_survives_restart {
         rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256).expect("a test key")
     }
 
+    fn certificate(key: &rcgen::KeyPair) -> Vec<u8> {
+        rcgen::CertificateParams::new(vec!["synthetic-node.invalid".into()])
+            .unwrap()
+            .self_signed(key)
+            .unwrap()
+            .der()
+            .to_vec()
+    }
+
     /// A fixture directory on the repository's own volume (§13), named by
     /// exclusive creation rather than by a clock.
     /// A fixture directory for one test, created exclusively on the repository's
@@ -548,14 +558,15 @@ mod rotated_identity_survives_restart {
         // The rotation the channel performs inside `handshake`, driven directly.
         let rotated_key = key();
         let rotated_key_der = rotated_key.serialize_der();
+        let rotated_cert = certificate(&rotated_key);
         node.channel()
-            .install_identity(vec![0xAA, 0xBB, 0xCC], rotated_key);
+            .install_identity(rotated_cert.clone(), rotated_key);
 
         // THE INVARIANT: the two files the next start reads now hold the
         // ROTATED identity, byte for byte.
         assert_eq!(
             std::fs::read(dir.join("cert.der")).expect("cert.der was written"),
-            vec![0xAA, 0xBB, 0xCC],
+            rotated_cert,
             "the rotated certificate is on disk, in the file `rb-node` loads"
         );
         assert_eq!(
@@ -588,8 +599,9 @@ mod rotated_identity_survives_restart {
         .unwrap();
         let new_key = key();
         let new_der = new_key.serialize_der();
-        node.channel().install_identity(vec![3, 4], new_key);
-        for (name, bytes) in [("cert.der", &[3u8, 4][..]), ("key.der", &new_der[..])] {
+        let new_cert = certificate(&new_key);
+        node.channel().install_identity(new_cert.clone(), new_key);
+        for (name, bytes) in [("cert.der", &new_cert[..]), ("key.der", &new_der[..])] {
             assert_eq!(std::fs::read(fixture.join(name)).unwrap(), bytes);
             assert_eq!(
                 std::fs::read(fixture.join(format!("old-{name}"))).unwrap(),
@@ -638,7 +650,9 @@ mod rotated_identity_survives_restart {
             )
             .await
             .unwrap();
-            node.channel().install_identity(vec![3, 4], key());
+            let fresh_key = key();
+            node.channel()
+                .install_identity(certificate(&fresh_key), fresh_key);
             if std::fs::read(target).unwrap() != b"keep this file" {
                 failures.push(name);
             }
@@ -677,7 +691,9 @@ mod rotated_identity_survives_restart {
         )
         .await
         .unwrap();
-        node.channel().install_identity(vec![3, 4], key());
+        let fresh_key = key();
+        node.channel()
+            .install_identity(certificate(&fresh_key), fresh_key);
         assert!(!fixture.join("cert.der").exists());
         assert!(!fixture.join("key.der").exists());
     }

@@ -1,5 +1,25 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — recover the pair before reading either file (`PEER-COLLAB.4.2.2.2`)
+
+- Atomic replacement of each file left a gap between the two publications.
+  The shared writer now validates a bounded matching identity, durably publishes
+  complete private redo intent, materializes both names, syncs their directory,
+  then removes intent. A nonblocking directory lock serializes cooperating
+  readers/writers. Recovery is idempotent and refuses unsafe or corrupt intent
+  instead of falling back to old DER material.
+- The reader uses held-descriptor private-file checks and bounded reads, then
+  validates certificate/key matching. The offline CLI returns before worker,
+  journal, budget or transport setup. Storage fixtures now use real synthetic
+  certificates so permission/symlink controls cannot pass merely because invalid
+  DER was refused first. A named stub handshake refusal proves successful load.
+- Six controlled child terminations cover staging, durable intent, both final
+  renames, final directory sync and intent retirement. The first library run
+  and final full-run library leg each pass 49; final CLI passes 12 and strict
+  lint passes. Broader node confirmation remains in flight at commit.
+- The durable ordering, evidence and limits are promoted in
+  `docs/decisions/2026-10-03_identity-recovery-is-an-ordered-redo-record.md`.
+
 ## 2026-10-03 — atomic files do not make an atomic identity (`PEER-COLLAB.4.2.2.1`)
 
 - `scripts/probe_identity_pair.py` separates a constructed, killed two-rename

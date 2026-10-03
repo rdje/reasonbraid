@@ -619,10 +619,10 @@ impl NodeChannel {
     /// Install a fresh workload identity (the enrollment response's or a
     /// rotation's certificate + key).
     pub fn install_identity(&self, cert_der: Vec<u8>, key: rcgen::KeyPair) {
-        // PERSIST FIRST, then install (`SIGNOFF-REPAIR.4.2.9`). A crash between
-        // the two leaves the node holding the new identity on disk and the old
-        // one in memory, which its next start corrects by loading the new one —
-        // the safe order. The reverse would leave a node that has rotated in
+        // ATTEMPT PERSISTENCE FIRST, then install (`SIGNOFF-REPAIR.4.2.9`).
+        // The node's sink warns on failure: only a completed publication or
+        // valid pending record lets startup recover the new identity. The
+        // reverse order would leave a node that has rotated in
         // memory, lost the record of it, and cannot reproduce the certificate
         // the server now knows.
         if let Some(sink) = self.identity_sink.as_ref() {

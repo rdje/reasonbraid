@@ -1,5 +1,16 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Native limit declaration premise refused (`PEER-COLLAB.4.3.2.2.2.1.3.1.1`)
+
+`REASONBRAID-DOC-0270`.
+
+- Actual paired resource controls refute trusting setters: 48 MiB memory setup
+  refuses/EINVAL, declared CPU1 allows 3.2 process CPU seconds. Independent
+  public C ABI matches Python; default/unblocked signal and native execution checked.
+- Six children reaped, strict judge refuses; three controls/book pass. Missing
+  startup admission stays unknown with private diagnostics. Parent supervision
+  and truthful hard-cap refusal owned next; preparation/launch remain disabled.
+
 ## 2026-10-03 — Public runtime queries bounded and qualified (`PEER-COLLAB.4.3.2.2.2.1.2.2`)
 
 `REASONBRAID-REPAIR-0684`.

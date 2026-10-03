@@ -1138,13 +1138,97 @@ silently promoted.
                     make book → HTML book written, rc=0, no status/gate change.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.1.3`
-                Status: `pending`
+                Status: `active` — tools-first limits, streaming preparation and native regression children.
                 Goal: qualify bounded prepared images/attempt storage for the
                   selected private guest profile.
                 Acceptance: preparation CPU/time/memory/storage limits and
                   cancellation, retained receipts and safe reduction rules;
                   actual private-disk/named-channel regression with pinned public
                   binaries. Every generated path stays on the repository volume.
+
+                Children: `.4.3.2.2.2.1.3.1`, `.4.3.2.2.2.1.3.2`,
+                  `.4.3.2.2.2.1.3.3`.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.1.3.1`
+                  Status: `active` — native declarations and monitored guards children.
+                  Goal: qualify truthful preparation limit capabilities on actual
+                    host, never equating successful limit declaration with enforcement.
+                  Children: `.4.3.2.2.2.1.3.1.1`, `.4.3.2.2.2.1.3.1.2`.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.1.3.1.1`
+                    Status: `done` — REASONBRAID-DOC-0270; native limit premise refused.
+                    Goal: measure native preparation memory/CPU enforcement premises
+                      before claiming resource-bounded host image preparation.
+                    Acceptance: paired trusted finite memory-allocation and CPU
+                      controls through bounded runner, exact native resource limits/
+                      outcomes and strict judge; outputs/receipts on repository volume,
+                      no VM/provider. Unexpected or ignored limits refuse qualification
+                      and retain root-cause evidence with implementation owner.
+                    Scope: own probe_harness_preparation_limits.py and controls before
+                      creation, synthetic private native limit fixture/receipt/logs.
+                      Read public OS resource header/Python contracts, not implementation.
+                      Allocation fixed at 128 MiB with 48 MiB requested address-space
+                      ceiling; total child deadlines finite, one child at a time.
+                      All native test processes consumed; no host credential access.
+
+                    Native findings/owner: Python refuses 48 MiB address-space
+                      setup; public native C ABI independently returns EINVAL 22.
+                      A declared 1-second CPU limit allows 3.2 seconds of actual
+                      process/rusage CPU, default/unblocked SIGXCPU, no pending
+                      signal, even natively outside the tool sandbox. Raw public
+                      C ABI comparison owns independent binding re-derivation.
+                      First diagnostic assumed an admission file and lost the
+                      startup result; preserve missing admission as unknown and
+                      bounded private stderr evidence, never enforcement success.
+                      No kernel defect inferred; tested primitives unqualified.
+
+                    Record: docs/decisions/2026-10-03_native-limit-declarations-do-not-prove-enforcement.md.
+                    - [x] **ROOT CAUSE (WHY + WHERE)** — actual memory setup
+                      refuses/Python ValueError/native C ABI errno22; CPU setter
+                      return0/readback1 lets3.2 process/rusage CPU complete with
+                      default/unblocked signal, also outside tool sandbox. Do not
+                      infer binding enforcement; underlying kernel cause not claimed.
+                    - [x] **ADDRESSED (verified)** — tracked six-case diagnostic
+                      and independent ABI probes preserve actual outcomes, no
+                      admission becomes unknown/private stderr retained; actual
+                      resource_premise_qualified false, CLI rc=1 as required refusal.
+                    - [x] **NO REGRESSION** — project_env.py unittest discover
+                      -p test_harness_preparation_limits_probe.py → Ran 3 tests,
+                      OK, rc=0, zero skip; synthetic complete/forged/malformed/setup
+                      controls. New diagnostic only, no Rust/runtime dispatch change.
+                    - [x] **FIX / LOCKSTEP** — live docs/book/canonical record
+                      agree failed premise and next supervision owner, production
+                      remains false; make book → HTML book written, rc=0.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.1.3.1.2`
+                    Status: `pending`
+                    Goal: qualify actual parent watchdog CPU/footprint supervision
+                      with truthful strength and unsupported-hard-limit refusal.
+                    Acceptance: public OS metric for exact owned PID, positive and
+                      denied/cancelled controls, bounded process cleanup, conservative
+                      missing metrics and explicit precision/overshoot. Never call
+                      a polling monitor a hard OS ceiling; if a hard cap is required,
+                      refuse before worker/VM launch. Own any needed supported
+                      enforcement alternative before streaming/production opt-in.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2`
+                  Status: `pending`
+                  Goal: implement private streaming prepared images with explicit
+                    byte/member/CPU/time/memory bounds and cancellation, using held
+                    pinned assets and finite metadata rather than whole packages.
+                  Acceptance: qualified actual platform mechanisms from prior leaf;
+                    refuse unsupported bounds, safe guest paths/hardlinks and no
+                    host archive execution/extraction, bounded prepared storage,
+                    owned receipts/retained failure and evidence-preserving reduction.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.1.3.3`
+                  Status: `pending`
+                  Goal: qualify bounded prepared images through actual private-disk/
+                    named-channel Codex regression, plus refusal/cancel/retention.
+                  Acceptance: actual pinned QEMU/HVF guest uses prepared artifacts,
+                    finite resource/lifecycle receipts and private storage; host/noNIC/
+                    channel controls unchanged, cleanup consumed. No provider/live
+                    spend or real-node opt-in claim from image qualification alone.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.2`
               Status: `pending`
@@ -1244,7 +1328,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3` | `pending` | bounded prepared image/attempt storage and actual private-disk/channel regression |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.1.2` | `pending` | actual parent CPU/footprint supervision with honest strength and hard-required refusal |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -1273,6 +1357,12 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-03` (`.4.3.2.2.2.1.3.1.1`): actual final six finite native
+  children reaped, independent Python/public C ABI memory/CPU counterexamples,
+  strict judge refuses with rc=1; no VM/provider. Three controls pass/zero skip,
+  book builds. target/peer_harness_preparation_limits_native_final.json and
+  target/peer_harness_preparation_limits_controls_first.log; earlier failures kept.
 
 - `2026-10-03` (`.4.3.2.2.2.1.2.2`): actual final five public runtime
   queries qualify QEMU/curl/HVF/pipe/virt, readonly installation state unchanged;
@@ -1373,6 +1463,9 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0270` (`.4.3.2.2.2.1.3.1.1`): measured/refused native
+  preparation limit premise, independent binding/counters, truthful replacement owned.
 
 - `REASONBRAID-REPAIR-0684` (`.4.3.2.2.2.1.2.2`): bounded installed public
   runtime qualification, corrected ARM/fixture/classifier semantics; preparation next.

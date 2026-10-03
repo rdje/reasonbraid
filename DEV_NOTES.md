@@ -1,5 +1,19 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — A setter is not enforcement (`PEER-COLLAB.4.3.2.2.2.1.3.1.1`)
+
+- Paired actual native controls: memory setup refuses in Python and C ABI/EINVAL22;
+  declared CPU1 allows3.2 process seconds with >3.2 rusage, default/unblocked
+  signal, no pending SIGXCPU. Native execution and independent bindings agree.
+- Strict typed judge refuses actual report; six children consumed/reaped, three
+  synthetic judge/setup controls pass/zero skip, book builds. First missing
+  admission assumed success/existence and raised; unknown now retained with
+  bounded private worker stderr, original startup cause remains unclassified.
+- No kernel defect or universal limit claim. Parent CPU/footprint supervision
+  owns replacement with honest strength/precision and prelaunch hard-required
+  refusal; streaming images/regression follow, production false. Promoted:
+  `docs/decisions/2026-10-03_native-limit-declarations-do-not-prove-enforcement.md`.
+
 ## 2026-10-03 — A public query needs its machine too (`PEER-COLLAB.4.3.2.2.2.1.2.2`)
 
 - First actual ARM chardev help refuses without a machine; explicit virt fixes

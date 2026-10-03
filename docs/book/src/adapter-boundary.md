@@ -690,6 +690,18 @@ creation is not a hard realtime guarantee. Bounded image preparation and the
 remaining credential, spend, launcher, adapter/action/node-budget and live
 prerequisites still precede any real-node opt-in.
 
+The next preparation experiment refutes treating native limit declarations as
+binding limits on this host. A requested 48 MiB address-space ceiling is refused;
+a one-second CPU setting reads back as one while a controlled child completes
+3.2 process CPU seconds. Independent public C ABI and Python results agree,
+with default/unblocked SIGXCPU and native execution checked. Six finite children
+are reaped and the judge correctly refuses the premise; three controls pass.
+This is evidence about these tested settings, not every Darwin limit or a kernel
+bug. Parent CPU/footprint supervision is owned next, with truthful precision and
+strength: a polling monitor cannot be called a hard OS ceiling, and a request
+requiring an unavailable hard cap must refuse before worker/VM launch. Streaming
+preparation and actual guest regression still follow; no real node is enabled.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

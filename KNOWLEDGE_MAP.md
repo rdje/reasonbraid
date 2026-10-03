@@ -341,6 +341,7 @@
 - [`2026-10-03_the-host-broker-charges-the-attempt-not-the-answer.md`](docs/decisions/2026-10-03_the-host-broker-charges-the-attempt-not-the-answer.md)
 - [`2026-10-03_the-peer-collaboration-census.md`](docs/decisions/2026-10-03_the-peer-collaboration-census.md)
 - [`2026-10-03_two-der-renames-need-a-recovery-record.md`](docs/decisions/2026-10-03_two-der-renames-need-a-recovery-record.md)
+- [`2026-10-04_apk-sections-and-checksums-are-format-requirements.md`](docs/decisions/2026-10-04_apk-sections-and-checksums-are-format-requirements.md)
 - [`2026-10-04_conversion-verifies-the-source-before-and-after-output.md`](docs/decisions/2026-10-04_conversion-verifies-the-source-before-and-after-output.md)
 - [`2026-10-04_public-readers-stream-into-private-reserved-files.md`](docs/decisions/2026-10-04_public-readers-stream-into-private-reserved-files.md)
 

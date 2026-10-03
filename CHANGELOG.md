@@ -1,5 +1,14 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Actual signed APK format census (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.1`)
+
+`REASONBRAID-DOC-0273`.
+
+- Three held pinned packages have matching raw/public per-entry datasets; measure
+  signature/control/data sections, local PAX times and eight valid body SHA-1 fields.
+- Three guarded workers reaped, six new/27 controls and book pass. Declared datahash
+  and RSA signatures remain unverified; strict conversion/image/guest/production due.
+
 ## 2026-10-04 — Protected public ISO stdout streaming (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.1`)
 
 `REASONBRAID-REPAIR-0693`.
@@ -911,131 +920,18 @@
 
 - ✅ **Corrected:** a runbook named flood limits per conversation that never existed; the budget page said estimate errors adjust routing, which nothing does; a Phase 6 record called the policy publication "signed", which it is not; another pointed to a follow-up task that was never created; and the node journal page named owners for its storage defaults that closed without writing any. Each now says what is true and that it was corrected.
 
-## 2026-09-30 — Every promise in the plan checked against the work: 94 had nothing behind them (`SIGNOFF-REPAIR.11.72.3`)
-
-`REASONBRAID-REPAIR-0625`.
-
-- 🔎 **Checked:** all 1,302 promises in the plan. 701 are built, 395 are partly built, 62 are owned by a task, 50 are written down as limits, and 94 had nothing at all behind them. All 94 are now listed in one record, with where each was looked for, and the book's list of limits points to it.
-- ⚠️ **Found:** a few pages and records say things that are not true, and a few postponed items should have been picked up again. The most important: exporting a tenant does not respect a "confidential" conversation. These are the next tasks, starting with that one.
-
-## 2026-09-30 — A finished task can no longer leave part of its work open without saying so (`SIGNOFF-REPAIR.11.73.3`)
-
-`REASONBRAID-REPAIR-0624`.
-
-- ✅ **Now:** every change is checked so that a task marked finished names any part of its work that is still open. Looking back, most of the project's history had at least one task that did not, which is why a reader could not trust "finished" on its own.
-
-## 2026-09-30 — Finished tasks that left a deferred piece open now say so (`SIGNOFF-REPAIR.11.73.2`)
-
-`REASONBRAID-REPAIR-0623`.
-
-- ✅ **Now:** thirteen tasks marked finished had deliberately left one part for later, each with a named condition for picking it up again, but did not mention it. Each now names the part it left open.
-
-## 2026-09-30 — The task checks can now read ten finished tasks they could not read before (`SIGNOFF-REPAIR.11.73.1`)
-
-`REASONBRAID-REPAIR-0622`.
-
-- ✅ **Fixed:** ten tasks recorded as "opened and closed" in one step looked to the project's task checks as if they had no status at all, while another check read them as finished. Both now agree they are finished.
-
-## 2026-09-30 — The book now says a deletion request cannot be honoured yet (`SIGNOFF-REPAIR.11.72.1`)
-
-`REASONBRAID-REPAIR-0621`.
-
-- ⚠️ **Stated:** the plan promises that a request to delete data is carried out. Today only evidence is deleted, when its retention period ends. Nothing deletes a tenant or its conversations on request, and a tenant that moves to another site is still held by the old one. The book's list of limits now says this, and a deferred task owns building it, due before the site takes in tenants other than its owner's.
-- 🔎 **Next:** a full check of the plan's other promises against the work, since two unowned ones turned up today.
-
-## 2026-09-30 — The steps to move a tenant between sites are written down, and two gaps they exposed are now tracked (`PHASE-8.5.4.5.2`)
-
-`REASONBRAID-REPAIR-0620`.
-
-- ✅ **Now:** a runbook, `docs/runbooks/tenant-exit.md`, tells the two sites' operators what to do in order, and what to do about each reason an import can be refused.
-- ⚠️ **Found:** moving a tenant copies it; nothing removes it from the site it left, and the plan's promise to handle deletion requests has no task behind it. The book now says so, and fixing that is the next task.
-- ⚠️ **Found:** 40 tasks are marked finished while part of their work is still open. Some do this on purpose and say so; others do not. They are being sorted out after the deletion question.
-
-## 2026-09-30 — A tenant moved to a brand-new site arrives unchanged (`PHASE-8.5.4.5.1`)
-
-`REASONBRAID-REPAIR-0619`.
-
-- ✅ **Now tested:** a tenant exported from one site and imported into a second, freshly set-up site arrives exactly as it left: every record the same, and each table's fingerprint the same when the new site exports it again. Until now every test imported back into the same site the tenant came from.
-
-## 2026-09-30 — Operators can move a tenant into this site with one command (`PHASE-8.5.4.4.5.2`)
-
-`REASONBRAID-REPAIR-0618`.
-
-- ✅ **Now:** `rb-site tenant import` takes in a tenant from an exported file. The book lists every reason it can refuse, step by step, and the database permissions an ordinary operator login needs. It was tested end to end under that ordinary login, not as an administrator: a tenant with a conversation was exported, removed and imported back, and read back unchanged.
-
-## 2026-09-30 — An operator can import a tenant from its file, and every refusal is recorded (`PHASE-8.5.4.4.5.1`)
-
-`REASONBRAID-REPAIR-0617`.
-
-- ✅ **Now:** the site can take in a tenant from an exported file as a recorded operator action. It checks, in order, that the file is readable, undamaged and signed, that it comes from a site this one trusts, and that the tenant is not already here, then writes it. Every refusal is recorded with its reason, and so is every import. The command to run it comes next.
-
-## 2026-09-30 — An export refuses a value it cannot carry exactly, and says which (`PHASE-8.5.4.4.6`)
-
-`REASONBRAID-REPAIR-0616`.
-
-- ⚠️ **What could go wrong:** an exported tenant file writes an "empty" value and a stored "null" value the same way, so after import, one would quietly become the other. Nothing stores such a value today, but the next feature might.
-- ✅ **Now:** the export checks for it and refuses, naming the table and column, and the refusal is recorded. The book's export section says so.
-
-## 2026-09-30 — Importing a tenant now refuses three more kinds of bad file, each by name (`PHASE-8.5.4.4.4.4`)
-
-`REASONBRAID-REPAIR-0615`.
-
-- ⚠️ **Found:** a tool that deliberately plants small faults in the import code showed eight faults the tests did not notice. For example, the import could have accepted a file that was missing just one kind of dependency, or a file that lists the same record twice.
-- ✅ **Now:** a test catches each of the eight. A value in the file that the database column cannot hold, such as a date that is not a date, is now refused with its own reason instead of a raw database error. The same checking on the export's damage report and on the reason codes found nothing missed.
-
-## 2026-09-30 — A plan marked finished can no longer hide unfinished tasks (`SIGNOFF-REPAIR.11.71.5`)
-
-`REASONBRAID-REPAIR-0614`.
-
-- ✅ **Now:** every change is checked so that a plan the task index calls finished contains only tasks that are done, or deferred with a line in the book's list of limits, and every task status uses one agreed word. Run over the project's whole history, it would have caught this mismatch on 810 of 841 changes to the index, from the day it began, and it flagged nothing that was not real.
-- ✅ **Closed:** the review of the early plans is complete — twenty status words corrected, three unbuilt pieces written down as limits with what would bring them back, and the book's pages agreeing.
-
-## 2026-09-30 — A restore returns the last backup, and the book now says so (`SIGNOFF-REPAIR.11.71.4`)
-
-`REASONBRAID-REPAIR-0613`.
-
-- ⚠️ **What was wrong:** the plan promised recovery to any chosen moment (point-in-time recovery). It was never built — a restore brings back the database as of the last backup, and anything written after it is lost — and nothing in the book said so. One decision record even counted it as already there.
-- ✅ **Now:** the backup chapter and the book's list of limits say it plainly, a deferred task owns it, and it must be built before the project runs anywhere beyond a developer's own machine. The record that counted it as present carries a correction.
-
-## 2026-09-30 — The book now says one thing about monitoring, and what is missing has an owner (`SIGNOFF-REPAIR.11.71.3`)
-
-`REASONBRAID-REPAIR-0612`.
-
-- ⚠️ **What was wrong:** one page of the book said the project had no service objectives and no failure drills at all; another page, and the records behind it, said both exist. The records were right and older than the page that contradicted them. The phase-2 monitoring task also still read "in progress" three weeks after its last piece was done.
-- ✅ **Now:** both pages agree and say exactly what exists (service objectives drawn from the test suite, eight failure drills, a load harness, eight of the nine operator views) and what does not (sending traces out of the process, drills at scale). The monitoring task is closed, and the missing trace export has its own deferred task and a line in the book's list of limits, with what would bring it back: the first deployment beyond one machine.
-
-## 2026-09-30 — Phase 3's unbuilt scale tests are written down as a limit, with what brings them back (`SIGNOFF-REPAIR.11.71.2`)
-
-`REASONBRAID-REPAIR-0611`.
-
-- ⚠️ **What was wrong:** Phase 3 (finding and recruiting participants) was marked finished while one of its tasks — simulating nodes dropping out and the network splitting, judging how well the matching picks, and testing floods of requests at scale — was never started. The phase also closed without the record every other phase has of what it left out.
-- ✅ **Now:** that record exists, dated today and saying it was written late. It lists nine things Phase 3 did not build, each with what would bring it back, and four it deferred that were built since. The task is marked deferred, and the book's list of limits says what is not true meanwhile: the flood controls were tested on one server only.
-
-## 2026-09-30 — Twenty finished tasks in the early plans now say they are finished (`SIGNOFF-REPAIR.11.71.1`)
-
-`REASONBRAID-REPAIR-0610`.
-
-- ✅ **Now:** the plans for phases 0 to 2 had twenty tasks that were finished, with the work recorded, while their status still said in progress or not started. Each now says done, and names the change that finished it and where its own record says so. Nothing else in them changed.
-- ⚠️ **Still open:** two tasks in those finished plans are not finished — the observability work (phase 2) and a set of scale tests (phase 3). They are being written down as limits next, with what would bring them back.
-
-## 2026-09-30 — Checking an exported file now names what was damaged (`PHASE-8.5.4.4.7`)
-
-`REASONBRAID-REPAIR-0609`.
-
-- ✅ **Now:** when `rb-site tenant verify` finds an exported file altered, it says which part: the lists of records that no longer match, or the file's own summary. A file signed by the exporting site whose summary disagrees with its own records is refused as that site's mistake, not mistaken for a forgery.
-
 The entries before those above were rotated into reachable Git history at the
-**seventy-first rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**seventy-second rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 6329eaa754df9a801b82f989c08478f6efe375b5:CHANGELOG.md
+git show f868c1aec2e4820eece40bfff89350224b1cfe0e:CHANGELOG.md
 ```
 
-That snapshot is 94761 bytes and 960 lines, and contains 131 dated
-entries; its Git blob is `e9291adf3d9c264a5cfb321fc7d90906e308b05e` and its SHA-256 is
-`7ac1ed25a2894f8b9475f028353a45c79a4ba4827984c6c1f26bdbde439cfade`. It carries the seventieth rotation's
+That snapshot is 94951 bytes and 1048 lines, and contains 131 dated
+entries; its Git blob is `eca9d20cdf62bfef9f346815dd8c658d7e823fb1` and its SHA-256 is
+`a37dd7b2666638d7a661cc7335058dd247196b7d24d4ad37c7b235e41db7a864`. It carries the seventy-first rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.

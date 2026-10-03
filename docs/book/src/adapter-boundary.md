@@ -929,6 +929,38 @@ contains exact member pins, reservations, resource/byte scope and retained nativ
 controls. Signed APK archive semantics and complete image assembly still have
 their own owners before prepared-guest regression or production admission.
 
+### Signed package format before payload conversion
+
+The three private ISO-derived Alpine packages now have an actual bounded format
+census. Each contains three concatenated gzip sections making one tar archive:
+one inert signature, one `.PKGINFO`, then guest data. The raw/public streaming
+passes agree on every entry and body digest: 14, 10 and 6 logical entries for
+`e2fsprogs`, `e2fsprogs-libs` and `libcom_err`. No package hook is executed and
+no archive is extracted onto the host.
+
+Every entry has local PAX metadata. All measured `atime` and `ctime` values are
+zero; all eight regular data-file SHA-1 fields match their bodies. These fields
+require explicit support in the next strict codec. Matching local checksums do
+not establish RSA signature verification. The declared `.PKGINFO` datahash has
+not yet been bound to its exact data member; compressed framing/hash qualification
+belongs to that same next codec work.
+
+After the protected ISO stream probe, reproduce the census using the private
+repository-relative directory returned in its receipt:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_apk_contract.py \
+  target/harness-gateway-probes/iso-stream/<receipt-work-id>
+```
+
+Three guarded workers finish and are reaped; six new and 27 affected controls
+pass. Raw/logical private datasets are independently compared and rehashed.
+This qualifies public-format observations; strict parser, signature, image and
+launch flags stay false. The [APK record](../../../docs/decisions/2026-10-04_apk-sections-and-checksums-are-format-requirements.md)
+contains exact source pins by reference, section/body counts, dataset digests,
+resource scopes and retained evidence. Bounded selected-payload conversion and
+complete private image assembly follow before another protected guest run.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

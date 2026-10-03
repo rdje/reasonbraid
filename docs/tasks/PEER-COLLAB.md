@@ -1795,13 +1795,72 @@ silently promoted.
                         failures. make book passes; APK census/handling next.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2`
-                      Status: `pending`
+                      Status: `active` — public-format census before codec adaptation.
                       Goal: qualify signed Alpine APK published member/archive
                         sequence, bounded conversion preserving required files.
                       Acceptance: public-format and actual fixed-package census,
                         unsupported metadata/truncation/expansion refuse; no package
                         scripts/host extraction, identities and selected guest files
                         explicit, finite plans/headers/body/stream/cleanup receipts.
+
+
+                      Children: `.4.3.2.2.2.1.3.2.3.2.1`,
+                        `.4.3.2.2.2.1.3.2.3.2.2`.
+
+                      - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.1`
+                        Status: `done` — REASONBRAID-DOC-0273.
+                        Goal: actual three fixed APK public raw/logical format,
+                          gzip/section/PAX/checksum/metadata/path census before
+                          adapting strict bounded archive handling.
+                        Scope: own probe_harness_apk_contract.py and controls before
+                          creation; held ISO-derived six-member qualified receipt/
+                          package pins, bounded raw/public tarfile streaming scans,
+                          no metadata script execution/host extraction/signature or
+                          image promotion. Ordinary package bodies only streamed hashes.
+                        Acceptance: finite actual monitored workers/direct receipts,
+                          matching independent raw/logical byte/body counts/datasets,
+                          section/header/path/PAX/checksum measurement, strict judge
+                          falsification, source framing/pin EOF and retained evidence;
+                          unsupported semantics/refusal assigned to codec child.
+
+                        - [x] **ROOT CAUSE (WHY + WHERE)** — measured APK requires three
+                          gzip sections and local atime/ctime/checksum fields, outside
+                          qualified mtime-only strict tar subset; census before codec.
+                        - [x] **ADDRESSED (verified)** — three pinned native raw/public dataset
+                          pairs byte/hash equal, EOF/stamps and 34 entries/68 headers;
+                          section lengths contained, all eight file SHA-1 match,
+                          zero observed PAX atime/ctime. Private producer re-derived.
+                        - [x] **NO REGRESSION** — six new controls plus existing public tar and
+                          gzip controls pass27, zero skips; malformed/forged typed
+                          source/sections/storage/cap/cleanup/checksum refuse.
+                        Evidence: target/peer_harness_apk_contract_native_final.json,
+                          native_reverified.json and affected_controls_final.log plus
+                          gzip_controls_final.log in same target prefix; private
+                          apk-contract/f52213f55cf94f338874f82282c256c4.
+                        - [x] **FIX / LOCKSTEP** — docs/decisions/2026-10-04_apk-sections-and-checksums-are-format-requirements.md,
+                          index/book/live docs/frontier match. make book passes.
+                          Changelog72nd rotation retires17 predecessor-verified
+                          records/keeps115; target rotation log retained and check passes.
+                          Three workers reaped, zero VM/provider, signature/datahash
+                          unverified and strict/image/launch false; next codec owns
+                          compressed framing/hash binding before selected conversion.
+
+                        Tool output: python3 -B scripts/project_env.py python3 -B
+                          -m unittest discover -s scripts/tests
+                          -p 'test_probe_harness_*contract.py' → Ran14 tests, OK, rc=0;
+                          -p 'test_harness_gzip_stream.py' → Ran13 tests, OK, rc=0.
+                          Native census → apk_contract_qualified=true, rc=0;
+                          make book → rc=0. Exact logs/canonical record above.
+
+                      - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2`
+                        Status: `pending`
+                        Goal: strict bounded measured APK subset and source-verified
+                          selected payload conversion to private newc before assembly.
+                        Acceptance: explicit signature/control/script non-execution/
+                          selection and authority, measured checksum/PAX support,
+                          complete pinned EOF/body binding, numeric metadata/time/
+                          links preserved, unknown kinds/expansion/headers/metadata/
+                          changed/cancelled inputs refuse, actual output readback.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3`
                       Status: `pending`
@@ -1919,7 +1978,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2` | `pending` | actual signed APK public-format census/bounded conversion prerequisite |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2` | `pending` | measured APK framing/datahash and strict selected conversion |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -1948,6 +2007,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` (`.4.3.2.2.2.1.3.2.3.2.1`): actual three pinned APK raw/public datasets and producer re-derived; sections/PAX/eight body checksums measured, three workers reaped, six new/27 controls/book pass. Declared datahash/signatures/strict conversion remain due.
 
 - `2026-10-04` (`.4.3.2.2.2.1.3.2.3.1`): protected pinned-stdin six ISO members/listing stream with native overflow/cancel retention;9 monitored readers/version and8 original native guard results consumed. Thirteen new/157 controls/private rehash/book pass, APK/initramfs/image semantics still due.
 
@@ -2081,6 +2142,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0273` (`.4.3.2.2.2.1.3.2.3.2.1`): actual bounded APK public-format census, three independent dataset pairs, six new/27 controls/native/book pass; strict framing/datahash/selected conversion next.
 
 - `REASONBRAID-REPAIR-0693` (`.4.3.2.2.2.1.3.2.3.1`): shared owned monitored loop/private streamed-file sibling and actual ISO bytes/negative controls,13new/157 controls/native original guard/book pass; APK public semantics next.
 

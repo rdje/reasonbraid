@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `23418ecde3a6ff7ef5f7963b0a1fceb891983d02` (REPAIR-0692).
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.2.1.3.2.3.2` (`pending`).
-- next_action: Census actual signed Alpine APK gzip/tar sequences against published format, then bounded selected file conversion and complete private image/disk assembly. REPAIR-0693 pinned-stdin public ISO stream complete: six member/private hashes, kernel/driver retained qualified reference equality,9 reader outcomes/version/8 native monitor regressions consumed,13new/157 controls. REPAIR-0692 actual newc conversion complete; APK/initramfs/image/guest and production credential/spend/lifecycle/adapter/actions/budgets/live owned.
-- in_flight_uncommitted: none after REPAIR-0693 commit; observation/cleanup interruption handle loss and interrupted TERM-before-KILL reaping defects reproduced/fixed/verified. target/peer_harness_iso_stream_* controls/native/private producer retained/re-derived, final work 4fc3ccd558bc4c7fb52a31f4c4885bba; six private output pins/reference qualified receipt checked. Overflow129observed/0stored and cancelled65536B incomplete retained; no host extraction/VM/provider/key/foreign write. Artifact/image/launch false, child input-read bytes/peak/tree unknown.
+- latest_commit: `f868c1aec2e4820eece40bfff89350224b1cfe0e` (REPAIR-0693); DOC-0273 closes this leaf.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.2.1.3.2.3.2.2` (`pending`).
+- next_action: Qualify measured APK compressed-member/datahash framing and strict selected payload conversion, then private image/disk assembly. DOC-0273 three pinned APK raw/public datasets/sections match, zero PAX atime/ctime/eight body SHA-1 fields; six new/27 controls/three guarded workers consumed. Declared datahash/RSA verification absent. ISO stream and actual Alpine/Codex newc conversion done; protected guest/production lifecycle/adapter/actions/budgets/live owned.
+- in_flight_uncommitted: none at DOC-0273 close; native/private producer and three dataset pairs re-derived, final apk-contract/f52213f55cf94f338874f82282c256c4. All jobs consumed, no host extraction/package hooks/VM/provider/key/foreign write. Strict parser/signature/image/launch false, peak/tree unknown.
 - blockers: none for protected image preparation; client work still waits on DOC-0209 and next batch push's remote CI.

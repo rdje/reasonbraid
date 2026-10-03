@@ -1,5 +1,12 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: actual APK format census (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.1`)
+
+`REASONBRAID-DOC-0273`. Three pinned packages agree across bounded raw/public
+streaming datasets; measured sections/PAX and eight body checksums, six new/27
+controls/book pass, three workers reaped. Declared datahash/signatures and strict
+conversion/image/guest/production remain due; no category/security-gate change.
+
 ## 2026-10-04 — Qualified locally: protected ISO member stream (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.1`)
 
 `REASONBRAID-REPAIR-0693`. Held pinned stdin/private reserved stdout uses shared

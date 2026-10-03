@@ -1,5 +1,19 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Census signed packages before widening the codec (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.1`)
+
+- Published APK v2 joins three gzip sections into one tar. Actual three ISO-derived
+  pinned packages measure 34 logical/68 raw headers, POSIX/local PAX for every
+  entry, zero atime/ctime and eight body SHA-1 fields matching streamed bodies.
+- Raw/public private datasets agree bytewise and by SHA; source EOF/hash/stamps and
+  section containment verify. No host extraction/hook execution/signature claim.
+  Declared datahash binding and strict measured semantics remain owned next.
+- Three monitored leaders reaped with final CPU, six new/27 affected controls,
+  protected producer/dataset re-derivation and book pass. No image/launch promotion.
+  Changelog72nd rotation:17 predecessor-verified records retired/115 kept;
+  derived runway restored, rotation/check pass.
+  Promoted: docs/decisions/2026-10-04_apk-sections-and-checksums-are-format-requirements.md.
+
 ## 2026-10-04 — Stream public reader bytes into reservations (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.1`)
 
 - Ordinary monitor retains16KiB combined pipes; file sibling shares its control/

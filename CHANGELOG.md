@@ -1,5 +1,17 @@
 # CHANGELOG.md
 
+## 2026-10-03 — No-NIC guest boot qualified locally (`PEER-COLLAB.4.3.2.2.1.2`)
+
+`REASONBRAID-DOC-0265`.
+
+- The real QEMU guest boots on HVF with no host share or NIC, reads permitted
+  input and writes state on a private repository-backed full root disk.
+- Living guest/host controls distinguish local loopback from denied host service,
+  private direct/symlink reads and environment canaries. Four Python controls
+  qualify the judge, archive/asset refusals and timeout cleanup; book passes.
+- Actual Codex, the credential-separated broker, malicious actions and production
+  confinement remain unqualified. No runtime adapter or release/security change.
+
 ## 2026-10-03 — Exact inference isolation has a bounded experiment (`PEER-COLLAB.4.3.2.2.1.1`)
 
 `REASONBRAID-DOC-0264`.

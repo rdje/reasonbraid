@@ -316,6 +316,7 @@
 - [`2026-10-02_the-participation-engine-census.md`](docs/decisions/2026-10-02_the-participation-engine-census.md)
 - [`2026-10-03_a-command-proxy-is-not-the-model-provider-route.md`](docs/decisions/2026-10-03_a-command-proxy-is-not-the-model-provider-route.md)
 - [`2026-10-03_exact-inference-needs-a-qualified-transport.md`](docs/decisions/2026-10-03_exact-inference-needs-a-qualified-transport.md)
+- [`2026-10-03_guest-boot-is-not-harness-qualification.md`](docs/decisions/2026-10-03_guest-boot-is-not-harness-qualification.md)
 - [`2026-10-03_identity-recovery-is-an-ordered-redo-record.md`](docs/decisions/2026-10-03_identity-recovery-is-an-ordered-redo-record.md)
 - [`2026-10-03_previous-node-rollback-needs-offline-identity-preparation.md`](docs/decisions/2026-10-03_previous-node-rollback-needs-offline-identity-preparation.md)
 - [`2026-10-03_private-identity-storage-includes-acl-refusal.md`](docs/decisions/2026-10-03_private-identity-storage-includes-acl-refusal.md)

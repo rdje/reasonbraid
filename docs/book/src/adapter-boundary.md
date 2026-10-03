@@ -501,7 +501,33 @@ The installed public CLI schemas do not qualify a destination port rule. Custom
 macOS sandbox profiles are unsupported for third-party products, so the next
 experiment uses installed QEMU through its public interface: a guest with no
 network interface, host filesystem share or guest agent, and private writable
-state backed by this repository's volume. No guest has run yet.
+state backed by this repository's volume. Trusted guest boot has now run on
+local macOS/aarch64 with QEMU 11.1.1/HVF; this is not actual harness qualification.
+
+The complete guest root moves to its private 256 MiB disk before controls run.
+Permitted input, private writes and guest loopback work. The observed guest has
+only `lo` and `vda`, with no mounted host share. Synthetic host-file reads through
+both direct and symlink paths fail; the parent's environment marker is absent.
+Neither guest loopback nor the default-gateway attempt reaches a host service
+that responds before and after the test. The final boot receipt qualifies all
+15 required observations, and four Python controls pass, including unsafe assets
+and a hanging child terminated and reaped. Earlier failed starts remain refused.
+
+To reproduce this boot experiment, place the publisher's pinned Alpine 3.24.2
+`alpine-virt-3.24.2-aarch64.iso` and `alpine-minirootfs-3.24.2-aarch64.tar.gz` in
+`target/harness-gateway-probes/assets/`. Their exact sizes/digests are recorded
+in `docs/decisions/2026-10-03_guest-boot-is-not-harness-qualification.md` and the
+probe itself; wrong or symlinked assets refuse before boot. Then run:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_guest.py
+```
+
+It returns a root-relative private evidence directory and separate
+`guest_boot_qualified`/`production_profile_qualified` fields. The latter remains
+false. OS bootstrap RAM is transient; writable workload data and outputs use the
+repository-backed disk/files. The observed native runtime is a required read-only
+external toolchain input. TCG/Linux and hypervisor escape resistance are unqualified.
 
 A single framed channel would carry bounded inference to a host broker. The
 broker holds provider credentials and fixes the upstream endpoint, method,
@@ -510,7 +536,7 @@ a permitted Responses request must reach that fixture, while a different route,
 an oversized frame or an exhausted call budget must refuse before dispatch.
 These are acceptance examples, not observed results.
 
-`PEER-COLLAB.4.3.2.2.1.2` owns boot and host-access controls; `.1.3` owns actual
+`PEER-COLLAB.4.3.2.2.1.2` closes trusted boot and host-access controls; `.1.3` owns actual
 Codex startup and the synthetic credential/broker controls; `.1.4` assesses the
 evidence before a production profile is chosen. Malicious actions, launcher
 wiring and node budget gates follow. Choosing a VM is not a confinement proof

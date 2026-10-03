@@ -694,7 +694,7 @@ silently promoted.
                 runtime code, live provider, release or security gate changed.
 
             - ID: `PEER-COLLAB.4.3.2.2.1.2`
-              Status: `pending`
+              Status: `done` — ✅ DOC-0265; trusted boot only, no harness/gateway qualification.
               Goal: qualify a reproducible no-NIC/no-host-share guest boot with
                 authenticated public assets and repository-backed writable state.
               Acceptance: permitted input and private guest writes succeed;
@@ -704,6 +704,49 @@ silently promoted.
                 and asset receipts stay on this repository's volume. Boot alone
                 does not qualify Codex, the gateway, malicious actions or escape
                 resistance of the hypervisor itself.
+              Fixture history: hash/size-verified official Alpine 3.24.2 ISO and
+                minirootfs under target; full guest root switched to the private
+                disk before controls. Initial module-path, unsupported modprobe
+                option, missing formatter library and unavailable httpd starts
+                are retained and refused by the judge. Public binary dependencies
+                and netcat interface repair the fixture; no upstream code inspected.
+                The first favorable boot preceded the final stronger controls;
+                it is not the final qualification receipt.
+              Lifecycle issue owned here: the probe helper must signal the owned
+                process group during final cleanup even if its leading process
+                exits before descendants; waiting only for the leader is not
+                proof of complete cancellation. Final cleanup signals the owned
+                group even after leader exit; the timeout control kills/reaps a
+                TERM-ignoring child before final qualification.
+              Record: `docs/decisions/2026-10-03_guest-boot-is-not-harness-qualification.md`.
+              - [x] **ROOT CAUSE (WHY + WHERE)** — native domain rules do not
+                isolate one host gateway; guest isolation needs positive actual
+                boot, disk and service controls before any harness conclusion.
+                The first fixture used mismatched public module layout, an absent
+                modprobe option, missing shared library and unavailable httpd;
+                all exit-0 poweroffs are refused rather than counted as success.
+              - [x] **FIX** — `scripts/probe_harness_guest.py` pins publisher
+                assets, translates archive members without host extraction,
+                switches full root to a private SSD-backed disk and uses living
+                input/disk/loopback/host canaries. Explicit environment and
+                group cleanup; no network/share/monitor/semihosting/guest agent.
+              - [x] **ADDRESSED (verified)** — `python3 -B scripts/project_env.py
+                python3 -B scripts/probe_harness_guest.py`: final QEMU 11.1.1/HVF
+                exit 0, no timeout, all 15 required observations pass. Host
+                before/after receipts alone, canary unchanged, boot true and
+                production false in `target/peer_harness_guest_boot_final.json`.
+                Only loopback, vda and ext4 root observed; guest powered off and
+                child/service reaped. Assets match both pinned sizes and hashes.
+              - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py
+                python3 -B -m unittest discover -s scripts/tests -p
+                test_harness_guest_probe.py`: 4 pass/0 fail/0 skip, including
+                malformed/dead/false observations, native cpio/traversal, asset
+                digest/symlink refusal and TERM-ignoring timeout child cleanup.
+                `target/peer_harness_guest_boot_controls_final.log`. No Rust change.
+              - [x] **LOCKSTEP** — canonical boot record/index, book, live
+                ledgers and frontier/pointer updated; book builds. Actual Codex,
+                credential broker, malicious actions, TCG/Linux and hypervisor
+                escape resistance unqualified. No release/security gate promoted.
 
             - ID: `PEER-COLLAB.4.3.2.2.1.3`
               Status: `pending`
@@ -794,7 +837,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.1.2` | `pending` | qualify the selected no-NIC/no-host-share guest before the exact inference broker |
+| 1 | `PEER-COLLAB.4.3.2.2.1.3` | `pending` | qualify actual Codex and the sole bounded credential-separated inference broker |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -823,6 +866,12 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-03` (`.4.3.2.2.1.2`): actual QEMU 11.1.1/HVF guest exit 0,
+  15 required observations pass; living host receipts before/after only, host
+  bytes unchanged. Full private disk root, one block device and only loopback;
+  four script controls pass/0 skip, book builds. No harness/gateway/provider.
+  `target/peer_harness_guest_boot_{final.json,controls_final.log}`; all reaped.
 
 - `2026-10-03` (`.4.3.2.2.1.1`): published installed Codex schema generation
   exits 0; QEMU 11.1.1 public ARM virt help confirms pipe backend and hvf/tcg.
@@ -877,6 +926,9 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0265` (`.4.3.2.2.1.2`): qualified local no-NIC/no-host-share
+  trusted guest boot and repository-backed full root; actual harness/broker next.
 
 - `REASONBRAID-DOC-0264` (`.4.3.2.2.1.1`): public exact-endpoint contract census;
   bounded no-NIC guest/typed broker experiment selected and executable leaves owned.

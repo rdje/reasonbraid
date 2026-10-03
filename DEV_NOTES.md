@@ -1,5 +1,19 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — Guest boot is not harness qualification (`PEER-COLLAB.4.3.2.2.1.2`)
+
+- Pinned Alpine 3.24.2 ISO/minirootfs match the live publisher's sizes/hashes.
+  Binary members stay in memory on the host; complete guest root moves to its
+  private repository-backed disk before input/state/network controls run.
+- QEMU 11.1.1/HVF actually boots with only loopback and one private disk. Input,
+  state and guest-loopback positives pass; direct/symlink host reads, environment,
+  host loopback/default gateway fail with living host probes before and after.
+  Earlier module/layout/library/http fixture failures are retained and refused.
+- Four Python controls pass, including tampered assets and a TERM-ignoring child
+  killed/reaped on timeout. Final cleanup handles an outliving process group.
+  No actual harness, broker, malicious model or production proof; promoted in
+  `docs/decisions/2026-10-03_guest-boot-is-not-harness-qualification.md`.
+
 ## 2026-10-03 — Exact inference needs a qualified transport (`PEER-COLLAB.4.3.2.2.1.1`)
 
 - Installed public Codex schema generation succeeds, but domain permissions and

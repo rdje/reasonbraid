@@ -31,6 +31,15 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-03 — Qualified locally: no-NIC guest boot (`PEER-COLLAB.4.3.2.2.1.2`)
+
+`REASONBRAID-DOC-0265`. The real QEMU/HVF guest boots with full private disk root,
+only loopback and no host share. Permitted input/state/guest-loopback pass;
+synthetic private host reads, environment and host-service access fail with
+living controls before and after. Four script controls and book pass. This is
+trusted boot only: actual Codex, broker, malicious actions and production
+confinement remain unqualified; no overall category or release/security change.
+
 ## 2026-10-03 — Selected: exact inference isolation experiment (`PEER-COLLAB.4.3.2.2.1.1`)
 
 `REASONBRAID-DOC-0264`. Public native contracts do not qualify an exact inference

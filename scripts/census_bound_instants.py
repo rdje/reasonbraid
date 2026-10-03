@@ -272,7 +272,11 @@ def analyse(sql: str, binds: list[str],
     # swallow the conflict clause, so the last column's value read
     # `$5) ON CONFLICT (event_id` and the site was reported unresolvable — a
     # parser limit presented as a finding about the code.
-    ins = re.search(r"(?i)\binsert\s+into\s+([\w.]+)\s*\((.*?)\)\s*values\s*\(", flat)
+    # ⛔ An ALIAS is part of the statement (`PARTICIPATION.3.3.1`): `UPDATE
+    # node_inbox i SET …` and `INSERT INTO t AS x (…)` were read as no statement
+    # at all, so four aliased writes stood outside a census that reported every
+    # site adjudicated.
+    ins = re.search(r"(?i)\binsert\s+into\s+([\w.]+)(?:\s+as\s+\w+)?\s*\((.*?)\)\s*values\s*\(", flat)
     if ins:
         statement, table = "insert", ins.group(1)
         depth, k = 1, ins.end()
@@ -286,7 +290,10 @@ def analyse(sql: str, binds: list[str],
         vals = split_top_level(flat[ins.end():k - 1])
         pairs = list(zip(cols, vals))
     else:
-        upd = re.search(r"(?i)\bupdate\s+([\w.]+)\s+set\s+(.*?)(?:\bwhere\b|$)", flat)
+        upd = re.search(
+            r"(?i)\bupdate\s+(?:only\s+)?([\w.]+)(?:\s+(?:as\s+)?(?!set\b)\w+)?\s+set\s+(.*?)(?:\bwhere\b|$)",
+            flat,
+        )
         if upd:
             statement, table = "update", upd.group(1)
             for assign in split_top_level(upd.group(2)):
@@ -522,6 +529,26 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
      "propose_direction_in_one_transaction", "federation_agreements.expires_at"):
         ("caller_supplied", "contained", "contained",
          "the request's expiry is written and never read back into Rust; its one comparison, `IS DISTINCT FROM EXCLUDED.expires_at`, runs inside the database between two values already truncated to microseconds"),
+    # `PARTICIPATION.3.3.1` (2026-10-03): four ALIASED writes the census could
+    # not read until it learned that an alias is part of the statement. None
+    # escapes: three bind their transaction's database clock, and the outbox
+    # lease is never read back into Rust.
+    ("reasonbraid-server/src/authority/node_admin.rs",
+     "revoke_node_in_one_transaction", "node_certificates.revoked_at"):
+        ("database_clock", "reaches_return", "database_clock",
+         "`at` is tx.database_now() in the same transaction"),
+    ("reasonbraid-server/src/authority/role_admin.rs",
+     "retire_role_in_one_transaction", "node_certificates.revoked_at"):
+        ("database_clock", "reaches_return", "database_clock",
+         "`at` is tx.database_now() in the same transaction"),
+    ("reasonbraid-server/src/authority/role_admin.rs",
+     "retire_role_in_one_transaction", "node_inbox.quarantined_at"):
+        ("database_clock", "reaches_return", "database_clock",
+         "`at` is tx.database_now() in the same transaction"),
+    ("reasonbraid-server/src/outbox.rs",
+     "claim_ready", "outbox.lease_until"):
+        ("other", "contained", "contained",
+         "bound from the caller's `now` plus the lease and never read back: ClaimedOutboxItem carries no instant, and the column is compared only inside the database, against a later bound `now` that is itself truncated to microseconds when it binds"),
     # `PARTICIPATION.3.2.1` (2026-10-02): the role retirement binds the one
     # instant its transaction samples, and returns it as `retired_at`.
     ("reasonbraid-server/src/authority/role_admin.rs",
@@ -840,6 +867,20 @@ def self_test() -> int:
     sql4 = "UPDATE t SET revoked_at = clock_timestamp() WHERE id = $1"
     check("a database clock in an update is negative",
           [c.verdict for c in analyse(sql4, ["i"])], ["db_generated"])
+
+    # `PARTICIPATION.3.3.1`: an aliased statement is still a statement.
+    check("an aliased update is read",
+          [(c.name, c.verdict, c.bound) for c in
+           analyse("UPDATE node_inbox i SET quarantined_at = $1 WHERE i.x = $2", ["at", "x"])],
+          [("quarantined_at", "bound_unread", "at")])
+    check("an AS-aliased update is read",
+          [(c.name, c.bound) for c in
+           analyse("UPDATE t AS c SET revoked_at = $1 WHERE c.id = $2", ["when", "i"])],
+          [("revoked_at", "when")])
+    check("an aliased insert is read",
+          [(c.name, c.bound) for c in
+           analyse("INSERT INTO t AS x (id, made_at) VALUES ($1, $2)", ["i", "when"])],
+          [("made_at", "when")])
 
     check("a select yields nothing", analyse("SELECT created_at FROM t", []), [])
 

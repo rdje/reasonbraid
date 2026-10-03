@@ -142,6 +142,10 @@ pub struct Stored {
     /// The thread an `invitation` names (`PARTICIPATION.2.5`); a principal's
     /// send names none.
     pub thread_id: Option<String>,
+    /// Whether its recipient has been retired (`PARTICIPATION.3.3`). Read by
+    /// the sender's view alone; every other read leaves it `false`.
+    #[sqlx(default)]
+    pub recipient_retired: bool,
 }
 
 /// What became of a message, derived when read (nothing sweeps): the design's
@@ -152,13 +156,20 @@ pub enum State {
     Queued,
     Acknowledged,
     Expired,
+    /// Unread when its recipient was retired (`PARTICIPATION.3.3`): it will
+    /// never be read, and the sender sees why.
+    RecipientRetired,
 }
 
 impl Stored {
-    /// Its state at `now`. An acknowledgement made before expiry stands.
+    /// Its state at `now`. An acknowledgement made before expiry stands; an
+    /// unread message whose recipient was retired reads that, whatever its
+    /// expiry, since that is the more final fact.
     pub fn state(&self, now: DateTime<Utc>) -> State {
         if self.acknowledged_at.is_some() {
             State::Acknowledged
+        } else if self.recipient_retired {
+            State::RecipientRetired
         } else if self.expires_at <= now {
             State::Expired
         } else {
@@ -366,7 +377,9 @@ pub async fn page(
         }
         Side::Sent => {
             "SELECT message_id, sender_id, recipient_role, kind, body, reply_to, \
-             created_at, expires_at, acknowledged_at, thread_id FROM role_messages m \
+             created_at, expires_at, acknowledged_at, thread_id, \
+             EXISTS (SELECT 1 FROM role_retirements r WHERE r.role_id = m.recipient_role) \
+             AS recipient_retired FROM role_messages m \
              WHERE m.tenant_id = $1 AND m.sender_id = $2 \
              AND ($3::TEXT IS NULL OR (m.created_at, m.message_id) > \
              (SELECT c.created_at, c.message_id FROM role_messages c \
@@ -705,6 +718,7 @@ mod tests {
             expires_at: created + chrono::Duration::seconds(60),
             acknowledged_at: None,
             thread_id: None,
+            recipient_retired: false,
         };
         assert_eq!(stored.delivery()["body"], "which build broke?");
         assert_eq!(stored.delivery()["sender_id"], "role_a");
@@ -728,6 +742,7 @@ mod tests {
             expires_at: created + chrono::Duration::seconds(60),
             acknowledged_at: None,
             thread_id: None,
+            recipient_retired: false,
         };
         assert_eq!(stored.state(created), State::Queued);
         assert_eq!(
@@ -738,6 +753,16 @@ mod tests {
         assert_eq!(
             stored.state(created + chrono::Duration::seconds(90)),
             State::Acknowledged
+        );
+        // `PARTICIPATION.3.3`: a retired recipient is final for an unread
+        // message, and an acknowledgement made before still stands.
+        stored.recipient_retired = true;
+        assert_eq!(stored.state(created), State::Acknowledged);
+        stored.acknowledged_at = None;
+        assert_eq!(stored.state(created), State::RecipientRetired);
+        assert_eq!(
+            stored.state(created + chrono::Duration::seconds(90)),
+            State::RecipientRetired
         );
     }
 }

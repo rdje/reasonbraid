@@ -904,8 +904,14 @@ def self_test() -> int:
     # and admitted the same way, by a guarded transaction. It is not `identity
     # only`, so the second number does not move. `quota_events` has no tenant
     # column; each row reaches its tenant through its quota row.
-    arms.append(("the published 25/9 are derived from the rows, not stored",
-                 len(precise) == 25
+    # ⛔ 25/9 → 26/9 at `PARTICIPATION.3.3`, one cause: `POST
+    # /v1/admin/roles/{role_id}/retire` now removes the retired role from its
+    # open threads through `run_thread_command`, so it reaches the thread
+    # command path's site-global writes exactly as `POST
+    # /v1/threads/{thread_id}/commands` does, admitted by a guarded
+    # transaction. It is not `identity only`, so the second number holds.
+    arms.append(("the published 26/9 are derived from the rows, not stored",
+                 len(precise) == 26
                  and sum(1 for r in precise if r["admission"] == "identity only") == 9))
 
     # ── The OTHER two published figures (`SIGNOFF-REPAIR.7.1.2.2.3`) ─────────

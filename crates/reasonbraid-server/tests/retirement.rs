@@ -852,3 +852,176 @@ async fn a_retired_role_is_neither_invited_nor_offered() {
         1
     );
 }
+
+// ── What waited for a retired role (`PARTICIPATION.3.3`) ─────────────────────
+
+async fn open_thread(
+    client: &reqwest::Client,
+    base: &str,
+    admin: &str,
+    tenant: &str,
+    key: &str,
+) -> String {
+    let (status, created) = call(
+        client,
+        reqwest::Method::POST,
+        format!("{base}/v1/threads"),
+        admin,
+        Some(envelope(
+            "thread.create",
+            key,
+            json!({ "tenant_id": tenant, "subject": "a question", "objective": "an answer" }),
+        )),
+    )
+    .await;
+    assert_eq!(status, 200, "{created}");
+    created["thread_id"].as_str().unwrap().to_owned()
+}
+
+async fn thread_op(
+    client: &reqwest::Client,
+    base: &str,
+    who: &str,
+    thread: &str,
+    operation: &str,
+    key: &str,
+    body: Value,
+) -> (u16, Value) {
+    call(
+        client,
+        reqwest::Method::POST,
+        format!("{base}/v1/threads/{thread}/commands"),
+        who,
+        Some(envelope(operation, key, body)),
+    )
+    .await
+}
+
+async fn seat(pool: &PgPool, thread: &str, role: &str) -> Option<String> {
+    sqlx::query_scalar(
+        "SELECT state->'participants'->>$2 FROM aggregate_state WHERE aggregate_id = $1",
+    )
+    .bind(thread)
+    .bind(role)
+    .fetch_one(pool)
+    .await
+    .expect("the thread's projection")
+}
+
+/// DOC-0257 §7's control: an invitation, an accepted seat with the work it
+/// handed the role's node, and an unread message all wait for a role; the
+/// role is retired; each is settled where its sender looks — the threads
+/// record the participant removed, the work is set aside `role_retired`, and
+/// the sender reads `recipient_retired`. A repeat retirement settles again,
+/// replaying rather than repeating.
+#[tokio::test]
+async fn what_waited_for_a_retired_role_is_settled_where_its_sender_looks() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let base = server.base();
+    let (tenant, admin, a, b) = tenant_with_two_roles(&client, &base, "settle").await;
+    let invited = open_thread(&client, &base, &admin, &tenant, "create-invited").await;
+    let seated = open_thread(&client, &base, &admin, &tenant, "create-seated").await;
+    for (thread, key) in [(&invited, "inv-1"), (&seated, "inv-2")] {
+        let (status, answer) = thread_op(
+            &client,
+            &base,
+            &admin,
+            thread,
+            "thread.invite",
+            key,
+            json!({ "tenant_id": tenant, "agent_role": b }),
+        )
+        .await;
+        assert_eq!(status, 200, "{answer}");
+    }
+    let (status, accepted) = thread_op(
+        &client,
+        &base,
+        &b,
+        &seated,
+        "thread.accept_invitation",
+        "acc-1",
+        json!({ "tenant_id": tenant }),
+    )
+    .await;
+    assert_eq!(status, 200, "{accepted}");
+    assert_eq!(seat(&pool, &invited, &b).await.as_deref(), Some("invited"));
+    assert_eq!(seat(&pool, &seated, &b).await.as_deref(), Some("accepted"));
+    let waiting: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM node_inbox_state WHERE node_id = $1 AND delivery_state IN ('queued', 'offered')",
+    )
+    .bind(&b)
+    .fetch_one(&pool)
+    .await
+    .expect("the role's queued work");
+    assert!(waiting >= 1, "the accepted seat handed the role work");
+    let (status, sent) = call(
+        &client,
+        reqwest::Method::POST,
+        format!("{base}/v1/messages"),
+        &a,
+        Some(question(&b, "k1")),
+    )
+    .await;
+    assert_eq!(status, 201, "{sent}");
+
+    let (status, retired) = retire(&client, &base, &admin, &tenant, &b).await;
+    assert_eq!(status, 200, "{retired}");
+    assert_eq!(retired["threads_removed"], 2, "{retired}");
+    assert_eq!(retired["quarantined_work"], waiting, "{retired}");
+
+    for thread in [&invited, &seated] {
+        assert_eq!(
+            seat(&pool, thread, &b).await.as_deref(),
+            Some("revoked"),
+            "{thread}"
+        );
+        let removed: i64 = sqlx::query_scalar(
+            "SELECT count(*) FROM event_log WHERE aggregate_id = $1 AND event_type = 'thread.participant_removed'",
+        )
+        .bind(thread)
+        .fetch_one(&pool)
+        .await
+        .expect("the thread's events");
+        assert_eq!(removed, 1, "the thread records the removal: {thread}");
+    }
+    let set_aside: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM node_inbox WHERE node_id = $1 AND quarantine_reason = 'role_retired'",
+    )
+    .bind(&b)
+    .fetch_one(&pool)
+    .await
+    .expect("the quarantined work");
+    assert_eq!(
+        set_aside, waiting,
+        "the work leaves the backlog, its reason named"
+    );
+    let (status, view) = call(
+        &client,
+        reqwest::Method::GET,
+        format!("{base}/v1/messages/sent"),
+        &a,
+        None,
+    )
+    .await;
+    assert_eq!(status, 200, "{view}");
+    assert_eq!(view["messages"][0]["state"], "recipient_retired", "{view}");
+
+    let (status, again) = retire(&client, &base, &admin, &tenant, &b).await;
+    assert_eq!(status, 409, "{again}");
+    assert!(
+        again["message"].as_str().unwrap().contains("(0 removed)"),
+        "{again}"
+    );
+    let removed: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM event_log WHERE aggregate_id = ANY($1) AND event_type = 'thread.participant_removed'",
+    )
+    .bind(vec![invited.clone(), seated.clone()])
+    .fetch_one(&pool)
+    .await
+    .expect("the threads' events");
+    assert_eq!(removed, 2, "the repeat removed nothing twice");
+}

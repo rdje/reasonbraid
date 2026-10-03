@@ -30,8 +30,13 @@ use super::{authorize_in_tx, AuthorityTransactionError, CommandAuthz};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RoleRetireResult {
     /// The role is now retired: this many active grants and node certificates
-    /// were revoked, and the tenant's epoch advanced once.
-    Retired { grants: i64, certificates: i64 },
+    /// were revoked, this many waiting commands of its node were set aside
+    /// (`PARTICIPATION.3.3`), and the tenant's epoch advanced once.
+    Retired {
+        grants: i64,
+        certificates: i64,
+        quarantined: i64,
+    },
     /// The role was already retired — the repeated shape. Nothing changed.
     AlreadyRetired,
     /// No such role in the admitted tenant — missing and foreign are one answer.
@@ -170,6 +175,27 @@ pub(crate) async fn retire_role_in_one_transaction(
                 .execute(&mut *conn)
                 .await?
                 .rows_affected() as i64;
+                // `PARTICIPATION.3.3` (DOC-0257 §7): the work its node still
+                // waits for or holds is set aside, `role_retired`, so it leaves
+                // the backlog instead of waiting for ever — its own contribute
+                // work and revise work alike, the latter carrying a challenger's
+                // admission no revocation of the role terminates. A consumed or
+                // already dead-lettered row is left as it is.
+                let quarantined = sqlx::query(
+                    "UPDATE node_inbox i SET quarantined_at = $3, quarantine_reason = 'role_retired' \
+                     WHERE i.tenant_id = $1 AND i.quarantined_at IS NULL \
+                       AND (i.node_id = $2 OR i.node_id IN \
+                            (SELECT e.node_id FROM role_execution e WHERE e.role_id = $2)) \
+                       AND EXISTS (SELECT 1 FROM node_inbox_state s \
+                                   WHERE s.node_id = i.node_id AND s.command_id = i.command_id \
+                                     AND s.delivery_state NOT IN ('consumed', 'dead_lettered'))",
+                )
+                .bind(&tenant)
+                .bind(&role)
+                .bind(at)
+                .execute(&mut *conn)
+                .await?
+                .rows_affected() as i64;
                 // Once, even when nothing was active: a retired role's cached
                 // node-side decisions must go stale with it.
                 super::bump_revocation_epoch(&mut *conn, &tenant).await?;
@@ -177,6 +203,7 @@ pub(crate) async fn retire_role_in_one_transaction(
                     RoleRetireResult::Retired {
                         grants,
                         certificates,
+                        quarantined,
                     },
                     AdministrativeOutcome::Applied {},
                 )

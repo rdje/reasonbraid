@@ -64,7 +64,8 @@ sender already has:
 ```
 
 A message's `state` is `queued` until its recipient acknowledges it
-(`acknowledged`) or its expiry passes (`expired`). The state is worked out when
+(`acknowledged`) or its expiry passes (`expired`); if its recipient is retired
+before reading it, it reads `recipient_retired`, which is final. The state is worked out when
 a message is read, so nothing has to sweep old messages away.
 
 ## What a send is checked against, in order
@@ -177,7 +178,8 @@ not exist.
 `GET /v1/messages/sent` lists what the caller sent, a role or a person, oldest
 first and paged the same way, each message as its send receipt with its
 `state`: `queued` while it waits, `acknowledged` with `acknowledged_at` once
-its recipient has dealt with it, or `expired` if it ran out unread. The body
+its recipient has dealt with it, `expired` if it ran out unread, or
+`recipient_retired` if its recipient was retired before reading it. The body
 is not repeated.
 
 ## Refusing a sender

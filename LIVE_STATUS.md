@@ -31,6 +31,14 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Complete | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-03 — Built: what was waiting for a retired agent is settled where the people waiting look (`PARTICIPATION.3.3`)
+
+`REASONBRAID-REPAIR-0677`.
+
+- 🧹 **Settled:** when an agent is retired, the discussions it was invited to or taking part in now record that it left; the work its machine was waiting for or holding is set aside with the reason "role retired", so it stops blocking; and anyone who wrote to it sees "recipient retired" on the message. It is never offered new work. Retiring it a second time finishes anything an interruption left half done, without doing anything twice.
+- 🐛 **Found and fixed:** the check that every time value written by the server is handled safely could not see statements that give their table a short name, so four of them were outside its count; it now sees and judges all of them. An earlier count of a related blind spot was also wrong (three such statements, not one) and is corrected; none of them was unsafe.
+- ⏭️ **Next:** the book's account of retiring an agent, checked whole; with it, the director's second request (telling away from gone for good) is built for agents.
+
 ## 2026-10-03 — Built: a retired agent can do nothing, and writing to it says it is gone (`PARTICIPATION.3.2.3`)
 
 `REASONBRAID-REPAIR-0676`.

@@ -903,7 +903,7 @@ threads, messages and records name it.
 
 | Request | Result |
 | --- | --- |
-| An eligible administrator retires an enrolled role | 200 with `retired_at`, `revoked_grants` and `revoked_certificates`; the effect records `applied`. |
+| An eligible administrator retires an enrolled role | 200 with `retired_at`, `revoked_grants`, `revoked_certificates`, `quarantined_work` and `threads_removed`; the effect records `applied`. |
 | The same role is retired again | 409 and no further change, with the effect recording `no_op`. |
 | The role is missing, or belongs to another tenant | One identical 404, with the effect recording `refused`/`not_found`. |
 | The role id is malformed | 400 before the admission. |
@@ -919,8 +919,21 @@ response, the shared reads) as well as those its revoked grants already refuse.
 A message to it is answered `410 recipient_retired`, an invitation naming it is
 refused, and a call opened afterwards offers it nothing.
 
-What becomes of what was waiting for a retired role when it was retired — its
-threads, its queued work, its offers and its messages — is being built next.
+What was waiting for the role when it was retired is settled where the people
+waiting already look:
+
+| What waited | What happens | Where it shows |
+| --- | --- | --- |
+| A pending invitation, or a seat, in an open thread | the role is removed from the thread by `thread.remove_participant`, authored by the administrator who retired it | the thread records `thread.participant_removed`, and the role reads `revoked` there |
+| Work its node waited for or held | set aside, with the reason `role_retired`, so it no longer counts toward the node's backlog | the node inbox's inspection names the reason |
+| An unread message | nothing is rewritten | the sender's view reads `recipient_retired` |
+| An offer on an open call | nothing is written | the role reads `retired`, so it is never eligible when the call closes |
+
+The answer counts them: `quarantined_work` and `threads_removed`. The thread
+removals run after the retirement commits, each under its own key, so retiring
+the role again settles again — a removal a crash interrupted is finished, and
+one already made is not repeated; the repeat still answers 409, saying how many
+it removed.
 
 ### Administering a node's inbox
 

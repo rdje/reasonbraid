@@ -2331,6 +2331,11 @@ pub struct RetireRoleResponse {
     pub retired_at: String,
     pub revoked_grants: i64,
     pub revoked_certificates: i64,
+    /// Commands its node waited for or held, set aside `role_retired`
+    /// (`PARTICIPATION.3.3`).
+    pub quarantined_work: i64,
+    /// Open threads it was removed from (`PARTICIPATION.3.3`).
+    pub threads_removed: usize,
 }
 
 /// Retire a role: gone, not away, and never undone (`PARTICIPATION.3.2.1`,
@@ -2360,6 +2365,17 @@ async fn retire_role(
     )
     .await?;
     let receipt = retirement.record_id;
+    // `PARTICIPATION.3.3`: what waited for it in its threads is settled where
+    // the thread's participants look, after the retirement commits. A repeat
+    // retirement settles again, so a removal a crash interrupted is finished
+    // by the next attempt; each removal's key makes a repeat a replay.
+    let threads_removed = match &retirement.result {
+        authority::RoleRetireResult::Retired { .. }
+        | authority::RoleRetireResult::AlreadyRetired => {
+            settle_retired_threads(&state.pool, &principal, req.tenant_id, &role_id_raw).await?
+        }
+        _ => 0,
+    };
     let response = match retirement.result {
         authority::RoleRetireResult::Denied { reason } => {
             crate::telemetry::metrics().incr("authorization_denials");
@@ -2376,21 +2392,106 @@ async fn retire_role(
                 .into_response()
         }
         authority::RoleRetireResult::AlreadyRetired => {
-            ControlApiError::invalid_transition(format!("role `{role_id_raw}` is already retired"))
-                .into_response()
+            ControlApiError::invalid_transition(format!(
+                "role `{role_id_raw}` is already retired; its open threads were settled again \
+             ({threads_removed} removed)"
+            ))
+            .into_response()
         }
         authority::RoleRetireResult::Retired {
             grants,
             certificates,
+            quarantined,
         } => Json(RetireRoleResponse {
             role_id: role_id_raw.clone(),
             retired_at: retirement.effected_at.to_rfc3339(),
             revoked_grants: grants,
             revoked_certificates: certificates,
+            quarantined_work: quarantined,
+            threads_removed,
         })
         .into_response(),
     };
     Ok(([("x-reasonbraid-authorization", receipt)], response).into_response())
+}
+
+/// Remove a retired role from every OPEN thread of its tenant where it is
+/// invited or seated (`PARTICIPATION.3.3`, DOC-0257 §7), each by
+/// `thread.remove_participant` through the same command path every thread
+/// change takes, authored by the administrator who retired it and admitted as
+/// `tenant_admin`, under the key `retire:{role}:{thread}` — so a second pass
+/// replays what the first did. The thread records `thread.participant_removed`,
+/// which is where its participants see that the role is gone. Returns how many
+/// removals this pass applied; a thread that changed under it (closed, or the
+/// role left) is skipped, and a storage failure is the caller's.
+async fn settle_retired_threads(
+    pool: &PgPool,
+    principal: &GrantSubject,
+    tenant_id: TenantId,
+    role_id: &str,
+) -> Result<usize, ControlApiError> {
+    let tenant = tenant_id.to_string();
+    let claim = tenant.clone();
+    let role = role_id.to_owned();
+    let threads: Vec<String> = crate::rls::with_tenant_claim(pool, &claim, |tx| {
+        Box::pin(async move {
+            sqlx::query_scalar(
+                "SELECT aggregate_id FROM aggregate_state \
+                 WHERE tenant_id = $1 AND aggregate_type = 'thread' \
+                   AND state->>'state' = 'open' \
+                   AND state->'participants'->>$2 IN ('invited', 'accepted') \
+                 ORDER BY aggregate_id",
+            )
+            .bind(tenant)
+            .bind(role)
+            .fetch_all(&mut *tx)
+            .await
+        })
+    })
+    .await?;
+    let authz = CommandAuthz {
+        actor: actor_handle_for_subject(principal),
+        principal: principal.clone(),
+        delegation: None,
+        action: GrantAction::TenantAdmin,
+        target: ResourceTarget::Tenant { tenant_id },
+    };
+    let body = json!({ "tenant_id": tenant_id, "participant": role_id });
+    let mut removed = 0;
+    for raw in threads {
+        let Ok(thread_id) = raw.parse::<ThreadId>() else {
+            continue;
+        };
+        let target = thread_id.to_string();
+        let hash = request_hash(
+            threads::OP_REMOVE_PARTICIPANT,
+            principal,
+            &body,
+            None,
+            Some(target.as_str()),
+        );
+        let outcome = run_thread_command(
+            pool,
+            &tenant_id,
+            principal,
+            &authz,
+            &format!("retire:{role_id}:{target}"),
+            &hash,
+            CommandTarget::Existing {
+                thread_id,
+                operation: threads::OP_REMOVE_PARTICIPANT,
+                body: &body,
+            },
+        )
+        .await;
+        match outcome {
+            Ok((status, _)) if status == StatusCode::OK => removed += 1,
+            Ok(_) => {}
+            Err(error) if error.status.is_server_error() => return Err(error),
+            Err(_) => {}
+        }
+    }
+    Ok(removed)
 }
 
 // ── The federation trust agreements (PHASE-8.1.2; ADR-026) ─────────────────────

@@ -281,6 +281,15 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
           `.2.2`) and `tenant_import::write`, which binds a JSON array and no
           instant — so nothing escapes it today. The census should refuse a
           `format!`-built write it cannot read rather than skip it.
+        > 🔴 **Corrected by `PARTICIPATION.3.3.1` (2026-10-03).** *"two writes"*
+        > was wrong: the pattern behind it (`UPDATE [a-z_]* SET`) could not match
+        > `UPDATE {} SET` or an aliased `UPDATE … t SET`. `git grep -n -A3 -E
+        > 'query(_as|_scalar)?(::<[^>]*>)?\(\s*&format!\(' -- 'crates/*/src/*.rs' |
+        > grep -E '"(INSERT INTO|UPDATE|DELETE FROM|WITH)'` finds three today:
+        > `tenant_import::write`, and in `authority/revocation.rs` the
+        > revocation's `UPDATE {} SET … revoked_at = $3` and the token voiding's
+        > `voided_at = $3`. Both bind the transaction's database clock, so the
+        > conclusion stands — nothing escapes — and the count is three, not one.
 
     - ID: `PARTICIPATION.2.3`
       Status: `done` — `REASONBRAID-REPAIR-0670`; taken and closed 2026-10-02. Security class **1**.
@@ -833,14 +842,111 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
           `recruitment.md`, `qualification-review.md`, `contents.md`,
           `book-index.md`; this tree (and `.3.2` closed), `docs/TASK_TREE.md`,
           `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
-        - ⏳ **MUTANTS** — run against this commit; recorded by the next one.
+        - [x] **MUTANTS** — run against `8be25869` and recorded by the next
+          commit (`REPAIR-0677`), against `retirement`: *"7 mutants tested …
+          5 caught, 2 unviable"*, none missed
+          (`target/mutants-wt/target/p3_2_3/mutants_server.log`).
 
     - ID: `PARTICIPATION.3.3`
-      Status: `pending`
+      Status: `done` — `REASONBRAID-REPAIR-0677`; taken and closed 2026-10-03.
       Goal: what waited for the role: its open threads' removals, its revise
         work quarantined, its offers and messages read as retired; a control
         that leaves an invitation, an offer, queued work and a message waiting,
         retires the role, and sees each settled where its sender looks.
+      - [x] **BUILT** — `crates/reasonbraid-server/src/authority/role_admin.rs`:
+        the retirement's transaction quarantines every row of the role's node
+        that is neither consumed nor already dead-lettered, `role_retired`.
+        `crates/reasonbraid-server/src/api.rs`: `settle_retired_threads`, run by
+        the retire route after the retirement commits and again on a repeat,
+        removing the role from each open thread where it is invited or seated
+        by `thread.remove_participant` through `run_thread_command`; the answer
+        gains `quarantined_work` and `threads_removed`.
+        `crates/reasonbraid-server/src/messages.rs`: the state
+        `recipient_retired`, read by the sender's view.
+      - [x] **DECIDED** — (1) every waiting row is quarantined, the role's own
+        contribute work as well as revise work: the grant revocation already
+        made the former `revoked`, quarantine outranks that, and one rule is
+        simpler than two with the same result. (2) The thread removals run
+        after the retirement commits, not inside it: a thread changes only
+        through the command path, which takes its own transaction and the
+        tenant's SHARED guard, and the retirement holds the EXCLUSIVE one.
+        Each removal's key (`retire:{role}:{thread}`) makes a repeat a replay,
+        and a repeat retirement re-runs the settlement, so a removal a crash
+        interrupted is finished by the next attempt. (3) `recipient_retired`
+        outranks `expired` and loses to `acknowledged`: an acknowledgement made
+        before the retirement stands, and for an unread message the
+        retirement is the more final fact. (4) Offers need no write: the role
+        reads `retired`, so no call's close finds it eligible.
+      - [x] **ROOT CAUSE** — after `.3.2` a retired role was refused, and what
+        waited for it still waited: its seats stayed `invited` or `accepted`,
+        its work stayed `queued`, counting toward its node's backlog, and its
+        senders read `queued` (DOC-0254's census: *"nothing re-routes, expires
+        or dead-letters on its own"*).
+      - [x] **FIX** — as BUILT above; the book's `authority.md` (*Retiring a
+        role*: a table of what waited, what happens and where it shows, and the
+        repeat that settles again), `messages.md` (`recipient_retired` in both
+        state lists), `roadmap.md` (the second requirement's row: built for
+        agents, a retired person not built).
+      - [x] **ADDRESSED** — `RB_DEMO=0 bash scripts/run_pg_tests.sh retirement
+        …` → `retirement` *"ok. 8 passed"* (`target/participation_2_2/live_33.log`),
+        the new control: a role invited to one thread and seated in another,
+        the seat's work queued for its node, a message to it unread; retired,
+        the answer says `threads_removed` 2 and `quarantined_work` equal to the
+        queued rows; both seats read `revoked` and each thread records exactly
+        one `thread.participant_removed`; the work reads `role_retired` in the
+        inbox; the sender's view reads `recipient_retired`; a repeat
+        retirement answers 409 *"(0 removed)"* and leaves the two events as
+        they were. `messages::tests` holds `recipient_retired`'s precedence.
+      - [x] **STRICT LINT** — `cargo clippy -p reasonbraid-server --all-targets
+        --all-features --locked -- -D warnings` → *"Finished `dev` profile …
+        in 11m 50s"*, rc=0 (`clippy_33.log`).
+      - [x] **NO REGRESSION** — the same run: `messages` 20, `invitations` 9,
+        `node_inbox` 12, `administrative_effects` 26, all passing; `cargo test
+        -p reasonbraid-server --lib` → *"ok. 293 passed"* (`libtests_33.log`).
+        The change is the retire route and the sender's view; the 53-suite run
+        of `.3.2.3` stands for the rest, and the next milestone runs it again.
+      - [x] **LOCKSTEP** — `authority.md`, `messages.md`, `roadmap.md`,
+        `contents.md`, `book-index.md`; `scripts/census_bound_instants.py`
+        (`.3.3.1`); `.2.2.2`'s census corrected;
+        `.doctrine/shared_registry_baseline.tsv` (the retire route now reaches
+        the thread command path's three site-global writes through its thread
+        removals, adjudicated; the published pair 25/9 → 26/9 in
+        `scripts/census_shared_registry_writes.py`, restated in no live
+        document); this tree, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`,
+        `LIVE_STATUS.md`.
+      - ⏳ **MUTANTS** — run against this commit; recorded by the next one.
+
+      - ID: `PARTICIPATION.3.3.1`
+        Status: `done` — `REASONBRAID-REPAIR-0677`, with `.3.3`; found and fixed 2026-10-03. Bug bar class **4** (a census that overstated its reach).
+        Goal: `BOUND-INSTANTS` reads an aliased statement. `UPDATE node_inbox i
+          SET …` and `INSERT INTO t AS x (…)` were read as no statement at all,
+          so four aliased writes stood outside a census that reported *"every
+          one adjudicated"*; `.3.3`'s quarantine was the fourth.
+        - [x] **ROOT CAUSE** — `scripts/census_bound_instants.py`'s `analyse`
+          matched `update\s+([\w.]+)\s+set` and `insert\s+into\s+([\w.]+)\s*\(`,
+          so a table followed by an alias was no match and the statement was
+          skipped, silently: `git grep -n -E '"UPDATE [a-z_]+ [a-z]{1,3} SET' --
+          'crates/*/src/*.rs'` → node revocation, the token voiding, and
+          `.3.3`'s certificate revocation and quarantine.
+        - [x] **FIX** — both patterns take an optional alias (`AS x` or a bare
+          name, `ONLY` too for an update); three self-test cases hold it; the
+          four sites it now sees are judged — three the transaction's database
+          clock, the outbox lease contained (bound from the caller and never
+          read back). The token voiding is `format!`-built, which `.2.2.2` owns,
+          and that leaf's census is corrected here: three such writes, not one.
+        - [x] **FALSIFIED** — the committed census, imported as a module, on the
+          two cases: *"old gate on an aliased update: []"*, *"old gate on an
+          aliased insert: []"*.
+        - [x] **ADDRESSED** — `python3 -B scripts/census_bound_instants.py
+          --self-test` → *"self-test ok — 27 controls"*; `--check` → *"OK — 60
+          sites over 58 keys, every one adjudicated"* (from 56 over 54).
+        - [x] **NO REGRESSION** — every earlier judgement still matches its
+          computed facts (`--check` would refuse a moved one), and `bash
+          scripts/check_self_tests.sh` runs this self-test on every commit.
+        - [x] **STRICT LINT** — the commit's Rust is `.3.3`'s, linted once:
+          `cargo clippy -p reasonbraid-server --all-targets --all-features
+          --locked -- -D warnings` → *"Finished `dev` profile … in 11m 50s"*,
+          rc=0 (`target/participation_2_2/clippy_33.log`).
 
     - ID: `PARTICIPATION.3.4`
       Status: `pending`
@@ -896,7 +1002,8 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PARTICIPATION.3.3` | `pending` | ⭐ NEXT (engine work): what waited for a retired role — its open threads' removals, its revise work quarantined, its messages read as `recipient_retired`, its offers settled by presence; a control leaving each waiting and retiring the role (DOC-0257 §7). Then `.3.4` the book. |
+| 1 | `PARTICIPATION.3.4` | `pending` | ⭐ NEXT: the book's account of presence's eighth state and of retiring a role, checked whole against DOC-0257; then `PARTICIPATION.3` closes. |
+| 1a | `PARTICIPATION.3.3` | `done` | ✅ REPAIR-0677 — what waited for a retired role settled where its sender looks; `.3.3.1` fixed `BOUND-INSTANTS`' reach. |
 | 1a | `PARTICIPATION.3.2.3` | `done` | ✅ REPAIR-0676 — a retired role acts on nothing (one gate before every route), `410 recipient_retired`, no invite, no offer. `.3.2` is done. |
 | 1a | `PARTICIPATION.3.2.2` | `done` | ✅ REPAIR-0675 — presence's eighth state `retired`, at all five readers; ROADMAP §10.2 amended. |
 | 1a | `PARTICIPATION.3.2.1` | `done` | ✅ REPAIR-0674 — the retire act: `POST /v1/admin/roles/{role_id}/retire`, grants and certificates revoked, tokens, redemption and the name refused. |

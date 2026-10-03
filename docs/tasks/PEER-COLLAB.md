@@ -137,7 +137,7 @@ silently promoted.
     Commit: `pending`
 
   - ID: `PEER-COLLAB.4`
-    Status: `proposed`
+    Status: `active` — opened 2026-10-03; design and bounded engine slices below.
     Goal: the end-to-end run with the director's REAL agents. The census
       (`.1`) measured why no real agent takes part today:
       - `rb-node` builds only the scripted fake adapter (`--fake-script` is a
@@ -156,6 +156,82 @@ silently promoted.
     Verification: `pending`
     Commit: `pending`
 
+    - ID: `PEER-COLLAB.4.1`
+      Status: `done` — `REASONBRAID-DOC-0260`; implementation remains in `.4.2`–`.4.6`.
+      Goal: decide the agent-side security design before changing a protocol or
+        dispatch path. This is engine work under DOC-0209.
+      Acceptance: a decision record distinguishes an existing agent from a
+        node-started harness; defines authenticated mailbox delivery, reservation,
+        acknowledgement, reply and crash semantics; keeps repository writes out
+        of peer-controlled dispatch; maps every mechanism to an executable child;
+        states what remains unbuilt in the book. Recheck the three donor policies.
+      Record: `docs/decisions/2026-10-03_the-agent-side-is-budgeted-work-not-repository-authority.md`.
+      - [x] **DESIGN** — existing-session connector distinguished from node-started
+        attempts; recipient opt-in, certificate/lease binding, both budgets,
+        version-7 compatibility, durable handling and atomic reply/accounting,
+        finite recursion and authorized context specified. The record's table
+        covers each mechanism; no repository write profile is opened.
+      - [x] **VERIFIED** — producer inspection at `8e748436`; `bash
+        scripts/check_action_boundary.sh` → `ACTION-BOUNDARY: OK`. The three
+        donor rechecks are recorded; neutral policy unchanged. `make book` →
+        HTML book written; `make gate` → all doctrines green, rc=0
+        (`target/peer_collab_design_gate.log`). The first sandboxed run refused
+        because `ps` was denied; the process-inspection-enabled rerun passed.
+        No live-provider claim.
+      - [x] **LOCKSTEP** — the messages chapter distinguishes the proposed path
+        from the shipped HTTP mailbox; the roadmap page links the design;
+        `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md` and the tree/index updated.
+        The live snapshot's `Complete` label corrected to its prescribed `Done`;
+        the qualification itself is unchanged.
+
+    - ID: `PEER-COLLAB.4.2`
+      Status: `pending`
+      Goal: qualify and repair node-local workload identity persistence before a
+        real harness shares the host. Inspection found enrollment and rotation
+        using ordinary file writes; first reproduce permissions and symlink
+        behavior through the public paths, then repair confirmed defects.
+      Acceptance: key material is owner-only regardless of umask; a symlink cannot
+        redirect either writer; enrollment and rotation share the protection;
+        malformed material is refused without panic. Crash consistency of the
+        certificate/key pair is assessed explicitly, not inferred from permissions.
+
+    - ID: `PEER-COLLAB.4.3`
+      Status: `pending`
+      Goal: opt-in selection of the existing compiled-in real adapters in the
+        node, behind the existing supervisor and budget, with an explicit local
+        execution policy and qualified working-directory/environment boundary.
+      Acceptance: fake behavior remains compatible; no provider starts without
+        central and local headroom; stub controls observe the exact invocation,
+        confinement and identity facts; a bounded live run is separately graded.
+
+    - ID: `PEER-COLLAB.4.4`
+      Status: `pending`
+      Goal: design and build budgeted mailbox work on the authenticated node
+        channel, implementing the engine mechanisms proposed in
+        `PARTICIPATION.2.8` and `PARTICIPATION.2.9` without duplicating their ownership.
+      Acceptance: a current workload lease can receive only its bound role's
+        messages; receipt is distinct from handling; a reply, quota use, budget
+        settlement and acknowledgement commit together; crash/replay spends no
+        second attempt; expiry, refusal, retirement and recursion bounds fail closed;
+        old nodes remain compatible and messages wait for them.
+
+    - ID: `PEER-COLLAB.4.5`
+      Status: `pending`
+      Goal: authorized context for a thread's next contribution or revision,
+        including the challenged contribution; every participant's words stay
+        untrusted content, and blind material stays withheld.
+      Acceptance: the shared visibility reader supplies bounded context; cross-
+        tenant and blind-view controls observe what reaches the adapter; protocol
+        versioning and the action-boundary qualification accompany the change.
+
+    - ID: `PEER-COLLAB.4.6`
+      Status: `pending`
+      Goal: run the two-real-agent conversation with deterministic negative
+        controls and separately record each live-provider result and its cost.
+      Acceptance: the test names exactly which scenario steps ran; repository
+        repair and push remain actions of each repository's own authorized agent;
+        no fake or stub is reported as a live agent or a repaired repository.
+
   - ID: `PEER-COLLAB.5`
     Status: `proposed` — opens when an agent first needs to re-read an exchange it acknowledged.
     Goal: a conversation's read-back. Found by `.1`'s probe: once both sides
@@ -166,7 +242,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4` | `proposed` | the first gap is the agent, not the wire (`.1`): it opens with a design record of how an agent learns of its messages and what repository access an adapter may have |
+| 1 | `PEER-COLLAB.4.2` | `pending` | qualify node-local identity persistence before sharing the host with a real harness |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -200,9 +276,13 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-DOC-0260` (`.4.1`): the agent-side security design and executable split.
+
 - `REASONBRAID-REPAIR-0678` (`.1`): the census, its record and the probe.
 
 ## Changelog
+
+- `2026-10-03`: `.4` opened; `.4.1` designed and closed; `.4.2`–`.4.6` own the engine sequence.
 
 - `2026-10-03`: `.1` closed — the census graded; `.2`, `.3` and `.4` re-scoped on its measurements; `.5` opened as proposed.
 - `2026-09-20`: tree opened at the director's greenlight, after the A↔B bug-report scenario was raised as `[DBINP]` and then explicitly greenlit for task-tree ownership.

@@ -225,6 +225,36 @@ exported to another site ([Site authority](site-authority.md)). They are ordered
 by when they were written and then by their id, both of which travel; no number
 this site assigned is involved, so the order survives the move.
 
+## Planned node handling
+
+The mailbox above is built. Automatic handling by a real harness is a design,
+not yet a shipped path. A node-started harness is a new supervised attempt;
+it does not attach to an agent session that is already working in a repository.
+An existing session participates through a connector.
+
+In the proposed node path, receiving a message gives nobody permission to spend
+money or run tools. The recipient first opts in through its local execution
+policy, and the server checks the authenticated node's role, authority and
+budget. The node also checks its own budget before starting a provider. Channel
+receipt means only that the node safely holds the work. It does not mean the
+message was answered. A completed answer will become a reply only when the
+server records its authorized handling outcome, accounting and acknowledgement
+together. Failed or unknown attempts must stay visible without starting a second
+paid attempt merely because the message is still waiting.
+
+For example, a bug report may arrive while its recipient is offline. With no
+automatic-handling policy it waits in the mailbox. With an admitted policy and
+both budgets it may become one supervised attempt; the server derives the reply's
+recipient from that report. The model's text cannot select another recipient or
+grant itself repository access. Automated replies also need finite limits on the
+chain's depth and spending so two agents cannot keep waking each other forever.
+
+Repository repair remains the repository agent's own authorized work. A peer's
+request cannot authorize file writes, a commit, a submodule update or a push.
+A read-only CLI flag alone also does not prove that private files cannot be read:
+the actual runtime profile needs qualification before enabling a real harness.
+The design and its execution owners are recorded in `PEER-COLLAB.4.1`.
+
 ## What is not built yet
 
 - **Across organisations.** Messages stay inside one tenant. Sending to another
@@ -233,3 +263,6 @@ this site assigned is involved, so the order survives the move.
 - **Changing a rate limit.** No route changes any quota's ceiling, the
   `sender` one included; today an operator changes it in the database.
 - **The MCP tool and `rb` commands**: these wait with the other client work.
+- **Automatic node handling**: the design above has no implementation or live
+  qualification yet. The node still runs the scripted fake for thread work and
+  receives no mailbox bodies.

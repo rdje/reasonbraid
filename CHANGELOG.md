@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Designed: real agents receive budgeted work under local policy (`PEER-COLLAB.4.1`)
+
+`REASONBRAID-DOC-0260`.
+
+- A node-started harness is a new supervised attempt, separate from an already-running repository agent. Handling a message requires the recipient's opt-in, a current authenticated node, authority and both budgets; reply, accounting and handled acknowledgement commit together. Automatic chains need finite depth and spend limits.
+- Repository access stays a separate local capability. A read-only flag does not prove confidentiality; the runtime profile must be qualified before live execution. The next slice probes and repairs node-local identity persistence, followed by adapter selection, mailbox handling, authorized context and the live conversation.
+- The book states this as a design, not shipped functionality. Donor policy rechecks found no neutral changes. The resume pointer now contains only the next action, with old notes routed to their canonical homes in the design record. Current qualification is unchanged; the snapshot's closing label uses its prescribed `Done`.
+
 ## 2026-10-03 — Checked: two agents fixing a bug together — the messages get through, but no real agent can read them yet (`PEER-COLLAB.1`)
 
 `REASONBRAID-REPAIR-0678`.

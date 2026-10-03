@@ -149,11 +149,18 @@ it could be run (`docs/decisions/2026-10-03_the-peer-collaboration-census.md`):
 | Both close it, and the exchange can be audited later | a discussion can be closed and audited; a message can only be acknowledged, and its text is in no audit view once read |
 
 **The words travel; no real agent can read them yet.** The node program runs only
-a scripted stand-in for an agent, and no agent tool reads a mailbox. The next step
-is the agent's side: how an agent learns it has messages and work, and what access
-to a repository it may have. Both are security decisions, so they start with a
-design record. The [two-host demonstration](two-host-demo.md) does not prove this
+a scripted stand-in for an agent, and no agent tool reads a mailbox. The agent's
+side requires both delivery to the harness and a qualified local execution
+policy; the design below owns that work. The [two-host demonstration](two-host-demo.md) does not prove this
 scenario: its agents are scripted and never talk to each other.
+
+The agent-side design now separates an existing repository agent from a new
+node-started harness attempt. Automatic message handling needs the recipient's
+local opt-in, authenticated role binding, both budgets and an atomic handling
+outcome; repository repair remains separately authorized local work. This is a
+design, not a completed scenario ([Planned node handling](messages.md#planned-node-handling)).
+The next engine slices qualify node credentials and runtime confinement before
+handling messages or participant context with real harnesses (`PEER-COLLAB.4.1`).
 
 ## Historical phase records
 

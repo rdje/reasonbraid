@@ -588,7 +588,7 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
         it: how a harness replies, under what budget, needs its own design.
 
   - ID: `PARTICIPATION.3`
-    Status: `done` — closed 2026-10-03; designed by `.3.1` (DOC-0257), built as `.3.2`–`.3.4`; `.3.5` and `.3.6` stay `proposed`, each with its trigger.
+    Status: `done` — closed 2026-10-03; designed by `.3.1` (DOC-0257), built as `.3.2`–`.3.4`; `.3.3.2`, `.3.5` and `.3.6` stay `proposed`, each with its trigger.
     Goal: temporarily vs permanently offline — a participant that is away (its items wait) is distinguished from one that is gone (its items are not left waiting for ever). The survey found seven presence states, `offline` and `held` covering "away", revocation reading as a REVERSIBLE `suspended`, no retired or decommissioned state, and a revoked node's queued rows staying `queued` indefinitely.
     Acceptance: the children below, each with controls.
     Verification: `pending`
@@ -848,7 +848,7 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
           (`target/mutants-wt/target/p3_2_3/mutants_server.log`).
 
     - ID: `PARTICIPATION.3.3`
-      Status: `done` — `REASONBRAID-REPAIR-0677`; taken and closed 2026-10-03.
+      Status: `done` — `REASONBRAID-REPAIR-0677`; taken and closed 2026-10-03; its child `.3.3.2` stays `proposed` with its trigger.
       Goal: what waited for the role: its open threads' removals, its revise
         work quarantined, its offers and messages read as retired; a control
         that leaves an invitation, an offer, queued work and a message waiting,
@@ -914,7 +914,26 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
         `scripts/census_shared_registry_writes.py`, restated in no live
         document); this tree, `docs/TASK_TREE.md`, `MEMORY.md`, `CHANGELOG.md`,
         `LIVE_STATUS.md`.
-      - ⏳ **MUTANTS** — run against this commit; recorded by the next one.
+      - [x] **MUTANTS** — run against `07202019` and recorded by the next
+        commit, against `retirement`: *"15 mutants tested in 13m: 3 missed, 9
+        caught, 3 unviable"* (`target/mutants-wt/target/p3_3/mutants_server.log`).
+        All three misses are in `settle_retired_threads`' handling of outcomes
+        its own query makes unreachable without a race or a storage failure:
+        the count's `status == OK` guard forced true (a replayed STORED
+        rejection would count as a removal), and the error guard forced true
+        (a 4xx on one thread — closed, or the role gone, between the query and
+        its removal — would abort the rest) or false (a storage failure would
+        be skipped instead of returned). No control can reach them without a
+        seam that forces the race; owned by `.3.3.2`.
+
+      - ID: `PARTICIPATION.3.3.2`
+        Status: `proposed` — opens at the next change to `settle_retired_threads`, or the first report of a miscounted or interrupted settlement.
+        Goal: controls for the settlement's three unreached outcomes, through a
+          seam that forces them deterministically: a removal answered by a
+          replayed stored rejection is not counted, a removal refused 4xx on
+          one thread does not stop the others, and a storage failure is
+          returned rather than skipped. `.3.3`'s mutation run found all three
+          unheld.
 
       - ID: `PARTICIPATION.3.3.1`
         Status: `done` — `REASONBRAID-REPAIR-0677`, with `.3.3`; found and fixed 2026-10-03. Bug bar class **4** (a census that overstated its reach).

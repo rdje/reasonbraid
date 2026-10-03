@@ -742,6 +742,22 @@ reaping keeps an owned handle for its caller to finish. Native calls/process
 creation have no hard realtime promise. Streaming image preparation still comes
 next, then actual prepared guest regression; no real node is enabled.
 
+Private prepared-file output now reserves admitted file slots and maximum logical
+lengths before exclusive creation, checks permissions/native ACLs before the first
+byte, and bounds chunks and empty sparse disk lengths. Completed files and parent
+are synced; failed writes retain partial evidence and close their descriptors.
+Existing operator objects are preserved. Held-directory writes survive a renamed
+parent, and the store now rechecks a later nested Git marker before operations.
+Nine new and 51 affected native controls pass, including an inherited ACL that
+leaves an empty private file with its ACL intact.
+
+Logical sparse length, bytes actually written and allocated file blocks are
+separate receipt fields. Physical-volume capacity and filesystem metadata remain
+unknown; these ceilings apply to newly admitted outputs, not all existing files
+or unrelated activity. This is an output primitive. Bounded archive metadata/
+member parsing and actual image assembly are still next, under the explicitly
+selected monitored guard; no prepared guest or real node is enabled yet.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

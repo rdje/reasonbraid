@@ -1,5 +1,17 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Protected bounded streaming output (`PEER-COLLAB.4.3.2.2.2.1.3.2.1`)
+
+`REASONBRAID-REPAIR-0687`.
+
+- Private prepared-file descriptors reserve logical lengths/file slots before IO,
+  bound chunks/sparse lengths, retain partial evidence and preserve existing
+  objects; completed block allocation and unknown physical overhead stay separate.
+- Fix late nested Git-marker checks in shared private store. Synthetic before
+  witness/9 new controls plus retained consumers pass51 tests, book builds.
+  No VM/provider/node or gate promotion; bounded archive/image assembly next.
+
+
 ## 2026-10-03 — Explicit monitored preparation guards (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.2`)
 
 `REASONBRAID-REPAIR-0686`.

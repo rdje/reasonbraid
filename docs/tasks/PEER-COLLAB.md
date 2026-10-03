@@ -1344,7 +1344,7 @@ silently promoted.
                           follows; no real-node or overall category/gate change.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2`
-                  Status: `pending`
+                  Status: `active` — bounded output, archive codec and worker assembly children.
                   Goal: implement private streaming prepared images with explicit
                     byte/member/CPU/time/memory bounds and cancellation, using held
                     pinned assets and finite metadata rather than whole packages.
@@ -1352,6 +1352,69 @@ silently promoted.
                     refuse unsupported bounds, safe guest paths/hardlinks and no
                     host archive execution/extraction, bounded prepared storage,
                     owned receipts/retained failure and evidence-preserving reduction.
+
+                  Children: `.4.3.2.2.2.1.3.2.1`, `.4.3.2.2.2.1.3.2.2`,
+                    `.4.3.2.2.2.1.3.2.3`.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.1`
+                    Status: `done` — REASONBRAID-REPAIR-0687; private streaming output only.
+                    Goal: private streaming prepared-file output with explicit
+                      aggregate file/logical-byte reservations, no whole-body writes.
+                    Scope: own harness_prepared_storage.py and controls before
+                      creation; reuse descriptor/private/native ACL checks. Small
+                      private-file API remains bounded2MiB. Sparse disk creation
+                      is bounded logical length, not a physical storage ceiling.
+                    Defect ownership: private Directory checks nested Git marker
+                      only at opening; later check misses a newly introduced marker.
+                      Reproduce with synthetic invalid marker, never create/write
+                      another Git repo; recheck before each storage operation and
+                      extend retained private-store controls. Priority current blocker
+                      for strict no-foreign-repository-write boundary.
+                    Acceptance: exclusive owned same-volume600 files checked
+                      before bytes/truncate; chunk/file/aggregate bounds checked
+                      before operations, existing objects preserved, held parent
+                      replacement safe, unsafe/changed objects refuse, partial
+                      evidence retained, synced finish and released descriptors.
+                      Native inherited ACL refuses before first byte, allocated
+                      blocks versus logical bytes explicit, no VM/provider.
+
+                    Record: docs/decisions/2026-10-03_prepared-files-reserve-logical-bytes-before-streaming.md.
+                    - [x] **ROOT CAUSE (WHY + WHERE)** — prior diagnostic whole
+                      archive bodies need bounded streams, small-file API2MiB
+                      deliberately insufficient. Private directory Git guard only
+                      at opening misses late marker, synthetic before write admitted.
+                    - [x] **ADDRESSED (verified)** — descriptor-held private600
+                      streaming outputs reserve file/logical-byte ceilings before IO,
+                      chunk/sparse/metadata bounds, partial evidence retained and
+                      synced finish/release. Late Git marker rechecked before bytes;
+                      native inherited ACL leaves zero-byte600 file, ACL intact.
+                    - [x] **NO REGRESSION** — project_env.py unittest affected
+                      suite → Ran 51 tests, OK, rc=0, zero skip on native Darwin;
+                      eight new streaming/one late-marker plus retained private,
+                      profile/runtime/metric/monitored/cleanup consumers. No actual
+                      foreign Git write, no provider/VM; all control jobs consumed.
+                      target/peer_harness_prepared_storage_controls_final.log.
+                    - [x] **FIX / LOCKSTEP** — docs/book/canonical state logical
+                      versus physical/unknown overhead, no image/launch claim;
+                      make book → HTML book written, rc=0. Archive codec next.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2`
+                    Status: `pending`
+                    Goal: bounded streaming tar/gzip/newc handling with finite
+                      metadata/members/expanded bytes and safe guest-only names,
+                      symlinks/hardlinks, no host extraction/archive execution.
+                    Acceptance: pinned real public archives and hostile/truncated/
+                      expanded/metadata-bound fixtures; bounded buffers, unknown
+                      unsupported archive semantics refuse, no full-package read.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3`
+                    Status: `pending`
+                    Goal: assemble actual pinned kernel/initramfs/driver/private
+                      disk through protected streaming output and monitored worker.
+                    Acceptance: explicit caller-selected monitored strength,
+                      unsupported hard bounds pre-child refusal, ISO public-reader
+                      stream bounds/cancel/cleanup, complete/partial receipts and
+                      retained evidence; no node/provider/launch promotion.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.1.3.3`
                   Status: `pending`
@@ -1460,7 +1523,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2` | `pending` | protected streaming prepared images with explicit monitored guard and hard-request refusal |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.2` | `pending` | bounded streaming archive metadata/member/expanded-byte semantics before images |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -1489,6 +1552,12 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-03` (`.4.3.2.2.2.1.3.2.1`): nine new/51 affected native
+  controls pass, no skip; actual inherited ACL before-byte refusal, late synthetic
+  marker before witness/repair, independent output limits/partial/held-parent
+  controls, book builds; target/peer_harness_prepared_storage_* evidence.
+  No other Git repo written or VM/provider started; all test jobs consumed.
 
 - `2026-10-03` (`.4.3.2.2.2.1.3.1.2.2.2`): eight finite native
   cases qualify, hard/tree zero-child refusals,20 controls and independent native
@@ -1612,6 +1681,10 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0687` (`.4.3.2.2.2.1.3.2.1`): private streaming
+  file/logical-length reservations, before-byte ACL/metadata checks and partial
+  evidence; late Git-marker check repaired,9 new/51 native controls pass.
 
 - `REASONBRAID-REPAIR-0686` (`.4.3.2.2.2.1.3.1.2.2.2`): explicit monitored
   direct-process guards, pre-child hard/tree/unsupported refusal and retained

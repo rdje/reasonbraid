@@ -1,5 +1,14 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-03 — Qualified locally: private streamed output (`PEER-COLLAB.4.3.2.2.2.1.3.2.1`)
+
+`REASONBRAID-REPAIR-0687`. Held private prepared files reserve logical length/file
+slots before bounded IO, retain partial evidence and distinguish sparse bytes/
+allocated blocks/unknown physical overhead. Late Git-marker guard repaired;
+9 new/51 affected native controls and book pass, all jobs consumed. Archive codec
+and actual image assembly remain next; no VM/provider/node or category/gate change.
+
+
 ## 2026-10-03 — Qualified locally: monitored trusted-worker guards (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.2`)
 
 `REASONBRAID-REPAIR-0686`. Explicit sampled CPU/current footprint with bounded

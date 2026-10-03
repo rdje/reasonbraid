@@ -325,6 +325,7 @@
 - [`2026-10-03_monitored-guards-state-overshoot-and-refuse-hard-guarantees.md`](docs/decisions/2026-10-03_monitored-guards-state-overshoot-and-refuse-hard-guarantees.md)
 - [`2026-10-03_native-limit-declarations-do-not-prove-enforcement.md`](docs/decisions/2026-10-03_native-limit-declarations-do-not-prove-enforcement.md)
 - [`2026-10-03_owned-process-metrics-need-unit-and-liveness-controls.md`](docs/decisions/2026-10-03_owned-process-metrics-need-unit-and-liveness-controls.md)
+- [`2026-10-03_prepared-files-reserve-logical-bytes-before-streaming.md`](docs/decisions/2026-10-03_prepared-files-reserve-logical-bytes-before-streaming.md)
 - [`2026-10-03_previous-node-rollback-needs-offline-identity-preparation.md`](docs/decisions/2026-10-03_previous-node-rollback-needs-offline-identity-preparation.md)
 - [`2026-10-03_private-harness-storage-holds-descriptors-before-bytes.md`](docs/decisions/2026-10-03_private-harness-storage-holds-descriptors-before-bytes.md)
 - [`2026-10-03_private-identity-storage-includes-acl-refusal.md`](docs/decisions/2026-10-03_private-identity-storage-includes-acl-refusal.md)

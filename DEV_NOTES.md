@@ -1,5 +1,23 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — Reserve the output before writing it (`PEER-COLLAB.4.3.2.2.2.1.3.2.1`)
+
+- Serial trusted prepared-output set admits finite file/logical-byte reservations
+  before exclusive600 creation, private/native ACL checks before bytes/truncate,
+  chunk/cursor/metadata checks, synced completion and retained partial failures.
+  Sparse length versus successful writes/block allocation/unknown overhead explicit.
+- Old private Directory checked Git marker only at opening; synthetic invalid
+  late marker still allowed small-file write. Recheck through held descriptor
+  on every check; actual project Git root allowed, late nested marker refuses.
+  No other Git repository created/amended, point-in-time owner trust unchanged.
+- Eight new output/one private-store control plus affected consumers pass51,
+  zero skip on Darwin. Actual inherited ACL leaves empty600 file and native ls-le
+  confirms ACL retained. Partial write keeps2B, original held parent only receives
+  bytes, existing inode/content preserved, independent file/count/total refusals.
+  Book builds; archive/image/launch remain due. Promoted:
+  `docs/decisions/2026-10-03_prepared-files-reserve-logical-bytes-before-streaming.md`.
+
+
 ## 2026-10-03 — A monitored threshold is not a hard ceiling (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.2`)
 
 - Explicit monitored/direct-process admission only on measured Darwin27.0/arm64,

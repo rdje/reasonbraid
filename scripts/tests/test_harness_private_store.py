@@ -69,6 +69,17 @@ class PrivateStoreControls(unittest.TestCase):
             with self.assertRaises(store.Refused):
                 store.Directory.root(store.ROOT.parent)
 
+    def test_late_synthetic_git_marker_refuses_existing_handle_before_bytes(self):
+        with fixture() as (path, root):
+            with root.walk("attempt", create=True, private=True) as attempt:
+                (path / "attempt/.git").write_text("synthetic invalid marker, not another repository")
+                with self.assertRaises(store.Refused):
+                    attempt.create_file("refused", b"no bytes")
+                self.assertFalse((path / "attempt/refused").exists())
+                with self.assertRaises(store.Refused):
+                    attempt.walk("child", create=True, private=True)
+                self.assertFalse((path / "attempt/child").exists())
+
     def test_replaced_parent_cannot_redirect_write_and_name_binding_is_false(self):
         with fixture() as (path, root):
             with root.walk("attempt", create=True, private=True) as attempt:

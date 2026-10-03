@@ -76,6 +76,16 @@ def validate(fd, device, *, directory, private):
     return metadata
 
 
+def no_nested_git(fd, relative):
+    if relative:
+        try:
+            os.stat(".git", dir_fd=fd, follow_symlinks=False)
+        except FileNotFoundError:
+            pass
+        else:
+            raise Refused("nested Git repository is read-only")
+
+
 class Directory:
     """An owned directory descriptor; subsequent operations never re-open its path."""
 
@@ -86,13 +96,7 @@ class Directory:
         self.private = private
         try:
             validate(fd, device, directory=True, private=private)
-            if relative:
-                try:
-                    os.stat(".git", dir_fd=fd, follow_symlinks=False)
-                except FileNotFoundError:
-                    pass
-                else:
-                    raise Refused("nested Git repository is read-only")
+            no_nested_git(fd, relative)
         except BaseException:
             os.close(fd)
             self.fd = -1
@@ -127,7 +131,9 @@ class Directory:
     def check(self):
         if self.fd < 0:
             raise Refused("closed private store")
-        return validate(self.fd, self.device, directory=True, private=self.private)
+        metadata = validate(self.fd, self.device, directory=True, private=self.private)
+        no_nested_git(self.fd, self.relative)
+        return metadata
 
     def walk(self, relative, *, create=False, private=False):
         if not isinstance(relative, str) or not relative:

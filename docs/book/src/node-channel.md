@@ -228,9 +228,10 @@ CHANNEL identity is the certificate:
    operator correction or replacement before loading; securing an old file
    cannot undo an earlier disclosure. Local macOS controls kill the writer at
    six production publication boundaries and restart with a coherent old or
-   new pair; 49 library and 12 CLI controls pass, with strict lint. Broader node
-   confirmation and previous-binary preparation qualification remain pending;
-   power-loss and network-filesystem qualification are not claimed.
+   new pair; 49 library and 12 CLI controls pass, with strict lint. The broader
+   node confirmation passes 139 controls, with two optional live-provider
+   controls skipped and one child helper invoked by its controlling test.
+   Power-loss and network-filesystem qualification are not claimed.
 
    The previous-binary rollback procedure is: stop all processes
    using the node directory, use the newer binary's offline recovery command
@@ -247,9 +248,32 @@ CHANNEL identity is the certificate:
    it does not authenticate the node to the server or prove its certificate is
    still valid. If it refuses a corrupt/unsupported record, preserve the state
    and use operator restore or re-enrollment; do not bypass recovery with the
-   old reader. Previous-binary rollback qualification is still pending.
-   The existing rollback rehearsal qualifies the journal migration window;
-   it starts from a coherent identity and does not test this interruption.
+   old reader. A local qualification against the retained `6939d38a` reader
+   passes 13 checks: separately constructed pending states before either
+   final replacement, between replacements and after both replacements recover
+   the expected pair, which signs and verifies and reaches the previous reader's
+   handshake. Ordinary new-reader startup recovers the same states. Repeated
+   offline preparation succeeds without creating a journal. Unsupported and
+   truncated records preserve the old pair and pending evidence; permissive
+   legacy files, redirected keys and mixed pairs without intent are refused.
+
+   Reproduce the bounded qualification with synthetic identities:
+
+   ```bash
+   python3 -B scripts/project_env.py python3 -B scripts/rehearse_identity_rollback.py \
+       --new target/debug/rb-node --old target/identity-rollback/rb-node-6939d38a
+   ```
+
+   The old executable is a retained local input, not a shipped dependency;
+   rebuild that revision on the repository volume if it is absent. The JSON
+   receipt names both binary hashes and retained evidence. These constructed
+   reader states are separate from the production-writer termination controls.
+   No live server authenticates these self-signed synthetic certificates.
+   The release rollback rehearsal still qualifies the journal migration window
+   from a coherent private identity; it does not test interrupted identity
+   publication. Its fixture is private even under `umask 000`, and an identity
+   refusal is reported before journal opening. Linux execution follows at the
+   next remote gate; concurrent earlier readers remain outside the profile.
 2. **The handshake carries a certificate proof** — an ECDSA signature over the
    canonical channel fields (version, node id, cursor, pending operations,
    ambiguous attempts, and a nonce the node chooses fresh for this request), made

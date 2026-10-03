@@ -1,5 +1,21 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Previous-reader identity rollback qualified (`PEER-COLLAB.4.2.2.3`)
+
+`REASONBRAID-REPAIR-0681`.
+
+- The new offline recovery command and retained previous reader pass 13 synthetic
+  checks for pending publication, restart, exact matching pairs, repeatability
+  and preserved corrupt/unsafe refusals. The book and operator runbook require
+  offline preparation before starting an earlier reader.
+- The journal rehearsal's documented direct invocation now creates private
+  fixtures regardless of umask, holds its unanswered endpoint, and distinguishes
+  identity refusal from journal failure. Both real readers pass under `umask 000`.
+- Three script controls, 17 rehearsal self-tests and two existing pair-probe
+  controls pass. The broader node suite pending at REPAIR-0680 was consumed:
+  139 pass, 0 fail, 3 documented skips. Local synthetic qualification only;
+  Linux execution follows remotely and no release/security gate is promoted.
+
 ## 2026-10-03 — Recoverable private identity pairs (`PEER-COLLAB.4.2.2.2`)
 
 `REASONBRAID-REPAIR-0680`.

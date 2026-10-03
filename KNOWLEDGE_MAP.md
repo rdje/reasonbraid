@@ -315,6 +315,7 @@
 - [`2026-10-02_the-independent-node-census.md`](docs/decisions/2026-10-02_the-independent-node-census.md)
 - [`2026-10-02_the-participation-engine-census.md`](docs/decisions/2026-10-02_the-participation-engine-census.md)
 - [`2026-10-03_identity-recovery-is-an-ordered-redo-record.md`](docs/decisions/2026-10-03_identity-recovery-is-an-ordered-redo-record.md)
+- [`2026-10-03_previous-node-rollback-needs-offline-identity-preparation.md`](docs/decisions/2026-10-03_previous-node-rollback-needs-offline-identity-preparation.md)
 - [`2026-10-03_private-identity-storage-includes-acl-refusal.md`](docs/decisions/2026-10-03_private-identity-storage-includes-acl-refusal.md)
 - [`2026-10-03_the-agent-side-is-budgeted-work-not-repository-authority.md`](docs/decisions/2026-10-03_the-agent-side-is-budgeted-work-not-repository-authority.md)
 - [`2026-10-03_the-peer-collaboration-census.md`](docs/decisions/2026-10-03_the-peer-collaboration-census.md)

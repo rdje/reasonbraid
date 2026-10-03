@@ -185,7 +185,7 @@ silently promoted.
         the qualification itself is unchanged.
 
     - ID: `PEER-COLLAB.4.2`
-      Status: `active` — `.4.2.1` protects replacement; `.4.2.2` owns pair recovery and reader qualification.
+      Status: `done` — ✅ REPAIR-0679/0680/0681; local storage/restart/previous-reader profile qualified, remote Linux execution follows at the next gate.
       Goal: qualify and repair node-local workload identity persistence before a
         real harness shares the host. Inspection found enrollment and rotation
         using ordinary file writes; first reproduce permissions and symlink
@@ -268,7 +268,7 @@ silently promoted.
           `LIVE_STATUS.md`; `make book` passes. Resume/frontier update at close.
 
       - ID: `PEER-COLLAB.4.2.2`
-        Status: `active` — `.4.2.2.2` implements and qualifies the recovery experiment.
+        Status: `done` — ✅ DOC-0261 / REPAIR-0680 / REPAIR-0681; bounded local recovery and previous-reader preparation qualified.
         Goal: assess and qualify certificate/key pair crash consistency and
           compatibility with the previous node reader; fix a confirmed torn-pair
           defect without relabeling per-file atomicity as pair atomicity.
@@ -417,7 +417,7 @@ silently promoted.
             committed pointer rather than held in conversation alone.
 
         - ID: `PEER-COLLAB.4.2.2.3`
-          Status: `pending`
+          Status: `done` — ✅ REPAIR-0681; taken 2026-10-03 after broader confirmation was consumed.
           Goal: qualify restart and the previous-binary rollback preparation
             with real synthetic certificates and the published CLI, including
             existing private and unsafe legacy files; reconcile the release
@@ -425,6 +425,74 @@ silently promoted.
           Acceptance: offline recovery publishes a pair the previous reader
             can use; corrupt/unsupported state never silently selects a stale
             pair. Local validation and operator rollback evidence agree.
+          Scope: reproduce the release rehearsal's unsafe fixture, repair its
+            private synthetic identity and held non-listening endpoint, then
+            qualify the published offline CLI against the hash-verified
+            `6939d38a` reader. Construct documented pending-record states with
+            synthetic certificates; distinguish these from the preceding
+            production-writer termination tests. Preserve refusal evidence.
+          Confirmation consumed (`2026-10-03`, after REPAIR-0680): full node
+            suite passes 139, fails 0, ignores two optional provider controls
+            and one child helper explicitly invoked by the termination test.
+            `target/peer_identity_pair_all.log`; process reaped with exit 0.
+            Final tree clean and no project-owned background jobs before pivot.
+            This dated result supplements, rather than backfills, `.4.2.2.2`.
+          Fixture reproduction: the project-environment invocation passes
+            because that wrapper sets `umask 077`. The documented direct
+            invocation under `umask 000` fails before journal opening: the
+            synthetic directory is group/other writable, and generated files
+            inherit permissive modes. The rehearsal labels this identity
+            refusal `unknown` and describes it as a journal-stage failure.
+            `target/peer_identity_rollback_fixture_direct_before.json` records
+            exit 1; the wrapped positive control is retained separately.
+            Own both fixture protection and accurate identity-stage reporting.
+          Endpoint observation: on this macOS host a held non-listening TCP
+            socket times out instead of immediately refusing. The repaired
+            rehearsal initially reports `unknown` despite an exact
+            `Channel(Http(... /v1/nodes/handshake ... TimedOut))` witness.
+            Accept that route-specific transport evidence as past journal,
+            while keeping enrollment/unrelated errors unknown. Retain the first
+            repaired run in `target/peer_identity_rollback_fixture_direct_after.json`.
+          Record: `docs/decisions/2026-10-03_previous-node-rollback-needs-offline-identity-preparation.md`.
+          - [x] **REPRODUCE / ISSUE** — wrapped rehearsal passes because
+            `project_env.py` sets `umask 077`; documented direct invocation
+            under `umask 000` exits 1 before journal opening with an unsafe
+            directory, but reports an unknown/journal-stage failure. Retained
+            before receipts distinguish the positive and negative controls.
+          - [x] **ROOT CAUSE (WHY + WHERE)** — `node_path` used default mkdir
+            and OpenSSL modes, released its endpoint before both readers, and
+            classified only select error words without the identity stage or
+            exact handshake route. The ordinary journal rehearsal is also not
+            a pending-identity recovery experiment; its scope stays explicit.
+          - [x] **FIX** — private synthetic directory and explicit file modes,
+            held non-listening endpoint, positive identity/handshake-stage
+            classification and honest non-journal verdicts. A separate tracked
+            qualifier constructs ADR-037 states and drives real offline/restart
+            readers, retaining all receipts and refusal evidence.
+          - [x] **ADDRESSED (verified)** — `python3 -B scripts/project_env.py
+            python3 -B scripts/rehearse_identity_rollback.py --new
+            target/debug/rb-node --old target/identity-rollback/rb-node-6939d38a`
+            passes all 13 checks, exit 0. Both old/new bytes are cryptographically
+            discriminated; exact expected pairs, pending retirement, old-reader
+            handshake, no offline journal, repeatability and preserved negative
+            states pass. The previous hash matches its retained receipt.
+            `target/peer_identity_rollback_after.json`. Direct journal rehearsal
+            under `umask 000` passes, both stages past journal, exit 0:
+            `target/peer_identity_rollback_fixture_final.json`.
+          - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3
+            -B -m unittest discover -s scripts/tests -p
+            test_rehearse_identity_rollback.py`: 3 pass, 0 fail; independently
+            false-success observations cannot fake recovery/refusal, a child's
+            permissive umask still yields private coherent fixtures, and stage
+            controls distinguish identity/journal/unrelated transport.
+            `scripts/rehearse_rollback.py --self-test`: 17 pass. Existing pair
+            probe controls pass 2. No Rust changes; previous full node result
+            consumed at this leaf's opening: 139 pass/0 fail/3 documented skips.
+          - [x] **LOCKSTEP** — node and deployment book chapters, operator
+            rollback runbook, promoted preparation record/index, live ledgers,
+            bounded resume and frontier updated. `make book` passes. The local
+            profile excludes live authentication, power loss, network filesystems
+            and concurrent earlier readers; Linux execution follows remotely.
 
     - ID: `PEER-COLLAB.4.3`
       Status: `pending`
@@ -473,7 +541,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.2.2.3` | `pending` | consume in-flight node confirmation, then qualify previous-binary recovery and secure rollback fixtures |
+| 1 | `PEER-COLLAB.4.3` | `pending` | opt-in real-adapter selection behind budget and a qualified local execution boundary |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -503,6 +571,13 @@ silently promoted.
 
 ## Verification Log
 
+- `2026-10-03` (`.4.2.2.3`): consume REPAIR-0680's broader result after commit:
+  139 pass/0 fail/3 documented skips, job reaped. New/retained-previous identity
+  qualifier: 13/13, exit 0; permissive-umask journal rehearsal: both readers past
+  journal, exit 0. Three new Python controls, 17 rehearsal self-tests and two
+  existing pair-probe controls pass. Book builds. Retained logs/JSON in
+  `target/peer_identity_rollback_*`; local synthetic scope only.
+
 - `2026-10-03` (`.4.2.2.2`): initial and final full-run library leg: 49 pass,
   0 fail, 1 explicitly invoked child helper ignored in ordinary listing.
   Final focused CLI: 12 pass/0 fail, after 11 pass/1 incorrect assertion on the
@@ -527,6 +602,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0681` (`.4.2.2.3`): qualified offline previous-reader preparation; private rollback fixture and honest identity/handshake stage reporting; broader node confirmation consumed.
 
 - `REASONBRAID-REPAIR-0680` (`.4.2.2.2`): private ordered redo recovery, protected coherent reads and offline CLI; focused checks green, broader confirmation pending.
 

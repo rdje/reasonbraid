@@ -1,5 +1,23 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — previous readers need completed identity publication (`PEER-COLLAB.4.2.2.3`)
+
+- The public offline CLI completes independently constructed ADR-037 pending
+  states and validates exact coherent pairs before the retained previous reader
+  reaches its handshake. Thirteen checks distinguish restart, rollback
+  preparation, idempotence and preserved invalid state. Production-writer
+  terminations remain the preceding leaf's separate evidence.
+- The journal rehearsal's direct invocation depended on the caller's umask;
+  `project_env.py` masked it with `077`. An unsafe identity refusal before journal
+  opening was labelled as an unknown/journal failure. Private fixture creation
+  and exact stage evidence repair both defects. A held non-listening macOS socket
+  times out; the actual handshake route still proves identity/journal loading.
+- Three Python controls catch false-success observations and permissive fixture
+  modes, with 17 self-tests and two existing probe controls green. The pending
+  broader node result was consumed after REPAIR-0680: 139 pass/3 documented skips.
+  The durable procedure, evidence and limits are promoted in
+  `docs/decisions/2026-10-03_previous-node-rollback-needs-offline-identity-preparation.md`.
+
 ## 2026-10-03 — recover the pair before reading either file (`PEER-COLLAB.4.2.2.2`)
 
 - Atomic replacement of each file left a gap between the two publications.

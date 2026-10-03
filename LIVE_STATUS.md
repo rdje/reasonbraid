@@ -31,6 +31,21 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-03 — Qualified locally: previous-reader identity preparation (`PEER-COLLAB.4.2.2.3`)
+
+`REASONBRAID-REPAIR-0681`.
+
+- Thirteen synthetic checks qualify offline preparation and normal restart
+  with the new and retained previous readers, including exact coherent pairs,
+  idempotence and preserved invalid/unsafe state. The operator runbook and book
+  require this preparation before binary rollback.
+- The direct journal rehearsal's fixture is private regardless of umask and
+  reports identity/journal stages accurately. Three script controls, 17 self-tests
+  and two existing probe controls pass. The broader node result pending at the
+  preceding commit is consumed: 139 pass/0 fail/3 documented skips.
+- The status table is unchanged. This is local synthetic evidence, with Linux
+  execution at the next remote gate; no release/security gate is promoted.
+
 ## 2026-10-03 — Built: recoverable private identity pairs (`PEER-COLLAB.4.2.2.2`)
 
 `REASONBRAID-REPAIR-0680`.

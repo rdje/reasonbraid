@@ -226,28 +226,30 @@ def restore_path(args, cluster, run_pg_tests, root: Path) -> tuple[int, dict]:
 
 def node_stage(output: str) -> str:
     """Where a node run stopped, on positive evidence only: its arguments, its
-    journal, or past the journal at the server (which nothing answers). Anything
+    identity, its journal, or past the journal at the unanswered server. Anything
     else is `unknown`, never taken for success: a first draft read "no migration
     error" as "past the journal" and passed two runs that had died parsing their
     arguments."""
     lowered = output.lower()
     if "usage:" in lowered:
         return "arguments"
+    if "could not load the workload certificate" in lowered:
+        return "identity"
     # The journal's own refusals, by their words: sqlx's, and the window's. A
     # bare "migration" is not one: the window's notice for a journal that is
     # expansions ahead says "migration(s) ahead" on a node that goes on.
     if any(sign in lowered for sign in ("versionmissing", "journal migration error", "cannot run on it")):
         return "journal"
+    if "channel(http(" in lowered and "/v1/nodes/handshake" in lowered:
+        return "past the journal"
     if any(sign in lowered for sign in ("connection refused", "error sending request", "reconcile")):
         return "past the journal"
     return "unknown"
 
 
-def node_path(args, root: Path) -> tuple[int, dict]:
-    """The `--node` rehearsal (see the module notes)."""
-    import socket
-    work = root / "target" / "rollback-rehearsal" / f"node-{uuid.uuid4()}"
-    work.mkdir(parents=True)
+def prepare_node_identity(work: Path) -> None:
+    """A private coherent synthetic fixture, independent of the caller's umask."""
+    work.mkdir(mode=0o700, parents=True)
     for command in (
         ["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes",
          "-keyout", "key.pem", "-out", "cert.pem", "-subj", "/CN=rehearsal", "-days", "1"],
@@ -255,29 +257,51 @@ def node_path(args, root: Path) -> tuple[int, dict]:
         ["openssl", "x509", "-in", "cert.pem", "-outform", "DER", "-out", "cert.der"],
     ):
         subprocess.run(command, cwd=work, check=True, capture_output=True)
+    # The directory is private from creation, including while OpenSSL creates
+    # its intermediate files. Explicit final modes also satisfy the node reader.
+    for name in ("key.pem", "cert.pem", "key.der", "cert.der"):
+        (work / name).chmod(0o600)
+
+
+def node_verdict(new_stage: str, old_stage: str) -> str:
+    if new_stage == "identity":
+        return "the new node refused its local identity before opening the journal"
+    if new_stage != "past the journal":
+        return "the new node did not reach the server; no journal rollback verdict"
+    if old_stage == "past the journal":
+        return "the previous node opened the journal the new one migrated"
+    if old_stage == "journal":
+        return "the previous node stopped at the journal the new one migrated"
+    return f"the previous node stopped at {old_stage}; no journal rollback verdict"
+
+
+def node_path(args, root: Path) -> tuple[int, dict]:
+    """The `--node` rehearsal (see the module notes)."""
+    import socket
+    work = root / "target" / "rollback-rehearsal" / f"node-{uuid.uuid4()}"
+    prepare_node_identity(work)
+    runs = {}
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
-        port = probe.getsockname()[1]  # closed again: nothing answers there
-    runs = {}
-    for which in ("new", "old"):
-        done = subprocess.run(
-            [str(getattr(args, which)), "--journal", str(work / "journal.db"),
-             "--server", f"http://127.0.0.1:{port}",
-             "--node-id", "rol_00000000-0000-7000-8000-000000000001",
-             "--fake-script", '[{"step":"complete"}]',
-             # An older node required its enrollment secret, unread since the
-             # certificate became the identity; a newer one ignores it, warned.
-             "--node-secret", "unused"],
-            capture_output=True, text=True, timeout=60)
-        output = (done.stdout + done.stderr).strip()
-        runs[which] = {"exit": done.returncode, "stage": node_stage(output),
-                       "tail": output.splitlines()[-3:]}
+        # Keep the endpoint bound but not listening through both runs: no
+        # unrelated local service can acquire it and receive even synthetic keys.
+        port = probe.getsockname()[1]
+        for which in ("new", "old"):
+            done = subprocess.run(
+                [str(getattr(args, which)), "--journal", str(work / "journal.db"),
+                 "--server", f"http://127.0.0.1:{port}",
+                 "--node-id", "rol_00000000-0000-7000-8000-000000000001",
+                 "--fake-script", '[{"step":"complete"}]',
+                 # An older node required its enrollment secret, unread since the
+                 # certificate became the identity; a newer one ignores it, warned.
+                 "--node-secret", "unused"],
+                capture_output=True, text=True, timeout=60)
+            output = (done.stdout + done.stderr).strip()
+            runs[which] = {"exit": done.returncode, "stage": node_stage(output),
+                           "tail": output.splitlines()[-3:]}
     held = runs["new"]["stage"] == "past the journal" and runs["old"]["stage"] == "past the journal"
     report = {
-        "verdict": ("the previous node opened the journal the new one migrated" if held else
-                    "the previous node stopped at the journal the new one migrated"
-                    if runs["new"]["stage"] == "past the journal" else
-                    "the new node did not get past its own journal"),
+        "verdict": node_verdict(runs["new"]["stage"], runs["old"]["stage"]),
         "new": runs["new"], "old": runs["old"], "evidence": str(work.relative_to(root)),
     }
     if held:
@@ -311,6 +335,14 @@ def self_test() -> int:
            "past the journal")
     expect("a node stopped by its arguments", node_stage("Usage: rb-node --journal <JOURNAL>"), "arguments")
     expect("silence is not success", node_stage("rb-node: started"), "unknown")
+    expect("a node stopped before its journal", node_stage(
+        "Error: rb-node: could not load the workload certificate: unsafe permissions"), "identity")
+    expect("a timed out handshake is past journal", node_stage(
+        'Error: Channel(Http(reqwest::Error { url: "http://127.0.0.1:9/v1/nodes/handshake", kind: TimedOut }))'),
+        "past the journal")
+    expect("an unrelated transport error is unknown", node_stage(
+        'Error: Channel(Http(reqwest::Error { url: "http://127.0.0.1:9/v1/nodes/enroll", kind: TimedOut }))'),
+        "unknown")
     expect("a journal expansions ahead, then the server",
            node_stage("rb-node: the journal is 1 migration(s) ahead of this binary, all expansions\n"
                       "Error: Channel(… Connection refused …)"), "past the journal")
@@ -318,7 +350,7 @@ def self_test() -> int:
                                               "binary, … so this binary cannot run on it"), "journal")
     if failed:
         return 1
-    print("self-test: 14 cases pass")
+    print("self-test: 17 cases pass")
     return 0
 
 

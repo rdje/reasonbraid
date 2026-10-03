@@ -86,6 +86,50 @@
   manifest re-verifies); the nodes reconcile (the journals' `outcome_unknown`
   paths); the replacement drill recovers the lost nodes.
 
+## Node identity preparation before binary rollback
+
+This is separate from the journal migration window above (`PEER-COLLAB.4.2.2.3`,
+2026-10-03). Earlier readers do not recover `.rb-identity-pending` or cooperate
+with the new directory lock.
+
+1. Stop **every** process using the node directory, including earlier binaries.
+2. Preserve the directory's identity/recovery state and the verified release
+   manifest. Keep any copies private on the repository volume; they contain keys.
+3. Use the newer verified binary to complete pending publication and validate
+   the existing pair. For a development node, the command is:
+
+   ```bash
+   target/debug/rb-node --recover-identity --journal target/nodes/alice/node.db
+   ```
+
+4. Continue only on exit 0. Then apply the journal rollback/restore rule and
+   start the previous verified binary on the same coherent DER filenames.
+
+The command opens no journal, connection or provider. It validates owner/private
+file protection, supported bounded recovery framing and certificate/key matching;
+it does not check CA trust, expiry, revocation or server registration. A refusal
+keeps evidence. Do not delete a pending record or start an earlier reader to
+bypass it. Roll forward with a repair, restore a trusted coherent identity backup,
+or re-enroll through the authorized operator procedure. Protecting unsafe legacy
+files cannot undo earlier key disclosure; replace a disclosed identity.
+
+Local macOS evidence: the newer reader and retained `6939d38a` reader pass 13
+synthetic checks across pending-before-finals, mixed-final and complete-final
+states, normal restart, offline idempotence and preserved corrupt/unsafe refusals.
+The prior leaf separately killed the production writer at six boundaries. The
+qualification uses self-signed synthetic identities and an unanswered local
+endpoint; it proves matching preparation and reader compatibility, not live
+server authentication. Linux execution is pending the next remote gate. Power
+loss, network filesystems and concurrent earlier readers are not qualified.
+
+`scripts/rehearse_identity_rollback.py --new <new node> --old <previous node>`
+retains its receipt/evidence under `target/identity-rollback-rehearsal` and names
+both executable hashes. Run it through `scripts/project_env.py` from the root.
+The release's `rehearse_rollback.py --node` still measures the journal window from
+an already coherent synthetic identity. Its fixture now stays private under a
+permissive umask, and identity-stage refusals cannot be reported as journal
+migration results.
+
 ## Evidence preservation
 
 - The release manifest (the signed before/after identity).

@@ -361,6 +361,22 @@ A node's local journal is under the same rule (`PHASE-8.6.6.4`). The previous
 expanded, naming the migrations it does not know, and refuses one a newer node
 contracted. `rehearse_rollback.py --node` rehearses a node pair without a server.
 
+Before rolling back a node, also prepare its local identity. Stop every process
+using its directory, then run the **newer** verified binary offline:
+
+```bash
+target/debug/rb-node --recover-identity --journal target/nodes/alice/node.db
+```
+
+Only after success should the previous binary read that directory. This completes
+valid pending certificate/key publication and validates private matching files;
+it does not authenticate the certificate to a server. Preserve refused recovery
+state and restore a trusted coherent identity or re-enroll through the operator
+procedure. The [node channel](node-channel.md#authentication-122-certificate-proofed)
+describes the recovery format and local qualification. The journal rehearsal
+starts with a coherent private synthetic identity and measures its migration
+window; the separate identity rehearsal measures offline preparation and restart.
+
 So, for a bad release: if it added only expansions and the previous binary has
 the window, start the previous binary. Otherwise roll forward with a fix, or
 restore the dump taken before the upgrade ([Backup and restore](#backup-and-restore-41))

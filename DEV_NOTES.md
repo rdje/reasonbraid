@@ -1,5 +1,18 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — Exact inference needs a qualified transport (`PEER-COLLAB.4.3.2.2.1.1`)
+
+- Installed public Codex schema generation succeeds, but domain permissions and
+  proxy listener ports do not supply exact destination-port enforcement. The
+  helper's mentioned state interface is not exposed; no undocumented state is
+  invented. Apple treats third-party custom SBPL profiles as unsupported.
+- QEMU 11.1.1 is installed; corrected ARM virt help supports pipe and hvf/tcg.
+  Select a bounded no-NIC/no-host-share guest with repository-backed state and
+  one typed inference broker retaining credentials on the host. No guest has
+  run and no production confinement is claimed. Executable acceptance is split
+  into boot, actual CLI/broker and assessment leaves. Book passes; promoted in
+  `docs/decisions/2026-10-03_exact-inference-needs-a-qualified-transport.md`.
+
 ## 2026-10-03 — Actual startup is not production gateway isolation (`PEER-COLLAB.4.3.2.1`)
 
 - Actual Codex startup succeeds inside the outer restricted profile with a local

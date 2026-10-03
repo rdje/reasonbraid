@@ -643,7 +643,7 @@ silently promoted.
             an adapter declaration. Credential/model network facts are explicit.
 
           - ID: `PEER-COLLAB.4.3.2.2.1`
-            Status: `pending`
+            Status: `active` — contract census complete; qualify stronger isolation in bounded children.
             Goal: qualify an exact inference gateway endpoint with provider
               credentials outside the complete harness, before launcher wiring.
             Root cause / impact: `.4.3.2.1` actually reaches another localhost
@@ -656,6 +656,74 @@ silently promoted.
               endpoints with actual startup. If the public native mechanism
               cannot enforce this, choose qualified stronger isolation; do not
               enable the measured broad local-service profile.
+            Scope: synthetic local gateways/canaries only. Public CLI schemas
+              and OS sandbox integration/diagnostics are required read-only
+              toolchain contracts, never implementation inspection or real
+              authentication. Own any generated probes under target before use.
+
+            - ID: `PEER-COLLAB.4.3.2.2.1.1`
+              Status: `done` — ✅ DOC-0264; public contracts and selected experiment only.
+              Goal: determine whether a supported native exact-endpoint contract
+                exists and select the next enforceable isolation experiment.
+              Acceptance: inspect published interfaces, retain installed runtime
+                observations, and own executable qualification without claiming
+                that an untested design confines the complete harness.
+              Findings: installed Codex 0.160.0's generated public schemas have
+                domain permissions and listener ports, but no destination-port
+                allow rule or published SandboxStateMeta interface. Apple's
+                sandbox-exec man page marks it deprecated; Apple DTS explicitly
+                treats custom SBPL profiles as unsupported for third parties.
+                Do not invent a helper state or a custom Seatbelt contract.
+              Selected experiment: installed QEMU 11.1.1's public aarch64 virt
+                interface; no NIC, host share, monitor, semihosting or guest
+                agent. A private repository-backed guest disk owns writable
+                state. One private framed virtio-serial channel carries bounded
+                inference to a credential-holding host broker. This is not a
+                qualified launcher or final architecture decision.
+              Record: `docs/decisions/2026-10-03_exact-inference-needs-a-qualified-transport.md`.
+              - [x] **ADDRESSED (verified)** — public schema generation exits 0;
+                runtime inventory identifies QEMU and no installed container/VM
+                manager. Corrected `-machine virt -chardev help` and `-accel help`
+                exit 0, with pipe backend and hvf/tcg available. Read published
+                QEMU no-NIC, no-default-device and pipe contracts; no VM started.
+                Receipts: `target/harness-gateway-probes/public-contracts/receipt.json`
+                and `target/harness-gateway-probes/runtime-inventory.json`.
+                Earlier ARM help without a machine failed and counts as no evidence.
+              - [x] **LOCKSTEP** — canonical record/index, book, live ledgers,
+                frontier and bounded pointer updated; book build passes. No
+                runtime code, live provider, release or security gate changed.
+
+            - ID: `PEER-COLLAB.4.3.2.2.1.2`
+              Status: `pending`
+              Goal: qualify a reproducible no-NIC/no-host-share guest boot with
+                authenticated public assets and repository-backed writable state.
+              Acceptance: permitted input and private guest writes succeed;
+                host canary reads/environment and direct host/network access fail
+                with living positive controls. Device/mount census and lifecycle
+                termination are observed. Unsupported starts refuse, all output
+                and asset receipts stay on this repository's volume. Boot alone
+                does not qualify Codex, the gateway, malicious actions or escape
+                resistance of the hypervisor itself.
+
+            - ID: `PEER-COLLAB.4.3.2.2.1.3`
+              Status: `pending`
+              Goal: qualify a bounded typed inference broker over the sole guest
+                channel, with provider credentials retained on the host.
+              Acceptance: actual guest Codex startup completes the synthetic
+                Responses fixture; exact fixed method/path/model and finite
+                calls/bytes/deadline enforced by the host. Wrong endpoints,
+                malformed/oversized frames, redirects, cancellation and exhausted
+                budgets never dispatch. Synthetic credential canaries remain
+                absent from guest reads, environment, requests and output.
+
+            - ID: `PEER-COLLAB.4.3.2.2.1.4`
+              Status: `pending`
+              Goal: assess measured guest/gateway evidence and operational costs
+                before selecting any production launcher profile.
+              Acceptance: record actual asset/runtime requirements and refusal
+                behavior, reconcile remaining controls and supported platforms;
+                qualified facts only. No broad host proxy fallback or real-node
+                opt-in before launcher/action/budget leaves complete.
 
           - ID: `PEER-COLLAB.4.3.2.2.2`
             Status: `pending`
@@ -726,7 +794,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.1` | `pending` | qualify an exact inference gateway and credentials outside the harness before launcher wiring |
+| 1 | `PEER-COLLAB.4.3.2.2.1.2` | `pending` | qualify the selected no-NIC/no-host-share guest before the exact inference broker |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -755,6 +823,12 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-03` (`.4.3.2.2.1.1`): published installed Codex schema generation
+  exits 0; QEMU 11.1.1 public ARM virt help confirms pipe backend and hvf/tcg.
+  Native domain rules lack exact destination-port qualification; custom SBPL is
+  unsupported. Selected guest experiment only; no guest, provider or runtime
+  launcher started. Book passes; contract/inventory receipts retained.
 
 - `2026-10-03` (`.4.3.2.1`): actual CLI startup/local Responses fixture and
   paired MCP startup control complete; four outer child exits 0. Native active
@@ -803,6 +877,9 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0264` (`.4.3.2.2.1.1`): public exact-endpoint contract census;
+  bounded no-NIC guest/typed broker experiment selected and executable leaves owned.
 
 - `REASONBRAID-DOC-0263` (`.4.3.2.1`): actual Codex startup inside the outer
   restricted profile and synthetic provider/config controls; exact gateway and

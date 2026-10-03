@@ -31,6 +31,15 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-03 — Selected: exact inference isolation experiment (`PEER-COLLAB.4.3.2.2.1.1`)
+
+`REASONBRAID-DOC-0264`. Public native contracts do not qualify an exact inference
+endpoint; custom macOS sandbox profiles are unsupported for third-party products.
+Installed QEMU supports the selected no-NIC/no-host-share guest and private pipe
+experiment. Boot, credential-separated broker/actual CLI and assessment each have
+an executable owner. No guest has run, production confinement stays unqualified,
+and no runtime adapter, provider or status-table category changes. Book passes.
+
 ## 2026-10-03 — Qualified locally: actual harness startup (`PEER-COLLAB.4.3.2.1`)
 
 The actual Codex CLI completes a synthetic response inside the outer restricted

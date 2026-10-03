@@ -495,6 +495,27 @@ ACTION-BOUNDARY and the malicious-action suite remain due. Full evidence and the
 selected gateway experiment are recorded in
 `docs/decisions/2026-10-03_a-command-proxy-is-not-the-model-provider-route.md`.
 
+### The exact gateway experiment
+
+The installed public CLI schemas do not qualify a destination port rule. Custom
+macOS sandbox profiles are unsupported for third-party products, so the next
+experiment uses installed QEMU through its public interface: a guest with no
+network interface, host filesystem share or guest agent, and private writable
+state backed by this repository's volume. No guest has run yet.
+
+A single framed channel would carry bounded inference to a host broker. The
+broker holds provider credentials and fixes the upstream endpoint, method,
+path and model; guest bytes cannot choose host services or commands. For example,
+a permitted Responses request must reach that fixture, while a different route,
+an oversized frame or an exhausted call budget must refuse before dispatch.
+These are acceptance examples, not observed results.
+
+`PEER-COLLAB.4.3.2.2.1.2` owns boot and host-access controls; `.1.3` owns actual
+Codex startup and the synthetic credential/broker controls; `.1.4` assesses the
+evidence before a production profile is chosen. Malicious actions, launcher
+wiring and node budget gates follow. Choosing a VM is not a confinement proof
+or a release/security gate promotion.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

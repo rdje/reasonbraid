@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Exact inference isolation has a bounded experiment (`PEER-COLLAB.4.3.2.2.1.1`)
+
+`REASONBRAID-DOC-0264`.
+
+- Public installed CLI schemas and native OS contracts do not qualify an exact
+  inference endpoint. Custom macOS sandbox profiles are unsupported for products.
+- Installed QEMU offers a no-NIC guest and private pipe transport. Boot, typed
+  credential-separated inference and evidence assessment are owned as separate
+  leaves. No guest, live provider or runtime launcher is enabled; book passes.
+
 ## 2026-10-03 — Actual harness startup qualified locally (`PEER-COLLAB.4.3.2.1`)
 
 `REASONBRAID-DOC-0263`.

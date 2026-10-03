@@ -611,6 +611,31 @@ evidence before a production profile is chosen. Malicious actions, launcher
 wiring and node budget gates follow. Choosing a VM is not a confinement proof
 or a release/security gate promotion.
 
+Assessment selects this demonstrated guest as a conditional operator choice for
+the first implementation. Its evidence is local arm64 macOS/HVF with the pinned
+QEMU, Alpine and Codex versions; other hosts/accelerators or Claude remain
+unqualified. The fake node acquires no default VM dependency. The configured
+2 GiB memory and 1 GiB private disk are visible costs of this optional profile.
+
+The retained sample uses 248,267,526 logical bytes for its shared publisher
+assets and 1,266,903,299 for its attempt files. Native allocated file blocks are
+248,274,944 and 667,131,904 bytes respectively: about 873 MiB together. Sparse
+disk size and allocated storage are different. These are dated file sums,
+excluding directory/filesystem metadata; peak memory, preparation time and
+production throughput have not been measured. Reproduce the storage census with:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/assess_harness_guest.py \
+  target/peer_harness_guest_inference_mcp_final.json
+```
+
+The production prerequisites remain separate: protected same-volume runtime
+storage; fixed TLS/credential/input policy; authoritative host provider receipts
+and aggregate spend; bounded preparation, logs and process cleanup; compiled-in
+adapter conformance; actual malicious-action controls; both node budgets; and a
+separate bounded live receipt. Guest console output cannot settle money. A
+missing prerequisite refuses opt-in; the assessment enables no real node today.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

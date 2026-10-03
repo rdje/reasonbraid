@@ -643,7 +643,7 @@ silently promoted.
             an adapter declaration. Credential/model network facts are explicit.
 
           - ID: `PEER-COLLAB.4.3.2.2.1`
-            Status: `active` — contract census complete; qualify stronger isolation in bounded children.
+            Status: `done` — DOC-0264–0269; bounded synthetic guest/gateway and assessment.
             Goal: qualify an exact inference gateway endpoint with provider
               credentials outside the complete harness, before launcher wiring.
             Root cause / impact: `.4.3.2.1` actually reaches another localhost
@@ -926,21 +926,98 @@ silently promoted.
                   launcher, durable accounting or release/security promotion.
 
             - ID: `PEER-COLLAB.4.3.2.2.1.4`
-              Status: `pending`
+              Status: `done` — REASONBRAID-DOC-0269; conditional assessment only.
               Goal: assess measured guest/gateway evidence and operational costs
                 before selecting any production launcher profile.
               Acceptance: record actual asset/runtime requirements and refusal
                 behavior, reconcile remaining controls and supported platforms;
                 qualified facts only. No broad host proxy fallback or real-node
                 opt-in before launcher/action/budget leaves complete.
+              Scope: own a reproducible read-only asset/attempt metadata census
+                and its controls before creation; measure current logical and
+                allocated storage, same-volume premises and qualified platform.
+                Select only a conditional candidate, with executable production
+                storage/output/credential/accounting/action prerequisites. No
+                new VM/provider dispatch, Rust code or node opt-in in assessment.
+              Record: `docs/decisions/2026-10-03_the-guest-profile-is-a-conditional-operator-choice.md`.
+              - [x] **ROOT CAUSE (WHY + WHERE)** — actual synthetic success
+                leaves resource footprint and production prerequisites unstated;
+                sparse disk logical size does not measure allocated file blocks.
+                Read roadmap §§11/14/16, adapter SDK and DOC-0260 boundaries.
+              - [x] **ADDRESSED (verified)** — read-only census binds producer
+                receipt, rehashes held pinned assets, checks same-volume/no-link
+                artifact paths. Captured shared assets: 248,267,526 logical /
+                248,274,944 allocated bytes; retained attempt: 1,266,903,299 /
+                667,131,904. Local Darwin/arm64/HVF candidate selected only;
+                unsupported versions/platforms refuse rather than downgrade.
+                Actual `target/peer_harness_guest_assessment_final.json`, rc=0.
+              - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py
+                python3 -B -m unittest discover -s scripts/tests -p
+                test_harness_guest_assessment.py`: two pass/0 fail/0 skip,
+                independent sparse/binary/native block totals, unsafe path/link,
+                digest and unqualified-receipt refusal. Final log:
+                `target/peer_harness_guest_assessment_controls_final.log`.
+                No Rust change, VM/provider or background job started.
+              - [x] **LOCKSTEP** — assessment record/index, live docs/pointer,
+                book and frontier updated; book builds. Storage, real endpoint/
+                credential, authoritative spend, bounded lifecycle and adapter
+                receive executable children before action/node-budget/live
+                qualification. No production/profile/resource performance claim.
 
           - ID: `PEER-COLLAB.4.3.2.2.2`
-            Status: `pending`
+            Status: `active` — bounded implementation children from DOC-0269.
             Goal: implement the qualified private launcher and compiled-in
               adapter option, with fixed operator-owned configuration.
             Acceptance: before-dispatch refusal for unsupported/unsafe profiles;
               private runtime-derived attempt storage/environment, actual child
               startup/cancellation and fixture/fake compatibility verified.
+
+            - ID: `PEER-COLLAB.4.3.2.2.2.1`
+              Status: `pending`
+              Goal: qualify prepared operator-owned assets/profile and protected
+                same-volume runtime storage before any production workload.
+              Acceptance: runtime-derived root, fixed pinned public assets,
+                protected owner/mode/native ACL and held-path checks; symlink,
+                mount escape, changed/missing asset and unsupported profile
+                refuse. Bounded preparation/storage and retained evidence, no
+                global-cache deletion or silent fallback. Public binaries only.
+
+            - ID: `PEER-COLLAB.4.3.2.2.2.2`
+              Status: `pending`
+              Goal: qualify fixed production endpoint/model, local credential
+                reference and typed inference input boundary outside the guest.
+              Acceptance: operator-only TLS destination/auth, just-in-time
+                host credential, no argv/guest/subscription-login relay; strict
+                text/function input rejects provider-side URL/remote-tool fetch
+                paths. Actual fixtures/trust/redirect/reflection refusals, real
+                credential access remains explicit rather than invented.
+
+            - ID: `PEER-COLLAB.4.3.2.2.2.3`
+              Status: `pending`
+              Goal: make provider ID/usage and admitted aggregate spend host-
+                authoritative for the exact attempt, never guest-console authority.
+              Acceptance: finite aggregate calls/tokens/bytes/deadline tied to
+                authorized envelope; actual host provider receipts, forged guest
+                receipt negative, conservative missing/cancelled/failed charge,
+                no automatic ambiguity retry. Preserve supervisor/journal contract.
+
+            - ID: `PEER-COLLAB.4.3.2.2.2.4`
+              Status: `pending`
+              Goal: implement/qualify the trusted bounded private guest launcher
+                lifecycle and host-only structured result surface.
+              Acceptance: fixed config/channel, bounded image preparation/logs/
+                console/output, actual startup/refusal/cancel/cleanup; host secrets
+                absent from emitted diagnostics. Complete groups/threads reaped;
+                no untrusted console receipt becomes host accounting authority.
+
+            - ID: `PEER-COLLAB.4.3.2.2.2.5`
+              Status: `pending`
+              Goal: integrate the qualified compiled-in guest adapter through
+                the existing SDK contract and supervisor before node selection.
+              Acceptance: truthful capabilities/incarnation/provider IDs/usage,
+                actual fixture lifecycle plus fake compatibility/conformance,
+                strict focused Rust lint/tests; unsupported profile refusal.
+                No dynamic plugin loader or unqualified legacy adapter opt-in.
 
         - ID: `PEER-COLLAB.4.3.2.3`
           Status: `pending`
@@ -1003,7 +1080,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.1.4` | `pending` | assess measured assets/runtime costs and remaining production boundaries before profile selection |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1` | `pending` | qualify prepared operator-owned assets/profile and protected same-volume runtime storage |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -1032,6 +1109,11 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-03` (`.4.3.2.2.1.4`): readonly completed-receipt/pinned-asset
+  census rc=0, logical/allocated totals distinct, same-volume paths; two controls
+  pass/zero skip, book builds. No VM/provider/background job. Capture and logs
+  `target/peer_harness_guest_assessment_{final.json,controls_final.log}`.
 
 - `2026-10-03` (`.4.3.2.2.1.3.3`): actual final no-NIC Codex synthetic
   completion passes 28 observations, one fresh attributed response and one
@@ -1109,6 +1191,9 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0269` (`.4.3.2.2.1.4`): conditional local guest profile
+  assessment, reproducible storage census and executable production prerequisites.
 
 - `REASONBRAID-DOC-0268` (`.4.3.2.2.1.3.3`): actual guest synthetic Codex
   completion/host credential attribution and distinct startup/budget/tool controls.

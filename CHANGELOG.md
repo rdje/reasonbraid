@@ -1,5 +1,17 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Conditional guest profile assessed (`PEER-COLLAB.4.3.2.2.1.4`)
+
+`REASONBRAID-DOC-0269`.
+
+- A read-only census verifies pinned assets, exact completed receipt and
+  same-volume storage, separating logical bytes from allocated file blocks.
+- Select the demonstrated local arm64/HVF Codex guest as a conditional operator
+  choice; production storage/credential/receipt/lifecycle/adapter, action, budget
+  and live prerequisites keep executable owners. Two controls and book pass;
+  no runtime adapter, node opt-in or release/security promotion.
+
+
 ## 2026-10-03 — Actual synthetic guest inference qualified (`PEER-COLLAB.4.3.2.2.1.3.3`)
 
 `REASONBRAID-DOC-0268`.

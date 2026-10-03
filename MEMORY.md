@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `6329eaa754df9a801b82f989c08478f6efe375b5` (DOC-0267).
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.1.4` (`pending`).
-- next_action: Assess actual guest/broker evidence, asset/runtime costs and remaining production boundaries before selecting a launcher profile. DOC-0268 actual Linux Codex synthetic turn passes 28 observations, one fresh attributed answer/POST and eleven guest controls; read promoted completed-turn record. Paired startup-config tool refusal is distinct from valid second-request budget denial. DOC-0267 host TLS/curl controls pass; older guest/channel records hold pinned assets. Production storage/output/action/credential and both node budgets still precede opt-in; production false, no live provider or real cost.
-- in_flight_uncommitted: DOC-0268 complete/verified, in commit workflow; all actual VM/broker/server results consumed/reaped. Clear brief only after commit completes, verify clean before assessment. Synthetic Responses usage is fixture data, not durable accounting or live cost.
+- latest_commit: `e8307db7c0e62a1310e907b611f1af6945a7fd37` (DOC-0268).
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.2.1` (`pending`).
+- next_action: Qualify prepared operator-owned assets/profile and protected same-volume runtime storage; read DOC-0269 conditional guest assessment and its required implementation table. Local arm64/HVF Codex candidate selected only, production false. Census verifies exact completed receipt and pins, two controls pass; dated retained footprint about 873 MiB allocated file blocks. DOC-0268 actual synthetic turn/28 observations/eleven controls and earlier host TLS evidence retained. Real credential, host-authoritative spend, bounded lifecycle, adapter/action and both node budgets remain executable children before opt-in; no live provider/cost.
+- in_flight_uncommitted: DOC-0269 complete/verified, in commit workflow; no VM/provider or background job started. Clear brief after commit completes and verify clean before prepared-runtime/storage leaf. Synthetic usage remains fixture data; configured memory is not measured peak RSS.
 - blockers: none for the next bounded isolation experiment; client work still waits on DOC-0209 and the next batch push's remote CI.

@@ -1,5 +1,19 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — The optional guest has a measured footprint (`PEER-COLLAB.4.3.2.2.1.4`)
+
+- Read-only asset/attempt census binds the completed producer receipt, rehashes
+  held public assets and refuses unsafe/off-volume paths; native block totals
+  distinguish sparse logical disk size from allocated storage. Two controls pass.
+- The captured shared assets/retained attempt account for about 873 MiB of file
+  blocks; configured 2 GiB guest memory is not measured RSS. Select only the
+  demonstrated local arm64/HVF candidate, with explicit prerequisites/owners for
+  private storage, real credentials, host-authoritative spend, bounded lifecycle,
+  adapter/action/node-budget/live qualification. Book builds; production false.
+- Promoted assessment and exact dated rows:
+  `docs/decisions/2026-10-03_the-guest-profile-is-a-conditional-operator-choice.md`.
+
+
 ## 2026-10-03 — A POST is not a completed turn (`PEER-COLLAB.4.3.2.2.1.3.3`)
 
 - The actual guest bridge's accidental response+ pathname truncates a successful

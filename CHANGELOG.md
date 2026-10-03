@@ -1,5 +1,20 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Read-only command boundary measured (`PEER-COLLAB.4.3.1`)
+
+`REASONBRAID-DOC-0262`.
+
+- Installed Codex 0.160.0's public read-only command sandbox reads private
+  synthetic host files directly and through a workspace symlink, inherits the
+  synthetic environment marker and executes a subprocess. It denies writes/network.
+- A restricted-read candidate and explicit environment discriminate permitted
+  input from private data; both positive execution and negative access controls
+  run successfully. One judge control rejects failed startup and false confinement.
+- Version/help observations for Codex and Claude 2.1.288 remain separate from
+  historical live adapter qualifications. The book/B3 register and dependency
+  ledger state that complete-harness enforcement is due before node opt-in.
+  Book passes; no provider, repository authority or release/security promotion.
+
 ## 2026-10-03 — Previous-reader identity rollback qualified (`PEER-COLLAB.4.2.2.3`)
 
 `REASONBRAID-REPAIR-0681`.

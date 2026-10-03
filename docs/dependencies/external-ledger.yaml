@@ -125,7 +125,7 @@ entries:
     source_url: "https://github.com/openai/codex"
     checked_at: "2026-09-06"   # revalidated at the PHASE-0.4.2 adapter spike (its trigger)
     tested_versions:
-      - "0.153.4"              # installed on the dev host; the adapter is qualified against it
+      - "0.153.4"              # historical live-qualified spike; current installation noted separately
     protocol_versions: []      # the JSONL event stream is versioned by CLI release, not separately
     license: "Apache-2.0"      # verified from the primary source (openai/codex LICENSE, 2026-09-06)
     supported_features:
@@ -146,9 +146,11 @@ entries:
     conformance_results:
       - "live qualification: RB_LIVE_CODEX=1 cargo test -p reasonbraid-node --test codex_live (1 passed, 2026-09-06)"
       - "offline supervision suite: cargo test -p reasonbraid-adapter --test codex_adapter (9 passed)"
+      - "2026-10-03 PEER-COLLAB.4.3.1: installed 0.160.0 version/help and public macOS command sandbox measured offline; complete harness/live qualification pending"
     security_notes:
       - "run payload travels as the USER prompt only (never system config/policy, §16.6)"
       - "the child runs with --sandbox read-only and --ephemeral; no session persistence"
+      - "0.160.0's read-only command sandbox reads private synthetic host data; restricted reads need a qualified local profile before rb-node opt-in (DOC-0262)"
     upgrade_policy: >-
       revalidate the installed version and invocation mode on every CLI release;
       re-run the live qualification test before any release gate claims this adapter.
@@ -167,7 +169,7 @@ entries:
     source_url: "https://code.claude.com/docs/en/agent-sdk/overview"
     checked_at: "2026-09-06"   # revalidated at the PHASE-1.4 adapter (its trigger)
     tested_versions:
-      - "2.1.263"              # installed on the dev host; the adapter is qualified against it
+      - "2.1.263"              # historical live-qualified spike; current installation noted separately
     protocol_versions: []      # the stream-json event stream is versioned by CLI release
     license: "unverified"      # CLI EULA is not a package license; pin at a future spike
     supported_features:
@@ -187,6 +189,7 @@ entries:
     conformance_results:
       - "live qualification: RB_LIVE_CLAUDE=1 cargo test -p reasonbraid-node --test claude_live (1 passed, 2026-09-06)"
       - "offline supervision suite: cargo test -p reasonbraid-adapter --test claude_adapter (10 passed)"
+      - "2026-10-03 PEER-COLLAB.4.3.1: installed 2.1.288 version/help inspected with local state; complete harness/live qualification pending"
     security_notes:
       - "run payload travels as the USER prompt only (after --; never system config/policy, §16.6)"
       - "the child runs --restricted --tools '' — no tools, no file writes, no WebFetch"

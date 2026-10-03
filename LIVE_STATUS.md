@@ -31,6 +31,18 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-03 — Measured: harness command confidentiality (`PEER-COLLAB.4.3.1`)
+
+`REASONBRAID-DOC-0262`.
+
+- Read-only Codex commands can read private synthetic host data and execute
+  subprocesses. A restricted-read command candidate discriminates permitted
+  input from denied direct/redirected private access; complete-harness execution
+  remains unqualified and real adapters remain unavailable in rb-node.
+- One judge control and five local version/help commands pass; the book builds.
+  B3's runtime/action-boundary controls are due before real-node opt-in. Historical
+  live qualifications remain dated; no status-table row or security gate changes.
+
 ## 2026-10-03 — Qualified locally: previous-reader identity preparation (`PEER-COLLAB.4.2.2.3`)
 
 `REASONBRAID-REPAIR-0681`.

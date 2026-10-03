@@ -1,5 +1,19 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — read-only is not host-data confidentiality (`PEER-COLLAB.4.3.1`)
+
+- A synthetic command probe on Codex 0.160.0 proves private reads and subprocess
+  execution survive read-only mode. The adapter's `tool_support: false` declaration
+  and existing action-boundary premises cannot establish runtime confidentiality.
+- A restricted-read native profile admits only minimal/selected runtime inputs
+  and the private workspace. Its first symlinked interpreter launch was denied;
+  resolving the interpreter enables the allowed-input control, so private-read
+  refusal is measured rather than inferred from a child that never started.
+- The complete harness still needs separately qualified launch/config, credential
+  and provider-network boundaries before node opt-in. No real secret or provider
+  was accessed. The scoped result and next experiment are promoted in
+  `docs/decisions/2026-10-03_read-only-harness-commands-still-read-host-data.md`.
+
 ## 2026-10-03 — previous readers need completed identity publication (`PEER-COLLAB.4.2.2.3`)
 
 - The public offline CLI completes independently constructed ADR-037 pending
@@ -820,102 +834,23 @@
 - ✅ **Fix:** `api::ApiJson` / `node_channel::NodeJson` extractors over one `api::json_rejection` (axum's status kept, `{code: invalid_command, message}`); a source guard over every file; `json_body`'s lone `400` becomes `422`.
 - ⭐ My first cut flattened `422` to `400`, reversing `.9.2.1.2.3`'s recorded two-level convention — the knowledge note that already records this mistake. The corpus refused it at once.
 
-## 2026-09-26 — Tests no longer leave empty folders behind, and the scripts review is complete (`SIGNOFF-REPAIR.11.3.6`)
-
-`REASONBRAID-REPAIR-0538`.
-
-- 🔴 **Root cause:** a hand-made `DirBuilder` directory, only its dump removed on success (`remove_file(…).ok()`).
-- ✅ **Fix:** a `Fixture` (removed on pass, retained on failure) plus an assertion that the directory is gone after the drop; 46 empty leftovers removed with an empty-only `find … -empty -delete`.
-- ✅ `.11.3` CLOSED with a closing census.
-
-## 2026-09-26 — The demonstration's "this did not happen" checks can no longer pass by accident (`SIGNOFF-REPAIR.11.3.7`)
-
-`REASONBRAID-REPAIR-0537`.
-
-- 🔴 **Root cause:** `! cmd | grep -q x` judges only grep; `curl -s > file` ignores the status; `probe_poll` accepted any answer.
-- ✅ **Fix:** `scripts/lib/demo_checks.sh`: `absent` (command must succeed with output) and `fetch` (2xx or fail, body kept); 3 negative checks, 12 captures and the poll probe converted; a shape guard keeps the old forms out.
-- ⭐ A mutant ignoring the command's status survived: the test's failing command was silent, so the no-output rule masked it. A failing-but-printing command is now its own control.
-
-## 2026-09-26 — The load test measures exactly what it was asked to (`SIGNOFF-REPAIR.11.3.4`)
-
-`REASONBRAID-REPAIR-0536`.
-
-- 🔴 **Root cause:** a rounded-up per-worker count and no validation; no curl timeout; `wait $PIDS`; percentiles over every line; fixed port/output, any-listener readiness, relative bin root, unreaped server.
-- ✅ **Fix:** `scripts/load_summary.py` (unit-tested summary); exact split; `--timeout`; per-pid waits; own-server readiness; per-run output; URL off argv; setup requires 200 and ids. Closing census of `.11.3`: argv and readiness guards over all five scripts.
-- ⭐ My mutant driver hung 5 h 47 min: `pg_ctl start` with captured output leaves the pipe with the postmaster. Log to a file, bound the call, check long jobs.
-
-## 2026-09-26 — The development environment checks its own server and cleans up honestly (`SIGNOFF-REPAIR.11.3.3`)
-
-`REASONBRAID-REPAIR-0535`.
-
-- 🔴 **Root cause:** any-listener `curl` readiness; `pg_ctl stop || true; rm -rf`; no `cd "$ROOT"` before a bare `cargo`; a fixed CLI-state path; a residue census over every run's directory.
-- ✅ **Fix:** `server_ready` (own pid + own startup line + answering); `teardown` removes only when no server runs (status → stop → status), reports and exits 1 otherwise; `cd "$ROOT"` + `project_env.py`; per-run CLI state; URL off argv.
-- ⭐ Scenarios first shown holding on the unmodified script; 5 of 5 mutants caught. My harness stalled once on `kill -INT` to a background job (bash ignores SIGINT there); SIGTERM now.
-
-## 2026-09-26 — The demonstration checks it is talking to its own server, and its two-host mode works (`SIGNOFF-REPAIR.11.3.5`)
-
-`REASONBRAID-REPAIR-0534`.
-
-- 🔴 **Root cause:** `curl -s -o /dev/null` readiness (any listener); `env.txt` echoed `$DATABASE_URL`; URL on `rb-server`/`psql` argv; ids pasted into SQL; remote words single-quoted. Remote mode had never run: `~` unexpanded, `./rb-node` one level too deep, `--fake-script` unquoted, the backgrounded `mkdir` pid race, a local certificate check.
-- ✅ **Fix:** `server_ready <n>` (own pid + n-th post-bind startup line + port answers, else stop); `redact-env`; libpq environment; `lease_field` binds via psql variables on stdin; `remote_quote` (`%q`, leading `~/` kept); positional probe args; `node_files_present`; deterministic reaping (`read` not `$(cat)` after a kill).
-- ⭐ Harnesses: a decoy listener, a stand-in ssh/scp with a separate home. 34/34 local and remote; 7 of 7 mutants caught (one judge written inverted, corrected).
-
-## 2026-09-26 — A backup is never half-written and never readable by others (`SIGNOFF-REPAIR.11.3.1`)
-
-`REASONBRAID-REPAIR-0533`.
-
-- 🔴 **Root cause:** `pg_dump --file "$FILE"` wrote the final name directly, under the caller's umask, with the URL as its connection argument.
-- ✅ **Fix:** `umask 077`; dump to a `mktemp` name, trap-removed on failure, `ln` into place (refuses an existing name); libpq environment via `pg-env`; `write-backup` by variable name.
-- ⭐ Controls use a stand-in `pg_dump` on PATH that records argv and environment; the permission test was blind until the child got a permissive umask. 7 of 7 mutants caught.
-
-## 2026-09-26 — The restore test can no longer overwrite the live database (`SIGNOFF-REPAIR.11.3.2`)
-
-`REASONBRAID-REPAIR-0532`.
-
-- 🔴 **Root cause:** `restore.sh` gave `RESTORE_DATABASE_URL` to `pg_restore --clean` after checking only the dump; the URL rode argv.
-- ✅ **Fix:** `guard-restore-target` (live host/port/db refused), a zero-relations emptiness check, and `backup_receipt.py pg-env`/`pg-names` exporting libpq's variables (fail closed on anything libpq cannot carry). No override. `redact` no longer raises on a bad port.
-- ⭐ Controls: a populated target and the live database refused; a hostile ambient `PGSSLMODE`/`PGPASSWORD` passes only because they are cleared; a source guard keeps URL variables off `restore.sh`'s command lines. 7 of 7 mutants caught.
-
-## 2026-09-26 — The operational scripts reviewed: six problems to fix (`SIGNOFF-REPAIR.11.3`)
-
-`REASONBRAID-DOC-0183`.
-
-- 🔎 **Census:** 6 artifacts (backup.sh, restore.sh, backup_receipt.py, dev.sh, load_harness.sh, demo_two_host.sh) + `tests/backup_restore.rs`; every goal-line and attached clause mapped to lines. Split `.11.3.1`–`.6` by script.
-- 🔴 Live: `restore.sh` `--clean`s any target; the DB URL is argv everywhere and verbatim in the demo's `evidence/env.txt`; `backup.sh` writes the final name directly under the ambient umask; four readiness probes accept any listener on the port; `PER_WORKER` rounds up; 34 residue directories from the backup test.
-
-## 2026-09-26 — The review page no longer lists problems that were already fixed (`SIGNOFF-REPAIR.11.37`)
-
-`REASONBRAID-REPAIR-0531`.
-
-- 🔴 **Root cause:** nothing compared `qualification-review.md`'s owner cells with the tree's statuses; 24 open rows had only `done` owners.
-- ✅ **Fix:** each row read against its owner's record and the code (21 repaired, 1 refuted, 1 repaired+decided, 1 partial → `.4.4.11` deferred); `QUALIFICATION-CURRENCY` (`scripts/check_qualification_currency.py`, project slot, 0.03 s, `--self-test`) refuses an open row whose owners are all done or name no leaf.
-- ⭐ The first hand census said 11: its regex read a leaf's Status only within four lines of the heading and silently skipped every other leaf.
-
-## 2026-09-26 — Deployment records no longer blame database failures on the caller (`SIGNOFF-REPAIR.9.3.3.6`)
-
-`REASONBRAID-REPAIR-0530`.
-
-- 🔴 **Root cause:** 10 sites in `deployments.rs`/`corrections.rs` discarded the `sqlx::Error` (`map_err(|_| …)`, `Err(_) => Duplicate`, `.is_err()`), and the three correction handlers answered everything `400`; an unparseable expiry was `MissingExpiry`.
-- ✅ **Fix:** `write_failure` (only `is_unique_violation()` is a duplicate) and `storage` (unrepresentable input vs store fault) in both enums; `CorrectionError::{Storage, UnrepresentableInput, MalformedExpiry}`; `api::correction_refusal`. Source guard `deployments::store_fault_classification` refuses the three discarding shapes in both modules. 12 of 12 viable mutants caught; the guard caught a planted line.
-- ✅ `.9.3.3` CLOSED with a closing census (`.2.1` and `.4.1` deferred with triggers).
-
 The entries before those above were rotated into reachable Git history at the
-**twenty-third rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**twenty-fourth rotation** (`PEER-COLLAB.4.3.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show b0821f31c6f65ba0a21e5e1cf43d71a3177e5c94:DEV_NOTES.md
+git show 77e93c497a11df4fac7c3ffc851212988f850e19:DEV_NOTES.md
 ```
 
-That snapshot is 75300 bytes and 903 lines, and contains 128 dated
-entries; its Git blob is `6c4c93bb585facbfc75f763a3ba12b59875e6aad` and its SHA-256 is
-`fe0323fa0b3fd6e620710448fa86eb65e497fdcdf218b564ce79133b9f392f45`. It carries the twenty-second rotation's
+That snapshot is 74399 bytes and 923 lines, and contains 126 dated
+entries; its Git blob is `d324a4ffa957ddb7303e930b3c4a81f343958892` and its SHA-256 is
+`d81e89cc94f6f04f0dc62097b7c17cd64b7d87f7922d20845daf74273a828dda`. It carries the twenty-third rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **9 record(s) rotated out, 120 kept, lossless** — every retired heading was retrieved from the
+⛔ **10 record(s) rotated out, 117 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

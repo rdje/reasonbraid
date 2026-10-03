@@ -495,13 +495,107 @@ silently promoted.
             and concurrent earlier readers; Linux execution follows remotely.
 
     - ID: `PEER-COLLAB.4.3`
-      Status: `pending`
+      Status: `active` — bounded qualification first; no real adapter enabled yet.
       Goal: opt-in selection of the existing compiled-in real adapters in the
         node, behind the existing supervisor and budget, with an explicit local
         execution policy and qualified working-directory/environment boundary.
       Acceptance: fake behavior remains compatible; no provider starts without
         central and local headroom; stub controls observe the exact invocation,
         confinement and identity facts; a bounded live run is separately graded.
+
+      - ID: `PEER-COLLAB.4.3.1`
+        Status: `done` — ✅ DOC-0262; command-profile experiment only, full harness remains due in `.4.3.2`.
+        Goal: qualify the installed harness public invocation and host boundary
+          before selecting a real adapter; use synthetic canaries only, never
+          real credentials or another repository's private data.
+        Acceptance: exact CLI versions/help and official runtime contracts are
+          recorded; actual allowed/denied read, write, execution and environment
+          probes distinguish required working directory/environment hygiene from
+          confinement. Choose a bounded enforceable local profile, or record the
+          precise missing prerequisite without enabling unsafe execution.
+        Scope: read-only public CLI/help and offline sandbox probes; all fixture
+          material under this repository's target directory. No provider run or
+          other-repository write. The OpenAI documentation skill is applied for
+          Codex's current public runtime interface. Docker/Podman are not on PATH;
+          macOS sandbox-exec is available, subject to actual qualification.
+          This leaf also owns its commit gate's required DEV_NOTES rotation,
+          using the existing lossless Git-history procedure and derived runway;
+          no policy threshold or archive topology changes.
+        Measured finding (`2026-10-03`): the installed Codex public command
+          sandbox with `sandbox_mode="read-only"` reads a private synthetic
+          node-key canary by direct path and workspace symlink, inherits the
+          synthetic environment marker, and executes `/usr/bin/true`. Writes
+          and the local listening endpoint are denied. Thus mode protection,
+          a read-only flag and `tool_support: false` do not prove confidentiality
+          or absence of model-directed command execution. This leaf owns the
+          qualification and canonical correction; the launch-profile children
+          own enforcement before rb-node opt-in. Evidence:
+          `target/peer_harness_boundary_probe.json`, actual public helper only,
+          no provider dispatch or complete-harness claim. The first restricted
+          profile fails before its probe starts (interpreter access denied),
+          so it is not a successful confinement observation.
+        Record: `docs/decisions/2026-10-03_read-only-harness-commands-still-read-host-data.md`.
+        - [x] **ROOT CAUSE (WHY + WHERE)** — the compiled-in adapters inherit
+          cwd/environment; Codex's read-only native mode limits writes/network
+          but admits host reads and subprocess execution. The capability
+          declaration and pinned flags are premises, not runtime confidentiality
+          proof. Actual helper observations discriminate that distinction.
+        - [x] **FIX** — choose restricted reads around the complete harness as
+          the next bounded enforcement experiment; qualify its startup/config,
+          MCP/plugin, provider-network and credential paths before opt-in.
+          This leaf repairs the missing measurement and current book claims;
+          it does not claim runtime enforcement is built. `.4.3.2` owns that.
+        - [x] **ADDRESSED (verified)** — `python3 -B scripts/project_env.py
+          python3 -B scripts/probe_harness_boundary.py` on installed Codex
+          0.160.0: baseline reads both private canary paths and inherits the
+          marker; restricted candidate reads permitted input and executes its
+          subprocess control while denying both private reads/writes/network
+          and dropping the marker. Both exit 0; candidate qualification true.
+          `target/peer_harness_boundary_final.json`. Initial candidate exit 71
+          is retained separately, never counted as a confinement pass.
+        - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3
+          -B -m unittest discover -s scripts/tests -p
+          test_harness_boundary_probe.py`: 1 pass, 0 fail. Its judge refuses
+          unlaunched children, denied permitted input and redirected leaks.
+          Five version/help commands exit 0 with dedicated local state. No
+          adapter/runtime Rust changes and no provider dispatch; book builds.
+        - [x] **LOCKSTEP** — adapter chapter and B3 register distinguish command
+          qualification from complete runtime; dependency ledger adds scoped
+          observations without refreshing old live qualifications. Promoted
+          finding/index, live docs, resume and frontier updated; `make book`
+          passes. The first commit hook refuses LEDGER-RUNWAY; prescribed
+          DEV_NOTES rotation retires 10 records byte-identical to HEAD, retains
+          117 records byte-identical to the staged source, and leaves 8,129 bytes
+          under the unchanged threshold. Rotation check exits 0; receipts
+          `target/peer_harness_boundary_rotation{,_verification}.log`.
+          No release/security gate promoted.
+
+      - ID: `PEER-COLLAB.4.3.2`
+        Status: `pending`
+        Goal: implement the selected fail-closed local launch profile and
+          compiled-in adapter selection with stub boundary controls.
+        Acceptance: fixed locally selected binary/provider, private per-attempt
+          workspace and explicit environment; unsafe/unqualified profiles refuse
+          before dispatch; confinement and fake compatibility are verified.
+          Actual complete-harness startup/config/MCP/plugin behavior, provider
+          network and credential containment must be measured; command-helper
+          controls alone do not close this acceptance. Reconcile/action-test
+          the `ACTION-BOUNDARY` premises before any real-node opt-in; internal
+          commands are possible despite `tool_support: false`.
+
+      - ID: `PEER-COLLAB.4.3.3`
+        Status: `pending`
+        Goal: expose operator opt-in in rb-node through the existing supervisor,
+          preserving central/local budget gating and truthful incarnation facts.
+        Acceptance: exact CLI conflicts/defaults, both budget denials with zero
+          child starts, durable results/retry semantics and book examples pass.
+
+      - ID: `PEER-COLLAB.4.3.4`
+        Status: `pending`
+        Goal: a separately bounded real-harness node qualification under the
+          enforced profile, with actual provider receipt and honest spend limits.
+        Acceptance: no fake/stub evidence promoted to live; actual invocation,
+          usage, permitted input disclosure and refusal controls recorded.
 
     - ID: `PEER-COLLAB.4.4`
       Status: `pending`
@@ -541,7 +635,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3` | `pending` | opt-in real-adapter selection behind budget and a qualified local execution boundary |
+| 1 | `PEER-COLLAB.4.3.2` | `pending` | enforce and qualify the complete-harness boundary before node opt-in; command profile measured |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -570,6 +664,14 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-03` (`.4.3.1`): installed Codex 0.160.0 / Claude 2.1.288 version
+  and help, five exits 0 with local state. Codex public helper baseline admits
+  synthetic private reads/environment; restricted-read candidate discriminates
+  allowed input from denied private access with both child exits 0. One judge
+  control passes; book builds. `target/peer_harness_boundary_final.json`,
+  `target/peer_harness_boundary_controls.log`, local version/help receipt.
+  Initial denied interpreter launch retained, not a qualification. No provider.
 
 - `2026-10-03` (`.4.2.2.3`): consume REPAIR-0680's broader result after commit:
   139 pass/0 fail/3 documented skips, job reaped. New/retained-previous identity
@@ -602,6 +704,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0262` (`.4.3.1`): offline harness command-boundary measurement and scoped restricted-read experiment; complete-harness enforcement remains next.
 
 - `REASONBRAID-REPAIR-0681` (`.4.2.2.3`): qualified offline previous-reader preparation; private rollback fixture and honest identity/handshake stage reporting; broader node confirmation consumed.
 

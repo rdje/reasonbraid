@@ -175,12 +175,12 @@ kit's checks.
 | §19.4 item | Kit checks | Also covered by | Not checked yet, and what reopens it |
 | --- | --- | --- | --- |
 | Capabilities declared, unsupported operations answered honestly (`capability_declaration`) | `capability_manifest_agreement`, `unsupported_lookup_honesty` | the declared capabilities in the contract | — |
-| Authentication and secret containment (`secret_containment`) | — | the contract has no credential field; the six-box `credential_containment` entry; the fixture corpus is scanned for credential-shaped text (`corpus_is_credential_free`) | Nothing scans what an adapter streams for secrets. The CLI adapters never hold a credential (they use the CLI's own login), so there is nothing for them to echo. Reopens: the first adapter that holds a credential itself |
+| Authentication and secret containment (`secret_containment`) | — | the contract has no credential field; the six-box `credential_containment` entry; the fixture corpus is scanned for credential-shaped text (`corpus_is_credential_free`) | No output secret scan or complete-harness confidentiality proof. Ambient CLI login and host-readable files remain possible data sources; the current local execution qualification below owns containment before real-node opt-in |
 | Timeouts, cancellation, streaming and output size (`timeout_cancellation_streaming_limits`) | `cancellation_matches_declaration` | the node's supervisor abandons an attempt at the request's deadline and fails one whose output passes 256 KiB (`crates/reasonbraid-node/tests/supervisor_bounds.rs`); the CLI adapters refuse an output line over 2 MiB (`an_over_long_stdout_line_is_refused_by_name`) | Nothing checks that an adapter declaring `streaming: false` sends its answer in one piece, and only the load ladder's capability limit reads the flag. Reopens: the first code that acts on it |
 | Local idempotency and ambiguous outcomes (`idempotency_ambiguity`) | `ambiguous_outcome_honesty`, `terminal_completion` | the node's journal records a command once and redelivers safely after a crash (`record_command_is_idempotent_by_command_id`, `crash_before_dispatch_is_safe_to_redeliver`) | `provider_idempotency` is declared (false for both real adapters) and read by nothing. Reopens: the first adapter declaring it true, or the first code that reads it |
 | Rate limits and backoff (`rate_limit_backoff`) | — | — | No adapter reads a provider's rate-limit signal. Reopens: the first provider answer carrying one an adapter can parse |
 | Usage, tokens and cost, with provenance and confidence (`usage_accounting`) | `usage_accounting_honesty` | each adapter's receipt mapping, in its own tests | The mapping has been checked against the providers' documentation only, never against a real receipt (`SIGNOFF-REPAIR.10.1.5`) |
-| Tool calls and the side-effect boundary (`tool_validation`) | `dispatch_boundary` | every adapter declares `tool_support: false`, held by the `ACTION-BOUNDARY` check | No tool-call validator exists. Reopens: the first adapter that declares tool support |
+| Tool calls and the side-effect boundary (`tool_validation`) | `dispatch_boundary` | every adapter declares `tool_support: false`, held by the `ACTION-BOUNDARY` premise check | That declaration does not disable a harness's internal commands. The measured command sandbox below requires a qualified execution boundary before real-node opt-in; no tool-call validator is claimed |
 | Prompt and policy projection (`projection_fidelity`) | — | every adapter declares `policy_injection: none`; the server's projection compiler is tested on its own (`reasonbraid-policy-compiler`) | No projection reaches an adapter. Reopens: the first adapter declaring a policy-injection mode |
 | Provider error taxonomy (`error_taxonomy`) | — | a failure is `failed_known` with the provider's own text | There are no typed reason codes, and nothing branches on the text. Reopens: the first provider failure a caller must tell apart by code |
 | A sanitized replay fixture and the manual checklist (`replay_qualification`) | — | the fixture corpus and its manifest (`fixtures/MANIFEST.json`), the six-box `stub_mechanics` entry, and the checklist in *Qualifying a new adapter* below | — |
@@ -420,6 +420,43 @@ to the real harness and spends a few tokens:
 ```text
 RB_LIVE_CLAUDE=1 cargo test -p reasonbraid-node --test claude_live -- --ignored
 ```
+
+## Local execution qualification in progress
+
+The installed Codex `0.160.0` and Claude Code `2.1.288` are newer than the live
+adapter qualifications above. Retained version/help probes do not upgrade those
+live claims. Neither adapter is selectable in the shipped `rb-node` yet.
+
+An offline probe uses Codex's public command sandbox with synthetic canaries:
+
+| Observation | Ordinary read-only mode | Restricted-read candidate |
+| --- | --- | --- |
+| Read permitted workspace input | Allowed | Allowed |
+| Read private synthetic node-key file, directly or by symlink | Allowed | Denied |
+| Write workspace or private file | Denied | Denied |
+| Inherit synthetic sensitive environment marker | Present | Removed by launcher filter |
+| Execute a subprocess | Allowed | Allowed within the restricted boundary |
+| Connect to the local listening canary | Denied | Denied |
+
+The candidate uses minimal runtime reads, one explicitly selected read-only
+interpreter installation, a private read-only workspace, denied root reads and
+network, and an explicit environment filter. Its first interpreter launch failed;
+that is a refusal, not proof of containment. Using the resolved interpreter lets
+both the allowed-input and denied-private-data controls run.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_boundary.py
+```
+
+The JSON receipt retains observations under `target/harness-boundary-probes`.
+This qualifies the **command profile on this macOS host**, not a complete harness
+or model dispatch. Before opt-in, the next engineering slice must apply and
+qualify the complete-harness boundary, fixed local configuration, private state,
+provider network path and credential containment. Internal commands can exist
+even when the adapter declares `tool_support: false`; the action-boundary gate
+pins earlier premises and does not attest their sufficiency. Full runtime and
+prompt-injection qualification remain due before real-node execution. No host
+repository is granted by default, and no repository-write authority is added.
 
 ## Qualifying a new adapter (the §19.4 manual checklist)
 

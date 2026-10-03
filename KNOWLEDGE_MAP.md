@@ -317,6 +317,7 @@
 - [`2026-10-03_identity-recovery-is-an-ordered-redo-record.md`](docs/decisions/2026-10-03_identity-recovery-is-an-ordered-redo-record.md)
 - [`2026-10-03_previous-node-rollback-needs-offline-identity-preparation.md`](docs/decisions/2026-10-03_previous-node-rollback-needs-offline-identity-preparation.md)
 - [`2026-10-03_private-identity-storage-includes-acl-refusal.md`](docs/decisions/2026-10-03_private-identity-storage-includes-acl-refusal.md)
+- [`2026-10-03_read-only-harness-commands-still-read-host-data.md`](docs/decisions/2026-10-03_read-only-harness-commands-still-read-host-data.md)
 - [`2026-10-03_the-agent-side-is-budgeted-work-not-repository-authority.md`](docs/decisions/2026-10-03_the-agent-side-is-budgeted-work-not-repository-authority.md)
 - [`2026-10-03_the-peer-collaboration-census.md`](docs/decisions/2026-10-03_the-peer-collaboration-census.md)
 - [`2026-10-03_two-der-renames-need-a-recovery-record.md`](docs/decisions/2026-10-03_two-der-renames-need-a-recovery-record.md)

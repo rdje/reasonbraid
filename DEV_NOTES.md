@@ -1,5 +1,20 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — Compare every entry independently (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.2`)
+
+- Independent published-byte tar reader admits measured older GNU/POSIX+local
+  mtime subset, preserves exact metadata/literal guest links, bounds provisional
+  bodies and source/entry/header/metadata counts; poisoned unknown/truncation/
+  checksum/padding/topology/cancel state refuses. Header admission versus512B
+  refusal witness explicit, no whole file/archive body or host extraction.
+- Four native guarded workers produce bounded private per-entry datasets that
+  exactly equal public reference rows:515/54 entries, file bodies8655157/401678403B,
+  datasets111592/12625B. Rehash and separate byte comparison verify every field/
+  body SHA, native producer equality re-derived;14 new/84 controls/book pass.
+- Initial hand-written PAX length corrected after tool measured30B; failed logs
+  retained. Current sampled CPU/memory not hard/tree/peak, no VM/provider or launch
+  promotion, newc/images next. Promoted: `docs/decisions/2026-10-03_tar-entries-and-bodies-are-bounded-provisional-data.md`.
+
 ## 2026-10-03 — Guard the absolute spelling before trimming (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.1`)
 
 - While preparing strict tar parser, find census rstrip('/') runs before absolute

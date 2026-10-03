@@ -1448,7 +1448,7 @@ silently promoted.
                         from hard guarantees; make book passes, no launch promotion.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.2`
-                      Status: `active` — dialect census before parser.
+                      Status: `done` — children qualify measured tar subset, REPAIR-0690.
                       Goal: strict bounded streaming tar metadata/body parser;
                         safe guest names/links, finite entries/metadata/bytes and
                         unsupported semantics refusal, actual publisher archives.
@@ -1494,7 +1494,7 @@ silently promoted.
                           make book passes, strict parser/production remain false.
 
                       - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2`
-                        Status: `active`
+                        Status: `done` — children qualify measured tar subset, REPAIR-0690.
                         Goal: implement strict bounded tar metadata/body reader from
                           actual census, safe guest-only paths/links and ceilings;
                           actual archives and hostile fixtures verify semantics.
@@ -1557,10 +1557,46 @@ silently promoted.
                             make book passes, strict parser/newc/images remain due.
 
                         - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.2`
-                          Status: `pending`
+                          Status: `done` — REASONBRAID-REPAIR-0690.
                           Goal: independent published-byte tar parser with bounded
                             body/metadata/entry limits and shared repaired guest path
                             rules; per-entry native/public comparison and hostile tests.
+
+                          Scope: own harness_tar_stream.py, fixed native per-entry
+                            comparison probe and controls before creation; published
+                            byte layout independently parsed, no host extraction or
+                            whole-body materialization. Retained private SSD evidence.
+                          Acceptance: measured simple older GNU/POSIX plus finite
+                            local mtime extension; unknown semantics refuse, checksum/
+                            padding/truncation/metadata/header/entry/body caps, shared
+                            repaired guest paths/link topology/hardlinks and poisoned
+                            incomplete state. Actual pinned per-entry metadata/body
+                            hashes compare to independent public API under guards.
+
+                          Verification: four fixed actual pinned/native readers
+                            finish0/reaped/stderr0, exact per-entry metadata/body
+                            hash datasets byte-identical for515Alpine/54Codex rows.
+                            Held private producer equality and strict judge re-derived;
+                            target/peer_harness_tar_stream_native_final.json.
+                          Canonical: docs/decisions/2026-10-03_tar-entries-and-bodies-are-bounded-provisional-data.md.
+                          - [x] **ROOT CAUSE (WHY + WHERE)** — old diagnostics
+                            materialize package bodies; public census establishes
+                            subset but not independently bounded entry/body semantics.
+                          - [x] **ADDRESSED (verified)** — independent byte reader
+                            finite headers/metadata/entries/body/source limits,
+                            repaired guest paths/topology and exact timestamps/links;
+                            unknown/padding/checksum/truncation/cancel refuses, data
+                            provisional until EOF and failure permanently poisons.
+                          - [x] **NO REGRESSION** — project_env.py focused unittest
+                            → Ran84 tests, OK, rc=0, zero skip:14 new and retained
+                            paths/census/gzip/prepared/private/profile/monitor/metric/
+                            owned-child. Four native results consumed, private dataset
+                            digests rehashed and exact rows compared independently;
+                            no body saved/host extraction/provider/VM. Logs retained.
+                            target/peer_harness_tar_stream_affected_controls_final.log.
+                          - [x] **FIX / LOCKSTEP** — book/canonical/live docs retain
+                            measured subset, admission/witness and provisional scope;
+                            make book passes, newc/images/production remain due.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.3`
                       Status: `pending`
@@ -1684,7 +1720,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.2` | `pending` | independent bounded tar parser with repaired shared guest path rules |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.2.3` | `pending` | bounded newc emission preserving qualified tar guest link/inode semantics |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -1842,6 +1878,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0690` (`.4.3.2.2.2.1.3.2.2.2.2.2`): independent bounded tar byte reader, four actual per-entry public-reference datasets equal/84 controls/book pass; tar parents close, newc next.
 
 - `REASONBRAID-REPAIR-0689` (`.4.3.2.2.2.1.3.2.2.2.2.1`): absolute-root alias repaired/shared pure paths, six new/47 controls and unchanged native two-archive census/book pass; independent parser next.
 

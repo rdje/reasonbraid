@@ -1,5 +1,16 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Independent bounded tar entries and bodies (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.2`)
+
+`REASONBRAID-REPAIR-0690`.
+
+- Parse measured older GNU/POSIX+mtime byte format independently, bound headers/
+  metadata/entries/body IO, preserve guest links/ownership/nanosecond metadata;
+  checksum/padding/unknown/topology/cancel failures poison provisional output.
+- Four actual native per-entry metadata/body-digest datasets byte-match public
+  references;14 new/84 controls/book pass, children reaped. Newc/images/production
+  still due, no host extraction/VM/provider/status/security-gate promotion.
+
 ## 2026-10-03 — Reject absolute entries before root aliasing (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.1`)
 
 `REASONBRAID-REPAIR-0689`.

@@ -333,6 +333,7 @@
 - [`2026-10-03_private-identity-storage-includes-acl-refusal.md`](docs/decisions/2026-10-03_private-identity-storage-includes-acl-refusal.md)
 - [`2026-10-03_public-runtime-queries-are-bounded-prerequisites.md`](docs/decisions/2026-10-03_public-runtime-queries-are-bounded-prerequisites.md)
 - [`2026-10-03_read-only-harness-commands-still-read-host-data.md`](docs/decisions/2026-10-03_read-only-harness-commands-still-read-host-data.md)
+- [`2026-10-03_tar-entries-and-bodies-are-bounded-provisional-data.md`](docs/decisions/2026-10-03_tar-entries-and-bodies-are-bounded-provisional-data.md)
 - [`2026-10-03_tar-links-belong-to-the-guest-root.md`](docs/decisions/2026-10-03_tar-links-belong-to-the-guest-root.md)
 - [`2026-10-03_the-agent-side-is-budgeted-work-not-repository-authority.md`](docs/decisions/2026-10-03_the-agent-side-is-budgeted-work-not-repository-authority.md)
 - [`2026-10-03_the-guest-profile-is-a-conditional-operator-choice.md`](docs/decisions/2026-10-03_the-guest-profile-is-a-conditional-operator-choice.md)

@@ -809,6 +809,31 @@ identical and both children consumed. The [absolute-entry repair record](../../.
 contains the before witness and DOC-0272 correction. Strict tar parsing and image
 assembly remain next; pure path validation alone enables no real node.
 
+The independent tar byte reader now qualifies for the measured subset: simple
+older GNU/POSIX headers, regular/directory/symlink entries, consistent backward
+regular-file hardlinks and one bounded local PAX mtime extension. It preserves
+numeric ownership, permissions, literal guest link targets and exact nanosecond
+timestamps. Unknown extensions, sparse/special objects, duplicate paths and
+non-directory ancestors refuse. The repaired slash-root guard remains shared.
+
+Headers, metadata, entry indexes, archive bytes and per-file bodies have finite
+ceilings; source/body chunks stay within64KiB, and read-all is refused. At the
+header ceiling a512B lookahead can witness an extra nonzero header without
+admitting/parsing it; admission and observation are separate receipt fields.
+Bodies and entries remain provisional until checked end markers, zero/aligned
+padding and gzip EOF. Any later failure permanently prevents completion and
+requires retained incomplete evidence, never a Ready image.
+
+Four fixed native workers compare the actual515Alpine/54Codex entries with an
+independent public streaming parser. Their private bounded metadata/body-digest
+datasets match byte for byte: all names, kinds, permissions, uid/gid, timestamps,
+link targets, sizes and file-body SHA256 agree. No regular file body is saved or
+materialized, no host extraction occurs. Fourteen new/84 focused controls pass,
+all workers exit0/reaped/stderr0. Native sampled resource observations remain
+monitored only, not hard/peak/tree guarantees. The [tar reader record](../../../docs/decisions/2026-10-03_tar-entries-and-bodies-are-bounded-provisional-data.md)
+contains exact bounds and per-entry evidence. Bounded newc/image assembly and
+prepared guest regression are next; no real node or production launch is enabled.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

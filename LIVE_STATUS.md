@@ -1,5 +1,12 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-03 — Qualified locally: independent bounded tar (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.2`)
+
+`REASONBRAID-REPAIR-0690`. Strict measured byte-format subset bounds provisional
+entries/bodies and preserves guest metadata/links. Four actual per-entry datasets
+byte-match public references,14 new/84 controls/book pass, children consumed.
+Newc/images/guest and production still due; no overall category/security-gate change.
+
 ## 2026-10-03 — Repaired: absolute-root archive entry guard (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.1`)
 
 `REASONBRAID-REPAIR-0689`. Slash-only absolute entries now refuse before trimming

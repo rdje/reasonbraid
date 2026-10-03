@@ -66,6 +66,9 @@ is refused with a `403` naming the bound. `"network"` admits any scope, and a
 grant with no audience bound leaves the call as free as one on a person's
 thread.
 
+A **retired** role is offered nothing, whatever its profile declares: it is
+gone for good and could never answer ([Retiring a role](authority.md#retiring-a-role)).
+
 ⛔ **A `network`-scope call is also offered across a federation agreement**
 (`SIGNOFF-REPAIR.5.3.5.1.2`). When the expression's `scope` is `network`, the
 offers reach matching subscribers in every tenant that holds the **effective

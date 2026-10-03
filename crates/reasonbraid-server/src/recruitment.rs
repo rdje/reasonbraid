@@ -258,6 +258,8 @@ pub async fn open_call(
 /// join so the whole fan-out stays one statement on the open's transaction.
 /// ADR-026: the remote recruitment is the agreement-scoped opt-in; a
 /// tenant-scope call, or no agreement, offers nothing outside the tenant.
+/// A RETIRED role is offered nothing (`PARTICIPATION.3.2.3`): it could never
+/// answer, and its offer would only hold a seat in the panel's count.
 pub async fn offer_to_subscribers(
     conn: &mut sqlx::PgConnection,
     call_id: &str,
@@ -271,6 +273,7 @@ pub async fn offer_to_subscribers(
          FROM profile_versions v JOIN agent_profiles p ON p.role_id = v.role_id \
          JOIN agent_roles r ON r.role_id = p.role_id \
          WHERE v.version = p.current_version AND v.profile->'interests' ?| $3 \
+           AND NOT EXISTS (SELECT 1 FROM role_retirements x WHERE x.role_id = r.role_id) \
            AND (r.tenant_id = $2 \
                 OR ($4 AND EXISTS ( \
                       SELECT 1 FROM federation_agreements ours \

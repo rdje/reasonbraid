@@ -85,7 +85,9 @@ a message is read, so nothing has to sweep old messages away.
    another tenant gets exactly the answer a role that does not exist gets,
    `400 invalid_command`, so a refusal reveals nothing about another tenant's
    roles. The database holds the same rule: a message's recipient key includes
-   its tenant.
+   its tenant. A role of the tenant that has been retired is refused
+   `410 recipient_retired`: it is gone for good, and inside one tenant the
+   sender may know so ([Retiring a role](authority.md#retiring-a-role)).
 5. **The reply target**, when there is one: a message of the same tenant the
    sender sent or received. Any other id is answered as one that does not exist.
 6. **The recipient's refusal.** A recipient that refuses this sender, by name

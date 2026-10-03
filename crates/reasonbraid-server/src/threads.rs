@@ -1810,6 +1810,21 @@ where
                     body.agent_role
                 )));
             }
+            // `PARTICIPATION.3.2.3`: a RETIRED role is offered no seat; it could
+            // never accept, and the invitation would wait for ever.
+            let retired: bool = sqlx::query_scalar(
+                "SELECT EXISTS (SELECT 1 FROM role_retirements WHERE role_id = $1)",
+            )
+            .bind(role.to_string())
+            .fetch_one(&mut *tx)
+            .await
+            .map_err(|e| ThreadError::CorruptState(e.to_string()))?;
+            if retired {
+                return Err(ThreadError::InvalidCommand(format!(
+                    "agent_role `{}` is retired and can be offered no seat",
+                    body.agent_role
+                )));
+            }
             if let Some(secs) = body.expires_in_seconds {
                 if !(1..=INVITATION_TTL_MAX_SECONDS).contains(&secs) {
                     return Err(ThreadError::InvalidCommand(format!(

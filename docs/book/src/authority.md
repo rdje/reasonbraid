@@ -912,9 +912,15 @@ threads, messages and records name it.
 
 Presence reads `retired` for the role's node from the moment it is retired
 ([the node channel](node-channel.md#presence-has-eight-states-and-busy-held-and-retired-are-three-of-them)).
-What becomes of what was waiting for a retired role — its threads, its queued
-work, its offers and its messages — is being built next, as is the refusal of a
-retired role on every route.
+A retired role acts on nothing: one gate in front of every route refuses a
+request that presents it, `403 unauthorized`, before the route runs — the routes
+that admit a role by its identity alone (its mailbox, its offers, a call
+response, the shared reads) as well as those its revoked grants already refuse.
+A message to it is answered `410 recipient_retired`, an invitation naming it is
+refused, and a call opened afterwards offers it nothing.
+
+What becomes of what was waiting for a retired role when it was retired — its
+threads, its queued work, its offers and its messages — is being built next.
 
 ### Administering a node's inbox
 

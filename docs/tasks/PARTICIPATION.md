@@ -629,7 +629,7 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
         `LIVE_STATUS.md`.
 
     - ID: `PARTICIPATION.3.2`
-      Status: `active` — taken 2026-10-02; split into `.3.2.1`–`.3.2.3`. Security class **1**.
+      Status: `done` — closed 2026-10-03; built as `.3.2.1`, `.3.2.2` and `.3.2.3`. Security class **1**.
       Goal: the act and its consequences for the role: `role_retirements`, the
         route, the effect kind `role_retire` (and `effect.rs`'s two stale
         *fourteen*), grants and certificates revoked, enrolment and tokens
@@ -760,13 +760,80 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
           seven-states record; `docs/ARTIFACT_CLEANUP.md` (the §8 cleanup of
           2026-10-03, run in this leaf); this tree, `docs/TASK_TREE.md`,
           `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
-        - ⏳ **MUTANTS** — run against this commit; recorded by the next one.
+        - [x] **MUTANTS** — run against `b73c39bf` and recorded by the next
+          commit (`REPAIR-0676`), against `retirement`: *"16 mutants tested …
+          4 caught, 11 unviable"*, 1 missed
+          (`target/mutants-wt/target/p3_2_2/mutants_server.log`):
+          `respondent_candidate` stubbed to `None`, a whole-function stand-in
+          for code this leaf only extended, which the `retirement` suite never
+          reaches (it answers no call). The profiles control that joins a call
+          catches it (`target/p3_2_2/recheck`, `--test=profiles --
+          the_call_artifact_rides_the_invitation_machinery`: *"2 mutants
+          tested in 3m: 1 caught, 1 unviable"*).
 
       - ID: `PARTICIPATION.3.2.3`
-        Status: `pending`
+        Status: `done` — `REASONBRAID-REPAIR-0676`; taken and closed 2026-10-03.
         Goal: a retired role refused as a principal on every path the census
           finds (sender, respondent, reader of its mailbox and offers, invitee,
           offered role, recipient), and `recipient_retired`.
+        - [x] **MEASURED** — `python3 -B scripts/census_admission_paths.py`:
+          66 routes admit a role by its identity alone, 30 of them writes —
+          the mailbox's five, the call response, the offered calls, the policy,
+          evaluation, routing, snapshot and deployment families; every other
+          route reaches an authorization primitive, which the retirement's
+          revoked grants already refuse.
+        - [x] **BUILT** — `refuse_retired_principal` in `crates/reasonbraid-server/src/api.rs`,
+          ONE middleware layered on the whole API router, refusing a request
+          that presents a retired role `403 unauthorized` before any handler;
+          `ControlApiError::recipient_retired` (`410`), checked in
+          `send_message` after the recipient; a retired invitee refused in
+          `threads.rs`'s invite; `recruitment::offer_to_subscribers` skipping
+          retired roles.
+        - [x] **DECIDED** — (1) one gate rather than 66 checks: a per-route check
+          is how one route is missed, and a layer covers routes added later by
+          construction. (2) It answers `unauthorized`, not a new code: the
+          caller is refused authority. (3) A send to a retired role is `410
+          Gone` with `recipient_retired`, distinct from a missing role's `400`,
+          as DOC-0257 decided. (4) A request with no principal, a person, or an
+          unparseable header passes the gate unchanged, so every existing
+          refusal keeps its answer.
+        - [x] **ROOT CAUSE** — after `.3.2.2` a retired role's grants were
+          revoked, which refuses every route that reaches an authorization
+          primitive, and the 66 identity-only routes measured above still
+          admitted it: its mailbox, its offers, a call response, its refusal
+          list, the shared reads.
+        - [x] **FIX** — as BUILT above; `docs/book/src/errors.md`
+          (`recipient_retired`), `messages.md` (the fourth check),
+          `authority.md` (*Retiring a role*: a retired role acts on nothing),
+          `recruitment.md` (a retired role is offered nothing),
+          `qualification-review.md` (27 emitted codes, 16 outside §9.8:
+          `python3 -B scripts/census_reason_codes.py` → *"codes the SERVER
+          emits : 27"*).
+        - [x] **ADDRESSED** — `retirement`, *"ok. 7 passed"* inside the full
+          run (`target/participation_2_2/live_all_323.log`), the three new: a
+          retired role refused `403` with *retired* in the answer at eight
+          routes across the families — its mailbox, its sent view, its refusal
+          list read and write, its offered calls, a send, a shared policy read,
+          a thread listing — having written nothing, while a live role and a
+          person are served; a send to it `410 recipient_retired`, a missing
+          role still `400 invalid_command`, nothing kept and no quota event;
+          and an invite naming it refused with *retired*, while a call whose
+          interests it declared offers the live role only (`offered_to` 1).
+        - [x] **STRICT LINT** — `cargo clippy -p reasonbraid-server --all-targets
+          --all-features --locked -- -D warnings` → *"Finished `dev` profile …
+          in 10m 39s"*, rc=0 (`clippy_323.log`).
+        - [x] **NO REGRESSION** — the full live run, the gate in front of every
+          request in it: **53 suites, 643 passed, 0 failed**; `cargo test -p
+          reasonbraid-server --lib` → *"ok. 293 passed"* (`libtests_323.log`).
+          `FIXTURE-WRITE-REACH` then found the suite's shared policy read
+          reaching `policy_versions` and `site_audit`, which its plan did not
+          delete; both are planned now, and the suite rerun on that plan →
+          *"ok. 7 passed"* (`live_ret_323.log`).
+        - [x] **LOCKSTEP** — `errors.md`, `messages.md`, `authority.md`,
+          `recruitment.md`, `qualification-review.md`, `contents.md`,
+          `book-index.md`; this tree (and `.3.2` closed), `docs/TASK_TREE.md`,
+          `MEMORY.md`, `CHANGELOG.md`, `LIVE_STATUS.md`.
+        - ⏳ **MUTANTS** — run against this commit; recorded by the next one.
 
     - ID: `PARTICIPATION.3.3`
       Status: `pending`
@@ -829,7 +896,8 @@ And on 2026-09-28, after first trying the showcase (`SHOWCASE.1`):
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PARTICIPATION.3.2.3` | `pending` | ⭐ NEXT (engine work, security class 1): a retired role refused as a principal everywhere — one gate in front of every API route — and `recipient_retired` for a send to it; invites and new offers skip it (DOC-0257). Then `.3.3` what waited for it. |
+| 1 | `PARTICIPATION.3.3` | `pending` | ⭐ NEXT (engine work): what waited for a retired role — its open threads' removals, its revise work quarantined, its messages read as `recipient_retired`, its offers settled by presence; a control leaving each waiting and retiring the role (DOC-0257 §7). Then `.3.4` the book. |
+| 1a | `PARTICIPATION.3.2.3` | `done` | ✅ REPAIR-0676 — a retired role acts on nothing (one gate before every route), `410 recipient_retired`, no invite, no offer. `.3.2` is done. |
 | 1a | `PARTICIPATION.3.2.2` | `done` | ✅ REPAIR-0675 — presence's eighth state `retired`, at all five readers; ROADMAP §10.2 amended. |
 | 1a | `PARTICIPATION.3.2.1` | `done` | ✅ REPAIR-0674 — the retire act: `POST /v1/admin/roles/{role_id}/retire`, grants and certificates revoked, tokens, redemption and the name refused. |
 | 1a | `PARTICIPATION.3.1` | `done` | ✅ DOC-0257 — gone is a retired role, declared by its tenant, never undone; what waited for it is settled where its sender looks. |

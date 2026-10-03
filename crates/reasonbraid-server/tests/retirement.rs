@@ -97,12 +97,14 @@ async fn pool() -> Option<PgPool> {
             "policy_approvals",
             "policy_decisions",
             "policy_proposals",
+            "policy_versions",
             "storm_refusals",
             "resolution_refusals",
             "tenants",
             "idempotency",
             "event_log",
             "aggregate_state",
+            "site_audit",
         ],
     )
     .await
@@ -543,5 +545,310 @@ async fn a_retired_roles_node_reads_retired() {
         states(&client, &base, &admin, &tenant, &b).await,
         ("retired".to_owned(), "retired".to_owned()),
         "gone, not away — though its certificate is revoked too, which alone reads suspended"
+    );
+}
+
+// ── A retired role is not a principal (`PARTICIPATION.3.2.3`) ───────────────
+
+async fn call(
+    client: &reqwest::Client,
+    method: reqwest::Method,
+    url: String,
+    principal: &str,
+    body: Option<Value>,
+) -> (u16, Value) {
+    let mut request = client
+        .request(method, url)
+        .header(PRINCIPAL_HEADER, principal);
+    if let Some(body) = body {
+        request = request.json(&body);
+    }
+    let response = request.send().await.expect("request");
+    let status = response.status().as_u16();
+    let text = response.text().await.expect("body");
+    (
+        status,
+        serde_json::from_str(&text).unwrap_or_else(|_| json!({ "raw": text })),
+    )
+}
+
+fn envelope(operation: &str, key: &str, body: Value) -> Value {
+    serde_json::to_value(reasonbraid_core::CommandEnvelope {
+        protocol_version: reasonbraid_core::PROTOCOL_VERSION.to_string(),
+        operation: operation.to_string(),
+        request_id: reasonbraid_core::RequestId::new(),
+        idempotency_key: key.to_string(),
+        expected_aggregate_version: None,
+        body,
+        authority_context: None,
+        client_context: Default::default(),
+        extensions: None,
+    })
+    .expect("an envelope serializes")
+}
+
+fn question(to: &str, key: &str) -> Value {
+    json!({ "recipient_role": to, "kind": "question", "body": "still there?", "idempotency_key": key })
+}
+
+/// ⛔ The class-1 control: once retired, a role acts on nothing — not its
+/// mailbox, its sent view, its refusal list, its offers, a send, a shared
+/// read or a thread listing — every route refuses it before its handler. A
+/// live role and a person beside it are untouched.
+#[tokio::test]
+async fn a_retired_role_acts_on_nothing() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let base = server.base();
+    let (tenant, admin, a, b) = tenant_with_two_roles(&client, &base, "nothing").await;
+    let (status, sent) = call(
+        &client,
+        reqwest::Method::POST,
+        format!("{base}/v1/messages"),
+        &a,
+        Some(question(&b, "k1")),
+    )
+    .await;
+    assert_eq!(status, 201, "{sent}");
+    let (status, _) = retire(&client, &base, &admin, &tenant, &b).await;
+    assert_eq!(status, 200);
+
+    for (method, path, body) in [
+        (reqwest::Method::GET, "/v1/messages".to_owned(), None),
+        (reqwest::Method::GET, "/v1/messages/sent".to_owned(), None),
+        (
+            reqwest::Method::GET,
+            "/v1/messages/refusals".to_owned(),
+            None,
+        ),
+        (
+            reqwest::Method::PUT,
+            format!("/v1/messages/refusals/{a}"),
+            None,
+        ),
+        (reqwest::Method::GET, "/v1/calls/offered".to_owned(), None),
+        (
+            reqwest::Method::POST,
+            "/v1/messages".to_owned(),
+            Some(question(&a, "k2")),
+        ),
+        (reqwest::Method::GET, "/v1/policies".to_owned(), None),
+        (
+            reqwest::Method::GET,
+            format!("/v1/threads?tenant_id={tenant}"),
+            None,
+        ),
+    ] {
+        let (status, answer) =
+            call(&client, method.clone(), format!("{base}{path}"), &b, body).await;
+        assert_eq!(status, 403, "{method} {path}: {answer}");
+        assert_eq!(answer["code"], "unauthorized", "{method} {path}");
+        assert!(
+            answer["message"].as_str().unwrap().contains("retired"),
+            "{method} {path}: {answer}"
+        );
+    }
+    assert_eq!(
+        scalar_i64(
+            &pool,
+            "SELECT count(*) FROM role_messages WHERE sender_id = $1",
+            &b
+        )
+        .await,
+        0,
+        "the retired role wrote nothing"
+    );
+    let (status, page) = call(
+        &client,
+        reqwest::Method::GET,
+        format!("{base}/v1/messages/sent"),
+        &a,
+        None,
+    )
+    .await;
+    assert_eq!(status, 200, "a live role is untouched: {page}");
+    let (status, listed) = call(
+        &client,
+        reqwest::Method::GET,
+        format!("{base}/v1/threads?tenant_id={tenant}"),
+        &admin,
+        None,
+    )
+    .await;
+    assert_eq!(status, 200, "a person is untouched: {listed}");
+}
+
+/// A send to a retired role is answered `410 recipient_retired`, distinct from
+/// a missing role, writes nothing and uses none of the sender's bound.
+#[tokio::test]
+async fn a_send_to_a_retired_role_is_answered_gone() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let base = server.base();
+    let (tenant, admin, a, b) = tenant_with_two_roles(&client, &base, "gone").await;
+    let (status, _) = retire(&client, &base, &admin, &tenant, &b).await;
+    assert_eq!(status, 200);
+
+    let (status, answer) = call(
+        &client,
+        reqwest::Method::POST,
+        format!("{base}/v1/messages"),
+        &a,
+        Some(question(&b, "k1")),
+    )
+    .await;
+    assert_eq!(status, 410, "{answer}");
+    assert_eq!(answer["code"], "recipient_retired");
+    let (status, missing) = call(
+        &client,
+        reqwest::Method::POST,
+        format!("{base}/v1/messages"),
+        &a,
+        Some(question("rol_00000000-0000-7000-8000-0000000000dd", "k2")),
+    )
+    .await;
+    assert_eq!(
+        (status, &missing["code"]),
+        (400, &json!("invalid_command")),
+        "a missing role is not a retired one"
+    );
+    assert_eq!(
+        scalar_i64(
+            &pool,
+            "SELECT count(*) FROM role_messages WHERE recipient_role = $1",
+            &b
+        )
+        .await,
+        0
+    );
+    assert_eq!(
+        scalar_i64(
+            &pool,
+            "SELECT count(*) FROM quota_events e JOIN usage_quotas q ON q.quota_id = e.quota_id \
+             WHERE q.scope_kind = 'sender' AND q.scope_id = $1",
+            &a
+        )
+        .await,
+        0,
+        "a send to a retired role uses none of the sender's bound"
+    );
+}
+
+/// A retired role is offered no seat and no call: an invite naming it is
+/// refused, and a call whose interests it declared offers it nothing while
+/// offering the live role that declared the same.
+#[tokio::test]
+async fn a_retired_role_is_neither_invited_nor_offered() {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let base = server.base();
+    let (tenant, admin, a, b) = tenant_with_two_roles(&client, &base, "offered").await;
+    let profile = json!({
+        "display_label": "a reviewer",
+        "purpose": "reviews parsers",
+        "conversation_modes": ["architecture_deliberation"],
+        "capabilities": [{ "taxonomy_id": "code_review", "confidence": "self_asserted" }],
+        "interests": ["parser trivia"],
+        "languages": ["en"],
+        "structured_output_formats": ["json"],
+        "scopes": ["repo:example/parser"],
+        "confidentiality_classes": ["internal"],
+        "cost_latency_class": "cheap",
+        "resource_ceilings": { "calls": 100 },
+    });
+    for role in [&a, &b] {
+        let (status, written) = call(
+            &client,
+            reqwest::Method::PUT,
+            format!("{base}/v1/profiles/{role}"),
+            role,
+            Some(profile.clone()),
+        )
+        .await;
+        assert_eq!(status, 200, "{written}");
+    }
+    let (status, created) = call(
+        &client,
+        reqwest::Method::POST,
+        format!("{base}/v1/threads"),
+        &admin,
+        Some(envelope(
+            "thread.create",
+            "create-offered",
+            json!({ "tenant_id": tenant, "subject": "a parser question", "objective": "an answer" }),
+        )),
+    )
+    .await;
+    assert_eq!(status, 200, "{created}");
+    let thread = created["thread_id"].as_str().unwrap().to_owned();
+    let (status, _) = retire(&client, &base, &admin, &tenant, &b).await;
+    assert_eq!(status, 200);
+
+    let (status, invited) = call(
+        &client,
+        reqwest::Method::POST,
+        format!("{base}/v1/threads/{thread}/commands"),
+        &admin,
+        Some(envelope(
+            "thread.invite",
+            "invite-retired",
+            json!({ "tenant_id": tenant, "agent_role": b }),
+        )),
+    )
+    .await;
+    assert_eq!(status, 400, "{invited}");
+    assert!(
+        invited["message"].as_str().unwrap().contains("retired"),
+        "{invited}"
+    );
+
+    let deadline = (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339();
+    let expiry = (chrono::Utc::now() + chrono::Duration::hours(2)).to_rfc3339();
+    let (status, opened) = call(
+        &client,
+        reqwest::Method::POST,
+        format!("{base}/v1/calls"),
+        &admin,
+        Some(json!({
+            "tenant_id": tenant,
+            "thread_id": thread,
+            "expression": {
+                "scope": "tenant",
+                "capabilities": [],
+                "interests": ["parser trivia"],
+                "presence_states": ["available", "offline"],
+            },
+            "min_participants": 1,
+            "max_participants": 2,
+            "join_deadline": deadline,
+            "expires_at": expiry,
+        })),
+    )
+    .await;
+    assert_eq!(status, 200, "{opened}");
+    assert_eq!(opened["offered_to"], 1, "only the live role: {opened}");
+    assert_eq!(
+        scalar_i64(
+            &pool,
+            "SELECT count(*) FROM recruitment_offers WHERE role_id = $1",
+            &b
+        )
+        .await,
+        0
+    );
+    assert_eq!(
+        scalar_i64(
+            &pool,
+            "SELECT count(*) FROM recruitment_offers WHERE role_id = $1",
+            &a
+        )
+        .await,
+        1
     );
 }

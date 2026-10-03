@@ -177,6 +177,17 @@ impl ControlApiError {
         }
     }
 
+    /// The addressed role is retired (`PARTICIPATION.3.2.3`): gone for good,
+    /// so the message is written nowhere. Distinct from a missing role, since
+    /// inside one tenant a sender may learn that a colleague is gone.
+    pub fn recipient_retired(message: impl Into<String>) -> Self {
+        Self {
+            status: StatusCode::GONE,
+            code: "recipient_retired",
+            message: message.into(),
+        }
+    }
+
     /// The scope has NO configured quota (`.1.3.2`, fail-closed) — the
     /// surface refuses until the operator declares a bound.
     pub fn quota_unconfigured(message: impl Into<String>) -> Self {
@@ -1013,7 +1024,49 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
         .route("/v1/threads/{thread_id}/audit", get(get_audit))
         .route("/v1/threads/{thread_id}/budget", get(get_thread_budget))
         .route("/v1/threads/{thread_id}/commands", post(thread_command))
+        // `PARTICIPATION.3.2.3`: ONE gate in front of every route, so a retired
+        // role is refused whatever the route admits it by — identity alone
+        // (66 routes, `scripts/census_admission_paths.py`) or a grant.
+        .layer(axum::middleware::from_fn_with_state(
+            state.clone(),
+            refuse_retired_principal,
+        ))
         .with_state(state)
+}
+
+/// A RETIRED role is not a principal (`PARTICIPATION.3.2.3`, REASONBRAID-DOC-0257
+/// §5): every request presenting one is refused `403 unauthorized` before any
+/// handler runs. Its grants are already revoked, which refuses every
+/// authorized route; this also refuses the routes that admit a role by its
+/// identity alone — its mailbox, its offers, a call response, its refusal
+/// list, the shared reads. A request with no principal, a person, or a header
+/// that does not parse passes on unchanged, to be answered as before.
+async fn refuse_retired_principal(
+    State(state): State<Arc<ApiState>>,
+    request: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> Response {
+    if let Ok(GrantSubject::Role(role)) = resolve_principal(request.headers()) {
+        let role = role.to_string();
+        let retired = match state.pool.acquire().await {
+            Ok(mut connection) => crate::authority::role_retired(&mut connection, &role).await,
+            Err(error) => Err(error),
+        };
+        match retired {
+            Ok(false) => {}
+            Ok(true) => {
+                return ControlApiError::unauthorized(format!(
+                    "role `{role}` is retired; a retired role acts on nothing"
+                ))
+                .into_response()
+            }
+            Err(error) => {
+                return storage_failure(error, "whether the calling role is retired")
+                    .into_response()
+            }
+        }
+    }
+    next.run(request).await
 }
 
 /// A success/failure JSON result, out through the right status.
@@ -7464,6 +7517,14 @@ async fn send_message(
         tx.commit().await?;
         return Err(ControlApiError::invalid_command(format!(
             "recipient_role `{}` is not a role enrolled in this tenant",
+            req.recipient_role
+        )));
+    }
+    // `PARTICIPATION.3.2.3`: a retired recipient is gone, and says so.
+    if crate::authority::role_retired(&mut tx, &req.recipient_role).await? {
+        tx.commit().await?;
+        return Err(ControlApiError::recipient_retired(format!(
+            "recipient_role `{}` is retired; the message is not kept",
             req.recipient_role
         )));
     }

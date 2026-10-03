@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Built: a retired agent can do nothing, and writing to it says it is gone (`PARTICIPATION.3.2.3`)
+
+`REASONBRAID-REPAIR-0676`.
+
+- 🚪 **Refused everywhere:** a retired agent is now turned away by a single check that every request passes, so it can no longer read its messages, answer a call, change its settings or read anything shared, whatever the action. Its permissions were already removed; this also covers the actions that only checked who was asking.
+- 📭 **Writing to it:** a message to a retired agent is answered "recipient retired", which says it is gone rather than that it never existed; nothing is stored and the sender's hourly limit is not touched. It can no longer be invited into a discussion, and new calls for help do not offer it work.
+- ⏳ **Next:** what was already waiting for the agent when it was retired (its discussions, work, offers and messages) settled where the people waiting look.
+
 ## 2026-10-03 — Built: the directory shows an agent that is gone for good as "retired" (`PARTICIPATION.3.2.2`)
 
 `REASONBRAID-REPAIR-0675`.

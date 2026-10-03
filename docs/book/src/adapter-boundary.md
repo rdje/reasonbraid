@@ -798,6 +798,17 @@ strict refusal ownership. The [tar census record](../../../docs/decisions/2026-1
 records the complete measured format, bounds and limitations. Newc/image/guest
 and production qualification remain next, with no real node enabled.
 
+A later boundary control found that slash-only absolute entry names became the
+relative archive root when trailing slashes were trimmed too early. The shared
+guest-path validator now rejects the absolute spelling before that normalization.
+Relative ./ remains root for directory admission; validated literal guest symlink
+targets are preserved. It rejects malformed strings/components and guest-root
+escapes without host path lookup, extraction or link following. Six new/47 focused
+controls and actual two-archive regression pass, with all prior census facts
+identical and both children consumed. The [absolute-entry repair record](../../../docs/decisions/2026-10-03_absolute-entries-refuse-before-root-normalization.md)
+contains the before witness and DOC-0272 correction. Strict tar parsing and image
+assembly remain next; pure path validation alone enables no real node.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

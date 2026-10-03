@@ -12,6 +12,7 @@ import uuid
 
 from harness_guest_assets import ASSETS
 import harness_gzip_stream as gzip_stream
+from harness_guest_paths import archive_name as canonical_guest_name, link_target as guest_link_target
 import harness_monitored_worker as monitor
 import harness_private_store as store
 from harness_runtime_profile import PinnedAsset
@@ -138,49 +139,6 @@ def raw_census(reader):
             "binary_numeric_headers": binary_numeric, "nonmetadata_body_bytes": body_bytes,
             "trailing_zero_bytes": tail, "decoded_bytes": source.count,
             "decoded_sha256": source.hasher.hexdigest(), "gzip": reader.receipt()}
-
-
-def canonical_guest_name(name):
-    """Census normalization only, never resolve/create a host pathname."""
-    if not isinstance(name, str) or not 0 < len(name.encode("utf-8")) <= 1024:
-        raise store.Refused("bounded guest census name required")
-    while name.startswith("./"):
-        name = name[2:]
-    name = name.rstrip("/")
-    if name in ("", "."):
-        return "."
-    if name.startswith("/") or "\\" in name or any(ord(c) < 32 or ord(c) > 126 for c in name):
-        raise store.Refused("guest census name alphabet refused")
-    parts = name.split("/")
-    if len(parts) > 32 or any(part in ("", ".", "..", ".git") for part in parts):
-        raise store.Refused("guest census path components refused")
-    return name
-
-
-def guest_link_target(name, target):
-    """Lexical guest-root assessment only; preserve the literal archive target.
-
-    Absolute targets start at the guest root. Relative targets start at the
-    containing guest directory. No host path lookup or symlink following occurs.
-    """
-    if (not isinstance(target, str) or not 0 < len(target.encode("utf-8")) <= 1024
-            or "\\" in target or any(ord(c) < 32 or ord(c) > 126 for c in target)):
-        raise store.Refused("bounded guest link alphabet required")
-    parts = [] if target.startswith("/") else name.split("/")[:-1]
-    for part in target.split("/"):
-        if part in ("", "."):
-            continue
-        if part == "..":
-            if not parts:
-                raise store.Refused("guest link escapes root")
-            parts.pop()
-        elif part == ".git":
-            raise store.Refused("guest link Git target refused")
-        else:
-            parts.append(part)
-        if len(parts) > 32:
-            raise store.Refused("guest link depth refused")
-    return "/" + "/".join(parts)
 
 
 def logical_census(reader):

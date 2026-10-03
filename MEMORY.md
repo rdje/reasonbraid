@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `875ac4ccf3c6b2b48c3dcea284473a4b8f558773` (REPAIR-0688).
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.2.1.3.2.2.2.2` (`pending`).
-- next_action: Implement bounded tar parser for measured older GNU/POSIX headers and local PAX mtime, safe guest-relative names and literal guest-root links; finite headers/entries/body bytes, duplicates/unknown/sparse/special/forward link refusal. DOC-0272 actual two-archive census/41 controls done: Alpine306 absolute symlinks valid within guest root, never host-resolve/extract; Codex54mtime headers max28B. Then newc/prepared images/guest regression; production credential/spend/lifecycle/adapter/actions/budgets/live still owned, launch false.
-- in_flight_uncommitted: none after DOC-0272 commit. target/peer_harness_tar_contract_* and private producer evidence retained/re-derived against independent gzip reference; two native children reaped, tests consumed. No VM/provider/key or foreign-repository write. Census qualified only, strict parser and launch false; raw archive and file-body sums reconciled.
+- latest_commit: `66cdff5d183809e2f05c9478544e9fe2f4731ea2` (DOC-0272).
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.2.1.3.2.2.2.2.2` (`pending`).
+- next_action: Implement independent bounded tar byte parser with repaired shared guest paths, measured older GNU/POSIX+local PAX mtime; finite headers/entries/body bytes, unknown/sparse/special/duplicate/ancestor/forward-link refusal and native per-entry public metadata/body-hash comparison. REPAIR-0689 slash-only absolute-entry alias fixed,6 new/47 controls and identical native census facts; DOC-0272 actual subset, no host extraction. Then newc/images/guest regression, production credential/spend/lifecycle/adapter/actions/budgets/live owned, launch false.
+- in_flight_uncommitted: none after REPAIR-0689 commit. target/peer_harness_guest_paths_* before/controls/native evidence and private producer retained/re-derived, two native children reaped, tests consumed. No VM/provider/key, host path lookup/extraction or foreign-repository write; strict parser/image/launch remain false.
 - blockers: none for measured bounded tar parser; client work still waits on DOC-0209 and next batch push's remote CI.

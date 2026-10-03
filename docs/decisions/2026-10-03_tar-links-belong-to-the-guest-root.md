@@ -11,6 +11,11 @@ answers:
 - **Owner:** `PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.1`, DOC-0272.
 - **Status:** actual format census qualified locally; strict tar parser due.
 
+Later boundary correction: the original relative-name helper aliases slash-only
+absolute entries to the relative root. REPAIR-0689 fixes the order and replaces
+it with shared pure guest rules; actual pinned census facts remain identical.
+See [the repair record](2026-10-03_absolute-entries-refuse-before-root-normalization.md).
+
 ## Scope and public contracts
 
 The old diagnostic builders read whole package bodies. Gzip and private streaming

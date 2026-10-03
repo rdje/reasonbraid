@@ -107,7 +107,7 @@ class TarContractControls(unittest.TestCase):
     def test_guest_name_normalization_and_host_boundary_refusal(self):
         for name, expected in (("././bin/tool", "bin/tool"), ("dir/", "dir"), ("./", ".")):
             self.assertEqual(census.canonical_guest_name(name), expected)
-        for name in ("/absolute", "../outside", "a/../b", "a//b", "a/./b", "a/.git/x", "a\\b", "a\n", "é", "x" * 1025, "/".join("a" for _ in range(33))):
+        for name in ("/", "//", ".///", "/absolute", "../outside", "a/../b", "a//b", "a/./b", "a/.git/x", "a\\b", "a\n", "é", "x" * 1025, "/".join("a" for _ in range(33))):
             with self.subTest(name=name), self.assertRaises(Refused):
                 census.canonical_guest_name(name)
         with self.assertRaises(Refused):

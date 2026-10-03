@@ -1,5 +1,12 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-03 — Repaired: absolute-root archive entry guard (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.1`)
+
+`REASONBRAID-REPAIR-0689`. Slash-only absolute entries now refuse before trimming
+can alias relative root; shared pure guest paths preserve valid links. Six new/
+47 controls and identical actual native census/book pass, two children consumed.
+Strict parser/newc/images and launch remain due; no category/security-gate change.
+
 ## 2026-10-03 — Qualified locally: actual tar contract census (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.1`)
 
 `REASONBRAID-DOC-0272`. Pinned raw/public streaming passes measure older GNU/

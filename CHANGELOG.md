@@ -1,5 +1,16 @@
 # CHANGELOG.md
 
+## 2026-10-03 — Reject absolute entries before root aliasing (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.1`)
+
+`REASONBRAID-REPAIR-0689`.
+
+- Fix slash-only absolute tar-entry names becoming relative root; share bounded
+  pure guest name/link validation, preserve relative roots/literal guest targets.
+- Six new/47 controls and actual unchanged two-archive native census/book pass;
+  before witness/erratum retained, no host lookup/extraction/VM/provider. Strict
+  parser/newc/images and production remain due, overall categories/gates unchanged.
+  DEV_NOTES26th rotation is byte-verified,15 records retired/108 kept.
+
 ## 2026-10-03 — Actual tar format and guest-link census (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.1`)
 
 `REASONBRAID-DOC-0272`.

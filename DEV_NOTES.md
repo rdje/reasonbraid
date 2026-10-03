@@ -1,5 +1,18 @@
 # DEV_NOTES.md
 
+## 2026-10-03 — Guard the absolute spelling before trimming (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.1`)
+
+- While preparing strict tar parser, find census rstrip('/') runs before absolute
+  check: slash becomes empty/dot, invalidating relative-entry boundary. Own direct
+  pure before witness, no host extraction observed. Shared guest paths now check
+  absolute spelling first; bounded ASCII/name/depth and normalized-link/root scope.
+- Six new/47 controls pass, public USTAR slash-root refuses/relative ./ preserved,
+  malformed primitives/surrogate/Git/traversal/depth/host-resolve trap covered.
+  Actual two native archive fact snapshots identical to DOC-0272, children reaped,
+  stderr0/private producer equality verified. Initial BytesIO fixture corrected
+  to actual gzip receipt contract, failed log retained. Book/erratum sync, no
+  parser/production promotion. Promoted: `docs/decisions/2026-10-03_absolute-entries-refuse-before-root-normalization.md`.
+
 ## 2026-10-03 — A guest link is not a host pathname (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.1`)
 
 - Public raw header versus streaming logical census over held pinned distributions:
@@ -876,134 +889,23 @@
 - ✅ **Fix:** `pool.begin()`, `FOR UPDATE`, every read and write on the tx, `is_unique_violation()` only for `Duplicate`. M1/M3/M4 caught live; M2 (`AND status = 'decided'`) survives, equivalent under the lock. `.11.55.2` deferred: policy verbs write no authorization record.
 - 🧹 12 retained failure clusters retired via `census_pg_test_clusters.py --retire --confirm` (642 MB).
 
-## 2026-09-28 — The reconciler judges the head's effective channel (`SIGNOFF-REPAIR.11.56`)
-
-`REASONBRAID-REPAIR-0556`.
-
-- 🔴 **Root cause:** `reconcile`'s `Effective` arm compared only the immutable ref; RED live: moved channel → `Consistent`. ⚠️ The leaf's first text blamed the quiet-pair unit test; it is the superseded case (no superseded state exists) and correct.
-- ✅ **Fix:** `expected_channel` for the head only (`git_object_ids[1]`, unless another staged/effective publication in the repository recorded it as `expected_effective`); live legs for moved, deleted, superseded and failed-does-not-supersede. `cargo mutants` on the matrix: 6/6 viable caught; driver hand mutants D1 (never superseded), D2 (failed supersedes) caught live.
-
-## 2026-09-28 — The grant checks require a live boundary (`SIGNOFF-REPAIR.11.55`)
-
-`REASONBRAID-REPAIR-0555`.
-
-- 🔴 **Root cause:** `grant_is_live`/`grant_held_by` read `authority_grants` alone; RED live: approval accepted and recorded under a not-yet-valid and under a revoked boundary.
-- ✅ **Fix:** one `LIVE_GRANT_ACTIONS` predicate joining `enrollment_boundaries` (status + window) for all 7 call sites; three refusal texts corrected. H1–H3 hand mutants each caught by its own leg. `authority.md`'s stale "not holding" sentence (settled by REPAIR-0503) corrected.
-- 🔴 **Opened:** `.11.55.1` (class 2): `record_approval` is an unlocked read and two pool statements.
-
-## 2026-09-28 — IPv6 literal hops classified; hops keep scheme and port; `classify_v6` allow-lists (`SIGNOFF-REPAIR.11.50`)
-
-`REASONBRAID-REPAIR-0554`.
-
-- 🔴 **Root cause:** `git.rs` parsed `url.host_str()` (IPv6 stays bracketed) as `IpAddr`, so `[::1]` and `[::ffff:127.0.0.1]` hops were followed unclassified; RED live, both `Ok(200)`. `classify_v6` ended `_ => Public`.
-- ✅ **Fix:** `literal_ip` on the typed `url.host()` for pre-flight and hops; `hop_leaves_origin` (scheme + `port_or_known_default`); `classify_v6` public only in `2000::/3` minus `2001::/23`, `2001:db8::/32`, `2002::/16`, `3fff::/20`. `cargo mutants --in-diff`: 18/19 viable caught; the `fec0` arm's survivor caught after the control asserted the class `private`.
-
-## 2026-09-28 — Tranche 5c: 20 clauses; grant checks never read the boundary, the reconciler never judges `refs/rb/effective` (`SIGNOFF-REPAIR.11.9.1.4.3`)
-
-`REASONBRAID-DOC-0196`.
-
-- 🔍 **Census:** 7 handled, 7 attach, 1 unowned, 3 declined, 2 none. Tranche 5 closed: 104 clauses, 22 records, `.11.45`–`.11.56` opened.
-- 🔴 **Opened:** `.11.55` (class 2/3: `grant_is_live`/`grant_held_by` have no `enrollment_boundaries` join; 7 call sites) and `.11.56` (class 2/4: `reconcile`'s `Effective` arm ignores `git.effective`; `the_consistent_pairs_are_quiet` asserts a moved channel as consistent).
-- ⚠️ **Fixing `.9.2`'s stale `active` Status** made `QUALIFICATION-CURRENCY` read its two book rows: the wall-clock one was repaired at REPAIR-0401, and the reconciler one was a false ✅ in DOC-0166's census, corrected beside it.
-
-## 2026-09-28 — Tranche 5b: 33 clauses; retention class unchecked, R2 refuses RSS (`SIGNOFF-REPAIR.11.9.1.4.2`)
-
-`REASONBRAID-DOC-0195`.
-
-- 🔍 **Census:** 7 handled, 7 owned, 13 attach, 5 unowned, 1 none. Attached: the IPv6 hop's record and the dead `numeric_ambiguous` arm to `.11.50`; fetcher latent limits (u8 hops, default port, deflate-as-raw, `text/*` trusted, R1 pre-flight DNS) to `.11.51`; sync `thread::sleep` extraction on the async handler to `.7.3.4`.
-- 🔴 **Opened:** `.11.53` (class 3: `retention_class` free text, sweep knows two; `deleted_at = now()`; bytes kept, unstated) and `.11.54` (class 3: `rss+xml` advertised, Atom parser refuses `<rss>`; nested archive by extension only).
-
-## 2026-09-28 — Tranche 5a: 51 clauses; an IPv6 redirect escapes the destination check (`SIGNOFF-REPAIR.11.9.1.4.1`)
-
-`REASONBRAID-DOC-0194`.
-
-- 🔍 **Census:** `.11.9.1.4` split three ways by narrowest candidate (`.5.3` 10 records, `.7.3` 7, `.2.2` 5). 5a: 24 handled, 26 unowned, 1 declined; evidence gathered by three read-only passes, every live clause re-read by hand.
-- 🔴 **Opened:** `.11.50` (class 1/3: `git.rs` hop policy parses `host_str()`, bracketed for IPv6, so an IPv6 literal hop is unclassified and hyper-util dials it; `classify_v6` default-public), `.11.45` (cards: claimed confidence verbatim, origin unauthenticated, schema control rung-blind), `.11.46` (presence raw `role_id` vs "network pseudonym"), `.11.47` (close by name), `.11.48` (run → current incarnation; unusable results acked), `.11.52` (lost-machine replay without `allow_possible_duplicate`); deferred `.11.49` (quota denial rows), `.11.51` (R1 file walk).
-
-## 2026-09-28 — The ownership gate sees D, R, migrations and hooks; one code definition (`SIGNOFF-REPAIR.11.40`)
-
-`REASONBRAID-REPAIR-0553`.
-
-- 🔴 **Root cause:** `--diff-filter=ACM` plus a private glob (no `migrations/`, `.githooks/`, `scripts/`), a second copy of `.doctrine/code_paths.txt`. RED in a throwaway index: migration, hook, deletion each rc=0. History: 1007 commits, none used the gap.
-- ✅ **Fix:** `check_task_acceptance.sh --code-paths` is the one definition (seam read from the index only; seam and default gain migrations, hooks, Cargo files); both gates `--no-renames`, all statuses, a tree must be a present `docs/tasks/<TREE>.md`; `SPINE_ALLOW_UNOWNED` removed. New `--self-test`, 10/10 hand mutants killed. ⚠️ The self-test cannot see its own `GIT_INDEX_FILE` isolation; an outside control does.
-- 🔴 **Opened:** `.11.44` (class 3): `LIVE_STATUS.md`'s *Corrective review* row says work "follows" that closed at REPAIR-0544.
-
-## 2026-09-28 — A replaced recruitment response moves its time (`SIGNOFF-REPAIR.11.42`)
-
-`REASONBRAID-REPAIR-0552`.
-
-- 🔴 **Root cause:** `ON CONFLICT … DO UPDATE SET response_kind, payload` left `created_at`; the inspection's `"at"` is that column. RED: decline then defer, both at `08:50:14.601048`.
-- ✅ **Fix:** `created_at = now()` in both upserts; the comment states replacement. Mutant caught live; `mcp_write`/`federation` pass.
-
-## 2026-09-28 — `ROADMAP.md` states targets; `PLAN-STATES-TARGETS` keeps it so (`SIGNOFF-REPAIR.11.43`)
-
-`REASONBRAID-REPAIR-0551`.
-
-- 🔴 **Root cause:** a hand-kept frontier narrative in the frozen plan (13 leaf references, stale since at least `.3.3.4.3.3.3.3.2.3.2`), while the book's roadmap page refused the same copy.
-- ✅ **Fix:** stable pointers plus a deviations-go-to-the-qualification-page sentence; `scripts/check_plan_states_targets.py` (reads the index; RED 13 → OK), registered; the two pattern mutants caught.
-- ⭐ The director's lockstep rule, mechanised where it can be: a status narrative cannot be kept true by hand, so the gate keeps it out rather than checking it.
-
-## 2026-09-28 — `POST /v1/snapshots` refuses a wrong `byte_length` (`SIGNOFF-REPAIR.11.41`)
-
-`REASONBRAID-REPAIR-0550`.
-
-- 🔴 **Root cause:** `snapshots::submit` verified the digest and stored `byte_length` as declared; a true resubmission REPLAYED onto the wrong row (RED: `21` stored for 20 bytes).
-- ✅ **Fix:** `SnapshotError::LengthMismatch` after the digest check, refused 400 naming both. The four server packs already pass the true length. Disabled-check mutant caught live.
-- 📋 **Opened:** `.11.43` (the director's lockstep rule: `ROADMAP.md`'s status preamble is weeks stale).
-
-## 2026-09-28 — Tranche 4e: 17 clauses; `byte_length` unchecked, a changed response keeps its first time (`SIGNOFF-REPAIR.11.9.1.3.5`)
-
-`REASONBRAID-DOC-0193`.
-
-- 🔍 **Census:** 10 handled, 5 owned, 2 unowned. Four handled by REPAIR-0545/-0515 from this week.
-- 🔴 **Opened:** `.11.41` (class 3/2: `POST /v1/snapshots` stores the declared `byte_length`; `evidence.md` says it is the stored length) and `.11.42` (class 2: `record_response` upsert keeps `created_at`, and the inspection's `"at"` pairs the new answer with the old time).
-
-## 2026-09-28 — The invite checks enrollment and bounds its TTL (`SIGNOFF-REPAIR.11.39`)
-
-`REASONBRAID-REPAIR-0549`.
-
-- 🔴 **Root cause:** `threads.rs` parsed the role id's format only and computed `now + ChronoDuration::seconds(secs)` on the caller's integer: `i64::MAX` panics (`TimeDelta::seconds out of bounds`), and a negative is stored as expired on arrival.
-- ✅ **Fix:** `agent_roles` tenant check (one message for elsewhere/nowhere), `1..=INVITATION_TTL_MAX_SECONDS` (365 days). RED live; H1–H3 hand mutants caught. `decline_expiry_and_reinvitation` used `-1` as a shortcut and now waits out a 1-second TTL.
-- ⭐ A test built on a defect is part of the defect's reach; changing it is part of the repair, not collateral.
-
-## 2026-09-26 — Tranche 4d: 23 clauses; the ownership gate is blind, the invite trusts its body (`SIGNOFF-REPAIR.11.9.1.3.4`)
-
-`REASONBRAID-DOC-0191`.
-
-- 🔍 **Census:** 17 handled, 3 unowned, 1 owned, 1 declined, 1 none. Two measured live with a throwaway probe (reverted): foreign-role invite `200` / accept `403`+`404`; TTL `i64::MAX` → the request's connection drops.
-- 🔴 **Opened:** `.11.40` (class 4: `--diff-filter=ACM` plus a narrow code list; a second copy of `.doctrine/code_paths.txt`) and `.11.39` (deferred; the trigger fired).
-
-## 2026-09-26 — `.8.1.1.6` closed by census: every narrow reading holds (`SIGNOFF-REPAIR.8.1.1.6`)
-
-`REASONBRAID-DOC-0190`.
-
-- ✅ **Census:** no recusal code (`git grep -il recus` → 0); ballots filed under the AUTHENTICATED caller (`crates/reasonbraid-server/src/api.rs:9069`/`:9706`), delegation included; finality refused and controlled (`crates/reasonbraid-server/tests/profiles.rs:18291`). Mechanisms deferred as `.8.1.1.6.1`.
-- ⭐ When the book already states the limit, a class-3 leaf asks whether the stated fallback is TRUE, not whether the feature exists.
-
-## 2026-09-26 — `role_weighted`/`human_committee` stay refused until designed (`SIGNOFF-REPAIR.8.1.1.4`)
-
-`REASONBRAID-REPAIR-0548`.
-
-- ✅ **Decided:** the leaf's false claim was already gone (`.8.1.1.2` refuses both at creation). What remained was the decision, recorded; the design is `.8.1.1.4.1`, deferred with a trigger. Both refusals now name the deferral (RED first on the message).
-- ⭐ `.12.2`'s instrument found this leaf: its state was only `- Opened: pending`, and my Status-only census had never listed it.
-
 The entries before those above were rotated into reachable Git history at the
-**twenty-fifth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**twenty-sixth rotation** (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 178eb4e02eca13695135874d90436a0747c4c6a9:DEV_NOTES.md
+git show 66cdff5d183809e2f05c9478544e9fe2f4731ea2:DEV_NOTES.md
 ```
 
-That snapshot is 74308 bytes and 956 lines, and contains 124 dated
-entries; its Git blob is `bb979cc51d9176f0cb58005139ff79ea51be6350` and its SHA-256 is
-`e3ddb1cd36ede369d344f25d9581d58d7f5a4d2d0e1210efa68149d5c9eaa192`. It carries the twenty-fourth rotation's
+That snapshot is 74886 bytes and 1011 lines, and contains 122 dated
+entries; its Git blob is `51724d2b67986729e34caf23d6c8c19d9fcf4635` and its SHA-256 is
+`77bf659bb9a8a3fc98043df662849bc9f45082f51d6e701cc090ef2e77d4ba18`. It carries the twenty-fifth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **12 record(s) rotated out, 113 kept, lossless** — every retired heading was retrieved from the
+⛔ **15 record(s) rotated out, 108 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

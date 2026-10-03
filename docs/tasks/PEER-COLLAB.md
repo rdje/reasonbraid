@@ -1494,10 +1494,73 @@ silently promoted.
                           make book passes, strict parser/production remain false.
 
                       - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2`
-                        Status: `pending`
+                        Status: `active`
                         Goal: implement strict bounded tar metadata/body reader from
                           actual census, safe guest-only paths/links and ceilings;
                           actual archives and hostile fixtures verify semantics.
+
+                        Scope: own harness_tar_stream.py, fixed native comparison
+                          probe and hostile/public controls before creation; parse
+                          published byte format independently of public TarInfo,
+                          bounded body reads/no host extraction, private SSD evidence.
+                        Acceptance: entry/body/header/metadata/byte limits, precise
+                          primitive types/CRC/checksum/truncation/end/padding refusal,
+                          guest link/name/ancestor/duplicate/hardlink semantics, PAX
+                          unknowns refuse; pinned native per-entry metadata/body hashes
+                          compare with independent public API under monitored guards.
+
+                        Children: `.4.3.2.2.2.1.3.2.2.2.2.1`,
+                          `.4.3.2.2.2.1.3.2.2.2.2.2`.
+
+                        - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.1`
+                          Status: `done` — REASONBRAID-REPAIR-0689.
+                          Goal: repair census absolute-root entry normalization and
+                            share bounded guest-only name/link rules before parser.
+                          Defect/reproduction: canonical_guest_name('/') strips
+                            trailing slash to empty and returns '.', bypassing the
+                            absolute-entry refusal. No host extraction/write occurs,
+                            but it invalidates the safe-relative-name census claim.
+                          Scope: own synthetic before receipt, harness_guest_paths.py,
+                            shared census replacement and focused/native regressions
+                            before changes; no host resolution or new Git repository.
+                          Acceptance: absolute slash-only names refuse before root
+                            aliasing, relative ./ root remains represented '.', safe
+                            literal guest links unchanged, bounded pure validation;
+                            native pinned census unchanged and no parser promotion.
+
+                          Maintenance owned before mutation: DEV_NOTES ledger
+                            runway153B is below derived p90 1037B; rotate with
+                            guarded tool and verify full retired+kept byte identity.
+                            Completed26th rotation,15 retired/108 kept,10442B
+                            headroom;75847 before bytes reconstruct exactly and
+                            retired suffix equals HEAD. Verification receipt retained.
+                          Verification: before pure slash input aliases dot; after
+                            direct/public USTAR controls refuse before normalization.
+                            Relative ./ root and valid guest links unchanged. Actual
+                            native two-archive facts exactly equal DOC-0272 receipts;
+                            private producer equality/strict judge re-derived.
+                          Canonical: docs/decisions/2026-10-03_absolute-entries-refuse-before-root-normalization.md.
+                          - [x] **ROOT CAUSE (WHY + WHERE)** — census normalizer
+                            rstrip('/') before absolute check maps slash to empty/dot;
+                            direct synthetic before proves the guard bypass.
+                          - [x] **ADDRESSED (verified)** — shared pure bounded guest
+                            names/targets checks absolute entries before slash/root
+                            normalization; literal guest links keep validated scope.
+                          - [x] **NO REGRESSION** — project_env.py focused unittest
+                            → Ran47 tests, OK, rc=0, zero skip;6 new and41 retained
+                            controls. Two monitored native children exit0/reaped,
+                            stderr0, all prior archive facts identical. No host lookup/
+                            extraction/provider/VM; logs retained and jobs consumed.
+                            target/peer_harness_guest_paths_controls_final.log.
+                          - [x] **FIX / LOCKSTEP** — book/canonical/live docs and
+                            DOC-0272 erratum expose defect and fix without promotion;
+                            make book passes, strict parser/newc/images remain due.
+
+                        - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.2`
+                          Status: `pending`
+                          Goal: independent published-byte tar parser with bounded
+                            body/metadata/entry limits and shared repaired guest path
+                            rules; per-entry native/public comparison and hostile tests.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.3`
                       Status: `pending`
@@ -1621,7 +1684,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2` | `pending` | bounded parser for measured GNU/POSIX+mtime guest-root semantics |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.2` | `pending` | independent bounded tar parser with repaired shared guest path rules |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -1779,6 +1842,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0689` (`.4.3.2.2.2.1.3.2.2.2.2.1`): absolute-root alias repaired/shared pure paths, six new/47 controls and unchanged native two-archive census/book pass; independent parser next.
 
 - `REASONBRAID-DOC-0272` (`.4.3.2.2.2.1.3.2.2.2.1`): actual public tar dialect/path/link census, guest-root symlink finding owned; two native children/41 controls/book pass, strict parser next.
 

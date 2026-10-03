@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Exact compressed APK member binding (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.1`)
+
+`REASONBRAID-REPAIR-0694`.
+
+- Add consumed-prefix/per-member compressed and expanded SHA-256 receipts,
+  separating source read-ahead from CRC/ISIZE-validated header/deflate/trailer bytes.
+- Three pinned APK datahash values match complete compressed data members against
+  public gzip decoding and separate held slices. Eight new/73 controls/book pass,
+  all workers reaped; strict payload conversion/image/guest/production remain due.
+
 ## 2026-10-04 — Actual signed APK format census (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.1`)
 
 `REASONBRAID-DOC-0273`.

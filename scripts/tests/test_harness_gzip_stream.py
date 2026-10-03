@@ -1,5 +1,6 @@
 import copy
 import gzip
+import hashlib
 import io
 from pathlib import Path
 import struct
@@ -35,6 +36,55 @@ def optional_member(body):
 
 
 class GzipStreamControls(unittest.TestCase):
+    def test_member_extents_hash_exact_source_slices_under_short_and_long_reads(self):
+        bodies = (b"first" * 30000, b"", b"last" * 77)
+        parts = (optional_member(bodies[0]), gzip.compress(bodies[1], mtime=0), gzip.compress(bodies[2], mtime=1))
+        encoded = b"".join(parts)
+        for source_chunk in (1, 7, framing.CHUNK):
+            source = ShortSource(encoded, source_chunk)
+            reader = framing.Reader(source, compressed_bytes=len(encoded), maximum_expanded_bytes=1024 * 1024,
+                                    deadline=time.monotonic() + 5, cancel=lambda: False)
+            self.assertEqual(self.drain(reader, 31), b"".join(bodies))
+            start = 0
+            for member, part, body in zip(reader.receipt()["members"], parts, bodies):
+                self.assertEqual((member["compressed_start"], member["compressed_end"], member["compressed_bytes"]),
+                                 (start, start + len(part), len(part)))
+                self.assertEqual(member["compressed_sha256"], hashlib.sha256(part).hexdigest())
+                self.assertEqual(member["expanded_sha256"], hashlib.sha256(body).hexdigest())
+                start += len(part)
+            self.assertEqual(reader.receipt()["compressed_consumed_bytes"], len(encoded))
+
+    def test_read_ahead_is_separate_from_consumed_and_member_proof(self):
+        encoded = gzip.compress(b"x" * 100000, mtime=0) + gzip.compress(b"next", mtime=0)
+        reader = framing.Reader(ShortSource(encoded, framing.CHUNK), compressed_bytes=len(encoded),
+                                maximum_expanded_bytes=1024 * 1024, deadline=time.monotonic() + 5, cancel=lambda: False)
+        self.assertEqual(reader.read(1), b"x")
+        receipt = reader.receipt()
+        self.assertEqual(receipt["compressed_read_bytes"], len(encoded))
+        self.assertLess(receipt["compressed_consumed_bytes"], len(encoded))
+        self.assertEqual(receipt["members"], [])
+        self.assertFalse(receipt["complete"])
+        self.drain(reader)
+        self.assertEqual(reader.receipt()["compressed_consumed_bytes"], len(encoded))
+
+    def test_header_changes_compressed_hash_without_changing_expanded_hash(self):
+        a, b = gzip.compress(b"same", mtime=0), gzip.compress(b"same", mtime=1)
+        readers = (self.reader(a), self.reader(b))
+        for reader in readers: self.drain(reader)
+        first, second = (reader.receipt()["members"][0] for reader in readers)
+        self.assertNotEqual(first["compressed_sha256"], second["compressed_sha256"])
+        self.assertEqual(first["expanded_sha256"], second["expanded_sha256"])
+
+    def test_late_crc_keeps_only_previous_member_proof_and_poisoned_total(self):
+        first = gzip.compress(b"first", mtime=0)
+        second = bytearray(gzip.compress(b"later" * 100, mtime=0)); second[-8] ^= 1
+        reader = self.refuses(first + bytes(second))
+        self.assertEqual(len(reader.members), 1)
+        self.assertEqual(reader.members[0]["compressed_end"], len(first))
+        self.assertEqual(reader.members[0]["compressed_sha256"], hashlib.sha256(first).hexdigest())
+        self.assertGreater(reader.receipt()["compressed_consumed_bytes"], len(first))
+        self.assertFalse(reader.receipt()["complete"])
+
     def reader(self, data, **limits):
         options = {"compressed_bytes": len(data), "maximum_expanded_bytes": 1024 * 1024,
                    "deadline": time.monotonic() + 5, "cancel": lambda: False}

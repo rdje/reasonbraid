@@ -110,3 +110,13 @@ This is a format census only. Strict parser, signature, image and launch flags
 remain false; zero VM children/provider calls. The next leaf owns measured
 framing/datahash and selected payload conversion. Complete image assembly,
 private guest regression and credential/budget/adapter qualification follow.
+
+
+## Follow-up: exact member binding qualified
+
+REPAIR-0694 qualifies bounded compressed-member ranges/hashes and verifies all
+three declared datahash values against the complete compressed data member using
+public gzip decoding and separate fresh held-source slices. This supersedes the
+census's datahash-binding limitation; RSA signatures and strict selected-payload
+conversion remain unqualified. Details:
+`docs/decisions/2026-10-04_apk-datahash-binds-the-complete-compressed-member.md`.

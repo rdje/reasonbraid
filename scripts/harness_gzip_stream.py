@@ -5,6 +5,7 @@ Earlier chunks are provisional until complete: later CRC/truncation may refuse.
 No read-all, host extraction, unbounded flush or inference/launch qualification.
 """
 
+import hashlib
 import math
 import struct
 import time
@@ -50,6 +51,7 @@ class Reader:
         self.expanded, self.read_calls, self.max_request, self.max_output = 0, 0, 0, 0
         self.complete, self.failed = False, False
         self.member_crc, self.member_size = 0, 0
+        self.consumed = 0
         self._guard()
 
     def _guard(self):
@@ -81,13 +83,18 @@ class Reader:
             if not self.pending:
                 raise Refused("truncated gzip framing")
             count = min(size - len(result), len(self.pending))
-            result.extend(self.pending[:count])
+            data = self.pending[:count]
+            result.extend(data)
+            self.member_hash.update(data)
+            self.consumed += count
             self.pending = self.pending[count:]
         return bytes(result)
 
     def _header(self):
         if len(self.members) >= self.member_max:
             raise Refused("gzip member limit reached")
+        self.member_start = self.consumed
+        self.member_hash, self.body_hash = hashlib.sha256(), hashlib.sha256()
         length, checksum = 0, 0
 
         def field(size, *, crc=True):
@@ -122,7 +129,11 @@ class Reader:
         if checksum != self.member_crc or size != self.member_size % (1 << 32):
             raise Refused("gzip payload checksum or size refused")
         self.members.append({"header_bytes": self.header_size, "expanded_bytes": self.member_size,
-                             "crc32": checksum})
+                             "crc32": checksum, "compressed_start": self.member_start,
+                             "compressed_end": self.consumed,
+                             "compressed_bytes": self.consumed - self.member_start,
+                             "compressed_sha256": self.member_hash.hexdigest(),
+                             "expanded_sha256": self.body_hash.hexdigest()})
         self.decoder = None
 
     def read(self, size):
@@ -136,6 +147,8 @@ class Reader:
                 self._guard()
                 if self.decoder is None:
                     if not self.pending and self.remaining == 0:
+                        if self.consumed != self.extent:
+                            raise Refused("gzip consumed extent disagreement")
                         self.complete = True
                         return b""
                     self._header()
@@ -146,6 +159,12 @@ class Reader:
                 incoming = self.pending
                 data = self.decoder.decompress(incoming, max_length=capacity)
                 self.pending = self.decoder.unused_data if self.decoder.eof else self.decoder.unconsumed_tail
+                consumed = len(incoming) - len(self.pending)
+                if not 0 <= consumed <= len(incoming):
+                    raise Refused("gzip deflate consumption disagreement")
+                self.member_hash.update(incoming[:consumed])
+                self.consumed += consumed
+                self.body_hash.update(data)
                 self.member_crc = zlib.crc32(data, self.member_crc)
                 self.member_size += len(data)
                 self.expanded += len(data)
@@ -166,6 +185,7 @@ class Reader:
     def receipt(self):
         return {"scope": "bounded-gzip-exact-extent", "compressed_bytes": self.extent,
                 "compressed_read_bytes": self.extent - self.remaining,
+                "compressed_consumed_bytes": self.consumed,
                 "expanded_bytes": self.expanded, "maximum_expanded_bytes": self.maximum,
                 "maximum_header_bytes": self.header_max, "maximum_members": self.member_max,
                 "source_read_calls": self.read_calls, "maximum_source_request_bytes": self.max_request,

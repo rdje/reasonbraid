@@ -941,9 +941,9 @@ no archive is extracted onto the host.
 Every entry has local PAX metadata. All measured `atime` and `ctime` values are
 zero; all eight regular data-file SHA-1 fields match their bodies. These fields
 require explicit support in the next strict codec. Matching local checksums do
-not establish RSA signature verification. The declared `.PKGINFO` datahash has
-not yet been bound to its exact data member; compressed framing/hash qualification
-belongs to that same next codec work.
+not establish RSA signature verification. At census completion the declared `.PKGINFO` datahash was still unbound;
+the follow-up framing qualification below now verifies that binding. Strict
+selected-payload conversion remains next.
 
 After the protected ISO stream probe, reproduce the census using the private
 repository-relative directory returned in its receipt:
@@ -960,6 +960,27 @@ launch flags stay false. The [APK record](../../../docs/decisions/2026-10-04_apk
 contains exact source pins by reference, section/body counts, dataset digests,
 resource scopes and retained evidence. Bounded selected-payload conversion and
 complete private image assembly follow before another protected guest run.
+
+The gzip reader now records exact consumed member ranges and SHA-256 of both
+complete compressed members and decoded bytes. Source read-ahead has its own
+counter. A CRC failure in a later member preserves earlier provisional records
+and poisons whole-stream completion.
+
+All three actual APK datahash values match their complete compressed data member,
+including gzip header and trailer. Separate public gzip decoding and held-source
+slice hashes verify each range/digest; the prior entry/body census stays identical.
+For example, after the protected ISO stream probe:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_apk_framing.py \
+  target/harness-gateway-probes/iso-stream/<receipt-work-id>
+```
+
+The [member-binding record](../../../docs/decisions/2026-10-04_apk-datahash-binds-the-complete-compressed-member.md)
+contains exact ranges, digests and resource scopes. Eight new and 73 affected
+controls pass; three guarded workers are reaped. This verifies package consistency
+under the pinned-source authority, while RSA signatures, strict payload selection,
+assembled images and launch qualification remain due.
 
 ## Qualifying a new adapter (the §19.4 manual checklist)
 

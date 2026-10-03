@@ -1,5 +1,18 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Hash consumed members, not read-ahead (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.1`)
+
+- Framer adds exact consumed prefix and completed half-open member ranges/hashes;
+  bounded header/deflate/trailer processing counts known bytes once, poisoned
+  later failures retain earlier provisional member proofs without completion.
+- Actual three pinned APK declarations match compressed data members incl framing;
+  public gzip decoder and separate held slices agree on offsets and both digests.
+  Entry datasets/body/section facts remain identical to prior public census.
+- Eight new/73 controls/native producer/private rehash/book pass; strict typed
+  source-limit checks exposed stale synthetic fixture fields, corrected/retained.
+  Three sampled workers consumed, signature/image/launch remain false.
+  Promoted: docs/decisions/2026-10-04_apk-datahash-binds-the-complete-compressed-member.md.
+
 ## 2026-10-04 — Census signed packages before widening the codec (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.1`)
 
 - Published APK v2 joins three gzip sections into one tar. Actual three ISO-derived

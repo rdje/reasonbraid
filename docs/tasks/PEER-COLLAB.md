@@ -1853,7 +1853,7 @@ silently promoted.
                           make book → rc=0. Exact logs/canonical record above.
 
                       - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2`
-                        Status: `pending`
+                        Status: `active` — framing/hash, strict subset, actual conversion children.
                         Goal: strict bounded measured APK subset and source-verified
                           selected payload conversion to private newc before assembly.
                         Acceptance: explicit signature/control/script non-execution/
@@ -1861,6 +1861,66 @@ silently promoted.
                           complete pinned EOF/body binding, numeric metadata/time/
                           links preserved, unknown kinds/expansion/headers/metadata/
                           changed/cancelled inputs refuse, actual output readback.
+
+                        Children: `.4.3.2.2.2.1.3.2.3.2.2.1`,
+                          `.4.3.2.2.2.1.3.2.3.2.2.2`,
+                          `.4.3.2.2.2.1.3.2.3.2.2.3`.
+
+                        - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.1`
+                          Status: `done` — REASONBRAID-REPAIR-0694.
+                          Goal: exact bounded consumed compressed gzip-member
+                            extents/digests and actual APK declared datahash binding.
+                          Scope: own additive harness_gzip_stream.py member/source
+                            consumption receipts, controls and finite actual/public
+                            framing probe before edits. Read-ahead remains separate;
+                            completed member includes header/deflate/trailer SHA-256,
+                            expanded digest too. No signature/image/launch promotion.
+                          Acceptance: short/read-ahead/empty/optional header/limited
+                            output/CRC/truncation/cancel controls, actual three fixed
+                            packages against independent public gzip decoding and
+                            held-source slice rehash, declared versus measured SHA,
+                            whole pin EOF/stamps, monitored direct lifecycle consumed.
+
+                          - [x] **ROOT CAUSE (WHY + WHERE)** — declared APK datahash
+                            cannot bind to compressed section from source read count;
+                            bounded source IO includes later member read-ahead.
+                          - [x] **ADDRESSED (verified)** — additive known consumed
+                            prefix/completed member offsets and compressed/decoded SHA;
+                            actual three whole pins/public gzip/slices agree and all
+                            declarations match complete compressed data member hashes.
+                          - [x] **NO REGRESSION** — python3 -B scripts/project_env.py
+                            python3 -B focused unittest loader: gzip/public contract/
+                            APK framing/tar/newc/conversion → Ran73 tests, OK, rc=0,
+                            zero skips, eight new. Actual three workers reaped/final
+                            CPU observed. Native probe → apk_framing_qualified=true,
+                            rc=0; source/body/section datasets equal prior census.
+                            target/peer_harness_apk_framing_affected_controls_final.log,
+                            native_final.json/native_reverified.json same target prefix;
+                            private apk-framing/d2b3f28d221a4f4c94d46fc70fe0909f.
+                            Typed judge changes requalify unchanged producer; stale
+                            synthetic extent/limit positive fixture corrected, failed
+                            controls log retained, no redundant actual rerun.
+                          - [x] **FIX / LOCKSTEP** — docs/decisions/2026-10-04_apk-datahash-binds-the-complete-compressed-member.md,
+                            index/book/live/frontier match; make book → rc=0. No
+                            signature/image/launch qualification or VM/provider; strict
+                            PAX/data selection and actual conversion remain children.
+
+                        - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.2`
+                          Status: `pending`
+                          Goal: strict measured APK PAX/body checksum and section
+                            handling, inert signature/control and selected data only.
+                          Acceptance: zero atime/ctime policy, body SHA-1 checks,
+                            independently qualified source framing/hash boundaries,
+                            guest topology/time/numerics/links preserved; hostile
+                            unknown/script/header/checksum/padding/section refusal.
+
+                        - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.3`
+                          Status: `pending`
+                          Goal: actual pinned selected payload to private newc,
+                            complete two-pass binding and independent readback.
+                          Acceptance: actual data entries/fields/body digests agree
+                            with qualified public census, exact reservations, failed
+                            output retained, no hooks/host extraction/VM/launch claim.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3`
                       Status: `pending`
@@ -1978,7 +2038,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2` | `pending` | measured APK framing/datahash and strict selected conversion |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.2` | `pending` | strict measured APK metadata/body checksums/section selection before conversion |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -2007,6 +2067,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` (`.4.3.2.2.2.1.3.2.3.2.2.1`): actual pinned APK member ranges/hashes match public gzip and separate fresh slices; three declared datahash values bound, eight new/73 controls/book pass, three workers consumed. Strict payload conversion remains due.
 
 - `2026-10-04` (`.4.3.2.2.2.1.3.2.3.2.1`): actual three pinned APK raw/public datasets and producer re-derived; sections/PAX/eight body checksums measured, three workers reaped, six new/27 controls/book pass. Declared datahash/signatures/strict conversion remain due.
 
@@ -2142,6 +2204,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0694` (`.4.3.2.2.2.1.3.2.3.2.2.1`): bounded consumed member hashes and three actual APK datahash bindings, public/slice agreement/eight new/73 controls/book pass; strict measured APK subset next.
 
 - `REASONBRAID-DOC-0273` (`.4.3.2.2.2.1.3.2.3.2.1`): actual bounded APK public-format census, three independent dataset pairs, six new/27 controls/native/book pass; strict framing/datahash/selected conversion next.
 

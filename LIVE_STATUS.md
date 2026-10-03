@@ -1,5 +1,13 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: actual pinned newc conversion (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.3.2`)
+
+`REASONBRAID-REPAIR-0692`. Held-source two-pass EOF/digest/metadata checks bind
+streamed private output; explicit seconds-floor and independent newc readback.
+Actual515/54 entry/body datasets agree with prior public references,15 new/144
+controls/book pass; two guarded workers/seven public sample commands consumed.
+Protected image/guest and production remain due; no category/security-gate change.
+
 ## 2026-10-03 — Qualified locally: bounded newc representation (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.3.1`)
 
 `REASONBRAID-REPAIR-0691`. Finite private emitter plans link groups/explicit time

@@ -1,5 +1,18 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Bind output to two complete pinned passes (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.3.2`)
+
+- Held source compressed count/hash/stamps and full gzip/tar EOF verify before
+  output; second metadata/body comparison withholds trailer on any mismatch.
+  Reserve exact geometry, stream64KiB bodies, fsync private output and independently
+  decode published newc fields/links/time/body hashes/EOF/stamps. No body materialisation.
+- Native actual extents8727472/401686620B match independently derived public source
+  datasets after explicit0/51time floors; seven public reader samples consumed,
+  two monitored leaders reaped. Allowed1GiB ceiling differs from actual reservation;
+  strict judge/recursive directory selector corrected, old failed evidence retained.
+- Fifteen new/144 affected controls pass incl approved synthetic-loopback fixtures;
+  book passes, no image/VM/provider/node promotion. Promoted: docs/decisions/2026-10-04_conversion-verifies-the-source-before-and-after-output.md.
+
 ## 2026-10-03 — Select representation before writing (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.3.1`)
 
 - Bounded newc metadata plan validates known inode groups/path topology/unsigned

@@ -1,5 +1,17 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Pinned streaming tar-to-newc conversion (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.3.2`)
+
+`REASONBRAID-REPAIR-0692`.
+
+- Verify full source before output and again before trailer; bounded metadata/body
+  digests, exact private reservation, explicit seconds-floor and independent field/
+  body/stamp readback preserve the chosen representation.
+- Actual515/54 entries/public-reference digests match, encoded8727472/401686620B,
+  exactly0/51timestamps floored; two guarded workers/seven native commands consumed.
+  Fifteen new/144 controls/book pass; selector/ceiling judge corrected, failures
+  retained. Image/guest and production remain due; no VM/provider/node promotion.
+
 ## 2026-10-03 — Bounded newc plan and private emitter (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.3.1`)
 
 `REASONBRAID-REPAIR-0691`.

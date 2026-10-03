@@ -1399,7 +1399,7 @@ silently promoted.
                       make book → HTML book written, rc=0. Archive codec next.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2`
-                    Status: `active` — gzip, tar and newc semantic children.
+                    Status: `done` — qualified streaming gzip/tar/newc children.
                     Goal: bounded streaming tar/gzip/newc handling with finite
                       metadata/members/expanded bytes and safe guest-only names,
                       symlinks/hardlinks, no host extraction/archive execution.
@@ -1599,7 +1599,7 @@ silently promoted.
                             make book passes, newc/images/production remain due.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.3`
-                      Status: `active`
+                      Status: `done` — qualified streaming gzip/tar/newc children.
                       Goal: bounded newc emission with preserved guest link
                         semantics and no host extraction; native image codec
                         validation before assembly, inherited archive controls.
@@ -1660,13 +1660,61 @@ silently promoted.
                           readiness, make book passes; actual conversion remains due.
 
                       - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.2.3.2`
-                        Status: `pending`
+                        Status: `done` — REASONBRAID-REPAIR-0692.
                         Goal: stream actual pinned tar distributions through bounded
                           newc with qualified plan/source identity and explicit time
                           representation; native protected output/reader regression.
                         Acceptance: per-entry metadata/body hashes preserved, known
                           second precision recorded, finite guarded lifecycle/output,
                           no whole-body buffers/host extraction or image/VM promotion.
+
+                        Diagnostic repair owned: first actual conversion bytes and
+                          independent readback pass, public sample selector rejects
+                          because a directory pattern recursively selects children;
+                          require published --no-recursion. Source symlink literal
+                          length must be derived, not guessed. Second native public
+                          samples all pass; judge wrongly equates allowed1GiB plan
+                          ceiling with exact file reservation/extent. Repair separate
+                          checks and exercise judge mutations, retain both failures.
+                        Scope: own harness_tar_to_newc.py, fixed native converter/
+                          protected-output inspection probe and controls before
+                          creation. Two-pass held pinned source, bounded entry/body
+                          hashes, private newc output and independent published-field
+                          readback, no host extraction or upstream implementation.
+                        Acceptance: source EOF/metadata/body digest binding before/
+                          during conversion, explicit seconds-floor receipt, changed/
+                          incomplete/cancel/output/inspection refusal; actual two
+                          archives under monitored guards with output reservations,
+                          per-entry readback/native public-reader samples. No image/
+                          VM/provider/node promotion from archive conversion alone.
+
+                        Verification: actual515/54 pinned source entries/body hashes
+                          agree with prior independent public references; newc extents
+                          8727472/401686620B, explicit0/51floored times. Independent
+                          private field/body readback and public native samples pass;
+                          two monitored workers reaped/all7 public commands consumed.
+                          target/peer_harness_tar_to_newc_native_qualified.json.
+                        Canonical: docs/decisions/2026-10-04_conversion-verifies-the-source-before-and-after-output.md.
+                        - [x] **ROOT CAUSE (WHY + WHERE)** — old whole-body prototype
+                          and primitive-only encoding do not bind streamed output to
+                          validated source EOF/metadata/digests or faithful time.
+                        - [x] **ADDRESSED (verified)** — held-source two-pass pins/
+                          EOF/entry/body equality before trailer, exact reserved private
+                          output, explicit time policy and independent field/readback;
+                          partial retained on failures, source qualification scoped,
+                          image/launch false. Public selector/ceiling judge corrected.
+                        - [x] **NO REGRESSION** — project_env.py focused unittest,
+                          15 new/144 affected tests, OK rc=0 zero skip;136 harness
+                          controls including approved synthetic-loopback fixtures plus8
+                          census. First sandbox bind refusals retained; native two
+                          workers/seven commands consumed, producer equality and both
+                          output hashes re-derived after judge correction. Evidence:
+                          target/peer_harness_tar_to_newc_affected_controls_approved.log,
+                          target/peer_harness_tar_to_newc_census_controls_final.log.
+                        - [x] **FIX / LOCKSTEP** — canonical/book/live records explain
+                          source versus representation/image, explicit whole-second
+                          changes, independent actual proofs/resource scope and retained
+                          failures. make book passes, protected image assembly next.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3`
                     Status: `pending`
@@ -1784,7 +1832,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.2.3.2` | `pending` | actual pinned tar-to-newc conversion under explicit monitored guards |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3` | `pending` | actual protected streaming kernel/initramfs/driver/disk assembly |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -1813,6 +1861,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` (`.4.3.2.2.2.1.3.2.2.3.2`): actual two pinned tar-to-newc conversions/independent field/body/private rehash and7 public sample commands pass;15 new/144 controls, all jobs consumed/book builds. Exact extents/time choices and corrected failed diagnostics in canonical REPAIR-0692 record; no image/VM/provider/node promotion.
 
 - `2026-10-03` (`.4.3.2.2.2.1.3.2.1`): nine new/51 affected native
   controls pass, no skip; actual inherited ACL before-byte refusal, late synthetic
@@ -1942,6 +1992,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0692` (`.4.3.2.2.2.1.3.2.2.3.2`): held-source two-pass actual conversion/independent private newc readback,15 new/144 controls and7 native public commands pass; streaming codec parents done, image assembly next.
 
 - `REASONBRAID-REPAIR-0691` (`.4.3.2.2.2.1.3.2.2.3.1`): bounded newc plan/emitter, explicit time/link representation, native synthetic public reader/101 controls/book pass; actual pinned conversion next.
 

@@ -853,8 +853,45 @@ guest-absolute symlink, numeric permissions/ownership/link counts and regular
 payload agree. Nine new/101 focused controls pass; four bounded public commands
 are consumed. The [newc record](../../../docs/decisions/2026-10-03_newc-plans-select-link-groups-and-time-precision.md)
 contains exact fields, bounds, corrections and proof limits. Actual pinned
-conversion comes next, then protected image assembly and guest regression;
+conversion is now qualified below; protected image assembly and guest regression follow;
 no host extraction, VM/provider workload or real node is enabled here.
+
+The actual pinned Alpine and Codex conversions now bind output to two complete
+source passes. The first validates compressed pins, gzip/tar EOF, metadata and
+per-file digests before creating output. The second verifies the same held source,
+entry order and every body again; its completion trailer is withheld on any
+mismatch. Exact planned lengths are reserved before bounded private writes.
+
+Independent held-FD readback decodes every published newc field, hashes every
+regular body, checks links, zero alignment, exact EOF and private metadata stamps.
+Original entry/body datasets agree with the earlier public tar reference. Alpine
+produces515 entries/8,727,472B; Codex54 entries/401,686,620B. Whole-second flooring
+is explicitly selected and changes0/51 timestamps respectively. The original
+nanosecond dataset and represented dataset remain separate, so that precision
+change is visible; eventual guest timestamp retention remains unqualified.
+
+Seven bounded public OS reader commands confirm format, selected numeric metadata,
+literal guest links and known small stdout bodies. Two monitored conversion
+workers finish and are reaped; observed current footprint stays below19MB, with
+peak/tree/hard-limit claims still absent. The public commands and parent output
+rehash have separate lifecycle scope, outside those direct-worker counters.
+Fifteen new/144 affected controls pass, including second-pass changes, cancellation,
+partial retention, private/readback corruption and typed judge refusals.
+
+For example, the local fixed diagnostic is:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_tar_to_newc.py
+```
+
+It admits only the measured Darwin arm64 profile and fixed publisher-pinned inputs;
+outputs stay private below target/harness-gateway-probes/tar-to-newc. No archive
+is extracted onto the host. Conversion source identity is qualified at its
+held-descriptor checkpoints; the emitter's own source flag stays false and every
+image/launch flag stays false. The [conversion record](../../../docs/decisions/2026-10-04_conversion-verifies-the-source-before-and-after-output.md)
+contains exact bounds, independent hashes and retained failed diagnostic corrections.
+Protected image assembly and an actual prepared guest remain necessary before
+production authority, spend or node opt-in can be considered.
 
 ## Qualifying a new adapter (the §19.4 manual checklist)
 

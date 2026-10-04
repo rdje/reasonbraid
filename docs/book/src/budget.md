@@ -11,8 +11,8 @@ records actual usage: using less frees the difference, and using more is an
 overrun reported in full. A token count nobody measured is charged at the
 reserved amount.
 
-Central accounting for ordinary failed work has a verified expiry gap,
-described [below](#ordinary-failed-work-can-outlive-central-accounting).
+Central accounting protects offered work against expiry,
+described [below](#offered-work-retains-its-central-allowance).
 
 ## The budget dimensions
 
@@ -60,11 +60,11 @@ limit is a separate matter: that is the request's deadline, enforced since
 
 ## The hold has a window, and the node reads it
 
-A reservation holds its dimensions until `expires_at` and no longer (with one
-exception, the next section): the server's held-amount query stops counting an
-active row the instant that passes, and the allowance returns to the ceiling
-for other work. A work item's
-reservation is created with a ten-minute hold at dispatch.
+A never-offered reservation without an unknown-outcome stamp holds its
+dimensions until `expires_at`. Once that passes, its allowance returns to the
+ceiling for other work. Offered work and unknown outcomes retain their holds
+beyond that window, as the next two sections explain. A work item's reservation
+is created with a ten-minute dispatch window.
 
 Delivery is not instant. A node that is offline, slow to poll, or replaying a
 backlog can receive a work item long after the hold lapsed — and until
@@ -127,7 +127,8 @@ for "still held" lives in one place (`budget::holding!`), and admission, the
 spend breaker and `GET /v1/admin/usage` all use it:
 
 ```sql
-r.status = 'active' AND (r.expires_at > $2 OR r.outcome_unknown_at IS NOT NULL)
+r.status = 'active' AND (r.expires_at > $2
+    OR r.outcome_unknown_at IS NOT NULL OR r.potentially_consumed_at IS NOT NULL)
 ```
 
 `GET /v1/threads/{thread_id}/budget` shows the stamp on the reservation row. A
@@ -156,44 +157,76 @@ failure reason; it does not supply that operator decision or a zero-usage receip
 A verdict the node has not yet applied settles nothing. An already-stamped
 active hold remains counted even if the node never reports again; its window
 does not release it. An attempt for which no qualifying report reached the
-server can still have an unstamped hold that lapses. Ordinary failure has that
-gap too, as the next section explains.
+server could previously have an unstamped hold that lapsed. The ordinary-failure
+control in the next section qualified that gap before durable offer protection.
 
-## Ordinary failed work can outlive central accounting
+## Offered work retains its central allowance
 
-**Verified defect; repair pending.** A failed result does not prove zero token
-use. The local supervisor now retains unmeasured tokens at their held amounts,
-but the local ledger is in memory. The durable central ledger currently loses
-that accounting when an ordinary failed attempt's reservation expires.
-
-An actual worker/server/PostgreSQL control produces output, then a synthetic
-reason-only failure. The worker dispatches once, journals `failed_known`, and
-emits no result or contribution. Its next tick emits a terminal dead letter;
-that reason does not stamp the reservation as `outcome_unknown`. The central
-row stays `active`, with no usage or unknown-outcome stamp.
-
-The control requests the entire existing ceiling:
+Before REPAIR-0720, an ordinary failed attempt could outlive central accounting.
+An actual worker/server/PostgreSQL control produced output, then a synthetic
+reason-only failure. It dispatched once, journaled `failed_known`, and emitted
+no result or contribution. Its next tick emitted a terminal dead letter; that
+reason did not stamp the reservation as `outcome_unknown`. The row stayed
+`active`, with no usage or unknown-outcome stamp. At a supplied ledger clock one
+second after expiry, the entire ceiling could be lent again:
 
 ```json
 {"calls":10,"input_tokens":10000,"output_tokens":10000,"wall_clock_seconds":600}
 ```
 
-| Supplied ledger clock | Admission |
+Delivery now stamps `potentially_consumed_at` on the server-owned reservation
+**before returning work**. The mark and inbox offer commit together. A response
+may arrive and cause a dispatch even if its acknowledgement or eventual result
+is lost, including with older nodes. The mark therefore means *potentially
+consumed*, rather than dispatched, measured usage, or an unknown provider
+outcome. Replaying work preserves the first exposure and offer instants.
+
+| Reservation fact | After its dispatch window expires |
 | --- | --- |
-| One second before the original hold expires | Denied: the original work still counts |
-| One second after it expires | Accepted: the full ceiling is lent again |
+| Active, never offered, no unknown-outcome stamp | Its allowance becomes available |
+| Active, offered, no receipt | Its full held dimensions remain counted |
+| Active, outcome unknown | Its full held dimensions remain counted |
+| Settled or explicitly released | Settlement or release controls accounting |
 
-The clock is supplied to the public reservation function; this control does
-not wait ten minutes or alter the database to force expiry. It measures
-repository accounting, with no live provider billing involved. All 25 existing
-controls pass, including explicit operator release/full-hold settlement; the
-new desired-denial control alone fails.
-
-The repair is owned by `PEER-COLLAB.4.3.2.2.2.3.6.2`: first protect potentially
-consumed allowances before offering work, including older nodes and missing
-receipts, then add authoritative failure settlement and atomic node receipt
-delivery. These are planned, not built. The qualified record is
+The failed-worker control now requires the full-ceiling request to be denied
+both before and after the original expiry. Its clock is supplied to the public
+reservation function; it neither waits ten minutes nor changes the database
+for that assertion. It measures repository accounting, with no live provider
+billing involved. The original baseline is recorded in
 `docs/decisions/2026-10-04_ordinary-failure-outlives-central-accounting.md`.
+
+Handshake and poll share the guarded offer path. The guard set includes the
+node/inbox tenants and the actual local/origin namespaces an imported role
+resolves through. Tenant guards precede row locks; affected ceilings are locked in stable order before inbox and reservation
+rows, then database time and the wake gate are evaluated. The shared
+`role_execution` view now compares recruitment expiry at statement time, so a
+guarded delivery does not use an instant cached before its waits. A budgeted command
+with an expired, settled, released, missing, or foreign tenant/thread reservation
+is withheld. Generic commands and work carrying a budget-denial/null reservation
+remain deliverable, so the node can report its refusal. No node-channel or SDK
+version changes for this protection. A node executing work for many tenants
+receives a cursor prefix within the existing eight-tenant guard limit; a later
+ACK cannot skip a deferred tenant's work. Fully evaluated empty prefixes may be
+passed internally to reach the next eligible prefix.
+
+`GET /v1/threads/{thread_id}/budget` includes `potentially_consumed_at` when
+present and omits it otherwise. Admission, spend breakers and usage inspection
+use the same holding predicate. Migration `0127` backfills active reservations
+from bound work items with an existing `offered_at`, including expired or
+quarantined rows; it leaves terminal, unoffered and misbound rows unchanged.
+Possible-duplicate administration can replace a command's reservation without
+resetting its command-wide offer instant, so that backfill conservatively
+protects the current reference. It does not claim to date that reference's
+first delivery. The backfill timestamp is bounded below by the current
+reservation's creation, so it cannot predate that reservation. Missing historical
+offer evidence is preserved: a pre-`0078` NULL is not proof of never having been
+offered. Backfill may reveal allowance already lent before upgrade;
+it retains the possible consumption rather than erasing it.
+
+Protection is durable, but ordinary failure receipts and authoritative failure
+settlement remain next under `PEER-COLLAB.4.3.2.2.2.3.6.2.3`; atomic node
+receipt journaling/delivery follows under `.6.2.4`. Missing receipts retain the
+full allowance until an authoritative settlement or explicit adjudication.
 
 ## Admission is serialized
 
@@ -284,10 +317,11 @@ headroom. Three supervisor/journal controls reproduced that loss; the repair
 uses the existing unknown-count settlement rule for both failure paths.
 
 This repair covers the **local node ledger**. Ordinary failed attempts currently
-emit no contribution result to settle centrally; central failure delivery and
-settlement are owned next by `PEER-COLLAB.4.3.2.2.2.3.6.2`. The operator
+emit no contribution result to settle centrally; delivery now retains their
+central hold past expiry. Failure receipt delivery and settlement are owned next
+by `PEER-COLLAB.4.3.2.2.2.3.6.2.3`. The operator
 adjudication path above remains a distinct explicit decision. This local change
-does not establish central failed-attempt accounting or live billing accuracy.
+alone does not establish central failure settlement or live billing accuracy.
 
 ### A usage too large to count
 

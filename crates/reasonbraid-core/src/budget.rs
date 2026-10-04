@@ -259,13 +259,14 @@ pub struct ReservationReference {
     pub dimensions: BudgetDimensions,
     /// When the server issued it.
     pub issued_at: DateTime<Utc>,
-    /// The instant the issuing ledger stops holding this reservation's dimensions.
+    /// The dispatch window's end. The issuing ledger may retain potentially
+    /// consumed or unknown-outcome allowance beyond it until settlement or release.
     pub expires_at: DateTime<Utc>,
 }
 
 impl ReservationReference {
     /// A dispatch may proceed under this reference only if it names a reservation,
-    /// covers at least one call, and is still held at `now` — the §14.3 step 4
+    /// covers at least one call, and its dispatch window is open at `now` — the §14.3 step 4
     /// "applicable reservation" check.
     ///
     /// ⛔ It takes the instant rather than reading a clock, because the caller

@@ -20,7 +20,7 @@ use reasonbraid_core::TenantId;
 use sqlx::pool::PoolConnection;
 use sqlx::{Connection, PgConnection, PgPool, Postgres, Transaction};
 
-const MAX_GUARDS: usize = 8;
+pub(crate) const MAX_GUARDS: usize = 8;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum GuardMode {

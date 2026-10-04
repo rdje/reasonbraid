@@ -78,7 +78,19 @@
 # after the token is validated and after a node owned by another tenant is refused,
 # so it reaches only the enrolling tenant's own node; nothing is returned and
 # nothing decides on it. Not a defect, and node_keys stays read by no decision.
-agent_profiles	agent_profiles→agent_roles	list_node_presence,create_thread_auto!,respondent_candidate!,inspect_call,replay!,presence,write_profile_in_tx!,current_profile!,lock_existing_profile_anchor_in_tx!,current_profile_in_tx!,offer_to_subscribers
+#
+# RE-ADJUDICATED at PEER-COLLAB.4.3.2.2.2.3.6.2.2 (2026-10-04), REPAIR-0720:
+# 31 tables remain31, no table/derivation/predicate marker entered or left.
+# The existing own-node wake/profile and live-certificate reads moved from
+# replay to replay_prefix_in_tx; each keeps the 2026-09-25 verdict above.
+# Complete Exclusive tenant guards and rechecked node/role owner bindings
+# precede those reads. Profiles are keyed by the authenticated caller's own
+# node/role; certificates derive that same tenant through nodes. No new policy
+# library reader or disclosure scope is added. Three reader labels renamed;
+# all remaining rows are byte-identical. The named five-document restating
+# corpus was checked; historical counts keep their dated qualifications.
+# Detail: docs/decisions/2026-10-04_offered-work-retains-central-allowance.md.
+agent_profiles	agent_profiles→agent_roles	list_node_presence,create_thread_auto!,respondent_candidate!,inspect_call,replay_prefix_in_tx!,presence,write_profile_in_tx!,current_profile!,lock_existing_profile_anchor_in_tx!,current_profile_in_tx!,offer_to_subscribers
 deployment_assignments	-	record_drift!,record_receipt,list_receipts,list_assignments
 deployment_targets	-	list_deployment_targets!,assign!,record_receipt
 derivations	-	submit!,children_of!
@@ -91,14 +103,14 @@ evaluation_trial_results	-	list_trial_results!
 evaluation_trials	-	record_trial_results!,list_trials!,record_recommendation!
 evidence_snapshots	-	submit!,submit,submit!,external_identity!,get_for_tenant!,stale_for_tenant,None,None
 node_ambiguous_attempts	node_ambiguous_attempts→nodes	list_ambiguous_attempts,adjudicate_ambiguous_attempt_in_one_transaction,operator_verdict!
-node_certificates	node_certificates→nodes	revoke_node_in_one_transaction!,replay,verify_cert_proof!,verify_rotate_proof_in_tx!,renew_lease!,classify_renewal_refusal!,enroll
+node_certificates	node_certificates→nodes	revoke_node_in_one_transaction!,replay_prefix_in_tx,verify_cert_proof!,verify_rotate_proof_in_tx!,renew_lease!,classify_renewal_refusal!,enroll
 node_events	-	apply_dead_letter_in_tx,event_id_for_operation!,result_receipt_for_attempt!
 node_inbox_cursors	-	undelivered_in_tx!
 node_keys	node_keys→nodes	enroll!
 node_leases	node_leases→nodes	verify_fencing!,verify_fencing_in_tx!,classify_renewal_refusal!
 node_proof_nonces	-	consume_proof_nonce!
 policy_versions	-	register_proposal!,list!,registered!,resolve!,impact!
-profile_versions	profile_versions→agent_roles	list_node_presence,create_thread_auto!,respondent_candidate!,inspect_call,replay!,presence,current_profile!,version_at!,version_list!,current_profile_in_tx!,offer_to_subscribers
+profile_versions	profile_versions→agent_roles	list_node_presence,create_thread_auto!,respondent_candidate!,inspect_call,replay_prefix_in_tx!,presence,current_profile!,version_at!,version_list!,current_profile_in_tx!,offer_to_subscribers
 quota_events	quota_events→usage_quotas	check_in_tx!
 recruitment_offers	recruitment_offers→recruitment_calls	respond_to_call_core!,list_offered_calls,inspect_call!,offers_pending!
 recruitment_panels	recruitment_panels→recruitment_calls	inspect_call!

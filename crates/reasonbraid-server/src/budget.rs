@@ -5,10 +5,9 @@
 //! # The invariant this enforces
 //!
 //! **A reservation is only issued when the ceiling covers (held + requested)** —
-//! held being every active, unexpired reservation plus everything settled. The check
-//! and the insert are ONE transaction (the dev profile's serialization point is the
-//! single-writer transaction; a concurrency-hardened version is Phase 2's job, like
-//! the `.2.1` aggregate gap-locking note). Denials are rows too — the audit trail
+//! held being every active, unexpired or potentially consumed reservation plus
+//! everything settled. The check and the insert are ONE transaction, serialized
+//! against other admissions by the ceiling row lock. Denials are rows too — the audit trail
 //! covers what was NOT reserved.
 //!
 //! # Settlement semantics
@@ -26,14 +25,15 @@ use sqlx::PgPool;
 /// by the spend breaker and by the usage inspection, so what the ledger enforces
 /// and what an operator is shown cannot disagree.
 ///
-/// An active hold counts while its window is open, and past it once its attempt's
-/// outcome is UNKNOWN ([`hold_for_unknown_outcome_in_tx`]): the lost call may
-/// have consumed it, and §14.6 releases only amounts not potentially consumed.
+/// An active hold counts while its window is open, and past it once work was
+/// offered or its attempt's outcome is UNKNOWN ([`hold_for_unknown_outcome_in_tx`]):
+/// delivery may have led to a call, and §14.6 releases only amounts not
+/// potentially consumed. Offering is conservative exposure, not proof of dispatch.
 /// Before this rule the window alone decided, so ten minutes after a lost
 /// response its allowance was lent again.
 macro_rules! holding {
     () => {
-        "(r.status = 'active' AND (r.expires_at > $2 OR r.outcome_unknown_at IS NOT NULL))"
+        "(r.status = 'active' AND (r.expires_at > $2 OR r.outcome_unknown_at IS NOT NULL OR r.potentially_consumed_at IS NOT NULL))"
     };
 }
 pub(crate) use holding;

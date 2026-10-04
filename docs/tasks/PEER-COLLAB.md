@@ -3692,10 +3692,248 @@ silently promoted.
                           target/peer_central_failure_final_proof.json.
                         promotion: docs/decisions/2026-10-04_ordinary-failure-outlives-central-accounting.md.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.2`
-                        Status: `pending`
+                        Status: `done` — REPAIR-0720
                         Goal: protect potentially consumed central reservations
                           before delivery, including older nodes and lost receipts;
                           qualify replay, expiry and operator adjudication.
+                        Scope: new durable reservation exposure marker, upgrade
+                          backfill for already-offered active work, shared holding
+                          predicate and operator inspection. Offer transaction
+                          locks affected ceilings in stable order before reading
+                          the eligible tail and marking protection; evaluate live
+                          hold eligibility after the lock. Never return a stale
+                          settled/released/expired or foreign reservation as usable
+                          work. Generic commands and budget-denied work retain
+                          their existing delivery contracts; no channel/SDK bump.
+                        Lock-contract recovery: possible-duplicate administration
+                          uses Shared tenant guards and locks inbox before ceiling.
+                          A bare ceiling-first offer would invert that order.
+                          Use the canonical guarded runner with Exclusive resolved
+                          tenant scopes before either row-lock class; guards precede
+                          lease/row locks, callback does no external work. Resolve
+                          minimal routing metadata first and bind the protected tail
+                          to declared scopes; respect the existing MAX_GUARDS=8
+                          and bounded limits. If batching is needed, use a cursor
+                          prefix, never skip a deferred row beneath a later ACK.
+                          Sample database time after preceding lock waits and
+                          recheck eligible hold/wake facts before committed return.
+                        Acceptance: R0719 actual worker regression now denies
+                          full-ceiling borrowing after supplied-clock expiry;
+                          actual PG active-offer/no-receipt retention, never-offered
+                          expiry release, replay idempotency, closed/foreign hold
+                          withholding, concurrent offer/admission ordering,
+                          upgrade/backfill and unchanged operator verdicts.
+                          Strict affected-crate lint/focused actual PG suites,
+                          formatting, book and doctrine gates required.
+                        Implementation checkpoint: migration127 adds write-once
+                          potentially_consumed_at; bound active prior offers
+                          conservatively backfilled, including expired/quarantined
+                          current references. Shared holding/inspection updated.
+                          Canonical Exclusive guards precede stable ceiling,
+                          inbox and reservation locks; fresh database time then
+                          wake/live eligibility; offer/exposure commit together.
+                          Cursor prefixes respect eight-tenant cap; no skipped
+                          deferred work. Six new channel controls, R0719 actual
+                          worker regression, inspection/breaker and upgrade
+                          controls added; qualification pending. Strict server
+                          all-target lint in flight; source/book333 pins frozen
+                          in target/peer_central_exposure_final_proof.json.
+                          Formatting/book/pages generation/check pass. Review
+                          authority routing/binding before final qualification;
+                          no live dispatch and no channel/SDK bump.
+                        Pre-qualification review: tenant-scoped authority
+                          lookup also refuses misbound record/grant references;
+                          otherwise omitting their grant could relax the existing
+                          revoked-grant filter. Minimal foreign-ID binding probes
+                          only, no foreign policy decode. Actual positive/refusal
+                          control added; prefix scope binding rechecked. First
+                          lint compilation interrupted for this repair rc255,
+                          consumed; native compiler/cargo residue census empty.
+                          Original frozen inputs/log preserved as unqualified.
+                        Guarded foreign-execution review owned before mutation:
+                          role_execution reads card-import local/origin federation
+                          policy; route recovery must include both actual tenant
+                          namespaces, not assume origin equals node owner. Its
+                          now() caches BEGIN time, predating row/guard waits; qualify
+                          statement-time expiry through the public view and
+                          preserve its one-resolver contract/columns. Current
+                          frozen five-suite run is still compiling; consume before
+                          changing code, then add routing/fresh-view controls and
+                          requalify. This remains offer eligibility scope, not a
+                          pivot to receipt/report or general federation redesign.
+                        Native compile diagnostic: sample of identified owned
+                          rustc16207 consumed0, 87236B; all760 sampled main-thread
+                          hits in procedural-macro dylib dlopen/mapSegments/fcntl.
+                          Matches earlier R0718 location, exact kernel cause
+                          unproven, no full-duration/deadlock attribution or OS
+                          security change. Current PG compiler/gate still pending;
+                          source pins unchanged, sample proof retained.
+                        Interface/doc ownership before mutation: the core
+                          ReservationReference expiry rustdoc still says the
+                          issuing ledger stops holding at expiry, contradicting
+                          unknown/exposed retention. Correct it to the dispatch
+                          window while leaving bytes/validation unchanged; run
+                          strict core all-target lint and existing focused budget
+                          controls, in addition to server gates. No new mirrored
+                          tests for this comment-only correction.
+                        Final implementation checkpoint: first five-suite
+                          compiler rc101/0 tests (borrowed node ID requiring
+                          static callback lifetime), consumed/stopped receipt,
+                          absent PG PID/closed51953 proven. Helper now owns String.
+                          Actual card-import local/origin routing namespaces
+                          declared/rechecked; node/profile binding rechecked.
+                          Public role_execution uses statement_timestamp,
+                          preserves one resolver/object/columns. Upgrade control
+                          falsifies cached BEGIN time before127 and requires
+                          post-expiry refusal after127; actual origin-guard wait
+                          and expiry test added. Backfill dates cannot predate
+                          current reservation creation; replacement fixture tests
+                          that lower bound. Admission observer follows the
+                          witnessed offer backend as the next tuple-lock blocker.
+                          No runtime result yet. Format/page generation0; final
+                          source/book336 frozen inputs retained. Final seven
+                          actual PG suites plus core budget/server library and
+                          strict core/server all-target lint required.
+                        Final cross-section book QA: the older dispatch-window
+                          introduction still names only one retention exception;
+                          the unknown-outcome section describes the ordinary
+                          unstamped failure gap as current. Own their correction
+                          here after the frozen PG run is fully consumed: scope
+                          lapse to never-offered/non-unknown holds and date that
+                          gap before durable offer protection. Rebuild/check book
+                          and pages, then qualify final embedded Server pages
+                          through the pending strict lint/library controls. No
+                          production/test/book mutation during the current run.
+                        First runtime qualification consumed rc101: channel60
+                          pass/0ignored, including seven new controls; node_work
+                          27pass/1fail/0ignored, three new controls pass. The old
+                          challenge control expects replay of both the completed
+                          invite and new revision, contrary to this leaf's terminal
+                          hold withholding contract. Own its stronger replacement
+                          assertions here before mutation: prove original invite
+                          reservation settled, absent from replay, distinct usable
+                          revise work and successful revision fold. No production
+                          predicate relaxation. Preserve all336 matched inputs,
+                          exact logs and stopped/closed53038 evidence; retained
+                          cluster is not the challenge's point-in-time snapshot
+                          because later controls clear its tables. Five remaining
+                          suites did not run; final seven-suite retry required.
+                        Retry native-startup observation: fresh owned Cargo32433
+                          and child33574, child08m54/CPU0/S with no harness
+                          output after completed1m35 compile. Own a read-only
+                          one-second sample here to distinguish executable
+                          loading from test-code waiting; keep final336 inputs
+                          frozen and consume diagnostic completion as well as
+                          actual PG results. No kernel cause or deadlock claim.
+                        Native sample consumed0 and corrects startup inference:
+                          harness main was parked awaiting a completed test;
+                          all601 test-thread samples were TestServer::start →
+                          api_router/ApiState → Fetcher::from_config → reqwest
+                          build → rustls native certificates → Security trust
+                          wait. Native certificate worker had597/601 samples
+                          at directory enumeration. No directory identity or
+                          whole-delay/kernel-cause attribution. Follow-up .3.8
+                          owns setup-cost qualification/repair after central
+                          receipt/journal, before host admission .3.2, preserving
+                          production TLS trust. Final sample and exact pins in
+                          the current proof; no diagnostic job remains.
+                        Second runtime run consumed101: work28/channel60/budget14
+                          pass/0ignored, including strengthened challenge; upgrade
+                          12pass/1new-fixture failure. The legacy ceiling fixture
+                          omitted schema0005's required TEXT policy_version;
+                          missing-column fixture, not an upgrade implementation
+                          defect. Own explicit fixture version before mutation,
+                          checked all ceiling/reservation schema requirements.
+                          Pre127 cached-BEGIN expiry actually qualified; upgrade
+                          and post127 checks not reached. Preserve336 inputs/all
+                          logs/stopped runner/absent32421/closed53945; no diagnostic
+                          job remains. Retry migration_upgrade and remaining
+                          result-ordering/cards/federation; retain three passing
+                          suite qualifications after proving only fixture changed.
+                        Final lint repair owned before mutation: strict Server
+                          lint reports type_complexity for the new worker control
+                          six-field SQL row at node_work.rs3812. Factor a named
+                          row type without changing query/assertions or allowing
+                          the warning. Consume current lint and queued core/server
+                          library jobs before editing their frozen336 inputs;
+                          preserve failed lint log/input bank and requalify strict
+                          lint plus the actual affected worker control.
+                        Library schema synchronization owned before mutation:
+                          consumed101,292pass/1fail/4declared ignored; only
+                          work-item ReservationReference.expires_at description
+                          differs after the owned rustdoc correction. ADR-036
+                          versions wire vocabulary/meaning, not correction of an
+                          already-false ledger-lapse explanation; applicability
+                          bytes/validation are unchanged. Existing payloads have
+                          no frozen5 copy and are shared5/6. Run the public schema
+                          writer, prove exactly one description changed and all
+                          structural constraints/frozen5 schemas unchanged;
+                          requalify library controls without weakening equality.
+                          All earlier source/book inputs and failed log retained;
+                          no current job remains. Then named test row repair,
+                          focused actual worker rerun and final strict lint.
+                        Final acceptance:
+                        - [x] **ROOT CAUSE (WHY + WHERE)** — R0719's actual worker failure
+                          emits no usage receipt; old budget::holding excluded
+                          the active unstamped row after expiry. A lost delivery
+                          or older node cannot establish unused allowance.
+                        - [x] **ADDRESSED** — offer/exposure commit together under full
+                          Exclusive tenant guards/stable row locks; shared holding
+                          retains potential consumption, without fabricated use.
+                          Actual failed worker now denies full-ceiling borrowing
+                          both before and after supplied-clock expiry. Bound
+                          upgrade offers and fresh statement-time role execution
+                          are qualified; unoffered expiry/terminal release remain.
+                        - [x] **NO REGRESSION** — seven actual PG suites137pass/0fail/
+                          0ignored/0filtered (work28/channel60/budget14/upgrade13/
+                          ordering7/cards9/federation6); eleven new controls plus
+                          strengthened invitation/revision assertions pass.
+                          Final work28 rerun after named row fix passes51.04s.
+                          Core budget7pass/79filtered; Server library293pass/
+                          4declared ignores (three manual schema writers and
+                          parent-exercised Git environment probe), zero failures.
+                          Strict lint commands, both consumed rc0:
+                          python3 -B scripts/project_env.py cargo clippy -p
+                          reasonbraid-core --all-targets --locked -- -D warnings
+                          (20m10s); python3 -B scripts/project_env.py cargo clippy
+                          -p reasonbraid-server --all-targets --locked -- -D warnings
+                          (5m38s). Core budget command: cargo test -p
+                          reasonbraid-core --lib budget::tests --locked; full
+                          Server library: cargo test -p reasonbraid-server --lib
+                          --locked. PG public runner node_work node_channel budget
+                          migration_upgrade node_result_ordering cards federation,
+                          final node_work rerun after lint repair; exact commands/
+                          logs and attempt input banks in the final proof.
+                        - [x] **FIX / LOCKSTEP** — migration127/core rustdoc/producer/API/
+                          holding/book and canonical decision synchronized;
+                          public schema writer0 changes exactly one description,
+                          all structural constraints/14frozen5 schemas unchanged.
+                          No gate weakened and no channel/SDK version bump.
+                          Final366 source/book/schema hashes match. Successful
+                          clusters removed; native absent52531/69421 and closed
+                          54718/56416 independently observed; all jobs consumed.
+                          Fmt/book/pages/docpaths/live-ledger checks consumed0;
+                          mandatory commit hooks enforce completion. No live provider,
+                          billing, deployed database or production authority claim.
+                          .3.7 next, then late binding/report/journal; native-trust
+                          setup .3.8 follows central journal before host admission.
+                        promotion: docs/decisions/2026-10-04_offered-work-retains-central-allowance.md.
+                        - [x] **STRICT LINT** — cargo clippy -p reasonbraid-core --all-targets --locked -- -D warnings rc0 (20m10s); target/peer_central_exposure_core_clippy.log208B.
+                        - [x] **STRICT LINT** — cargo clippy -p reasonbraid-server --all-targets --locked -- -D warnings rc0 (5m38s); target/peer_central_exposure_server_clippy.log392B.
+                        Commit-hook repair owned before baseline mutation:
+                          first commit consumed1/no commit, TASK-ACCEPTANCE wants
+                          ticked boxes rather than prose; actual evidence retained
+                          and now formatted as required. Registry-read census
+                          still31 tables, but three reader labels moved from replay
+                          to replay_prefix_in_tx. Re-adjudicate own node/profile/
+                          certificate derivations and guards against canonical
+                          2026-09-19/2026-09-25 verdicts; qualify unchanged table/
+                          derivation/predicate sets and named restating corpus.
+                          Own .doctrine/registry_read_reach_baseline.tsv refresh
+                          only after that comparison; no new reader/table/policy
+                          scope or gate bypass. Re-run census/self-test and hooks;
+                          source/book/schema366 pins remain unchanged.
+                        - [x] **REGISTRY RE-ADJUDICATION** — exact31→31 table set; only three replay reader labels extracted, all derivations/predicate markers unchanged. Own-node binding/Exclusive guards preserve canonical profile/certificate verdicts. Named restating corpus checked. census_registry_read_reach.py --check rc0 (31 unchanged); --self-test rc0 (0 failures). Baseline refresh does not expand disclosure or policy-library scope.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3`
                         Status: `pending`
                         Goal: add a strict compatible failed-attempt receipt and
@@ -3968,6 +4206,50 @@ silently promoted.
                     target/adapter-lifetimes/codex-unwind-01a10656-2b72-7a80-b422-9abd3e10072c/lifetime.fifo.
                   promotion: docs/decisions/2026-10-04_lifecycle-tests-retire-stale-PID-signals.md.
 
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.7`
+                Status: `pending`
+                Priority: P1, next after .6.2.2 and before live or cross-domain
+                  peer execution; source-derived temporal risk, not runtime
+                  qualified. Keep current offer work until clean commit.
+                Goal: qualify/fix recruitment-agreement time in guarded card
+                  import and remote-join callers. Source helper
+                  federation::has_effective_recruitment_agreement_in_tx uses
+                  now(), caching BEGIN before canonical guard/idempotency waits;
+                  callers profile_admin.rs and api.rs may then accept an expiry
+                  using a stale instant. Offer's shared-view clock is owned .6.2.2;
+                  this owns the separate helper/caller boundary, not a blanket
+                  federation redesign or an unqualified effect claim.
+                Acceptance: actual PG observed guard wait + expiry/positive
+                  controls, immutable baseline/source proof; fresh evaluation
+                  after preceding waits via canonical helper, both directions
+                  required, no status/tenant binding regressions. Strict server
+                  all-target lint, focused public card/remote-join and adjacent
+                  PG controls, book/live docs, commit before returning to
+                  late-receipt binding .6.2.3.1 and report/journal children.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.8`
+                Status: `pending`
+                Priority: P2, after central .6 receipt/journal and before host
+                  admission .3.2; do not pivot from dirty offer work.
+                Goal: qualify and reduce repeated native-trust setup cost in
+                  actual PG test-server construction while preserving production
+                  HTTPS certificate verification and fetch policy.
+                Finding: consumed native sample of owned node_work33574 shows
+                  all601 test-thread hits in TestServer::start → ApiState →
+                  Fetcher::from_config → reqwest build → rustls_native_certs →
+                  Security trust wait; native certificate worker597/601 hits
+                  at directory enumeration. Prior no-harness inference is false;
+                  no scanned directory or entire elapsed-span cause is established.
+                Acceptance: recover public test/fetcher injection and immutable
+                  baseline; qualify bounded repeated-setup behavior natively,
+                  reuse or inject isolated test dependencies where the contract
+                  permits, with no production trust disablement or OS-policy
+                  mutation. Preserve actual HTTPS positive/adversarial fetch
+                  controls; actual work/channel PG suites and strict server
+                  all-target lint, book/live docs and commit required. Own any
+                  external access blocker explicitly; a timing report alone does
+                  not close the repair.
+
             - ID: `PEER-COLLAB.4.3.2.2.2.4`
               Status: `pending`
               Goal: implement/qualify the trusted bounded private guest launcher
@@ -4047,7 +4329,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2.2` | `pending` | durable central protection before delivery, including older nodes and missing receipts; actual failure-expiry baseline/book correction qualified R0719; binding/receipt/journal children follow |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.7` | `pending` | qualify/fix guarded recruitment helper time after waits; offer retention qualified R0720 with137 PG passes, strict lint/library pass; late binding/report/journal and native setup follow before host admission |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -4076,6 +4358,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` REPAIR-0720: durable offer/expiry retention, guards/prefixes/fresh time, migration127/view and inspection/breaker agreement qualify137 actual PG passes/eleven new controls; Core budget7/Server library293 pass with79filtered/4declared ignores, strict Core/Server Clippy0, fmt/book/pages pass. One test type/schema prose repaired without weakening gates; final366 pins and consumed/stopped job evidence in target/peer_central_exposure_final_proof.json. Recruitment helper .3.7 next.
 
 - `2026-10-04` REPAIR-0718: actual unchanged-code three-failure zero-token baseline; shared conservative local settlement and pre-dispatch release qualify,10 budget controls/full248 node+core tests/0fail/5declared default-ignored/26blocks/strict clippy/fmt/book/pages/docpaths/ledger pass. Frozen inputs match; original baseline bytes/three failed fixtures/sample retained; central .6.2 next.
 
@@ -4271,6 +4555,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0720` (`.4.3.2.2.2.3.6.2.2`): durable guarded offers retain central allowance past expiry; migration127/backfill/view and shared inspection/breakers,137 PG controls/strict lint/library pass, wire/schema constraints preserved; recruitment-time .3.7 next before binding/report/journal.
 
 - `REASONBRAID-REPAIR-0719` (`.4.3.2.2.2.3.6.2.1`): actual worker/PG ordinary failure expiry baseline25pass/sole desired-denial fails; original source restored/strict lint/doc gates pass, stamped-hold book corrected, LIVE lossless34th rotation; central delivery protection and late-receipt binding/typed report/atomic journal remain owned.
 - `REASONBRAID-REPAIR-0718` (`.4.3.2.2.2.3.6.1`): reason-only failure retains unmeasured token holds after direct/proven/output-bound failure; three-failure baseline/10 budget controls/full248 node+core tests/strict lint/book pass; SDK1/core arithmetic unchanged, central .6.2 next.

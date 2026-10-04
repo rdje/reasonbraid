@@ -12195,10 +12195,11 @@ async fn get_thread_budget(
                 DateTime<Utc>,
                 Option<DateTime<Utc>>,
                 Option<DateTime<Utc>>,
+                Option<DateTime<Utc>>,
             );
             let rows: Vec<Row> = sqlx::query_as(
                 "SELECT reservation_id, dimensions, usage, status, reason, expires_at, \
-                 created_at, settled_at, outcome_unknown_at FROM budget_reservations \
+                 created_at, settled_at, outcome_unknown_at, potentially_consumed_at FROM budget_reservations \
                  WHERE ceiling_id = $1 ORDER BY created_at",
             )
             .bind(&ceiling_id)
@@ -12219,6 +12220,7 @@ async fn get_thread_budget(
                         created_at,
                         settled_at,
                         outcome_unknown_at,
+                        potentially_consumed_at,
                     )| {
                         let mut row = serde_json::Map::new();
                         row.insert("reservation_id".into(), json!(reservation_id));
@@ -12241,6 +12243,9 @@ async fn get_thread_budget(
                         // attempt's outcome is unknown (`SIGNOFF-REPAIR.4.5.1`).
                         if let Some(at) = outcome_unknown_at {
                             row.insert("outcome_unknown_at".into(), json!(at.to_rfc3339()));
+                        }
+                        if let Some(at) = potentially_consumed_at {
+                            row.insert("potentially_consumed_at".into(), json!(at.to_rfc3339()));
                         }
                         Value::Object(row)
                     },

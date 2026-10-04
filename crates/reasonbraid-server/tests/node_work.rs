@@ -9,7 +9,8 @@
 //! work command's idempotent rejection.
 //!
 //! All channel traffic uses the PUBLIC surface (`handshake` reads the inbox —
-//! inspection never needs database surgery); direct SQL is assertion-only.
+//! inspection never needs database surgery). Direct SQL inspects facts or sets
+//! explicitly described adversarial/expiry fixtures.
 //!
 //! Run with `scripts/run_pg_tests.sh` locally or the `pg-tests` CI job. Without
 //! `DATABASE_URL` these skip, so `make check` stays green offline.
@@ -954,6 +955,13 @@ async fn challenge_dispatches_revise_work_and_the_revision_lands() {
     )
     .await;
     assert_eq!(status, 200, "contribution lands");
+    let settled: String =
+        sqlx::query_scalar("SELECT status FROM budget_reservations WHERE reservation_id = $1")
+            .bind(&reservation_id)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(settled, "settled", "the landed invite closed its hold");
 
     let events = thread_events(&client, &server.base(), &thread, &tenant, &human).await;
     let contribution_id = events
@@ -986,11 +994,21 @@ async fn challenge_dispatches_revise_work_and_the_revision_lands() {
     let (replay_view, replay_token, ep5) =
         handshake(&client, &server.base(), &role, &cert_hex, &key_hex).await;
     let replay = replay_view["replay"].as_array().expect("replay array");
-    assert_eq!(replay.len(), 2, "invite work + revise work");
+    assert_eq!(
+        replay.len(),
+        1,
+        "settled invite withheld; new revision delivered"
+    );
+    assert_ne!(replay[0]["command_id"], json!(command_id));
     let revise = replay
         .iter()
         .find(|c| c["payload"]["kind"] == "revise")
         .expect("the revise work item exists");
+    assert_ne!(
+        revise["payload"]["reservation"]["reservation_id"],
+        json!(reservation_id),
+        "revision work has its own hold"
+    );
     let challenge_id = thread_events(&client, &server.base(), &thread, &tenant, &human)
         .await
         .iter()
@@ -3680,5 +3698,333 @@ async fn an_unreadable_report_is_refused_in_its_receipt_and_changes_nothing() {
         reservation_status().await,
         "settled",
         "and settled the reservation"
+    );
+}
+
+// R0719 reproduced this expiry gap; R0720 protects the offered hold.
+#[tokio::test]
+async fn ordinary_failure_does_not_lend_its_hold_again_after_expiry() {
+    let _g = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let (tenant, human, role, thread, cert_hex, key_hex) =
+        dispatch_one_work_item(&client, &server.base(), "central-failure-baseline").await;
+    let key_der = from_hex(&key_hex).expect("key hex");
+    let der = rustls_pki_types::PrivateKeyDer::try_from(key_der).expect("key DER");
+    let key = rcgen::KeyPair::from_der_and_sign_algo(&der, &rcgen::PKCS_ECDSA_P256_SHA256)
+        .expect("key parses");
+    let fixture = journal_fixture("ordinary-failure-expiry");
+    let node = reasonbraid_node::Node::open(
+        fixture.join("node.db"),
+        server.base(),
+        role.clone(),
+        from_hex(&cert_hex).expect("cert hex"),
+        key,
+    )
+    .await
+    .expect("open node");
+    node.reconcile().await.expect("journal the actual delivery");
+    let item = node
+        .journal()
+        .work_items()
+        .await
+        .expect("work items")
+        .into_iter()
+        .next()
+        .expect("one delivered command");
+    let payload: Value = serde_json::from_str(&item.payload).expect("work payload");
+    let reservation = payload["reservation"]["reservation_id"]
+        .as_str()
+        .expect("the actual central reservation")
+        .to_string();
+    let adapter = reasonbraid_adapter::FakeAdapter::new(
+        vec![
+            reasonbraid_adapter::ScriptStep::EmitChunk {
+                chunk: "output before an ordinary known failure".into(),
+            },
+            reasonbraid_adapter::ScriptStep::FailKnown {
+                reason: "the result failed; token usage is unmeasured".into(),
+            },
+        ],
+        reasonbraid_adapter::StatusLookupSpec::Unsupported,
+        reasonbraid_adapter::AdapterCapabilities {
+            streaming: true,
+            cancellation: reasonbraid_adapter::CancellationStrength::BestEffort,
+            provider_idempotency: false,
+            status_lookup: false,
+            tool_support: false,
+            policy_injection: reasonbraid_adapter::PolicyInjectionMode::None,
+        },
+    );
+    let invocations = adapter.invocation_counter();
+    let worker = reasonbraid_node::Worker::new(
+        node.clone(),
+        adapter,
+        reasonbraid_node::LocalBudget::new(reasonbraid_core::BudgetDimensions {
+            calls: Some(100),
+            input_tokens: Some(100_000),
+            output_tokens: Some(100_000),
+            wall_clock_seconds: Some(10_000),
+        }),
+        std::time::Duration::from_millis(50),
+    );
+    worker
+        .tick()
+        .await
+        .expect("dispatch and fail the actual work");
+    assert!(node.journal().emitted_events().await.unwrap().is_empty());
+    worker
+        .tick()
+        .await
+        .expect("terminal failure is not retried");
+    assert_eq!(invocations.load(std::sync::atomic::Ordering::SeqCst), 1);
+    let operation = node
+        .journal()
+        .work_items()
+        .await
+        .unwrap()
+        .into_iter()
+        .find(|work| work.command_id == item.command_id)
+        .unwrap()
+        .operation_id
+        .expect("the worker prepared the operation at dispatch");
+    let attempts = node
+        .journal()
+        .attempts_for_operation(&operation)
+        .await
+        .unwrap();
+    assert_eq!(attempts.len(), 1);
+    assert_eq!(attempts[0].status, "failed_known");
+    let emitted = node.journal().emitted_events().await.unwrap();
+    assert_eq!(
+        emitted.len(),
+        1,
+        "the retry gate reports one terminal dead letter"
+    );
+    let dead_letter: Value = serde_json::from_str(&emitted[0].payload).unwrap();
+    assert_eq!(dead_letter["kind"], "work_dead_lettered");
+    assert_eq!(dead_letter["reason"], "the attempt is terminal");
+    let events = thread_events(&client, &server.base(), &thread, &tenant, &human).await;
+    assert!(!events
+        .iter()
+        .any(|e| e["event_type"] == "thread.contribution_submitted"));
+    type ReservationStateRow = (
+        String,
+        DateTime<Utc>,
+        String,
+        Option<Value>,
+        Option<DateTime<Utc>>,
+        Option<DateTime<Utc>>,
+    );
+    let (ceiling, expires, status, usage, unknown, exposed): ReservationStateRow = sqlx::query_as(
+        "SELECT ceiling_id, expires_at, status, usage, outcome_unknown_at, potentially_consumed_at \
+         FROM budget_reservations WHERE reservation_id = $1",
+    )
+    .bind(&reservation)
+    .fetch_one(&pool)
+    .await
+    .expect("inspect the server-owned reservation");
+    assert_eq!(status, "active");
+    assert!(usage.is_none());
+    assert!(unknown.is_none());
+    assert!(
+        exposed.is_some(),
+        "delivery protects the potentially consumed hold"
+    );
+    let dimensions: Value =
+        sqlx::query_scalar("SELECT dimensions FROM budget_ceilings WHERE ceiling_id = $1")
+            .bind(&ceiling)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    let requested: reasonbraid_core::BudgetDimensions =
+        serde_json::from_value(dimensions.clone()).unwrap();
+    assert!(requested.input_tokens.is_some() && requested.output_tokens.is_some());
+    let before_expiry = reasonbraid_server::create_reservation(
+        &pool,
+        &ceiling,
+        &tenant,
+        &thread,
+        &requested,
+        chrono::Duration::minutes(1),
+        expires - chrono::Duration::seconds(1),
+    )
+    .await;
+    assert!(matches!(
+        before_expiry,
+        Err(reasonbraid_core::BudgetError::Unavailable { .. })
+    ));
+    // Advance ONLY the public ledger's supplied clock. No database mutation or
+    // claim that ten minutes elapsed in real time is involved.
+    let admission = reasonbraid_server::create_reservation(
+        &pool,
+        &ceiling,
+        &tenant,
+        &thread,
+        &requested,
+        chrono::Duration::minutes(1),
+        expires + chrono::Duration::seconds(1),
+    )
+    .await;
+    assert!(
+        matches!(
+            admission,
+            Err(reasonbraid_core::BudgetError::Unavailable { .. })
+        ),
+        "an unmeasured dispatched failure must still count against the ceiling after expiry"
+    );
+}
+
+#[tokio::test]
+async fn offered_expired_work_agrees_with_inspection_and_spend_breaker_accounting() {
+    let _g = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let (tenant, human, role, thread, _, _) =
+        dispatch_one_work_item(&client, &server.base(), "offer-inspection").await;
+    let state = reasonbraid_server::NodeChannelState::new(
+        pool.clone(),
+        Arc::new(ensure_server_ca(&pool).await.unwrap()),
+    );
+    let rows = state.replay(&role, 0).await.unwrap();
+    assert_eq!(rows.len(), 1);
+    let reservation = rows[0].payload["reservation"]["reservation_id"]
+        .as_str()
+        .unwrap();
+    let (status, before) = get(
+        &client,
+        &server.base(),
+        &format!("/v1/threads/{thread}/budget?tenant_id={tenant}"),
+        &human,
+    )
+    .await;
+    assert_eq!(status, 200);
+    let held = before["reservations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["reservation_id"] == reservation)
+        .unwrap();
+    assert!(held["potentially_consumed_at"].is_string());
+    assert!(held.get("outcome_unknown_at").is_none());
+    assert!(held.get("usage").is_none());
+    // Age the durable store only for this inspection/breaker boundary control.
+    // The failed-worker control above independently uses the public supplied clock.
+    sqlx::query("UPDATE budget_reservations SET expires_at = clock_timestamp() - interval '1 second' WHERE reservation_id = $1")
+        .bind(reservation).execute(&pool).await.unwrap();
+    let (status, usage) = get(
+        &client,
+        &server.base(),
+        &format!("/v1/admin/usage?tenant_id={tenant}"),
+        &human,
+    )
+    .await;
+    assert_eq!(status, 200);
+    assert_eq!(usage["aggregate"]["held"], held["dimensions"]);
+    sqlx::query("INSERT INTO spend_breakers (tenant_id, threshold) VALUES ($1, '{\"calls\":1}')")
+        .bind(&tenant)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let ceiling = before["ceiling"]["ceiling_id"].as_str().unwrap();
+    let request = reasonbraid_core::BudgetDimensions {
+        calls: Some(1),
+        ..Default::default()
+    };
+    let refused = reasonbraid_server::create_reservation(
+        &pool,
+        ceiling,
+        &tenant,
+        &thread,
+        &request,
+        chrono::Duration::minutes(1),
+        Utc::now(),
+    )
+    .await;
+    assert!(
+        matches!(refused, Err(reasonbraid_core::BudgetError::Unavailable { detail })
+                    if detail.contains("circuit breaker tripped"))
+    );
+}
+
+// A guarded replay may probe a foreign identifier's tenant binding to refuse
+// it; it must not silently omit the foreign grant from its revocation check.
+#[tokio::test]
+async fn replay_refuses_misbound_authority_records_and_grants_before_offering_work() {
+    let _g = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let (tenant, _, role, _, _, _) =
+        dispatch_one_work_item(&client, &server.base(), "offer-authority-binding").await;
+    let (record, grant, reservation): (String, String, String) = sqlx::query_as(
+        "SELECT i.authz_ref, a.grant_id, i.payload->'reservation'->>'reservation_id' \
+         FROM node_inbox i JOIN authorization_records a ON a.record_id = i.authz_ref \
+         WHERE i.node_id = $1",
+    )
+    .bind(&role)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    let other = "ten_00000000-0000-7000-8000-000000000999";
+    sqlx::query("INSERT INTO tenants (tenant_id) VALUES ($1)")
+        .bind(other)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let state = reasonbraid_server::NodeChannelState::new(
+        pool.clone(),
+        Arc::new(ensure_server_ca(&pool).await.unwrap()),
+    );
+    sqlx::query("UPDATE authority_grants SET status = 'revoked' WHERE grant_id = $1")
+        .bind(&grant)
+        .execute(&pool)
+        .await
+        .unwrap();
+    sqlx::query("UPDATE authorization_records SET tenant_id = $2 WHERE record_id = $1")
+        .bind(&record)
+        .bind(other)
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert!(state.replay(&role, 0).await.unwrap().is_empty());
+    sqlx::query("UPDATE authorization_records SET tenant_id = $2 WHERE record_id = $1")
+        .bind(&record)
+        .bind(&tenant)
+        .execute(&pool)
+        .await
+        .unwrap();
+    sqlx::query("UPDATE authority_grants SET tenant_id = $2 WHERE grant_id = $1")
+        .bind(&grant)
+        .bind(other)
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert!(state.replay(&role, 0).await.unwrap().is_empty());
+    let mark: Option<DateTime<Utc>> = sqlx::query_scalar(
+        "SELECT potentially_consumed_at FROM budget_reservations WHERE reservation_id = $1",
+    )
+    .bind(&reservation)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert!(
+        mark.is_none(),
+        "a binding refusal never exposes the reservation"
+    );
+    sqlx::query(
+        "UPDATE authority_grants SET tenant_id = $2, status = 'active' WHERE grant_id = $1",
+    )
+    .bind(&grant)
+    .bind(&tenant)
+    .execute(&pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        state.replay(&role, 0).await.unwrap().len(),
+        1,
+        "the original bound, active grant is the positive delivery control"
     );
 }

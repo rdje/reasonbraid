@@ -875,16 +875,17 @@ acknowledged now earns a true receipt. Its delivery state still reads `revoked`
 while the retention prune ages it as a delivered row, by the receipt, rather
 than by the revocation instant. Both are right for the question each answers.
 
-`poll` deliberately keeps the plain check and is **not** wrapped, because it
-writes nothing: it reads the cursor, the replay tail and the revocation epoch,
-and a fenced session that receives a stale tail leaves no trace — the rows stay
-in the inbox and replay to whoever holds the lease. An in-transaction
-re-verification there would buy a lock on every delivery poll and no invariant.
+`poll` keeps the existing plain fencing check. Replay now performs a guarded
+write: it commits the inbox offer and conservatively protects applicable budget
+reservations before returning commands. A stale fenced response can overstate
+exposure, which retains allowance safely; it cannot prove delivery or dispatch.
+The reservation rules are documented in
+[the budget chapter](budget.md#offered-work-retains-its-central-allowance).
 
 ## The wake gate: three declarations hold delivery
 
 A role's profile may declare an `availability` block. The delivery path
-evaluates it **once, before it reads the node's tail**, and holds work — the
+evaluates it **after the delivery lock waits, before selecting each guarded cursor prefix**, and holds work — the
 rows stay `queued`, none is marked `offered` — when any of these is true
 (`SIGNOFF-REPAIR.11.4.7.2.1.5.3.2.2`; the zero case is `.4.2.10`'s drain switch):
 

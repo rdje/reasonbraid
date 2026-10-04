@@ -1,5 +1,21 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Repaired: central offer retention (`PEER-COLLAB.4.3.2.2.2.3.6.2.2`)
+
+`REASONBRAID-REPAIR-0720`. Work offers atomically retain potentially consumed
+central allowance past expiry, with guarded fresh-time eligibility and stable
+row locks. Replay stamps remain first instants; closed/expired/foreign work is
+withheld, unoffered expiry still frees allowance. Migration127 backfills bound
+active offers and fixes the delivery view's statement-time expiry; inspection
+and breaker predicates agree without fabricated usage or unknown outcomes.
+Seven actual PG suites137 pass/0fail/0ignored/0filtered, eleven new controls and
+stronger revision assertions; Core budget7/Server library293 pass (79 filtered/
+four declared ignores), strict Core/Server lint/fmt/book/pages pass. Sole schema
+change corrects expiry prose; wire constraints/frozen5 schemas/channel6/SDK1 stay.
+Guarded recruitment-time qualification .3.7 next; late receipt/report/journal
+and owned native test setup .3.8 follow. Synthetic local qualification only;
+no live billing/deployment claim or standing-category/G6/G7/G8 promotion.
+
 ## 2026-10-04 — Qualified defect: central ordinary failure expiry (`PEER-COLLAB.4.3.2.2.2.3.6.2.1`)
 
 `REASONBRAID-REPAIR-0719`. Actual worker/SQLite/PG baseline dispatches once,

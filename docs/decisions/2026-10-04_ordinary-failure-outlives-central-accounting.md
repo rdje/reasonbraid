@@ -2,11 +2,16 @@
 
 - **Type:** `decision` + defect qualification
 - **Date:** `2026-10-04`
-- **Status:** `active` — baseline qualified; production repair pending
+- **Status:** `historical qualified baseline` — durable offer retention repaired
+  by REPAIR-0720; authoritative failure settlement and atomic journal remain owned
 - **Owner / source:** `PEER-COLLAB.4.3.2.2.2.3.6.2.1`, REPAIR-0719;
   parent `6e6095fb22b09d371194da0c1982d6c90d84be4c`
 
 ## Measured behavior
+
+This is the pre-REPAIR-0720 baseline. The successor repair is recorded in
+`docs/decisions/2026-10-04_offered-work-retains-central-allowance.md`: offering
+work now retains its potentially consumed central allowance beyond expiry.
 
 The actual Rust node, worker, SQLite journal and server run against a supervised,
 disposable PostgreSQL database. The adapter is synthetic: it produces output,

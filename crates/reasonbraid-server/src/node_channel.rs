@@ -54,7 +54,7 @@
 //! visible), and a `KnownEvent` per pending operation the server already holds (so a
 //! lost event acknowledgement can be recovered).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use axum::{
@@ -309,7 +309,7 @@ pub struct AmbiguousAttempt {
 /// (ADR-008) carry the ADMISSION decision the node caches: a row enqueued before
 /// migration 0013 has none — the node treats that as fail-closed (no cached
 /// decision, no dispatch).
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, JsonSchema, sqlx::FromRow)]
 #[serde(deny_unknown_fields)]
 pub struct ReplayCommand {
     pub cursor: i64,
@@ -1106,11 +1106,11 @@ impl NodeChannelState {
     /// tail both the handshake and the poll read through, and the rows it
     /// returns are the rows a response carries.
     ///
-    /// The mark rides the SAME statement as the read, as a data-modifying CTE.
-    /// Two statements would be two snapshots, and the pair is not in a
-    /// transaction here — a row could enter the tail between them and be
-    /// delivered unmarked. ⛔ `offered_at IS NULL` in the `UPDATE` is what makes
-    /// the instant write-once: it records when the row ENTERED the state, and a
+    /// The mark commits with the read and with protection of every applicable
+    /// budget reservation. Tenant guards precede ceiling/inbox/reservation locks;
+    /// the ceiling lock serializes the offer against budget admission. Database
+    /// time is sampled after those waits. The stored instant is write-once:
+    /// it records when the row ENTERED the state, and a
     /// re-offer must not bump it, or every age measured from it silently resets
     /// (`.11.24.1.1.2.1.1`'s rule — a window measures time in the state being
     /// retained).
@@ -1127,30 +1127,198 @@ impl NodeChannelState {
         node_id: &str,
         after_cursor: i64,
     ) -> Result<Vec<ReplayCommand>, sqlx::Error> {
-        // The wake gate, at the database's clock, before anything is read or
-        // marked. `fetch_one`: the outer select always yields a row; the block
-        // is NULL for a node that has no profile, and `in_flight` is NULL for a
-        // node id with no `nodes` row, which holds nothing.
-        let (block, now, in_flight): (Option<Value>, DateTime<Utc>, Option<i64>) = sqlx::query_as(
+        use crate::authority::transaction::{transact, GuardError, GuardMode, MAX_GUARDS};
+        use reasonbraid_core::TenantId;
+
+        // Resolve only routing metadata before acquiring guards, never foreign
+        // policy, budget state or outcomes. Tenant bindings are rechecked below.
+        let Some(node_tenant): Option<String> =
+            sqlx::query_scalar("SELECT tenant_id FROM nodes WHERE node_id = $1")
+                .bind(node_id)
+                .fetch_optional(&self.pool)
+                .await?
+        else {
+            return Ok(Vec::new());
+        };
+        let parse_tenant = |value: &str| {
+            value
+                .parse::<TenantId>()
+                .map_err(|_| sqlx::Error::Protocol("invalid node delivery tenant binding".into()))
+        };
+        let node_tenant = parse_tenant(&node_tenant)?;
+        let routes: Vec<(i64, String, Option<String>, Option<String>)> = sqlx::query_as(
+            "SELECT i.cursor, i.tenant_id, ci.tenant_id, ci.origin_tenant_id \
+             FROM node_inbox i LEFT JOIN card_imports ci ON ci.role_id = i.payload->>'agent_role' \
+             WHERE i.node_id = $1 AND i.cursor > $2 ORDER BY i.cursor",
+        )
+        .bind(node_id)
+        .bind(after_cursor)
+        .fetch_all(&self.pool)
+        .await?;
+
+        // A node can execute roles for several tenants. Respect the runner's
+        // guard cap by returning a cursor prefix, never jumping over an unguarded
+        // row. An empty, fully evaluated prefix (e.g. quarantined rows) may be
+        // passed internally; a held wake gate stops the entire delivery.
+        let mut position = 0;
+        let mut lower = after_cursor;
+        while position < routes.len() {
+            let mut scopes = BTreeSet::from([node_tenant]);
+            let first = position;
+            while let Some((_, tenant, importing, origin)) = routes.get(position) {
+                let mut required = BTreeSet::from([parse_tenant(tenant)?]);
+                for tenant in [importing.as_deref(), origin.as_deref()]
+                    .into_iter()
+                    .flatten()
+                {
+                    required.insert(parse_tenant(tenant)?);
+                }
+                if scopes.union(&required).count() > MAX_GUARDS {
+                    break;
+                }
+                scopes.extend(required);
+                position += 1;
+            }
+            debug_assert!(position > first);
+            let upper = routes[position - 1].0;
+            let guards: Vec<_> = scopes
+                .iter()
+                .map(|tenant| (*tenant, GuardMode::Exclusive))
+                .collect();
+            let commands = transact(&self.pool, &guards, |tx| {
+                Box::pin(Self::replay_prefix_in_tx(
+                    tx,
+                    node_id.to_owned(),
+                    node_tenant,
+                    scopes,
+                    (lower, upper),
+                ))
+            })
+            .await
+            .map_err(|error| match error {
+                GuardError::Storage(error) => error,
+                // Preserve commit uncertainty in the error chain. No replay is
+                // returned and no automatic retry infers that protection rolled back.
+                error => sqlx::Error::Io(std::io::Error::other(error)),
+            })?;
+            match commands {
+                None => return Ok(Vec::new()),
+                Some(commands) if !commands.is_empty() => return Ok(commands),
+                Some(_) => lower = upper,
+            }
+        }
+        Ok(Vec::new())
+    }
+
+    // Guards bound the whole prefix; row locks and fresh eligibility determine
+    // the exact response. None is a wake hold, Some(empty) an evaluated prefix.
+    async fn replay_prefix_in_tx(
+        tx: &mut crate::authority::transaction::TenantTransaction<'_>,
+        node_id: String,
+        node_tenant: reasonbraid_core::TenantId,
+        scopes: BTreeSet<reasonbraid_core::TenantId>,
+        range: (i64, i64),
+    ) -> Result<Option<Vec<ReplayCommand>>, crate::authority::transaction::GuardError> {
+        use crate::authority::transaction::GuardMode;
+        let (lower, upper) = range;
+        let tenants: Vec<_> = scopes.iter().map(ToString::to_string).collect();
+        for tenant in scopes {
+            tx.require_scope(tenant, GuardMode::Exclusive)?;
+        }
+        let conn = tx.connection(node_tenant, GuardMode::Exclusive)?;
+        let outside_scope: bool = sqlx::query_scalar(
+            "SELECT EXISTS (SELECT 1 FROM node_inbox i \
+             LEFT JOIN card_imports ci ON ci.role_id = i.payload->>'agent_role' \
+             WHERE i.node_id = $1 AND i.cursor > $2 AND i.cursor <= $3 \
+             AND (NOT (i.tenant_id = ANY($4)) OR NOT (ci.tenant_id = ANY($4)) \
+                  OR NOT (ci.origin_tenant_id = ANY($4))))",
+        )
+        .bind(&node_id)
+        .bind(lower)
+        .bind(upper)
+        .bind(&tenants)
+        .fetch_one(&mut *conn)
+        .await?;
+        if outside_scope {
+            return Err(crate::authority::transaction::GuardError::ScopeMismatch);
+        }
+        // All writers that touch both inbox and budget hold a shared
+        // tenant guard. Our exclusive guards serialize their opposite
+        // row-lock orders. Direct budget admission shares this ceiling
+        // lock; direct settlement/release shares the reservation lock.
+        sqlx::query(
+            r#"SELECT c.ceiling_id FROM budget_ceilings c
+                WHERE c.tenant_id = ANY($4) AND EXISTS (
+                    SELECT 1 FROM node_inbox i JOIN budget_reservations r
+                      ON r.reservation_id = i.payload->'reservation'->>'reservation_id'
+                     AND r.tenant_id = i.tenant_id AND r.thread_id = i.thread_id
+                     AND r.ceiling_id = c.ceiling_id
+                     AND r.tenant_id = c.tenant_id AND r.thread_id = c.thread_id
+                    WHERE i.node_id = $1 AND i.cursor > $2 AND i.cursor <= $3
+                      AND i.tenant_id = ANY($4)
+                      AND i.payload->>'kind' IN ('contribute', 'revise'))
+                ORDER BY c.ceiling_id COLLATE "C" FOR UPDATE OF c"#,
+        )
+        .bind(&node_id)
+        .bind(lower)
+        .bind(upper)
+        .bind(&tenants)
+        .fetch_all(&mut *conn)
+        .await?;
+        sqlx::query(
+            "SELECT cursor FROM node_inbox WHERE node_id = $1 \
+             AND cursor > $2 AND cursor <= $3 AND tenant_id = ANY($4) \
+             ORDER BY cursor FOR UPDATE",
+        )
+        .bind(&node_id)
+        .bind(lower)
+        .bind(upper)
+        .bind(&tenants)
+        .fetch_all(&mut *conn)
+        .await?;
+        sqlx::query(
+            r#"SELECT r.reservation_id FROM budget_reservations r
+                WHERE r.tenant_id = ANY($4) AND EXISTS (
+                    SELECT 1 FROM node_inbox i
+                     WHERE i.node_id = $1 AND i.cursor > $2 AND i.cursor <= $3
+                       AND i.tenant_id = r.tenant_id AND i.thread_id = r.thread_id
+                       AND i.payload->>'kind' IN ('contribute', 'revise')
+                       AND i.payload->'reservation'->>'reservation_id' = r.reservation_id)
+                ORDER BY r.reservation_id COLLATE "C" FOR UPDATE OF r"#,
+        )
+        .bind(&node_id)
+        .bind(lower)
+        .bind(upper)
+        .bind(&tenants)
+        .fetch_all(&mut *conn)
+        .await?;
+        let now = tx.database_now().await?;
+        let conn = tx.connection(node_tenant, GuardMode::Exclusive)?;
+        let still_bound: bool = sqlx::query_scalar(
+            "SELECT EXISTS (SELECT 1 FROM nodes WHERE node_id = $1 AND tenant_id = $2) \
+             AND NOT EXISTS (SELECT 1 FROM agent_roles WHERE role_id = $1 AND tenant_id <> $2)",
+        )
+        .bind(&node_id)
+        .bind(node_tenant.to_string())
+        .fetch_one(&mut *conn)
+        .await?;
+        if !still_bound {
+            return Ok(None);
+        }
+        let (block, in_flight): (Option<Value>, Option<i64>) = sqlx::query_as(
             "SELECT (SELECT v.profile->'availability' FROM profile_versions v \
                        JOIN agent_profiles p ON p.role_id = v.role_id \
                       WHERE v.role_id = $1 AND v.version = p.current_version), \
-                    now(), \
                     (SELECT np.in_flight FROM node_presence np WHERE np.node_id = $1)",
         )
-        .bind(node_id)
-        .fetch_one(&self.pool)
+        .bind(&node_id)
+        .fetch_one(&mut *conn)
         .await?;
-        // The stored block read the ONE way every reader reads it
-        // (`wake::stored`, `SIGNOFF-REPAIR.11.4.7.2.1.5.3.2.2.3`): no block and
-        // a JSON `null` both declare nothing and hold nothing back; a block
-        // that is not even the typed struct holds — the write stores only the
-        // struct, so it is a hand-edited row, and fail-closed is the doctrine.
-        let budget: Option<i64> = match crate::wake::stored(block.as_ref()) {
-            Err(_) => return Ok(Vec::new()),
+        let budget = match crate::wake::stored(block.as_ref()) {
+            Err(_) => return Ok(None),
             Ok(availability) => {
                 if crate::wake::hold(availability.as_ref(), now).is_some() {
-                    return Ok(Vec::new());
+                    return Ok(None);
                 }
                 availability.and_then(|a| {
                     crate::wake::delivery_budget(a.concurrency, in_flight.unwrap_or(0))
@@ -1158,81 +1326,67 @@ impl NodeChannelState {
             }
         };
         if budget == Some(0) {
-            return Ok(Vec::new());
+            return Ok(None);
         }
-        let rows = sqlx::query_as::<
-            _,
-            (
-                i64,
-                String,
-                String,
-                String,
-                Value,
-                Option<String>,
-                Option<String>,
-                Option<DateTime<Utc>>,
-                Option<i64>,
-            ),
-        >(
-            "WITH tail AS ( \
-                 SELECT cursor, command_id, tenant_id, thread_id, payload, authz_ref, \
-                        policy_digest, decided_at, revocation_epoch \
-                 FROM node_inbox \
-                 WHERE node_id = $1 AND cursor > $2 AND quarantined_at IS NULL \
-                   AND NOT EXISTS (SELECT 1 FROM authorization_records r \
-                                     JOIN authority_grants g ON g.grant_id = r.grant_id \
-                                    WHERE r.record_id = node_inbox.authz_ref \
-                                      AND (g.status <> 'active' OR g.expires_at <= now())) \
-                   AND EXISTS (SELECT 1 FROM node_certificates c \
-                               WHERE c.node_id = $1 \
-                                 AND c.revoked_at IS NULL AND c.expires_at > now()) \
-                   AND (node_inbox.tenant_id = (SELECT n.tenant_id FROM nodes n WHERE n.node_id = $1) \
-                        OR EXISTS (SELECT 1 FROM role_execution re \
-                                   WHERE re.role_id = node_inbox.payload->>'agent_role' \
-                                     AND re.node_id = $1)) \
-                 ORDER BY cursor LIMIT $3 \
-             ), marked AS ( \
-                 UPDATE node_inbox SET offered_at = now() \
-                  WHERE node_id = $1 AND offered_at IS NULL \
-                    AND cursor IN (SELECT cursor FROM tail) \
-             ) \
-             SELECT cursor, command_id, tenant_id, thread_id, payload, authz_ref, \
-                    policy_digest, decided_at, revocation_epoch \
-               FROM tail ORDER BY cursor",
+        let rows = sqlx::query_as::<_, ReplayCommand>(
+            r#"WITH tail AS MATERIALIZED (
+                SELECT i.cursor, i.command_id, i.tenant_id, i.thread_id, i.payload,
+                       i.authz_ref, i.policy_digest, i.decided_at, i.revocation_epoch
+                  FROM node_inbox i
+                 WHERE i.node_id = $1 AND i.cursor > $2 AND i.cursor <= $3
+                       AND i.tenant_id = ANY($4) AND i.quarantined_at IS NULL
+                       AND NOT EXISTS (
+                           SELECT 1 FROM authorization_records a
+                           LEFT JOIN authority_grants g ON g.grant_id = a.grant_id
+                            WHERE a.record_id = i.authz_ref
+                              AND (a.tenant_id <> i.tenant_id OR g.tenant_id <> i.tenant_id))
+                       AND NOT EXISTS (
+                       SELECT 1 FROM authorization_records a
+                       JOIN authority_grants g ON g.grant_id = a.grant_id
+                        WHERE a.record_id = i.authz_ref
+                          AND a.tenant_id = i.tenant_id AND g.tenant_id = i.tenant_id
+                          AND (g.status <> 'active' OR g.expires_at <= $5))
+                   AND EXISTS (SELECT 1 FROM node_certificates c
+                                WHERE c.node_id = $1 AND c.revoked_at IS NULL
+                                  AND c.expires_at > $5)
+                   AND (i.tenant_id = $7 OR EXISTS (
+                       SELECT 1 FROM role_execution re
+                        WHERE re.role_id = i.payload->>'agent_role'
+                          AND re.tenant_id = i.tenant_id AND re.node_id = $1))
+                   AND (NOT (COALESCE(i.payload->>'kind' IN ('contribute', 'revise'), false)
+                             AND COALESCE(i.payload->'reservation', 'null'::jsonb) <> 'null'::jsonb)
+                        OR EXISTS (SELECT 1 FROM budget_reservations r
+                                   JOIN budget_ceilings c ON c.ceiling_id = r.ceiling_id
+                                    AND c.tenant_id = r.tenant_id AND c.thread_id = r.thread_id
+                                    WHERE r.reservation_id = i.payload->'reservation'->>'reservation_id'
+                                      AND r.tenant_id = i.tenant_id AND r.thread_id = i.thread_id
+                                      AND r.status = 'active' AND r.expires_at > $5))
+                 ORDER BY i.cursor LIMIT $6
+            ), protected AS (
+                UPDATE budget_reservations r
+                   SET potentially_consumed_at = COALESCE(r.potentially_consumed_at, $5)
+                  FROM tail t
+                 WHERE t.payload->>'kind' IN ('contribute', 'revise')
+                   AND r.reservation_id = t.payload->'reservation'->>'reservation_id'
+                   AND r.tenant_id = t.tenant_id AND r.thread_id = t.thread_id
+                   AND r.status = 'active' AND r.expires_at > $5
+                 RETURNING r.reservation_id
+            ), deliverable AS MATERIALIZED (
+                SELECT t.* FROM tail t
+                 WHERE NOT (COALESCE(t.payload->>'kind' IN ('contribute', 'revise'), false)
+                            AND COALESCE(t.payload->'reservation', 'null'::jsonb) <> 'null'::jsonb)
+                    OR EXISTS (SELECT 1 FROM protected p
+                                WHERE p.reservation_id = t.payload->'reservation'->>'reservation_id')
+            ), marked AS (
+                UPDATE node_inbox i SET offered_at = $5
+                  FROM deliverable d
+                 WHERE i.node_id = $1 AND i.cursor = d.cursor AND i.offered_at IS NULL
+            ) SELECT * FROM deliverable ORDER BY cursor"#,
         )
-        .bind(node_id)
-        .bind(after_cursor)
-        .bind(budget)
-        .fetch_all(&self.pool)
-        .await?;
-        Ok(rows
-            .into_iter()
-            .map(
-                |(
-                    cursor,
-                    command_id,
-                    tenant_id,
-                    thread_id,
-                    payload,
-                    authz_ref,
-                    policy_digest,
-                    decided_at,
-                    revocation_epoch,
-                )| {
-                    ReplayCommand {
-                        cursor,
-                        command_id,
-                        tenant_id,
-                        thread_id,
-                        payload,
-                        authz_ref,
-                        policy_digest,
-                        decided_at,
-                        revocation_epoch,
-                    }
-                },
-            )
-            .collect())
+        .bind(&node_id).bind(lower).bind(upper).bind(&tenants).bind(now)
+        .bind(budget).bind(node_tenant.to_string())
+        .fetch_all(&mut *conn).await?;
+        Ok(Some(rows))
     }
 
     /// `current_cursor`, inside the caller's transaction (`SIGNOFF-REPAIR.4.2.4`),

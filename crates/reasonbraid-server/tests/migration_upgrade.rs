@@ -1992,3 +1992,325 @@ async fn architecture_decision_upgrade_repairs_the_built_in_and_keeps_an_operato
         "a thread can start on it"
     );
 }
+
+/// PEER-COLLAB.4.3.2.2.2.3.6.2.2: migration 0127 protects prior offers
+/// without inventing dispatch, changing old fields, or protecting a foreign hold.
+#[tokio::test]
+async fn budget_exposure_upgrade_preserves_rows_and_backfills_only_bound_active_work() {
+    let _g = guard().await;
+    let Some(pool) = pg_test_support::pool().await else {
+        return;
+    };
+    let migrator =
+        Migrator::new(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../migrations"))
+            .await
+            .unwrap();
+    let through = |version| Migrator {
+        migrations: std::borrow::Cow::Owned(
+            migrator
+                .migrations
+                .iter()
+                .filter(|m| m.version <= version)
+                .cloned()
+                .collect(),
+        ),
+        ignore_missing: false,
+        no_tx: false,
+        locking: true,
+    };
+    recreate_public_schema(&pool).await;
+    through(126).run(&pool).await.unwrap();
+    // The public resolver is also the foreign offer's temporal boundary.
+    let local = "ten_00000000-0000-7000-8000-000000000621";
+    let origin = "ten_00000000-0000-7000-8000-000000000622";
+    for tenant in [local, origin] {
+        sqlx::query("INSERT INTO tenants (tenant_id) VALUES ($1)")
+            .bind(tenant)
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+    for role in ["rol_upgrade_imported", "rol_upgrade_local"] {
+        sqlx::query("INSERT INTO agent_roles (role_id, tenant_id, name) VALUES ($1, $2, $1)")
+            .bind(role)
+            .bind(local)
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+    sqlx::query("INSERT INTO card_imports (role_id, tenant_id, origin_tenant_id, origin_role_id, card_digest, record_id, imported_at, executes_on) VALUES ('rol_upgrade_imported', $1, $2, 'rol_origin', 'fixture', 'authz_fixture', clock_timestamp(), 'nod_upgrade_origin')")
+        .bind(local).bind(origin).execute(&pool).await.unwrap();
+    for (label, tenant, remote) in [("forward", local, origin), ("reverse", origin, local)] {
+        sqlx::query("INSERT INTO federation_agreements (agreement_id, tenant_id, remote_tenant_id, recruitment, status, terms_digest) VALUES ($1, $2, $3, true, 'accepted', 'fixture')")
+            .bind(format!("fa_upgrade_{label}")).bind(tenant).bind(remote)
+            .execute(&pool).await.unwrap();
+    }
+    let view_oid: i64 = sqlx::query_scalar("SELECT 'role_execution'::regclass::oid::bigint")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    let columns: Vec<(String, i64)> = sqlx::query_as(
+        "SELECT attname::text, atttypid::bigint FROM pg_attribute WHERE attrelid = 'role_execution'::regclass AND attnum > 0 AND NOT attisdropped ORDER BY attnum",
+    ).fetch_all(&pool).await.unwrap();
+    let old_resolution = execution_expiry_probe(&pool).await;
+    assert_eq!(
+        old_resolution.as_deref(),
+        Some("nod_upgrade_origin"),
+        "pre-0127 resolver retains BEGIN time after observed database expiry"
+    );
+    let tenant = "ten_00000000-0000-7000-8000-000000000127";
+    let other = "ten_00000000-0000-7000-8000-000000000128";
+    let offered_at = "2026-09-01T00:00:00Z".parse::<DateTime<Utc>>().unwrap();
+    for (label, status, offered, inbox_tenant, inbox_thread, kind, quarantined) in [
+        (
+            "offered",
+            "active",
+            true,
+            tenant,
+            "thr_upgrade",
+            "contribute",
+            false,
+        ),
+        (
+            "replaced",
+            "active",
+            true,
+            tenant,
+            "thr_upgrade",
+            "revise",
+            true,
+        ),
+        (
+            "unoffered",
+            "active",
+            false,
+            tenant,
+            "thr_upgrade",
+            "contribute",
+            false,
+        ),
+        (
+            "settled",
+            "settled",
+            true,
+            tenant,
+            "thr_upgrade",
+            "contribute",
+            false,
+        ),
+        (
+            "released",
+            "released",
+            true,
+            tenant,
+            "thr_upgrade",
+            "contribute",
+            false,
+        ),
+        (
+            "foreign_tenant",
+            "active",
+            true,
+            other,
+            "thr_upgrade",
+            "contribute",
+            false,
+        ),
+        (
+            "foreign_thread",
+            "active",
+            true,
+            tenant,
+            "thr_foreign",
+            "contribute",
+            false,
+        ),
+        (
+            "generic",
+            "active",
+            true,
+            tenant,
+            "thr_upgrade",
+            "generic",
+            false,
+        ),
+    ] {
+        let created_at = if label == "replaced" {
+            offered_at + chrono::Duration::minutes(2)
+        } else {
+            offered_at - chrono::Duration::minutes(1)
+        };
+        let ceiling = format!("ceil_upgrade_{label}");
+        let reservation = format!("res_upgrade_{label}");
+        sqlx::query("INSERT INTO budget_ceilings (ceiling_id, tenant_id, thread_id, dimensions, policy_version) VALUES ($1, $2, 'thr_upgrade', '{\"calls\":1}', 'fixture')")
+            .bind(&ceiling).bind(tenant).execute(&pool).await.unwrap();
+        sqlx::query("INSERT INTO budget_reservations (reservation_id, ceiling_id, tenant_id, thread_id, dimensions, status, created_at, expires_at) VALUES ($1, $2, $3, 'thr_upgrade', '{\"calls\":1}', $4, $5, $6)")
+            .bind(&reservation).bind(&ceiling).bind(tenant).bind(status)
+            .bind(created_at).bind(created_at + chrono::Duration::minutes(2))
+            .execute(&pool).await.unwrap();
+        sqlx::query("INSERT INTO node_inbox (node_id, cursor, command_id, tenant_id, thread_id, payload, offered_at, quarantined_at) VALUES ($1, 1, $2, $3, $4, $5, $6, $7)")
+            .bind(format!("nod_upgrade_{label}"))
+            .bind(format!("cmd_upgrade_{label}"))
+            .bind(inbox_tenant).bind(inbox_thread)
+            .bind(json!({"kind": kind, "reservation": {"reservation_id": reservation}}))
+            .bind(offered.then_some(offered_at))
+            .bind(quarantined.then_some(offered_at))
+            .execute(&pool).await.unwrap();
+    }
+    let before: Vec<Value> =
+        sqlx::query_scalar("SELECT to_jsonb(r) FROM budget_reservations r ORDER BY reservation_id")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    let inbox_before: Vec<Value> =
+        sqlx::query_scalar("SELECT to_jsonb(i) FROM node_inbox i ORDER BY node_id")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    through(127).run(&pool).await.unwrap();
+    let new_oid: i64 = sqlx::query_scalar("SELECT 'role_execution'::regclass::oid::bigint")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    let new_columns: Vec<(String, i64)> = sqlx::query_as(
+        "SELECT attname::text, atttypid::bigint FROM pg_attribute WHERE attrelid = 'role_execution'::regclass AND attnum > 0 AND NOT attisdropped ORDER BY attnum",
+    ).fetch_all(&pool).await.unwrap();
+    assert_eq!(
+        new_oid, view_oid,
+        "the public resolver keeps its object identity/dependencies"
+    );
+    assert_eq!(
+        new_columns, columns,
+        "the resolver's column names/order/types are unchanged"
+    );
+    assert!(
+        execution_expiry_probe(&pool).await.is_none(),
+        "the upgraded resolver refuses expiry inside the same open transaction"
+    );
+    let local_node: String = sqlx::query_scalar(
+        "SELECT node_id FROM role_execution WHERE role_id = 'rol_upgrade_local'",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        local_node, "rol_upgrade_local",
+        "local execution has no federation condition"
+    );
+
+    let after: Vec<Value> =
+        sqlx::query_scalar("SELECT to_jsonb(r) FROM budget_reservations r ORDER BY reservation_id")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    assert_eq!(before.len(), after.len());
+    for (old, mut upgraded) in before.into_iter().zip(after.clone()) {
+        let mark = upgraded
+            .as_object_mut()
+            .unwrap()
+            .remove("potentially_consumed_at")
+            .unwrap();
+        let id = old["reservation_id"].as_str().unwrap();
+        if matches!(id, "res_upgrade_offered" | "res_upgrade_replaced") {
+            let created =
+                serde_json::from_value::<DateTime<Utc>>(old["created_at"].clone()).unwrap();
+            assert_eq!(
+                serde_json::from_value::<DateTime<Utc>>(mark).unwrap(),
+                offered_at.max(created),
+                "conservative exposure cannot predate the current reservation"
+            );
+        } else {
+            assert!(mark.is_null(), "{id} has no qualifying exposure evidence");
+        }
+        assert_eq!(upgraded, old, "every pre-existing field survives unchanged");
+    }
+    let inbox_after: Vec<Value> =
+        sqlx::query_scalar("SELECT to_jsonb(i) FROM node_inbox i ORDER BY node_id")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    assert_eq!(
+        inbox_after, inbox_before,
+        "backfill changes no delivery fact"
+    );
+    through(127).run(&pool).await.unwrap();
+    let repeated: Vec<Value> =
+        sqlx::query_scalar("SELECT to_jsonb(r) FROM budget_reservations r ORDER BY reservation_id")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    assert_eq!(repeated, after, "upgrade replay is idempotent");
+    let dimensions = reasonbraid_core::BudgetDimensions {
+        calls: Some(1),
+        ..Default::default()
+    };
+    let now = offered_at + chrono::Duration::days(1);
+    let held = reasonbraid_server::create_reservation(
+        &pool,
+        "ceil_upgrade_offered",
+        tenant,
+        "thr_upgrade",
+        &dimensions,
+        chrono::Duration::minutes(1),
+        now,
+    )
+    .await;
+    assert!(matches!(
+        held,
+        Err(reasonbraid_core::BudgetError::Unavailable { .. })
+    ));
+    reasonbraid_server::create_reservation(
+        &pool,
+        "ceil_upgrade_unoffered",
+        tenant,
+        "thr_upgrade",
+        &dimensions,
+        chrono::Duration::minutes(1),
+        now,
+    )
+    .await
+    .expect("unoffered pre-upgrade expiry still frees its hold");
+}
+
+// The initial resolution is live. Database clock polling proves expiry, then
+// the SAME open transaction asks the canonical view again; no sleep alone is
+// evidence and no application clock supplies the decision.
+async fn execution_expiry_probe(pool: &sqlx::PgPool) -> Option<String> {
+    let mut tx = pool.begin().await.unwrap();
+    let deadline: DateTime<Utc> = sqlx::query_scalar(
+        "UPDATE federation_agreements SET expires_at = clock_timestamp() + interval '500 milliseconds' WHERE agreement_id = 'fa_upgrade_forward' RETURNING expires_at",
+    ).fetch_one(&mut *tx).await.unwrap();
+    let initial: Option<String> = sqlx::query_scalar(
+        "SELECT node_id FROM role_execution WHERE role_id = 'rol_upgrade_imported'",
+    )
+    .fetch_one(&mut *tx)
+    .await
+    .unwrap();
+    assert_eq!(initial.as_deref(), Some("nod_upgrade_origin"));
+    tokio::time::timeout(std::time::Duration::from_secs(3), async {
+        loop {
+            let expired: bool = sqlx::query_scalar("SELECT clock_timestamp() > $1")
+                .bind(deadline)
+                .fetch_one(&mut *tx)
+                .await
+                .unwrap();
+            if expired {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .unwrap();
+    let after: Option<String> = sqlx::query_scalar(
+        "SELECT node_id FROM role_execution WHERE role_id = 'rol_upgrade_imported'",
+    )
+    .fetch_one(&mut *tx)
+    .await
+    .unwrap();
+    eprintln!(
+        "execution expiry probe: initial={initial:?}, after={after:?}, expired_at={deadline}"
+    );
+    tx.rollback().await.unwrap();
+    after
+}

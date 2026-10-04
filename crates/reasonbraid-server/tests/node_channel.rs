@@ -6491,3 +6491,507 @@ async fn a_receipt_that_is_not_this_attempts_result_does_not_adjudicate_it() {
     );
     server.crash();
 }
+
+// PEER-COLLAB.4.3.2.2.2.3.6.2.2: delivery is the conservative exposure
+// boundary. These controls seed channel identities through this suite's normal
+// fixture and use the public replay/reservation functions. SQL changes below
+// are deliberate adversarial or expiry fixtures, never production repair paths.
+struct BudgetOfferFixture {
+    state: NodeChannelState,
+    node: String,
+    reservation: reasonbraid_server::Reservation,
+}
+
+async fn budget_offer_fixture(pool: &PgPool, label: &str) -> BudgetOfferFixture {
+    let node = format!("nod_offer_{label}");
+    seed_node(pool, &node).await;
+    let state = NodeChannelState::new(
+        pool.clone(),
+        Arc::new(ensure_server_ca(pool).await.unwrap()),
+    );
+    let tenant = "ten_00000000-0000-7000-8000-000000000000";
+    let thread = format!("thr_offer_{label}");
+    let ceiling = format!("ceil_offer_{label}");
+    let dimensions = reasonbraid_core::BudgetDimensions {
+        calls: Some(1),
+        input_tokens: Some(100),
+        output_tokens: Some(100),
+        wall_clock_seconds: Some(60),
+    };
+    reasonbraid_server::create_ceiling(pool, &ceiling, tenant, &thread, &dimensions)
+        .await
+        .unwrap();
+    let reservation = reasonbraid_server::create_reservation(
+        pool,
+        &ceiling,
+        tenant,
+        &thread,
+        &dimensions,
+        chrono::Duration::minutes(5),
+        Utc::now(),
+    )
+    .await
+    .unwrap();
+    state
+        .enqueue(
+            &node,
+            &format!("cmd_offer_{label}"),
+            tenant,
+            &thread,
+            &json!({"kind": "contribute", "agent_role": node,
+                "reservation": reservation.reference}),
+        )
+        .await
+        .unwrap();
+    BudgetOfferFixture {
+        state,
+        node,
+        reservation,
+    }
+}
+
+async fn offer_mark(pool: &PgPool, reservation: &str) -> Option<chrono::DateTime<Utc>> {
+    sqlx::query_scalar(
+        "SELECT potentially_consumed_at FROM budget_reservations WHERE reservation_id = $1",
+    )
+    .bind(reservation)
+    .fetch_one(pool)
+    .await
+    .unwrap()
+}
+
+#[tokio::test]
+async fn an_offer_retains_unreceipted_usage_and_replay_preserves_both_first_stamps() {
+    let _g = channel_guard().await;
+    let Some(pool) = pool().await else { return };
+    let f = budget_offer_fixture(&pool, "retained").await;
+    assert!(offer_mark(&pool, &f.reservation.reference.reservation_id)
+        .await
+        .is_none());
+    let first = f.state.replay(&f.node, 0).await.unwrap();
+    assert_eq!(first.len(), 1);
+    let stamp = offer_mark(&pool, &f.reservation.reference.reservation_id)
+        .await
+        .unwrap();
+    let offered: chrono::DateTime<Utc> =
+        sqlx::query_scalar("SELECT offered_at FROM node_inbox WHERE node_id = $1")
+            .bind(&f.node)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(
+        stamp, offered,
+        "the offer and exposure commit at one database instant"
+    );
+    assert_eq!(f.state.replay(&f.node, 0).await.unwrap(), first);
+    assert_eq!(
+        offer_mark(&pool, &f.reservation.reference.reservation_id).await,
+        Some(stamp)
+    );
+    let after: chrono::DateTime<Utc> =
+        sqlx::query_scalar("SELECT offered_at FROM node_inbox WHERE node_id = $1")
+            .bind(&f.node)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(after, offered);
+    let unknown: Option<chrono::DateTime<Utc>> = sqlx::query_scalar(
+        "SELECT outcome_unknown_at FROM budget_reservations WHERE reservation_id = $1",
+    )
+    .bind(&f.reservation.reference.reservation_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert!(
+        unknown.is_none(),
+        "an offer is not an unknown provider outcome"
+    );
+    let admission = reasonbraid_server::create_reservation(
+        &pool,
+        &f.reservation.ceiling_id,
+        &f.reservation.tenant_id,
+        &f.reservation.thread_id,
+        &f.reservation.reference.dimensions,
+        chrono::Duration::minutes(1),
+        f.reservation.expires_at + chrono::Duration::seconds(1),
+    )
+    .await;
+    assert!(matches!(
+        admission,
+        Err(reasonbraid_core::BudgetError::Unavailable { .. })
+    ));
+}
+
+#[tokio::test]
+async fn a_never_offered_expired_hold_is_withheld_and_frees_its_allowance() {
+    let _g = channel_guard().await;
+    let Some(pool) = pool().await else { return };
+    let f = budget_offer_fixture(&pool, "unoffered").await;
+    sqlx::query("UPDATE budget_reservations SET expires_at = clock_timestamp() - interval '1 second' WHERE reservation_id = $1")
+        .bind(&f.reservation.reference.reservation_id).execute(&pool).await.unwrap();
+    assert!(f.state.replay(&f.node, 0).await.unwrap().is_empty());
+    assert!(offer_mark(&pool, &f.reservation.reference.reservation_id)
+        .await
+        .is_none());
+    let offered: Option<chrono::DateTime<Utc>> =
+        sqlx::query_scalar("SELECT offered_at FROM node_inbox WHERE node_id = $1")
+            .bind(&f.node)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert!(offered.is_none());
+    reasonbraid_server::create_reservation(
+        &pool,
+        &f.reservation.ceiling_id,
+        &f.reservation.tenant_id,
+        &f.reservation.thread_id,
+        &f.reservation.reference.dimensions,
+        chrono::Duration::minutes(1),
+        Utc::now(),
+    )
+    .await
+    .expect("expiry still frees a never-offered reservation");
+}
+
+#[tokio::test]
+async fn closed_and_misbound_holds_are_withheld_while_generic_and_denied_work_are_delivered() {
+    let _g = channel_guard().await;
+    let Some(pool) = pool().await else { return };
+    let f = budget_offer_fixture(&pool, "binding").await;
+    for (status, tenant, thread) in [
+        (
+            "released",
+            f.reservation.tenant_id.as_str(),
+            f.reservation.thread_id.as_str(),
+        ),
+        (
+            "settled",
+            f.reservation.tenant_id.as_str(),
+            f.reservation.thread_id.as_str(),
+        ),
+        (
+            "active",
+            "ten_00000000-0000-7000-8000-000000000999",
+            f.reservation.thread_id.as_str(),
+        ),
+        ("active", f.reservation.tenant_id.as_str(), "thr_foreign"),
+    ] {
+        sqlx::query("UPDATE budget_reservations SET status = $2, tenant_id = $3, thread_id = $4 WHERE reservation_id = $1")
+            .bind(&f.reservation.reference.reservation_id).bind(status).bind(tenant).bind(thread)
+            .execute(&pool).await.unwrap();
+        assert!(
+            f.state.replay(&f.node, 0).await.unwrap().is_empty(),
+            "{status}/{tenant}/{thread}"
+        );
+        assert!(offer_mark(&pool, &f.reservation.reference.reservation_id)
+            .await
+            .is_none());
+    }
+    for (id, payload) in [
+        ("cmd_generic", json!({"operation": "keep-alive"})),
+        (
+            "cmd_denied",
+            json!({"kind": "revise", "reservation": null,
+                               "reservation_reason": "budget_unavailable"}),
+        ),
+    ] {
+        f.state
+            .enqueue(
+                &f.node,
+                id,
+                &f.reservation.tenant_id,
+                &f.reservation.thread_id,
+                &payload,
+            )
+            .await
+            .unwrap();
+    }
+    let rows = f.state.replay(&f.node, 0).await.unwrap();
+    assert_eq!(
+        rows.iter()
+            .map(|r| r.command_id.as_str())
+            .collect::<Vec<_>>(),
+        ["cmd_generic", "cmd_denied"]
+    );
+    assert!(offer_mark(&pool, &f.reservation.reference.reservation_id)
+        .await
+        .is_none());
+}
+
+// Observe a real database lock wait. A finished job or a timeout is failure,
+// rather than inferring serialization from a delay.
+async fn wait_for_offer_lock<T>(
+    pool: &PgPool,
+    holder: i32,
+    query: &str,
+    job: &tokio::task::JoinHandle<T>,
+) -> i32 {
+    tokio::time::timeout(std::time::Duration::from_secs(4), async {
+        loop {
+            assert!(
+                !job.is_finished(),
+                "job finished before its lock wait was observed"
+            );
+            let pid: Option<i32> = sqlx::query_scalar(
+                "SELECT pid FROM pg_stat_activity WHERE datname = current_database() \
+                 AND wait_event_type = 'Lock' AND query LIKE $1 \
+                 AND $2 = ANY(pg_blocking_pids(pid)) ORDER BY pid LIMIT 1",
+            )
+            .bind(format!("%{query}%"))
+            .bind(holder)
+            .fetch_optional(pool)
+            .await
+            .unwrap();
+            if let Some(pid) = pid {
+                return pid;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .expect("observe the actual lock wait")
+}
+
+#[tokio::test]
+async fn an_offer_orders_expiry_time_after_its_ceiling_lock_wait() {
+    let _g = channel_guard().await;
+    let Some(pool) = pool().await else { return };
+    let f = budget_offer_fixture(&pool, "wait_expiry").await;
+    let mut holder = pool.begin().await.unwrap();
+    let pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+        .fetch_one(&mut *holder)
+        .await
+        .unwrap();
+    sqlx::query("SELECT ceiling_id FROM budget_ceilings WHERE ceiling_id = $1 FOR UPDATE")
+        .bind(&f.reservation.ceiling_id)
+        .fetch_one(&mut *holder)
+        .await
+        .unwrap();
+    let state = f.state.clone();
+    let node = f.node.clone();
+    let offer = tokio::spawn(async move { state.replay(&node, 0).await });
+    wait_for_offer_lock(&pool, pid, "SELECT c.ceiling_id", &offer).await;
+    let deadline: chrono::DateTime<Utc> = sqlx::query_scalar(
+        "UPDATE budget_reservations SET expires_at = clock_timestamp() + interval '100 milliseconds' \
+         WHERE reservation_id = $1 RETURNING expires_at",
+    ).bind(&f.reservation.reference.reservation_id).fetch_one(&mut *holder).await.unwrap();
+    tokio::time::timeout(std::time::Duration::from_secs(2), async {
+        loop {
+            let elapsed: bool = sqlx::query_scalar("SELECT clock_timestamp() > $1")
+                .bind(deadline)
+                .fetch_one(&mut *holder)
+                .await
+                .unwrap();
+            if elapsed {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .unwrap();
+    holder.commit().await.unwrap();
+    assert!(
+        offer.await.unwrap().unwrap().is_empty(),
+        "BEGIN time would return the now-expired hold"
+    );
+    assert!(offer_mark(&pool, &f.reservation.reference.reservation_id)
+        .await
+        .is_none());
+}
+
+#[tokio::test]
+async fn an_offer_commits_protection_before_a_waiting_admission_can_borrow() {
+    let _g = channel_guard().await;
+    let Some(pool) = pool().await else { return };
+    let f = budget_offer_fixture(&pool, "wait_admission").await;
+    let mut holder = pool.begin().await.unwrap();
+    let pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+        .fetch_one(&mut *holder)
+        .await
+        .unwrap();
+    sqlx::query("SELECT ceiling_id FROM budget_ceilings WHERE ceiling_id = $1 FOR UPDATE")
+        .bind(&f.reservation.ceiling_id)
+        .fetch_one(&mut *holder)
+        .await
+        .unwrap();
+    let state = f.state.clone();
+    let node = f.node.clone();
+    let offer = tokio::spawn(async move { state.replay(&node, 0).await });
+    let offer_pid = wait_for_offer_lock(&pool, pid, "SELECT c.ceiling_id", &offer).await;
+    let admission_pool = pool.clone();
+    let reservation = f.reservation.clone();
+    let admission = tokio::spawn(async move {
+        reasonbraid_server::create_reservation(
+            &admission_pool,
+            &reservation.ceiling_id,
+            &reservation.tenant_id,
+            &reservation.thread_id,
+            &reservation.reference.dimensions,
+            chrono::Duration::minutes(1),
+            reservation.expires_at + chrono::Duration::seconds(1),
+        )
+        .await
+    });
+    wait_for_offer_lock(
+        &pool,
+        offer_pid,
+        "SELECT ceiling_id, tenant_id, dimensions",
+        &admission,
+    )
+    .await;
+    holder.commit().await.unwrap();
+    assert_eq!(offer.await.unwrap().unwrap().len(), 1);
+    assert!(matches!(
+        admission.await.unwrap(),
+        Err(reasonbraid_core::BudgetError::Unavailable { .. })
+    ));
+    assert!(offer_mark(&pool, &f.reservation.reference.reservation_id)
+        .await
+        .is_some());
+}
+
+#[tokio::test]
+async fn delivery_guard_batches_preserve_cursor_prefixes_and_pass_empty_evaluated_prefixes() {
+    let _g = channel_guard().await;
+    let Some(pool) = pool().await else { return };
+    let f = budget_offer_fixture(&pool, "guard_prefix").await;
+    for n in 1..=8 {
+        let tenant = format!("ten_00000000-0000-7000-8000-0000000000{n:02}");
+        f.state
+            .enqueue(
+                &f.node,
+                &format!("cmd_other_{n}"),
+                &tenant,
+                &f.reservation.thread_id,
+                &json!({"operation": "held"}),
+            )
+            .await
+            .unwrap();
+        sqlx::query("UPDATE node_inbox SET quarantined_at = clock_timestamp(), quarantine_reason = 'fixture' WHERE node_id = $1 AND command_id = $2")
+            .bind(&f.node).bind(format!("cmd_other_{n}"))
+            .execute(&pool).await.unwrap();
+    }
+    f.state
+        .enqueue(
+            &f.node,
+            "cmd_after_guard_cap",
+            &f.reservation.tenant_id,
+            &f.reservation.thread_id,
+            &json!({"operation": "generic"}),
+        )
+        .await
+        .unwrap();
+    let first = f.state.replay(&f.node, 0).await.unwrap();
+    assert_eq!(
+        first.len(),
+        1,
+        "the later generic row lies beyond an undeclared tenant"
+    );
+    assert_eq!(first[0].payload["kind"], "contribute");
+    let next = f.state.replay(&f.node, first[0].cursor).await.unwrap();
+    assert_eq!(
+        next.len(),
+        1,
+        "fully evaluated quarantined prefixes do not strand later work"
+    );
+    assert_eq!(next[0].command_id, "cmd_after_guard_cap");
+}
+
+#[tokio::test]
+async fn imported_execution_guards_actual_federation_routes_and_rechecks_expiry_after_wait() {
+    let _g = channel_guard().await;
+    let Some(pool) = pool().await else { return };
+    let f = budget_offer_fixture(&pool, "foreign_execution").await;
+    let importing = "ten_00000000-0000-7000-8000-000000000601";
+    let origin = "ten_00000000-0000-7000-8000-000000000602";
+    for tenant in [importing, origin] {
+        sqlx::query("INSERT INTO tenants (tenant_id) VALUES ($1)")
+            .bind(tenant)
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+    let role = "rol_imported_offer";
+    sqlx::query(
+        "INSERT INTO agent_roles (role_id, tenant_id, name) VALUES ($1, $2, 'imported-offer')",
+    )
+    .bind(role)
+    .bind(importing)
+    .execute(&pool)
+    .await
+    .unwrap();
+    // Deliberately store an origin namespace distinct from the node owner.
+    // Replay must guard the actual route the resolver reads, rather than infer
+    // that origin and node owner are interchangeable. This is a binding fixture,
+    // not qualification of the signed public card-import workflow.
+    sqlx::query("INSERT INTO card_imports (role_id, tenant_id, origin_tenant_id, origin_role_id, card_digest, record_id, imported_at, executes_on) VALUES ($1, $2, $3, 'rol_origin', 'fixture', 'authz_fixture', clock_timestamp(), $4)")
+        .bind(role).bind(importing).bind(origin).bind(&f.node)
+        .execute(&pool).await.unwrap();
+    for (label, local, remote) in [
+        ("forward", importing, origin),
+        ("reverse", origin, importing),
+    ] {
+        sqlx::query("INSERT INTO federation_agreements (agreement_id, tenant_id, remote_tenant_id, recruitment, status, terms_digest) VALUES ($1, $2, $3, true, 'accepted', 'fixture')")
+            .bind(format!("fa_offer_{label}")).bind(local).bind(remote)
+            .execute(&pool).await.unwrap();
+    }
+    f.state
+        .enqueue(
+            &f.node,
+            "cmd_imported_denied",
+            importing,
+            "thr_imported",
+            &json!({"kind": "contribute", "agent_role": role, "reservation": null}),
+        )
+        .await
+        .unwrap();
+    let before = f.state.replay(&f.node, 0).await.unwrap();
+    assert_eq!(
+        before.len(),
+        2,
+        "both live directions resolve the imported role to this node"
+    );
+    let mut holder = pool.begin().await.unwrap();
+    let pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+        .fetch_one(&mut *holder)
+        .await
+        .unwrap();
+    sqlx::query("SELECT tenant_id FROM tenant_authority_guards WHERE tenant_id = $1 FOR SHARE")
+        .bind(origin)
+        .fetch_one(&mut *holder)
+        .await
+        .unwrap();
+    let state = f.state.clone();
+    let node = f.node.clone();
+    let offer = tokio::spawn(async move { state.replay(&node, 0).await });
+    wait_for_offer_lock(&pool, pid, "tenant_authority_guards", &offer).await;
+    let deadline: chrono::DateTime<Utc> = sqlx::query_scalar(
+        "UPDATE federation_agreements SET expires_at = clock_timestamp() + interval '100 milliseconds' \
+         WHERE agreement_id = 'fa_offer_forward' RETURNING expires_at",
+    ).fetch_one(&mut *holder).await.unwrap();
+    tokio::time::timeout(std::time::Duration::from_secs(2), async {
+        loop {
+            let elapsed: bool = sqlx::query_scalar("SELECT clock_timestamp() > $1")
+                .bind(deadline)
+                .fetch_one(&mut *holder)
+                .await
+                .unwrap();
+            if elapsed {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .unwrap();
+    holder.commit().await.unwrap();
+    let after = offer.await.unwrap().unwrap();
+    assert_eq!(
+        after.len(),
+        1,
+        "a transaction-start view would reoffer expired foreign work"
+    );
+    assert_eq!(after[0].payload["kind"], "contribute");
+    assert_ne!(after[0].command_id, "cmd_imported_denied");
+}

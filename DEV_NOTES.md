@@ -1,5 +1,54 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Protect offered work before receipts (`PEER-COLLAB.4.3.2.2.2.3.6.2.2`)
+
+`REASONBRAID-REPAIR-0720`.
+
+- Commit hooks correctly refused prose-only acceptance evidence and three
+  renamed registry readers. Ticked boxes now cite actual results. Re-adjudicate
+  own-node profile/certificate reads under their existing canonical verdicts;
+  exact census31 remains31, only replay→replay_prefix_in_tx labels move, no
+  table/derivation/predicate-marker or disclosure change. Restating corpus
+  checked; baseline refresh owned by this offer leaf, no gate bypass.
+- R0719 qualified a failed dispatch leaving an unmeasured active hold that could
+  be re-lent after expiry. Protect potentially consumed allowance before an
+  offer can reach either older or current nodes: durable potentially_consumed_at
+  commits with offered_at, while replay preserves first stamps. Shared holding
+  predicate covers admission/breakers/inspection; optional marker is shown
+  without a usage/unknown-outcome fiction. Unoffered expiry still frees holds.
+- Canonical Exclusive guards resolve actual inbox/card-import local/origin
+  scopes before stable ceiling/inbox/reservation locks. Shared administration
+  previously locks inbox before ceiling, so guards prevent inverted row order.
+  Fresh database time follows waits; wake/authority/credential/role/reservation
+  bindings are rechecked. Eight-tenant cursor prefixes never skip deferred work;
+  commit uncertainty returns no commands and does not infer rollback.
+- Migration127 backfills only bound active existing offers, including expired
+  and quarantined rows, with a creation-date floor for replaced references.
+  Legacy missing offers are not fabricated. Public role_execution retains its
+  object/columns and uses statement-time expiry. Actual before127 cached-BEGIN
+  resolution and post127 refusal, field fidelity and idempotence pass.
+- Seven PG suites137pass/0fail/0ignored/0filtered: work28/channel60/budget14/
+  upgrade13/ordering7/cards9/federation6. Eleven new controls and strengthened
+  settled-invite withholding/distinct revision fold pass. Final worker rerun28
+  passes after a named test row replaces its complex tuple. Strict Core/Server
+  all-target lint --locked -- -D warnings0; Core budget7pass/79filtered and full
+  Server library293pass/4declared ignores. Public schema writer changes exactly
+  one expiry description; all constraints and14frozen5 schemas unchanged.
+- Failed borrowed-ID compilation, old replay expectation, incomplete upgrade
+  fixture, tuple lint and stale schema-description results/logs/input banks
+  retained; each repaired without relaxing checks. Final366 source/book/schema
+  pins match. Successful clusters removed; native absent52531/69421 and closed
+  54718/56416 independently observed. No jobs remain. Book explains retention,
+  operator inspection, migration limits and prefix behavior; channel6/SDK1 stay.
+- Native test sample corrects the no-harness inference: all601 test-thread hits
+  in actual ApiState/Fetcher native-trust setup,597/601 certificate-worker hits
+  at directory enumeration. No directory identity/full-span/kernel-cause claim.
+  Setup repair .3.8 follows central receipt/journal before host .3.2; separate
+  compiler760 loader samples retained. Next .3.7 qualifies guarded recruitment
+  helper time, then late receipts .6.2.3.1, typed report .6.2.3.2 and atomic
+  failure/event journal .6.2.4. Synthetic evidence, no live spend authority.
+  Promoted: docs/decisions/2026-10-04_offered-work-retains-central-allowance.md.
+
 ## 2026-10-04 — Trace ordinary failure into central expiry (`PEER-COLLAB.4.3.2.2.2.3.6.2.1`)
 
 `REASONBRAID-REPAIR-0719`.

@@ -1,5 +1,23 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Retain offered central allowance (`PEER-COLLAB.4.3.2.2.2.3.6.2.2`)
+
+`REASONBRAID-REPAIR-0720`.
+
+- Commit durable exposure with work delivery; offered active holds count past
+  expiry without inventing dispatch, usage or unknown outcomes. Unoffered
+  expiry still frees allowance; admission, breakers and inspection agree.
+- Guard complete tenant prefixes before stable row locks, evaluate eligibility
+  after waits, withhold closed/expired/misbound work, and preserve replay stamps.
+  Migration127 backfills bound active offers and fixes delivery-view expiry.
+- Seven actual PG suites137 pass, eleven new controls plus stronger revision
+  assertions; Core budget7/Server library293 pass (79 filtered/four declared
+  ignores respectively), strict Core/Server lint, formatting and book pass.
+  Published schema correction changes one description only; channel6/SDK1 stay.
+- Guarded recruitment-time qualification is next; late receipt binding,
+  authoritative failure reporting and atomic node journaling remain owned.
+  No live provider/billing/deployment qualification or status-category change.
+
 ## 2026-10-04 — Qualify central failure expiry (`PEER-COLLAB.4.3.2.2.2.3.6.2.1`)
 
 `REASONBRAID-REPAIR-0719`.

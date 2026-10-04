@@ -114,7 +114,7 @@
           "$ref": "#/$defs/BudgetDimensions"
         },
         "expires_at": {
-          "description": "The instant the issuing ledger stops holding this reservation's dimensions.",
+          "description": "The dispatch window's end. The issuing ledger may retain potentially\nconsumed or unknown-outcome allowance beyond it until settlement or release.",
           "type": "string",
           "format": "date-time"
         },

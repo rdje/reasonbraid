@@ -1795,7 +1795,7 @@ silently promoted.
                         failures. make book passes; APK census/handling next.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2`
-                      Status: `active` — public-format census before codec adaptation.
+                      Status: `done` — DOC-0273 and REPAIR-0694/0695/0696 children complete.
                       Goal: qualify signed Alpine APK published member/archive
                         sequence, bounded conversion preserving required files.
                       Acceptance: public-format and actual fixed-package census,
@@ -1853,7 +1853,7 @@ silently promoted.
                           make book → rc=0. Exact logs/canonical record above.
 
                       - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2`
-                        Status: `active` — framing/hash, strict subset, actual conversion children.
+                        Status: `done` — REPAIR-0694/0695/0696 children complete.
                         Goal: strict bounded measured APK subset and source-verified
                           selected payload conversion to private newc before assembly.
                         Acceptance: explicit signature/control/script non-execution/
@@ -1953,12 +1953,44 @@ silently promoted.
                             now, scheduled at clean commit boundary before next work.
 
                         - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.3`
-                          Status: `pending`
+                          Status: `done` — REASONBRAID-REPAIR-0696.
+                          Scope: own optional fixed APK-package source mode in
+                            harness_tar_to_newc.py preserving default tar API/receipts,
+                            finite native APK conversion/public sample probe and
+                            controls before edits. Share existing source pin, plan,
+                            exact reservation, two-pass comparison/trailer/readback;
+                            preserve strict APK section/checksum receipts each pass.
+                            Own shared native rehash helper optional expected extent in
+                            probe_harness_tar_to_newc.py before that additive edit.
                           Goal: actual pinned selected payload to private newc,
                             complete two-pass binding and independent readback.
                           Acceptance: actual data entries/fields/body digests agree
                             with qualified public census, exact reservations, failed
                             output retained, no hooks/host extraction/VM/launch claim.
+
+                          - [x] **ROOT CAUSE (WHY + WHERE)** — selected strict APK stream
+                            alone does not bind private newc output to two complete
+                            source passes or independent public selected rows.
+                          - [x] **ADDRESSED (verified)** — actual three pinned conversions
+                            settle full source/section/checksums before trailer, exact
+                            private reservations/readback/public metadata match24 entries.
+                          - [x] **NO REGRESSION** —11new/98 affected controls pass, zero
+                            skips; default tar retained, changed/cancelled/forged pin,
+                            body, extent, metadata and cleanup evidence refuse.
+                          - [x] **FIX / LOCKSTEP** — canonical
+                            docs/decisions/2026-10-04_selected-apk-conversion-settles-both-source-passes.md,
+                            live docs/index/book aligned; images/launch still owned.
+                          Evidence: target/peer_harness_apk_to_newc_native_final.json,
+                            native_reverified.json and affected_controls_final.log
+                            with same target prefix; private
+                            apk-to-newc/4bda362cfa47486e925165312711e063.
+                          Tool output: python3 -B scripts/project_env.py python3 -B
+                            - → unittest discovery over ten affected patterns (canonical
+                            record) → Ran98 tests, OK, rc=0. Native
+                            scripts/probe_harness_apk_to_newc.py →
+                            apk_conversion_qualified=true, rc=0, three workers/seven OS
+                            queries consumed; make book → rc=0.
+                          promotion: canonical qualification record above.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3`
                       Status: `pending`
@@ -2113,7 +2145,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.3` | `pending` | actual two-pass selected APK newc conversion/readback after committed cleanup |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3` | `pending` | complete bounded protected image/disk assembly after qualified APK conversion |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -2142,6 +2174,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` (`.4.3.2.2.2.1.3.2.3.2.2.3`): three actual selected APK newc/private FD hashes/public-snapshot byte-field readback/OS metadata agree;11new/98 controls/book pass, workers and seven OS queries consumed. Default tar intact, image/launch due.
 
 - `2026-10-04` (`.4.3.2.2.2.1.3.2.4`): due daily cleanup retires1 stopped/uncited cluster through guard,52665224 logical bytes; frozen/residue agrees,259 kept/0 retirable/no declared-reach strays, fixtures0 reducible. Publisher pins/strict APK evidence unchanged, all jobs consumed/book pass.
 
@@ -2283,6 +2317,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0696` (`.4.3.2.2.2.1.3.2.3.2.2.3`): optional fixed APK two-pass conversion before trailer, exact reservations/public independent readback and actual three outputs/11new/98 controls/book pass; APK parents done, complete images next.
 
 - `REASONBRAID-DOC-0274` (`.4.3.2.2.2.1.3.2.4`): daily guarded cleanup/frozen/residue/census and unchanged preparation evidence; latest cleanup record/book/live sync, resume selected APK conversion.
 

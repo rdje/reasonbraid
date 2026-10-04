@@ -1,5 +1,15 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Bind selected APK output to complete source passes (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.3`)
+
+- Optional fixed APK mode reuses held source/finite plan/exact reservation and
+  second-pass body comparison; full APK and pin checks precede output trailer.
+- Public selected snapshots independently derive geometry/read back every field
+  and body digest; three actual private FD hashes and seven OS queries agree.
+- Eleven new/98 controls/native consumed/book pass; exact seconds/0 floors,
+  resource scopes and failure-prefix/trailer controls recorded.
+  Promoted: docs/decisions/2026-10-04_selected-apk-conversion-settles-both-source-passes.md.
+
 ## 2026-10-04 — Preserve evidence during due cleanup (`PEER-COLLAB.4.3.2.2.2.1.3.2.4`)
 
 - Existing guard's one eligible project worktree cluster matches frozen device/

@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Selected APK private newc conversion (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.3`)
+
+`REASONBRAID-REPAIR-0696`.
+
+- Two complete pinned strict APK passes bind selected entries/bodies before private
+  newc trailer; exact reservation and integer-time representation, default tar intact.
+- Three actual outputs484628/600372/67972 B match independent public snapshots,
+  whole-file hashes and OS metadata;11new/98 controls pass, all jobs consumed.
+  Complete images/guest/signatures/production remain due.
+
 ## 2026-10-04 — Due daily guarded artifact cleanup (`PEER-COLLAB.4.3.2.2.2.1.3.2.4`)
 
 `REASONBRAID-DOC-0274`.

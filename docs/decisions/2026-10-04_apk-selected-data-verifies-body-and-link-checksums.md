@@ -9,7 +9,8 @@ answers:
 - **Type:** `implementation + finding + qualification`
 - **Date:** `2026-10-04`
 - **Owner:** `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.2`, REPAIR-0695.
-- **Status:** strict measured selected-data stream qualified; newc conversion due.
+- **Status:** strict measured selected-data stream qualified; actual newc conversion
+  completed by [REPAIR-0696](2026-10-04_selected-apk-conversion-settles-both-source-passes.md), images/launch due.
 
 ## Explicit measured policy
 
@@ -116,5 +117,6 @@ Final evidence: `target/peer_harness_apk_stream_native_after_links.json`,
 `target/harness-gateway-probes/apk-stream/a51947241df640549ab57790cb5fe183/`.
 Primitive source-identity/signature/image/launch flags remain false; the trusted
 probe separately proves the source pin. No hooks, host extraction, VM or provider.
-Next: two-pass actual selected payload to reserved private newc with independent
-readback, then complete protected image/disk assembly and guest regression.
+Follow-up: [REPAIR-0696](2026-10-04_selected-apk-conversion-settles-both-source-passes.md)
+completes the actual two-pass selected payload/private newc readback. Complete
+protected image/disk assembly and guest regression remain due.

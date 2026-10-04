@@ -346,6 +346,7 @@
 - [`2026-10-04_apk-selected-data-verifies-body-and-link-checksums.md`](docs/decisions/2026-10-04_apk-selected-data-verifies-body-and-link-checksums.md)
 - [`2026-10-04_conversion-verifies-the-source-before-and-after-output.md`](docs/decisions/2026-10-04_conversion-verifies-the-source-before-and-after-output.md)
 - [`2026-10-04_public-readers-stream-into-private-reserved-files.md`](docs/decisions/2026-10-04_public-readers-stream-into-private-reserved-files.md)
+- [`2026-10-04_selected-apk-conversion-settles-both-source-passes.md`](docs/decisions/2026-10-04_selected-apk-conversion-settles-both-source-passes.md)
 
 ## Promoted lessons
 

@@ -13,6 +13,7 @@ import math
 import os
 import time
 
+import harness_apk_stream as apk
 import harness_gzip_stream as gzip_stream
 import harness_newc_stream as newc
 from harness_prepared_storage import PreparedFiles
@@ -62,17 +63,28 @@ class PinnedSource:
 
 
 @contextmanager
-def read_pass(asset, deadline, cancel):
+def read_pass(asset, deadline, cancel, *, apk_package=None):
     source = PinnedSource(asset, deadline, cancel)
-    framing = gzip_stream.Reader(source, compressed_bytes=asset.size,
-                                 maximum_expanded_bytes=tar.MAX_ARCHIVE, deadline=deadline, cancel=cancel)
-    reader = tar.Reader(framing, maximum_archive_bytes=tar.MAX_ARCHIVE, maximum_body_bytes=tar.MAX_BODY,
-                        maximum_entries=tar.MAX_ENTRIES, maximum_headers=tar.MAX_HEADERS,
-                        maximum_metadata_bytes=tar.MAX_METADATA, deadline=deadline, cancel=cancel)
+    if apk_package is None:
+        framing = gzip_stream.Reader(source, compressed_bytes=asset.size,
+                                     maximum_expanded_bytes=tar.MAX_ARCHIVE, deadline=deadline, cancel=cancel)
+        reader = tar.Reader(framing, maximum_archive_bytes=tar.MAX_ARCHIVE, maximum_body_bytes=tar.MAX_BODY,
+                            maximum_entries=tar.MAX_ENTRIES, maximum_headers=tar.MAX_HEADERS,
+                            maximum_metadata_bytes=tar.MAX_METADATA, deadline=deadline, cancel=cancel)
+    else:
+        framing = gzip_stream.Reader(source, compressed_bytes=asset.size, maximum_expanded_bytes=apk.MAX_EXPANDED,
+                                     maximum_members=3, deadline=deadline, cancel=cancel)
+        reader = apk.Reader(framing, package_name=apk_package, deadline=deadline, cancel=cancel)
     yield reader, framing
     if reader.receipt()["complete"] is not True or framing.receipt()["complete"] is not True:
         raise store.Refused("source framing not complete")
     source.verify()
+
+
+def source_receipt(reader, framing):
+    if isinstance(reader, apk.Reader):
+        return {"apk": reader.receipt(), "tar": reader.tar.receipt(), "gzip": framing.receipt()}
+    return {"tar": reader.receipt(), "gzip": framing.receipt()}
 
 
 @dataclass(frozen=True)
@@ -84,13 +96,14 @@ class Snapshot:
     source_pass: dict
 
 
-def scan(asset, *, deadline, cancel):
+def scan(asset, *, deadline, cancel, apk_package=None):
     if (not isinstance(asset, PinnedAsset) or type(deadline) not in (int, float)
-            or not math.isfinite(deadline) or not 0 < deadline - time.monotonic() <= 60):
+            or not math.isfinite(deadline) or not 0 < deadline - time.monotonic() <= 60
+            or (apk_package is not None and (type(apk_package) is not str or apk_package not in apk.PACKAGES))):
         raise store.Refused("held pinned finite scan required")
     guard(deadline, cancel)
     entries, digests, dataset, total = [], [], hashlib.sha256(), 0
-    with read_pass(asset, deadline, cancel) as (reader, framing):
+    with read_pass(asset, deadline, cancel, apk_package=apk_package) as (reader, framing):
         while True:
             entry = reader.next_entry()
             if entry is None:
@@ -105,7 +118,7 @@ def scan(asset, *, deadline, cancel):
                 raise store.Refused("scanned body extent disagreement")
             entries.append(entry); digests.append(body.hexdigest()); total += count
             dataset.update(row_bytes(entry, body.hexdigest()))
-        receipt = {"tar": reader.receipt(), "gzip": framing.receipt()}
+        receipt = source_receipt(reader, framing)
     return Snapshot(tuple(entries), tuple(digests), dataset.hexdigest(), total, receipt)
 
 
@@ -229,22 +242,23 @@ def inspect(directory, name, snapshot, *, expected_bytes, deadline, cancel):
         os.close(fd)
 
 
-def convert(asset, files, name, *, maximum_output_bytes, timestamp_precision, deadline, cancel):
+def convert(asset, files, name, *, maximum_output_bytes, timestamp_precision, deadline, cancel, apk_package=None):
     if (not isinstance(asset, PinnedAsset) or not isinstance(files, PreparedFiles)
             or not tar.integer(maximum_output_bytes, 124, newc.MAX_OUTPUT)
             or timestamp_precision not in ("exact-seconds", "seconds-floor")
             or type(deadline) not in (int, float) or not math.isfinite(deadline)
-            or not 0 < deadline - time.monotonic() <= 60 or not callable(cancel)):
+            or not 0 < deadline - time.monotonic() <= 60 or not callable(cancel)
+            or (apk_package is not None and (type(apk_package) is not str or apk_package not in apk.PACKAGES))):
         raise store.Refused("held pinned bounded conversion required")
     store.component(name); guard(deadline, cancel)
-    snapshot = scan(asset, deadline=deadline, cancel=cancel)
+    snapshot = scan(asset, deadline=deadline, cancel=cancel, apk_package=apk_package)
     plan = newc.Plan(snapshot.entries, maximum_entries=tar.MAX_ENTRIES,
                      maximum_output_bytes=maximum_output_bytes, timestamp_precision=timestamp_precision)
     # Source EOF and all metadata/extent/time choices are settled before creation.
     guard(deadline, cancel); asset.check()
     with files.file(name, maximum=plan.encoded_bytes) as output:
         emitter = newc.Emitter(plan, output, deadline=deadline, cancel=cancel)
-        with read_pass(asset, deadline, cancel) as (reader, framing):
+        with read_pass(asset, deadline, cancel, apk_package=apk_package) as (reader, framing):
             for entry, expected_hash in zip(snapshot.entries, snapshot.body_digests):
                 if reader.next_entry() != entry or emitter.next_entry() != entry:
                     raise store.Refused("second-pass metadata/order disagreement")
@@ -259,15 +273,18 @@ def convert(asset, files, name, *, maximum_output_bytes, timestamp_precision, de
                     raise store.Refused("second-pass body disagreement")
             if reader.next_entry() is not None:
                 raise store.Refused("second-pass extra entry refused")
-            second = {"tar": reader.receipt(), "gzip": framing.receipt()}
+            second = source_receipt(reader, framing)
         # The trailer is withheld until full second-pass framing/pin verification.
         emitter.finish()
     readback = inspect(files.directory, name, snapshot, expected_bytes=plan.encoded_bytes,
                        deadline=deadline, cancel=cancel)
     asset.check(); guard(deadline, cancel)
-    return {"scope": "two-pass-pinned-tar-to-private-newc", "complete": True,
+    result = {"scope": "two-pass-pinned-tar-to-private-newc", "complete": True,
             "source_bytes": asset.size, "source_sha256": asset.digest, "source_identity_qualified": True,
             "source_dataset_sha256": snapshot.dataset_digest, "entries": len(snapshot.entries),
             "file_body_bytes": snapshot.file_body_bytes, "first_pass": snapshot.source_pass, "second_pass": second,
             "representation": emitter.receipt(), "readback": readback, "storage": files.receipt(),
             "image_qualified": False, "launch_qualified": False}
+    if apk_package is not None:
+        result.update(scope="two-pass-pinned-apk-to-private-newc", apk_package=apk_package, signature_verified=False)
+    return result

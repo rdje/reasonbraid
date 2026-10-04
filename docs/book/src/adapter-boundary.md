@@ -1008,7 +1008,36 @@ contains the checksum finding, exact selection counts/digests and retained refus
 runs. All selected bytes remain provisional until full EOF/datahash/section checks
 settle. The trusted caller proves the held source pin; the codec's own source
 identity/signature/image/launch flags stay false. Actual selected-payload newc
-conversion and complete protected image/guest qualification follow.
+conversion is now qualified as described below; complete protected image/guest
+qualification follows.
+
+
+The fixed APK conversion now binds both complete pinned source passes before
+writing the private newc trailer. Signature/control entries stay out of the
+plan. Exact reservations and integer-second time representation preserve all
+selected metadata and literal guest links. Changed bodies, final source pin
+failure or cancellation retain bounded partial output without completion.
+
+Three actual outputs are484,628,600,372 and67,972 bytes. Independent published
+newc geometry, private whole-file rehash and byte-field/body readback against
+qualified public selected rows agree on all24 entries. The public OS reader also
+agrees on every name, mode, numeric owner, represented size and literal target;
+listing uses `--no-recursion` and extracts no host files. Both passes settle all18
+body/link checksums. Eleven new and98 affected controls pass; all three workers
+and seven separate bounded OS queries are consumed.
+
+Reproduce after the ISO and strict selected-data probes:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_apk_to_newc.py \
+  target/harness-gateway-probes/iso-stream/<iso-work-id> \
+  target/harness-gateway-probes/apk-stream/<selected-work-id>
+```
+
+The [selected conversion record](../../../docs/decisions/2026-10-04_selected-apk-conversion-settles-both-source-passes.md)
+contains exact output/dataset digests, independent readback and resource scopes.
+These archive results do not qualify complete images, RSA signatures, guest
+launch or provider inference. Complete bounded image/sparse-disk assembly is next.
 
 ## Qualifying a new adapter (the §19.4 manual checklist)
 

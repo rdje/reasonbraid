@@ -1,5 +1,12 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: selected APK newc conversion (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.3`)
+
+`REASONBRAID-REPAIR-0696`. Three complete pinned two-pass selected conversions
+match public snapshots/private full hashes and OS metadata;11new/98 controls pass,
+all jobs consumed. Complete image/guest/signature/production qualification remains
+due; progress categories and G6/G7 remain unchanged.
+
 ## 2026-10-04 — Daily artifact cleanup complete (`PEER-COLLAB.4.3.2.2.2.1.3.2.4`)
 
 `REASONBRAID-DOC-0274`. One guarded cluster retirement/frozen manifest/residue

@@ -56,8 +56,11 @@ def worker(name, relative):
         print(json.dumps(result, sort_keys=True))
 
 
-def verify_output(work, conversion):
-    expected = EXPECTED[conversion["name"]][2]
+def verify_output(work, conversion, *, expected=None):
+    if expected is None:
+        expected = EXPECTED[conversion["name"]][2]
+    if not tar.integer(expected, 124, codec.newc.MAX_OUTPUT):
+        raise store.Refused("bounded private conversion extent required")
     codec.guard(time.monotonic() + 10, lambda: False); work.check()
     fd = os.open("converted.cpio", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=work.fd)
     try:

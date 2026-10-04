@@ -110,8 +110,15 @@ def monitored_file_command(arguments, work, limits, *, input_asset, output,
 
 
 def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
-         input_asset=None, stdout_file=None):
-    admit(arguments, limits, strength, accounting_scope, cancel)
+         input_asset=None, stdout_file=None, _admission=None, _pass_fds=()):
+    # Private engine seam for the fixed diagnostic VM policy. Public preparation
+    # wrappers never expose alternate admission or descriptor inheritance.
+    admission = admit if _admission is None else _admission
+    admission(arguments, limits, strength, accounting_scope, cancel)
+    if (type(_pass_fds) is not tuple or len(_pass_fds) > 5
+            or any(type(fd) is not int or fd < 3 for fd in _pass_fds)
+            or len(set(_pass_fds)) != len(_pass_fds)):
+        raise store.Refused("explicit finite inherited descriptor set required")
     api = public_api()  # unavailable metric refuses before creating a child
     work.check()
     with store.Directory.root() as anchor:
@@ -127,7 +134,8 @@ def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
     try:
         child = subprocess.Popen(arguments, cwd=path, env=environment,
                                  stdin=subprocess.DEVNULL if input_asset is None else input_asset.fd,
-                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
+                                 pass_fds=_pass_fds)
     except OSError as error:
         raise store.Refused("monitored worker unavailable") from error
     receipt = {"strength": "monitored", "accounting_scope": "trusted-direct-process",

@@ -1,5 +1,17 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Supply both public disk access modes (`PEER-COLLAB.4.3.2.2.2.1.3.3.1`)
+
+- Native QEMU fdset asks flags0x0 but only RDWR disk FD supplied; bind same inode
+  RDONLY/RDWR pair, five image FDs/no directories. Source artifact disk unchanged.
+- Separate fixed diagnostic sampled CPU30s/current3GiB/wall45s/log64KiB policy,
+  configured guest2GiB/1CPU, private engine seam; public preparation bounds intact.
+  Native paused cancellation exits0 gracefully; judge negative-exit assumption
+  corrected, final CPU remains unknown. Same run rejudged/full pins rehashed.
+- Nine new/65 controls pass after retained misspelled-module failure; native
+  children reaped/all jobs consumed/book pass. Full guest remains next.
+  Promoted: docs/decisions/2026-10-04_qemu-disk-fdsets-need-both-access-modes.md.
+
 ## 2026-10-04 — Verify complete artifact bytes (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.4`)
 
 - Fixed eight private inputs verify before output; trusted Program reconstructed,

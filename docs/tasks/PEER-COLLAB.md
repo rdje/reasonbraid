@@ -2528,7 +2528,7 @@ silently promoted.
                     promotion: declined (same standing guards; this is only the dated cleanup disposition).
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.1.3.3`
-                  Status: `pending`
+                  Status: `active` — bounded diagnostic runner then actual regression.
                   Goal: qualify bounded prepared images through actual private-disk/
                     named-channel Codex regression, plus refusal/cancel/retention.
                   Acceptance: actual pinned QEMU/HVF guest uses prepared artifacts,
@@ -2547,6 +2547,87 @@ silently promoted.
                     directory and0755 UID/GID0 checks, exact virtual_proc_mount,
                     Codex directory/binary0755 UID/GID1001, all before untrusted
                     CLI; absence of bootstrap_failed/additional_controls_failed.
+                  Decomposition: existing prototype captures unbounded console
+                    files; preparation-only worker policy has a512MiB ceiling and
+                    cannot represent the configured2GiB guest's distinct host guard.
+                    Own fixed trusted diagnostic policy without changing preparation
+                    admission or claiming production lifecycle/hard bounds.
+                  Children: .1 bounded fixed diagnostic VM runner/public descriptor
+                    interface/control qualification, .2 actual complete-artifact
+                    physical/named-channel Codex/host-canary/refusal/cancel regression.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.1.3.3.1`
+                    Status: `done` — REASONBRAID-REPAIR-0703.
+                    Goal: bound fixed trusted QEMU diagnostic logs/resources and
+                      descriptor inheritance with explicit cleanup receipts.
+                    Scope: own harness_guest_vm.py/controls,
+                      probe_harness_guest_vm.py and finite native runner
+                      diagnostics before creation; shared private monitored worker
+                      engine admission/descriptor seam, preserving all public
+                      preparation wrappers/limits. Fixed QEMU11.1.1/HVF1CPU/2GiB,
+                      noNIC/share/monitor/agent/semihosting; finite sampled direct
+                      CPU30s/current3GiB/wall45s/log64KiB guard, no hard/tree claim.
+                      Public fdset image contract plus kernel/initrd inherited FD
+                      compatibility must be measured, never inferred from source.
+                      Own relative live/book/canonical updates before edits.
+                    Acceptance: strict fixed typed arguments/limits/profile/private
+                      working storage; only explicit kernel/initrd/driver/disk FDs,
+                      bounded logs/cancel/refusals/cleanup/final metrics receipts;
+                      preparation limits/signatures/controls unchanged. Synthetic
+                      child/actual public runtime fixtures consumed; actual full
+                      guest/Codex proof remains .2, production/launch false.
+                    Owned native finding: first paused QEMU refuses disk fdset with
+                      "Failed to find file descriptor with matching flags=0x0",
+                      stderr130B/exit1/reaped true; only RDWR disk FD was supplied.
+                      Published fdset example supplies RDWR and RDONLY descriptors
+                      for one image. Root cause measured public access-mode contract;
+                      current blocker repaired now with two same-inode disk access
+                      modes (five inherited image FDs), no directory inheritance.
+                      Evidence: target/peer_harness_guest_vm_native_first.json,
+                      private guest-vm-startup/7ab8f7a2222145f1a6e08c352484a51c/vm.stderr.
+                      Public reference: https://www.qemu.org/docs/master/system/invocation.html.
+                    Second native control: five-FD paused child stays until two-
+                      second cancellation, exits0 gracefully/confirmed groups/reaped;
+                      original judge wrongly required negative cancellation exit.
+                      Repair judge to accept0/TERM/KILL only with cancelled outcome
+                      and confirmed cleanup; cancelled final CPU remains unknown,
+                      never inferred from exit0. Same retained native receipt can
+                      be rejudged; no repeated VM needed for that predicate change.
+
+
+                    - [x] **ROOT CAUSE (WHY + WHERE)** — legacy console capture
+                      lacks VM-bound receipts; preparation ceiling insufficient for
+                      configured guest policy. Native public disk fdset needs both
+                      access modes; cancellation judge wrongly assumes negative exit.
+                    - [x] **ADDRESSED (verified)** — fixed VM guards/logs/separate
+                      disk/five-FD contract and private shared engine seam, same-inode
+                      disk pair; paused native cancelled2s/graceful0/reaped/signals
+                      and full immutable pins/current qualification agree.
+                    - [x] **NO REGRESSION** —9new/65 affected controls pass/zero
+                      skips, preparation signatures/bounds unchanged; retained first
+                      native refusal and misspelled-module log, corrected current
+                      judge without third VM. Cancelled final CPU stays unknown.
+                    - [x] **FIX / LOCKSTEP** — canonical
+                      docs/decisions/2026-10-04_qemu-disk-fdsets-need-both-access-modes.md,
+                      live/book/task align; actual guest/Codex/production/launch
+                      still false and owned in .2. All jobs consumed.
+                    Tool output: python3 -B scripts/project_env.py python3 -B -
+                      → seven affected unittest modules → Ran65 tests/OK/rc=0.
+                      scripts/probe_harness_guest_vm.py with qualified artifact
+                      directory → first fdset refusal/second paused lifecycle;
+                      current judge/fresh pins → true; CPU0.029294166s/current
+                      33948392B/91 samples/cancelled/graceful0/reaped/groups true.
+                      make book → rc=0.
+                    Evidence: target/peer_harness_guest_vm_native_first.json,
+                      native_second.json/native_final.json/affected_controls_final.log/
+                      final_proof.json with same prefix; qualification-v2 record above.
+                    promotion: canonical public fdset/runner qualification record.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.1.3.3.2`
+                    Status: `pending`
+                    Goal: actual complete prepared-artifact guest regression,
+                      physical prerequisites/named channel/Codex and retained
+                      refusal/cancellation/private-canary/cleanup proof.
             - ID: `PEER-COLLAB.4.3.2.2.2.2`
               Status: `pending`
               Goal: qualify fixed production endpoint/model, local credential
@@ -2645,7 +2726,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.3` | `pending` | actual prepared-image guest physical paths/Codex/refusal/cancel regression |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.3.2` | `pending` | actual unpaused prepared-artifact guest/Codex/physical/refusal regression |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -2674,6 +2755,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` REPAIR-0703:9new/65 controls/native paused five-FD startup/cancelled graceful0/reaped/full immutable pins/current judge/book pass; source disk unchanged, actual guest next.
 
 - `2026-10-04` REPAIR-0702:13new/79 controls/native complete165604936B gzip/all eight decoded extents/generated/copies/full1GiB zero disk/current readback/book pass; worker consumed, actual guest next.
 
@@ -2837,6 +2920,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0703` (`.4.3.2.2.2.1.3.3.1`): bounded fixed VM guard/log/FD policy and measured disk access-mode repair,9new/65 controls/paused lifecycle/full pins/book pass; preparation admission unchanged, actual guest next.
 
 - `REASONBRAID-REPAIR-0702` (`.4.3.2.2.2.1.3.2.3.3.4.4`): bounded fixed complete artifacts/six reservations/independent public decoded full pins and private copies/zero disk,13new/79 controls/native/book pass; assembly parents done, actual guest next.
 

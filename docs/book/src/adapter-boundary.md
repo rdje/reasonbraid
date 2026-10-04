@@ -1360,3 +1360,42 @@ credentials, compiled adapter and real node opt-in remain later owned work.
 
 Full argument order, per-archive offsets/pins, refusal controls and retained
 native evidence: [Complete guest artifacts have independent byte proofs](../../decisions/2026-10-04_complete-guest-artifacts-have-independent-byte-proofs.md).
+
+
+### The fixed VM diagnostic has its own bounds
+
+REPAIR-0703 preserves preparation-only admission and adds a separate fixed
+QEMU11.1.1/HVF diagnostic policy:1CPU/configured2GiB guest RAM, sampled direct
+CPU30s/current3GiB/wall45s/20ms interval, combined console64KiB. These host sampled
+guards do not prove guest peak RAM, hard limits, whole-tree accounting or node
+admission. The shared owned-child engine retains bounded partial logs and signals
+before reaping; unknown cleanup retains the actual handle. Lifecycle receipts
+are saved before independent byte proofs.
+
+Only five image FDs accompany ordinary stdio: read-only kernel/initramfs/drivers
+and read-only/read-write descriptors for the same fresh private disk. Source
+artifact disk stays unchanged. Public fdsets select the access mode they need:
+first native startup refused a disk set containing only RDWR with flags0x0;
+adding a bound RDONLY descriptor fixes that measured refusal. Directory FDs and
+operator runtime snapshots are not inherited. Kernel/initrd use inherited FD
+paths; driver/disk use fdsets, with driver read-only. The two fixed private0600
+channel FIFO nodes/type/owner/device/ACL are rechecked before spawn.
+
+Example: `scripts/probe_harness_guest_vm.py` through project_env.py with one
+qualified complete-artifact directory runs a **paused** `-S` startup and cancels
+after two seconds. The successful native child exits0 gracefully with confirmed
+signals/reaping, observed CPU0.029294166s/current33,948,392B/91 samples and no
+console bytes. Exit0 after cancellation is not completed guest execution; final
+CPU/pipe completeness remain unknown for that cancellation. Post-child full
+held-FD pread proofs match all immutable inputs regardless of consumer cursor.
+Fresh disk1GiB/blocks0 and original source pins remain unchanged.
+
+Nine new/65 controls pass, including unchanged preparation refusals, inherited
+file/absent directory FD, log overflow/cancel/cleanup, FIFO/pin/argument bounds,
+separate disk and typed paused judge. Current stronger qualification binds the
+artifact receipt/input pins and reuses the same native child, with no third VM.
+Actual unpaused protected physical paths, virtual proc/Codex metadata and
+synthetic named-channel completion/refusals remain the next regression. Full
+production/launch remain unqualified.
+
+Public access-mode finding, exact native receipts and limits: [QEMU disk fdsets need both access modes](../../decisions/2026-10-04_qemu-disk-fdsets-need-both-access-modes.md).

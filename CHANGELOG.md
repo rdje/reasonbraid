@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Bound the fixed diagnostic VM (`PEER-COLLAB.4.3.2.2.2.1.3.3.1`)
+
+`REASONBRAID-REPAIR-0703`.
+
+- Fixed sampled VM guards/64KiB logs/five image FDs/separate private disk;
+  preparation limits unchanged, owned cleanup and held byte proofs retained.
+- Native disk-fdset access-mode refusal repaired; paused two-second cancellation
+  gracefully exits0 with confirmed cleanup.9new/65 controls/book pass;
+  actual guest/Codex/production/launch remain next and false.
+
 ## 2026-10-04 — Qualify complete private artifacts (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.4`)
 
 `REASONBRAID-REPAIR-0702`.

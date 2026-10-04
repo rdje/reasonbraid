@@ -1,5 +1,17 @@
 # CHANGELOG.md
 
+## 2026-10-05 — Qualify remote-join revocation order (`PEER-COLLAB.4.3.2.2.2.3.9.1`)
+
+`REASONBRAID-REPAIR-0722`.
+
+- Actual unchanged-production baseline:110 PG passes/two desired-order failures.
+  Either direction revoke returns while an earlier join's post-read INSERT is
+  held; after release it stores a card-bearing request, no local identity.
+  Live and writer-first controls pass; zero ignored or filtered.
+- Restore temporary controls byte-exact, preserve complete evidence and explain
+  current limit in the book. Complete close/response/third-scope guard ordering
+  repair .3.9.2 next; no Rust repair, live execution or category promotion claim.
+
 ## 2026-10-05 — Recruitment expiry after waits (`PEER-COLLAB.4.3.2.2.2.3.7`)
 
 `REASONBRAID-REPAIR-0721`.

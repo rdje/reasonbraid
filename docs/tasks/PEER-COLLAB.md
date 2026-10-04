@@ -4282,11 +4282,11 @@ silently promoted.
                 promotion: docs/decisions/2026-10-04_recruitment-expiry-is-evaluated-after-waits.md.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.9`
-                Status: `pending`
+                Status: `active`
                 Priority: P1, immediately after clock .3.7 clean commit and
                   before late-receipt .6.2.3.1; never pivot while dirty.
                 Goal: qualify remote join agreement revocation ordering.
-                  Source-derived risk, runtime effect unqualified: respond core
+                  Post-read completion gap now qualified in .3.9.1; repair pending: respond core
                   owns a shared call-row lock, reads bilateral agreement, awaits
                   mint_card on the pool and writes join_request; it declares no
                   tenant guards. Direction verbs own their tenant Exclusive
@@ -4297,8 +4297,8 @@ silently promoted.
                   test-owned wait after allowlist/before response INSERT, then
                   public revoke each direction separately. Inspect actual writer
                   completion order, request/card row and both authority scopes;
-                  a recorded card crossing after completed revocation would
-                  violate the consent barrier. Do not infer effect from source.
+                  the actual completion order/effect is qualified in child .1.
+                  Overlap alone is not classified as an unauthorized effect.
                 Acceptance: immutable actual PG baseline and independently
                   observed waits/commit order, live and writer-first controls;
                   if confirmed, canonical predeclared complete tenant guards
@@ -4309,6 +4309,127 @@ silently promoted.
                   profiles/cards/federation controls, strict server/library,
                   fmt/book/live docs and clean per-leaf commit. Clock .3.7 remains
                   isolated; native setup .3.8 remains after receipt/journal.
+
+                Recovery/ownership before mutation (2026-10-05): HEAD12b487f0
+                  clean217ahead, hooks0/brief0/untracked1/native handoff OK.
+                  ROADMAP6.6/20.10/25, ADR-026/015, authority transaction/guard
+                  contract, shared HTTP/MCP core, direction writers, candidate/
+                  card/response interfaces and current book recovered. Contract
+                  requires complete predeclared guards before domain-state access,
+                  held through atomic writes; not every overlapping revocation is
+                  a defect. Qualify writer completion while a request's actual
+                  INSERT is blocked after its agreement/card read, and writer-
+                  first/live controls. Own five new public profiles controls and
+                  bounded native PG observer; production exact HEAD until actual
+                  baseline consumed. Freeze source/test/log inputs. If confirmed,
+                  response-first guard ordering allows request commit then revoke;
+                  writer-first must refuse without a card/request/local identity.
+                  Resolve possible origin-bound third tenant before any repair;
+                  no sequential guard upgrades or pool-read binding assumptions.
+                  Own correction of federation_admin's stale import-one-key module
+                  comment to current two-key contract; no direction behavior here.
+
+                Historical baseline launch (now consumed101): session36334/run-vkuzk44s, native PG19107/
+                  port61884/Cargo19386; production api/direction/recruitment exact
+                  HEAD,367 immutable inputs and test patch retained in
+                  target/peer_recruitment_revocation_proof.json. Five public
+                  controls use an actual table SHARE lock to witness the request
+                  INSERT after consent/eligibility/card read, then observe actual
+                  writer completion or blocking on that backend. Consume both
+                  HTTP tasks before desired-order assertion; no duration oracle.
+                  Third-scope recovery: respondent_candidate resolves role_execution
+                  and origin-bound imports can use a node in a third tenant;
+                  view reads both respondent/origin directions. Any repair must
+                  include immutable routing metadata for that scope and recheck
+                  exact bindings under the complete guard set, not assume two.
+
+                Sample consumed0: session55212, owned rustc20097/Cargo19386;
+                  current sample3984 loader mapSegments/fcntl hits, main4007
+                  pthread_join hits. Exact identity/sample/log hash pinned in
+                  target/peer_recruitment_revocation_proof.json. No exact pending
+                  file/kernel reason or whole elapsed attribution; baseline36334
+                  compilation then pending; final15m45 compile/110pass/two desired-order failures in child .1. Ordering verdict is the guard
+                  contract: response-first may commit then writer; writer-first
+                  must refuse. Overlap alone is not an unauthorized-effect claim.
+                Adjacent comment correction owned before mutation: role_tenant_in_tx
+                  says one snapshot when a route gates existence then writes.
+                  When reusing that connection-bound lookup for guarded card
+                  minting, state statement snapshot/atomic transaction precisely;
+                  no isolation or global helper-interface change required.
+
+                Repair dependency recovered with tools before mutation:
+                  close_call (api.rs7270) acquires call row Exclusive before
+                  authorize_guarded/authorize_tenant_admin on separate pool
+                  transactions. A response repair that holds tenant guards before
+                  waiting on that row introduces the opposite lock order. A queued
+                  Exclusive direction writer can make shared acquisitions wait;
+                  no actual deadlock qualified yet. Close also ranks origin-bound
+                  joiners with foreign-node facts. Do not patch the response alone
+                  or assume call-row serialization orders consent writers.
+                  This expands beyond the original safe clock-adjacent slice.
+                  Refine this same tree into qualification then complete ordering
+                  repair children, commit each. Parent still owns the repair to
+                  resolution; no task-tree pivot, abandoned defect or check-in.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.9.1`
+                  Status: `done` — REPAIR-0722.
+                  Goal: consume immutable post-read revocation baseline and
+                    publish exact qualified order/effects, restore temporary
+                    controls byte-exact to HEAD, commit this qualification before
+                    complete ordering repair .3.9.2. Originally owned by parent
+                    .3.9 before test mutation; child refines ownership before closure.
+                  Acceptance:
+                    - [x] **ROOT CAUSE (WHY + WHERE)** — exact HEAD production:
+                      response holds call row Shared, not tenant guards; direction
+                      writers own their tenant Exclusive. Actual INSERT wait proves
+                      consent/eligibility/card reads preceded public revoke. Each
+                      direction revoke200/revoked1 finishes while INSERT held;
+                      after release join200 stores card/request1/local roles0.
+                      Exact backend92132/92156, query/committed directions/effects
+                      in retained command log/master; no duration oracle or
+                      unauthorized-overlap/local-grant/live execution inference.
+                    - [x] **ADDRESSED (verified)** — qualification consumed101:
+                      110pass/two desired failures/zero ignored or filtered/69.63s.
+                      Existing107 and both writer-first/live positives pass.
+                      All367 pins match. Parent .3.9 repair remains active; complete
+                      close/response/third-scope guard ordering .3.9.2 next, rather
+                      than claiming this measurement fixed the implementation.
+                    - [x] **NO REGRESSION** — temporary profiles tests restored
+                      byte-exact to HEAD12b487f0; all Rust/test/schema/migration/
+                      Cargo diffs empty. R0721 final cargo clippy --locked -p reasonbraid-server --all-targets -- -D warnings consumed0, server library293/four declared ignores and125 actual PG pass on restored production/test inputs.
+                      No new Rust check or green desired-order verdict claimed.
+                    - [x] **FIX / LOCKSTEP** — book states measured drain limit,
+                      writer-first/live behavior, request vs authority/seat, next
+                      repair ownership. Live/changelog/dev/memory/tree/decision
+                      records synchronized; categories/G6/G7/G8 unchanged.
+                  Durability: target/peer_recruitment_revocation_proof.json
+                    pins original sources, full patch/log/effects and367 bank.
+                    Failed run-vkuzk44s retained stopped; native PG19107 absent,
+                    port61884 refused independently. Baseline36334 consumed101,
+                    sampler55212 consumed0; no required jobs remain. Compiler
+                    15m45, sample3984 loader hits/main4007 join hits; no exact
+                    pending file/kernel reason or full-span attribution.
+                  promotion: docs/decisions/2026-10-05_remote-join-can-commit-after-direction-revocation.md.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.9.2`
+                  Status: `pending`
+                  Goal: qualify/repair consistent guard-before-call-row ordering
+                    for close and response, including complete call/respondent/
+                    origin-node scope metadata and guarded binding rechecks.
+                    Source close-before-pool-guard inversion is runtime unqualified;
+                    establish actual ordering controls before implementation.
+                  Acceptance: response-first and writer-first bilateral controls,
+                    actual close/response/queued-writer ordering with bounded
+                    cleanup, public origin-bound third-scope control. Canonical
+                    predeclared strongest modes, no guard upgrade or connection-
+                    pool authority reread; borrowed-connection admission/mint/write
+                    in atomic guarded transaction, preserve typed HTTP/MCP/local
+                    responses, close audit/eligibility/minimum/panel semantics.
+                    Recover maximum-panel/guard-cap contract; split additional
+                    bounded children if required rather than hide a scope limit.
+                    Actual profiles/cards/federation/MCP and adjacent ordering,
+                    strict server/library/fmt/book/live docs, clean commit. Parent
+                    .3.9 remains active until all confirmed defects fixed/verified.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.10`
                 Status: `pending`
@@ -4334,6 +4455,46 @@ silently promoted.
                   controls, strict server/library, fmt/book/live docs and clean
                   per-leaf commit. No actual leak/effect asserted from source;
                   the separate clock/revocation repairs keep their own leaves.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.11`
+                Status: `pending`
+                Priority: P1, after .3.10 and before late-receipt .6.2.3.1.
+                Goal: qualify/fix counterpart expiry during federation acceptance
+                  guard waits. Source-only risk, runtime unqualified: guarded
+                  accept samples fresh at for accepted_at but counterparty_terms
+                  predicate still uses now(), BEGIN before its exclusive wait.
+                  A counterpart expiring during that wait may be pinned after it
+                  ended. This does not establish an effective bilateral agreement
+                  or any disclosure/dispatch effect from source alone.
+                Reproduction: actual public pair proposals, held accepting-tenant
+                  canonical guard, witness request BEGIN/wait then fixture expiry
+                  after BEGIN and before release. Inspect HTTP result, accepted
+                  row/digest/cross-domain receipt/effect. Finite live and already-
+                  expired controls; preserve state-machine precedence/no-op wire.
+                Acceptance: immutable actual baseline/effects, fresh post-wait
+                  counterpart time if confirmed, affected actual federation/card/
+                  profiles suites and strict server/library/fmt/book/live docs.
+                  Own/close any confirmed consent-trail defect; no dirty pivot.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.12`
+                Status: `pending`
+                Priority: P2, after .3.8 native setup and before host .3.2.
+                Goal: qualify recruitment presence-time consistency after waits.
+                  Source-only risk, runtime unqualified: respondent_candidate
+                  judges eligibility at fresh Utc time but node_presence.online
+                  derives lease expiry using now(), BEGIN on a caller transaction.
+                  A lease ending during a call-row/tenant wait may still read
+                  online at that later evaluation. No dispatch or authorization
+                  effect inferred; presence-policy semantics need qualification.
+                Reproduction: actual enrolled eligible role, available-only call,
+                  bounded witnessed request wait; database lease expiry between
+                  BEGIN and release. Inspect actual presence/verdict/response,
+                  finite live and explicit offline-allowed controls. Read current
+                  lease contract and prior SIGNOFF repairs before any mutation.
+                Acceptance: owned immutable actual baseline, repair only if the
+                  fresh evaluation contract is violated; preserve public view
+                  shape and presence state semantics, actual adjacent controls,
+                  strict lint/fmt/book/live docs and clean per-leaf commit.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.8`
                 Status: `pending`
@@ -4437,7 +4598,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.9` | `pending` | qualify remote-join revocation ordering after helper read; clock R0721 done with125 actual PG passes/library293/strict lint. Hidden-call .3.10 follows before late receipts/report/journal/native setup and host admission |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.9.2` | `pending` | complete close/response guard ordering and origin-node bindings; post-read baseline R0722 qualified110 pass/two desired-order failures and restored exact source. Hidden-call .3.10/acceptance time .3.11 follow before late receipts |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -4466,6 +4627,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-05` REPAIR-0722: actual112-test unchanged-production post-read baseline110pass/two desired-order failures/zero ignored or filtered; each direction revoke finishes before held INSERT/card-request commit, live/writer-first controls pass. All367 pins match, exact source restored, jobs consumed/PG19107 absent/61884 refused. Complete close/response/third-scope guard order .3.9.2 next; target/peer_recruitment_revocation_proof.json.
 
 - `2026-10-05` REPAIR-0721: four original stale-BEGIN effects reproduced; final six actual-wait HTTP controls/finite positives and125 PG pass/zero ignored or filtered, server library293/four declared ignores, final strict server Clippy0/fmt/book/pages pass. Final367 pins match; jobs consumed, successful clusters removed/native endpoints closed. DEV lossless rotation30 retired24/kept55; snapshot/stale-feature/hidden-target book limits corrected. Revocation .3.9 next, hidden-call .3.10 follows; target/peer_recruitment_time_proof.json.
 
@@ -4665,6 +4828,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-05` — `REASONBRAID-REPAIR-0722` (leaf `PEER-COLLAB.4.3.2.2.2.3.9.1`): qualify remote-join revocation completion order, restore exact source and document current limit; parent retains complete ordering repair .3.9.2. Resolve work-unit commit in Git.
 
 - `2026-10-05` — `REASONBRAID-REPAIR-0721` (leaf `PEER-COLLAB.4.3.2.2.2.3.7`): fresh recruitment time after preceding waits; actual four-effect baseline, final125 PG controls/293 library/strict lint, lossless DEV rotation and precise book qualification. Resolve this work-unit commit in Git; next .3.9 only after clean handoff.
 

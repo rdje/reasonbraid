@@ -1,5 +1,19 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-05 — Qualified gap: remote-join revocation order (`PEER-COLLAB.4.3.2.2.2.3.9.1`)
+
+`REASONBRAID-REPAIR-0722`. Actual unchanged-production112-test PG baseline:
+110pass/two desired-order failures/zero ignored or filtered,69.63s runtime.
+Either public direction revoke completes while the earlier join's INSERT is
+held after consent/card read; release stores join_request/card/local roles0.
+Writer-first and live controls pass. All367 inputs match; failed cluster stopped,
+native PG19107 absent/61884 refused, jobs consumed. Temporary tests restored
+byte-exact; current source retains R0721's strict/library/125-PG qualification.
+Book records the limit; parent .3.9 owns complete close/response guard order and
+third-node binding repair .3.9.2 next. Hidden-call .3.10/acceptance clock .3.11
+precede late receipts; presence time .3.12 follows native setup before host.
+No unauthorized-overlap, automatic seat, live execution or category/gate claim.
+
 ## 2026-10-05 — Repaired: recruitment expiry after waits (`PEER-COLLAB.4.3.2.2.2.3.7`)
 
 `REASONBRAID-REPAIR-0721`.

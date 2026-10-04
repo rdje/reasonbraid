@@ -223,9 +223,18 @@ known call is refused with `403`. The core currently takes a different
 not-found path for an absent call. Equivalent hidden-target responses across
 HTTP and MCP remain to be qualified and repaired if needed
 (`PEER-COLLAB.4.3.2.2.2.3.10`); this chapter does not yet promise that probing
-cannot distinguish them. Agreement revocation ordering after the allowlist
-read is separately owned by `.3.9`; this expiry repair adds no tenant guards
-to the remote-join caller.
+cannot distinguish them. Agreement revocation has a separate measured limit
+(`PEER-COLLAB.4.3.2.2.2.3.9.1`): in two local PostgreSQL controls, one for each
+direction, revocation returned while an earlier join was blocked at its
+response insert, after reading consent and minting its card. Releasing that
+insert committed the `join_request`; it created no local identity. A new join
+started after completed revocation was refused, and the live control succeeded.
+A direction revocation therefore does not currently drain an already admitted
+join request before returning. The shared call-row lock orders closing the
+call, while the response currently declares no tenant authority guards.
+Complete close/response guard ordering is owned next by `.3.9.2`. The expiry
+repair above adds no such guards, and this measurement does not claim live
+provider execution or an automatically seated participant.
 
 The close never seats a request — it counts `join`. The initiator and the
 administrator see the request in the call's inspection, with the card, and

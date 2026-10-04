@@ -1,5 +1,34 @@
 # DEV_NOTES.md
 
+## 2026-10-05 — Qualify remote-join revocation order (`PEER-COLLAB.4.3.2.2.2.3.9.1`)
+
+`REASONBRAID-REPAIR-0722`.
+
+- Exact HEAD production and367 frozen inputs; five public controls observe the
+  actual post-consent/card INSERT wait.112-test PG run:110pass/two desired-order
+  failures/zero ignored or filtered,69.63s runtime. Existing107 and live/both
+  writer-first controls pass. Each public direction revoke200 finishes while
+  the request's INSERT is held; after release join200 stores one card-bearing
+  join_request/local roles0. Writer-first403 stores no response. Overlap alone
+  is not called unauthorized; the measured limit is absent writer coordination.
+- Both HTTP tasks consumed before desired-order assertions, full effect rows/
+  query/backend/patch/input hashes retained. Failed cluster run-vkuzk44s stopped;
+  native PG19107 absent/61884 refused independently. Temporary tests restored
+  byte-exact to HEAD; all Rust/test/schema/migration/Cargo diffs empty. R0721's
+  strict server lint/library293/four declared ignores/125 PG qualification remains
+  applicable to restored source; no new Rust repair or green negative verdict.
+- Compiler15m45; current sample3984 loader mapSegments/fcntl hits/main4007 join
+  hits. No exact pending file/kernel cause or full-span attribution. Required
+  sampler/baseline jobs consumed; proof target/peer_recruitment_revocation_proof.json.
+- Parent .3.9 still owns repair. Source close locks call row before separate
+  pool authority guards; response-only guard change risks opposite order, actual
+  deadlock unqualified. Complete close/response ordering/third-node scopes and
+  panel/guard-cap contract are next .3.9.2; split bounded children if needed.
+  Hidden-call .3.10/acceptance clock .3.11 precede late receipts; presence clock
+  .3.12 follows native setup .3.8 before host. Book states measured limit and
+  request-vs-seat distinction; live categories/gates unchanged. Promotion:
+  docs/decisions/2026-10-05_remote-join-can-commit-after-direction-revocation.md.
+
 ## 2026-10-05 — Recruitment expiry after preceding waits (`PEER-COLLAB.4.3.2.2.2.3.7`)
 
 `REASONBRAID-REPAIR-0721`.

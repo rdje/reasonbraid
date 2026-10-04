@@ -96,12 +96,17 @@ pub async fn has_effective_recruitment_agreement(
     Ok(pair == (true, true))
 }
 
-/// The same bilateral read on a caller-owned transaction, so the rung and the
-/// writes that depend on it share ONE snapshot (`SIGNOFF-REPAIR.3.3.4.11.3`).
+/// Read both directions in one statement snapshot on the caller's transaction;
+/// dependent writes commit atomically (`SIGNOFF-REPAIR.3.3.4.11.3`). READ COMMITTED
+/// can refresh later statements. This helper acquires no tenant guards; the
+/// import's guards supply its ordering against agreement direction writers.
+/// Expiry uses one statement-start instant after preceding caller waits. `now()`
+/// would reuse BEGIN before the import's tenant guards or the join's call-row
+/// lock, extending expired consent (`PEER-COLLAB.4.3.2.2.2.3.7`).
 ///
-/// ⭐ A snapshot was ALL it bought when this was written, because the three
-/// direction verbs took no tenant authority guard at all and nothing a caller
-/// held could order this read against them. That is no longer the limit:
+/// ⭐ The transaction alone did not fence direction changes when this was
+/// written: the three direction verbs took no tenant authority guard and
+/// nothing a caller held could order this read against them. For the import:
 /// `authority::federation_admin` puts each verb under its own tenant's EXCLUSIVE
 /// guard (`SIGNOFF-REPAIR.3.3.4.12`), and the card import declares BOTH tenants'
 /// keys in one predeclared sorted set (`.3.3.4.12.1`) — so an import is now fenced
@@ -118,10 +123,10 @@ pub(crate) async fn has_effective_recruitment_agreement_in_tx(
         "SELECT \
              COALESCE((SELECT recruitment FROM federation_agreements \
                        WHERE tenant_id = $1 AND remote_tenant_id = $2 AND status = 'accepted' \
-                         AND (expires_at IS NULL OR expires_at > now())), false), \
+                         AND (expires_at IS NULL OR expires_at > statement_timestamp())), false), \
              COALESCE((SELECT recruitment FROM federation_agreements \
                        WHERE tenant_id = $2 AND remote_tenant_id = $1 AND status = 'accepted' \
-                         AND (expires_at IS NULL OR expires_at > now())), false)",
+                         AND (expires_at IS NULL OR expires_at > statement_timestamp())), false)",
     )
     .bind(tenant_a)
     .bind(tenant_b)

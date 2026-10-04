@@ -78,9 +78,10 @@ statement and the same transaction as the tenant's own offers. A `tenant`-scope
 call, a one-sided or revoked agreement, or an agreement without
 `directory_visibility` offers nothing outside the tenant, which is ADR-026's
 opt-in: the remote recruitment is agreement-scoped, never the default. A
-federated subscriber can list the offer but cannot yet respond to it — its
-response is refused until `SIGNOFF-REPAIR.5.3.5.2` records it as a join request
-for the call's tenant to resolve by importing the role's card.
+federated subscriber can list the offer and, with an effective recruitment
+agreement, send a [join request](#answering-a-call)
+carrying its exported card. The request gives no local authority; the call's
+tenant resolves it through the ordinary card import.
 
 ⛔ **Open calls are capped per tenant and per initiator.** Exceeding either
 returns a typed `429` that names the limit it hit — the dev-scale storm control,
@@ -214,14 +215,26 @@ answers `200 {"response": "join_request"}`. Three gates stand before it: only a
 the call must have been offered to the role; and the two tenants must hold the
 **effective recruitment agreement**, because a card crosses only under the
 operators' consent on both sides — without it the answer is `403` naming the
-missing agreement. A foreign role that was never offered the call hears exactly
-what it always heard, so a call's existence cannot be learned by probing ids.
+missing agreement. Both directions use the database instant at the start of
+the allowlist statement, after the call-row wait. An agreement that expires
+while the response waits is refused even if it was live when the transaction
+began (`PEER-COLLAB.4.3.2.2.2.3.7`). A foreign role that was never offered a
+known call is refused with `403`. The core currently takes a different
+not-found path for an absent call. Equivalent hidden-target responses across
+HTTP and MCP remain to be qualified and repaired if needed
+(`PEER-COLLAB.4.3.2.2.2.3.10`); this chapter does not yet promise that probing
+cannot distinguish them. Agreement revocation ordering after the allowlist
+read is separately owned by `.3.9`; this expiry repair adds no tenant guards
+to the remote-join caller.
 
 The close never seats a request — it counts `join`. The initiator and the
 administrator see the request in the call's inspection, with the card, and
 resolve it with the ordinary [card import](profiles.md#importing-a-card); the
-imported role's provenance names the origin role. What the imported role can
-then *do* in the call waits on `SIGNOFF-REPAIR.5.3.5.3`: it has no node here.
+imported role's provenance names the origin role. The imported identity needs
+an execution binding: [a locally enrolled node or the origin's enrolled
+node](profiles.md#where-an-imported-identity-runs). Its subsequent participation
+still passes the call's eligibility and authorization checks. Importing a card
+does not turn the earlier request into a panel seat.
 
 ⛔ A response that arrives while the call is being closed **waits for the close
 and is then refused** — `409 invalid_transition`, *the call is closed* — with

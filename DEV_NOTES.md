@@ -1,5 +1,42 @@
 # DEV_NOTES.md
 
+## 2026-10-05 — Recruitment expiry after preceding waits (`PEER-COLLAB.4.3.2.2.2.3.7`)
+
+`REASONBRAID-REPAIR-0721`.
+
+- Actual public baselines: cards10pass/2desiredfail, profiles105pass/2desiredfail,
+  rc101/0ignored/0filtered, live pairs pass. Four backends block on the actual
+  origin guard or call row; BEGIN < expiry < observed database clock. Imports
+  answer200/create roles1/imports1, joins200/store join_request1/local roles0.
+  Cached transaction-start now() in both helper predicates is the shared cause.
+- statement_timestamp() gives both directions one instant after preceding
+  caller waits. Accepted status/recruitment/exact pair remain required; no wire,
+  schema, SDK, interface, pool-helper or guard-scope change. Public finite-expiry
+  positives also require both stored expiries non-NULL; negative payloads stay.
+- First and final actual PG runs each pass125: cards12/profiles107/federation6,
+  zero ignored/filtered. Full server library293pass/four declared default ignores
+  (three schema writers and parent-driven environment probe), strict server
+  all-target --locked -- -D warnings passes before and after final wording/
+  fixture strengthening; fmt/book/pages pass. All367 final input pins match.
+  Production non-doc bytes exact to first repair and unchanged library/schema
+  inputs justify reuse. All jobs consumed; successful clusters removed, native
+  PG26658/91964 absent and ports58671/60575 refused. Failed clusters stopped,
+  PG57293/57254 absent,57513/57505 refused; full baseline evidence retained.
+- Identity-checked PG16 clock probe rolls back: now fixed, later statement time
+  advances. Initial nonexistent receipt-key assumption stopped before BEGIN.
+  Compiler sample884 proc-macro dlopen/mapSegments/fcntl hits; handles/logs add
+  no exact pending file/kernel cause or whole17m26/18m04 attribution. Native test
+  setup remains .3.8. Master target/peer_recruitment_time_proof.json pins evidence.
+- Book corrects stale remote-request/import statements and transaction-wide
+  snapshot overclaim: statement snapshot, atomic writes, import guards order
+  direction writers. Hidden-call no-oracle guarantee replaced with explicit
+  qualification limit. Runtime-unqualified revocation .3.9 and hidden-call .3.10
+  are owned next, before late receipts/report/journal. No automatic panel seat,
+  card signature, live billing/deployment claim or status-category promotion.
+- DEV rotation30 losslessly retires24/keeps55 at unchanged76000 threshold;
+  full bodies equal HEAD and exact74781-byte pre-ledger reconstructs. Promotion:
+  docs/decisions/2026-10-04_recruitment-expiry-is-evaluated-after-waits.md.
+
 ## 2026-10-04 — Protect offered work before receipts (`PEER-COLLAB.4.3.2.2.2.3.6.2.2`)
 
 `REASONBRAID-REPAIR-0720`.
@@ -848,233 +885,23 @@
   into boot, actual CLI/broker and assessment leaves. Book passes; promoted in
   `docs/decisions/2026-10-03_exact-inference-needs-a-qualified-transport.md`.
 
-## 2026-10-03 — Actual startup is not production gateway isolation (`PEER-COLLAB.4.3.2.1`)
-
-- Actual Codex startup succeeds inside the outer restricted profile with a local
-  synthetic response. Inference first attempted direct networking despite the
-  command-proxy environment, and the helper allocated a different listener port;
-  public diagnostics identify both, explicit fixture routing completes.
-- A valid separate user config makes the paired startup-MCP canary work. The
-  initial invalid combined profile control refused startup and counted as no
-  evidence. The final judge also requires the actual invocation's provider POST.
-- The same localhost rule permits another service port, so production gateway
-  isolation is unqualified. Three controls pass; rejected starts and exact local
-  scope remain recorded. Gateway/credential containment is owned next; no node
-  enablement. Promoted in
-  `docs/decisions/2026-10-03_a-command-proxy-is-not-the-model-provider-route.md`.
-
-## 2026-10-03 — read-only is not host-data confidentiality (`PEER-COLLAB.4.3.1`)
-
-- A synthetic command probe on Codex 0.160.0 proves private reads and subprocess
-  execution survive read-only mode. The adapter's `tool_support: false` declaration
-  and existing action-boundary premises cannot establish runtime confidentiality.
-- A restricted-read native profile admits only minimal/selected runtime inputs
-  and the private workspace. Its first symlinked interpreter launch was denied;
-  resolving the interpreter enables the allowed-input control, so private-read
-  refusal is measured rather than inferred from a child that never started.
-- The complete harness still needs separately qualified launch/config, credential
-  and provider-network boundaries before node opt-in. No real secret or provider
-  was accessed. The scoped result and next experiment are promoted in
-  `docs/decisions/2026-10-03_read-only-harness-commands-still-read-host-data.md`.
-
-## 2026-10-03 — previous readers need completed identity publication (`PEER-COLLAB.4.2.2.3`)
-
-- The public offline CLI completes independently constructed ADR-037 pending
-  states and validates exact coherent pairs before the retained previous reader
-  reaches its handshake. Thirteen checks distinguish restart, rollback
-  preparation, idempotence and preserved invalid state. Production-writer
-  terminations remain the preceding leaf's separate evidence.
-- The journal rehearsal's direct invocation depended on the caller's umask;
-  `project_env.py` masked it with `077`. An unsafe identity refusal before journal
-  opening was labelled as an unknown/journal failure. Private fixture creation
-  and exact stage evidence repair both defects. A held non-listening macOS socket
-  times out; the actual handshake route still proves identity/journal loading.
-- Three Python controls catch false-success observations and permissive fixture
-  modes, with 17 self-tests and two existing probe controls green. The pending
-  broader node result was consumed after REPAIR-0680: 139 pass/3 documented skips.
-  The durable procedure, evidence and limits are promoted in
-  `docs/decisions/2026-10-03_previous-node-rollback-needs-offline-identity-preparation.md`.
-
-## 2026-10-03 — recover the pair before reading either file (`PEER-COLLAB.4.2.2.2`)
-
-- Atomic replacement of each file left a gap between the two publications.
-  The shared writer now validates a bounded matching identity, durably publishes
-  complete private redo intent, materializes both names, syncs their directory,
-  then removes intent. A nonblocking directory lock serializes cooperating
-  readers/writers. Recovery is idempotent and refuses unsafe or corrupt intent
-  instead of falling back to old DER material.
-- The reader uses held-descriptor private-file checks and bounded reads, then
-  validates certificate/key matching. The offline CLI returns before worker,
-  journal, budget or transport setup. Storage fixtures now use real synthetic
-  certificates so permission/symlink controls cannot pass merely because invalid
-  DER was refused first. A named stub handshake refusal proves successful load.
-- Six controlled child terminations cover staging, durable intent, both final
-  renames, final directory sync and intent retirement. The first library run
-  and final full-run library leg each pass 49; final CLI passes 12 and strict
-  lint passes. Broader node confirmation remains in flight at commit.
-- The durable ordering, evidence and limits are promoted in
-  `docs/decisions/2026-10-03_identity-recovery-is-an-ordered-redo-record.md`.
-
-## 2026-10-03 — atomic files do not make an atomic identity (`PEER-COLLAB.4.2.2.1`)
-
-- `scripts/probe_identity_pair.py` separates a constructed, killed two-rename
-  publisher from the real binary reader. The positive controls each sign and
-  verify; the mixed pair fails verification. The reader nevertheless reaches
-  its handshake transport boundary. The root is separate publication/read
-  and private-key parsing without certificate/key matching.
-- ADR-037 selects a bounded private redo record for the next repair experiment,
-  with exact interruption ordering, fail-closed parsing, cooperative locking
-  and offline previous-binary preparation. It remains proposed; the journal
-  rollback rehearsal is not identity-interruption evidence. The durable finding
-  is promoted in
-  `docs/decisions/2026-10-03_two-der-renames-need-a-recovery-record.md`.
-
-## 2026-10-03 — private identity replacement (`PEER-COLLAB.4.2.1`)
-
-- Enrollment's `fs::write` followed symlinks and inherited `umask 000` as mode
-  `0666`; rotation used the same primitive and truncated shared inodes. The
-  enrollment decoder additionally sliced UTF-8 by byte index and wrote the
-  certificate before decoding the key. A loopback public-binary probe observed
-  each enrollment defect with synthetic bytes; no credential was printed.
-- The shared Unix writer anchors operations to a held directory, checks owner
-  and write bits and both destinations, stages exclusive `0600` files, syncs
-  them and renames instead of truncating. Enrollment and channel rotation share
-  the byte-based hex decoder. Focused controls and strict lint are recorded in
-  the owning leaf. The two publications remain separate; `.4.2.2` owns their
-  crash consistency. A persistence error still leaves rotation live in memory,
-  with a warning; no restart guarantee is made for that error path.
-- A follow-up public probe exposed macOS inherited everyone-read ACLs on both
-  `0600` files. Directory and staged-file ACL absence is now checked via the
-  held descriptor before bytes; ACLs and unexpected native errors refuse.
-  The two-call native boundary, its ownership/safety reasoning and platform
-  limits live in
-  `docs/decisions/2026-10-03_private-identity-storage-includes-acl-refusal.md`.
-
-## 2026-10-01 — the events read is typed (`PHASE-8.6.3.3`)
-
-`REASONBRAID-REPAIR-0638`.
-
-- `get_events` builds `ThreadEventsPage`/`ServedEvent` (re-exported) instead of `json!`, so the published schema comes from the served type; live tests deserialize the response into it (`deny_unknown_fields`), which catches drift in either direction. Key order in the response is now the struct's.
-
-## 2026-10-01 — command schemas and catalogue (`PHASE-8.6.3.2`)
-
-`REASONBRAID-REPAIR-0637`.
-
-- `threads::published_schemas` mirrors `.6.3.1`'s module and adds `catalogue.json` (version, envelope, each operation's endpoint and body schema). `the_catalogue_names_every_operation` reads the `pub const OP_` lines of `threads.rs` itself, so a new operation fails the test until it is published.
-
-## 2026-10-01 — node-channel schemas (`PHASE-8.6.3.1`)
-
-`REASONBRAID-REPAIR-0636`.
-
-- `node_channel::published_schemas` lists each published message once, as (file name, `include_str!` of the golden, `schema_for!` of the type); the check and the ignored regenerator both read that one list. A new golden must exist before the module compiles: create it as `{}` and run the regenerator. Doc comments on these types are published descriptions now: write them for an outside reader.
-
-## 2026-10-01 — node-channel examples tested as messages (`SIGNOFF-REPAIR.11.78`)
-
-`REASONBRAID-REPAIR-0634`.
-
-- `node_channel::book_examples` reads `docs/book/src/node-channel.md` with `include_str!` and parses every JSON example carrying `channel_version` as one of the nine versioned types that deserialize; `PollResponse` and `HeartbeatResponse` are write-only, so an example of either would fail by name until they derive `Deserialize`.
-
-## 2026-10-01 — the cluster census reads the worktrees (`SIGNOFF-REPAIR.11.77`)
-
-`REASONBRAID-REPAIR-0633`.
-
-- Populations come from `git worktree list --porcelain`, kept when inside `target/`. Each worktree's `target/` is a stray-scan base; the main scan does NOT skip the worktree roots, because that is the only scan that reaches a cluster left at a worktree's root, and a surviving mutant proved the first design wrong on exactly that point.
-
-## 2026-10-01 — `STRING-CONTINUATION` (`SIGNOFF-REPAIR.11.75`)
-
-`REASONBRAID-REPAIR-0632`.
-
-- `scripts/check_string_continuation.py` tokenizes every tracked `*.rs` file with one compiled pattern (line and nested block comments, raw strings, char literals, lifetimes, ordinary strings) behind a pre-filter that is sound because a run inside a literal is a run in the file. `--census` prints every run of 2+ spaces by length: at the repair, 2-space runs only, besides the 12 defects. The 8 sites were repaired by `target/s11_75/repair.py` from the check's own findings. `digest_note` was checked first: nothing digests a provider receipt, and replay identity is `(reference_id, raw_digest)`.
-
-## 2026-10-01 — the CLI's workflow-profile names (`SIGNOFF-REPAIR.11.76`)
-
-`REASONBRAID-REPAIR-0631`.
-
-- The `--workflow-profile` doc comment (`crates/reasonbraid-cli/src/main.rs`) names the registry's eight built-ins and `quick_advice` as the default. `cli_end_to_end::every_workflow_profile_the_help_offers_starts_a_thread` parses the help the binary prints, so the two cannot drift apart again: every backticked name it offers must start a thread, the name marked *(the default)* must be what a bare create runs, and every `built_in` row must be offered. The help therefore must not backtick anything that is not a profile name.
-
-## 2026-10-01 — `architecture_decision` version 2 (`SIGNOFF-REPAIR.11.74.3`)
-
-`REASONBRAID-REPAIR-0630`.
-
-- `migrations/0121` inserts version 2 only where no version above 1 exists, so an operator's own version is neither collided with (a primary-key failure would stop the server at its migration) nor overridden, and deletes the exact version-1 row, which no thread ever ran on. `command_api::every_built_in_workflow_profile_starts_a_thread` reads the built-ins from the registry and also holds every stored row to `validate_steps`; `migration_upgrade::architecture_decision_upgrade_repairs_the_built_in_and_keeps_an_operators_version` covers both kinds of site.
-
-## 2026-09-30 — `recommendations_allowed` enforced (`SIGNOFF-REPAIR.11.74.2`)
-
-`REASONBRAID-REPAIR-0629`.
-
-- One check in `respond_to_call_core`; the profiles call test covers refused, allowed and the untouched join/decline.
-
-## 2026-09-30 — four fired Phase-2 deferrals (`SIGNOFF-REPAIR.11.74.5`)
-
-`REASONBRAID-REPAIR-0628`.
-
-- Object inventory + signing-key recovery discharged; Git mirror → census; backup encryption → `PHASE-2.4.5` deferred.
-
-## 2026-09-30 — export refuses confidential threads (`SIGNOFF-REPAIR.11.74.1`)
-
-`REASONBRAID-REPAIR-0627`.
-
-- `CollectError::Confidential` from `aggregate_state.state->>'classification'`, same snapshot; operator `confidential_unexportable`. Mutants 10/0/3; the SQL predicate hand-mutated.
-
-## 2026-09-30 — five false statements corrected (`SIGNOFF-REPAIR.11.74.4`)
-
-`REASONBRAID-REPAIR-0626`.
-
-- Pages rewritten, dated records corrected underneath; each re-read in code or tree first.
-
-## 2026-09-30 — the roadmap promise census (`SIGNOFF-REPAIR.11.72.3`)
-
-`REASONBRAID-REPAIR-0625`.
-
-- 5 read-only agent passes by chapter range → one evidence TSV (1,302 rows). 6/6 sampled unowned re-derived. Collective owner `.11.72.4` (deferred); false statements → `.11.74`.
-
-## 2026-09-30 — TREE-CLOSURE rule 4 (`SIGNOFF-REPAIR.11.73.3`)
-
-`REASONBRAID-REPAIR-0624`.
-
-- Nearest done ancestor must name an open leaf. Sampled history: 190/217 commits breach, 147 leaves; 0 FP in 8 sampled; ranges don't name members.
-
-## 2026-09-30 — parents name their deferred child (`SIGNOFF-REPAIR.11.73.2`)
-
-`REASONBRAID-REPAIR-0623`.
-
-- 13 parents (14 pairs), one appended clause each; measure → 0 unnamed.
-
-## 2026-09-30 — leaf_reader reads "opened and closed" (`SIGNOFF-REPAIR.11.73.1`)
-
-`REASONBRAID-REPAIR-0622`.
-
-- 10 leaves were `status is None` to the shared reader and `done` to census_open_leaves. Now both say done; 0 unreadable.
-
-## 2026-09-30 — deletion limit stated (`SIGNOFF-REPAIR.11.72.1`)
-
-`REASONBRAID-REPAIR-0621`.
-
-- Built: retention tombstones for evidence. Not built: deletion on request, tenant removal, crypto-erasure. `.11.72.2` deferred (trigger: a non-owner tenant, or the first request).
-
-## 2026-09-30 — the exit runbook; `.11.72`, `.11.73` opened (`PHASE-8.5.4.5.2`)
-
-`REASONBRAID-REPAIR-0620`.
-
-- Runbook in the runbooks' shape. Found: an exit copies (no tenant removal; §16.8 deletion requests unowned) and 40 done leaves hold an open descendant.
-
 The entries before those above were rotated into reachable Git history at the
-**twenty-ninth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**thirtieth rotation** (`PEER-COLLAB.4.3.2.2.2.3.7`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show adfbfe466cc296c658ec54eda478be079911d6ac:DEV_NOTES.md
+git show 7c42c8ad197ce872b24a9a502a98d2adf34fcd65:DEV_NOTES.md
 ```
 
-That snapshot is 73944 bytes and 1118 lines, and contains 105 dated
-entries; its Git blob is `f81905f8ed18bf95427c8cb3b633acb3631a25a9` and its SHA-256 is
-`e54240cd027e3f77efed9452bb240d153a6584f1fc6f1534ad637ba0e4f5ca72`. It carries the twenty-eighth rotation's
+That snapshot is 72550 bytes and 1082 lines, and contains 78 dated
+entries; its Git blob is `ecd06ea0ea6020c8a1098bef8eff855b11ac9222` and its SHA-256 is
+`a32b7cc73debc1fcbb137d37ba1beae93b916f1005d7e508a87a91a5a588b531`. It carries the twenty-ninth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **32 record(s) rotated out, 74 kept, lossless** — every retired heading was retrieved from the
+⛔ **24 record(s) rotated out, 55 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

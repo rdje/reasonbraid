@@ -18,6 +18,9 @@ mod pg_test_support;
 #[path = "support/cleanup.rs"]
 mod pg_cleanup;
 
+#[path = "support/lock_wait.rs"]
+mod lock_wait;
+
 // The guard primitive itself, compiled from the exact production source, so the
 // ordering control below holds the same key the import takes
 // (`SIGNOFF-REPAIR.3.3.4.12.1`).
@@ -1759,6 +1762,7 @@ async fn an_import_is_fenced_by_the_origin_tenants_own_guard() {
 
 /// Hold one tenant's authority guard until released.
 struct Holder {
+    backend_pid: i32,
     release: tokio::sync::oneshot::Sender<()>,
     job: tokio::task::JoinHandle<()>,
 }
@@ -1772,9 +1776,12 @@ async fn hold(
     let (entered_tx, entered) = tokio::sync::oneshot::channel();
     let (release, release_rx) = tokio::sync::oneshot::channel();
     let job = tokio::spawn(async move {
-        tenant_transaction::transact(&pool, &[(tenant, mode)], move |_| {
+        tenant_transaction::transact(&pool, &[(tenant, mode)], move |tx| {
             Box::pin(async move {
-                let _ = entered_tx.send(());
+                let backend_pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+                    .fetch_one(tx.connection(tenant, mode)?)
+                    .await?;
+                let _ = entered_tx.send(backend_pid);
                 let _ = release_rx.await;
                 Ok::<(), tenant_transaction::GuardError>(())
             })
@@ -1782,11 +1789,15 @@ async fn hold(
         .await
         .expect("the holder's guarded transaction completes");
     });
-    tokio::time::timeout(std::time::Duration::from_secs(5), entered)
+    let backend_pid = tokio::time::timeout(std::time::Duration::from_secs(5), entered)
         .await
         .expect("the holder acquires its guard")
         .expect("the holder reports entry");
-    Holder { release, job }
+    Holder {
+        backend_pid,
+        release,
+        job,
+    }
 }
 
 impl Holder {
@@ -1797,6 +1808,194 @@ impl Holder {
             .expect("the holder finishes")
             .expect("the holder's task joins");
     }
+}
+
+/// The HTTP import crosses the origin's guard before evaluating the bilateral
+/// allowlist. Change only fixture expiry after witnessing that wait, so cached
+/// BEGIN time and the post-wait database clock give opposite answers.
+async fn recruitment_time_import_case(direction: Option<lock_wait::ExpireDirection>) {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let (status, origin) = enroll(
+        &client,
+        &base,
+        json!({ "kind": "human", "name": "clock-origin" }),
+    )
+    .await;
+    assert_eq!(status, 200, "{origin}");
+    let origin_admin = origin["principal_id"].as_str().unwrap().to_string();
+    let origin_tenant = origin["tenant_id"].as_str().unwrap().to_string();
+    let (status, role) = enroll(
+        &client,
+        &base,
+        json!({ "kind": "role", "name": "clock-role", "tenant_id": origin_tenant }),
+    )
+    .await;
+    assert_eq!(status, 200, "{role}");
+    let role = role["principal_id"].as_str().unwrap().to_string();
+    let (status, profile) = put(
+        &client,
+        &base,
+        &format!("/v1/profiles/{role}"),
+        &role,
+        &sample_profile(),
+    )
+    .await;
+    assert_eq!(status, 200, "{profile}");
+    let (status, importer) = enroll(
+        &client,
+        &base,
+        json!({ "kind": "human", "name": "clock-importer" }),
+    )
+    .await;
+    assert_eq!(status, 200, "{importer}");
+    let importer_admin = importer["principal_id"].as_str().unwrap().to_string();
+    let importer_tenant = importer["tenant_id"].as_str().unwrap().to_string();
+    let (status, exported) = get(&client, &base, &format!("/v1/profiles/{role}/card"), &role).await;
+    assert_eq!(status, 200, "{exported}");
+    let directions = [
+        (&origin_admin, &origin_tenant, &importer_tenant),
+        (&importer_admin, &importer_tenant, &origin_tenant),
+    ];
+    for (admin, tenant, remote) in directions {
+        let mut proposal = json!({ "tenant_id": tenant, "remote_tenant_id": remote,
+                                   "directory_visibility": false, "recruitment": true });
+        if direction.is_none() {
+            // Existing cases cover indefinite agreements. This positive must
+            // also exercise the finite, still-live expiry predicate after a wait.
+            proposal["expires_at"] =
+                json!((chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339());
+        }
+        let (status, body) = post(
+            &client,
+            &base,
+            "/v1/federation-agreements",
+            admin,
+            &proposal,
+        )
+        .await;
+        assert_eq!(status, 200, "{body}");
+    }
+    for (admin, tenant, remote) in directions {
+        let (status, body) = post(
+            &client,
+            &base,
+            "/v1/federation-agreements/accept",
+            admin,
+            &json!({ "tenant_id": tenant, "remote_tenant_id": remote }),
+        )
+        .await;
+        assert_eq!(status, 200, "{body}");
+    }
+    if direction.is_none() {
+        lock_wait::assert_finite_pair(&pool, &importer_tenant, &origin_tenant).await;
+    }
+    let holder = hold(
+        &pool,
+        origin_tenant.parse().unwrap(),
+        tenant_transaction::GuardMode::Exclusive,
+    )
+    .await;
+    let request = {
+        let client = client.clone();
+        let base = base.clone();
+        let admin = importer_admin.clone();
+        let body = json!({ "tenant_id": importer_tenant,
+                           "card": exported["card"], "digest": exported["digest"] });
+        tokio::spawn(async move {
+            post(&client, &base, "/v1/profiles/cards/import", &admin, &body).await
+        })
+    };
+    let observed = lock_wait::observe(&pool, holder.backend_pid, &request).await;
+    let expiry = if let Some(direction) = direction {
+        let (tenant, remote) = match direction {
+            lock_wait::ExpireDirection::Local => (&importer_tenant, &origin_tenant),
+            lock_wait::ExpireDirection::Remote => (&origin_tenant, &importer_tenant),
+        };
+        // A test-only clock fixture; no authority writer is bypassed in the
+        // product. The pair was established through both public direction verbs.
+        let expires: chrono::DateTime<chrono::Utc> = sqlx::query_scalar(
+            "UPDATE federation_agreements \
+             SET expires_at = clock_timestamp() + interval '200 milliseconds' \
+             WHERE tenant_id = $1 AND remote_tenant_id = $2 RETURNING expires_at",
+        )
+        .bind(tenant)
+        .bind(remote)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert!(observed.began_at < expires, "{observed:?}, {expires}");
+        let after = lock_wait::past_expiry(&pool, expires).await;
+        assert!(!request.is_finished(), "the guard remains held past expiry");
+        Some((expires, after))
+    } else {
+        None
+    };
+    let while_waiting: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM agent_roles WHERE tenant_id = $1")
+            .bind(&importer_tenant)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(
+        while_waiting, 0,
+        "no import writes before guard acquisition"
+    );
+    holder.release().await;
+    let (status, body) = tokio::time::timeout(std::time::Duration::from_secs(10), request)
+        .await
+        .expect("the import completes after the witnessed wait")
+        .expect("the import request joins");
+    let roles: i64 = sqlx::query_scalar("SELECT count(*) FROM agent_roles WHERE tenant_id = $1")
+        .bind(&importer_tenant)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    let imports: i64 = sqlx::query_scalar("SELECT count(*) FROM card_imports WHERE tenant_id = $1")
+        .bind(&importer_tenant)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    if direction.is_some() {
+        assert_eq!(status, 403,
+            "expired {direction:?} must refuse after observed backend {} BEGIN {} / expiry {expiry:?}; roles={roles}, imports={imports}, body={body}",
+            observed.backend_pid, observed.began_at);
+        assert_eq!(body["code"], "unauthorized", "{body}");
+        assert!(body["message"]
+            .as_str()
+            .unwrap()
+            .contains("no effective federation agreement"));
+        assert_eq!(
+            (roles, imports),
+            (0, 0),
+            "expired consent creates no identity"
+        );
+    } else {
+        assert_eq!(
+            status, 200,
+            "a live pair remains usable after the wait: {body}"
+        );
+        assert_eq!((roles, imports), (1, 1));
+        assert!(body["role_id"].as_str().unwrap().starts_with("rol_"));
+    }
+}
+
+#[tokio::test]
+async fn recruitment_time_import_refuses_expired_importer_after_guard_wait() {
+    recruitment_time_import_case(Some(lock_wait::ExpireDirection::Local)).await;
+}
+
+#[tokio::test]
+async fn recruitment_time_import_refuses_expired_origin_after_guard_wait() {
+    recruitment_time_import_case(Some(lock_wait::ExpireDirection::Remote)).await;
+}
+
+#[tokio::test]
+async fn recruitment_time_import_keeps_live_pair_after_guard_wait() {
+    recruitment_time_import_case(None).await;
 }
 
 /// 🔴 `SIGNOFF-REPAIR.11.45` — an imported claim's confidence. A role's own

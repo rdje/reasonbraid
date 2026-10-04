@@ -102,7 +102,7 @@ ordering, eight-tenant cursor prefixes, the actual failed worker,
 inspection/breaker agreement, authority binding and upgrade/backfill fidelity.
 The imported execution control uses a raw bound import fixture with distinct
 local/origin/node-owner namespaces; it qualifies routing and expiry, rather
-than claiming an entire signed import workflow. The existing challenge control
+than claiming an entire portable-card import workflow. The existing challenge control
 now proves the original invitation settled and withheld, a distinct usable
 revision reservation delivered, and the revision folded.
 

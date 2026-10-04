@@ -328,6 +328,14 @@ curl -X POST localhost:4310/v1/profiles/cards/import \
 | allowlist | an **effective recruitment agreement** with the origin tenant | `403 unauthorized` |
 | capability | the local default grant fits the importing tenant's active boundary | `400 invalid_command` |
 
+The allowlist checks both accepted directions, both carrying `recruitment`,
+against one database instant at the start of its statement, after the import's
+tenant-guard waits (`PEER-COLLAB.4.3.2.2.2.3.7`). Transaction-start time does not
+extend consent. For example, if the origin direction expires while an import
+waits for the origin's guard, releasing that guard produces `403 unauthorized`
+and creates no local identity or provenance record. The same refusal applies
+when the importing direction expires. A live pair still admits the import.
+
 **A repeat is a replay** (`SIGNOFF-REPAIR.5.3.2`). An import is identified by its
 origin — the card's `origin_tenant_id` and `origin_role_id` — and the importing
 tenant keeps a provenance record of every role it imported. Importing an origin

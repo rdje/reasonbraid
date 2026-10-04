@@ -1,5 +1,18 @@
 # CHANGELOG.md
 
+## 2026-10-05 — Recruitment expiry after waits (`PEER-COLLAB.4.3.2.2.2.3.7`)
+
+`REASONBRAID-REPAIR-0721`.
+
+- Reproduce four expired-consent effects after actual PostgreSQL waits; use
+  fresh statement time for both recruitment directions after those waits.
+- Six new public controls cover each expired direction and finite live pairs.
+  Final cards12/profiles107/federation6 all125 pass/zero ignored or filtered;
+  server library293/four declared ignores, strict server lint and book pass.
+- Correct snapshot/stale-feature prose and qualify the hidden-call guarantee.
+  Own revocation ordering .3.9 then hidden-call equivalence .3.10 before late
+  receipts/report/journal; no wire, live-deployment or category promotion.
+
 ## 2026-10-04 — Retain offered central allowance (`PEER-COLLAB.4.3.2.2.2.3.6.2.2`)
 
 `REASONBRAID-REPAIR-0720`.

@@ -1394,7 +1394,7 @@ Everything is now inside that transaction, in this order:
 | --- | --- |
 | Admission | `tenant_admin` for the importing tenant, evaluated on the transaction's own connection at database time sampled after the guard wait. |
 | Digest and compatibility rungs | Pure. The digest must re-derive from the card's own canonical bytes, and the schema version must be the supported one. |
-| Allowlist rung | The EFFECTIVE recruitment agreement with the origin — both sides accepted, both carrying `recruitment`. |
+| Allowlist rung | The EFFECTIVE recruitment agreement with the origin — both sides accepted, both carrying `recruitment`, and neither expired at the start of this read, after the tenant-guard waits. |
 | Boundary | The importing tenant's active enrollment boundary, read in the same transaction that then issues against it. |
 | Replay key | The importing tenant's provenance record for this origin role (`SIGNOFF-REPAIR.5.3.2`): one on file answers the original local role and writes nothing. |
 | Origin node | Only for `"execution": "origin"` (`SIGNOFF-REPAIR.5.3.5.3.1.1`): the node of the origin role's latest incarnation, enrolled in the origin tenant, read under the origin's shared guard. None refuses `400`, recorded like every rung; the node found is written to the provenance record as `executes_on`. |
@@ -1415,10 +1415,13 @@ too, so a boundary revoked in between produced a grant checked against authority
 that had already ended.
 
 ⭐ **What moving the agreement read inside buys, and what closed the rest.**
-The read inside the transaction buys one consistent snapshot with the writes that
-depend on it. When `.3.3.4.11.3` landed that was ALL it bought: the three
-direction verbs took no tenant authority guard at all, so no guard set here could
-fence a concurrent agreement revocation. `SIGNOFF-REPAIR.3.3.4.12` then put each
+Both agreement directions are read in one statement snapshot, and dependent
+writes commit atomically in the caller's transaction. Its `READ COMMITTED`
+isolation can see newer commits on later statements; it does not hold one
+transaction-wide snapshot. The tenant guards provide the ordering against
+agreement changes (`PEER-COLLAB.4.3.2.2.2.3.7`). When `.3.3.4.11.3` landed,
+the direction verbs took no tenant authority guard, so the transaction alone
+could not fence a concurrent agreement revocation. `SIGNOFF-REPAIR.3.3.4.12` then put each
 verb under its own tenant's exclusive guard, and `.3.3.4.12.1` made this import
 declare both tenants' keys in one sorted set — so the import **is** now fenced by
 a revocation from either side, as [administering a federation

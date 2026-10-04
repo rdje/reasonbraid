@@ -18,6 +18,9 @@ mod pg_cleanup;
 #[path = "support/site.rs"]
 mod site_fixture;
 
+#[path = "support/lock_wait.rs"]
+mod lock_wait;
+
 use std::net::SocketAddr;
 use std::sync::OnceLock;
 
@@ -3837,6 +3840,197 @@ async fn a_federated_subscribers_join_is_a_recorded_request() {
             .await
             .unwrap();
     assert_eq!(origin, role_b);
+}
+
+/// The foreign join evaluates bilateral consent after its call-row wait. Each
+/// negative control expires one direction after observing the request's BEGIN,
+/// making transaction-start time and the actual post-wait clock disagree.
+async fn recruitment_time_join_case(direction: Option<lock_wait::ExpireDirection>) {
+    let _guard = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let base = server.base();
+    let client = reqwest::Client::new();
+    let local = call_world(&client, &base, "clock-call", 0).await;
+    let remote = call_world(&client, &base, "clock-respondent", 1).await;
+    let role = &remote.roles[0];
+    let mut outward = visibility_profile();
+    outward["visibility"]["capabilities"] = json!("network");
+    let (status, body) = put(
+        &client,
+        &base,
+        &format!("/v1/profiles/{role}"),
+        role,
+        &outward,
+    )
+    .await;
+    assert_eq!(status, 200, "{body}");
+    let (status, body) = post(
+        &client,
+        &base,
+        &format!("/v1/profiles/{role}/attest"),
+        &remote.human_id,
+        &json!({ "taxonomy_id": "code_review", "evidence_ref": "evt_clock-respondent/network" }),
+    )
+    .await;
+    assert_eq!(status, 200, "{body}");
+    let directions = [
+        (&local.human_id, &local.tenant, &remote.tenant),
+        (&remote.human_id, &remote.tenant, &local.tenant),
+    ];
+    for (admin, tenant, remote) in directions {
+        let mut proposal = json!({ "tenant_id": tenant, "remote_tenant_id": remote,
+                                   "directory_visibility": true, "recruitment": true });
+        if direction.is_none() {
+            // Keep nullable-expiry coverage in the existing tests; this new
+            // positive exercises finite consent that remains live after the wait.
+            proposal["expires_at"] =
+                json!((chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339());
+        }
+        let (status, body) = post(
+            &client,
+            &base,
+            "/v1/federation-agreements",
+            admin,
+            &proposal,
+        )
+        .await;
+        assert_eq!(status, 200, "{body}");
+    }
+    for (admin, tenant, remote) in directions {
+        let (status, body) = post(
+            &client,
+            &base,
+            "/v1/federation-agreements/accept",
+            admin,
+            &json!({ "tenant_id": tenant, "remote_tenant_id": remote }),
+        )
+        .await;
+        assert_eq!(status, 200, "{body}");
+    }
+    if direction.is_none() {
+        lock_wait::assert_finite_pair(&pool, &local.tenant, &remote.tenant).await;
+    }
+    let mut body = call_body(&local, 1, 4);
+    body["expression"]["scope"] = json!("network");
+    let (status, opened) = post(&client, &base, "/v1/calls", &local.human_id, &body).await;
+    assert_eq!(status, 200, "{opened}");
+    assert_eq!(opened["offered_to"], json!(1), "{opened}");
+    let call = opened["call_id"].as_str().unwrap();
+    let mut holder = reasonbraid_server::db::begin(&pool).await.unwrap();
+    let locked: String =
+        sqlx::query_scalar("SELECT call_id FROM recruitment_calls WHERE call_id = $1 FOR UPDATE")
+            .bind(call)
+            .fetch_one(&mut *holder)
+            .await
+            .unwrap();
+    assert_eq!(locked, call);
+    let backend_pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
+        .fetch_one(&mut *holder)
+        .await
+        .unwrap();
+    let request = spawn_post(
+        &client,
+        &base,
+        &format!("/v1/calls/{call}/respond"),
+        role,
+        json!({ "kind": "join" }),
+    );
+    let observed = lock_wait::observe(&pool, backend_pid, &request).await;
+    let expiry = if let Some(direction) = direction {
+        let (tenant, remote) = match direction {
+            lock_wait::ExpireDirection::Local => (&local.tenant, &remote.tenant),
+            lock_wait::ExpireDirection::Remote => (&remote.tenant, &local.tenant),
+        };
+        // Only the clock fixture bypasses the public writer; both accepted
+        // directions and the offered subscriber were established publicly.
+        let expires: chrono::DateTime<chrono::Utc> = sqlx::query_scalar(
+            "UPDATE federation_agreements \
+             SET expires_at = clock_timestamp() + interval '200 milliseconds' \
+             WHERE tenant_id = $1 AND remote_tenant_id = $2 RETURNING expires_at",
+        )
+        .bind(tenant)
+        .bind(remote)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert!(observed.began_at < expires, "{observed:?}, {expires}");
+        let after = lock_wait::past_expiry(&pool, expires).await;
+        assert!(
+            !request.is_finished(),
+            "the call row remains held past expiry"
+        );
+        Some((expires, after))
+    } else {
+        None
+    };
+    let while_waiting: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM recruitment_responses WHERE call_id = $1")
+            .bind(call)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(
+        while_waiting, 0,
+        "no response writes before the call row is acquired"
+    );
+    holder.commit().await.unwrap();
+    let (status, body) = tokio::time::timeout(std::time::Duration::from_secs(10), request)
+        .await
+        .expect("the join completes after the witnessed wait")
+        .expect("the join request joins");
+    let responses: Vec<(String, Value)> = sqlx::query_as(
+        "SELECT response_kind, payload FROM recruitment_responses WHERE call_id = $1",
+    )
+    .bind(call)
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    let roles: i64 = sqlx::query_scalar("SELECT count(*) FROM agent_roles WHERE tenant_id = $1")
+        .bind(&local.tenant)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    if direction.is_some() {
+        assert_eq!(status, 403,
+            "expired {direction:?} must refuse after observed backend {} BEGIN {} / expiry {expiry:?}; roles={roles}, responses={responses:?}, body={body}",
+            observed.backend_pid, observed.began_at);
+        assert_eq!(body["code"], "unauthorized", "{body}");
+        assert!(body["message"]
+            .as_str()
+            .unwrap()
+            .contains("no effective recruitment agreement"));
+        assert!(
+            responses.is_empty(),
+            "expired consent records no foreign request"
+        );
+    } else {
+        assert_eq!(
+            status, 200,
+            "a live pair remains usable after the wait: {body}"
+        );
+        assert_eq!(body["response"], "join_request");
+        assert_eq!(responses.len(), 1);
+        assert_eq!(responses[0].0, "join_request");
+        assert_eq!(responses[0].1["origin_tenant_id"], remote.tenant);
+        assert_eq!(responses[0].1["card"]["origin_role_id"], *role);
+    }
+    assert_eq!(roles, 0, "a foreign request creates no local identity");
+}
+
+#[tokio::test]
+async fn recruitment_time_join_refuses_expired_call_direction_after_row_wait() {
+    recruitment_time_join_case(Some(lock_wait::ExpireDirection::Local)).await;
+}
+
+#[tokio::test]
+async fn recruitment_time_join_refuses_expired_respondent_direction_after_row_wait() {
+    recruitment_time_join_case(Some(lock_wait::ExpireDirection::Remote)).await;
+}
+
+#[tokio::test]
+async fn recruitment_time_join_keeps_live_pair_after_row_wait() {
+    recruitment_time_join_case(None).await;
 }
 
 /// `SIGNOFF-REPAIR.11.66` — the match surface reads NO fact its owner hid from

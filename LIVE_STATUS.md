@@ -1,5 +1,21 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-05 — Repaired: recruitment expiry after waits (`PEER-COLLAB.4.3.2.2.2.3.7`)
+
+`REASONBRAID-REPAIR-0721`.
+
+Both directions now use fresh statement time after guarded card-import or
+remote-join call-row waits. Four actual baseline effects reproduced; final125
+PG controls pass (cards12/profiles107/federation6, zero ignored/filtered), with
+finite live-pair positives. Server library293/four declared ignores, strict
+server lint/fmt/book/pages pass; final367 inputs match, jobs consumed and
+successful clusters removed/native endpoints closed. DEV lossless rotation30
+retires24/keeps55 with threshold unchanged. Book corrects stale-feature and
+snapshot claims, records hidden-target/revocation qualification limits. Next
+owned P1 .3.9 revocation ordering, then .3.10 hidden-call equivalence, followed
+by late receipts/report/journal and .3.8 native setup before host admission.
+No live billing/deployment claim or standing-category/G6/G7/G8 promotion.
+
 ## 2026-10-04 — Repaired: central offer retention (`PEER-COLLAB.4.3.2.2.2.3.6.2.2`)
 
 `REASONBRAID-REPAIR-0720`. Work offers atomically retain potentially consumed

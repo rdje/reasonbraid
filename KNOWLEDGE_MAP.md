@@ -347,6 +347,7 @@
 - [`2026-10-04_apk-sections-and-checksums-are-format-requirements.md`](docs/decisions/2026-10-04_apk-sections-and-checksums-are-format-requirements.md)
 - [`2026-10-04_apk-selected-data-verifies-body-and-link-checksums.md`](docs/decisions/2026-10-04_apk-selected-data-verifies-body-and-link-checksums.md)
 - [`2026-10-04_base-initramfs-is-a-bounded-measured-newc-source.md`](docs/decisions/2026-10-04_base-initramfs-is-a-bounded-measured-newc-source.md)
+- [`2026-10-04_codex-invalid-usage-preserves-the-hold.md`](docs/decisions/2026-10-04_codex-invalid-usage-preserves-the-hold.md)
 - [`2026-10-04_codex-prefix-keeps-source-and-output-bindings-separate.md`](docs/decisions/2026-10-04_codex-prefix-keeps-source-and-output-bindings-separate.md)
 - [`2026-10-04_complete-guest-artifacts-have-independent-byte-proofs.md`](docs/decisions/2026-10-04_complete-guest-artifacts-have-independent-byte-proofs.md)
 - [`2026-10-04_conversion-verifies-the-source-before-and-after-output.md`](docs/decisions/2026-10-04_conversion-verifies-the-source-before-and-after-output.md)

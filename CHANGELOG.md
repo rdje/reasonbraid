@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Preserve unknown Codex usage dimensions (`PEER-COLLAB.4.3.2.2.2.3.1`)
+
+`REASONBRAID-REPAIR-0715`.
+
+- Reproduce negative counts, negative-reasoning undercount and debug overflow
+  through the public normalizer; keep invalid/unrepresentable dimensions unknown.
+- Preserve valid CLI mapping/known input/zero/maximum boundary and SDK_VERSION1;
+  four new controls/final90 adapter tests/strict lint/book/fmt/docpaths pass. Keep
+  initial denied-ps failures/native rerun proof; stale-PID test cleanup owned next.
+
 ## 2026-10-04 — Qualify credential TLS trust and lifecycle failures (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.2`)
 
 `REASONBRAID-REPAIR-0714`.

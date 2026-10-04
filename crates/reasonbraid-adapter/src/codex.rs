@@ -200,20 +200,32 @@ impl Adapter for CodexCliAdapter {
     }
 
     fn normalize_usage(&self, raw_receipt: &Value) -> NormalizedUsage {
-        let number = |key: &str| raw_receipt.get(key).and_then(|v| v.as_i64());
+        let number = |key: &str| {
+            raw_receipt
+                .get(key)
+                .and_then(|value| value.as_i64())
+                .filter(|count| *count >= 0)
+        };
         let input_tokens = number("input_tokens");
-        let output_tokens = number("output_tokens");
-        let reasoning = number("reasoning_output_tokens").unwrap_or(0);
+        // An absent extra reasoning count leaves the CLI's output count intact.
+        // A present invalid count cannot safely be treated as zero.
+        let reasoning = match raw_receipt.get("reasoning_output_tokens") {
+            None => Some(0),
+            Some(value) => value.as_i64().filter(|count| *count >= 0),
+        };
+        let output_tokens = number("output_tokens")
+            .zip(reasoning)
+            .and_then(|(output, reasoning)| output.checked_add(reasoning));
         let confidence = if input_tokens.is_some() || output_tokens.is_some() {
-            // A `turn.completed` usage block IS the provider's authoritative receipt.
+            // Known counts come from the `turn.completed` receipt. Confidence
+            // does not fill in a missing or invalid dimension.
             UsageConfidence::Exact
         } else {
             UsageConfidence::Unknown
         };
         NormalizedUsage {
             input_tokens,
-            // Reasoning tokens are output tokens (billable as such); fold them in.
-            output_tokens: output_tokens.map(|o| o + reasoning),
+            output_tokens,
             // The CLI stream reports tokens, never money: cost is unknown, not zero.
             cost: None,
             confidence,

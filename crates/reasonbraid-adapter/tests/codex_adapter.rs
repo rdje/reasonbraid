@@ -521,3 +521,71 @@ async fn normalize_usage_maps_codex_receipt_shapes() {
     assert_eq!(unknown.output_tokens, None);
     assert_eq!(unknown.confidence, UsageConfidence::Unknown);
 }
+
+#[test]
+fn normalize_usage_negative_counts_remain_unknown() {
+    let adapter = CodexCliAdapter::with_binary("normalization-only-no-child");
+    for receipt in [
+        json!({ "input_tokens": -1, "output_tokens": -1 }),
+        json!({ "input_tokens": "10", "output_tokens": 1.5 }),
+        json!({ "input_tokens": u64::MAX, "output_tokens": true }),
+    ] {
+        let usage = adapter.normalize_usage(&receipt);
+        assert_eq!(usage.input_tokens, None);
+        assert_eq!(usage.output_tokens, None);
+        assert_eq!(usage.confidence, UsageConfidence::Unknown);
+        assert_eq!(usage.cost, None);
+    }
+}
+
+#[test]
+fn normalize_usage_invalid_reasoning_cannot_reduce_or_silently_ignore_output() {
+    let adapter = CodexCliAdapter::with_binary("normalization-only-no-child");
+    for reasoning in [json!(-5), json!(true), json!(1.5), json!("5"), json!(null)] {
+        let usage = adapter.normalize_usage(&json!({
+            "input_tokens": 12, "output_tokens": 10, "reasoning_output_tokens": reasoning
+        }));
+        assert_eq!(usage.input_tokens, Some(12));
+        assert_eq!(usage.output_tokens, None, "invalid reasoning is not zero");
+        assert_eq!(usage.cost, None);
+    }
+}
+
+#[test]
+fn normalize_usage_unrepresentable_sum_is_unknown_without_panicking() {
+    let adapter = CodexCliAdapter::with_binary("normalization-only-no-child");
+    let usage = adapter.normalize_usage(&json!({
+        "input_tokens": 12, "output_tokens": i64::MAX, "reasoning_output_tokens": 1
+    }));
+    assert_eq!(usage.input_tokens, Some(12));
+    assert_eq!(usage.output_tokens, None);
+}
+
+#[test]
+fn normalize_usage_preserves_maximum_valid_sum_zero_and_partial_receipts() {
+    let adapter = CodexCliAdapter::with_binary("normalization-only-no-child");
+    for (receipt, expected_input, expected_output) in [
+        (
+            json!({ "output_tokens": i64::MAX - 1, "reasoning_output_tokens": 1 }),
+            None,
+            Some(i64::MAX),
+        ),
+        (
+            json!({ "input_tokens": i64::MAX, "output_tokens": i64::MAX }),
+            Some(i64::MAX),
+            Some(i64::MAX),
+        ),
+        (
+            json!({ "input_tokens": 0, "output_tokens": 0, "reasoning_output_tokens": 0 }),
+            Some(0),
+            Some(0),
+        ),
+        (json!({ "input_tokens": 12 }), Some(12), None),
+    ] {
+        let usage = adapter.normalize_usage(&receipt);
+        assert_eq!(usage.input_tokens, expected_input);
+        assert_eq!(usage.output_tokens, expected_output);
+        assert_eq!(usage.confidence, UsageConfidence::Exact);
+        assert_eq!(usage.cost, None);
+    }
+}

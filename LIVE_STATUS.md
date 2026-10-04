@@ -1,5 +1,15 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Verified: invalid Codex usage (`PEER-COLLAB.4.3.2.2.2.3.1`)
+
+`REASONBRAID-REPAIR-0715`. Public normalizer reproduces negative counts,
+negative-reasoning undercount and debug overflow; checked nonnegative mapping
+keeps unsupported dimensions unknown and preserves valid counts/SDK1. Four
+new controls/final90 adapter tests/strict lint/book/fmt/docpaths pass; first
+denied-ps failures retained/native observation rerun verified. Stale-PID test
+cleanup .3.5 owned next before host accounting.
+Provider0/guest authority false, categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Qualified locally: credential TLS lifecycle (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.2`)
 
 `REASONBRAID-REPAIR-0714`. Trust/name/lower-TLS fail beforeHTTP, active cancel/

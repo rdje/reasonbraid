@@ -322,6 +322,30 @@ an operator would adjudicate with. Cancellation is `BestEffort` (kill the
 child). The run payload travels as the **user prompt only**, and the adapter
 holds no credentials (ambient Codex login).
 
+**Invalid usage keeps its reservation.** The Codex normalizer accepts whole
+nonnegative token counts that fit the SDK's i64 representation. It preserves the
+CLI mapping that adds a separate `reasoning_output_tokens` count to output.
+An absent extra count leaves output intact; a present negative, null, string,
+Boolean or fractional extra count makes output unknown. Checked addition makes
+an unrepresentable sum unknown too. Input is independent: input12 remains known
+when output is unknown. Exact confidence describes known fields and never fills
+an unknown one. Money is unknown for this CLI mapping.
+
+| Receipt fields | Normalized input | Normalized output |
+| --- | --- | --- |
+| input100, output10, extra reasoning5 | 100 | 15 |
+| input12, output10, extra reasoning -5 | 12 | unknown |
+| input12, output10, extra reasoning null | 12 | unknown |
+| input12, output `i64::MAX`, extra reasoning1 | 12 | unknown |
+| input0, output0, extra reasoning0 | 0 | 0 |
+
+The existing supervisor charges an unknown dimension at its reservation rather
+than returning it as unused. This repairs a measured negative-reasoning undercount
+and a debug overflow panic; it does not qualify a real provider receipt or admit
+guest console claims as accounting. The Responses API's output details need a
+separate host mapping. Evidence and controls:
+`docs/decisions/2026-10-04_codex-invalid-usage-preserves-the-hold.md`.
+
 **The prompt follows `--`, and that separator is a security boundary**
 (`SIGNOFF-REPAIR.10.1.1`). The prompt is untrusted participant content, and it
 reaches the CLI as an argument. Without `--`, a prompt beginning with `-` would be

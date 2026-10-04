@@ -1,5 +1,25 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Keep malformed output usage at its reservation (`PEER-COLLAB.4.3.2.2.2.3.1`)
+
+`REASONBRAID-REPAIR-0715`.
+
+- Actual unchanged public Adapter normalizer baseline: five controls/two passed/
+  three failed, rc101; input -1 preserved, output10/reasoning -5 becomes5, maximum
+  signed output+1 panics in debug. Present invalid reasoning previously defaulted
+  to zero; source root is unrestricted as_i64/unwrap_or/unchecked addition.
+- Filter nonnegative representable counts, distinguish absent extra reasoning
+  from invalid presence, checked_add. Invalid output stays unknown so existing
+  supervisor settlement keeps its hold; known input/valid sum/zero/maxima survive.
+  SDK_VERSION1/types preserved, no new provider receipt semantics or money claim.
+- Final90 adapter tests/zero fail or ignored/strict clippy/formatting/book/pages/
+  docpaths pass. Initial85pass/five denied-ps failures retained; unchanged native
+  process observation rerun verifies lifecycle assertions. Redundant stale-PID
+  test cleanup discovered/source-rooted and owned next as .3.5. Preserve baseline and public OS sample/counters locating the
+  procedural-macro dlopen/segment validation wait; no restart or policy bypass.
+  Book adds receipt examples and reservation effect, host response admission next.
+  Promoted: docs/decisions/2026-10-04_codex-invalid-usage-preserves-the-hold.md.
+
 ## 2026-10-04 — Consume actual credential TLS failures (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.2`)
 
 `REASONBRAID-REPAIR-0714`.

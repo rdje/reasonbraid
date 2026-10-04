@@ -207,6 +207,13 @@ and a thread's token ceiling never ran out; on the node, a negative count
 wrapped to about 1.8 × 10¹⁹. A **known failure** still charges no tokens: that
 call provably did not charge, and it sends no result to settle.
 
+The Codex CLI normalizer also leaves output unknown when a present extra
+reasoning count is invalid or its sum with output cannot fit the SDK. For
+example, input12/output10/reasoning -5 settles known input12 and charges output
+at its hold; it cannot settle output5. A measured zero still settles zero.
+Receipt examples and the mapping's scope limits are described in
+`docs/book/src/adapter-boundary.md`.
+
 ### A usage too large to count
 
 Settled usage is what a node *reported*, recorded in full, so the ledger can

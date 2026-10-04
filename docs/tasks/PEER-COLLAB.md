@@ -3407,13 +3407,154 @@ silently promoted.
                         promotion: docs/decisions/2026-10-04_credential-TLS-lifecycle-consumes-failed-attempts.md.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.3`
-              Status: `pending`
+              Status: `active`
               Goal: make provider ID/usage and admitted aggregate spend host-
                 authoritative for the exact attempt, never guest-console authority.
               Acceptance: finite aggregate calls/tokens/bytes/deadline tied to
                 authorized envelope; actual host provider receipts, forged guest
                 receipt negative, conservative missing/cancelled/failed charge,
                 no automatic ambiguity retry. Preserve supervisor/journal contract.
+
+              Children: .1 own/fix discovered Codex signed usage normalization;
+                .5 remove discovered stale-PID test cleanup first; .2 host response
+                ID/usage admission; .3 aggregate authorization/conservative durable
+                dispatch accounting; .4 actual fixture integration.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.1`
+                Status: `done` — REPAIR-0715
+                Goal: reproduce and repair invalid/overflowing signed Codex token
+                  normalization before host accounting depends on it.
+                Defect discovered during targeted contract recovery: codex.rs
+                  normalize_usage accepts signed negative counts and folds output
+                  with unchecked o+reasoning; explicit negative reasoning can lower
+                  output; maximum i64 addition's debug panic is reproduced below. Reproduce
+                  through actual public Adapter::normalize_usage, retain failing
+                  controls, then make unsupported/unrepresentable counts unknown
+                  so conservative supervisor holds remain in force. No coercion,
+                  clamp or zero-for-invalid/missing receipt; valid counts unchanged.
+                Scope before mutation: own codex.rs normalization/meaningful
+                  codex_adapter.rs regression controls and target/peer_harness_usage
+                  diagnostic/check logs, documentation/canonical/book/live/commit.
+                  Read SDK/reservation/supervisor/budget/ADR012+013 requirements;
+                  contract type/version unchanged for repair of invalid inputs,
+                  no provider API shape/model/price selection or guest authority.
+                Baseline verification initially in flight: cargo test adapter/codex_adapter
+                  normalize_usage compiles core first, retained target/peer_harness_
+                  usage_normalize_first.log. Owned cargo87941/compiler87989 after
+                  4:30/5:39/6:05 shows identical compiler CPU19.38s with syspolicyd
+                  active102.1%, matching TOOLBOX's measured validation queue.
+                  Preserve queue position/no off-volume cache or bypass; actual
+                  public normalizer regressions must finish before implementation.
+                Consumed OS diagnostic: installed Apple sample manual directs
+                  explicit repository-derived output rather than its off-volume
+                  default. One-second/10ms sample rc=0, symbol processing consumed;
+                  core worker85 samples at dlsym_proc_macros/dlopen/mapSegments/
+                  __fcntl, sample SHAe7bb9cf63cf11a23b9303c05e0a550c71253b2caa574be31b172e02489266d02; target/
+                  peer_harness_usage_compiler_sample.txt/log retained. Core compile
+                  then advances to adapter; no platform bypass, foreign write or
+                  source change before actual baseline normalizer verdict.
+                Baseline consumed rc=101: public normalizer five controls →two
+                  passed/three failed, zero ignored; negative input Some(-1),
+                  negative reasoning10-5→Some(5), maximum i64+1 debug panic at
+                  codex.rs:216. Log SHA205570c37edf2fc0153c5b1a7ad432d0d98ce9ed9ade458cbfb4c7ff5d2781bf; no provider/CLI child launched.
+                  Root: unrestricted as_i64, invalid-present reasoning converted
+                  to zero by unwrap_or, unchecked signed addition. Repair keeps
+                  nonnegative representable dimensions and checked addition;
+                  invalid-present reasoning/overflow leave output unknown.
+                  Known input remains known, Exact does not invent unknown counts;
+                  no clamp/coercion, unchanged valid mapping/SDK_VERSION1.
+                - [x] **STRICT LINT** — project_env.py cargo clippy -p
+                  reasonbraid-adapter --all-targets --locked -- -D warnings rc=0;
+                  target/peer_harness_usage_clippy_final.log SHA1a2d6874b58abb8e8b9cd281d8ce1925c636d12b284fe345e38f4881f5232d99.
+                Full-suite first run access failure owned: Claude stub lifecycle
+                  controls at tests/claude_adapter.rs:91/100 cannot execute ps
+                  under filesystem sandbox (Operation not permitted/code1), two
+                  tests fail after eleven pass. All assertions retained; consume
+                  no-fail-fast suite and retain complete initial log, then rerun
+                  same adapter command with native process-observation permission.
+                  No product defect inferred from a denied observation. Own any
+                  additional failures/leftover children discovered by full run.
+                Post-repair normalizer controls observed: all five named
+                  normalize_usage tests pass in full suite; Codex17 pass/three
+                  lifecycle ps-access failures at tests/codex_adapter.rs:264/274.
+                  Together with Claude's two, these are five denied observations,
+                  not normalizer failures. Broad initial run then continued; final verdict follows.
+                Full initial suite consumed rc=101:85 passed/five ps-access
+                  failures/zero ignored across eleven result blocks; all five
+                  normalize_usage controls pass. Preserve same complete bytes by
+                  same-volume rename to target/peer_harness_usage_adapter_tests_first.log,
+                  SHAd11dbfdcd6d7356cb0e66f3cad00f23c75d2c0b7450c83572700fb82a493e843. No assertions/product source changed; identical
+                  offline command reruns with native process observation allowed.
+                Acceptance: actual negative input/output/reasoning, noninteger/
+                  wrong-type reasoning and overflow refused as unknown without
+                  panic/wrap/underbilling; maximum valid boundary and known inputs
+                  preserved. Focused adapter tests/strict adapter clippy/fmt and
+                  book/live/canonical alignment, commit before accounting next.
+
+                - [x] **ROOT CAUSE** — public Adapter::normalize_usage baseline
+                  cargo test rc=101, five selected/two passed/three failed:
+                  negative Some(-1), output10/reasoning-5→5, signed max+1 debug
+                  panic at codex.rs:216. Source unrestricted as_i64/unwrap_or/
+                  unchecked addition; retained target/peer_harness_usage_normalize_first.log.
+                - [x] **ADDRESSED** — identical final adapter cargo test rc=0,
+                  test result: ok;90 passed/0 failed/0 ignored, five normalization
+                  controls pass. Nonnegative representable counts/checked_add,
+                  unknown invalid presence/overflow/known input and valid boundary
+                  preserved; actual final log SHAfec24ca1bf3b4faac2756dd2cf4064f586b048efc7b087297687df22799c6281.
+                - [x] **NO REGRESSION** — project_env.py cargo test -p
+                  reasonbraid-adapter --locked --no-fail-fast rc=0; Codex20/Claude13/
+                  library20/conformance4/bench5/map1/fake13/bounds5/cert9/doc0 pass.
+                  First sandbox run85passed/5denied-ps retained; native observations
+                  restored/no skip/weakened assertion/no live dispatch. Strict
+                  clippy --all-targets -- -D warnings rc=0; fmt/book/pages/docpaths0.
+                - [x] **FIX / LOCKSTEP** — make book rc=0, BOOK-PAGES OK/docpaths0;
+                  canonical record/INDEX/live/MEMORY/tree and receipt examples
+                  aligned, SDK_VERSION1 unchanged/categories/G6/G7 unchanged.
+                  New stale-PID cleanup defect owned/scheduled next as .3.5;
+                  host authority .3.2 follows, no guest/spend/production promotion.
+                Tool output: baseline test result FAILED.2passed/3failed/rc101;
+                  initial full85passed/5denied-ps/rc101; final test result ok.
+                  90passed/0failed/0ignored/rc0; clippy Finished dev/rc0; book/pages0.
+                Evidence: target/peer_harness_usage_normalize_first.log,
+                  adapter_tests_first.log/adapter_tests_final.log/clippy_final.log/
+                  fmt_final.log/book_final.log/final_proof.json same usage prefix.
+                promotion: docs/decisions/2026-10-04_codex-invalid-usage-preserves-the-hold.md.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.2`
+                Status: `pending`
+                Goal: admit bounded actual host response provider ID/usage and
+                  completed semantics, refusing guest-forged accounting authority.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.3`
+                Status: `pending`
+                Goal: bind finite aggregate calls/tokens/bytes/deadline to actual
+                  trusted authorization and durable conservative dispatch ledger,
+                  preserving supervisor/journal no-ambiguity-retry invariants.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.4`
+                Status: `pending`
+                Goal: qualify actual synthetic transport/host accounting integration
+                  with consumed cleanup/charged failed or cancelled attempts before
+                  private guest launcher and compiled SDK integration.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.5`
+                Status: `pending`
+                Priority: next after .3.1, before host usage admission.
+                Goal: remove stale bare-PID signalling from adapter lifecycle
+                  controls while preserving actual termination/reaping assertions.
+                Discovery owned in R0715 native full-suite run: dropping_a_handle_
+                  releases_only_its_own_child emits kill: No such process after
+                  successful cancellation. Tool source read codex_adapter.rs:392
+                  shows unconditional external kill -9 on both recorded PIDs after
+                  checking the second is stopped; abandoned-path fallback also
+                  signals a bare PID. This is redundant stale-identity signalling,
+                  not evidence of an actual foreign-process kill. Inspect mirrored
+                  Claude/control stubs and ownership, choose safe bounded cleanup
+                  through owned lifecycle rather than a recycled numeric identity.
+                  Reproduce/control meaningful failure cleanup, retain existing
+                  actual observation assertions, focused offline Rust tests/strict
+                  clippy/fmt/book/canonical alignment. Do not change frozen R0715
+                  sources while its final suite is running; commit .3.1 first.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.4`
               Status: `pending`
@@ -3494,7 +3635,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3` | `pending` | host-authoritative provider ID/usage/spend/journal |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.5` | `pending` | remove discovered stale bare-PID lifecycle test cleanup before host usage admission |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -3523,6 +3664,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` — REPAIR-0715: baseline two-pass/three-fail signed usage reproduced; final90 adapter tests/strict clippy/fmt/book pass, initial85-pass/five denied-ps failures retained and native rerun verified; stale-PID test cleanup owned next.
 
 - `2026-10-04` — REPAIR-0714: seven new/103 affected controls/native trust/lifecycle/seven zero-child/current private retained pair proof pass; all cleanup consumed/local input/auth/TLS parents done with no production authority/book synchronized.
 
@@ -3710,6 +3853,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-04` — `REASONBRAID-REPAIR-0715` (leaf `PEER-COLLAB.4.3.2.2.2.3.1`): invalid and overflowing Codex usage stays unknown.
 
 - `2026-10-04` — `REASONBRAID-REPAIR-0714` (leaf `PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.2`): actual credential TLS trust/lifecycle/identity/local parent closure.
 

@@ -1,5 +1,16 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Repaired: failed-attempt token settlement (`PEER-COLLAB.4.3.2.2.2.3.6.1`)
+
+`REASONBRAID-REPAIR-0718`. Three zero-token failures reproduced; direct/proven
+failure and local output overflow now keep unmeasured tokens at their holds.
+Failed state/absent usage/measured time/no retry and pre-dispatch release pass.
+All10 budget/full248 node+core tests pass/0fail/5declared default-ignored, strict
+lint/fmt/book/pages/path checks pass; source pins stable, diagnostics retained.
+SDK1/core arithmetic unchanged. Local supervisor behavior repaired; central
+ordinary failure settlement .6.2 next. No live billing/deployment qualification;
+categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Repaired: owned lifecycle-test cleanup (`PEER-COLLAB.4.3.2.2.2.3.5.2`)
 
 `REASONBRAID-REPAIR-0717`. Three external PID signal blocks/two unused abandon

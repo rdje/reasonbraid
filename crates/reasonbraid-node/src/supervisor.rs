@@ -127,8 +127,8 @@ impl LocalBudget {
         Ok(())
     }
 
-    /// Settle a completed attempt: the hold is replaced by ACTUAL usage (which may
-    /// exceed it — the ledger records the fact; never clamped).
+    /// Settle a dispatched attempt: replace its hold with the caller's charge,
+    /// including held amounts for unmeasured usage. Measured overruns are never clamped.
     pub async fn settle(&self, reserved: &BudgetDimensions, usage: &BudgetDimensions) {
         let mut consumed = self.consumed.lock().await;
         let released = consumed.subtract(reserved).unwrap_or_default();
@@ -159,12 +159,12 @@ impl LocalBudget {
     }
 }
 
-/// What a COMPLETED attempt costs the local ledger (`SIGNOFF-REPAIR.11.62`):
+/// What a terminal dispatched attempt costs the local ledger:
 /// the receipt's counts where they are whole numbers, and the hold wherever the
 /// receipt leaves a metered dimension unknown. A count cast `as u64` used to
 /// wrap a negative one to about 1.8 × 10¹⁹, and a missing one charged nothing.
-/// The known-failure arms keep charging no tokens: that call provably did not.
-fn completed_charge(
+/// SDK1's known failure carries no receipt: failure does not prove zero usage.
+fn dispatched_charge(
     usage: Option<&NormalizedUsage>,
     held: &BudgetDimensions,
     wall_clock_seconds: u64,
@@ -501,7 +501,7 @@ async fn supervise(
                     // Settle ACTUAL usage against the hold (overruns land in the
                     // local ledger as-is — recorded, never clamped).
                     let wall_clock_seconds = seconds_since(dispatched_at);
-                    let actual = completed_charge(
+                    let actual = dispatched_charge(
                         normalized.as_ref(),
                         &reservation.dimensions,
                         wall_clock_seconds,
@@ -525,7 +525,7 @@ async fn supervise(
                         .await?;
                     let wall_clock_seconds = seconds_since(dispatched_at);
                     let actual =
-                        BudgetDimensions::attempt_usage(None, None, Some(wall_clock_seconds));
+                        dispatched_charge(None, &reservation.dimensions, wall_clock_seconds);
                     local.settle(&reservation.dimensions, &actual).await;
                     Ok(ExecutionReport {
                         attempt_id,
@@ -617,7 +617,7 @@ async fn settle_unknown<A: Adapter>(
                 wall_clock_seconds: Some(wall_clock_seconds),
             };
             land_completed(journal, &mut report, usage.as_ref(), result_event, now).await?;
-            let actual = completed_charge(
+            let actual = dispatched_charge(
                 report.usage.as_ref(),
                 &reservation.dimensions,
                 wall_clock_seconds,
@@ -636,7 +636,7 @@ async fn settle_unknown<A: Adapter>(
                 )
                 .await?;
             let wall_clock_seconds = seconds_since(dispatched_at);
-            let actual = BudgetDimensions::attempt_usage(None, None, Some(wall_clock_seconds));
+            let actual = dispatched_charge(None, &reservation.dimensions, wall_clock_seconds);
             local.settle(&reservation.dimensions, &actual).await;
             Ok(ExecutionReport {
                 attempt_id,

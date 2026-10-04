@@ -3416,7 +3416,8 @@ silently promoted.
                 no automatic ambiguity retry. Preserve supervisor/journal contract.
 
               Children: .1 own/fix discovered Codex signed usage normalization;
-                .5 remove discovered stale-PID test cleanup first; .2 host response
+                .5 remove discovered stale-PID test cleanup; .6 repair discovered
+                failure/zero-usage conflation first; .2 host response
                 ID/usage admission; .3 aggregate authorization/conservative durable
                 dispatch accounting; .4 actual fixture integration.
 
@@ -3519,6 +3520,115 @@ silently promoted.
                   adapter_tests_first.log/adapter_tests_final.log/clippy_final.log/
                   fmt_final.log/book_final.log/final_proof.json same usage prefix.
                 promotion: docs/decisions/2026-10-04_codex-invalid-usage-preserves-the-hold.md.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.6`
+                Status: `active`
+                Priority: before host admission; unknown resource use must not
+                  replenish headroom solely because the result failed.
+                Goal: separate failed-result proof from zero-consumption proof
+                  at the existing supervisor and central budget boundaries.
+                Discovery: supervisor.rs direct and status-lookup FailedKnown
+                  arms settle attempt_usage(None,None,elapsed), whose unknown
+                  tokens replace the reservation with zero in LocalBudget.
+                  supervisor_budget.rs a_known_failure_charges_no_tokens locks
+                  this in; output overflow also produces FailedKnown after output.
+                  budget.md and core budget rustdoc incorrectly claim this event
+                  proves no charge. SDK1 failure carries only reason, no usage.
+                  No live provider billing is measured by this finding.
+                Children:
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.6.1`
+                    Status: `done` — REPAIR-0718
+                    Goal: reproduce then repair local unmeasured failed-attempt
+                      token settlement without changing failure/journal/retry
+                      semantics or SDK1 wire types.
+                    Acceptance: direct failure, proven failed lookup and local
+                      output-bound failure retain metered token reservations;
+                      one call/measured elapsed time remain charged; unknown
+                      receipt stays unknown; no automatic second dispatch.
+                      Existing measured completion and pre-dispatch release
+                      controls, focused/full affected crate tests, strict clippy,
+                      fmt/book/docs gates pass with retained baseline evidence.
+                    ROOT CAUSE: direct/lookup arms omit unknown_charged_at;
+                      failure result has no count proving zero. Own before tests.
+                    Baseline consumed rc101: cargo test -p reasonbraid-node
+                      --locked --test supervisor_budget unmeasured_tokens
+                      -- --nocapture; 0passed/3failed/0ignored/6filtered,
+                      all three observe tokens(0,0) versus held(5000,5000).
+                      Original production/test/book/contract pins unchanged;
+                      target/peer_harness_failed_charge_baseline.log 2448B
+                      SHA256 6c3a88fd81fc8c4ed41b83481ca7a2c3959e5324c9c9af737635504aee20f0da.
+                      Three failed private journal fixtures retained. Compile
+                      19m00s; tests execute0.08s after native startup wait.
+                      Read-only sample consumed0: 87397B SHA256
+                      d3db1db7e4a06d1d0ae56a25b808d08391e0481b321716bf95607945582450b2;
+                      84 samples locate dlopen/mapSegments/__fcntl, security
+                      daemon active; no restart or policy bypass. Exact kernel
+                      cause is not established by these stack names alone.
+                    Repair applied: both direct/lookup FailedKnown charges use
+                      shared dispatched_charge(None,hold,elapsed); failed state,
+                      absent receipt, measured time and no retry preserved.
+                      Add pre-dispatch refusal release control; core function's
+                      behavior unchanged, its false no-failure rustdoc corrected.
+                      Strict lint consumed0/6m58s: cargo clippy -p
+                      reasonbraid-node -p reasonbraid-core --all-targets --locked
+                      -- -D warnings; fmt/book/pages/docpaths0. Full affected
+                      node/core runtime suite consumed0 with native process and
+                      loopback observation:248passed/0failed/5default-ignored,
+                      26result blocks. Budget10/0/0, bounds8/0/0, fake8/0/0;
+                      measured completion/unknown holds/pre-dispatch release,
+                      worker delivery/retry and identity controls pass.
+                      Ignored entries: manual schema writer, illustrative
+                      fixture doctest, publication child entry (exercised by
+                      active killpoint controller), two paid live tests unrun
+                      and owned .4.3.4. No live provider billing qualification.
+                      Frozen inputs match
+                      target/peer_harness_failed_charge_compile_inputs.json.
+                      Original19234B baseline test bytes reconstructed from
+                      final module by removing only new pre-dispatch control;
+                      exact captured SHA25644909c716938bfac19b6eddee8013e1ef5070eeacb7cb10676c9e5fe6a005499
+                      matched before retaining baseline_tests.rs. Three failed
+                      journal fixtures/eight regular files remain retained.
+                    - [x] **ROOT CAUSE** — direct/lookup failure settlement
+                      omits unknown_charged_at; SDK failure reason supplies no
+                      zero-use measurement. All three baseline failures prove0
+                      instead of5000 per held token dimension, rc101.
+                    - [x] **ADDRESSED** — shared dispatched_charge keeps
+                      unknown token dimensions at their hold for direct/proven
+                      failure and local output overflow; failure/receipt/time/
+                      one dispatch preserved. All three controls and pre-dispatch
+                      release pass; no price/usage receipt invented.
+                    - [x] **NO REGRESSION** — cargo test -p reasonbraid-node
+                      -p reasonbraid-core --locked --no-fail-fast rc0,
+                      248passed/0failed/5declared default-ignored across26blocks.
+                      cargo clippy -p reasonbraid-node -p reasonbraid-core
+                      --all-targets --locked -- -D warnings rc0; fmt/book/pages/
+                      docpaths/ledger0. Actual runtime inputs unchanged.
+                    - [x] **FIX / LOCKSTEP** — core false failure/zero-use
+                      rustdoc corrected; core arithmetic/SDK1 types unchanged.
+                      Book distinguishes local failure charging from explicit
+                      operator adjudication and pending central settlement.
+                      Canonical/INDEX/MEMORY/live/tree/book aligned; .6.2 next.
+                    Tool output: all26 test result blocks ok/248passed/0failed/
+                      5default-ignored/rc0; final24441B test log SHA256
+                      f169db9e243548f929ceda2edb0020c154623e2f26eef110a559c2adb5175053.
+                      Strict394B lint log SHA256
+                      0b4c2ebc38006419ef31649b2f61bce50661a16b0071583a02a87b5eb13f3e90.
+                    Evidence: target/peer_harness_failed_charge_baseline.log/
+                      baseline_inputs.json/baseline_tests.rs/compile_inputs.json/
+                      retained_fixtures.json/tests_final.log/clippy_final.log/
+                      rustc.sample.txt/sample.log/fmt_final.log/book_final.log/
+                      pages_check.log/docpaths_final.log/ledgers_final.log/
+                      final_proof.json same failed_charge prefix.
+                    promotion: docs/decisions/2026-10-04_failed-results-do-not-prove-zero-token-use.md.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2`
+                    Status: `pending`
+                    Goal: trace and qualify central ordinary failed-attempt
+                      settlement and expiry; repair any confirmed unmeasured
+                      failure release. Preserve explicit operator zero-charge
+                      adjudication as a distinct authority-bearing decision.
+                    Acceptance: actual node delivery/journal and central ledger
+                      reproduction, durable conservative settlement and replay
+                      controls, appropriate strict lint/tests/book alignment.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.2`
                 Status: `pending`
@@ -3838,7 +3948,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.2` | `pending` | admit bounded actual host response ID/usage/completed semantics after test-cleanup closure |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2` | `pending` | trace and repair central ordinary failed-attempt settlement/expiry before host admission .3.2; local failure charging done R0718 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -3867,6 +3977,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` REPAIR-0718: actual unchanged-code three-failure zero-token baseline; shared conservative local settlement and pre-dispatch release qualify,10 budget controls/full248 node+core tests/0fail/5declared default-ignored/26blocks/strict clippy/fmt/book/pages/docpaths/ledger pass. Frozen inputs match; original baseline bytes/three failed fixtures/sample retained; central .6.2 next.
 
 - `2026-10-04` REPAIR-0717: three adopted held-guard lifecycle paths/two new unwind+silent controls/all95 adapter tests/strict clippy/fmt/book/pages/docpaths/ledger pass; final inputs stable/stale kill stderr absent, one intentional private panic FIFO retained/all ordinary fixtures removed.
 
@@ -4060,6 +4172,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0718` (`.4.3.2.2.2.3.6.1`): reason-only failure retains unmeasured token holds after direct/proven/output-bound failure; three-failure baseline/10 budget controls/full248 node+core tests/strict lint/book pass; SDK1/core arithmetic unchanged, central .6.2 next.
 
 - `REASONBRAID-REPAIR-0717` (`.4.3.2.2.2.3.5.2`): replace stale-PID test cleanup with owned guards, meaningful reaping/independent cancellation/unwind/startup controls, exact fixture branch preservation; parent .5 closed, host admission .3.2 next.
 

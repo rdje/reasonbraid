@@ -1,5 +1,16 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Keep failed-attempt token holds (`PEER-COLLAB.4.3.2.2.2.3.6.1`)
+
+`REASONBRAID-REPAIR-0718`.
+
+- Reproduce three failures releasing unmeasured tokens; share conservative
+  settlement for direct/proven failure and locally exceeded output bounds.
+- Preserve failed result/unknown receipt/one call/measured time and unused
+  pre-dispatch release. Budget10/full248 node+core tests pass/0fail/5declared
+  default-ignored; strict lint/fmt/book/pages/path checks pass, inputs stable.
+  SDK1 unchanged; central failed-attempt settlement is owned next by .6.2.
+
 ## 2026-10-04 — Retire stale-PID lifecycle cleanup (`PEER-COLLAB.4.3.2.2.2.3.5.2`)
 
 `REASONBRAID-REPAIR-0717`.

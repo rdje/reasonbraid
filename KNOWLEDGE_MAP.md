@@ -356,6 +356,7 @@
 - [`2026-10-04_credential-stdin-is-an-owned-anonymous-pipe.md`](docs/decisions/2026-10-04_credential-stdin-is-an-owned-anonymous-pipe.md)
 - [`2026-10-04_curl-tls-negotiation-does-not-prove-a-minimum.md`](docs/decisions/2026-10-04_curl-tls-negotiation-does-not-prove-a-minimum.md)
 - [`2026-10-04_encoder-chunk-policy-is-smaller-than-storage-cap.md`](docs/decisions/2026-10-04_encoder-chunk-policy-is-smaller-than-storage-cap.md)
+- [`2026-10-04_failed-results-do-not-prove-zero-token-use.md`](docs/decisions/2026-10-04_failed-results-do-not-prove-zero-token-use.md)
 - [`2026-10-04_fixed-credential-TLS-producer-keeps-output-private.md`](docs/decisions/2026-10-04_fixed-credential-TLS-producer-keeps-output-private.md)
 - [`2026-10-04_generated-guest-content-includes-its-http-bridge.md`](docs/decisions/2026-10-04_generated-guest-content-includes-its-http-bridge.md)
 - [`2026-10-04_guest-layers-have-three-directory-type-transitions.md`](docs/decisions/2026-10-04_guest-layers-have-three-directory-type-transitions.md)

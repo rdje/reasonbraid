@@ -146,14 +146,14 @@ impl BudgetDimensions {
         })
     }
 
-    /// A COMPLETED attempt's charge (`SIGNOFF-REPAIR.11.62`): each dimension the
+    /// A dispatched attempt's conservative charge: each dimension the
     /// hold metered and this usage leaves unknown is charged at the held amount,
     /// because *"completed, by an amount nobody measured"* costs the most it was
     /// allowed to, the rule an operator's verdict already applies. A known count
     /// is charged as reported, and a dimension the hold did not meter stays as it
-    /// is. Never for a known failure, which provably charged nothing: an unknown
-    /// count used to settle as nothing spent, so a provider that reports no usage
-    /// handed its whole token hold back on every call.
+    /// is. A known failed result does not itself prove zero consumption; absent
+    /// failed-attempt counts also use this rule. An unknown count used to settle
+    /// as nothing spent, handing its whole token hold back on every call.
     pub fn unknown_charged_at(&self, held: &BudgetDimensions) -> BudgetDimensions {
         BudgetDimensions {
             calls: self.calls.or(held.calls),

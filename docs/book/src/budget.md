@@ -146,6 +146,10 @@ transaction, settles exactly that hold:
 | `failed_known`: the call provably did not charge | `released`, nothing spent |
 | `completed`: it did, by an amount nobody measured | `settled` at its full held dimensions, the most it was allowed to cost |
 
+This table describes an **authorized operator's explicit adjudication** of
+whether anything was charged. An adapter's `FailedKnown` event supplies only a
+failure reason; it does not supply that operator decision or a zero-usage receipt.
+
 A verdict the node has not yet applied settles nothing. A node that never
 reports again gives the server nothing to act on, so its hold lapses at the end
 of its window, as before.
@@ -204,8 +208,7 @@ by an amount nobody measured"*. Both real adapters report no counts when the
 provider's receipt has no usage block. Until `SIGNOFF-REPAIR.11.62` such a
 count settled as nothing spent, so every call handed its whole token hold back
 and a thread's token ceiling never ran out; on the node, a negative count
-wrapped to about 1.8 × 10¹⁹. A **known failure** still charges no tokens: that
-call provably did not charge, and it sends no result to settle.
+wrapped to about 1.8 × 10¹⁹.
 
 The Codex CLI normalizer also leaves output unknown when a present extra
 reasoning count is invalid or its sum with output cannot fit the SDK. For
@@ -213,6 +216,37 @@ example, input12/output10/reasoning -5 settles known input12 and charges output
 at its hold; it cannot settle output5. A measured zero still settles zero.
 Receipt examples and the mapping's scope limits are described in
 `docs/book/src/adapter-boundary.md`.
+
+### Failed results and unmeasured usage
+
+A dispatched call can produce output and then fail. SDK1's `FailedKnown` event
+and failed status-lookup result contain a reason, with no usage counts. The node
+therefore charges each unmeasured token dimension at its reservation, while
+preserving the failed result and recording no invented usage receipt. The same
+rule applies when the supervisor stops an attempt for exceeding its output bound.
+The node charges one dispatched call and the measured elapsed seconds; it does
+not automatically dispatch another attempt.
+
+For a reservation of input100/output200 tokens:
+
+| Result observed by the node | Local token charge | Measured usage |
+| --- | --- | --- |
+| Completed with input12/output7 | input12/output7 | the supplied counts |
+| Completed without usage | input100/output200 | unknown |
+| Failed after dispatch, including a proven failed lookup | input100/output200 | unknown |
+| Proven refusal before any dispatch | no tokens; the unused hold is released | no provider work dispatched |
+
+Charging the reservation is a conservative budget decision, not a provider bill
+or proof that those tokens were used. Before REPAIR-0718, a reason-only failure
+replaced the token hold with zero spent, letting later work borrow the same
+headroom. Three supervisor/journal controls reproduced that loss; the repair
+uses the existing unknown-count settlement rule for both failure paths.
+
+This repair covers the **local node ledger**. Ordinary failed attempts currently
+emit no contribution result to settle centrally; central failure delivery and
+settlement are owned next by `PEER-COLLAB.4.3.2.2.2.3.6.2`. The operator
+adjudication path above remains a distinct explicit decision. This local change
+does not establish central failed-attempt accounting or live billing accuracy.
 
 ### A usage too large to count
 

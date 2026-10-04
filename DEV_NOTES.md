@@ -1,5 +1,30 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Separate failure proof from token use (`PEER-COLLAB.4.3.2.2.2.3.6.1`)
+
+`REASONBRAID-REPAIR-0718`.
+
+- Both supervisor failure arms settled unknown tokens without the held fallback;
+  local subtraction left token spend zero. Three unchanged-code direct/lookup/
+  output-overflow controls reproduce(0,0) versus held(5000,5000), rc101. SDK1
+  carries reason only; no live billing is observed. Keep failed verdict and
+  absent receipt, share dispatched_charge(None,hold,elapsed), charge one call
+  and measured elapsed time; core arithmetic unchanged/false rustdoc corrected.
+- All10 budget controls pass, including pre-dispatch unused release/next-reserve
+  availability and refusal to re-lend failed token use. Full node+core suite
+  consumed0/248pass/0fail/26blocks, inputs stable. Five default-ignored entries:
+  manual schema writer, fixture doctest, parent-exercised publication child hook,
+  two paid live controls unrun/owned .4.3.4. Strict node/core clippy --all-targets
+  --locked -- -D warnings consumed0/6m58s; fmt/book/pages/docpaths/ledger pass.
+- Retain2448B baseline log, exact-hash reconstructed19234B baseline tests, three
+  private failed journal fixtures/eight regular files, final24441B test log and
+  394B lint log under target/peer_harness_failed_charge_ final proof. Native
+  sample consumed0/84dlopen-mapSegments-fcntl samples; exact kernel cause not
+  established, no restart/bypass. Compile baseline19m00s/tests0.08s; final compile
+  5m07s. Book separates local charging/operator adjudication and pending central
+  ordinary failure settlement; .6.2 is next before host receipt admission.
+  Promoted: docs/decisions/2026-10-04_failed-results-do-not-prove-zero-token-use.md.
+
 ## 2026-10-04 — Keep lifecycle assertions ahead of guard closure (`PEER-COLLAB.4.3.2.2.2.3.5.2`)
 
 `REASONBRAID-REPAIR-0717`.

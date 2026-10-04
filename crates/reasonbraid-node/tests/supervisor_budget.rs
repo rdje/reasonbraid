@@ -393,8 +393,7 @@ async fn an_indeterminate_attempt_keeps_its_hold() {
 /// operator's verdict). It used to charge nothing, so the local headroom came
 /// back as though the call were free; and a negative count was cast `as u64`
 /// and wrapped to about 1.8 × 10¹⁹. A count that IS known is charged as
-/// reported, and a known FAILURE still charges no tokens (its own control,
-/// `a_known_failure_charges_no_tokens`).
+/// reported. A failed result with no counts uses the same conservative rule.
 #[tokio::test]
 async fn a_completed_attempt_with_an_unknown_count_charges_the_hold() {
     for (tag, usage, charged) in [
@@ -429,45 +428,136 @@ async fn a_completed_attempt_with_an_unknown_count_charges_the_hold() {
     }
 }
 
-/// The other meaning of a missing count (`SIGNOFF-REPAIR.11.62`): a known
-/// failure is *"the call provably did not charge"*, so its tokens are released,
-/// never charged at the hold. The completed-path rule must not reach it.
+/// A failure proves the result failed, not that the dispatched work used zero
+/// tokens. Even output produced before that failure carries no measured count.
 #[tokio::test]
-async fn a_known_failure_charges_no_tokens() {
-    let fixture = journal_fixture("known-failure");
+async fn a_known_failure_charges_unmeasured_tokens_at_the_hold() {
+    failed_charge(
+        "known-failure",
+        vec![
+            ScriptStep::EmitChunk {
+                chunk: "work before failure".into(),
+            },
+            ScriptStep::FailKnown {
+                reason: "the provider failed after producing output".into(),
+            },
+        ],
+        StatusLookupSpec::Unsupported,
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn a_proven_failed_lookup_charges_unmeasured_tokens_at_the_hold() {
+    failed_charge(
+        "failed-lookup",
+        vec![ScriptStep::LoseResponse],
+        StatusLookupSpec::FailedKnown {
+            reason: "the lookup proves failure but reports no usage".into(),
+        },
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn a_local_output_failure_charges_unmeasured_tokens_at_the_hold() {
+    failed_charge(
+        "failed-output-bound",
+        vec![ScriptStep::EmitChunk {
+            chunk: "x".repeat(reasonbraid_node::MAX_OUTPUT_BYTES + 1),
+        }],
+        StatusLookupSpec::Unsupported,
+    )
+    .await;
+}
+
+async fn failed_charge(tag: &str, script: Vec<ScriptStep>, lookup: StatusLookupSpec) {
+    let fixture = journal_fixture(tag);
     let journal = Journal::open(fixture.join("node.db")).await.unwrap();
-    let op = seed_operation(&journal, "known-failure").await;
-    let local = local(10, 100_000);
+    let op = seed_operation(&journal, tag).await;
+    let local = local(10, 5000);
+    let fake = scripted_with_lookup(script, lookup);
+    let invocations = fake.invocation_counter();
     let report = execute_attempt(
         &journal,
-        &scripted(vec![ScriptStep::FailKnown {
-            reason: "the provider refused the request".into(),
-        }]),
+        &fake,
         &op,
         &run_request(),
-        &reservation("known-failure", Some(1), Some(5000)),
+        &reservation(tag, Some(1), Some(5000)),
         &local,
     )
     .await
     .expect("a known failure is a report, not an error");
     assert_eq!(report.final_state.as_str(), "failed_known");
+    assert!(report.usage.is_none(), "a hold is not a measured receipt");
+    assert!(report.result_event.is_none(), "no completion is invented");
+    assert_eq!(invocations.load(Ordering::SeqCst), 1, "no second dispatch");
+    let history = journal.attempt_history(&report.attempt_id).await.unwrap();
+    assert_eq!(history.last().unwrap().to_status, "failed_known");
     let consumed = local.consumed().await;
+    assert_eq!(consumed.calls, Some(1));
+    assert_eq!(consumed.wall_clock_seconds, report.wall_clock_seconds);
+    assert!(report.wall_clock_seconds.unwrap() >= 1);
     assert_eq!(
         (consumed.input_tokens, consumed.output_tokens),
-        (Some(0), Some(0)),
-        "a known failure releases its token hold"
+        (Some(5000), Some(5000)),
+        "failure alone cannot release unmeasured token consumption"
+    );
+    assert!(
+        local
+            .try_reserve(&BudgetDimensions::attempt_usage(Some(1), Some(1), Some(1)))
+            .await
+            .is_err(),
+        "unmeasured failed work cannot fund another token-consuming dispatch"
     );
 }
 
+/// A proven pre-dispatch refusal cannot have consumed the reserved tokens.
+#[tokio::test]
+async fn a_pre_dispatch_refusal_releases_its_local_hold() {
+    let fixture = journal_fixture("failed-before-dispatch-release");
+    let journal = Journal::open(fixture.join("node.db")).await.unwrap();
+    let op = seed_operation(&journal, "failed-before-dispatch-release").await;
+    let local = local(10, 5000);
+    let held = reservation("failed-before-dispatch-release", Some(1), Some(5000));
+    let fake = scripted(vec![ScriptStep::FailBeforeDispatch {
+        reason: "local request validation refused before provider contact".into(),
+    }]);
+    let report = execute_attempt(&journal, &fake, &op, &run_request(), &held, &local)
+        .await
+        .expect("a pre-dispatch refusal is a report");
+    assert_eq!(report.final_state.as_str(), "failed_before_dispatch");
+    assert!(report.usage.is_none());
+    assert!(report.wall_clock_seconds.is_none());
+    assert_eq!(
+        local.consumed().await,
+        BudgetDimensions {
+            calls: Some(0),
+            input_tokens: Some(0),
+            output_tokens: Some(0),
+            wall_clock_seconds: Some(0),
+        }
+    );
+    local
+        .try_reserve(&held.dimensions)
+        .await
+        .expect("the unused reservation is available again");
+}
+
 fn scripted(script: Vec<ScriptStep>) -> FakeAdapter {
+    scripted_with_lookup(script, StatusLookupSpec::Unsupported)
+}
+
+fn scripted_with_lookup(script: Vec<ScriptStep>, lookup: StatusLookupSpec) -> FakeAdapter {
+    let status_lookup = !matches!(lookup, StatusLookupSpec::Unsupported);
     FakeAdapter::new(
         script,
-        StatusLookupSpec::Unsupported,
+        lookup,
         AdapterCapabilities {
             streaming: true,
             cancellation: CancellationStrength::BestEffort,
             provider_idempotency: false,
-            status_lookup: false,
+            status_lookup,
             tool_support: false,
             policy_injection: PolicyInjectionMode::None,
         },

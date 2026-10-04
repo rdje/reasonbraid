@@ -1064,6 +1064,30 @@ The [base-source record](../../../docs/decisions/2026-10-04_base-initramfs-is-a-
 contains exact framing, trailer, dataset/sample hashes and resource scopes.
 Bounded gzip encoding, placement and complete private artifacts/disk remain next.
 
+
+A bounded gzip encoder now streams into a private reservation. It fixes wrapper
+mtime 0 and OS 255 and compression settings, checks the exact input count, and runs the
+caller's final source verifier before deflate finish/footer. Refusal or cancellation
+retains incomplete output. Received input, complete output chunks and partially
+written OS bytes have separate counters. Returned compressor blocks are checked
+at 128 KiB and split into private writes of at most 64 KiB.
+
+The actual pinned base encode produces 10,229,904 bytes. Private full-file pin and
+two separate decoded readers recover exactly the original 28,517,208 bytes/digest.
+The largest returned block is 65,827 bytes; passing it directly to the 64 KiB writer
+would refuse. Fourteen new and 50 affected controls pass, the monitored worker is
+consumed, and primitive source/image/launch flags stay false. The caller separately
+proves the held source identity. This qualifies streaming encoding, while guest
+placement, overlapping paths and complete artifacts/disk remain next.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_gzip_encoder.py \
+  target/harness-gateway-probes/iso-stream/<iso-work-id>
+```
+
+The [gzip-output record](../../../docs/decisions/2026-10-04_gzip-output-finishes-after-the-input-checkpoint.md)
+contains exact hashes, failure controls and direct-process resource scopes.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

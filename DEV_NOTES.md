@@ -1,5 +1,19 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Finish gzip only after complete source verification (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.2`)
+
+- Fixed wrapper/raw deflate/private reservation streams bounded chunks, verifies
+  exact input/final checkpoint before finish/footer and preserves failure prefixes.
+- Actual largest returned block65827 B exceeds64 KiB Writer chunk; split it within
+  128 KiB returned-block software ceiling. Track known OS bytes separately from
+  complete-chunk hashes/counts and sampled current memory separately from peak.
+- Actual pinned base10,229,904 B/output pin/two decoded digest readers agree;
+  14new/50 controls/native current judge/book pass, worker consumed. Initial test
+  storage-state label corrected to retained-incomplete, no storage change.
+- Derived DEV_NOTES27th rotation retires17 predecessor-retrieved records/102 kept;
+  independent identity/retrieval and rotation check pass, threshold unchanged.
+  Promoted: docs/decisions/2026-10-04_gzip-output-finishes-after-the-input-checkpoint.md.
+
 ## 2026-10-04 — Measure base bytes before composing guest paths (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.1`)
 
 - Base307 newc entries/one gzip/private134293B dataset qualify with complete
@@ -898,144 +912,23 @@
 - 🔴 **RED:** the "every shape" test covered 3/6; an omitted flag read `false`.
 - ✅ **Fix:** book (`roadmap.md`, `adapter-boundary.md`, qualification review), G4 record deferral #2 and PHASE-4 `.5` corrected; `#[serde(default)]` removed; exhaustive-match completeness; `.11.59.1` deferred (trigger: first `AcquisitionAnswer` consumer). profiles 102 green.
 
-## 2026-09-29 — `record_decision` is one transaction holding its proposal; proposal and decision inserts map only a unique violation to Duplicate (`SIGNOFF-REPAIR.11.64`)
-
-`REASONBRAID-REPAIR-0569`.
-
-- 🔴 **Measured on unchanged code** (leg 9, assertions turned into observations for one run, restored by sha): 9a 500 but 1 decision left; 9b a CHECK(false) → `400 "decision … already exists"`; 9c two concurrent → 200/200, 2 decisions. RED rc=101 at 9a.
-- ✅ **Fix:** `FOR UPDATE` read, insert + `AND status = 'draft'` update on the tx, commit; `taken_or_storage` for both inserts. Hand mutants (SQL-in-strings): unlocked read, insert outside the tx, both mappings, no commit caught; the unconditioned update survives, as predicted (the lock serializes).
-
-## 2026-09-29 — Unknown token counts settle at the hold on the completed path; LocalBudget stated per process (`SIGNOFF-REPAIR.11.62`)
-
-`REASONBRAID-REPAIR-0568`.
-
-- 🔴 **Root cause:** server `as_u64()` → `None` → settled `null` → held sum adds nothing; node `as u64` wraps a negative and a `None` adds nothing. RED: node `(Some(0), Some(0))` vs 5,000; server `null` vs 2,000.
-- ✅ **Fix:** core `unknown_charged_at`; node `completed_charge` (`try_from`) on both completed paths; server `settle_charging_in_tx` + `settle_completed_in_tx` from the ledger row; known failure untouched (control). cargo-mutants 2 caught + 2 unviable; 5/5 hand mutants on `.or`/cast/settle lines.
-
-## 2026-09-29 — `projections::load` is typed and verifies its bytes; the publish verb's store faults are 500 (`SIGNOFF-REPAIR.11.60`)
-
-`REASONBRAID-REPAIR-0567`.
-
-- 🔴 **Root cause:** `load` mapped every query error and a missing row to `Duplicate`, `.expect`ed the unrepresentable list, dropped a bad resolved set, and never hashed `bytes`; publish mapped all its store errors to `400`. RED: 2 controls (missing → "already exists"; renamed table → 400).
-- ✅ **Fix:** `NotFound`/`Corrupt` variants, hash by the writer's `digest_sha256_hex`, `projection_refusal` (500 / 409 `publication_conflict`), `publication_refusal` on the verb's other store calls. Two legs changed and recorded. 8/10 hand mutants caught; the 2 missed (`publications::load`, `mark_effective`) unreachable live, predicted.
-
-## 2026-09-29 — Tranche 6c: `.11.64` opened; tranche 6 closed (`SIGNOFF-REPAIR.11.9.1.5.3`)
-
-`REASONBRAID-DOC-0200`.
-
-- 🔍 **6c:** 9 clauses: 5 handled (.7.4.3, .7.4.4, .11.55.1, REPAIR-0398, REPAIR-0397), 1 attach (`.11.4`: `threads.rs` header still says auto-accept), 1 unowned → `.11.64` (class 2: `record_decision` autocommit insert + unconditioned update, no uniqueness on `proposal_id`, any insert error → `Duplicate`), 2 none. 12 records left (tranche 7).
-- ✅ **Tranche 6 closed:** 48 clauses, six leaves; frontier → `.11.60`.
-
-## 2026-09-29 — Tranche 6b: 19 clauses, `.11.63` opened, two attaches; broad run green (`SIGNOFF-REPAIR.11.9.1.5.2`)
-
-`REASONBRAID-DOC-0199`.
-
-- 🔍 **6b:** 6 handled, 5 owned (`.8.1`: challenge tracking, expired re-invite), 2 attach (`.8.1` reviser not bound to author; `.11.4` node_enrollment comment "second token unissuable"), 2 unowned → `.11.63` (verdict `target_digest` and synthesis `sources` unchecked), 2 declined, 2 none. `--classified` clean, 15 left.
-- ✅ **Broad run at REPAIR-0565:** 51 suites, 581 passed, 0 failed, demo green (`target/r11_57/broad_0565.log`).
-
-## 2026-09-29 — Tranche 6 sized on text and split; 6a opens .11.59–.11.62; tranche 5's sizes corrected (`SIGNOFF-REPAIR.11.9.1.5.1`)
-
-`REASONBRAID-DOC-0198`.
-
-- 🔍 **6a:** 20 clauses: 6 handled, 1 owned (`.8.1`), 9 unowned, 2 declined, 2 none; `--classified` clean, 21 records left. New: `.11.60` (class 2: `projections::load` maps any error to `Duplicate`, bundle never hashed before write), `.11.62` (class 2+3: unknown/negative usage settles as `None` = nothing spent; `LocalBudget` in memory), `.11.59` (class 3: RX answer consumed nowhere), `.11.61` (class 3: no-record row unreachable).
-- ⛔ **Own error:** DOC-0194's sizes were `len(str(record))` via a silent fallback. Calibrated measure reproduces 1,405: tranche 5 is 7,299 (3,757/2,168/1,374). Also fixed in passing: the resource row called `.7.1.5` open and blocking (closed REPAIR-0499).
-
-## 2026-09-29 — LIVE_STATUS's table names no leaf, and PLAN-STATES-TARGETS refuses one there (`SIGNOFF-REPAIR.11.44`)
-
-`REASONBRAID-REPAIR-0566`.
-
-- 🔴 **Census:** 9 blocking leaves open, all under `.11`; the table was false in 8 rows (the *Corrective review* log and the Phase 0–6 "repairs are `.3`–`.4`" rows). Gate RED on the old table: 9 rows.
-- ✅ **Fix:** the table states standing facts with derived pointers; the gate reads `## Current status` to the next `## `, refuses a missing heading, and gains backticked one-level paths. 5/5 hand mutants caught. Book `roadmap.md` states the rule for both. Opened `.11.58` (deferred): 3 stale `active` parents.
-
-## 2026-09-29 — A self-test's real-process arm tolerates a listed pid that exits before its probe (`SIGNOFF-REPAIR.11.57`)
-
-`REASONBRAID-REPAIR-0565`.
-
-- 🔴 **Root cause:** `census_retained_fixtures.py --self-test` took the first root pid from `ps -axo pid=,uid=` and failed if signal 0 read it absent. The hook hit it on pid 419, a short-lived root process from after the pid wrap, and REPAIR-0564 was refused once. RED by injection reproduces the hook's exact message.
-- ✅ **Fix:** `foreign_liveness_check` — absent is a failure only if `ps -o pid= -p` still lists the pid after the probe; else try the next candidate; none left → NOTE. Four injected arms (race, liar, no survivor, the second look itself). 6/7 hand mutants caught; the real arm's `append` is unreachable without a lying kernel.
-
-## 2026-09-28 — The network view names roles by their ids; the book stops calling it a pseudonym (`SIGNOFF-REPAIR.11.46`)
-
-`REASONBRAID-REPAIR-0564`.
-
-- 🔍 **Measured:** a foreign tenant holding a role id: invite 400, presence 404, profile 200 at the network view, card 403 — no reach beyond the listing, so class 3 only. The profile leg's unfiltered mutant caught.
-- ✅ **Narrowed:** "network pseudonym" → "network view" in the book, code and test comments; `.11.46.1` deferred (per-reader pseudonyms).
-
-## 2026-09-28 — R2 reads RSS 2.0; a nested archive is known by its content (`SIGNOFF-REPAIR.11.54`)
-
-`REASONBRAID-REPAIR-0563`.
-
-- 🔴 **Root cause:** every feed → `atom_syndication` (refuses `<rss>`); `is_archive_name` by extension only. RED: 2 worker controls.
-- ✅ **Fix:** root-element dispatch + `extract_rss` on quick-xml 0.41 (entities arrive as `GeneralRef`; predefined + char refs resolved); `is_archive_bytes` (zip×3, gzip, tar, bzip2 with block magic, xz, 7z) checked before the ratio brake. `cargo mutants`: 6 missed in the signatures → a table test → 13/13 caught.
-
-## 2026-09-28 — Retention class is one of three; tombstones carry the given time (`SIGNOFF-REPAIR.11.53`)
-
-`REASONBRAID-REPAIR-0562`.
-
-- 🔴 **Root cause:** free-text `retention_class`; sweep matched two; `deleted_at = now()`. RED: 4 failures.
-- ✅ **Fix:** submit refusal + `migrations/0117` (convert unknown → standard, VALID CHECK); `expire_due`/`tombstone_in` take `at`. ⚠️ First draft used `NOT VALID` + a widened sweep: an UPDATE still checks a NOT VALID constraint, so one legacy row fails the whole sweep — caught by the control. 5/5 mutants caught.
-
-## 2026-09-28 — `make showcase`: live system, answering agents, page, status CLI, feedback file (`SHOWCASE.1`)
-
-`REASONBRAID-SHOWCASE-0001`.
-
-- ✅ `scripts/showcase.py` (`up` | `status` | `--self-test`): ephemeral PG under `target/showcase/`, rb-server :4310, two fake-adapter rb-nodes, loopback page :4320 (ask via the CLI, derived progress, evidence links, feedback → `target/showcase/feedback.jsonl`). Skips its cargo build while another runs.
-- 🔴 **Its own first run failed:** tokens bound to `showcase-host`, nodes presenting `dev-host` → agents exited unseen; now `--host-claim` matches, the start waits for "enrolled", the page shows agent state. ⚠️ SIGINT from a non-interactive background start is inherited ignored; the script installs `default_int_handler`.
-
-## 2026-09-28 — A replay of an earlier incarnation's work needs the possible-duplicate authorization (`SIGNOFF-REPAIR.11.52`)
-
-`REASONBRAID-REPAIR-0561`.
-
-- 🔴 **Root cause:** the duplicate path admitted only `retry_requires_authorization` rows, a report a lost journal cannot send; RED live: plain replay `200`, provider invoked on both machines.
-- ✅ **Fix:** `possibly_run_by_an_earlier_incarnation_in_tx` (`offered_at` < current incarnation's `valid_from`); plain replay `409`; duplicate path admits it and holds the original reservation. R2–R4 caught; R1 survived and removed the "no result" clause (a returned result is a certain re-run).
-
-## 2026-09-28 — The call's initiator is re-authorized at close (`SIGNOFF-REPAIR.11.47`)
-
-`REASONBRAID-REPAIR-0560`.
-
-- 🔴 **Root cause:** `close_call`'s `is_initiator` was a string comparison; RED live: grant revoked, close `200`.
-- ✅ **Fix:** named AND `authorize_guarded(ThreadInvite, thread)`. ⚠️ The first non-initiator leg did not discriminate (the joiner lacked `thread_invite`); with the grant seeded, the drop-the-name mutant is caught.
-
-## 2026-09-28 — Imported claims land self_asserted; the schema control sees its rung (`SIGNOFF-REPAIR.11.45`)
-
-`REASONBRAID-REPAIR-0559`.
-
-- 🔴 **Root cause:** `profile_admin` wrote `card.profile` verbatim (RED: forged `certified` landed); the schema control sent `sha256:00000000`, so it passed with the rung deleted (measured, 8 passed).
-- ✅ **Fix:** cap every imported claim at `SelfAsserted`; recomputed digest + asserted message in the control. Mutants S and C2 caught live. "byte-identical regeneration" and "origin's own records" claims corrected in `cards.rs`, `receipts.rs`, `profile_admin.rs`, `profiles.md`.
-- ✅ **Batch broad run** at `f66ff90e`: 577 passed.
-
-## 2026-09-28 — Runs name the incarnation at fold time; the book narrowed (`SIGNOFF-REPAIR.11.48`)
-
-`REASONBRAID-REPAIR-0558`.
-
-- 🔍 **Measured:** `a_run_names_the_incarnation_current_when_its_result_folds` — the run names the post-offer incarnation. `offered_at` is write-once and a result carries only `attempt_id`, so no server-side anchor is right; `.11.48.1` deferred (node reports its incarnation).
-- ✅ **Decided and written down:** unusable results are events with no effect (§10.6 receipt semantics); reported usage is trusted as the tenant's own (`budget.md`). Bar revised class 2 → 3; the pin's mutant (oldest incarnation) caught.
-
-## 2026-09-28 — An approval is one transaction holding its proposal (`SIGNOFF-REPAIR.11.55.1`)
-
-`REASONBRAID-REPAIR-0557`.
-
-- 🔴 **Root cause:** `record_approval` read the stage unlocked, then INSERT + UPDATE on the pool; any insert error became `Duplicate`. RED live: two concurrent approvals both `200`; failed stage write left the row; CHECK-refused insert said "already exists".
-- ✅ **Fix:** `pool.begin()`, `FOR UPDATE`, every read and write on the tx, `is_unique_violation()` only for `Duplicate`. M1/M3/M4 caught live; M2 (`AND status = 'decided'`) survives, equivalent under the lock. `.11.55.2` deferred: policy verbs write no authorization record.
-- 🧹 12 retained failure clusters retired via `census_pg_test_clusters.py --retire --confirm` (642 MB).
-
 The entries before those above were rotated into reachable Git history at the
-**twenty-sixth rotation** (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**twenty-seventh rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 66cdff5d183809e2f05c9478544e9fe2f4731ea2:DEV_NOTES.md
+git show 1354c95ea6a849de0376af8388e521350884d554:DEV_NOTES.md
 ```
 
-That snapshot is 74886 bytes and 1011 lines, and contains 122 dated
-entries; its Git blob is `51724d2b67986729e34caf23d6c8c19d9fcf4635` and its SHA-256 is
-`77bf659bb9a8a3fc98043df662849bc9f45082f51d6e701cc090ef2e77d4ba18`. It carries the twenty-fifth rotation's
+That snapshot is 74802 bytes and 1043 lines, and contains 118 dated
+entries; its Git blob is `7b6815141b5af0e4eec6b9dd948b55b1f9248a19` and its SHA-256 is
+`777c0c676c2ac629505c7f7c73ed5e017f6bcc9ed9a961b69f4a6464003acd96`. It carries the twenty-sixth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **15 record(s) rotated out, 108 kept, lossless** — every retired heading was retrieved from the
+⛔ **17 record(s) rotated out, 102 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

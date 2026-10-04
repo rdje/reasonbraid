@@ -1,5 +1,12 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: bounded gzip encoding (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.2`)
+
+`REASONBRAID-REPAIR-0697`. Exact input verification before finish/footer, private
+reserved streaming output and actual pinned base/two decoded readers qualify;
+14new/50 controls/book pass, worker consumed. Placement/composite images/guest/
+production remain due; progress categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Qualified locally: base initramfs source contract (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.1`)
 
 `REASONBRAID-DOC-0275`.307 newc entries/one gzip/full decoded digest, public names

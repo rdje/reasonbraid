@@ -2059,9 +2059,54 @@ silently promoted.
                         promotion: canonical qualification record above.
 
                       - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.2`
-                        Status: `pending`
+                        Status: `done` — REASONBRAID-REPAIR-0697.
                         Goal: bounded gzip encoder into private reserved output,
                           streamed source binding and independent decompression.
+                        Scope: own harness_gzip_encoder.py, controls and finite
+                          probe_harness_gzip_encoder.py/native private evidence before
+                          creation. Fixed raw deflate/header/trailer into held reserved
+                          Writer; bounded chunks/ceilings, exact input count and
+                          caller verifier before finish/footer; primitive identity/
+                          artifact/image/launch remain false. Actual pinned base decode
+                          and re-encode/public full digest before composition.
+                        Acceptance: deterministic wrapper/exact full input binding,
+                          private output/readback, bad count/checkpoint/overflow/
+                          cancelled/write failure prefixes refuse and remain retained;
+                          focused/native CPU/current-footprint scopes all consumed.
+
+                        - [x] **ROOT CAUSE (WHY + WHERE)** — earlier whole-archive gzip
+                          compression lacks bounded reserved output or checkpoint
+                          before footer; streaming result can exceed Writer chunk size.
+                        - [x] **ADDRESSED (verified)** — exact input/final pin checkpoint,
+                          reserved streams and OS-known versus complete-chunk counters;
+                          actual output10229904B/full private pin/two decoded hashes agree.
+                        - [x] **NO REGRESSION** —14new/50 controls pass, zero skips;
+                          corrupt/forged source/checkpoint/CRC/typed limits/cleanup,
+                          overflow/cancel/partial OS write refuse/retain. Initial
+                          fixture state label repaired, storage contract unchanged.
+                        - [x] **FIX / LOCKSTEP** — canonical
+                          docs/decisions/2026-10-04_gzip-output-finishes-after-the-input-checkpoint.md,
+                          live/index/book aligned; placement/composite/launch owned.
+                        Tool output: python3 -B scripts/project_env.py python3 -B
+                          - → unittest discovery over five affected patterns
+                          (encoder/probe/gzip/base/private-output) → Ran50 tests, OK,
+                          rc=0. scripts/probe_harness_gzip_encoder.py →
+                          gzip_encoding_qualified=true, rc=0; worker consumed.
+                          make book → rc=0.
+                        Evidence: target/peer_harness_gzip_encoder_native_final.json,
+                          native_reverified.json and affected_controls_final.log
+                          with same target prefix; private
+                          gzip-encoding/c841ce82f5e8449c9ed9c2054375323e.
+                        Live-doc scope includes derived DEV_NOTES rotation:
+                          runway357B below1127B p90 requirement; twenty-seventh
+                          rotation17 predecessor-retrieved records retired/102 kept,
+                          target11270B/headroom11763B before disposition note.
+                          scripts/rotate_changelog.py --ledger dev-notes --apply
+                          and --check → rc=0; independent Git predecessor SHA/bytes/
+                          record retrieval matches, no threshold change. Evidence
+                          target/peer_harness_gzip_encoder_devnotes_rotation.log,
+                          devnotes_rotation_reverified.json with same target prefix.
+                        promotion: canonical qualification record above.
                       - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3`
                         Status: `pending`
                         Goal: explicit measured guest placement/overlap/link policy
@@ -2215,7 +2260,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.2` | `pending` | bounded streaming gzip output before placement and complete assembly |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3` | `pending` | explicit measured guest placement/overlaps before complete assembly |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -2244,6 +2289,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` (`.4.3.2.2.2.1.3.2.3.3.2`): bounded gzip/private exact input-before-footer output and actual10229904B/two complete decoded digest readers/private pin agree;14new/50 controls/book pass, one worker consumed. Partial writes/returned-block split scopes explicit; image/launch due.
 
 - `2026-10-04` (`.4.3.2.2.2.1.3.2.3.3.1`): actual bounded base307 rows/public full decoded digest/all names/two sample bodies/private independent geometry agree,11new/55 controls/book pass. Cwd/bounds/public-option failures owned/fixed/retained, all jobs consumed; image/launch due.
 
@@ -2389,6 +2436,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0697` (`.4.3.2.2.2.1.3.2.3.3.2`): reserved bounded single-member gzip/final checkpoint/partial-byte controls plus actual pinned base encode/private decoded qualification,14new/50 controls/book pass; placement/overlaps next.
 
 - `REASONBRAID-DOC-0275` (`.4.3.2.2.2.1.3.2.3.3.1`): measured bounded pinned base newc source/public comparisons and diagnostic corrections,11new/55 controls/book pass; gzip encoder next.
 

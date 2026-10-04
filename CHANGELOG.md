@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Bounded private gzip encoding (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.2`)
+
+`REASONBRAID-REPAIR-0697`.
+
+- Stream fixed gzip wrapper/raw deflate into reserved private output; exact input
+  and caller verification precede finish/footer, partial OS writes remain distinct.
+- Actual pinned base output10,229,904 B decodes to its exact qualified digest with
+  two readers/private full pin;14new/50 controls/book pass, worker consumed.
+  Placement/composite images/launch remain due.
+
 ## 2026-10-04 — Bounded publisher base initramfs census (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.1`)
 
 `REASONBRAID-DOC-0275`.

@@ -1,5 +1,20 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Repair actual boot filename and serial assumptions (`PEER-COLLAB.4.3.2.2.2.1.3.3.2.1`)
+
+`REASONBRAID-REPAIR-0704`.
+
+- Paused five-FD startup never verified Linux. Unpaused descriptor paths silently
+  hit CPU30.01346225s guard. OS size hypothesis falsified; shared cursor observed,
+  same pinned regular-name transport boots. Current3 driver/disk FDs plus held/
+  named/full-byte checks; exact internal QEMU sequence uninspected.
+- Eight physical metadata/proc/Codex positives and one synthetic POST/200+403+403,
+  host-canary/config/endpoint controls qualify. Serial CRLF parser fixed; same
+  native run rejudged with fixed configuration/source/lifecycle authority checks.
+-5new/73 affected controls pass/zero skips; full fresh source and original1GiB
+  zero-disk proofs match, all jobs consumed/book pass. No production promotion.
+  Promoted: docs/decisions/2026-10-04_prepared-guest-boot-needs-independent-file-opens.md.
+
 ## 2026-10-04 — Supply both public disk access modes (`PEER-COLLAB.4.3.2.2.2.1.3.3.1`)
 
 - Native QEMU fdset asks flags0x0 but only RDWR disk FD supplied; bind same inode

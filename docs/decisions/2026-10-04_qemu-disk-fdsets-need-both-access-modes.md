@@ -125,3 +125,16 @@ binds artifact qualification SHA
 `ba4a2b6fdb3778a715370320d33a8f9a97309923a090da32f3d46ad2dad372ba`.
 Next: unpaused complete-artifact guest regression with protected physical
 prerequisites, actual canary positive control and synthetic named-channel Codex.
+
+
+## REPAIR-0704 follow-up: actual boot transport supersedes paused assumptions
+
+The five-FD receipt above qualifies only its original paused policy. Actual
+unpaused boot with kernel/initrd `/dev/fd/N` silently reaches the CPU guard.
+Public OS cursor census and same-byte regular-name contrast establish the repair:
+current VM keeps full held pins/private named-inode checks, opens kernel/initrd
+through regular names, and inherits only3 driver/disk FDs. The current paused
+helper does not accept the old transport receipt as current policy. Disk fdset
+access-mode/guard findings remain valid; full eight-physical/synthetic Codex
+regression now qualifies separately. Details and exact scope:
+[Prepared guest boot needs independent file opens](2026-10-04_prepared-guest-boot-needs-independent-file-opens.md).

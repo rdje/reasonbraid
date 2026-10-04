@@ -52,7 +52,9 @@ class Images:
     """Three immutable held input FDs and one fresh writable private disk FD.
 
     Artifact source disk stays unchanged. Actual VM disk is reserved separately.
-    Five image descriptors can be inherited: the disk needs both access modes.
+    Three driver/disk descriptors can be inherited: disk needs both access modes.
+    Kernel/initrd use private bound regular names; Darwin /dev/fd aliases a shared
+    cursor and does not supply independent opens for a filename-based loader.
     Source directories stay host-only; stdio remains the ordinary bounded pipes.
     """
 
@@ -98,14 +100,19 @@ class Images:
 
     @property
     def pass_fds(self):
-        return tuple(self.held[name].fd for name in ('kernel', 'initramfs.gz', 'drivers.squashfs')) + (self.disk_fd, self.disk_read_fd)
+        return self.held['drivers.squashfs'].fd, self.disk_fd, self.disk_read_fd
 
     def check(self, *, consumed=False):
         if self.closed: raise store.Refused('closed diagnostic VM inputs')
         self.work.check(); self.artifact_work.check()
-        for source in self.held.values():
+        with store.Directory.root() as root:
+            if not self.artifact_work.still_named_by(root):
+                raise store.Refused('private VM artifact directory name changed')
+        for name, source in self.held.items():
             metadata = store.validate(source.fd, self.artifact_work.device, directory=False, private=True)
-            if metadata_stamp(metadata) != source.stamp: raise store.Refused('immutable VM input changed')
+            named = os.stat(name, dir_fd=self.artifact_work.fd, follow_symlinks=False)
+            if metadata_stamp(metadata) != source.stamp or metadata_stamp(named) != source.stamp or not stat.S_ISREG(named.st_mode):
+                raise store.Refused('immutable VM input or bound regular pathname changed')
         metadata = store.validate(self.disk_fd, self.work.device, directory=False, private=True)
         if metadata.st_size != composite.DISK_BYTES or (not consumed and metadata_stamp(metadata) != self.disk_stamp):
             raise store.Refused('bounded private VM disk changed before launch or resized')
@@ -153,12 +160,13 @@ def arguments(qemu, images, work, port, *, start_paused=False):
             or type(start_paused) is not bool):
         raise store.Refused('fixed diagnostic executable/inputs/host control port required')
     qemu.check(); images.check(); check_channel(work)
-    kernel, initrd, drivers, disk, disk_read = images.pass_fds
+    drivers, disk, disk_read = images.pass_fds
+    boot = store.ROOT / images.artifact_work.relative
     pipe = store.ROOT / work.relative / 'inference'
     result = [str(qemu.path), '-machine', 'virt', '-accel', 'hvf', '-cpu', 'host', '-m', '2048', '-smp', '1',
             '-nodefaults', '-no-user-config', '-nic', 'none', '-display', 'none', '-monitor', 'none',
             '-semihosting-config', 'enable=off', '-no-reboot', '-run-with', 'exit-with-parent=on', '-serial', 'stdio',
-            '-kernel', f'/dev/fd/{kernel}', '-initrd', f'/dev/fd/{initrd}', '-append',
+            '-kernel', str(boot / 'kernel'), '-initrd', str(boot / 'initramfs.gz'), '-append',
             'console=ttyAMA0 quiet loglevel=3 panic=-1 rb_root_hex=' + str(store.ROOT).encode().hex() + ' rb_host_port=' + str(port),
             '-add-fd', f'fd={disk},set=1', '-add-fd', f'fd={disk_read},set=1',
             '-drive', 'if=none,id=state,format=raw,file=/dev/fdset/1',
@@ -208,7 +216,8 @@ def run(qemu, images, work, port, *, cancel=None, start_paused=False):
               'immutable_input_pins': {name: list(expected) for name, expected in images.pins.items()},
               'qemu_version': QEMU_VERSION, 'accelerator': 'hvf', 'guest_memory_bytes': 2*1024*1024*1024,
               'start_paused': start_paused,
-              'guest_cpu_count': 1, 'inherited_file_descriptors': 5, 'inherited_directory_descriptors': 0,
+              'guest_cpu_count': 1, 'inherited_file_descriptors': 3, 'inherited_directory_descriptors': 0,
+              'boot_input_transport': 'private-bound-regular-files',
               'guest_nic_configured': False, 'host_share_configured': False,
               'monitor_configured': False, 'guest_agent_configured': False, 'semihosting_configured': False,
               'console_limit_bytes': LOG_BYTES, 'child': child, 'stdout_bytes': len(stdout), 'stderr_bytes': len(stderr),

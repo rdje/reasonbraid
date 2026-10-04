@@ -91,6 +91,9 @@ def serve_channel(read_fd, write_fd, gateway, receipt):
 
 
 def codex_events(output):
+    # QEMU serial output uses CRLF; the prototype text subprocess had normalized
+    # it. Accept those transport newlines without relaxing marker/JSON checks.
+    output = output.replace("\r\n", "\n")
     start, end = "RB_CODEX_JSON_BEGIN\n", "RB_CODEX_JSON_END\n"
     if output.count(start) != 1 or output.count(end) != 1:
         return []

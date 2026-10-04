@@ -2624,10 +2624,95 @@ silently promoted.
                     promotion: canonical public fdset/runner qualification record.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.1.3.3.2`
-                    Status: `pending`
+                    Status: `active` — full positive/refusal guest then active cancellation.
                     Goal: actual complete prepared-artifact guest regression,
                       physical prerequisites/named channel/Codex and retained
                       refusal/cancellation/private-canary/cleanup proof.
+                    Children: .1 complete positive/same-guest inference refusals/
+                      physical metadata/host-canary proof; .2 active guest startup
+                      refusal/cancellation and retained evidence/cleanup controls.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.1.3.3.2.1`
+                      Status: `done` — REPAIR-0704
+                      Goal: run actual unpaused fixed prepared-image guest through
+                        physical prerequisites and synthetic named-channel Codex.
+                      Scope: own probe_harness_prepared_guest.py/controls, finite
+                        target/peer_harness_prepared_guest diagnostics and private
+                        guest-regression work before creation; required fixed Program
+                        canary path creation with exclusive private host-positive
+                        read/hash, bounded private synthetic ownership record for
+                        crash/retry recovery, never overwrite operator state. Reuse bounded VM
+                        images/runner and fixed synthetic broker/loopback fixtures;
+                        prove canary/environment/host endpoints positive outside and
+                        inaccessible inside guest, actual1call+403 refusals/CLI config
+                        negatives, all protected physical/mode/proc/Codex checks
+                        before untrusted CLI. Own any reproduced blocker repair,
+                        live/book/canonical updates. No live provider credentials.
+                      Acceptance: full guest0/completed/final direct CPU/input
+                        bytes reverified/all cleanup consumed; exact positive and
+                        negative observations, one synthetic POST/3 host receipts,
+                        no credential/canary in guest output/provider input; actual
+                        image runtime qualification separate from production/node/
+                        launch/spend. Active cancellation stays in .2.
+                      Owned native blocker: first unpaused guest has no console,
+                        no synthetic calls, sampled CPU30.01346225s guard/reaped/
+                        confirmed groups, sources unchanged; paused -S qualification
+                        did not prove kernel/initrd filename semantics. Own bounded
+                        public OS descriptor-path census and fixed VM input transport
+                        repair/controls before edits; no QEMU implementation read or
+                        raised guard. Evidence: target/peer_harness_prepared_guest_native_first.json,
+                        private guest-regression/5be24a3fc02745dd9615bde78a54649e.
+                      Public OS census: /dev/fd names have correct regular size,
+                        so zero-size hypothesis falsified. Opens alias the same
+                        cursor: seeking a duplicated kernel FD to EOF leaves a new
+                        /dev/fd open reading0B; regular pathname opens at0/read16B.
+                        Own fixed private regular-file kernel/initrd contrast,
+                        held/named metadata/full post-byte checks and3 inherited
+                        driver/disk FDs; no automatic weaker profile or raised guard.
+                        Exact QEMU internal sequence is uninspected; require actual
+                        same-byte boot contrast before claiming root cause fixed.
+                        Also own superseding R0703 paused-policy record/book/helper
+                        controls when current boot transport changes.
+                      Retained second unpaused run reaches all8 physical checks,
+                        one synthetic POST and200/403/403. only_private_disk=false
+                        is required for the read-only driver disk/expected_disks=true,
+                        not a defect. Own shared codex_events serial CRLF parsing
+                        repair and falsification controls before mutation; first
+                        retained serial events were missed by LF-only sentinels.
+
+                      - [x] **ROOT CAUSE (WHY + WHERE)** — paused startup did
+                        not verify Linux filename loader; public Darwin descriptor
+                        paths share cursor, correct-size hypothesis verified.
+                        Raw serial CRLF missed LF-only host JSON sentinels.
+                      - [x] **ADDRESSED (verified)** — same pins/private regular
+                        names/3 inherited driver-disk FDs boots unchanged guards;
+                        all8 physical checks and one synthetic Codex POST/200+403+403,
+                        host-positive canary/config negatives/current judge pass.
+                      - [x] **NO REGRESSION** —5new/73 Python controls/zero skips
+                        through project_env.py, VM name replacement/source proof,
+                        CRLF+strict refusals/lifecycle/broker/legacy guest pass;
+                        fresh full3 pins and original1GiB zero disk agree.
+                      - [x] **FIX / LOCKSTEP** — canonical independent-file-opens
+                        record/live/book/task/R0703 follow-up aligned; complete0/
+                        final CPU/3977B stdout/groups/threads/FDs consumed. Production/
+                        node/launch/spend false; active cancel/refusal next in .2.
+                      Tool output: python3 -B scripts/project_env.py python3 -B -
+                        →10 unittest modules → Ran73 tests/OK/rc=0.
+                        scripts/probe_harness_prepared_guest.py → first guarded0
+                        (unqualified), second completed0; shared parser/current
+                        judge/fresh private readback →true. CPU1.801426s/current
+                        2085439888B/100 samples/elapsed2.129813792s; make book →rc=0.
+                      Evidence: target/peer_harness_prepared_guest_native_first.json,
+                        native_second.json/native_final.json/fd_census.json/
+                        fd_cursor_census.json/affected_controls_final.log/
+                        final_proof.json with same prefix; private current
+                        qualification-v3.json and exact pins in canonical record.
+                      promotion: docs/decisions/2026-10-04_prepared-guest-boot-needs-independent-file-opens.md.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.1.3.3.2.2`
+                      Status: `pending`
+                      Goal: actual active-guest refusal/cancellation and retained
+                        bounded partial evidence, groups/threads/FD cleanup proof.
             - ID: `PEER-COLLAB.4.3.2.2.2.2`
               Status: `pending`
               Goal: qualify fixed production endpoint/model, local credential
@@ -2726,7 +2811,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.3.2` | `pending` | actual unpaused prepared-artifact guest/Codex/physical/refusal regression |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.3.2.2` | `pending` | actual active guest cancellation/startup refusal and retained cleanup proof |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -2755,6 +2840,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` REPAIR-0704:5new/73 controls/same-byte regular-name actual guest/all8 physical/one synthetic Codex POST/200+403+403/CRLF repair/full pins/source zero disk/current judge/book pass; all jobs consumed, active cancellation next.
 
 - `2026-10-04` REPAIR-0703:9new/65 controls/native paused five-FD startup/cancelled graceful0/reaped/full immutable pins/current judge/book pass; source disk unchanged, actual guest next.
 
@@ -2920,6 +3007,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-04` — `REASONBRAID-REPAIR-0704` (leaf `PEER-COLLAB.4.3.2.2.2.1.3.3.2.1`): actual prepared guest/regular boot transport/CRLF/current qualification.
 
 - `REASONBRAID-REPAIR-0703` (`.4.3.2.2.2.1.3.3.1`): bounded fixed VM guard/log/FD policy and measured disk access-mode repair,9new/65 controls/paused lifecycle/full pins/book pass; preparation admission unchanged, actual guest next.
 

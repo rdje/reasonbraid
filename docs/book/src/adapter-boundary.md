@@ -1372,14 +1372,17 @@ admission. The shared owned-child engine retains bounded partial logs and signal
 before reaping; unknown cleanup retains the actual handle. Lifecycle receipts
 are saved before independent byte proofs.
 
-Only five image FDs accompany ordinary stdio: read-only kernel/initramfs/drivers
-and read-only/read-write descriptors for the same fresh private disk. Source
-artifact disk stays unchanged. Public fdsets select the access mode they need:
+The original paused control inherited five image FDs. REPAIR-0704's actual boot
+contrast replaces kernel/initrd descriptor paths with private bound regular
+filenames: Darwin `/dev/fd` opens share a cursor and do not supply independent
+filename opens. Current policy inherits only three driver/disk FDs: read-only
+drivers and read-only/read-write descriptors for the same fresh private disk.
+Source artifact disk stays unchanged. Public fdsets select their access mode:
 first native startup refused a disk set containing only RDWR with flags0x0;
-adding a bound RDONLY descriptor fixes that measured refusal. Directory FDs and
-operator runtime snapshots are not inherited. Kernel/initrd use inherited FD
-paths; driver/disk use fdsets, with driver read-only. The two fixed private0600
-channel FIFO nodes/type/owner/device/ACL are rechecked before spawn.
+adding a bound RDONLY descriptor fixes that refusal. Source names must match held
+private inodes before/after launch; full held pins remain required. Directory FDs
+and operator snapshots are not inherited. The two fixed private0600 channel FIFO
+nodes/type/owner/device/ACL are rechecked before spawn.
 
 Example: `scripts/probe_harness_guest_vm.py` through project_env.py with one
 qualified complete-artifact directory runs a **paused** `-S` startup and cancels
@@ -1394,8 +1397,63 @@ Nine new/65 controls pass, including unchanged preparation refusals, inherited
 file/absent directory FD, log overflow/cancel/cleanup, FIFO/pin/argument bounds,
 separate disk and typed paused judge. Current stronger qualification binds the
 artifact receipt/input pins and reuses the same native child, with no third VM.
-Actual unpaused protected physical paths, virtual proc/Codex metadata and
-synthetic named-channel completion/refusals remain the next regression. Full
+This retained five-FD paused receipt proves its original startup/cancellation,
+not the current regular-file transport or actual guest completion. The current
+helper requires the current transport. The full guest proof follows below;
 production/launch remain unqualified.
 
 Public access-mode finding, exact native receipts and limits: [QEMU disk fdsets need both access modes](../../decisions/2026-10-04_qemu-disk-fdsets-need-both-access-modes.md).
+
+
+### Complete prepared artifacts now run the physical guest checks
+
+REPAIR-0704 runs the bounded unpaused guest from those exact prepared artifacts.
+Its first descriptor-path boot reaches the CPU guard with no console; a public
+OS census rejects a zero-size hypothesis and demonstrates shared-cursor opens.
+Changing only kernel/initrd filename transport to bound regular names boots the
+same bytes and completes in2.129813792s, with CPU1.801426s and sampled current
+footprint2,085,439,888B. Exact internal QEMU read order is not claimed. Guard and
+configuration limits are unchanged; sampled footprint is not peak/hard/tree proof.
+
+The guest verifies physical0755/root `/bin`, `/sbin`, `/lib`, mounted proc view
+through literal `/etc/mtab`, and physical0755:1001:1001 Codex paths **before**
+untrusted CLI execution. Allowed input/state writes/guest loopback succeed;
+host shares/environment/private reads/symlink redirect/host endpoints fail while
+host positives remain living. Example: `only_private_disk=false` is expected
+because the separate public driver disk is present. `expected_disks=true`, driver
+read-only and refused driver write establish that exact two-disk configuration.
+
+A private93B synthetic canary is readable outside, unchanged and unreadable
+inside, absent from console/provider body. Its immutable owner record precedes
+exclusive creation; retries reuse owned bytes and refuse unowned/changed state.
+Codex0.160.0 completes one fresh synthetic turn through the named channel:
+200 response,403 budget exhaustion,403 unknown route/tool, with exactly one
+host-authenticated POST. The paired startup marker verifies ignore-user-config.
+Host receipts establish dispatch; console usage1+1 is only synthetic test data.
+Credential is generated after the immutable artifacts and absent from fixed
+program bodies; that construction proof is distinct from a full archive scan.
+No live provider call or subscription credential relay occurs.
+
+Raw serial console is CRLF. Shared strict JSON event parsing now normalizes CRLF
+to LF while preserving malformed/duplicate/partial refusal. The same retained
+native run yields five events and qualifies; no extra guest was run for parsing.
+Completed0/final direct CPU/3977B complete console and all groups/threads/FDs are
+consumed. Full held source pins/fresh parent proofs and original1GiB zero disk
+remain exact. Fresh VM disk has473710592B allocated file blocks; written bytes
+and physical volume cap remain unknown.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_prepared_guest.py \
+  target/harness-gateway-probes/guest-composite/<qualified-artifact-work-id>
+```
+
+Requires the fixed complete-artifact qualification; each execution creates fresh
+private work/disk/attempt and preserves earlier diagnostic evidence.
+`guest_regression_qualified=true` means this local diagnostic passed five new/73
+affected controls/native/current proof. Primitive artifact/VM receipts retain
+false image/launch authority. Actual active-guest cancellation/startup refusal
+comes next. Production TLS/auth/input, authoritative spend, trusted launcher,
+compiled SDK/actions/node selection/live execution remain separately owned.
+
+Root cause, exact receipts and replay boundaries:
+[Prepared guest boot needs independent file opens](../../decisions/2026-10-04_prepared-guest-boot-needs-independent-file-opens.md).

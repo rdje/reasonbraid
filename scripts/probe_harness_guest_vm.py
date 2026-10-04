@@ -40,8 +40,9 @@ def qualifies(result):
                 and value['input_reverified'] is True and value['image_qualified'] is False and value['launch_qualified'] is False
                 and value['scope']=='fixed-trusted-diagnostic-vm' and value['profile']==vm.composite.program.PROFILE_ID
                 and value['qemu_version']==vm.QEMU_VERSION and value['accelerator']=='hvf'
+                and value['boot_input_transport']=='private-bound-regular-files'
                 and all(type(value[key]) is int and value[key]==wanted for key,wanted in (
-                    ('guest_memory_bytes',2*1024*1024*1024),('guest_cpu_count',1),('inherited_file_descriptors',5),
+                    ('guest_memory_bytes',2*1024*1024*1024),('guest_cpu_count',1),('inherited_file_descriptors',3),
                     ('inherited_directory_descriptors',0),('console_limit_bytes',vm.LOG_BYTES),('wall_guard_seconds',vm.WALL_SECONDS),('stdout_bytes',0)))
                 and all(value[key] is False for key in ('guest_nic_configured','host_share_configured','monitor_configured','guest_agent_configured','semihosting_configured'))
                 and child['outcome']=='cancelled' and type(child['child_exit']) is int

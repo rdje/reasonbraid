@@ -43,7 +43,8 @@ class GuestVMControls(unittest.TestCase):
                'final_cpu_observed':False}
         value={'inputs':inputs,'child':child,'start_paused':True,'input_reverified':True,'image_qualified':False,'launch_qualified':False,
                'scope':'fixed-trusted-diagnostic-vm','profile':composite.program.PROFILE_ID,'qemu_version':vm.QEMU_VERSION,'accelerator':'hvf',
-               'guest_memory_bytes':2*1024*1024*1024,'guest_cpu_count':1,'inherited_file_descriptors':5,'inherited_directory_descriptors':0,
+               'guest_memory_bytes':2*1024*1024*1024,'guest_cpu_count':1,'inherited_file_descriptors':3,'inherited_directory_descriptors':0,
+               'boot_input_transport':'private-bound-regular-files',
                'console_limit_bytes':vm.LOG_BYTES,'wall_guard_seconds':vm.WALL_SECONDS,'stdout_bytes':0,'stderr_bytes':0,
                'immutable_input_pins':pins,'artifact_qualification_sha256':'b'*64}
         value.update({key:False for key in ('guest_nic_configured','host_share_configured','monitor_configured','guest_agent_configured','semihosting_configured')})
@@ -153,7 +154,7 @@ class GuestVMControls(unittest.TestCase):
             with patch.object(vm.artifacts,'qualifies',return_value=True),patch.object(composite,'DISK_BYTES',4096), \
                  patch.object(vm,'DISK_SHA256',zero_sha),patch.object(composite,'PINS',dict(kernel=pins['kernel'],drivers=pins['drivers.squashfs'])):
                 with vm.Images(artifacts,work,deadline=time.monotonic()+3,cancel=lambda:False) as images:
-                    inherited=images.pass_fds;self.assertEqual(len(inherited),5);self.assertNotIn(artifacts.fd,inherited)
+                    inherited=images.pass_fds;self.assertEqual(len(inherited),3);self.assertNotIn(artifacts.fd,inherited)
                     for source in images.held.values():
                         with self.assertRaises(OSError):os.write(source.fd,b'x')
                     os.pwrite(images.disk_fd,b'guest',0)
@@ -161,15 +162,21 @@ class GuestVMControls(unittest.TestCase):
                     proof=images.reverify(deadline=time.monotonic()+3,cancel=lambda:False)
                     self.assertEqual(proof['disk_logical_bytes'],4096);self.assertIsNone(proof['disk_child_written_bytes'])
                     self.assertFalse(proof['source_artifact_disk_modified'])
+                    # Equal bytes in a replacement name are insufficient: QEMU
+                    # must open the same inode that the host held and qualified.
+                    os.rename('kernel','held-original',src_dir_fd=artifacts.fd,dst_dir_fd=artifacts.fd)
+                    artifacts.create_file('kernel',b'kernel')
+                    with self.assertRaises(store.Refused):images.check(consumed=True)
                 for fd in inherited:
                     with self.assertRaises(OSError):os.fstat(fd)
             self.assertEqual(artifacts.read_file('disk.raw'),b'original fixture disk')
 
-    def test_fixed_arguments_refuse_invalid_port_and_bind_fdset_no_host_paths(self):
+    def test_fixed_arguments_bind_private_boot_names_and_driver_disk_fdsets(self):
         with fixture() as work:
             for name in ('inference.in','inference.out'):os.mkfifo(name,0o600,dir_fd=work.fd)
             qemu=Executable.__new__(Executable);qemu.path=Path('/public/installed/qemu');qemu.fd=-1
             images=vm.Images.__new__(vm.Images);images.work=work;images.held={}
+            images.artifact_work=work
             class Held:
                 def __init__(self,fd):self.fd=fd
             images.held={name:Held(fd) for name,fd in zip(('kernel','initramfs.gz','drivers.squashfs'),(90,91,92))};images.disk_fd=93;images.disk_read_fd=94
@@ -177,7 +184,9 @@ class GuestVMControls(unittest.TestCase):
                 for port in (True,0,65536,'80'):
                     with self.assertRaises(store.Refused):vm.arguments(qemu,images,work,port)
                 args=vm.arguments(qemu,images,work,1234,start_paused=True)
-                self.assertEqual(args[-1],'-S');self.assertIn('/dev/fd/90',args);self.assertIn('/dev/fd/91',args)
+                self.assertEqual(args[-1],'-S');self.assertIn(str(store.ROOT/work.relative/'kernel'),args)
+                self.assertIn(str(store.ROOT/work.relative/'initramfs.gz'),args)
+                self.assertNotIn('/dev/fd/90',args);self.assertNotIn('/dev/fd/91',args)
                 self.assertIn('fd=93,set=1',args);self.assertIn('fd=92,set=2',args)
                 self.assertIn('fd=94,set=1',args)
                 self.assertIn('if=none,id=drivers,format=raw,readonly=on,file=/dev/fdset/2',args)

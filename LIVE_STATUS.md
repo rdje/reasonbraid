@@ -1,5 +1,13 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: actual complete prepared guest (`PEER-COLLAB.4.3.2.2.2.1.3.3.2.1`)
+
+`REASONBRAID-REPAIR-0704`. Same pinned regular-file transport repairs silent
+Darwin boot; serial CRLF parsing repaired. All8 physical checks/one synthetic
+Codex turn/200+403+403 and full source/host-canary/cleanup proofs qualify,
+5new/73 controls/book pass. Active cancellation/refusal and production/launch/
+node/spend remain next; categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Qualified locally: bounded paused VM diagnostic (`PEER-COLLAB.4.3.2.2.2.1.3.3.1`)
 
 `REASONBRAID-REPAIR-0703`. Fixed guards/log cap/five pinned image FDs/separate

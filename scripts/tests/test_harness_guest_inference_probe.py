@@ -173,6 +173,9 @@ class GuestInferenceControls(unittest.TestCase):
         event = '{"type":"turn.completed"}\n'
         console = "RB_CODEX_JSON_BEGIN\n" + event + "RB_CODEX_JSON_END\n"
         self.assertEqual(probe.codex_events(console), [{"type": "turn.completed"}])
+        self.assertEqual(probe.codex_events(console.replace("\n", "\r\n")), [{"type": "turn.completed"}])
+        self.assertEqual(probe.codex_events(console.replace("\n", "\r")), [])
+        self.assertEqual(probe.codex_events((console + console).replace("\n", "\r\n")), [])
         for text in (event, console + console, console.replace(event, "[]\n"),
                      console.replace(event, '{"type":"turn.failed","type":"turn.completed"}\n'),
                      console.replace(event, "not JSON\n")):

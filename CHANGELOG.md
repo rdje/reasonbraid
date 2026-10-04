@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Run the complete prepared guest (`PEER-COLLAB.4.3.2.2.2.1.3.3.2.1`)
+
+`REASONBRAID-REPAIR-0704`.
+
+- Same-byte regular-file boot repairs Darwin descriptor cursor failure without
+  raising guards; shared serial CRLF parsing repaired against retained console.
+- Eight physical checks/one synthetic Codex turn/200+403+403 and full held pins/
+  host canary/consumed cleanup qualify;5new/73 controls/book pass. Active
+  cancellation then production/node/launch/spend remain separately owned.
+
 ## 2026-10-04 — Bound the fixed diagnostic VM (`PEER-COLLAB.4.3.2.2.2.1.3.3.1`)
 
 `REASONBRAID-REPAIR-0703`.

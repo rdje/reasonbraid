@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Verify held private preparation inputs (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.2`)
+
+`REASONBRAID-REPAIR-0700`.
+
+- Private1GiB held input admission/full initial and consumed hashes, finite reads/
+  cursor/stamp/cancel checks; publisher256MiB ceiling remains unchanged.
+- Exact qualified raw base is preserved without field reencoding; actual401MB
+  Codex/raw28.5MB passes/native worker consumed,15new/54 controls/book pass.
+  Generated contents/composite/disk and guest qualification remain next.
+
 ## 2026-10-04 — Encode actual prefixed Codex (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.1`)
 
 `REASONBRAID-REPAIR-0699`.

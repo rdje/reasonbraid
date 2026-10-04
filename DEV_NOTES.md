@@ -1,5 +1,16 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Verify both held private passes (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.2`)
+
+- PreparedSource admits explicit private1GiB pins through full initial hashing,
+  then independent consumed count/hash/EOF, metadata/cursor/cancel checks.
+  No partial-state rewind; context/constructor failures close descriptors.
+- Preserve exact fixed decoded base bytes into reserved raw length, complete
+  framing/decoded/consumed source hashes before completion; retain refusals.
+- Actual401MB prepared input/raw28.5MB matches private source/parent pins;
+  15new/54 controls/native direct worker/book pass, no VM/provider/launch.
+  Promoted: docs/decisions/2026-10-04_prepared-inputs-verify-complete-private-passes.md.
+
 ## 2026-10-04 — Preserve original binding while prefixing (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.1`)
 
 - Optional fixed prefix requires a canonical source metadata pin before output;

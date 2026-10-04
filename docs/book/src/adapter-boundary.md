@@ -1171,6 +1171,30 @@ file descriptor, while publisher admission remains capped at 256 MiB. Held
 prepared inputs, generated content, complete artifacts/disk and guest regression
 remain required; this archive grants no image or launch authority.
 
+Composition now has a private prepared-input reader capped at 1 GiB, while
+publisher admission remains 256 MiB. It verifies the full initial size/hash,
+then one consumed pass with bounded 64 KiB reads, exact EOF, private permissions,
+file identity and cursor checks. A partial or refused pass cannot be reset.
+Constructor failures and context exit close the descriptor.
+
+The base is decoded into an exact reservation and kept byte for byte. Complete
+gzip framing, decoded hash and consumed source hash precede completion. This
+preserves the original newc archive fields and trailer without reencoding them.
+Cancellation, corrupt framing and digest refusals retain incomplete private output.
+Actual 401 MB Codex input and 28,517,208-byte raw base pass independent full hashes;
+15 new and 54 affected controls pass, and the monitored worker is reaped.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_guest_sources.py \
+  target/harness-gateway-probes/iso-stream/<iso-work-id> \
+  target/harness-gateway-probes/codex-prefix/<prefix-work-id>
+```
+
+The [prepared-input record](../../../docs/decisions/2026-10-04_prepared-inputs-verify-complete-private-passes.md)
+contains exact pins, retained refusal evidence and resource scope. Trusted
+generated content, complete composite/disk and actual guest regression follow.
+No image, launch or provider qualification is inferred from these file passes.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

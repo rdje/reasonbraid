@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `7dcd8bb90c1a91567e83b755cf5e0fcf4cfd3c52` (REPAIR-0698).
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.2.1.3.2.3.3.4.2` (`pending`).
-- next_action: Held private prepared inputs/full pin and raw base preservation .3.3.4.2, then trusted generated contents/composite/disk children. REPAIR-0699 actual prefixed Codex401687156B SHA a31f709b...c341e/54entries/51 floors, source/transformed/readback bindings pass7new/62 controls/public metadata/body. Publisher256MiB versus prepared1GiB limits remain distinct; no launch promotion.
-- in_flight_uncommitted: none after this commit; target/peer_harness_codex_prefix_native_first.json/current reverified/final_proof and canonical prefix record hold evidence. One trusted worker/four public queries consumed. Physical transitions/virtual mount remain owned by guest regression .1.3.3; cleanup current.
+- latest_commit: `4626948045e91618fd64dcebd3fae1f7b85e60c0` (REPAIR-0699).
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.2.1.3.2.3.3.4.3` (`pending`).
+- next_action: Bind trusted generated contents/runtime paths/channel .3.3.4.3, then composite/disk/readback .4 and physical guest regression .1.3.3. REPAIR-0700 PreparedSource1GiB private full initial/consumed pin/cursor bounds and exact unchanged raw base28517208B qualify15new/54 controls/native; prefixedCodex401687156B pin a31f...c341e remains unchanged, publisher256MiB admission intact.
+- in_flight_uncommitted: none after this commit; target/peer_harness_guest_sources_native_first.json/final_proof and canonical source record hold evidence. Private guest-sources/0322f839b0d84225aaaa060835e86b34/base.cpio full pin b368...097. Trusted worker consumed, no VM/provider/output promotion; cleanup current.
 - blockers: none for protected image preparation; client work still waits on DOC-0209 and next batch push's remote CI.

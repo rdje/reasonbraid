@@ -2276,9 +2276,47 @@ silently promoted.
                             live_status_rotation_reverified.json with same target prefix.
                           promotion: canonical prefix qualification record above.
                         - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.2`
-                          Status: `pending`
+                          Status: `done` — REASONBRAID-REPAIR-0700.
                           Goal: bounded private held prepared inputs/full pin and raw
                             base preservation for composition; no publisher cap widening.
+                          Scope: own harness_guest_sources.py/controls and
+                            probe_harness_guest_sources.py/native private diagnostics
+                            before creation. Explicit1GiB prepared input/64KiB reads,
+                            private held descriptor/full initial and consumed digest,
+                            deadline/cancel/stamp/cursor checks; fixed qualified base
+                            gzip decode into exact reserved raw bytes, no reencoding.
+                            Native large prefixed401MB input and raw base28.5MB full
+                            rehash qualify under sampled trusted worker; no VM/provider.
+                          Acceptance: typed bounds/private modes/symlink/hardlink/
+                            changed bytes/descriptor/cursor/cancel/truncation refuse;
+                            both full source checkpoints/raw digest/private readback,
+                            retained incomplete output, native measured and all jobs
+                            consumed, focused controls/book/live/canonical sync.
+
+                          - [x] **ROOT CAUSE (WHY + WHERE)** — prepared401MB Codex
+                            exceeds publisher256MiB cap and needs its own private full
+                            input contract; base metadata must retain original fields.
+                          - [x] **ADDRESSED (verified)** — private held1GiB source/
+                            initial and consumed full pins/deadline/cursor checks;
+                            exact bounded raw base copy, no newc reencoding.
+                          - [x] **NO REGRESSION** —15new/54 affected controls pass,
+                            zero skips; private modes/links/metadata/hash/cursor/cancel/
+                            CRC and final-pin failures refuse/retain, actual source/
+                            raw parent hashes match, native worker consumed.
+                          - [x] **FIX / LOCKSTEP** — canonical
+                            docs/decisions/2026-10-04_prepared-inputs-verify-complete-private-passes.md,
+                            book/live/task aligned; publisher cap unchanged, generated
+                            contents/composite/disk/physical guest remain owned.
+                          Tool output: python3 -B scripts/project_env.py python3 -B
+                            - → six affected unittest modules → Ran54 tests, OK,
+                            rc=0. scripts/probe_harness_guest_sources.py with private
+                            ISO/prefix directories → rc=0/sources_qualified=true/
+                            stderr0; current judge/fresh raw parent full pin → true.
+                            make book → rc=0.
+                          Evidence: target/peer_harness_guest_sources_native_first.json,
+                            affected_controls_final.log/final_proof.json with same
+                            prefix; private guest-sources/0322f839b0d84225aaaa060835e86b34.
+                          promotion: canonical input qualification record above.
                         - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.3`
                           Status: `pending`
                           Goal: bound trusted generated bootstrap/control contents and
@@ -2507,7 +2545,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.2` | `pending` | held private prepared inputs/raw base before composite artifacts |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.3` | `pending` | trusted generated contents/channel/runtime before composite artifacts |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -2536,6 +2574,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` REPAIR-0700:15new/54 controls/actual private401MB initial+consumed pins/raw28517208B preservation+parent readback pass; native worker consumed/no VM/provider, book/gates pass.
 
 - `2026-10-04` REPAIR-0699:7new/62 controls/actual54 prefixed entries401687156B/independent private all-body and public all-metadata/body pass; worker/four OS queries consumed, book/gates pass.
 
@@ -2693,6 +2733,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0700` (`.4.3.2.2.2.1.3.2.3.3.4.2`): bounded private prepared1GiB input/full initial and consumed pins plus unchanged base output,15new/54 controls/native/book pass; trusted generated content next.
 
 - `REASONBRAID-REPAIR-0699` (`.4.3.2.2.2.1.3.2.3.3.4.1`): fixed prefix/required source metadata binding and original versus transformed second pass,7new/62 controls/actual private/public readback/book pass; held prepared sources next.
 

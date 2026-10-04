@@ -1,5 +1,12 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: held prepared inputs (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.2`)
+
+`REASONBRAID-REPAIR-0700`. Actual401MB private input and unchanged raw28517208B
+base pass initial/consumed/private readback pins;15new/54 controls/native/book pass,
+worker reaped. Generated contents/composite/private disk/physical guest remain
+due; publisher admission and progress categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Qualified locally: actual Codex prefix encoding (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.1`)
 
 `REASONBRAID-REPAIR-0699`. Actual401687156B prefixed newc/54 entries/51 time

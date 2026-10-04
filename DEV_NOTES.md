@@ -1,5 +1,20 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Bind a redacted credential lease to admitted input (`PEER-COLLAB.4.3.2.2.2.2.2.2`)
+
+`REASONBRAID-REPAIR-0708`.
+
+- New ValidatedRequest binds exact profile and admitted bounded broker bytes;
+  credential lease validates deadline/cancel before key open, then private1024B
+  exact versioned envelope, held/named metadata, reflection and recheck lifecycle.
+- Native synthetic key/input-before-creation/absent-key pre-cancel/cursor/read-only
+  FD/stdin-only fixed child/reaped/equal-byte replacement refusal all pass. Fresh
+  private readback preserves both files; receipts/repr/error redact, no key hash.
+  Close drops reference/closes FD; memory zeroization explicitly false.
+- Nine new/39 affected controls/book pass; actual TLS and trusted spend/revocation
+  remain separate. Valid input is not authorization and API-key kind is intent.
+  Promoted: docs/decisions/2026-10-04_credential-lease-holds-identity-without-granting-spend.md.
+
 ## 2026-10-04 — Hold operator configuration without reading credentials (`PEER-COLLAB.4.3.2.2.2.2.2.1`)
 
 `REASONBRAID-REPAIR-0707`.

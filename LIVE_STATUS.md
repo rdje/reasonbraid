@@ -1,5 +1,13 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: protected synthetic credential lease (`PEER-COLLAB.4.3.2.2.2.2.2.2`)
+
+`REASONBRAID-REPAIR-0708`. Typed input/deadline/cancel precede bounded private
+versioned key access; held identities and redacted stdin-only handoff qualify.
+Nine new/39 controls/native synthetic child/replacement/current proof/book pass,
+all jobs consumed. No real key/provider/VM/spend; actual TLS fixtures next.
+Configuration/lease parent done; production/node/launch/categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Qualified locally: protected provider configuration intent (`PEER-COLLAB.4.3.2.2.2.2.2.1`)
 
 `REASONBRAID-REPAIR-0707`. Private bounded operator endpoint/model/TLS intent and

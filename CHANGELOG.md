@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Hold protected credentials for validated input (`PEER-COLLAB.4.3.2.2.2.2.2.2`)
+
+`REASONBRAID-REPAIR-0708`.
+
+- Resolve bounded private versioned API-key bytes only after typed input and
+  finite deadline/cancellation checks; bind held key/profile/parent identities.
+- Nine new/39 controls and native synthetic stdin-only/reaped-child/replacement/
+  redaction/current proof pass. No real key/provider/VM/spend or launch; actual
+  TLS fixtures next, configuration/lease parent complete.
+
 ## 2026-10-04 — Protect provider configuration intent (`PEER-COLLAB.4.3.2.2.2.2.2.1`)
 
 `REASONBRAID-REPAIR-0707`.

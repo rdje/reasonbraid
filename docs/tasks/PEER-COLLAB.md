@@ -2833,7 +2833,7 @@ silently promoted.
                 promotion: docs/decisions/2026-10-04_provider-fetch-inputs-refuse-before-dispatch.md.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.2.2`
-                Status: `active`
+                Status: `done` — REPAIR-0707/0708
                 Goal: qualify protected operator-only TLS endpoint/model and
                   just-in-time host credential reference before transport.
                 Children: .1 protected fixed endpoint/model/reference snapshot,
@@ -2908,10 +2908,56 @@ silently promoted.
                   promotion: docs/decisions/2026-10-04_provider-configuration-intent-does-not-read-a-key.md.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.2.2.2`
-                  Status: `pending`
+                  Status: `done` — REPAIR-0708
                   Goal: resolve a bounded versioned protected credential lease
                     only at authorized dispatch, redact diagnostics and retain
                     checked held identity until host transport consumes it.
+                  Scope: own harness_provider_credentials.py/controls and finite
+                    target/peer_harness_provider_credentials private synthetic
+                    fixtures/diagnostics before creation, canonical/live/book sync.
+                    Validate exact typed broker frame/model/ceiling before any key
+                    file opens, bind protected profile identity, finite deadline/
+                    cancellation; then read bounded private API-key JSON/version,
+                    hold/named metadata through host-only stdin config handoff.
+                    Credential never argv/env/receipt/repr/error or emitted
+                    fingerprint; reject
+                    changed/missing/unsafe/inline/subscription inputs, close leases
+                    without editing operator files or claiming memory zeroization.
+                    Only synthetic keys in owned native fixtures; no real key read,
+                    provider/network/VM starts. Valid input is not budget authority:
+                    trusted caller's dispatch authorization/reservation/revocation
+                    belongs to .3/.4 before production integration; no bool grant.
+                  Acceptance: malformed input/wrong model/pre-cancel/deadline refuse
+                    before key access; strict version/type/shape/mode/ACL/size/byte
+                    validation and replaced key/parent/profile/name refusal; fixed
+                    redacted diagnostics/receipt and explicit closed identity/no
+                    zeroization claim. Native synthetic private lease/held cursor/
+                    stdin-only config/no public credential bytes, all jobs consumed,
+                    focused Python/current proof/book; actual TLS remains next.
+
+                  - [x] **ROOT CAUSE (WHY + WHERE)** — protected profile's
+                    reference does not bind resolved key/input/lifecycle identity;
+                    configuration intent alone cannot authorize dispatch or spend.
+                  - [x] **ADDRESSED (verified)** — exact typed input/deadline/
+                    cancel before private bounded versioned key open, checked held
+                    identity/stdin-only handoff/redacted receipt/error/closed FD;
+                    actual synthetic replacement/cursor/one reaped child/current
+                    private readback pass, no zeroization or API validity claim.
+                  - [x] **NO REGRESSION** —9new/39 affected Python controls
+                    via project_env.py →Ran39/OK/rc=0/zero skips; private ACL/input/
+                    model/version/mutation/reflection/profile/key/parent/cancel/
+                    deadline/error cleanup all pass, native jobs/FDs consumed.
+                  - [x] **FIX / LOCKSTEP** — canonical record/live/book/task
+                    align, make book →rc=0; valid input not spend/dispatch authority,
+                    calls0/VM0/authorization/transport/launch false; TLS owner next.
+                  Tool output: project_env.py Python →five affected unittest
+                    modules →Ran39/OK/rc=0; actual private fixture/fresh readback
+                    →identity/stdin/redaction/closed true/provider0/VM0, consumed.
+                  Evidence: target/peer_harness_provider_credentials_native_first.json,
+                    affected_controls_final.log/final_proof.json with same prefix;
+                    native bbb0b0d71cb54a458a78cbe5a56c1f37/current-proof.json,
+                    exact receipt/config/log SHAs in promoted record, no key hash.
+                  promotion: docs/decisions/2026-10-04_credential-lease-holds-identity-without-granting-spend.md.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.2.3`
                 Status: `pending`
@@ -3006,7 +3052,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.2.2.2` | `pending` | protected just-in-time versioned credential lease and redacted lifecycle |
+| 1 | `PEER-COLLAB.4.3.2.2.2.2.3` | `pending` | actual host TLS/trust/redirect/reflection synthetic transport fixtures |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -3035,6 +3081,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` REPAIR-0708:9new/39 controls/native synthetic key/input-before-read/cursor/stdin-only one reaped child/same-byte replacement/redaction/current private readback/book pass; provider0/VM0/no authorization/no zeroization claim, all jobs consumed; actual TLS next.
 
 - `2026-10-04` REPAIR-0707:8new/30 controls/native481B private absent-key profile/same-byte inode refusal/numeric-host root/repair/current CLI redacted proof/book pass; reads0/provider0/VM0/all jobs consumed, JIT lease/TLS next.
 
@@ -3208,6 +3256,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-04` — `REASONBRAID-REPAIR-0708` (leaf `PEER-COLLAB.4.3.2.2.2.2.2.2`): protected JIT credential lease/input binding/redacted lifecycle.
 
 - `2026-10-04` — `REASONBRAID-REPAIR-0707` (leaf `PEER-COLLAB.4.3.2.2.2.2.2.1`): protected provider configuration intent/no-read credential reference.
 

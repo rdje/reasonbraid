@@ -1597,3 +1597,42 @@ OS trust/toolchain inputs are read-only; all project data stay on this volume.
 
 Exact native evidence and next credential/TLS owners:
 [Provider configuration intent does not read a key](../../decisions/2026-10-04_provider-configuration-intent-does-not-read-a-key.md).
+
+
+### A protected credential lease does not authorize spend
+
+REPAIR-0708 adds a host-only lease bound to exact validated request bytes and
+the protected configuration snapshot. Strict frame/model/nested input and
+2MiB/2048-token limits precede any key open, as do a finite deadline at most45s
+and cancellation check. Invalid input, expired deadline and pre-cancel refuse
+while the key may still be absent. The trusted dispatch caller must separately
+reserve spend and check revocation; valid input supplies no authorization.
+
+The lease opens only the configured versioned private key file, read-only and
+no-follow, checking owner0600/native ACL/type/single link/device before reading.
+Exact strict JSON envelope is1..1024B, with matching version, kind `api-key` and
+8..512 safe ASCII value bytes. Example with an obvious synthetic value:
+
+```json
+{"version":"key-v1","kind":"api-key","value":"synthetic-key-for-example"}
+```
+
+This kind expresses operator intent and does not prove a credential's provider
+validity. Subscription-login envelopes refuse; login/env/auth.json discovery
+never occurs. Caller prepares protected directories/file; the lease edits none.
+Held/named key and profile/parent identities recheck before host stdin handoff.
+Equal-byte replacement, content/parent/profile change, cancellation, deadline
+or credential reflected into input refuse. No key enters argv/env/receipt/repr,
+emitted fingerprint or fixed error text. The private returned stdin header is
+for trusted host transport, whose bounded cleanup is separate forthcoming work.
+
+Close drops the reference and closes the FD. Python copies can remain in memory;
+receipt explicitly says memory_zeroization=false. Receipt records cumulative
+lifecycle, zero calls and false authorization/transport/launch qualification.
+Nine new/39 affected controls and native synthetic input-before-key, absent-key
+pre-cancel, preserved FD cursor, one reaped stdin-consumer child and same-byte
+replacement/current readback pass. That child is a host fixture, with no HTTP,
+real key or VM; it does not qualify provider transport or guest containment.
+
+Examples, exact native pins and lifecycle limits:
+[Credential lease holds identity without granting spend](../../decisions/2026-10-04_credential-lease-holds-identity-without-granting-spend.md).

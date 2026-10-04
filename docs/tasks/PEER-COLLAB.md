@@ -2175,7 +2175,7 @@ silently promoted.
                           cancellation/retention and independent final readback.
 
                       - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5`
-                        Status: `done` — REASONBRAID-DOC-0277.
+                        Status: `done` — DOC-0277 boundary correction/DOC-0278 captured count complete.
                         Goal: correct false REPAIR-0697 wording that equated encoder
                           chosen64KiB chunk policy with global Writer acceptance cap.
                         Reproduction/root cause: harness_prepared_storage.MAX_CHUNK
@@ -2207,12 +2207,40 @@ silently promoted.
                           positive65827/262144/negative262145/held rehash PASS, rc=0;
                           python3 -B scripts/project_env.py python3 -B -m unittest
                           discover -s scripts/tests -p 'test_harness_prepared_storage.py'
-                          → Ran12 tests, OK, rc=0; make book → rc=0.
+                          → Ran8 tests, OK, rc=0; make book → rc=0.
                         Evidence: target/peer_harness_writer_cap_native.json,
                           writer_cap_controls.log and writer_cap_book.log in same
                           peer_harness target prefix; private
                           writer-cap/193b53f12cda45e9b05ea68fe80addad.
                         promotion: canonical correction record above.
+
+                        Children: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5.1`.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5.1`
+                          Status: `done` — REASONBRAID-DOC-0278.
+                          Goal: repair DOC-0277 unsupported twelve-control claim using
+                            retained focused summary's actual eight tests.
+                          Root cause: count inferred from earlier mixed-suite totals
+                            instead of read from completed focused run; current commit
+                            finished before interruption, no processes were signalled.
+                          Scope: own task/live/record/book/count corrections before
+                            edits; no implementation change or invented verification.
+                          Acceptance: retained exact command/summary verifies8 tests,
+                            correction explicitly supersedes historical12 claim;
+                            docs/book/gates pass, resume placement after clean commit.
+
+                          - [x] **ROOT CAUSE (WHY + WHERE)** — unsupported12 inferred
+                            from mixed totals; exact focused summary actually8.
+                          - [x] **ADDRESSED (verified)** — retained full summary parsed/
+                            hashed, captured8 tests/OK supersedes historical12 claim
+                            in exact record/task/changelog/book, no tests fabricated.
+                          - [x] **NO REGRESSION** — code/native results unchanged;
+                            captured rc=0/eight tests used, no redundant rerun.
+                          - [x] **FIX / LOCKSTEP** — canonical correction record updated
+                            with exact invocation/summary/log SHA; live/index/book pass.
+                          Tool output: parse target/peer_harness_writer_cap_controls.log
+                            → Ran8 tests in0.028s/OK, SHA c57e833f026773c218c965cc8726b7bfb3b9b889adb427cb6bf285f303c799de;
+                            make book → rc=0. Native boundaries remain unchanged.
+                          promotion: docs/decisions/2026-10-04_encoder-chunk-policy-is-smaller-than-storage-cap.md.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.4`
                     Status: `done` — REASONBRAID-DOC-0274.
@@ -2395,7 +2423,9 @@ silently promoted.
 
 ## Verification Log
 
-- `2026-10-04` (`.4.3.2.2.2.1.3.2.3.3.5`): native shared Writer262144B boundary plus65827B positive/262145B zero-write refusal/private derived readback pass; false64KiB-cap claims corrected,12 existing controls/book pass, no code/category change.
+- `2026-10-04` (`.4.3.2.2.2.1.3.2.3.3.5.1`): actual captured focused summary8 tests/OK/rc=0 and complete-log SHA parsed, unsupported historical12 claim explicitly superseded; code/native results unchanged/book pass, no rerun/jobs.
+
+- `2026-10-04` (`.4.3.2.2.2.1.3.2.3.3.5`): native shared Writer262144B boundary plus65827B positive/262145B zero-write refusal/private derived readback pass; false64KiB-cap claims corrected,8 existing controls/book pass, no code/category change.
 
 - `2026-10-04` (`.4.3.2.2.2.1.3.2.3.3.3.1`): actual six qualified datasets900 rows/855 paths/45 overlaps and prefixed Codex metadata plan measured,6new/32 controls/book pass/no children. Three source alias-to-directory transitions rooted/owned for policy and physical guest regression, no image promotion.
 
@@ -2546,7 +2576,9 @@ silently promoted.
 
 ## Commit Log
 
-- `REASONBRAID-DOC-0277` (`.4.3.2.2.2.1.3.2.3.3.5`): correct encoder policy versus shared Writer-cap claims with actual native boundaries/readback;12 controls/book pass, implementation unchanged, resume placement.
+- `REASONBRAID-DOC-0278` (`.4.3.2.2.2.1.3.2.3.3.5.1`): correct DOC-0277 unsupported12-control claim using exact retained8-test summary/invocation/log SHA; docs/book synchronized, no code change, resume placement.
+
+- `REASONBRAID-DOC-0277` (`.4.3.2.2.2.1.3.2.3.3.5`): correct encoder policy versus shared Writer-cap claims with actual native boundaries/readback;8 controls/book pass, implementation unchanged, resume placement.
 
 - `REASONBRAID-DOC-0276` (`.4.3.2.2.2.1.3.2.3.3.3.1`): qualified finite layer metadata inventory/prefix/ownership/time, three type-transition finding owned,6new/32 controls/book pass; explicit policy next.
 

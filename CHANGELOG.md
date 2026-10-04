@@ -1,5 +1,14 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Use the captured writer-control count (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5.1`)
+
+`REASONBRAID-DOC-0278`.
+
+- Correct DOC-0277 historical twelve-test claim to the retained focused summary:
+  eight tests, OK; exact invocation and complete-log SHA recorded.
+- Correct task/changelog/book/record scope without changing code or rerunning
+  the same verified controls; book/gates pass, resume placement policy.
+
 ## 2026-10-04 — Correct writer versus encoder chunk limits (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5`)
 
 `REASONBRAID-DOC-0277`.

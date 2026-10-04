@@ -1,5 +1,11 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Corrected: captured focused verification count (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5.1`)
+
+`REASONBRAID-DOC-0278`. The Writer-focused log passes8 tests, not the previously
+claimed12. Exact summary/log SHA and correction are recorded; code, native results
+and progress categories/G6/G7 remain unchanged. Placement policy resumes next.
+
 ## 2026-10-04 — Corrected: writer-cap explanation (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5`)
 
 `REASONBRAID-DOC-0277`. Encoder64 KiB policy and actual256 KiB shared Writer API

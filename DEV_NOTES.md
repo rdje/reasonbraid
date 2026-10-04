@@ -1,5 +1,14 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Read control counts from captured summaries (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5.1`)
+
+- DOC-0277 inferred12 controls from prior mixed totals, but its actual focused
+  retained log reports8 tests/OK. Commit completed before interruption; no process
+  signalled. Own/correct historical claim, parse/hash existing full run.
+- Implementation/native Writer/gzip results unchanged; docs/task/book corrected,
+  no extra test count manufactured, next placement policy after clean commit.
+  Promoted: docs/decisions/2026-10-04_encoder-chunk-policy-is-smaller-than-storage-cap.md.
+
 ## 2026-10-04 — Distinguish chosen chunk policy from storage capacity (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5`)
 
 - Reading actual Writer API exposes a false REPAIR-0697 explanation: global cap

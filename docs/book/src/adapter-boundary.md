@@ -1088,7 +1088,9 @@ python3 -B scripts/project_env.py python3 -B scripts/probe_harness_gzip_encoder.
 The [gzip-output record](../../../docs/decisions/2026-10-04_gzip-output-finishes-after-the-input-checkpoint.md)
 contains exact hashes, failure controls and direct-process resource scopes.
 The [chunk-limit correction](../../../docs/decisions/2026-10-04_encoder-chunk-policy-is-smaller-than-storage-cap.md)
-records the actual storage boundary and corrects the earlier explanation.
+records the actual storage boundary and corrects the earlier explanation. The
+retained focused storage run passes eight tests; the earlier twelve-test claim
+was incorrect and is explicitly superseded in that record.
 
 
 The ordered guest-layer census now covers 900 entries and 855 unique paths before

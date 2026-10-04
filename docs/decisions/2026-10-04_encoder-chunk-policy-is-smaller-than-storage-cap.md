@@ -2,6 +2,7 @@
 answers:
   - How do the encoder's chosen chunk size and private Writer's actual API cap differ?
   - Does the observed 65827-byte compressor result exceed private storage capacity?
+  - Which focused control count verifies the writer-cap correction?
 ---
 # Encoder chunk policy is smaller than storage cap
 
@@ -49,3 +50,27 @@ is claimed. Next: resume explicit placement policy with owned type transitions.
 Evidence: `target/peer_harness_writer_cap_native.json`, protected
 `target/harness-gateway-probes/writer-cap/193b53f12cda45e9b05ea68fe80addad/receipt.json` and its positive/negative private files. Focused existing
 prepared-storage controls and book/path/ledger checks pass; all jobs consumed.
+
+## Captured focused count correction (DOC-0278)
+
+The completed focused run passes **8 tests**, not12. DOC-0277's commit message
+and closing task/changelog incorrectly claimed12 by inferring a count from prior
+mixed suites before reading this run's summary. The commit finished before an
+attempted interruption; no processes were signalled. DOC-0278 owns and corrects
+this unsupported historical count, preserving the exact run rather than
+manufacturing extra tests or relabelling its scope.
+
+Exact invocation:
+
+```bash
+python3 -B scripts/project_env.py python3 -B -m unittest discover \
+  -s scripts/tests -p 'test_harness_prepared_storage.py' \
+  > target/peer_harness_writer_cap_controls.log 2>&1
+```
+
+Retained summary: `Ran 8 tests in 0.028s`, then `OK`, rc=0. Complete log SHA-256
+`c57e833f026773c218c965cc8726b7bfb3b9b889adb427cb6bf285f303c799de`.
+Re-read and parse the captured summary to verify count/status. The code, native
+Writer boundary evidence, existing gzip50-test qualification and live progress
+categories remain unchanged. Current corrected count supersedes the earlier12
+claim; there is no second focused run or new implementation in this correction.

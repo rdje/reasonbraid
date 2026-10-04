@@ -1039,6 +1039,31 @@ contains exact output/dataset digests, independent readback and resource scopes.
 These archive results do not qualify complete images, RSA signatures, guest
 launch or provider inference. Complete bounded image/sparse-disk assembly is next.
 
+
+Before complete image assembly, the publisher's base initramfs is now measured
+through bounded pinned gzip/newc readers. It contains307 entries:86 directories,
+206 files and15 symlinks; one gzip member decodes to28,517,208 bytes. The private
+field/body-digest dataset and a separate public gzip pass agree on complete bytes.
+Public archive listing agrees on every name; two independently streamed regular
+file samples match their full hashes. This is sample coverage for public bodies,
+not independent public verification of every field or per-entry body hash.
+
+The base carries its own archive identity fields and zero-link trailer. Those raw
+bytes remain qualified source data; the next placement policy must decide guest
+path overlaps explicitly. No host extraction, image build or VM occurs. Eleven
+new and55 affected controls pass, and four guarded children plus the separate
+version query are consumed. Failed path/bounds/option-order diagnostics are
+retained and corrected before qualification.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_initramfs_contract.py \
+  target/harness-gateway-probes/iso-stream/<iso-work-id>
+```
+
+The [base-source record](../../../docs/decisions/2026-10-04_base-initramfs-is-a-bounded-measured-newc-source.md)
+contains exact framing, trailer, dataset/sample hashes and resource scopes.
+Bounded gzip encoding, placement and complete private artifacts/disk remain next.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

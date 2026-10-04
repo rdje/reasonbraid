@@ -1993,13 +1993,83 @@ silently promoted.
                           promotion: canonical qualification record above.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3`
-                      Status: `pending`
+                      Status: `active` — bounded source contract before assembly.
                       Goal: assemble the complete protected pinned guest artifacts
                         and private sparse disk with bounded codecs/readers.
                       Acceptance: actual complete kernel/initramfs/base/distribution/
                         driver, recorded path/metadata choices, private1GiB disk and
                         streamed gzip/newc outputs, explicit monitored guards,
                         refusal/cancel/retention evidence, image/launch separate.
+
+                      Children: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.1`, `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.2`,
+                        `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3`, `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4`.
+
+                      - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.1`
+                        Status: `done` — REASONBRAID-DOC-0275.
+                        Goal: measure the actual held-pinned base initramfs gzip/newc
+                          fields, body hashes, link groups and bounded public reader
+                          agreement before choosing any composition policy.
+                        Scope: own probe_harness_initramfs_contract.py and controls
+                          plus ignored finite native captures before creation; reuse
+                          qualified framing/private store/streamed-reader supervisor.
+                          No host extraction/VM/image/signature promotion.
+                        Acceptance: complete pinned gzip/newc fields/body/tail census,
+                          bounded private dataset; independent public names and fixed
+                          regular-file sample hashes, exact coverage limits/resources,
+                          unsupported/truncated/CRC/path/cancel/forgery controls;
+                          measured overlaps and composition decisions owned next.
+                        Owned diagnostic repair: first worker relative script path
+                          incorrectly resolved under private cwd, exit2/reaped. Derive
+                          executable script path from runtime root; retain first
+                          refusal9a35e7a2ebe34f9188d610aacb586618, no archive promoted.
+                        Second diagnostic repair: raw worker completes307 entries,
+                          but parent requested4MiB through2MiB bounded private reader;
+                          rootf7519541b50845f89b30f5474a2959cd retained. Use existing
+                          store ceiling and persist producer/lifecycle before dependent
+                          readback; finite dependent refusals retain final receipt.
+                        Public sample diagnostic defect: both body bytes/hash match
+                          but command exits1 since --no-recursion followed pathname.
+                          Move options before first name, add exact argument control,
+                          retain root67fb8e6eea744ea3b1e53dde9fcd27df; judge correctly
+                          refuses completion despite matching sample bytes.
+
+                        - [x] **ROOT CAUSE (WHY + WHERE)** — base prefix check alone
+                          does not measure complete published newc fields/bodies/
+                          groups/tail before composition; actual diagnostics owned.
+                        - [x] **ADDRESSED (verified)** —307 private rows/one gzip/full
+                          public decoded digest/all names/two sampled bodies agree;
+                          independent private geometry/current producer re-derived.
+                        - [x] **NO REGRESSION** —11new/55 controls pass, zero skips;
+                          cancellation/corruption/path/typed forged metadata/source/
+                          storage/public lifecycle and sample option order refuse.
+                        - [x] **FIX / LOCKSTEP** — canonical
+                          docs/decisions/2026-10-04_base-initramfs-is-a-bounded-measured-newc-source.md,
+                          live/index/book aligned; gzip/placement/composite owned.
+                        Tool output: python3 -B scripts/project_env.py python3 -B
+                          - → unittest discovery over five affected patterns
+                          (initramfs/gzip/newc/ISO-stream/two-pass conversion)
+                          → Ran55 tests, OK, rc=0; eleven new controls included.
+                          scripts/probe_harness_initramfs_contract.py →
+                          initramfs_contract_qualified=true, rc=0; four guarded children
+                          and version query consumed; make book → rc=0.
+                        Evidence: target/peer_harness_initramfs_contract_native_final.json,
+                          native_reverified.json and affected_controls_final.log
+                          with same target prefix; private
+                          initramfs-contract/4ea1f34306714bf48e1606755232d40b.
+                        promotion: canonical qualification record above.
+
+                      - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.2`
+                        Status: `pending`
+                        Goal: bounded gzip encoder into private reserved output,
+                          streamed source binding and independent decompression.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3`
+                        Status: `pending`
+                        Goal: explicit measured guest placement/overlap/link policy
+                          across base/root/APKs/prefixed Codex/generated init inputs.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4`
+                        Status: `pending`
+                        Goal: assemble qualified complete private artifacts/disk,
+                          cancellation/retention and independent final readback.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.4`
                     Status: `done` — REASONBRAID-DOC-0274.
@@ -2145,7 +2215,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3` | `pending` | complete bounded protected image/disk assembly after qualified APK conversion |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.2` | `pending` | bounded streaming gzip output before placement and complete assembly |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -2174,6 +2244,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` (`.4.3.2.2.2.1.3.2.3.3.1`): actual bounded base307 rows/public full decoded digest/all names/two sample bodies/private independent geometry agree,11new/55 controls/book pass. Cwd/bounds/public-option failures owned/fixed/retained, all jobs consumed; image/launch due.
 
 - `2026-10-04` (`.4.3.2.2.2.1.3.2.3.2.2.3`): three actual selected APK newc/private FD hashes/public-snapshot byte-field readback/OS metadata agree;11new/98 controls/book pass, workers and seven OS queries consumed. Default tar intact, image/launch due.
 
@@ -2317,6 +2389,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0275` (`.4.3.2.2.2.1.3.2.3.3.1`): measured bounded pinned base newc source/public comparisons and diagnostic corrections,11new/55 controls/book pass; gzip encoder next.
 
 - `REASONBRAID-REPAIR-0696` (`.4.3.2.2.2.1.3.2.3.2.2.3`): optional fixed APK two-pass conversion before trailer, exact reservations/public independent readback and actual three outputs/11new/98 controls/book pass; APK parents done, complete images next.
 

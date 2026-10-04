@@ -1,5 +1,11 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: base initramfs source contract (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.1`)
+
+`REASONBRAID-DOC-0275`.307 newc entries/one gzip/full decoded digest, public names
+and two sampled bodies qualify;11new/55 controls/book pass, all jobs consumed.
+Complete images/guest/signatures/production remain due; categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Qualified locally: selected APK newc conversion (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.3`)
 
 `REASONBRAID-REPAIR-0696`. Three complete pinned two-pass selected conversions

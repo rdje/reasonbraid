@@ -1,5 +1,14 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Bounded publisher base initramfs census (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.1`)
+
+`REASONBRAID-DOC-0275`.
+
+- Measure307 newc entries/one gzip/28,517,208 decoded bytes through pinned bounded
+  readers/private rows; public full decoded hash/all names/two body samples agree.
+- Own/fix private-cwd path, metadata ceiling and public argument-order diagnostics;
+  retain refusals,11new/55 controls/book pass, all jobs consumed. Image assembly due.
+
 ## 2026-10-04 — Selected APK private newc conversion (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.3`)
 
 `REASONBRAID-REPAIR-0696`.

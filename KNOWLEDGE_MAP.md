@@ -344,6 +344,7 @@
 - [`2026-10-04_apk-datahash-binds-the-complete-compressed-member.md`](docs/decisions/2026-10-04_apk-datahash-binds-the-complete-compressed-member.md)
 - [`2026-10-04_apk-sections-and-checksums-are-format-requirements.md`](docs/decisions/2026-10-04_apk-sections-and-checksums-are-format-requirements.md)
 - [`2026-10-04_apk-selected-data-verifies-body-and-link-checksums.md`](docs/decisions/2026-10-04_apk-selected-data-verifies-body-and-link-checksums.md)
+- [`2026-10-04_base-initramfs-is-a-bounded-measured-newc-source.md`](docs/decisions/2026-10-04_base-initramfs-is-a-bounded-measured-newc-source.md)
 - [`2026-10-04_conversion-verifies-the-source-before-and-after-output.md`](docs/decisions/2026-10-04_conversion-verifies-the-source-before-and-after-output.md)
 - [`2026-10-04_public-readers-stream-into-private-reserved-files.md`](docs/decisions/2026-10-04_public-readers-stream-into-private-reserved-files.md)
 - [`2026-10-04_selected-apk-conversion-settles-both-source-passes.md`](docs/decisions/2026-10-04_selected-apk-conversion-settles-both-source-passes.md)

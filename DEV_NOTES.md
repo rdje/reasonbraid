@@ -1,5 +1,16 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Measure base bytes before composing guest paths (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.1`)
+
+- Base307 newc entries/one gzip/private134293B dataset qualify with complete
+  source/public decoded digest/all public names/two independently streamed bodies.
+- Preserve measured archive identity/trailer fields; do not infer overlap policy.
+  Own/fix worker cwd-relative path, oversized private-read limit and late public
+  option, retaining every refusal; producer lifecycle now saved before readback.
+- Eleven new/55 controls/native current judge/private rehash/book pass; direct
+  sampled scope separate from ordinary version query, image/launch false.
+  Promoted: docs/decisions/2026-10-04_base-initramfs-is-a-bounded-measured-newc-source.md.
+
 ## 2026-10-04 — Bind selected APK output to complete source passes (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.3`)
 
 - Optional fixed APK mode reuses held source/finite plan/exact reservation and

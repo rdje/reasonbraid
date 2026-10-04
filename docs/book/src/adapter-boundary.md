@@ -1315,3 +1315,48 @@ gap is a stated limit rather than something inferred from an absence.
   deadline and an output limit ([Two bounds on every attempt](#two-bounds-on-every-attempt)),
   and the budget holds because no dispatch begins without a reservation
   ([Budgets](budget.md#reserve-before-dispatch)).
+
+
+### Complete synthetic guest artifacts have byte proofs
+
+REPAIR-0702 holds and fully verifies eight fixed private inputs before creating
+outputs. Trusted generated Program content is reconstructed and checked; parents
+and controls are encoded as exact newc archives. The unchanged raw base, root,
+three APK archives, generated parents, prefixed Codex and generated controls flow
+through one bounded gzip encoder. Every consumed archive pin/EOF verifies and all
+held descriptors recheck before the gzip footer. Kernel/drivers then copy with
+complete pins, and a fresh private disk receives a sparse1GiB logical length.
+
+For the retained34-byte input/60-byte canary path, actual compressed bytes are
+165,604,936 and decoded bytes440,099,040. The compressed SHA-256 is
+`70875cda30597181a50e866eb344530ab605ee3ebe2e27a0fb91f7822c51bab4`.
+The separate public zlib gzip-wrapper readback validates CRC/framing/single EOF,
+full SHA/CRC and all eight archive extent pins; generated public-field inspection
+checks exact metadata/body hashes. Independent kernel/drivers rehash and full
+1GiB zero-disk readback also pass. The canary path is literal data; this diagnostic
+does not create that canary or start a guest.
+
+Admit a six-file1,370,323,352B logical envelope before encoding and reserve each
+maximum before that file's creation. Actual logical total1,267,492,832B includes
+the1GiB sparse disk; observed file blocks196,091,904B and disk blocks0 remain
+separate counters. Physical volume/metadata ceilings are unknown. Cancellation,
+late source-pin/metadata failure and compressed ceiling retain the incomplete
+owned gzip/reservation and stop following copies. An incomplete file is evidence,
+not a successful artifact.
+
+Worker CPU30s/current footprint128MiB/outer60s/inner55s guards and16KiB diagnostics
+observe actual CPU12.017399666s/current maximum22,577,680B/554 samples. Reaping,
+pipes/final CPU/group cleanup settle; hard/peak/tree and parent accounting remain
+unqualified. Largest compressor-returned block68,793B is split into the encoder's
+64KiB chunks, within Writer's distinct256KiB ceiling.13new/79 controls pass.
+
+Example: use `scripts/probe_harness_guest_composite.py` through project_env.py with
+three qualified metadata directories, five prepared-source directories and the
+trusted relative canary path, in that order. The aggregate diagnostic reports
+`artifacts_qualified=true`; primitive image/launch flags stay false. Actual guest
+regression must next prove protected physical bin/sbin/lib/root/proc/Codex metadata
+and existing private-disk/named-channel/refusal/cancellation behavior. Production
+credentials, compiled adapter and real node opt-in remain later owned work.
+
+Full argument order, per-archive offsets/pins, refusal controls and retained
+native evidence: [Complete guest artifacts have independent byte proofs](../../decisions/2026-10-04_complete-guest-artifacts-have-independent-byte-proofs.md).

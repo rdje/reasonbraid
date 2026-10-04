@@ -1344,7 +1344,7 @@ silently promoted.
                           follows; no real-node or overall category/gate change.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2`
-                  Status: `active` — bounded output, archive codec and worker assembly children.
+                  Status: `done` — bounded complete artifact children qualified; REPAIR-0702.
                   Goal: implement private streaming prepared images with explicit
                     byte/member/CPU/time/memory bounds and cancellation, using held
                     pinned assets and finite metadata rather than whole packages.
@@ -1717,7 +1717,7 @@ silently promoted.
                           failures. make book passes, protected image assembly next.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3`
-                    Status: `active` — public member stream, APK semantics, assembly.
+                    Status: `done` — bounded complete artifact children qualified; REPAIR-0702.
                     Goal: assemble actual pinned kernel/initramfs/driver/private
                       disk through protected streaming output and monitored worker.
                     Acceptance: explicit caller-selected monitored strength,
@@ -1993,7 +1993,7 @@ silently promoted.
                           promotion: canonical qualification record above.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3`
-                      Status: `active` — bounded source contract before assembly.
+                      Status: `done` — bounded complete artifact children qualified; REPAIR-0702.
                       Goal: assemble the complete protected pinned guest artifacts
                         and private sparse disk with bounded codecs/readers.
                       Acceptance: actual complete kernel/initramfs/base/distribution/
@@ -2212,7 +2212,7 @@ silently promoted.
                             reverified.json with same target prefix.
                           promotion: canonical placement qualification record above.
                       - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4`
-                        Status: `active` — bounded complete assembly decomposed.
+                        Status: `done` — bounded complete artifact children qualified; REPAIR-0702.
                         Goal: assemble qualified complete private artifacts/disk,
                           cancellation/retention and independent final readback.
                         Children: prefixed Codex conversion .1, held prepared inputs
@@ -2373,9 +2373,54 @@ silently promoted.
                             affected_controls_final.log/final_proof.json with same prefix.
                           promotion: canonical fixed content qualification record above.
                         - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.4`
-                          Status: `pending`
+                          Status: `done` — REASONBRAID-REPAIR-0702.
                           Goal: complete bounded composite/gzip/kernel/drivers/sparse
                             disk, independent full readback/refusal/cancellation retention.
+                          Scope: own harness_guest_composite.py, fixed artifact pins,
+                            controls and probe_harness_guest_composite.py before creation;
+                            finite ignored target/peer_harness_guest_composite diagnostics
+                            and private guest-composite outputs. Hold all fixed inputs,
+                            preserve base bytes, encode exact generated parents/controls,
+                            concatenate eight archives through bounded gzip, verify every
+                            consumed pin before footer; copy kernel/drivers and reserve
+                            sparse1GiB disk. Independent gzip-wrapper decode/each extent
+                            pin/private output rehash; no host archive extraction or VM.
+                            Own docs/live/book/canonical qualification updates.
+                          Acceptance: exact source/order/body pins/geometry/generated
+                            program binding, six output reservations and final checks,
+                            no output on invalid upfront contract/source, retained partial
+                            bytes on cancellation/late pin/ceiling failures, actual native
+                            monitored worker and independent full readback; flags separate
+                            from physical guest/image/launch qualification.
+
+
+                          - [x] **ROOT CAUSE (WHY + WHERE)** — complete protected
+                            image/disk assembly still pending after qualified codecs,
+                            metadata/content/pins; no full archive materialization.
+                          - [x] **ADDRESSED (verified)** — fixed held inputs before
+                            output, exact generated bodies/eight archives/checkpoint,
+                            bounded gzip/copies/sparse disk; native165604936B output
+                            and440099040B decode/all extent/copy/zero proofs agree.
+                          - [x] **NO REGRESSION** —13new/79 affected controls pass,
+                            zero skips; cancellation/late pin/metadata/ceiling retain
+                            partial output before copies. Independent private full
+                            readbacks/current CRC-emission judge requalify same native
+                            artifacts without worker rerun; all jobs consumed.
+                          - [x] **FIX / LOCKSTEP** — canonical
+                            docs/decisions/2026-10-04_complete-guest-artifacts-have-independent-byte-proofs.md,
+                            live/book/task align; artifacts_qualified aggregate true,
+                            physical guest/production/launch remain false and owned.
+                          Tool output: python3 -B scripts/project_env.py python3 -B
+                            - → seven affected unittest modules → Ran79 tests, OK,
+                            rc=0. scripts/probe_harness_guest_composite.py with three
+                            metadata/five prepared directories/trusted canary → rc=0,
+                            stderr0; worker CPU12.017399666s/current22577680B/554
+                            samples/reaped true, original proofs unchanged/current
+                            independent CRC equality3879755217; make book → rc=0.
+                          Evidence: target/peer_harness_guest_composite_native_first.json,
+                            native_final.json/affected_controls_final.log/final_proof.json
+                            with same prefix; private guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae.
+                          promotion: canonical full artifact qualification record above.
 
                       - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5`
                         Status: `done` — DOC-0277 boundary correction/DOC-0278 captured count complete.
@@ -2600,7 +2645,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.4` | `pending` | complete bounded composite/kernel/drivers/private disk |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.3` | `pending` | actual prepared-image guest physical paths/Codex/refusal/cancel regression |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -2629,6 +2674,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` REPAIR-0702:13new/79 controls/native complete165604936B gzip/all eight decoded extents/generated/copies/full1GiB zero disk/current readback/book pass; worker consumed, actual guest next.
 
 - `2026-10-04` REPAIR-0701:9new/40 controls/nine generated entries/required bridge/shared template byte equality/native metadata/syntax pass; no VM/provider, book/gates pass.
 
@@ -2790,6 +2837,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0702` (`.4.3.2.2.2.1.3.2.3.3.4.4`): bounded fixed complete artifacts/six reservations/independent public decoded full pins and private copies/zero disk,13new/79 controls/native/book pass; assembly parents done, actual guest next.
 
 - `REASONBRAID-REPAIR-0701` (`.4.3.2.2.2.1.3.2.3.3.4.3`): required bridge fixes generated policy to9 entries, fixed shared templates/literal bodies/protected physical checks,9new/40 controls/native metadata/book pass; complete artifacts next.
 

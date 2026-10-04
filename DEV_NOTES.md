@@ -1,5 +1,17 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Verify complete artifact bytes (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.4`)
+
+- Fixed eight private inputs verify before output; trusted Program reconstructed,
+  six exact reservations hold generated newc/gzip/copies/zero sparse disk.
+  Cancellation/late pins/metadata/ceilings retain incomplete gzip before copies.
+- Native165604936B gzip/440099040B decoded/all eight pins/independent headers and
+  bodies/copies/full1GiB zeros agree. Worker CPU12.017399666s/sampled22577680B;
+  hard/peak/tree/physical volume unknown, no VM/provider/launch promotion.
+-13new/79 controls pass; final judge adds independent CRC/emission checks and
+  same-artifact current qualification, no worker rerun; all jobs consumed.
+  Promoted: docs/decisions/2026-10-04_complete-guest-artifacts-have-independent-byte-proofs.md.
+
 ## 2026-10-04 — Bind fixed synthetic program content (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.3`)
 
 - Required nc bridge path was absent from eight-entry policy; owned repair

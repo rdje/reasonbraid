@@ -242,16 +242,36 @@ def inspect(directory, name, snapshot, *, expected_bytes, deadline, cancel):
         os.close(fd)
 
 
-def convert(asset, files, name, *, maximum_output_bytes, timestamp_precision, deadline, cancel, apk_package=None):
+def convert(asset, files, name, *, maximum_output_bytes, timestamp_precision, deadline, cancel, apk_package=None,
+            entry_prefix=None, expected_dataset_digest=None):
     if (not isinstance(asset, PinnedAsset) or not isinstance(files, PreparedFiles)
             or not tar.integer(maximum_output_bytes, 124, newc.MAX_OUTPUT)
             or timestamp_precision not in ("exact-seconds", "seconds-floor")
             or type(deadline) not in (int, float) or not math.isfinite(deadline)
             or not 0 < deadline - time.monotonic() <= 60 or not callable(cancel)
-            or (apk_package is not None and (type(apk_package) is not str or apk_package not in apk.PACKAGES))):
+            or (apk_package is not None and (type(apk_package) is not str or apk_package not in apk.PACKAGES))
+            or (entry_prefix is not None and (type(entry_prefix) is not str or entry_prefix != "opt/codex"))
+            or (entry_prefix is not None and expected_dataset_digest is None)
+            or (expected_dataset_digest is not None and
+                (type(expected_dataset_digest) is not str or len(expected_dataset_digest) != 64
+                 or any(c not in "0123456789abcdef" for c in expected_dataset_digest)))):
         raise store.Refused("held pinned bounded conversion required")
     store.component(name); guard(deadline, cancel)
-    snapshot = scan(asset, deadline=deadline, cancel=cancel, apk_package=apk_package)
+    original = scan(asset, deadline=deadline, cancel=cancel, apk_package=apk_package)
+    if expected_dataset_digest is not None and original.dataset_digest != expected_dataset_digest:
+        raise store.Refused("scanned source metadata differs from required dataset pin")
+    snapshot = original
+    if entry_prefix is not None:
+        transformed, dataset = [], hashlib.sha256()
+        for entry, body_digest in zip(original.entries, original.body_digests):
+            destination = entry_prefix if entry.name == "." else entry_prefix + "/" + entry.name
+            target = entry_prefix + "/" + entry.target if entry.kind == "hardlink" else entry.target
+            moved = tar.Entry(destination, entry.kind, entry.mode, entry.uid, entry.gid,
+                              entry.size, entry.mtime_ns, target)
+            transformed.append(moved)
+            dataset.update(row_bytes(moved, body_digest))
+        snapshot = Snapshot(tuple(transformed), original.body_digests, dataset.hexdigest(),
+                            original.file_body_bytes, original.source_pass)
     plan = newc.Plan(snapshot.entries, maximum_entries=tar.MAX_ENTRIES,
                      maximum_output_bytes=maximum_output_bytes, timestamp_precision=timestamp_precision)
     # Source EOF and all metadata/extent/time choices are settled before creation.
@@ -259,8 +279,8 @@ def convert(asset, files, name, *, maximum_output_bytes, timestamp_precision, de
     with files.file(name, maximum=plan.encoded_bytes) as output:
         emitter = newc.Emitter(plan, output, deadline=deadline, cancel=cancel)
         with read_pass(asset, deadline, cancel, apk_package=apk_package) as (reader, framing):
-            for entry, expected_hash in zip(snapshot.entries, snapshot.body_digests):
-                if reader.next_entry() != entry or emitter.next_entry() != entry:
+            for source_entry, entry, expected_hash in zip(original.entries, snapshot.entries, snapshot.body_digests):
+                if reader.next_entry() != source_entry or emitter.next_entry() != entry:
                     raise store.Refused("second-pass metadata/order disagreement")
                 digest, count = hashlib.sha256(), 0
                 while True:
@@ -281,10 +301,13 @@ def convert(asset, files, name, *, maximum_output_bytes, timestamp_precision, de
     asset.check(); guard(deadline, cancel)
     result = {"scope": "two-pass-pinned-tar-to-private-newc", "complete": True,
             "source_bytes": asset.size, "source_sha256": asset.digest, "source_identity_qualified": True,
-            "source_dataset_sha256": snapshot.dataset_digest, "entries": len(snapshot.entries),
+            "source_dataset_sha256": original.dataset_digest, "entries": len(snapshot.entries),
             "file_body_bytes": snapshot.file_body_bytes, "first_pass": snapshot.source_pass, "second_pass": second,
             "representation": emitter.receipt(), "readback": readback, "storage": files.receipt(),
             "image_qualified": False, "launch_qualified": False}
     if apk_package is not None:
         result.update(scope="two-pass-pinned-apk-to-private-newc", apk_package=apk_package, signature_verified=False)
+    if entry_prefix is not None:
+        result.update(entry_prefix=entry_prefix, transformed_dataset_sha256=snapshot.dataset_digest,
+                      source_names_preserved=False, literal_symlinks_preserved=True)
     return result

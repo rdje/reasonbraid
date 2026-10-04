@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `8fb8c32346d8c62df252f644e55bb265a400bfa5` (DOC-0278).
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.2.1.3.2.3.3.4` (`pending`).
-- next_action: Complete bounded private artifacts/disk, decompose safe assembly/readback slices under .3.3.4 before edits. REPAIR-0698 fixed six-layer metadata/exact45 overlays/root-opt replacement/generated namespace/prefix time policy passes14new/46 affected/native metadata; no output or VM yet. Base remains raw preserved, actual bin/sbin/lib physical/virtual proc checks owned by guest regression .1.3.3.
-- in_flight_uncommitted: none after this commit; target/peer_harness_guest_placement_native_final.json and canonical placement record retain scoped evidence. All jobs consumed. Generated one-byte size fixtures have no content/launch authority; actual source/body pins and image/disk remain next.
+- latest_commit: `7dcd8bb90c1a91567e83b755cf5e0fcf4cfd3c52` (REPAIR-0698).
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.2.1.3.2.3.3.4.2` (`pending`).
+- next_action: Held private prepared inputs/full pin and raw base preservation .3.3.4.2, then trusted generated contents/composite/disk children. REPAIR-0699 actual prefixed Codex401687156B SHA a31f709b...c341e/54entries/51 floors, source/transformed/readback bindings pass7new/62 controls/public metadata/body. Publisher256MiB versus prepared1GiB limits remain distinct; no launch promotion.
+- in_flight_uncommitted: none after this commit; target/peer_harness_codex_prefix_native_first.json/current reverified/final_proof and canonical prefix record hold evidence. One trusted worker/four public queries consumed. Physical transitions/virtual mount remain owned by guest regression .1.3.3; cleanup current.
 - blockers: none for protected image preparation; client work still waits on DOC-0209 and next batch push's remote CI.

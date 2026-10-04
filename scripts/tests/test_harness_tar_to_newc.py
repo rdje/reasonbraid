@@ -246,6 +246,59 @@ class TarToNewcControls(unittest.TestCase):
         self.assertIn("--no-recursion", run.call_args_list[0].args[0])
         self.assertIn("--no-recursion", run.call_args_list[1].args[0])
 
+    def test_prefix_preserves_bodies_ids_times_and_literal_links_rebases_known_hardlinks(self):
+        with self.asset(fixture(fractional=True)) as asset:
+            original = codec.scan(asset, deadline=time.monotonic() + 5, cancel=lambda: False)
+            result = self.convert(asset, entry_prefix="opt/codex", expected_dataset_digest=original.dataset_digest,
+                                  timestamp_precision="seconds-floor")
+        data = self.work.read_file("archive.cpio")
+        for name in (b"opt/codex\0", b"opt/codex/file\0", b"opt/codex/alias\0", b"opt/codex/link\0"):
+            self.assertIn(name, data)
+        self.assertIn(b"/file", data)
+        self.assertEqual(result["source_dataset_sha256"], original.dataset_digest)
+        self.assertNotEqual(result["transformed_dataset_sha256"], original.dataset_digest)
+        self.assertEqual(result["readback"]["fractional_timestamps_floored"], 4)
+        self.assertTrue(result["literal_symlinks_preserved"])
+        self.assertFalse(result["source_names_preserved"])
+        self.assertFalse(result["image_qualified"])
+
+    def test_expected_metadata_mismatch_and_invalid_prefix_refuse_before_output(self):
+        with self.asset() as asset:
+            with self.assertRaisesRegex(store.Refused, "dataset pin"):
+                self.convert(asset, entry_prefix="opt/codex", expected_dataset_digest="a" * 64)
+            for prefix, digest in (("elsewhere", "a" * 64), (True, "a" * 64),
+                                   ("opt/codex", None), ("opt/codex", True), (None, "not-a-digest")):
+                with mock.patch.object(codec, "scan", side_effect=AssertionError("scan started")):
+                    with self.assertRaises(store.Refused):
+                        self.convert(asset, entry_prefix=prefix, expected_dataset_digest=digest)
+        self.assertEqual(self.files.receipt()["files"], [])
+
+    def test_prefixed_second_pass_compares_original_source_metadata_before_trailer(self):
+        original = codec.scan
+        def changed(*args, **kwargs):
+            snapshot = original(*args, **kwargs)
+            entries = list(snapshot.entries); entries[0] = replace(entries[0], uid=99)
+            return replace(snapshot, entries=tuple(entries))
+        with self.asset() as asset:
+            digest = original(asset, deadline=time.monotonic() + 5, cancel=lambda: False).dataset_digest
+            with mock.patch.object(codec, "scan", changed):
+                with self.assertRaisesRegex(store.Refused, "metadata/order"):
+                    self.convert(asset, entry_prefix="opt/codex", expected_dataset_digest=digest)
+        self.assertEqual(self.files.receipt()["files"][0]["state"], "retained-incomplete")
+        self.assertNotIn(b"TRAILER!!!", self.work.read_file("archive.cpio"))
+
+    def test_prefix_that_exceeds_guest_path_bound_refuses_before_output(self):
+        original = codec.scan
+        def extended(*args, **kwargs):
+            snapshot = original(*args, **kwargs)
+            entries = (replace(snapshot.entries[0], name="x" * 1024),)
+            return replace(snapshot, entries=entries, body_digests=snapshot.body_digests[:1])
+        with self.asset() as asset, mock.patch.object(codec, "scan", extended):
+            snapshot = extended(asset, deadline=time.monotonic() + 5, cancel=lambda: False)
+            with self.assertRaises(store.Refused):
+                self.convert(asset, entry_prefix="opt/codex", expected_dataset_digest=snapshot.dataset_digest)
+        self.assertEqual(self.files.receipt()["files"], [])
+
     def test_judge_consumes_typed_source_readback_and_child_evidence(self):
         with self.asset() as asset:
             conversion = self.convert(asset, maximum_output_bytes=codec.newc.MAX_OUTPUT, timestamp_precision="seconds-floor")

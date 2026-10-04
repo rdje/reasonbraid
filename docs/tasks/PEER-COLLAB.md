@@ -2212,9 +2212,81 @@ silently promoted.
                             reverified.json with same target prefix.
                           promotion: canonical placement qualification record above.
                       - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4`
-                        Status: `pending`
+                        Status: `active` — bounded complete assembly decomposed.
                         Goal: assemble qualified complete private artifacts/disk,
                           cancellation/retention and independent final readback.
+                        Children: prefixed Codex conversion .1, held prepared inputs
+                          .2, trusted generated contents .3, composite/disk/native
+                          readback and refusals .4. Physical guest regression .1.3.3
+                          remains separate and required before launch qualification.
+
+                        - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.1`
+                          Status: `done` — REASONBRAID-REPAIR-0699.
+                          Goal: actual bounded two-pass prefixed Codex newc output.
+                          Scope: own additive harness_tar_to_newc.py fixed opt/codex
+                            prefix and expected metadata digest seam/controls before
+                            edits; probe_harness_codex_to_newc.py/controls and private
+                            native diagnostic outputs before creation. Preserve default
+                            API, original source order/complete source pins/body hashes,
+                            transformed names/known hardlinks/literal symlinks and
+                            independent full readback; no parent generation/VM/provider.
+                            Also own required derived LIVE_STATUS lossless rotation/
+                            predecessor retrieval and ignored verification before edits.
+                          Acceptance: expected metadata mismatch before output, second
+                            pass original versus transformed bindings before trailer,
+                            actual401687156B/54entries/51floor choices, private full
+                            rehash/public names/metadata/body samples, existing controls,
+                            book/live sync and all jobs consumed.
+
+                          - [x] **ROOT CAUSE (WHY + WHERE)** — ordinary converter
+                            emits source names; Codex placement requires explicit
+                            transformed names without losing original-pass binding.
+                          - [x] **ADDRESSED (verified)** — required metadata pin
+                            before output, fixed prefix/known hardlink rebasing/literal
+                            link preservation, compare original/transformed entries
+                            separately; full source checks before trailer.
+                          - [x] **NO REGRESSION** —7new/62 affected controls pass,
+                            zero skips; ordinary tar/APK retained. Actual54 entries/
+                            401687156B/51floor choices/private full pin and public all
+                            names/metadata/body agree, worker/four OS queries consumed.
+                            Initial fixture hardlink conflict corrected to reach check.
+                          - [x] **FIX / LOCKSTEP** — canonical
+                            docs/decisions/2026-10-04_codex-prefix-keeps-source-and-output-bindings-separate.md,
+                            book/live/task aligned; prepared inputs/generated contents/
+                            composite disk/physical guest remain owned, launch false.
+                          Tool output: python3 -B scripts/project_env.py python3 -B
+                            - → seven affected unittest modules → Ran62 tests, OK,
+                            rc=0. scripts/probe_harness_codex_to_newc.py with qualified
+                            public reference directory → rc=0, conversion_qualified=true,
+                            stderr0; current judge/full independent readback → true.
+                            make book → rc=0.
+                          Evidence: target/peer_harness_codex_prefix_native_first.json,
+                            native_reverified.json, affected_controls_final.log and
+                            final_proof.json with same prefix; private codex-prefix/
+                            722524de7d5b428db4188a1b14d5cde7.
+                          Required derived LIVE_STATUS rotation: first hook refuses
+                            runway898B belowp90 1109B; independent-check exit status
+                            retained after orchestration masked initial precheck.
+                            Await failure before changes;33rd rotation retires14
+                            exact full predecessor-retrieved records/55 kept,
+                            headroom11106B versusderived11090B target. Git show/
+                            cat-file/full kept/retired identity match; threshold unchanged.
+                            scripts/rotate_changelog.py --ledger live-status --apply
+                            and --check → rc=0. Evidence live_status_rotation.log and
+                            live_status_rotation_reverified.json with same target prefix.
+                          promotion: canonical prefix qualification record above.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.2`
+                          Status: `pending`
+                          Goal: bounded private held prepared inputs/full pin and raw
+                            base preservation for composition; no publisher cap widening.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.3`
+                          Status: `pending`
+                          Goal: bound trusted generated bootstrap/control contents and
+                            runtime paths/channel configuration before artifact encoding.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.4`
+                          Status: `pending`
+                          Goal: complete bounded composite/gzip/kernel/drivers/sparse
+                            disk, independent full readback/refusal/cancellation retention.
 
                       - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5`
                         Status: `done` — DOC-0277 boundary correction/DOC-0278 captured count complete.
@@ -2435,7 +2507,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4` | `pending` | complete bounded private artifacts/disk after fixed placement |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.2` | `pending` | held private prepared inputs/raw base before composite artifacts |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -2464,6 +2536,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` REPAIR-0699:7new/62 controls/actual54 prefixed entries401687156B/independent private all-body and public all-metadata/body pass; worker/four OS queries consumed, book/gates pass.
 
 - `2026-10-04` REPAIR-0698: fixed placement14new/46 affected controls/native retained source metadata and unchanged prior census pass; no image/launch promotion, book/gates pass.
 
@@ -2619,6 +2693,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0699` (`.4.3.2.2.2.1.3.2.3.3.4.1`): fixed prefix/required source metadata binding and original versus transformed second pass,7new/62 controls/actual private/public readback/book pass; held prepared sources next.
 
 - `REASONBRAID-REPAIR-0698` (`.4.3.2.2.2.1.3.2.3.3.3.2`): fixed metadata/exact overlaps/root-opt/generated namespace/prefix time policy,14new/46 affected/native metadata/book pass; complete artifact assembly next.
 

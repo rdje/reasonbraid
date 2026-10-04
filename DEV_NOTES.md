@@ -1,5 +1,21 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Preserve original binding while prefixing (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.1`)
+
+- Optional fixed prefix requires a canonical source metadata pin before output;
+  default tar/APK behavior retained. Source names and destination names compare
+  separately, bodies/full-source checks precede trailer.
+- Actual401687156B/full output pin and independent transformed/floored datasets
+  match parent/public readback. Fixture hardlink-metadata conflict corrected to
+  reach intended second-pass check; native first pass succeeds.
+- First commit gate refuses LIVE_STATUS runway898<p90 1109; orchestration
+  masked the failed precheck with a later status. Await failed hook then rotate
+  losslessly:33rd/14 full-record retrievals retired/55 kept/11106B headroom.
+  Independent predecessor blob/full records verified, threshold unchanged;
+  subsequent checks use independent exit statuses.
+- Seven new/62 controls pass; sampled direct worker/four bounded public readers
+  consumed, no image/launch authority. Promoted: docs/decisions/2026-10-04_codex-prefix-keeps-source-and-output-bindings-separate.md.
+
 ## 2026-10-04 — Validate placement before bytes (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.2`)
 
 - Fixed metadata pins/exact overlays and bounded scalar validation precede

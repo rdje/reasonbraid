@@ -1147,6 +1147,30 @@ The [placement record](../../../docs/decisions/2026-10-04_guest-placement-binds-
 contains exact metadata pins, generated rules and refusal evidence. Complete
 bounded artifact assembly and disk preparation follow.
 
+Actual Codex prefix encoding is now independently verified. The converter accepts
+exactly `opt/codex` with a required source metadata digest before creating output.
+The second pass compares original source names with the reader and prefixed names
+with the emitter; complete source framing and body hashes precede the trailer.
+Ownership and source time metadata remain preserved, with 51 explicit second-floor
+representations in the actual archive. Default tar and APK conversion still pass.
+
+The private prefixed archive has 54 entries and 401,687,156 bytes. Independent
+field/body inspection, full private rehash, all public names/numeric metadata and
+one small body sample agree. Seven new and 62 affected controls pass; the trusted
+worker and four public queries are consumed. Generated parents remain separate.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_codex_to_newc.py \
+  target/harness-gateway-probes/tar-stream/<tar-work-id>/1-reference
+```
+
+The [prefix record](../../../docs/decisions/2026-10-04_codex-prefix-keeps-source-and-output-bindings-separate.md)
+contains output/source/dataset pins and resource scope. A prepared output may be
+larger than the publisher-asset limit: this one is verified through its private
+file descriptor, while publisher admission remains capped at 256 MiB. Held
+prepared inputs, generated content, complete artifacts/disk and guest regression
+remain required; this archive grants no image or launch authority.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

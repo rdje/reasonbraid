@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Encode actual prefixed Codex (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.1`)
+
+`REASONBRAID-REPAIR-0699`.
+
+- Add fixed prefix/required metadata pin before output; second pass compares
+  original source Entries and transformed emitter Entries before trailer.
+- Actual401687156B/54entries/51 time choices match independent private/public
+  readers;7new/62 controls/book pass, one worker/four OS commands consumed.
+  Complete composite/disk and launch remain due.
+
 ## 2026-10-04 — Bind conditional guest placement (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.2`)
 
 `REASONBRAID-REPAIR-0698`.

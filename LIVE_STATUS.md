@@ -1,5 +1,12 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: actual Codex prefix encoding (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.1`)
+
+`REASONBRAID-REPAIR-0699`. Actual401687156B prefixed newc/54 entries/51 time
+choices match prior public metadata and independent private/public readback;
+7new/62 controls/book pass, worker reaped. Composite/private disk/generated
+contents/guest remain due; no progress category/G6/G7 change.
+
 ## 2026-10-04 — Qualified locally: conditional guest placement (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.2`)
 
 `REASONBRAID-REPAIR-0698`. Fixed metadata pins/exact45 overlays/generated
@@ -489,110 +496,23 @@ release/security gate changed; overall status categories unchanged.
 
 - 📏 **Measured:** the director's two engine-side wishes were checked against the running system before any design. First, that one agent can send another a question or a demand like an email, even while it is offline. Nothing addresses a message to a named agent today. An invitation into a discussion is stored, but the invited agent is never told of it, even when it comes back online. A returning agent does receive its accepted work in order, and the number of open calls that match it. Second, that an agent that is away is told apart from one that is gone. Away exists; gone does not, so work for an agent that never comes back can wait forever. Next, addressed delivery is designed and built on the shape the director chose, with its security treated as top class, then a proper *gone* state.
 
-## 2026-10-02 — Phase 8 is complete: the compatibility gate is met (`PHASE-8.6.8.4`)
-
-`REASONBRAID-DOC-0253`.
-
-- ✅ **Milestone:** Phase 8 (federation, interoperability and compatibility) is closed. Its gate, G8, is met, judged line by line against the full check that passed this afternoon. Upgrades and roll-backs are rehearsed; a node one protocol version behind is still served; the check that qualifies an agent adapter reports only what it checked; the protocol is published; and a program written by an outsider from the book alone takes part. Each limit has an owner and the event that would reopen it. Two things remain open: the online check runs at the next upload, and the record awaits the director's signature.
-- ➡️ **Next:** the two engine-side participation requirements: delivery to an agent that is offline should work like email, and the engine should tell an agent that is temporarily away from one that is gone for good.
-
-## 2026-10-02 — Phase 8's list of what it set aside, in the plan's own format (`PHASE-8.6.8.3`)
-
-`REASONBRAID-DOC-0252`.
-
-- 📝 **Records:** the plan asks every phase to list what it removed or postponed, not only what it built. Phase 8's list is written in the plan's own headings. It covers 8 things removed; 19 postponed, each with an owner and the event that brings it back; 33 claims made smaller; 36 designs turned down; 14 dependencies avoided; 11 manual workarounds and their limits; and 7 things the system no longer stores. No record ever estimated the effort saved, so none is made up. The list is not signed yet: no gate record is, and that is now owned for the stable release.
-
-## 2026-10-02 — The full check passes, and its record is written (`PHASE-8.6.8.2`)
-
-`REASONBRAID-DOC-0251`.
-
-- ✅ **Verified:** the project's full check ran from start to finish on the final code and passed all eight steps in about an hour and a half: 1,364 workspace tests, 615 tests against a real database, the two-machine demonstration, every project rule, the supply-chain and secret scans, and the book. Two earlier attempts stopped on faulty tests, not faulty product code; both tests were fixed first. A written record now lists every result and how to re-check it. It also states what it does not cover: the online check that runs at the next upload, and a signature, which no gate record has yet.
-
-## 2026-10-02 — Changing a script now runs that script's own tests (`SIGNOFF-REPAIR.11.84.1`)
-
-`REASONBRAID-REPAIR-0668`.
-
-- 🛡️ **Guarded:** the project's helper scripts have their own tests, but those ran only before a push, so a broken script could sit unnoticed for sixty commits, as one just did. A commit that changes a script now runs exactly the tests that exercise it, found by reading the tests themselves. Replayed over the last 300 changes, it would have run tests for 18 of them, including the one that broke the checker, and would cost nothing for the rest.
-
-## 2026-10-02 — The tests of the commit checker pass again (`SIGNOFF-REPAIR.11.84`)
-
-`REASONBRAID-REPAIR-0667`.
-
-- 🧪 **Tests:** the second full check stopped on eight tests of the checker that reviews every commit's task record. They had been failing since a change three days ago. The checker looked for a helper program inside whichever project it was checking, not beside itself. That works here, but not in the tests' scratch projects or in any other project that adopts these checks. Three checkers now find the helper beside themselves, and all 109 of the scripts' tests pass. Why nobody saw it for sixty commits is next: those tests only run before a push.
-
-## 2026-10-02 — Every set-aside piece of Phase 8 now has an owner and the event that reopens it (`SIGNOFF-REPAIR.11.82.5`)
-
-`REASONBRAID-DOC-0250`.
-
-- 📝 **Records:** the last batch of the survey. Seven pieces of Phase 8 had been set aside with nothing saying what would bring them back, or with an owner that had already closed. They are: richer fields for the chat-app connector; its unbuilt `ask_network` tool and data views; a way for the server to connect out to another connector; a web transport for it; region-based visibility; signatures on agreements that cross between deployments; and formal API description files. Each now has an owner task and the event that would reopen it, and the qualification review lists every one. For the two protocols an outside program speaks, the published schemas and the protocol page stand in for formal API files.
-
-## 2026-10-02 — Records that contradicted each other now agree, and the exit runbook is corrected (`SIGNOFF-REPAIR.11.82.4`)
-
-`REASONBRAID-DOC-0249`.
-
-- 📝 **Records:** the fourth batch. The tenant-exit runbook told operators that a tenant's agreements with other tenants travel as history. They do not: such an agreement arrives only if the other tenant is already at the new site, and then takes effect once both are accepted. The runbook and its record now say so. Two decision records about the chat-app connector disagreed on whether a supply-chain exception was acceptable; the later one refused it, and the earlier now points to it. Ten citations of a line in the plan had drifted after an edit above them; they now cite the section. One of this family's own earlier corrections went too far, and is withdrawn here.
-
-## 2026-10-02 — Three design records now say how their part was actually built (`SIGNOFF-REPAIR.11.82.3`)
-
-`REASONBRAID-REPAIR-0666`.
-
-- 📝 **Records:** three accepted design records described things that were built differently or not at all. One promised a signature check on imported agent cards; there is none, only a digest. One listed network tools and data views the connector for chat apps never shipped. One described the tenant export as a database dump checked in four steps; it is a single-tenant file checked in six. Each record keeps its original text and now opens with a correction saying what was built. A build-file comment that promised network crates for agent-to-agent messaging now says they are not used yet, and names what would bring them in.
-
-## 2026-10-02 — Phase 8's task records point where the work actually went (`SIGNOFF-REPAIR.11.82.2`)
-
-`REASONBRAID-DOC-0248`.
-
-- 📝 **Records:** the second batch of the survey's findings. A deferred task read as merely pending; a finished section did not name the part it set aside; one note blamed the wrong earlier task; two notes still promised follow-ons that were later built or decided against; an idea in the parking lot was still listed as waiting after a phase took it up. Each now says what happened. Store-and-forward between sites, set aside until there is a second site, now has its line in the qualification review.
-
-## 2026-10-02 — Pages that said finished work was still to come now say what is built (`SIGNOFF-REPAIR.11.82.1`)
-
-`REASONBRAID-DOC-0247`.
-
-- 📝 **Docs:** before writing Phase 8's closing record, a survey of its pages and records found 22 places that contradict the code or each other, plus one more found while fixing them. This first batch: the book's roadmap page, the live status, the qualification review and one design record all said that importing a tenant, the exit runbook and the outside-implementation test were still to come. All are built. One authority page also pointed at finished work as still open. The rest are owned and follow.
-
-## 2026-10-02 — A browser test no longer fails by chance when the machine is busy (`SIGNOFF-REPAIR.11.83`)
-
-`REASONBRAID-REPAIR-0665`.
-
-- 🧪 **Tests:** the full check stopped on one browser-worker test that passes on its own. The product was right. The test's helper waited for a finished worker to disappear, but on macOS a finished process stays visible until its parent collects it, and the helper never collected it while waiting. When the machine was busy, the timing went wrong and the test reported a cleanup failure. The helper now collects the worker on every check, and two new tests show the old way failing and the new way working.
-
-## 2026-10-02 — The full pre-push check has a tracked driver (`PHASE-8.6.8.1`)
-
-`REASONBRAID-REPAIR-0664`.
-
-- 🧰 **Tooling:** the project's full check is eight commands that take hours here, and until now each run was driven by a throwaway script that was never saved. One such run was read as a pass while it had actually stopped half way. A tracked script now runs them in order, keeps a log and a receipt for each, stops at the first failure, and refuses to run on uncommitted changes, so every result names exactly what it tested.
-
-## 2026-10-02 — The ten things the plan asks of an adapter, each with what checks it (`PHASE-8.6.7.4`)
-
-`REASONBRAID-REPAIR-0663`.
-
-- 📏 **Measured:** the plan lists ten things every agent adapter must be checked for. The adapter chapter now has one table: what checks each, what else covers it, and, where nothing does yet, what event will make it checkable. Two are fully covered, one (an adapter's handling of rate limits) not at all, and seven in part; each of the eight gaps is recorded with the event that reopens it. A test keeps the table in step with the code.
-- 🧪 **Tested harder:** the Claude adapter's limit on very long output lines was in the code but no test exercised it; one does now. An older record that miscounted these ten items has been corrected.
-
-## 2026-10-02 — An adapter's qualification record now says exactly what was checked (`PHASE-8.6.7.3`)
-
-`REASONBRAID-REPAIR-0662`.
-
-- 🔧 **Engine:** an adapter is qualified by putting it through a set of scripted situations: refusing a request, losing a reply, hanging, finishing. Each situation used to produce its own record, which checked three things and claimed six. Now one record covers the whole set. It names every check each situation ran, passes only when all seven checks passed somewhere, and refuses a set that misses one, saying which. The book shows a real record, and a test keeps that example identical to what the code produces.
-- 🔎 **Found on the way:** the not-yet-used step that would load a downloaded adapter does not look at whether its record passed. Nothing uses that step today; it is logged with the release work that will (`SIGNOFF-REPAIR.10.2`).
-
 The entries before those above were rotated into reachable Git history at the
-**thirty-second rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**thirty-third rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 724b2a72c1ad3e7350b8497e9f7209ca9830b5e9:LIVE_STATUS.md
+git show 7dcd8bb90c1a91567e83b755cf5e0fcf4cfd3c52:LIVE_STATUS.md
 ```
 
-That snapshot is 53593 bytes and 516 lines, and contains 59 dated
-entries; its Git blob is `807dfe801a181a98a9fb4eb81433573cb9f0beb9` and its SHA-256 is
-`1e15636ce2032bfd4394e8906874589e87ee71739533ba68f5553022fa0d1090`. It carries the thirty-first rotation's
+That snapshot is 53702 bytes and 600 lines, and contains 68 dated
+entries; its Git blob is `f9e9bdf72d22a4efcac45a28e3b4c60599174b0d` and its SHA-256 is
+`5c7f2dbbbcf5a262cbb2c2f21ea177347f8b169bb7e9e89b8e75b85269067e59`. It carries the thirty-second rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **15 record(s) rotated out, 45 kept, lossless** — every retired heading was retrieved from the
+⛔ **14 record(s) rotated out, 55 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

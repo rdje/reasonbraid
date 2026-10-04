@@ -1118,7 +1118,34 @@ python3 -B scripts/project_env.py python3 -B scripts/probe_harness_guest_layers.
 
 The [layer-census record](../../../docs/decisions/2026-10-04_guest-layers-have-three-directory-type-transitions.md)
 contains exact overlaps, source dataset pins, representation choices and owners.
-Explicit placement policy and complete bounded artifact assembly follow.
+The fixed placement policy now binds each layer to its canonical metadata hash
+and admits only those exact 45 source overlaps. It refuses altered ownership,
+bodies, unknown overlaps, unreplaced non-directory ancestors and unexpected
+generated namespace state before output. The existing minirootfs `opt` directory
+has an explicit generated metadata replacement; `opt/codex` must be absent.
+
+The plan keeps the base decoded archive unchanged, then orders root and APK
+payloads, generated parents, Codex under `opt/codex`, and generated controls.
+Generated directories are root-owned (`opt` 0755, `opt/codex` and `probe` 0700).
+Generated files have fixed names/modes and bounded positive sizes. Parent entries
+precede Codex; source ownership and literal link targets remain preserved.
+
+Fourteen new and 46 affected controls pass. The native diagnostic below uses the
+actual retained source metadata and **one-byte generated size fixtures without
+content**. It creates no prepared archive, VM or provider call. Full source/body
+binding, trusted generated contents, actual directory transitions and virtual
+mounts remain required before image or launch qualification.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_guest_placement.py \
+  target/harness-gateway-probes/initramfs-contract/<base-work-id> \
+  target/harness-gateway-probes/tar-stream/<tar-work-id> \
+  target/harness-gateway-probes/apk-stream/<apk-work-id>
+```
+
+The [placement record](../../../docs/decisions/2026-10-04_guest-placement-binds-metadata-before-output.md)
+contains exact metadata pins, generated rules and refusal evidence. Complete
+bounded artifact assembly and disk preparation follow.
 
 ## Qualifying a new adapter (the §19.4 manual checklist)
 

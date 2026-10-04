@@ -1,5 +1,12 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: conditional guest placement (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.2`)
+
+`REASONBRAID-REPAIR-0698`. Fixed metadata pins/exact45 overlays/generated
+namespace/prefix/time plans pass14new/46 affected controls and native retained
+source metadata; no prepared archive/VM/provider created. Physical transitions,
+complete artifacts/disk and launch remain due; progress categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Corrected: captured focused verification count (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5.1`)
 
 `REASONBRAID-DOC-0278`. The Writer-focused log passes8 tests, not the previously

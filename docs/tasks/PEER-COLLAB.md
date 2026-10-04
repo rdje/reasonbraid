@@ -2110,7 +2110,7 @@ silently promoted.
                           devnotes_rotation_reverified.json with same target prefix.
                         promotion: canonical qualification record above.
                       - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3`
-                        Status: `active` — actual layer census before placement policy.
+                        Status: `done` — DOC-0276 census and REPAIR-0698 conditional policy complete.
                         Goal: explicit measured guest placement/overlap/link policy
                           across base/root/APKs/prefixed Codex/generated init inputs.
 
@@ -2165,10 +2165,52 @@ silently promoted.
                             and affected_controls_final.log with same target prefix.
                           promotion: canonical finding/qualification record above.
                         - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.2`
-                          Status: `pending`
+                          Status: `done` — REASONBRAID-REPAIR-0698.
                           Goal: explicit bounded placement/overlap/link policy,
                             transformed Codex plan and generated namespace binding,
                             refused unmeasured changes before complete assembly.
+                          Scope: own harness_guest_placement.py/controls before
+                            creation; fixed per-layer canonical metadata binding,
+                            exact measured overlay allowlist, Codex prefix/time plan
+                            and generated namespace/parent rules. Own additive
+                            probe_harness_guest_layers.py load_layers seam/native
+                            and probe_harness_guest_placement.py metadata-only diagnostic
+                            current policy qualification before edits; no host body
+                            extraction or VM. Physical3-kind transitions stay false
+                            until scheduled actual guest regression; no source/image/
+                            launch authority from a metadata plan alone.
+                          Acceptance: fixed profile inputs and exact measured delta
+                            set refuse unknown changes before output; preserved
+                            UID/GID/body/literal targets, explicit51 seconds-floor
+                            choices and root generated namespace; original32 controls
+                            plus falsification/native metadata/book, jobs consumed.
+
+                          - [x] **ROOT CAUSE (WHY + WHERE)** — metadata census alone
+                            supplies no exact placement admission or generated order;
+                            draft absent-parent rule incorrectly refused existing opt.
+                          - [x] **ADDRESSED (verified)** — fixed canonical pins/exact45
+                            overlays, explicit root-opt metadata and namespace rules;
+                            validate scalar bounds before serialization, deep JSON
+                            typed refusal, preserve source Entries and raw base strategy.
+                          - [x] **NO REGRESSION** —14new/46 affected controls pass,
+                            zero skips; exact native retained metadata/pins, prior
+                            complete census equal, no prepared output/VM/provider.
+                            Named fixture fields correct initial size/time test error.
+                          - [x] **FIX / LOCKSTEP** — canonical
+                            docs/decisions/2026-10-04_guest-placement-binds-metadata-before-output.md,
+                            book/live/task aligned; physical transitions/virtual mount
+                            still owned by .1.3.3, complete artifacts/disk .3.3.4 next.
+                          Tool output: python3 -B scripts/project_env.py python3 -B
+                            - → unittest modules placement, layers, newc, guest-paths,
+                            base-contract → Ran46 tests, OK, rc=0. Native
+                            scripts/probe_harness_guest_placement.py with three
+                            qualified private work paths → rc=0/stderr0, fixed
+                            metadata900/855/45, generated size fixtures unqualified.
+                            make book → rc=0.
+                          Evidence: target/peer_harness_guest_placement_native_final.json,
+                            affected_controls_final.log, inventory_reverified.json,
+                            reverified.json with same target prefix.
+                          promotion: canonical placement qualification record above.
                       - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4`
                         Status: `pending`
                         Goal: assemble qualified complete private artifacts/disk,
@@ -2393,7 +2435,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.2` | `pending` | explicit bounded placement policy with measured type transitions |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4` | `pending` | complete bounded private artifacts/disk after fixed placement |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -2422,6 +2464,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` REPAIR-0698: fixed placement14new/46 affected controls/native retained source metadata and unchanged prior census pass; no image/launch promotion, book/gates pass.
 
 - `2026-10-04` (`.4.3.2.2.2.1.3.2.3.3.5.1`): actual captured focused summary8 tests/OK/rc=0 and complete-log SHA parsed, unsupported historical12 claim explicitly superseded; code/native results unchanged/book pass, no rerun/jobs.
 
@@ -2575,6 +2619,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0698` (`.4.3.2.2.2.1.3.2.3.3.3.2`): fixed metadata/exact overlaps/root-opt/generated namespace/prefix time policy,14new/46 affected/native metadata/book pass; complete artifact assembly next.
 
 - `REASONBRAID-DOC-0278` (`.4.3.2.2.2.1.3.2.3.3.5.1`): correct DOC-0277 unsupported12-control claim using exact retained8-test summary/invocation/log SHA; docs/book synchronized, no code change, resume placement.
 

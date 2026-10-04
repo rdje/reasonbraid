@@ -1,5 +1,14 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Bind conditional guest placement (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.2`)
+
+`REASONBRAID-REPAIR-0698`.
+
+- Fixed six-layer canonical metadata pins/exact45 overlays, explicit root-opt
+  replacement, generated namespace/parent order and Codex prefix/time rules.
+- Fourteen new/46 affected controls/native metadata/current census/book pass;
+  no archive/VM/provider starts, physical/image/launch remain unqualified.
+
 ## 2026-10-04 — Use the captured writer-control count (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5.1`)
 
 `REASONBRAID-DOC-0278`.

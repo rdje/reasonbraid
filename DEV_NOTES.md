@@ -1,5 +1,16 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Validate placement before bytes (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.2`)
+
+- Fixed metadata pins/exact overlays and bounded scalar validation precede
+  serialization/plans; frozen Entries preserve source metadata and parent order.
+- First synthetic size/time positional fixture corrected with named fields;
+  native refusal root cause is measured existing root opt, now explicitly bound.
+  Nested JSON/serialization allocation guards have negative controls.
+- Fourteen new/46 affected controls/actual retained source metadata/census equality
+  pass; one-byte generated size fixtures have no content/output authority.
+  Promoted: docs/decisions/2026-10-04_guest-placement-binds-metadata-before-output.md.
+
 ## 2026-10-04 — Read control counts from captured summaries (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5.1`)
 
 - DOC-0277 inferred12 controls from prior mixed totals, but its actual focused

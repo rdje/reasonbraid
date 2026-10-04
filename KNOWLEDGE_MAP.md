@@ -348,6 +348,7 @@
 - [`2026-10-04_conversion-verifies-the-source-before-and-after-output.md`](docs/decisions/2026-10-04_conversion-verifies-the-source-before-and-after-output.md)
 - [`2026-10-04_encoder-chunk-policy-is-smaller-than-storage-cap.md`](docs/decisions/2026-10-04_encoder-chunk-policy-is-smaller-than-storage-cap.md)
 - [`2026-10-04_guest-layers-have-three-directory-type-transitions.md`](docs/decisions/2026-10-04_guest-layers-have-three-directory-type-transitions.md)
+- [`2026-10-04_guest-placement-binds-metadata-before-output.md`](docs/decisions/2026-10-04_guest-placement-binds-metadata-before-output.md)
 - [`2026-10-04_gzip-output-finishes-after-the-input-checkpoint.md`](docs/decisions/2026-10-04_gzip-output-finishes-after-the-input-checkpoint.md)
 - [`2026-10-04_public-readers-stream-into-private-reserved-files.md`](docs/decisions/2026-10-04_public-readers-stream-into-private-reserved-files.md)
 - [`2026-10-04_selected-apk-conversion-settles-both-source-passes.md`](docs/decisions/2026-10-04_selected-apk-conversion-settles-both-source-passes.md)

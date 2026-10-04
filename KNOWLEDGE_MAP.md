@@ -342,6 +342,7 @@
 - [`2026-10-03_the-peer-collaboration-census.md`](docs/decisions/2026-10-03_the-peer-collaboration-census.md)
 - [`2026-10-03_two-der-renames-need-a-recovery-record.md`](docs/decisions/2026-10-03_two-der-renames-need-a-recovery-record.md)
 - [`2026-10-04_active-guest-cancellation-retains-the-admitted-call.md`](docs/decisions/2026-10-04_active-guest-cancellation-retains-the-admitted-call.md)
+- [`2026-10-04_actual-TLS-response-refusals-keep-reflection-private.md`](docs/decisions/2026-10-04_actual-TLS-response-refusals-keep-reflection-private.md)
 - [`2026-10-04_apk-datahash-binds-the-complete-compressed-member.md`](docs/decisions/2026-10-04_apk-datahash-binds-the-complete-compressed-member.md)
 - [`2026-10-04_apk-sections-and-checksums-are-format-requirements.md`](docs/decisions/2026-10-04_apk-sections-and-checksums-are-format-requirements.md)
 - [`2026-10-04_apk-selected-data-verifies-body-and-link-checksums.md`](docs/decisions/2026-10-04_apk-selected-data-verifies-body-and-link-checksums.md)

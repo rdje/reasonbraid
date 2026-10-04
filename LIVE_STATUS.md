@@ -1,5 +1,14 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: actual adverse TLS responses (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.1`)
+
+`REASONBRAID-REPAIR-0713`. One positive/nine actual raw+escaped key/status/type/
+redirect/duplicate/partial/oversize cases pass coarse/private admission. Ten
+fixture POSTs/twelve children/all source/FD/thread cleanup, seven new/96 controls/
+current proof/book pass; output-limit partial truthful, stderr0/no raw file.
+Trust/cancel/deadline/identity next; provider0/VM0/production/spend/launch false,
+categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Qualified locally: one protected credential TLS fixture (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.2`)
 
 `REASONBRAID-REPAIR-0712`. Held body/CA/runtime/key stdin and actual monitored

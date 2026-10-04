@@ -1792,3 +1792,31 @@ external provider spend, ID/usage semantics, VM launch and production/node opt-i
 remain separate. Next leaf exercises actual adverse response/lifecycle failures.
 Exact bounds, ownership and retained native/current evidence:
 [Fixed credential TLS producer keeps output private](../../decisions/2026-10-04_fixed-credential-TLS-producer-keeps-output-private.md).
+
+
+### Reflected and incomplete responses refuse through actual TLS children
+
+The fixed local producer is now exercised with one positive and nine adverse
+responses: raw key in a JSON value, Unicode-escaped key in a value or field name,
+HTTP500, HTTP302 to a forbidden follow target, wrong content type, duplicate JSON,
+missing final SSE blank delimiter and output above the diagnostic cap. Every case
+makes one exact171B POST with privately checked Authorization over TLS1.3.
+
+The positive preserves six events/2024B. Nine adverse cases return only the coarse
+refusal, no accepted data, followed redirect or retry. Raw reflected bytes remain
+in trusted memory only, never a raw response file, public diagnostic or hash.
+The actual oversized body triggers output_limit: retained16384B/observed16385B,
+partial output/-15 child exit and confirmed group signals/reaping. It does not
+claim a complete response or final accounting. Resource guards remain sampled.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_provider_adverse_responses.py
+```
+
+Native result consumes all twelve children, ten server lifecycles and held FDs;
+source key/body/CA unchanged, no header/raw response file/stderr0. Seven new/96
+controls and current private readback with25 predicate refusals pass. Ten local
+fixture POSTs are explicit, external provider/VM0. The matrix grants no provider
+usage/ID/spend/production/node/launch authority. Trust/lower-version/cancel/deadline/
+identity lifecycle is the next slice. Exact counts, evidence and scope:
+[Actual TLS response refusals keep reflection private](../../decisions/2026-10-04_actual-TLS-response-refusals-keep-reflection-private.md).

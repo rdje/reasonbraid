@@ -1,5 +1,23 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Prove private reflection refusal through the actual producer (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.1`)
+
+`REASONBRAID-REPAIR-0713`.
+
+- Extend shared fixed fixture server with closed response-case set; unknown case
+  refuses before TLS/server. Repeatable matrix feeds unchanged actual monitored
+  transport/held inputs/anonymous stdin to private response admission.
+- One positive2024B/six events and nine raw/escaped value/key/status500/type/
+  redirect302/duplicate/partial/oversize cases each make one exact171B POST with
+  Authorization/TLS1.3. Nine refuse coarse/no accepted data/no follow or retry;
+  oversize actual output_limit/-15/partial retains16384 and observes16385 bytes.
+- Twelve children/all groups/pipes/FDs/server threads consumed, source bytes
+  unchanged/no header or raw response file/stderr0. Seven new/96 controls/final
+  focused7/current private proof/25 predicate refusals/book pass. Reflected raw
+  output only in trusted memory, no public hash/ID/usage/spend/auth/production/
+  VM/launch claim; actual trust/cancel/deadline/identity remains next owner.
+  Promoted: docs/decisions/2026-10-04_actual-TLS-response-refusals-keep-reflection-private.md.
+
 ## 2026-10-04 — Carry protected stdin through actual TLS admission (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.2`)
 
 `REASONBRAID-REPAIR-0712`.

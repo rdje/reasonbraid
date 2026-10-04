@@ -22,9 +22,30 @@ from harness_guest_assets import PROFILE_ID
 from probe_harness_provider_tls import material, connection_boundary, completed
 from probe_harness_startup import response_stream
 
+RESPONSE_CASES = ('positive','raw-key','escaped-value','escaped-key','status','redirect','type','duplicate','partial','oversize')
+
+
+def response_case(case, value):
+    """Trusted fixed synthetic response controls, never arbitrary provider data."""
+    if type(case) is not str or case not in RESPONSE_CASES:
+        raise store.Refused('fixed response fixture required')
+    body = response_stream()
+    if case == 'raw-key':
+        body = b'data: '+json.dumps({'type':'response.completed','text':value}).encode()+b'\n\n'
+    elif case in ('escaped-value','escaped-key'):
+        escaped = ''.join('\\u%04x'%ord(c) for c in value)
+        payload = ('"text":"'+escaped+'"') if case=='escaped-value' else ('"'+escaped+'":"hidden"')
+        body = ('data: {"type":"response.completed",'+payload+'}\n\n').encode()
+    elif case == 'duplicate': body=b'data: {"type":"response.completed","type":"response.created"}\n\n'
+    elif case == 'partial': body=body[:-1]
+    elif case == 'oversize': body=b'x'*(transport.OUTPUT_BYTES+64)
+    return (500 if case=='status' else 302 if case=='redirect' else 200,
+            'application/json' if case=='type' else 'text/event-stream',body)
+
 
 @contextmanager
-def server(work, request, value):
+def server(work, request, value, case='positive'):
+    status, content_type, response = response_case(case, value)
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
     path = store.ROOT / work.relative
@@ -47,9 +68,9 @@ def server(work, request, value):
                 'host_matches':self.headers.get('Host')==transport.HOST, 'tls':self.connection.version(),
                 'body_matches':body==request.encoded, 'content_type_matches':self.headers.get('Content-Type')=='application/json',
                 'authorization_matches':auth==['Bearer '+value], 'credential_in_body':value.encode() in body})
-            response = response_stream()
-            self.send_response(200)
-            self.send_header('Content-Type', 'text/event-stream')
+            self.send_response(status)
+            if case=='redirect': self.send_header('Location','https://forbidden.example.invalid/forbidden-follow')
+            self.send_header('Content-Type', content_type)
             self.send_header('Content-Length', str(len(response)))
             self.end_headers()
             self.wfile.write(response)

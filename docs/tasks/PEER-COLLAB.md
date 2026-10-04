@@ -3283,10 +3283,72 @@ silently promoted.
                       promotion: docs/decisions/2026-10-04_fixed-credential-TLS-producer-keeps-output-private.md.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.2.3.2.2.3`
-                      Status: `pending`
+                      Status: `active`
                       Goal: qualify actual reflected/status/type/size/trust/redirect/
                         cancel/deadline/identity failures with consumed bounded
                         cleanup and no production dispatch or authority promotion.
+
+                      Children: .1 actual adverse response/filter/size/redirect
+                        matrix; .2 actual trust/lower-version/cancel/deadline/
+                        identity lifecycle matrix. Serialize complete commits.
+
+                      - ID: `PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.1`
+                        Status: `done` — REPAIR-0713
+                        Goal: qualify actual bounded synthetic TLS reflected/status/
+                          type/redirect/duplicate/partial/oversize response failures.
+                        Scope before mutation: own shared positive fixture server's
+                          fixed response_case extension and focused controls,
+                          probe_harness_provider_adverse_responses.py and controls.
+                          One positive plus nine adverse actual credential HTTP
+                          children, generated synthetic key/private CA/held body/
+                          runtime/stdin, actual monitored evidence/coarse refusal,
+                          no raw reflected stdout/stderr/key/hash public persistence.
+                          Bound combined output and sampled resources, consume all
+                          children/groups/pipes/FDs/handler threads; keep source
+                          identities and complete bytes unchanged. Own target/
+                          harness-gateway-probes/provider-adverse-responses and
+                          target/peer_harness_provider_adverse_responses diagnostics.
+                          No real credential, external provider, VM, production/
+                          node/usage/ID/spend/launch or system trust positive claim.
+                        Acceptance: every actual intended response observed
+                          privately/exact Authorization/input/TLS1.3; positive exact
+                          six events, nine refused coarse responses/no accepted data/
+                          no retry/redirect follow; oversize actual output guard and
+                          complete owned cleanup; focused Python/current private
+                          source/predicate readback/live/book/canonical/commit.
+
+
+                        - [x] **ROOT CAUSE (WHY + WHERE)** — pure reflection/
+                          status/type/size checks lack actual adverse TLS producer
+                          evidence; partial guard output cannot claim completion.
+                        - [x] **ADDRESSED (verified)** — fixed closed native
+                          response cases privately prove intended exact bytes,
+                          coarse nine refusals/one positive/no follow or retry;
+                          actual oversize partial guard/consumed cleanup qualifies.
+                        - [x] **NO REGRESSION** —7new/96 affected Python controls
+                          via project_env.py →Ran96/OK/rc=0/zero skips, final focused7
+                          pass; native ten POSTs/twelve children/groups/pipes/FDs/
+                          server lifecycles consumed, source unchanged/stderr0,
+                          private current readback/25 negative predicates pass.
+                        - [x] **FIX / LOCKSTEP** — canonical/live/book/task align,
+                          make book →rc=0, no header/raw response file/public key/
+                          body hash/provider/VM/ID/usage/spend/production/launch
+                          promotion; trust/cancel/deadline/identity child next.
+                        Tool output: project_env.py Python →eleven affected
+                          modules →Ran96/OK/rc=0; native first/current proof →true/
+                          ten171B POSTs/TLS1.3/one exact2024B positive/nine refusals,
+                          oversize retained16384/observed16385/output_limit/-15/
+                          partial; all consumed/source unchanged/threads joined.
+                        Evidence: target/peer_harness_provider_adverse_responses_native_first.json,
+                          native_first.stderr0/affected_controls_final.log/controls_final.log/
+                          final_proof.json same prefix; 969e19148609405298bf5696e78a36bc/current-proof.json pins.
+                        promotion: docs/decisions/2026-10-04_actual-TLS-response-refusals-keep-reflection-private.md.
+
+                      - ID: `PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.2`
+                        Status: `pending`
+                        Goal: qualify actual trust/lower-version/cancel/deadline/
+                          pre-child identity failures and consumed bounded cleanup
+                          before declaring credential TLS parent complete.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.3`
               Status: `pending`
@@ -3376,7 +3438,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.2.3.2.2.3` | `pending` | actual adverse credential TLS response/lifecycle fixtures |
+| 1 | `PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.2` | `pending` | actual credential TLS trust/cancel/deadline/identity |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -3405,6 +3467,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` — REPAIR-0713: seven new/96 affected controls/native ten actual response cases/current private source proof pass; nine coarse refusals/one positive/oversize truthful partial/all cleanup/book synchronized.
 
 - `2026-10-04` — REPAIR-0712: eleven new/89 affected controls/native final/private current proof pass; one actual protected loopback POST/all cleanup/source bytes unchanged/book synchronized.
 
@@ -3588,6 +3652,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-04` — `REASONBRAID-REPAIR-0713` (leaf `PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.1`): actual bounded adverse TLS responses/private reflection refusal.
 
 - `2026-10-04` — `REASONBRAID-REPAIR-0712` (leaf `PEER-COLLAB.4.3.2.2.2.2.3.2.2.2`): actual fixed protected credential TLS producer/private response.
 

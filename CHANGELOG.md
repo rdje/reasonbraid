@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Refuse adverse responses through actual TLS children (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.1`)
+
+`REASONBRAID-REPAIR-0713`.
+
+- One positive/nine fixed actual credential TLS failures qualify raw/escaped key,
+  status/type/redirect/duplicate/partial/oversize refusal without raw public output.
+- Ten exact171B POSTs/twelve consumed children/source/FD/thread proof/seven new/
+  96 controls/book pass. Oversize retained16384/observed16385/partial guard;
+  no follow/retry/header/response file/external provider/VM/spend promotion.
+
 ## 2026-10-04 — Qualify one protected credential TLS POST (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.2`)
 
 `REASONBRAID-REPAIR-0712`.

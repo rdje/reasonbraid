@@ -21,6 +21,7 @@ import uuid
 from project_env import local_directory
 from harness_owned_child import available, exited_unreaped, kill_and_reap
 from harness_private_store import Refused as OwnershipRefused
+import harness_provider_input as provider_input
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUEST_TAG = b"RBINF1"
@@ -28,8 +29,7 @@ RESPONSE_TAG = b"RBOUT1"
 FIELDS = {"model", "instructions", "input", "tools", "tool_choice", "parallel_tool_calls",
           "reasoning", "store", "stream", "include", "prompt_cache_key", "client_metadata",
           "max_output_tokens"}
-FUNCTIONS = {"exec_command", "write_stdin", "request_user_input", "view_image", "get_goal",
-             "create_goal", "update_goal"}
+FUNCTIONS = provider_input.FUNCTIONS
 
 
 class Refused(ValueError):
@@ -140,6 +140,10 @@ def safe_body(frame, policy):
     if type(ceiling) is not int or not 0 < ceiling <= policy.max_output_tokens:
         raise Refused("output ceiling refused")
     body["max_output_tokens"] = ceiling
+    try:
+        provider_input.validate_body(body)
+    except OwnershipRefused as error:
+        raise Refused("typed provider input refused") from error
     try:
         encoded = json.dumps(body, allow_nan=False, separators=(",", ":")).encode()
     except (ValueError, UnicodeError, RecursionError) as error:

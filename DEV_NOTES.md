@@ -1,5 +1,20 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Validate nested provider data before transport (`PEER-COLLAB.4.3.2.2.2.2.1`)
+
+`REASONBRAID-REPAIR-0706`.
+
+- Pure native census reproduces list-only broker acceptance of file_url/image_url/
+  mcp_call; no network/key read. Bounded typed text/function/reasoning/item/schema/
+  option visitor repairs gap before reflection/call charging/_transfer.
+- Literal URL text and two actual29389B Codex request bodies remain byte-identical;
+  fresh actual guest passes all8 physical/one synthetic POST/200+403+403/cleanup.
+  Explicit stateless opaque reasoning subset, no stored/remote references or full
+  JSON Schema/API claim.7new/85 affected controls and current source proofs pass.
+- Book/live/task/current records align; protected operator endpoint/credential/TLS
+  next, production authority false. All jobs consumed.
+  Promoted: docs/decisions/2026-10-04_provider-fetch-inputs-refuse-before-dispatch.md.
+
 ## 2026-10-04 — Cancel only after the actual provider arrives (`PEER-COLLAB.4.3.2.2.2.1.3.3.2.2`)
 
 `REASONBRAID-REPAIR-0705`.

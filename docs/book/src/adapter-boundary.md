@@ -1499,3 +1499,50 @@ preparation/regression prerequisites. Production endpoint/auth/typed input is
 next; spend/lifecycle/compiled SDK/actions/node/live opt-in remain separately
 owned and unqualified. Full limits and exact retained receipt:
 [Active guest cancellation retains the admitted call](../../decisions/2026-10-04_active-guest-cancellation-retains-the-admitted-call.md).
+
+
+### Provider input types have their own boundary
+
+A no-NIC guest can still ask a provider to retrieve a URL if its host broker
+forwards file/image input types. REPAIR-0706 reproduces that shape gap with no
+credential read or network: the synthetic broker formerly accepted any input
+list, including nested input_file/file_url, input_image/image_url and remote
+items. Those shapes now refuse before transport or admitted call charging.
+
+The shared broker uses bounded nested validation: depth32/value nodes16,384/
+collection1,024/text65,536 UTF-8 bytes plus the existing2MiB request limit.
+Messages allow explicit/implicit type and system/developer/user/assistant roles,
+string content or at most64 input_text/output_text parts. Local function history
+uses known names/call IDs/string arguments or output; no function executes in
+this parser. Stateless reasoning accepts bounded summary text/opaque encrypted
+replay data. That does not authorize stored conversation or remote retrieval.
+
+For example, this input item is allowed and preserves its URL as literal text:
+
+```json
+{"role":"user","content":[{"type":"input_text","text":"Explain https://example.invalid/ as text."}]}
+```
+
+The following refuses even though the VM itself has no NIC:
+
+```json
+{"role":"user","content":[{"type":"input_file","file_url":"https://example.invalid/private"}]}
+```
+
+Function declarations accept only known local names/typed flags and a bounded
+measured parameter-schema subset; unknown keys/$ref/$defs/remote declarations
+refuse. Duplicate tools, nonfinite values/surrogates/NUL/deep structures and
+unknown message/item/content/options refuse. Only nonstored streaming and typed
+reasoning/include/cache/string metadata fields pass; outer broker still fixes
+model/output ceiling. This is a measured subset, not general JSON Schema or all
+future provider input types. Unsupported multimodal input fails explicitly.
+
+Seven new/85 affected controls pass. Both prior and fresh actual Codex29389B
+requests remain byte-identical after validation. A fresh prepared guest completes
+all8 physical checks/one synthetic turn/200+403+403 with consumed bounded cleanup.
+That qualifies the stricter diagnostic input boundary; it does not select a
+production endpoint, expose credentials, authorize local model-directed actions
+or create spend/node/launch authority. Protected operator auth/TLS is next.
+
+Actual census, limits, public API references and retained bytes:
+[Provider fetch inputs refuse before dispatch](../../decisions/2026-10-04_provider-fetch-inputs-refuse-before-dispatch.md).

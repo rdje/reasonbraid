@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Refuse provider fetch inputs before dispatch (`PEER-COLLAB.4.3.2.2.2.2.1`)
+
+`REASONBRAID-REPAIR-0706`.
+
+- Repair shallow nested input acceptance of file/image URLs and remote items;
+  strict bounded text/local-function/reasoning schema refuses before call charge.
+- Prior and fresh29389B Codex requests stay byte-identical; actual synthetic
+  prepared guest and7new/85 controls/book pass. Protected production auth/TLS
+  next; no real key/provider spend or node/launch promotion.
+
 ## 2026-10-04 — Qualify active guest cancellation (`PEER-COLLAB.4.3.2.2.2.1.3.3.2.2`)
 
 `REASONBRAID-REPAIR-0705`.

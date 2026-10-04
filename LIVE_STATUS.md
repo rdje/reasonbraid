@@ -1,5 +1,13 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: nested provider input boundary (`PEER-COLLAB.4.3.2.2.2.2.1`)
+
+`REASONBRAID-REPAIR-0706`. Shallow broker list check reproduced accepting nested
+provider file/image URL and remote items; strict bounded text/function/reasoning
+subset repairs pre-dispatch gap.7new/85 controls/two exact captured29389B
+requests/fresh actual guest/book pass. Protected production endpoint/auth/TLS
+next; no real key/provider spend/node/launch promotion, categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Qualified locally: active guest cancellation (`PEER-COLLAB.4.3.2.2.2.1.3.3.2.2`)
 
 `REASONBRAID-REPAIR-0705`. Actual admitted POST precedes cancelled guest/broker;

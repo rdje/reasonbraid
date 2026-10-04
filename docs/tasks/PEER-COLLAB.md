@@ -2768,7 +2768,7 @@ silently promoted.
                       promotion: docs/decisions/2026-10-04_active-guest-cancellation-retains-the-admitted-call.md.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.2`
-              Status: `pending`
+              Status: `active`
               Goal: qualify fixed production endpoint/model, local credential
                 reference and typed inference input boundary outside the guest.
               Acceptance: operator-only TLS destination/auth, just-in-time
@@ -2776,6 +2776,71 @@ silently promoted.
                 text/function input rejects provider-side URL/remote-tool fetch
                 paths. Actual fixtures/trust/redirect/reflection refusals, real
                 credential access remains explicit rather than invented.
+              Children: .1 strict nested provider text/function input; .2 protected
+                operator TLS endpoint/model/credential reference; .3 actual finite
+                TLS/trust/redirect/reflection/credential fixture qualification.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.2.1`
+                Status: `done` — REPAIR-0706
+                Goal: qualify strict bounded nested text/local-function input
+                  before any credential-bearing production transport.
+                Scope: own tools-first census/finite target/peer_harness_provider_input
+                  diagnostics and new harness_provider_input.py/controls, shared
+                  synthetic broker integration/public contract/book/live records
+                  before any mutations. Current safe_body checks input only list;
+                  reproduce nested URL/file/image/remote-tool acceptance with
+                  zero HTTP/credentials, root and repair rather than promote it.
+                  Preserve actual captured Codex request and plain literal URL text
+                  while refusing unsupported fetch-bearing item/content types,
+                  unknown nested keys/function schema references/depth/size.
+                  Official provider API is a public contract, never submodule internals.
+                Acceptance: bounded strict typed JSON text/local-function subset,
+                  finite recursion/nodes/text and top-level structure, actual
+                  captured Codex positive plus nested retrieval/remote tool/schema
+                  references/malformed/deep/oversize negatives before transport;
+                  focused broker/guest Python controls/native pure census agree.
+                  No live provider/key/endpoint selection or launcher authority.
+                Verification scope extension before creation: one fresh actual
+                  fixed prepared guest through the stricter shared broker, synthetic
+                  provider only, finite target/peer_harness_provider_input native
+                  receipt/log/private guest-regression work; proves current CLI
+                  request still passes and no production authority is promoted.
+
+                - [x] **ROOT CAUSE (WHY + WHERE)** — safe_body accepted any
+                  input list; pure native census accepts image_url/file_url/mcp_call
+                  with zero HTTP/credential reads. Official API documents URL inputs.
+                - [x] **ADDRESSED (verified)** — strict bounded nested text/local-
+                  function/reasoning subset and schema/reference refusal before
+                  credential check/call charge/transport; three negatives now refuse,
+                  literal URL text and two29389B actual Codex requests stay exact.
+                - [x] **NO REGRESSION** —7new/85 Python controls/zero skips via
+                  project_env.py →Ran85/OK/rc=0; before-_transfer false charge and
+                  schemas/structure/UTF-8/malformed refs plus legacy broker/TLS/
+                  guest/lifecycle pass. Fresh actual prepared guest/current judge
+                  →true/one synthetic POST/200+403+403/full source pins/cleanup.
+                - [x] **FIX / LOCKSTEP** — canonical provider-fetch-input record/
+                  live/book/task align, make book →rc=0, all jobs consumed; no
+                  production/node/spend/launch claim, protected auth/TLS next.
+                Tool output: project_env.py Python →12 affected unittest modules
+                  →Ran85/OK/rc=0; native pure census first/final plus byte proof,
+                  scripts/probe_harness_prepared_guest.py →completed0/final CPU/
+                  3977B complete stdout/all8 physical/one synthetic call/current judge
+                  true, CPU1.7505025s/current2088667512B/93 samples/elapsed1.994608917s.
+                Evidence: target/peer_harness_provider_input_census_first.json,
+                  census_final.json/affected_controls_first.log/
+                  affected_controls_final.log/native_first.json/final_proof.json
+                  with same prefix; immutable actual receipt/exact SHAs in record.
+                promotion: docs/decisions/2026-10-04_provider-fetch-inputs-refuse-before-dispatch.md.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.2.2`
+                Status: `pending`
+                Goal: qualify protected operator-only TLS endpoint/model and
+                  just-in-time host credential reference before transport.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.2.3`
+                Status: `pending`
+                Goal: qualify finite actual host TLS/trust/redirect/reflection/
+                  credential transport fixtures; no live call without admitted spend.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.3`
               Status: `pending`
@@ -2865,7 +2930,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.2` | `pending` | qualify production endpoint/model/credential and typed input boundary |
+| 1 | `PEER-COLLAB.4.3.2.2.2.2.2` | `pending` | protect operator TLS endpoint/model/just-in-time credential reference |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -2894,6 +2959,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` REPAIR-0706:7new/85 controls/pure nested-fetch census first accepted then refused/literal URL and two29389B actual requests exact/fresh guest one POST/200+403+403/current source proof/book pass; all jobs consumed, protected production auth/TLS next.
 
 - `2026-10-04` REPAIR-0705:5new/78 controls/native three pre-child refusals/active POST-before-cancel/charged call/partial console/consumed cleanup/current full pins/source zero disk/book pass; preparation/regression closes, production auth/input next.
 
@@ -3063,6 +3130,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-04` — `REASONBRAID-REPAIR-0706` (leaf `PEER-COLLAB.4.3.2.2.2.2.1`): strict bounded nested provider input/refusal before dispatch.
 
 - `2026-10-04` — `REASONBRAID-REPAIR-0705` (leaf `PEER-COLLAB.4.3.2.2.2.1.3.3.2.2`): actual active guest cancellation/current startup refusals.
 

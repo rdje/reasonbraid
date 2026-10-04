@@ -1,5 +1,14 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Due daily guarded artifact cleanup (`PEER-COLLAB.4.3.2.2.2.1.3.2.4`)
+
+`REASONBRAID-DOC-0274`.
+
+- Retire one stopped, uncited test cluster through existing guard:52,665,224 logical
+  bytes, frozen manifest/residue agree,259 kept/0 retirable/no declared-reach strays.
+- Preserve cited fixtures/build cache/public publisher pins/strict APK evidence;
+  latest cleanup record/book/live sync. No code or qualification-category change.
+
 ## 2026-10-04 — Strict APK guest payload and link checksums (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.2`)
 
 `REASONBRAID-REPAIR-0695`.

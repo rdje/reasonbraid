@@ -1,5 +1,11 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Daily artifact cleanup complete (`PEER-COLLAB.4.3.2.2.2.1.3.2.4`)
+
+`REASONBRAID-DOC-0274`. One guarded cluster retirement/frozen manifest/residue
+verify, retained evidence and publisher inputs preserved. No code/category/gate
+change; protected selected APK newc conversion remains the next frontier.
+
 ## 2026-10-04 — Qualified locally: strict APK selected data (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.2`)
 
 `REASONBRAID-REPAIR-0695`. Explicit measured PAX/body/link checksum and full-section/

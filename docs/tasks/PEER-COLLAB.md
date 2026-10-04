@@ -1354,7 +1354,7 @@ silently promoted.
                     owned receipts/retained failure and evidence-preserving reduction.
 
                   Children: `.4.3.2.2.2.1.3.2.1`, `.4.3.2.2.2.1.3.2.2`,
-                    `.4.3.2.2.2.1.3.2.3`.
+                    `.4.3.2.2.2.1.3.2.3`, `.4.3.2.2.2.1.3.2.4`.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.1`
                     Status: `done` — REASONBRAID-REPAIR-0687; private streaming output only.
@@ -1969,6 +1969,43 @@ silently promoted.
                         streamed gzip/newc outputs, explicit monitored guards,
                         refusal/cancel/retention evidence, image/launch separate.
 
+                  - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.4`
+                    Status: `done` — REASONBRAID-DOC-0274.
+                    Goal: due 2026-10-04 daily artifact cleanup supporting PNT,
+                      preserve preparation evidence/build caches and resume codec.
+                    Scope: startup directive8/standing guarded cleanup procedure
+                      SIGNOFF-REPAIR.11.4.3.1.10; own target/cleanup_2026-10-04
+                      diagnostic output before creation and docs/ARTIFACT_CLEANUP.md
+                      latest record. No foreign repository/cache/submodule write.
+                    Acceptance: current stopped/uncited/same-volume cluster guard
+                      dry-run/retire/residue, retained-fixture census, Rust bin/log
+                      census plus protected preparation evidence preserved. Only
+                      100% safe deletion; no cargo clean/manual evidence pruning.
+                      Return to .4.3.2.2.2.1.3.2.3.2.2.3 after clean commit.
+
+                    - [x] **ROOT CAUSE (WHY + WHERE)** — daily cleanup becomes
+                      due after exact previous cleanup exceeds24h; normal maintenance
+                      supporting PNT, no product defect or new scope.
+                    - [x] **ADDRESSED (verified)** — current guard finds1 stopped/
+                      uncited eligible cluster, separate frozen size/device/citation
+                      checks and positive citation control agree. --retire --confirm
+                      → residue verified:259 cluster(s) remain,52665224 bytes removed,
+                      rc=0; removed set matches manifest and path absent.
+                    - [x] **NO REGRESSION** — re-census → retirable:0; kept:259;
+                      STRAY:none within depth2 main/worktree bases, rc=0. Fixture
+                      census → reducible:0, three cited payload fixtures kept whole.
+                      Publisher whole pins and strict APK producer/three datasets
+                      rehash unchanged; no code/cache/foreign/submodule writes.
+                      Evidence: target/cleanup_2026-10-04/{clusters_before.log,
+                      frozen.json,clusters_retire.log,clusters_after.log,
+                      fixtures_before.log,bin_log_census.json,residue_and_evidence.json}.
+                    - [x] **FIX / LOCKSTEP** — docs/ARTIFACT_CLEANUP.md overwritten
+                      latest only, live docs/book/frontier resume conversion; make
+                      book → rc=0. Rust-specific bin/log census keeps9112 incremental
+                      cache files, no logs in the three named directories. All
+                      census jobs consumed; overall categories/gates unchanged.
+                    promotion: declined (same standing guards; this is only the dated cleanup disposition).
+
                 - ID: `PEER-COLLAB.4.3.2.2.2.1.3.3`
                   Status: `pending`
                   Goal: qualify bounded prepared images through actual private-disk/
@@ -2076,7 +2113,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.3` | `pending` | actual two-pass selected APK newc conversion/readback after due cleanup |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.3` | `pending` | actual two-pass selected APK newc conversion/readback after committed cleanup |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -2105,6 +2142,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` (`.4.3.2.2.2.1.3.2.4`): due daily cleanup retires1 stopped/uncited cluster through guard,52665224 logical bytes; frozen/residue agrees,259 kept/0 retirable/no declared-reach strays, fixtures0 reducible. Publisher pins/strict APK evidence unchanged, all jobs consumed/book pass.
 
 - `2026-10-04` (`.4.3.2.2.2.1.3.2.3.2.2.2`): first actual checksum-kind refusal owned, ten symlink hashes independently measured/repaired; three strict selected datasets/24 entries/18 checksums equal public reference,14new/87 controls/book pass, workers consumed. Actual newc still due.
 
@@ -2244,6 +2283,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0274` (`.4.3.2.2.2.1.3.2.4`): daily guarded cleanup/frozen/residue/census and unchanged preparation evidence; latest cleanup record/book/live sync, resume selected APK conversion.
 
 - `REASONBRAID-REPAIR-0695` (`.4.3.2.2.2.1.3.2.3.2.2.2`): explicit strict APK PAX/body/link/section selected-data policy; actual symlink coverage gap fixed, three public dataset matches/14new/87 controls/book pass; actual newc conversion next after due cleanup.
 

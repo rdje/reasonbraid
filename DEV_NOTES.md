@@ -1,5 +1,16 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Preserve evidence during due cleanup (`PEER-COLLAB.4.3.2.2.2.1.3.2.4`)
+
+- Existing guard's one eligible project worktree cluster matches frozen device/
+  citation/size checks; guarded retire/residue/re-census verify52,665,224 logical
+  bytes removed,259 kept/0 retirable and no strays within declared depth2 bases.
+- Fixtures0 reducible/3 cited payloads kept; no logs in three Rust directories,
+  9112 incremental cache bin files stay. Publisher pins and strict APK producer/
+  selected datasets independently reverify, all jobs consumed/book pass.
+- Promotion declined: same standing guarded procedure, no new lesson; exact
+  evidence target/cleanup_2026-10-04/, latest docs/ARTIFACT_CLEANUP.md overwritten.
+
 ## 2026-10-04 — Keep APK effects explicit and verify link targets (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.2`)
 
 - Shared strict tar seams preserve default mtime-only behavior; measured APK

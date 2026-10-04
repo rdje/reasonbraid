@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Qualify active guest cancellation (`PEER-COLLAB.4.3.2.2.2.1.3.3.2.2`)
+
+`REASONBRAID-REPAIR-0705`.
+
+- Hold the synthetic response after actual admitted POST, then cancel the active
+  guest/broker; retain one call charge/partial console and consumed cleanup.
+- Three native pre-child refusals and current full pins/zero source disk match;
+  Five new/78 controls/book pass. Local preparation/regression closes; production
+  endpoint/auth/input, spend/node/launch remain separately owned.
+
 ## 2026-10-04 — Run the complete prepared guest (`PEER-COLLAB.4.3.2.2.2.1.3.3.2.1`)
 
 `REASONBRAID-REPAIR-0704`.

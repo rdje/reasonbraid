@@ -973,7 +973,7 @@ silently promoted.
               startup/cancellation and fixture/fake compatibility verified.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.1`
-              Status: `active` — protected storage, profile and bounded preparation children.
+              Status: `done` — protected prerequisites/local diagnostic children complete; production next.
               Goal: qualify prepared operator-owned assets/profile and protected
                 same-volume runtime storage before any production workload.
               Acceptance: runtime-derived root, fixed pinned public assets,
@@ -1138,7 +1138,7 @@ silently promoted.
                     make book → HTML book written, rc=0, no status/gate change.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.1.3`
-                Status: `active` — tools-first limits, streaming preparation and native regression children.
+                Status: `done` — bounded preparation/complete artifacts/native regression complete; no production claim.
                 Goal: qualify bounded prepared images/attempt storage for the
                   selected private guest profile.
                 Acceptance: preparation CPU/time/memory/storage limits and
@@ -2528,7 +2528,7 @@ silently promoted.
                     promotion: declined (same standing guards; this is only the dated cleanup disposition).
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.1.3.3`
-                  Status: `active` — bounded diagnostic runner then actual regression.
+                  Status: `done` — R0703/0704/0705 bounded native completed/refused/cancelled diagnostics qualify.
                   Goal: qualify bounded prepared images through actual private-disk/
                     named-channel Codex regression, plus refusal/cancel/retention.
                   Acceptance: actual pinned QEMU/HVF guest uses prepared artifacts,
@@ -2624,7 +2624,7 @@ silently promoted.
                     promotion: canonical public fdset/runner qualification record.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.1.3.3.2`
-                    Status: `active` — full positive/refusal guest then active cancellation.
+                    Status: `done` — R0704 complete physical/inference and R0705 active cancel/pre-child refusal done.
                     Goal: actual complete prepared-artifact guest regression,
                       physical prerequisites/named channel/Codex and retained
                       refusal/cancellation/private-canary/cleanup proof.
@@ -2710,9 +2710,63 @@ silently promoted.
                       promotion: docs/decisions/2026-10-04_prepared-guest-boot-needs-independent-file-opens.md.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.1.3.3.2.2`
-                      Status: `pending`
+                      Status: `done` — REPAIR-0705
                       Goal: actual active-guest refusal/cancellation and retained
                         bounded partial evidence, groups/threads/FD cleanup proof.
+                      Scope: own fixed cancel-at-provider mode in prepared_guest
+                        probe and typed finite synthetic provider response gate,
+                        new probe_harness_guest_lifecycle.py/controls and finite
+                        target/peer_harness_guest_lifecycle diagnostics/private
+                        guest-lifecycle work before mutation/creation. Current
+                        native installed executable/qualified artifacts exercise
+                        missing/wrong-mode channel and pre-cancelled admission
+                        refusal before child; one unpaused actual guest reaches
+                        provider POST with response withheld, then cancelled.
+                        No arbitrary program/policy/runtime overrides or real key.
+                      Acceptance: arrival precedes cancellation/response release;
+                        active physical/named-channel positives and bounded partial
+                        console; no completed turn/guest success; charged admitted
+                        call retained, no retry/response on cancellation; host/canary
+                        positives/pins/source disk unchanged. Confirmed groups/reap,
+                        all VM/curl/server/observer/channel threads/FDs consumed,
+                        sampled final CPU/peak/tree unknown honestly. Native startup
+                        refusals state pre-child scope, never actual guest execution.
+                        Close remaining diagnostic parent only after current judge/
+                        focused Python controls/live/book/canonical proof agree.
+                      Owned control correction: first direct transport test passed
+                        RBINF1 channel framing into Broker.handle's strict JSON
+                        boundary; correctly refused before provider arrival. Native
+                        guest case passes. Strip only the known fixture frame header
+                        for this direct-API control and retain both failed logs.
+                      - [x] **ROOT CAUSE (WHY + WHERE)** — paused cancellation
+                        cannot verify active admitted inference; own fixed finite
+                        provider gate/observer and current pre-child refusal cases.
+                      - [x] **ADDRESSED (verified)** — actual unpaused8 physical/
+                        named-channel positives reach recorded POST before cancel,
+                        response withheld/not expired, one charged call/refusal,
+                        no response/completed turn; three native pre-VM refusals.
+                      - [x] **NO REGRESSION** —5new/78 Python controls/zero skips
+                        through project_env.py →Ran78/OK/rc=0; gate/observer/actual
+                        delayed transfer/false judge and legacy controls pass.
+                        Retained failed direct-API framed fixture/corrected JSON;
+                        current native judge/fresh3 pins/original1GiB zero disk pass.
+                      - [x] **FIX / LOCKSTEP** — canonical active-cancellation
+                        record/live/book/task align, local diagnostic parents done;
+                        2848B partial/current CPU1.708766583s/84 samples, final CPU/
+                        peak/tree unknown, groups/reap/threads/FDs consumed. No
+                        production/node/launch/spend promotion; TLS/auth/input next.
+                      Tool output: python3 -B scripts/project_env.py python3 -B -
+                        →11 affected unittest modules →Ran78/OK/rc=0;
+                        scripts/probe_harness_guest_lifecycle.py →native current
+                        judge true/three pre-child refusals/one active cancelled0,
+                        elapsed1.842639333s/current1985562904B/input reverified.
+                        make book →rc=0. All jobs consumed.
+                      Evidence: target/peer_harness_guest_lifecycle_native_first.json,
+                        native_final.json/controls_first.log/affected_controls_first.log/
+                        affected_controls_final.log/final_proof.json with same prefix;
+                        lifecycle-qualification-v2.json exact SHA in canonical record.
+                      promotion: docs/decisions/2026-10-04_active-guest-cancellation-retains-the-admitted-call.md.
+
             - ID: `PEER-COLLAB.4.3.2.2.2.2`
               Status: `pending`
               Goal: qualify fixed production endpoint/model, local credential
@@ -2811,7 +2865,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.3.2.2` | `pending` | actual active guest cancellation/startup refusal and retained cleanup proof |
+| 1 | `PEER-COLLAB.4.3.2.2.2.2` | `pending` | qualify production endpoint/model/credential and typed input boundary |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -2840,6 +2894,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` REPAIR-0705:5new/78 controls/native three pre-child refusals/active POST-before-cancel/charged call/partial console/consumed cleanup/current full pins/source zero disk/book pass; preparation/regression closes, production auth/input next.
 
 - `2026-10-04` REPAIR-0704:5new/73 controls/same-byte regular-name actual guest/all8 physical/one synthetic Codex POST/200+403+403/CRLF repair/full pins/source zero disk/current judge/book pass; all jobs consumed, active cancellation next.
 
@@ -3007,6 +3063,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-04` — `REASONBRAID-REPAIR-0705` (leaf `PEER-COLLAB.4.3.2.2.2.1.3.3.2.2`): actual active guest cancellation/current startup refusals.
 
 - `2026-10-04` — `REASONBRAID-REPAIR-0704` (leaf `PEER-COLLAB.4.3.2.2.2.1.3.3.2.1`): actual prepared guest/regular boot transport/CRLF/current qualification.
 

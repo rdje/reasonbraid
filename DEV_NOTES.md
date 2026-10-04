@@ -1,5 +1,19 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Cancel only after the actual provider arrives (`PEER-COLLAB.4.3.2.2.2.1.3.3.2.2`)
+
+`REASONBRAID-REPAIR-0705`.
+
+- Fixed typed10s synthetic response gate and observer ordering prove unpaused
+  guest reaches admitted POST before cancellation. No completed turn/response,
+  one retained call charge,2848B partial console; final CPU/peak/tree unknown.
+- Native missing/mode channel and pre-cancelled admission refuse before VM child.
+  Current source/artifact/refusal judge and fresh full pins/zero source disk agree;
+  every VM/curl/server/observer/channel resource consumed.5new/78 controls pass.
+  Retain direct-API fixture framing failure; corrected JSON fixture/native unaffected.
+- Book/live/task close diagnostic parents, production TLS/auth/input next.
+  Promoted: docs/decisions/2026-10-04_active-guest-cancellation-retains-the-admitted-call.md.
+
 ## 2026-10-04 — Repair actual boot filename and serial assumptions (`PEER-COLLAB.4.3.2.2.2.1.3.3.2.1`)
 
 `REASONBRAID-REPAIR-0704`.

@@ -1,5 +1,13 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: active guest cancellation (`PEER-COLLAB.4.3.2.2.2.1.3.3.2.2`)
+
+`REASONBRAID-REPAIR-0705`. Actual admitted POST precedes cancelled guest/broker;
+one call charge retained/no response or completed turn/partial bounded console,
+all cleanup consumed. Three native pre-child refusals/current full pins/zero
+source disk qualify;5new/78 controls/book pass. Local preparation/regression
+parent done; production endpoint/auth/input next, categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Qualified locally: actual complete prepared guest (`PEER-COLLAB.4.3.2.2.2.1.3.3.2.1`)
 
 `REASONBRAID-REPAIR-0704`. Same pinned regular-file transport repairs silent

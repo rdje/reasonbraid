@@ -25,8 +25,19 @@ from probe_harness_startup import ANSWER, MODEL, response_stream
 ROOT = Path(__file__).resolve().parents[1]
 
 
+class ProviderGate:
+    """Fixed finite synthetic response delay for cancellation qualification."""
+
+    def __init__(self):
+        self.arrived = threading.Event()
+        self.release = threading.Event()
+        self.expired = threading.Event()
+
+
 @contextmanager
-def provider_fixture(work, credential, answer):
+def provider_fixture(work, credential, answer, *, gate=None):
+    if gate is not None and type(gate) is not ProviderGate:
+        raise ValueError("typed synthetic provider gate required")
     requests = []
 
     class Handler(BaseHTTPRequestHandler):
@@ -48,6 +59,12 @@ def provider_fixture(work, credential, answer):
                              "model": decoded.get("model"),
                              "output_ceiling": decoded.get("max_output_tokens"),
                              "body_evidence": str(path.relative_to(ROOT))})
+            if gate is not None:
+                gate.arrived.set()
+                if not gate.release.wait(10):
+                    gate.expired.set()
+                    self.send_error(503)
+                    return
             body = response_stream().replace(ANSWER.encode(), answer.encode())
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
@@ -64,6 +81,8 @@ def provider_fixture(work, credential, answer):
     try:
         yield f"http://127.0.0.1:{server.server_port}/v1/responses", requests
     finally:
+        if gate is not None:
+            gate.release.set()
         server.shutdown()
         server.server_close()
         thread.join()

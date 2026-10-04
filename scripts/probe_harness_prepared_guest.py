@@ -102,11 +102,24 @@ def qualifies(report):
     except (KeyError,TypeError,ValueError,IndexError,AttributeError):return False
 
 
-def probe(artifact_relative):
+def cancel_after_arrival(gate, cancelled, stop, evidence):
+    """Cancel only after the host records the actual admitted request."""
+    while not stop.is_set():
+        if gate.arrived.wait(0.02):
+            if stop.is_set():return
+            evidence['provider_arrived_before_cancel']=True
+            evidence['response_released_before_cancel']=gate.release.is_set()
+            cancelled.set()
+            return
+
+
+def probe(artifact_relative, *, mode='complete'):
+    if type(mode) is not str or mode not in ('complete','cancel-at-provider'):
+        raise store.Refused('fixed prepared guest diagnostic mode required')
     relative_path(artifact_relative)
     relative='target/harness-gateway-probes/guest-regression/'+uuid.uuid4().hex
     report={'scope':'actual-prepared-synthetic-guest-regression','work':relative,'artifact_work':artifact_relative,
-            'attempt_id':relative.rsplit('/',1)[1],'all_threads_consumed':False,'all_channel_fds_closed':False,
+            'attempt_id':relative.rsplit('/',1)[1],'mode':mode,'all_threads_consumed':False,'all_channel_fds_closed':False,
             'production_profile_qualified':False,'launch_qualified':False,'live_provider_calls':0}
     with store.Directory.root() as root,root.walk(artifact_relative,private=True) as artifacts, \
          root.walk(relative,create=True,private=True) as work:
@@ -128,17 +141,23 @@ def probe(artifact_relative):
             report['credential_absent_from_program_bodies']=all(credential.encode() not in body for body in value.bodies.values())
             report['credential_absent_from_guest_artifacts']=report['credential_created_after_artifacts'] and report['credential_absent_from_program_bodies']
             answer='reasonbraid synthetic guest response '+report['attempt_id']
-            channel={};gateway=None;thread=None
+            channel={};gateway=None;thread=None;observer=None;stop=threading.Event()
+            gate=inference.ProviderGate() if mode=='cancel-at-provider' else None
+            cancellation={}
             try:
-                with inference.provider_fixture(store.ROOT/work.relative,credential,answer) as (endpoint,requests):
+                with inference.provider_fixture(store.ROOT/work.relative,credential,answer,gate=gate) as (endpoint,requests):
                     gateway=broker.Broker(broker.Policy(endpoint,inference.MODEL,time.monotonic()+45),credential)
                     thread=threading.Thread(target=inference.serve_channel,args=(read_fd,write_fd,gateway,channel))
+                    if gate is not None:
+                        observer=threading.Thread(target=cancel_after_arrival,args=(gate,gateway.cancelled,stop,cancellation))
                     try:
                         with guest.host_control() as (port,host_requests,before):
                             with Executable('qemu-system-aarch64') as qemu, vm.Images(artifacts,work,deadline=time.monotonic()+55,cancel=lambda:False) as images:
                                 thread.start()
+                                if observer is not None:observer.start()
                                 with guest.parent_environment_canary() as parent_canary:
-                                    stdout,stderr,run=vm.run(qemu,images,work,port)
+                                    stdout,stderr,run=vm.run(qemu,images,work,port,cancel=gateway.cancelled if gate is not None else None)
+                            if gate is not None:gate.release.set()
                             gateway.cancelled.set();thread.join(timeout=2)
                             if thread.is_alive():raise RuntimeError('prepared guest channel cleanup remains owned')
                             after=guest.host_positive(port,'after')
@@ -154,9 +173,15 @@ def probe(artifact_relative):
                                 provider_requests=list(requests),codex_events=inference.codex_events(console),
                                 host_control_living=before and after,host_requests=list(host_requests),parent_environment_canary=parent_canary,
                                 credential_absent_from_console=credential.encode() not in stdout+stderr,
-                                private_canary_unchanged=private.read_file(name,maximum=1024)==canary)
+                                private_canary_unchanged=private.read_file(name,maximum=1024)==canary,
+                                cancellation=cancellation,provider_gate_expired=gate.expired.is_set() if gate is not None else False)
                     finally:
+                        stop.set()
+                        if gate is not None:gate.release.set()
                         gateway.cancelled.set()
+                        if observer is not None and observer.ident is not None:
+                            observer.join(timeout=2)
+                            if observer.is_alive():raise RuntimeError('provider-arrival observer cleanup remains owned')
                         if thread.ident is not None:thread.join(timeout=2)
                         if thread.is_alive():raise RuntimeError('prepared guest broker thread remains owned')
                 report['all_threads_consumed']=True

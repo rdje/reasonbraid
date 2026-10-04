@@ -1452,8 +1452,50 @@ private work/disk/attempt and preserves earlier diagnostic evidence.
 `guest_regression_qualified=true` means this local diagnostic passed five new/73
 affected controls/native/current proof. Primitive artifact/VM receipts retain
 false image/launch authority. Actual active-guest cancellation/startup refusal
-comes next. Production TLS/auth/input, authoritative spend, trusted launcher,
+now have the separate proof below. Production TLS/auth/input, authoritative spend, trusted launcher,
 compiled SDK/actions/node selection/live execution remain separately owned.
 
 Root cause, exact receipts and replay boundaries:
 [Prepared guest boot needs independent file opens](../../decisions/2026-10-04_prepared-guest-boot-needs-independent-file-opens.md).
+
+
+### Cancellation is measured after an actual admitted request
+
+REPAIR-0705 adds a fixed synthetic response gate. The host records the admitted
+POST, signals arrival and withholds its response. An owned observer then cancels
+both broker and unpaused VM; release follows consumed VM/source readback, with
+finite10s gate expiry and finally cleanup. This establishes actual active
+inference cancellation, rather than estimating startup from a timer.
+
+The native guest reaches all8 physical positives plus Codex/version/help/bridge
+and isolation controls, and the host sees exactly one authenticated synthetic
+POST. Cancellation retains that admitted call's charge: one refusal receipt,
+zero channel replies, no retry. The cancelled guest has no completed turn or
+completed sentinel; its complete-guest judge stays false. Call charging remains
+distinct from production provider usage or monetary spend authority.
+
+Example: graceful exit0 after cancellation is not completion. Retained partial
+console2848B, CPU observed1.708766583s/current1,985,562,904B/84 samples and
+elapsed1.842639333s accompany cancelled outcome/confirmed groups/reaping.
+Final CPU/pipe completeness are false; peak/hard/tree usage remains unknown.
+Fresh1GiB disk has371834880B allocated blocks. All broker/curl/server/observer
+and channel/image resources are consumed, full source pins and original zero
+artifact disk remain exact, and living host/canary positives still hold.
+
+Three native admission negatives use actual qualified artifacts and installed
+QEMU: missing FIFO, wrong FIFO mode, pre-set cancellation. They refuse before
+any VM child, leave no VM lifecycle/console output and close image FDs. This
+is a pre-child refusal claim, not guest execution. Its fresh disk stays zero.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_guest_lifecycle.py \
+  target/harness-gateway-probes/guest-composite/<qualified-artifact-work-id>
+```
+
+`lifecycle_qualified=true` records those refusals and the separate active
+cancellation. Five new/78 affected controls/current fresh byte proof/book pass;
+earlier completed R0704 evidence remains a separate run. This closes local
+preparation/regression prerequisites. Production endpoint/auth/typed input is
+next; spend/lifecycle/compiled SDK/actions/node/live opt-in remain separately
+owned and unqualified. Full limits and exact retained receipt:
+[Active guest cancellation retains the admitted call](../../decisions/2026-10-04_active-guest-cancellation-retains-the-admitted-call.md).

@@ -3621,7 +3621,7 @@ silently promoted.
                       final_proof.json same failed_charge prefix.
                     promotion: docs/decisions/2026-10-04_failed-results-do-not-prove-zero-token-use.md.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2`
-                    Status: `pending`
+                    Status: `active`
                     Goal: trace and qualify central ordinary failed-attempt
                       settlement and expiry; repair any confirmed unmeasured
                       failure release. Preserve explicit operator zero-charge
@@ -3629,6 +3629,105 @@ silently promoted.
                     Acceptance: actual node delivery/journal and central ledger
                       reproduction, durable conservative settlement and replay
                       controls, appropriate strict lint/tests/book alignment.
+                    Children:
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.1`
+                        Status: `done` — REPAIR-0719
+                        Goal: qualify ordinary failed-attempt expiry through
+                          the actual worker and disposable PostgreSQL; preserve
+                          exact baseline inputs and cleanup proof, and promote
+                          the bounded repair plan before production mutation.
+                        Acceptance: reason-only synthetic failure, one dispatch,
+                          no result contribution, central receipt/hold inspection
+                          and public reservation admission after the supplied
+                          ledger clock advances beyond expiry. Restore owned
+                          temporary instrumentation exactly; do not commit a
+                          failing regression or encode the defect as desired.
+                        Documentation defect owned here: budget.md says a node
+                          that never reports again lets an already-stamped hold
+                          lapse. holding! keeps that active hold counted, and
+                          operator settlement waits for the node's applied verdict.
+                          Correct the stamped/unreported distinction after the
+                          baseline; verify against the actual operator control.
+                        Verification complete: qualified baseline consumed rc101,
+                          existing25 pass/sole desired-denial fails/0ignored/
+                          0filtered, compile25.16s/tests48.78s. Actual worker
+                          dispatch1/failed_known1/no initial result or contribution,
+                          next-tick terminal dead letter1; central active/usageNULL/
+                          unknownStampNULL, full ceiling(10calls/10000in/10000out/
+                          600s) denied supplied expires-1s, accepted expires+1s.
+                          No real-time expiry/provider billing claim. Strict
+                          cargo clippy -p reasonbraid-server --all-targets
+                          --locked -- -D warnings consumed rc0 on exact instrument,
+                          Finished dev in38m06s; original135546-byte module
+                          restored exactly, no net Rust diff:
+                          SHA256 `6e1bcf1836e101ccfb4ed457e7d1ab296ccb03cff8c560823f4bb4106f0a102b`.
+                        Evidence: target/peer_central_failure_baseline_proof.json,
+                          target/peer_central_failure_baseline_pg.log,
+                          target/peer_central_failure_baseline_instrumented.rs,
+                          target/peer_central_failure_baseline.inputs.json,
+                          target/peer_central_failure_baseline.rs. Complete
+                          9855-byte log SHA256
+                          `ab6b1f6758256ebe2ea65a08c03efd5b9a701c0edc6e5d23e6cc79d1759763c4`;
+                          stopped/closed-endpoint proof
+                          and one regular SQLite fixture file pinned. Earlier
+                          cancelled rc130 and25pass/formatter StripPrefixError
+                          rc101 are unqualified, inputs/logs/failed journal kept;
+                          both stopped/endpoints closed. Formatter now uses public
+                          repository_root. Diagnostics rc255/1 children exited,
+                          no sample obtained. Retained PG tables cleared by later
+                          controls, not an ordinary-failure snapshot.
+                        Maintenance owned before mutation: final LEDGER-RUNWAY
+                          check rc1 finds LIVE_STATUS headroom601 below p90 next
+                          entry853 under unchanged55000 threshold. Use the
+                          supported live-status rotation, preserve standing table
+                          bytes/retired history/new qualification entry, pin exact
+                          before/after proof and rerun gate; no threshold raise.
+                        Final gates: strict lint0/fmt0/book0/pages generation0/
+                          pages check0/docpaths0/ledger check0; original restored
+                          byte-for-byte, no net Rust/Cargo diff. LIVE rotation34
+                          retires8/keeps67, full retired blocks verified in HEAD,
+                          standing table exact; default owner metadata corrected
+                          to this executing leaf only. Threshold55000 unchanged;
+                          rotation proof retained. Final manifest:
+                          target/peer_central_failure_final_proof.json.
+                        promotion: docs/decisions/2026-10-04_ordinary-failure-outlives-central-accounting.md.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.2`
+                        Status: `pending`
+                        Goal: protect potentially consumed central reservations
+                          before delivery, including older nodes and lost receipts;
+                          qualify replay, expiry and operator adjudication.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3`
+                        Status: `pending`
+                        Goal: add a strict compatible failed-attempt receipt and
+                          server-owned reservation settlement with idempotency,
+                          tenant fencing and unknown-usage conservatism.
+                        Children:
+                          - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3.1`
+                            Status: `pending`
+                            Priority: before new receipt implementation.
+                            Goal: qualify late-receipt reservation binding across
+                              possible-duplicate authorization and repair any
+                              confirmed assignment/settlement defect.
+                            Source-derived risk (runtime unqualified): node_admin
+                              replaces reservation in the same command's payload;
+                              settle_work_item_reservation reads that current
+                              server-owned payload. Reproduce a lost old attempt,
+                              authorized new reservation and late old receipt;
+                              inspect both holds/new result idempotency, ensure
+                              each attempted charge stays bound to its own hold.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3.2`
+                            Status: `pending`
+                            Goal: implement versioned strict failure report and
+                              server settlement after binding qualification;
+                              preserve frozen6 vocabulary and SDK1.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4`
+                        Status: `pending`
+                        Goal: atomically journal terminal failure with its receipt,
+                          deliver it without retrying the provider, and qualify
+                          real worker/central replay and expiry end to end.
+                          Recover pre-upgrade terminal failures conservatively
+                          when their old journals have no failure receipt;
+                          unmeasured historical usage stays unknown, never zero.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.2`
                 Status: `pending`
@@ -3948,7 +4047,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2` | `pending` | trace and repair central ordinary failed-attempt settlement/expiry before host admission .3.2; local failure charging done R0718 |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2.2` | `pending` | durable central protection before delivery, including older nodes and missing receipts; actual failure-expiry baseline/book correction qualified R0719; binding/receipt/journal children follow |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -4173,6 +4272,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-0719` (`.4.3.2.2.2.3.6.2.1`): actual worker/PG ordinary failure expiry baseline25pass/sole desired-denial fails; original source restored/strict lint/doc gates pass, stamped-hold book corrected, LIVE lossless34th rotation; central delivery protection and late-receipt binding/typed report/atomic journal remain owned.
 - `REASONBRAID-REPAIR-0718` (`.4.3.2.2.2.3.6.1`): reason-only failure retains unmeasured token holds after direct/proven/output-bound failure; three-failure baseline/10 budget controls/full248 node+core tests/strict lint/book pass; SDK1/core arithmetic unchanged, central .6.2 next.
 
 - `REASONBRAID-REPAIR-0717` (`.4.3.2.2.2.3.5.2`): replace stale-PID test cleanup with owned guards, meaningful reaping/independent cancellation/unwind/startup controls, exact fixture branch preservation; parent .5 closed, host admission .3.2 next.

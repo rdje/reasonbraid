@@ -1,5 +1,19 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Qualify central failure expiry (`PEER-COLLAB.4.3.2.2.2.3.6.2.1`)
+
+`REASONBRAID-REPAIR-0719`.
+
+- Actual worker/SQLite/PG baseline: one known failure, no result contribution,
+  ordinary terminal dead letter; full ceiling denied before expiry and re-lent
+  after advancing the supplied ledger clock. Existing25 controls pass, sole
+  desired-denial control fails; no live billing measured.
+- Preserve exact inputs and stopped-cluster evidence, restore temporary source;
+  document the gap and correct already-stamped hold retention. Own delivery
+  protection, versioned receipt/settlement and atomic node journal next.
+- Strict lint/fmt/book/pages/path/ledger checks pass; LIVE lossless34th rotation
+  retires8/keeps67 with standing table unchanged and full bodies in Git history.
+
 ## 2026-10-04 — Keep failed-attempt token holds (`PEER-COLLAB.4.3.2.2.2.3.6.1`)
 
 `REASONBRAID-REPAIR-0718`.

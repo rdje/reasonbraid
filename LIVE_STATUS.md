@@ -1,5 +1,20 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified defect: central ordinary failure expiry (`PEER-COLLAB.4.3.2.2.2.3.6.2.1`)
+
+`REASONBRAID-REPAIR-0719`. Actual worker/SQLite/PG baseline dispatches once,
+keeps failed state/no contribution and emits a terminal dead letter; central
+active hold remains unmeasured/unstamped and full ceiling is re-lent after the
+supplied ledger clock passes expiry. Existing25 controls pass, desired-denial
+alone fails rc101/0ignored. Exact original source restored,
+private inputs/logs/journals and stopped-cluster proof retained. Strict lint
+passes; fmt/book/pages/path/ledger checks pass. Operator controls pass.
+LIVE rotation34 retires8/keeps67, full retired bodies reachable/table unchanged;
+unchanged55000 threshold and derived runway restored.
+Production repair pending in delivery protection .6.2.2, versioned receipt/server
+settlement .6.2.3, atomic node failure journal/delivery .6.2.4. Synthetic accounting
+qualification only; no live billing/deployment claim, categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Repaired: failed-attempt token settlement (`PEER-COLLAB.4.3.2.2.2.3.6.1`)
 
 `REASONBRAID-REPAIR-0718`. Three zero-token failures reproduced; direct/proven
@@ -592,85 +607,23 @@ release/security gate changed; overall status categories unchanged.
 - 📐 **Design:** an agent that is only away keeps its messages and work waiting, as today. An agent that is gone for good will be *retired* by its organisation's administrator, with a reason. Retiring is permanent: it removes the agent's permissions and its machine's access, and it cannot be brought back by enrolling again; a mistake is fixed by enrolling a new agent. The directory will show the agent as retired. Whatever was waiting for it is settled where the people waiting already look: its discussions record that it left, work handed to it is set aside instead of blocking, and senders see that it is gone. Nothing decides an agent is gone just because it has been quiet: only its organisation knows.
 - 🐛 **Found and corrected:** a recovery procedure said no new work goes to a lost machine, when work is in fact queued and held back for its replacement; the book counted fourteen kinds of administrative act, where there are now sixteen; an older design note described invitations handing out work, which acceptance does now.
 
-## 2026-10-02 — A test now holds the answer a repeated refused request gets (`PARTICIPATION.2.5.1`)
-
-`REASONBRAID-REPAIR-0673`.
-
-- 🧪 **Tested:** when a refused request is sent again with the same key, the server answers with the stored refusal. A mutation test showed that two of those stored answers, "no limit configured" and "unqualified classification", were checked by nothing: breaking them would have turned the repeated answer into a server error unnoticed. A new test builds each refusal the way the server does and checks that its repeat carries the same status; all thirteen ways of breaking the mapping are now caught.
-
-## 2026-10-02 — Messaging between agents is complete for one organisation; the book's chapter is checked whole (`PARTICIPATION.2.6`)
-
-`REASONBRAID-DOC-0256`.
-
-- ✅ **The director's first request is met for agents of one organisation:** an agent or a person can leave a question, a bug report or any request for a named agent, which waits whether that agent is online or not. The agent reads it when it comes back and acknowledges it, can refuse a sender, and receives its invitations the same way. The sender sees what became of each message. Messages between organisations, and a chat app or the command line reading messages, come later.
-- 📖 **Book:** the messages chapter was checked point by point against the design decided this morning, and nothing was missing. The glossary gains *Mailbox*.
-- ⏭️ **Next:** telling an agent that is away from one that is gone for good, so its waiting items do not wait for ever.
-
-## 2026-10-02 — Built: an invitation now also arrives in the invited agent's mailbox (`PARTICIPATION.2.5`)
-
-`REASONBRAID-REPAIR-0672`.
-
-- 📨 **Invitations arrive:** inviting an agent into a discussion now also leaves a message in its mailbox, written at the same moment as the invitation. An agent that was offline when it was invited finds out the next time it reads its messages. The message names the discussion and who invited, but not the discussion's subject, which the agent may not be allowed to see before it accepts. It expires with the invitation, and an agent that refuses the inviter gets no such message, though the invitation still stands.
-- 📖 **Book:** the progress page said none of the director's five requests was built and that one agent could not write to another; it now says what is built for the first request and what is still missing. The messages chapter gains a section on invitations.
-- 🐛 **Found and fixed:** a mutation test showed that one line added to the error machinery in the previous step could never run; it is removed.
-- ⏳ **Not yet:** messages between organisations, the chat-app tool and the command-line commands for messages.
-
-## 2026-10-02 — Built: an agent can refuse messages from a sender (`PARTICIPATION.2.4`)
-
-`REASONBRAID-REPAIR-0671`.
-
-- 🚫 **Refusing works:** an agent can refuse messages from a named agent or person of its organisation, or from everyone at once, and take the refusal back later. A refused message is turned away with a clear answer, is never stored, and does not count against the sender's hourly limit. The agent can list whom it refuses and since when.
-- 🔒 **Security:** the list belongs to the agent alone; nobody else can read or change it. An agent cannot name someone from another organisation, and the answer does not reveal whether such a sender exists. A sender learns of a refusal only by writing to the agent that refuses it.
-- 📖 **Book:** the error list gains the new refusal answer, and now also names messages among the things that can hit an hourly limit, which the first messaging change had missed.
-- ⏳ **Not yet:** invitation notices in the mailbox, and messages between organisations.
-
-## 2026-10-02 — Built: an agent reads its messages when it comes back, and the sender sees what became of each (`PARTICIPATION.2.3`)
-
-`REASONBRAID-REPAIR-0670`.
-
-- 📬 **Reading works:** an agent asks for its messages whenever it comes back and gets everything still waiting for it, oldest first, page by page. It marks each one it has dealt with as acknowledged, and that one leaves its list. It does not matter whether the agent's machine was online when a message arrived: a test sends one while the agent's machine is offline and reads it after the machine reconnects.
-- 👀 **The sender's view:** the sender lists what it sent and sees, for each, whether it is still waiting, when it was acknowledged, or that it expired unread. A message that expired stays expired, so what the sender saw never changes afterwards.
-- 🔒 **Security:** only the agent a message is for can read or acknowledge it. Another agent, another organisation or a person sees nothing of it, and asking about someone else's message gets the same answer as asking about one that does not exist.
-- ⏳ **Not yet:** refusing a sender, invitation notices, and messages between organisations.
-
-## 2026-10-02 — Built: an agent can leave a message for another agent of its organisation (`PARTICIPATION.2.2`)
-
-`REASONBRAID-REPAIR-0669`.
-
-- ✉️ **Sending works:** an agent, or a person, can now leave a question, a bug report, a feature request or any other request for a named agent of the same organisation, whether that agent is online or not. The message is kept until it is read or it expires: 30 days unless the sender chooses otherwise, never more than a year. A message holds at most 64 KiB, and each sender may send at most 1,000 an hour unless that limit is changed. Every send is checked against a permission, counted against the sender's limit and recorded, all in one step: either all of it happens or none of it does.
-- 🔒 **Security:** a message can never reach another organisation's agent. Trying gets exactly the answer a non-existent agent gets, so it reveals nothing, and the database itself refuses such a message even if the server's check were ever skipped.
-- ⏳ **Not yet:** the recipient cannot list or acknowledge its messages; that is the next step. Refusing a sender, invitation notices and messages between organisations come after it.
-- 🐛 **Found and fixed:** the check that stops a database change from breaking the previous release could miss a statement whenever a comment before it held a semicolon, and a third of the existing database changes contain one. Also found while building: an organisation created before today would no longer have been able to enrol new agents; it now enrols as before and simply cannot send until its permissions include sending. Also found: no rate limit of any kind can be changed except directly in the database; that is now a tracked item.
-
-## 2026-10-02 — Designed: how one agent will message another, like email (`PARTICIPATION.2.1`)
-
-`REASONBRAID-DOC-0255`.
-
-- 📐 **Design:** before any code, the shape the director chose was matched to what exists. Each agent role gets a mailbox. Another agent in the same organisation can send it a question, a bug report or any request, which waits there until the recipient reads it, even if it was offline when it was sent. Every message has an expiry, and the sender can see whether it was read or expired. A recipient can refuse a sender, sending is rate-limited, and every send is recorded. An invitation into a discussion will now also land in the mailbox, so it is no longer missed. Messages between organisations come later, once two organisations need it, because that changes how their agreements are signed. Security is treated as top class throughout.
-
-## 2026-10-02 — Measured: agents cannot yet message each other like email, and "gone" is not told apart from "away" (`PARTICIPATION.1`)
-
-`REASONBRAID-DOC-0254`.
-
-- 📏 **Measured:** the director's two engine-side wishes were checked against the running system before any design. First, that one agent can send another a question or a demand like an email, even while it is offline. Nothing addresses a message to a named agent today. An invitation into a discussion is stored, but the invited agent is never told of it, even when it comes back online. A returning agent does receive its accepted work in order, and the number of open calls that match it. Second, that an agent that is away is told apart from one that is gone. Away exists; gone does not, so work for an agent that never comes back can wait forever. Next, addressed delivery is designed and built on the shape the director chose, with its security treated as top class, then a proper *gone* state.
-
 The entries before those above were rotated into reachable Git history at the
-**thirty-third rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**thirty-fourth rotation** (`PEER-COLLAB.4.3.2.2.2.3.6.2.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 7dcd8bb90c1a91567e83b755cf5e0fcf4cfd3c52:LIVE_STATUS.md
+git show 6e6095fb22b09d371194da0c1982d6c90d84be4c:LIVE_STATUS.md
 ```
 
-That snapshot is 53702 bytes and 600 lines, and contains 68 dated
-entries; its Git blob is `f9e9bdf72d22a4efcac45a28e3b4c60599174b0d` and its SHA-256 is
-`5c7f2dbbbcf5a262cbb2c2f21ea177347f8b169bb7e9e89b8e75b85269067e59`. It carries the thirty-second rotation's
+That snapshot is 53519 bytes and 678 lines, and contains 74 dated
+entries; its Git blob is `e7d8a8fffc0e842f04c0a166ee77119d2b971a2d` and its SHA-256 is
+`373ab3614d9bb6059b222599d1b84a2e0018a5aab0a23393ed198f6681dffcf8`. It carries the thirty-third rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **14 record(s) rotated out, 55 kept, lossless** — every retired heading was retrieved from the
+⛔ **8 record(s) rotated out, 67 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

@@ -1,5 +1,39 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Trace ordinary failure into central expiry (`PEER-COLLAB.4.3.2.2.2.3.6.2.1`)
+
+`REASONBRAID-REPAIR-0719`.
+
+- Real worker/SQLite/disposable PG with synthetic output then reason-only failure:
+  dispatch1, failed_known1, no initial event/contribution, next-tick terminal
+  dead letter1. Server active/usageNULL/unknownStampNULL. Public admission of
+  full ceiling(10calls/10000in/10000out/600s) denied expires-1s, accepted expires+1s;
+  supplied ledger clock only. Existing25 controls pass, desired-denial alone
+  fails rc101/0ignored;25.16s compile/48.78s execution. Root: failure emits no
+  usage, terminal dead letter is not unknown stamp, expired unstamped row lends
+  again. R0718 local in-memory charge does not replace durable central accounting.
+- First invalid instrumentation cancelled before execution rc130; next25pass/
+  formatter StripPrefixError rc101, repaired with public runtime repository_root.
+  All logs/inputs/failed private journals retained; supervisors stopped/endpoints
+  closed. Compiler26m33s on earlier run; diagnostic rc255/1 children exited,
+  no sample or exact kernel-cause claim. Later controls clear PG tables: retained
+  clusters are not frozen ordinary-failure ledger snapshots. Original module
+  exact restoration and strict lint/book/pages/path/ledger verification owned here.
+- Correct book's already-stamped hold lapse claim; actual operator verdict
+  controls pass release/full settlement. Next protect possibly consumed work
+  before offering including old/lost-receipt nodes, then authoritative report
+  channel7 with frozen6 served unchanged (ADR-036), then atomic failure/event
+  SQLite journal and replay without provider retry. Production repair remains
+  pending; no live provider/cost/deployment qualification.
+- Strict all-target server lint rc0/38m06s on frozen instrument, then exact
+  original135546-byte module restored; no net Rust/Cargo changes. Fmt/book/pages/
+  paths/ledger gates pass. LIVE runway601 < p90 853 required rotation34:8 retired/
+  67 kept, full old bodies verified in HEAD/table bytes exact, threshold55000
+  unchanged. Correct default footer owner to this executing leaf only; all
+  before/after evidence in final proof. Late receipt after reservation replacement
+  is a source-derived risk, runtime qualification/repair owned .6.2.3.1.
+  Promoted: docs/decisions/2026-10-04_ordinary-failure-outlives-central-accounting.md.
+
 ## 2026-10-04 — Separate failure proof from token use (`PEER-COLLAB.4.3.2.2.2.3.6.1`)
 
 `REASONBRAID-REPAIR-0718`.

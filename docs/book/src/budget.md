@@ -11,6 +11,9 @@ records actual usage: using less frees the difference, and using more is an
 overrun reported in full. A token count nobody measured is charged at the
 reserved amount.
 
+Central accounting for ordinary failed work has a verified expiry gap,
+described [below](#ordinary-failed-work-can-outlive-central-accounting).
+
 ## The budget dimensions
 
 The control plane enforces multi-dimensional budgets (`ROADMAP.md` §14):
@@ -150,9 +153,47 @@ This table describes an **authorized operator's explicit adjudication** of
 whether anything was charged. An adapter's `FailedKnown` event supplies only a
 failure reason; it does not supply that operator decision or a zero-usage receipt.
 
-A verdict the node has not yet applied settles nothing. A node that never
-reports again gives the server nothing to act on, so its hold lapses at the end
-of its window, as before.
+A verdict the node has not yet applied settles nothing. An already-stamped
+active hold remains counted even if the node never reports again; its window
+does not release it. An attempt for which no qualifying report reached the
+server can still have an unstamped hold that lapses. Ordinary failure has that
+gap too, as the next section explains.
+
+## Ordinary failed work can outlive central accounting
+
+**Verified defect; repair pending.** A failed result does not prove zero token
+use. The local supervisor now retains unmeasured tokens at their held amounts,
+but the local ledger is in memory. The durable central ledger currently loses
+that accounting when an ordinary failed attempt's reservation expires.
+
+An actual worker/server/PostgreSQL control produces output, then a synthetic
+reason-only failure. The worker dispatches once, journals `failed_known`, and
+emits no result or contribution. Its next tick emits a terminal dead letter;
+that reason does not stamp the reservation as `outcome_unknown`. The central
+row stays `active`, with no usage or unknown-outcome stamp.
+
+The control requests the entire existing ceiling:
+
+```json
+{"calls":10,"input_tokens":10000,"output_tokens":10000,"wall_clock_seconds":600}
+```
+
+| Supplied ledger clock | Admission |
+| --- | --- |
+| One second before the original hold expires | Denied: the original work still counts |
+| One second after it expires | Accepted: the full ceiling is lent again |
+
+The clock is supplied to the public reservation function; this control does
+not wait ten minutes or alter the database to force expiry. It measures
+repository accounting, with no live provider billing involved. All 25 existing
+controls pass, including explicit operator release/full-hold settlement; the
+new desired-denial control alone fails.
+
+The repair is owned by `PEER-COLLAB.4.3.2.2.2.3.6.2`: first protect potentially
+consumed allowances before offering work, including older nodes and missing
+receipts, then add authoritative failure settlement and atomic node receipt
+delivery. These are planned, not built. The qualified record is
+`docs/decisions/2026-10-04_ordinary-failure-outlives-central-accounting.md`.
 
 ## Admission is serialized
 

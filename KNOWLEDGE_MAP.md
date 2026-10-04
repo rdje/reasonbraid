@@ -363,6 +363,7 @@
 - [`2026-10-04_guest-placement-binds-metadata-before-output.md`](docs/decisions/2026-10-04_guest-placement-binds-metadata-before-output.md)
 - [`2026-10-04_gzip-output-finishes-after-the-input-checkpoint.md`](docs/decisions/2026-10-04_gzip-output-finishes-after-the-input-checkpoint.md)
 - [`2026-10-04_lifecycle-tests-retire-stale-PID-signals.md`](docs/decisions/2026-10-04_lifecycle-tests-retire-stale-PID-signals.md)
+- [`2026-10-04_ordinary-failure-outlives-central-accounting.md`](docs/decisions/2026-10-04_ordinary-failure-outlives-central-accounting.md)
 - [`2026-10-04_prepared-guest-boot-needs-independent-file-opens.md`](docs/decisions/2026-10-04_prepared-guest-boot-needs-independent-file-opens.md)
 - [`2026-10-04_prepared-inputs-verify-complete-private-passes.md`](docs/decisions/2026-10-04_prepared-inputs-verify-complete-private-passes.md)
 - [`2026-10-04_provider-configuration-intent-does-not-read-a-key.md`](docs/decisions/2026-10-04_provider-configuration-intent-does-not-read-a-key.md)

@@ -1686,3 +1686,40 @@ system-trust-positive/production-transport/launch qualification. Protected
 credential/reflection/cancel/size transport integration is the next owned slice.
 Exact runtime matrix, corrected attribution and retained evidence:
 [Curl TLS negotiation does not prove a minimum](../../decisions/2026-10-04_curl-tls-negotiation-does-not-prove-a-minimum.md).
+
+
+### Credential stdin stays owned through child cleanup
+
+REPAIR-0710 transfers the checked lease's Authorization configuration through
+an anonymous read-only close-on-exec pipe, not a header file. Write at most1024B
+with a sole nonblocking writer, then close that writer before creating a child.
+Native PIPE_BUF is512B, shorter than a maximum-key header; do not assume atomic
+prefill or block waiting for a child not yet created. Full/short/error setup
+refuses and closes both endpoints. No credential bytes/hash enter diagnostics.
+
+The private monitored engine accepts an exact checked source only, refuses
+source+asset, wrong/closed pipe, cancellation mismatch or child deadline longer
+than the key lease before launch, and rechecks key/pipe immediately at Popen.
+Standard stdin is inherited; the held key file FD is not. Keep lease/read pipe
+until group signals, reaping and child pipes are consumed. Public preparation
+wrappers and fixed VM descriptor policy are unchanged; no arbitrary credential
+command API is provided. CleanupPending still belongs to its caller.
+
+One actual fixed local consumer received76B header through stdin, observed no
+key in environment or held key FD, completed0 with final CPU/group/reap proof.
+Four native invalid cases started no extra child. No header file; original key
+unchanged; pipe/key FDs closed; stderr0. Nine new/57 affected controls/current
+private readback pass. Predicate uses exact booleans after integer1 was found
+accepted by ordinary Python dict equality. Required resource claims remain
+sampled direct-process, without hard/peak/whole-tree guarantees.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_provider_stdin.py
+```
+
+Fixed host diagnostic uses a synthetic key, no HTTP/VM/external provider. Its
+receipt qualifies stdin ownership only; authorization/transport/launch false.
+Closing Python/kernel references does not prove memory erasure. Raw captured
+child output is private; the forthcoming TLS wrapper must filter reflection
+before exposing provider data. Exact lifecycle and retained evidence:
+[Credential stdin is an owned anonymous pipe](../../decisions/2026-10-04_credential-stdin-is-an-owned-anonymous-pipe.md).

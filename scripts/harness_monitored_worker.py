@@ -19,6 +19,7 @@ import harness_private_store as store
 from harness_process_metrics import OwnedMetrics, public_api
 from harness_prepared_storage import Writer
 from harness_runtime_profile import PinnedAsset
+from harness_provider_stdin import CredentialStdin
 
 
 class CleanupPending(RuntimeError):
@@ -110,15 +111,21 @@ def monitored_file_command(arguments, work, limits, *, input_asset, output,
 
 
 def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
-         input_asset=None, stdout_file=None, _admission=None, _pass_fds=()):
-    # Private engine seam for the fixed diagnostic VM policy. Public preparation
-    # wrappers never expose alternate admission or descriptor inheritance.
+         input_asset=None, stdout_file=None, _admission=None, _pass_fds=(), _stdin_source=None):
+    # Private engine seams for fixed VM and provider diagnostics. Public
+    # preparation wrappers expose neither arbitrary inheritance nor secrets.
     admission = admit if _admission is None else _admission
     admission(arguments, limits, strength, accounting_scope, cancel)
     if (type(_pass_fds) is not tuple or len(_pass_fds) > 5
             or any(type(fd) is not int or fd < 3 for fd in _pass_fds)
             or len(set(_pass_fds)) != len(_pass_fds)):
         raise store.Refused("explicit finite inherited descriptor set required")
+    if _stdin_source is not None:
+        if (type(_stdin_source) is not CredentialStdin or input_asset is not None
+                or cancel is not _stdin_source.lease.cancel
+                or limits.deadline > _stdin_source.lease.deadline):
+            raise store.Refused("bound credential stdin lifecycle required")
+        _stdin_source.check()
     api = public_api()  # unavailable metric refuses before creating a child
     work.check()
     with store.Directory.root() as anchor:
@@ -130,10 +137,13 @@ def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
         input_asset.check(); stdout_file.check()
     path = store.ROOT / work.relative
     environment = {"PATH": os.defpath, "LANG": "C", "HOME": str(path), "TMPDIR": str(path)}
+    if _stdin_source is not None:
+        _stdin_source.check()
     started = time.monotonic()
     try:
         child = subprocess.Popen(arguments, cwd=path, env=environment,
-                                 stdin=subprocess.DEVNULL if input_asset is None else input_asset.fd,
+                                 stdin=(_stdin_source.fd if _stdin_source is not None else
+                                        subprocess.DEVNULL if input_asset is None else input_asset.fd),
                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
                                  pass_fds=_pass_fds)
     except OSError as error:

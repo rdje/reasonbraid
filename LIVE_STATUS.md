@@ -1,5 +1,13 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: anonymous credential stdin (`PEER-COLLAB.4.3.2.2.2.2.3.2.1`)
+
+`REASONBRAID-REPAIR-0710`. Checked lease/anonymous pipe/private monitored seam
+passes native stdin-only/key-FD absent/one reaped child/four zero-child refusals.
+Nine new/57 controls/current private readback/book pass; nonblocking prefill and
+exact Boolean evidence repair qualify, stderr0. No header file/key hash/HTTP/VM/
+provider/spend or launch; credential TLS integration next, categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Qualified locally: installed provider TLS contract (`PEER-COLLAB.4.3.2.2.2.2.3.1`)
 
 `REASONBRAID-REPAIR-0709`. Distinct installed8.22.0/OpenSSL3.6.4 curl passes

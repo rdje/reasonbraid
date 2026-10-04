@@ -3071,10 +3071,91 @@ silently promoted.
                   promotion: docs/decisions/2026-10-04_curl-tls-negotiation-does-not-prove-a-minimum.md.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.2.3.2`
-                  Status: `pending`
+                  Status: `active`
                   Goal: implement bounded host-only protected credential transport
                     and qualify raw/escaped reflection, timeout/cancel/oversize/
                     redirect/status/type/identity/cleanup fixtures; no spend grant.
+                  Children: .1 checked anonymous credential stdin ownership/private
+                    monitored engine seam; .2 fixed bounded credential-bearing TLS
+                    fixture/response/reflection/cancellation integration, production
+                    dispatch remains blocked until actual spend authority integration.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.2.3.2.1`
+                    Status: `done` — REPAIR-0710
+                    Goal: qualify checked anonymous credential stdin ownership
+                      with the existing monitored trusted direct-process lifecycle.
+                    Scope: own harness_provider_stdin.py/controls and private
+                      harness_monitored_worker._run stdin-source seam/controls before
+                      mutations; no new arbitrary public command API. Exact held
+                      CredentialLease resolves a bounded Authorization config into
+                      an anonymous close-on-exec pipe, write/close writer before
+                      child, bind read-only FIFO identity, check profile/key/deadline/
+                      cancel before standard stdin inheritance. No credential file,
+                      argv/env/stdout/stderr/receipt/repr/hash; close all pipes and
+                      held key after monitored child/group cleanup. Engine refuses
+                      wrong source, source+asset, mismatched cancellation or worker
+                      deadline beyond key lease before Popen. Public preparation
+                      wrappers/VM descriptor policy unchanged. Only fixed local
+                      synthetic stdin consumer/native private fixtures, finite
+                      target/peer_harness_provider_stdin diagnostics, no real key,
+                      HTTP/provider/VM/production dispatch or memory-erasure claim.
+                    Verification extension before mutation: own repeatable
+                      probe_harness_provider_stdin.py and native qualification
+                      predicate controls within this same leaf. First inline
+                      native consumer fails its assertion after a consumed child;
+                      pure compile reproduces quoted regex newline as unterminated
+                      string literal. Use fixed raw source, compile before key
+                      creation/child launch, retain first failure rather than count
+                      it as handoff evidence. Broad first invocation's nonexistent
+                      test_harness_monitored_file_worker produces1 load error; correct
+                      real module test_harness_monitored_file, final55 controls pass.
+                    Owned predicate defect: pure mutation of current positive
+                      receipt sets header_valid=1; dict equality treats integer1
+                      as True and admits forged typed Boolean claim. Require exact
+                      bool/key schema and primitive closed/held receipt/refusal/
+                      resource fields; retain no-child reproduction and negative
+                      controls before final proof. Actual native helper emitted
+                      true Boolean and remains separate positive evidence.
+                    Acceptance: actual stdin-only/read-only/no held key FD inherited
+                      monitored positive with reaped child/groups/complete bounded
+                      output; wrong/closed/replaced/expired/cancel/source/long-worker
+                      admission opens no child, constructor/launch/error cleanup
+                      controls. Native source/pipe/private byte proof, focused Python
+                      and book/live/commit workflow; TLS integration .2 next.
+
+
+                    - [x] **ROOT CAUSE (WHY + WHERE)** — key lease/stdin
+                      consumer lacks shared monitored pipe ownership; PIPE_BUF512
+                      cannot justify atomic header prefill, embedded newline source
+                      fails compile and dict equality admits integer1 as bool.
+                    - [x] **ADDRESSED (verified)** — nonblocking bounded owned
+                      pipe/exact source and lifecycle seam, compile raw fixed source,
+                      exact bool/schema/guard predicates; actual76B stdin/no key FD/
+                      one child/four no-child refusals/current private readback pass.
+                    - [x] **NO REGRESSION** —9new/57 affected Python controls
+                      via project_env.py →Ran57/OK/rc=0/zero skips, final focused9
+                      also pass. Existing monitored/file/credential/profile/store/
+                      prepared guest controls pass; native child/groups/pipes/FDs
+                      consumed, source unchanged/no header file/stderr0.
+                    - [x] **FIX / LOCKSTEP** — canonical record/live/book/task
+                      align, make book →rc=0; native primitive only/no HTTP/VM/
+                      provider/spend/launch/zeroization claim, raw output filtering
+                      and fixed credential TLS fixtures remain next owner.
+                    Tool output: project_env.py Python →seven affected unittest
+                      modules →Ran57/OK/rc=0; native repeatable fixed consumer/current
+                      predicate/private readback →true/completed0/finalCPU/
+                      reaped+groups/one child/four pre-child refusals/stderr0.
+                    Evidence: target/peer_harness_provider_stdin_native_second.json,
+                      compile_first.json/predicate_first.json/pipe_census.json/
+                      affected_controls_final_v2.log/final_proof.json same prefix;
+                      efffe7cd21e54be9a70af6b5b3c7517d/current-proof.json exact pins.
+                    promotion: docs/decisions/2026-10-04_credential-stdin-is-an-owned-anonymous-pipe.md.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.2.3.2.2`
+                    Status: `pending`
+                    Goal: qualify fixed bounded protected credential-bearing TLS
+                      fixture dispatch and response/reflection/cancel/size/type/status/
+                      trust/redirect/identity/cleanup before production integration.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.3`
               Status: `pending`
@@ -3164,7 +3245,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.2.3.2` | `pending` | bounded protected host credential transport/reflection/lifecycle fixtures |
+| 1 | `PEER-COLLAB.4.3.2.2.2.2.3.2.2` | `pending` | fixed bounded credential-bearing TLS/reflection/lifecycle integration |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -3193,6 +3274,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` REPAIR-0710:9new/57 controls/native anonymous76B stdin/key-FD absent/one monitored reaped child/four no-child refusals/current private unchanged source/closed FD proof/book pass; PIPE_BUF512 nonblocking handling/exact bool/source compile repairs, stderr0/no HTTP/VM/provider/spend/launch/zeroization claim.
 
 - `2026-10-04` REPAIR-0709:11new/59 controls/actual distinct8.22.0-OpenSSL3.6.4 TLS/trust/name/lower/redirect fixture/current proof pass; OS minimum flag failure/no-min TLS1.2 rooted, fixture syntax/reset traces repaired; nine public children/threads consumed/stderr0; no API key/VM/external provider/production.
 
@@ -3370,6 +3453,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-04` — `REASONBRAID-REPAIR-0710` (leaf `PEER-COLLAB.4.3.2.2.2.2.3.2.1`): checked anonymous credential stdin/private monitored lifecycle.
 
 - `2026-10-04` — `REASONBRAID-REPAIR-0709` (leaf `PEER-COLLAB.4.3.2.2.2.2.3.1`): actual public provider TLS runtime/minimum/trust/name/redirect qualification.
 

@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Qualify anonymous credential stdin ownership (`PEER-COLLAB.4.3.2.2.2.2.3.2.1`)
+
+`REASONBRAID-REPAIR-0710`.
+
+- Hold a checked read-only anonymous credential pipe through monitored child
+  cleanup; no header file, argv/env key or held key descriptor inheritance.
+- Native one-child/four pre-child refusals/current private readback and nine new/
+  57 controls/book pass. PIPE_BUF512 handled by bounded nonblocking setup;
+  typed Boolean predicate repaired, no HTTP/VM/provider/spend/launch authority.
+
 ## 2026-10-04 — Qualify the actual public provider TLS runtime (`PEER-COLLAB.4.3.2.2.2.2.3.1`)
 
 `REASONBRAID-REPAIR-0709`.

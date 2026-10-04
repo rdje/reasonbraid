@@ -1,5 +1,22 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Keep credential stdin owned through monitored cleanup (`PEER-COLLAB.4.3.2.2.2.2.3.2.1`)
+
+`REASONBRAID-REPAIR-0710`.
+
+- New anonymous pipe takes checked exact lease, nonblocking positive writes
+  <=1024B before child, closes writer, binds FIFO/read-only/CLOEXEC identity.
+  Native PIPE_BUF512; maximum-key header exceeds it without atomicity assumption.
+- Private _run seam refuses source+asset/wrong/closed/cancel mismatch/long-worker
+  before Popen; public wrappers/VM policy unchanged. Native synthetic76B stdin,
+  key FD absent/argv/env redacted/one monitored child reaped/four refusals pass.
+- First inline regex newline compile error and incorrect broad module invocation
+  retained/corrected; pure header_valid=1 dict-equality admission repaired to exact
+  bool/schema/guard/cleanup checks. Nine new/57 controls/private current proof/
+  book pass; no header file/source key unchanged/FDs closed/stderr0, no wipe claim.
+  Raw private child output still requires forthcoming TLS reflection filter.
+  Promoted: docs/decisions/2026-10-04_credential-stdin-is-an-owned-anonymous-pipe.md.
+
 ## 2026-10-04 — Require physical TLS minimum and trust controls (`PEER-COLLAB.4.3.2.2.2.2.3.1`)
 
 `REASONBRAID-REPAIR-0709`.

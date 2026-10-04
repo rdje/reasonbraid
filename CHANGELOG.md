@@ -1,5 +1,14 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Correct writer versus encoder chunk limits (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5`)
+
+`REASONBRAID-DOC-0277`.
+
+- Correct false64 KiB Writer explanation: encoder chooses64 KiB, shared Writer
+  accepts256 KiB; actual65827/262144 positives and262145 negative verify boundary.
+- Correct record/book/lesson/task wording, implementation unchanged; existing
+  prepared-storage controls/book pass, resume placement with no category change.
+
 ## 2026-10-04 — Actual guest layer topology census (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.1`)
 
 `REASONBRAID-DOC-0276`.

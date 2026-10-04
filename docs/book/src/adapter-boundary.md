@@ -1074,8 +1074,8 @@ at 128 KiB and split into private writes of at most 64 KiB.
 
 The actual pinned base encode produces 10,229,904 bytes. Private full-file pin and
 two separate decoded readers recover exactly the original 28,517,208 bytes/digest.
-The largest returned block is 65,827 bytes; passing it directly to the 64 KiB writer
-would refuse. Fourteen new and 50 affected controls pass, the monitored worker is
+The largest returned block is 65,827 bytes. The encoder splits it to satisfy its
+own 64 KiB policy; the shared Writer API accepts chunks up to 256 KiB. Fourteen new and 50 affected controls pass, the monitored worker is
 consumed, and primitive source/image/launch flags stay false. The caller separately
 proves the held source identity. This qualifies streaming encoding, while guest
 placement, overlapping paths and complete artifacts/disk remain next.
@@ -1087,6 +1087,8 @@ python3 -B scripts/project_env.py python3 -B scripts/probe_harness_gzip_encoder.
 
 The [gzip-output record](../../../docs/decisions/2026-10-04_gzip-output-finishes-after-the-input-checkpoint.md)
 contains exact hashes, failure controls and direct-process resource scopes.
+The [chunk-limit correction](../../../docs/decisions/2026-10-04_encoder-chunk-policy-is-smaller-than-storage-cap.md)
+records the actual storage boundary and corrects the earlier explanation.
 
 
 The ordered guest-layer census now covers 900 entries and 855 unique paths before

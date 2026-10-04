@@ -55,8 +55,10 @@ holds `encoded.gz`; this maximum is not its actual file size or physical usage.
 Actual output **10,229,904 B**, SHA-256:
 `3b797c8e3c548e7712411aeea219cc0950c10ad838011fd583a893bc541adf5c`.
 Qualified runtime zlib1.2.12. Largest input chunk65,536 B; largest returned
-compressor block65,827 B, demonstrating why returned blocks are split rather than
-passed directly to the64 KiB Writer. Fixed header/footer and exact complete output
+compressor block65,827 B, larger than the encoder's chosen64 KiB write size.
+The shared Writer allows256 KiB; this block fits its API capacity and is split to
+satisfy the encoder's narrower policy. [DOC-0277](2026-10-04_encoder-chunk-policy-is-smaller-than-storage-cap.md)
+corrects the earlier false Writer-limit explanation. Fixed header/footer and exact complete output
 hash reverify through a held output pin. The strict gzip reader and a separate
 public zlib gzip-wrapper pass both decode one complete member to28,517,208 B /
 SHA-256 `b368ae53584c36a8f7a069c5a669d2699290c04652c76d85f02ac7cf32fce097`.

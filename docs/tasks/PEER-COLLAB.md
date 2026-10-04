@@ -2002,7 +2002,8 @@ silently promoted.
                         refusal/cancel/retention evidence, image/launch separate.
 
                       Children: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.1`, `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.2`,
-                        `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3`, `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4`.
+                        `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3`, `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4`,
+                        `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5`.
 
                       - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.1`
                         Status: `done` — REASONBRAID-DOC-0275.
@@ -2076,7 +2077,8 @@ silently promoted.
 
                         - [x] **ROOT CAUSE (WHY + WHERE)** — earlier whole-archive gzip
                           compression lacks bounded reserved output or checkpoint
-                          before footer; streaming result can exceed Writer chunk size.
+                          before footer; returned block can exceed chosen encoder
+                          chunk policy (DOC-0277 corrects earlier Writer-cap wording).
                         - [x] **ADDRESSED (verified)** — exact input/final pin checkpoint,
                           reserved streams and OS-known versus complete-chunk counters;
                           actual output10229904B/full private pin/two decoded hashes agree.
@@ -2171,6 +2173,46 @@ silently promoted.
                         Status: `pending`
                         Goal: assemble qualified complete private artifacts/disk,
                           cancellation/retention and independent final readback.
+
+                      - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5`
+                        Status: `done` — REASONBRAID-DOC-0277.
+                        Goal: correct false REPAIR-0697 wording that equated encoder
+                          chosen64KiB chunk policy with global Writer acceptance cap.
+                        Reproduction/root cause: harness_prepared_storage.MAX_CHUNK
+                          is256KiB; encoder CHUNK is64KiB. Actual65827B compressor
+                          result exceeds encoder policy, not storage capacity. Prior
+                          record/DEV_NOTES/book incorrectly said Writer would refuse.
+                        Impact: false resource-bound explanation; encoder actually
+                          splits at64KiB and still satisfies its own stricter policy.
+                        Scope: own finite ignored native Writer boundary/re-readback
+                          diagnostics and docs corrections before creation/change;
+                          no implementation change, source/production flags unchanged.
+                        Acceptance: actual global256KiB boundary and65827B positive
+                          control, chosen64KiB encoder policy distinguished from API;
+                          record/book/live/task sync, focused evidence/book pass,
+                          return to placement policy after clean commit.
+
+                        - [x] **ROOT CAUSE (WHY + WHERE)** — prose conflated encoder
+                          chosen64KiB policy with shared Writer256KiB API ceiling;
+                          source interface read establishes exact discrepancy.
+                        - [x] **ADDRESSED (verified)** — native65827/262144 writes
+                          accepted,262145 chunk refuses before bytes; derived327971B
+                          private readback hashes, record/book/lesson/task corrected.
+                        - [x] **NO REGRESSION** — implementation unchanged; prepared
+                          storage controls pass and existing gzip qualification retained.
+                        - [x] **FIX / LOCKSTEP** — canonical
+                          docs/decisions/2026-10-04_encoder-chunk-policy-is-smaller-than-storage-cap.md,
+                          live/index/book aligned; actual limits/coverage distinguished.
+                        Tool output: finite native Writer boundary invocation →
+                          positive65827/262144/negative262145/held rehash PASS, rc=0;
+                          python3 -B scripts/project_env.py python3 -B -m unittest
+                          discover -s scripts/tests -p 'test_harness_prepared_storage.py'
+                          → Ran12 tests, OK, rc=0; make book → rc=0.
+                        Evidence: target/peer_harness_writer_cap_native.json,
+                          writer_cap_controls.log and writer_cap_book.log in same
+                          peer_harness target prefix; private
+                          writer-cap/193b53f12cda45e9b05ea68fe80addad.
+                        promotion: canonical correction record above.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.4`
                     Status: `done` — REASONBRAID-DOC-0274.
@@ -2353,6 +2395,8 @@ silently promoted.
 
 ## Verification Log
 
+- `2026-10-04` (`.4.3.2.2.2.1.3.2.3.3.5`): native shared Writer262144B boundary plus65827B positive/262145B zero-write refusal/private derived readback pass; false64KiB-cap claims corrected,12 existing controls/book pass, no code/category change.
+
 - `2026-10-04` (`.4.3.2.2.2.1.3.2.3.3.3.1`): actual six qualified datasets900 rows/855 paths/45 overlaps and prefixed Codex metadata plan measured,6new/32 controls/book pass/no children. Three source alias-to-directory transitions rooted/owned for policy and physical guest regression, no image promotion.
 
 - `2026-10-04` (`.4.3.2.2.2.1.3.2.3.3.2`): bounded gzip/private exact input-before-footer output and actual10229904B/two complete decoded digest readers/private pin agree;14new/50 controls/book pass, one worker consumed. Partial writes/returned-block split scopes explicit; image/launch due.
@@ -2501,6 +2545,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0277` (`.4.3.2.2.2.1.3.2.3.3.5`): correct encoder policy versus shared Writer-cap claims with actual native boundaries/readback;12 controls/book pass, implementation unchanged, resume placement.
 
 - `REASONBRAID-DOC-0276` (`.4.3.2.2.2.1.3.2.3.3.3.1`): qualified finite layer metadata inventory/prefix/ownership/time, three type-transition finding owned,6new/32 controls/book pass; explicit policy next.
 

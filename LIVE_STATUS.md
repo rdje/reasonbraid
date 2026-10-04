@@ -1,5 +1,11 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Corrected: writer-cap explanation (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5`)
+
+`REASONBRAID-DOC-0277`. Encoder64 KiB policy and actual256 KiB shared Writer API
+are distinct; native positive/negative boundary/readback verifies correction.
+Code, qualified gzip results and progress categories/G6/G7 remain unchanged.
+
 ## 2026-10-04 — Measured: guest layer topology before placement (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.1`)
 
 `REASONBRAID-DOC-0276`. Six qualified datasets/900 entries/855 paths/45 overlaps

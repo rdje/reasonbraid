@@ -1,5 +1,14 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Distinguish chosen chunk policy from storage capacity (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5`)
+
+- Reading actual Writer API exposes a false REPAIR-0697 explanation: global cap
+  256 KiB, encoder policy64 KiB; observed65827B fits Writer but encoder splits it.
+- Native exact positive/negative API boundaries and derived327971B private rehash
+  pass; initial fixture sum corrected by deriving constants, prefix unchanged.
+  No implementation/category change; record/book/task corrected, focused/book pass.
+  Promoted: docs/decisions/2026-10-04_encoder-chunk-policy-is-smaller-than-storage-cap.md.
+
 ## 2026-10-04 — Measure type transitions before overlay policy (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.1`)
 
 - Qualified base/root/APK/Codex metadata measure45 overlaps including three
@@ -16,7 +25,8 @@
 
 - Fixed wrapper/raw deflate/private reservation streams bounded chunks, verifies
   exact input/final checkpoint before finish/footer and preserves failure prefixes.
-- Actual largest returned block65827 B exceeds64 KiB Writer chunk; split it within
+- Actual largest returned block65827 B exceeds chosen64 KiB encoder writes;
+  shared Writer allows256 KiB (DOC-0277 correction). Split within
   128 KiB returned-block software ceiling. Track known OS bytes separately from
   complete-chunk hashes/counts and sampled current memory separately from peak.
 - Actual pinned base10,229,904 B/output pin/two decoded digest readers agree;

@@ -350,6 +350,7 @@
 - [`2026-10-04_codex-prefix-keeps-source-and-output-bindings-separate.md`](docs/decisions/2026-10-04_codex-prefix-keeps-source-and-output-bindings-separate.md)
 - [`2026-10-04_complete-guest-artifacts-have-independent-byte-proofs.md`](docs/decisions/2026-10-04_complete-guest-artifacts-have-independent-byte-proofs.md)
 - [`2026-10-04_conversion-verifies-the-source-before-and-after-output.md`](docs/decisions/2026-10-04_conversion-verifies-the-source-before-and-after-output.md)
+- [`2026-10-04_credential-TLS-lifecycle-consumes-failed-attempts.md`](docs/decisions/2026-10-04_credential-TLS-lifecycle-consumes-failed-attempts.md)
 - [`2026-10-04_credential-lease-holds-identity-without-granting-spend.md`](docs/decisions/2026-10-04_credential-lease-holds-identity-without-granting-spend.md)
 - [`2026-10-04_credential-stdin-is-an-owned-anonymous-pipe.md`](docs/decisions/2026-10-04_credential-stdin-is-an-owned-anonymous-pipe.md)
 - [`2026-10-04_curl-tls-negotiation-does-not-prove-a-minimum.md`](docs/decisions/2026-10-04_curl-tls-negotiation-does-not-prove-a-minimum.md)

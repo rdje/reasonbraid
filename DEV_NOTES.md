@@ -1,5 +1,26 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Consume actual credential TLS failures (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.2`)
+
+`REASONBRAID-REPAIR-0714`.
+
+- Extend fixed shared server with closed TLS version/private material/fresh paired
+  arrival-release Events; add post-HTTP disconnect classification. Generate three
+  synthetic TLS material sets/query runtime before typed input/key handoff.
+- Native trusted positive168B POST/six-event2024B passes. Untrusted CA/name exit60
+  and TLS1.2-only exit35 makeHTTP0. Active cancel and actual150ms deadline reach
+  matching POST/hold response then stop-15/zero data; all actual cleanup consumed.
+- Seven pre-child port/cancel/expired/body/CA/key/profile replacements start0
+  children; four original/replacement pairs equalbytes/distinctinodes retained,
+  fresh snapshots isolate later cases. Source bytes unchanged/FDs and controller/
+  server threads closed; ten children/three fixture POSTs, private diagnostics only.
+- Seven new/103 controls/current source readback/22 predicate refusals/book pass,
+  CLIstderr0. Close local input/config/key/TLS fixture parents with stated limits;
+  host accounting/spend/journal next, no real key/provider/VM/production/launch.
+  Earlier book sections now describe completed local integrations accurately,
+  replacing obsolete forthcoming/next language while preserving primitive limits.
+  Promoted: docs/decisions/2026-10-04_credential-TLS-lifecycle-consumes-failed-attempts.md.
+
 ## 2026-10-04 — Prove private reflection refusal through the actual producer (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.1`)
 
 `REASONBRAID-REPAIR-0713`.

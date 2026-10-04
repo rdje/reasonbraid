@@ -44,13 +44,25 @@ def response_case(case, value):
 
 
 @contextmanager
-def server(work, request, value, case='positive'):
+def server(work, request, value, case='positive', *, tls_version='1.3', tls_directory=None, arrival=None, release=None):
     status, content_type, response = response_case(case, value)
+    if type(tls_version) is not str or tls_version not in ('1.3','1.2-only'):
+        raise store.Refused('fixed TLS version fixture required')
+    if (arrival is None) != (release is None) or (arrival is not None and
+            (type(arrival) is not threading.Event or type(release) is not threading.Event or arrival.is_set() or release.is_set())):
+        raise store.Refused('fresh paired fixture events required')
+    material_work = work if tls_directory is None else tls_directory
+    if type(material_work) is not store.Directory or not material_work.private:
+        raise store.Refused('private TLS fixture material required')
+    material_work.check()
+    with store.Directory.root() as anchor:
+        if not material_work.still_named_by(anchor): raise store.Refused('TLS fixture material changed')
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
-    path = store.ROOT / work.relative
+    context.minimum_version = context.maximum_version = (ssl.TLSVersion.TLSv1_2 if tls_version=='1.2-only' else ssl.TLSVersion.TLSv1_3)
+    path = store.ROOT / material_work.relative
     context.load_cert_chain(path/'certificate.pem', path/'server-key.pem')
-    state = {'requests':[], 'threads_consumed':False, 'handler_errors':0, 'pre_http_disconnects':0}
+    state = {'requests':[], 'threads_consumed':False, 'handler_errors':0, 'pre_http_disconnects':0,
+             'post_http_disconnects':0, 'response_hold_observed':False, 'response_hold_released':False, 'response_hold_timed_out':False}
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_): pass
@@ -68,12 +80,20 @@ def server(work, request, value, case='positive'):
                 'host_matches':self.headers.get('Host')==transport.HOST, 'tls':self.connection.version(),
                 'body_matches':body==request.encoded, 'content_type_matches':self.headers.get('Content-Type')=='application/json',
                 'authorization_matches':auth==['Bearer '+value], 'credential_in_body':value.encode() in body})
-            self.send_response(status)
-            if case=='redirect': self.send_header('Location','https://forbidden.example.invalid/forbidden-follow')
-            self.send_header('Content-Type', content_type)
-            self.send_header('Content-Length', str(len(response)))
-            self.end_headers()
-            self.wfile.write(response)
+            if arrival is not None:
+                state['response_hold_observed']=True;arrival.set()
+                state['response_hold_released']=release.wait(1)
+                if not state['response_hold_released']:
+                    state['response_hold_timed_out']=True;return
+            try:
+                self.send_response(status)
+                if case=='redirect': self.send_header('Location','https://forbidden.example.invalid/forbidden-follow')
+                self.send_header('Content-Type', content_type)
+                self.send_header('Content-Length', str(len(response)))
+                self.end_headers()
+                self.wfile.write(response)
+            except (BrokenPipeError,ConnectionResetError,ssl.SSLEOFError):
+                state['post_http_disconnects']+=1
         def do_GET(self):
             state['requests'].append({'method':'GET'})
             self.send_error(500)

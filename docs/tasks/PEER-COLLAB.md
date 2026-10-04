@@ -2768,7 +2768,7 @@ silently promoted.
                       promotion: docs/decisions/2026-10-04_active-guest-cancellation-retains-the-admitted-call.md.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.2`
-              Status: `active`
+              Status: `done` — REPAIR-0714 (local fixture acceptance; no production authority)
               Goal: qualify fixed production endpoint/model, local credential
                 reference and typed inference input boundary outside the guest.
               Acceptance: operator-only TLS destination/auth, just-in-time
@@ -2960,7 +2960,7 @@ silently promoted.
                   promotion: docs/decisions/2026-10-04_credential-lease-holds-identity-without-granting-spend.md.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.2.3`
-                Status: `active`
+                Status: `done` — REPAIR-0714 (local fixture acceptance; no production authority)
                 Goal: qualify finite actual host TLS/trust/redirect/reflection/
                   credential transport fixtures; no live call without admitted spend.
                 Children: .1 measured installed public curl TLS/trust/name/redirect
@@ -3071,7 +3071,7 @@ silently promoted.
                   promotion: docs/decisions/2026-10-04_curl-tls-negotiation-does-not-prove-a-minimum.md.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.2.3.2`
-                  Status: `active`
+                  Status: `done` — REPAIR-0714 (local fixture acceptance; no production authority)
                   Goal: implement bounded host-only protected credential transport
                     and qualify raw/escaped reflection, timeout/cancel/oversize/
                     redirect/status/type/identity/cleanup fixtures; no spend grant.
@@ -3152,7 +3152,7 @@ silently promoted.
                     promotion: docs/decisions/2026-10-04_credential-stdin-is-an-owned-anonymous-pipe.md.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.2.3.2.2`
-                    Status: `active`
+                    Status: `done` — REPAIR-0714 (local fixture acceptance; no production authority)
                     Goal: qualify fixed bounded protected credential-bearing TLS
                       fixture dispatch and response/reflection/cancel/size/type/status/
                       trust/redirect/identity/cleanup before production integration.
@@ -3283,7 +3283,7 @@ silently promoted.
                       promotion: docs/decisions/2026-10-04_fixed-credential-TLS-producer-keeps-output-private.md.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.2.3.2.2.3`
-                      Status: `active`
+                      Status: `done` — REPAIR-0714 (local fixture acceptance; no production authority)
                       Goal: qualify actual reflected/status/type/size/trust/redirect/
                         cancel/deadline/identity failures with consumed bounded
                         cleanup and no production dispatch or authority promotion.
@@ -3345,10 +3345,66 @@ silently promoted.
                         promotion: docs/decisions/2026-10-04_actual-TLS-response-refusals-keep-reflection-private.md.
 
                       - ID: `PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.2`
-                        Status: `pending`
+                        Status: `done` — REPAIR-0714
                         Goal: qualify actual trust/lower-version/cancel/deadline/
                           pre-child identity failures and consumed bounded cleanup
                           before declaring credential TLS parent complete.
+                        Book drift owned before repair: earlier boundary sections
+                          still call the now-qualified stdin/TLS/response/lifecycle
+                          integration forthcoming or next. Update current prose to
+                          completed local contracts/remaining host accounting while
+                          retaining original measured primitive evidence and limits.
+                        Scope before mutation: own shared fixed fixture server's
+                          TLS version/private material/arrival-release controls and
+                          focused controls; probe_harness_provider_lifecycle.py/
+                          controls. One positive, untrusted CA, wrong name, TLS1.2,
+                          arrival-confirmed active cancel and held-response deadline
+                          actual children; seven actual no-child port/cancel/expired/
+                          same-byte body/CA/key/profile replacement cases. Generate
+                          only private synthetic TLS/API-key fixtures with public
+                          read-only OS/toolchain interfaces; keep held inputs until
+                          all children/groups/pipes/server/controller threads and
+                          FDs consumed. No API-key/body/raw diagnostic/hash public
+                          persistence, no retry/follow/public provider/VM/production/
+                          node/usage/ID/spend/launch/system trust positive promotion.
+                          Own target/harness-gateway-probes/provider-lifecycle and
+                          target/peer_harness_provider_lifecycle diagnostics; retain
+                          original/replacement private objects, no key erasure claim.
+                        Acceptance: trust/name/lower TLS refuse before HTTP, active
+                          cancel/deadline only after exact matching POST arrival and
+                          response held/no accepted bytes, conservative actual child
+                          counts; pre-child cases start0 children/HTTP. Exact source
+                          byte and held/named replacement proof, cleanup/resource
+                          evidence, focused Python/live/book/canonical/commit.
+
+
+                        - [x] **ROOT CAUSE (WHY + WHERE)** — preceding actual
+                          response matrix lacks physical trust/arrival-confirmed
+                          interruption and identical-byte held identity refusal.
+                        - [x] **ADDRESSED (verified)** — fixed actual six-case
+                          TLS/lifecycle and seven no-child controls, exact POST
+                          arrival/response hold/ordering, same-byte distinct objects
+                          and consumed sources/children/controller/server qualify.
+                        - [x] **NO REGRESSION** —7new/103 affected Python controls
+                          via project_env.py →Ran103/OK/rc=0/zero skips; native ten
+                          children/three POSTs/negative TLSHTTP0/active data0/all
+                          groups/pipes/FDs/threads consumed, source bytes unchanged,
+                          retained4 pairs/current proof/22 predicate refusals pass.
+                        - [x] **FIX / LOCKSTEP** — canonical/live/book/task align,
+                          make book →rc=0; CLIstderr0/private child error text/no
+                          key/body hash/provider/VM/production/usage/spend/launch
+                          promotion; local fixture parents done with limits,
+                          host ID/usage/aggregate spend/journal next.
+                        Tool output: project_env.py Python →twelve affected
+                          modules →Ran103/OK/rc=0; native first/current proof →true/
+                          one168B positive plus trust60/name60/lower35 HTTP0,
+                          arrival-confirmed cancelled/deadline-15/data0, seven
+                          pre-child cases start0; four samebytes/distinct held/named
+                          pairs retained/samevolume/full private readback passes.
+                        Evidence: target/peer_harness_provider_lifecycle_native_first.json,
+                          native_first.stderr0/affected_controls_final.log/final_proof.json
+                          same prefix; f8abcba490a744118caf3b04b0754d9b/current-proof.json pins.
+                        promotion: docs/decisions/2026-10-04_credential-TLS-lifecycle-consumes-failed-attempts.md.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.3`
               Status: `pending`
@@ -3438,7 +3494,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.2` | `pending` | actual credential TLS trust/cancel/deadline/identity |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3` | `pending` | host-authoritative provider ID/usage/spend/journal |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -3467,6 +3523,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` — REPAIR-0714: seven new/103 affected controls/native trust/lifecycle/seven zero-child/current private retained pair proof pass; all cleanup consumed/local input/auth/TLS parents done with no production authority/book synchronized.
 
 - `2026-10-04` — REPAIR-0713: seven new/96 affected controls/native ten actual response cases/current private source proof pass; nine coarse refusals/one positive/oversize truthful partial/all cleanup/book synchronized.
 
@@ -3652,6 +3710,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-04` — `REASONBRAID-REPAIR-0714` (leaf `PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.2`): actual credential TLS trust/lifecycle/identity/local parent closure.
 
 - `2026-10-04` — `REASONBRAID-REPAIR-0713` (leaf `PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.1`): actual bounded adverse TLS responses/private reflection refusal.
 

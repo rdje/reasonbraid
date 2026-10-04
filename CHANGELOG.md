@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Qualify credential TLS trust and lifecycle failures (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.2`)
+
+`REASONBRAID-REPAIR-0714`.
+
+- Actual trust/name/lower-TLS failures make no HTTP; cancel/deadline stop only
+  after exact POST arrival with response held and no admitted bytes.
+- Seven physical no-child refusals/four identical-byte distinct identities, ten
+  consumed children/three fixture POSTs/seven new and103 controls/private proof/
+  book pass. Local input/auth/TLS parents done; host ID/usage/spend/journal next.
+
 ## 2026-10-04 — Refuse adverse responses through actual TLS children (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.1`)
 
 `REASONBRAID-REPAIR-0713`.

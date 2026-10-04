@@ -1,5 +1,14 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: credential TLS lifecycle (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.2`)
+
+`REASONBRAID-REPAIR-0714`. Trust/name/lower-TLS fail beforeHTTP, active cancel/
+deadline prove matching POST arrival+held response/zero admitted bytes. Seven
+actual no-child refusals/four same-byte distinct pairs, ten consumed children/
+three fixture POSTs/seven new103 controls/private proof/book pass; CLIstderr0.
+Local input/auth/TLS parents done; host ID/usage/spend/journal next, provider0/VM0/
+production/launch/categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Qualified locally: actual adverse TLS responses (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.1`)
 
 `REASONBRAID-REPAIR-0713`. One positive/nine actual raw+escaped key/status/type/

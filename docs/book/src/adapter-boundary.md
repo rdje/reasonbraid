@@ -1595,7 +1595,7 @@ eight new/30 affected controls/native/current proof/book agree. TLS1.3/system
 trust fields remain declarations until actual transport verification. Required
 OS trust/toolchain inputs are read-only; all project data stay on this volume.
 
-Exact native evidence and next credential/TLS owners:
+Exact configuration-intent evidence and the subsequent credential/TLS contracts:
 [Provider configuration intent does not read a key](../../decisions/2026-10-04_provider-configuration-intent-does-not-read-a-key.md).
 
 
@@ -1624,7 +1624,7 @@ Held/named key and profile/parent identities recheck before host stdin handoff.
 Equal-byte replacement, content/parent/profile change, cancellation, deadline
 or credential reflected into input refuse. No key enters argv/env/receipt/repr,
 emitted fingerprint or fixed error text. The private returned stdin header is
-for trusted host transport, whose bounded cleanup is separate forthcoming work.
+for trusted host transport; the following stdin/TLS sections qualify bounded cleanup.
 
 Close drops the reference and closes the FD. Python copies can remain in memory;
 receipt explicitly says memory_zeroization=false. Receipt records cumulative
@@ -1683,7 +1683,7 @@ python3 -B scripts/project_env.py python3 -B scripts/probe_harness_provider_tls.
 This fixed diagnostic accepts no guest URL/key/profile/arguments. It reports
 local public TLS contract, external calls0/credential reads0/VM0 and false
 system-trust-positive/production-transport/launch qualification. Protected
-credential/reflection/cancel/size transport integration is the next owned slice.
+credential/reflection/cancel/size transport integration is qualified in the following sections.
 Exact runtime matrix, corrected attribution and retained evidence:
 [Curl TLS negotiation does not prove a minimum](../../decisions/2026-10-04_curl-tls-negotiation-does-not-prove-a-minimum.md).
 
@@ -1720,8 +1720,8 @@ python3 -B scripts/project_env.py python3 -B scripts/probe_harness_provider_stdi
 Fixed host diagnostic uses a synthetic key, no HTTP/VM/external provider. Its
 receipt qualifies stdin ownership only; authorization/transport/launch false.
 Closing Python/kernel references does not prove memory erasure. Raw captured
-child output is private; the forthcoming TLS wrapper must filter reflection
-before exposing provider data. Exact lifecycle and retained evidence:
+child output is private; the fixed TLS wrapper filters reflection
+before returning admitted provider data. Exact lifecycle and retained evidence:
 [Credential stdin is an owned anonymous pipe](../../decisions/2026-10-04_credential-stdin-is-an-owned-anonymous-pipe.md).
 
 
@@ -1754,8 +1754,8 @@ fields does not authenticate their source or give a guest accounting authority.
 Current private native filter fixture explicitly uses synthetic evidence and
 starts0 children/HTTP/VM/provider calls. It preserves the existing six-event2024B
 Codex-shaped synthetic fixture; nine new/55 affected controls/eight pure refusals/
-private unchanged-source/closed-FD readback pass. Actual TLS producer and trusted
-provider-attempt accounting are the next separate owners. Full limits/evidence:
+private unchanged-source/closed-FD readback pass. The actual TLS producer is
+qualified below; trusted provider-attempt accounting remains the next owner. Full limits/evidence:
 [Provider response filter is private data admission](../../decisions/2026-10-04_provider-response-filter-is-private-data-admission.md).
 
 
@@ -1789,7 +1789,7 @@ Current native result: one exact169B Authorization POST/TLSv1.3, byte-exact six-
 source bytes unchanged/no header file/stderr0. Eleven new/89 affected controls and
 private current readback pass. Custom CA is fixture-only: system trust positive,
 external provider spend, ID/usage semantics, VM launch and production/node opt-in
-remain separate. Next leaf exercises actual adverse response/lifecycle failures.
+remain separate. The following sections qualify actual adverse response/lifecycle failures.
 Exact bounds, ownership and retained native/current evidence:
 [Fixed credential TLS producer keeps output private](../../decisions/2026-10-04_fixed-credential-TLS-producer-keeps-output-private.md).
 
@@ -1817,6 +1817,39 @@ Native result consumes all twelve children, ten server lifecycles and held FDs;
 source key/body/CA unchanged, no header/raw response file/stderr0. Seven new/96
 controls and current private readback with25 predicate refusals pass. Ten local
 fixture POSTs are explicit, external provider/VM0. The matrix grants no provider
-usage/ID/spend/production/node/launch authority. Trust/lower-version/cancel/deadline/
-identity lifecycle is the next slice. Exact counts, evidence and scope:
+usage/ID/spend/production/node/launch authority. The next section qualifies
+trust/lower-version/cancel/deadline/identity lifecycle. Exact counts, evidence and scope:
 [Actual TLS response refusals keep reflection private](../../decisions/2026-10-04_actual-TLS-response-refusals-keep-reflection-private.md).
+
+
+### Credential TLS failures stop before data admission
+
+Actual synthetic credential transport now qualifies trust, hostname, lower TLS,
+active cancellation, deadline and held identity failures. Three negative TLS
+connections refuse before HTTP: untrusted CA/name exit60 and TLS1.2-only exit35.
+A trusted positive makes one exact168B POST and returns six events/2024B.
+
+Cancellation is ordered by a real arrival Event after an exact Authorization/body
+POST. The fixture holds its response until the monitored child stops; cancellation
+uses the exact lease Event. Actual150ms deadline also reaches a matching held POST
+before stopping. Both exit-15 with zero stdout/diagnostic and no admitted data,
+confirm group signals/reaping, then release and consume controller/server threads.
+These are interrupted attempts, without completed response or final usage claims.
+
+Seven admission failures start no child: invalid Boolean port, cancellation or
+expiry before dispatch, and same-byte body/CA/key/profile name replacements.
+Each replacement changes identity even though bytes match. Original/replacement
+pairs are retained privately, and fresh snapshots isolate later cases. Current
+readback verifies all four pairs and unchanged sources/stdin+EOF/closed FDs.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_provider_lifecycle.py
+```
+
+Ten children and all owned groups/pipes/FDs/server/controller threads are consumed;
+three local fixture POSTs, external provider/VM0. Seven new/103 affected controls/
+22 predicate refusals/private source proof pass. Child error text remains private;
+CLIstderr0. Sampled CPU/current/wall/output guards have no hard/peak/tree claim.
+Local input/config/key/TLS fixture acceptance is complete; system trust positive,
+host ID/usage/spend/journal and real operator dispatch remain distinct prerequisites.
+[Credential TLS lifecycle consumes failed attempts](../../decisions/2026-10-04_credential-TLS-lifecycle-consumes-failed-attempts.md).

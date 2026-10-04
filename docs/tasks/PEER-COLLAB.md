@@ -2833,9 +2833,85 @@ silently promoted.
                 promotion: docs/decisions/2026-10-04_provider-fetch-inputs-refuse-before-dispatch.md.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.2.2`
-                Status: `pending`
+                Status: `active`
                 Goal: qualify protected operator-only TLS endpoint/model and
                   just-in-time host credential reference before transport.
+                Children: .1 protected fixed endpoint/model/reference snapshot,
+                  .2 just-in-time bounded credential lease and redacted lifecycle.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.2.2.1`
+                  Status: `done` — REPAIR-0707
+                  Goal: qualify protected operator TLS/model/credential-reference
+                    snapshot with no credential read or transport start.
+                  Scope: own harness_provider_profile.py/controls and finite
+                    target/peer_harness_provider_profile native fixture/diagnostics
+                    before creation, canonical/live/book updates. Protected bounded
+                    JSON file on repository volume, exact fixed profile/TLS1.3/
+                    system-trust intent, canonical HTTPS DNS destination/443/Responses
+                    route, selected bounded model, versioned local credential file
+                    reference and disjoint attempts path. Validate host-only snapshot
+                    and held/named metadata/root binding; never amend operator files,
+                    select an actual provider/model, read a key, start VM/HTTP or claim
+                    transport from configuration. Missing referenced key is allowed
+                    at this no-read stage and refuses only when lease is requested.
+                  Acceptance: duplicate/unknown/nonfinite/type/path/URL/host/trust/
+                    reference/changed-name/changed-metadata/private ACL/refusal
+                    controls; actual native private snapshot and replaced-file
+                    contrast with zero credential reads/provider/VM starts. OS
+                    trust store remains necessary read-only dependency, no project
+                    output off-volume. Focused Python/live/book/current proofs.
+                  Commit support ownership before mutation: ledger gate reports
+                    DEV_NOTES headroom934B below p90 next-entry1127B, threshold76000.
+                    Own standing derived/lossless dev-notes rotation in this leaf's
+                    lockstep workflow, retain plan/apply/verification diagnostics in
+                    target/peer_harness_provider_profile; no threshold change or
+                    dirty-tree task pivot. Retired entries must match frozen HEAD
+                    fa832aa9f5dd5091d55c229213a53b9c50757ff2 predecessor exactly.
+                  Rotation result: standing instrument twenty-eighth DEV_NOTES
+                    rotation retires18/keeps97 to64292B/headroom11708B, derived
+                    p90 target11270B. Independent Git show/cat-file SHA matches
+                    74109B predecessor; all96 retained predecessor bodies exact,
+                    18 retired body hashes retained, only fresh R0707 entry added.
+                    Gate now passes; source blob/SHA/retrieval notice preserves history.
+                  Owned grammar finding: native pure census accepts127.1 and
+                    0x7f.1 as two DNS labels; public OS inet_aton expands both to
+                    127.0.0.1. Canonical ip_address rejects those abbreviations,
+                    so prior exclusion insufficient. Require alphabetic first
+                    character of DNS final label, covering numeric/hex legacy
+                    address forms; preserve normal/IDNA ASCII DNS names. No DNS
+                    resolution or HTTP in census; finite retained controls/proof.
+
+                  - [x] **ROOT CAUSE (WHY + WHERE)** — runtime profile does
+                    not define protected provider policy/reference; TLS/key intent
+                    separate from transport. Native inet_aton expands accepted
+                    abbreviated numeric DNS grammar127.1/0x7f.1 to loopback.
+                  - [x] **ADDRESSED (verified)** — held private4096B snapshot/
+                    canonical HTTPS/TLS/model/versioned reference, alphabetic
+                    final-label initial fixes numeric forms; actual481B absent-key
+                    profile/same-byte inode refusal/current CLI/redacted failure pass.
+                  - [x] **NO REGRESSION** —8new/30 Python controls/zero skips
+                    via project_env.py →Ran30/OK/rc=0; strict JSON/URL/path/types/
+                    private ACL/named parents/replacement/all FD failure cleanup
+                    and existing profile/input/store controls pass; native current
+                    receipt/private readback/CLI consumed, credential reads0/HTTP0/VM0.
+                  - [x] **FIX / LOCKSTEP** — canonical configuration-intent
+                    record/live/book/task align, make book →rc=0. No endpoint/model
+                    selected or key created; intent never certifies transport/
+                    production/node/spend/launch, JIT lease/TLS owners next.
+                  Tool output: project_env.py Python →four affected unittest
+                    modules →Ran30/OK/rc=0; native actual profile fixture/current
+                    parent readback/CLI →true/reads0/provider0/VM0, all jobs consumed.
+                  Evidence: target/peer_harness_provider_profile_native_first.json,
+                    numeric_host_first.json/affected_controls_final.log/
+                    final_proof.json with same prefix; native private receipt
+                    71bd937ade8540848e7d02bee44f6405/current-proof.json exact pins in record.
+                  promotion: docs/decisions/2026-10-04_provider-configuration-intent-does-not-read-a-key.md.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.2.2.2`
+                  Status: `pending`
+                  Goal: resolve a bounded versioned protected credential lease
+                    only at authorized dispatch, redact diagnostics and retain
+                    checked held identity until host transport consumes it.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.2.3`
                 Status: `pending`
@@ -2930,7 +3006,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.2.2` | `pending` | protect operator TLS endpoint/model/just-in-time credential reference |
+| 1 | `PEER-COLLAB.4.3.2.2.2.2.2.2` | `pending` | protected just-in-time versioned credential lease and redacted lifecycle |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -2959,6 +3035,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` REPAIR-0707:8new/30 controls/native481B private absent-key profile/same-byte inode refusal/numeric-host root/repair/current CLI redacted proof/book pass; reads0/provider0/VM0/all jobs consumed, JIT lease/TLS next.
 
 - `2026-10-04` REPAIR-0706:7new/85 controls/pure nested-fetch census first accepted then refused/literal URL and two29389B actual requests exact/fresh guest one POST/200+403+403/current source proof/book pass; all jobs consumed, protected production auth/TLS next.
 
@@ -3130,6 +3208,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-04` — `REASONBRAID-REPAIR-0707` (leaf `PEER-COLLAB.4.3.2.2.2.2.2.1`): protected provider configuration intent/no-read credential reference.
 
 - `2026-10-04` — `REASONBRAID-REPAIR-0706` (leaf `PEER-COLLAB.4.3.2.2.2.2.1`): strict bounded nested provider input/refusal before dispatch.
 

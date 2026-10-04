@@ -1,5 +1,13 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: protected provider configuration intent (`PEER-COLLAB.4.3.2.2.2.2.2.1`)
+
+`REASONBRAID-REPAIR-0707`. Private bounded operator endpoint/model/TLS intent and
+versioned credential reference qualify with key absent/reads0/provider0/VM0.
+Same-byte name replacement/current CLI proof and abbreviated numeric-host repair
+pass8new/30 controls/book. JIT key lease/actual TLS remain next; configuration
+never promotes transport/production/node/launch, categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Qualified locally: nested provider input boundary (`PEER-COLLAB.4.3.2.2.2.2.1`)
 
 `REASONBRAID-REPAIR-0706`. Shallow broker list check reproduced accepting nested

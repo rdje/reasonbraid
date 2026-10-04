@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Protect provider configuration intent (`PEER-COLLAB.4.3.2.2.2.2.2.1`)
+
+`REASONBRAID-REPAIR-0707`.
+
+- Hold private bounded operator HTTPS/model/TLS intent and versioned credential
+  reference without reading a key; changed names/bytes/directories refuse.
+- Native absent-key/same-byte replacement/CLI proof passes; abbreviated numeric
+  host grammar rooted/repaired.8new/30 controls/book pass; JIT credential lease
+  and actual TLS transport remain next, production authority false.
+
 ## 2026-10-04 — Refuse provider fetch inputs before dispatch (`PEER-COLLAB.4.3.2.2.2.2.1`)
 
 `REASONBRAID-REPAIR-0706`.

@@ -1546,3 +1546,54 @@ or create spend/node/launch authority. Protected operator auth/TLS is next.
 
 Actual census, limits, public API references and retained bytes:
 [Provider fetch inputs refuse before dispatch](../../decisions/2026-10-04_provider-fetch-inputs-refuse-before-dispatch.md).
+
+
+### Configuration intent precedes credential resolution
+
+REPAIR-0707 adds a protected host-only provider snapshot with a versioned
+credential reference. It reads at most4096B of private configuration through a
+held no-follow descriptor, checks owner/mode/native ACL/single link/device and
+binds named/held profile and directory identities. Equal bytes at a replacement
+inode refuse for the old snapshot. No key is read and no endpoint is contacted.
+
+Operator example, with fixture destination/model values:
+
+```json
+{
+  "version": 1,
+  "profile": "codex-0.160.0-alpine-3.24.2-darwin-arm64-hvf-v1",
+  "endpoint": "https://provider.example.invalid/v1/responses",
+  "model": "operator-model-fixture",
+  "credential": {"path": "target/operator-provider/secrets/api-key.json", "version": "key-v1"},
+  "attempts": "target/operator-provider/attempts",
+  "tls": {"minimum": "1.3", "trust": "system"}
+}
+```
+
+Profile and credential file references stay outside attempts. Private parent/
+attempt directories must already exist; the validator never creates/chmods
+operator objects. The key file may be absent at this no-read stage. Actual key
+resolution belongs to the just-in-time dispatch lease that follows.
+
+Endpoint grammar permits only canonical HTTPS/DNS/443/Responses route, with
+no userinfo/query/fragment/IP/alternate route/control characters. Native public
+address census found127.1/0x7f.1 accepted as DNS labels while inet_aton expands
+them to loopback. Requiring an alphabetic initial final DNS label repairs those
+abbreviated numeric forms. This grammar does not resolve DNS or promise a public
+address; fixed host-selected connection/trust policy is separate.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/harness_provider_profile.py \
+  target/operator-provider/provider.json
+```
+
+Receipt says configuration intent, zero credential reads/provider calls/VMs and
+false transport/production/launch qualification. It exposes configuration SHA/
+credential version, with fixed redacted failure text. A481B actual private
+absent-key fixture, same-byte different-inode refusal and CLI controls pass;
+eight new/30 affected controls/native/current proof/book agree. TLS1.3/system
+trust fields remain declarations until actual transport verification. Required
+OS trust/toolchain inputs are read-only; all project data stay on this volume.
+
+Exact native evidence and next credential/TLS owners:
+[Provider configuration intent does not read a key](../../decisions/2026-10-04_provider-configuration-intent-does-not-read-a-key.md).

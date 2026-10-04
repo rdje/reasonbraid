@@ -1,5 +1,20 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Hold operator configuration without reading credentials (`PEER-COLLAB.4.3.2.2.2.2.2.1`)
+
+`REASONBRAID-REPAIR-0707`.
+
+- New private4096B profile snapshot binds held/named metadata and parent paths,
+  exact canonical HTTPS/DNS/443/Responses/TLS1.3/system-trust intent and reference.
+  No key read/HTTP/VM; absent-key native profile481B/same-byte different inode
+  refusal/closed FD/current CLI and fixed redacted missing-file failure agree.
+- Pure public OS census roots127.1/0x7f.1 acceptance as legacy numeric addresses;
+  alphabetic initial final DNS label repairs grammar, no DNS/connect claim.
+  Eight new/30 controls/private ACL and current proof pass, all jobs consumed/book aligned.
+- JIT credential lease then actual TLS/trust/redirect/reflection remain owned;
+  configuration intent never promotes transport/production/node/spend/launch.
+  Promoted: docs/decisions/2026-10-04_provider-configuration-intent-does-not-read-a-key.md.
+
 ## 2026-10-04 — Validate nested provider data before transport (`PEER-COLLAB.4.3.2.2.2.2.1`)
 
 `REASONBRAID-REPAIR-0706`.
@@ -933,149 +948,23 @@
 
 - The director's order: PHASE-8 `.5.3` → `.5.4` → `.6`; PARTICIPATION requirements 1–2 (offline delivery, away vs gone) rank with the engine; 3–4 (human clients, connectors) wait. Frontier, index, pointer and book moved.
 
-## 2026-09-29 — Corrective exit: `.12` closes on the bug bar (`SIGNOFF-REPAIR.12`)
-
-`REASONBRAID-DOC-0208`.
-
-- `census_open_leaves`: 0 blocking (44 deferred, 11 structural); `check_qualification_currency --check` OK (both directions); CI green on pushed `ad1c5b97`; `census_record_reconciliation --classified`: 0 unclassified. `.11.4.3.1` closed on its completion clause.
-- ⚠️ Post-`ad1c5b97` commits (incl. REPAIR-0584) are locally broad-run green (586/0) and remotely unconfirmed until the next batch push. Current work: `PARTICIPATION.1`.
-
-## 2026-09-29 — QUALIFICATION-CURRENCY checks the other direction: every deferred leaf is named (`SIGNOFF-REPAIR.12.3`)
-
-`REASONBRAID-REPAIR-0585`.
-
-- 🔴 20 of 45 deferred leaves were absent from the chapter; the check also read `- Status:` only, refusing rows owned by `- Opened:` leaves.
-- ✅ New *Deferred, and what reopens each* section; `unstated()` gate; state via `census_open_leaves.leaves`. 2/2 mutants.
-
-## 2026-09-29 — `db::begin`: a cancelled BEGIN no longer pools a connection inside a transaction (`SIGNOFF-REPAIR.11.2.12`)
-
-`REASONBRAID-REPAIR-0584`.
-
-- 🔴 SQLx 0.8.6 increments `transaction_depth` only after BEGIN's ack; a dropped caller queues no ROLLBACK and `return_to_pool` only pings. Live RED via `SIGSTOP` on the backend: `idle in transaction`, acknowledged INSERT undone by an unrelated rollback.
-- ✅ `db::begin` spawns `pool.begin()`; 27 sites moved; `POOL-BEGIN` gate; M1 caught; 3× green. Broad run pending at commit. SQLite unaffected.
-
-## 2026-09-29 — Spine scripts: portable `sed -i`, matrix `#[ignore]`, local donor cloned (`SIGNOFF-REPAIR.11.2.13`)
-
-`REASONBRAID-REPAIR-0582`.
-
-- `bootstrap.sh`: `sed_in_place` (`-i.bootstrap-bak` + rm) at 9 sites; BSD and GNU both rc=0 on the same edit (BSD bare `-i` rc=1).
-- `check_compatibility_matrix.sh`: `cited_test_state` → runs/ignored/missing, `--self-test`, 2/2 mutants. `update_scaffold.sh`: local donor via `file://` + `--depth 1`; uncommitted donor edit 1 → 0 in throwaway clones.
-
-## 2026-09-29 — `test_block_spans` ends a brace-less test item at `;` and counts braces only in code (`SIGNOFF-REPAIR.11.4.7.2.1.1.1`)
-
-`REASONBRAID-REPAIR-0581`.
-
-- 🔴 `census_untrusted_parsers` cut at the first `#[cfg(test)]` → missed `reasonbraid-node/src/channel.rs` (25 → 28 parsers, 13 → 14 producer files). The shared helper waited for the next `{` after `#[cfg(test)] mod x;`, and ended `ui.rs`'s test module at a `}` in a string.
-- ✅ `code_only` masks strings/chars/comments; brace-less items end at `;`; both censuses and `check_pool_begin` import it. Route censuses byte-identical; decision record corrected (25 kept as superseded).
-
-## 2026-09-29 — Remote CI green at `ad1c5b97`; the five CI leaves close; 0 blocking (`SIGNOFF-REPAIR.11.4.3.1.2.17`)
-
-`REASONBRAID-DOC-0205`.
-
-- ✅ Run `36544634280`: `check` 117 targets ok / 0 failed; `pg-tests` 51 ok (pg_guard live 8/8); `book` ok; `doctrines` and `supply-chain` ok. Each leaf's named tests matched to `ok` lines (`target/ci_0579/`).
-- `.17`, `.19`, `.20`, `.22`, `.23` done; `census_open_leaves.py` → 0 blocking. Back to the ~300-commit push cadence (director, 2026-09-29). The bar is not declared met: `.11.2`'s closing census is open.
-
-## 2026-09-29 — `check_no_background_jobs.sh`: name exclusions matched the whole command line before the handle test (`SIGNOFF-REPAIR.11.2.11`)
-
-`REASONBRAID-REPAIR-0580`.
-
-- 🔴 **RED:** probes holding `target/r11_2_11/*` under `.claude/shell-snapshots` / `.codex` command lines → `handoff: OK`, rc=0. Every harness shell carries `.claude/shell-snapshots`.
-- ✅ **Fix:** exclude by name only `*check_no_background_jobs.sh*`; header states the handle arm is this uid's and the `ps -A` arm every uid's. New `--self-test` (0.32 s, probe-scoped `lsof -p`/`ps -p` through the shared `classify`), 4/4 hand mutants caught. ⛔ Corrected before closing: the CI poller first cited was ADVISORY by design (harness strips the `cd`), not evidence.
-
-## 2026-09-29 — CI `check`: a remembered `(dev, ino)` is not an identity on Linux, and a census found four (`SIGNOFF-REPAIR.11.4.3.1.2.31`)
-
-`REASONBRAID-REPAIR-0579`.
-
-- 🔴 **Remote:** `fixture::tests::removal_refuses_a_directory_that_is_no_longer_the_one_created` → *"a replaced directory is refused: ()"*; Linux reused the freed inode. `.23`'s nlink remedy does not carry to directories (macOS: a held dir reports nlink 2 after `rmdir`).
-- ✅ **Fix:** hold the directory's `File` for the owner's life and compare the path against its metadata (`project_storage::OwnedDirectory`'s shape) in `Fixture`, browse `Workspace` (product), and the browse and publisher suite fixtures. New deletion-shaped control for `Workspace`. `INODE-IDENTITY` gate: a pair bound to a local or field is refused; 5/5 historical hits real. Mutants: 7 + 5 caught after removing an equivalent `is_symlink` clause.
-
-## 2026-09-29 — CI `doctrines`: an absent vendored tree is unknown, never "not split" (`SIGNOFF-REPAIR.11.4.3.1.2.30`)
-
-`REASONBRAID-REPAIR-0578`.
-
-- 🔴 **Remote:** `census_external_ledger --self-test: 21/22`; arm 11 read `base64_split` over a missing `.project-data/cargo/registry/src` as a verdict. Reproduced locally by pointing `VENDOR` away: 21/22.
-- ✅ **Fix:** graded only where the tree exists (NOTE otherwise); new arm: `--triggers` over an absent tree returns 2. 23/23 here, 22/22 absent; 2/2 mutants.
-
-## 2026-09-29 — CI `pg-tests`: the browser wrapper keeps the compiler `ci_env.py --rust` provisioned (`SIGNOFF-REPAIR.11.4.3.1.2.29`)
-
-`REASONBRAID-REPAIR-0577`.
-
-- 🔴 **Remote, first run since 2026-09-20:** `project-env: refused: expected one installed Rust 1.98.0 toolchain`. `browser_environment` → `ci_environment(rust=False)` stripped `RB_READONLY_TOOLCHAIN` and reset `RUSTUP_HOME` to the empty store. REPAIR-0513 added the wrapper after the last push.
-- ✅ **Fix:** carry both when provisioned. RED unit control; 3/3 mutants.
-
-## 2026-09-29 — `faster-hex` 0.10.0 → 0.10.1 (RUSTSEC-2026-0306) so the pre-push dependency gate passes (`SIGNOFF-REPAIR.11.69`)
-
-`REASONBRAID-REPAIR-0576`.
-
-- 🔴 **Found by the push:** `cargo deny` refused: `faster_hex::hex_decode_unchecked`'s AVX2 path reads past `src` (via `gix-hash`).
-- ✅ **Fix:** `cargo update -p faster-hex --precise 0.10.1`; `defmt` entries added but not in the compiled graph; deny all ok; git lib 25, publisher 12, reconciler 4, all bins build.
-
-## 2026-09-29 — The fuzz baseline: seeded mutation over the 25 derived untrusted-byte parsers (`SIGNOFF-REPAIR.11.4.7.2.1.1`)
-
-`REASONBRAID-REPAIR-0575`.
-
-- 🔍 **Population:** `scripts/census_untrusted_parsers.py` (producers → parsers; 25; five calibration mistakes pinned in its self-test). Built, not superseded: no nightly/`cargo-fuzz`, so a stable seeded xorshift harness (`reasonbraid-extract` tests, server `fuzz_support` + five module tests), 300 rounds/seed per run, `RB_FUZZ_ROUNDS` deeper.
-- ✅ **Evidence:** 20,000 rounds/seed, no panic; planted `.expect` caught at round 3 (feed) and round 2 (`decode_hex`). Record: `docs/decisions/2026-09-29_the-fuzz-baseline.md` (unguided; panics not hangs; `gix` packs unreached).
-
-## 2026-09-29 — An automatic thread carries its declared class, failing closed; the budget gate stated honestly (`SIGNOFF-REPAIR.11.65`)
-
-`REASONBRAID-REPAIR-0574`.
-
-- 🔴 **RED:** an initiation declaring `internal` produced `classification: general` (the body was `{tenant, subject, objective}`).
-- ✅ **Fix:** `create_thread_auto` sets `classification` in the body when a class is declared (`general` → general, else confidential), so the replay hash covers it. Budget and topics: stated in `recruitment.md` (money unmetered; the ceiling bounds; topics gate only).
-
-## 2026-09-29 — Class 1 repaired: the match surface reads only the reader's view (`SIGNOFF-REPAIR.11.66`)
-
-`REASONBRAID-REPAIR-0573`.
-
-- 🔴 **Measured:** B hid `availability` (concurrency 7) from A; A's match found B at 7 not 8, reasons "declared concurrency 7 meets 7". Root cause: `EligibilityCandidate.concurrency` from raw `profile->'availability'`, and rank's raw `cost_latency_class`.
-- ✅ **Fix:** field removed; gate and latency read `filter_profile` at the expression's scope; explanation truthful at 0. Presence state + hold kind stay shared (the listing shows only `wire_name`). cargo-mutants 6/9 + pin → the `min > 0` survivor caught.
-
-## 2026-09-29 — Tranche 7: 39 clauses; all 131 records classified; `.11.65`–`.11.68` (`SIGNOFF-REPAIR.11.9.1.6`)
-
-`REASONBRAID-DOC-0201`.
-
-- 🔍 **Tranche 7** (3,680 chars, one leaf): 21 handled, 2 owned (`.9.1.8`), 9 unowned, 2 declined, 5 none; `--classified` → 0 left. New: `.11.66` (class 1 if measured: raw `availability->>'concurrency'` and `cost_latency_class` in match/rank, reasons print it; latency explanation false at 0), `.11.65` (class 2+4: auto thread drops declared budget/topics/class), `.11.67` (deferred: RLS unbound under superuser, unstated), `.11.68` (deferred: nodes→hosts FK by id alone; test seed mismatched).
-- ⚠️ `.5.2` and `.4.1` closed with a goal-line clause undelivered; dated notes point to `.11.65` / `.11.68`.
-
-## 2026-09-29 — Verdict target and synthesis sources narrowed, check deferred (`SIGNOFF-REPAIR.11.63`)
-
-`REASONBRAID-REPAIR-0572`.
-
-- 🔍 **Measured:** `target_digest` only written into the event; `SynthesisInput.sources` read nowhere; the target's meaning unsettled (book: a claim; ADR-029: the proposal); 19 fixtures send `sha256:00`.
-- ✅ **Narrowed:** `decision-rules.md`, ADR-029/030 dated notes, qualification review; `.11.63.1` deferred. Docs only.
-
-## 2026-09-29 — Reconciler claim narrowed; the out-of-band scan deferred; the lone-channel case pinned quiet (`SIGNOFF-REPAIR.11.61`)
-
-`REASONBRAID-REPAIR-0571`.
-
-- 🔍 **Refuted before building:** alerting on `git.effective` in the `db = None` arm would alarm on every repository in use (the channel is repository-wide); the arm is right, its unreachability is the gap. Control added; that mutant caught.
-- ✅ **Narrowed:** `publication-store.md` row + paragraph (no record → not looked for; manifests unsigned), qualification review; `.11.61.1` deferred (trigger: a second writer, or Internet exposure).
-
-## 2026-09-29 — RX narrowed: call published, answer received nowhere; `original_not_inspected` required; six-shape round trip (`SIGNOFF-REPAIR.11.59`)
-
-`REASONBRAID-REPAIR-0570`.
-
-- 🔴 **RED:** the "every shape" test covered 3/6; an omitted flag read `false`.
-- ✅ **Fix:** book (`roadmap.md`, `adapter-boundary.md`, qualification review), G4 record deferral #2 and PHASE-4 `.5` corrected; `#[serde(default)]` removed; exhaustive-match completeness; `.11.59.1` deferred (trigger: first `AcquisitionAnswer` consumer). profiles 102 green.
-
 The entries before those above were rotated into reachable Git history at the
-**twenty-seventh rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**twenty-eighth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 1354c95ea6a849de0376af8388e521350884d554:DEV_NOTES.md
+git show fa832aa9f5dd5091d55c229213a53b9c50757ff2:DEV_NOTES.md
 ```
 
-That snapshot is 74802 bytes and 1043 lines, and contains 118 dated
-entries; its Git blob is `7b6815141b5af0e4eec6b9dd948b55b1f9248a19` and its SHA-256 is
-`777c0c676c2ac629505c7f7c73ed5e017f6bcc9ed9a961b69f4a6464003acd96`. It carries the twenty-sixth rotation's
+That snapshot is 74109 bytes and 1083 lines, and contains 114 dated
+entries; its Git blob is `cce212bebcdc3e1fcf0875f03dc7daf11335f54a` and its SHA-256 is
+`ef6e1c36f10215104a762da372946b85e71ff0da52206b12f3cb4b9b668e586f`. It carries the twenty-seventh rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **17 record(s) rotated out, 102 kept, lossless** — every retired heading was retrieved from the
+⛔ **18 record(s) rotated out, 97 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

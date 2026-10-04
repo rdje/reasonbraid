@@ -390,6 +390,20 @@ every child it had ever started for its whole lifetime, so an abandoned attempt'
 provider ran on. When two attempts share an operation id, dropping one releases only
 its own child, so `cancel` still reaches the other.
 
+**Lifecycle-test cleanup has its own endpoint.** An opt-in offline stub path
+opens a private per-test FIFO and waits in the shell's own `read`, with no helper
+command. A test-held endpoint keeps it alive. Closing or dropping that endpoint
+gives EOF even while the adapter handle remains live; the stub reports EOF and
+exits without an adapter cancel. New controls must observe it alive before
+closure and reaped after the stream ends. This qualifies failure cleanup without
+signalling a recorded numeric PID. Darwin's actual native pipe behavior is
+measured; [Linux documents read/write FIFO opens](https://man7.org/linux/man-pages/man7/fifo.7.html),
+while POSIX leaves them undefined. Three actual Rust controls pass: explicit
+closure in both adapters and guard Drop in Codex end an uncancelled stub and
+verify reaping. The existing abandonment tests'
+bare-PID fallback adoption remains a separate owned slice and is not yet fixed.
+`PEER-COLLAB.4.3.2.2.2.3.5.1` owns qualification, `.5.2` adoption.
+
 **A cancelled attempt has no verdict** (`SIGNOFF-REPAIR.10.1.4`). `cancel` kills the
 child, and a process ended by a signal says nothing about what the provider did,
 whether the signal was our cancel, an external kill, an out-of-memory kill or a

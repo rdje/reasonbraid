@@ -1,5 +1,13 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: test lifetime guard (`PEER-COLLAB.4.3.2.2.2.3.5.1`)
+
+`REASONBRAID-REPAIR-0716`. Private held FIFO/native two-child EOF proof and three
+actual uncancelled closure/Drop controls pass; full93 adapter tests/strict lint/
+fmt/book/pages pass, successful lifetime fixtures removed. Test-only feature,
+no production adapter/SDK change; legacy PID fallback adoption .5.2 remains next.
+Provider/VM0, categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Verified: invalid Codex usage (`PEER-COLLAB.4.3.2.2.2.3.1`)
 
 `REASONBRAID-REPAIR-0715`. Public normalizer reproduces negative counts,

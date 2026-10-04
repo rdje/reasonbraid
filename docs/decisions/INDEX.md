@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-04 Test lifetime pipes own failure cleanup](2026-10-04_test-lifetime-pipes-own-failure-cleanup.md) | test machinery + actual native qualification | REPAIR-0716: private held FIFO gives EOF without numeric-PID signalling; native proof/three Rust controls/all93 adapter tests pass; legacy adoption next. |
 | [2026-10-04 Codex invalid usage preserves the hold](2026-10-04_codex-invalid-usage-preserves-the-hold.md) | defect + repair + public normalizer qualification | REPAIR-0715: negative reasoning undercount and debug overflow reproduced; invalid or unrepresentable dimensions stay unknown, valid CLI mapping preserved. |
 | [2026-10-04 Credential TLS lifecycle consumes failed attempts](2026-10-04_credential-TLS-lifecycle-consumes-failed-attempts.md) | actual native synthetic trust + lifecycle + identity qualification | REPAIR-0714: trust/name/lower HTTP0, arrival-confirmed cancel/deadline, seven zero-child refusals/four retained pairs/ten children/7new103 controls; local parents done/no production authority. |
 | [2026-10-04 Actual TLS response refusals keep reflection private](2026-10-04_actual-TLS-response-refusals-keep-reflection-private.md) | actual native synthetic adverse response qualification | REPAIR-0713: one positive/nine actual bounded failures, ten POSTs/twelve consumed children/7new/96 controls/source proof; no raw output or production authority. |

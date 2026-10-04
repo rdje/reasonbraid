@@ -14,6 +14,9 @@
 // this binary uses only ITS provider's stub; the sibling serves the other adapter's tests
 mod stubs;
 
+#[path = "conformance/lifetime.rs"]
+mod lifetime;
+
 use std::time::Duration;
 
 use reasonbraid_adapter::{
@@ -360,6 +363,68 @@ async fn pid_of(handle: &mut reasonbraid_adapter::AttemptHandle) -> String {
             None => panic!("the stream ended before the pid"),
         }
     }
+}
+
+/// The failure-cleanup path is independent of adapter cancellation or Drop.
+#[tokio::test]
+async fn closing_the_lifetime_endpoint_ends_an_uncancelled_stub() {
+    let mut lifetime = lifetime::Lifetime::new("codex-close");
+    let adapter = adapter_with_stub("guard");
+    let InvokeOutcome::Accepted(_, mut handle) = adapter
+        .invoke(&request_with(&lifetime.prompt()), "op_guard")
+        .await
+    else {
+        panic!("expected an accepted dispatch");
+    };
+    let pid = pid_of(&mut handle).await;
+    assert!(running(&pid), "the held endpoint keeps the child live");
+    lifetime.close();
+    let event = tokio::time::timeout(Duration::from_secs(2), handle.next())
+        .await
+        .expect("closed endpoint gives EOF promptly");
+    assert_eq!(
+        event,
+        Some(AttemptEvent::OutputChunk {
+            chunk: "guard:eof".into()
+        })
+    );
+    assert_eq!(
+        tokio::time::timeout(Duration::from_secs(2), handle.next())
+            .await
+            .unwrap(),
+        None
+    );
+    assert!(!present(&pid), "the uncancelled stub is reaped");
+}
+
+#[tokio::test]
+async fn dropping_the_lifetime_guard_ends_an_uncancelled_stub() {
+    let lifetime = lifetime::Lifetime::new("codex-drop");
+    let adapter = adapter_with_stub("guard");
+    let InvokeOutcome::Accepted(_, mut handle) = adapter
+        .invoke(&request_with(&lifetime.prompt()), "op_guard_drop")
+        .await
+    else {
+        panic!("expected an accepted dispatch");
+    };
+    let pid = pid_of(&mut handle).await;
+    assert!(running(&pid));
+    drop(lifetime);
+    assert_eq!(
+        tokio::time::timeout(Duration::from_secs(2), handle.next())
+            .await
+            .unwrap(),
+        Some(AttemptEvent::OutputChunk {
+            chunk: "guard:eof".into()
+        })
+    );
+    assert_eq!(
+        tokio::time::timeout(Duration::from_secs(2), handle.next())
+            .await
+            .unwrap(),
+        None
+    );
+    assert!(!present(&pid));
 }
 
 /// `SIGNOFF-REPAIR.10.1.3`: dropping one handle releases only ITS child. Two

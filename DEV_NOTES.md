@@ -1,5 +1,27 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Give test cleanup its own endpoint (`PEER-COLLAB.4.3.2.2.2.3.5.1`)
+
+`REASONBRAID-REPAIR-0716`.
+
+- Existing abandonment stubs busy-loop forever; numeric-PID fallback removal
+  needs independent cleanup. Add private held RDWR FIFO/opt-in shell builtin read,
+  ready PID only after read-end open, EOF event/exit0 when test endpoint closes.
+  Fixture checks runtime root/same volume/private family/inode; closes endpoint
+  before success cleanup or panic retention. Shared static stub write order stays.
+- Native blocking RDWR/read-ready/EOF proof consumes two monitored children and
+  controller, retains2479B receipt. Three actual Rust closure/Drop controls prove
+  live-before/reaped-after with adapter handle retained; all93 adapter tests pass
+  with native process observation, no fail/ignored. Successful FIFO family empty.
+- Initial import/store API prototype failures retained; first lint E0432 needs
+  core test-support dev feature, repaired using established node pattern. Strict
+  adapter clippy --all-targets -- -D warnings/fmt/book/pages/docpaths pass. No new
+  package/production adapter/SDK version change. Legacy kill blocks still present,
+  separately owned .5.2, including bounded PID startup and unwind qualification.
+  Final book bindings10pass. Lossless29th rotation retires32/keeps74 records;
+  derived runway restored and stale active-index future clauses reconciled.
+  Promoted: docs/decisions/2026-10-04_test-lifetime-pipes-own-failure-cleanup.md.
+
 ## 2026-10-04 — Keep malformed output usage at its reservation (`PEER-COLLAB.4.3.2.2.2.3.1`)
 
 `REASONBRAID-REPAIR-0715`.
@@ -906,211 +928,23 @@
 
 - Runbook in the runbooks' shape. Found: an exit copies (no tenant removal; §16.8 deletion requests unowned) and 40 done leaves hold an open descendant.
 
-## 2026-09-30 — two-site round trip (`PHASE-8.5.4.5.1`)
-
-`REASONBRAID-REPAIR-0619`.
-
-- Site B = `CREATE DATABASE` on the verified pool + `sqlx::migrate!`; B's re-export equals A's rows and `manifest.tables`. Migrations seed every dependency a thread and a snapshot need.
-
-## 2026-09-30 — `rb-site tenant import` + the import grants (`PHASE-8.5.4.4.5.2`)
-
-`REASONBRAID-REPAIR-0618`.
-
-- INSERT list generated from the export's SELECT list; unit test holds it = CARRIED. One sequence (`quota_events_event_id_seq`). The documented-operator export test now round-trips through the command.
-
-## 2026-09-30 — `site::import_tenant` (`PHASE-8.5.4.4.5.1`)
-
-`REASONBRAID-REPAIR-0617`.
-
-- Ladder: parse → `verify` (`VerifyError::code`, shared with rb-site) → trusted exporter → library under `SET LOCAL statement_timeout`. Refusals audited `denied` and committed; success `applied` with `inserted`.
-
-## 2026-09-30 — the export refuses an ambiguous JSON null (`PHASE-8.5.4.4.6`)
-
-`REASONBRAID-REPAIR-0616`.
-
-- `CollectError::AmbiguousNull` from the catalog's nullable json/jsonb columns, same snapshot as the rows; operator `ambiguous_json_null`, audited with the columns in the target.
-
-## 2026-09-30 — the import's surviving mutants killed (`PHASE-8.5.4.4.4.4`)
-
-`REASONBRAID-REPAIR-0615`.
-
-- 8 missed of 49: one-kind-missing deps, non-23 DB error, duplicate bundle row. `Refusal::Value` (class 22, `import_value`); class test is one `match`. `--cargo-arg=--lib`: 10 min → ~16 s per mutant.
-
-## 2026-09-30 — TREE-CLOSURE registered (`SIGNOFF-REPAIR.11.71.5`)
-
-`REASONBRAID-REPAIR-0614`.
-
-- Three rules via leaf_reader: done tree ⇒ done/deferred leaves; deferred ⇒ named on the qualification review; status ∈ lifecycle. `--at REV` for calibration: 841 index commits, 810 breach, 22 + 4 real leaves, 0 false positives.
-
-## 2026-09-30 — PITR stated as not built (`SIGNOFF-REPAIR.11.71.4`)
-
-`REASONBRAID-REPAIR-0613`.
-
-- `PHASE-2.4.4` deferred; trigger: before any profile above Developer is deployed. The 2026-09-22 publication-store record priced BYTEA on a PITR that does not exist; corrected beneath the row.
-
-## 2026-09-30 — observability settled, PHASE-2.5 closed (`SIGNOFF-REPAIR.11.71.3`)
-
-`REASONBRAID-REPAIR-0612`.
-
-- blockers.md's G7 paragraph was false when written (records of 09-07/08 predate it). The sink deferred by `.4.6` had no open owner once `.4.6` closed: a deferral decided in a closing leaf needs an open leaf to carry it — `PHASE-2.5.4`.
-
-## 2026-09-30 — PHASE-3.7 deferred, Phase-3 subtraction record (`SIGNOFF-REPAIR.11.71.2`)
-
-`REASONBRAID-REPAIR-0611`.
-
-- Record S-1…S-9 + four `.4.3` deferrals built since (0415 depth/cycle, 0419 operating hours, 0424 backlog). `recruitment.rs` doc comment was stale since 0415. `deferred` joins the lifecycle; the qualification review names the leaf.
-
-## 2026-09-30 — twenty status words corrected (`SIGNOFF-REPAIR.11.71.1`)
-
-`REASONBRAID-REPAIR-0610`.
-
-- `target/s11_70_8/correct_statuses.py` over `evidence.tsv`: one Status line per leaf rewritten, citing commit + line. First run called two outside-span citations "its own record"; the script now asserts the span. `done` is the one closed word (`complete` 4 → 0).
-
-## 2026-09-30 — `verify` names the damage (`PHASE-8.5.4.4.7`)
-
-`REASONBRAID-REPAIR-0609`.
-
-- `disagreeing(manifest, rows)`; `VerifyError::Digest { damaged }`, new `VerifyError::Manifest { tables }` after the signature; rb-site `bundle_manifest`.
-
-## 2026-09-30 — census_open_leaves lists the other trees (`SIGNOFF-REPAIR.11.70.8`)
-
-`REASONBRAID-REPAIR-0608`.
-
-- `open_elsewhere` via `leaf_reader`, literal states; LIVE_STATUS pointer accurate. Exposed `.11.71`: done trees with active/in_progress/proposed leaves; `complete` spelling.
-
-## 2026-09-30 — GAP-CLAIM-CENSUS: the leaf is the unit (`SIGNOFF-REPAIR.11.70.7`)
-
-`REASONBRAID-REPAIR-0607`.
-
-- `leaf_reader --units` map → `CLASSIFY_AWK` unit; one `run_classify` for six callers. Backlog/calibration identical old vs new. Census: 0 of 8 blind.
-
-## 2026-09-30 — LOCKSTEP-CLAIM reads a box whole (`SIGNOFF-REPAIR.11.70.6`)
-
-`REASONBRAID-REPAIR-0606`.
-
-- `judge` via `leaf_reader --bullets-at`; escape in the claim's own leaf (`leaf_escape`). `--against 03218744` rc=1; history 2/1,064 (was 1).
-
-## 2026-09-30 — TASK-ACCEPTANCE reads both forms (`SIGNOFF-REPAIR.11.70.5`)
-
-`REASONBRAID-REPAIR-0605`.
-
-- Shared block (hunk_lines, closed_from, added_lines, closed_leaves, leaf_section, bullets_of, leaf_bullets); reader gains ATTACHED sections (a heading naming a leaf). Replay 284 commits: 271 same, 13 list-form NOT CHECKED→OK. Debt 273/999 (was 158/735). Fence-in-a-leaf `#` was a heading to the old reading. M4 survived the first self-test.
-
-## 2026-09-30 — FRONTIER-STATUS reads both forms (`SIGNOFF-REPAIR.11.70.4`)
-
-`REASONBRAID-REPAIR-0604`.
-
-- `leaf_status` via `leaf_reader`; 351 rows compared, 5 newly; history: 2 of 1,062 refused, both real (`03218744`, `29b043c5`).
-
-## 2026-09-30 — TASK-STATUS reads both forms (`SIGNOFF-REPAIR.11.70.3`)
-
-`REASONBRAID-REPAIR-0603`.
-
-- `scan_leaves` via `leaf_reader --statuses` (multi-file, path+form); `all_hits` shared with the self-test after M2 survived it. Census overlays working-tree `scripts/`. Calibration 0/1,061.
-
-## 2026-09-30 — `leaf_reader.py`: one reading of a leaf (`SIGNOFF-REPAIR.11.70.2`)
-
-`REASONBRAID-REPAIR-0602`.
-
-- Both forms; section to the next leaf or any heading; fences at any indent; dotless list root yes, dotless heading no; `Status:`/`Opened:`; bullets whole. 1,114 leaves; parity with `check_frontier_status.leaf_status` on the heading trees: 0 of 790 statuses differ. CLI `--sections/--statuses/--leaf-at/--bullets`.
-
-## 2026-09-30 — `census_leaf_forms.py`: which gates see which leaf form (`SIGNOFF-REPAIR.11.70.1`)
-
-`REASONBRAID-REPAIR-0601`.
-
-- Worktree under `target/`, one defect per gate injected into a pending leaf of each form, staged, run. Blind to list: TASK-STATUS, TASK-ACCEPTANCE (NOT CHECKED), FRONTIER-STATUS, GAP-CLAIM-CENSUS; blind to both: LOCKSTEP-CLAIM on a wrapped box (reads only the `**LOCKSTEP**` line). Sound: LOCKSTEP one-line, LEAF-ID-UNIQUE, WAIVER-ROUTING. False starts: injections discharged by their neighbourhood; case; a prose `## Current Frontier`.
-
-## 2026-09-30 — `tenant_import::import`, the write (`PHASE-8.5.4.4.4.3`)
-
-`REASONBRAID-REPAIR-0600`, `REASONBRAID-DOC-0218`.
-
-- `order` (Kahn over catalog FKs, pure `ordered` unit-tested), claim + SAVEPOINT, `INSERT … jsonb_populate_recordset … ON CONFLICT DO NOTHING`, NOT NULL jsonb `COALESCE(…, 'null')`, class-23 → `import_constraint`, read-back via `tenant_export::read_carried` → `read_back`; `tenant_present`. Round trip export→remove→import→re-export equal. ⚠️ `cargo mutants` copy mode cannot run live suites (the harness anchors ownership to the tree's root): live mutants in place. ⚠️ REPAIR-0600 shipped without its ledgers (a failed scripted edit chained with `;`); `LOCKSTEP-CLAIM`/`FRONTIER-STATUS` read heading-form leaves only → `SIGNOFF-REPAIR.11.70`.
-
-## 2026-09-30 — `tenant_import::check_dependencies`, rung 5 (`PHASE-8.5.4.4.4.2`)
-
-`REASONBRAID-REPAIR-0599`.
-
-- Named deps from rows (snapshot resolvers, resolution rule ids, workflow id+steps, counterparts) in one `missing_dependencies`; catalog FK closure (`missing_references`, MATCH SIMPLE, bundle or site); `object_digest`. RED stub `Ok(())`. Mutants on a copy under `target/mutants-work` (`--copy` in the scratch wrapper).
-
-## 2026-09-29 — `tenant_import::check_schema`, rung 4 (`PHASE-8.5.4.4.4.1`)
-
-`REASONBRAID-REPAIR-0598`.
-
-- Format, EQUAL schema version (`tenant_export::schema_version`, shared with the export), table set = `CARRIED`, rows a list of objects, row keys = catalog columns − `assigned`. New suite `tenant_import`. RED: stub `Ok(())`.
-
-## 2026-09-29 — The manifest names the counterpart tenants (`PHASE-8.5.4.4.3`)
-
-`REASONBRAID-REPAIR-0597`.
-
-- `tenant_export::COUNTERPARTS` (card_imports.origin_tenant_id, cross_domain_receipts.remote_tenant_id, federation_agreements.remote_tenant_id) → `manifest.named.tenants`; live control = catalog FKs into `tenants` from carried tables other than `tenant_id`. The census's table-level edges read these as carry→carry. RED `left: Null`.
-
-## 2026-09-29 — A database-assigned column stays behind (`PHASE-8.5.4.4.2`)
-
-`REASONBRAID-REPAIR-0596`.
-
-- `tenant_export::assigned` (identity, generated, `nextval(` default, from the catalog) → `collect` selects `to_jsonb(t) - $2::TEXT[]`; only `quota_events.event_id` today. `census_tenant_data.py`: `sequence_columns` + a carried sequence-keyed table may not be referenced. RED `event_id` in the row; census probe migration refused.
-
-## 2026-09-29 — `tenant_exporters`: rung 3's allowlist (`PHASE-8.5.4.4.1`)
-
-`REASONBRAID-REPAIR-0595`.
-
-- Migration 0120 (`exclude`; 88 tables). `site::{trust_exporter, revoke_exporter}` under the site guard, audited `exporter_trust`/`exporter_revoke` (`applied`/`noop`; `exporter_not_found`); `Collection::Exporters` pages by key; `tenant_export::is_exporter_key` is the one spelling. `rb-site exporter trust|revoke|list`; book grant SELECT, INSERT + column UPDATE. RED `unrecognized subcommand 'exporter'`. Mutants ran through a live cluster (`target/p8_5_4_4_1/mutants_live.py`).
-
-## 2026-09-29 — The export reads under the tenant claim, as the book's operator (`PHASE-8.5.4.3.3`)
-
-`REASONBRAID-REPAIR-0594`.
-
-- D1: the book's operator grants named only `site_*` → `database_operation_failed`. D2: `collect` set no `app.tenant_id`; 0046 FORCES RLS on `event_log`/`aggregate_state` → a non-superuser's bundle had `event_log: []`, sealed and verifying. Fix: `rls::set_tenant_claim` after `SET TRANSACTION`; the book grants SELECT on `_sqlx_migrations` + 48 carried tables, held equal to `CARRIED` by a unit test; both documented-group controls provision from the book block. Server readers stay `SIGNOFF-REPAIR.11.67`'s.
-
-## 2026-09-29 — `TENANT-DATA`: a verdict per table for the tenant export (`PHASE-8.5.4.1`)
-
-`REASONBRAID-REPAIR-0589`, `REASONBRAID-REPAIR-0590`.
-
-- `census_tenant_data.py`: FK chains, table constraints, ALTER references, column-name links; 48/11/7/7/4/10. Ledger: 49 carry, 3 name, 35 exclude. `node_events`, `node_inbox_cursors`, `node_proof_nonces` have no FK to `nodes`.
-
-## 2026-09-29 — Presence rows carry `region`, `route`, `route_refusal` (`PHASE-8.5.3.2.3`)
-
-`REASONBRAID-REPAIR-0588`.
-
-- `list_node_presence` asks `regions::route` per node (one definition with dispatch). RED `left: Null`; 3/3 mutants; 7 suites green.
-
-## 2026-09-29 — `host_place`: the site act that places a host (`PHASE-8.5.3.2.2`)
-
-`REASONBRAID-REPAIR-0587`.
-
-- Migration 0119, `Action::HostPlace`, `RegistryCommand::PlaceHost` (refusals `undeclared_region`, `unknown_host`), `POST /v1/admin/hosts/{host_id}/place`; regions list names `home`. RED 404; 4/4 mutants after strengthening the test; surface and shared-registry baselines re-recorded. `.5.3.2.1`'s broad run: 587/0.
-
-## 2026-09-29 — Dispatch consults the region route (`PHASE-8.5.3.2.1`)
-
-`REASONBRAID-REPAIR-0586`.
-
-- Migration 0118: `site_regions.home` (partial unique), `hosts.region_id` (NULL = home). `route_in_tx` + `node_route_in_tx`; `dispatch_work_in_tx` refuses `region_route_refused` (409) before the backlog/reservation. RED 200→409; 3/3 mutants; regions purge plan reordered after `hosts`.
-
-## 2026-09-29 — `regions::route` has no product caller (`PHASE-8.5.2.1`, `.5.3.1`)
-
-- F3 of the store-and-forward census: `route` is called only by `tests/regions.rs`; `.5.2`'s region-scoped delivery/visibility never wired. Book/live status narrowed (class 3). F1: node substrate meets ADR-035's properties (cited tests); F2: no site-to-site transport, one site.
-
-## 2026-09-29 — Engine before clients and chat (`REASONBRAID-DOC-0209`)
-
-- The director's order: PHASE-8 `.5.3` → `.5.4` → `.6`; PARTICIPATION requirements 1–2 (offline delivery, away vs gone) rank with the engine; 3–4 (human clients, connectors) wait. Frontier, index, pointer and book moved.
-
 The entries before those above were rotated into reachable Git history at the
-**twenty-eighth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**twenty-ninth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show fa832aa9f5dd5091d55c229213a53b9c50757ff2:DEV_NOTES.md
+git show adfbfe466cc296c658ec54eda478be079911d6ac:DEV_NOTES.md
 ```
 
-That snapshot is 74109 bytes and 1083 lines, and contains 114 dated
-entries; its Git blob is `cce212bebcdc3e1fcf0875f03dc7daf11335f54a` and its SHA-256 is
-`ef6e1c36f10215104a762da372946b85e71ff0da52206b12f3cb4b9b668e586f`. It carries the twenty-seventh rotation's
+That snapshot is 73944 bytes and 1118 lines, and contains 105 dated
+entries; its Git blob is `f81905f8ed18bf95427c8cb3b633acb3631a25a9` and its SHA-256 is
+`e54240cd027e3f77efed9452bb240d153a6584f1fc6f1534ad637ba0e4f5ca72`. It carries the twenty-eighth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **18 record(s) rotated out, 97 kept, lossless** — every retired heading was retrieved from the
+⛔ **32 record(s) rotated out, 74 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

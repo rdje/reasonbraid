@@ -123,6 +123,17 @@ case "$last" in
     sleep 1
     exit 0
     ;;
+  guard-abandon:*)
+    # Read in this shell, with no helper child. The test owns the writer;
+    # closing it gives EOF even when the adapter's cleanup fails.
+    endpoint=${last#guard-abandon:}
+    exec 3< "$endpoint"
+    echo '{"type":"thread.started","thread_id":"stub_guard"}'
+    echo '{"type":"item.completed","item":{"type":"agent_message","text":"pid:'"$$"'"}}'
+    while IFS= read -r line <&3; do :; done
+    echo '{"type":"item.completed","item":{"type":"agent_message","text":"guard:eof"}}'
+    exit 0
+    ;;
   *abandon*)
     # `SIGNOFF-REPAIR.10.1.3`: one chunk carrying the pid, then run for ever
     # with no child process, so killing this script is the whole cleanup.
@@ -206,6 +217,15 @@ case "$last" in
     echo '{"type":"assistant","session_id":"stub_linger","message":{"content":[{"type":"text","text":"pid:'"$$"'"}]}}'
     echo '{"type":"result","subtype":"success","is_error":false,"result":"ok","session_id":"stub_linger","usage":{"input_tokens":1,"output_tokens":1}}'
     sleep 1
+    exit 0
+    ;;
+  guard-abandon:*)
+    endpoint=${last#guard-abandon:}
+    exec 3< "$endpoint"
+    echo '{"type":"system","subtype":"init","session_id":"stub_guard","model":"stub"}'
+    echo '{"type":"assistant","session_id":"stub_guard","message":{"content":[{"type":"text","text":"pid:'"$$"'"}]}}'
+    while IFS= read -r line <&3; do :; done
+    echo '{"type":"assistant","session_id":"stub_guard","message":{"content":[{"type":"text","text":"guard:eof"}]}}'
     exit 0
     ;;
   *abandon*)

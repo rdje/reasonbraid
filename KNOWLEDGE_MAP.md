@@ -369,6 +369,7 @@
 - [`2026-10-04_public-readers-stream-into-private-reserved-files.md`](docs/decisions/2026-10-04_public-readers-stream-into-private-reserved-files.md)
 - [`2026-10-04_qemu-disk-fdsets-need-both-access-modes.md`](docs/decisions/2026-10-04_qemu-disk-fdsets-need-both-access-modes.md)
 - [`2026-10-04_selected-apk-conversion-settles-both-source-passes.md`](docs/decisions/2026-10-04_selected-apk-conversion-settles-both-source-passes.md)
+- [`2026-10-04_test-lifetime-pipes-own-failure-cleanup.md`](docs/decisions/2026-10-04_test-lifetime-pipes-own-failure-cleanup.md)
 
 ## Promoted lessons
 

@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Qualify owned lifecycle-test endpoints (`PEER-COLLAB.4.3.2.2.2.3.5.1`)
+
+`REASONBRAID-REPAIR-0716`.
+
+- Add a private per-test FIFO and opt-in shell read so endpoint closure ends an
+  uncancelled offline stub without signalling a recorded PID.
+- Native two-child EOF proof/three new controls/all93 adapter tests/strict lint/
+  fmt/book/pages pass; test-only core fixture feature, initial failures retained.
+  Legacy fallback adoption remains owned by .5.2; no production behavior change.
+
 ## 2026-10-04 — Preserve unknown Codex usage dimensions (`PEER-COLLAB.4.3.2.2.2.3.1`)
 
 `REASONBRAID-REPAIR-0715`.

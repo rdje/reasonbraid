@@ -1,5 +1,21 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Bound provider data before any guest handoff (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.1`)
+
+`REASONBRAID-REPAIR-0711`.
+
+- New AcceptedStream checks exact held key/request/profile before/after bounded
+  stdout/metadata/diagnostic, complete child evidence, HTTP200/verify0/no redirects/
+  event-stream type and measured single-data-line SSE/JSON tree/type subset.
+- Raw plus decoded JSON keys/values detect exact key/Unicode-escaped reflections;
+  coarse refusals/private repr/count receipt and copied event snapshots preserve
+  safe original bytes. Unsupported/partial/deep/oversize/unknown cleanup refuse.
+- Nine new/55 controls and private native six-event2024B/eight-refusal/source/FD
+  readback pass; child evidence is synthetic/actual children0/HTTP0/provider0/VM0.
+  Not every event payload/API schema or ID/usage/spend semantics, no public hash.
+  Actual TLS producer/authority integration next; book/live/task align, all jobs done.
+  Promoted: docs/decisions/2026-10-04_provider-response-filter-is-private-data-admission.md.
+
 ## 2026-10-04 — Keep credential stdin owned through monitored cleanup (`PEER-COLLAB.4.3.2.2.2.2.3.2.1`)
 
 `REASONBRAID-REPAIR-0710`.

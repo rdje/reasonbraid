@@ -1,5 +1,13 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: private provider response filter (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.1`)
+
+`REASONBRAID-REPAIR-0711`. Bounded strict SSE/JSON/status/TLS/type/cleanup data
+admission and raw/escaped credential refusal preserve six-event2024B fixture.
+Nine new/55 controls/native private readback/book pass; synthetic child evidence,
+actual starts0/HTTP0/VM0/provider0. Actual TLS producer/ID/usage/spend/production/
+node/launch remain separate, categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Qualified locally: anonymous credential stdin (`PEER-COLLAB.4.3.2.2.2.2.3.2.1`)
 
 `REASONBRAID-REPAIR-0710`. Checked lease/anonymous pipe/private monitored seam

@@ -1723,3 +1723,37 @@ Closing Python/kernel references does not prove memory erasure. Raw captured
 child output is private; the forthcoming TLS wrapper must filter reflection
 before exposing provider data. Exact lifecycle and retained evidence:
 [Credential stdin is an owned anonymous pipe](../../decisions/2026-10-04_credential-stdin-is-an-owned-anonymous-pipe.md).
+
+
+### Provider bytes remain private until response admission
+
+REPAIR-0711 checks a held key/profile/request before and after parsing private
+response output. Complete trusted child fields, HTTP200/TLS verification0/zero
+redirects and event-stream type must precede admission. Stdout bounds are1MiB
+body plus1024B terminal metadata; diagnostic <=8192B must be empty. Unknown/
+partial/unreaped/failed cleanup or output extent/status/type/trust refuses with
+one fixed error, without upstream body or diagnostics.
+
+Measured SSE subset requires strict UTF8/JSON, final blank delimiter, at most
+256 events and one JSON data line each, optional matching prior event label and
+bounded comments. CRLF normalization is for visiting; original bytes stay exact.
+Lone CR, multiline/id/retry/[DONE]/unknown fields, duplicate/nonfinite/malformed/
+deep/oversized JSON refuse. Shared tree limits depth32/nodes16384/list1024/
+key512B/text65536B; present sequence number must be exact nonnegative integer.
+This admits framing/structure/types, not every API event schema or usage meaning.
+
+Exact key bytes are refused in raw output and decoded JSON keys/values, including
+Unicode escapes. This does not establish safety against arbitrary covert
+encodings by a trusted provider/host. Accepted body is read-only; returned events
+are copied so edits leave its private snapshot unchanged. Receipt contains only
+byte/event counts and false ID/usage/auth/transport/launch qualification, no
+body/provider ID/usage/key/hash. A parsed function event is data, not permission.
+
+The trusted caller must supply actual host child evidence. Validating dictionary
+fields does not authenticate their source or give a guest accounting authority.
+Current private native filter fixture explicitly uses synthetic evidence and
+starts0 children/HTTP/VM/provider calls. It preserves the existing six-event2024B
+Codex-shaped synthetic fixture; nine new/55 affected controls/eight pure refusals/
+private unchanged-source/closed-FD readback pass. Actual TLS producer and trusted
+provider-attempt accounting are the next separate owners. Full limits/evidence:
+[Provider response filter is private data admission](../../decisions/2026-10-04_provider-response-filter-is-private-data-admission.md).

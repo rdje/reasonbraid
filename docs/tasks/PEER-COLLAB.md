@@ -3152,10 +3152,81 @@ silently promoted.
                     promotion: docs/decisions/2026-10-04_credential-stdin-is-an-owned-anonymous-pipe.md.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.2.3.2.2`
-                    Status: `pending`
+                    Status: `active`
                     Goal: qualify fixed bounded protected credential-bearing TLS
                       fixture dispatch and response/reflection/cancel/size/type/status/
                       trust/redirect/identity/cleanup before production integration.
+                    Children: .1 bounded typed private response/reflection filter;
+                      .2 held request/CA/credential stdin/fixed TLS dispatch fixtures;
+                      .3 adverse response/lifecycle/identity controls and consumed
+                      cleanup. No production dispatch until spend/journal integration.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.2.3.2.2.1`
+                      Status: `done` — REPAIR-0711
+                      Goal: admit bounded strict SSE response bytes privately only
+                        after complete trusted child/TLS/status/type evidence and
+                        raw/JSON-escaped credential reflection refusal.
+                      Scope: own harness_provider_response.py/controls and finite
+                        target/peer_harness_provider_response private synthetic
+                        pure/native readback diagnostics before changes. Bind exact
+                        held CredentialLease/request/profile during parsing; require
+                        complete reaped/group-confirmed child success, HTTP200/
+                        TLS verify0/redirect0/text-event-stream terminal metadata.
+                        Max1MiB response/1024B metadata/8192B diagnostics/256events,
+                        bounded JSON tree/depth/text from shared structural visitor.
+                        Strict UTF8/JSON duplicate/nonfinite/malformed/type/depth/
+                        partial framing refusals, measured one-data-line SSE subset
+                        with optional matching event label/CRLF normalization and
+                        no lone CR. Inspect raw and decoded JSON strings/keys for
+                        exact credential reflection before returning original bytes.
+                        No public body/identifier/usage/key/hash in receipt/repr/error;
+                        decoded events are data, not function/spend authority.
+                        No HTTP/key discovery/VM/real credential/provider or status
+                        promotion; actual CLI shaped synthetic response stays exact.
+                      Acceptance: measured six-event fixture byte-identical plus
+                        positive data-only/comment/CRLF framing subset; raw/escaped
+                        reflection/malformed/deep/oversize/partial/duplicate/schema/
+                        metadata/status/type/TLS/redirect/unknown cleanup/changed
+                        lease/deadline/cancel refuse coarsely. Pure/no-child controls
+                        and private actual key/readback show no emitted bytes/hash.
+                        Book/live/current proof/commit; fixed TLS integration next.
+
+
+                      - [x] **ROOT CAUSE (WHY + WHERE)** — protected stdin
+                        path needs bounded private response/framing/reflection
+                        admission; trusted child data fields are not authentication
+                        or ID/usage/dispatch/spend semantics.
+                      - [x] **ADDRESSED (verified)** — exact held lease checks,
+                        bounded pipe/terminal metadata/SSE/JSON/typed event tree,
+                        raw+decoded escaped key/value reflection refusal; immutable
+                        bytes/copied events/count-only receipt/coarse error pass.
+                      - [x] **NO REGRESSION** —9new/55 affected Python controls
+                        via project_env.py →Ran55/OK/rc=0/zero skips; synthetic native
+                        six-event2024B exact/eight pure refusals/current private source
+                        unchanged/key closed/zero child HTTP VM provider proof.
+                      - [x] **FIX / LOCKSTEP** — canonical record/live/book/task
+                        align, make book →rc=0; explicit synthetic child evidence/
+                        no API-complete schema/ID/usage/spend/transport/launch claim,
+                        actual TLS producer and adverse lifecycle remain next owners.
+                      Tool output: project_env.py Python →seven affected unittest
+                        modules →Ran55/OK/rc=0; private synthetic native/current
+                        filter readback →exact2024B/six events/eight refusals/source
+                        unchanged/key FD closed/actual children0/HTTP0/VM0.
+                      Evidence: target/peer_harness_provider_response_native_first.json,
+                        affected_controls_final.log/final_proof.json same prefix;
+                        228744457790473599a673e7f9d7732c/current-proof.json exact pins.
+                      promotion: docs/decisions/2026-10-04_provider-response-filter-is-private-data-admission.md.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.2.3.2.2.2`
+                      Status: `pending`
+                      Goal: qualify held request/CA/credential stdin and fixed
+                        actual provider-curl TLS fixture positive before adverse cases.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.2.3.2.2.3`
+                      Status: `pending`
+                      Goal: qualify actual reflected/status/type/size/trust/redirect/
+                        cancel/deadline/identity failures with consumed bounded
+                        cleanup and no production dispatch or authority promotion.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.3`
               Status: `pending`
@@ -3245,7 +3316,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.2.3.2.2` | `pending` | fixed bounded credential-bearing TLS/reflection/lifecycle integration |
+| 1 | `PEER-COLLAB.4.3.2.2.2.2.3.2.2.2` | `pending` | actual fixed held request/CA/credential TLS producer |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -3274,6 +3345,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` REPAIR-0711:9new/55 controls/private native six-event2024B exact/eight pure response refusals/copied snapshots/current unchanged key/closed FD/book pass; synthetic child evidence/actual starts0/HTTP0/VM0/provider0, no ID/usage/spend/transport/launch authority; actual TLS producer next.
 
 - `2026-10-04` REPAIR-0710:9new/57 controls/native anonymous76B stdin/key-FD absent/one monitored reaped child/four no-child refusals/current private unchanged source/closed FD proof/book pass; PIPE_BUF512 nonblocking handling/exact bool/source compile repairs, stderr0/no HTTP/VM/provider/spend/launch/zeroization claim.
 
@@ -3453,6 +3526,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-04` — `REASONBRAID-REPAIR-0711` (leaf `PEER-COLLAB.4.3.2.2.2.2.3.2.2.1`): bounded private provider response/reflection filter.
 
 - `2026-10-04` — `REASONBRAID-REPAIR-0710` (leaf `PEER-COLLAB.4.3.2.2.2.2.3.2.1`): checked anonymous credential stdin/private monitored lifecycle.
 

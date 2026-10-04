@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Admit bounded private provider responses (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.1`)
+
+`REASONBRAID-REPAIR-0711`.
+
+- Require complete trusted child fields and terminal status/TLS/type metadata,
+  bounded strict SSE/JSON and raw/escaped key reflection refusal before release.
+- Preserve six-event2024B fixture bytes and independent event snapshots; nine new/
+  55 controls/native private readback/book pass. Synthetic child evidence/zero
+  child/network/VM explicitly separate from transport/usage/spend authority.
+
 ## 2026-10-04 — Qualify anonymous credential stdin ownership (`PEER-COLLAB.4.3.2.2.2.2.3.2.1`)
 
 `REASONBRAID-REPAIR-0710`.

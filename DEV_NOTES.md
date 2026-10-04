@@ -1,5 +1,22 @@
 # DEV_NOTES.md
 
+## 2026-10-05 — Preserve proof-owned artifacts during daily cleanup (`PEER-COLLAB.4.3.2.2.2.3.13`)
+
+`REASONBRAID-DOC-0279`.
+
+- Clean R0722 boundary; directly cite nine proof-owned failed clusters before
+  guarded census. Frozen eligible set empty; --retire --confirm/residue agree
+  zero removals/zero bytes,268 kept/0 retirable/no depth2 main/worktree strays.
+  All268 directory/device/runner-receipt hashes unchanged. Fixture census has
+  zero reducible fixtures;12 PG payloads kept whole, no browser/console payload.
+- Independent rg confirms9675 incremental cache bins (54225868522 bytes in
+  file census), no checked build logs. Preserve private FIFO0600 without reading,
+  three publisher full pins and three receipt-matching converted APK outputs.
+  Prior independent dataset qualification reused; its reader/judge was not rerun.
+  Evidence target/cleanup_2026-10-05/; all jobs consumed, docs/book gates pass.
+  Normal standing maintenance, no code change/new lesson; promotion declined.
+  Complete recruitment ordering .3.9.2 next; standing categories/gates unchanged.
+
 ## 2026-10-05 — Qualify remote-join revocation order (`PEER-COLLAB.4.3.2.2.2.3.9.1`)
 
 `REASONBRAID-REPAIR-0722`.

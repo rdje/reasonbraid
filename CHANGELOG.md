@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-05 — Daily guarded artifact cleanup (`PEER-COLLAB.4.3.2.2.2.3.13`)
+
+`REASONBRAID-DOC-0279`.
+
+- Zero eligible removals; guarded empty manifest/residue agrees268 protected
+  clusters retained,12 PG payload fixtures kept whole. Preserve nine new proof
+  clusters/FIFO/publisher pins/APK output hashes and9675 Rust cache files.
+- Latest cleanup record/book/live docs synced; no code or qualification-category
+  change. Complete recruitment ordering .3.9.2 resumes after clean commit.
+
 ## 2026-10-05 — Qualify remote-join revocation order (`PEER-COLLAB.4.3.2.2.2.3.9.1`)
 
 `REASONBRAID-REPAIR-0722`.

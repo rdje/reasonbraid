@@ -546,6 +546,13 @@ selected gateway experiment are recorded in
 
 ### The exact gateway experiment
 
+These experiments retain their receipts, failed-test payloads and pinned inputs
+under `target/`. Daily artifact cleanup uses the guarded census and preserves
+cited evidence and build caches; it does not use `cargo clean`. The latest
+[cleanup record](../../../docs/ARTIFACT_CLEANUP.md) records what was eligible and
+what was removed. A zero-removal cleanup is a valid result when every artifact
+is still needed.
+
 The installed public CLI schemas do not qualify a destination port rule. Custom
 macOS sandbox profiles are unsupported for third-party products, so the next
 experiment uses installed QEMU through its public interface: a guest with no

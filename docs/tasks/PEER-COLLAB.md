@@ -4496,6 +4496,63 @@ silently promoted.
                   shape and presence state semantics, actual adjacent controls,
                   strict lint/fmt/book/live docs and clean per-leaf commit.
 
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.13`
+                Status: `done`
+                Goal: roughly daily guarded artifact cleanup at the clean PNT
+                  boundary before complete recruitment ordering repair .3.9.2.
+                Scope/ownership before mutation: startup directive8 and standing
+                  SIGNOFF-REPAIR.11.4.3.1.10; HEADb13897d0 clean218ahead,
+                  brief0/untracked1/hooks0/native handoff OK. Last actual cleanup
+                  2026-10-04 00:01UTC; take this clean boundary roughly24h later
+                  before the next long Rust verification. Own diagnostic outputs
+                  target/cleanup_2026-10-05 and overwrite latest cleanup record.
+                  Only own-repository/same-volume/100%-safe guarded deletion;
+                  no manual evidence pruning, cargo clean or foreign writes.
+                Acceptance: fresh cluster/retained-fixture/bin/log census,
+                  independently frozen eligible manifest/size/device/citations,
+                  process identity/absence before any act, guarded retirement and
+                  residue; preserve cited proofs/failed payloads, private panic
+                  FIFO, publisher/credential/guest preparation inputs and caches.
+                  Book/live/memory/latest cleanup record, clean per-leaf commit,
+                  resume pending .3.9.2. Normal maintenance, no product defect.
+                Explicit evidence protection owned before census: the cluster
+                  guard checks tracked direct names, not ignored master JSON
+                  transitive references. Preserve these nine existing proof-owned
+                  clusters whole by direct tracked citation before any dry-run:
+                  target/pg-tests/run-2mcgeeml — target/peer_central_failure_baseline_cancelled_proof.json.
+                  target/pg-tests/run-7yjt04n8 — target/peer_central_exposure_final_proof.json.
+                  target/pg-tests/run-_xi8u6fb — target/peer_central_exposure_final_proof.json.
+                  target/pg-tests/run-c2az7ro2 — target/peer_recruitment_time_proof.json.
+                  target/pg-tests/run-ct8pa37t — target/peer_recruitment_time_proof.json.
+                  target/pg-tests/run-jb8t016r — target/peer_central_failure_baseline_proof.json, target/peer_central_failure_final_proof.json.
+                  target/pg-tests/run-ue1r5cm3 — target/peer_central_exposure_final_proof.json.
+                  target/pg-tests/run-vkuzk44s — target/peer_recruitment_revocation_proof.json.
+                  target/pg-tests/run-wfqspszy — target/peer_central_failure_baseline_format_failure_proof.json.
+                  Preserve intentional panic endpoint without reading contents:
+                  target/adapter-lifetimes/codex-unwind-01a10656-2b72-7a80-b422-9abd3e10072c/lifetime.fifo.
+                  Follow README-relative paths and no writes across Git boundaries.
+
+                - [x] CAUSE/ownership: normal roughly daily maintenance at clean
+                  R0722 boundary, standing guarded procedure; no product defect.
+                  Direct tracked names protect nine new proof-owned clusters.
+                - [x] FIX/verification: guarded dry census, frozen empty eligible
+                  manifest, --retire --confirm and independent residue all agree:
+                  0 removed/0 bytes/268 kept/0 retirable; STRAY none within depth2
+                  of main/worktree populations. Fixture census0 reducible/12 PG
+                  payload fixtures kept whole; no browser/console payload.
+                  All268 directory/device/runner-receipt hashes unchanged.
+                - [x] NO REGRESSION: all nine protected cluster paths present,
+                  intentional FIFO0600 preserved without reading, publisher3
+                  full hashes unchanged, APK3 converted outputs rehashed equal
+                  receipt (prior dataset qualification reused, not rerun).
+                  Independent rg census9675 incremental .bin build caches kept,
+                  54225868522 bytes; no .log in checked release/incremental/deps.
+                  Evidence: target/cleanup_2026-10-05/. Book/pages/links/docpaths/
+                  live-document ledger checked before DOC0279 commit; no source
+                  or script change, no new Rust test/lint claim. Promotion declined:
+                  existing standing procedure/latest record, no new durable lesson.
+                  Frontier .3.9.2 pending after clean commit; PNT continues.
+
               - ID: `PEER-COLLAB.4.3.2.2.2.3.8`
                 Status: `pending`
                 Priority: P2, after central .6 receipt/journal and before host
@@ -4598,7 +4655,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.9.2` | `pending` | complete close/response guard ordering and origin-node bindings; post-read baseline R0722 qualified110 pass/two desired-order failures and restored exact source. Hidden-call .3.10/acceptance time .3.11 follow before late receipts |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.9.2` | `pending` | complete close/response guard ordering and origin-node bindings; clean daily maintenance DOC0279 done, preserve measured post-read baseline and qualify complete repair |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -4628,6 +4685,7 @@ silently promoted.
 
 ## Verification Log
 
+- `2026-10-05` DOC0279: guarded cleanup removes0/0bytes, frozen manifest/residue agree268 kept/0 retirable/no declared-reach strays. Fixtures0 reducible/12 PG payloads kept;9675 cache bins/54225868522bytes retained, no checked logs. All268 directories/devices/receipts and protected9/FIFO/publisher3/APK3 outputs preserved; jobs consumed. Evidence target/cleanup_2026-10-05/.
 - `2026-10-05` REPAIR-0722: actual112-test unchanged-production post-read baseline110pass/two desired-order failures/zero ignored or filtered; each direction revoke finishes before held INSERT/card-request commit, live/writer-first controls pass. All367 pins match, exact source restored, jobs consumed/PG19107 absent/61884 refused. Complete close/response/third-scope guard order .3.9.2 next; target/peer_recruitment_revocation_proof.json.
 
 - `2026-10-05` REPAIR-0721: four original stale-BEGIN effects reproduced; final six actual-wait HTTP controls/finite positives and125 PG pass/zero ignored or filtered, server library293/four declared ignores, final strict server Clippy0/fmt/book/pages pass. Final367 pins match; jobs consumed, successful clusters removed/native endpoints closed. DEV lossless rotation30 retired24/kept55; snapshot/stale-feature/hidden-target book limits corrected. Revocation .3.9 next, hidden-call .3.10 follows; target/peer_recruitment_time_proof.json.
@@ -4829,6 +4887,7 @@ silently promoted.
 
 ## Commit Log
 
+- `2026-10-05` — `REASONBRAID-DOC-0279` (leaf `PEER-COLLAB.4.3.2.2.2.3.13`): record zero-removal guarded cleanup and preserve proof-owned artifacts; complete recruitment ordering .3.9.2 next. Resolve work-unit commit in Git.
 - `2026-10-05` — `REASONBRAID-REPAIR-0722` (leaf `PEER-COLLAB.4.3.2.2.2.3.9.1`): qualify remote-join revocation completion order, restore exact source and document current limit; parent retains complete ordering repair .3.9.2. Resolve work-unit commit in Git.
 
 - `2026-10-05` — `REASONBRAID-REPAIR-0721` (leaf `PEER-COLLAB.4.3.2.2.2.3.7`): fresh recruitment time after preceding waits; actual four-effect baseline, final125 PG controls/293 library/strict lint, lossless DEV rotation and precise book qualification. Resolve this work-unit commit in Git; next .3.9 only after clean handoff.

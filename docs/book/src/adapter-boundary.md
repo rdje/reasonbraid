@@ -390,19 +390,30 @@ every child it had ever started for its whole lifetime, so an abandoned attempt'
 provider ran on. When two attempts share an operation id, dropping one releases only
 its own child, so `cancel` still reaches the other.
 
-**Lifecycle-test cleanup has its own endpoint.** An opt-in offline stub path
-opens a private per-test FIFO and waits in the shell's own `read`, with no helper
-command. A test-held endpoint keeps it alive. Closing or dropping that endpoint
-gives EOF even while the adapter handle remains live; the stub reports EOF and
-exits without an adapter cancel. New controls must observe it alive before
-closure and reaped after the stream ends. This qualifies failure cleanup without
-signalling a recorded numeric PID. Darwin's actual native pipe behavior is
-measured; [Linux documents read/write FIFO opens](https://man7.org/linux/man-pages/man7/fifo.7.html),
-while POSIX leaves them undefined. Three actual Rust controls pass: explicit
-closure in both adapters and guard Drop in Codex end an uncancelled stub and
-verify reaping. The existing abandonment tests'
-bare-PID fallback adoption remains a separate owned slice and is not yet fixed.
-`PEER-COLLAB.4.3.2.2.2.3.5.1` owns qualification, `.5.2` adoption.
+**Lifecycle-test cleanup has its own endpoint.** Offline abandonment and
+shared-operation controls hold private per-attempt FIFO endpoints. Each stub
+opens its read end before reporting its PID and waits in its own shell builtin
+`read`, with no helper command. The test keeps the endpoint open through the
+termination assertions: an abandoned child must be stopped and reaped; dropping
+one shared-operation handle must leave the other child alive, then cancellation
+must reach and reap that second child. Closing the guard cannot supply a natural
+exit that would hide a failed assertion. The old abandonment busy loops and
+external numeric-PID kill fallbacks are removed.
+
+If an assertion unwinds, dropping the held endpoint gives EOF even while the
+adapter handle remains live. An actual controlled-unwind test checks the EOF
+report, stream end and child reaping, and retains its panic fixture as a
+diagnostic. Explicit closure/Drop controls qualify the same independent cleanup
+path. PID startup waits have a five-second bound; a silent synthetic stream
+checks that bound. Recorded PIDs are used only for read-only process observation.
+
+Darwin's actual native pipe behavior is measured;
+[Linux documents read/write FIFO opens](https://man7.org/linux/man-pages/man7/fifo.7.html),
+while POSIX leaves them undefined. This is test machinery for those profiles,
+not a production containment boundary. See the
+[guard qualification](../../../docs/decisions/2026-10-04_test-lifetime-pipes-own-failure-cleanup.md)
+and [adoption record](../../../docs/decisions/2026-10-04_lifecycle-tests-retire-stale-PID-signals.md).
+`PEER-COLLAB.4.3.2.2.2.3.5.1` owns guard qualification, `.5.2` adoption.
 
 **A cancelled attempt has no verdict** (`SIGNOFF-REPAIR.10.1.4`). `cancel` kills the
 child, and a process ended by a signal says nothing about what the provider did,

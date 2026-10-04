@@ -86,7 +86,7 @@ async fn complete_path_streams_events_and_normalizes_usage() {
     assert_eq!(usage.cost, Some(json!(0.001234)));
 }
 
-/// The run payload's `prompt` travels as the USER prompt (an argument), verbatim.
+/// Whether the process is present, including a zombie.
 fn present(pid: &str) -> bool {
     std::process::Command::new("ps")
         .args(["-o", "stat=", "-p", pid])
@@ -105,6 +105,23 @@ fn running(pid: &str) -> bool {
     !state.is_empty() && !state.starts_with('Z')
 }
 
+/// Bound startup so a silent stub cannot strand a lifecycle control.
+async fn pid_of(handle: &mut reasonbraid_adapter::AttemptHandle) -> String {
+    tokio::time::timeout(Duration::from_secs(5), async {
+        loop {
+            match handle.next().await {
+                Some(AttemptEvent::OutputChunk { chunk }) => {
+                    return chunk.strip_prefix("pid:").map(str::to_string).expect("pid");
+                }
+                Some(_) => {}
+                None => panic!("the stream ended before the pid"),
+            }
+        }
+    })
+    .await
+    .expect("the stub reports its ready PID within the test deadline")
+}
+
 #[tokio::test]
 async fn closing_the_lifetime_endpoint_ends_an_uncancelled_stub() {
     let mut lifetime = lifetime::Lifetime::new("claude-close");
@@ -115,15 +132,7 @@ async fn closing_the_lifetime_endpoint_ends_an_uncancelled_stub() {
     else {
         panic!("expected an accepted dispatch");
     };
-    let pid = loop {
-        match handle.next().await {
-            Some(AttemptEvent::OutputChunk { chunk }) => {
-                break chunk.strip_prefix("pid:").expect("pid").to_string()
-            }
-            Some(_) => {}
-            None => panic!("the stream ended before its PID"),
-        }
-    };
+    let pid = pid_of(&mut handle).await;
     assert!(running(&pid), "the held endpoint keeps the child live");
     lifetime.close();
     assert_eq!(
@@ -174,37 +183,24 @@ async fn a_completed_child_is_reaped_before_completed_is_returned() {
 /// `SIGNOFF-REPAIR.10.1.3`: the Claude mirror. Dropping the handle stops the child.
 #[tokio::test]
 async fn an_abandoned_attempt_does_not_leave_its_child_running() {
-    let adapter = adapter_with_stub("abandon");
-    let InvokeOutcome::Accepted(_, mut handle) =
-        adapter.invoke(&request_with("abandon"), "op_abandon").await
+    let lifetime = lifetime::Lifetime::new("claude-abandon");
+    let adapter = adapter_with_stub("guard");
+    let InvokeOutcome::Accepted(_, mut handle) = adapter
+        .invoke(&request_with(&lifetime.prompt()), "op_abandon")
+        .await
     else {
         panic!("expected an accepted dispatch");
     };
-    let mut pid = None;
-    while pid.is_none() {
-        match handle.next().await {
-            Some(AttemptEvent::OutputChunk { chunk }) => {
-                pid = chunk.strip_prefix("pid:").map(str::to_string);
-            }
-            Some(_) => {}
-            None => panic!("the stream ended before the pid"),
-        }
-    }
-    let pid = pid.expect("the stub reports its pid");
+    let pid = pid_of(&mut handle).await;
+    assert!(running(&pid), "the held endpoint keeps the child live");
     drop(handle);
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
-    while running(&pid) && std::time::Instant::now() < deadline {
-        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
-    }
-    let still = running(&pid);
-    if still {
-        let _ = std::process::Command::new("kill")
-            .args(["-9", &pid])
-            .status();
+    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    while present(&pid) && std::time::Instant::now() < deadline {
+        tokio::time::sleep(Duration::from_millis(50)).await;
     }
     assert!(
-        !still,
-        "the abandoned child {pid} is stopped once its handle is dropped"
+        !present(&pid),
+        "the abandoned child {pid} is stopped and reaped while the endpoint remains held"
     );
 }
 
@@ -303,6 +299,7 @@ async fn a_prompt_is_never_read_as_an_option() {
     assert!(args.contains(&"--restricted"), "{args:?}");
 }
 
+/// The run payload's `prompt` travels as the USER prompt (an argument), verbatim.
 #[tokio::test]
 async fn prompt_travels_as_user_content() {
     let adapter = adapter_with_stub("prompt");

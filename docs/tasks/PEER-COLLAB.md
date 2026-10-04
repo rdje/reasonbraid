@@ -3538,7 +3538,7 @@ silently promoted.
                   private guest launcher and compiled SDK integration.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.5`
-                Status: `active`
+                Status: `done`
                 Priority: next after .3.1, before host usage admission.
                 Goal: remove stale bare-PID signalling from adapter lifecycle
                   controls while preserving actual termination/reaping assertions.
@@ -3567,6 +3567,12 @@ silently promoted.
                   write-before-spawn/ETXTBSY contract and runtime root/same volume.
                   Qualify native FIFO behavior before adoption; no new package,
                   SDK change, real provider or production qualification.
+
+                Closure: R0716 qualifies independent private endpoint cleanup;
+                  R0717 adopts it/removes all three external PID signal blocks,
+                  preserves reaping/independent cancellation and qualifies actual
+                  unwind/startup failure.95 adapter tests/strict lint/book pass;
+                  no foreign-process signal or production change is claimed.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.5.1`
                   Status: `done`
@@ -3662,7 +3668,7 @@ silently promoted.
                   promotion: docs/decisions/2026-10-04_test-lifetime-pipes-own-failure-cleanup.md.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.5.2`
-                  Status: `pending`
+                  Status: `done`
                   Goal: adopt the qualified guard in both abandonment tests and
                     the shared-operation test, remove every bare-PID kill fallback,
                     verify actual independent cancellation and failure cleanup,
@@ -3672,6 +3678,86 @@ silently promoted.
                     PID. Add explicit timeout so missing-output failure drops the
                     guard; preserve termination assertions before guard closure.
                     Qualify unwinding endpoint cleanup while adapter stays live.
+
+                  R0717 scope owned before mutation: adapter Codex/Claude tests,
+                    shared conformance stubs and lifetime helper only as needed;
+                    adopt per-attempt guards, remove three external kill blocks
+                    and both now-unused infinite abandon branches (all test call
+                    sites enumerated with rg). Add bounded PID startup/read-only
+                    reaping observation and actual controlled-unwind cleanup while
+                    adapter remains live; no guard closes before tested termination.
+                    Check first child stopped/reaped and second still live before
+                    independent cancel. Preserve stub OnceLock ordering, runtime
+                    same-volume fixture behavior, production adapter/SDK/package
+                    versions. Own target/peer_harness_adoption_* logs/proof, all
+                    focused Rust lint/full adapter/native ps/fmt/book/live/canonical
+                    checks and per-leaf commit workflow. No synthetic hold becomes
+                    production/provider authority.
+                  Edit defect owned before repair: diff shows removal selected
+                    from abandon to the default case, deleting neighboring stub
+                    scenarios too (97lines rather than two small branches). No
+                    runtime test launched. Retain incorrect candidate source and
+                    consume lint67173 before restoring those cases exactly from
+                    HEAD, remove only abandon through its first case terminator,
+                    then rerun strict lint/full suite on corrected frozen inputs.
+                    First lint67173 consumed0/9m07s, not final evidence. Corrected
+                    stubs remove13 lines only; neighboring Claude comment restored,
+                    no unrelated fixture case removed. Prior log retained as
+                    target/peer_harness_adoption_clippy_first.log.
+                  Minor helper documentation defect also owned: Claude's present
+                    function carries the prompt-user-content comment, unrelated
+                    to its read-only process-table check. Move it to the actual
+                    prompt test and document present accurately before final
+                    frozen runtime verification; preserve all assertions.
+                  Final corrected strict lint4070 consumed0/30.40s: cargo clippy
+                    -p reasonbraid-adapter --all-targets --locked -- -D warnings;
+                    fmt/book/pages/docpaths pass. Full offline adapter suite59259 with
+                    native ps observation consumed0/95passed/0failed/0ignored;
+                    frozen corrected sources and current book unchanged. Both
+                    new controls and all three adopted lifecycle paths pass.
+
+                  - [x] **ROOT CAUSE** — R0715/R0716 passing runtime logs
+                    expose No such process after successful cancel; source census
+                    finds three external kill blocks on recorded numeric PIDs.
+                    Infinite abandon cases require independent cleanup; R0716
+                    actual held-FIFO proof qualifies it. No foreign signal observed.
+                  - [x] **ADDRESSED** — final actual native suite passes both
+                    abandonment reaping assertions, first-only shared Drop/second
+                    still-live/cancel+drain reaping while endpoints stay held.
+                    Actual controlled-unwind EOF/reaping and synthetic silent PID
+                    bound pass; source has zero external kill blocks/two unused
+                    abandon branches removed. Expected private panic FIFO retained,
+                    every ordinary lifetime fixture removed; no PID signal fallback.
+                  - [x] **NO REGRESSION** — project_env.py cargo test -p
+                    reasonbraid-adapter --locked --no-fail-fast rc=0, test result:
+                    ok;95 passed/0 failed/0 ignored/11blocks. Codex24/Claude14/library20/
+                    conformance4/bench5/map1/fake13/bounds5/cert9/doc0; no stale kill
+                    stderr or skipped assertions. Strict cargo clippy -p
+                    reasonbraid-adapter --all-targets --locked -- -D warnings
+                    consumed4070/rc0/30.40s; fmt/book/pages/docpaths/ledger0.
+                  - [x] **FIX / LOCKSTEP** — canonical/INDEX/live/MEMORY/tree and
+                    final compiled book describe actual guard-held assertions and
+                    failure cleanup. Closing .5 resumes host admission .3.2;
+                    production adapters/SDK1/packages/categories/G6/G7 unchanged.
+                    Initial overbroad fixture edit caught by diff before runtime,
+                    exact13-line correction/all other cases preserved; first
+                    rejected source and lint logs retained, final inputs pinned.
+                  Tool output: full test result ok.95passed/0failed/0ignored/rc0;
+                    three adopted paths/two new controls pass; Codex24/5.00s,
+                    Claude14/1.09s; strict clippy Finished dev/30.40s/rc0;
+                    fmt/make book/pages/docpaths/ledger rc0. Source hashes unchanged
+                    since final compile; intentional mode0700 directory/0600 FIFO/
+                    one link/repository device-owner retained, no content read.
+                  Evidence: target/peer_harness_adoption_adapter_tests_final.log
+                    SHA94dff9b807ace305dd75c198e9f7ce8cb8a152986e3fd955d216f58992a98714;
+                    clippy_final.log SHA696e95e206830cf44a4043d49e09d4251f7b0a3d9cb2ed07212613b66105ec4e;
+                    stubs_edit_first.rs/stubs_corrected.rs/clippy_first.log/
+                    clippy_before_comment.log/fmt_final.log/book_final.log/
+                    pages_check_final.log/docpaths_final.log/ledgers_final.log/
+                    compile_inputs.json/retained_fixture.json/final_proof.json
+                    same adoption prefix. Retained panic fixture:
+                    target/adapter-lifetimes/codex-unwind-01a10656-2b72-7a80-b422-9abd3e10072c/lifetime.fifo.
+                  promotion: docs/decisions/2026-10-04_lifecycle-tests-retire-stale-PID-signals.md.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.4`
               Status: `pending`
@@ -3752,7 +3838,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.5.2` | `pending` | adopt qualified guard, remove bare-PID fallback and verify unwind/startup cleanup |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.2` | `pending` | admit bounded actual host response ID/usage/completed semantics after test-cleanup closure |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -3781,6 +3867,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` REPAIR-0717: three adopted held-guard lifecycle paths/two new unwind+silent controls/all95 adapter tests/strict clippy/fmt/book/pages/docpaths/ledger pass; final inputs stable/stale kill stderr absent, one intentional private panic FIFO retained/all ordinary fixtures removed.
 
 - `2026-10-04` REPAIR-0716: native held-FIFO/two consumed children, three new closure/Drop controls/all93 adapter tests/strict clippy/fmt/book/pages/docpaths/ledger pass; final book bindings10pass, successful fixtures empty; legacy adoption next.
 
@@ -3972,6 +4060,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0717` (`.4.3.2.2.2.3.5.2`): replace stale-PID test cleanup with owned guards, meaningful reaping/independent cancellation/unwind/startup controls, exact fixture branch preservation; parent .5 closed, host admission .3.2 next.
 
 - `REASONBRAID-REPAIR-0716` (`.4.3.2.2.2.3.5.1`): private lifetime FIFO/native and actual Rust qualification, test-only fixture feature, lossless note rotation/index reconciliation; .5.2 adoption next.
 

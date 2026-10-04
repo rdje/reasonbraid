@@ -1,5 +1,27 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Keep lifecycle assertions ahead of guard closure (`PEER-COLLAB.4.3.2.2.2.3.5.2`)
+
+`REASONBRAID-REPAIR-0717`.
+
+- Source census finds three external kill blocks targeting recorded PIDs. Adopt
+  qualified per-attempt FIFO guards; abandonment must reap before guard Drop,
+  shared-operation first Drop must reap only first and leave second live, then
+  adapter cancel/stream drain must reap second before either endpoint closes.
+  Remove two unused abandonment branches, preserve all other static stub cases.
+- Five-second PID readers and synthetic silent-stream control settle through a
+  consumed Tokio task. Actual catch_unwind guard cleanup with adapter handle live
+  proves EOF/stream end/reaping and intentionally retains one private panic FIFO;
+  all ordinary lifetime fixtures remove themselves. Native lifecycle controls
+  pass (Claude14/Codex24); all95 adapter tests pass/0fail0ignored, stale kill stderr absent. Strict final adapter
+  clippy --all-targets -- -D warnings/fmt/book/pages/docpaths pass, no SDK/production
+  adapter/package change. Final book is frozen before the full-suite compile.
+- Diff caught an overbroad case edit before runtime testing; incorrect9282B
+  candidate/first lint log retained. Restore exact HEAD cases and remove only13
+  abandonment lines; repair neighboring comment. A misplaced process-helper
+  comment is moved to its prompt test; final lint verifies final source.
+  Promoted: docs/decisions/2026-10-04_lifecycle-tests-retire-stale-PID-signals.md.
+
 ## 2026-10-04 — Give test cleanup its own endpoint (`PEER-COLLAB.4.3.2.2.2.3.5.1`)
 
 `REASONBRAID-REPAIR-0716`.

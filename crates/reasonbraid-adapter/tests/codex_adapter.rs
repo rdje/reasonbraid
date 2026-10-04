@@ -313,56 +313,65 @@ async fn a_completed_child_is_reaped_before_completed_is_returned() {
 /// its own lifetime, so `kill_on_drop` never fired.
 #[tokio::test]
 async fn an_abandoned_attempt_does_not_leave_its_child_running() {
-    let adapter = adapter_with_stub("abandon");
-    let InvokeOutcome::Accepted(_, mut handle) =
-        adapter.invoke(&request_with("abandon"), "op_abandon").await
+    let lifetime = lifetime::Lifetime::new("codex-abandon");
+    let adapter = adapter_with_stub("guard");
+    let InvokeOutcome::Accepted(_, mut handle) = adapter
+        .invoke(&request_with(&lifetime.prompt()), "op_abandon")
+        .await
     else {
         panic!("expected an accepted dispatch");
     };
-    let mut pid = None;
-    while pid.is_none() {
-        match handle.next().await {
-            Some(AttemptEvent::OutputChunk { chunk }) => {
-                pid = chunk.strip_prefix("pid:").map(str::to_string);
-            }
-            Some(_) => {}
-            None => panic!("the stream ended before the pid"),
-        }
-    }
-    let pid = pid.expect("the stub reports its pid");
-    assert!(
-        running(&pid),
-        "the stub {pid} runs while its attempt is live"
-    );
+    let pid = pid_of(&mut handle).await;
+    assert!(running(&pid), "the held endpoint keeps the child live");
     drop(handle);
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
-    while running(&pid) && std::time::Instant::now() < deadline {
-        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
-    }
-    let still = running(&pid);
-    if still {
-        // Leave nothing behind whatever the verdict.
-        let _ = std::process::Command::new("kill")
-            .args(["-9", &pid])
-            .status();
+    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    while present(&pid) && std::time::Instant::now() < deadline {
+        tokio::time::sleep(Duration::from_millis(50)).await;
     }
     assert!(
-        !still,
-        "the abandoned child {pid} is stopped once its handle is dropped"
+        !present(&pid),
+        "the abandoned child {pid} is stopped and reaped while the endpoint remains held"
     );
 }
 
-/// The pid an `abandon` stub reports in its first chunk.
+/// Wait only a bounded time for the stub's ready PID.
 async fn pid_of(handle: &mut reasonbraid_adapter::AttemptHandle) -> String {
-    loop {
-        match handle.next().await {
-            Some(AttemptEvent::OutputChunk { chunk }) => {
-                return chunk.strip_prefix("pid:").map(str::to_string).expect("pid");
+    tokio::time::timeout(Duration::from_secs(5), async {
+        loop {
+            match handle.next().await {
+                Some(AttemptEvent::OutputChunk { chunk }) => {
+                    return chunk.strip_prefix("pid:").map(str::to_string).expect("pid");
+                }
+                Some(_) => {}
+                None => panic!("the stream ended before the pid"),
             }
-            Some(_) => {}
-            None => panic!("the stream ended before the pid"),
+        }
+    })
+    .await
+    .expect("the stub reports its ready PID within the test deadline")
+}
+
+#[tokio::test]
+async fn a_silent_pid_stream_fails_within_the_startup_bound() {
+    struct Silent;
+    impl reasonbraid_adapter::AttemptStream for Silent {
+        fn next(
+            &mut self,
+        ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Option<AttemptEvent>> + Send + '_>>
+        {
+            Box::pin(std::future::pending())
         }
     }
+    let failed = tokio::time::timeout(
+        Duration::from_secs(6),
+        tokio::spawn(async {
+            let mut handle = reasonbraid_adapter::AttemptHandle::new(Box::new(Silent));
+            pid_of(&mut handle).await
+        }),
+    )
+    .await
+    .expect("the bounded PID reader settles");
+    assert!(failed.expect_err("silent stream must fail").is_panic());
 }
 
 /// The failure-cleanup path is independent of adapter cancellation or Drop.
@@ -433,37 +442,83 @@ async fn dropping_the_lifetime_guard_ends_an_uncancelled_stub() {
 /// longer reach a child that is still running.
 #[tokio::test]
 async fn dropping_a_handle_releases_only_its_own_child() {
-    let adapter = adapter_with_stub("abandon");
-    let InvokeOutcome::Accepted(_, mut first) =
-        adapter.invoke(&request_with("abandon"), "op_shared").await
+    let first_lifetime = lifetime::Lifetime::new("codex-shared-first");
+    let second_lifetime = lifetime::Lifetime::new("codex-shared-second");
+    let adapter = adapter_with_stub("guard");
+    let InvokeOutcome::Accepted(_, mut first) = adapter
+        .invoke(&request_with(&first_lifetime.prompt()), "op_shared")
+        .await
     else {
         panic!("expected an accepted dispatch");
     };
     let one = pid_of(&mut first).await;
-    let InvokeOutcome::Accepted(_, mut second) =
-        adapter.invoke(&request_with("abandon"), "op_shared").await
+    let InvokeOutcome::Accepted(_, mut second) = adapter
+        .invoke(&request_with(&second_lifetime.prompt()), "op_shared")
+        .await
     else {
         panic!("expected an accepted dispatch");
     };
     let two = pid_of(&mut second).await;
+    assert!(running(&one) && running(&two));
     drop(first);
-    // The second attempt is still live, so cancel must still reach its child.
-    let _ = adapter.cancel("op_shared").await;
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
-    while running(&two) && std::time::Instant::now() < deadline {
-        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    while present(&one) && std::time::Instant::now() < deadline {
+        tokio::time::sleep(Duration::from_millis(50)).await;
     }
-    let still = running(&two);
-    for pid in [&one, &two] {
-        let _ = std::process::Command::new("kill")
-            .args(["-9", pid])
-            .status();
-    }
-    drop(second);
-    assert!(
-        !still,
-        "cancel reached the second attempt's child {two} after the first was dropped"
+    assert!(!present(&one), "the first child is stopped and reaped");
+    assert!(running(&two), "dropping the first leaves the second live");
+    assert_eq!(
+        adapter.cancel("op_shared").await,
+        CancellationOutcome::BestEffort
     );
+    assert_eq!(
+        tokio::time::timeout(Duration::from_secs(2), second.next())
+            .await
+            .expect("cancelled second attempt settles"),
+        None
+    );
+    assert!(
+        !present(&two),
+        "the second child is stopped and reaped before either endpoint closes"
+    );
+}
+
+/// Guard unwinding cleans up even when the adapter handle is kept alive.
+#[tokio::test]
+async fn unwinding_the_lifetime_guard_ends_an_uncancelled_stub() {
+    let lifetime = lifetime::Lifetime::new("codex-unwind");
+    let prompt = lifetime.prompt();
+    let adapter = adapter_with_stub("guard");
+    let InvokeOutcome::Accepted(_, mut handle) = adapter
+        .invoke(&request_with(&prompt), "op_guard_unwind")
+        .await
+    else {
+        panic!("expected an accepted dispatch");
+    };
+    let pid = pid_of(&mut handle).await;
+    assert!(running(&pid));
+    let failed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+        let _lifetime = lifetime;
+        panic!("controlled test-body failure");
+    }));
+    assert!(failed.is_err());
+    assert_eq!(
+        tokio::time::timeout(Duration::from_secs(2), handle.next())
+            .await
+            .expect("unwound guard gives EOF"),
+        Some(AttemptEvent::OutputChunk {
+            chunk: "guard:eof".into()
+        })
+    );
+    assert_eq!(
+        tokio::time::timeout(Duration::from_secs(2), handle.next())
+            .await
+            .unwrap(),
+        None
+    );
+    assert!(!present(&pid), "the uncancelled stub is reaped");
+    let fifo = std::path::Path::new(prompt.strip_prefix("guard-abandon:").unwrap());
+    assert!(fifo.exists(), "a panic fixture retains its diagnostic");
 }
 
 /// A non-zero exit is a definitive, PROVEN failure — never a guess.

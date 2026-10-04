@@ -1,5 +1,14 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Repaired: owned lifecycle-test cleanup (`PEER-COLLAB.4.3.2.2.2.3.5.2`)
+
+`REASONBRAID-REPAIR-0717`. Three external PID signal blocks/two unused abandon
+loops removed; held-guard termination/reaping and independent cancellation pass.
+Actual unwind EOF/reaping and silent startup bound, all95 adapter tests/strict
+lint/fmt/current book/pages/path checks pass; one intentional private panic FIFO
+retained, ordinary fixtures gone. Test-cleanup parent done; host admission next.
+No production adapter/SDK/package/VM/provider change; categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Qualified locally: test lifetime guard (`PEER-COLLAB.4.3.2.2.2.3.5.1`)
 
 `REASONBRAID-REPAIR-0716`. Private held FIFO/native two-child EOF proof and three

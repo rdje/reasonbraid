@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Retire stale-PID lifecycle cleanup (`PEER-COLLAB.4.3.2.2.2.3.5.2`)
+
+`REASONBRAID-REPAIR-0717`.
+
+- Adopt held lifetime guards in both abandonment and shared-operation controls;
+  remove three external kill blocks and two unused abandonment busy loops.
+- Require actual reaping while guards stay held, independent second cancellation,
+  bounded PID startup and controlled-unwind EOF. All95 adapter tests pass; stale kill stderr
+  absent. Strict lint/fmt/book/pages/path checks pass, SDK unchanged.
+
 ## 2026-10-04 — Qualify owned lifecycle-test endpoints (`PEER-COLLAB.4.3.2.2.2.3.5.1`)
 
 `REASONBRAID-REPAIR-0716`.

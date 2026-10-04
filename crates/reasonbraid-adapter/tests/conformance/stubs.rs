@@ -134,13 +134,6 @@ case "$last" in
     echo '{"type":"item.completed","item":{"type":"agent_message","text":"guard:eof"}}'
     exit 0
     ;;
-  *abandon*)
-    # `SIGNOFF-REPAIR.10.1.3`: one chunk carrying the pid, then run for ever
-    # with no child process, so killing this script is the whole cleanup.
-    echo '{"type":"thread.started","thread_id":"stub_abandon"}'
-    echo '{"type":"item.completed","item":{"type":"agent_message","text":"pid:'"$$"'"}}'
-    while :; do :; done
-    ;;
   *stdout-invalid*)
     # A stdout line that is not UTF-8 between real events. It cannot be an
     # event, so it is skipped; the old reader treated it as an I/O error and
@@ -227,12 +220,6 @@ case "$last" in
     while IFS= read -r line <&3; do :; done
     echo '{"type":"assistant","session_id":"stub_guard","message":{"content":[{"type":"text","text":"guard:eof"}]}}'
     exit 0
-    ;;
-  *abandon*)
-    # `SIGNOFF-REPAIR.10.1.3`: the Claude mirror: the pid, then run for ever.
-    echo '{"type":"system","subtype":"init","session_id":"stub_abandon","model":"stub"}'
-    echo '{"type":"assistant","session_id":"stub_abandon","message":{"content":[{"type":"text","text":"pid:'"$$"'"}]}}'
-    while :; do :; done
     ;;
   *stderr-utf8*)
     # `SIGNOFF-REPAIR.10.1.2`: the Claude mirror of the codex branch.

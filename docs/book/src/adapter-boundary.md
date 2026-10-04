@@ -1195,6 +1195,36 @@ contains exact pins, retained refusal evidence and resource scope. Trusted
 generated content, complete composite/disk and actual guest regression follow.
 No image, launch or provider qualification is inferred from these file passes.
 
+The fixed synthetic generated program now binds nine entries: three directories
+and six files. Dependency review found that the earlier eight-entry metadata set
+omitted the listener's required `probe/http-bridge.sh`; that omission is repaired
+before any composite image is built. Each body has an exact size/hash, fixed mode,
+root ownership and time zero. Input bytes and the trusted relative canary path
+remain literal file bodies; they are never substituted into shell commands.
+
+Original boot/channel/inference probes share byte-identical templates. Protected
+variants check that `bin`, `sbin` and `lib` are actual directories with 0755/root
+metadata, verify the `etc/mtab` proc mount view, and check Codex's 0755/1001
+metadata before executing its CLI. These are included prerequisites, awaiting
+actual guest verification. Bootstrap failure stops further execution.
+
+Nine new and 40 affected controls pass, including host shell syntax and the
+original bounded child/FIFO/loopback fixtures. Actual retained source metadata
+accepts all nine generated entries; no image, VM or provider starts.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_guest_program.py \
+  target/harness-gateway-probes/initramfs-contract/<base-work-id> \
+  target/harness-gateway-probes/tar-stream/<tar-work-id> \
+  target/harness-gateway-probes/apk-stream/<apk-work-id> \
+  target/harness-gateway-probes/<attempt-id>/private-canary
+```
+
+The [generated-content record](../../../docs/decisions/2026-10-04_generated-guest-content-includes-its-http-bridge.md)
+contains the repaired dependency, exact content scope and verification. This is
+a synthetic qualification program; production provider/adapter code requires its
+own profile. Complete bounded artifacts and disk, then actual guest checks, follow.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Bind the required generated bridge (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.3`)
+
+`REASONBRAID-REPAIR-0701`.
+
+- Repair missing HTTP-bridge rule: nine bounded generated entries bind fixed
+  shared scripts and literal input/canary file bodies before placement.
+- Protected scripts require physical directories/metadata/proc view before
+  Codex; shared legacy bytes unchanged,9new/40 controls/native metadata/book pass.
+  Complete encoded artifacts/actual guest/launch remain due.
+
 ## 2026-10-04 — Verify held private preparation inputs (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.2`)
 
 `REASONBRAID-REPAIR-0700`.

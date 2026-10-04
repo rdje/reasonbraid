@@ -11,6 +11,15 @@ answers:
 - **Status:** fixed conditional metadata policy qualified; complete artifacts,
   physical guest transitions and launch remain owned and unqualified.
 
+## Generated-set follow-up (REPAIR-0701)
+
+The original eight-entry metadata result below is historical. Dependency review
+found the required `probe/http-bridge.sh` omitted; no composite image was built.
+Current policy adds that fixed0700/root/time0/1–65536B file, making nine entries.
+The [program record](2026-10-04_generated-guest-content-includes-its-http-bridge.md)
+binds its content and records9new/40 controls/current metadata qualification.
+Source pins/45 overlays stay unchanged; physical/image/launch remain false.
+
 ## Bound source metadata
 
 `scripts/harness_guest_placement.py` accepts only the fixed protected profile and

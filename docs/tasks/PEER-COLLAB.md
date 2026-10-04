@@ -2318,9 +2318,60 @@ silently promoted.
                             prefix; private guest-sources/0322f839b0d84225aaaa060835e86b34.
                           promotion: canonical input qualification record above.
                         - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.3`
-                          Status: `pending`
+                          Status: `done` — REASONBRAID-REPAIR-0701.
                           Goal: bound trusted generated bootstrap/control contents and
                             runtime paths/channel configuration before artifact encoding.
+                          Finding/root cause: generated rules omit probe/http-bridge.sh,
+                            but synthetic inference's nc listener executes that path
+                            (probe_harness_guest_inference.py). No composite built;
+                            corrected generation policy must bind ninth required file
+                            before actual complete assembly/regression.
+                          Scope: own harness_guest_program.py/controls and pure bounded
+                            probe_harness_guest_program.py diagnostic before creation;
+                            move trusted fixed
+                            bootstrap/root/channel/HTTP/synthetic script constants
+                            from three existing guest probes to a shared program module,
+                            preserving original public helpers; add required bridge rule
+                            in harness_guest_placement.py/controls. Own canonical R0698
+                            follow-up/book/live/task updates. New qualified scripts
+                            verify physical directories/proc mounts before untrusted
+                            Codex and exit on bootstrap fail, without claiming runtime
+                            qualification until .1.3.3. Trusted relative canary/input
+                            bytes are file bodies, never interpolated shell commands.
+                          Acceptance: exact nine names/modes/IDs/time/body hashes,
+                            bounded input/canary/script bodies and immutable program,
+                            fixed synthetic-only channel/model/CLI configuration,
+                            shared prototype contracts/no arbitrary script overrides,
+                            geometry/placement/metadata/public script syntax controls,
+                            book/live/canonical sync and jobs consumed; no VM/provider.
+
+                          - [x] **ROOT CAUSE (WHY + WHERE)** — nc invokes missing
+                            probe/http-bridge.sh; original eight-entry generated
+                            allowlist omitted required dependency, no image yet built.
+                          - [x] **ADDRESSED (verified)** — ninth fixed bridge/root
+                            metadata and immutable script/input/canary bodies bind;
+                            original six shared templates byte-identical, protected
+                            physical metadata/proc checks precede untrusted Codex.
+                          - [x] **NO REGRESSION** —9new/40 affected controls pass,
+                            zero skips; public shell syntax/typed bounds/placement/
+                            original child/FIFO/loopback controls consumed. Initial
+                            import-in-docstring mistake corrected before controls;
+                            native program12850 body bytes/476+13756 plan extents.
+                          - [x] **FIX / LOCKSTEP** — canonical
+                            docs/decisions/2026-10-04_generated-guest-content-includes-its-http-bridge.md,
+                            R0698 follow-up/book/live/task aligned; complete artifacts
+                            and actual guest/physical checks remain owned and false.
+                          Tool output: python3 -B scripts/project_env.py python3 -B
+                            - → six affected unittest modules (local loopback-only
+                            escalation) → Ran40 tests, OK, rc=0. Native
+                            scripts/probe_harness_guest_program.py with three qualified
+                            metadata directories/trusted relative canary → rc=0,
+                            stderr0; six original template hashes equal/current
+                            program metadata equal; make book → rc=0.
+                          Evidence: target/peer_harness_guest_program_native_first.json,
+                            original_templates.json/templates_reverified.json,
+                            affected_controls_final.log/final_proof.json with same prefix.
+                          promotion: canonical fixed content qualification record above.
                         - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.4`
                           Status: `pending`
                           Goal: complete bounded composite/gzip/kernel/drivers/sparse
@@ -2447,6 +2498,10 @@ silently promoted.
                     until this actual guest evidence passes; metadata inventory alone
                     cannot close them or qualify launch.
 
+                  Required REPAIR-0701 positives: bin/sbin/lib physical
+                    directory and0755 UID/GID0 checks, exact virtual_proc_mount,
+                    Codex directory/binary0755 UID/GID1001, all before untrusted
+                    CLI; absence of bootstrap_failed/additional_controls_failed.
             - ID: `PEER-COLLAB.4.3.2.2.2.2`
               Status: `pending`
               Goal: qualify fixed production endpoint/model, local credential
@@ -2545,7 +2600,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.3` | `pending` | trusted generated contents/channel/runtime before composite artifacts |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.4` | `pending` | complete bounded composite/kernel/drivers/private disk |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -2574,6 +2629,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` REPAIR-0701:9new/40 controls/nine generated entries/required bridge/shared template byte equality/native metadata/syntax pass; no VM/provider, book/gates pass.
 
 - `2026-10-04` REPAIR-0700:15new/54 controls/actual private401MB initial+consumed pins/raw28517208B preservation+parent readback pass; native worker consumed/no VM/provider, book/gates pass.
 
@@ -2733,6 +2790,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0701` (`.4.3.2.2.2.1.3.2.3.3.4.3`): required bridge fixes generated policy to9 entries, fixed shared templates/literal bodies/protected physical checks,9new/40 controls/native metadata/book pass; complete artifacts next.
 
 - `REASONBRAID-REPAIR-0700` (`.4.3.2.2.2.1.3.2.3.3.4.2`): bounded private prepared1GiB input/full initial and consumed pins plus unchanged base output,15new/54 controls/native/book pass; trusted generated content next.
 

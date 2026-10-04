@@ -348,6 +348,7 @@
 - [`2026-10-04_codex-prefix-keeps-source-and-output-bindings-separate.md`](docs/decisions/2026-10-04_codex-prefix-keeps-source-and-output-bindings-separate.md)
 - [`2026-10-04_conversion-verifies-the-source-before-and-after-output.md`](docs/decisions/2026-10-04_conversion-verifies-the-source-before-and-after-output.md)
 - [`2026-10-04_encoder-chunk-policy-is-smaller-than-storage-cap.md`](docs/decisions/2026-10-04_encoder-chunk-policy-is-smaller-than-storage-cap.md)
+- [`2026-10-04_generated-guest-content-includes-its-http-bridge.md`](docs/decisions/2026-10-04_generated-guest-content-includes-its-http-bridge.md)
 - [`2026-10-04_guest-layers-have-three-directory-type-transitions.md`](docs/decisions/2026-10-04_guest-layers-have-three-directory-type-transitions.md)
 - [`2026-10-04_guest-placement-binds-metadata-before-output.md`](docs/decisions/2026-10-04_guest-placement-binds-metadata-before-output.md)
 - [`2026-10-04_gzip-output-finishes-after-the-input-checkpoint.md`](docs/decisions/2026-10-04_gzip-output-finishes-after-the-input-checkpoint.md)

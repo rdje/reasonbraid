@@ -1,0 +1,111 @@
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import harness_guest_program as program
+import harness_guest_placement as placement
+import probe_harness_guest_program as diagnostic
+from harness_private_store import Refused
+import probe_harness_guest as guest
+import probe_harness_guest_channel as channel
+import probe_harness_guest_inference as inference
+from test_harness_guest_placement import fixture,pins,overlays
+
+
+class GuestProgramControls(unittest.TestCase):
+    def build(self,input_data=b'permitted input',private_relative='target/private/key',profile=program.PROFILE_ID):
+        return program.Program(input_data,private_relative,profile=profile)
+
+    def test_nine_fixed_entries_bind_bridge_bodies_modes_ownership_and_no_authority(self):
+        result=self.build();receipt=result.receipt()
+        self.assertEqual(tuple(entry.name for entry in result.entries),tuple(placement.GENERATED_RULES))
+        self.assertEqual(receipt['generated_entries'],9)
+        self.assertEqual(result.bodies['probe/http-bridge.sh'],program.HTTP_BRIDGE.encode('ascii'))
+        for entry in result.entries:
+            self.assertEqual((entry.uid,entry.gid,entry.mtime_ns,entry.target),(0,0,0,''))
+            body=result.bodies.get(entry.name,b'')
+            self.assertEqual(entry.size,len(body))
+            row=next(row for row in receipt['files'] if row['name']==entry.name)
+            self.assertEqual(row['body_sha256'],hashlib.sha256(body).hexdigest())
+        for key in ('request_interpolated_into_shell','private_path_interpolated_into_shell',
+                    'physical_prerequisites_verified','production_program_qualified','artifact_qualified',
+                    'image_qualified','launch_qualified'):
+            self.assertIs(receipt[key],False)
+        self.assertEqual((receipt['output_files_created'],receipt['vm_children'],receipt['provider_calls']),(0,0,0))
+
+    def test_prompt_is_literal_binary_body_and_never_a_shell_interpolation(self):
+        payload=b'$(touch sentinel) `command` \x00\xff\n'
+        result=self.build(payload)
+        self.assertEqual(result.bodies['probe/input.txt'],payload)
+        for name,body in result.bodies.items():
+            if name.endswith('.sh') or name=='init':self.assertNotIn(payload,body)
+        self.assertEqual(result.bodies['probe/private-relative'],b'target/private/key')
+        self.assertNotIn(b'target/private/key',result.bodies['probe/run.sh'])
+
+    def test_typed_input_path_profile_bounds_refuse_before_program(self):
+        for value in (b'',b'x'*65537,'text',bytearray(b'input'),None):
+            with self.assertRaises(Refused):self.build(value)
+        for value in ('/absolute','../escape','target/.git/key','target/$(command)','target/space path','x'*1025,True,None):
+            with self.assertRaises(Refused):self.build(private_relative=value)
+        for value in ('other',True,None):
+            with self.assertRaises(Refused):self.build(profile=value)
+        self.assertEqual(self.build(b'x'*65536).entries[3].size,65536)
+
+    def test_bodies_and_entries_are_immutable_and_oversized_template_refuses(self):
+        result=self.build()
+        with self.assertRaises(TypeError):result.bodies['init']=b'replaced'
+        with self.assertRaises(TypeError):result.hashes['init']='a'*64
+        with patch.object(program,'PROTECTED_BOOT','x'*65537),self.assertRaises(Refused):self.build()
+
+    def test_original_probe_templates_remain_identical_shared_objects(self):
+        self.assertIs(guest.BOOT_INIT,program.BOOT_INIT);self.assertIs(guest.ROOT_INIT,program.ROOT_INIT)
+        self.assertIs(channel.RUNTIME,program.CHANNEL_RUNTIME);self.assertIs(channel.EXTRA,program.CHANNEL_EXTRA)
+        self.assertIs(inference.BRIDGE,program.HTTP_BRIDGE);self.assertIs(inference.EXTRA,program.SYNTHETIC_EXTRA)
+        self.assertEqual(channel.EXTRA,channel.RUNTIME+channel.EXTRA[len(channel.RUNTIME):])
+        self.assertTrue(inference.EXTRA.startswith(channel.RUNTIME))
+
+    def test_physical_prerequisites_precede_untrusted_cli_and_protected_failure_exits(self):
+        boot=program.PROTECTED_BOOT;root=program.PROTECTED_ROOT;extra=program.PROTECTED_EXTRA
+        self.assertIn('set -eu',boot);self.assertIn('poweroff -f; exit 1;',boot)
+        self.assertLess(boot.index('fail()'),boot.index('mount -t proc'))
+        self.assertIn('mount -t proc proc /proc || fail',boot)
+        self.assertIn('test ! -L "/$path"',root);self.assertIn('755:0:0',root)
+        self.assertIn('virtual_proc_mount',root);self.assertIn('cmp -s /etc/mtab /proc/mounts',root)
+        self.assertLess(root.index('virtual_proc_mount'),root.index('/probe/additional-controls.sh'))
+        self.assertLess(extra.index('755:1001:1001'),extra.index('/opt/codex/bin/codex --version'))
+        for flag in ('--ignore-user-config','--ignore-rules','--strict-config','--sandbox read-only','--ephemeral'):
+            self.assertIn(flag,extra)
+        self.assertIn('reasonbraid.inference',extra)
+        self.assertIn('reasonbraid-probe-model',extra)
+
+    def test_fixed_content_fits_conditional_placement_and_required_bridge_is_planned(self):
+        layers=fixture();generated=self.build()
+        with patch.object(placement,'METADATA_PINS',pins(layers)),patch.object(placement,'KNOWN_OVERLAYS',overlays(layers)):
+            planned=placement.Placement(layers,generated.entries,profile=program.PROFILE_ID)
+        self.assertEqual(planned.receipt()['generated_entries'],9)
+        self.assertIn('probe/http-bridge.sh',[record.entry.name for record in planned.plans['generated-controls'].records])
+
+    def test_diagnostic_binds_real_program_metadata_without_any_artifact_or_launch(self):
+        layers=fixture()
+        with patch.object(diagnostic,'load_layers',return_value=(layers,[])), \
+             patch.object(placement,'METADATA_PINS',pins(layers)),patch.object(placement,'KNOWN_OVERLAYS',overlays(layers)):
+            receipt=diagnostic.probe('base','tar','apk','target/private/key')
+        self.assertEqual(receipt['program']['generated_entries'],9)
+        self.assertEqual(receipt['placement']['generated_entries'],9)
+        self.assertEqual(receipt['output_files_created'],0)
+        self.assertIs(receipt['launch_qualified'],False)
+
+    def test_all_fixed_and_protected_scripts_pass_public_shell_syntax_without_execution(self):
+        scripts=(program.BOOT_INIT,program.ROOT_INIT,program.CHANNEL_RUNTIME,program.CHANNEL_EXTRA,
+                 program.HTTP_BRIDGE,program.SYNTHETIC_EXTRA,program.PROTECTED_BOOT,program.PROTECTED_ROOT,program.PROTECTED_EXTRA)
+        for text in scripts:
+            result=subprocess.run(['/bin/sh','-n'],input=text.encode('ascii'),capture_output=True,timeout=5)
+            self.assertEqual(result.returncode,0,result.stderr.decode())
+
+
+if __name__=='__main__':unittest.main()

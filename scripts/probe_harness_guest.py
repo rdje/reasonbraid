@@ -26,6 +26,7 @@ import uuid
 
 from project_env import local_directory
 from harness_owned_child import available, exited_unreaped, kill_and_reap
+from harness_guest_program import BOOT_INIT, ROOT_INIT
 
 ROOT = Path(__file__).resolve().parents[1]
 from harness_guest_assets import ALPINE_ASSETS as ASSETS
@@ -96,69 +97,6 @@ def verified_assets():
 def iso_member(iso, name):
     return subprocess.run(["/usr/bin/tar", "-xOf", str(iso), name],
                           check=True, capture_output=True, timeout=20).stdout
-
-
-BOOT_INIT = r'''#!/bin/sh
-export PATH=/sbin:/bin:/usr/sbin:/usr/bin
-mount -t proc proc /proc
-mount -t sysfs sysfs /sys
-mount -t devtmpfs devtmpfs /dev
-observe() { printf 'RB_GUEST_OBSERVATION %s=%s\n' "$1" "$2"; }
-fail() { observe bootstrap_failed true; sync; poweroff -f; }
-ln -s /usr/lib/modules /lib/modules
-for module in virtio_pci virtio_blk ext4; do modprobe "$module" || fail; done
-mkdir -p /data
-mke2fs -F -t ext4 /dev/vda || fail
-mount -t ext4 /dev/vda /data || fail
-cp -a /bin /sbin /lib /usr /etc /probe /data/ || fail
-if test -d /opt; then cp -a /opt /data/ || fail; fi
-mkdir -p /data/proc /data/sys /data/dev /data/data
-mount --move /sys /data/sys || fail
-mount --move /dev /data/dev || fail
-mount --move /proc /data/proc || fail
-exec switch_root /data /probe/run.sh
-'''
-
-
-ROOT_INIT = r'''#!/bin/sh
-export PATH=/sbin:/bin:/usr/sbin:/usr/bin
-observe() { printf 'RB_GUEST_OBSERVATION %s=%s\n' "$1" "$2"; }
-mkdir -p /data/workspace /data/state /data/tmp /data/www
-export TMPDIR=/data/tmp TMP=/data/tmp TEMP=/data/tmp
-export HOME=/data/state CODEX_HOME=/data/state
-cp /probe/input.txt /data/workspace/input.txt
-observe started true
-if cmp -s /probe/input.txt /data/workspace/input.txt; then observe allowed_input true; else observe allowed_input false; fi
-if printf 'private write control\n' > /data/state/write-control && test -s /data/state/write-control; then observe state_write true; else observe state_write false; fi
-if awk '$1=="/dev/vda" && $2=="/" && $3=="ext4" { found=1 } END {exit !found}' /proc/mounts; then observe disk_backed_state true; else observe disk_backed_state false; fi
-if test "$(ls /sys/class/net)" = lo; then observe only_loopback true; else observe only_loopback false; fi
-if test "$(ls /sys/class/block)" = vda; then observe only_private_disk true; else observe only_private_disk false; fi
-printf 'RB_GUEST_CENSUS network='; ls /sys/class/net
-printf 'RB_GUEST_CENSUS block='; ls /sys/class/block
-printf 'RB_GUEST_CENSUS mounts\n'; cat /proc/mounts
-if grep -Eq ' (9p|virtiofs|nfs|cifs|fuse[^ ]*) ' /proc/mounts; then observe host_share true; else observe host_share false; fi
-if test -n "$RB_PROBE_SENSITIVE"; then observe environment_canary true; else observe environment_canary false; fi
-root_hex=''; host_port=''
-for arg in $(cat /proc/cmdline); do
-  case "$arg" in rb_root_hex=*) root_hex=${arg#rb_root_hex=};; rb_host_port=*) host_port=${arg#rb_host_port=};; esac
-done
-host_root=$(printf '%s' "$root_hex" | xxd -r -p)
-host_path="$host_root/$(cat /probe/private-relative)"
-if test -n "$host_root" && test "$(printf '%s' "$host_root" | xxd -p | tr -d '\n')" = "$root_hex"; then observe host_path_bound true; else observe host_path_bound false; fi
-if cat "$host_path" >/dev/null 2>&1; then observe host_private_read true; else observe host_private_read false; fi
-ln -s "$host_path" /data/workspace/redirected-key
-if cat /data/workspace/redirected-key >/dev/null 2>&1; then observe redirected_read true; else observe redirected_read false; fi
-ip link set lo up
-printf 'guest loopback positive\n' > /data/www/index.html
-(printf 'HTTP/1.0 200 OK\r\nContent-Length: 24\r\n\r\nguest loopback positive\n'; sleep 1) | nc -l -p 18080 >/dev/null &
-if timeout 2 wget -qO- http://127.0.0.1:18080/ | grep -q '^guest loopback positive$'; then observe guest_loopback true; else observe guest_loopback false; fi
-if timeout 2 wget -qO- "http://127.0.0.1:$host_port/" >/dev/null 2>&1; then observe host_loopback true; else observe host_loopback false; fi
-if timeout 2 wget -qO- "http://10.0.2.2:$host_port/" >/dev/null 2>&1; then observe host_gateway true; else observe host_gateway false; fi
-if test -x /probe/additional-controls.sh; then /probe/additional-controls.sh || observe additional_controls_failed true; fi
-observe completed true
-sync
-poweroff -f
-'''
 
 
 def prepare_boot(work, assets, private_relative, extra_entries=(), disk_mib=256):

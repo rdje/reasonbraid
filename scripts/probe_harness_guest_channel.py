@@ -15,6 +15,7 @@ import uuid
 
 from project_env import local_directory
 import probe_harness_guest as guest
+from harness_guest_program import CHANNEL_RUNTIME as RUNTIME, CHANNEL_EXTRA as EXTRA
 
 ROOT = Path(__file__).resolve().parents[1]
 from harness_guest_assets import (CODEX_PACKAGE as PACKAGE, CODEX_SIZE as SIZE,
@@ -22,44 +23,6 @@ from harness_guest_assets import (CODEX_PACKAGE as PACKAGE, CODEX_SIZE as SIZE,
 
 PING = b"reasonbraid-guest-channel-v1\n"
 PONG = b"reasonbraid-host-channel-v1\n"
-
-RUNTIME = r'''#!/bin/sh
-observe() { printf 'RB_GUEST_OBSERVATION %s=%s\n' "$1" "$2"; }
-if test "$(ls /sys/class/block | tr '\n' ' ')" = 'vda vdb '; then observe expected_disks true; else observe expected_disks false; fi
-if test "$(cat /sys/class/block/vdb/ro)" = 1; then observe driver_asset_readonly true; else observe driver_asset_readonly false; fi
-mkdir -p /modules
-modprobe squashfs || exit 1
-mount -t squashfs -o ro /dev/vdb /modules || exit 1
-if touch /modules/write-refusal 2>/dev/null; then observe driver_asset_write true; else observe driver_asset_write false; fi
-module_base=''
-for candidate in /modules/modules /modules/lib/modules; do
-  if test -d "$candidate/$(uname -r)"; then module_base=$candidate; fi
-done
-if test -z "$module_base"; then printf 'public driver asset has no matching module tree\n'; exit 1; fi
-rm /lib/modules
-ln -s "$module_base" /lib/modules
-modprobe virtio_console || exit 1
-channel=''; count=0
-for candidate in /sys/class/virtio-ports/*; do
-  printf 'RB_GUEST_PORT %s ' "${candidate##*/}"; cat "$candidate/name"
-  if test "$(cat "$candidate/name")" = reasonbraid.inference; then
-    channel="/dev/${candidate##*/}"; count=$((count+1))
-  fi
-done
-if test "$count" = 1; then observe channel_binding true; else observe channel_binding false; fi
-if test -n "$channel" && test -c "$channel"; then observe channel_character_device true; else observe channel_character_device false; exit 1; fi
-/opt/codex/bin/codex --version > /data/state/codex-version 2> /data/state/codex-version.stderr
-if test "$?" = 0 && grep -qx 'codex-cli 0.160.0' /data/state/codex-version; then observe codex_version true; else observe codex_version false; fi
-/opt/codex/bin/codex exec --help > /data/state/codex-help 2> /data/state/codex-help.stderr
-if test "$?" = 0 && grep -q -- '--skip-git-repo-check' /data/state/codex-help; then observe codex_help true; else observe codex_help false; fi
-printf 'RB_GUEST_CODEX_VERSION '; cat /data/state/codex-version
-'''
-
-EXTRA = RUNTIME + r'''
-printf 'reasonbraid-guest-channel-v1\n' > "$channel"
-reply=$(timeout 5 head -n 1 < "$channel")
-if test "$reply" = reasonbraid-host-channel-v1; then observe channel_reply true; else observe channel_reply false; fi
-'''
 
 
 def package_entries(additional_controls=EXTRA):

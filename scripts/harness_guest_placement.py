@@ -146,6 +146,7 @@ GENERATED_RULES = MappingProxyType({
     "opt": ("directory", 0o755, 0), "opt/codex": ("directory", 0o700, 0), "probe": ("directory", 0o700, 0),
     "probe/input.txt": ("file", 0o400, 65536), "probe/private-relative": ("file", 0o400, 1024),
     "probe/run.sh": ("file", 0o700, 65536), "probe/additional-controls.sh": ("file", 0o700, 65536),
+    "probe/http-bridge.sh": ("file", 0o700, 65536),
     "init": ("file", 0o700, 65536),
 })
 PARENT_NAMES = tuple(name for name, rule in GENERATED_RULES.items() if rule[0] == "directory")

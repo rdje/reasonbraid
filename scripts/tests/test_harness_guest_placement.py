@@ -71,7 +71,7 @@ class GuestPlacementControls(unittest.TestCase):
                     'artifact_qualified', 'image_qualified', 'launch_qualified'):
             self.assertIs(receipt[key], False)
         self.assertEqual(receipt['output_files_created'], 0)
-        self.assertEqual(receipt['generated_entries'], 8)
+        self.assertEqual(receipt['generated_entries'], 9)
         self.assertEqual(self.layers[-1][1][1]['name'], 'bin/tool')
 
     def test_mutated_metadata_or_body_digest_cannot_reuse_profile_pin(self):

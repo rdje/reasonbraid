@@ -1,5 +1,12 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: fixed generated content (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.3`)
+
+`REASONBRAID-REPAIR-0701`. Required bridge omission repaired before assembly;
+nine fixed generated entries/content/policy and protected physical prerequisite
+scripts pass9new/40 controls/native metadata/book. Original diagnostic bytes
+unchanged; composite/actual guest remain due, categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Qualified locally: held prepared inputs (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.2`)
 
 `REASONBRAID-REPAIR-0700`. Actual401MB private input and unchanged raw28517208B

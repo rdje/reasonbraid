@@ -1,5 +1,15 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Bind fixed synthetic program content (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.3`)
+
+- Required nc bridge path was absent from eight-entry policy; owned repair
+  admits ninth fixed bridge before any complete image. Shared templates keep
+  original six byte hashes and helper names; misplaced docstring import corrected.
+- Fixed Program binds immutable metadata/body hashes, literal input/canary files,
+  synthetic model/channel flags and protected physical-path/ownership/proc checks.
+- Nine new/40 controls/native retained metadata/syntax/book pass, all jobs consumed;
+  no physical runtime or production authority. Promoted: docs/decisions/2026-10-04_generated-guest-content-includes-its-http-bridge.md.
+
 ## 2026-10-04 — Verify both held private passes (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.2`)
 
 - PreparedSource admits explicit private1GiB pins through full initial hashing,

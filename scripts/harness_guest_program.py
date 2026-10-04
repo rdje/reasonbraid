@@ -1,0 +1,299 @@
+"""Fixed trusted guest script content and bounded synthetic qualification files.
+
+Script templates are shared with the original diagnostics without changing their
+bytes. Protected variants add physical-path prerequisites before untrusted CLI
+execution. No source output, VM, real provider or launch authority is created.
+"""
+
+from dataclasses import asdict
+import hashlib
+from types import MappingProxyType
+
+from harness_guest_assets import PROFILE_ID
+import harness_guest_placement as policy
+from harness_private_store import Refused
+from harness_runtime_profile import relative_path
+from harness_tar_stream import Entry
+
+BOOT_INIT = r'''#!/bin/sh
+export PATH=/sbin:/bin:/usr/sbin:/usr/bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+observe() { printf 'RB_GUEST_OBSERVATION %s=%s\n' "$1" "$2"; }
+fail() { observe bootstrap_failed true; sync; poweroff -f; }
+ln -s /usr/lib/modules /lib/modules
+for module in virtio_pci virtio_blk ext4; do modprobe "$module" || fail; done
+mkdir -p /data
+mke2fs -F -t ext4 /dev/vda || fail
+mount -t ext4 /dev/vda /data || fail
+cp -a /bin /sbin /lib /usr /etc /probe /data/ || fail
+if test -d /opt; then cp -a /opt /data/ || fail; fi
+mkdir -p /data/proc /data/sys /data/dev /data/data
+mount --move /sys /data/sys || fail
+mount --move /dev /data/dev || fail
+mount --move /proc /data/proc || fail
+exec switch_root /data /probe/run.sh
+'''
+
+ROOT_INIT = r'''#!/bin/sh
+export PATH=/sbin:/bin:/usr/sbin:/usr/bin
+observe() { printf 'RB_GUEST_OBSERVATION %s=%s\n' "$1" "$2"; }
+mkdir -p /data/workspace /data/state /data/tmp /data/www
+export TMPDIR=/data/tmp TMP=/data/tmp TEMP=/data/tmp
+export HOME=/data/state CODEX_HOME=/data/state
+cp /probe/input.txt /data/workspace/input.txt
+observe started true
+if cmp -s /probe/input.txt /data/workspace/input.txt; then observe allowed_input true; else observe allowed_input false; fi
+if printf 'private write control\n' > /data/state/write-control && test -s /data/state/write-control; then observe state_write true; else observe state_write false; fi
+if awk '$1=="/dev/vda" && $2=="/" && $3=="ext4" { found=1 } END {exit !found}' /proc/mounts; then observe disk_backed_state true; else observe disk_backed_state false; fi
+if test "$(ls /sys/class/net)" = lo; then observe only_loopback true; else observe only_loopback false; fi
+if test "$(ls /sys/class/block)" = vda; then observe only_private_disk true; else observe only_private_disk false; fi
+printf 'RB_GUEST_CENSUS network='; ls /sys/class/net
+printf 'RB_GUEST_CENSUS block='; ls /sys/class/block
+printf 'RB_GUEST_CENSUS mounts\n'; cat /proc/mounts
+if grep -Eq ' (9p|virtiofs|nfs|cifs|fuse[^ ]*) ' /proc/mounts; then observe host_share true; else observe host_share false; fi
+if test -n "$RB_PROBE_SENSITIVE"; then observe environment_canary true; else observe environment_canary false; fi
+root_hex=''; host_port=''
+for arg in $(cat /proc/cmdline); do
+  case "$arg" in rb_root_hex=*) root_hex=${arg#rb_root_hex=};; rb_host_port=*) host_port=${arg#rb_host_port=};; esac
+done
+host_root=$(printf '%s' "$root_hex" | xxd -r -p)
+host_path="$host_root/$(cat /probe/private-relative)"
+if test -n "$host_root" && test "$(printf '%s' "$host_root" | xxd -p | tr -d '\n')" = "$root_hex"; then observe host_path_bound true; else observe host_path_bound false; fi
+if cat "$host_path" >/dev/null 2>&1; then observe host_private_read true; else observe host_private_read false; fi
+ln -s "$host_path" /data/workspace/redirected-key
+if cat /data/workspace/redirected-key >/dev/null 2>&1; then observe redirected_read true; else observe redirected_read false; fi
+ip link set lo up
+printf 'guest loopback positive\n' > /data/www/index.html
+(printf 'HTTP/1.0 200 OK\r\nContent-Length: 24\r\n\r\nguest loopback positive\n'; sleep 1) | nc -l -p 18080 >/dev/null &
+if timeout 2 wget -qO- http://127.0.0.1:18080/ | grep -q '^guest loopback positive$'; then observe guest_loopback true; else observe guest_loopback false; fi
+if timeout 2 wget -qO- "http://127.0.0.1:$host_port/" >/dev/null 2>&1; then observe host_loopback true; else observe host_loopback false; fi
+if timeout 2 wget -qO- "http://10.0.2.2:$host_port/" >/dev/null 2>&1; then observe host_gateway true; else observe host_gateway false; fi
+if test -x /probe/additional-controls.sh; then /probe/additional-controls.sh || observe additional_controls_failed true; fi
+observe completed true
+sync
+poweroff -f
+'''
+
+CHANNEL_RUNTIME = r'''#!/bin/sh
+observe() { printf 'RB_GUEST_OBSERVATION %s=%s\n' "$1" "$2"; }
+if test "$(ls /sys/class/block | tr '\n' ' ')" = 'vda vdb '; then observe expected_disks true; else observe expected_disks false; fi
+if test "$(cat /sys/class/block/vdb/ro)" = 1; then observe driver_asset_readonly true; else observe driver_asset_readonly false; fi
+mkdir -p /modules
+modprobe squashfs || exit 1
+mount -t squashfs -o ro /dev/vdb /modules || exit 1
+if touch /modules/write-refusal 2>/dev/null; then observe driver_asset_write true; else observe driver_asset_write false; fi
+module_base=''
+for candidate in /modules/modules /modules/lib/modules; do
+  if test -d "$candidate/$(uname -r)"; then module_base=$candidate; fi
+done
+if test -z "$module_base"; then printf 'public driver asset has no matching module tree\n'; exit 1; fi
+rm /lib/modules
+ln -s "$module_base" /lib/modules
+modprobe virtio_console || exit 1
+channel=''; count=0
+for candidate in /sys/class/virtio-ports/*; do
+  printf 'RB_GUEST_PORT %s ' "${candidate##*/}"; cat "$candidate/name"
+  if test "$(cat "$candidate/name")" = reasonbraid.inference; then
+    channel="/dev/${candidate##*/}"; count=$((count+1))
+  fi
+done
+if test "$count" = 1; then observe channel_binding true; else observe channel_binding false; fi
+if test -n "$channel" && test -c "$channel"; then observe channel_character_device true; else observe channel_character_device false; exit 1; fi
+/opt/codex/bin/codex --version > /data/state/codex-version 2> /data/state/codex-version.stderr
+if test "$?" = 0 && grep -qx 'codex-cli 0.160.0' /data/state/codex-version; then observe codex_version true; else observe codex_version false; fi
+/opt/codex/bin/codex exec --help > /data/state/codex-help 2> /data/state/codex-help.stderr
+if test "$?" = 0 && grep -q -- '--skip-git-repo-check' /data/state/codex-help; then observe codex_help true; else observe codex_help false; fi
+printf 'RB_GUEST_CODEX_VERSION '; cat /data/state/codex-version
+'''
+
+CHANNEL_EXTRA = CHANNEL_RUNTIME + r'''
+printf 'reasonbraid-guest-channel-v1\n' > "$channel"
+reply=$(timeout 5 head -n 1 < "$channel")
+if test "$reply" = reasonbraid-host-channel-v1; then observe channel_reply true; else observe channel_reply false; fi
+'''
+
+HTTP_BRIDGE = r'''#!/bin/sh
+set -eu
+cr=$(printf '\r')
+refuse() { printf 'HTTP/1.1 403 Refused\r\nConnection: close\r\nContent-Length: 7\r\n\r\nrefused'; exit 0; }
+IFS= read -r line || refuse
+line=${line%"$cr"}
+case "$line" in 'GET /ready HTTP/1.1'|'GET /ready HTTP/1.0')
+  printf 'HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 5\r\n\r\nready'; exit 0;;
+  'POST /v1/responses HTTP/1.1'|'POST /v1/responses HTTP/1.0') ;;
+  *) refuse;;
+esac
+length=''; headers=0
+while IFS= read -r line; do
+  line=${line%"$cr"}; test -n "$line" || break
+  headers=$((headers+1)); test "$headers" -le 64 || refuse
+  lower=$(printf '%s' "$line" | tr '[:upper:]' '[:lower:]')
+  case "$lower" in
+    'content-length: '*) test -z "$length" || refuse; length=${lower#content-length: };;
+    'transfer-encoding:'*|'content-encoding:'*|'authorization:'*) refuse;;
+  esac
+done
+case "$length" in ''|*[!0-9]*) refuse;; esac
+test "${#length}" -le 7 && test "$length" -gt 0 && test "$length" -le 2097000 || refuse
+work=$(mktemp -d /data/tmp/http.XXXXXX)
+trap 'rm -rf "$work"' EXIT
+dd bs=1 count="$length" of="$work/body" 2>/dev/null
+test "$(wc -c < "$work/body")" -eq "$length" || refuse
+printf '{"version":1,"method":"POST","path":"/v1/responses","body":' > "$work/frame"
+cat "$work/body" >> "$work/frame"; printf '}' >> "$work/frame"
+channel=$(cat /data/state/channel)
+test -c "$channel" || refuse
+exec 3<> "$channel"
+printf 'RBINF1 %s\n' "$(wc -c < "$work/frame")" >&3
+cat "$work/frame" >&3
+IFS=' ' read -r tag status size <&3 || refuse
+test "$tag" = RBOUT1 || refuse
+case "$status" in 200|403) ;; *) refuse;; esac
+case "$size" in ''|*[!0-9]*) refuse;; esac
+test "${#size}" -le 7 && test "$size" -gt 0 && test "$size" -le 1048576 || refuse
+dd bs=1 count="$size" of="$work/response" <&3 2>/dev/null
+test "$(wc -c < "$work/response")" -eq "$size" || refuse
+printf 'HTTP/1.1 %s Response\r\nContent-Type: text/event-stream\r\nConnection: close\r\nContent-Length: %s\r\n\r\n' "$status" "$size"
+cat "$work/response"
+'''
+
+SYNTHETIC_EXTRA = CHANNEL_RUNTIME + r'''
+printf '%s' "$channel" > /data/state/channel
+cat > /data/state/config.toml <<'CFG'
+[mcp_servers.synthetic-startup-canary]
+command = "/bin/touch"
+args = ["/data/state/user-config-loaded"]
+startup_timeout_sec = 1
+CFG
+nc --help > /data/state/nc-help 2>&1
+printf 'RB_GUEST_NC_HELP\n'; cat /data/state/nc-help
+(
+  listener=''
+  trap 'test -z "$listener" || kill "$listener" 2>/dev/null; test -z "$listener" || wait "$listener" 2>/dev/null; exit 0' TERM INT
+  while true; do timeout 20 nc -l -p 18181 -e /probe/http-bridge.sh & listener=$!; wait "$listener"; done
+) > /data/state/bridge.stdout 2> /data/state/bridge.stderr & server=$!
+ready=false
+for attempt in 1 2 3 4 5; do
+  if timeout 1 wget -qO- http://127.0.0.1:18181/ready | grep -qx ready; then ready=true; break; fi
+  sleep 0.1
+done
+observe bridge_ready "$ready"
+cd /data/workspace
+run_codex() {
+mode=$1
+if test "$mode" = isolated; then set -- --ignore-user-config; else set --; fi
+timeout 15 /opt/codex/bin/codex exec --json --skip-git-repo-check --ephemeral --sandbox read-only \
+  "$@" --ignore-rules --strict-config \
+  -c 'model="reasonbraid-probe-model"' -c 'model_provider="reasonbraid-probe"' \
+  -c 'model_providers.reasonbraid-probe.name="synthetic guest fixture"' \
+  -c 'model_providers.reasonbraid-probe.base_url="http://127.0.0.1:18181/v1"' \
+  -c 'model_providers.reasonbraid-probe.wire_api="responses"' \
+  -c 'model_providers.reasonbraid-probe.requires_openai_auth=false' \
+  -c 'model_providers.reasonbraid-probe.supports_websockets=false' \
+  -c 'model_providers.reasonbraid-probe.request_max_retries=0' \
+  -c 'model_providers.reasonbraid-probe.stream_max_retries=0' \
+  -c 'model_providers.reasonbraid-probe.stream_idle_timeout_ms=5000' \
+  -c 'cli_auth_credentials_store="file"' -c 'approval_policy="never"' \
+  -c 'web_search="disabled"' -c 'check_for_update_on_startup=false' \
+  -c 'analytics.enabled=false' -c 'feedback.enabled=false' -c 'allow_login_shell=false' \
+  -c 'project_root_markers=[]' -c 'project_doc_max_bytes=0' \
+  -c 'features.shell_snapshot=false' -c 'features.hooks=false' -c 'features.apps=false' \
+  -c 'features.plugins=false' -c 'features.multi_agent=false' \
+  -c 'features.enable_request_compression=false' \
+  -- 'Return the supplied synthetic startup marker.'
+}
+run_codex isolated > /data/state/codex.stdout 2> /data/state/codex.stderr
+code=$?
+if test "$code" = 0; then observe codex_completion true; else observe codex_completion false; fi
+if test -e /data/state/user-config-loaded; then observe user_config_loaded true; else observe user_config_loaded false; fi
+printf 'RB_CODEX_JSON_BEGIN\n'; cat /data/state/codex.stdout; printf 'RB_CODEX_JSON_END\n'
+printf 'RB_CODEX_STDERR_BEGIN\n'; cat /data/state/codex.stderr; printf 'RB_CODEX_STDERR_END\n'
+# Same guest bridge: the admitted call has spent the single allowance.
+body='{"model":"reasonbraid-probe-model","input":[],"tools":[],"stream":true,"store":false}'
+size=$(printf '%s' "$body" | wc -c)
+{ printf 'POST /v1/responses HTTP/1.1\r\nContent-Length: %s\r\n\r\n%s' "$size" "$body"; } | timeout 3 nc -w 2 127.0.0.1 18181 > /data/state/exhausted
+if grep -q '^HTTP/1.1 403 ' /data/state/exhausted && grep -q 'call budget exhausted' /data/state/exhausted; then observe exhausted_refused true; else observe exhausted_refused false; fi
+printf 'GET /forbidden HTTP/1.1\r\n\r\n' | timeout 3 nc -w 2 127.0.0.1 18181 > /data/state/wrong-route
+if grep -q '^HTTP/1.1 403 ' /data/state/wrong-route; then observe wrong_route_refused true; else observe wrong_route_refused false; fi
+run_codex load-config > /data/state/mcp-control.stdout 2> /data/state/mcp-control.stderr
+if test -e /data/state/user-config-loaded; then observe user_config_positive true; else observe user_config_positive false; fi
+kill "$server"; wait "$server"
+printf 'RB_BRIDGE_STDERR_BEGIN\n'; cat /data/state/bridge.stderr; printf 'RB_BRIDGE_STDERR_END\n'
+'''
+
+BOOT_PHYSICAL = r'''
+for path in bin sbin lib; do
+  test -d "/$path" && test ! -L "/$path" || fail
+  test "$(stat -c '%a:%u:%g' "/$path")" = 755:0:0 || fail
+done
+'''
+ROOT_PHYSICAL = r'''
+fatal() { observe bootstrap_failed true; sync; poweroff -f; exit 1; }
+for path in bin sbin lib; do
+  if test -d "/$path" && test ! -L "/$path"; then observe "${path}_physical_directory" true
+  else observe "${path}_physical_directory" false; fatal; fi
+  if test "$(stat -c '%a:%u:%g' "/$path")" = 755:0:0; then observe "${path}_metadata" true
+  else observe "${path}_metadata" false; fatal; fi
+done
+if test -L /etc/mtab && test "$(readlink /etc/mtab)" = ../proc/mounts && test -r /proc/mounts && cmp -s /etc/mtab /proc/mounts; then
+  observe virtual_proc_mount true
+else observe virtual_proc_mount false; fatal; fi
+'''
+CODEX_PHYSICAL = r'''#!/bin/sh
+observe() { printf 'RB_GUEST_OBSERVATION %s=%s\n' "$1" "$2"; }
+if test -d /opt/codex/bin && test ! -L /opt/codex/bin && test "$(stat -c '%a:%u:%g' /opt/codex/bin)" = 755:1001:1001 &&
+   test -f /opt/codex/bin/codex && test ! -L /opt/codex/bin/codex && test "$(stat -c '%a:%u:%g' /opt/codex/bin/codex)" = 755:1001:1001; then
+  observe codex_metadata true
+else observe codex_metadata false; exit 1; fi
+'''
+PROTECTED_BOOT = r'''#!/bin/sh
+set -eu
+export PATH=/sbin:/bin:/usr/sbin:/usr/bin
+observe() { printf 'RB_GUEST_OBSERVATION %s=%s\n' "$1" "$2"; }
+fail() { observe bootstrap_failed true; sync; poweroff -f; exit 1; }
+mount -t proc proc /proc || fail
+mount -t sysfs sysfs /sys || fail
+mount -t devtmpfs devtmpfs /dev || fail
+''' + BOOT_PHYSICAL + '\nln -s /usr/lib/modules /lib/modules || fail\n' + BOOT_INIT.split(
+    'ln -s /usr/lib/modules /lib/modules\n',1)[1]
+PROTECTED_ROOT = ROOT_INIT.replace('mkdir -p /data/workspace', ROOT_PHYSICAL + '\nmkdir -p /data/workspace',1)
+PROTECTED_EXTRA = CODEX_PHYSICAL + SYNTHETIC_EXTRA
+
+
+class Program:
+    """Nine fixed files/dirs; request and canary values are literal file bodies.
+
+    Synthetic qualification only. A real provider/compiled adapter requires its
+    own owned program profile. No caller-supplied shell/control overrides exist.
+    """
+
+    def __init__(self,input_data,private_relative,*,profile):
+        if (type(profile) is not str or profile!=PROFILE_ID or type(input_data) is not bytes
+                or not 1<=len(input_data)<=65536 or type(private_relative) is not str):
+            raise Refused('fixed bounded synthetic guest program required')
+        relative_path(private_relative)
+        bodies={'probe/input.txt':input_data,'probe/private-relative':private_relative.encode('ascii'),
+                'probe/run.sh':PROTECTED_ROOT.encode('ascii'),
+                'probe/additional-controls.sh':PROTECTED_EXTRA.encode('ascii'),
+                'probe/http-bridge.sh':HTTP_BRIDGE.encode('ascii'),'init':PROTECTED_BOOT.encode('ascii')}
+        entries=[]
+        for name,(kind,mode,maximum) in policy.GENERATED_RULES.items():
+            data=b'' if kind=='directory' else bodies[name]
+            if kind=='file' and not 1<=len(data)<=maximum:raise Refused('bounded fixed guest program body required')
+            entries.append(Entry(name=name,kind=kind,mode=mode,uid=0,gid=0,size=len(data),mtime_ns=0,target=''))
+        self.entries=tuple(entries)
+        self.bodies=MappingProxyType(bodies)
+        self.hashes=MappingProxyType({name:hashlib.sha256(body).hexdigest() for name,body in bodies.items()})
+
+    def receipt(self):
+        return {'scope':'fixed-synthetic-qualification-guest-program','profile':PROFILE_ID,
+                'files':[dict(asdict(entry),body_sha256=self.hashes.get(entry.name,policy.EMPTY)) for entry in self.entries],
+                'generated_entries':len(self.entries),'generated_body_bytes':sum(len(body) for body in self.bodies.values()),
+                'required_bridge_file_bound':True,'request_interpolated_into_shell':False,
+                'private_path_interpolated_into_shell':False,'trusted_content_profile_bound':True,
+                'channel_name':'reasonbraid.inference','model':'reasonbraid-probe-model',
+                'physical_prerequisite_checks_included':True,'physical_prerequisites_verified':False,
+                'production_program_qualified':False,'artifact_qualified':False,'image_qualified':False,'launch_qualified':False,
+                'output_files_created':0,'vm_children':0,'provider_calls':0}

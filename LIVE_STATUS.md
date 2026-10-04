@@ -1,5 +1,12 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Measured: guest layer topology before placement (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.1`)
+
+`REASONBRAID-DOC-0276`. Six qualified datasets/900 entries/855 paths/45 overlaps
+measure three base symlink-to-directory changes, owned for explicit policy and
+actual guest regression;6new/32 controls/book pass. No image/launch/provider
+promotion; progress categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Qualified locally: bounded gzip encoding (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.2`)
 
 `REASONBRAID-REPAIR-0697`. Exact input verification before finish/footer, private

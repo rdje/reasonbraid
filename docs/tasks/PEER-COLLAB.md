@@ -2108,9 +2108,65 @@ silently promoted.
                           devnotes_rotation_reverified.json with same target prefix.
                         promotion: canonical qualification record above.
                       - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3`
-                        Status: `pending`
+                        Status: `active` — actual layer census before placement policy.
                         Goal: explicit measured guest placement/overlap/link policy
                           across base/root/APKs/prefixed Codex/generated init inputs.
+
+                        Children: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.1`, `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.2`.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.1`
+                          Status: `done` — REASONBRAID-DOC-0276.
+                          Goal: measure actual layer path/kind/metadata overlaps and
+                            link/prefix effects using already qualified held private
+                            per-entry datasets; generated init/control namespace
+                            reserved before implementing any composition semantics.
+                          Scope: own probe_harness_guest_layers.py/controls and
+                            ignored finite inventory outputs before creation; no
+                            archive body extraction/VM/provider/foreign writes.
+                          Acceptance: source producer/dataset pins qualified, finite
+                            typed rows/digests, explicit ordered collisions/ancestor/
+                            symlink/UID/time/prefix metrics; suspicious topology owned
+                            and root-caused before policy; exact coverage and next owner.
+                          Owned finding: qualified base has bin/sbin/lib symlinks
+                            to usr/bin/usr/sbin/usr/lib; pinned minirootfs supplies
+                            directories at those same paths. Ordered census shows
+                            exactly3 symlink-to-directory transitions, not plain
+                            metadata overwrites. Source rows/root cause measured;
+                            next policy child owns explicit conditional overlay and
+                            actual guest kind/target regression under .1.3.3 before
+                            production image/launch promotion. No host paths followed.
+                            etc/mtab targets virtual proc/mounts absent from archives;
+                            planned mounted proc contract must remain explicit.
+                          Initial exploratory invocation used wrong APK receipt key
+                            selection; correct actual stream schema, no artifact or
+                            source bytes changed, tracked probe now reads the contract.
+
+                          - [x] **ROOT CAUSE (WHY + WHERE)** — qualified layers overlap,
+                            three merged-base aliases become miniroot directories;
+                            metadata-only precedence cannot prove physical semantics.
+                          - [x] **ADDRESSED (verified)** — held qualified producers/six
+                            dataset pins measure900 entries/855 paths/45 overlaps;
+                            exact alias targets rooted, explicit future policy/guest
+                            regression owns type changes before production promotion.
+                          - [x] **NO REGRESSION** — six new/32 controls pass, zero skips;
+                            source types/digests/topology/order/prefix/time/ownership/
+                            link kinds and generated false flags covered, no children.
+                          - [x] **FIX / LOCKSTEP** — canonical
+                            docs/decisions/2026-10-04_guest-layers-have-three-directory-type-transitions.md,
+                            live/index/book aligned; policy/physical regression owned.
+                          Tool output: python3 -B scripts/project_env.py python3 -B
+                            - → discovery of four patterns (layers/newc/guest-path/
+                            base-census) → Ran32 tests, OK, rc=0. Actual
+                            scripts/probe_harness_guest_layers.py with three qualified
+                            directories → rc=0/stderr empty/900 rows45 overlaps;
+                            make book → rc=0.
+                          Evidence: target/peer_harness_guest_layers_inventory_final.json
+                            and affected_controls_final.log with same target prefix.
+                          promotion: canonical finding/qualification record above.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.2`
+                          Status: `pending`
+                          Goal: explicit bounded placement/overlap/link policy,
+                            transformed Codex plan and generated namespace binding,
+                            refused unmeasured changes before complete assembly.
                       - ID: `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4`
                         Status: `pending`
                         Goal: assemble qualified complete private artifacts/disk,
@@ -2161,6 +2217,13 @@ silently promoted.
                     finite resource/lifecycle receipts and private storage; host/noNIC/
                     channel controls unchanged, cleanup consumed. No provider/live
                     spend or real-node opt-in claim from image qualification alone.
+                  Scheduled DOC-0276 regression: after trusted bootstrap and before
+                    untrusted Codex, prove bin/sbin/lib are physical directories
+                    (directory positive and symlink negative), exact expected root
+                    files/ownership/targets, and etc/mtab resolves to the mounted
+                    virtual proc/mounts. Explicit3 kind transitions remain conditional
+                    until this actual guest evidence passes; metadata inventory alone
+                    cannot close them or qualify launch.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.2`
               Status: `pending`
@@ -2260,7 +2323,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3` | `pending` | explicit measured guest placement/overlaps before complete assembly |
+| 1 | `PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.2` | `pending` | explicit bounded placement policy with measured type transitions |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -2289,6 +2352,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` (`.4.3.2.2.2.1.3.2.3.3.3.1`): actual six qualified datasets900 rows/855 paths/45 overlaps and prefixed Codex metadata plan measured,6new/32 controls/book pass/no children. Three source alias-to-directory transitions rooted/owned for policy and physical guest regression, no image promotion.
 
 - `2026-10-04` (`.4.3.2.2.2.1.3.2.3.3.2`): bounded gzip/private exact input-before-footer output and actual10229904B/two complete decoded digest readers/private pin agree;14new/50 controls/book pass, one worker consumed. Partial writes/returned-block split scopes explicit; image/launch due.
 
@@ -2436,6 +2501,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0276` (`.4.3.2.2.2.1.3.2.3.3.3.1`): qualified finite layer metadata inventory/prefix/ownership/time, three type-transition finding owned,6new/32 controls/book pass; explicit policy next.
 
 - `REASONBRAID-REPAIR-0697` (`.4.3.2.2.2.1.3.2.3.3.2`): reserved bounded single-member gzip/final checkpoint/partial-byte controls plus actual pinned base encode/private decoded qualification,14new/50 controls/book pass; placement/overlaps next.
 

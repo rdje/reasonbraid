@@ -1,5 +1,17 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Measure type transitions before overlay policy (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.1`)
+
+- Qualified base/root/APK/Codex metadata measure45 overlaps including three
+  bin/sbin/lib symlink-to-directory changes; source alias targets establish root
+  cause. Plain last-row selection cannot qualify physical extraction semantics.
+- Next policy/actual guest regression own exact changes and virtual proc/mounts;
+  no host resolution/body extraction. Codex preserves1001 IDs, prefix adds536 B
+  and51 fractional timestamp representation choices remain explicit.
+- Six new/32 controls/final finite census/book pass, zero child/provider starts;
+  initial exploratory APK receipt key corrected to stream before tracked probe.
+  Promoted: docs/decisions/2026-10-04_guest-layers-have-three-directory-type-transitions.md.
+
 ## 2026-10-04 — Finish gzip only after complete source verification (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.2`)
 
 - Fixed wrapper/raw deflate/private reservation streams bounded chunks, verifies

@@ -1088,6 +1088,34 @@ python3 -B scripts/project_env.py python3 -B scripts/probe_harness_gzip_encoder.
 The [gzip-output record](../../../docs/decisions/2026-10-04_gzip-output-finishes-after-the-input-checkpoint.md)
 contains exact hashes, failure controls and direct-process resource scopes.
 
+
+The ordered guest-layer census now covers 900 entries and 855 unique paths before
+generated controls. Its 45 overlaps include 28 repeated directories, 13 repeated
+files, one repeated symlink and three type changes. The base uses `bin`, `sbin`
+and `lib` as symlinks into `usr`; the minirootfs supplies directories there.
+Those changes have an explicit policy and actual guest regression owner before
+image or launch promotion. The metadata ledger does not prove how the kernel
+replaces those filesystem nodes.
+
+Ten overlapping file bodies are identical; passwd, group and fstab differ between
+qualified sources. `etc/mtab` points to virtual `proc/mounts`, which the guest must
+mount and verify. All 54 Codex entries are files or directories owned by 1001.
+Prefixing them under `opt/codex` adds 536 bytes to the metadata plan; 51 fractional
+timestamps need the previously explicit seconds-floor representation. Generated
+parent/control entries remain separate scope. No archive body is extracted or
+host link followed. Six new and 32 affected controls pass, zero children start.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_guest_layers.py \
+  target/harness-gateway-probes/initramfs-contract/<base-work-id> \
+  target/harness-gateway-probes/tar-stream/<tar-work-id> \
+  target/harness-gateway-probes/apk-stream/<apk-work-id>
+```
+
+The [layer-census record](../../../docs/decisions/2026-10-04_guest-layers-have-three-directory-type-transitions.md)
+contains exact overlaps, source dataset pins, representation choices and owners.
+Explicit placement policy and complete bounded artifact assembly follow.
+
 ## Qualifying a new adapter (the §19.4 manual checklist)
 
 A new adapter qualifies when every box below is ticked with evidence — the

@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `1354c95ea6a849de0376af8388e521350884d554` (DOC-0275).
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.2.1.3.2.3.3.3` (`pending`).
-- next_action: Explicit measured guest placement/overlap/link policy, then complete private image/disk assembly. REPAIR-0697 bounded gzip/base10229904B/decoded identity/two readers qualified,14new/50 controls/jobs consumed; DOC-0275 base source and REPAIR-0696 APK outputs qualified. DOC-0274 cleanup current. RSA signatures/production remain unqualified; protected guest/lifecycle/adapter/actions/budgets/live owned.
-- in_flight_uncommitted: none after REPAIR-0697 commit; native producer/output/readback evidence retained, canonical record holds exact bounds/scopes. No VM/provider; complete image/launch due.
+- latest_commit: `bbf28cc0da7bfea93e7b9896bd82a98301c8cfd1` (REPAIR-0697).
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.2.1.3.2.3.3.3.2` (`pending`).
+- next_action: Explicit bounded guest placement/overlap policy before complete private artifacts/disk. DOC-0276 six layers900 entries/855 paths/45 overlaps measured; three bin/sbin/lib symlink-to-directory transitions and virtual proc/mounts owned for policy/actual guest regression. Codex prefix +536B/51 times,6new/32 controls complete/no jobs. Gzip/base/APK conversion qualified; cleanup current. Production/RSA/provider/launch remain unqualified and owned.
+- in_flight_uncommitted: none after DOC-0276 commit; canonical record and target/peer_harness_guest_layers_inventory_final.json hold scoped inventory. Zero VM/provider starts; actual physical overlay still due.
 - blockers: none for protected image preparation; client work still waits on DOC-0209 and next batch push's remote CI.

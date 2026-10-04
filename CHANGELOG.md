@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Actual guest layer topology census (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.1`)
+
+`REASONBRAID-DOC-0276`.
+
+- Six qualified private datasets measure900 entries/855 paths/45 overlaps and
+  metadata-only Codex prefix +536 B with51 fractional time choices.
+- Own three base symlink-to-miniroot directory transitions for explicit policy
+  and guest regression; proc/mounts remains a virtual target exception.
+  Six new/32 controls/book pass, zero children/images/provider starts.
+
 ## 2026-10-04 — Bounded private gzip encoding (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.2`)
 
 `REASONBRAID-REPAIR-0697`.

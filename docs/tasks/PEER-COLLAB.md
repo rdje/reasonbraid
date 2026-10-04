@@ -3218,9 +3218,69 @@ silently promoted.
                       promotion: docs/decisions/2026-10-04_provider-response-filter-is-private-data-admission.md.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.2.3.2.2.2`
-                      Status: `pending`
+                      Status: `done` — REPAIR-0712
                       Goal: qualify held request/CA/credential stdin and fixed
                         actual provider-curl TLS fixture positive before adverse cases.
+                      Scope before mutation: own harness_provider_fixture.py,
+                        probe_harness_provider_fixture.py and focused controls;
+                        fixed provider.example.invalid route maps only to owned
+                        loopback TLS port. Exact admitted request/held private body
+                        and CA descriptors, checked provider-curl8.22.0/OpenSSL3.6.4,
+                        anonymous CredentialStdin and actual monitored child feed
+                        the private SSE filter. Input validation/key reflection
+                        refusal precede request persistence, key/header never in
+                        argv/env/file/receipt/hash. Bound CPU/current footprint/
+                        deadline/combined pipes; keep all held inputs until owned
+                        cleanup consumed. Repeatable synthetic-only fixture/server,
+                        public OS/toolchain read-only interfaces, target/harness-
+                        gateway-probes/provider-fixture and target/peer_harness_
+                        provider_fixture diagnostics are owned. No public endpoint
+                        dispatch, real operator key, VM, provider usage/ID/spend/
+                        production/launch or memory-zeroization claim. Adverse
+                        native response/lifecycle matrix remains child .3.
+                      Commit-gate repair owned before mutation: secret scan
+                        flags canonical prose line55 containing resource units,
+                        not a credential (redacted verbose finding retained).
+                        Rewrite that sentence with explicit units, preserve the
+                        unchanged scanner/no allowlist and re-run staged scan.
+                      Implementation refinements before signoff: bind runtime
+                        to its own consumed version query, not a raw Executable;
+                        keep probe input scopes alive while CleanupPending retries
+                        actual direct-child reaping, with interruption deferred.
+                        Initial broader module-qualified invocation misses flat
+                        helper import roots (five loader errors/Ran48); retain
+                        failure and rerun with scripts/scripts-tests import roots.
+                      Acceptance: actual one POST/TLS1.3/verified name and fixture
+                        CA/exact body/anonymous Authorization; bounded completed0
+                        monitored evidence, byte-exact six-event response admitted
+                        privately; source identities/bytes unchanged/descriptors,
+                        child/groups/pipes/server threads consumed; focused Python
+                        controls/book/live/canonical proof and required commit.
+
+
+                      - [x] **ROOT CAUSE (WHY + WHERE)** — prior stdin/TLS/
+                        response primitives lack an actual bound credential-bearing
+                        producer; raw runtime or synthetic receipt cannot prove it.
+                      - [x] **ADDRESSED (verified)** — fixed loopback-only held
+                        body/CA/runtime/key stdin wrapper and actual engine evidence
+                        privately admit one exact POST/Authorization/TLS1.3/response.
+                      - [x] **NO REGRESSION** —11new/89 affected Python controls
+                        via project_env.py →Ran89/OK/rc=0/zero skips; first loader
+                        failure retained/corrected. Native three children/all groups/
+                        pipes/FDs/threads consumed, current private exact source/
+                        stdin EOF/15 predicate refusals/stderr0/source unchanged.
+                      - [x] **FIX / LOCKSTEP** — live/book/canonical/task align,
+                        make book →rc=0; no header file/external provider/VM/system
+                        trust positive/production/ID/usage/spend/launch claims,
+                        actual native adverse response/lifecycle matrix is next.
+                      Tool output: project_env.py Python →ten affected modules
+                        →Ran89/OK/rc=0; native final/current private proof →qualified
+                        true/one169B POST/TLS1.3/six-event2024B/2068B combined output/
+                        three completed children/all threads/FDs consumed.
+                      Evidence: target/peer_harness_provider_fixture_native_final.json,
+                        native_final.stderr0/affected_controls_final_v3.log/final_proof.json
+                        same prefix; 37efd86b21c446bfaba2fd458d77e7ad/current-proof.json pins.
+                      promotion: docs/decisions/2026-10-04_fixed-credential-TLS-producer-keeps-output-private.md.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.2.3.2.2.3`
                       Status: `pending`
@@ -3316,7 +3376,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.2.3.2.2.2` | `pending` | actual fixed held request/CA/credential TLS producer |
+| 1 | `PEER-COLLAB.4.3.2.2.2.2.3.2.2.3` | `pending` | actual adverse credential TLS response/lifecycle fixtures |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -3345,6 +3405,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` — REPAIR-0712: eleven new/89 affected controls/native final/private current proof pass; one actual protected loopback POST/all cleanup/source bytes unchanged/book synchronized.
 
 - `2026-10-04` REPAIR-0711:9new/55 controls/private native six-event2024B exact/eight pure response refusals/copied snapshots/current unchanged key/closed FD/book pass; synthetic child evidence/actual starts0/HTTP0/VM0/provider0, no ID/usage/spend/transport/launch authority; actual TLS producer next.
 
@@ -3526,6 +3588,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-04` — `REASONBRAID-REPAIR-0712` (leaf `PEER-COLLAB.4.3.2.2.2.2.3.2.2.2`): actual fixed protected credential TLS producer/private response.
 
 - `2026-10-04` — `REASONBRAID-REPAIR-0711` (leaf `PEER-COLLAB.4.3.2.2.2.2.3.2.2.1`): bounded private provider response/reflection filter.
 

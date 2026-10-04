@@ -1,5 +1,24 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Carry protected stdin through actual TLS admission (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.2`)
+
+`REASONBRAID-REPAIR-0712`.
+
+- Fixed32-argument loopback-only wrapper checks held body/CA complete bytes and
+  names, rewinds private descriptors, uses checked synthetic lease/anonymous
+  stdin and constructor-bound native provider runtime query before dispatch.
+- Actual engine output is privately filtered only after consumed child/resource/
+  input evidence; no raw bytes on refusal or automatic ambiguity retry. Diagnostic
+  retains scopes during pending cleanup for all children, defers interruption.
+- One actual169B POST/TLS1.3/Authorization/six-event2024B response/2068B combined
+  output qualifies, three children/groups/pipes/descriptors/threads consumed,
+  source bytes unchanged/no header file/stderr0. Eleven new/89 controls/current
+  private proof/15 predicate refusals/book pass; first flat-import loader failure
+  retained/corrected. Commit scanner resource-prose false match retained and
+  wording repaired without allowlist; unchanged scanner passes. System trust/
+  production/provider usage/spend/launch false.
+  Promoted: docs/decisions/2026-10-04_fixed-credential-TLS-producer-keeps-output-private.md.
+
 ## 2026-10-04 — Bound provider data before any guest handoff (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.1`)
 
 `REASONBRAID-REPAIR-0711`.

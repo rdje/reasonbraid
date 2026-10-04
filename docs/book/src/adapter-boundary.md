@@ -1757,3 +1757,38 @@ Codex-shaped synthetic fixture; nine new/55 affected controls/eight pure refusal
 private unchanged-source/closed-FD readback pass. Actual TLS producer and trusted
 provider-attempt accounting are the next separate owners. Full limits/evidence:
 [Provider response filter is private data admission](../../decisions/2026-10-04_provider-response-filter-is-private-data-admission.md).
+
+
+### One protected credential POST qualifies only the fixed TLS fixture
+
+The repeatable diagnostic now makes an actual credential-bearing POST. It creates
+its own synthetic key, validates input first, checks known-key reflection before
+persisting request bytes, and holds private exact body and synthetic CA descriptors.
+A FixtureRuntime binds installed provider-curl8.22.0/OpenSSL3.6.4 to its own consumed
+version query; a raw executable or guest receipt cannot substitute for it.
+
+The endpoint remains provider.example.invalid with loopback connect-to retaining
+TLS hostname verification. Fixed32 arguments give curl the anonymous Authorization
+stdin and exactly two held file descriptors. No header file/key argv/env/receipt/
+repr/hash is created. HTTPS only/no proxy/no retry/no followed redirects/HTTP1.1/
+strict TLS1.3 and finite curl timeouts are fixed. Sampled host CPU2s/current128MiB/
+wall<=6s+lease/20ms/combined16384B are guards, not hard/peak/tree guarantees.
+
+The wrapper rechecks held inputs after child cleanup and feeds the actual engine's
+private output/evidence directly to AcceptedStream. Only admitted original bytes
+return; refusal is coarse and no automatic retry follows ambiguity. Caller retains
+all scopes and any actual pending child handle; the diagnostic consumes direct
+reaping before closing inputs, even after a work deadline or interruption.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_provider_fixture.py
+```
+
+Current native result: one exact169B Authorization POST/TLSv1.3, byte-exact six-event
+2024B response, three children total/all groups/pipes/FDs/server threads consumed,
+source bytes unchanged/no header file/stderr0. Eleven new/89 affected controls and
+private current readback pass. Custom CA is fixture-only: system trust positive,
+external provider spend, ID/usage semantics, VM launch and production/node opt-in
+remain separate. Next leaf exercises actual adverse response/lifecycle failures.
+Exact bounds, ownership and retained native/current evidence:
+[Fixed credential TLS producer keeps output private](../../decisions/2026-10-04_fixed-credential-TLS-producer-keeps-output-private.md).

@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-10-04 — Qualify one protected credential TLS POST (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.2`)
+
+`REASONBRAID-REPAIR-0712`.
+
+- Bind fixed synthetic loopback TLS dispatch to held request/CA/runtime/key stdin
+  and actual monitored output admission, with no raw diagnostic or retry.
+- One exact169B Authorization POST/TLS1.3/six-event2024B response, three children/
+  all cleanup/source readback/eleven new and89 controls/book pass. No header file,
+  external provider/VM/spend/production/launch; native adverse cases remain next.
+
 ## 2026-10-04 — Admit bounded private provider responses (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.1`)
 
 `REASONBRAID-REPAIR-0711`.

@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""One actual synthetic Authorization POST to an owned TLS1.3 fixture only."""
+
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+import ssl
+import sys
+import threading
+import time
+from unittest.mock import patch
+import uuid
+
+import harness_monitored_worker as monitor
+import harness_private_store as store
+import harness_provider_fixture as transport
+from harness_provider_credentials import CredentialLease, ValidatedRequest
+from harness_provider_profile import QualifiedProviderProfile
+from harness_provider_stdin import CredentialStdin
+from harness_guest_assets import PROFILE_ID
+from probe_harness_provider_tls import material, connection_boundary, completed
+from probe_harness_startup import response_stream
+
+
+@contextmanager
+def server(work, request, value):
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
+    path = store.ROOT / work.relative
+    context.load_cert_chain(path/'certificate.pem', path/'server-key.pem')
+    state = {'requests':[], 'threads_consumed':False, 'handler_errors':0, 'pre_http_disconnects':0}
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *_): pass
+        def setup(self):
+            self.request.settimeout(1)
+            super().setup()
+        def handle(self): connection_boundary(super().handle, state)
+        def do_POST(self):
+            try: length = int(self.headers.get('Content-Length', '-1'))
+            except ValueError: length = -1
+            if not 0 < length <= 2*1024*1024: self.send_error(400); return
+            body = self.rfile.read(length)
+            auth = self.headers.get_all('Authorization', [])
+            state['requests'].append({'method':'POST', 'path_matches':self.path=='/v1/responses',
+                'host_matches':self.headers.get('Host')==transport.HOST, 'tls':self.connection.version(),
+                'body_matches':body==request.encoded, 'content_type_matches':self.headers.get('Content-Type')=='application/json',
+                'authorization_matches':auth==['Bearer '+value], 'credential_in_body':value.encode() in body})
+            response = response_stream()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/event-stream')
+            self.send_header('Content-Length', str(len(response)))
+            self.end_headers()
+            self.wfile.write(response)
+        def do_GET(self):
+            state['requests'].append({'method':'GET'})
+            self.send_error(500)
+
+    class Fixture(ThreadingHTTPServer):
+        def handle_error(self, request, client_address): state['handler_errors'] += 1
+
+    fixture = Fixture(('127.0.0.1', 0), Handler)
+    fixture.socket.settimeout(1)
+    fixture.socket = context.wrap_socket(fixture.socket, server_side=True)
+    thread = threading.Thread(target=fixture.serve_forever, kwargs={'poll_interval':0.01})
+    thread.start()
+    try: yield fixture.server_port, state
+    finally:
+        fixture.shutdown(); fixture.server_close(); thread.join(timeout=2)
+        if thread.is_alive(): raise store.Refused('fixed TLS fixture cleanup pending')
+        state['threads_consumed'] = True
+
+
+def run():
+    with store.Directory.root() as root, root.walk('target/harness-gateway-probes/provider-fixture',create=True,private=True) as parent, \
+            parent.walk(uuid.uuid4().hex,create=True,private=True) as work:
+        for name in ('secrets','attempts'): os.mkdir(name,0o700,dir_fd=work.fd)
+        settings={'version':1,'profile':PROFILE_ID,'endpoint':transport.ENDPOINT,'model':'operator-model-fixture',
+            'credential':{'path':work.relative+'/secrets/api-key.json','version':'synthetic-key-v1'},
+            'attempts':work.relative+'/attempts','tls':{'minimum':'1.3','trust':'system'}}
+        work.create_file('provider.json',json.dumps(settings).encode(),maximum=4096)
+        children=[]; real=monitor.subprocess.Popen; engine=monitor._run; value=None
+        def observed(args, **kwargs):
+            if value is not None and value in str(args)+str(kwargs['env']): raise store.Refused('fixture secret arguments refused')
+            child=real(args,**kwargs); children.append(child); return child
+        def consumed_engine(*args, **kwargs):
+            try: return engine(*args, **kwargs)
+            except monitor.CleanupPending as pending:
+                # Includes generation/runtime queries before the key exists.
+                consume_pending(pending)
+                raise store.Refused('fixed TLS child cleanup was pending') from None
+        with patch.object(monitor.subprocess,'Popen',side_effect=observed),patch.object(monitor,'_run',side_effect=consumed_engine), \
+                QualifiedProviderProfile(work.relative+'/provider.json') as profile:
+            request=ValidatedRequest(profile,json.dumps({'version':1,'method':'POST','path':'/v1/responses','body':{
+                'model':settings['model'],'input':[{'role':'user','content':'synthetic credential TLS fixture'}],
+                'tools':[],'stream':True,'store':False}}).encode())
+            generated=material(work)
+            certificate=work.read_file('certificate.pem',maximum=4096)
+            with transport.FixtureRuntime(work) as curl:
+                value='synthetic-'+uuid.uuid4().hex
+                envelope=json.dumps({'kind':'api-key','version':'synthetic-key-v1','value':value}).encode()
+                profile.credential_directory.create_file('api-key.json',envelope,maximum=1024)
+                with CredentialLease(profile,request,deadline=time.monotonic()+10) as lease:
+                    # No request bytes persist until known-key input reflection is refused.
+                    work.create_file('request.json',request.encoded,maximum=2*1024*1024)
+                    with transport.HeldBytes(work,'request.json',request.encoded,maximum=2*1024*1024) as body, \
+                            transport.HeldBytes(work,'certificate.pem',certificate,maximum=4096) as ca, CredentialStdin(lease) as source:
+                        held_fds=[lease.fd,body.fd,ca.fd,source.fd,curl.curl.fd]
+                        with server(work,request,value) as (port,state):
+                            accepted,process=transport.dispatch(lease,source,curl,body,ca,port,work)
+                        if accepted.body!=response_stream() or len(accepted.events)!=6:
+                            raise store.Refused('private fixture response mismatch')
+                        held_pipe=source.receipt(); accepted_receipt=accepted.receipt()
+                    lease.check()
+                curl.check()
+            fds_closed=True
+            for fd in held_fds:
+                try: os.fstat(fd)
+                except OSError: pass
+                else: fds_closed=False
+            result={'scope':'actual-fixed-protected-provider-tls-fixture','work':work.relative,
+                'profile_sha256':profile.sha256,'material':generated,'runtime_query':curl.query,'process':process,**state,
+                'response':accepted_receipt,'response_matches':True,'held_pipe':held_pipe,'closed_pipe':source.receipt(),
+                'closed_lease':lease.receipt(),'input_before_key_creation':True,'reflection_check_before_request_persistence':True,
+                'source_key_bytes_unchanged':profile.credential_directory.read_file('api-key.json',maximum=1024)==envelope,
+                'source_request_bytes_unchanged':work.read_file('request.json',maximum=2*1024*1024)==request.encoded,
+                'source_certificate_bytes_unchanged':work.read_file('certificate.pem',maximum=4096)==certificate,
+                'all_held_descriptors_closed':fds_closed,'all_children_reaped_pipes_closed':all(
+                    c.returncode is not None and c.stdout.closed and c.stderr.closed for c in children),
+                'public_children':len(children),'credential_http_children':1,'fixture_http_posts':len(state['requests']),
+                'no_header_file_created':{p.name for p in (store.ROOT/work.relative).iterdir()}=={
+                    'secrets','attempts','provider.json','openssl.cnf','certificate.pem','server-key.pem','request.json'},
+                'provider_calls':0,'vm_starts':0,'production_transport_qualified':False,
+                'authorization_qualified':False,'launch_qualified':False}
+            if value in json.dumps(result)+repr(accepted)+repr(lease)+repr(source): raise store.Refused('fixture public result refused')
+        result['fixture_qualified']=qualifies(result)
+        work.create_file('native-receipt.json',json.dumps(result,indent=2).encode(),maximum=16384)
+        return result
+
+
+def qualifies(result):
+    try:
+        row=result['requests'][0]
+        from harness_provider_response import child_complete
+        child_complete(result['process'],result['process']['output_observed_bytes'])
+        if not all(completed(result[key],success=True) for key in ('material','runtime_query','process')):
+            return False
+        if result['scope']!='actual-fixed-protected-provider-tls-fixture': return False
+        for key,expected in (('public_children',3),('credential_http_children',1),('fixture_http_posts',1),('provider_calls',0),
+                             ('vm_starts',0),('handler_errors',0),('pre_http_disconnects',0)):
+            if type(result[key]) is not int or result[key]!=expected: return False
+        if len(result['requests'])!=1 or row['method']!='POST' or row['tls']!='TLSv1.3': return False
+        if any(row[key] is not True for key in ('path_matches','host_matches','body_matches','content_type_matches','authorization_matches')):
+            return False
+        if row['credential_in_body'] is not False: return False
+        if any(result[key] is not True for key in ('threads_consumed','response_matches','input_before_key_creation',
+            'reflection_check_before_request_persistence','source_key_bytes_unchanged','source_request_bytes_unchanged',
+            'source_certificate_bytes_unchanged','all_held_descriptors_closed','all_children_reaped_pipes_closed','no_header_file_created')):
+            return False
+        if any(result[key] is not False for key in ('production_transport_qualified','authorization_qualified','launch_qualified')):
+            return False
+        response=result['response']
+        if type(response['event_count']) is not int or response['event_count']!=6: return False
+        if type(response['response_bytes']) is not int or response['response_bytes']!=len(response_stream()): return False
+        if any(response[key] is not False for key in ('credential_emitted','provider_identifiers_qualified','usage_qualified',
+                                                     'authorization_qualified','transport_qualified','launch_qualified')): return False
+        return result['closed_pipe']['state']=='closed' and result['closed_lease']['state']=='closed'
+    except (KeyError,TypeError,ValueError,IndexError): return False
+
+
+def consume_pending(pending):
+    """Keep the actual direct child owned; never return while it is unreaped."""
+    if type(pending) is not monitor.CleanupPending: raise store.Refused('owned cleanup required')
+    interruption = None
+    while pending.child.returncode is None:
+        try: monitor.owned.kill_and_reap(pending.child)
+        except store.Refused:
+            if pending.child.returncode is None: time.sleep(0.02)
+        except BaseException as error:
+            if interruption is None: interruption = error
+    for pipe in (pending.child.stdout,pending.child.stderr): pipe.close()
+    if interruption is not None: raise interruption
+
+
+if __name__=='__main__':
+    try:
+        result=run(); print(json.dumps(result,indent=2))
+        raise SystemExit(0 if result['fixture_qualified'] else 1)
+    except (store.Refused,OSError,ValueError):
+        print('fixed protected TLS diagnostic refused',file=sys.stderr)
+        raise SystemExit(1)

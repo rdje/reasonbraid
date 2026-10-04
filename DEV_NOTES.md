@@ -1,5 +1,25 @@
 # DEV_NOTES.md
 
+## 2026-10-04 — Require physical TLS minimum and trust controls (`PEER-COLLAB.4.3.2.2.2.2.3.1`)
+
+`REASONBRAID-REPAIR-0709`.
+
+- Public OS curl8.7.1 backend/flag matrix corrects premature SecureTransport
+  attribution: default LibreSSL3.3.6 negotiatesTLS1.3 but --tlsv1.3 returns4.
+  Dropping minimum permitsTLS1.2 despite max1.3. Preserve exact failure matrix;
+  no internal build/library cause inferred or required policy weakened.
+- Add distinct held provider-curl PATH role; installed8.22.0/OpenSSL3.6.4 passes
+  actual matching fixture CA/TLS1.3, system trust60/hostname60/TLS1.2-only35 and
+  one302/no follow. Two fixture POSTs/no API key/provider/VM; production false.
+- Fix unsupported compact curl syntax and expected pre-HTTP disconnect logging;
+  final two counted disconnects/zero unknown handler errors/stderr0. Eleven new/
+  59 controls/current immutable11233B receipt/private readback/book pass; nine
+  public children/FDs/pipes/server threads consumed, no hard/peak/tree claims.
+- Required standing changelog rotation retires16/keeps120 to85546B/10454B
+  headroom against derived10180B target; independent frozen Git/body/hash proof
+  preserves all119 predecessor records still kept and reachable retired chain.
+  Promoted: docs/decisions/2026-10-04_curl-tls-negotiation-does-not-prove-a-minimum.md.
+
 ## 2026-10-04 — Bind a redacted credential lease to admitted input (`PEER-COLLAB.4.3.2.2.2.2.2.2`)
 
 `REASONBRAID-REPAIR-0708`.

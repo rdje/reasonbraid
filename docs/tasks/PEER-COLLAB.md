@@ -2960,9 +2960,121 @@ silently promoted.
                   promotion: docs/decisions/2026-10-04_credential-lease-holds-identity-without-granting-spend.md.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.2.3`
-                Status: `pending`
+                Status: `active`
                 Goal: qualify finite actual host TLS/trust/redirect/reflection/
                   credential transport fixtures; no live call without admitted spend.
+                Children: .1 measured installed public curl TLS/trust/name/redirect
+                  contract with no API key; .2 bounded protected credential-bearing
+                  host transport/reflection/lifecycle integration. Fixture CA/routing
+                  are explicit test-only mechanisms, never production system trust.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.2.3.1`
+                  Status: `done` — REPAIR-0709
+                  Goal: verify installed fixed public curl actual TLS1.3, lower-
+                    version/trust/name/redirect refusal with no API key or live call.
+                  Scope: own new probe_harness_provider_tls.py and focused controls,
+                    finite target/peer_harness_provider_tls diagnostics and private
+                    provider-tls UUID fixtures before creation. Read only public
+                    OS curl/OpenSSL/toolchain/manuals; generate bounded synthetic
+                    certificate/key/config/request files on this volume. Fixed
+                    noncredentialed POST/no guest endpoint/arguments; exact .invalid
+                    DNS name mapped by curl public connect-to only to127.0.0.1's
+                    owned ephemeral fixture. Monitored trusted-direct-process
+                    CPU/footprint/wall/output guards and consumed group/FD/thread
+                    cleanup; fixed TLS1.3 minimum/max and HTTPS/HTTP1.1, proxy/retry
+                    disabled, no redirects. No general production transport,
+                    provider credentials/VM/network beyond loopback or status grant.
+                  Owned native CLI defect: installed curl8.7.1 rejects compact
+                    --proxy= option (exit2/stdout0), before TLS/HTTP. First fixture
+                    generation/curl children are reaped/groups consumed; metadata
+                    correctly refuses absent write-out. Retain exact98B public
+                    diagnostic/process receipts and repair to documented separate
+                    option values, use noproxy wildcard with proxy-free environment,
+                    combined monitored output cap instead of redundant max-filesize
+                    to preserve32 argument admission. No API key or HTTP observed.
+                  Owned foundational runtime finding and corrected attribution:
+                    OS curl8.7.1 unselected default is LibreSSL3.3.6, not inferred
+                    SecureTransport. Exact public8-case backend/flag matrix shows
+                    LibreSSL --tlsv1.3 minimum returns4 before HTTP, while dropping
+                    that flag negotiatesTLS1.3 successfully; positive negotiation
+                    alone does not enforce minimum. SecureTransport alternatives
+                    return35. Preserve erroneous attribution/correction in canonical
+                    record; never weaken required minimum to obtain a positive.
+                    Existing PATH curl8.22.0/OpenSSL3.6.4 arm64 is available through
+                    public version only. Own distinct held provider-curl role in
+                    harness_runtime_dependencies.py plus controls before edits;
+                    old OS curl/runtime contract unchanged. This leaf measures
+                    that read-only installed role with exact version/backend and
+                    actual lower-version/trust/name controls, retains OS failure.
+                    No installation/cache/build/source/submodule inspection or
+                    toolchain writes. External binary/libs/system CA are necessary
+                    read-only OS/toolchain inputs; all fixtures stay on repo volume.
+                  Owned fixture disconnect defect: native fourth/final positives
+                    qualify but retained fourth.stderr4120B contains two raw
+                    ConnectionResetError traces when trust/name-refused clients
+                    close before HTTP. Handler request-line read lets expected
+                    closure escape to default socketserver logger. Catch only
+                    expected disconnect classes and count them; unexpected handler
+                    errors must remain counted/unqualified with coarse output,
+                    not silently hidden. Add boundary control and re-run native
+                    with stderr retained, require no unknown handler errors.
+                  Acceptance: actual matching cert/explicit fixture CA TLS1.3/POST
+                    observed by server, system trust rejects synthetic self-signed
+                    CA with zero HTTP requests, wrong host and TLS1.2-only server
+                    refuse before HTTP,302 observed once/no redirected action.
+                    Bounded typed metadata/current private readback, negative
+                    qualification predicates and Python/book/live/commit workflow.
+                    System trust positive/live dispatch remains unqualified; native
+                    diagnostic must never convert fixture trust into production.
+
+                  Commit support ownership before mutation: ledger check reports
+                    CHANGELOG headroom630B below p90 next-entry1018B at unchanged
+                    96000B threshold. Own standing derived/lossless changelog
+                    rotation within this completed leaf's lockstep workflow, retain
+                    plan/apply/independent Git frozen proof under owned TLS prefix.
+                    No threshold change or dirty-tree pivot; predecessor is HEAD
+                    ba2b52ef81f73b30775739894f42ce64c9d9ca56, kept predecessor
+                    bodies must remain exact and retired records reachable.
+                  Rotation result: seventy-third changelog rotation retires16/
+                    keeps120 to85546B/headroom10454B versus derived10180B target.
+                    Frozen predecessor94849B/1139lines/135records exact Git show/
+                    cat-file bytes/blob/SHA; all119 retained predecessor bodies
+                    match excluding blank separators,16 retired body hashes saved,
+                    only fresh R0709 added, prior rotation chain retrievable. Gate
+                    passes; exact frozen pins in canonical record/owned proof.
+                  - [x] **ROOT CAUSE (WHY + WHERE)** — OS curl minimum flag
+                    unsupported despite actualTLS1.3 negotiation; no-minimum same
+                    binary permitsTLS1.2. Native CLI compact-option error and
+                    expected refused-client reset traceback rooted at public/handler
+                    boundaries, premature SecureTransport attribution corrected.
+                  - [x] **ADDRESSED (verified)** — distinct installed8.22.0/
+                    OpenSSL3.6.4 held provider role, actual strictTLS1.3/fixture CA/
+                    system trust60/name60/lower-version35/302-no-follow pass;
+                    documented separate values and counted disconnect/error boundary.
+                  - [x] **NO REGRESSION** —11new/59 affected Python controls
+                    via project_env.py →Ran59/OK/rc=0/zero skips, exact guard/type/
+                    backend/cleanup/metadata/unknown handler negative predicates;
+                    native nine public children/pipes/all threads consumed, current
+                    private source/receipt/guard proof match, final stderr0.
+                  - [x] **FIX / LOCKSTEP** — canonical record/live/book/task
+                    align, make book →rc=0; two synthetic HTTP POSTs/no API key/
+                    external provider/VM, system trust positive/production/launch
+                    false. Protected credential transport .3.2 remains next.
+                  Tool output: project_env.py Python →seven affected unittest
+                    modules →Ran59/OK/rc=0; native fixed public TLS/current private
+                    proof →qualified true/nine children reaped/threads consumed,
+                    source116B request/public1135B certificate/11233B receipt exact.
+                  Evidence: target/peer_harness_provider_tls_native_final_v2.json,
+                    native_final_v2.stderr0/backend_matrix.json/lower_version_contrast.json/
+                    affected_controls_final_v3.log/final_proof_v2.json same prefix;
+                    native d6b0ae3824904895a271c0d1bfc6319a/current-proof-v2.json.
+                  promotion: docs/decisions/2026-10-04_curl-tls-negotiation-does-not-prove-a-minimum.md.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.2.3.2`
+                  Status: `pending`
+                  Goal: implement bounded host-only protected credential transport
+                    and qualify raw/escaped reflection, timeout/cancel/oversize/
+                    redirect/status/type/identity/cleanup fixtures; no spend grant.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.3`
               Status: `pending`
@@ -3052,7 +3164,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.2.3` | `pending` | actual host TLS/trust/redirect/reflection synthetic transport fixtures |
+| 1 | `PEER-COLLAB.4.3.2.2.2.2.3.2` | `pending` | bounded protected host credential transport/reflection/lifecycle fixtures |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -3081,6 +3193,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-04` REPAIR-0709:11new/59 controls/actual distinct8.22.0-OpenSSL3.6.4 TLS/trust/name/lower/redirect fixture/current proof pass; OS minimum flag failure/no-min TLS1.2 rooted, fixture syntax/reset traces repaired; nine public children/threads consumed/stderr0; no API key/VM/external provider/production.
 
 - `2026-10-04` REPAIR-0708:9new/39 controls/native synthetic key/input-before-read/cursor/stdin-only one reaped child/same-byte replacement/redaction/current private readback/book pass; provider0/VM0/no authorization/no zeroization claim, all jobs consumed; actual TLS next.
 
@@ -3256,6 +3370,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-04` — `REASONBRAID-REPAIR-0709` (leaf `PEER-COLLAB.4.3.2.2.2.2.3.1`): actual public provider TLS runtime/minimum/trust/name/redirect qualification.
 
 - `2026-10-04` — `REASONBRAID-REPAIR-0708` (leaf `PEER-COLLAB.4.3.2.2.2.2.2.2`): protected JIT credential lease/input binding/redacted lifecycle.
 

@@ -1,5 +1,15 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-04 — Qualified locally: installed provider TLS contract (`PEER-COLLAB.4.3.2.2.2.2.3.1`)
+
+`REASONBRAID-REPAIR-0709`. Distinct installed8.22.0/OpenSSL3.6.4 curl passes
+actual loopback TLS1.3/trust/name/lower-version/redirect controls with no API key.
+OS curl minimum gap rooted with physicalTLS1.2 downgrade contrast; fixture
+syntax/disconnect diagnostics repaired. Eleven new/59 controls/current proof/
+book pass, nine children/threads consumed. Two synthetic fixture HTTP POSTs,
+external provider0/VM0; system trust positive/credential transport/production/
+node/spend/launch remain unqualified, categories/G6/G7 unchanged.
+
 ## 2026-10-04 — Qualified locally: protected synthetic credential lease (`PEER-COLLAB.4.3.2.2.2.2.2.2`)
 
 `REASONBRAID-REPAIR-0708`. Typed input/deadline/cancel precede bounded private

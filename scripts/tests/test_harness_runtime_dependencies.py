@@ -150,6 +150,20 @@ class RuntimeDependencyControls(unittest.TestCase):
             with self.assertRaises(OSError):
                 os.fstat(fd)
 
+    def test_provider_curl_is_a_distinct_held_role_and_os_lookup_stays_fixed(self):
+        for role,lookup_path in (("curl",os.defpath),("provider-curl",None)):
+            with mock.patch.object(runtime.shutil,"which",return_value=sys.executable) as lookup:
+                with runtime.Executable(role) as executable:
+                    lookup.assert_called_once_with("curl",path=lookup_path)
+                    executable.check();fd=executable.fd
+                    with mock.patch.object(runtime.os,"stat",side_effect=FileNotFoundError):
+                        with self.assertRaises(OSError):executable.check()
+                with self.assertRaises(OSError):os.fstat(fd)
+        self.assertEqual(runtime.CURL_VERSION,"8.7.1")
+        self.assertEqual(runtime.PROVIDER_CURL_VERSION,"8.22.0")
+        with mock.patch.object(runtime.shutil,"which",return_value=None):
+            with self.assertRaises(store.Refused):runtime.Executable("provider-curl")
+
     def test_unconfirmed_cleanup_never_qualifies_and_closes_pipes(self):
         with fixture() as (_, work):
             children, real_launch = [], subprocess.Popen

@@ -25,6 +25,7 @@ from harness_owned_child import available, kill_and_reap
 MAX_OUTPUT = 16384
 QEMU_VERSION = "11.1.1"
 CURL_VERSION = "8.7.1"
+PROVIDER_CURL_VERSION = "8.22.0"
 
 
 def admitted(deadline, cancel):
@@ -92,10 +93,12 @@ class Executable:
     """Held metadata snapshot of an operator-trusted installed public tool."""
 
     def __init__(self, name):
-        if name not in ("qemu-system-aarch64", "curl"):
+        if name not in ("qemu-system-aarch64", "curl", "provider-curl"):
             raise store.Refused("fixed public runtime required")
-        # The profile's curl is the OS distribution, not a different PATH version.
-        candidate = shutil.which(name, path=os.defpath if name == "curl" else None)
+        # The earlier OS query role remains fixed. Provider TLS uses a distinct
+        # operator-trusted PATH curl role and measures its exact version/backend.
+        candidate = shutil.which("curl" if name == "provider-curl" else name,
+                                 path=os.defpath if name == "curl" else None)
         if candidate is None:
             raise store.Refused("required public runtime missing")
         self.path = Path(candidate).resolve(strict=True)

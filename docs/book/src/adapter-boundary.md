@@ -1636,3 +1636,53 @@ real key or VM; it does not qualify provider transport or guest containment.
 
 Examples, exact native pins and lifecycle limits:
 [Credential lease holds identity without granting spend](../../decisions/2026-10-04_credential-lease-holds-identity-without-granting-spend.md).
+
+
+### TLS negotiation must also enforce the minimum
+
+REPAIR-0709 measures the installed public host transport before using a key.
+OS curl8.7.1 can negotiate TLS1.3 through its default LibreSSL3.3.6 backend,
+but its --tlsv1.3 minimum flag returns feature-unavailable4 before HTTP.
+Actual TLS1.2-only contrast succeeds if that required flag is dropped, even with
+a TLS1.3 maximum. Neither a version/library label nor one TLS1.3 connection proves
+minimum enforcement. The required flag stays; an unsupported runtime refuses.
+
+A distinct held provider-curl role selects the already-installed operator-trusted
+PATH curl8.22.0/OpenSSL3.6.4. Exact public version/backend and actual controls
+qualify this local diagnostic; the earlier OS query role remains separate.
+Only public installed interfaces are used, with no installation or toolchain
+writes. Binaries/libs/system trust are necessary read-only external inputs;
+all project data and private HOME/TMP derive from this repository.
+
+| No-key loopback control | Actual result |
+| --- | --- |
+| matching name/explicit synthetic CA | 200/one exact POST/TLSv1.3 |
+| synthetic self-signed certificate/system trust | exit60/no HTTP |
+| wrong hostname/explicit CA | exit60/no HTTP |
+| TLS1.2-only server/strict minimum1.3 | exit35/no HTTP |
+| 302 response | one POST/302/zero redirect follows |
+
+Fixed .invalid DNS hostname maps only to the owned127.0.0.1 fixture through
+public connect-to, retaining original TLS name verification. HTTPS/HTTP1.1,
+minimum+maximum1.3, no retry/config/proxy inheritance/redirect follow. Two
+synthetic fixture POSTs are not external provider calls; no API key is read.
+Explicit fixture CA success never qualifies production system-trust positive.
+
+Nine public children and all server handlers/threads are consumed. Trusted
+commands use sampled CPU2s/current-footprint128MiB/deadline6s/20ms guards with
+combined8192B output retention; curl3s/connection2s limits also apply. These are
+monitored direct-process controls, without hard/peak/whole-tree claims.
+Expected refused-client disconnects are counted without raw tracebacks;
+unexpected handler failure/partial output/unknown cleanup refuses qualification.
+Eleven new/59 controls and current immutable native evidence pass, stderr0.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_provider_tls.py
+```
+
+This fixed diagnostic accepts no guest URL/key/profile/arguments. It reports
+local public TLS contract, external calls0/credential reads0/VM0 and false
+system-trust-positive/production-transport/launch qualification. Protected
+credential/reflection/cancel/size transport integration is the next owned slice.
+Exact runtime matrix, corrected attribution and retained evidence:
+[Curl TLS negotiation does not prove a minimum](../../decisions/2026-10-04_curl-tls-negotiation-does-not-prove-a-minimum.md).

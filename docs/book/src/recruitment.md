@@ -79,9 +79,11 @@ gone for good and could never answer ([Retiring a role](authority.md#retiring-a-
 (`SIGNOFF-REPAIR.5.3.5.1.2`). When the expression's `scope` is `network`, the
 offers reach matching subscribers in every tenant that holds the **effective
 directory-visibility agreement** with the call's tenant — both directions
-accepted, both carrying `directory_visibility`, neither expired — in the same
-statement and the same transaction as the tenant's own offers. A `tenant`-scope
-call, a one-sided or revoked agreement, or an agreement without
+accepted and carrying `directory_visibility` — in the same statement and the
+same transaction as the tenant's own offers. The current expiry check uses the
+call transaction's start time: consent that expires during a serialization wait
+can still produce a foreign offer (the qualified limit below). A `tenant`-scope
+call, an agreement already one-sided or revoked before open, or an agreement without
 `directory_visibility` offers nothing outside the tenant, which is ADR-026's
 opt-in: the remote recruitment is agreement-scoped, never the default. A
 federated subscriber can list the offer and, with an effective recruitment
@@ -419,15 +421,38 @@ exactly the two desired-order assertions, with zero ignored or filtered tests
 (`PEER-COLLAB.4.3.2.2.2.3.14.1`). These tests qualify the gap; production remains
 unchanged. Complete retained open coordination is owned by `.3.14.3`.
 
-The advertisement's cached transaction-time directory expiry still awaits actual
-qualification in `.3.14.2`, before that combined repair. This local admission
-baseline establishes no foreign advertisement or expired-consent effect.
+Directory expiry now has its own actual baseline on unchanged R0725 production
+(`PEER-COLLAB.4.3.2.2.2.3.14.2.1`). Both finite directions are publicly proposed
+and accepted. An ordinary network open waits on the exact opens advisory lock;
+PostgreSQL witnesses its backend and BEGIN. A clock-only fixture moves one expiry
+after that BEGIN, and the database clock passes it before the wait is released.
+The open still commits one foreign offer and one local offer. Both directions
+show this expired-consent effect because advertisement compares expiry to cached
+`now()`, rather than time after the wait.
+
+| Consent / call control | Local offers | Foreign offers after open |
+| --- | --- | --- |
+| Call tenant's direction expires during the witnessed wait | 1 | 1 — desired exclusion fails |
+| Counterpart's direction expires during the witnessed wait | 1 | 1 — desired exclusion fails |
+| Finite bilateral consent stays live through the wait | 1 | 1 |
+| Either direction is already expired before network open | 1 | 0 |
+| Tenant scope, with both foreign directions expired | 1 | 0 |
+
+All six controls return200. The complete profiles baseline passes128 tests and
+fails exactly the two desired-clock assertions, with zero ignored or filtered
+tests; all124 existing controls pass. Its immutable producer is preserved and
+the ordinary test sources restored exactly. This qualifies the expiry gap, not
+its repair. Public direction revocation after selection of a foreign offer is
+next under `.3.14.2.2`; complete retained open coordination and fresh directory
+time remain P1 `.3.14.3`. Directory visibility grants no local seat or card import.
+
 Why an advisory lock for the open, rather than a row: the caps are counts over
 a *set* — the tenant's and the initiator's open calls — and no row stands for
 that set. Locking the `tenants` row would queue every other reader of that row
-behind an open, and the tenant's authority guard is for issuances. The lock is
-released with the transaction, commit or rollback, and holds nothing else in
-the database. A refused open rolls back before its refusal is recorded, so the
+behind an open. This advisory lock serializes the caps; the complete retained
+authority transaction that open still lacks is the separate P1 repair above.
+The advisory lock is released with commit or rollback and does not lock a
+database row. A refused open rolls back before its refusal is recorded, so the
 record is written on its own commit and the lock is not held for it.
 
 Before this repair each transition was several statements on the connection

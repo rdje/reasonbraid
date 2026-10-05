@@ -4956,6 +4956,18 @@ silently promoted.
                   exact limits, meaningful verification and per-leaf commit. This
                   diagnostic defect stays owned independently of .3.8's HTTP trust
                   setup stall; current recruitment work continues.
+                Additional observation2026-10-05 under active .14.2.1: exact
+                  profiles compiler61638/parent60821 remained at CPU0:11.73 after
+                  elapsed20:18. Optional sampler14804 consumed0; one-second
+                  collection completed but symbol processing exceeded12s deadline,
+                  subprocess killed/reaped it, no stack/report. Native sample/atos
+                  inventory empty. Evidence:
+                  target/peer_recruitment_open_clock_sample_1.json,
+                  target/peer_recruitment_open_clock_sample_1.log,
+                  target/peer_recruitment_open_clock_sample_absence_1.json,
+                  target/peer_recruitment_open_clock_process_6.json.
+                  This is a repeated wait/diagnostic limit, not a new attributed
+                  root; scheduled P2 .16 remains after P1, no pivot or weakened gate.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.17`
                 Status: `pending`
@@ -5036,7 +5048,7 @@ silently promoted.
                   profiles/federation/ordering controls, strict server/library,
                   fmt/book/decision/live docs and clean per-leaf commits.
 
-                Children: `.14.1`, `.14.2`, `.14.3`; immutable baselines before repair.
+                Children: `.14.1`, `.14.2`, `.14.3`, `.14.4`; immutable baselines before repair, then independently qualify initiator-cap scope.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.14.1`
                   Status: `done` — REPAIR-0725.
@@ -5139,7 +5151,7 @@ silently promoted.
                   promotion: docs/decisions/2026-10-05_open-can-commit-after-its-invitation-source-is-revoked.md.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.14.2`
-                  Status: `pending`
+                  Status: `active`
                   Goal: qualify unchanged public network-open directory consent
                     after serialize_opens/offer INSERT waits. Actual bilateral
                     finite public proposals, own-tenant and counterpart expiry
@@ -5152,6 +5164,103 @@ silently promoted.
                     BEGIN-time or admission-held guarantee inferred from source;
                     frozen baseline and producer reconstruction, source restoration,
                     scoped qualified checks/doc lockstep and clean per-leaf commit.
+
+                  Children: `.14.2.1`, `.14.2.2`; separate immutable clock/order baselines.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.14.2.1`
+                    Status: `done`
+                    Goal: qualify network-open directory expiry after the exact
+                      serialize_opens advisory wait on unchanged R0725 production.
+                      Public finite bilateral directory proposals/acceptances,
+                      matching local/foreign subscribers, client/server ready before
+                      fixture holds; actual blocker/backend/query/BEGIN observations.
+                      Move one finite expiry past BEGIN while held using a named
+                      clock-only SQL fixture, database-clock proof before release.
+                    Owned before mutation: temporary profiles.rs declaration and
+                      support/recruitment_open_clock_baseline.rs, same-volume
+                      target/peer_recruitment_open_clock_* banks/logs/receipts;
+                      tracked immutable producer/README, canonical/book/live docs/
+                      pointer/frontier/map. No production source or wire change.
+                      Copy the exact published source's two-key advisory SQL/class
+                      into the private fixture; frozen inputs plus actual blocker
+                      witness prevent an unrelated lock from qualifying the wait.
+                    Acceptance: both local/remote expiry after witnessed BEGIN,
+                      local offer remains while expired foreign offer is absent;
+                      finite live, both already-expired and tenant-scope controls.
+                      Consume full actual PG before classification, archive full
+                      logs before parsing, restore temporary sources byte-exact,
+                      public producer reconstruction/reverse checks. Reuse exact
+                      unchanged compiler/library/lint qualification, final focused
+                      fmt/book/doc gates and clean per-leaf commit before .14.2.2.
+                      Root cause, addressed measurement, no regression and lockstep
+                      clauses distinguish qualified gap from pending .14.3 repair.
+
+                    Work unit: REASONBRAID-REPAIR-0726; actual130-test immutable
+                      baseline on R0725, production unchanged.
+                    - [x] ROOT CAUSE / WHY + WHERE: actual blocker50310/open50595
+                      and blocker50807/open51125 witness serialize_opens SQL/BEGIN;
+                      either controlled finite expiry is after BEGIN, database
+                      clock passes it before release, yet open200 commits local1/
+                      foreign1. offer_to_subscribers uses cached now() from the
+                      transaction before the wait. Recruitment:false public finite
+                      proposal/accept pairs isolate advertisement from join/import.
+                    - [x] ADDRESSED / FIX (measurement): complete raw logs archived
+                      and byte/hash verified before parsing;370 frozen actual pins
+                      match. Restore all369 original pins, remove temporary module;
+                      preserve exact tracked producer. Public Git forward/check/
+                      apply/reverse0, reconstructed sources hash/bytes exact and
+                      unique copy removed. Published13088B versus raw13090B differs
+                      only in two blank context spaces. Product fix remains P1
+                      .14.3, after public direction-order baseline .14.2.2.
+                    - [x] NO REGRESSION: actual RB_DEMO=0 python3 -B scripts/project_env.py
+                      python3 -B scripts/run_pg_tests.py profiles, job66278 consumed101;
+                      128pass/exactly2 desired-clock failures/0ignored/0filtered,
+                      77.81s after22m59s build. All124 existing plus finite-live1/
+                      already-expired2/tenant-scope1 positives pass. Reuse unchanged
+                      qualified R0724 post-fixture324-input bank and python3 -B
+                      scripts/project_env.py cargo clippy --locked -p reasonbraid-server
+                      --all-targets -- -D warnings, job32621 consumed0/39m12s;
+                      native library293pass/four declared default ignores. No final
+                      persistent Rust/migration/wire or ordinary assertion change.
+                    - [x] LOCKSTEP: new canonical decision/index, producer README,
+                      book qualification/examples, live ledgers/memory/frontier/map;
+                      standing16 raw rows/categories/G6/G7/G8 unchanged. All final
+                      fmt/book/pages/links/docpaths/runway/diff checks before commit.
+                      Cap scope source concern owned/scheduled P1 .14.4 separately;
+                      supported reachability/actual escape unqualified, no pivot.
+                    Evidence teardown: receipt stopped/command101; retain cluster
+                      target/pg-tests/run-4ss3xh_8. Independent native inventory
+                      exact PG60572/cargo60821/compiler61638 absent,58580 refused61.
+                      Compiler point samples only; no whole-span attribution.
+                      Optional sample14804 consumed0 after bounded12s timeout in
+                      symbol processing, no report; child killed/reaped and native
+                      sample/atos inventory empty. Existing P2 .16 owns repeated
+                      diagnostic limitation; no source/security/cache mutation.
+                    Verification bookkeeping: first restoration check selected
+                      superseded R0724 final_rust_inputs, whose routing.rs predates
+                      the already-qualified four-line fixture correction. All369
+                      originals restored; correct fixture_integration.rust_inputs
+                      bank324 exact, dependent native action withheld until pass.
+                      Post-doc broad-bank delta is the intentionally updated
+                      non-embedded recruitment chapter; executable pins
+                      remain exact. No source drift or PG rerun implied.
+                    Evidence: target/peer_recruitment_open_clock_proof.json,
+                      complete saved logs/archive/absence and producer checks.
+                    promotion: docs/decisions/2026-10-05_network-open-can-use-expired-directory-consent.md.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.14.2.2`
+                    Status: `pending`
+                    Goal: qualify public direction revocation after a foreign
+                      subscriber is selected but before its offer INSERT commits.
+                      A foreign-role-only trigger witnesses the actual selected
+                      foreign row after directory predicate evaluation, not an
+                      earlier arbitrary local offer. Both public direction writers,
+                      actual backend/blocker graph, source/effect/admission rows;
+                      writer-first and live controls preserve local offers.
+                    Acceptance: immutable actual profiles baseline, all source/
+                      fixture/HTTP jobs consumed before desired assertions, source
+                      restored/public producer verified and stopped native evidence;
+                      book/canonical/live lockstep and clean commit before .14.3.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.14.3`
                   Status: `pending`
@@ -5166,6 +5275,38 @@ silently promoted.
                     audience/storage controls plus adjacent profiles/federation/
                     ordering suites, strict server/library/fmt, book/canonical/live
                     lockstep, consumed native evidence and clean per-leaf commit.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.14.4`
+                  Status: `pending`
+                  Priority: P1, after complete open guard/time repair .14.3 and
+                    before profile .15/live peer use; no dirty pivot.
+                  Goal: qualify and resolve the initiator-cap coordination scope.
+                    Source open_calls_by(None, initiator) counts open calls globally,
+                    but serialize_opens keys only the request tenant. The public
+                    Rust create_grant service and authority selection do not bind
+                    grant subject to its identity tenant; ordinary development
+                    enrollment/card import producers create subject locally.
+                    Supported multi-tenant-initiator reachability and any actual
+                    cap escape remain unqualified; do not assume an HTTP escape.
+                  Reproduction/impact: establish a valid same-human ThreadInvite
+                    grant in a second tenant through the published grant service,
+                    with real public threads and three existing calls for that
+                    actor. Race two actual HTTP opens in distinct tenants after
+                    both cap reads, using owned INSERT holds/actual PG wait graph.
+                    Consume both jobs/holders and inspect global count/refusals.
+                    If supported, the tenant-only lock may admit five globally
+                    where the existing initiator cap promises four. If excluded
+                    by an authoritative contract, record that exact restriction
+                    and verify it at the relevant published interface.
+                  Acceptance: supported reachability adjudicated with public API/
+                    contract evidence, actual immutable negative/positive controls;
+                    fix confirmed global serialization without changing count
+                    meaning, guard order, tenant cap, admissions/audience or uncertain
+                    retry. Focused PG/strict lint/library/fmt and book/canonical/
+                    live lockstep, complete receipts and clean per-leaf commit.
+                    Root cause, addressed and no-regression clauses required before
+                    closing. This source concern is owned before any test/code
+                    mutation; current .14.2.1 clock baseline continues unchanged.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.10`
                 Status: `pending`
@@ -5399,7 +5540,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.14.2` | `pending` | after clean R0725 commit, qualify immutable public directory expiry/direction order baselines before complete open repair .14.3 |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.14.2.2` | `pending` | after clean R0726 clock checkpoint, public direction revoke after foreign-only offer INSERT; then complete open repair .14.3 and cap-scope investigation .14.4 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -5428,6 +5569,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-05` REPAIR-0726: actual130 profiles controls128pass/two desired-clock failures/0ignored/0filtered/77.81s after22m59s build. Both finite directory expiries cross database clock while exact serialized-open wait held, release stores local1/foreign1. Four positives/all124 existing pass; raw logs archived before parse, all370 frozen pins match/restored369, qualified post-fixture324 compiler pins exact. Producer13088B public check/apply/reverse/reconstructed hashes0; job consumed101/stopped retained run-4ss3xh_8/native PG60572 absent/58580 refused61. Optional sample timeout consumed/no report/process residue; P2 .16 owns. Book/canonical/current docs qualify clock gap, public direction .14.2.2 before complete P1 repair .14.3; global initiator-cap source concern scheduled P1 .14.4, actual reachability/escape unqualified.
 
 - `2026-10-05` REPAIR-0725: unchanged open source/public grant-boundary ordering baseline127 PG passes/exactly2 desired failures, writer-first/live3 pass,0ignored/0filtered/78.39s. Full logs archived before parse, all370 baseline pins match/restored369; producer12333B reconstructed/reverse0. Job consumed101/stopped retained run-w5u8e_qh/native PG94953 absent/57012 refused61; R0724 exact-restored strict/library reused. Book/canonical/current docs align; directory .14.2 before combined P1 repair .14.3.
 
@@ -5634,6 +5777,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-05` — `REASONBRAID-REPAIR-0726` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.2.1`): qualify immutable directory-clock effects128 PG passes/two desired exclusion failures; restore exact sources and preserve producer, complete bounded repair remains P1. Next public direction .14.2.2 only after clean checkpoint; resolve work-unit commit in Git.
 
 - `2026-10-05` — `REASONBRAID-REPAIR-0725` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.1`): qualify immutable public open-admission versus grant/boundary revocation,127 actual PG passes/two desired-order failures; original sources restored and producer durable. Next directory .14.2 after clean commit; resolve work-unit commit in Git.
 

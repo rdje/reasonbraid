@@ -2,7 +2,8 @@
 
 These are historical test inputs. The revocation/close producers are owned by
 `PEER-COLLAB.4.3.2.2.2.3.9.2.1`; the open-admission producer is owned by
-`PEER-COLLAB.4.3.2.2.2.3.14.1`. They preserve the actual temporary controls
+`PEER-COLLAB.4.3.2.2.2.3.14.1`; the directory-clock producer is owned by
+`PEER-COLLAB.4.3.2.2.2.3.14.2.1`. They preserve the actual temporary controls
 without adding known-failing baseline assertions to the ordinary test suite.
 Apply each patch separately to its named base in a task-owned checkout of this
 repository. Retrieve the patch from the commit that added this record before
@@ -14,6 +15,7 @@ volume. The normal task ownership and commit rules still apply.
 | `docs/tasks/artifacts/peer-collab/recruitment_revocation_baseline.patch` | `12b487f03772803912169a89151933d60a7f1c93` | Does either public direction writer wait for a foreign join held at its post-read response INSERT? |
 | `docs/tasks/artifacts/peer-collab/recruitment_close_guard_baseline.patch` | `be63ef180567d175963e7bd7ea1e00cb43ac2ecb` | Does public close acquire its authority guard before the call row, on panel success and minimum refusal? |
 | `docs/tasks/artifacts/peer-collab/recruitment_open_admission_baseline.patch` | `8f4d4c8cfa8343f36f14ec16bde4b3582431aeb4` | Does public grant or parent-boundary revocation wait for an admitted open held at its call INSERT? |
+| `docs/tasks/artifacts/peer-collab/recruitment_open_clock_baseline.patch` | `6fa009b58df4b80da38051a7baf6f060bcdf5916` | Does finite directory consent that expires during the witnessed opens advisory wait exclude the foreign offer? |
 
 For any producer, first check and apply the selected patch, then use the
 published PostgreSQL runner. For example, from the named close-baseline base:
@@ -58,3 +60,16 @@ and the temporary support module is absent from the ordinary suite. This is a
 qualified baseline, not the repair; `.14.3` owns complete open integration after
 `.14.2`'s directory observations. Exact local evidence and the stopped retained
 cluster are named in `target/peer_recruitment_open_admission_proof.json`.
+
+The directory-clock baseline passes128 controls and fails exactly two desired
+exclusion assertions, with zero ignored or filtered tests. Both directions have
+finite public proposals and acceptances; only controlled expiry metadata bypasses
+public writers. The database's actual BEGIN/blocker and clock-before-release
+observations qualify one local and one foreign offer after expiry. Finite live,
+both already-expired and tenant-scope positives pass; all124 existing controls
+pass. The published13088-byte patch (two blank context spaces removed from the
+saved13090-byte raw diff) passes public forward check/apply/reverse, and both
+reconstructed sources match the frozen bank. The temporary module is removed
+and original sources restored exactly. Full evidence and stopped retained cluster
+are named in `target/peer_recruitment_open_clock_proof.json`. This is the clock
+baseline; public direction order remains `.14.2.2` and complete repair `.14.3`.

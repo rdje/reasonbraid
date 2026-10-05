@@ -1,5 +1,21 @@
 # CHANGELOG.md
 
+## 2026-10-05 — Qualify directory expiry after open serialization (`PEER-COLLAB.4.3.2.2.2.3.14.2.1`)
+
+`REASONBRAID-REPAIR-0726`.
+
+- Either finite directory direction expires after witnessed BEGIN and before
+  opens-lock release, but public open commits one foreign/local offer. Actual
+  profiles128pass/exactly two desired-clock failures; all124 existing and four
+  new positives pass, zero ignored/filtered.
+- Freeze370 inputs, preserve complete logs before parsing, restore369 original
+  pins and verify the exact qualified post-fixture324 compiler bank. Producer
+  public check/apply/reverse and reconstructed hashes pass; PG60572 absent and
+  port58580 refused. No persistent Rust or ordinary-suite change.
+- Book/canonical/live records qualify expiry; public direction .14.2.2 precedes
+  combined P1 repair .14.3. Native diagnostic limits stay owned P2 .16.
+  Standing categories and G6/G7/G8 unchanged.
+
 ## 2026-10-05 — Qualify open-admission revocation order (`PEER-COLLAB.4.3.2.2.2.3.14.1`)
 
 `REASONBRAID-REPAIR-0725`.

@@ -1,5 +1,38 @@
 # DEV_NOTES.md
 
+## 2026-10-05 — Directory advertisement retains BEGIN time (`PEER-COLLAB.4.3.2.2.2.3.14.2.1`)
+
+`REASONBRAID-REPAIR-0726`. Exact two-key opens advisory fixtures50310/50807
+hold real public open backends50595/51125. Both publicly established finite
+bilateral directory directions have recruitment:false; only expiry metadata
+bypasses public writers. In either direction, controlled expiry lies after
+witnessed BEGIN and database clock passes expiry before release. Old now()
+still commits open200/local offer1/foreign offer1. Four finite-live/already-
+expired/tenant-scope positives and all124 existing tests pass. Complete actual
+PG128pass/two desired-clock failures/0ignored/0filtered/77.81s after22m59s build;
+job66278 consumed101. This measures a gap, not the production repair.
+
+Complete outer24969B/command24708B logs copied/byte-hash verified before parse;
+all370 actual inputs exact. Source restoration returns369 pins, removes module;
+correct qualified R0724 fixture_integration.rust_inputs bank324 exact. First
+assertion selected superseded final_rust_inputs/routing.rs pre-four-line fixture
+correction; no dependent launch after failure, correct bank verified before
+proceeding. Final strict all-target server lint0/library293/four declared default
+ignores reused on unchanged executable pins. Published producer13088B versus
+saved raw13090B changes only two blank context spaces; public apply/check/
+reverse0, reconstructed sources exact, unique copy removed. Stopped evidence
+cluster target/pg-tests/run-4ss3xh_8 retained; exact native PG60572/cargo60821/
+compiler61638 absent, port58580 refused61.
+
+Optional exact compiler sample14804 consumed0; collection completes, symbol
+processing exceeds bounded12s subprocess timeout, child killed/reaped/no report.
+Native sample/atos inventory empty. Point observations are not whole-span or
+file/kernel attribution; repeated diagnostic defect remains P2 .16 after P1.
+Canonical/book/live ownership qualify the clock gap; .14.2.2 public direction
+baseline precedes complete P1 .14.3 repair. No category/G6/G7/G8 promotion.
+Evidence: target/peer_recruitment_open_clock_proof.json. Promotion:
+docs/decisions/2026-10-05_network-open-can-use-expired-directory-consent.md.
+
 ## 2026-10-05 — Open admission ends before its effects (`PEER-COLLAB.4.3.2.2.2.3.14.1`)
 
 `REASONBRAID-REPAIR-0725`. Public ThreadInvite admission commits before open's

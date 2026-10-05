@@ -1,5 +1,16 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-05 — Qualified directory-clock gap (`PEER-COLLAB.4.3.2.2.2.3.14.2.1`)
+
+`REASONBRAID-REPAIR-0726`. Actual network opens commit foreign offer1/local
+offer1 after either finite direction expires during a witnessed serialization
+wait. Four new positives/all124 existing pass;128 PG passes/two desired-clock
+failures/0ignored/0filtered/77.81s. Frozen370 pins match; original369 restored,
+correct qualified post-fixture324 compiler bank exact. Producer reconstructed,
+complete raw logs archived before parse. Job consumed/stopped cluster retained,
+PG60572 absent/58580 refused61. Directory direction .14.2.2 next, then P1 complete
+open repair .14.3; no production or standing-category/G6/G7/G8 promotion.
+
 ## 2026-10-05 — Qualified open-admission ordering gap (`PEER-COLLAB.4.3.2.2.2.3.14.1`)
 
 `REASONBRAID-REPAIR-0725`. Actual public grant/boundary revocation commits while

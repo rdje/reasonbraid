@@ -435,24 +435,28 @@ pub async fn call<'e>(
     .await
 }
 
-/// The call row, LOCKED for a transition on the caller's transaction: the
-/// status and the deadlines the transition checks are then the row's at
-/// commit, not a stale read.
-pub async fn call_locked(
+/// Lock only the call in the predeclared tenant. A changed route must not let a
+/// guarded transition lock or decode another tenant's expression before its
+/// binding has been checked.
+pub(crate) async fn call_locked_in_tenant(
     conn: &mut sqlx::PgConnection,
     call_id: &str,
+    tenant: &str,
     lock: CallLock,
 ) -> Result<Option<CallRow>, sqlx::Error> {
     let clause = match lock {
         CallLock::Shared => "FOR SHARE",
         CallLock::Exclusive => "FOR UPDATE",
     };
-    fetch_call(
-        conn,
-        &format!("SELECT {CALL_COLUMNS} FROM recruitment_calls WHERE call_id = $1 {clause}"),
-        call_id,
-    )
-    .await
+    let row: Option<CallTuple> = sqlx::query_as(&format!(
+        "SELECT {CALL_COLUMNS} FROM recruitment_calls \
+         WHERE call_id = $1 AND tenant_id = $2 {clause}"
+    ))
+    .bind(call_id)
+    .bind(tenant)
+    .fetch_optional(conn)
+    .await?;
+    Ok(row.map(call_from_tuple))
 }
 
 async fn fetch_call<'e>(
@@ -464,35 +468,38 @@ async fn fetch_call<'e>(
         .bind(call_id)
         .fetch_optional(executor)
         .await?;
-    Ok(row.map(
-        |(
-            call_id,
-            tenant_id,
-            thread_id,
-            initiator,
-            expression,
-            min_participants,
-            max_participants,
-            recommendations_allowed,
-            advertises_at,
-            join_deadline,
-            expires_at,
-            status,
-        )| CallRow {
-            call_id,
-            tenant_id,
-            thread_id,
-            initiator,
-            expression,
-            min_participants,
-            max_participants,
-            recommendations_allowed,
-            advertises_at,
-            join_deadline,
-            expires_at,
-            status,
-        },
-    ))
+    Ok(row.map(call_from_tuple))
+}
+
+fn call_from_tuple(row: CallTuple) -> CallRow {
+    let (
+        call_id,
+        tenant_id,
+        thread_id,
+        initiator,
+        expression,
+        min_participants,
+        max_participants,
+        recommendations_allowed,
+        advertises_at,
+        join_deadline,
+        expires_at,
+        status,
+    ) = row;
+    CallRow {
+        call_id,
+        tenant_id,
+        thread_id,
+        initiator,
+        expression,
+        min_participants,
+        max_participants,
+        recommendations_allowed,
+        advertises_at,
+        join_deadline,
+        expires_at,
+        status,
+    }
 }
 
 /// Snapshot the panel at the close: the JOINERS (ranked by the default

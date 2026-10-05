@@ -28,6 +28,9 @@
 use std::sync::Arc;
 
 mod bootstrap;
+mod recruitment_transitions;
+
+pub(crate) use recruitment_transitions::respond_to_call_core;
 
 use axum::{
     extract::{Path, Query, State},
@@ -1054,12 +1057,7 @@ async fn refuse_retired_principal(
         };
         match retired {
             Ok(false) => {}
-            Ok(true) => {
-                return ControlApiError::unauthorized(format!(
-                    "role `{role}` is retired; a retired role acts on nothing"
-                ))
-                .into_response()
-            }
+            Ok(true) => return retired_principal_error(&role).into_response(),
             Err(error) => {
                 return storage_failure(error, "whether the calling role is retired")
                     .into_response()
@@ -1067,6 +1065,12 @@ async fn refuse_retired_principal(
         }
     }
     next.run(request).await
+}
+
+fn retired_principal_error(role: &str) -> ControlApiError {
+    ControlApiError::unauthorized(format!(
+        "role `{role}` is retired; a retired role acts on nothing"
+    ))
 }
 
 /// A success/failure JSON result, out through the right status.
@@ -7022,10 +7026,13 @@ async fn respondent_candidate<'e>(
     executor: impl sqlx::PgExecutor<'e>,
     role_id: &str,
     at: chrono::DateTime<Utc>,
-) -> Option<(
-    crate::matching::EligibilityCandidate,
-    crate::presence::PresenceState,
-)> {
+) -> Result<
+    Option<(
+        crate::matching::EligibilityCandidate,
+        crate::presence::PresenceState,
+    )>,
+    sqlx::Error,
+> {
     // online, suspended, retired, declared concurrency, profile, in flight.
     // Retired is asked of the ROLE as well as of its node: an origin-bound
     // import runs on another tenant's node, where the view's own retirement
@@ -7047,9 +7054,10 @@ async fn respondent_candidate<'e>(
     )
     .bind(role_id)
     .fetch_optional(executor)
-    .await
-    .ok()?;
-    let (online, suspended, retired, concurrency, profile, in_flight) = row?;
+    .await?;
+    let Some((online, suspended, retired, concurrency, profile, in_flight)) = row else {
+        return Ok(None);
+    };
     let hold =
         crate::presence::hold_from_stored(profile.as_ref().and_then(|p| p.get("availability")), at);
     let state = crate::presence::presence_state(
@@ -7063,7 +7071,7 @@ async fn respondent_candidate<'e>(
     );
     let parsed =
         profile.and_then(|p| serde_json::from_value::<crate::profiles::AgentProfile>(p).ok());
-    Some((
+    Ok(Some((
         crate::matching::EligibilityCandidate {
             role_id: role_id.to_string(),
             profile: parsed,
@@ -7071,14 +7079,14 @@ async fn respondent_candidate<'e>(
             available_budget: None,
         },
         state,
-    ))
+    )))
 }
 
 /// `POST /v1/calls/{call_id}/respond` — the respondent submits a TYPED §10.5
-/// response. The gate: the call is open, the deadline has not passed, the
-/// respondent is an enrolled role, and the server re-resolves the call's
-/// eligibility expression against the respondent's CURRENT facts — an
-/// ineligible response refuses with the stage-1 reasons.
+/// response. Every kind checks the open call, response window and freshly
+/// enrolled, non-retired respondent under retained tenant guards. Join and
+/// conditional_join also re-resolve eligibility against the respondent's
+/// current facts; an ineligible participant refuses with the stage-1 reasons.
 async fn respond_to_call(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -7088,179 +7096,6 @@ async fn respond_to_call(
     let principal = resolve_principal(&headers)?;
     let value = respond_to_call_core(&state.pool, &principal, &call_id, &response).await?;
     Ok(Json(value))
-}
-
-/// The call-respond core — the SAME handler the MCP `join_call` tool rides
-/// (the `.3.5.1` write seam calls this after its qualified gate: the
-/// enrolled-ROLE check + the eligibility re-resolution + the response
-/// record — never a new authority path).
-pub(crate) async fn respond_to_call_core(
-    pool: &PgPool,
-    principal: &GrantSubject,
-    call_id: &str,
-    response: &crate::recruitment::RecruitmentResponse,
-) -> Result<Value, ControlApiError> {
-    let GrantSubject::Role(role) = principal else {
-        return Err(ControlApiError::unauthorized(
-            "only an enrolled role responds to a call",
-        ));
-    };
-    let respondent = role.to_string();
-    // ONE transaction (`SIGNOFF-REPAIR.5.2.4`): the call row is held SHARED
-    // from here to the upsert, so a close in progress — which holds it
-    // exclusively — makes this respond wait and then read the status the
-    // close committed. A join that lost the race to a close is refused as a
-    // response to a closed call, never recorded on a call whose panel it is
-    // not on. Responses do not queue behind each other: shared locks coexist.
-    let mut tx = crate::db::begin(pool).await?;
-    let Some(call) =
-        crate::recruitment::call_locked(&mut tx, call_id, crate::recruitment::CallLock::Shared)
-            .await?
-    else {
-        return Err(ControlApiError::not_found(format!("no call `{call_id}`")));
-    };
-    // The tenant binding (`SIGNOFF-REPAIR.6.1.2`), derived from the CALL —
-    // `inspect_call`'s shape, and the reason it lives here rather than at the
-    // MCP seam: the seam gates the caller against a tenant the CALLER
-    // SUPPLIES and then hands this core a call id, while the HTTP verb takes
-    // no tenant at all. Two surfaces, one core, and the core is where the
-    // call's own tenant is in scope.
-    //
-    // ⛔ Measured before the repair, on BOTH surfaces: a role enrolled in one
-    // tenant recorded a `decline` and a `recuse` against another tenant's
-    // call. Those two kinds set `participation = false`, so the eligibility
-    // gate below is skipped entirely and nothing else in the path ever looks
-    // at the respondent.
-    let Some(respondent_tenant) = reader_tenant(pool, principal).await? else {
-        return Err(ControlApiError::unauthorized(
-            "only a principal enrolled in the call's tenant responds to it",
-        ));
-    };
-    let foreign = respondent_tenant != call.tenant_id;
-    if foreign {
-        // A federated subscriber (`SIGNOFF-REPAIR.5.3.5.2`): its `join` is a
-        // REQUEST, never a join — it cannot act in this tenant without a local
-        // grant (ADR-026), and the only path to one is the card import the
-        // call's tenant performs. Three gates, and the first two answer with
-        // the same words an un-offered foreign principal has always heard, so
-        // a call's existence is not learned by probing its id:
-        //   (1) only a `join` is a request — a foreign decline, observe or
-        //       recommend has no local meaning and records nothing;
-        //   (2) the call must have been OFFERED to this role, which happens
-        //       only for a network-scope call under the directory agreement;
-        //   (3) the request carries the role's card, and a card crosses only
-        //       under the EFFECTIVE recruitment agreement — the operators'
-        //       consent, on both sides, that ADR-026 asks for.
-        let old_answer = "only a principal enrolled in the call's tenant responds to it";
-        if !matches!(response, crate::recruitment::RecruitmentResponse::Join) {
-            return Err(ControlApiError::unauthorized(old_answer));
-        }
-        let offered: bool = sqlx::query_scalar(
-            "SELECT EXISTS (SELECT 1 FROM recruitment_offers WHERE call_id = $1 AND role_id = $2)",
-        )
-        .bind(call_id)
-        .bind(&respondent)
-        .fetch_one(&mut *tx)
-        .await?;
-        if !offered {
-            return Err(ControlApiError::unauthorized(old_answer));
-        }
-        if !crate::federation::has_effective_recruitment_agreement_in_tx(
-            &mut tx,
-            &call.tenant_id,
-            &respondent_tenant,
-        )
-        .await?
-        {
-            return Err(ControlApiError::unauthorized(format!(
-                "no effective recruitment agreement between the call's tenant and `{respondent_tenant}` — \
-                 a join request carries the role's card, and a card crosses only under one"
-            )));
-        }
-    }
-    if call.status != "open" {
-        return Err(ControlApiError::invalid_transition(format!(
-            "the call is {}",
-            call.status
-        )));
-    }
-    if Utc::now() > call.join_deadline {
-        return Err(ControlApiError::invalid_transition(
-            "the join deadline has passed",
-        ));
-    }
-    if Utc::now() > call.expires_at {
-        return Err(ControlApiError::invalid_transition("the call has expired"));
-    }
-    // `recommendations_allowed` is the call's say over `recommend` (§10.5): a
-    // call that forbids it refuses the response rather than record it. The book
-    // said so before the code did (`SIGNOFF-REPAIR.11.74.2`).
-    if response.kind() == "recommend" && !call.recommendations_allowed {
-        return Err(ControlApiError::invalid_command(
-            "this call does not allow recommendations",
-        ));
-    }
-    let expression: crate::matching::EligibilityExpression =
-        serde_json::from_value(call.expression).map_err(|e| {
-            ControlApiError::internal_with_log(format!("stored expression unreadable: {e}"))
-        })?;
-    // The eligibility gate applies to the PARTICIPATION claims (join /
-    // conditional_join) — a decline/recommend/recuse is exactly the
-    // ineligible (or unwilling) declaring why, and must not be refused.
-    let participation = matches!(response.kind(), "join" | "conditional_join");
-    if participation {
-        // ONE instant judges the respondent: its hold and its claims' expiry.
-        let at = Utc::now();
-        let Some((candidate, _state)) = respondent_candidate(&mut *tx, &respondent, at).await
-        else {
-            return Err(ControlApiError::unauthorized(
-                "the respondent has no enrolled node/profile",
-            ));
-        };
-        let verdict = crate::matching::eligible(&expression, &candidate, at);
-        if !verdict.eligible {
-            return Err(ControlApiError::unauthorized(format!(
-                "the respondent is ineligible: {}",
-                verdict.reasons.join("; ")
-            )));
-        }
-    }
-    if foreign {
-        // The request IS the role's own export, attached for the call's tenant
-        // to import: the same card `GET /v1/profiles/{role_id}/card` would
-        // mint for it, with its digest, so the import's digest rung re-derives
-        // it exactly. Recorded under `join_request`, which the close never
-        // seats and the inspection shows.
-        let Some((card, digest)) = mint_card(pool, &respondent).await? else {
-            return Err(ControlApiError::unauthorized(
-                "the respondent has no profile to export with its request",
-            ));
-        };
-        crate::recruitment::record_join_request(
-            &mut tx,
-            call_id,
-            &respondent,
-            &json!({
-                "origin_tenant_id": respondent_tenant,
-                "card": card,
-                "digest": digest,
-            }),
-        )
-        .await?;
-        tx.commit().await?;
-        return Ok(json!({
-            "call_id": call_id,
-            "respondent": respondent,
-            "response": "join_request",
-        }));
-    }
-    crate::recruitment::record_response(&mut tx, call_id, &respondent, response).await?;
-    tx.commit().await?;
-    Ok(json!({
-        "call_id": call_id,
-        "respondent": respondent,
-        "response": response.kind(),
-    }))
 }
 
 /// `POST /v1/calls/{call_id}/close` — the initiator (or the tenant owner)
@@ -7273,159 +7108,8 @@ async fn close_call(
     Path(call_id): Path<String>,
 ) -> Result<Json<Value>, ControlApiError> {
     let principal = resolve_principal(&headers)?;
-    // ONE transaction (`SIGNOFF-REPAIR.5.2.4`): the call row is held
-    // EXCLUSIVELY from here to the commit. A second close waits here, reads
-    // `closed`, and refuses below — a `409`, never `recruitment_panels`'
-    // primary key raised into a `500`. A respond waits here too, so no join
-    // lands between the responses read and the snapshot. Until this
-    // transaction, the close was a read on the pool, then two writes on the
-    // pool, with both races open.
-    let mut tx = crate::db::begin(&state.pool).await?;
-    let Some(call) =
-        crate::recruitment::call_locked(&mut tx, &call_id, crate::recruitment::CallLock::Exclusive)
-            .await?
-    else {
-        return Err(ControlApiError::not_found(format!("no call `{call_id}`")));
-    };
-    if call.status != "open" {
-        return Err(ControlApiError::invalid_transition(format!(
-            "the call is {}",
-            call.status
-        )));
-    }
-    // The gate: the initiator or the tenant owner (audited).
-    //
-    // 🔴 `SIGNOFF-REPAIR.11.47`: the initiator is the caller NAMED on the call
-    // AND still holding the invitation authority the open was authorized for.
-    // This compared names only, so an initiator whose grant or boundary had
-    // been revoked closed its call and wrote its panel (measured). The open
-    // ran `authorize_guarded` for `ThreadInvite` on the call's thread; the
-    // close runs the same, which also records the initiator's authorization.
-    let named = call.initiator == actor_handle_for_subject(&principal).to_string();
-    let is_initiator = match (named, call.tenant_id.parse(), call.thread_id.parse()) {
-        (true, Ok(tenant_id), Ok(thread_id)) => {
-            let authz = CommandAuthz {
-                actor: actor_handle_for_subject(&principal),
-                principal: principal.clone(),
-                delegation: None,
-                action: GrantAction::ThreadInvite,
-                target: ResourceTarget::Thread {
-                    tenant_id,
-                    thread_id,
-                },
-            };
-            matches!(
-                authority::authorize_guarded(&state.pool, &authz).await?,
-                AuthorizationOutcome::Allowed { .. }
-            )
-        }
-        _ => false,
-    };
-    let is_owner = if let Ok(tenant) = call.tenant_id.parse() {
-        authorize_tenant_admin(&state.pool, &principal, tenant)
-            .await
-            .is_ok()
-    } else {
-        false
-    };
-    if !is_initiator && !is_owner {
-        return Err(ControlApiError::unauthorized(
-            "only the initiator or the tenant owner closes the call",
-        ));
-    }
-
-    let expression: crate::matching::EligibilityExpression =
-        serde_json::from_value(call.expression.clone()).map_err(|e| {
-            ControlApiError::internal_with_log(format!("stored expression unreadable: {e}"))
-        })?;
-    let responses = crate::recruitment::responses(&mut *tx, &call_id).await?;
-    let joiners: Vec<String> = responses
-        .iter()
-        .filter(|(_, kind, _, _)| kind == "join")
-        .map(|(respondent, _, _, _)| respondent.clone())
-        .collect();
-    // The minimum is asked below, of the SELECTED panel — not here, of who
-    // once said `join` (`SIGNOFF-REPAIR.5.2.5`).
-    // Rank the joiners (the default preferences) and cap at the max.
-    let mut candidates: Vec<(
-        crate::matching::EligibilityCandidate,
-        crate::matching::EligibilityVerdict,
-    )> = Vec::new();
-    // ONE instant judges the whole panel — every joiner's hold and every
-    // claim's expiry — so two joiners are never judged at different times.
-    let at = Utc::now();
-    for joiner in &joiners {
-        if let Some((candidate, _)) = respondent_candidate(&mut *tx, joiner, at).await {
-            let verdict = crate::matching::eligible(&expression, &candidate, at);
-            candidates.push((candidate, verdict));
-        }
-    }
-    // The dependence facts (`.6.2`): the LATEST incarnation on the node each
-    // joiner's work runs on (`role_execution`, `SIGNOFF-REPAIR.5.3.5.3.1` — an
-    // origin-bound import's facts are the origin machine's) + the tenant as the
-    // owner — the panel's indicator inputs. `incarnations.node_id` is the §8.1
-    // binding fact (DOC-0139); under the dev rule it equals the role id.
-    let mut facts: std::collections::HashMap<String, crate::dependence::MemberFacts> =
-        std::collections::HashMap::new();
-    for joiner in &joiners {
-        let lineage: Option<(Option<String>, Option<String>, Option<String>)> = sqlx::query_as(
-            "SELECT provider, model, harness FROM incarnations \
-                 WHERE node_id = (SELECT node_id FROM role_execution WHERE role_id = $1) \
-                 ORDER BY valid_from DESC LIMIT 1",
-        )
-        .bind(joiner)
-        .fetch_optional(&mut *tx)
-        .await?;
-        let (provider, model_family, harness) = lineage.unwrap_or((None, None, None));
-        facts.insert(
-            joiner.clone(),
-            crate::dependence::MemberFacts {
-                role_id: joiner.clone(),
-                provider,
-                model_family,
-                harness,
-                lineage: None,
-                owner: Some(call.tenant_id.clone()),
-            },
-        );
-    }
-    let mut ranked = crate::matching::rank_with_dependence(
-        &expression,
-        &candidates,
-        &Default::default(),
-        Some(&facts),
-    );
-    // §10.5's minimum is on the SELECTED panel (`SIGNOFF-REPAIR.5.2.5`): it is
-    // asked of the ELIGIBLE, ranked set — after the re-resolution above has
-    // dropped a joiner whose profile or node no longer satisfies the
-    // expression — and never of who once said `join`. Until this check moved
-    // here, a call closed with a panel below its minimum, down to empty.
-    if (ranked.len() as i32) < call.min_participants {
-        return Err(ControlApiError::invalid_transition(format!(
-            "the panel needs at least {} eligible joiners: {} remain eligible of {} who joined",
-            call.min_participants,
-            ranked.len(),
-            joiners.len()
-        )));
-    }
-    ranked.truncate(call.max_participants as usize);
-    let indicators: Vec<crate::dependence::DependenceIndicator> =
-        crate::dependence::dependence_indicators(
-            &ranked
-                .iter()
-                .filter_map(|r| facts.get(&r.role_id).cloned())
-                .collect::<Vec<_>>(),
-        );
-    crate::recruitment::snapshot_panel(&mut tx, &call_id, &ranked, &indicators).await?;
-    tx.commit().await?;
-    Ok(Json(json!({
-        "call_id": call_id,
-        "status": "closed",
-        "panel": ranked
-            .iter()
-            .map(|r| r.role_id.clone())
-            .collect::<Vec<_>>(),
-    })))
+    let value = recruitment_transitions::close_call_core(&state.pool, &principal, &call_id).await?;
+    Ok(Json(value))
 }
 
 /// `GET /v1/calls/offered` — the calls offered to the calling ROLE
@@ -8489,8 +8173,9 @@ async fn role_tenant(pool: &PgPool, role_id: &str) -> Result<Option<String>, sql
         .await
 }
 
-/// The same lookup on a caller-owned transaction, so a route that gates on the
-/// role's existence and then writes reads ONE snapshot (`SIGNOFF-REPAIR.3.3.4.11.1`).
+/// The same lookup on a caller-owned transaction. Each statement gets its
+/// READ COMMITTED snapshot; the guarded transaction keeps dependent writes
+/// atomic, rather than holding one transaction-wide snapshot.
 async fn role_tenant_in_tx(
     tx: &mut sqlx::PgConnection,
     role_id: &str,
@@ -8816,23 +8501,57 @@ async fn mint_card(
     let Some(current) = crate::profiles::current_profile(pool, role_id).await? else {
         return Ok(None);
     };
-    let profile: crate::profiles::AgentProfile =
-        serde_json::from_value(current.profile).map_err(|e| {
-            ControlApiError::internal_with_log(format!("stored profile no longer parses: {e}"))
-        })?;
+    let profile = card_profile(current.profile)?;
     let Some(origin_tenant) = role_tenant(pool, role_id).await? else {
         return Ok(None);
     };
+    Ok(Some(exported_card(
+        role_id,
+        origin_tenant,
+        profile,
+        Utc::now(),
+    )?))
+}
+
+/// A guarded join request mints on the connection that checks its bindings and
+/// records its response. GET export keeps its existing pool-read interface.
+async fn mint_card_in_tx(
+    conn: &mut sqlx::PgConnection,
+    role_id: &str,
+    at: DateTime<Utc>,
+) -> Result<Option<(crate::cards::AgentCard, String)>, ControlApiError> {
+    let Some(current) = crate::profiles::current_profile_in_tx(conn, role_id).await? else {
+        return Ok(None);
+    };
+    let profile = card_profile(current.profile)?;
+    let Some(origin_tenant) = role_tenant_in_tx(conn, role_id).await? else {
+        return Ok(None);
+    };
+    Ok(Some(exported_card(role_id, origin_tenant, profile, at)?))
+}
+
+fn card_profile(value: Value) -> Result<crate::profiles::AgentProfile, ControlApiError> {
+    serde_json::from_value(value).map_err(|e| {
+        ControlApiError::internal_with_log(format!("stored profile no longer parses: {e}"))
+    })
+}
+
+fn exported_card(
+    role_id: &str,
+    origin_tenant: String,
+    profile: crate::profiles::AgentProfile,
+    at: DateTime<Utc>,
+) -> Result<(crate::cards::AgentCard, String), ControlApiError> {
     let card = crate::cards::AgentCard {
         schema_version: crate::cards::CARD_SCHEMA_VERSION.to_string(),
         origin_tenant_id: origin_tenant,
         origin_role_id: role_id.to_string(),
         profile,
-        exported_at: Utc::now().to_rfc3339(),
+        exported_at: at.to_rfc3339(),
     };
     let digest = crate::cards::digest_of(&card)
         .map_err(|e| ControlApiError::internal_with_log(format!("the card digests: {e}")))?;
-    Ok(Some((card, digest)))
+    Ok((card, digest))
 }
 
 /// The card import body: the importing tenant + the card + the digest the

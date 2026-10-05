@@ -45,6 +45,10 @@ async fn pool() -> Option<PgPool> {
     pg_cleanup::delete_tables(
         &pool,
         &[
+            "evaluation_trial_results",
+            "evaluation_gate_results",
+            "evaluation_calibrations",
+            "evaluation_gates",
             "evaluation_trials",
             "routing_recommendations",
             "routing_resolutions",

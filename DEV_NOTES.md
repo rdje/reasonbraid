@@ -1,5 +1,97 @@
 # DEV_NOTES.md
 
+## 2026-10-05 — Recruitment retains guards before call rows (`PEER-COLLAB.4.3.2.2.2.3.9.2.2`)
+
+`REASONBRAID-REPAIR-0724`.
+
+- Second hook attempt97509 consumed1/no commit; missing task-index owner cell
+  restored. Newly reachable tenant authority keys are persistent coordination
+  anchors by migration0056, not domain fixture rows. Exact named retention
+  reported separately from seeded reference data; other names/ordinary tables
+  still refuse. All35 plans/13 fixture self-controls/21 focused controls pass.
+  Routing adds four evaluation tables required by conservative module-reach;
+  exact four-line reversal reconstructs earlier hash/bytes, other323 compiler
+  inputs unchanged. Fresh routing5/evaluation3 pass with zero failures, ignores
+  or filtered tests; job12508 consumed0. Final all-target strict lint32621
+  consumed0/39m12. All324 current compiler pins exact; runner removed cluster,
+  exact native PG86146/workspace absent and54017 refused61. Target-only
+  spindump90908 reaped77/current
+  root-privilege requirement/no stack; optional wrapper0, compiler untouched.
+
+- Commit58797 refused census integration before creating a commit. Correct
+  bounded nested module/function re-export reach and retain namespace prefixes;
+  admission walks only declared API children at the requested Git revision.
+  Same-named root helpers no longer credit unrelated admissions/writes. Close's
+  admission becomes guarded; GET evaluation runs becomes identity-only because
+  the old classifier credited API list_runs for crate::evaluation::list_runs.
+  No runtime change to that read. Five generated evaluation wrappers move to
+  labelled module-reach; resolver reaches its precise insert. Same43 writer
+  routes, precise26→22, identity9/tables10/residue0 unchanged. All six named
+  restating documents checked; historical numbers kept explicitly historical.
+  Baseline seven row changes adjudicated,45/45 shared self-controls/check0,
+  7/7 admission self-controls and18 focused namespace controls pass. Book's
+  historical118-route table no longer claims current runtime certification.
+
+- Third commit25092 consumed1/no commit: read-reach drift. All31 table/derivation
+  identities unchanged; offers row only changes reader order with file relocation.
+  Responses gains private call-keyed joiner_ids routing probe/guarded recheck;
+  old close derived join IDs from responses. No new public disclosure; .3.10
+  remains owned. Both rows adjudicated, other29 exact, five restating docs censused.
+
+- R0722 measured direction writers completing while earlier post-consent/card
+  INSERTs were held; R0723 measured close owning the call row before standalone
+  admission's guard. Repair both orders together in a private transition module.
+  Minimal call/role/import/node routing probes precede canonical complete guards;
+  fresh scoped bindings precede policy. Response Shared, close call-tenant
+  Exclusive plus origin/node Shared; no upgrade/nested pool read/automatic retry.
+- Borrowed admission/mint/candidate/effects share the guarded transaction. Every
+  response kind freshly checks retirement; only participation checks eligibility.
+  Close business refusal commits both named-initiator admissions; audit/candidate/
+  panel SQL faults roll them back. Propagate candidate SQL errors and remove the
+  unused private unscoped call-lock helper, with no exported interface change.
+- Close seats only local identities, including coherent origin-bound imports.
+  Scope8 succeeds, scope9 returns authorized400 without foreign policy/panel or
+  dropped candidates; stranger403 exposes no count. Deduplicate origins/strongest
+  modes; ten local roles need one scope. Newly uncovered origin binding409 needs
+  explicit retry. Tenant-bound call lookup refuses drift before foreign decode.
+- Six actual PG suites179pass/0fail/0ignored/0filtered: profiles124 (107+17),
+  cards12, federation6, MCP write7, retirement8, authority22. Actual guard waits
+  precede available NOWAIT call-row probes; minimum409/late200/open/no panel and
+  success200/late409/one panel each preserve admissions6→8. Both directions,
+  queued retirement/response/close, third origin, caps/retry/legacy local-only,
+  tenant drift and SQL rollback controls pass. Rust MCP retired decline records
+  quota1/domain0; proposal path/network transport not qualified here.
+- All369 runtime inputs matched after job6347 consumed0. Success run-r6kzp_52
+  removed by public runner; exact-workspace process inventory empty/50619 refused61
+  independently. Preserve pre-test130, build101 String errors,122pass/2 fixture
+  failures and subsequent repairs in immutable prior-attempt receipts. First
+  strict server all-target Clippy18451 consumed0/43m56. Final owned API doc-comment
+  replacement reconstructs exactly from the preserved runtime file; all other
+  Rust pins match. Final strict40712 consumed0/11m27 and native library13478
+  consumed0/293pass/four declared default ignores; no PG rerun after prose edits.
+- Bounded native sample82941 consumed0, owned sampler13466 terminated/reaped -15
+  after25.018s, no stack; earlier76097 consumed143/no stack. Two actual lint
+  compiler executable matches slept at28m18/0percentCPU. Initial substring reader
+  matched its own shell, corrected before preservation. No exact file/kernel or
+  whole-span root attribution; .3.16 owns native feedback delay independently.
+- First sandbox library274pass/19fail/four ignores; examined bind refusals only.
+  Archive assertion failed before saving and dependent retry incorrectly started,
+  overwriting full first log. Withdraw all19-bind classification; preserve only
+  observed summary/excerpts. Unchanged native full run293 passes. One exact
+  sandbox control reproduces bind refusal0pass/1fail/296filtered; unique full log
+  saved/verified before parse. Use distinct attempt paths and explicit consumed
+  successful predecessor status before dependent mutations. Changelog rotation74
+  retires13/keeps123, historical bodies exact/full pre95684B reconstructs;
+  immediate post87121B, unchanged96000 threshold, runway0.
+- Book narrows blanket retirement refusal to actual early HTTP/guarded-response
+  checks; .3.15/.3.17 own remaining profile/proposal qualifications. Correct typed
+  example, future-date instructions, origin-bound scope examples and rendered
+  outside-book producer link. Historical producer records preserve original
+  measurements. Open .3.14 next; other P1/receipt/journal/host owners retained.
+  Standing16-row table/G6/G7/G8 unchanged. Full evidence:
+  target/peer_recruitment_guards_proof.json. Promotion:
+  docs/decisions/2026-10-05_recruitment-transitions-retain-complete-authority-scopes.md.
+
 ## 2026-10-05 — Qualify close's row-before-authority order (`PEER-COLLAB.4.3.2.2.2.3.9.2.1`)
 
 `REASONBRAID-REPAIR-0723`.

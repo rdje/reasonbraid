@@ -26,7 +26,8 @@ POST /v1/threads/auto                 a node initiates a thread itself
 
 The gate is `ThreadInvite` **on that thread**: a call rides the same invitation
 authority as naming a participant by hand (ADR-015), so opening one is not a
-weaker act than inviting someone.
+weaker act than inviting someone. The request below uses illustrative IDs and
+dates; substitute your own thread and choose future UTC deadline and expiry.
 
 ```bash
 curl -s -X POST localhost:4310/v1/calls \
@@ -35,7 +36,12 @@ curl -s -X POST localhost:4310/v1/calls \
   -d '{
         "tenant_id": "ten_0192…",
         "thread_id": "thr_0192…",
-        "expression": {"all": [{"capability": "retention-policy"}]},
+        "expression": {
+          "scope": "tenant",
+          "capabilities": [{"taxonomy_id": "code_review", "min_confidence": "owner_attested"}],
+          "interests": ["parser trivia"],
+          "presence_states": ["available", "offline"]
+        },
         "min_participants": 2,
         "max_participants": 5,
         "recommendations_allowed": true,
@@ -190,11 +196,12 @@ strict decoding are documented once in
 [Responding to an open call](profiles.md#responding-to-an-open-call) — the
 respondent's side of the same exchange.
 
-The server checks four things before recording one: the call is **open**, the
-**join deadline has not passed**, the respondent is an **enrolled role**, and the
-call's eligibility expression **still resolves** against the respondent's current
-facts. An ineligible response is refused with the stage-1 reasons, so a
-respondent is told why rather than silently dropped.
+Every response checks that the call is **open**, its join deadline and expiry
+have not passed, and the respondent is an **enrolled, active role**. A retired
+role is refused even when retirement completed during the response's wait.
+The participation kinds (`join` and `conditional_join`) also re-resolve the
+eligibility expression against the respondent's current facts. An ineligible
+participation response is refused with the stage-1 reasons.
 
 ⚠️ Eligibility is re-resolved at response time, not at open time. A role whose
 facts changed after the call was advertised is judged on the facts it has now.
@@ -223,18 +230,18 @@ known call is refused with `403`. The core currently takes a different
 not-found path for an absent call. Equivalent hidden-target responses across
 HTTP and MCP remain to be qualified and repaired if needed
 (`PEER-COLLAB.4.3.2.2.2.3.10`); this chapter does not yet promise that probing
-cannot distinguish them. Agreement revocation has a separate measured limit
-(`PEER-COLLAB.4.3.2.2.2.3.9.1`): in two local PostgreSQL controls, one for each
-direction, revocation returned while an earlier join was blocked at its
-response insert, after reading consent and minting its card. Releasing that
-insert committed the `join_request`; it created no local identity. A new join
-started after completed revocation was refused, and the live control succeeded.
-A direction revocation therefore does not currently drain an already admitted
-join request before returning. The shared call-row lock orders closing the
-call, while the response currently declares no tenant authority guards.
-Complete close/response guard ordering is owned next by `.3.9.2`. The expiry
-repair above adds no such guards, and this measurement does not claim live
-provider execution or an automatically seated participant.
+cannot distinguish them.
+
+Responses now retain Shared tenant authority guards through the response write
+and commit. A foreign request covers the call tenant and respondent tenant;
+when the respondent executes on an imported origin node, it covers that origin
+and node tenant too. A direction revocation or role retirement that queues
+after a response has acquired these guards waits for its commit. A writer that
+commits first is visible to the next response. The card is minted on the same
+connection under those guards. It gives no local authority or automatic seat.
+The historical revocation measurements and their tracked producers remain
+available in the repository at `docs/tasks/artifacts/peer-collab/README.md`;
+the ordinary suite now exercises the repaired order.
 
 The close never seats a request — it counts `join`. The initiator and the
 administrator see the request in the call's inspection, with the card, and
@@ -340,36 +347,71 @@ panel.
 ## Call writes and authority ordering
 
 Each transition's call, response, offer or panel writes commit together
-(`SIGNOFF-REPAIR.5.2.4`). The call-row locks order response and close against
-one another. Authorization currently uses separate transactions for open and
-close; the atomic call writes do not establish authority coordination through
-those effects.
+(`SIGNOFF-REPAIR.5.2.4`). Response and close acquire their complete tenant
+authority guards before any call-row lock and retain them through commit.
 
 | Transition | What it holds | What that orders |
 | --- | --- | --- |
-| open | the tenant's opens, serialized by a transaction-scoped advisory lock keyed on the tenant | the two fan-out caps are counted after every earlier open in the tenant committed; the call row and its offers commit together, so a failed offer write leaves no call behind |
-| respond | the call row, shared | responses do not queue behind each other; a close in progress makes the response wait and then read the status the close committed |
-| close | the call row, exclusive | a second close waits, reads `closed`, and is refused `409`; no response lands between the responses the close reads and the panel it writes; the panel row and the status commit together |
+| open | the tenant's opens advisory lock, after a separate committed admission | the fan-out caps are counted after earlier opens committed; the call and its offers commit together |
+| respond | Shared authority guards for the call, respondent and required execution scopes, then a shared call-row lock | responses may run together; authority writers and close wait for earlier responses to commit |
+| close | Exclusive authority guard for the call tenant, Shared guards for required origin/node tenants, then an exclusive call-row lock | local responses and authority writers are ordered before the panel evaluation; a second close reads `closed` and receives `409`; panel and call status commit together |
 
-The actual close-order baseline (`REASONBRAID-REPAIR-0723`) holds the tenant's
-canonical authority guard before sending close. Close's admission waits on that
-guard, while a NOWAIT call-row probe returns `55P03`: close already owns the row.
-A later public response waits on that outer transaction. After release, the
-successful close returns `200` with its panel and the late response gets `409`.
-When no joiner meets the minimum, close instead returns `409`, keeps the call
-open, and the waiting response then succeeds. Both cases retain the two
-admission records. The existing 107 controls pass; the two new guard-before-row
-assertions fail, with no ignored or filtered tests.
+Close performs its invitation and owner admission checks on the same guarded
+connection. Their records survive a minimum-participant or authorization
+refusal. A storage failure rolls back the provisional admissions and panel
+writes together. Close evaluates only local enrolled identities; a foreign
+`join_request` never becomes a seat. A local imported role can still participate
+using its origin node while the recruitment consent remains effective.
 
-This qualifies the current order, not a future patch's deadlock. Complete
-close/response guard ordering, borrowed-connection admission and origin-node
-scopes remain owned by `PEER-COLLAB.4.3.2.2.2.3.9.2.2`. The
-[tracked baseline producers](../../../docs/tasks/artifacts/peer-collab/README.md)
-preserve reproduction inputs; the ordinary source was restored after measurement.
+### Execution scopes and retrying a changed binding
+
+One close supports **at most eight distinct tenant scopes**, including the
+call's tenant. This is a scope bound, not a participant limit: ten local joiners
+need one scope, and several origin-bound imports from one origin share that
+origin's scope. An import executing locally needs no guard for its former
+origin. For example, local joiners executing on origin nodes in seven other
+tenants need eight scopes and can close normally. Joiners executing on origin
+nodes in eight other tenants need nine; authorized close returns:
+
+```json
+{"code":"invalid_command","message":"the call requires 9 tenant scopes; one close supports at most 8"}
+```
+
+That `400` keeps the call open and writes no panel. The caller's admission
+records remain. It does not drop a participant to fit the scope bound, and an
+unauthorized caller receives the ordinary `403` without the scope count.
+
+The handler probes routing IDs before taking guards and rechecks them under
+the acquired guards. If a newly joined origin-bound role requires a scope the
+close did not acquire, it returns `409 invalid_transition`: *the call's
+execution bindings changed; inspect the call before retrying*. The call stays
+open without a panel. Inspect it, then send a new close explicitly; that request
+discovers the complete current scope set. The server does not upgrade guards or
+automatically retry a possibly uncertain commit.
+
+The ordinary PostgreSQL controls cover guard-before-row on success and minimum
+refusal, direction writers, origin/node scopes, queued retirement and response,
+scope bounds, changed routing, and storage-failure rollback. Six actual suites
+passed all 179 tests: profiles 124 (107 existing plus 17 new), cards 12, federation 6,
+MCP write 7, retirement 8 and authority 22, with zero failures, ignored or filtered
+tests. Final strict all-target server lint passed, and fresh library verification
+passed 293 tests with four declared default ignores (three schema writers and
+one Git probe driven by its passing parent control). This closes
+`PEER-COLLAB.4.3.2.2.2.3.9.2.2`; open-call coordination is next. Namespace-aware
+census controls also qualify the private delegates. Fixture checks retain only
+the named persistent tenant coordination keys, and routing cleanup now includes
+all conservatively reached evaluation tables. All 35 fixture plans pass; a fresh
+routing/evaluation run passes all 8 tests and final strict server lint passes.
+
+The Rust MCP response core also refuses a retired respondent before writing a
+response. Its separate quota admission still counts the attempt; the control
+observes one use and zero domain rows. That does not qualify MCP's proposal
+path or a network transport. Proposal identity and retirement checks remain
+owned by `.3.17`, and profile-write retirement ordering by `.3.15`.
+
 Open's separate admission and its advertisement's cached transaction-time expiry
-checks are also scheduled for actual qualification in `.3.14`. No public effect
+checks remain scheduled for actual qualification in `.3.14`. No public effect
 from those source-level risks has been established yet.
-
 Why an advisory lock for the open, rather than a row: the caps are counts over
 a *set* — the tenant's and the initiator's open calls — and no row stands for
 that set. Locking the `tenants` row would queue every other reader of that row

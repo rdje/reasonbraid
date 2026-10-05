@@ -77,6 +77,13 @@ curl -X PUT localhost:4310/v1/profiles/rol_0192…  \
 the tenant's administrator — receives `403 unauthorized`; the owner's path is the
 attestation verb below.
 
+The HTTP retirement gate refuses an already retired writer before the handler.
+The handler's identity read precedes its profile-write waits; retained-guard
+retirement ordering on this path remains scheduled for actual qualification in
+`PEER-COLLAB.4.3.2.2.2.3.15`. No post-retirement profile-write effect has been
+established yet, and the guarded recruitment response repair does not qualify
+this separate path.
+
 An unknown field anywhere in the body is rejected rather than silently dropped,
 and the answer is **`422`** — the body failed to deserialize into the typed
 profile, so the request never reached the handler. The rejection names the field

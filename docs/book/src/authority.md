@@ -914,10 +914,13 @@ first needs it.
 
 Presence reads `retired` for the role's node from the moment it is retired
 ([the node channel](node-channel.md#presence-has-eight-states-and-busy-held-and-retired-are-three-of-them)).
-A retired role acts on nothing: one gate in front of every route refuses a
-request that presents it, `403 unauthorized`, before the route runs — the routes
-that admit a role by its identity alone (its mailbox, its offers, a call
-response, the shared reads) as well as those its revoked grants already refuse.
+The HTTP retirement middleware refuses a role principal whose retirement is
+already recorded when that early gate reads it, with `403 unauthorized` before
+the route runs. Call responses also recheck retirement after acquiring retained
+tenant guards, including through the Rust MCP response core. This does not yet
+qualify every write after a wait: profile-write ordering and MCP proposal
+identity checks remain owned by `PEER-COLLAB.4.3.2.2.2.3.15` and `.3.17`.
+Their post-retirement effects have not been established by runtime controls.
 A message to it is answered `410 recipient_retired`, an invitation naming it is
 refused, and a call opened afterwards offers it nothing.
 

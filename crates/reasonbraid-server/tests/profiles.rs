@@ -21,6 +21,9 @@ mod site_fixture;
 #[path = "support/lock_wait.rs"]
 mod lock_wait;
 
+#[path = "support/recruitment_guards.rs"]
+mod recruitment_guards;
+
 use std::net::SocketAddr;
 use std::sync::OnceLock;
 
@@ -2979,10 +2982,10 @@ async fn a_calls_minimum_is_enforced_on_the_selected_panel() {
 }
 
 /// `SIGNOFF-REPAIR.5.2.4` — a close is one transaction, and a second close is
-/// a refusal. Both closes are past their reads before either can write (every
-/// panel INSERT waits behind the holder). Before the repair both read `open`
-/// and the second's panel INSERT raised `recruitment_panels`' primary key into
-/// a `500`; now the second waits on the call row, reads `closed`, and answers
+/// a refusal. The first panel INSERT waits behind the fixture while the
+/// second close waits on the tenant authority guard, before its call-row read.
+/// Before the original repair both read `open` and the second panel INSERT
+/// raised a primary-key `500`; the serialized second now reads `closed` and answers
 /// `409`.
 #[tokio::test]
 async fn two_concurrent_closes_yield_one_panel_and_one_refusal() {
@@ -3016,13 +3019,19 @@ async fn two_concurrent_closes_yield_one_panel_and_one_refusal() {
     let close = format!("/v1/calls/{call_id}/close");
     let first = spawn_post(&client, &base, &close, &world.human_id, json!({}));
     let second = spawn_post(&client, &base, &close, &world.human_id, json!({}));
-    let blocked = wait_for_waiters(&pool, &["%recruitment_%"], 2, &[&first, &second]).await;
-    assert_eq!(
-        blocked, 2,
-        "both closes are past their reads, blocked on the panel write or on the call row"
-    );
+    let blocked = wait_for_waiters(
+        &pool,
+        &["%recruitment_%", "%tenant_authority_guards%"],
+        2,
+        &[&first, &second],
+    )
+    .await;
     release_inserts(&pool, "recruitment_panels", held).await;
     let mut outcomes = [first.await.unwrap(), second.await.unwrap()];
+    assert_eq!(
+        blocked, 2,
+        "the first panel write and second authority guard both wait"
+    );
     outcomes.sort_by_key(|(status, _)| *status);
     assert_eq!(outcomes[0].0, 200, "one close snapshots: {outcomes:?}");
     assert_eq!(outcomes[0].1["panel"], json!([world.roles[0]]));
@@ -3051,7 +3060,7 @@ async fn two_concurrent_closes_yield_one_panel_and_one_refusal() {
 /// refused. The close is past its reads (its panel INSERT waits behind the
 /// holder) when a second role joins. Before the repair the join landed at once
 /// — `200`, on the record, and off the panel the close then wrote; now it
-/// waits on the call row the close holds, reads `closed`, and is refused with
+/// waits on the tenant guard the close holds, reads `closed`, and is refused with
 /// nothing recorded. The decision DOC-0142 left open — refuse, or record as
 /// late — is taken here: refused, because a response on a closed call is on
 /// no panel and a `late` row would be a record nothing consumes.
@@ -3092,11 +3101,7 @@ async fn a_join_that_races_a_close_waits_and_is_refused() {
         &world.human_id,
         json!({}),
     );
-    assert_eq!(
-        wait_for_waiters(&pool, &["%recruitment_panels%"], 1, &[&close]).await,
-        1,
-        "the close is past its reads and blocked on the panel write"
-    );
+    let panel_wait = wait_for_waiters(&pool, &["%recruitment_panels%"], 1, &[&close]).await;
     let join = spawn_post(
         &client,
         &base,
@@ -3108,6 +3113,7 @@ async fn a_join_that_races_a_close_waits_and_is_refused() {
     release_inserts(&pool, "recruitment_panels", held).await;
     let close = close.await.unwrap();
     let join = join.await.unwrap();
+    assert_eq!(panel_wait, 1, "close waits on its panel write");
     assert_eq!(close.0, 200, "{close:?}");
     assert_eq!(close.1["panel"], json!([world.roles[0]]), "{close:?}");
     assert_eq!(
@@ -3123,7 +3129,7 @@ async fn a_join_that_races_a_close_waits_and_is_refused() {
     );
     assert_eq!(
         waiting, 1,
-        "the join waited on the call row the close held, rather than landing beside it"
+        "the join waited on the tenant guard the close held"
     );
     let recorded: i64 = sqlx::query_scalar(
         "SELECT count(*) FROM recruitment_responses WHERE call_id = $1 AND respondent = $2",

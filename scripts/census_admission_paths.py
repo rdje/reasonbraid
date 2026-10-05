@@ -6,7 +6,7 @@ name; `scripts/census_authority_paths.py` is that instrument. This is the other
 half, which `SIGNOFF-REPAIR.3.3.4.13` needs: for every registered HTTP route,
 HOW is the caller admitted, and does the route MUTATE?
 
-    python3 -B scripts/census_admission_paths.py            # the working tree
+    python3 -B scripts/census_admission_paths.py            # the staging index
     python3 -B scripts/census_admission_paths.py --self-test # the ground truth
     python3 -B scripts/census_admission_paths.py --json      # machine-readable
 
@@ -17,8 +17,11 @@ handler's own body only calls `run_revocation`; the admission is one level down.
 Five routes were wrong that way. The closure below follows local calls to a fixed
 point, so a handler that delegates is classified by what it actually reaches.
 
-⛔ The closure stays inside `api.rs`, and the reason is a measurement rather than
-a preference. An earlier version followed calls across the whole crate so that it
+⛔ The closure stays inside the API module (api.rs and its declared children),
+and the reason is a measurement rather than a preference. R0724 made the private
+transition child visible without widening this to service modules. Calls and
+imports retain their namespace; historical/index runs read all children at the
+same revision. An earlier version followed calls across the whole crate so that it
 could find the `INSERT`/`UPDATE` statements, which now live in `authority/*.rs`
 and the service modules. At that scope a lexical name-matching closure
 over-approximates to uselessness: it classified 53 of 118 routes as reaching the
@@ -28,19 +31,22 @@ Both numbers are false. The instrument therefore does NOT try to answer "does
 this route mutate" by reading code; it answers it from the route's own declared
 HTTP verb, which is a fact the router states rather than one this script infers.
 
-Its limits are the original census's, stated rather than discovered: it is
-lexical, not an AST pass; it follows calls by NAME, so same-named functions in
-different modules are conflated (`api.rs` wins, and the direction of that error
-is over-approximation); and it sees neither dynamic dispatch nor SQL built at
-runtime. It classifies ROUTES, and it cannot tell you whether a gate is the RIGHT
+Its limits remain explicit: it is lexical, not an AST pass; it sees neither
+dynamic dispatch nor SQL built at runtime, and it does not evaluate conditional
+compilation. It classifies ROUTES, and it cannot tell you whether a gate is the RIGHT
 one — only which gate is reached.
 """
 import json
+from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import sys
 
 SOURCE = "crates/reasonbraid-server/src/api.rs"
+ROOT = Path(__file__).resolve().parents[1]
+MODULE = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;", re.M)
+USE = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?use\s+([^;]+);", re.M)
+SCOPED_CALL = re.compile(r"(?<![\w:])((?:[a-z_]\w*::)*[a-z_]\w*)\s*\(")
 
 FN = re.compile(r"^(?:pub(?:\(\w+\))?\s+)?(?:async\s+)?fn\s+(\w+)")
 CALL = re.compile(r"\b(\w+)\s*\(")
@@ -101,12 +107,113 @@ def reachable(name, bodies, seen=None):
     return seen
 
 
-def classify(text):
-    bodies = split_functions(text)
+def api_sources(text, reader=None):
+    """Only api.rs and its declared children; never the whole service crate.
+
+    The reader keeps a historical/index census on the same revision as its
+    root file. Missing declared children refuse instead of dropping a gate.
+    """
+    if reader is None:
+        def reader(path):
+            file = ROOT / path
+            return file.read_text() if file.is_file() else None
+    sources = {(): text}
+    pending = [((), PurePosixPath(SOURCE), text)]
+    while pending:
+        namespace, path, source = pending.pop()
+        base = path.parent if path.name == "mod.rs" else path.with_suffix("")
+        for name in MODULE.findall(source):
+            child = namespace + (name,)
+            if child in sources:
+                continue
+            matches = []
+            for candidate in (base / f"{name}.rs", base / name / "mod.rs"):
+                content = reader(candidate.as_posix())
+                if content is not None:
+                    matches.append((candidate, content))
+            if len(matches) != 1:
+                raise ValueError(f"declared API module {child} is unavailable or ambiguous")
+            candidate, content = matches[0]
+            sources[child] = content
+            pending.append((child, candidate, content))
+    return sources
+
+
+def api_path(parts, namespace):
+    if parts[:2] == ["crate", "api"]:
+        return tuple(parts[2:])
+    if parts[0] == "crate":
+        return None
+    scope = namespace
+    while parts and parts[0] == "super":
+        if not scope:
+            return None
+        scope, parts = scope[:-1], parts[1:]
+    if parts and parts[0] == "self":
+        parts = parts[1:]
+    return scope + tuple(parts)
+
+
+def api_imports(text, namespace):
+    aliases = {}
+    for declaration in USE.findall(text):
+        if "{" in declaration:
+            prefix, members = declaration.split("{", 1)
+            entries = [prefix + item.strip() for item in members.rstrip().rstrip("}").split(",") if item.strip()]
+        else:
+            entries = [declaration.strip()]
+        for entry in entries:
+            named = re.split(r"\s+as\s+", entry.strip(), maxsplit=1)
+            path, alias = named[0], named[1] if len(named) == 2 else ""
+            parts = path.strip().split("::")
+            if parts[-1] == "*":
+                continue
+            destination = api_path(parts, namespace)
+            if destination is not None:
+                if parts[-1] == "self":
+                    destination = destination[:-1]
+                aliases[alias.strip() or destination[-1]] = destination
+    return aliases
+
+
+def api_graph(sources):
+    bodies = {(namespace, name): body for namespace, text in sources.items()
+              for name, body in split_functions(text).items()}
+    imports = {namespace: api_imports(text, namespace) for namespace, text in sources.items()}
+    return bodies, imports
+
+
+def api_reachable(handler, sources, graph=None):
+    bodies, imports = api_graph(sources) if graph is None else graph
+    pending, seen, found = [((), handler)], set(), set()
+    while pending:
+        key = pending.pop()
+        if key in seen:
+            continue
+        seen.add(key)
+        namespace, name = key
+        if key not in bodies:
+            export = imports.get(namespace, {}).get(name)
+            if export:
+                pending.append((export[:-1], export[-1]))
+            continue
+        found.add(key)
+        for call in SCOPED_CALL.findall(bodies[key]):
+            parts = call.split("::")
+            alias = imports[namespace].get(parts[0])
+            destination = alias + tuple(parts[1:]) if alias is not None else api_path(parts, namespace)
+            if destination:
+                pending.append((destination[:-1], destination[-1]))
+    return found, bodies
+
+
+def classify(text, sources=None):
+    sources = api_sources(text) if sources is None else sources
+    graph = api_graph(sources)
     rows = []
     for path, spec in ROUTE.findall(text):
         for verb, handler in VERB.findall(spec):
-            closure = reachable(handler, bodies)
+            closure, bodies = api_reachable(handler, sources, graph)
             reached = "\n".join(bodies[n] for n in closure)
             gate = "none"
             for label, needles in GATES:
@@ -155,10 +262,19 @@ async fn handler_open() { resolve_principal(); }
     if reachable("a", split_functions(recursive)) != {"a", "b"}:
         print("SELF-TEST MISS: the closure did not terminate on a cycle", file=sys.stderr)
         misses += 1
+    root = '.route("/x", post(handler))\nuse child::core;\nfn handler() { core(); }'
+    sources = {(): root, ("child",): 'fn core() { helper(); }\nfn helper() { authorize_in_tx(); }'}
+    if classify(root, sources)[0]["gate"] != "guarded transaction":
+        print("SELF-TEST MISS: a private API re-export lost its admission", file=sys.stderr)
+        misses += 1
+    opaque = '.route("/x", post(handler))\nfn handler() { resolve_principal(); crate::service::helper(); }\nfn helper() { authorize_in_tx(); }'
+    if classify(opaque, {(): opaque})[0]["gate"] != "identity only":
+        print("SELF-TEST MISS: an opaque service credited an unrelated API helper", file=sys.stderr)
+        misses += 1
     if misses:
         print(f"census_admission_paths: {misses} control(s) missed; refusing", file=sys.stderr)
         return 2
-    print("census_admission_paths --self-test: 5/5 controls")
+    print("census_admission_paths --self-test: 7/7 controls")
     return 0
 
 
@@ -174,7 +290,10 @@ def main():
         text = subprocess.run(
             ["git", "show", f":{SOURCE}"], capture_output=True, check=True
         ).stdout.decode()
-    rows = classify(text)
+    def reader(path):
+        result = subprocess.run(["git", "show", f"{rev or ''}:{path}"], capture_output=True)
+        return result.stdout.decode() if result.returncode == 0 else None
+    rows = classify(text, api_sources(text, reader))
     if "--json" in sys.argv:
         print(json.dumps(rows, indent=2))
         return 0

@@ -467,8 +467,10 @@ dispatched without one, and it holds only until it expires. See
 <!-- also: retired, retirement -->
 A role its tenant's administrator has declared gone for good, as opposed to
 away: its grants and its machine's access are revoked, presence reads
-`retired`, it is refused on every route, and nothing brings it back. What
-waited for it is settled where the people waiting look. See
+`retired`, and nothing brings it back. The early HTTP gate refuses it as a
+principal; retained-guard call responses recheck it after waits. Remaining
+profile-write and MCP proposal qualifications are stated beside the retirement
+contract. What waited for it is settled where the people waiting look. See
 [retiring a role](authority.md#retiring-a-role).
 
 ### Revocation

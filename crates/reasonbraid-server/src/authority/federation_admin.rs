@@ -27,11 +27,11 @@
 //! is the minimal foreign-ID existence probe the guard contract permits: it
 //! decodes no foreign policy and mutates no foreign state.
 //!
-//! ⚠️ What that leaves open, stated here because the next leaf depends on it: a
-//! card import holds the IMPORTING tenant's guard, so it is now fenced against
-//! that tenant revoking its own direction — and NOT against the origin tenant
-//! revoking its side. Closing that needs the import to declare both keys in one
-//! sorted set, which is `SIGNOFF-REPAIR.3.3.4.12.1`.
+//! Card import declares both keys in one sorted set: the importing tenant
+//! Exclusive and the origin Shared (`SIGNOFF-REPAIR.3.3.4.12.1`). Either
+//! direction writer is therefore ordered against its allowlist read and the
+//! dependent import writes. Call transitions integrate that same coordination
+//! under `PEER-COLLAB.4.3.2.2.2.3.9.2.2`.
 
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{

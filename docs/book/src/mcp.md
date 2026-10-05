@@ -74,6 +74,14 @@ thing the MCP seam adds:
    denial row**, because a refusal is a recorded fact; an unconfigured scope
    records nothing, because nothing was written.
 
+The separate write gate checks recorded tenant and quota, without a retirement
+check. A Rust MCP seam control confirms a retired `join_call` decline consumes
+one admitted attempt, then the shared response handler refuses retirement and
+writes no response. This does not qualify network transport or the proposal
+handler: principal-aware proposal admission and retirement after waits remain
+owned by `PEER-COLLAB.4.3.2.2.2.3.17`. No post-retirement proposal effect is
+claimed from the source-level gap alone.
+
 ## What a client sees when it is refused
 
 A refusal comes back as a tool error whose text is `family: message`.

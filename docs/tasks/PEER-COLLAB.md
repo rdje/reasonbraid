@@ -4282,11 +4282,11 @@ silently promoted.
                 promotion: docs/decisions/2026-10-04_recruitment-expiry-is-evaluated-after-waits.md.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.9`
-                Status: `active`
+                Status: `done` — REPAIR-0724.
                 Priority: P1, immediately after clock .3.7 clean commit and
                   before late-receipt .6.2.3.1; never pivot while dirty.
                 Goal: qualify remote join agreement revocation ordering.
-                  Post-read completion gap now qualified in .3.9.1; repair pending: respond core
+                  Post-read gap qualified in .3.9.1 and repaired in .3.9.2.2. Original respond core
                   owns a shared call-row lock, reads bilateral agreement, awaits
                   mint_card on the pool and writes join_request; it declares no
                   tenant guards. Direction verbs own their tenant Exclusive
@@ -4412,12 +4412,12 @@ silently promoted.
                   promotion: docs/decisions/2026-10-05_remote-join-can-commit-after-direction-revocation.md.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.9.2`
-                  Status: `active`
+                  Status: `done` — REPAIR-0724.
                   Goal: qualify/repair consistent guard-before-call-row ordering
                     for close and response, including complete call/respondent/
                     origin-node scope metadata and guarded binding rechecks.
-                    Source close-before-pool-guard inversion is runtime unqualified;
-                    establish actual ordering controls before implementation.
+                    Original inversion qualified in .9.2.1; complete repaired order
+                    qualified in .9.2.2, including both close outcomes.
                   Acceptance: response-first and writer-first bilateral controls,
                     actual close/response/queued-writer ordering with bounded
                     cleanup, public origin-bound third-scope control. Canonical
@@ -4429,7 +4429,7 @@ silently promoted.
                     bounded children if required rather than hide a scope limit.
                     Actual profiles/cards/federation/MCP and adjacent ordering,
                     strict server/library/fmt/book/live docs, clean commit. Parent
-                    .3.9 remains active until all confirmed defects fixed/verified.
+                    .3.9 closes with verified .9.2.2; separate follow-ups retain owners.
 
                   Recovery 2026-10-05 before further mutation: DOC0279be63ef18
                     clean219ahead/brief0 untracked/hooks0/native handoff OK.
@@ -4532,7 +4532,7 @@ silently promoted.
                     promotion: docs/decisions/2026-10-05_close-locks-the-call-before-authority.md.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.9.2.2`
-                    Status: `pending`
+                    Status: `done` — REPAIR-0724.
                     Goal: complete guard-before-call-row close/response repair,
                       minimal complete routing metadata with guarded exact binding
                       recheck, connection-bound admission/card mint/writes and
@@ -4543,6 +4543,469 @@ silently promoted.
                       scope-cap controls; full affected HTTP/MCP/local suites,
                       strict server/library/fmt/book/decision/live docs and clean
                       commit. No partial response-only repair or guard upgrade.
+
+                    Implementation ownership/decision before mutation2026-10-05:
+                      HEAD5212a7cf clean220ahead, brief0/untracked1/hooks0/native
+                      handoff OK. Relevant roadmap/ADR/authority/call/profile/card/
+                      HTTP+MCP/book interfaces and exact public baseline producers
+                      recovered; no missing synthetic access. Own a private API
+                      transition module to keep routing/guard orchestration clear,
+                      existing HTTP wrapper/MCP core entrypoint unchanged. Canonical
+                      transact_with_error/default Limits, complete unique sorted
+                      guards before call row; no pool reads or nested authorize
+                      transaction in callbacks, no guard upgrade or automatic
+                      retry after uncertain commit. Correct already-owned stale
+                      federation_admin/role_tenant_in_tx comments in this slice.
+                      Derive minimal call/role/import/node tenant routing metadata
+                      before guards; re-resolve guarded bindings before policy.
+                      Response Shared across required scopes; close call-tenant
+                      Exclusive stabilizes local responses, origin/node scopes
+                      Shared. Changed bindings outside held scopes refuse409 with
+                      no protected effect; explicit caller retry, no automatic
+                      reroute/commit-uncertainty ambiguity.
+                      Scope-cap policy: do not cap participant count or silently
+                      truncate joiners. Over-eight close scopes use ONLY the call
+                      tenant guard to admit the initiator/owner, then a typed400
+                      invalid_command refusal without foreign policy/candidate
+                      evaluation or panel write; retain admission records. Under
+                      held call-tenant exclusion, recompute current routing scope
+                      cardinality so the refusal/covered set is current. Unauthorized
+                      callers receive the existing authority refusal. Document
+                      the new operational bound and qualify8/9/deduplicated/local
+                      larger-panel controls before closure; no primitive-cap raise.
+                      Close callback commits recorded authorization/domain refusals
+                      as a successful typed business-result value; SQL errors exit
+                      as errors and roll back all provisional writes. Preserve
+                      two admission checks on named initiator; do not swallow the
+                      tenant-owner admission's storage errors as old is_ok did.
+                      Sample database clock after guards/call-row wait for live
+                      authorization/deadline/candidate evaluation, preserving finite
+                      agreement statement-time read and queued presence follow-up.
+                      Factor pure card construction shared with GET, new borrowed-
+                      connection mint uses current_profile_in_tx/role_tenant_in_tx;
+                      no wire/digest/schema/version/GET export semantics change.
+                      Own complete public regression controls from tracked producers,
+                      actual queued writer/close/response, origin-node third scope,
+                      binding drift, scope cap, committed minimum-refusal audits,
+                      admission/write failure rollback. Recheck local-only binding
+                      of close joiners, including legacy foreign-kind-join fixture
+                      (current API cannot create it; historical population/runtime
+                      effect not asserted). Imported local role on foreign node
+                      stays eligible under effective origin consent. Preserve
+                      ordinary local responses and HTTP/MCP typed equivalence.
+
+                    Additional ownership before mutation2026-10-05: source review
+                      finds the HTTP retirement middleware runs before a response
+                      waits for its authority guard, while non-participating kinds
+                      skip respondent_candidate's fresh retirement read. The public
+                      Rust MCP core also lacks that middleware. Historical/runtime
+                      reachability or effects not yet qualified. Own the borrowed
+                      retirement recheck for every response kind under the declared
+                      respondent scope, unchanged typed retirement refusal, actual
+                      queued-retirement/decline and public MCP controls. Keep quota
+                      admission semantics separate. Own the ordinary regression
+                      module under tests/support/recruitment_guards.rs, retaining
+                      the tracked baseline inputs and adapting wait observations to
+                      guard-before-row order; no production pause hook.
+                      Also own respondent_candidate's source-only swallowed SQL
+                      error (.ok()?); both call sites are in this transition
+                      module. Propagate storage failures through the guarded
+                      transaction rather than reporting absent enrollment; qualify
+                      actual audit/panel failure rollback, no prior runtime impact
+                      inferred from the source.
+                      Book review also owns the opening example's unsupported
+                      expression all/capability shape and overly broad eligibility
+                      claim: use the current typed scope/capabilities/interests/
+                      presence_states fields; participation kinds re-resolve
+                      eligibility, every kind checks enrollment/retirement/window.
+                    Pre-test qualification correction: source review finds the
+                      scope fixture's visibility_profile display_label is shared
+                      by all origins; public card import would correctly refuse
+                      the second different origin as LabelTaken before exercising
+                      the bound. Verified owned runner75010 interrupted through
+                      published SIGINT cleanup, job1663 consumed130 before tests;
+                      all369 input hashes unchanged. No qualification claimed.
+                      Own distinct public-written/attested origin labels and fresh
+                      immutable rerun. Receipt/logs retained under
+                      target/peer_recruitment_guards_pretest_proof.json.
+                    Diagnostic ownership: current corrected build's rustc82991/
+                      cargo82987 remains sleeping at11m, no test result. Read-only
+                      four-second native sample76097 awaits symbol processing;
+                      initial premature reader found no output and qualified nothing.
+                      Own bounded current compiler FD/memory-pressure diagnostics
+                      in target/peer_recruitment_guards_*; no whole-span/kernel/file
+                      attribution without evidence. Interrupted runner/cargo/rustc
+                      75010/75058/75147 independently absent, PG75026 absent and
+                      loopback49331 refused61. No source mutation during job49900.
+                    Corrected-fixture build consumed101 before tests: two E0308
+                      literals passed to internal_with_log(String), tenant/thread
+                      error paths. All369 hashes match. Own .to_owned conversions,
+                      candidate-query storage fault control and robust queued-close
+                      observation (either direct fixture or queued reader blocker),
+                      then fresh immutable qualification. PG82968/cargo82987/
+                      rustc82991 independently absent,49420 refused61. Optional
+                      sampler30018 never wrote a usable stack; exact SIGINT failed
+                      to end symbol processing, reverified SIGTERM/tool76097
+                      consumed143. Do not infer a sampled loader/kernel/file result.
+                      Retain run-bx1ex8tc, full logs/source/error/diagnostic metadata
+                      target/peer_recruitment_guards_compile_error_proof.json.
+                    Actual corrected-source profiles run consumed101:122pass/
+                      2fixture failures/0ignored/0filtered/73.86s, compile1m25.
+                      Both NOWAIT probes available, actual guard-before-row graphs;
+                      success/minimum preserve2 admissions. Both direction waits/
+                      writer-first/live, third scope, queued writer, new-origin retry,
+                      cap8/9/dedup/local10, tenant drift, candidate storage500 and
+                      audit/panel rollback controls pass. Retired HTTP403/no row
+                      checks pass before MCP fixture hits duplicate seeded principal
+                      quota23505. Legacy fixture lacks response_id23502 before close.
+                      Own update of existing quota and schema-complete legacy row,
+                      then full-six-suite rerun. Library emits unused call_locked
+                      warning: lib.rs112 makes recruitment private and only exposes
+                      two cap constants. No caller remains; own removal of obsolete
+                      unscoped locking helper, keep tenant-bound helper and external
+                      HTTP/MCP interfaces. No lint suppression or alternate unguarded
+                      transition retained. All369 inputs match; run-uqr2z940 retained
+                      stopped, native PG45882/cargo45899/sampler30018 absent and
+                      port49867 refused61. Preserve full result/log/proof under
+                      target/peer_recruitment_guards_fixture_error_proof.json.
+
+                    Final runtime qualification consumed2026-10-05: six actual
+                      PG suites179pass/0fail/0ignored/0filtered: profiles124
+                      (107 existing plus17 ordinary controls), cards12,
+                      federation6, MCP write7, retirement8, authority22. All369
+                      frozen inputs match. Success/minimum NOWAIT probes available;
+                      close waits on the guard before owning the call row, late
+                      response waits on the guard and both retain2 admissions.
+                      Actual retired MCP decline refuses without a domain row;
+                      its separately admitted quota use remains1, not a completed
+                      active-principal gate qualification (.3.17 owns proposals).
+                      Successful run-r6kzp_52 removed by runner, exact workspace
+                      PostgreSQL process absent and50619 refused61 independently.
+                      Master target/peer_recruitment_guards_proof.json; native
+                      absence target/peer_recruitment_guards_pg_absence.json.
+                      Strict all-target server Clippy18451 still running, no
+                      reported failure; library, final docs/gates/commit pending.
+                    Bounded current lint diagnostic consumed2026-10-05:
+                      two exact clippy-driver executable/crate matches sleeping
+                      at28m18/0percentCPU. Initial substring reader included its
+                      own shell, corrected to executable token before preserving
+                      result. One-second/100ms sample of exact40662 ended only
+                      its owned sampler13466 after25.018s, reaped signal15; tool
+                      82941 consumed0, no output stack. Required lint untouched.
+                      Process/sample receipts in target/peer_recruitment_guards_
+                      clippy_process.json/clippy_sample_proof.json; no file/kernel
+                      or full-span attribution, .3.16 retains root ownership.
+                    Rendered-book defect owned before correction2026-10-05:
+                      source-valid producer hyperlink is rewritten to
+                      ../../../docs/tasks/artifacts/peer-collab/README.html,
+                      outside the served book with no matching HTML target.
+                      Keep the tracked repository-relative producer path as text;
+                      rebuild and inspect the actual rendered paragraph. No
+                      fabricated published URL. Also qualify scope examples as
+                      origin-bound execution and mark example dates illustrative.
+                    Adjacent source-comment defect owned2026-10-05:
+                      api.rs respond_to_call wrapper still describes eligibility
+                      checks for every response, although non-participation kinds
+                      intentionally skip candidate eligibility. Correct to fresh
+                      enrollment/retirement/window for all kinds and eligibility
+                      for join/conditional_join after pending compiler consumption;
+                      qualify final source with strict lint/library/fmt. No runtime
+                      behavior change or additional integration replay required
+                      solely for this comment correction.
+                    First strict server all-target Clippy18451 consumed0,43m56.
+                      Corrected the owned API wrapper comment after consumption;
+                      exact single-comment replacement reconstructs current API
+                      from retained runtime-qualified bytes. All other Rust pins
+                      match; final strict40712 running, library next. No PG rerun
+                      or changed executable behavior claimed for that correction.
+                    Related book-claim correction owned before mutation:
+                      authority/glossary currently promise retired refusal on
+                      every route. The actual Rust MCP decline control proves the
+                      separate gate admits quota1 before handler retirement refusal;
+                      .3.15/.3.17 source-only handler wait/proposal limits are owned.
+                      Narrow blanket text to actual early HTTP middleware plus
+                      guarded response recheck; mark remaining runtime qualifications
+                      in authority/glossary/profiles/MCP beside their contracts.
+                      No unmeasured post-retirement profile/proposal effect claimed.
+                    Final strict all-target server Clippy40712 consumed0,11m27;
+                      fresh library7646 running, source bank exact. Changelog
+                      runway316B < p90845B rooted; public rotation5240 consumed0
+                      retires13/keeps123 under unchanged96000 threshold,87121B
+                      immediately after rotation. Independent retired full bodies
+                      match HEAD,123 kept match pre-rotation and full95684B file
+                      reconstructs. All122 historical retained bodies unchanged.
+                      Proof target/peer_recruitment_guards_changelog_rotation_proof.json;
+                      post-rotation runway check0. Current new entry may be refined
+                      for actual final results; historical bodies stay exact.
+                    Fresh native library13478 consumed0:293pass/0fail/four
+                      declared default ignores/0filtered/45.12s; all final compiler
+                      inputs match. Prior sandbox7646 consumed101,274pass/19fail/
+                      four ignores/5.25s; observed fetcher/Git/UI bind refusals.
+                      Evidence-handling defect rooted: archive parse assertion1
+                      preceded any writes, but orchestrator launched dependent
+                      retry without inspecting success and overwrote the original
+                      log. Full initial log unavailable; preserve observed summary/
+                      representative excerpts only, no complete19-block parse or
+                      original archive claim. Fix workflow by requiring explicit
+                      predecessor exit0 before dependent mutation/launch. Full
+                      native log retained/hash pinned; no source changes between
+                      permission attempts. Master proof and
+                      target/peer_recruitment_guards_library_sandbox_observed.json
+                      record the limit; final qualification uses actual native0.
+                    Own bounded evidence correction before closing: initial
+                      statement that all19 failures were bind denials exceeded
+                      the examined excerpts; the failed predicate and lost raw log
+                      prevent that complete classification. Native unchanged-source
+                      rerun resolves all19, but retain the narrower observed claim.
+                      Reproduce one existing exact fetcher origin test in sandbox
+                      into a unique attempt log; preserve bytes before parsing and
+                      qualify its actual expected bind refusal, not a library pass.
+                      Never overwrite attempt paths; explicitly gate dependent
+                      mutations on successful consumed predecessor status.
+                    Own systematic live-doc synchronization and any lossless
+                      ledger rotation required by unchanged thresholds/runway in
+                      this closing slice; verify retired bodies against committed
+                      predecessors and preserve the standing16-row status table.
+
+                    Commit integration defect owned before script mutation:
+                      commit58797 consumed1, no commit. Shared-registry baseline
+                      loses response/close because _module_text opens only flat
+                      src modules and the walk misses unqualified pub use child
+                      functions; its module-reach fallback also ignores unresolved
+                      child delegates. Self-controls42/45: missing baseline,
+                      precise26/9 and identity-only10-table populations. Admission
+                      classifier closes over api.rs alone and cannot see moved
+                      authorize_in_tx in private close. Do not hide loss by dropping
+                      baseline rows or weakening controls. Own bounded private-API
+                      child/re-export call visibility, distinct namespace controls,
+                      explicit admission re-derivation/adjudication, focused Python
+                      controls and book/canonical/live count census before closure.
+                      Rust/API code remains frozen and qualified; no whole-crate
+                      admission expansion or same-name cross-module conflation.
+                    Additional census false-label defect rooted/owned before docs:
+                      old CALL walk treats crate::evaluation::list_runs as the
+                      unrelated api.rs list_runs, crediting tenant-admin inspection
+                      to GET /v1/evaluations/runs. Actual list_evaluation_runs reads
+                      enrollment then calls the shared evaluation reader. Scoped
+                      function/import graph correctly labels identity only; no
+                      production/runtime privacy effect or new admission change
+                      is claimed. Record alongside R0724 and narrow historical
+                      book census language. Adjudicate both full admission deltas:
+                      close pool tenant-admin→guarded transaction is code repair;
+                      evaluation read inspection→identity only is measurement fix.
+                    Acceptance closure:
+                      Census namespace follow-through owned before mutation:
+                      site::evaluation delegates were reduced to bare evaluation,
+                      which used to select the unrelated root service. Preserve
+                      alias prefixes through nested paths. Five site evaluation
+                      functions are macro-generated; the bounded lexical walk
+                      must name their module-reach arm instead of claiming a
+                      precise statement reached via the wrong namespace. Resolver
+                      and handwritten evaluation delegates must follow their exact
+                      named paths. Re-derive/adjudicate changed arms and census
+                      figures, census all six restating documents, and withdraw
+                      the intermediate assertion that26 precise writers persisted.
+                      - [x] ROOT CAUSE (WHY + WHERE): historical R0722 consent/card
+                        read precedes unguarded response INSERT; R0723 close owns
+                        call row before separate pool admission's guard. Actual
+                        both-direction and success/minimum baselines preserved;
+                        no alleged future-patch deadlock or unauthorized overlap.
+                      - [x] ADDRESSED / FIX (verified): complete canonical guards
+                        before scoped call rows, fresh routing/retirement/window/
+                        authority/candidates on borrowed connection through effects
+                        and commit. Response Shared, close AExclusive/originShared;
+                        no upgrade, pool authority reread or automatic retry. Typed
+                        scope8/9/dedup/local10 and new-origin retry preserve local
+                        panel/ranking and named-initiator admission semantics;
+                        SQL faults roll back, business refusals commit admissions.
+                        Foreign requests never supply a local seat. Ordinary17
+                        controls qualify actual waits, writer orders, third origin,
+                        retirement, binding drift, scope cap and SQL rollback.
+                      - [x] NO REGRESSION: actual six PG suites179pass/0fail/
+                        0ignored/0filtered (profiles124/cards12/federation6/MCP7/
+                        retirement8/authority22), job6347 consumed0. Final
+                        python3 -B scripts/project_env.py cargo clippy --locked -p
+                        reasonbraid-server --all-targets -- -D warnings passed0,
+                        job40712 consumed/11m27; first18451 also0/43m56. Fresh
+                        native cargo test --locked -p reasonbraid-server --lib
+                        job13478 consumed0,293pass/four declared default ignores/
+                        0filtered/45.12s. All final compiler inputs match; runtime
+                        API differs only by exact reconstructed owned doc comment.
+                        Full native evidence retained; lost first sandbox-log limit
+                        explicit, no fabricated all19-block parse. Focused expected
+                        sandbox bind negative preserved before interpretation.
+                        Success PG workspace removed/exact native process absent/
+                        50619 refused61. Fmt/book/pages/links/docpaths/runway0.
+                      - [x] LOCKSTEP: typed/future-date examples, origin-bound
+                        scope refusal/retry/admissions, actual qualification and
+                        narrower retirement/MCP/profile limits in book. Broken
+                        rendered producer link repaired. Historical producer inputs
+                        and measurements preserved, new canonical record indexed,
+                        live docs/memory/frontier/map synchronized. Changelog74
+                        losslessly retires13/keeps123 at unchanged threshold.
+                        Standing16 raw-row table and G6/G7/G8 remain unchanged.
+                    Second commit97509 consumed1/no commit: task-index row lost
+                      owner cell; restore it. Deeper named reach exposes persistent
+                      tenant_authority_guards to fixture census in19 plans. Schema
+                      0056 explicitly defines coordination anchors without tenant
+                      FK, persistent and not permission/fixture data; never delete
+                      while authority is in use. Own exact named retained-anchor
+                      exception separately from seeded-reference exemptions, with
+                      positive/ordinary-table/unknown-anchor refusal controls; no
+                      general suffix or coordination-pattern bypass. Evaluation
+                      module-reach also charges routing with four additional tables;
+                      add all four to its purge plan, run actual routing/evaluation
+                      ordering and fresh final strict lint. Production Rust remains
+                      unchanged; reverify frozen bank except exact routing plan
+                      insertion, preserve original179 qualification scope. All new
+                      mutations stay in R0724 before clean commit; no dirty pivot.
+                    Intermediate fixture qualification:21 focused/13 self-controls,
+                      all35 plans accepted; explicit retained anchor only. Actual
+                      routing/evaluation PG job12508 workspace run-2ww886ge/54017
+                      and fresh strict server all-target job32621 in flight; consume
+                      both results and reverify frozen bank before final closure.
+                      Native exact rustc86190/parent86160 S at03m33/CPU9.99s;
+                      target-only/no-symbolicating spindump child90908 reaped77
+                      in0.006s, current-privilege refusal/no stack. Wrapper0, no
+                      compiler interruption or exact file/kernel attribution;
+                      .3.16 retains diagnostic ownership, private tool flags unused.
+                      Bounded lsof reader10070 reaped0/0.014s/299 named items;
+                      librustversion appears as mapped/open artifact. This names
+                      files, not a blocking cause. Own read-only loader comparator
+                      using already-built rustversion and serde-derive artifacts
+                      through public OS/Python load APIs; hash/regular-file checks,
+                      unique local logs, bounded owned children/reaping only. No
+                      source, cache, signing, security or compiler modification.
+                      Both loader controls reaped0, serde4,582,472B in0.048s
+                      and rustversion773,256B in0.024s, hashes unchanged; this
+                      does not reproduce the Rust compiler context or attribute
+                      its wait. Own one bounded exact-compiler sample attempt
+                      after these controls; terminate/reap only its diagnostic
+                      child on deadline, preserve stdout and report presence.
+                      Sample preflight consumed1: exact86190 absent before launch;
+                      no sampler/log/report created and no fallback to another PID.
+                      Required lint subsequently reaches Checking; no loader-probe
+                      causation or original cache-state equivalence is inferred.
+                      Routing actual5/0fail/0ignored/0filtered/132.69s after16m
+                      compile; evaluation awaits build lock while strict lint
+                      checks routing. Whole jobs12508/32621 remain in flight.
+                    Commit25092 consumed1/no commit: REGISTRY-READ-REACH exposes
+                      two changed reader rows after private-module reach repair.
+                      Own before mutation: re-derive exact recruitment offer/response
+                      readers, distinguish traversal-order-only drift from newly
+                      reached helpers and from production exposure, adjudicate both
+                      against the shared-control policy. Preserve31-table corpus,
+                      census all five restating documents and qualify current gate;
+                      baseline refresh only after explicit source adjudication.
+                    Final fixture closure: job12508 consumed0, routing5pass/0fail/
+                      0ignored/0filtered/132.69s and evaluation3pass/0fail/0ignored/
+                      0filtered/41.88s. Fresh python3 -B scripts/project_env.py cargo
+                      clippy --locked -p reasonbraid-server --all-targets -- -D
+                      warnings, job32621 consumed0/39m12. All324 compiler pins
+                      exact; routing four-line reversal reconstructs earlier bank.
+                      Public runner stopped/removed run-2ww886ge; independent
+                      native exact PG86146/workspace absent/54017 refused61.
+                      All35 plans/13 fixture self-controls/21 focused controls pass;
+                      exact named persistent anchor retention does not exempt
+                      ordinary tables or unknown coordination names. Both required
+                      jobs consumed; optional diagnostic children reaped.
+                    Census closure: shared45/45 and baseline check0, admission7/7,
+                      focused21/21 pass (original18 namespace plus3 fixture arms). Same43 writer routes; five generated
+                      evaluation wrappers move to module-reach, resolver to walk;
+                      precise26→22, identity9/tables10/residue0 unchanged. Seven
+                      baseline row changes and both admission-label deltas
+                      adjudicated; all six restating documents censused. Book
+                      historical118-route certification narrowed; intermediate26
+                      preservation assertion withdrawn. Namespace controls prove
+                      opaque/ambiguous helpers cannot lend unrelated reach.
+                    Final read-reach closure:31 table/derivation identities match,
+                      offers reader order only; responses adds internal call-keyed
+                      joiner_ids routing/fresh guarded recheck (prior close filtered
+                      responses). No public read/disclosure expansion; hidden-target
+                      .3.10 remains owned. Other29 rows exact, five restating docs
+                      censused, self-test/check0; book/pages/links/docpaths/runway0.
+                    Evidence: target/peer_recruitment_guards_proof.json and ordinary
+                      tracked support module; all required jobs consumed. Native
+                      root .3.16 remains owned; no exact file/kernel/full-span claim.
+                      Open .3.14 next after clean commit, then profile .3.15/MCP
+                      proposal .3.17/hidden .3.10/acceptance .3.11 and remaining
+                      receipt/journal/native/presence/host roadmap. No live provider
+                      or blanket retirement/recruitment completeness qualification.
+                    promotion: docs/decisions/2026-10-05_recruitment-transitions-retain-complete-authority-scopes.md.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.16`
+                Status: `pending`
+                Priority: P2, before native setup .3.8/host work, after P1 repairs.
+                Goal: root and reduce native compiler/diagnostic startup delays
+                  without weakening qualification or modifying other repositories.
+                  Multiple earlier actual samples locate loader mapSegments/fcntl
+                  waits, but do not identify exact file/kernel or whole-span cause.
+                  Current compiler sleeps0percentCPU at11m14s; nonblocking lsof
+                  names numeric fd9 librustversion dylib, which does not prove the
+                  blocking file. Current four-second sampler stalls in symbol
+                  processing and is consumed143 without a usable sample; no current
+                  loader attribution. Repository volume2.7Tavailable; one vm_stat
+                  snapshot cannot attribute pressure. Source errors only emerge
+                  after the delay, so rapid compile feedback is impaired.
+                Acceptance: owned bounded public-tool diagnostics with actual
+                  process/FD identity and independent root controls; published
+                  dependency/toolchain integration only, project-local verified
+                  workaround if supported. No cargo clean, shared-cache deletion,
+                  source assumptions about submodules, foreign writes or unjustified
+                  OS/security changes. Preserve source/qualifier results, expose
+                  exact limits, meaningful verification and per-leaf commit. This
+                  diagnostic defect stays owned independently of .3.8's HTTP trust
+                  setup stall; current recruitment work continues.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.17`
+                Status: `pending`
+                Priority: P1, after profile .3.15 and before hidden .3.10/live use.
+                Goal: qualify and repair retired-role identity writes through MCP
+                  and policy-proposal admission. Source-only, runtime unqualified:
+                  mcp_write::gate checks recorded tenant/quota but not retirement;
+                  propose_policy_change then calls lifecycle::register_proposal,
+                  which checks policy/thread and writes without the principal or
+                  a retained tenant guard. HTTP has an earlier retirement middleware
+                  but no handler-level check after waits. The new recruitment core
+                  recheck protects join_call; it does not establish this other path.
+                Reproduction/impact: valid qualified public MCP proposal from a
+                  role after completed retirement, plus actual proposal INSERT wait
+                  followed by public retirement; inspect proposal rows, retirement,
+                  waits and admitted-attempt quota records. HTTP equivalent, live/
+                  writer-first/unenrolled/non-role/malformed/policy/thread/tenant
+                  and existing qualified-write controls. No post-retirement proposal
+                  effect or network reachability claimed from source review alone.
+                Acceptance: immutable public-seam/available MCP transport baseline;
+                  if confirmed principal-aware connection-bound proposal core with
+                  declared tenant coordination before domain locks and fresh retired
+                  refusal. Preserve quota's separately committed admitted-attempt
+                  semantics/error families, no widened grant path. Audit adjacent
+                  qualified identity-only write paths within bounded follow-ups;
+                  actual PG/strict lint/library/book/live docs and clean commit.
+                  Current recruitment repair remains active; no dirty pivot.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.15`
+                Status: `pending`
+                Priority: P1, after .3.14 and before hidden .3.10/live peer use.
+                Goal: qualify and repair profile self-write retirement ordering.
+                  Source-only, runtime unqualified: put_profile deliberately uses
+                  db::begin without a tenant guard, citing identity-only admission.
+                  The HTTP retirement middleware executes before that handler and
+                  its row/write waits. A concurrent retirement therefore has no
+                  common guard with this identity write. Its comment also falsely
+                  claims a transaction-wide snapshot under READ COMMITTED.
+                Reproduction/impact: actual public self-profile PUT held after
+                  the identity read at its version INSERT/anchor lock; public
+                  role retirement, witnessed backend waits/completion and profile
+                  version/anchor/retirement effects. Writer-first/live/non-self/
+                  malformed/lineage/parallel-write and origin-bound controls.
+                  No completed-retirement write effect claimed from source review.
+                Acceptance: owned immutable public baseline; if confirmed declared
+                  tenant coordination before profile locks, fresh borrowed identity/
+                  retirement check, preserve content-addressed versions/error
+                  precedence. Actual adjacent PG/strict lint/library/book/live docs,
+                  correct snapshot comment, clean per-leaf commit. Current complete
+                  recruitment repair stays active; no dirty task-tree pivot.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.14`
                 Status: `pending`
@@ -4805,7 +5268,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.9.2.2` | `pending` | complete guard-before-row close/response/origin-node/scope-limit repair; R0723 actual close ordering qualified107 passes/two desired failures, source restored, producers durable; open coordination .3.14 follows |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.14` | `pending` | after clean R0724 commit, split and qualify immutable public open-admission/fan-out wait baselines before repair; PNT continues |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -4835,6 +5298,7 @@ silently promoted.
 
 ## Verification Log
 
+- `2026-10-05` REPAIR-0724: complete guard-before-row close/response179 actual PG passes/17 new controls; final strict0/library293/four declared ignores, source bank exact/comment-only runtime delta verified. Scope8/9/dedup/local10, third origin/binding retry/retirement/SQL rollback qualified. Book/source retirement claims narrowed, historical producers preserved; first sandbox raw-log loss explicit/native full rerun retained. All jobs consumed/PG workspace absent/50619 refused; clean commit then open .3.14.
 - `2026-10-05` REPAIR-0723: actual109 profiles controls107pass/two desired-order failures/0ignored/0filtered/70.17s. Both public closes hold call row before separate authority guard; NOWAIT55P03/late row wait observed. Success200/late409 and minimum409/late200 retain2 admissions. All367 pins match/source restored/all321 qualified source hashes reverified; native PG22691 absent/63619 refused, jobs consumed. Both baseline producers tracked/exact public apply/hash checks0; target/peer_recruitment_close_guard_proof.json.
 - `2026-10-05` DOC0279: guarded cleanup removes0/0bytes, frozen manifest/residue agree268 kept/0 retirable/no declared-reach strays. Fixtures0 reducible/12 PG payloads kept;9675 cache bins/54225868522bytes retained, no checked logs. All268 directories/devices/receipts and protected9/FIFO/publisher3/APK3 outputs preserved; jobs consumed. Evidence target/cleanup_2026-10-05/.
 - `2026-10-05` REPAIR-0722: actual112-test unchanged-production post-read baseline110pass/two desired-order failures/zero ignored or filtered; each direction revoke finishes before held INSERT/card-request commit, live/writer-first controls pass. All367 pins match, exact source restored, jobs consumed/PG19107 absent/61884 refused. Complete close/response/third-scope guard order .3.9.2 next; target/peer_recruitment_revocation_proof.json.
@@ -5038,6 +5502,7 @@ silently promoted.
 
 ## Commit Log
 
+- `2026-10-05` — `REASONBRAID-REPAIR-0724` (leaf `PEER-COLLAB.4.3.2.2.2.3.9.2.2`): retain complete recruitment authority scopes before call rows, borrowed admissions/card/effects, explicit scope refusal/retry;179 PG/final strict/library293 qualified. Next open .3.14 after clean commit; resolve work-unit commit in Git.
 - `2026-10-05` — `REASONBRAID-REPAIR-0723` (leaf `PEER-COLLAB.4.3.2.2.2.3.9.2.1`): qualify close row-before-admission guard order and both outcomes, restore exact source/track baseline producers; complete close/response .9.2.2 next, then open .3.14. Resolve work-unit commit in Git.
 - `2026-10-05` — `REASONBRAID-DOC-0279` (leaf `PEER-COLLAB.4.3.2.2.2.3.13`): record zero-removal guarded cleanup and preserve proof-owned artifacts; complete recruitment ordering .3.9.2 next. Resolve work-unit commit in Git.
 - `2026-10-05` — `REASONBRAID-REPAIR-0722` (leaf `PEER-COLLAB.4.3.2.2.2.3.9.1`): qualify remote-join revocation completion order, restore exact source and document current limit; parent retains complete ordering repair .3.9.2. Resolve work-unit commit in Git.

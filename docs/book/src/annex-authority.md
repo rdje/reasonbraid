@@ -344,8 +344,8 @@ locations to **27** while the corpus grew from 101 files to 118 — the shape th
 integration predicted, since callers stopped naming an authority function
 themselves and started entering a guarded service that names it once.
 
-A second instrument classifies each of the **118 registered routes** by the gate
-it actually reaches, following delegation rather than reading one handler body:
+A second instrument produced this historical snapshot of **118 registered
+routes**, following lexical delegation to classify admission functions:
 
 | Gate reached | Routes | Of which mutate |
 | --- | --- | --- |
@@ -355,18 +355,49 @@ it actually reaches, following delegation rather than reading one handler body:
 | pool authorize | 6 | 1 |
 | identity only | 74 | 42 |
 
-⛔ **Read the last three rows carefully.** 46 mutating routes do not run on a
-guarded transaction. Every one has a named repair owner — policy (`.9.1`),
+At that snapshot, 46 mutating routes did not match guarded admission. Their
+named repair owners included policy (`.9.1`),
 evaluation and routing (`.8.2`), evidence (`.7.4`), recruitment (`.5.2`),
 resolvers and resources (`.7.1`), deployment (`.9.3`), regions (`.3.2`), adapters
 (`.10.1`/`.10.2`), workflow (`.8.1`), directory matching (`.5.1`) — and being
-owned is not being repaired. This chapter certifies the eighteen and says nothing
-about the forty-six beyond naming who owns them.
+owned is not being repaired. This table is historical measurement, not a
+current certification of lock order, retained guards or runtime effects.
 
-The one route deliberately excluded rather than deferred is
+`REASONBRAID-REPAIR-0724` makes the classifier follow declared private API
+children and preserve function namespaces. The current corpus has 140 routes.
+Close changes from pool tenant-admin to guarded transaction after its repair.
+`GET /v1/evaluations/runs` changes from tenant-admin inspection to identity only:
+the old walk credited the unrelated API `list_runs` helper when the handler
+actually called `crate::evaluation::list_runs`. This is a measurement correction,
+with no production change to that read. Response retains identity-only admission
+while separately retaining its complete tenant guards. An admission label alone
+therefore cannot establish whether a request holds a guard through its effects.
+
+The shared-registry write census likewise preserves 43 writer routes while
+correcting its namespaces. Five macro-generated evaluation wrappers now use the
+labelled module-reach over-approximation; resolver registration becomes precisely
+reachable. The current precise count is 22, including 9 identity-only writers
+across 10 site-global tables, with zero unadjudicated tables. Neither a site-global
+schema nor this lexical census alone establishes a disclosure defect.
+
+The read-reach census retains the same 31 tables and tenant derivations. The
+recruitment-offer readers only reorder after relocation; responses gains an
+internal call-keyed joiner probe and guarded recheck. These source measurements
+add no public disclosure guarantee; hidden-call answers remain owned by `.3.10`.
+
+Fixture cleanup retains the persistent `tenant_authority_guards` keys defined
+by migration0056. They carry no identity, grant or domain payload and must
+survive authority use. This exact retention exception is separate from seeded
+reference data; ordinary tables and other coordination-like names still require
+an explicit purge plan. The conservative evaluation module-reach also requires
+the routing fixture to purge all seven evaluation tables.
+
+The profile route was deliberately excluded from that admission classification:
 `PUT /v1/profiles/{role_id}`: it is gated on identity rather than on a grant, so
 it produces no authorization record and there is no admission for a guard to
-order. It is [serialized instead](#serializing-a-profile-write-where-no-authority-is-being-decided).
+order. Its version write is [serialized](#serializing-a-profile-write-where-no-authority-is-being-decided).
+Retirement coordination after a wait is a separate requirement, still owned by
+`PEER-COLLAB.4.3.2.2.2.3.15`; identity-only admission does not exempt that check.
 
 No obsolete bypassing executor remains: 84 functions are declared across the
 authority modules, 10 are never called, and all 10 are `#[test]` functions the

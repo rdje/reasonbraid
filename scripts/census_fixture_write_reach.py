@@ -53,6 +53,11 @@ The route-to-table reach is not re-derived here. It is taken from
 `census_shared_registry_writes.py`, which already walks every handler, so the two
 instruments cannot disagree about what a route touches.
 
+The exact `RETAINED_COORDINATION` set is separate from seeded reference-data
+exemptions. Persistent tenant authority keys have no domain payload and must
+survive authority use; ordinary fixture tables and other anchor names still
+require a declared purge. The JSON census reports this retention separately.
+
     python3 -B scripts/census_fixture_write_reach.py            # the gate
     python3 -B scripts/census_fixture_write_reach.py --json     # the census
     python3 -B scripts/census_fixture_write_reach.py --self-test
@@ -89,6 +94,21 @@ EXEMPT = {
     "resolver_capabilities": (
         "migrations/0025-0027 seed the R0, R1 and R2 resolver entries; the "
         "acquisition path resolves against them and no test creates them."
+    ),
+}
+
+# Persistent coordination keys are a different lifetime from reference data.
+# Keep this an exact named set: neither a new table nor an anchor-like name
+# inherits retention. These rows hold no identity, grant or domain payload.
+RETAINED_COORDINATION = {
+    "tenant_authority_guards": (
+        "migrations/0056 defines persistent full-tenant coordination keys with "
+        "no tenant FK or authority content; its table comment forbids deletion "
+        "during tenant authority use. authority/transaction.rs creates absent "
+        "keys with ON CONFLICT DO NOTHING and locks each exact tenant_id. "
+        "Their declared lifetime is coordination rather than domain fixture "
+        "cleanup; retain them instead of deleting active coordination state. "
+        "Adjudicated by PEER-COLLAB.4.3.2.2.2.3.9.2.2 / REPAIR-0724."
     ),
 }
 
@@ -162,12 +182,14 @@ def audit(reach: dict[str, set[str]], sources: dict[str, str]) -> dict:
         for route, pattern in patterns.items():
             if pattern.search(text):
                 written |= reach[route]
-        missing = sorted(t for t in written - planned if t not in EXEMPT)
+        missing = sorted(t for t in written - planned
+                         if t not in EXEMPT and t not in RETAINED_COORDINATION)
         if missing:
             refused.append({"plan": path, "missing": missing})
     return {
         "plans": plans,
         "exempt": sorted(EXEMPT),
+        "retained_coordination": sorted(RETAINED_COORDINATION),
         "unreadable": unreadable,
         "refused": refused,
     }
@@ -299,6 +321,16 @@ def self_test() -> int:
     # 6. ⛔ every exemption carries a reason, or it is a silent hole.
     assert all(isinstance(v, str) and len(v) > 40 for v in EXEMPT.values()), EXEMPT
     checks += 1
+
+    # Retention grants no exemption to ordinary data or another anchor name.
+    retained = {"POST /v1/x": {"tenant_authority_guards", "ordinary_data", "other_guards"}}
+    source = {"t/a.rs": 'post("/v1/x"); delete_tables(&p, &["aggregate_state"]).await;'}
+    assert audit(retained, source)["refused"] == [
+        {"plan": "t/a.rs", "missing": ["ordinary_data", "other_guards"]}
+    ]
+    assert all(isinstance(v, str) and len(v) > 40
+               for v in RETAINED_COORDINATION.values()), RETAINED_COORDINATION
+    checks += 2
 
     # 7. a file with no plan is not a plan, and an unreadable site is an error.
     assert audit(reach, {"t/a.rs": "no plan here"})["plans"] == 0

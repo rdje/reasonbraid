@@ -12,6 +12,18 @@
 
 ## Goal
 
+Current census integration record (2026-10-05, owned and closed by
+`PEER-COLLAB.4.3.2.2.2.3.9.2.2`, `REASONBRAID-REPAIR-0724`):43 writer routes
+preserved; precise26→22 after exact namespace correction, identity-only9,
+tables10 and residue0 unchanged. Five generated evaluation wrappers now require
+module-reach; resolver reaches its actual insert. Seven baseline rows adjudicated;
+45 shared self-controls/check0,7 admission/13 fixture self-controls and21 focused
+controls pass;35 fixture plans accepted, exact named coordination-anchor retention
+and routing purge qualified by8 fresh PG tests/final strict lint0. Historical
+measurements below retain their original revision scope. Read-reach31 tables and
+derivations preserved; offer reader relocation order/internal call-keyed joiners
+adjudicated, all five restating documents censused.
+
 Repair the authority defect in shared registries and the related invariant failures identified by the full startup read. Every finding must be reproduced and fixed, or explicitly refuted with evidence. A historical passing suite is evidence for its exercised assertions, not a blanket production qualification.
 
 ## Read prerequisite and ownership

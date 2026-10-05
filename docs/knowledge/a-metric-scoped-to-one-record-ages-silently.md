@@ -29,7 +29,7 @@ enrolment alone and reported the residue against one decision record:
 | `e4604ad` | 30 | 17 | yes |
 | `4c36840` | 29 | 16 | yes |
 | `d1ba384` | 27 | 14 | yes |
-| today | 17 | **5** → really **0** | no |
+| 2026-09-19 snapshot | 17 | **5** → really **0** | no |
 
 Every published value re-derives exactly. Nothing was ever wrong. But two more
 records had since adjudicated the population, and all five tables the metric
@@ -78,6 +78,15 @@ independent of the population. See
 [`a-control-that-passes-for-an-unrelated-reason`](a-control-that-passes-for-an-unrelated-reason.md).
 
 ## Where this has bitten
+
+Current measurement (`REASONBRAID-REPAIR-0724`, 2026-10-05): the declared
+adjudicating-record corpus still yields zero residue across10 identity-only
+site-global tables. The write census preserves43 writer routes, with22 precise
+writers and9 identity-only writers. Namespace correction moves five generated
+evaluation wrappers to module-reach and the resolver to the precise walk;
+historical26/9 remains historical. This changes the instrument's reach labels,
+not the table decisions or runtime behavior. Re-derive with
+`python3 -B scripts/census_shared_registry_writes.py --check`.
 
 - `SIGNOFF-REPAIR.7.1.2.2.3` — the instance above.
 - `SIGNOFF-REPAIR.6.1.5.3.1` — the sibling failure one step earlier: a figure

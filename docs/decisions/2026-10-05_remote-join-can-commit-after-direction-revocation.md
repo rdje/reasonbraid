@@ -6,6 +6,12 @@ Owner: `PEER-COLLAB.4.3.2.2.2.3.9.1`
 
 Work unit: `REASONBRAID-REPAIR-0722`
 
+Historical baseline: the original behavior and inputs below remain preserved.
+The complete guard-before-row repair is qualified in R0724 with179 actual PG
+passes, final strict lint0 and293 library passes/four declared default ignores. Current
+contract and qualification limits are in
+`docs/decisions/2026-10-05_recruitment-transitions-retain-complete-authority-scopes.md`.
+
 ## Contract and interpretation
 
 The canonical tenant-transaction contract requires complete predeclared guards

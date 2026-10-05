@@ -1,5 +1,31 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-05 — Recruitment retains complete authority scopes (`PEER-COLLAB.4.3.2.2.2.3.9.2.2`)
+
+`REASONBRAID-REPAIR-0724`. Response/close now acquire
+complete canonical guards before call rows and retain borrowed admission/card/
+effect work through commit. Explicit scope8/9 refusal/dedup/local10 and uncovered
+binding retry preserve panel/admission semantics. Every response kind freshly
+checks retirement; SQL errors roll back, business refusals retain admissions.
+Six actual PG suites179pass/0fail/0ignored/0filtered with17 new controls. All369
+runtime pins matched; successful cluster removed/native workspace process absent/
+50619 refused. First strict lint0/43m56; owned API doc-comment-only correction
+verified exactly, final strict0/11m27/library293 with four declared default ignores. Book/producer reference/retirement
+claim limits corrected. Open .3.14 next, profile .3.15/MCP proposal .3.17 then
+hidden .3.10/acceptance time .3.11; no live execution or standing-category/G6/G7/
+G8 promotion. Remaining native/presence/receipt/journal/host work remains owned.
+Census integration preserves43 writer routes; exact namespace adjudication
+corrects precise26→22, identity9/tables10/residue0 unchanged. Shared45/45/check0,
+admission7/7 and21 focused controls pass;13 fixture self-controls/35 plans pass.
+Persistent tenant coordination keys retained by exact name, routing purge expanded;
+fresh routing5/evaluation3 pass with zero failed, ignored or filtered tests, final
+strict lint0/39m12. All324 compiler inputs exact, PG86146/workspace absent/54017
+refused61; all jobs consumed. Close admission guarded; unrelated
+evaluation-read inspection label corrected, historical book table narrowed.
+
+Read-reach retains31 tables/derivations; offer reader order only and new internal
+call-keyed joiner reader adjudicated; five restating documents censused.
+
 ## 2026-10-05 — Qualified gap: close's authority-lock order (`PEER-COLLAB.4.3.2.2.2.3.9.2.1`)
 
 `REASONBRAID-REPAIR-0723`. Actual109 profiles baseline107pass/two desired-order

@@ -33,10 +33,10 @@ different defect with a different instrument (`census_get_route_binding.py`, on
 the read side). Conflating them is how 24 site-global reads were nearly reported
 as leaks.
 
-⚠️ THE WALK STOPS AT THE FILE BOUNDARY, inherited verbatim from the instrument
-it imports. A handler that delegates its write to another module reports the
-delegate BY NAME and is classified `undetermined` rather than guessed at —
-`--check` refuses those, so the population is never silently under-counted.
+⚠️ The bounded walk follows named delegates, including unique nested modules
+and plain child-function re-exports. It reports unresolved delegates and its
+depth bound; it does not infer dynamic dispatch. Module-reach is a separately
+labelled over-approximation, never a statement that a handler issues every write.
 """
 
 from __future__ import annotations
@@ -138,16 +138,41 @@ def _aliases(text: str) -> dict[str, str]:
     for module, braced, plain in USE_ALIAS.findall(text):
         alias = braced or plain
         if alias:
-            out[alias] = module
+            out[alias] = f"crate::{module}"
     return out
 
 
 @lru_cache(maxsize=None)
 def _module_text(module: str) -> str | None:
-    for candidate in (SRC / f"{module}.rs", SRC / module / "mod.rs"):
-        if candidate.exists():
-            return RB.read(candidate)
+    if "::" in module:
+        relative = module.removeprefix("crate::").replace("::", "/")
+        candidates = [p for p in (SRC / f"{relative}.rs", SRC / relative / "mod.rs") if p.is_file()]
+        return RB.read(candidates[0]) if len(candidates) == 1 else None
+    # Private child modules can move without changing their call/write reach.
+    # A bare lexical module name is safe only when the remaining stem is unique.
+    candidates = sorted(set(SRC.rglob(f"{module}.rs")) | set(SRC.rglob(f"{module}/mod.rs")))
+    if len(candidates) == 1:
+        return RB.read(candidates[0])
     return None
+
+
+def _delegate_module(delegate: str, aliases: dict[str, str]) -> tuple[str, str]:
+    parts = delegate.split("::")
+    if parts[0] == "crate":
+        module = "::".join(parts[:-1])
+    elif parts[0] in aliases:
+        module = "::".join([aliases[parts[0]], *parts[1:-1]])
+    else:
+        module = parts[-2]
+    return module, parts[-1]
+
+
+def _function_imports(text: str) -> dict[str, tuple[str, str]]:
+    """Named child-function imports/re-exports, including an explicit alias."""
+    return {alias or name: (module, name) for module, name, alias in re.findall(
+        r"^\s*(?:pub(?:\([^)]*\))?\s+)?use\s+(?:self::)?"
+        r"([a-z_]\w*)::([a-z_]\w*)(?:\s+as\s+([a-z_]\w*))?\s*;",
+        text, re.M)}
 
 
 def sql_literals(body: str) -> list[str]:
@@ -248,14 +273,21 @@ def tables_written(text: str, handler: str) -> tuple[set[str], set[str], bool, s
             continue
         locals_ = RB.local_functions(body_text)
         alias = _aliases(body_text)
+        imported = _function_imports(body_text)
         for callee in RB.LOCAL_CALL.findall(body):
             if callee in locals_:
                 frontier.append((module, callee, depth))
+            elif callee in imported:
+                target, fn = imported[callee]
+                if _module_text(target) is None:
+                    unresolved.add(f"{target}::{fn}")
+                else:
+                    followed.add(f"{target}::{fn}")
+                    frontier.append((target, fn, depth + 1))
         for delegate in RB.DELEGATE.findall(body):
             if "::" not in delegate:
                 continue
-            parts = delegate.split("::")
-            next_module, fn = alias.get(parts[-2], parts[-2]), parts[-1]
+            next_module, fn = _delegate_module(delegate, alias)
             if _module_text(next_module) is None:
                 # ⛔ NAMED, never dropped. A delegate whose module this
                 # instrument cannot open is the reason a verdict is unsafe, and
@@ -277,8 +309,9 @@ def admission_by_route() -> dict[str, str]:
     is that an owner which already exists is not duplicated. The whole point of
     clause 2 is the JOIN — reach against admission — and neither half is new.
 
-    ⛔ ITS CORPUS IS ONE FILE, and applying it outside that file produces a
-    lie. `census_admission_paths.SOURCE` is `api.rs` alone, while the binary
+    ⛔ ITS REGISTRATIONS COME FROM ONE FILE; applying it outside that corpus produces a
+    lie. Its registrations come from api.rs and its call walk covers only the
+    logical API module, including declared private children, while the binary
     merges three routers — so running its classifier over `node_channel.rs`
     reported `POST /v1/nodes/events` and `POST /v1/nodes/rotate` as admitted by
     NOTHING. They are not: both call `verify_fencing(node_id, fencing_token,
@@ -354,17 +387,22 @@ def modules_reached(text: str, handler: str) -> set[str]:
         body = fn_text[len(RB.signature(fn_text)) :]
         locals_ = RB.local_functions(body_text)
         alias = _aliases(body_text)
+        imported = _function_imports(body_text)
         for callee in RB.LOCAL_CALL.findall(body):
             if callee in locals_:
                 frontier.append((module, callee, depth))
+            elif callee in imported:
+                target, fn = imported[callee]
+                if _module_text(target) is not None:
+                    reached.add(target)
+                    frontier.append((target, fn, depth + 1))
         for delegate in RB.DELEGATE.findall(body):
             if "::" not in delegate:
                 continue
-            parts = delegate.split("::")
-            target = alias.get(parts[-2], parts[-2])
+            target, fn = _delegate_module(delegate, alias)
             if _module_text(target) is not None:
                 reached.add(target)
-                frontier.append((target, parts[-1], depth + 1))
+                frontier.append((target, fn, depth + 1))
     return reached
 
 
@@ -419,7 +457,7 @@ def _collect() -> list[dict[str, object]]:
             reached = modules_reached(text, handler)
             own_module = Path(path).stem
             for module in reached | {own_module}:
-                tables |= writes_by_module.get(module, set())
+                tables |= writes_by_module.get(module.rsplit("::", 1)[-1], set())
             arm = "module-reach" if tables else "none"
         known = {t: dimensioned.get(t) for t in sorted(tables)}
         site_global = sorted(t for t, d in known.items() if d is False)
@@ -789,9 +827,9 @@ def self_test() -> int:
     #    reported "writes nothing".
     arms.append(("the braced `{self as site}` alias resolves",
                  _aliases("use crate::site_authority::{self as site, Reason};").get("site")
-                 == "site_authority"))
+                 == "crate::site_authority"))
     arms.append(("the plain `as` alias resolves",
-                 _aliases("use crate::regions as r;").get("r") == "regions"))
+                 _aliases("use crate::regions as r;").get("r") == "crate::regions"))
 
     # ── The admission join's scope ───────────────────────────────────────────
     # ⛔ Routes outside the admission census's one-file corpus must read
@@ -910,8 +948,12 @@ def self_test() -> int:
     # command path's site-global writes exactly as `POST
     # /v1/threads/{thread_id}/commands` does, admitted by a guarded
     # transaction. It is not `identity only`, so the second number holds.
-    arms.append(("the published 26/9 are derived from the rows, not stored",
-                 len(precise) == 26
+    # REPAIR-0724 preserves exact nested alias paths instead of selecting a
+    # same-named root module. Five macro-generated evaluation wrappers now
+    # require the labelled module-reach arm; the resolver becomes reachable
+    # precisely. Thus26/9 becomes22/9 without changing the writer route set.
+    arms.append(("the current 22/9 are derived from the rows, not stored",
+                 len(precise) == 22
                  and sum(1 for r in precise if r["admission"] == "identity only") == 9))
 
     # ── The OTHER two published figures (`SIGNOFF-REPAIR.7.1.2.2.3`) ─────────

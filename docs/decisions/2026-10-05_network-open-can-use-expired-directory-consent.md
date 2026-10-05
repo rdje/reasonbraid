@@ -8,7 +8,7 @@ answers:
 
 - Owner: `PEER-COLLAB.4.3.2.2.2.3.14.2.1`.
 - Date: 2026-10-05.
-- Status: immutable clock baseline qualified; complete repair remains P1 `.14.3`, after public direction-order baseline `.14.2.2`.
+- Status: immutable clock baseline qualified; complete repair remains P1 `.14.3`, after the separately qualified public direction-order baseline `.14.2.2`.
 - Work unit: `REASONBRAID-REPAIR-0726`.
 - Production base: `6fa009b58df4b80da38051a7baf6f060bcdf5916` (R0725).
 - Contract: ROADMAP §§4,6.6,10.5/10.7; ADR-015/026; canonical tenant authority transaction order.
@@ -100,3 +100,9 @@ the native sample/atos inventory is empty. The unresolved native diagnostic
 limit remains owned P2 `.16`; it does not weaken PG qualification. Book/current
 records reflect the clock gap and remaining repair, with standing categories
 and G6/G7/G8 unchanged.
+
+The subsequent direction-order record is
+`docs/decisions/2026-10-05_selected-foreign-offer-can-commit-after-directory-revocation.md`:
+127 actual PG passes/two desired-wait failures qualify either public writer
+completing before a held selected foreign offer commits. It does not alter this
+historical clock baseline or claim the pending `.14.3` production repair.

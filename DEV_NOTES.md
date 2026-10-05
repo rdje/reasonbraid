@@ -1,5 +1,55 @@
 # DEV_NOTES.md
 
+## 2026-10-05 — A selected foreign offer outlives directory revocation (`PEER-COLLAB.4.3.2.2.2.3.14.2.2`)
+
+`REASONBRAID-REPAIR-0727`. A foreign-role-only trigger holds actual network open
+at the selected foreign recruitment_offers INSERT after directory evaluation:
+blocker71188/open71210 BEGIN10:24:40.297496 UTC, blocker71235/open71287
+BEGIN10:24:41.398443 UTC. Finite public bilateral directory_visibility:true/recruitment:false
+consent remains live. Either public direction writer finishes200/revoked1 while
+held, source revoked/coupled allowed tenant_admin/applied effect; invitation
+allowed1/domain0. Release commits call1/local1/selected foreign1. Direction
+verbs leave both epochs0; no writer PID invented from the absent wait. Stable
+phase observer queries are sequential, not one atomic snapshot. Both HTTP jobs,
+holder and trigger cleanup precede all desired assertions.
+
+Full actual129-test profiles run29836 consumed101:127pass/exact two desired-wait
+failures/0ignored/0filtered/118.92s after36.07s build. All124 existing plus both
+writer-first local-only and live selected-foreign positives pass. Complete outer
+36295B/command36034B logs copied/byte-hash verified before parse; actual370 pins
+match, original369 restored/support absent, correct R0724 post-fixture compiler
+bank324 exact. Final all-target strict server lint32621 consumed0/39m12/library293
+with four declared default ignores reused. Producer17046B/raw17048B normalizes
+only two blank context spaces; public forward/check/apply/reverse0 and both
+reconstructed sources exact, unique copy removed. Retain stopped evidence cluster
+target/pg-tests/run-el_z1_mz; PG14582/cargo14607/profiles20772 absent,61372 refused61.
+
+First43901 build fails E0425 before tests: guessed RoleId is not exported.
+Complete outer2069B/command1808B archive and first370 input bank preserved;
+PG73168/cargo73183/compiler73210 absent/60970 refused, stopped compile cluster
+target/pg-tests/run-z7gf8m7t retained. Verify actual AgentRoleId export; correct
+only two type uses/one comment, consumed fmt91360/refreeze/reconstruction before
+second actual run. No runtime claim from first failure. Optional sampler13746
+consumed0; collection completed/symbol processing exceeded12s, group77301
+killed/reaped/no report and native sample/atos inventory empty. Point observations
+have no whole-span attribution; diagnostic limit stays P2 .16.
+
+Production stays unchanged. P1 .14.3 owns invitation+directory guards/time and
+fresh principal-role retirement routing/recheck: published Rust grant service
+has no subject identity tenant binding, retirement revokes own-tenant grants
+only, and open has early middleware but no in-transaction retirement recheck.
+Cross-tenant reachability/race remains source-only, explicitly scheduled inside
+the complete repair; global cap concern remains .14.4. Final runway gate requires
+LIVE_STATUS rotation35 through the published --ledger live-status --apply leaf
+command0:54952B→46505B,76 records split68kept/8retired. All kept bodies exact,
+all retired bodies and prior footer exact in R0726 Git predecessor, full54952B
+pre-rotation reconstruction exact; standing16 raw rows unchanged. Threshold55000
+unchanged,8495B headroom against derived8050B target. No entry lost or rewritten.
+Book/canonical/frontier/
+live docs agree; no category/G6/G7/G8 promotion. Evidence:
+target/peer_recruitment_open_direction_proof.json. Promotion:
+docs/decisions/2026-10-05_selected-foreign-offer-can-commit-after-directory-revocation.md.
+
 ## 2026-10-05 — Directory advertisement retains BEGIN time (`PEER-COLLAB.4.3.2.2.2.3.14.2.1`)
 
 `REASONBRAID-REPAIR-0726`. Exact two-key opens advisory fixtures50310/50807

@@ -82,8 +82,10 @@ directory-visibility agreement** with the call's tenant — both directions
 accepted and carrying `directory_visibility` — in the same statement and the
 same transaction as the tenant's own offers. The current expiry check uses the
 call transaction's start time: consent that expires during a serialization wait
-can still produce a foreign offer (the qualified limit below). A `tenant`-scope
-call, an agreement already one-sided or revoked before open, or an agreement without
+can still produce a foreign offer (the qualified limit below). Either direction
+can also be publicly revoked after foreign selection and before its offer
+commits. A `tenant`-scope call, an agreement already one-sided or revoked before
+open, or an agreement without
 `directory_visibility` offers nothing outside the tenant, which is ADR-026's
 opt-in: the remote recruitment is agreement-scoped, never the default. A
 federated subscriber can list the offer and, with an effective recruitment
@@ -442,9 +444,47 @@ All six controls return200. The complete profiles baseline passes128 tests and
 fails exactly the two desired-clock assertions, with zero ignored or filtered
 tests; all124 existing controls pass. Its immutable producer is preserved and
 the ordinary test sources restored exactly. This qualifies the expiry gap, not
-its repair. Public direction revocation after selection of a foreign offer is
-next under `.3.14.2.2`; complete retained open coordination and fresh directory
-time remain P1 `.3.14.3`. Directory visibility grants no local seat or card import.
+its repair. The separate public direction-order baseline below is also qualified;
+complete retained open coordination and fresh directory time remain P1 `.3.14.3`.
+Directory visibility grants no local seat or card import.
+
+### Directory revocation after a foreign subscriber is selected
+
+A completed directory revocation currently does not fence an earlier selected
+foreign offer from committing. Either administrator can revoke its own direction:
+
+```text
+POST /v1/federation-agreements/revoke
+{"tenant_id":"ten_…","remote_tenant_id":"ten_…"}
+
+200
+{"revoked":1}
+```
+
+For example, open selects a matching subscriber in the counterpart tenant, then
+waits before writing that subscriber's offer. The call tenant's administrator,
+or the counterpart's administrator, revokes its direction and receives 200.
+The direction is already revoked when the earlier open resumes and commits
+both its local and foreign offers. The direction writer records an allowed
+administrative admission and applied effect; it does not bump tenant epochs.
+
+| Order / consent | Local offers | Foreign offers |
+| --- | --- | --- |
+| Open selects foreign subscriber, either public direction revoke completes, then open commits | 1 | 1 — desired writer-wait assertion fails |
+| Either public direction is revoked before network open | 1 | 0 |
+| Finite live consent, with the same selected-foreign-row wait | 1 | 1 |
+
+The actual foreign-role-only pause witnesses selection after the directory
+predicate, independently of local-row order. Both expiry windows stay live, so
+this is a revocation-order result. Both jobs and fixture cleanup finish before
+assertions. The full profiles baseline passes 127 controls and fails exactly the
+two desired-wait assertions, with zero ignored or filtered tests; all 124 existing
+controls and three positives pass. Original sources are restored and the exact
+producer preserved (`PEER-COLLAB.4.3.2.2.2.3.14.2.2`). The open transaction currently
+retains neither direction's authority guard through its offers; P1 `.3.14.3`
+owns the complete repair alongside invitation admission and post-wait time.
+Cross-tenant role-principal retirement routing/recheck is also owned there, with
+actual reachability/race still unqualified. This recorded offer is no local seat.
 
 Why an advisory lock for the open, rather than a row: the caps are counts over
 a *set* — the tenant's and the initiator's open calls — and no row stands for

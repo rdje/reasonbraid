@@ -380,6 +380,7 @@
 - [`2026-10-05_open-can-commit-after-its-invitation-source-is-revoked.md`](docs/decisions/2026-10-05_open-can-commit-after-its-invitation-source-is-revoked.md)
 - [`2026-10-05_recruitment-transitions-retain-complete-authority-scopes.md`](docs/decisions/2026-10-05_recruitment-transitions-retain-complete-authority-scopes.md)
 - [`2026-10-05_remote-join-can-commit-after-direction-revocation.md`](docs/decisions/2026-10-05_remote-join-can-commit-after-direction-revocation.md)
+- [`2026-10-05_selected-foreign-offer-can-commit-after-directory-revocation.md`](docs/decisions/2026-10-05_selected-foreign-offer-can-commit-after-directory-revocation.md)
 
 ## Promoted lessons
 

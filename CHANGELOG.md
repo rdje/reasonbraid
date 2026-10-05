@@ -1,5 +1,24 @@
 # CHANGELOG.md
 
+## 2026-10-05 — Qualify direction revocation after foreign selection (`PEER-COLLAB.4.3.2.2.2.3.14.2.2`)
+
+`REASONBRAID-REPAIR-0727`.
+
+- Either public direction revoke200/changed1 commits while the actual selected
+  foreign offer INSERT is held; release produces open200/local1/foreign1.
+  Actual profiles127pass/exact two desired-wait failures; all124 existing and
+  three positives pass, zero ignored/filtered.
+- Preserve complete logs before parsing, match370 frozen inputs and restore369
+  originals; correct qualified compiler bank324 exact. Producer17046B public
+  forward/apply/reverse and reconstructed inputs pass; stopped native evidence,
+  exact processes absent/61372 refused. First compile-only alias defect archived,
+  corrected to verified AgentRoleId before the qualified run.
+- Book/canonical/live records qualify all open baselines; complete P1 repair
+  .14.3 next, including principal-role retirement routing qualification, then
+  cap-scope .14.4. Product/standing categories/G6/G7/G8 unchanged.
+- Lossless LIVE rotation35 keeps68/retires8 records through Git; full54952B
+  predecessor reconstructs, all bodies/standing rows exact, threshold unchanged.
+
 ## 2026-10-05 — Qualify directory expiry after open serialization (`PEER-COLLAB.4.3.2.2.2.3.14.2.1`)
 
 `REASONBRAID-REPAIR-0726`.

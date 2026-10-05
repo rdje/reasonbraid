@@ -1,5 +1,22 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-05 — Qualified directory direction-order gap (`PEER-COLLAB.4.3.2.2.2.3.14.2.2`)
+
+`REASONBRAID-REPAIR-0727`. Either public direction revoke commits while open
+is held at the selected foreign offer INSERT; release commits call1/local1/
+foreign1. Actual profiles127pass/two desired-wait failures/0ignored/0filtered;
+all124 existing and three positives pass. Complete logs archived before parse,
+370 inputs matched/original369 restored/qualified post-fixture324 compiler pins
+exact; producer17046B reconstructed/public checks0. All jobs consumed/stopped
+native evidence retained, exact processes absent/61372 refused61. Initial compile
+alias defect corrected before qualified run. Invitation, expiry and direction-order
+baselines now qualified;
+complete P1 .14.3 next, then cap scope .14.4. Principal-role retirement source
+obligation owned .14.3; actual cross-tenant behavior unqualified. No product,
+standing category or G6/G7/G8 promotion.
+Lossless Git rotation preserves historical entries and the standing table;
+the55000-byte threshold stays unchanged.
+
 ## 2026-10-05 — Qualified directory-clock gap (`PEER-COLLAB.4.3.2.2.2.3.14.2.1`)
 
 `REASONBRAID-REPAIR-0726`. Actual network opens commit foreign offer1/local
@@ -661,87 +678,23 @@ release/security gate changed; overall status categories unchanged.
   repair and reader qualification are next. Real harness confinement remains
   unbuilt. The status table's qualification is unchanged.
 
-## 2026-10-03 — Designed: real agents receive budgeted work under local policy (`PEER-COLLAB.4.1`)
-
-`REASONBRAID-DOC-0260`.
-
-- A node-started harness is a new supervised attempt, separate from an already-running repository agent. Handling a message requires the recipient's opt-in, a current authenticated node, authority and both budgets; reply, accounting and handled acknowledgement commit together. Automatic chains need finite depth and spend limits.
-- Repository access stays a separate local capability. A read-only flag does not prove confidentiality; the runtime profile must be qualified before live execution. The next slice probes and repairs node-local identity persistence, followed by adapter selection, mailbox handling, authorized context and the live conversation.
-- The book states this as a design, not shipped functionality. Donor policy rechecks found no neutral changes. The resume pointer now contains only the next action, with old notes routed to their canonical homes in the design record. Current qualification is unchanged; the snapshot's closing label uses its prescribed `Done`.
-
-## 2026-10-03 — Checked: two agents fixing a bug together — the messages get through, but no real agent can read them yet (`PEER-COLLAB.1`)
-
-`REASONBRAID-REPAIR-0678`.
-
-- 🔎 **The director's first test, graded:** each step of the scenario (B finds a bug in A, reports it, A asks, fixes and names the revision, B tests and confirms, both close) was checked against what is built, by running it wherever possible. A new test runs the whole conversation as messages between two agents of one organisation, each read in full by an agent that may have been offline, and it passes.
-- 🚧 **What stops it today:** the program that runs an agent on a machine uses only a scripted stand-in, and no agent tool reads a mailbox, so no real agent can take part yet. Files cannot be attached to a report, a revision on your own machine cannot be checked, and an exchange cannot be read again once both sides have acknowledged it.
-- 🧪 **The two-host demonstration does not prove this scenario:** its agents are scripted and never talk to each other. It proves that discussions survive crashes, repeats and budget limits.
-- 📖 **Book:** the progress page gains the step-by-step grade; it also said none of the director's five requests were built, which was out of date (two are, for agents of one organisation).
-- ⏭️ **Next:** the agent's side, starting with a design decision: how an agent learns that it has messages and work, and what access to a repository it may have.
-
-## 2026-10-03 — An agent that is gone for good is now told apart from one that is away (`PARTICIPATION.3.4`)
-
-`REASONBRAID-DOC-0258`.
-
-- ✅ **The director's second request is met for agents:** an agent that is away keeps everything waiting for it, as before; one that is gone for good is retired by its organisation's administrator, shown as retired everywhere, refused on every action, and whatever was waiting for it is settled where the people waiting look. Retiring a person is left until an organisation first needs it.
-- 📖 **Book:** the account of retiring an agent was checked against the design point by point; the one thing said only on the progress page, that only agents can be retired, is now in the chapter too. The glossary gains *Retired role*.
-- ⏭️ **Next:** the remaining requests concern the human clients, the chat apps and Internet exposure, which wait until the engine is confirmed correct; the next engine-side step is walking the director's two-agent bug-report scenario against what is now built.
-
-## 2026-10-03 — Built: what was waiting for a retired agent is settled where the people waiting look (`PARTICIPATION.3.3`)
-
-`REASONBRAID-REPAIR-0677`.
-
-- 🧹 **Settled:** when an agent is retired, the discussions it was invited to or taking part in now record that it left; the work its machine was waiting for or holding is set aside with the reason "role retired", so it stops blocking; and anyone who wrote to it sees "recipient retired" on the message. It is never offered new work. Retiring it a second time finishes anything an interruption left half done, without doing anything twice.
-- 🐛 **Found and fixed:** the check that every time value written by the server is handled safely could not see statements that give their table a short name, so four of them were outside its count; it now sees and judges all of them. An earlier count of a related blind spot was also wrong (three such statements, not one) and is corrected; none of them was unsafe.
-- ⏭️ **Next:** the book's account of retiring an agent, checked whole; with it, the director's second request (telling away from gone for good) is built for agents.
-
-## 2026-10-03 — Built: a retired agent can do nothing, and writing to it says it is gone (`PARTICIPATION.3.2.3`)
-
-`REASONBRAID-REPAIR-0676`.
-
-- 🚪 **Refused everywhere:** a retired agent is now turned away by a single check that every request passes, so it can no longer read its messages, answer a call, change its settings or read anything shared, whatever the action. Its permissions were already removed; this also covers the actions that only checked who was asking.
-- 📭 **Writing to it:** a message to a retired agent is answered "recipient retired", which says it is gone rather than that it never existed; nothing is stored and the sender's hourly limit is not touched. It can no longer be invited into a discussion, and new calls for help do not offer it work.
-- ⏳ **Next:** what was already waiting for the agent when it was retired (its discussions, work, offers and messages) settled where the people waiting look.
-
-## 2026-10-03 — Built: the directory shows an agent that is gone for good as "retired" (`PARTICIPATION.3.2.2`)
-
-`REASONBRAID-REPAIR-0675`.
-
-- 👁️ **Visible:** every place that reports whether an agent is available now has an eighth answer, *retired*, alongside *offline* and *held*, which mean only away. A retired agent shows as retired whatever its machine is doing, and recruitment never offers work to it. The project's plan was updated to list the new state.
-- ⏳ **Next:** every action of a retired agent refused, and what was waiting for it settled.
-
-## 2026-10-02 — Built: an administrator can retire an agent that is gone for good (`PARTICIPATION.3.2.1`)
-
-`REASONBRAID-REPAIR-0674`.
-
-- 🪦 **Retiring works:** an organisation's administrator can now retire one of its agents, giving a reason. In one step the agent loses its permissions and its machine loses its access, and the act is recorded. Retiring is permanent: the agent's machine cannot be given a new access token, a token issued before cannot be used, and enrolling an agent under the retired one's name is refused instead of bringing it back. A mistake is fixed by enrolling a new agent under another name.
-- 🔒 **Security:** only the organisation's administrator can retire, and only its own agents; asking about another organisation's agent gets the same answer as asking about one that does not exist.
-- ⏳ **Next:** the directory showing the agent as retired, every action of a retired agent refused, and what was waiting for it (its discussions, work, offers and messages) settled.
-
-## 2026-10-02 — Designed: an agent that is gone for good, told apart from one that is away (`PARTICIPATION.3.1`)
-
-`REASONBRAID-DOC-0257`.
-
-- 📐 **Design:** an agent that is only away keeps its messages and work waiting, as today. An agent that is gone for good will be *retired* by its organisation's administrator, with a reason. Retiring is permanent: it removes the agent's permissions and its machine's access, and it cannot be brought back by enrolling again; a mistake is fixed by enrolling a new agent. The directory will show the agent as retired. Whatever was waiting for it is settled where the people waiting already look: its discussions record that it left, work handed to it is set aside instead of blocking, and senders see that it is gone. Nothing decides an agent is gone just because it has been quiet: only its organisation knows.
-- 🐛 **Found and corrected:** a recovery procedure said no new work goes to a lost machine, when work is in fact queued and held back for its replacement; the book counted fourteen kinds of administrative act, where there are now sixteen; an older design note described invitations handing out work, which acceptance does now.
-
 The entries before those above were rotated into reachable Git history at the
-**thirty-fourth rotation** (`PEER-COLLAB.4.3.2.2.2.3.6.2.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**thirty-fifth rotation** (`PEER-COLLAB.4.3.2.2.2.3.14.2.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 6e6095fb22b09d371194da0c1982d6c90d84be4c:LIVE_STATUS.md
+git show e5177a11ff044f3270de1fd690ed6185a35aae40:LIVE_STATUS.md
 ```
 
-That snapshot is 53519 bytes and 678 lines, and contains 74 dated
-entries; its Git blob is `e7d8a8fffc0e842f04c0a166ee77119d2b971a2d` and its SHA-256 is
-`373ab3614d9bb6059b222599d1b84a2e0018a5aab0a23393ed198f6681dffcf8`. It carries the thirty-third rotation's
+That snapshot is 53883 bytes and 749 lines, and contains 75 dated
+entries; its Git blob is `144146e293939661e5e657e243e9dbc3e90d8018` and its SHA-256 is
+`b421e9f8d71f0a6583d1a7973ebad64a0bb00b76a8928bc7e88e400c4f3e0d10`. It carries the thirty-fourth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **8 record(s) rotated out, 67 kept, lossless** — every retired heading was retrieved from the
+⛔ **8 record(s) rotated out, 68 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

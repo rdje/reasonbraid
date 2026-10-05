@@ -6503,6 +6503,65 @@ silently promoted.
                   existing standing procedure/latest record, no new durable lesson.
                   Frontier .3.9.2 pending after clean commit; PNT continues.
 
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.19`
+                Status: `done`
+                Goal: roughly daily guarded artifact cleanup at the clean R0732
+                  boundary before the next long closing-principal qualification.
+                Owned before mutation2026-10-06 (Europe/Paris): base c7fd2a86
+                  clean/all26 doctrines0/brief untracked0/native handoff OK. Last
+                  cleanup evidence born2026-10-04 23:42UTC/final23:46UTC, about
+                  23.5h old; take this clean boundary under the roughly daily rule.
+                  Own target/cleanup_2026-10-06, frozen eligible/kept manifests,
+                  independent device/process/receipt/payload checks, guarded
+                  retirement/residue, latest cleanup record/book/live/task/pointer
+                  and derived map/pages. Scope remains main project and its own
+                  published worktrees; no foreign repository writes.
+                Contract: startup8/13, standing SIGNOFF-REPAIR.11.4.3.1.10 and
+                  public census_pg_test_clusters/census_retained_fixtures. Only
+                  guarded100%-safe retirement; cite proof-owned clusters before
+                  deletion, no manual log/evidence/cache removal or cargo clean.
+                  Retain private FIFO metadata without reading contents, publisher
+                  inputs and converted guest outputs; reuse prior independent
+                  dataset qualification explicitly, not a new dataset claim.
+                Acceptance: current dry clusters/retained fixtures/bin/log census,
+                  independently frozen eligibility/size/device/citations and native
+                  absence; consumed public --retire --confirm, exact removed-set
+                  residue/kept receipt integrity/protected payload hashes. Book/live/
+                  latest record and clean per-leaf commit before .3.18. Ordinary
+                  maintenance, no new product defect or Rust qualification claim.
+                Evidence protection before act: dry guard reports one retirable/
+                  reducible cluster, target/pg-tests/run-gse7ug2q. Top-level ignored
+                  proof census identifies target/peer_recruitment_guards_pretest_proof.json
+                  and target/peer_recruitment_guards_pg_pretest.log as its owners;
+                  original109B compiler-only command log remains. Preserve it whole
+                  by this direct tracked citation before recensus/guarded action.
+                  This is the standing known tracked-citation boundary, not a new
+                  guard defect or authority to delete proof-owned payloads.
+
+                Work unit: REASONBRAID-DOC-0280.
+                - [x] CAUSE/ownership: roughly daily maintenance at clean R0732,
+                  old evidence23.5h before next long qualification; no product bug.
+                  Known tracked-citation boundary adjudicated with actual ignored
+                  pretest references; direct run-gse7ug2q citation protects proof.
+                - [x] FIX/verified: consumed guarded --retire --confirm0, frozen
+                  eligible0/removed0B; residue verified281 retained/0 retirable.
+                  Independent256 reduced receipts+25 cited whole payloads agree;
+                  fixture0 reducible/no declared-depth strays. Latest record exact
+                  local timestamp avoids date-only age ambiguity on next startup.
+                - [x] NO REGRESSION: all281 directories/devices/inodes/receipt
+                  hashes/file counts/logical bytes unchanged; protected10 paths,
+                  publisher3/guest3 full pins/FIFO0600 metadata preserved without
+                  reading FIFO. Native PG/compiler absence twice before act.
+                  Independent rg/walk9717 cache bins/54628426890B kept, no checked
+                  logs. Prior independent dataset qualification reused, not rerun.
+                - [x] LOCKSTEP: latest record/book/live/task/pointer updated;
+                  focused book/pages/check/links/paths/runway all consume0;
+                  per-leaf hooks precede clean handoff. No Rust/source/script mutation, no new
+                  lint/test qualification claim; standing16 raw rows/G6/G7/G8 unchanged.
+                promotion: declined (standing SIGNOFF-REPAIR.11.4.3.1.10/latest
+                  cleanup record; no new cross-cutting lesson). Evidence:
+                  target/cleanup_2026-10-06/. Next closing .3.18 after clean commit.
+
               - ID: `PEER-COLLAB.4.3.2.2.2.3.8`
                 Status: `pending`
                 Priority: P2, after central .6 receipt/journal and before host
@@ -6605,7 +6664,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.18` | `pending` | qualify closing-principal retirement after clean actor-cap repair/native handoff |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.18` | `pending` | qualify closing-principal retirement after clean daily cleanup/native handoff |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -6634,6 +6693,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-06` DOC0280: guarded cleanup0removed/0B, frozen independent281 retained directory/device/inode/receipt/count/byte banks exact; protected10/publisher3/guest3/FIFO kept, cache9717bins/54628426890B/no checked logs. Initial uncited pretest protected before act; final0eligible/fixture0reducible25whole/no declared-reach strays. Evidence target/cleanup_2026-10-06/.
 
 - `2026-10-06` REPAIR-0732: actor→tenant locks retain complete Shared guards/global4/tenant8; actual race200/429/global4 and independent INSERT200/200. Profiles183+fresh adjacent86=269 PG pass, strict lint0/library293-four declared ignores/fmt0; frozen337/eight immutable producers exact/full raw/native PG teardown consumed. Final book/pages/paths/links/runway0, rotation75 retires14/keeps117 with exact96056B reconstruction; staged census/hooks precede clean commit, closing .3.18 next.
 
@@ -6850,6 +6911,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-06` — `REASONBRAID-DOC-0280` (leaf `PEER-COLLAB.4.3.2.2.2.3.19`): preserve proof-owned artifacts and verified daily zero-removal sweep; timestamped latest record/book/live sync. Resolve work-unit commit in Git; closing-principal .3.18 next after native clean handoff.
 
 - `2026-10-06` — `REASONBRAID-REPAIR-0732` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.4.2`): repair global actor-cap coordination, four ordinary controls/269 fresh PG/strict0/library293-four declared ignores, precise historical/current book and lossless ledger rotation; resolve work-unit commit in Git. Next closing-principal .3.18 pending clean handoff.
 

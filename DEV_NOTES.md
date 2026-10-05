@@ -1,5 +1,27 @@
 # DEV_NOTES.md
 
+## 2026-10-06 — Preserve evidence in daily cleanup (`PEER-COLLAB.4.3.2.2.2.3.19`)
+
+`REASONBRAID-DOC-0280`. Guarded cleanup removes0/0 bytes; frozen manifest and
+independent residue match281 directories/device/inode/receipts/counts/bytes.
+First dry guard's one eligible cluster belongs to retained pretest evidence;
+a direct tracked citation protects it before act. Final guard0 retirable/281
+kept, fixture0 reducible/25 PG payloads kept whole, no strays in declared reach.
+All10 protected paths, publisher3/guest3 full pins and private FIFO0600 metadata
+preserved; prior independent dataset qualification reused, not rerun.
+Independent rg/walk census agrees9,717 incremental cache bins/54,628,426,890
+bytes kept, no checked logs. Latest record now carries an exact timestamp.
+Book/current docs synchronized; focused documentary gates and per-leaf hooks
+precede clean handoff, then closing-principal `.3.18`. Standing14 areas/16 rows
+and G6/G7/G8 unchanged; no Rust/product qualification claim.
+
+Evidence: target/cleanup_2026-10-06/frozen.json and residue_and_evidence.json.
+The known guard contract checks tracked citations; ignored pretest proof paths
+were identified before any act and the cluster cited directly. Native PG/
+compiler absence checked twice before guarded command; no signals sent.
+Promotion declined in the owning leaf: standing procedure/latest record,
+with no new cross-cutting lesson or instrument change.
+
 ## 2026-10-06 — Serialize global actor and tenant caps (`PEER-COLLAB.4.3.2.2.2.3.14.4.2`)
 
 `REASONBRAID-REPAIR-0732`. Open retains complete Shared authority guards,

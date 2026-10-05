@@ -257,6 +257,14 @@ absent. See `docs/tasks/artifacts/signoff_review/history-fixture-fingerprints.md
 
 ## Retained fixtures keep their receipts, not their payload
 
+Periodic maintenance records its latest timestamp and disposition in
+`docs/ARTIFACT_CLEANUP.md`. Inspect retained proof references before the guarded
+sweep: these tools protect names cited by tracked files, so a cluster referenced
+only by an ignored proof record needs a direct tracked citation before cleanup.
+The latest sweep preserved all281 retained directories and their receipts,
+removed no bytes, and kept all25 whole PostgreSQL payload fixtures. Cache bins
+remain build inputs; their filename extension alone does not make them disposable.
+
 Both suites retain a workspace when a run fails, deliberately: the retained
 directory is the diagnostic evidence. The browser harness keeps a fixture under
 `target/browser-lifetime-controls/case-*` whenever a control failed or a browser

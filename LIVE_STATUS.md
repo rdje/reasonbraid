@@ -1,5 +1,18 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-05 — Qualified gap: close's authority-lock order (`PEER-COLLAB.4.3.2.2.2.3.9.2.1`)
+
+`REASONBRAID-REPAIR-0723`. Actual109 profiles baseline107pass/two desired-order
+failures/0ignored/0filtered/70.17s. Public close owns the call row while its
+separate admission waits on the canonical tenant guard: NOWAIT55P03 and actual
+late-response row wait. Success200/late409 and minimum409/late200 preserve two
+admissions. All367 inputs match; source restored/all321 qualified source hashes
+reverified, prior R0721 lint/library/PG reused. Failed cluster stopped/native
+PG22691 absent/63619 refused; jobs consumed. Both baseline producers now tracked
+and exact public apply/hash checks pass. Complete close/response/origin/scope-limit
+repair .9.2.2 next, then P1 open coordination/time .3.14 before hidden .3.10.
+No demonstrated future-patch deadlock or standing-category/G6/G7/G8 promotion.
+
 ## 2026-10-05 — Daily artifact cleanup complete (`PEER-COLLAB.4.3.2.2.2.3.13`)
 
 `REASONBRAID-DOC-0279`. Guarded frozen empty manifest/residue agree zero

@@ -90,3 +90,13 @@ Hidden-call equivalence `.3.10` and counterpart acceptance time `.3.11` follow
 before late receipts/report/journal. Source-only recruitment presence-time
 consistency `.3.12` follows native setup `.3.8` before host admission. No live
 spend, provider or deployment authority was used.
+
+## Producer durability amendment — 2026-10-05
+
+`REASONBRAID-REPAIR-0723`, leaf `.3.9.2.1`, repairs this measurement's missing
+tracked-producer leg. The exact historical patch is now
+`docs/tasks/artifacts/peer-collab/recruitment_revocation_baseline.patch` with
+reproduction instructions beside it. Public `git apply --check` and application
+against the original base both pass; the reconstructed test-source hash equals
+the frozen baseline. This verifies producer identity, not a historical PostgreSQL
+rerun. Full raw receipts remain local evidence under `target/`.

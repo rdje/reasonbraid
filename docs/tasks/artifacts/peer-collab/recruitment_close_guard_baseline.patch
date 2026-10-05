@@ -1,0 +1,250 @@
+diff --git a/crates/reasonbraid-server/tests/profiles.rs b/crates/reasonbraid-server/tests/profiles.rs
+index 5d725d92..add56aa6 100644
+--- a/crates/reasonbraid-server/tests/profiles.rs
++++ b/crates/reasonbraid-server/tests/profiles.rs
+@@ -21,6 +21,12 @@ mod site_fixture;
+ #[path = "support/lock_wait.rs"]
+ mod lock_wait;
+ 
++// Hold the canonical guard using the exact production source. The close-order
++// controls measure a public handler, without adding a production pause hook.
++#[allow(dead_code)]
++#[path = "../src/authority/transaction.rs"]
++mod tenant_transaction;
++
+ use std::net::SocketAddr;
+ use std::sync::OnceLock;
+ 
+@@ -20220,3 +20226,232 @@ async fn a_changed_response_carries_the_time_it_was_given() {
+         second["at"]
+     );
+ }
++
++/// A bounded observer returns its error so all owned jobs are consumed before
++/// an assertion can unwind the test. The blocker is an actual fixture backend.
++async fn close_guard_wait(
++    pool: &PgPool,
++    blocker: i32,
++    request: &tokio::task::JoinHandle<(u16, Value)>,
++) -> Result<(i32, String), String> {
++    let observed = tokio::time::timeout(std::time::Duration::from_secs(3), async {
++        loop {
++            if request.is_finished() {
++                return Err("request finished before the owned wait was observed".to_string());
++            }
++            let row: Option<(i32, String)> = sqlx::query_as(
++                "SELECT pid, query FROM pg_stat_activity \
++                 WHERE datname = current_database() \
++                   AND $1 = ANY(pg_blocking_pids(pid))",
++            )
++            .bind(blocker)
++            .fetch_optional(pool)
++            .await
++            .map_err(|e| e.to_string())?;
++            if let Some(row) = row {
++                return Ok(row);
++            }
++            tokio::time::sleep(std::time::Duration::from_millis(5)).await;
++        }
++    })
++    .await;
++    observed.map_err(|_| "no owned PostgreSQL wait within the observation bound".to_string())?
++}
++
++/// Original close owns the call row before its separate guarded admission.
++/// Holding the canonical tenant guard exposes that order directly. The desired
++/// rule is guard-before-row, regardless of success or a minimum refusal.
++async fn close_guard_order_case(panel_success: bool) {
++    let _guard = guard().await;
++    let Some(pool) = pool().await else { return };
++    let server = TestServer::start(&pool).await;
++    let base = server.base();
++    let client = reqwest::Client::new();
++    let world = call_world(&client, &base, "close-guard-order", 2).await;
++    let (status, opened) = post(
++        &client,
++        &base,
++        "/v1/calls",
++        &world.human_id,
++        &call_body(&world, 1, 3),
++    )
++    .await;
++    assert_eq!(status, 200, "{opened}");
++    let call = opened["call_id"].as_str().unwrap().to_string();
++    if panel_success {
++        let (status, joined) = post(
++            &client,
++            &base,
++            &format!("/v1/calls/{call}/respond"),
++            &world.roles[0],
++            &json!({ "kind": "join" }),
++        )
++        .await;
++        assert_eq!(status, 200, "{joined}");
++    }
++    let admissions_before: i64 =
++        sqlx::query_scalar("SELECT count(*) FROM authorization_records WHERE tenant_id = $1")
++            .bind(&world.tenant)
++            .fetch_one(&pool)
++            .await
++            .unwrap();
++
++    let tenant = world.tenant.parse::<reasonbraid_core::TenantId>().unwrap();
++    let held_pool = pool.clone();
++    let (entered_tx, entered) = tokio::sync::oneshot::channel();
++    let (release, release_rx) = tokio::sync::oneshot::channel();
++    let mut holder = tokio::spawn(async move {
++        tenant_transaction::transact(
++            &held_pool,
++            &[(tenant, tenant_transaction::GuardMode::Exclusive)],
++            move |tx| {
++                Box::pin(async move {
++                    let backend: i32 = sqlx::query_scalar("SELECT pg_backend_pid()")
++                        .fetch_one(tx.connection(tenant, tenant_transaction::GuardMode::Exclusive)?)
++                        .await?;
++                    let _ = entered_tx.send(backend);
++                    let _ = release_rx.await;
++                    Ok::<_, tenant_transaction::GuardError>(())
++                })
++            },
++        )
++        .await
++    });
++    let blocker = tokio::time::timeout(std::time::Duration::from_secs(5), entered)
++        .await
++        .expect("canonical fixture guard acquired")
++        .expect("holder reports its actual backend");
++    let mut close = spawn_post(
++        &client,
++        &base,
++        &format!("/v1/calls/{call}/close"),
++        &world.human_id,
++        json!({}),
++    );
++    let close_wait = close_guard_wait(&pool, blocker, &close).await;
++    // NOWAIT proves row ownership without another timing inference or a
++    // lingering probe transaction. Unexpected SQL errors remain distinct.
++    let probe: Result<Option<String>, sqlx::Error> = sqlx::query_scalar(
++        "SELECT call_id FROM recruitment_calls WHERE call_id = $1 FOR SHARE NOWAIT",
++    )
++    .bind(&call)
++    .fetch_optional(&pool)
++    .await;
++    let probe_description = match &probe {
++        Ok(row) => format!("available:{row:?}"),
++        Err(error) => format!(
++            "refused:{}:{error}",
++            error
++                .as_database_error()
++                .and_then(|e| e.code())
++                .unwrap_or_default()
++        ),
++    };
++    let mut response = spawn_post(
++        &client,
++        &base,
++        &format!("/v1/calls/{call}/respond"),
++        &world.roles[1],
++        json!({ "kind": "join" }),
++    );
++    // Old response waits on the close's outer row-owning transaction, while
++    // guarded response/close would instead both wait on the fixture guard.
++    let response_wait = tokio::time::timeout(std::time::Duration::from_secs(3), async {
++        loop {
++            if response.is_finished() {
++                return Err("response finished before its wait was observed".to_string());
++            }
++            let row: Option<(i32, String, Vec<i32>)> = sqlx::query_as(
++                "SELECT pid, query, pg_blocking_pids(pid) FROM pg_stat_activity \
++                 WHERE datname = current_database() AND cardinality(pg_blocking_pids(pid)) > 0 \
++                   AND (query LIKE 'SELECT call_id%recruitment_calls%FOR SHARE' \
++                     OR ($1 = ANY(pg_blocking_pids(pid)) AND pid <> $2))",
++            )
++            .bind(blocker)
++            .bind(close_wait.as_ref().map(|r| r.0).unwrap_or(-1))
++            .fetch_optional(&pool)
++            .await
++            .map_err(|e| e.to_string())?;
++            if let Some(row) = row {
++                return Ok(row);
++            }
++            tokio::time::sleep(std::time::Duration::from_millis(5)).await;
++        }
++    })
++    .await;
++
++    let _ = release.send(());
++    let holder_result = tokio::time::timeout(std::time::Duration::from_secs(5), &mut holder).await;
++    if holder_result.is_err() {
++        holder.abort();
++        let _ = holder.await;
++    }
++    let close_result = tokio::time::timeout(std::time::Duration::from_secs(10), &mut close).await;
++    if close_result.is_err() {
++        close.abort();
++        let _ = close.await;
++    }
++    let response_result =
++        tokio::time::timeout(std::time::Duration::from_secs(10), &mut response).await;
++    if response_result.is_err() {
++        response.abort();
++        let _ = response.await;
++    }
++    let holder_result = holder_result
++        .expect("holder finishes")
++        .expect("holder joins");
++    holder_result.expect("canonical fixture commits");
++    let close = close_result.expect("close finishes").expect("close joins");
++    let response = response_result
++        .expect("response finishes")
++        .expect("response joins");
++    let close_wait = close_wait.expect("actual close guard wait observed");
++    let response_wait = response_wait
++        .expect("response observation finishes")
++        .expect("actual response row or guard wait observed");
++    assert!(
++        close_wait.1.contains("tenant_authority_guards"),
++        "{close_wait:?}"
++    );
++    let effects: (String, i64, i64, i64) = sqlx::query_as(
++        "SELECT status, \
++          (SELECT count(*) FROM recruitment_panels WHERE call_id = $1), \
++          (SELECT count(*) FROM recruitment_responses WHERE call_id = $1), \
++          (SELECT count(*) FROM authorization_records WHERE tenant_id = $2) \
++         FROM recruitment_calls WHERE call_id = $1",
++    )
++    .bind(&call)
++    .bind(&world.tenant)
++    .fetch_one(&pool)
++    .await
++    .unwrap();
++    eprintln!(
++        "CLOSE_GUARD_ORDER panel_success={panel_success} fixture_backend={blocker} \
++         close_wait={close_wait:?} probe={probe_description} response_wait={response_wait:?} \
++         close={close:?} response={response:?} effects={effects:?} admissions_before={admissions_before}"
++    );
++    if panel_success {
++        assert_eq!(close.0, 200, "{close:?}");
++        assert_eq!(close.1["panel"], json!([world.roles[0]]));
++        assert_eq!(response.0, 409, "{response:?}");
++        assert_eq!(effects, ("closed".to_string(), 1, 1, admissions_before + 2));
++    } else {
++        assert_eq!(close.0, 409, "{close:?}");
++        assert_eq!(response.0, 200, "{response:?}");
++        assert_eq!(effects, ("open".to_string(), 0, 1, admissions_before + 2));
++    }
++    assert!(
++        matches!(probe, Ok(Some(_))),
++        "close must acquire authority before the call row; actual NOWAIT probe {probe_description}"
++    );
++}
++
++#[tokio::test]
++async fn a_successful_close_takes_the_tenant_guard_before_the_call_row() {
++    close_guard_order_case(true).await;
++}
++
++#[tokio::test]
++async fn a_minimum_refusal_takes_the_tenant_guard_before_the_call_row() {
++    close_guard_order_case(false).await;
++}

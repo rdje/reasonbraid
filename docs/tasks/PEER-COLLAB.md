@@ -4412,7 +4412,7 @@ silently promoted.
                   promotion: docs/decisions/2026-10-05_remote-join-can-commit-after-direction-revocation.md.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.9.2`
-                  Status: `pending`
+                  Status: `active`
                   Goal: qualify/repair consistent guard-before-call-row ordering
                     for close and response, including complete call/respondent/
                     origin-node scope metadata and guarded binding rechecks.
@@ -4431,6 +4431,148 @@ silently promoted.
                     strict server/library/fmt/book/live docs, clean commit. Parent
                     .3.9 remains active until all confirmed defects fixed/verified.
 
+                  Recovery 2026-10-05 before further mutation: DOC0279be63ef18
+                    clean219ahead/brief0 untracked/hooks0/native handoff OK.
+                    Relevant roadmap/ADR/transaction/call/candidate/card/admission/
+                    profiles/card public controls and book read; scoped ownership
+                    confirmed. No source change yet. Eight canonical guards are
+                    a hard operation bound; open-call min>=1/max>=min has no
+                    tenant-scope/panel upper limit. Closing ranks all local joins,
+                    which can name distinct imported origin-node tenants. Any
+                    guarded close design must explicitly handle more than eight
+                    related scopes without raising the primitive limit, silently
+                    dropping candidates or reporting an incidental500. No actual
+                    over-limit public behavior or deadlock qualified from source.
+                    Split child .1 immutable existing close-order qualification
+                    from .2 complete implementation/controls before mutation.
+                    Scope policy reviewed in .2, book and durable decision required.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.9.2.1`
+                    Status: `done` — REPAIR-0723.
+                    Goal: qualify original public close's call-row ownership while
+                      its separate authority transaction waits on a canonical
+                      tenant guard; preserve exact immutable inputs and restore
+                      temporary controls before clean qualification commit.
+                    Ownership before mutation: two actual profiles controls, both
+                      a panel success and a minimum refusal. All HTTP clients/
+                      servers/fixtures before held guards, canonical production
+                      primitive compiled exact in test, actual blocking backend/
+                      query observation and NOWAIT call-row probe. Start actual
+                      late public response and observe its row-or-guard blocker,
+                      release all fixture ownership and consume all HTTP/holder
+                      jobs before desired row-before-guard assertion. Inspect
+                      response/panel/status and admission records, no duration
+                      oracle or asserted future-patch deadlock.
+                    Acceptance: bounded actual wait/result/effect baseline, source
+                      bank/patch/full logs, adjacent original profiles pass, test
+                      restoration byte-exact, book/live/tree/docs sync and clean
+                      per-leaf commit. Parent retains complete verified repair.
+                    Baseline launch owned/immutable: session12635, cluster
+                      target/pg-tests/run-y4wof0ib; PG22691/port63619/Cargo22710,
+                      compiler22727. Exact five production paths equal HEAD;
+                      367 frozen inputs. Two actual controls, now consumed101.
+                      Proof target/peer_recruitment_close_guard_proof.json and
+                      target/peer_recruitment_close_guard_baseline.log. Sampler5755
+                      consumed0; four-second current3567 loader mapSegments/fcntl
+                      hits/main3567 pthread_join hits. No exact pending file/kernel
+                      cause or whole22m06 compilation attribution. Baseline12635
+                      consumed101 before byte-exact restore. Supplemental exact-file
+                      inventory95436 consumed0, no process termination performed.
+                    Durability defect owned before artifact creation2026-10-05:
+                      R0722's temporary producer exists only as ignored target
+                      patch; immutable bytes/full receipts qualify that run but
+                      do not meet claim-policy tracked-producer durability. P1,
+                      repair in this qualification leaf before publishing further
+                      baseline claims. Track exact historical R0722 and current
+                      close-baseline patch inputs under docs/tasks/artifacts/peer-collab,
+                      verify byte identity and public git-apply checks against
+                      exact restored base, document reproduction/expected negatives.
+                      Preserve normal source byte-exact; repair .9.2.2 later makes
+                      green runtime controls part of the ordinary tracked suite.
+
+                    Acceptance closure:
+                      - [x] REPRODUCE/CAUSE: actual public panel-success and
+                        minimum-refusal cases both wait at canonical guard SELECT
+                        FOR SHARE on separate admission backends. NOWAIT call-row
+                        probe55P03 and late public response waiting on outer
+                        backend prove row ownership precedes admission's guard.
+                        Guard holder touches no call row; no duration oracle or
+                        demonstrated future-patch deadlock claim.
+                      - [x] ADDRESSED/qualification: actual109 profiles controls,
+                        107pass/two desired row-before-guard failures/0ignored/
+                        0filtered/70.17s. Both holder/HTTP jobs consumed before
+                        desired assertion. Success200/panel1/late409; minimum409/
+                        no panel/callopen then late200/response1. Both retain2
+                        admissions. Parent still owns complete implementation.
+                      - [x] FIX/durability: exact historical10467B/current9926B
+                        producers tracked under docs/tasks/artifacts/peer-collab,
+                        README reproduction/expected negatives. Public git apply
+                        --check/apply against exact base files both0; reconstructed
+                        source hashes match frozen baselines. R0722 producer gap
+                        closed; local full logs/receipts remain machine-local.
+                      - [x] NO REGRESSION: all367 frozen pins match; temporary
+                        profiles controls restored exact HEAD, all crates/migrations/
+                        Cargo diffs empty. All321 R0721 qualified source inputs
+                        rehashed exact: cargo clippy --locked -p reasonbraid-server
+                        --all-targets -- -D warnings consumed0, library293/four
+                        declared default ignores and125 actual PG reused on
+                        restored source. No new lint/library or green negatives
+                        claimed. Stopped failed cluster target/pg-tests/run-y4wof0ib
+                        retained; native PG22691 absent/port63619 refused61.
+                      - [x] LOCKSTEP: book distinguishes atomic call writes from
+                        separate admissions, states measured ordering and both
+                        preserved outcomes; live/changelog/dev/memory/tree/decision/
+                        producer README synchronized. Standing16-row table/G6/
+                        G7/G8 unchanged; fmt/book/pages/links/docpaths/ledger0.
+                    Evidence: target/peer_recruitment_close_guard_proof.json,
+                      original command archive and tracked producer pair. All
+                      required jobs consumed; complete repair .9.2.2 next. P1
+                      open admission/fan-out follow-up .3.14 then hidden .3.10;
+                      no abandoned defect or live authority/spend qualification.
+                    promotion: docs/decisions/2026-10-05_close-locks-the-call-before-authority.md.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.9.2.2`
+                    Status: `pending`
+                    Goal: complete guard-before-call-row close/response repair,
+                      minimal complete routing metadata with guarded exact binding
+                      recheck, connection-bound admission/card mint/writes and
+                      deliberate scope-limit policy. Preserve minimum/ranking/
+                      panel/audited-domain-refusal semantics and error precedence.
+                    Acceptance: actual both-direction post-read/writer-first/live,
+                      close/response/queued-writer, origin-node third-scope and
+                      scope-cap controls; full affected HTTP/MCP/local suites,
+                      strict server/library/fmt/book/decision/live docs and clean
+                      commit. No partial response-only repair or guard upgrade.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.14`
+                Status: `pending`
+                Priority: P1, after complete close/response .3.9.2.2 and before
+                  hidden-target .3.10/live peer use; no dirty tree pivot.
+                Goal: qualify/repair open-call authority coordination and current
+                  directory-consent time after waits. Source-only, runtime
+                  unqualified: api open_call admits ThreadInvite through a separate
+                  committed authorize_guarded transaction, then pool-reads thread/
+                  initiating-grant audience and begins its serialized call/offers
+                  transaction. Its authority guard is not retained through those
+                  writes. offer_to_subscribers bilateral directory expiry uses
+                  cached BEGIN now() after the per-tenant opens advisory wait.
+                Reproduction/impact: public legitimate open, actual witnessed
+                  post-admission/pre-INSERT fixture wait then public grant/boundary
+                  revocation; inspect writer completion/admission/call/offers. For
+                  time, hold exact serialize_opens lock, observe actual BEGIN/wait,
+                  finite counterpart expiry between BEGIN and release, inspect
+                  offers only after database clock passes expiry. Live/writer-first/
+                  already-expired/local/cap/refusal/audience controls. No actual
+                  authorization/disclosure/advertisement effect claimed from source.
+                Acceptance: immutable actual baselines; if confirmed canonical
+                  complete guard-before-advisory/domain ordering, connection-bound
+                  admission/thread/audience and atomic call/offer writes, fresh
+                  directory time. Explicit bounded network fan-out scope design
+                  within eight guards; preserve audience/caps/storm refusal
+                  records/error precedence. Split safe children if needed, actual
+                  profiles/federation/ordering controls, strict server/library,
+                  fmt/book/decision/live docs and clean per-leaf commits.
+
               - ID: `PEER-COLLAB.4.3.2.2.2.3.10`
                 Status: `pending`
                 Priority: P1, after revocation .3.9 and before late-receipt
@@ -4444,6 +4586,14 @@ silently promoted.
                 Reproduction/impact: same enrolled foreign role, actual existing
                   unoffered call and a same-shaped absent id, public HTTP and
                   applicable MCP path; inspect status/body and stored effects.
+                  Additional source finding owned here before mutation2026-10-05:
+                  close_call resolves missing404/statusclosed409 before initiator/
+                  tenant-owner admission, known-open unauthorized403. Qualify
+                  same foreign/unknown principal over existing open/closed/absent
+                  calls on actual public HTTP (MCP if exposed), inspect effects/
+                  admissions and preserve legitimate visible errors. Source-only
+                  response contrast, runtime unqualified; priority P1 before live
+                  peer use. Not claimed as a demonstrated disclosure.
                   Include offered foreign join/decline, local valid/unknown and
                   unenrolled/retired principals so no visibility oracle is merely
                   moved. If contrast confirms, preserve legitimate visible
@@ -4655,7 +4805,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.9.2` | `pending` | complete close/response guard ordering and origin-node bindings; clean daily maintenance DOC0279 done, preserve measured post-read baseline and qualify complete repair |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.9.2.2` | `pending` | complete guard-before-row close/response/origin-node/scope-limit repair; R0723 actual close ordering qualified107 passes/two desired failures, source restored, producers durable; open coordination .3.14 follows |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -4685,6 +4835,7 @@ silently promoted.
 
 ## Verification Log
 
+- `2026-10-05` REPAIR-0723: actual109 profiles controls107pass/two desired-order failures/0ignored/0filtered/70.17s. Both public closes hold call row before separate authority guard; NOWAIT55P03/late row wait observed. Success200/late409 and minimum409/late200 retain2 admissions. All367 pins match/source restored/all321 qualified source hashes reverified; native PG22691 absent/63619 refused, jobs consumed. Both baseline producers tracked/exact public apply/hash checks0; target/peer_recruitment_close_guard_proof.json.
 - `2026-10-05` DOC0279: guarded cleanup removes0/0bytes, frozen manifest/residue agree268 kept/0 retirable/no declared-reach strays. Fixtures0 reducible/12 PG payloads kept;9675 cache bins/54225868522bytes retained, no checked logs. All268 directories/devices/receipts and protected9/FIFO/publisher3/APK3 outputs preserved; jobs consumed. Evidence target/cleanup_2026-10-05/.
 - `2026-10-05` REPAIR-0722: actual112-test unchanged-production post-read baseline110pass/two desired-order failures/zero ignored or filtered; each direction revoke finishes before held INSERT/card-request commit, live/writer-first controls pass. All367 pins match, exact source restored, jobs consumed/PG19107 absent/61884 refused. Complete close/response/third-scope guard order .3.9.2 next; target/peer_recruitment_revocation_proof.json.
 
@@ -4887,6 +5038,7 @@ silently promoted.
 
 ## Commit Log
 
+- `2026-10-05` — `REASONBRAID-REPAIR-0723` (leaf `PEER-COLLAB.4.3.2.2.2.3.9.2.1`): qualify close row-before-admission guard order and both outcomes, restore exact source/track baseline producers; complete close/response .9.2.2 next, then open .3.14. Resolve work-unit commit in Git.
 - `2026-10-05` — `REASONBRAID-DOC-0279` (leaf `PEER-COLLAB.4.3.2.2.2.3.13`): record zero-removal guarded cleanup and preserve proof-owned artifacts; complete recruitment ordering .3.9.2 next. Resolve work-unit commit in Git.
 - `2026-10-05` — `REASONBRAID-REPAIR-0722` (leaf `PEER-COLLAB.4.3.2.2.2.3.9.1`): qualify remote-join revocation completion order, restore exact source and document current limit; parent retains complete ordering repair .3.9.2. Resolve work-unit commit in Git.
 

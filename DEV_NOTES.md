@@ -1,5 +1,35 @@
 # DEV_NOTES.md
 
+## 2026-10-05 — Qualify close's row-before-authority order (`PEER-COLLAB.4.3.2.2.2.3.9.2.1`)
+
+`REASONBRAID-REPAIR-0723`.
+
+- Exact production/frozen367 inputs; actual109 profiles controls107pass/two
+  desired-order failures/0ignored/0filtered/70.17s. Canonical holder blocks close's
+  separate admission backend; NOWAIT55P03 and late response waiting on the outer
+  call-row owner prove row-before-guard. Success200/panel1/late409; minimum409/
+  open/no panel then late200/response1. Both retain2 admissions. No actual future
+  response-only-patch deadlock claimed; complete repair .9.2.2 remains owned.
+- All holder/HTTP jobs consumed before assertions; full original logs/effects/
+  queries/pins retained. Failed run-y4wof0ib stopped, native PG22691 absent/63619
+  refused61 independently. Temporary source restored exact; crates/migrations/
+  Cargo diff empty and321 qualified R0721 source hashes match. Prior strict server
+  all-target lint/library293/four declared ignores/125 actual PG reused; not rerun.
+- Compiler22m06; four-second current sample3567 loader mapSegments/fcntl hits/
+  main3567 join hits. Exact file/kernel/full-span cause unknown. Sampler5755 and
+  supplemental inventory95436 consumed0; no process termination performed.
+- Repair R0722's ignored-producer durability gap: historical10467B/current9926B
+  patches tracked with reproduction. Public check/apply against both exact base
+  copies0, reconstructed hashes equal frozen sources. Initial replay diagnostic
+  compared SHA string to prior bytes/SHA object, stopped despite equal hashes;
+  corrected from actual receipt shape. Producer identity is verified, not a
+  historical database rerun. Local raw outputs remain machine-local evidence.
+- Book distinguishes atomic call writes from separate admissions and preserves
+  both measured outcomes. Source open-admission/fan-out time risks owned P1 .3.14
+  after complete close/response before hidden .3.10; runtime unqualified. Book/live
+  docs pass, standing categories/gates unchanged. Promotion:
+  docs/decisions/2026-10-05_close-locks-the-call-before-authority.md.
+
 ## 2026-10-05 — Preserve proof-owned artifacts during daily cleanup (`PEER-COLLAB.4.3.2.2.2.3.13`)
 
 `REASONBRAID-DOC-0279`.

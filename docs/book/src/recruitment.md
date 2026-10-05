@@ -87,7 +87,7 @@ tenant resolves it through the ordinary card import.
 returns a typed `429` that names the limit it hit — the dev-scale storm control,
 so one initiator cannot flood the directory. The refusal is recorded (below).
 The caps are decided under a per-tenant serialization, so two opens racing at
-the cap admit exactly one (see *Each transition is one transaction*).
+the cap admit exactly one (see *Call writes and authority ordering*).
 
 ### Every storm-control refusal is recorded, and an operator can list them
 
@@ -337,18 +337,38 @@ open. Until this repair the minimum counted who had said `join`, so a call
 whose only joiner had since lost the required attestation closed with an empty
 panel.
 
-## Each transition is one transaction
+## Call writes and authority ordering
 
-Every recruitment-call transition is one database transaction
-(`SIGNOFF-REPAIR.5.2.4`), so a client sees either all of a transition's effects
-or none, and two transitions racing on one call are ordered rather than
-interleaved.
+Each transition's call, response, offer or panel writes commit together
+(`SIGNOFF-REPAIR.5.2.4`). The call-row locks order response and close against
+one another. Authorization currently uses separate transactions for open and
+close; the atomic call writes do not establish authority coordination through
+those effects.
 
 | Transition | What it holds | What that orders |
 | --- | --- | --- |
 | open | the tenant's opens, serialized by a transaction-scoped advisory lock keyed on the tenant | the two fan-out caps are counted after every earlier open in the tenant committed; the call row and its offers commit together, so a failed offer write leaves no call behind |
 | respond | the call row, shared | responses do not queue behind each other; a close in progress makes the response wait and then read the status the close committed |
 | close | the call row, exclusive | a second close waits, reads `closed`, and is refused `409`; no response lands between the responses the close reads and the panel it writes; the panel row and the status commit together |
+
+The actual close-order baseline (`REASONBRAID-REPAIR-0723`) holds the tenant's
+canonical authority guard before sending close. Close's admission waits on that
+guard, while a NOWAIT call-row probe returns `55P03`: close already owns the row.
+A later public response waits on that outer transaction. After release, the
+successful close returns `200` with its panel and the late response gets `409`.
+When no joiner meets the minimum, close instead returns `409`, keeps the call
+open, and the waiting response then succeeds. Both cases retain the two
+admission records. The existing 107 controls pass; the two new guard-before-row
+assertions fail, with no ignored or filtered tests.
+
+This qualifies the current order, not a future patch's deadlock. Complete
+close/response guard ordering, borrowed-connection admission and origin-node
+scopes remain owned by `PEER-COLLAB.4.3.2.2.2.3.9.2.2`. The
+[tracked baseline producers](../../../docs/tasks/artifacts/peer-collab/README.md)
+preserve reproduction inputs; the ordinary source was restored after measurement.
+Open's separate admission and its advertisement's cached transaction-time expiry
+checks are also scheduled for actual qualification in `.3.14`. No public effect
+from those source-level risks has been established yet.
 
 Why an advisory lock for the open, rather than a row: the caps are counts over
 a *set* — the tenant's and the initiator's open calls — and no row stands for

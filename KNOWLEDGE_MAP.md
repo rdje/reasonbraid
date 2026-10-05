@@ -375,6 +375,7 @@
 - [`2026-10-04_recruitment-expiry-is-evaluated-after-waits.md`](docs/decisions/2026-10-04_recruitment-expiry-is-evaluated-after-waits.md)
 - [`2026-10-04_selected-apk-conversion-settles-both-source-passes.md`](docs/decisions/2026-10-04_selected-apk-conversion-settles-both-source-passes.md)
 - [`2026-10-04_test-lifetime-pipes-own-failure-cleanup.md`](docs/decisions/2026-10-04_test-lifetime-pipes-own-failure-cleanup.md)
+- [`2026-10-05_close-locks-the-call-before-authority.md`](docs/decisions/2026-10-05_close-locks-the-call-before-authority.md)
 - [`2026-10-05_remote-join-can-commit-after-direction-revocation.md`](docs/decisions/2026-10-05_remote-join-can-commit-after-direction-revocation.md)
 
 ## Promoted lessons

@@ -1,5 +1,17 @@
 # CHANGELOG.md
 
+## 2026-10-05 — Qualify close's authority-lock order (`PEER-COLLAB.4.3.2.2.2.3.9.2.1`)
+
+`REASONBRAID-REPAIR-0723`.
+
+- Actual baseline107 PG passes/two desired-order failures: public close owns
+  the call row while separate authority admission waits. Success and minimum
+  refusal preserve panel/late-response behavior and two admission records.
+- Restore source exactly; track both historical/current baseline producers,
+  verified against frozen source hashes. Book now distinguishes call writes
+  from admissions. Complete close/response repair next; open coordination/time
+  follow-up owned. No runtime deadlock, Rust repair or category promotion claim.
+
 ## 2026-10-05 — Daily guarded artifact cleanup (`PEER-COLLAB.4.3.2.2.2.3.13`)
 
 `REASONBRAID-DOC-0279`.

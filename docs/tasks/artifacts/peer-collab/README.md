@@ -1,7 +1,8 @@
 # Recruitment baseline producers
 
-These are historical test inputs, owned by
-`PEER-COLLAB.4.3.2.2.2.3.9.2.1`. They preserve the actual temporary controls
+These are historical test inputs. The revocation/close producers are owned by
+`PEER-COLLAB.4.3.2.2.2.3.9.2.1`; the open-admission producer is owned by
+`PEER-COLLAB.4.3.2.2.2.3.14.1`. They preserve the actual temporary controls
 without adding known-failing baseline assertions to the ordinary test suite.
 Apply each patch separately to its named base in a task-owned checkout of this
 repository. Retrieve the patch from the commit that added this record before
@@ -12,8 +13,9 @@ volume. The normal task ownership and commit rules still apply.
 | --- | --- | --- |
 | `docs/tasks/artifacts/peer-collab/recruitment_revocation_baseline.patch` | `12b487f03772803912169a89151933d60a7f1c93` | Does either public direction writer wait for a foreign join held at its post-read response INSERT? |
 | `docs/tasks/artifacts/peer-collab/recruitment_close_guard_baseline.patch` | `be63ef180567d175963e7bd7ea1e00cb43ac2ecb` | Does public close acquire its authority guard before the call row, on panel success and minimum refusal? |
+| `docs/tasks/artifacts/peer-collab/recruitment_open_admission_baseline.patch` | `8f4d4c8cfa8343f36f14ec16bde4b3582431aeb4` | Does public grant or parent-boundary revocation wait for an admitted open held at its call INSERT? |
 
-For either producer, first check and apply the selected patch, then use the
+For any producer, first check and apply the selected patch, then use the
 published PostgreSQL runner. For example, from the named close-baseline base:
 
 ```bash
@@ -43,3 +45,16 @@ historical database observations. Full local logs and receipts remain under
 evidence, while these tracked producers and the task/decision records survive
 clone or session loss. The complete guarded implementation and its ordinary
 green controls remain owned by `.3.9.2.2`.
+
+The open-admission baseline passes127 controls and fails exactly two desired
+ordering assertions, with zero ignored or filtered tests. Grant and parent
+boundary writers each commit while the earlier open waits at its INSERT;
+release then commits one call/local offer. Both writer-first controls and the
+live positive pass. All124 existing profiles controls pass. The12331-byte
+published producer (two blank context spaces removed from the saved12333-byte
+raw diff)'s public forward check/apply and reverse identity check pass; both
+reconstructed sources match the frozen bank. Sources are restored byte-exact,
+and the temporary support module is absent from the ordinary suite. This is a
+qualified baseline, not the repair; `.14.3` owns complete open integration after
+`.14.2`'s directory observations. Exact local evidence and the stopped retained
+cluster are named in `target/peer_recruitment_open_admission_proof.json`.

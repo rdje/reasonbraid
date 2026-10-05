@@ -1,5 +1,18 @@
 # CHANGELOG.md
 
+## 2026-10-05 — Qualify open-admission revocation order (`PEER-COLLAB.4.3.2.2.2.3.14.1`)
+
+`REASONBRAID-REPAIR-0725`.
+
+- Actual public grant/boundary writers commit while an earlier admitted open
+  waits at its INSERT; release then stores one call/local offer. Writer-first
+  and live positives pass;127 PG passes/exactly two desired-order failures.
+- Preserve exact producer and complete logs before parsing; all370 baseline
+  inputs match, sources restored/all369 original pins exact. Unchanged R0724
+  strict/library evidence reused; native PG94953 absent/57012 refused.
+- Book/canonical/live records qualify the gap; directory .14.2 before combined
+  repair .14.3. No product, standing-category or G6/G7/G8 change.
+
 ## 2026-10-05 — Retain recruitment authority scopes (`PEER-COLLAB.4.3.2.2.2.3.9.2.2`)
 
 `REASONBRAID-REPAIR-0724`.

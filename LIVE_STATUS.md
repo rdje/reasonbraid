@@ -1,5 +1,17 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-05 — Qualified open-admission ordering gap (`PEER-COLLAB.4.3.2.2.2.3.14.1`)
+
+`REASONBRAID-REPAIR-0725`. Actual public grant/boundary revocation commits while
+an earlier admitted open waits at its INSERT; release then stores call1/local
+offer1. Writer-first/live positives pass;127 actual PG passes/two desired-order
+failures/0ignored/0filtered/78.39s. Frozen370 inputs match, source restored/all369
+original pins exact; immutable producer verified, complete logs saved before
+interpretation. Unchanged R0724 strict/library qualification reused. Job consumed,
+stopped cluster retained/native PG94953 absent/57012 refused61. Directory .14.2
+next, then combined P1 repair .14.3. No foreign offer/expired-consent or standing
+category/G6/G7/G8 promotion.
+
 ## 2026-10-05 — Recruitment retains complete authority scopes (`PEER-COLLAB.4.3.2.2.2.3.9.2.2`)
 
 `REASONBRAID-REPAIR-0724`. Response/close now acquire

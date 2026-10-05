@@ -409,9 +409,19 @@ observes one use and zero domain rows. That does not qualify MCP's proposal
 path or a network transport. Proposal identity and retirement checks remain
 owned by `.3.17`, and profile-write retirement ordering by `.3.15`.
 
-Open's separate admission and its advertisement's cached transaction-time expiry
-checks remain scheduled for actual qualification in `.3.14`. No public effect
-from those source-level risks has been established yet.
+Open still uses a separate invitation-admission transaction. Actual controls
+on R0724 show either grant or parent-boundary revocation completing while an
+earlier admitted open waits at its call INSERT. The source becomes revoked and
+the epoch advances; releasing the INSERT then commits one call and one local
+offer. Writer-first opens correctly refuse with no call/offers, and the live
+positive succeeds. The actual profiles baseline passes 127 tests and fails
+exactly the two desired-order assertions, with zero ignored or filtered tests
+(`PEER-COLLAB.4.3.2.2.2.3.14.1`). These tests qualify the gap; production remains
+unchanged. Complete retained open coordination is owned by `.3.14.3`.
+
+The advertisement's cached transaction-time directory expiry still awaits actual
+qualification in `.3.14.2`, before that combined repair. This local admission
+baseline establishes no foreign advertisement or expired-consent effect.
 Why an advisory lock for the open, rather than a row: the caps are counts over
 a *set* — the tenant's and the initiator's open calls — and no row stands for
 that set. Locking the `tenants` row would queue every other reader of that row

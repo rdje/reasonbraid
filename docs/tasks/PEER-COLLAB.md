@@ -5008,7 +5008,7 @@ silently promoted.
                   recruitment repair stays active; no dirty task-tree pivot.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.14`
-                Status: `pending`
+                Status: `active`
                 Priority: P1, after complete close/response .3.9.2.2 and before
                   hidden-target .3.10/live peer use; no dirty tree pivot.
                 Goal: qualify/repair open-call authority coordination and current
@@ -5035,6 +5035,137 @@ silently promoted.
                   records/error precedence. Split safe children if needed, actual
                   profiles/federation/ordering controls, strict server/library,
                   fmt/book/decision/live docs and clean per-leaf commits.
+
+                Children: `.14.1`, `.14.2`, `.14.3`; immutable baselines before repair.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.14.1`
+                  Status: `done` — REPAIR-0725.
+                  Goal: qualify public open admission versus grant/boundary
+                    revocation on unchanged production R0724. Temporary ordinary
+                    profiles controls use a test-owned recruitment_calls INSERT
+                    trigger/advisory holder after public admission. Observe actual
+                    PostgreSQL blocker/backend BEGIN/query, committed admission and
+                    zero call/offers while held, then public own-tenant revocation.
+                    Release and consume all HTTP/fixture jobs before desired-order
+                    assertions; read source status, epoch/effect, call/offers.
+                  Owned surfaces before mutation: temporary profiles.rs module
+                    declaration and tests/support/recruitment_open_baseline.rs,
+                    same-volume target/peer_recruitment_open_admission_* evidence;
+                    immutable tracked patch/producer README, canonical decision,
+                    book/live docs/memory/frontier/map. No production source change.
+                    Build server/client before fixture locks; no timing-only order
+                    inference. Writer-first grant/boundary and live positive controls
+                    distinguish missing coordination from refusal regressions.
+                  Acceptance: freeze compiler/runtime inputs before invocation,
+                    actual PG desired baseline (no offline skip), exact grant and
+                    parent boundary effects/admissions/call/offers, all jobs consumed
+                    and native cluster absence. Restore temporary sources byte-exact;
+                    immutable producer apply/hash checks reproduce frozen inputs.
+                    Reuse qualified unchanged product lint/library explicitly, run
+                    focused doc/book gates and commit before .14.2. Root cause,
+                    addressed producer preservation, no regression and lockstep
+                    clauses recorded before closure; runtime outcomes not guessed.
+
+                  Intermediate progress2026-10-05: five temporary public controls (grant/boundary
+                    open-first desired order, both writer-first, live); production
+                    unchanged. Actual PG profiles job39189 running, workspace
+                    run-w5u8e_qh/57012, PostgreSQL94953/command94970; frozen370
+                    inputs exact. Fmt81155 consumed0. Immutable producer12333B
+                    reverse check0/public forward check/apply0 and both reconstructed
+                    sources match frozen hashes; unique local copy removed. Native
+                    exact profiles rustc95183 S/03m23/CPU9.80s; no root attribution.
+                    Preserve source bank until result consumed; no outcome claimed.
+
+                  - [x] ROOT CAUSE (WHY + WHERE): actual public grant/boundary
+                    writers complete200 while earlier open INSERT held; source
+                    revoked/epoch0→1/applied effect and invitation allowed1 already
+                    committed, domain0. Release returns200/call1/local offer1.
+                    authorize_guarded ends before separate open transaction; source
+                    writers retain their exclusive tenant guard. No foreign offer
+                    or hypothetical unauthorized-overlap claim from local control.
+                  - [x] ADDRESSED / FIX (measurement): exact immutable baseline,
+                    complete logs copied/verified before parse, producer preserved;
+                    product defect remains owned P1 .14.3 after directory .14.2.
+                    All370 baseline inputs match; all369 original inputs restored,
+                    temporary module removed; producer12333B forward apply/check/
+                    reverse0 and both reconstructed hashes exact. No failing
+                    desired assertion left in the ordinary suite.
+                  - [x] NO REGRESSION: actual RB_DEMO=0 python3 -B scripts/project_env.py
+                    python3 -B scripts/run_pg_tests.py profiles, job39189 consumed101,
+                    127pass/exactly2 desired-order failures/0ignored/0filtered,
+                    78.39s after14m01 build. All124 existing plus writer-first2/live1
+                    pass. Reuse exact-restored R0724 python3 -B scripts/project_env.py
+                    cargo clippy --locked -p reasonbraid-server --all-targets --
+                    -D warnings consumed0, native library293pass/four declared
+                    default ignores; no persistent Rust/wire/schema change.
+                    Receipt stopped/command101; evidence cluster retained at
+                    target/pg-tests/run-w5u8e_qh, native PG94953 absent/57012 refused61.
+                  - [x] LOCKSTEP: actual baseline/remaining repair in book,
+                    canonical decision/index, producer README, current live docs/
+                    memory/frontier/map; standing16 raw rows/G6/G7/G8 unchanged.
+                    Outer relay buffering understood through published command log;
+                    native snapshots no full-span/root attribution. Focused final
+                    fmt/book/pages/links/docpaths/runway and hooks before commit.
+                  Final doc controls: restored fmt0/book0/links0/docpaths0;
+                    BOOK-PAGES requests derived book-index regeneration. LEDGER-
+                    RUNWAY reports DEV_NOTES headroom765B versus p90entry1714B.
+                    Own normal public dev-notes rotation before mutation, exact
+                    retired/kept bodies and predecessor identity proof, unchanged
+                    76000B cap; regenerate pages/render/recheck before commit.
+                  Final doc integration: public dev-notes rotation31 consumed0,
+                    retires17/keeps43,75235→58860B at unchanged76000B threshold.
+                    Every retired body equals HEAD, all kept bodies equal pre-copy,
+                    all59 historical bodies exact and full pre-file reconstructs.
+                    Derived book-index regenerated; final checks follow before commit.
+                  Commit attempt44530 stopped/consumed143 before a commit after
+                    final-check handling error: an assertion compared current book
+                    docs to the original broader bank and diff-check found two
+                    whitespace-only patch context lines. HEAD remains R0724.
+                    Own correction before mutation: distinguish exact executable
+                    pins from legitimate post-restoration book/index updates;
+                    normalize only blank patch context lines, public apply/reverse/
+                    hash-reconstruct again. Original raw producer remains saved;
+                    no runtime rerun or source drift implied. Exact owned commit
+                    group terminated/absent; qualify all final checks before retry.
+                  Corrected final scope: full369 bank matched at restoration;
+                    only deliberate non-embedded recruitment/book-index updates
+                    differ after doc closure, all324 R0724 qualified compiler pins
+                    remain exact. Raw producer12333B saved; published12331B removes
+                    only two blank context spaces, forward/check/apply/reverse0 and
+                    both reconstructed sources exact, unique copy removed. Commit
+                    stop handling saved; consume all final checks before next launch.
+                  Evidence: target/peer_recruitment_open_admission_proof.json,
+                    saved logs/archive/absence/producer checks named therein.
+                  promotion: docs/decisions/2026-10-05_open-can-commit-after-its-invitation-source-is-revoked.md.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.14.2`
+                  Status: `pending`
+                  Goal: qualify unchanged public network-open directory consent
+                    after serialize_opens/offer INSERT waits. Actual bilateral
+                    finite public proposals, own-tenant and counterpart expiry
+                    after observed BEGIN, database-clock proof before release;
+                    local/remote public direction revoke while offer INSERT held.
+                    Live, already-expired, local and writer-first controls. Preserve
+                    immutable actual inputs, consumed effects/jobs/cluster shutdown;
+                    restore ordinary sources and commit producer/book records.
+                  Acceptance: separate clock and revocation observations, no cached
+                    BEGIN-time or admission-held guarantee inferred from source;
+                    frozen baseline and producer reconstruction, source restoration,
+                    scoped qualified checks/doc lockstep and clean per-leaf commit.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.14.3`
+                  Status: `pending`
+                  Goal: repair confirmed open admission/directory findings with
+                    complete canonical bounded tenant guards before advisory/domain
+                    reads and effects, borrowed fresh admission/thread/audience,
+                    post-wait directory time and atomic call/offers. Derive scope
+                    routing/recheck before mutation; explicit eight-scope fan-out
+                    refusal and uncovered-binding retry must not drop recipients,
+                    upgrade guards, widen audience or retry uncertain commits.
+                  Acceptance: ordinary green public writer/clock/scope/cap/refusal/
+                    audience/storage controls plus adjacent profiles/federation/
+                    ordering suites, strict server/library/fmt, book/canonical/live
+                    lockstep, consumed native evidence and clean per-leaf commit.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.10`
                 Status: `pending`
@@ -5268,7 +5399,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.14` | `pending` | after clean R0724 commit, split and qualify immutable public open-admission/fan-out wait baselines before repair; PNT continues |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.14.2` | `pending` | after clean R0725 commit, qualify immutable public directory expiry/direction order baselines before complete open repair .14.3 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -5297,6 +5428,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-05` REPAIR-0725: unchanged open source/public grant-boundary ordering baseline127 PG passes/exactly2 desired failures, writer-first/live3 pass,0ignored/0filtered/78.39s. Full logs archived before parse, all370 baseline pins match/restored369; producer12333B reconstructed/reverse0. Job consumed101/stopped retained run-w5u8e_qh/native PG94953 absent/57012 refused61; R0724 exact-restored strict/library reused. Book/canonical/current docs align; directory .14.2 before combined P1 repair .14.3.
 
 - `2026-10-05` REPAIR-0724: complete guard-before-row close/response179 actual PG passes/17 new controls; final strict0/library293/four declared ignores, source bank exact/comment-only runtime delta verified. Scope8/9/dedup/local10, third origin/binding retry/retirement/SQL rollback qualified. Book/source retirement claims narrowed, historical producers preserved; first sandbox raw-log loss explicit/native full rerun retained. All jobs consumed/PG workspace absent/50619 refused; clean commit then open .3.14.
 - `2026-10-05` REPAIR-0723: actual109 profiles controls107pass/two desired-order failures/0ignored/0filtered/70.17s. Both public closes hold call row before separate authority guard; NOWAIT55P03/late row wait observed. Success200/late409 and minimum409/late200 retain2 admissions. All367 pins match/source restored/all321 qualified source hashes reverified; native PG22691 absent/63619 refused, jobs consumed. Both baseline producers tracked/exact public apply/hash checks0; target/peer_recruitment_close_guard_proof.json.
@@ -5501,6 +5634,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-05` — `REASONBRAID-REPAIR-0725` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.1`): qualify immutable public open-admission versus grant/boundary revocation,127 actual PG passes/two desired-order failures; original sources restored and producer durable. Next directory .14.2 after clean commit; resolve work-unit commit in Git.
 
 - `2026-10-05` — `REASONBRAID-REPAIR-0724` (leaf `PEER-COLLAB.4.3.2.2.2.3.9.2.2`): retain complete recruitment authority scopes before call rows, borrowed admissions/card/effects, explicit scope refusal/retry;179 PG/final strict/library293 qualified. Next open .3.14 after clean commit; resolve work-unit commit in Git.
 - `2026-10-05` — `REASONBRAID-REPAIR-0723` (leaf `PEER-COLLAB.4.3.2.2.2.3.9.2.1`): qualify close row-before-admission guard order and both outcomes, restore exact source/track baseline producers; complete close/response .9.2.2 next, then open .3.14. Resolve work-unit commit in Git.

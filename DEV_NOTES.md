@@ -1,5 +1,29 @@
 # DEV_NOTES.md
 
+## 2026-10-05 — Open admission ends before its effects (`PEER-COLLAB.4.3.2.2.2.3.14.1`)
+
+`REASONBRAID-REPAIR-0725`. Public ThreadInvite admission commits before open's
+serialized call/offers transaction. Actual INSERT blockers12967/12974 hold
+open backends12968/12976; public boundary/grant writers complete200 while held,
+source revoked/epoch0→1/applied effect, invitation allowed1/no domain rows.
+Release produces open200/call1/local offer1. Both writer-first403/no effects
+and live200 pass. Actual profiles127pass/two desired failures/0ignored/0filtered,
+78.39s after14m01 build; all124 existing tests pass. Job39189 consumed101.
+
+Complete outer/command logs copied/byte-hash verified before parsing. Outer relay
+buffered while receipt's command log showed harness progress; no absence verdict
+from it. All370 baseline pins match; source restore matches369 original pins,
+new temporary module removed; later two owned non-embedded book updates differ
+from that broad bank, all324 qualified compiler pins remain exact. Raw producer12333B saved; normalized published12331B forward check/apply/reverse0,
+both reconstructed inputs exact; unique copy removed. Unchanged R0724 strict
+all-target lint0/library293/four declared ignores reused on exact restored bank.
+Stopped evidence cluster run-w5u8e_qh retained, native PG94953 absent/57012 refused61.
+No native full-span attribution; compiler point snapshots remain diagnostic only.
+Book/decision/live frontier own directory .14.2 then complete P1 repair .14.3;
+no product behavior or standing category/G6/G7/G8 promotion. Evidence:
+target/peer_recruitment_open_admission_proof.json. Promotion:
+docs/decisions/2026-10-05_open-can-commit-after-its-invitation-source-is-revoked.md.
+
 ## 2026-10-05 — Recruitment retains guards before call rows (`PEER-COLLAB.4.3.2.2.2.3.9.2.2`)
 
 `REASONBRAID-REPAIR-0724`.
@@ -809,267 +833,23 @@
   retained. Current sampled CPU/memory not hard/tree/peak, no VM/provider or launch
   promotion, newc/images next. Promoted: `docs/decisions/2026-10-03_tar-entries-and-bodies-are-bounded-provisional-data.md`.
 
-## 2026-10-03 — Guard the absolute spelling before trimming (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.1`)
-
-- While preparing strict tar parser, find census rstrip('/') runs before absolute
-  check: slash becomes empty/dot, invalidating relative-entry boundary. Own direct
-  pure before witness, no host extraction observed. Shared guest paths now check
-  absolute spelling first; bounded ASCII/name/depth and normalized-link/root scope.
-- Six new/47 controls pass, public USTAR slash-root refuses/relative ./ preserved,
-  malformed primitives/surrogate/Git/traversal/depth/host-resolve trap covered.
-  Actual two native archive fact snapshots identical to DOC-0272, children reaped,
-  stderr0/private producer equality verified. Initial BytesIO fixture corrected
-  to actual gzip receipt contract, failed log retained. Book/erratum sync, no
-  parser/production promotion. Promoted: `docs/decisions/2026-10-03_absolute-entries-refuse-before-root-normalization.md`.
-
-## 2026-10-03 — A guest link is not a host pathname (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.1`)
-
-- Public raw header versus streaming logical census over held pinned distributions:
-  Alpine515olderGNU entries,335symlinks; Codex108raw/54logical POSIX headers with
-  54local PAX mtime bodies≤28B. No binary numerics/specials/sparse/hardlinks observed.
-- Alpine306absolute/26parent-containing links lexically stay within guest root;
-  no entries beneath symlinks. Preserve validated literal targets in next parser,
-  no host resolution/extraction. Codex401678403file-body bytes reconcile with
-  401776640raw archive bytes including framing/padding, independent gzip agrees.
-- Two monitored children exit0/reaped/stderr0, bounded metadata/census8new/41
-  controls/book pass, private producer equality/reference count/SHA re-derived.
-  Strict parser/image/launch false. Promoted: `docs/decisions/2026-10-03_tar-links-belong-to-the-guest-root.md`.
-
-## 2026-10-03 — Verify framing before publishing chunks (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.1`)
-
-- Replace whole-body gzip premise with exact caller-verified extent, 64KiB source/
-  output chunks, bounded optional headers/members/expanded bytes, CRC/ISIZE/EOF.
-  Later failure permanently poisons reader; known IO/decode bytes count before
-  after-call cancellation. Earlier emitted data stays provisional, no refund.
-- Actual pinned raw streams8949760/401776640B match independent stdlib count/SHA
-  under explicit monitored guards; largest bounded CPU0.728184333s/footprint
-  15925752B, current samples only. Four children exit0/reaped/stderr0;13 new/33
-  controls/book pass, private producer/report re-derived. Short reads corrected
-  fixture assumptions; input extent is trusted, hard/tree/peak remain unknown.
-- Tar/newc and assembly/guest regression next, no VM/provider/node promotion.
-  Promoted: `docs/decisions/2026-10-03_gzip-chunks-remain-provisional-until-framing-validates.md`.
-
-## 2026-10-03 — Reserve the output before writing it (`PEER-COLLAB.4.3.2.2.2.1.3.2.1`)
-
-- Serial trusted prepared-output set admits finite file/logical-byte reservations
-  before exclusive600 creation, private/native ACL checks before bytes/truncate,
-  chunk/cursor/metadata checks, synced completion and retained partial failures.
-  Sparse length versus successful writes/block allocation/unknown overhead explicit.
-- Old private Directory checked Git marker only at opening; synthetic invalid
-  late marker still allowed small-file write. Recheck through held descriptor
-  on every check; actual project Git root allowed, late nested marker refuses.
-  No other Git repository created/amended, point-in-time owner trust unchanged.
-- Eight new output/one private-store control plus affected consumers pass51,
-  zero skip on Darwin. Actual inherited ACL leaves empty600 file and native ls-le
-  confirms ACL retained. Partial write keeps2B, original held parent only receives
-  bytes, existing inode/content preserved, independent file/count/total refusals.
-  Book builds; archive/image/launch remain due. Promoted:
-  `docs/decisions/2026-10-03_prepared-files-reserve-logical-bytes-before-streaming.md`.
-
-
-## 2026-10-03 — A monitored threshold is not a hard ceiling (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.2`)
-
-- Explicit monitored/direct-process admission only on measured Darwin27.0/arm64,
-  preloaded API, finite args/CPU/footprint/deadline/interval/output and protected
-  work binding. Hard/tree/unsupported/invalid/precancelled demands start no child.
-- Native eight-case judge passes: CPU0.2 trips0.218550958; footprint48MiB observes
-  92,521,024B, overshoot42,189,376B; TERM-ignore deadline/cancel escalate KILL.
-  Missing sensor is deliberate injection, usage remains unknown. No hard claim.
-- Retained versus observed output bytes separate, final CPU before reaping,
-  peak/tree unknown, stopped total CPU unobserved; CleanupPending preserves
-  handle if reaping unconfirmed, control recovers/reaps it. Twenty controls pass,
-  independent native calibration/book pass; all nine native children consumed.
-  Production remains false. Promoted:
-  `docs/decisions/2026-10-03_monitored-guards-state-overshoot-and-refuse-hard-guarantees.md`.
-
-
-## 2026-10-03 — Keep the group identifier owned until signalling ends (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.1`)
-
-- Original shared helper order TERM/wait/KILL/wait releases PID before final
-  signal; query/guest/broker/metric consumers also reap early. Synthetic before
-  witness owns latent reuse risk, no unrelated native signal observed. Shared
-  WNOWAIT observer now signals first/reaps once; already-reaped state refuses.
-- Native dead sole-leader group returns EPERM, also outside tool sandbox. Public
-  libproc living/zombie count1 control qualifies bounded census; accept only
-  exact held zombie plus empty slot, never blanket-ignore EPERM. Five new and
-  48 affected controls pass/zero skip; actual five queries/metric calibration pass.
-- Initial Popen factory mock invalidated dynamic type checks; retain public type
-  separately. Unknown-cleanup fixture now performs real cleanup before injected
-  uncertainty. Corrected exact finite-fixture census is empty (first matched
-  invoking shell), all test jobs consumed. Book builds. Promoted:
-  `docs/decisions/2026-10-03_group-signals-must-precede-leader-reaping.md`.
-
-
-## 2026-10-03 — Calibrate the counter before guarding (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.1`)
-
-- Initial raw CPU-as-nanoseconds judge refuses; actual Mach125/3 conversion matches
-  independent process/rusage clocks. First living marker samples avoid comparing
-  late baseline and dead zero footprint. Native final calibration qualifies:
-  CPU0.404435s vs0.404002s, held64MiB footprint increase67,174,448B,50samples.
-- Six controls pass/zero skip, typed raw conversion/identity/monotone/refusal,
-  finite native child reaped and book builds. One failed control incorrectly
-  treated a delayed phase marker with later valid done samples as invalid;
-  use an unknown marker for the intended malformed-phase falsification.
-- Direct-process current counters only; no hard cap, process-tree charge or
-  lifetime peak. Supervisor/hard-required refusal owns next. Promoted:
-  `docs/decisions/2026-10-03_owned-process-metrics-need-unit-and-liveness-controls.md`.
-
-
-## 2026-10-03 — A setter is not enforcement (`PEER-COLLAB.4.3.2.2.2.1.3.1.1`)
-
-- Paired actual native controls: memory setup refuses in Python and C ABI/EINVAL22;
-  declared CPU1 allows3.2 process seconds with >3.2 rusage, default/unblocked
-  signal, no pending SIGXCPU. Native execution and independent bindings agree.
-- Strict typed judge refuses actual report; six children consumed/reaped, three
-  synthetic judge/setup controls pass/zero skip, book builds. First missing
-  admission assumed success/existence and raised; unknown now retained with
-  bounded private worker stderr, original startup cause remains unclassified.
-- No kernel defect or universal limit claim. Parent CPU/footprint supervision
-  owns replacement with honest strength/precision and prelaunch hard-required
-  refusal; streaming images/regression follow, production false. Promoted:
-  `docs/decisions/2026-10-03_native-limit-declarations-do-not-prove-enforcement.md`.
-
-## 2026-10-03 — A public query needs its machine too (`PEER-COLLAB.4.3.2.2.2.1.2.2`)
-
-- First actual ARM chardev help refuses without a machine; explicit virt fixes
-  public query. Final five installed QEMU/curl queries pass, no VM/provider,
-  readonly installation status unchanged. Exact versions/capabilities required.
-- Combined bounded pipes, finite admission/deadline/cancel, clean supplied
-  environment and group/direct-child cleanup; fifteen controls pass/zero skip,
-  book builds. Failed fixture assumptions about OS-added keys, global platform
-  mocking and Homebrew Git ancestry are diagnosed and corrected, logs retained.
-- Held public executable metadata assumes trusted OS/toolchain administrators;
-  OS process creation is not a hard realtime guarantee. Prepared image CPU/
-  memory/storage and launcher remain due. Promoted evidence/limits:
-  `docs/decisions/2026-10-03_public-runtime-queries-are-bounded-prerequisites.md`.
-
-## 2026-10-03 — Hash the descriptor the consumer will use (`PEER-COLLAB.4.3.2.2.2.1.2.1`)
-
-- Strict protected operator snapshot pins the local Darwin/arm64 guest candidate;
-  unsafe configuration/paths/assets refuse before any workload. Streaming size/
-  digest/metadata validation keeps held assets for the consumer, with directory
-  binding/change rechecks. Shared publisher pins preserve the original probes.
-- Actual retained public files pass; seven profile and thirteen affected guest
-  controls pass/zero skip, including mutation, late-failure descriptor cleanup,
-  replaced names and simulated same-volume relocation. Book builds.
-- Receipt distinguishes asset qualification from unverified runtime dependencies
-  and launch. No VM/provider or Rust/node path changes. Promoted scope/limits:
-  `docs/decisions/2026-10-03_a-runtime-profile-pins-assets-without-authorizing-launch.md`.
-
-## 2026-10-03 — A mode is not the private-store premise (`PEER-COLLAB.4.3.2.2.2.1.1`)
-
-- Native before witness admits an inherited ACL under mode-only local-directory
-  semantics, without writing secrets. New host consumer checks held descriptors,
-  native ACL, owner/device/type/mode and file links before private bytes.
-- Seven local controls pass; actual inherited ACL leaves zero-byte new file,
-  replaced-parent write stays on original descriptor. Existing operator modes
-  preserved, refused descriptors closed, bounded changed reads refuse.
-- Expanded public-mode fixture initially retained the project umask's 0700;
-  explicit intended 0755 repairs the control, not implementation. Both logs
-  retained; book builds. Large-asset streaming, profile/preparation and consumers
-  remain separate owners. Promoted evidence/limits:
-  `docs/decisions/2026-10-03_private-harness-storage-holds-descriptors-before-bytes.md`.
-
-## 2026-10-03 — The optional guest has a measured footprint (`PEER-COLLAB.4.3.2.2.1.4`)
-
-- Read-only asset/attempt census binds the completed producer receipt, rehashes
-  held public assets and refuses unsafe/off-volume paths; native block totals
-  distinguish sparse logical disk size from allocated storage. Two controls pass.
-- The captured shared assets/retained attempt account for about 873 MiB of file
-  blocks; configured 2 GiB guest memory is not measured RSS. Select only the
-  demonstrated local arm64/HVF candidate, with explicit prerequisites/owners for
-  private storage, real credentials, host-authoritative spend, bounded lifecycle,
-  adapter/action/node-budget/live qualification. Book builds; production false.
-- Promoted assessment and exact dated rows:
-  `docs/decisions/2026-10-03_the-guest-profile-is-a-conditional-operator-choice.md`.
-
-
-## 2026-10-03 — A POST is not a completed turn (`PEER-COLLAB.4.3.2.2.1.3.3`)
-
-- The actual guest bridge's accidental response+ pathname truncates a successful
-  host fixture response; Codex fails decoding and the judge correctly refuses.
-  Repair the output path, retain failure, and require one fresh attributed answer
-  plus completed turn. Shared runtime checks no longer need fabricated markers.
-- Actual final guest passes 28 observations, exactly one host-authenticated POST,
-  absent credential/host canary in request, unchanged host file and living denied
-  alternatives. Paired Linux user-config canary passes; its tool-policy refusal
-  stays distinct from the separate valid second request's exhausted-call refusal.
-- Four new and seven existing guest controls pass; book builds; all reaped.
-  Synthetic usage is not live cost. Production boundaries remain due. Promoted:
-  `docs/decisions/2026-10-03_guest-inference-needs-a-completed-attributed-turn.md`.
-
-
-## 2026-10-03 — Charge the attempt, not the answer (`PEER-COLLAB.4.3.2.2.1.3.2`)
-
-- Prototype function-name typing and every fixture-CA path prefix now refuse
-  malformed tools/symlinks; host transport setup errors return a fixed refusal.
-  Typed frames and fixed policy precede call admission; admitted attempts retain
-  their charge through TLS/refusal/cancellation. No durable accounting claim.
-- Actual curl 8.7.1 provides total deadline and unknown-length size bounds;
-  ambient config/proxy/retries/redirects are disabled. Synthetic credential enters
-  host stdin only. Eight controls pass with HTTP/TLS fixtures, argv/environment
-  observation, wrong CA/name, output/reflection refusal and reaped cancellation.
-- Book builds; actual guest turn and production integration remain due. Promoted
-  evidence/limits: `docs/decisions/2026-10-03_the-host-broker-charges-the-attempt-not-the-answer.md`.
-
-
-## 2026-10-03 — A named channel is not a device-number assumption (`PEER-COLLAB.4.3.2.2.1.3.1`)
-
-- Publisher-pinned Linux Codex 0.160.0 version/help run in the no-NIC guest.
-  Full distribution and read-only driver artifact use repository-local images;
-  configured private disk/memory increase for this separate experimental profile.
-- The first vport0p1 assumption fails while CLI commands pass; actual enumeration
-  is vport2p1. Exact configured-name selection and character-device validation
-  repair it, then a bounded fixed marker/reply crosses both private FIFOs.
-- Three channel and four boot controls pass; original one-disk actual boot still
-  qualifies. Final channel run passes all 23 required observations, no jobs left.
-  No inference/credential-broker/action/production claim; promoted in
-  `docs/decisions/2026-10-03_a-guest-channel-binds-by-name-not-enumeration.md`.
-
-## 2026-10-03 — Guest boot is not harness qualification (`PEER-COLLAB.4.3.2.2.1.2`)
-
-- Pinned Alpine 3.24.2 ISO/minirootfs match the live publisher's sizes/hashes.
-  Binary members stay in memory on the host; complete guest root moves to its
-  private repository-backed disk before input/state/network controls run.
-- QEMU 11.1.1/HVF actually boots with only loopback and one private disk. Input,
-  state and guest-loopback positives pass; direct/symlink host reads, environment,
-  host loopback/default gateway fail with living host probes before and after.
-  Earlier module/layout/library/http fixture failures are retained and refused.
-- Four Python controls pass, including tampered assets and a TERM-ignoring child
-  killed/reaped on timeout. Final cleanup handles an outliving process group.
-  No actual harness, broker, malicious model or production proof; promoted in
-  `docs/decisions/2026-10-03_guest-boot-is-not-harness-qualification.md`.
-
-## 2026-10-03 — Exact inference needs a qualified transport (`PEER-COLLAB.4.3.2.2.1.1`)
-
-- Installed public Codex schema generation succeeds, but domain permissions and
-  proxy listener ports do not supply exact destination-port enforcement. The
-  helper's mentioned state interface is not exposed; no undocumented state is
-  invented. Apple treats third-party custom SBPL profiles as unsupported.
-- QEMU 11.1.1 is installed; corrected ARM virt help supports pipe and hvf/tcg.
-  Select a bounded no-NIC/no-host-share guest with repository-backed state and
-  one typed inference broker retaining credentials on the host. No guest has
-  run and no production confinement is claimed. Executable acceptance is split
-  into boot, actual CLI/broker and assessment leaves. Book passes; promoted in
-  `docs/decisions/2026-10-03_exact-inference-needs-a-qualified-transport.md`.
-
 The entries before those above were rotated into reachable Git history at the
-**thirtieth rotation** (`PEER-COLLAB.4.3.2.2.2.3.7`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**thirty-first rotation** (`PEER-COLLAB.4.3.2.2.2.3.14.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 7c42c8ad197ce872b24a9a502a98d2adf34fcd65:DEV_NOTES.md
+git show 8f4d4c8cfa8343f36f14ec16bde4b3582431aeb4:DEV_NOTES.md
 ```
 
-That snapshot is 72550 bytes and 1082 lines, and contains 78 dated
-entries; its Git blob is `ecd06ea0ea6020c8a1098bef8eff855b11ac9222` and its SHA-256 is
-`a32b7cc73debc1fcbb137d37ba1beae93b916f1005d7e508a87a91a5a588b531`. It carries the twenty-ninth rotation's
+That snapshot is 73656 bytes and 1077 lines, and contains 59 dated
+entries; its Git blob is `47175517b8ca291eb38b605f6076d5d74dfff41d` and its SHA-256 is
+`69f6fb1e9c66baa98fdfccc841c6ef32d5fb9e9547e45d1cca1b68cc849989ed`. It carries the thirtieth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **24 record(s) rotated out, 55 kept, lossless** — every retired heading was retrieved from the
+⛔ **17 record(s) rotated out, 43 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

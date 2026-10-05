@@ -20241,3 +20241,6 @@ mod recruitment_open_role_retirement_coordination;
 
 #[path = "support/recruitment_open_boundaries.rs"]
 mod recruitment_open_boundaries;
+
+#[path = "support/recruitment_open_actor_cap.rs"]
+mod recruitment_open_actor_cap;

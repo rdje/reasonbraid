@@ -148,7 +148,8 @@ pub(super) async fn open_call_core(
             let conn = tx.connection(tenant, GuardMode::Shared)?;
             let tenant_wire = tenant.to_string();
             let thread_wire = thread.to_string();
-            recruitment::serialize_opens(conn, &tenant_wire).await?;
+            let initiator = actor_handle_for_subject(&principal).to_string();
+            recruitment::serialize_opens(conn, &tenant_wire, &initiator).await?;
             let current_principal = principal_route(conn, &principal).await?;
             if current_principal.enrollment != initial_principal.enrollment
                 || !current_principal.scopes(tenant).is_subset(&scopes)
@@ -241,7 +242,6 @@ pub(super) async fn open_call_core(
                 return Ok(Err(binding_changed()));
             }
 
-            let initiator = actor_handle_for_subject(&principal).to_string();
             let refused_by = principal.id_string();
             for (own_tenant, limit, control, message) in [
                 (

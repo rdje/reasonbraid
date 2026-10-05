@@ -127,3 +127,14 @@ keep the book/live records aligned. No automatic retry or scope widening.
 Actual rendered book/pages generation/check, links/paths/fmt/runway consume0;
 full logs are pinned in the master. Commit hooks still precede the clean evidence handoff.
 Standing categories and G6/G7/G8 do not advance.
+
+## Resolution update — 2026-10-06
+
+The [actor-first repair](docs/decisions/2026-10-05_call-opens-serialize-the-global-actor-before-the-tenant.md)
+retains complete authority guards, then takes canonical global actor and target
+tenant transaction locks. The actual repaired race returns200/429/global4;
+distinct actors in distinct tenants both reach held INSERTs and succeed200/200.
+All183 profiles plus86 freshly executed adjacent controls pass,269 total.
+Strict lint consumes0; library293 pass/four declared default ignores with zero
+failures/filters/warnings. Clean repair commit follows final documentation gates. The original baseline, named base and immutable12319B replay above
+remain historical evidence, with no rewritten outcomes.

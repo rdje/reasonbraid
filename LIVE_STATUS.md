@@ -1,5 +1,25 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-06 — Serialize global actor and tenant caps (`PEER-COLLAB.4.3.2.2.2.3.14.4.2`)
+
+`REASONBRAID-REPAIR-0732`. Open retains complete Shared authority guards,
+then serializes the canonical global actor before the target tenant. Counts
+remain actor4/tenant8. The qualified A/B race now returns200/429 and leaves
+four global calls; its second backend waits on the first actor lock. Different
+actors in different tenants both reach held INSERTs and succeed200/200.
+Four ordinary actor-cap controls pass, with exact stored refusal fields.
+All183 profiles and86 freshly executed adjacent PG controls pass (269 total),
+zero failures, ignores, filters or compiler warnings. Strict all-target server
+lint consumes0; library293 pass/four declared default ignores/0filtered/
+0warnings (44.40s runtime).
+Frozen337 scoped inputs/eight immutable historical producers and full raw
+logs match; native PG job consumed0, cluster removed and scoped processes/
+53945 endpoint absent. Book and canonical records distinguish current repair
+from the preserved R0731 negative. Next P1 owner is closing-principal `.3.18`.
+Final book/pages/paths/links/runway0; staged admission140/73 rows exact HEAD,
+open guarded; shared/read/fixture censuses0. Commit hooks follow before handoff.
+Standing14 areas/16 rows and G6/G7/G8 unchanged; no live provider accounting claim.
+
 ## 2026-10-05 — Qualify global actor-cap escape (`PEER-COLLAB.4.3.2.2.2.3.14.4.1`)
 
 `REASONBRAID-REPAIR-0731`. Trusted public B grant for enrolled A human reaches

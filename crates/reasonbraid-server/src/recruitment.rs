@@ -133,26 +133,32 @@ pub const MAX_OPEN_CALLS_PER_INITIATOR: i64 = 4;
 /// two-key advisory lock; the second is `hashtext(tenant_id)`).
 pub const OPEN_CALL_LOCK_CLASS: i32 = 0x5EC5;
 
-/// Serialize the opens of one tenant for the rest of the caller's transaction
-/// (`SIGNOFF-REPAIR.5.2.4`). The two fan-out caps are read-then-write over a
-/// SET — the tenant's and the initiator's open calls — and no row stands for
-/// that set, so no row lock can guard it: two opens that both counted under
-/// the cap both inserted. A transaction-scoped advisory lock keyed on the
-/// tenant serializes exactly the opens of one tenant; it is released with the
-/// transaction, commit or rollback, and blocks nothing else in the database.
-/// This also serializes an initiator's opens within this tenant. The global
-/// initiator count can span tenants through trusted cross-tenant grants;
-/// cross-tenant cap coordination remains owned by PEER-COLLAB .14.4.
-/// HTTP open acquires its complete Shared authority guards before this lock.
+/// A separate advisory class for global actor serialization. Its second key
+/// hashes the canonical actor handle, independently of the target tenant.
+const OPEN_CALL_ACTOR_LOCK_CLASS: i32 = 0x5EC6;
+
+/// Serialize both counted sets for the rest of this transaction: global actor
+/// first, then target tenant. One enrollment tenant does not limit the tenants
+/// that can issue grants or host this actor's calls (PEER-COLLAB .14.4.2).
+/// Every open uses this order and takes one lock of each class; unrelated actors
+/// in different tenants need neither key. Hash collisions only over-serialize.
+/// HTTP open acquires its complete Shared authority guards before either lock.
+/// Commit or rollback releases both; canonical transaction limits bound waits.
 pub async fn serialize_opens(
     conn: &mut sqlx::PgConnection,
     tenant_id: &str,
+    initiator: &str,
 ) -> Result<(), sqlx::Error> {
-    sqlx::query("SELECT pg_advisory_xact_lock($1, hashtext($2))")
-        .bind(OPEN_CALL_LOCK_CLASS)
-        .bind(tenant_id)
-        .execute(conn)
-        .await?;
+    for (class, key) in [
+        (OPEN_CALL_ACTOR_LOCK_CLASS, initiator),
+        (OPEN_CALL_LOCK_CLASS, tenant_id),
+    ] {
+        sqlx::query("SELECT pg_advisory_xact_lock($1, hashtext($2))")
+            .bind(class)
+            .bind(key)
+            .execute(&mut *conn)
+            .await?;
+    }
     Ok(())
 }
 

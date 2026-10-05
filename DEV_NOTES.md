@@ -1,5 +1,44 @@
 # DEV_NOTES.md
 
+## 2026-10-06 — Serialize global actor and tenant caps (`PEER-COLLAB.4.3.2.2.2.3.14.4.2`)
+
+`REASONBRAID-REPAIR-0732`. Open retains complete Shared authority guards,
+then serializes the canonical global actor before the target tenant. Counts
+remain actor4/tenant8. The qualified A/B race now returns200/429 and leaves
+four global calls; its second backend waits on the first actor lock. Different
+actors in different tenants both reach held INSERTs and succeed200/200.
+Four ordinary actor-cap controls pass, with exact stored refusal fields.
+All183 profiles and86 freshly executed adjacent PG controls pass (269 total),
+zero failures, ignores, filters or compiler warnings. Strict all-target server
+lint consumes0; library293 pass/four declared default ignores/0filtered/
+0warnings (44.40s runtime).
+Frozen337 scoped inputs/eight immutable historical producers and full raw
+logs match; native PG job consumed0, cluster removed and scoped processes/
+53945 endpoint absent. Book and canonical records distinguish current repair
+from the preserved R0731 negative. Next P1 owner is closing-principal `.3.18`.
+Standing14 areas/16 rows and G6/G7/G8 unchanged; no live provider accounting claim.
+
+Root cause: tenant-only locking protected a narrower set than the global
+stable-actor count; trusted cross-tenant grants invalidate the former single-
+enrollment premise. Private `serialize_opens` acquires actor class0x5EC6 then
+existing tenant class0x5EC5, after complete guards and inside the same canonical
+transaction budget. No schema, cap, count predicate, public export or retry change.
+First strict-lint session disappeared after its finished-success log; the same
+frozen command was repeated and its exit0 consumed. Both full logs retained;
+no exit receipt invented for the earlier session. Existing P2 `.16` owns the
+compiler-delay investigation; no stack or whole-span cause established here.
+Promotion: docs/decisions/2026-10-05_call-opens-serialize-the-global-actor-before-the-tenant.md.
+Evidence: target/peer_recruitment_actor_cap_repair_proof.json.
+Library completion first appeared in a progress tail; its complete log was then
+pinned and all337/eight inputs reverified before detailed interpretation. This
+is not a claim of archival before first look. Default ignores are three manual
+schema writers and the environment-driven Git probe, not provider/credential tests.
+CHANGELOG rotation75 retires14/keeps117, with exact96056B reconstruction and
+all retired bodies matched to the Git predecessor. The first invocation used
+the tool's default owner; restored pre-cut bytes and reran with this leaf before
+publication. An early runway check read pre-rotation bytes (1); the sequential
+post-rotation check consumes0. Raw attempts retained; thresholds unchanged.
+
 ## 2026-10-05 — Qualify global actor-cap escape (`PEER-COLLAB.4.3.2.2.2.3.14.4.1`)
 
 `REASONBRAID-REPAIR-0731`. Trusted public B grant for enrolled A human reaches

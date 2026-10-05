@@ -375,6 +375,7 @@
 - [`2026-10-04_recruitment-expiry-is-evaluated-after-waits.md`](docs/decisions/2026-10-04_recruitment-expiry-is-evaluated-after-waits.md)
 - [`2026-10-04_selected-apk-conversion-settles-both-source-passes.md`](docs/decisions/2026-10-04_selected-apk-conversion-settles-both-source-passes.md)
 - [`2026-10-04_test-lifetime-pipes-own-failure-cleanup.md`](docs/decisions/2026-10-04_test-lifetime-pipes-own-failure-cleanup.md)
+- [`2026-10-05_call-opens-serialize-the-global-actor-before-the-tenant.md`](docs/decisions/2026-10-05_call-opens-serialize-the-global-actor-before-the-tenant.md)
 - [`2026-10-05_close-locks-the-call-before-authority.md`](docs/decisions/2026-10-05_close-locks-the-call-before-authority.md)
 - [`2026-10-05_complete-open-coordination-contract.md`](docs/decisions/2026-10-05_complete-open-coordination-contract.md)
 - [`2026-10-05_global-actor-cap-escapes-across-call-tenants.md`](docs/decisions/2026-10-05_global-actor-cap-escapes-across-call-tenants.md)

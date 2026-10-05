@@ -180,3 +180,13 @@ observation are documented in
 `docs/decisions/2026-10-05_global-actor-cap-escapes-across-call-tenants.md`.
 Stopped target/pg-tests/run-2qnewzak and target/pg-tests/run-lyygow29 remain
 protected. Immediate P1 `.14.4.2` owns the verified repair before live peer use.
+
+### Ordinary controls promoted — R0732
+
+The immutable R0731 patch above is unchanged. Its three cases now live as
+ordinary controls in `crates/reasonbraid-server/tests/support/recruitment_open_actor_cap.rs`,
+with exact stored refusal assertions, an actor-lock wait witness, and a fourth
+unrelated-actor/distinct-tenant INSERT concurrency control. Actual profiles183
+and fresh adjacent86 pass269 total. Strict lint consumes0; library293 pass/four
+declared default ignores/zero failures/filters/warnings. Current repair qualification is in
+`docs/decisions/2026-10-05_call-opens-serialize-the-global-actor-before-the-tenant.md`.

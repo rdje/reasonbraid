@@ -6038,7 +6038,7 @@ silently promoted.
                       evidence: target/peer_recruitment_open_integration_proof.json.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.14.4`
-                  Status: `active`
+                  Status: `done`
                   Priority: P1, after complete open guard/time repair .14.3 and
                     before profile .15/live peer use; no dirty pivot.
                   Goal: qualify and resolve the initiator-cap coordination scope.
@@ -6047,8 +6047,10 @@ silently promoted.
                     Rust create_grant service and authority selection do not bind
                     grant subject to its identity tenant; ordinary development
                     enrollment/card import producers create subject locally.
-                    Supported multi-tenant-initiator reachability and any actual
-                    cap escape remain unqualified; do not assume an HTTP escape.
+                    R0731 qualifies public trusted cross-tenant reachability and
+                    actual5-under4 race; R0732 actor-first/tenant-second repair
+                    qualifies200/429/global4 and independent actors. This does
+                    not qualify untrusted HTTP grant issuance.
                   Reproduction/impact: establish a valid same-human ThreadInvite
                     grant in a second tenant through the published grant service,
                     with real public threads and three existing calls for that
@@ -6067,7 +6069,7 @@ silently promoted.
                     live lockstep, complete receipts and clean per-leaf commit.
                     Root cause, addressed and no-regression clauses required before
                     closing. This source concern is owned before any test/code
-                    mutation; current .14.2.1 clock baseline continues unchanged.
+                    mutation; baseline .14.4.1 and ordinary repair .14.4.2 are qualified.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.14.4.1`
                     Status: `done`
@@ -6173,7 +6175,102 @@ silently promoted.
                     evidence: target/peer_recruitment_actor_cap_proof.json.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.14.4.2`
-                    Status: `pending`
+                    Status: `done`
+                    Owned before mutation2026-10-05 after clean R0731
+                      7c226621dd1af3cc74f029453327e17095e52826/all26 hooks0,
+                      brief untracked0/native86186 handoff: OK: recruitment.rs
+                      transaction actor-then-tenant serialization, private open core
+                      passing canonical actor handle; ordinary profiles module/three
+                      immutable baseline controls plus unrelated-actor concurrent
+                      INSERT control. Book/canonical/index/live/task/pointer/map/
+                      census records if actual reach changes; project-local
+                      target/peer_recruitment_actor_cap_repair_* frozen/full raw/native
+                      evidence. All eight prior producers remain immutable.
+                    Scoped contract understood: global stable actor4/target tenant8
+                      existing counts and429 shapes, complete sorted Shared target/
+                      principal/partner guards precede advisory/domain locks; fresh
+                      principal/retirement/admission/own projection/audience/scope
+                      checks and atomic evidence/effects/refusals unchanged. Public
+                      Rust exports remain two cap constants; serialize_opens is in
+                      the private recruitment module and has only one actual caller.
+                      Separate advisory class0x5EC6 (unused in reviewed own source/
+                      migrations) for canonical actor; existing tenant class0x5EC5
+                      retained. Actor then tenant consistently, one of each per open;
+                      both transaction-scoped within canonical remaining15s budget.
+                    Qualification: actual held A/B race must be200/429/global4,
+                      matching first request at call INSERT and second at actor lock.
+                      Separate actors in separate tenants must both reach INSERTs,
+                      preserve sequential actor allowance/typed refused record and
+                      existing same-tenant last-slot/tenant8/guard/time/atomic controls.
+                      Final profiles/adjacent PG/strict all-target server lint/library/
+                      fmt/censuses/docs, full raw/frozen/pins/native teardown consumed
+                      before signoff and clean per-leaf commit. No schema/cap/count
+                      change, new public export, automatic retry or security bypass.
+                    Implementation2026-10-05: canonical actor handle is passed by
+                      the private core; separate actor0x5EC6 then tenant0x5EC5
+                      transaction locks preserve complete Shared guard ordering.
+                      Four ordinary controls retain the three qualified baseline
+                      cases, strengthen actual actor wait/refusal fields, and add
+                      distinct-actor/distinct-tenant held INSERT concurrency.
+                      Frozen337 declared inputs (333 original bank plus ordinary
+                      fixture and three supervision/environment producers); exact
+                      expected three original Rust changes/eight replay producers.
+                      Native job1397: profiles plus eight adjacent suites under
+                      target/pg-tests/run-26_qkvfq, PG99955/Cargo99975/53945;
+                      qualification and native teardown pending. No source mutation
+                      during the run. Evidence master owns full process observation.
+                    Qualified profiles before adjacent completion:183/183 pass,
+                      0 failed/ignored/filtered/warnings,98.19s actual runtime.
+                      Complete68140B profile command log pinned before reading;
+                      all337 frozen inputs/eight historical producers still exact.
+                      Holder66301/first66305 actual call INSERT; second66500 at
+                      advisory lock blocked only by first. Both held, then released/
+                      consumed200/429; A(4,3,3,3,0,0),B(4,1,1,2,0,1).
+                      Distinct actor holder66512/backends66516/66700 both at INSERT,
+                      both held then200/200 and own(1,1,1,1,0,0). Sequential granted
+                      B admissions and actual typed refusal fields pass. All179
+                      previous profiles remain green. Native adjacent8, strict
+                      lint/library and final docs/teardown/signoff remain in flight.
+                    Native qualification consumed2026-10-06 (Europe/Paris):
+                      job1397 exits0, nine named suites269 passes (profiles183 plus
+                      fresh adjacent86), zero failures/ignores/filters/warnings.
+                      Complete80618B outer output copied/pinned before outcomes;
+                      all337 frozen inputs/eight producers match. Public runner
+                      stops/removes run-26_qkvfq; scoped observed PID/PPID/groups0,
+                      53945 refused61, cluster/postmaster.pid absent. Individual
+                      other-suite test PIDs unobserved; consumed runner group
+                      cleanup supplies that boundary. First strict Clippy session61613
+                      became unavailable after finished-success log; full raw pinned,
+                      no terminal exit invented. Same frozen command repeated with
+                      recovered exit0. Library job96374 running; final docs/commit
+                      remain pending. All337/eight producer pins still exact.
+                    Discussion2026-10-05 (no pivot): director asks about an
+                      issue-specific coordinated multi-provider swarm and clarifies
+                      that all agents on one provider account share that account's
+                      allowance: OpenAI with OpenAI, Claude with Claude, Kimi with
+                      Kimi, DeepSeek with DeepSeek. This is per-provider/account/
+                      billing-route grouping, not transfer between providers or a
+                      separate provider allowance minted per agent. Existing
+                      ROADMAP11.6/13/14 cover model-neutral adapters, bounded panel
+                      workflows and reservations. Current book distinguishes panel
+                      snapshots from seating/automatic launch; shipped CLI adapters
+                      do not establish arbitrary provider provisioning or live
+                      shared-account quota/money accounting. Desired reservations
+                      consume each configured shared pool before dispatch and
+                      respect count/concurrency/round/time/spend limits. Unknown
+                      telemetry is not zero; provider-specific implementation and
+                      qualification remain future work in the existing roadmap.
+                      Billing-route contract owner remains
+                      SIGNOFF-REPAIR.11.4.7.2.1.5.3.2.4.1 at its declared SDK trigger.
+                      Clarification is retained here; this discussion authorizes no
+                      real credentials/spend and does not interrupt P1 cap repair.
+                    External notice2026-10-05: user reports repeated platform
+                      content-hidden safety notices. Official OpenAI help article
+                      https://help.openai.com/en/articles/20001326 explains an
+                      automated extra check, not a finding of policy violation.
+                      The particular trigger is not observable here; no unsupported
+                      cause or safeguard workaround is claimed. Repository tools
+                      continue; this observation does not qualify a project defect.
                     Goal: resolve the actual qualified actor-cap defect, retain
                       complete guards before serialization, unchanged global actor4/
                       tenant8 semantics/admission/refusals and public shapes. Promote
@@ -6182,6 +6279,73 @@ silently promoted.
                     Acceptance: actual negative→positive and unaffected identities/
                       tenants, deterministic lock order/no new deadlock within the
                       canonical15s budget, complete receipts/native teardown.
+                    Documentation progress2026-10-06: current book/canonical and
+                      dated R0731 resolution describe actual269 and strict0; no
+                      library outcome assumed. Render/pages/links/paths consume0.
+                      CHANGELOG rotation75 retires14/keeps117, exact96056B pre-cut
+                      reconstruction and all retired bodies match Git predecessor.
+                      Initial default owner corrected by exact pre-cut restore and
+                      public rerun with this leaf. Early runway read raced rotation;
+                      its1 retained, sequential post-rotation check consumes0.
+                      Library96374 remains running before final acceptance/commit.
+                    Library native observation: wrapper81261/Cargo81266/compiler
+                      81439 at06m06/CPU9.94s/S, same owned group. lsof retains
+                      repository-local incremental graph and maps fd9 rustversion
+                      dylib; these observations do not identify the blocking file
+                      or whole delay. Existing P2 .16 retains root diagnosis; no
+                      source mutation, cache deletion or weakened qualification.
+                    Work unit: REASONBRAID-REPAIR-0732.
+                    - [x] REPRODUCE / ISSUE: immutable R0731 actual181 passes/
+                      exact1 desired failure; same authorized actor's held A/B
+                      INSERTs return200/200 from3 global calls, leaving5 under4.
+                      Public trusted grants, sequential429 and distinct positives
+                      retain the supported contract; eight replay producers exact.
+                    - [x] ROOT CAUSE (WHY + WHERE): global open_calls_by(None,
+                      initiator) count with tenant-only serialize_opens protected
+                      different sets. Actual R0731 INSERT wait graph/200+200 and
+                      historical count/lock introductions adjudicate the former
+                      one-enrollment premise; no unsupported HTTP issuance claim.
+                    - [x] FIX: private serialize_opens now acquires canonical actor
+                      class0x5EC6 then existing tenant class0x5EC5; sole core caller
+                      passes the same stable actor used for count/INSERT. Complete
+                      Shared guards precede both locks; counts/limits/remaining15s
+                      budget/public exports/refusal/admission/atomicity unchanged.
+                    - [x] ADDRESSED (verified): actual183 profiles controls pass;
+                      holder66301→first66305 INSERT, second66500 waits at first's
+                      actor lock. Consumed200/429 gives global4/four offers/five
+                      allowed/zero denied/one exact typed refusal. Independent
+                      66516/66700 both reach INSERT then200/200/own1; all four
+                      actor controls and179 prior controls pass, no filter/ignore.
+                    - [x] STRICT LINT: python3 -B scripts/project_env.py cargo
+                      clippy --locked -p reasonbraid-server --all-targets -- -D
+                      warnings consumed0 on frozen337/eight historical producers.
+                      First session unavailable/finished-success raw retained;
+                      identical repeat supplies actual recovered exit0.
+                    - [x] NO REGRESSION: native nine PG suites269 pass/0fail/
+                      0ignored/0filtered/0compiler warnings, fresh adjacent86;
+                      full68140B profile/80618B outer logs pinned before parse,
+                      all337/eight producers exact and native PG teardown consumed.
+                      Library96374 consumed0: cargo test --locked -p reasonbraid-
+                      server --lib,293pass/four declared default ignores/0filtered/
+                      0warnings/44.40s runtime after8m10s build. Three manual schema
+                      writers/environment-driven Git probe retain default ignores.
+                      Complete24611B library log pinned/all337/eight exact after
+                      completion first appeared in progress tail; no before-first-
+                      look archival claim. Fmt consumed0 on unchanged frozen source;
+                      shared/read/fixture censuses consume0 without baseline drift.
+                    - [x] LOCKSTEP: actual269/strict0/library293-four declared
+                      ignores recorded in current and historical book/canonical/
+                      live records. Final book/pages/check/paths/links/runway all
+                      consume0; lossless75th changelog rotation14/117 verified.
+                      Staged census and doctrine hooks precede clean per-leaf
+                      commit/handoff. Standing16 raw rows/14 areas and G6/G7/G8
+                      unchanged; README objective/layout/commands unchanged.
+                    Staged admission census consumed0:140 routes/73 mutating,
+                      all140 full rows exact HEAD; open remains guarded transaction.
+                      Staged pointer-currency0, diff-check0. Final hooks/commit and
+                      native whole-project handoff remain before PNT continuation.
+                    promotion: docs/decisions/2026-10-05_call-opens-serialize-the-global-actor-before-the-tenant.md.
+                    evidence: target/peer_recruitment_actor_cap_repair_proof.json.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.14.5`
                   Status: `pending`
@@ -6441,7 +6605,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.14.4.2` | `pending` | actual global cap escape qualified; repair after clean R0731 evidence commit/handoff |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.18` | `pending` | qualify closing-principal retirement after clean actor-cap repair/native handoff |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -6470,6 +6634,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-06` REPAIR-0732: actor→tenant locks retain complete Shared guards/global4/tenant8; actual race200/429/global4 and independent INSERT200/200. Profiles183+fresh adjacent86=269 PG pass, strict lint0/library293-four declared ignores/fmt0; frozen337/eight immutable producers exact/full raw/native PG teardown consumed. Final book/pages/paths/links/runway0, rotation75 retires14/keeps117 with exact96056B reconstruction; staged census/hooks precede clean commit, closing .3.18 next.
 
 - `2026-10-05` REPAIR-0729: chosen guarded-routing/complete-scope/deadline/fresh-policy/atomicity contract and meaningful ordinary-control matrix persisted before code. Four baselines/six producers/qualified324 inputs retained; production unchanged. Book distinguishes planned/current, standing16 rows unchanged; focused doc gates/per-leaf clean commit before complete .14.3.2.2 implementation.
 
@@ -6684,6 +6850,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-06` — `REASONBRAID-REPAIR-0732` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.4.2`): repair global actor-cap coordination, four ordinary controls/269 fresh PG/strict0/library293-four declared ignores, precise historical/current book and lossless ledger rotation; resolve work-unit commit in Git. Next closing-principal .3.18 pending clean handoff.
 
 - `2026-10-05` — `REASONBRAID-REPAIR-0731` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.4.1`): actual cross-tenant global actor escape5 under4,181 passes/exact1 desired failure and sequential/distinct-actor positives;334 frozen/full raw/native teardown,12319B replay and all332 original source restoration exact. Immediate P1 .14.4.2 pending clean handoff; resolve work-unit commit in Git.
 

@@ -105,19 +105,30 @@ tenant resolves it through the ordinary card import.
 ⛔ **Open calls are capped per tenant and per initiator.** Exceeding either
 returns a typed `429` that names the limit it hit — the dev-scale storm control,
 so one initiator cannot flood the directory. The refusal is recorded (below).
-The caps are counted under per-tenant serialization, so two opens in the same
-tenant racing for its last slot admit exactly one. **Across different authorized
-call tenants, the global initiator cap can currently be exceeded by concurrent
-opens.** An actual control starts with two calls in A and one in B for the same
-human, whose B authority is narrowly issued through the trusted public grant
-service. Both new HTTP opens reach held INSERTs and return200, leaving five
-calls under the cap of four. Sequential opens still refuse the fifth with429;
-separate actors retain separate allowances. One enrollment tenant does not
-limit the tenants that can authorize that principal’s calls. Immediate P1
-repair is owned by `PEER-COLLAB.4.3.2.2.2.3.14.4.2`; the181-pass/one-desired-
-failure baseline and replay are `.14.4.1`. The complete-open guard repair
-preserves the cap counts and does not resolve this race (see *Call writes and
-authority ordering*). No untrusted HTTP grant-issuance path is qualified.
+Opens now serialize the canonical global actor first and the target tenant
+second, after acquiring the complete Shared authority guards described below.
+The limits remain four open calls per stable actor across all authorized call
+tenants and eight per target tenant. The second request waits before counting
+when either counted set is shared. For example, with Alice's three calls spread
+across A and B, one concurrent A/B open can consume her fourth slot; the other
+then observes four and receives429 storm_control. Bob opening in a different
+tenant uses different keys and can proceed independently. Separate actors in
+the same tenant still share its tenant lock.
+
+The preceding tenant-only implementation admitted five calls in an actual
+cross-tenant last-slot race. One enrollment tenant did not make its global
+actor count tenant-local: trusted grants can authorize calls in other tenants.
+That181-pass/one-desired-failure baseline and immutable replay remain owned by
+`PEER-COLLAB.4.3.2.2.2.3.14.4.1`. The actor-first repair is implemented under
+`PEER-COLLAB.4.3.2.2.2.3.14.4.2`; all183 profiles controls pass, including
+four actor-cap cases. The actual last-slot race now returns200/429 with four
+global calls; unrelated actors in different tenants both reach held INSERTs
+and return200/200. Eight freshly executed adjacent suites pass86 more
+controls,269 total with no failures, ignores, filters or compiler warnings.
+Strict all-target server lint passes, and library293 tests pass with four declared
+default ignores (three manual schema writers and the environment-driven Git
+probe). Complete results and native teardown are consumed. No untrusted
+HTTP grant-issuance path is qualified.
 
 ### Every storm-control refusal is recorded, and an operator can list them
 
@@ -621,7 +632,7 @@ current routes and bilateral expiry. Validity refers to that evaluation instant,
 not to HTTP delivery or commit acknowledgment. Directory visibility remains
 independent of recruitment consent; an offer grants no automatic seat or import.
 
-The final profiles run passes all179 tests (124 existing and55 new), with zero
+The R0730 complete-open qualification passed179 tests (124 existing and55 new), with zero
 failures, ignores, filters or warnings. Held public writer and clock controls,
 principal and recipient retirement, scope/routing, own RLS/audience binding,
 caps and immediate/deferred SQL faults qualify these behaviors. Canonical,
@@ -629,20 +640,23 @@ uppercase and compact thread spellings store and return the checked identity,
 resolve the real own thread and retain a canonical storm-refusal target.
 An actual non-superuser fixture verifies own projection and pooled claim reset;
 it does not deploy the deferred production RLS profile (`SIGNOFF-REPAIR.11.67`).
-Eight source-identical adjacent suites pass86, for265 qualified PostgreSQL
-controls. Their reuse after the test-module-only correction is verified against
+At R0730, eight source-identical adjacent suites passed86, for265 qualified
+PostgreSQL controls. Their reuse after the test-module-only correction is verified against
 unchanged production/eight-target sources and compiler dependency files.
 Strict all-target server lint passes with `-D warnings`; library verification
 passes293 tests with four declared default ignores. Complete logs, frozen
 inputs and native teardown are consumed under
 `PEER-COLLAB.4.3.2.2.2.3.14.3.2.2`.
 
-The per-target opens advisory lock serializes count decisions within that tenant.
-No call row stands for its entire open-call set, and the lock is released by
-commit or rollback. Both cap refusals write their storm record while retaining
-the final transaction, rather than after releasing it. Shared principal guards
-order retirement; global initiator-cap coordination across call tenants remains
-P1 `.3.14.4`. Closing-principal retirement remains separately owned by `.3.18`.
+Two transaction-scoped advisory locks serialize the counted sets: global actor
+first, then target tenant. No call row stands for either entire open-call set;
+commit or rollback releases both locks. Complete Shared authority guards precede
+both locks, and their waits spend the same canonical transaction budget. Both
+cap refusals write their storm record while retaining the final transaction,
+rather than after releasing it. Shared principal guards order retirement.
+Actor-first profiles qualification passes183 controls under
+`PEER-COLLAB.4.3.2.2.2.3.14.4.2`; closing-principal retirement remains separately
+owned by `PEER-COLLAB.4.3.2.2.2.3.18`.
 
 Before this repair each transition was several statements on the connection
 pool: two concurrent opens both counted under the cap and both landed; a join

@@ -1,5 +1,27 @@
 # DEV_NOTES.md
 
+## 2026-10-05 — Qualify global actor-cap escape (`PEER-COLLAB.4.3.2.2.2.3.14.4.1`)
+
+`REASONBRAID-REPAIR-0731`. Trusted public B grant for enrolled A human reaches
+actual A/B opens with one stable actor. Distinct held INSERTs both return200
+from3 global calls:5 calls/5 offers/5 allowed invitations/0 denials/0 refusals
+under cap4. Sequential fifth429 and distinct-actor allowances pass;181 PG
+passes/exact1 desired failure/zero warnings, ignores or filters. Full raw/frozen334
+inputs/seven producers/native absence consumed; all332 original sources restored.
+Immutable12319B replay reconstructs exact fixture/base via public forward/reverse.
+Relevant global-count/tenant-lock history and one-enrollment premise audited.
+Immediate P1 .14.4.2 repair next; no untrusted HTTP grant-issuance or live attack
+claim. Book/current records aligned; book/pages/links/paths/fmt/runway0 consumed.
+Commit hooks follow before handoff.
+Standing14 areas/16 rows and G6/G7/G8 unchanged.
+Promotion: docs/decisions/2026-10-05_global-actor-cap-escapes-across-call-tenants.md.
+Evidence target/peer_recruitment_actor_cap_proof.json. First fixture preflight
+interrupted/consumed130 because second predicate could select first waiter;
+explicit exclusion corrected before measured run. Both stopped clusters retained.
+Sample symbol processing timeout20s gives no stack or whole-delay cause; owned
+sampler group absent, existing P2 .16 owns diagnosis without security/cache bypass.
+
+
 ## 2026-10-05 — Complete open guards, time and atomicity (`PEER-COLLAB.4.3.2.2.2.3.14.3.2.2`)
 
 `REASONBRAID-REPAIR-0730`. Four actual restored-production baselines isolate

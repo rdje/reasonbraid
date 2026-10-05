@@ -20,6 +20,7 @@ volume. The normal task ownership and commit rules still apply.
 | `docs/tasks/artifacts/peer-collab/recruitment_open_clock_baseline.patch` | `6fa009b58df4b80da38051a7baf6f060bcdf5916` | Does finite directory consent that expires during the witnessed opens advisory wait exclude the foreign offer? |
 | `docs/tasks/artifacts/peer-collab/recruitment_open_direction_baseline.patch` | `e5177a11ff044f3270de1fd690ed6185a35aae40` | Does either public direction writer wait for the actual selected foreign offer held at its INSERT? |
 | `docs/tasks/artifacts/peer-collab/recruitment_open_role_retirement_baseline.patch` | `29a42f2851ba6a1bc4e9ea42df3d0455f8195663` | Does public B role retirement fence earlier/queued A opens using a live A grant issued by the trusted public Rust service? |
+| `docs/tasks/artifacts/peer-collab/recruitment_open_actor_cap_baseline.patch` | `73faae41511797d9808ef8158e91d9151d7f8f71` | Can two actual HTTP opens in different authorized call tenants exceed one actor’s global cap4? |
 
 For any producer, first check and apply the selected patch, then use the
 published PostgreSQL runner. For example, from the named close-baseline base:
@@ -141,3 +142,41 @@ alias. Corrected attempt6 passes all179 profiles and86 adjacent controls.
 This is an additional replay producer; the six historical producers above stay
 byte-identical. Evidence: `target/peer_recruitment_open_integration_proof.json`;
 protected stopped negative workspace: `target/pg-tests/run-r6ya7mzq`.
+
+## Global actor-cap producer — R0731
+
+Owner: `PEER-COLLAB.4.3.2.2.2.3.14.4.1`, base R0730
+`73faae41511797d9808ef8158e91d9151d7f8f71`. Exact12319B producer SHA-256
+`994c3cde5a9e4369a564eb61d1c812f0cb1c1c13a7da11ed3a9e11d3bc6f7058`.
+It adds three temporary ordinary-style controls through one profiles module.
+Actual qualification:181 passes/exact1 desired race failure/zero ignored,
+filtered or compiler warnings. Sequential cross-tenant cap429 and distinct
+actors’ separate allowances pass. Same actor’s two distinct held A/B INSERTs
+both return200, with5 calls/5 offers/5 allowed invitations/0 denials/0 refusals.
+Public trusted grant issuance is qualified; untrusted HTTP grant issuance is not.
+
+Retrieve this patch before selecting the named older base, in a new owned
+checkout of this project on its volume. Use the published runner, archive the
+complete raw logs and freeze/compare inputs before interpreting the result:
+
+```bash
+git apply --check docs/tasks/artifacts/peer-collab/recruitment_open_actor_cap_baseline.patch
+git apply docs/tasks/artifacts/peer-collab/recruitment_open_actor_cap_baseline.patch
+RB_DEMO=0 bash scripts/run_pg_tests.sh profiles
+```
+
+Consume every job and native teardown, then restore the temporary fixture:
+
+```bash
+git apply --check --reverse docs/tasks/artifacts/peer-collab/recruitment_open_actor_cap_baseline.patch
+git apply --reverse docs/tasks/artifacts/peer-collab/recruitment_open_actor_cap_baseline.patch
+```
+
+Public isolated forward/reverse checks reconstruct both full frozen files and
+exact base bytes. The original worktree is restored only after consumed actual
+results/full raw/native absence. All332 original R0730 inputs and the previous
+seven producers remain exact. Retained evidence and the corrected first-draft
+observation are documented in
+`docs/decisions/2026-10-05_global-actor-cap-escapes-across-call-tenants.md`.
+Stopped target/pg-tests/run-2qnewzak and target/pg-tests/run-lyygow29 remain
+protected. Immediate P1 `.14.4.2` owns the verified repair before live peer use.

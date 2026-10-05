@@ -15,6 +15,21 @@ answers:
   (DOC-0142, which opened the leaf and left the late-join answer to it);
   `docs/knowledge/a-raised-constraint-cannot-be-a-recorded-refusal.md`; ROADMAP §10.5, §10.7
 
+## Dated qualification correction — 2026-10-05
+
+The historical one-enrollment-tenant rationale below does not make a global
+actor cap safe across authorized call tenants. Actual trusted issuance for an
+A human in B reaches HTTP opens in both tenants; two held INSERTs both return200
+and leave five global calls under cap4. Sequential429/distinct-actor positives
+pass. The actual181-pass/one-desired-failure baseline and immediate P1 repair
+are owned by PEER-COLLAB.4.3.2.2.2.3.14.4.1/.14.4.2 in
+`docs/decisions/2026-10-05_global-actor-cap-escapes-across-call-tenants.md`.
+The original dated decision and measured same-tenant repair remain historical.
+R0730 now retains complete Shared authority guards before domain locks, and
+applicable invitation/refusal records commit together on the final connection;
+its current contract is in
+`docs/decisions/2026-10-05_recruitment-open-retains-complete-coordination.md`.
+
 ## Context
 
 DOC-0142 measured that none of open, respond and close was one transaction, and named the

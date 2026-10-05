@@ -106,9 +106,18 @@ tenant resolves it through the ordinary card import.
 returns a typed `429` that names the limit it hit — the dev-scale storm control,
 so one initiator cannot flood the directory. The refusal is recorded (below).
 The caps are counted under per-tenant serialization, so two opens in the same
-tenant racing for its last slot admit exactly one. Coordination of the global
-initiator count across different call tenants remains P1 `.3.14.4`; this open
-repair does not qualify that separate race (see *Call writes and authority ordering*).
+tenant racing for its last slot admit exactly one. **Across different authorized
+call tenants, the global initiator cap can currently be exceeded by concurrent
+opens.** An actual control starts with two calls in A and one in B for the same
+human, whose B authority is narrowly issued through the trusted public grant
+service. Both new HTTP opens reach held INSERTs and return200, leaving five
+calls under the cap of four. Sequential opens still refuse the fifth with429;
+separate actors retain separate allowances. One enrollment tenant does not
+limit the tenants that can authorize that principal’s calls. Immediate P1
+repair is owned by `PEER-COLLAB.4.3.2.2.2.3.14.4.2`; the181-pass/one-desired-
+failure baseline and replay are `.14.4.1`. The complete-open guard repair
+preserves the cap counts and does not resolve this race (see *Call writes and
+authority ordering*). No untrusted HTTP grant-issuance path is qualified.
 
 ### Every storm-control refusal is recorded, and an operator can list them
 

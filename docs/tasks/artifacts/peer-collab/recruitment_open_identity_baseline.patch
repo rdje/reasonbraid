@@ -1,0 +1,46 @@
+--- a/crates/reasonbraid-server/src/api/recruitment_open.rs
++++ b/crates/reasonbraid-server/src/api/recruitment_open.rs
+@@ -147,7 +147,6 @@
+         Box::pin(async move {
+             let conn = tx.connection(tenant, GuardMode::Shared)?;
+             let tenant_wire = tenant.to_string();
+-            let thread_wire = thread.to_string();
+             recruitment::serialize_opens(conn, &tenant_wire).await?;
+             let current_principal = principal_route(conn, &principal).await?;
+             if current_principal.enrollment != initial_principal.enrollment
+@@ -185,7 +184,7 @@
+                  WHERE tenant_id = $1 AND aggregate_id = $2 AND aggregate_type = 'thread'",
+             )
+             .bind(&tenant_wire)
+-            .bind(&thread_wire)
++            .bind(thread.to_string())
+             .fetch_optional(&mut *conn)
+             .await?;
+             let Some(state) = row else {
+@@ -270,7 +269,7 @@
+                             initiator: &refused_by,
+                             control,
+                             limit_value: Some(limit),
+-                            target: Some(&thread_wire),
++                            target: Some(&req.thread_id),
+                         },
+                         format!("{message} open-call fan-out limit ({limit}) is reached"),
+                     )
+@@ -283,7 +282,7 @@
+                 conn,
+                 recruitment::OpenCallParams {
+                     tenant_id: &tenant_wire,
+-                    thread_id: &thread_wire,
++                    thread_id: &req.thread_id,
+                     initiator: &initiator,
+                     expression: &expression,
+                     min_participants: req.min_participants,
+@@ -309,7 +308,7 @@
+             .await?;
+             Ok(Ok(json!({
+                 "call_id": call_id,
+-                "thread_id": thread_wire,
++                "thread_id": req.thread_id,
+                 "status": "open",
+                 "offered_to": offered,
+             })))

@@ -109,3 +109,35 @@ both frozen sources exactly. Original sources are restored; the ordinary suite
 has no temporary baseline module. Full logs and stopped retained cluster are
 named in target/peer_recruitment_open_role_retirement_proof.json. Complete P1
 repair remains .14.3.2.
+
+## Accepted thread identity replay (R0730)
+
+`recruitment_open_identity_baseline.patch` reverts only canonical thread spelling
+reuse in the R0730 implementation core. It uses R0730's ordinary
+`accepted_thread_aliases_use_the_checked_canonical_identity` control rather than
+adding a temporary fixture module. Start from a clean R0730 checkout, under a
+new owned task-tree leaf, before applying the patch at the repository root:
+
+```bash
+git apply --check docs/tasks/artifacts/peer-collab/recruitment_open_identity_baseline.patch
+git apply docs/tasks/artifacts/peer-collab/recruitment_open_identity_baseline.patch
+RB_DEMO=0 python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py profiles
+# Preserve full logs, source pins and stopped native evidence before restoration.
+git apply --reverse docs/tasks/artifacts/peer-collab/recruitment_open_identity_baseline.patch
+```
+
+The1997-byte producer SHA-256 is
+`f5981f7c7819ce6bd08b277967bf822aa45e46eeac050983125ee697973d77e8`.
+The complete final core is13620B SHA-256
+`bd81d00f569a1239e47f6cebd9a51ea598bd2282cdcd2ddd90741612e6092a7a`;
+the reconstructed negative core is13582B SHA-256
+`a521c70bbc2e5a3b1b47995e8cd6974b03e34d4b6da89533aad9206ee1f77944`.
+Public check/apply/reverse on a project-local isolated copy matches both full
+source identities; the actual frozen source is untouched. The negative identity
+matches the already qualified attempt5 exactly (178 pass/one desired failure).
+Canonical requests join the real thread; uppercase/compact requests return200
+but retain raw IDs with false literal joins, and a429 refusal stores the compact
+alias. Corrected attempt6 passes all179 profiles and86 adjacent controls.
+This is an additional replay producer; the six historical producers above stay
+byte-identical. Evidence: `target/peer_recruitment_open_integration_proof.json`;
+protected stopped negative workspace: `target/pg-tests/run-r6ya7mzq`.

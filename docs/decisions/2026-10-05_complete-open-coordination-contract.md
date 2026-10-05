@@ -174,3 +174,17 @@ design is reviewable, not runtime-qualified: actual scope/deadline/atomicity
 controls are required by `.14.3.2.2`, and no new performance or CI claim follows.
 Focused book/pages/links/paths/ledger/doctrine checks and exact unchanged324
 compiler pins accompany this doc-only design commit.
+
+## Implementation note — 2026-10-05
+
+REPAIR-0730 implements this chosen contract under `.14.3.2.2`; final
+qualification is tracked in
+`docs/decisions/2026-10-05_recruitment-open-retains-complete-coordination.md`.
+The pre-effect scope recheck samples database time after admission/projection
+waits, and the post-call routing/advertisement share a fresh sample after the
+INSERT wait. The statement instant above means that shared policy-evaluation
+sample, not BEGIN time or a guarantee through HTTP delivery. Separate actual
+negative controls qualify the draft stale scope time and a pre-existing raw
+thread-spelling defect. Canonical checked IDs bind projection, stored call,
+reply and refusal target; complete final runtime/strict/library signoff remains
+pending. The earlier source-state account is the historical R0729 design base.

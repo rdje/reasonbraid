@@ -20226,3 +20226,18 @@ async fn a_changed_response_carries_the_time_it_was_given() {
         second["at"]
     );
 }
+
+#[path = "support/recruitment_open_admission_coordination.rs"]
+mod recruitment_open_admission_coordination;
+
+#[path = "support/recruitment_open_clock_coordination.rs"]
+mod recruitment_open_clock_coordination;
+
+#[path = "support/recruitment_open_direction_coordination.rs"]
+mod recruitment_open_direction_coordination;
+
+#[path = "support/recruitment_open_role_retirement_coordination.rs"]
+mod recruitment_open_role_retirement_coordination;
+
+#[path = "support/recruitment_open_boundaries.rs"]
+mod recruitment_open_boundaries;

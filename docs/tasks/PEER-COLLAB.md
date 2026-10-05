@@ -5417,7 +5417,7 @@ silently promoted.
                     promotion: docs/decisions/2026-10-05_selected-foreign-offer-can-commit-after-directory-revocation.md.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.14.3`
-                  Status: `active`
+                  Status: `done`
                   Goal: repair confirmed open admission/directory findings with
                     complete canonical bounded tenant guards before advisory/domain
                     reads and effects, borrowed fresh admission/thread/audience,
@@ -5544,7 +5544,7 @@ silently promoted.
                     evidence: target/peer_recruitment_open_role_retirement_proof.json.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.14.3.2`
-                    Status: `active`
+                    Status: `done`
                     Priority: P1, after qualified principal-routing .14.3.1.
                     Goal: complete parent .14.3 integration for admission/directory
                       guards, fresh time and principal retirement. Derive routing
@@ -5628,7 +5628,7 @@ silently promoted.
                       evidence: target/peer_recruitment_open_design_proof.json.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.14.3.2.2`
-                      Status: `pending`
+                      Status: `done`
                       Goal: implement the complete chosen contract from .2.1,
                         ordinary green controls for four immutable baselines plus
                         scope/routing/time/audience/refusal/rollback boundaries.
@@ -5641,6 +5641,401 @@ silently promoted.
                         code/census/public API/book/live lockstep; frozen source
                         bank and full logs/results/teardown consumed, clean commit
                         before cap .14.4 and closing-principal .3.18.
+
+                      Owned before source mutation2026-10-05 after clean R0729/
+                        native handoff49261 consumed0: api.rs thin open delegate/
+                        borrowed storm-record reuse, new api/recruitment_open.rs,
+                        recruitment.rs scoped namespace/time advertisement helpers;
+                        profiles.rs/new ordinary support controls adapted from four
+                        immutable producers, adjacent tests only if directly needed.
+                        Public signatures retained or explicitly adjudicated;
+                        namespace/fixture/read/admission census through published
+                        tools and only own tracked records, no submodule internals.
+                        Book/current planned contract/canonical/index/live ledgers/
+                        task/pointer/map/derived pages and target/peer_recruitment_open_*.
+                        Freeze original inputs/producer pins before code; complete
+                        unit/all focused native qualifiers before per-leaf commit.
+                        Do not pivot to cap .14.4 or closing .18 while dirty.
+                      Implementation review requirements: SQL predicate order does
+                        not itself scope profile-policy evaluation. Restrict candidate
+                        namespaces before interest/retirement/directory evaluation;
+                        a materialized scoped input or equivalent qualified boundary
+                        preserves all legitimate offers, never evaluates uncovered
+                        foreign policy merely to discover that it is ineligible.
+                        Sample/recheck advertisement routing/time after call INSERT
+                        waits as well; newly uncovered post-write route refuses via
+                        typed whole rollback, no partial call or silent omission.
+
+                      Implementation attempt1: original369/current qualified324/
+                        all six historical producers verified before first Rust
+                        mutation; frozen330 compiler/375 broad implementation bank.
+                        Native profiles job41379 currently compiling/running in
+                        target/pg-tests/run-nc441rfh (PG32294/cargo32650/port49232);
+                        full log target/peer_recruitment_open_integration_pg_1.log,
+                        master target/peer_recruitment_open_integration_proof.json.
+                        52 ordinary controls added/adapted; no pass claim yet.
+                        Raw archival/results/teardown, review and all qualifiers
+                        remain before signoff; no source edits while this frozen
+                        attempt is in flight. Public read baseline changes only
+                        agent_profiles/profile_versions reader name to the new
+                        scoped producer; adjudication/checks remain. Public writer
+                        scan reports parent-helper super calls unresolved; inspect
+                        namespace/import reach before its final reconciliation.
+
+                      Pre-signoff source review, owned by this implementation:
+                        attempt1 checks scope overflow before own thread projection,
+                        potentially changing an authorized missing/foreign thread's
+                        prior404 into400 when own directory has nine scopes. Preserve
+                        the original hidden-thread/audience/minmax order before the
+                        own routing-limit check; add actual nine-scope hidden-target
+                        control. No qualified production commit contains this draft.
+                        Published writer tool explicitly reports super parent calls
+                        unresolved (documented lexical limit); spell the borrowed
+                        storm-record call with its precise crate::api namespace,
+                        rederive reach/adjudication rather than accepting omitted
+                        storm writes. Apply only after consuming frozen attempt1,
+                        archive/refreeze/rerun before any runtime signoff claim.
+
+                      First public census controls: admission7/7, read0 failures,
+                        fixture13/13, focused namespace21/21 consumed0. Shared
+                        self-controls job35219 consumed1,44/45: only live baseline
+                        match fails during owned source change (not ignored).
+                        Full log saved/pinned in integration master; exact current
+                        reach must be adjudicated after precise parent storm path
+                        correction, before final gate/commit. No published census
+                        tool mutation is inferred from its explicit lexical limit.
+
+                      Public write check job15525 consumed1: exactly one baseline
+                        row changes, POST /v1/calls pool authorize -> guarded
+                        transaction, same recruitment_offers/write arm. Own both
+                        .doctrine/shared_registry_baseline.tsv and
+                        .doctrine/registry_read_reach_baseline.tsv refreshes before
+                        mutation, with canonical adjudication and all named restating
+                        documents reviewed. This source label is not runtime proof.
+                        Compiler progress point:33502 parent32650 elapsed05:49,
+                        CPU0:11.08/S (no cause claim); optional public sampler usage
+                        preflight255 retained. Bounded12s sample of that exact
+                        compiler now job78734; consume/pin/absence before any signoff.
+                        Diagnostics owned here for verification, repeated compiler/
+                        symbol-processing limit/root cause remains P2 .16 after P1.
+
+                      Optional sample78734 consumed0 wrapper: compiler33502
+                        parent32650 elapsed13:52/CPU0:11.10/S; sampler38169 collected
+                        1s at10ms, then symbol processing exceeded12s and its own
+                        group was killed/reaped(-9). Full127-byte log pinned;
+                        no report, no qualified stack/file/whole-elapsed cause.
+                        Native own sampler group and all sample/atos are empty,
+                        report absent. Metadata/proof retain exact state, not an
+                        invented diagnosis. Profiles41379 remains required in flight.
+
+                      Attempt1 compilation completes25m31 and starts176 actual
+                        profiles tests. Two warnings are owned before any next
+                        source mutation: unused retained offer_to_subscribers wrapper
+                        and unnecessary mutable hold_scope job. Root API verification
+                        finds crates/reasonbraid-server/src/lib.rs:112 declares recruitment privately and115
+                        exports only the two cap constants; this helper was never an
+                        externally published Rust API. Its only old caller was open.
+                        The draft canonical claim of a public retained utility is
+                        incorrect and must be corrected, with unused internal wrapper
+                        removed (no new export or lint suppression). Preserve actual
+                        published APIs, keep one checked scoped SQL producer, reconcile
+                        read labels. Consume/archive frozen run before these repairs;
+                        add final selected-source/time witness and hidden scope9
+                        controls before refreeze/all native and strict qualifiers.
+
+                      Attempt1 consumed0:176pass/0fail/ignore/filter,110.01s,
+                        compilation25m31. Entire61818-byte outer log saved/pinned
+                        before final parse; successful public runner removes command
+                        file/cluster, so no original-command hash invented. Frozen
+                        330/375 inputs exact/all6 producers exact; native PG32294/
+                        cargo32650/compiler33502 absent, port49232 refused61.
+                        Then corrected own target/audience/minmax ordering before
+                        scope refusal, removed unexported unused wrapper (actual API
+                        intact), fixed fixture mutability and precise parent paths,
+                        added selected final grant/parent assertions and actual BEGIN/
+                        finite expiry/clock witnesses. New hidden scope9 control brings
+                        ordinary controls53; refrozen330/375 before actual profiles
+                        attempt2 job10136, target/pg-tests/run-s56trt21. Consume before edits.
+                        Draft canonical2026-10-05_recruitment-open-retains-complete-
+                        coordination.md/INDEX records actual/pending evidence; final
+                        native/strict/census/book qualifiers remain. R0730 not committed.
+
+                      Attempt2 job10136 consumed0:177pass/0fail/ignore/filter,
+                        105.17s after1m26 compilation, zero warnings. Entire61979-byte
+                        outer log saved/hash1889c96469cbf8fbdc42e8850b7b212828d60065be15369bbf09e6f9a1935e4c;
+                        frozen330/375 and six producers exact. Native PG74909/cargo74933
+                        absent, port51044 refused61, successful cluster removed.
+                        Current public shared45/45/baseline0/read31 unchanged0/
+                        fixture reach0/children0 consumed with full saved pins;
+                        parent storm helper precisely reached and no project helper
+                        unresolved. All named restating-number facts remain to review.
+                        Additional draft defect owned before mutation: pre-effect
+                        current-partner recheck still reuses the authorization time,
+                        so an invitation INSERT wait can make its scope count stale.
+                        Reproduce actual nine-scope fallback while holding that INSERT,
+                        let seven own expiry clocks pass after actual BEGIN/admission
+                        decision, then release: current two scopes need409 explicit
+                        reacquisition, not stale400. Qualify under this leaf, then
+                        sample fresh database time immediately before that recheck.
+                        Native controls/strict/library/book must use the final bank;
+                        no completed production commit contains this draft defect.
+
+                      Negative draft scope-clock attempt3: unchanged production
+                        inputs from consumed177-pass attempt2, new actual held
+                        invitation INSERT/finite clock/before-release/selected
+                        decided_at witness plus explicit fresh positive. All held
+                        counter-read errors now preserved until holder/HTTP cleanup.
+                        Frozen330/375 and54 ordinary controls (178 total) before
+                        native job58091, target/pg-tests/run-r3__y6j6. Expected single
+                        desired409-versus-stale400 failure must be consumed and
+                        retained before fresh-time repair. No actual result claimed
+                        until full raw archival and native teardown verification.
+
+                      Attempt3 job58091 consumed101:177pass/exactly1 desired
+                        scope-clock failure,0ignore/filter,93.58s/build4m40.
+                        Admission13:37:59.695857 preceded seven own direction
+                        expiries .903301–.903579; before-release DBclock .904677.
+                        Actual stale400, desired409; explicit fresh200/offers2,
+                        final two allowed records/one call/two offers. Complete raw
+                        originals retained; terminal progress tail preceded saved
+                        copies, which were pinned before detailed failure analysis.
+                        Outer63992B SHA6e1dac09249b8623b4efc28462b507e498d0b1eb8319c7f76e41bdbc03f41157,
+                        command63731B SHA22d8e12af78331452b6f70d9190237724a39414c44d7f7b7c572472f2587b10f.
+                        Frozen330/375/six producers exact; PG4100/cargo4141 absent,
+                        port52508 refused61; stopped target/pg-tests/run-r3__y6j6
+                        retained as protected defect evidence. Root is reuse of
+                        admission timestamp at pre-effect partner routing. Correct
+                        with fresh database sample at that check; preserve earlier
+                        admission and post-call advertisement evaluation semantics.
+                        Final refrozen178/adjacent/lint/library/docs still required.
+
+                      Corrected final attempt4: fmt0, frozen330 compiler/375 broad
+                        inputs/all6 immutable producers, sole compiler delta from
+                        attempt3 is fresh pre-effect scope-time sampling. Native
+                        profiles65279 launched with54 ordinary controls/178 total;
+                        full target/peer_recruitment_open_integration_pg_4.log.
+                        No final pass claim until raw archival/frozen verification/
+                        native teardown; adjacent/lint/library/docs remain.
+
+                      Attempt4 diagnostic: exact rustc48656/cargo48564 native
+                        process tree shows no compiler child and unavailable wait
+                        channel; CPU0:11.61 at15:46, repository volume27% used.
+                        Bounded public lsof snapshot12658 completes0/reaped,
+                        full61929B SHA27707788ee3c16f74073506ad3bb45d87d07aaacfe85d07689f22d3b6290ad73.
+                        Active FD9r is project libclap_derive dylib; this is a file
+                        observation, not a compiler stack or whole-elapsed cause.
+                        No security/cache workaround. Root investigation remains
+                        P2 .16; frozen profiles qualifier remains in flight.
+
+                      Final attempt4 job65279 consumed0:178pass/0fail/ignore/filter,
+                        93.11s/build18m23/zero warnings. Actual held invitation
+                        admission14:09:44.916525 precedes seven expiry clocks;
+                        release DBtime14:09:45.123120 yields409/no domain, explicit
+                        fresh200/offers2; final allowed2/call1/offers2. Full63249B
+                        outer saved/hash0a29c0e477687a3e37c1d82a7d0e611c3eb5eb45c7dfbd3d19ef6eb765a3441a
+                        before final parse. Frozen330/375 and6 producers exact;
+                        native PG48529/cargo48564/compiler48656/profiles14835 absent,
+                        port53950 refused61/successful cluster removed. Fresh8
+                        adjacent suites job8936 launched on same frozen bank;
+                        target/peer_recruitment_open_integration_adjacent_pg_1.log.
+                        Strict all-target lint/library/fmt/docs/commit still required.
+
+                      Before book sync during adjacent8936: compiler330/broad375
+                        still exact. Profiles4 runtime qualified; update recruitment/
+                        qualification-review and derived contents/book-index now,
+                        stating actual178 and remaining adjacent/lint/library width.
+                        Runtime compiler bank remains frozen; expected documentary
+                        deltas are explicitly recorded, not hidden or retroactively
+                        replaced in the frozen attempt. This updates book behavior
+                        promptly while final independent native qualifiers continue.
+
+                      Adjacent native progress: public receipt advances cards/
+                        federation/MCP to retirement. Saved command4 progress before
+                        reading: compilation1m01 then native binary, no Rust test
+                        harness output yet. Exact receipt cargo48916/test61199
+                        observation at04:39/03:37 has child CPU0:00.00/RSS32KB/S.
+                        This is pre-harness launch evidence, not a failing test,
+                        stack, TLS or whole elapsed cause. Retained in integration
+                        proof for scheduled P2 .16; runtime job8936 still required.
+                        Book sync now documents actual178 and pending final width;
+                        pages/book/links/docpaths/fmt consumed0, compiler bank fixed.
+
+                      Bounded native OS log query70191 consumed0, diagnostic96978
+                        exit0/reaped/full784B SHA4799a5f337b1ec1766e8e7f68c9256312776770f8fb54c1fee2a729d8ff2b9cd.
+                        Exact owned retirement binary has two syspolicyd scan/
+                        provenance records at emitted16:26:12.462/.463. Native
+                        system logs are required read-only external diagnostic
+                        inputs; all outputs stay project-local. No stack or entire
+                        launch-time cause follows from those matching records;
+                        P2 .16 owns further diagnosis, no security changes.
+
+                      Adjacent8936 consumed0:86pass across cards12/federation6/
+                        MCPwrite7/retirement8/authority22/transaction16/issuance14/
+                        RLS1, zero failures/ignores/filters/warnings. Together with
+                        profiles178,264 actual PG controls across9 suites. Complete
+                        12403B outer saved/hashaea0cdc51a94e56ec5ee14c54599882a8bc99be1a8038ce01f920f9fa9ea19ed
+                        before final parse; compiler330 and6 producers exact,
+                        expected only3 documentary book deltas adjudicated (derived
+                        index/recruitment/qualification). All8 observed native IDs
+                        absent,55392 refused61/successful workspace removed.
+                        Strict all-target server clippy -D warnings job20399 now
+                        runs on that frozen compiler bank; full log
+                        target/peer_recruitment_open_integration_clippy_1.log.
+                        Library/final stage/doc/commit still required.
+
+                      Additional own-thread source concern owned before mutation:
+                        projection/admission use parsed ThreadId canonical spelling,
+                        but OpenCallParams/storm target/reply still use raw request
+                        thread_id. R0729 source also used typed load_thread_projection
+                        then raw call storage, so this is a pre-existing concern,
+                        not yet a qualified new-draft regression. Verify id parser/
+                        accepted UUID spellings and literal own-thread joins with an
+                        actual native control before any repair/signoff. Current
+                        strict20399 frozen bank must be consumed before Rust edits;
+                        if confirmed, canonicalize checked IDs consistently here,
+                        retain negative evidence, refreeze and qualify final source.
+
+                      Strict20399 consumed101: sole clippy::duplicate_mod caused
+                        by new boundaries fixture loading the canonical transaction
+                        source already loaded by recruitment_guards. Own test-only
+                        module visibility/reuse there before mutation; no suppression.
+                        Accepted-alias control will check actual HTTP replies, stored
+                        tenant/thread, own aggregate join and storm audit target.
+                        Core id.rs/lib.rs contract pins added to the declared bank;
+                        no complete transitive-core-bank claim. No jobs remain.
+
+                      Attempt5 frozen332/377 (reviewed core id.rs/lib.rs added),
+                        55 new ordinary controls/179 total; native profiles6403
+                        in flight, production unchanged from actual178/264 bank.
+                        Test-only reuse fixes duplicate canonical transaction module;
+                        accepted alias control collects canonical/upper/compact HTTP,
+                        actual storage/join/reply and cap-refusal audit witnesses.
+                        Full raw/frozen/native teardown required before correction.
+
+                      Attempt5 consumed101:178pass/exact1 desired alias failure,
+                        zero ignore/filter/warnings,100.33s/build6m45s. Canonical
+                        positives200/jointrue; uppercase/compact200/raw stored/reply/
+                        joinfalse, compact storm429/raw target; rows5/0/4/4/1.
+                        Frozen332/377/six producers exact before interpretation.
+                        Saved65759B outer SHA cf9e8625abb5c3d4db66da035a3e477594742f3ec58c26aaf9eab1b5099a4d3e,
+                        command65498B SHA32aa835b663fd5e6c7d856bb2c157fe845c312e057da9f39854f2101bf6b6365.
+                        Stopped target/pg-tests/run-r6ya7mzq protected evidence;
+                        PG36240/cargo37084/observed children39818/45550 absent,57799
+                        refused61/no postmaster.pid. Pre-existing raw thread identity
+                        defect confirmed; canonical checked spelling now owned for
+                        projection/call/refusal/reply, unchanged field names/caps.
+                        Refreeze/final9 suites plus fresh strict/library required.
+
+                      Correction is one thread_wire from checked ThreadId reused
+                        in projection/call/refusal/reply. Attempt6 frozen332/377,
+                        same55 ordinary controls, only production source delta from
+                        qualified negative is api/recruitment_open.rs. Native9
+                        suites job44799 in flight; exact full result/raw/pins/native
+                        cleanup required before signoff, then fresh strict/library.
+
+                      Attempt6 profiles command consumed/saved before analysis:
+                        179pass/0fail/ignore/filter/warnings,90.58s/build1m14s;
+                        canonical/uppercase/compact storage/replies/jointrue and
+                        canonical storm429 target all pass, unchanged5/0/4/4/1.
+                        Full64700B command saved SHA9641d0d31cd8edd106dbf3ac9bf2771bcd3f7768a99b366a450dc5aebd15b6a1;
+                        compiler332 exact. Final adjacent8 still in flight44799;
+                        owned book deltas explicit, no code mutation.
+
+                      Durability addition owned before writing: alias replay patch
+                        docs/tasks/artifacts/peer-collab/recruitment_open_identity_baseline.patch
+                        plus artifact README/canonical instructions. Derive the
+                        exact run5 core from final frozen run6 by reversing only
+                        checked spelling reuse; verify full bytes/hash against
+                        actual negative bank before publishing. Six historical
+                        producers stay immutable; no Rust/worktree mutation.
+
+                      Final44799 consumed0:265 PG/9 suites, zero failures/ignores/
+                        filters/compiler warnings. Full77179B outer archived before
+                        parse SHA fb25238845ee2ada363d77b1ba1183ba6cc44fdd207a48f45098d1ebd61a48bc;
+                        compiler332/six historical producers exact, exactly3 owned
+                        book deltas adjudicated. All18 observed IDs absent/58998
+                        refused61/successful workspace removed. New1997B alias
+                        replay producer public forward/reverse/full identity0,
+                        reconstructs actual run5 core hash without source mutation.
+                        Strict all-target clippy93584 in flight; library/final docs/
+                        stage/hooks/commit remain before completion.
+
+                      Strict93584 consumed101/full699B hash identical first lint:
+                        same duplicate_mod, not a stale-result waiver. Full profiles
+                        module graph tools identify third original copy in new role-
+                        retirement fixture. First repair removed boundary copy only.
+                        Own role fixture reuse of recruitment_guards canonical module
+                        before mutation; no suppression/production change. Refresh
+                        strict qualifier and actual profiles179; reuse the8 adjacent
+                        suites only with production/each8 target input equality
+                        explicitly verified. Current nine-suite source qualification
+                        remains historical exact; no claim its fixture bank is final.
+
+                      Strict84543 consumed0/-D warnings/7m11s, full182B saved
+                        SHA72bb91697772e076b44506398a9984406f8a348c91086119fbbf298e4bb80709;
+                        final332 inputs exact. Actual profiles74449 now in flight
+                        on sole fixture delta; all other source inputs/production
+                        exact, eight adjacent compiler dependency files exclude
+                        that fixture. Adjacent86 explicitly reused, no whole old
+                        fixture-bank-equality claim. Library/final docs/stage remain.
+
+                      Final profiles74449 consumed0:179pass/zero failures/ignores/
+                        filters/warnings,90.69s. Full64981B saved before parse SHA
+                        f00f56b18dba9e11b1867b685c2a4b8dc6a6f58f2bb4bdeec0b7f76a517364e5;
+                        final332/377/six historical pins exact, all3 observed IDs
+                        absent/61918 refused61/successful workspace removed. Strict0
+                        and final179 plus qualified source-identical adjacent86 give
+                        265 qualified PG controls. Native library69166 now in flight;
+                        final live/docs/staging/hooks/clean commit remain required.
+
+                      Work unit: REASONBRAID-REPAIR-0730; complete implementation.
+                      - [x] ROOT CAUSE / requirements: four immutable actual baselines,
+                        draft scope-clock actual400/required409 and pre-existing
+                        accepted-alias raw storage/reply/refusal/nonresolving join
+                        failures pinpoint exact paths. Full profiles module graph
+                        identifies3 source loads; ROADMAP4/6.6/8.3/10.5/10.7 and
+                        ADR015/corrected026/book/public interfaces reviewed.
+                      - [x] ADDRESSED: minimal guarded A routing then complete
+                        sorted Shared target/principal/partner set before domain
+                        locks, one15s remaining budget; fresh retirement/invitation/
+                        own claim/projection/audience/directory time, checked IDs
+                        for lookup/storage/reply/refusal. Atomic records/effects,
+                        explicit8/9/uncovered409/rollback/COMMIT uncertainty; one
+                        canonical fixture module, no suppression/new enrollment gate.
+                      - [x] NO REGRESSION: final179 profiles/55 ordinary controls,
+                        adjacent86 reused with exact production/other declared
+                        sources and all8 compiler dependencies excluding sole
+                        fixture delta; qualified265 PG controls. Library293 pass/
+                        four declared default schema-writer/environment-probe ignores,
+                        full raw/final332/377/pins/native teardown consumed. Six
+                        historical producers exact/new1997B alias replay public
+                        forward/reverse/full source identities0; no close/budget
+                        impact inference or production RLS deployment claim.
+                      - [x] STRICT LINT: python3 -B scripts/project_env.py cargo
+                        clippy --locked -p reasonbraid-server --all-targets -- -D warnings
+                        job84543 consumed0/7m11s/full182B pinned; final fmt0.
+                      - [x] LOCKSTEP: book/pages/check/links/paths, shared/read/
+                        fixture census checks0; named restating corpora reviewed,
+                        counts22 precise/9 identity/10 tables/residue0/31 reads
+                        unchanged. All16 standing raw rows/14 areas exact, G6/G7/G8
+                        unchanged. Lossless DEV32 rotation26 retired/22 kept/full
+                        74745B reconstruct/Git show-cat-file identity0, unchanged
+                        76000 threshold/runway0. Canonical/index/live/task/pointer/
+                        map-hook lockstep; actual staged admission140/73 reconciled0.
+                      - [x] DURABILITY: complete actual failed/successful raw logs,
+                        final source/producer pins and native absence consumed;
+                        canonical/replay/protected run-r3__y6j6 and run-r6ya7mzq.
+                        P1 cap .14.4/closing .3.18 and P2 legacy .14.5/diagnostic .16
+                        remain owned/scheduled; clean commit/handoff before pivot.
+                      Commit attempt1 consumes1: TASK-ACCEPTANCE rejects the
+                        CAUSE/requirements lead-in (configured ROOT CAUSE family);
+                        SELF-TEST rejects prose active_work_unit that its positive
+                        parser control cannot carry. Use accepted ROOT CAUSE and
+                        explicit tree/frontier/status pointer. PROJECT-SPECIFIC
+                        also rejects an ambiguous short lib.rs reference; it now names
+                        the verified repository-relative server file. No script/gate bypass.
+                      promotion: docs/decisions/2026-10-05_recruitment-open-retains-complete-coordination.md.
+                      evidence: target/peer_recruitment_open_integration_proof.json.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.14.4`
                   Status: `pending`
@@ -5673,6 +6068,32 @@ silently promoted.
                     Root cause, addressed and no-regression clauses required before
                     closing. This source concern is owned before any test/code
                     mutation; current .14.2.1 clock baseline continues unchanged.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.14.5`
+                  Status: `pending`
+                  Priority: P2, after P1 global cap .14.4/closing principal .3.18/
+                    profile .15, before live peer rollout; no dirty pivot.
+                  Goal: qualify and resolve legacy stored recruitment identifiers.
+                    R0730 normalizes new opens; it does not rewrite older call rows.
+                    Actual run5 retains uppercase/compact thread strings with false
+                    literal own-aggregate joins. Current inspect_call serializes
+                    the stored string; admit_close parses a typed thread ID.
+                    No legacy close break or production-data population is claimed.
+                  Reproduction: own a real canonical call/thread, seed only the
+                    exact qualified legacy alias representation, then public HTTP
+                    inspect/offered/respond/close and actual own-aggregate join.
+                    Compare canonical/upper/compact and malformed/foreign cases;
+                    preserve full inputs/results/cleanup before any correction.
+                  Acceptance: choose and verify backward-compatible canonical
+                    reads/data normalization wherever actual controls need it;
+                    preserve UUID identity, tenant binding, IDs/windows/admission/
+                    panel effects and protected negative evidence. Never invent a
+                    thread for a malformed/foreign legacy reference. Focused PG/
+                    strict lint/library/book/live/canonical checks and clean commit.
+                  Evidence source: R0730 alias negative/control/replay in
+                    docs/decisions/2026-10-05_recruitment-open-retains-complete-coordination.md.
+                  Owned/scheduled2026-10-05 before any legacy test/source mutation;
+                    current complete-open leaf and frozen strict qualifier continue.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.10`
                 Status: `pending`
@@ -5906,7 +6327,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.14.3.2.2` | `pending` | implement/qualify complete chosen open contract after clean R0729 checkpoint; cap .14.4/closing-principal .3.18 follow |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.14.4` | `pending` | complete open R0730 qualified; activate global initiator-cap qualification only after clean commit/handoff |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -6149,6 +6570,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-05` — `REASONBRAID-REPAIR-0730` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.3.2.2`): complete guarded open/fresh policy/atomic records and checked thread identity; final179 profiles/adjacent86 exact-source reuse/strict0/library293-four declared ignores, staged admission140/73 reconciled, replay/raw/native evidence and lossless DEV32 rotation. Next .14.4 pending clean handoff; resolve work-unit commit in Git.
 
 - `2026-10-05` — `REASONBRAID-REPAIR-0729` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.3.2.1`): choose complete bounded open contract from four actual baselines, preserving source qualification and planned/current book distinction. Atomic implementation .14.3.2.2 next after clean checkpoint; resolve work-unit commit in Git.
 

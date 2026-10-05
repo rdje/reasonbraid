@@ -140,10 +140,10 @@ pub const OPEN_CALL_LOCK_CLASS: i32 = 0x5EC5;
 /// the cap both inserted. A transaction-scoped advisory lock keyed on the
 /// tenant serializes exactly the opens of one tenant; it is released with the
 /// transaction, commit or rollback, and blocks nothing else in the database.
-/// It covers the initiator's cap too, because a principal is enrolled in one
-/// tenant. ⛔ Not the `tenants` row — every other reader that locks it would
-/// queue behind an open — and not the tenant's authority guard, because an
-/// open is not an issuance and must not wait on one.
+/// This also serializes an initiator's opens within this tenant. The global
+/// initiator count can span tenants through trusted cross-tenant grants;
+/// cross-tenant cap coordination remains owned by PEER-COLLAB .14.4.
+/// HTTP open acquires its complete Shared authority guards before this lock.
 pub async fn serialize_opens(
     conn: &mut sqlx::PgConnection,
     tenant_id: &str,
@@ -244,53 +244,78 @@ pub async fn open_call(
     .map(|row: sqlx::postgres::PgRow| row.get::<String, _>(0))
 }
 
-/// The advertisement's durable trace (`.5.2`), written WITH the call: one
-/// offer per subscriber whose current profile's interests meet the call's, as
-/// one `INSERT … SELECT` on the open's transaction — so the call and its
-/// offers are one commit, and a failed offer write leaves no call behind
-/// (`SIGNOFF-REPAIR.5.2.4`). Returns how many were offered.
-///
-/// `federated` is the call's `network` scope (`SIGNOFF-REPAIR.5.3.5.1.2`): the
-/// same matching, ALSO over subscribers in every tenant holding the EFFECTIVE
-/// directory-visibility agreement with the call's tenant — both rows
-/// `accepted`, both carrying `directory_visibility`, neither expired, which is
-/// `federation::has_effective_directory_agreement`'s predicate written as a
-/// join so the whole fan-out stays one statement on the open's transaction.
-/// ADR-026: the remote recruitment is the agreement-scoped opt-in; a
-/// tenant-scope call, or no agreement, offers nothing outside the tenant.
-/// A RETIRED role is offered nothing (`PARTICIPATION.3.2.3`): it could never
-/// answer, and its offer would only hold a seat in the panel's count.
-pub async fn offer_to_subscribers(
+/// Own accepted/live direction IDs only. No counterpart or profile policy is
+/// evaluated here; even an empty potential partner needs a retained guard.
+pub(crate) async fn potential_directory_partners(
+    conn: &mut sqlx::PgConnection,
+    tenant_id: &str,
+    federated: bool,
+    at: DateTime<Utc>,
+) -> Result<Vec<String>, sqlx::Error> {
+    if !federated {
+        return Ok(Vec::new());
+    }
+    sqlx::query_scalar(
+        "SELECT remote_tenant_id FROM federation_agreements \
+         WHERE tenant_id = $1 AND status = 'accepted' AND directory_visibility \
+           AND (expires_at IS NULL OR expires_at > $2) ORDER BY remote_tenant_id",
+    )
+    .bind(tenant_id)
+    .bind(at)
+    .fetch_all(conn)
+    .await
+}
+
+/// The caller has validated these namespaces against its complete guard set.
+/// Materialization separates namespace restriction from profile/directory policy:
+/// SQL Boolean predicate order would not establish that evaluation boundary.
+/// One producer writes offers with the call. The private HTTP core owns the
+/// checked acquisition; this helper has no standalone admission/pool wrapper.
+/// Bilateral directory visibility remains independent of recruitment consent,
+/// and an advertisement supplies no automatic seat.
+pub(crate) async fn offer_to_scoped_subscribers(
     conn: &mut sqlx::PgConnection,
     call_id: &str,
     tenant_id: &str,
     interests: &[String],
-    federated: bool,
+    scopes: &[String],
+    at: DateTime<Utc>,
 ) -> Result<usize, sqlx::Error> {
     let offered: Vec<String> = sqlx::query_scalar(
-        "INSERT INTO recruitment_offers (offer_id, call_id, role_id) \
-         SELECT 'ofr_' || gen_random_uuid()::text, $1, p.role_id \
-         FROM profile_versions v JOIN agent_profiles p ON p.role_id = v.role_id \
-         JOIN agent_roles r ON r.role_id = p.role_id \
-         WHERE v.version = p.current_version AND v.profile->'interests' ?| $3 \
-           AND NOT EXISTS (SELECT 1 FROM role_retirements x WHERE x.role_id = r.role_id) \
-           AND (r.tenant_id = $2 \
-                OR ($4 AND EXISTS ( \
-                      SELECT 1 FROM federation_agreements ours \
-                      JOIN federation_agreements theirs \
-                        ON theirs.tenant_id = ours.remote_tenant_id \
-                       AND theirs.remote_tenant_id = ours.tenant_id \
-                      WHERE ours.tenant_id = $2 AND ours.remote_tenant_id = r.tenant_id \
-                        AND ours.status = 'accepted' AND theirs.status = 'accepted' \
-                        AND ours.directory_visibility AND theirs.directory_visibility \
-                        AND (ours.expires_at IS NULL OR ours.expires_at > now()) \
-                        AND (theirs.expires_at IS NULL OR theirs.expires_at > now())))) \
+        "WITH subscribers AS MATERIALIZED ( \
+           SELECT r.role_id, r.tenant_id, v.profile \
+           FROM agent_roles r JOIN agent_profiles p ON p.role_id = r.role_id \
+           JOIN profile_versions v ON v.role_id = p.role_id AND v.version = p.current_version \
+           WHERE r.tenant_id = ANY($4)), \
+         directions AS MATERIALIZED ( \
+           SELECT tenant_id, remote_tenant_id, status, directory_visibility, expires_at \
+           FROM federation_agreements \
+           WHERE (tenant_id = $2 AND remote_tenant_id = ANY($4)) \
+              OR (tenant_id = ANY($4) AND remote_tenant_id = $2)), \
+         retirements AS MATERIALIZED ( \
+           SELECT role_id, tenant_id FROM role_retirements WHERE tenant_id = ANY($4)) \
+         INSERT INTO recruitment_offers (offer_id, call_id, role_id) \
+         SELECT 'ofr_' || gen_random_uuid()::text, $1, s.role_id \
+         FROM subscribers s \
+         WHERE s.profile->'interests' ?| $3 \
+           AND NOT EXISTS (SELECT 1 FROM retirements x \
+                           WHERE x.role_id = s.role_id AND x.tenant_id = s.tenant_id) \
+           AND (s.tenant_id = $2 OR EXISTS ( \
+             SELECT 1 FROM directions ours JOIN directions theirs \
+               ON theirs.tenant_id = ours.remote_tenant_id \
+              AND theirs.remote_tenant_id = ours.tenant_id \
+             WHERE ours.tenant_id = $2 AND ours.remote_tenant_id = s.tenant_id \
+               AND ours.status = 'accepted' AND theirs.status = 'accepted' \
+               AND ours.directory_visibility AND theirs.directory_visibility \
+               AND (ours.expires_at IS NULL OR ours.expires_at > $5) \
+               AND (theirs.expires_at IS NULL OR theirs.expires_at > $5))) \
          RETURNING role_id",
     )
     .bind(call_id)
     .bind(tenant_id)
     .bind(interests)
-    .bind(federated)
+    .bind(scopes)
+    .bind(at)
     .fetch_all(conn)
     .await?;
     Ok(offered.len())

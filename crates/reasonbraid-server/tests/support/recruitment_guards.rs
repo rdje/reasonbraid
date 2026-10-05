@@ -4,7 +4,7 @@ use super::*;
 // Exercise the canonical primitive without a production pause hook.
 #[allow(dead_code)]
 #[path = "../../src/authority/transaction.rs"]
-mod tenant_transaction;
+pub(super) mod tenant_transaction;
 
 // The response INSERT is after the bilateral consent read and card mint. A
 // test-owned table lock exposes that boundary without a production pause hook.

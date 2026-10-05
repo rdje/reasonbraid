@@ -28,6 +28,7 @@
 use std::sync::Arc;
 
 mod bootstrap;
+mod recruitment_open;
 mod recruitment_transitions;
 
 pub(crate) use recruitment_transitions::respond_to_call_core;
@@ -3593,7 +3594,23 @@ async fn refuse_storm(
     refusal: StormRefusal<'_>,
     message: String,
 ) -> ControlApiError {
-    let recorded = sqlx::query(
+    record_storm_refusal(pool, refusal, message)
+        .await
+        .unwrap_or_else(|error| {
+            ControlApiError::internal_with_log(format!(
+                "a storm-control refusal could not be recorded: {error}"
+            ))
+        })
+}
+
+/// Borrowed reuse keeps a call refusal and its invitation in one commit. A
+/// storage error escapes to the transaction owner instead of committing either.
+async fn record_storm_refusal<'e>(
+    executor: impl sqlx::PgExecutor<'e>,
+    refusal: StormRefusal<'_>,
+    message: String,
+) -> Result<ControlApiError, sqlx::Error> {
+    sqlx::query(
         "INSERT INTO storm_refusals \
            (refusal_id, tenant_id, initiator, control, limit_value, target, message) \
          VALUES ($1, $2, $3, $4, $5, $6, $7)",
@@ -3605,18 +3622,13 @@ async fn refuse_storm(
     .bind(refusal.limit_value)
     .bind(refusal.target)
     .bind(&message)
-    .execute(pool)
-    .await;
-    match recorded {
-        Ok(_) => ControlApiError {
-            status: StatusCode::TOO_MANY_REQUESTS,
-            code: "storm_control",
-            message,
-        },
-        Err(error) => ControlApiError::internal_with_log(format!(
-            "a storm-control refusal could not be recorded: {error}"
-        )),
-    }
+    .execute(executor)
+    .await?;
+    Ok(ControlApiError {
+        status: StatusCode::TOO_MANY_REQUESTS,
+        code: "storm_control",
+        message,
+    })
 }
 
 /// One refused resolution, as `migrations/0088_resolution_refusals.sql` stores it.
@@ -6852,166 +6864,9 @@ async fn open_recruitment_call(
     ApiJson(req): ApiJson<OpenCallRequest>,
 ) -> Result<Json<Value>, ControlApiError> {
     let principal = resolve_principal(&headers)?;
-    let tenant_id: TenantId = req
-        .tenant_id
-        .parse()
-        .map_err(|_| ControlApiError::invalid_command("tenant_id is malformed"))?;
-    let thread_id: ThreadId = req
-        .thread_id
-        .parse()
-        .map_err(|_| ControlApiError::invalid_command("thread_id is malformed"))?;
-    let authz = CommandAuthz {
-        actor: actor_handle_for_subject(&principal),
-        principal: principal.clone(),
-        delegation: None,
-        action: GrantAction::ThreadInvite,
-        target: ResourceTarget::Thread {
-            tenant_id,
-            thread_id,
-        },
-    };
-    match authority::authorize_guarded(&state.pool, &authz).await? {
-        AuthorizationOutcome::Denied { reason, record_id } => {
-            crate::telemetry::metrics().incr("authorization_denials");
-            return Err(ControlApiError::unauthorized(format!(
-                "authorization denied ({record_id}): {reason}"
-            )));
-        }
-        AuthorizationOutcome::Allowed { .. } => {}
-    }
-    // The call is bound to a REAL thread in the named tenant
-    // (`SIGNOFF-REPAIR.5.2`'s attached clause): the same tenant-bound read every
-    // thread view makes, and the same answer for a thread the caller cannot see.
-    // ⛔ Until this check a call could be opened on any id at all — the two
-    // storm-control fixtures went green on literal ids no thread ever had.
-    let Some(projection) = load_thread_projection(&state.pool, tenant_id, thread_id).await? else {
-        return Err(ControlApiError::scope_hidden());
-    };
-    // The audience bound (`SIGNOFF-REPAIR.11.4.7.2.1.5.3.2.3.3`): a call on a
-    // thread a role initiated on its own may not target a wider audience than
-    // the initiating grant allows. Read from the grant the thread names.
-    if let Some(grant_id) = &projection.initiating_grant {
-        let audience: Option<Value> = sqlx::query_scalar(
-            "SELECT auto_bounds->'audience' FROM authority_grants WHERE grant_id = $1",
-        )
-        .bind(grant_id)
-        .fetch_optional(&state.pool)
-        .await?
-        .flatten();
-        if let Some(audience) = audience {
-            let audience: reasonbraid_core::Audience =
-                serde_json::from_value(audience).map_err(|e| {
-                    ControlApiError::internal_with_log(format!("stored audience unreadable: {e}"))
-                })?;
-            if !audience_admits(audience, req.expression.scope) {
-                return Err(ControlApiError::unauthorized(format!(
-                    "the initiating grant's audience bound refuses: the call's scope `{}` is wider than `{}`",
-                    serde_json::to_value(req.expression.scope)
-                        .ok()
-                        .and_then(|v| v.as_str().map(str::to_owned))
-                        .unwrap_or_default(),
-                    serde_json::to_value(audience)
-                        .ok()
-                        .and_then(|v| v.as_str().map(str::to_owned))
-                        .unwrap_or_default(),
-                )));
-            }
-        }
-    }
-    if req.min_participants < 1 || req.max_participants < req.min_participants {
-        return Err(ControlApiError::invalid_command(
-            "min_participants must be ≥ 1 and max_participants ≥ min_participants",
-        ));
-    }
-    // The dev-scale storm controls (`.4.3`): the per-tenant + per-initiator
-    // open-call fan-out caps — the typed 429 names the limit.
-    let initiator = actor_handle_for_subject(&principal).to_string();
-    // The record names the PRINCIPAL (`hpr_…`/`rol_…`), which an operator can
-    // resolve; the `agt_` handle above is the fan-out counter's key.
-    let refused_by = principal.id_string();
-    let expression = serde_json::to_value(&req.expression)
-        .map_err(|e| ControlApiError::invalid_command(format!("expression: {e}")))?;
-    // ONE transaction (`SIGNOFF-REPAIR.5.2.4`): the tenant's opens serialized,
-    // the two caps decided under that serialization, the call and its offers
-    // written together. A refusal rolls back before it is recorded, so the
-    // record is written on its own commit and the lock is not held for it.
-    let mut tx = crate::db::begin(&state.pool).await?;
-    crate::recruitment::serialize_opens(&mut tx, &req.tenant_id).await?;
-    let tenant_open =
-        crate::recruitment::open_calls_by(&mut tx, Some(&req.tenant_id), None).await?;
-    if tenant_open >= crate::recruitment::MAX_OPEN_CALLS_PER_TENANT {
-        tx.rollback().await?;
-        return Err(refuse_storm(
-            &state.pool,
-            StormRefusal {
-                tenant_id: &req.tenant_id,
-                initiator: &refused_by,
-                control: "open_calls_per_tenant",
-                limit_value: Some(crate::recruitment::MAX_OPEN_CALLS_PER_TENANT),
-                target: Some(&req.thread_id),
-            },
-            format!(
-                "the tenant's open-call fan-out limit ({}) is reached",
-                crate::recruitment::MAX_OPEN_CALLS_PER_TENANT
-            ),
-        )
-        .await);
-    }
-    let initiator_open = crate::recruitment::open_calls_by(&mut tx, None, Some(&initiator)).await?;
-    if initiator_open >= crate::recruitment::MAX_OPEN_CALLS_PER_INITIATOR {
-        tx.rollback().await?;
-        return Err(refuse_storm(
-            &state.pool,
-            StormRefusal {
-                tenant_id: &req.tenant_id,
-                initiator: &refused_by,
-                control: "open_calls_per_initiator",
-                limit_value: Some(crate::recruitment::MAX_OPEN_CALLS_PER_INITIATOR),
-                target: Some(&req.thread_id),
-            },
-            format!(
-                "the initiator's open-call fan-out limit ({}) is reached",
-                crate::recruitment::MAX_OPEN_CALLS_PER_INITIATOR
-            ),
-        )
-        .await);
-    }
-    let call_id = crate::recruitment::open_call(
-        &mut tx,
-        crate::recruitment::OpenCallParams {
-            tenant_id: &req.tenant_id,
-            thread_id: &req.thread_id,
-            initiator: &initiator,
-            expression: &expression,
-            min_participants: req.min_participants,
-            max_participants: req.max_participants,
-            recommendations_allowed: req.recommendations_allowed,
-            join_deadline: req.join_deadline,
-            expires_at: req.expires_at,
-        },
-    )
-    .await?;
-
-    // The advertisement (`.5.2`): the call's topic tags (the expression's
-    // interests) MATCH the subscribers' declared interests — the server
-    // records the offer (the §10.5 advertisement window's durable trace),
-    // on the same transaction as the call.
-    let offered_count = crate::recruitment::offer_to_subscribers(
-        &mut tx,
-        &call_id,
-        &req.tenant_id,
-        &req.expression.interests,
-        req.expression.scope == crate::profiles::ReaderClass::Network,
-    )
-    .await?;
-    tx.commit().await?;
-
-    Ok(Json(json!({
-        "call_id": call_id,
-        "thread_id": req.thread_id,
-        "status": "open",
-        "offered_to": offered_count,
-    })))
+    recruitment_open::open_call_core(&state.pool, principal, req)
+        .await
+        .map(Json)
 }
 
 /// The respondent's current facts for the eligibility gate (the same shape

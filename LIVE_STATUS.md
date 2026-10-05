@@ -1,5 +1,22 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-05 — Complete open coordination qualified (`PEER-COLLAB.4.3.2.2.2.3.14.3.2.2`)
+
+`REASONBRAID-REPAIR-0730`. Complete sorted guards before domain locks, fresh
+principal/invitation/own projection/audience/directory policy and atomic
+admission/effects/refusals. Eight scopes/current potential partner routing,
+explicit409 and hidden-target precedence qualified; no silent fan-out loss.
+Final179 profiles/zero warnings and 86 adjacent PG controls (265 qualified total), explicitly reused after fixture-only unification with exact production/eight-target source and dependency proof, strict server lint0/
+library293 pass/four declared default ignores/census0; fmt/book/docs0; staged admission census0:140 routes/73 mutating, only open gate advances pool→guarded; complete raw/frozen332 declared/six historical
+producers/native teardown consumed. Non-superuser RLS fixture qualifies open
+claim/reset, not production profile deployment. Draft scope-clock failure
+reproduced/corrected. P1 .14.4 global cap then .3.18 closing principal remain;
+P2 .16 owns native diagnostic root. No category/G6/G7/G8 promotion.
+
+New-open canonical identities qualified; legacy stored aliases remain owned by
+P2 .14.5 after the P1 repairs and before live rollout.
+
+
 ## 2026-10-05 — Complete open design chosen (`PEER-COLLAB.4.3.2.2.2.3.14.3.2.1`)
 
 `REASONBRAID-REPAIR-0729`. Guarded A potential-directory ID discovery then

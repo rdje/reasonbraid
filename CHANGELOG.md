@@ -1,5 +1,25 @@
 # CHANGELOG.md
 
+## 2026-10-05 — Retain complete open coordination (`PEER-COLLAB.4.3.2.2.2.3.14.3.2.2`)
+
+`REASONBRAID-REPAIR-0730`.
+
+- Guard current own routing, then complete sorted target/principal/partner scopes
+  before domain locks. Fresh retirement/admission/own projection/audience and
+  post-wait directory time; atomic invitation/call/offers or typed cap refusal.
+- Scope8/9/dedup/history/empty partners and explicit uncovered409 preserve all
+  legitimate recipients. Missing/foreign thread and initiating sources remain
+  hidden/bound before decode; grant-only compatibility stays intact. SQL faults
+  roll back provisional rows; COMMIT uncertainty stays explicit.
+- Final179 profiles/zero warnings plus 86 adjacent PG controls (265 qualified total), explicitly reused after fixture-only unification with exact production/eight-target source and dependency proof; strict all-target
+  server lint0/library293 pass/four declared default ignores/census0; fmt/book/docs0; staged admission census0:140 routes/73 mutating, only open gate advances pool→guarded. Frozen332 declared
+  compiler inputs/six historical producers exact, complete raw/native teardown consumed.
+  Draft clock400→409 and pre-existing alias storage/reply/refusal/join defects
+  reproduced/corrected; one canonical fixture module without lint suppression.
+- Book/canonical/live records align; global initiator cap .14.4 then separate
+  closing-principal .3.18 remain P1. Standing categories/G6/G7/G8 unchanged.
+
+
 ## 2026-10-05 — Choose complete open coordination (`PEER-COLLAB.4.3.2.2.2.3.14.3.2.1`)
 
 `REASONBRAID-REPAIR-0729`.

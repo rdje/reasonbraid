@@ -63,6 +63,15 @@ curl -s -X POST localhost:4310/v1/calls \
   there, or belongs to another tenant, answers `404 scope_hidden` — the same
   answer every thread view gives — so a call is never opened on nothing
   (`SIGNOFF-REPAIR.5.2`).
+- Open validates both IDs as typed identifiers. Accepted uppercase or compact
+  UUID spellings name the same identity; the stored call, response `thread_id`
+  and storm-refusal target use its canonical lowercase, hyphenated spelling.
+  For example, `thr_01920000000070008000000000000001` is represented as
+  `thr_01920000-0000-7000-8000-000000000001`. This keeps the call bound to the
+  same real thread used by admission and projection lookup. This applies to new
+  opens; existing stored aliases are not rewritten by this change. Legacy
+  inspection/read/data qualification is owned by `PEER-COLLAB.4.3.2.2.2.3.14.5`
+  before live peer rollout.
 
 ⛔ **A call on a thread a role started on its own is bounded by that role's
 grant** (`SIGNOFF-REPAIR.11.4.7.2.1.5.3.2.3.3`). The thread records the grant
@@ -80,12 +89,12 @@ gone for good and could never answer ([Retiring a role](authority.md#retiring-a-
 offers reach matching subscribers in every tenant that holds the **effective
 directory-visibility agreement** with the call's tenant — both directions
 accepted and carrying `directory_visibility` — in the same statement and the
-same transaction as the tenant's own offers. The current expiry check uses the
-call transaction's start time: consent that expires during a serialization wait
-can still produce a foreign offer (the qualified limit below). Either direction
-can also be publicly revoked after foreign selection and before its offer
-commits. A `tenant`-scope call, an agreement already one-sided or revoked before
-open, or an agreement without
+same transaction as the tenant's own offers. Expiry is evaluated at fresh
+database time sampled after the call INSERT returns, including preceding waits.
+Both directory directions and offered-role retirement are coordinated through
+that commit. A writer ordered first affects eligibility; a writer behind an
+earlier guarded open waits for it to finish. A `tenant`-scope call, an agreement
+already one-sided or revoked before open, or an agreement without
 `directory_visibility` offers nothing outside the tenant, which is ADR-026's
 opt-in: the remote recruitment is agreement-scoped, never the default. A
 federated subscriber can list the offer and, with an effective recruitment
@@ -96,8 +105,10 @@ tenant resolves it through the ordinary card import.
 ⛔ **Open calls are capped per tenant and per initiator.** Exceeding either
 returns a typed `429` that names the limit it hit — the dev-scale storm control,
 so one initiator cannot flood the directory. The refusal is recorded (below).
-The caps are decided under a per-tenant serialization, so two opens racing at
-the cap admit exactly one (see *Call writes and authority ordering*).
+The caps are counted under per-tenant serialization, so two opens in the same
+tenant racing for its last slot admit exactly one. Coordination of the global
+initiator count across different call tenants remains P1 `.3.14.4`; this open
+repair does not qualify that separate race (see *Call writes and authority ordering*).
 
 ### Every storm-control refusal is recorded, and an operator can list them
 
@@ -356,7 +367,7 @@ authority guards before any call-row lock and retain them through commit.
 
 | Transition | What it holds | What that orders |
 | --- | --- | --- |
-| open | the tenant's opens advisory lock, after a separate committed admission | the fan-out caps are counted after earlier opens committed; the call and its offers commit together |
+| open | complete Shared guards for the target, principal and potential directory partners, then the target's opens advisory lock | fresh authority, retirement and directory policy stay coordinated through atomic admission/call/offers or applicable refusal |
 | respond | Shared authority guards for the call, respondent and required execution scopes, then a shared call-row lock | responses may run together; authority writers and close wait for earlier responses to commit |
 | close | Exclusive authority guard for the call tenant, Shared guards for required origin/node tenants, then an exclusive call-row lock | local responses and authority writers are ordered before the panel evaluation; a second close reads `closed` and receives `409`; panel and call status commit together |
 
@@ -401,7 +412,7 @@ MCP write 7, retirement 8 and authority 22, with zero failures, ignored or filte
 tests. Final strict all-target server lint passed, and fresh library verification
 passed 293 tests with four declared default ignores (three schema writers and
 one Git probe driven by its passing parent control). This closes
-`PEER-COLLAB.4.3.2.2.2.3.9.2.2`; open-call coordination is next. Namespace-aware
+`PEER-COLLAB.4.3.2.2.2.3.9.2.2`; complete open coordination is qualified below. Namespace-aware
 census controls also qualify the private delegates. Fixture checks retain only
 the named persistent tenant coordination keys, and routing cleanup now includes
 all conservatively reached evaluation tables. All 35 fixture plans pass; a fresh
@@ -413,15 +424,21 @@ observes one use and zero domain rows. That does not qualify MCP's proposal
 path or a network transport. Proposal identity and retirement checks remain
 owned by `.3.17`, and profile-write retirement ordering by `.3.15`.
 
-Open still uses a separate invitation-admission transaction. Actual controls
+### Historical open baselines, before complete coordination
+
+The following baselines describe restored R0724–R0728 production, before the
+complete repair below. Their immutable producers preserve the actual failures;
+they are not statements of current open behavior.
+
+Open then used a separate invitation-admission transaction. Actual controls
 on R0724 show either grant or parent-boundary revocation completing while an
 earlier admitted open waits at its call INSERT. The source becomes revoked and
 the epoch advances; releasing the INSERT then commits one call and one local
 offer. Writer-first opens correctly refuse with no call/offers, and the live
 positive succeeds. The actual profiles baseline passes 127 tests and fails
 exactly the two desired-order assertions, with zero ignored or filtered tests
-(`PEER-COLLAB.4.3.2.2.2.3.14.1`). These tests qualify the gap; production remains
-unchanged. Complete retained open coordination is owned by `.3.14.3`.
+(`PEER-COLLAB.4.3.2.2.2.3.14.1`). These tests qualified the gap with production unchanged at that revision.
+Complete retained open coordination is now qualified below (`.3.14.3`).
 
 Directory expiry now has its own actual baseline on unchanged R0725 production
 (`PEER-COLLAB.4.3.2.2.2.3.14.2.1`). Both finite directions are publicly proposed
@@ -443,15 +460,15 @@ show this expired-consent effect because advertisement compares expiry to cached
 All six controls return200. The complete profiles baseline passes128 tests and
 fails exactly the two desired-clock assertions, with zero ignored or filtered
 tests; all124 existing controls pass. Its immutable producer is preserved and
-the ordinary test sources restored exactly. This qualifies the expiry gap, not
-its repair. The separate public direction-order baseline below is also qualified;
-complete retained open coordination and fresh directory time remain P1 `.3.14.3`.
+the ordinary test sources restored exactly. This qualified the expiry gap. The separate public direction-order baseline
+below also qualified its gap; `.3.14.3` subsequently repairs both with the
+complete guard set and fresh time described below.
 Directory visibility grants no local seat or card import.
 
 ### Directory revocation after a foreign subscriber is selected
 
-A completed directory revocation currently does not fence an earlier selected
-foreign offer from committing. Either administrator can revoke its own direction:
+In the R0726 baseline, a completed directory revocation did not fence an earlier
+selected foreign offer from committing. Either administrator can revoke its own direction:
 
 ```text
 POST /v1/federation-agreements/revoke
@@ -480,11 +497,9 @@ this is a revocation-order result. Both jobs and fixture cleanup finish before
 assertions. The full profiles baseline passes 127 controls and fails exactly the
 two desired-wait assertions, with zero ignored or filtered tests; all 124 existing
 controls and three positives pass. Original sources are restored and the exact
-producer preserved (`PEER-COLLAB.4.3.2.2.2.3.14.2.2`). The open transaction currently
-retains neither direction's authority guard through its offers; P1 `.3.14.3`
-owns the complete repair alongside invitation admission and post-wait time.
-Cross-tenant role-principal retirement routing/recheck is separately qualified
-below and also belongs to that repair. This recorded offer is no local seat.
+producer preserved (`PEER-COLLAB.4.3.2.2.2.3.14.2.2`). The baseline open transaction retained neither direction's authority guard
+through its offers. The complete repair below retains both alongside invitation
+admission, post-wait time and cross-tenant role-principal retirement. This recorded offer is no local seat.
 
 ### Retirement of a role using another tenant's grant
 
@@ -509,9 +524,9 @@ enroll real identities and threads publicly and use no policy insertion SQL.
 
 Public retirement in B revokes B's grants and certificates and advances B's
 epoch, but the A grant remains active. A fresh request is refused by retirement
-middleware. An earlier request can still commit after retirement:
+middleware. The baseline earlier request could still commit after retirement:
 
-| Order | Current result | Required ordering |
+| Order | R0727 baseline result | Required ordering |
 | --- | --- | --- |
 | Live B role opens A's real thread | 200; call1/local offer1 under selected A grant | passes |
 | B retirement completes before a fresh request | 403; no invitation admission/call/offer | passes |
@@ -525,8 +540,8 @@ B's retirement carries coupled allowed administrative admission/applied effect,
 while A's grant stays active and its epoch unchanged. Actual PostgreSQL blockers
 and queries establish both waits, and all jobs/holders/trigger cleanup finish
 before assertions. Temporary sources are restored and the exact producer
-preserved (`PEER-COLLAB.4.3.2.2.2.3.14.3.1`). Complete P1 `.3.14.3.2` must retain
-B's principal identity guard and freshly recheck retirement alongside A's
+preserved (`PEER-COLLAB.4.3.2.2.2.3.14.3.1`). The complete repair below retains
+B's principal identity guard and freshly rechecks retirement alongside A's
 authority, directory scopes/time and atomic effects. This records an offer,
 with no automatic seat.
 
@@ -534,54 +549,91 @@ Closing-principal routing/retirement has a related source-only concern, owned
 by P1 `.3.18` after the open/cap repairs. Its runtime race is not qualified by
 these open controls; the MCP interface has no close tool.
 
-### Planned bounded open coordination
+### Complete bounded open coordination
 
-The complete open repair has a chosen contract, owned by
-`PEER-COLLAB.4.3.2.2.2.3.14.3.2.2`. It is not implemented or runtime-qualified
-by the baseline results above.
+An open first discovers minimal routing IDs under the target tenant A's guard.
+For a network call, only A's own accepted, directory-enabled, unexpired
+directions supply partner IDs. No foreign counterpart, profile or retirement
+policy is evaluated during this read. A live potential partner counts even
+when it has no matching subscriber or its counterpart is currently ineffective.
+Historical revoked, disabled and expired own directions do not consume the bound. Tenant-scope calls need no directory
+partner scopes.
 
-A short guarded routing read will discover A's current potential directory
-partners. Only A's own accepted, directory-enabled, unexpired directions
-supply IDs; no foreign profile or counterpart policy is read at this stage.
-A potential partner counts even with no present matching subscriber, because
-its later policy read needs its guard. Revoked, disabled and expired historical
-directions will not permanently consume the scope limit. Tenant-scope calls
-need no directory partner scopes.
+The final transaction acquires the complete sorted Shared guard set for A,
+the calling role's required identity/retirement scopes and potential partners,
+then the opens advisory lock. It freshly checks principal binding and retirement,
+selects and records invitation authority, and reads the own thread and its
+initiating audience bound. Scope routing is sampled again after those waits.
+The call and advertisements use the same connection and commit with admission.
+Both contexts share one15s operation budget with5s lock/10s statement ceilings.
 
-The final transaction will acquire the complete sorted Shared guard set for
-the target, the calling role's required identity/retirement scopes and these
-potential partners, before the opens advisory lock. Routing and retirement
-are rechecked after waits, followed by fresh invitation admission, the own
-thread/audience read, and atomic call/offers. Both contexts share one15s budget,
-with the existing5s lock/10s statement ceilings. No guard upgrade or automatic
-retry is permitted.
-
-| Planned boundary | Response / effect |
+| Boundary | Response and committed evidence |
 | --- | --- |
-| Up to eight distinct required tenant scopes | acquire all scopes; evaluate current policy and write atomically |
-| More than eight current scopes, after successful own invitation admission | 400; no call or partial offers, no uncovered foreign policy read |
-| Newly required uncovered routing scope | 409; inspect and retry explicitly |
-| Calling role retired before fresh final admission | existing403; no allowed invitation or call/offers |
-| Existing tenant/initiator cap reached | existing429 and typed refusal record, coupled with admission; no call/offers |
-| Storage fault or unconfirmed commit | preserve typed failure/uncertainty; no fabricated success or automatic retry |
+| Up to eight distinct required tenant scopes | acquire all; evaluate current policy and commit admission/call/offers together |
+| More than eight current scopes after own authority and target validation | `400 invalid_command`; applicable admission remains, no call or partial offers |
+| A newly required scope is uncovered before call writing | `409 invalid_transition`; applicable admission remains, no call/offers |
+| A route becomes uncovered after call INSERT waits | `409 invalid_transition`; whole transaction rolls back, including provisional admission |
+| Calling role retired before final admission | existing `403`; no allowed invitation or call/offers |
+| Tenant or initiator cap reached | existing `429 storm_control`; admission and exactly one typed refusal commit together, no call/offers |
+| Record/call/offer/refusal storage error | error; provisional records and effects roll back |
+| Unconfirmed COMMIT | `500 commit_outcome_unconfirmed`; inspect state, no fabricated success or automatic retry |
 
-The eight-scope bound includes a separate principal tenant when one is needed;
-many local subscribers still use one tenant key. Existing audience and grant
-contracts, local offers, directory visibility versus recruitment, and both
-cap count meanings stay intact. Principal guards order retirement; global
-initiator-cap coordination across call tenants remains separate P1 `.3.14.4`.
-Ordinary writer, clock, retirement, scope/routing, audience, cap and storage
-controls must qualify the complete implementation before this plan becomes
-an actual behavior statement.
+For example, A plus seven live potential partner tenants uses eight scopes and
+can open. A plus eight uses nine and answers:
 
-Why an advisory lock for the open, rather than a row: the caps are counts over
-a *set* — the tenant's and the initiator's open calls — and no row stands for
-that set. Locking the `tenants` row would queue every other reader of that row
-behind an open. This advisory lock serializes the caps; the complete retained
-authority transaction that open still lacks is the separate P1 repair above.
-The advisory lock is released with commit or rollback and does not lock a
-database row. A refused open rolls back before its refusal is recorded, so the
-record is written on its own commit and the lock is not held for it.
+```json
+{"code":"invalid_command","message":"the call requires more than eight tenant scopes"}
+```
+
+That refusal never drops a partner to fit the bound or evaluates an uncovered
+partner's policy. Own live invitation authority and target/audience/minimum
+validation precede it: an unauthorized caller still receives `403`; a missing
+or foreign thread still receives `404 scope_hidden`, even with nine directory
+scopes. An existing unbounded initiating grant remains valid, while a missing
+or foreign initiating grant receives the same tenant-binding `403` before
+its audience is decoded.
+
+A separate calling-role tenant counts as another key. If that tenant is already
+a partner, it counts once. Ten matching local roles still need one key and
+receive ten offers. An authorized role ID with a valid grant and no enrollment
+route keeps its prior contract; open adds no enrollment prerequisite.
+
+If nine initial scopes shrink to two while admission waits, the bounded refusal
+context still lacks the live partner's guard. The response is409 rather than
+stale400. Inspect the target and send a fresh request explicitly; it can then
+acquire both keys and succeed. The same explicit retry applies to a new route
+between routing and final acquisition. Open never upgrades guards or silently
+retries a possibly uncertain operation.
+
+Directory expiry uses fresh database time after the call INSERT wait. If either
+direction expires during the wait, the matching local subscriber can still get
+an offer while the foreign subscriber gets none. The same sample qualifies
+current routes and bilateral expiry. Validity refers to that evaluation instant,
+not to HTTP delivery or commit acknowledgment. Directory visibility remains
+independent of recruitment consent; an offer grants no automatic seat or import.
+
+The final profiles run passes all179 tests (124 existing and55 new), with zero
+failures, ignores, filters or warnings. Held public writer and clock controls,
+principal and recipient retirement, scope/routing, own RLS/audience binding,
+caps and immediate/deferred SQL faults qualify these behaviors. Canonical,
+uppercase and compact thread spellings store and return the checked identity,
+resolve the real own thread and retain a canonical storm-refusal target.
+An actual non-superuser fixture verifies own projection and pooled claim reset;
+it does not deploy the deferred production RLS profile (`SIGNOFF-REPAIR.11.67`).
+Eight source-identical adjacent suites pass86, for265 qualified PostgreSQL
+controls. Their reuse after the test-module-only correction is verified against
+unchanged production/eight-target sources and compiler dependency files.
+Strict all-target server lint passes with `-D warnings`; library verification
+passes293 tests with four declared default ignores. Complete logs, frozen
+inputs and native teardown are consumed under
+`PEER-COLLAB.4.3.2.2.2.3.14.3.2.2`.
+
+The per-target opens advisory lock serializes count decisions within that tenant.
+No call row stands for its entire open-call set, and the lock is released by
+commit or rollback. Both cap refusals write their storm record while retaining
+the final transaction, rather than after releasing it. Shared principal guards
+order retirement; global initiator-cap coordination across call tenants remains
+P1 `.3.14.4`. Closing-principal retirement remains separately owned by `.3.18`.
 
 Before this repair each transition was several statements on the connection
 pool: two concurrent opens both counted under the cap and both landed; a join

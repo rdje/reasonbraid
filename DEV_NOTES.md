@@ -1,5 +1,46 @@
 # DEV_NOTES.md
 
+## 2026-10-05 — Complete open scope contract before code (`PEER-COLLAB.4.3.2.2.2.3.14.3.2.1`)
+
+`REASONBRAID-REPAIR-0729`. Four qualified baselines identify invitation-source,
+directory-time/direction and foreign-principal retirement gaps on unchanged
+production. Preserve324 exact post-fixture compiler pins and all six producer
+pins; chosen contract is planned, not runtime-qualified.
+
+A bounded A Shared routing context reads only its own current accepted,
+directory-enabled/unexpired partner IDs and minimal principal enrollment/
+retirement tenant IDs. No foreign policy or detached admission. Release it,
+then acquire complete sorted Shared target/principal/partner guards before
+opens advisory/domain locks. One15s deadline allocated through canonical
+remaining whole-millisecond Limits (lock<=5s,statement<=10s,total<=remaining),
+not an outer timeout that can erase COMMIT uncertainty. Fresh recheck excludes
+uncovered routes with409, retirement before invitation admission with403;
+current required scope9 receives authorized400 without partial offers or
+foreign policy. Current potential partners count even with no matching role;
+inactive historical directions do not permanently exhaust the bound.
+
+Borrow the claim/tenant+thread+type projection/own initiating grant audience
+read; distinguish missing/foreign source from present unbounded source. Couple
+fresh admission, call/offers and applicable typed storm refusal on the final
+connection. Preserve business-refusal evidence and both count meanings; SQL/
+audit/refusal errors leave the context as errors, and uncertain commit remains
+uncertain. Directory INSERT uses statement time after preceding waits. Origin/
+node/card eligibility is not an advertisement read. Grant-only role-ID
+compatibility gains no new enrollment condition; planned ordinary positive
+must run. Shared principal guards do not fix cross-call-tenant cap races;
+P1 .14.4 remains separate, as does closing-principal .3.18.
+
+Meaningful ordinary-control matrix includes all four historical producers,
+recipient retirement, grant/parent expiry, scope8/9/dedup/local population/
+historical/empty partners, route change, audience/binding, grant-only identity,
+both caps and immediate/deferred admission/call/offer/refusal storage faults.
+Complete .14.3.2.2 must qualify actual PG/adjacent suites/strict lint/library/
+census/book and consume full evidence/teardown before commit; no partial
+production repair lands. Doc-only design uses focused book/pages/links/paths/
+runway/doctrine checks; unchanged executable qualification remains applicable.
+Evidence target/peer_recruitment_open_design_proof.json; promotion:
+docs/decisions/2026-10-05_complete-open-coordination-contract.md.
+
 ## 2026-10-05 — Open survives its foreign role's retirement (`PEER-COLLAB.4.3.2.2.2.3.14.3.1`)
 
 `REASONBRAID-REPAIR-0728`. Public trusted server root create_grant accepts a

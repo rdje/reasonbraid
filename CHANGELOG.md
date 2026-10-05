@@ -1,5 +1,19 @@
 # CHANGELOG.md
 
+## 2026-10-05 — Choose complete open coordination (`PEER-COLLAB.4.3.2.2.2.3.14.3.2.1`)
+
+`REASONBRAID-REPAIR-0729`.
+
+- Choose bounded A-guarded current-directory ID discovery, then complete sorted
+  target/principal/partner guards before domain locks, fresh routing/retirement/
+  admission/own projection/audience/directory policy and atomic records/effects.
+- Share one15s budget across contexts; preserve5s/10s ceilings, caps/429 and grant
+  compatibility. Authorized scope9 refusal and uncovered-route409 never drop
+  recipients, evaluate unguarded foreign policy, upgrade or automatically retry.
+- Persist ordinary-control matrix and planned/current book distinction. No
+  production change or new runtime claim; complete implementation .14.3.2.2
+  next, then cap .14.4/closing-principal .3.18. Standing categories unchanged.
+
 ## 2026-10-05 — Qualify foreign-role retirement during open (`PEER-COLLAB.4.3.2.2.2.3.14.3.1`)
 
 `REASONBRAID-REPAIR-0728`.

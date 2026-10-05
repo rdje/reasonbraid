@@ -5544,7 +5544,7 @@ silently promoted.
                     evidence: target/peer_recruitment_open_role_retirement_proof.json.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.14.3.2`
-                    Status: `pending`
+                    Status: `active`
                     Priority: P1, after qualified principal-routing .14.3.1.
                     Goal: complete parent .14.3 integration for admission/directory
                       guards, fresh time and principal retirement. Derive routing
@@ -5562,6 +5562,85 @@ silently promoted.
                       sync. No silent recipient truncation, foreign policy decoded
                       without its guard, upgrades, auto retry or source/cap widening.
                       Complete native results/teardown and clean per-leaf commit.
+
+                    Children: `.14.3.2.1` planned coordination contract, then
+                      `.14.3.2.2` complete production integration/qualification.
+                      Design before code; no partial production repair commit.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.14.3.2.1`
+                      Status: `done`
+                      Goal: derive complete open scopes and guarded routing/time/
+                        admission/refusal/rollback contracts from four qualified
+                        baselines and actual current public interfaces. Persist the
+                        chosen contract before implementation so recovery cannot
+                        replace it with guessed scope or timestamp semantics.
+                      Acceptance: explicit minimal ID routes/current potential
+                        directory partner discovery protected in A, final complete
+                        sorted strongest guards/recheck, shared total deadline,
+                        fresh principal/admission/thread/audience/directory policy,
+                        authorized8/9 scope refusal and uncovered-route retry;
+                        preserve grant compatibility, caps/refusal records/local
+                        offers and uncertainty. Meaningful ordinary-control matrix,
+                        book planned-vs-current distinction/canonical/live/pointer/
+                        map, focused doc gates/unchanged qualified324 and clean
+                        per-leaf commit before .14.3.2.2. No production/code change.
+                      Owned before mutation2026-10-05 after clean R0728/native
+                        handoff70173 consumed0: this task/index/pointer, new planned
+                        open-coordination decision/index/book/derived pages/live
+                        ledgers/map and target/peer_recruitment_open_design_*.
+                        Public transaction/rls/authority/recruitment interfaces
+                        reviewed; current production remains R0724/R0721 sources.
+
+                      Work unit: REASONBRAID-REPAIR-0729; chosen design only.
+                      - [x] CAUSE/requirements: four immutable actual baselines
+                        isolate admission, directory clock/writer and principal
+                        retirement. Current interfaces/ROADMAP4/6.6/10.5/10.7,
+                        ADR015/corrected026 and canonical guard owner reviewed.
+                      - [x] ADDRESSED (design): guarded A local current-directory
+                        ID discovery, then complete sorted Shared target/principal/
+                        partner set/recheck before domain locks, one15s remaining
+                        budget/canonical ceilings. Explicit authorized scope9/
+                        uncovered409, fresh retirement/admission/RLS/own audience/
+                        directory time and atomic effects/storm record. Ordinary
+                        matrix gates .2 implementation; no production change.
+                      - [x] NO REGRESSION: source bank324 exact/six baseline
+                        producers unchanged, no executable/migration/wire edit;
+                        current qualified runtime results retained, no new runtime
+                        or performance claim. Focused book/docs gates required.
+                      - [x] LOCKSTEP: canonical/index, explicit planned/current
+                        book contract/derived pages, live ledgers/pointer/frontier/
+                        map; standing14 areas/16 rows and G6/G7/G8 unchanged.
+                        Commit/brief0/clean native handoff before .2 code.
+                      This leaf owns derived book-index/contents regeneration and
+                        any required lossless live-ledger rotation before public
+                        per-ledger --apply with this owner; snapshot/reconstruct
+                        full before body/Git chain and preserve rows/thresholds.
+                      Final focused gates0: generator27511, fmt62995/book1/
+                        pages77583/links1/docpaths1/runway47843/diff1, map23050.
+                        Only owned recruitment/derived index differ in369 bank;
+                        compiler324/reviewed contracts/four baseline records/six
+                        producers/all16 rows exact. No rotation/runtime job needed.
+                        Ordinary tests must reflect atomic visibility: no committed
+                        invitation while call INSERT held, selected source after
+                        commit, record/domain rollback on storage failure. Preserve
+                        immutable historical producers; adaptation owned by .2.
+                      promotion: docs/decisions/2026-10-05_complete-open-coordination-contract.md.
+                      evidence: target/peer_recruitment_open_design_proof.json.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.14.3.2.2`
+                      Status: `pending`
+                      Goal: implement the complete chosen contract from .2.1,
+                        ordinary green controls for four immutable baselines plus
+                        scope/routing/time/audience/refusal/rollback boundaries.
+                      Acceptance: complete sorted strongest scopes before main
+                        advisory/domain locks, bounded guarded routing and fresh
+                        recheck/no detached admission, borrowed source/claim/
+                        projection/audience/retirement/admission/effects, current
+                        directory time and atomic records/domain/refusals. Actual
+                        profiles/adjacent PG, strict all-target server lint/library,
+                        code/census/public API/book/live lockstep; frozen source
+                        bank and full logs/results/teardown consumed, clean commit
+                        before cap .14.4 and closing-principal .3.18.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.14.4`
                   Status: `pending`
@@ -5827,7 +5906,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.14.3.2` | `pending` | integrate all qualified open admission/directory/time/principal baselines after clean R0728 checkpoint; then cap .14.4/close-principal .3.18 |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.14.3.2.2` | `pending` | implement/qualify complete chosen open contract after clean R0729 checkpoint; cap .14.4/closing-principal .3.18 follow |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -5856,6 +5935,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-05` REPAIR-0729: chosen guarded-routing/complete-scope/deadline/fresh-policy/atomicity contract and meaningful ordinary-control matrix persisted before code. Four baselines/six producers/qualified324 inputs retained; production unchanged. Book distinguishes planned/current, standing16 rows unchanged; focused doc gates/per-leaf clean commit before complete .14.3.2.2 implementation.
 
 - `2026-10-05` REPAIR-0728: actual128 profiles126pass/two desired retirement failures/0ignored/0filtered/87.97s. Trusted public A grant for B role survives public B retirement; earlier/queued opens commit200/call1/local offer1. Both positives/all124 existing pass. Full raw logs archived before parse,370 pins match/original369/correct324 restored, exact20057B producer public checks/reconstruction0; native job consumed/stopped run-sy62di6o/exact PIDs absent/62868 refused61. P1 complete open .14.3.2 next, cap .14.4 and source-only close-principal .3.18 owned; focused docs gates/clean commit before pivot.
 
@@ -6068,6 +6149,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-05` — `REASONBRAID-REPAIR-0729` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.3.2.1`): choose complete bounded open contract from four actual baselines, preserving source qualification and planned/current book distinction. Atomic implementation .14.3.2.2 next after clean checkpoint; resolve work-unit commit in Git.
 
 - `2026-10-05` — `REASONBRAID-REPAIR-0728` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.3.1`): qualify actual trusted-service foreign-principal retirement baseline126 PG passes/two desired failures; restore exact sources and preserve public producer/book/live limits. Complete open .14.3.2 pending until clean checkpoint; resolve work-unit commit in Git.
 

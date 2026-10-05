@@ -1,5 +1,15 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-05 — Complete open design chosen (`PEER-COLLAB.4.3.2.2.2.3.14.3.2.1`)
+
+`REASONBRAID-REPAIR-0729`. Guarded A potential-directory ID discovery then
+complete sorted target/principal/partner guards/recheck share15s budget; fresh
+admission/retirement/own thread/audience/directory time and atomic effect/refusal
+records, authorized scope9 refusal/uncovered409, no silent fan-out loss. Current
+potential partners count; inactive history does not exhaust the bound forever.
+Production unchanged; ordinary runtime matrix owned by complete .14.3.2.2.
+Qualified324 inputs/six producers retained. No category/G6/G7/G8 promotion.
+
 ## 2026-10-05 — Qualified foreign-role retirement gap (`PEER-COLLAB.4.3.2.2.2.3.14.3.1`)
 
 `REASONBRAID-REPAIR-0728`. Trusted public A grant for real B role survives public

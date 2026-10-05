@@ -534,6 +534,46 @@ Closing-principal routing/retirement has a related source-only concern, owned
 by P1 `.3.18` after the open/cap repairs. Its runtime race is not qualified by
 these open controls; the MCP interface has no close tool.
 
+### Planned bounded open coordination
+
+The complete open repair has a chosen contract, owned by
+`PEER-COLLAB.4.3.2.2.2.3.14.3.2.2`. It is not implemented or runtime-qualified
+by the baseline results above.
+
+A short guarded routing read will discover A's current potential directory
+partners. Only A's own accepted, directory-enabled, unexpired directions
+supply IDs; no foreign profile or counterpart policy is read at this stage.
+A potential partner counts even with no present matching subscriber, because
+its later policy read needs its guard. Revoked, disabled and expired historical
+directions will not permanently consume the scope limit. Tenant-scope calls
+need no directory partner scopes.
+
+The final transaction will acquire the complete sorted Shared guard set for
+the target, the calling role's required identity/retirement scopes and these
+potential partners, before the opens advisory lock. Routing and retirement
+are rechecked after waits, followed by fresh invitation admission, the own
+thread/audience read, and atomic call/offers. Both contexts share one15s budget,
+with the existing5s lock/10s statement ceilings. No guard upgrade or automatic
+retry is permitted.
+
+| Planned boundary | Response / effect |
+| --- | --- |
+| Up to eight distinct required tenant scopes | acquire all scopes; evaluate current policy and write atomically |
+| More than eight current scopes, after successful own invitation admission | 400; no call or partial offers, no uncovered foreign policy read |
+| Newly required uncovered routing scope | 409; inspect and retry explicitly |
+| Calling role retired before fresh final admission | existing403; no allowed invitation or call/offers |
+| Existing tenant/initiator cap reached | existing429 and typed refusal record, coupled with admission; no call/offers |
+| Storage fault or unconfirmed commit | preserve typed failure/uncertainty; no fabricated success or automatic retry |
+
+The eight-scope bound includes a separate principal tenant when one is needed;
+many local subscribers still use one tenant key. Existing audience and grant
+contracts, local offers, directory visibility versus recruitment, and both
+cap count meanings stay intact. Principal guards order retirement; global
+initiator-cap coordination across call tenants remains separate P1 `.3.14.4`.
+Ordinary writer, clock, retirement, scope/routing, audience, cap and storage
+controls must qualify the complete implementation before this plan becomes
+an actual behavior statement.
+
 Why an advisory lock for the open, rather than a row: the caps are counts over
 a *set* — the tenant's and the initiator's open calls — and no row stands for
 that set. Locking the `tenants` row would queue every other reader of that row

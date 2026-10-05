@@ -376,6 +376,7 @@
 - [`2026-10-04_selected-apk-conversion-settles-both-source-passes.md`](docs/decisions/2026-10-04_selected-apk-conversion-settles-both-source-passes.md)
 - [`2026-10-04_test-lifetime-pipes-own-failure-cleanup.md`](docs/decisions/2026-10-04_test-lifetime-pipes-own-failure-cleanup.md)
 - [`2026-10-05_close-locks-the-call-before-authority.md`](docs/decisions/2026-10-05_close-locks-the-call-before-authority.md)
+- [`2026-10-05_complete-open-coordination-contract.md`](docs/decisions/2026-10-05_complete-open-coordination-contract.md)
 - [`2026-10-05_network-open-can-use-expired-directory-consent.md`](docs/decisions/2026-10-05_network-open-can-use-expired-directory-consent.md)
 - [`2026-10-05_open-can-commit-after-its-foreign-role-is-retired.md`](docs/decisions/2026-10-05_open-can-commit-after-its-foreign-role-is-retired.md)
 - [`2026-10-05_open-can-commit-after-its-invitation-source-is-revoked.md`](docs/decisions/2026-10-05_open-can-commit-after-its-invitation-source-is-revoked.md)

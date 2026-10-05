@@ -4969,6 +4969,47 @@ silently promoted.
                   This is a repeated wait/diagnostic limit, not a new attributed
                   root; scheduled P2 .16 remains after P1, no pivot or weakened gate.
 
+                Additional observation2026-10-05 under .14.3.1: exact compiler
+                  26733/parent25744 at elapsed03:12/CPU0:11.64/S. Documented
+                  sample -mayDie still completes collection but exceeds12s while
+                  processing symbols; native wrapper72447 consumed0, sampler14888
+                  killed/reaped, no report and own group/all sample/atos absent.
+                  Evidence target/peer_recruitment_open_role_retirement_compiler_sample_1.json
+                  and target/peer_recruitment_open_role_retirement_compiler_sample_absence_1.json.
+                  No current stack/file or whole-span cause; .16 still owns.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.18`
+                Status: `pending`
+                Priority: P1, after complete open .14/cap .14.4, before profile .15.
+                Goal: qualify and repair close admission for a principal whose
+                  identity tenant differs from the call tenant. Source-only,
+                  runtime unqualified: close_call_core scopes cover the call and
+                  local joiners/execution, not the closing role's identity route;
+                  admit_close uses authorize_in_tx, which does not test retirement.
+                  Early HTTP middleware cannot fence a retirement after it ran.
+                  A published trusted A grant for B role may survive B retirement;
+                  .14.3.1 owns actual supported open reachability separately.
+                Reproduction: public trusted-service A ThreadInvite grant for B
+                  role and real A call it initiates; ordered public B retirement
+                  versus queued/earlier close at canonical A guard/panel INSERT.
+                  Include fresh middleware refusal, live/minimum controls, actual
+                  source/retirement/epoch/admission/panel and PG wait observations.
+                Impact: a retired foreign principal may admit/commit a close
+                  using its surviving call-tenant grant. No actual race claimed
+                  before qualification. Own the minimal principal routing/recheck
+                  and complete strongest sorted guards before call-row locks,
+                  fresh retirement after waits, preserving two admissions,
+                  hidden/closed responses, scope limits and atomic panel rollback.
+                Acceptance: immutable baseline/public producer; matched ordinary
+                  green controls and adjacent PG suites, strict server lint/library,
+                  book/canonical/live sync and clean per-leaf commit. No broad
+                  authority rewrite, grant widening, upgrades or automatic retries.
+                Ownership2026-10-05 during .14.3.1 dependency review: actual
+                  api/recruitment_transitions.rs close_call_core/admit_close and
+                  authority::authorize_in_tx inspected. Current open baseline
+                  continues unchanged; schedule this distinct closing-principal
+                  gap rather than expanding the active slice.
+
               - ID: `PEER-COLLAB.4.3.2.2.2.3.17`
                 Status: `pending`
                 Priority: P1, after profile .3.15 and before hidden .3.10/live use.
@@ -5376,7 +5417,7 @@ silently promoted.
                     promotion: docs/decisions/2026-10-05_selected-foreign-offer-can-commit-after-directory-revocation.md.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.14.3`
-                  Status: `pending`
+                  Status: `active`
                   Goal: repair confirmed open admission/directory findings with
                     complete canonical bounded tenant guards before advisory/domain
                     reads and effects, borrowed fresh admission/thread/audience,
@@ -5394,7 +5435,8 @@ silently promoted.
                     subject identity tenant. Role retirement revokes grants only
                     in the retiring role's tenant, so a role routed from B using
                     an A grant needs its identity scope as well as call/fan-out
-                    scopes. Actual cross-tenant reachability/race unqualified.
+                    scopes. Actual trusted-service reachability/retirement orders qualified
+                    by .14.3.1; complete integration remains .14.3.2.
                     Reproduce with published grant service and real A thread,
                     public B retirement ordered before/after a held actual open;
                     inspect A grant, retirement/admissions/domain and actual wait
@@ -5403,6 +5445,123 @@ silently promoted.
                     an authoritative unsupported-interface restriction. No broad
                     middleware/authority rewrite; include same-tenant positives
                     and storage rollback, no silent guard upgrade or retry.
+
+                  Children: `.14.3.1`, `.14.3.2`; qualify principal routing before
+                    final complete integration, commit each leaf with restored/green
+                    sources and native handoff before moving on.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.14.3.1`
+                    Status: `done`
+                    Priority: P1, before complete integration .14.3.2.
+                    Goal: qualify cross-tenant role invitation and retirement
+                      through the published trusted Rust create_grant service;
+                      ordinary public HTTP enrollment makes identities locally.
+                      No claim an untrusted HTTP caller can issue such a grant.
+                      Enroll real A thread/local subscriber and B role/administrator;
+                      create a finite A ThreadInvite grant for B role under real
+                      own-tenant A boundary/issuer, using public service rather
+                      than policy SQL. Live HTTP open proves selected A source.
+                    Reproduction: earlier admitted A open held at actual call
+                      INSERT versus public B retirement; also queue A open after
+                      its middleware at canonical A guard before retiring B.
+                      A is the first sorted complete tenant key, explicitly checked
+                      before holds, so queued control really orders B retirement
+                      before future complete-guard reads. Fresh ordinary writer-first
+                      refusal and live cross-role positives. Observe actual PG
+                      query/blocker/BEGIN, A/B grant status, principal retirement,
+                      epochs, invitation sources, coupled admin effects/domain rows.
+                    Impact: A grant survives own-tenant B retirement; early
+                      middleware alone may admit a later effect under it. Actual
+                      trusted-service reachability and both orders qualified below.
+                    Acceptance: reviewed immutable full actual profiles baseline,
+                      bounded observation/HTTP waits, all holders/jobs/fixture
+                      cleanup before desired assertions; archive full raw logs
+                      before interpretation, restore exact source/preserve verified
+                      public producer/native stopped evidence. Reuse unchanged
+                      qualified compiler/library bank and focused fmt/book/docs,
+                      canonical/live lockstep, clean per-leaf commit before .14.3.2.
+                    Owned before mutation2026-10-05: temporary profiles declaration
+                      and support/recruitment_open_role_retirement_baseline.rs;
+                      original/frozen inputs/logs/receipts/producer/diagnostics under
+                      target/peer_recruitment_open_role_retirement_*; tracked
+                      producer/README, canonical/book/live ledgers/task/pointer/map.
+                      Exported core AgentRoleId/AuthorityGrant and server root
+                      create_grant signatures verified; no private grant insertion.
+                      No production change or grant policy widening in this leaf.
+
+                    Work unit: REASONBRAID-REPAIR-0728. Actual128 controls126pass/
+                      exactly2 desired retirement failures/0ignored/0filtered/87.97s,
+                      build16m39s. Live/fresh403 positives/all124 existing pass.
+                    - [x] CAUSE: public trusted create_grant accepts A source for
+                      real B role; retirement under B Exclusive revokes B only.
+                      Open early middleware/no final B guard/retirement recheck,
+                      authorize_in_tx does not test retirement. Earlier open41072
+                      at INSERT behind41076, queued41186 at A guard behind41187;
+                      B writer200 completes/Ok(None) wait, B epoch+1/applied admin,
+                      sourceA active/epoch0; release200/call1/local offer1.
+                    - [x] ADDRESSED (baseline): immutable full native profiles
+                      job24280 consumed101, exact two desired failures/four controls;
+                      raw outer33233B/command32972B archived before interpretation.
+                      All370 actual pins match; original369 restored/temp absent.
+                      Producer20057B/raw20059B only2 blank context normalization,
+                      public check/apply/reverse0/reconstructed source pins exact;
+                      unique local copy removed. No untrusted HTTP issuance claim.
+                    - [x] NO REGRESSION: all124 existing and2 positives pass;
+                      qualified fixture_integration.rust_inputs bank324 exact.
+                      Reuse python3 -B scripts/project_env.py cargo clippy --locked
+                      -p reasonbraid-server --all-targets -- -D warnings, job32621
+                      consumed0/39m12s and native library293/four default ignores.
+                      No persistent Rust/migration/wire or ordinary-suite change.
+                    - [x] LOCKSTEP: canonical/index, sixth producer/README, book
+                      trusted-service/order examples, live ledgers/pointer/frontier/
+                      map; standing14 areas/16 raw rows and G6/G7/G8 unchanged.
+                      Focused fmt/book/pages/links/docpaths/runway/diff required
+                      before commit; complete .14.3.2 pending until clean checkpoint.
+                    Native stopped/command101 evidence directly protected:
+                      target/pg-tests/run-sy62di6o. Exact PG25465/cargo25744/
+                      compiler26733/profiles12772 absent,62868 refuses61. Optional
+                      sample72447 consumed0, collection completed/symbols12s timeout,
+                      sampler14888 killed/reaped/no report/no sample/atos residue.
+                      Native70-row lsof/process points have no whole-span cause;
+                      P2 .16 owns. Source-only close-principal concern P1 .3.18
+                      scheduled after .14/.14.4 before profile .15; no pivot now.
+                    Derived book-index.md also owned before regeneration: first
+                      pages check4935 consumed1 reports only out-of-date index
+                      after new chapter headings/terms. Preserve full log, run
+                      published page generator, recheck/render before qualification.
+                    This leaf also owns any required lossless live-ledger rotation:
+                      full before snapshot, public per-ledger --apply with this
+                      leaf owner, Git body/chain/full reconstruction, unchanged
+                      standing rows/thresholds; verify before dependent commit.
+                    Final focused gates all0: fmt22347, book2, pages2232 after
+                      consumed generator58906, links2/docpaths2, runway67855 and
+                      diff1. No ledger rotation needed. Broad369 delta exactly
+                      owned recruitment/book-index pages; qualified324 unchanged,
+                      standing16 rows/prior5 producers exact. Public Knowledge Map
+                      path normalized root-relative and generation26920 consumed0;
+                      hook includes staged new record. No pending native runtime.
+                    promotion: docs/decisions/2026-10-05_open-can-commit-after-its-foreign-role-is-retired.md.
+                    evidence: target/peer_recruitment_open_role_retirement_proof.json.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.14.3.2`
+                    Status: `pending`
+                    Priority: P1, after qualified principal-routing .14.3.1.
+                    Goal: complete parent .14.3 integration for admission/directory
+                      guards, fresh time and principal retirement. Derive routing
+                      ID-only discovery/recheck, complete sorted strongest bounded
+                      tenant set before advisory/domain locks, borrowed connection
+                      for thread RLS projection/own initiating grant/audience and
+                      fresh authority/retirement/admission/effects. Preserve caps,
+                      explicit scope refusal and binding retry, local subscriber
+                      behavior, atomic storage rollback and commit uncertainty.
+                    Acceptance: ordinary green controls from all qualified open
+                      baselines plus scope8/9/dedup/large-local/changed routing/
+                      audience/cap/refusal/storage/queued time and retirement cases;
+                      adjacent PG suites, strict server all-target lint/library/fmt,
+                      public interface/census adjudication and book/canonical/live
+                      sync. No silent recipient truncation, foreign policy decoded
+                      without its guard, upgrades, auto retry or source/cap widening.
+                      Complete native results/teardown and clean per-leaf commit.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.14.4`
                   Status: `pending`
@@ -5668,7 +5827,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.14.3` | `pending` | complete open guard/time/principal-route repair after all three qualified baselines and clean R0727 checkpoint; then cap-scope .14.4 |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.14.3.2` | `pending` | integrate all qualified open admission/directory/time/principal baselines after clean R0728 checkpoint; then cap .14.4/close-principal .3.18 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -5697,6 +5856,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-05` REPAIR-0728: actual128 profiles126pass/two desired retirement failures/0ignored/0filtered/87.97s. Trusted public A grant for B role survives public B retirement; earlier/queued opens commit200/call1/local offer1. Both positives/all124 existing pass. Full raw logs archived before parse,370 pins match/original369/correct324 restored, exact20057B producer public checks/reconstruction0; native job consumed/stopped run-sy62di6o/exact PIDs absent/62868 refused61. P1 complete open .14.3.2 next, cap .14.4 and source-only close-principal .3.18 owned; focused docs gates/clean commit before pivot.
 
 - `2026-10-05` REPAIR-0727: actual129 profiles127pass/exact2 desired-wait failures/0ignored/0filtered; both public directory writers finish before selected foreign offer commit, three positives/all124 existing pass. Complete logs archived before parse,370 inputs match/original369 restored/correct qualified324 bank exact, producer17046B public checks/reconstruction0. Both failed compile and actual clusters stopped/native PIDs absent/ports refused; sampler consumed/reaped/no report. LIVE lossless rotation35/68kept/8retired/full54952B reconstruction/standing16 rows unchanged; focused doc gates required before clean commit and complete open .14.3.
 
@@ -5907,6 +6068,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-05` — `REASONBRAID-REPAIR-0728` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.3.1`): qualify actual trusted-service foreign-principal retirement baseline126 PG passes/two desired failures; restore exact sources and preserve public producer/book/live limits. Complete open .14.3.2 pending until clean checkpoint; resolve work-unit commit in Git.
 
 - `2026-10-05` — `REASONBRAID-REPAIR-0727` (leaf `PEER-COLLAB.4.3.2.2.2.3.14.2.2`): qualify selected foreign offer/public direction order,127 actual PG passes/two desired-wait failures; original source restored, exact producer preserved and LIVE rotation lossless. Complete P1 open guard/time/principal routing repair .14.3 next only after clean checkpoint; resolve work-unit commit in Git.
 

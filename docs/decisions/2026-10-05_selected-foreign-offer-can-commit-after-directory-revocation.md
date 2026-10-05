@@ -81,6 +81,11 @@ its own tenant. Actual cross-tenant reachability/race remains unqualified.
 Global initiator-cap reachability/coordination remains separate P1 `.14.4`.
 This commit corrects measurement/documentation, not production.
 
+Subsequent qualification: R0728 `.14.3.1` establishes trusted public-service
+cross-tenant role reachability and both retirement-order failures; see
+`docs/decisions/2026-10-05_open-can-commit-after-its-foreign-role-is-retired.md`. Complete open repair is
+`.14.3.2`; the historical source-only limit above describes this record's run.
+
 ## Durable inputs and checks
 
 The tracked producer is

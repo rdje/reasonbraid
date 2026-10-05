@@ -483,8 +483,56 @@ controls and three positives pass. Original sources are restored and the exact
 producer preserved (`PEER-COLLAB.4.3.2.2.2.3.14.2.2`). The open transaction currently
 retains neither direction's authority guard through its offers; P1 `.3.14.3`
 owns the complete repair alongside invitation admission and post-wait time.
-Cross-tenant role-principal retirement routing/recheck is also owned there, with
-actual reachability/race still unqualified. This recorded offer is no local seat.
+Cross-tenant role-principal retirement routing/recheck is separately qualified
+below and also belongs to that repair. This recorded offer is no local seat.
+
+### Retirement of a role using another tenant's grant
+
+The trusted public Rust `reasonbraid_server::create_grant` service can issue an
+A-tenant `ThreadInvite` grant for a real B-tenant role, under A's actual active
+parent boundary and existing bounds. The subject's identity tenant is not an
+issuance restriction. A subsequent ordinary HTTP open presenting B's role can
+select that grant and open A's real thread:
+
+```text
+POST /v1/calls
+principal: rol_B
+{"tenant_id":"ten_A","thread_id":"thr_A","expression":{"scope":"tenant",...},...}
+
+200
+{"status":"open","offered_to":1,...}
+```
+
+This is trusted library issuance, which does not authenticate the issuer. It
+makes no claim that an untrusted HTTP caller can issue the grant. The controls
+enroll real identities and threads publicly and use no policy insertion SQL.
+
+Public retirement in B revokes B's grants and certificates and advances B's
+epoch, but the A grant remains active. A fresh request is refused by retirement
+middleware. An earlier request can still commit after retirement:
+
+| Order | Current result | Required ordering |
+| --- | --- | --- |
+| Live B role opens A's real thread | 200; call1/local offer1 under selected A grant | passes |
+| B retirement completes before a fresh request | 403; no invitation admission/call/offer | passes |
+| Earlier admitted open waits at call INSERT; B retirement completes; open resumes | 200; call1/local offer1 | retirement must wait for the earlier open |
+| Open passes middleware and waits at A's guard; B retires before release | 200; new allowed invitation/call1/local offer1 | open must recheck retirement and refuse |
+
+The actual128-test profiles baseline passes126 tests and fails exactly the two
+desired-order assertions, with zero ignored or filtered tests. All124 existing
+controls pass. Both finite grant windows remain live in the retirement cases;
+B's retirement carries coupled allowed administrative admission/applied effect,
+while A's grant stays active and its epoch unchanged. Actual PostgreSQL blockers
+and queries establish both waits, and all jobs/holders/trigger cleanup finish
+before assertions. Temporary sources are restored and the exact producer
+preserved (`PEER-COLLAB.4.3.2.2.2.3.14.3.1`). Complete P1 `.3.14.3.2` must retain
+B's principal identity guard and freshly recheck retirement alongside A's
+authority, directory scopes/time and atomic effects. This records an offer,
+with no automatic seat.
+
+Closing-principal routing/retirement has a related source-only concern, owned
+by P1 `.3.18` after the open/cap repairs. Its runtime race is not qualified by
+these open controls; the MCP interface has no close tool.
 
 Why an advisory lock for the open, rather than a row: the caps are counts over
 a *set* — the tenant's and the initiator's open calls — and no row stands for

@@ -1,5 +1,22 @@
 # CHANGELOG.md
 
+## 2026-10-05 — Qualify foreign-role retirement during open (`PEER-COLLAB.4.3.2.2.2.3.14.3.1`)
+
+`REASONBRAID-REPAIR-0728`.
+
+- Trusted public Rust issuance of a finite A invitation grant for a real B role
+  supports ordinary A open. Public B retirement finishes while an earlier call
+  INSERT or queued A guard is held; resumed open200/call1/local offer1 uses the
+  surviving A grant. Fresh-request refusal/live positives and124 existing tests
+  pass:126 actual PG passes/two desired failures, zero ignored/filtered.
+- Preserve full logs before interpretation and exact20057B public producer;
+  frozen370 pins match, original369/qualified324 restored. Native job consumed,
+  evidence cluster stopped/exact processes absent/62868 refused61. Production
+  unchanged; complete P1 integration .14.3.2 next, then .14.4 cap/.3.18 close.
+- Book/canonical/live records state trusted-service limits and separate owned
+  source-only closing-principal concern. No untrusted HTTP grant issuance,
+  product/standing-category/G6/G7/G8 or full-CI/push claim.
+
 ## 2026-10-05 — Qualify direction revocation after foreign selection (`PEER-COLLAB.4.3.2.2.2.3.14.2.2`)
 
 `REASONBRAID-REPAIR-0727`.

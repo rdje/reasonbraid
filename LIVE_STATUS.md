@@ -1,5 +1,16 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## 2026-10-05 — Qualified foreign-role retirement gap (`PEER-COLLAB.4.3.2.2.2.3.14.3.1`)
+
+`REASONBRAID-REPAIR-0728`. Trusted public A grant for real B role survives public
+B retirement. Earlier/queued A opens resume200/call1/local offer1; live/fresh403
+positives and all124 existing pass:126 PG passes/exact two desired failures/
+0ignored/0filtered. Complete logs archived first,370 pins match/original369/
+qualified324 restored; exact20057B producer verified, stopped native evidence/
+processes absent/62868 refused61. Complete P1 open integration .14.3.2 next,
+then cap .14.4 and separately owned source-only close-principal concern .3.18.
+No production/standing-category/G6/G7/G8 promotion or HTTP issuance claim.
+
 ## 2026-10-05 — Qualified directory direction-order gap (`PEER-COLLAB.4.3.2.2.2.3.14.2.2`)
 
 `REASONBRAID-REPAIR-0727`. Either public direction revoke commits while open

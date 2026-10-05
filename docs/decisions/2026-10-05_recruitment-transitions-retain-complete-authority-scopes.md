@@ -81,6 +81,13 @@ ignores/0filtered/45.12s. Three ignores are schema writers, the fourth is a Git
 probe driven by its passing parent. All final compiler-bank inputs match.
 Final book and commit-hook checks complete the per-leaf closure.
 
+Subsequent principal review in R0728 finds a separate source-only close concern:
+closing-role identity scope and fresh retirement are not covered by the call/
+local-joiner guard set qualified here. P1 `PEER-COLLAB.4.3.2.2.2.3.18` owns
+its immutable qualification and repair after open/cap work. The actual open
+retirement results in `docs/decisions/2026-10-05_open-can-commit-after-its-foreign-role-is-retired.md`
+do not qualify a close race or withdraw the call-row/admission/panel controls.
+
 ## Re-derive, falsify, preserve
 
 The first commit attempt was refused by the mechanical census, with no commit

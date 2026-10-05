@@ -4,7 +4,8 @@ These are historical test inputs. The revocation/close producers are owned by
 `PEER-COLLAB.4.3.2.2.2.3.9.2.1`; the open-admission producer is owned by
 `PEER-COLLAB.4.3.2.2.2.3.14.1`; the directory-clock producer is owned by
 `PEER-COLLAB.4.3.2.2.2.3.14.2.1`; the direction-order producer is owned by
-`PEER-COLLAB.4.3.2.2.2.3.14.2.2`. They preserve the actual temporary controls
+`PEER-COLLAB.4.3.2.2.2.3.14.2.2`; the principal-retirement producer is owned by
+`PEER-COLLAB.4.3.2.2.2.3.14.3.1`. They preserve the actual temporary controls
 without adding known-failing baseline assertions to the ordinary test suite.
 Apply each patch separately to its named base in a task-owned checkout of this
 repository. Retrieve the patch from the commit that added this record before
@@ -18,6 +19,7 @@ volume. The normal task ownership and commit rules still apply.
 | `docs/tasks/artifacts/peer-collab/recruitment_open_admission_baseline.patch` | `8f4d4c8cfa8343f36f14ec16bde4b3582431aeb4` | Does public grant or parent-boundary revocation wait for an admitted open held at its call INSERT? |
 | `docs/tasks/artifacts/peer-collab/recruitment_open_clock_baseline.patch` | `6fa009b58df4b80da38051a7baf6f060bcdf5916` | Does finite directory consent that expires during the witnessed opens advisory wait exclude the foreign offer? |
 | `docs/tasks/artifacts/peer-collab/recruitment_open_direction_baseline.patch` | `e5177a11ff044f3270de1fd690ed6185a35aae40` | Does either public direction writer wait for the actual selected foreign offer held at its INSERT? |
+| `docs/tasks/artifacts/peer-collab/recruitment_open_role_retirement_baseline.patch` | `29a42f2851ba6a1bc4e9ea42df3d0455f8195663` | Does public B role retirement fence earlier/queued A opens using a live A grant issued by the trusted public Rust service? |
 
 For any producer, first check and apply the selected patch, then use the
 published PostgreSQL runner. For example, from the named close-baseline base:
@@ -92,3 +94,18 @@ verified exported AgentRoleId is used in this qualified producer. Full local
 proof and both stopped retained clusters are named in
 `target/peer_recruitment_open_direction_proof.json`. Production repair remains
 P1 `.14.3`; these controls qualify the gap.
+
+The principal-retirement baseline passes126 controls and fails exactly two
+required retirement-order assertions, with zero ignored or filtered tests.
+The published trusted Rust create_grant service issues a finite A ThreadInvite
+grant for a real B role; no private policy SQL or untrusted HTTP issuance is
+claimed. Public B retirement completes while the earlier A call INSERT or queued
+A guard wait is held. The A grant survives and release commits open200/call1/
+local offer1; B's own grant is revoked/epoch advances with coupled admin effect.
+The live open and fresh-request retirement refusal pass, as do all124 existing
+controls. The20057-byte patch (two blank context spaces removed from the saved
+20059-byte raw diff) passes public forward/apply/reverse checks and reconstructs
+both frozen sources exactly. Original sources are restored; the ordinary suite
+has no temporary baseline module. Full logs and stopped retained cluster are
+named in target/peer_recruitment_open_role_retirement_proof.json. Complete P1
+repair remains .14.3.2.

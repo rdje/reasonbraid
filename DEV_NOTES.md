@@ -1,5 +1,50 @@
 # DEV_NOTES.md
 
+## 2026-10-05 — Open survives its foreign role's retirement (`PEER-COLLAB.4.3.2.2.2.3.14.3.1`)
+
+`REASONBRAID-REPAIR-0728`. Public trusted server root create_grant accepts a
+finite A ThreadInvite grant for real B AgentRoleId under actual A boundary/
+human issuer/thread selector. No policy SQL or untrusted HTTP issuance claim.
+Actual earlier open41072 BEGIN11:30:28.175055 UTC held at call INSERT by41076;
+queued open41186 BEGIN11:30:28.972372 held at first-sorted A Shared guard by41187.
+Both public B retirement writers finish200/revoked_grants1/certificates1 while
+held, observed wait Ok(None); coupled allowed tenant_admin/applied role_retire,
+B epoch0→1/B grant revoked, A source active/A epoch0. During domain0; release
+open200/call1/local offer1. Earlier A source admission already allowed; queued
+admission appears only after release. Finite A windows remain live. Sequential
+observer phase queries are not an atomic snapshot; no writer PID invented.
+All holders/HTTP jobs/trigger cleanup consumed before desired assertions.
+
+Native full profiles job24280 consumed101:126pass/exact two desired retirement
+failures/0ignored/0filtered/87.97s after16m39s compilation. Live cross-role open
+and fresh-request403/no-admission/no-domain positives plus all124 existing pass.
+Complete outer33233B/command32972B logs archived byte/hash exact before parse;
+all370 frozen inputs match. Original369 restored/temp module absent/correct
+qualified post-fixture324 compiler bank exact. Reuse final strict server
+all-target cargo clippy --locked -p reasonbraid-server --all-targets -- -D warnings,
+job32621 consumed0/39m12s and293 native library passes/four declared default
+ignores; no persistent Rust change. Producer20057B/raw20059B differs by two
+blank context spaces only; public forward/apply/reverse0/reconstructed sources
+exact/unique local copy removed. Existing five producers unchanged.
+
+Retain stopped command101 cluster target/pg-tests/run-sy62di6o; exact PG25465/
+cargo25744/compiler26733/profiles12772 absent/62868 refuses61. Native process
+points and70-row lsof do not identify blocking file/whole-span cause. Bounded
+sampler72447 consumed0: collection complete/symbol processing exceeds12s with
+-mayDie, sampler14888 killed/reaped/no report/own group and sample/atos empty.
+Repeated diagnostic limitation P2 .16 remains separate from trust setup .8.
+
+Root: early retired-principal middleware only, standalone A authorize_guarded,
+no retirement in authorize_in_tx, retirement revokes only B grants under B
+Exclusive guard. Complete open .14.3.2 must include/recheck principal route and
+fresh retirement with invitation/directory scopes/time/atomic effects. Separate
+P1 .3.18 owns source-only close_call_core/admit_close principal scope omission
+and missing retirement recheck after .14/.14.4, before profile .15; no actual
+close race/MCP close tool claim. Book/canonical/live lockstep; standing14 areas/
+16 raw table rows and G6/G7/G8 unchanged. Evidence:
+target/peer_recruitment_open_role_retirement_proof.json. Promotion:
+docs/decisions/2026-10-05_open-can-commit-after-its-foreign-role-is-retired.md.
+
 ## 2026-10-05 — A selected foreign offer outlives directory revocation (`PEER-COLLAB.4.3.2.2.2.3.14.2.2`)
 
 `REASONBRAID-REPAIR-0727`. A foreign-role-only trigger holds actual network open

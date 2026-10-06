@@ -1,5 +1,71 @@
 # DEV_NOTES.md
 
+## 2026-10-06 — Retain revocation principal coordination (`PEER-COLLAB.4.3.2.2.2.3.20.5.2`)
+
+`REASONBRAID-REPAIR-0745`. Grant/boundary revocation now retains its acting
+role's complete principal scopes through commit and rechecks binding/retirement
+before admission. Minimal role routing precedes sorted target Exclusive/principal
+Shared guards; coincident scopes keep the strongest mode. Human direct Exclusive
+acquisition and one budget of 15 seconds remain. Retired/changed-route refusals
+carry no fabricated receipt; existing admitted outcomes and uncertain-commit
+mapping remain. The post-guard admission/mutation/epoch/token/effect body is
+byte-exact against the original source bank.
+
+All ten new ordinary controls and 26 existing administrative-effect controls
+pass. Queued retirement-first refuses 403/no admission/no effect; earlier action
+holds actual B retirement until A commits. Live/fresh, strongest self-source and
+invalid-reason audit controls pass. Required PostgreSQL runner10869 consumes 0:
+168 tests passed, zero failures/ignores/filters across seven suites. Strict server
+all-target Clippy11260 consumes 0 with -D warnings; library30460 consumes 0 with
+293 passes/four unchanged default ignores/zero failures; frozen-source fmt passes.
+Original364/revised365 inputs and 13 historical producers are hash-exact. Full
+263403-byte outer and all seven command logs are retained; native55 observed PIDs/
+15 groups absent, port55596 refused61 and successful cluster removed. Final
+handoff passes. Book/live/canonical/task records agree; permanent5279-byte status
+and G6/G7/G8 unchanged. Breaker .20.5.3 is next after the clean per-leaf commit.
+Canonical: docs/decisions/2026-10-06_revocation-retains-its-administrators-coordination.md.
+Custody: target/peer_admin_revocation_repair_proof.json.
+
+The original R0744 failures are caused by the router's retirement read preceding
+handler waits and the writer retaining only A. Its surviving A grant cannot order
+B's principal lifetime. This repair uses R0738's minimal principal route, checks
+fresh enrollment/covered scopes and retirement under the complete final context,
+and samples database time after those waits. Private RevocationError distinguishes
+pre-admission403/409 from original storage/deadline/commit errors. It introduces
+no automatic retry, grant upgrade, membership inference or effect-schema change.
+
+The holder reports its own guarded backend. Matched public controls retain actual
+target/effect INSERT waits and independently committed snapshots; each HTTP job,
+holder and trigger is consumed before assertions. Same-tenant selected-source
+revocation proves final Exclusive acquisition, while three invalid reasons retain
+real allowed admissions and no effects. Token-voiding source is preserved, without
+claiming additional token-specific runtime coverage. The scoped 168-test sum is
+36 administrative_effects +34 retirement +22 authority +16 authority_transaction
++46 command_api +7 command_ordering +7 mcp_write. Generic transaction controls
+also retain deferred failure and commit uncertainty; no revocation-specific
+lost-ack injection is claimed.
+
+Strict lint's45m30s and library compilation's47m30s include build-lock waits;
+actual library runtime is45.39s. Full237-byte strict/24666-byte library raw is
+pinned before interpretation. All closed command copies equal their complete
+outer replay segments; final835-byte MCP raw is recovered from that same replay.
+127868-byte administrative-effects and122116-byte retirement raw are preserved.
+Bounded case readbacks and all summaries are inspected, without claiming full
+reading of every debug dump. Own365-input custody is not complete transitive
+compiler identity. Saved running receipts prove postgres17371's exact data argv/
+ancestry/port; successful runner removal means no retained final receipt. All55
+observed IDs/15 groups and endpoint are independently closed. Existing P2 .16
+owns native/compiler delays; no whole-cause claim or required-job cancellation.
+The immutable R0744 producer and its four original revocation failures remain
+historical. Breaker gaps stay P1 .20.5.3; other families retain their own owners.
+
+Routine changelog rotation77 retires16 records and keeps100. The complete
+95132-byte dirty input is frozen before mutation. The retained80334-byte prefix
+and14798-byte suffix from named6c69d097 (Git show/cat-file blob identity agree)
+independently reconstruct every input byte; truncation/omission falsifiers differ.
+Immediate output81861B is captured before later ledger work; the cap is unchanged.
+Evidence: target/peer_admin_revocation_repair_proof.json (changelog_rotation).
+
 ## 2026-10-06 — Qualify revocation/breaker caller retirement (`PEER-COLLAB.4.3.2.2.2.3.20.5.1`)
 
 `REASONBRAID-REPAIR-0744`. At named fcd25ebf, sixteen public controls qualify

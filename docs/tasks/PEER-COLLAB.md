@@ -6496,15 +6496,68 @@ silently promoted.
                       book and artifact replay agree. Standing5279B status exact;
                       G6/G7/G8 unchanged. Next .20.5.2 pending clean commit.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.5.2`
-                    Status: `pending`
-                    Goal: bounded complete principal-aware revocation repair only
-                      where .20.5.1 confirms it, preserve denial/reason/privacy/no-op/
-                      epoch/effect and uncertain-commit contracts.
-                    R0744 qualification: both grant and boundary race orders fail
-                      publicly after live/fresh positives; priority P1 immediate,
-                      preserve archived23594B producer and original failed result.
-                    Acceptance: matched public/adjacent PG/strict/library/fmt/book/
-                      live checks and one clean commit before breaker repair.
+                    Status: `done`
+                    Goal: complete principal-aware grant/boundary revocation only,
+                      preserving denial/reason/privacy/no-op/epoch/effect and
+                      uncertain-commit contracts. REASONBRAID-REPAIR-0745.
+                    Readiness/ownership: active2026-10-06 after clean6c69d097;
+                      R0744 actual four revocation failures/live/fresh controls,
+                      R0738 principal routing/error/budget contract, writer/token/
+                      API/interfaces and existing tests, ROADMAP4/8/10 and current
+                      book/canonical requirements reviewed before change. Original
+                      364 inputs/13 producers frozen before edits; revised365 bank
+                      frozen before checks. No breaker or other-family rewrite.
+                    Acceptance Checklist:
+                    - [x] **ROOT CAUSE** — original R0744 native101/34pass/eight
+                      exact failures includes both public revocation race orders.
+                      Preliminary router retirement read precedes handler waits;
+                      target-only writer admits surviving A grant without retained
+                      B principal coordination. Fresh403/live positives falsify
+                      broader refusal claims. Immutable23594B producer unchanged.
+                    - [x] **ADDRESSED** — minimal Role routing under temporary
+                      target Shared; Human direct Exclusive preserved. Complete
+                      sorted/deduplicated target Exclusive/principal Shared guards,
+                      fresh route/retirement before admission and one15s budget.
+                      Private RevocationError preserves canonical transaction/
+                      unconfirmed commit mapping. Post-guard writer body is exact
+                      against original bank, including epoch/token/effect source.
+                      Ten ordinary controls use owned backend holders, actual wait
+                      edges and independent committed snapshots; queued no-AD/
+                      receipt/effect, earlier B retirement held, strongest self-
+                      source and invalid reason audit pass. No broader guarantee.
+                    - [x] **NO REGRESSION** — actual PG10869 rc=0:168 passed,
+                      0failed/ignored/filtered; administrative_effects36 (ten new),
+                      retirement34, authority22, authority_transaction16, command_api46,
+                      command_ordering7, mcp_write7. Strict11260 rc=0:
+                      `python3 -B scripts/project_env.py cargo clippy -p reasonbraid-server --all-targets --locked -- -D warnings`;
+                      full237B raw read,45m30s lock-inclusive. Library30460 rc=0:
+                      293pass/0fail/four unchanged default ignores/0filtered/45.39s
+                      runtime, full24666B/306lines raw pinned/read. Frozen-source
+                      fmt99011 rc=0. Book/pages/links/renderer686 headings0 missing
+                      pass; docpaths/acceptance and hook completion bind final stage.
+                    - [x] **CLAIM / CUSTODY** — all364 original bank/365 revised
+                      current/bank inputs and13 historical producers exact before
+                      final interpretation. Full263403B outer and seven raw logs
+                      agree byte-for-byte with complete replay; first127868B admin/
+                      122116B retirement retained. Bounded case readbacks/all summaries
+                      inspected, without full debug-dump/compiler identity claims.
+                      Actual native exits consumed; saved running receipts bind
+                      postgres17371/-D/ancestry/run-gh6rcm3k/55596. Successful runner
+                      removes final receipt/cluster; all55 observed PIDs/15 groups
+                      absent,55596 refuses61, workspace/postmaster.pid absent.
+                      Handoff75999 rc=0; five session-cwd advisories are not jobs.
+                      Source/raw/native master: target/peer_admin_revocation_repair_proof.json.
+                    - [x] **LOCKSTEP** — four live docs/pointer/task/index, current
+                      and historical canonical follow-ups/replay notes and book
+                      agree. Permanent5279B status exact; G6/G7/G8 unchanged. Routine
+                      changelog runway1 below p90 is owned here: public plan/apply0,
+                      rotation77/16 retired/100 kept. Complete95132B dirty input,
+                      retained80334B plus named6c69d097 suffix14798B reconstruct
+                      every byte; Git show/cat-file agree and omission/truncation
+                      falsifiers fail equality. Immediate81861B output captured,
+                      retained payload exact; final runway rc=0, no cap change.
+                      Commit this leaf before .20.5.3 from clean handoff.
+                    promotion: docs/decisions/2026-10-06_revocation-retains-its-administrators-coordination.md.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.5.3`
                     Status: `pending`
                     Goal: bounded breaker writer repair only where .20.5.1 confirms
@@ -8466,7 +8519,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.5.2` | `pending` | Repair qualified grant/boundary foreign-administrator races |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.5.3` | `pending` | Repair qualified breaker arm/reset foreign-administrator races after clean R0745 commit |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -8495,6 +8548,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-06` REPAIR-0745: complete principal-aware revocation passes168 required PG/36 effect-ten new controls, strict all-target clippy0/library293-four unchanged ignores/fmt0. Original364/revised365/13 producers exact; full263403B outer/seven command replays preserved,55 observed IDs/15 groups absent/55596 refused61/successful cluster removed/handoff0. Source writer suffix exact; book/live/canonical/replay aligned and rotation77 losslessly reconstructs95132B. Next breaker .20.5.3 after clean per-leaf commit.
 
 - `2026-10-06` REPAIR-0744: actual four-verb PG34pass/eight desired failures101, old/live/fresh positives pass; source/preliminary-router root verified, full raw/source/native/replay retained and original364 restored. Immediate P1 revocation/breaker repairs .20.5.2/.20.5.3.
 
@@ -8737,6 +8792,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-06` — `REASONBRAID-REPAIR-0745` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.5.2`): complete and qualify principal-aware revocation, preserving original producer and admitted outcomes; align book/live/canonical/replay and lossless changelog rotation. Resolve exact commit in Git. Next .20.5.3 from clean commit.
 
 - `2026-10-06` — `REASONBRAID-REPAIR-0744` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.5.1`): qualified immutable four-verb caller-retirement baseline, original source restoration and book/live/canonical/replay sync; resolve exact commit in Git. Next .20.5.2 from clean commit.
 

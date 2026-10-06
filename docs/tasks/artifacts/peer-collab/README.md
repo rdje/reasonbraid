@@ -482,3 +482,21 @@ module is absent. Full185373B outer/185026B command raw is pinned, observed10
 owned IDs/eight groups are absent,53780 refuses61 and the stopped failure cluster
 `target/pg-tests/run-gmqc9lr1` is protected evidence. No production Rust retained.
 Canonical: docs/decisions/2026-10-06_revocation-and-breakers-need-their-foreign-administrators-lifetime.md.
+
+## Ordinary revocation repair controls — R0745
+
+R0745/.20.5.2 promotes only the eight grant/boundary cases into
+`crates/reasonbraid-server/tests/support/admin_revocation_retirement.rs`, with
+strongest same-tenant source and invalid-reason controls added. All ten new/36
+administrative-effect controls and168 required PG tests pass; strict lint0 and
+library293/four unchanged ignores qualify the frozen365-input repair. Complete
+outer263403B and all seven raw command replays match; original364 inputs/13
+historical producers remain exact,55 observed native IDs/15 groups close and
+55596 refuses61 after successful runner removal. Custody:
+`target/peer_admin_revocation_repair_proof.json`.
+
+This is a committed production repair and ordinary coverage, not a rewrite of
+R0744's original producer or failed observations. Replay the archived four-verb
+producer only at its named original source above. Breaker controls remain archived
+and .20.5.3 owns their ordinary promotion/repair. Current contract:
+`docs/decisions/2026-10-06_revocation-retains-its-administrators-coordination.md`.

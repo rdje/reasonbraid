@@ -426,6 +426,18 @@ impl From<authority::RoleRetireError> for ControlApiError {
     }
 }
 
+impl From<authority::RevocationError> for ControlApiError {
+    fn from(error: authority::RevocationError) -> Self {
+        match error {
+            authority::RevocationError::Transaction(error) => error.into(),
+            authority::RevocationError::Retired(role) => retired_principal_error(&role.to_string()),
+            authority::RevocationError::BindingChanged => Self::invalid_transition(
+                "the calling principal's tenant bindings changed; inspect the target before retrying",
+            ),
+        }
+    }
+}
+
 impl From<ApplyError> for ControlApiError {
     fn from(e: ApplyError) -> Self {
         match e {
@@ -8669,6 +8681,9 @@ pub struct RevokeAuthorityRequest {
 /// Without it the effect record would be unreachable: there is no list endpoint.
 /// This follows the inspection routes' established shape, where a denial names
 /// its record too.
+/// Principal retirement or changed routing refuses before admission and carries
+/// no fabricated receipt. Complete writer guards retain that principal check
+/// through the protected revocation commit.
 async fn run_revocation(
     state: &ApiState,
     headers: &HeaderMap,

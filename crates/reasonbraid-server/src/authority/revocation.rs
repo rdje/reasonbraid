@@ -18,9 +18,10 @@
 //!
 //! # What commits, and what does not
 //!
-//! Every path below commits its ADMISSION — an admitted caller who asked for
-//! something impossible is a fact worth keeping. The final effect record is
-//! narrower, because it describes an operation:
+//! Admitted results commit their ADMISSION — an admitted caller who asked for
+//! something impossible is a fact worth keeping. Principal retirement or changed
+//! routing refuses before admission, without a fabricated receipt. The final
+//! effect record is narrower, because it describes an operation:
 //!
 //! - a 403 denial records the admission only: the request never became an
 //!   operation, and the admission record already says it was denied;
@@ -33,16 +34,59 @@
 //! - a repeated revocation records `no_op`, with the epoch unchanged;
 //! - a successful one records `applied`.
 
+use std::time::{Duration, Instant};
+
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AdministrativeEffectRecord, AdministrativeOperation,
     AdministrativeOutcome, AdministrativeReason, AdministrativeRefusal, AdministrativeTargetId,
-    GrantAction, GrantSubject, ResourceTarget, TenantId,
+    AgentRoleId, GrantAction, GrantSubject, ResourceTarget, TenantId,
 };
 
 use super::effects::{bounded_detail, record_administrative_effect_in_tx};
-use super::transaction::{transact, GuardError, GuardMode};
-use super::{authorize_in_tx, bump_revocation_epoch, AuthorityTransactionError, CommandAuthz};
+use super::principal::{principal_route, PrincipalRoute};
+use super::transaction::{
+    transact_with_error, transact_with_limits, GuardError, GuardMode, Limits,
+};
+use super::{
+    authorize_in_tx, bump_revocation_epoch, role_retired, AuthorityTransactionError, CommandAuthz,
+};
+
+/// Pre-admission principal refusals abort without an authorization receipt.
+#[derive(Debug)]
+pub(crate) enum RevocationError {
+    Transaction(AuthorityTransactionError),
+    Retired(AgentRoleId),
+    BindingChanged,
+}
+
+impl From<GuardError> for RevocationError {
+    fn from(error: GuardError) -> Self {
+        Self::Transaction(error)
+    }
+}
+
+impl From<sqlx::Error> for RevocationError {
+    fn from(error: sqlx::Error) -> Self {
+        Self::Transaction(GuardError::Storage(error))
+    }
+}
+
+/// Minimal routing and the final write spend one operation budget.
+fn remaining_limits(deadline: Instant) -> Result<Limits, GuardError> {
+    let millis = deadline
+        .saturating_duration_since(Instant::now())
+        .as_millis();
+    if millis == 0 {
+        return Err(GuardError::Deadline);
+    }
+    let total = Duration::from_millis(millis.min(15_000) as u64);
+    Limits::shortened(
+        total.min(Duration::from_secs(5)),
+        total.min(Duration::from_secs(10)),
+        total,
+    )
+}
 
 /// Which authority family a revocation names. The two rows behave identically
 /// and differ only in the table, key column and status vocabulary, so they share
@@ -136,7 +180,8 @@ pub struct Revocation {
     pub result: RevocationResult,
 }
 
-/// Admit, select, mutate and record in ONE exclusive-guard transaction.
+/// Admit, select, mutate and record in ONE complete guarded transaction:
+/// target Exclusive and each distinct acting-role scope Shared, retained to commit.
 ///
 /// `target_id` is the raw identifier the caller supplied. It is bound as a
 /// parameter and never interpolated; the only identifiers that reach the SQL
@@ -148,12 +193,62 @@ pub(crate) async fn revoke_in_one_transaction(
     target: RevocationTarget,
     target_id: &str,
     submitted_reason: &str,
-) -> Result<Revocation, AuthorityTransactionError> {
+) -> Result<Revocation, RevocationError> {
+    let deadline = Instant::now() + Duration::from_secs(15);
+    let initial_principal = match principal {
+        // Preserve Human callers' direct Exclusive acquisition: there is no
+        // role route to discover and no intervening Shared routing context.
+        GrantSubject::Human(_) => PrincipalRoute::default(),
+        GrantSubject::Role(_) => {
+            let routing_principal = principal.clone();
+            transact_with_limits(
+                pool,
+                &[(tenant_id, GuardMode::Shared)],
+                remaining_limits(deadline)?,
+                move |tx| {
+                    Box::pin(async move {
+                        principal_route(
+                            tx.connection(tenant_id, GuardMode::Shared)?,
+                            &routing_principal,
+                        )
+                        .await
+                    })
+                },
+            )
+            .await?
+        }
+    };
+    let scopes = initial_principal.scopes(tenant_id);
+    let guards: Vec<_> = scopes
+        .iter()
+        .map(|scope| {
+            (
+                *scope,
+                if *scope == tenant_id {
+                    GuardMode::Exclusive
+                } else {
+                    GuardMode::Shared
+                },
+            )
+        })
+        .collect();
     let principal = principal.clone();
     let target_id = target_id.to_owned();
     let submitted_reason = submitted_reason.to_owned();
-    transact(pool, &[(tenant_id, GuardMode::Exclusive)], move |tx| {
+    transact_with_error(pool, &guards, remaining_limits(deadline)?, move |tx| {
         Box::pin(async move {
+            let conn = tx.connection(tenant_id, GuardMode::Exclusive)?;
+            let current_principal = principal_route(conn, &principal).await?;
+            if current_principal.enrollment != initial_principal.enrollment
+                || !current_principal.scopes(tenant_id).is_subset(&scopes)
+            {
+                return Err(RevocationError::BindingChanged);
+            }
+            if let GrantSubject::Role(role) = &principal {
+                if role_retired(conn, &role.to_string()).await? {
+                    return Err(RevocationError::Retired(*role));
+                }
+            }
             // Database time AFTER the guard wait: authority that ended while
             // this revocation queued must be evaluated as ended.
             let at = tx.database_now().await?;

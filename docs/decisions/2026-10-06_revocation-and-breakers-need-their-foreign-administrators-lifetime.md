@@ -130,3 +130,18 @@ owners remain .20.5.2 for revocation and .20.5.3 for breakers.
 This leaf also corrects ROADMAP4.5's stale pending-implementation label to the
 completed R0743 restricted cleanup qualification. Policy and roadmap scope do
 not change. R0741 history and every immutable producer remain unchanged.
+
+## Subsequent revocation repair — R0745
+
+The named original source, immutable producer and all eight historical failures
+above remain unchanged. R0745/.20.5.2 now qualifies the two revocation branches:
+minimal principal routing, complete target Exclusive/principal Shared guards,
+fresh binding/retirement before admission and one operation budget. Queued
+retirement-first returns403 without receipt/admission/effect; an earlier admitted
+action holds actual B retirement until A commits. Strongest same-tenant source
+revocation and invalid-reason audit also pass. Ten new/36 administrative-effect
+controls and all168 required PG tests pass, strict lint0/library293+4 qualify,
+full source/raw/native closure is retained. Breaker branches retain their measured
+gaps and immediate P1 .20.5.3; other families are not inferred. Complete current
+contract and limits:
+`docs/decisions/2026-10-06_revocation-retains-its-administrators-coordination.md`.

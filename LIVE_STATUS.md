@@ -27,6 +27,39 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-06 — Retain revocation principal coordination (`PEER-COLLAB.4.3.2.2.2.3.20.5.2`)
+
+`REASONBRAID-REPAIR-0745`. Grant/boundary revocation now retains its acting
+role's complete principal scopes through commit and rechecks binding/retirement
+before admission. Minimal role routing precedes sorted target Exclusive/principal
+Shared guards; coincident scopes keep the strongest mode. Human direct Exclusive
+acquisition and one budget of 15 seconds remain. Retired/changed-route refusals
+carry no fabricated receipt; existing admitted outcomes and uncertain-commit
+mapping remain. The post-guard admission/mutation/epoch/token/effect body is
+byte-exact against the original source bank.
+
+All ten new ordinary controls and 26 existing administrative-effect controls
+pass. Queued retirement-first refuses 403/no admission/no effect; earlier action
+holds actual B retirement until A commits. Live/fresh, strongest self-source and
+invalid-reason audit controls pass. Required PostgreSQL runner10869 consumes 0:
+168 tests passed, zero failures/ignores/filters across seven suites. Strict server
+all-target Clippy11260 consumes 0 with -D warnings; library30460 consumes 0 with
+293 passes/four unchanged default ignores/zero failures; frozen-source fmt passes.
+Original364/revised365 inputs and 13 historical producers are hash-exact. Full
+263403-byte outer and all seven command logs are retained; native55 observed PIDs/
+15 groups absent, port55596 refused61 and successful cluster removed. Final
+handoff passes. Book/live/canonical/task records agree; permanent5279-byte status
+and G6/G7/G8 unchanged. Breaker .20.5.3 is next after the clean per-leaf commit.
+Canonical: docs/decisions/2026-10-06_revocation-retains-its-administrators-coordination.md.
+Custody: target/peer_admin_revocation_repair_proof.json.
+
+Routine changelog rotation77 retires16 records and keeps100. The complete
+95132-byte dirty input is frozen before mutation. The retained80334-byte prefix
+and14798-byte suffix from named6c69d097 (Git show/cat-file blob identity agree)
+independently reconstruct every input byte; truncation/omission falsifiers differ.
+Immediate output81861B is captured before later ledger work; the cap is unchanged.
+Evidence: target/peer_admin_revocation_repair_proof.json (changelog_rotation).
+
 ## 2026-10-06 — Qualify revocation/breaker caller retirement (`PEER-COLLAB.4.3.2.2.2.3.20.5.1`)
 
 `REASONBRAID-REPAIR-0744`. At named fcd25ebf, sixteen public controls qualify

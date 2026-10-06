@@ -593,9 +593,41 @@ be at most 1 024 UTF-8 bytes and free of control characters, the same contract
 accepted; one byte over is `400 invalid_command`, before any effect is recorded.
 And both responses gained the receipt header described above.
 
-Revocation of the selected authority in the administered tenant is ordered by
-that exclusive guard. The acting principal's retirement can belong to another
-tenant; the four-verb qualification below states that separate limit.
+The Exclusive target guard orders changes to authority in the administered
+tenant. A calling role's retirement can belong elsewhere; the complete writer
+also retains that principal's scope as described below.
+
+#### Complete principal coordination for revocation
+
+R0745 integrates the principal-routing pattern already qualified by role
+retirement. For a role in B administering A, minimal discovery identifies B,
+then the final writer retains A Exclusive and B Shared through its commit.
+It rechecks the route and role retirement before admitting. Coincident scopes,
+such as an A role revoking its own selected admin grant, retain A Exclusive.
+A Human caller keeps its direct Exclusive acquisition. The two role contexts
+share one budget of 15 seconds, including pool waits and commit acknowledgements.
+
+For example, suppose B's role has a trusted TenantAdmin grant in A:
+
+- If its revocation request waits at A while B retirement commits first, the
+  final principal check refuses the request. A's target, epoch and effect history
+  stay unchanged; the response has no authorization receipt.
+- If its admitted revocation waits at the final effect INSERT, the retained B
+  Shared guard holds B retirement. The revocation commits its own admission,
+  target mutation and effect before retirement can proceed.
+
+An already retired role or changed tenant binding is refused before admission:
+403 unauthorized or 409 invalid_transition with no fabricated receipt. Eligible
+requests still retain their real allowed/denied admissions, reason validation,
+404 target privacy, 409 no-op, exact epoch and coupled effect behavior. Errors
+with unconfirmed commit outcomes keep the existing inspect-before-retry response.
+
+Native qualification passes all 36 administrative-effect controls, including
+ten new controls for both grant/boundary race orders, matched live/fresh callers,
+same-tenant strongest mode and invalid-reason audit. All 168 required PostgreSQL
+tests, strict server lint and library regression pass. Breaker caller lifetime
+retains its separate P1 repair. Record:
+`docs/decisions/2026-10-06_revocation-retains-its-administrators-coordination.md`.
 
 ### Arming and resetting a spend breaker
 
@@ -678,9 +710,11 @@ survives B retirement, so grant status does not supply the missing principal
 lifetime fence. Boundary revocation changes its parent as the requested A effect;
 that parent remains active during B retirement.
 
-P1 revocation repair `.20.5.2` and breaker repair `.20.5.3` immediately own these
-measured gaps. This baseline restores production sources and preserves an exact
-replay producer; it does not claim those writers have been repaired. Other
+R0745 qualifies the revocation repair `.20.5.2` with complete principal guards
+and fresh eligibility. Breaker repair `.20.5.3` immediately owns its two measured
+branches. The original
+R0744 baseline restores its production sources and preserves an exact replay
+producer; its historical failures are unchanged by the later implementation. Other
 administrative families and ordinary commands retain their separate owners.
 Record and replay:
 `docs/decisions/2026-10-06_revocation-and-breakers-need-their-foreign-administrators-lifetime.md`.
@@ -1174,7 +1208,7 @@ administrative-effect vocabulary, not every privileged write in the server.
 
 | Administrative family | Effect kinds | Current foreign-caller qualification / next owner |
 | --- | ---: | --- |
-| Grant/boundary revocation | 2 | R0744 qualifies both foreign-caller race gaps; P1 `.20.5.2` owns repair. |
+| Grant/boundary revocation | 2 | R0745 complete principal guards/fresh eligibility qualified: ten new/26 existing effect controls, 168 required PG tests, strict lint and library regression. |
 | Breaker arm/reset | 2 | R0744 qualifies both foreign-caller race gaps; P1 `.20.5.3` owns repair. |
 | Node token, revocation, inbox and attempt administration | 7 | Source-only gaps; distinct public branches and bounded verb repairs `.20.6`. |
 | Profile attestation/card import | 2 | Source-only gaps; card origin and acting principal are separate scopes, `.20.7`. |
@@ -1184,7 +1218,7 @@ administrative-effect vocabulary, not every privileged write in the server.
 A target tenant guard orders changes to that tenant's authority. It does not by
 itself retain a foreign caller's identity/retirement scope. Card import also
 retains its card's origin scope, which can differ from the acting principal's
-tenant. Each sibling public effect remains unqualified until its own actual
+tenant. Each remaining public effect stays unqualified until its own actual
 live/fresh/queued/earlier controls establish the premise and ordering. The
 census provides source evidence and concrete repair owners, with no new
 runtime safety claim for those siblings.

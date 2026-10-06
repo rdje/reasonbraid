@@ -306,3 +306,15 @@ qualified. Original sources restored and23594B immutable producer retained.
 Immediate P1 .20.5.2 revocation and .20.5.3 breaker repairs replace their prior
 conditional source-only status. Other sibling populations remain unqualified.
 Record: `docs/decisions/2026-10-06_revocation-and-breakers-need-their-foreign-administrators-lifetime.md`.
+
+## Subsequent revocation qualification — R0745
+
+R0745/.20.5.2 qualifies complete principal coordination and fresh eligibility for
+the one grant/boundary revocation writer. Its two original public race orders now
+pass, alongside live/fresh, strongest self-source and invalid-reason controls:
+ten new/36 administrative-effect controls,168 required PG tests, strict lint0
+and library293 with four unchanged ignores. Every original producer remains
+exact; current source/full raw/native closure is qualified. The frozen original
+17-kind/15-writer/16-route census remains historical. Breaker .20.5.3 is next;
+remaining sibling and ordinary-command populations keep their own qualifications.
+Record: `docs/decisions/2026-10-06_revocation-retains-its-administrators-coordination.md`.

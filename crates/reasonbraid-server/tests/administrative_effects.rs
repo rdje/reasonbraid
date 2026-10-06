@@ -1962,3 +1962,6 @@ async fn an_evidence_failure_rolls_the_breaker_mutation_back_and_the_route_recov
     assert!(effect.outcome.changed_protected_state());
     assert_eq!(epoch(&pool, tenant).await, 0);
 }
+
+#[path = "support/admin_revocation_retirement.rs"]
+mod admin_revocation_retirement;

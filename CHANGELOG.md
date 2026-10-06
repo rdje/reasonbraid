@@ -1,5 +1,27 @@
 # CHANGELOG.md
 
+## 2026-10-06 — Classify admission from scoped call tokens (`PEER-COLLAB.4.3.2.2.2.3.20.10.1`)
+
+`REASONBRAID-REPAIR-0740`. The API-local route census excludes comments,
+literals, declarations and following items from call/gate evidence, retaining
+namespaces and genuine struct-field calls. At named305dbb50 source,140 route
+keys/73 declared mutation verbs remain; four read labels and20 other closure
+counts change. Metrics/backups use pool authorize, breakers tenant-admin
+inspection, resource inspection identity only. Server behavior is unchanged.
+Published5045B original red producer (raw5047B preserved) replays32 tests/20 failed assertions/one error
+with six mechanical apply/reverse/reapply commands0. Final ordinary36 pass,
+admission SELF18/token SELF17 pass; default token and shared-registry checks0,
+registry SELF45/45 and its existing population unchanged. A draft colon-prefix
+regression fails one matched control, then all four real site_name edges are
+restored; draft28-row totals withdrawn. Full original/final eleven-input banks,
+raw results,24-row witnesses and635-file claim census retained. Book/live/
+canonical/knowledge guidance corrected, including the unsupported metrics
+"no broken caller" restater. Lexical labels qualify no runtime gate, caller
+lifetime or guard retention. Standing5279B/16 rows and G6/G7/G8 unchanged.
+Staged SCRIPT-CONTROLS rc=0 (one asked module); book/pages/links/docpaths/
+runway rc=0, rendered682 headings/zero missing anchors.
+Canonical: docs/decisions/2026-10-06_route-gate-labels-require-call-tokens.md.
+
 ## 2026-10-06 — Census administrative principal lifetime (`PEER-COLLAB.4.3.2.2.2.3.20.3`)
 
 `REASONBRAID-REPAIR-0739`. Closed17 administrative effect kinds map to15

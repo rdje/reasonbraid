@@ -266,3 +266,15 @@ qualification of that executable source, not a fresh R0739 runtime result.
 The17-kind/15-writer/16-route source census is complete within its declared
 population; the unresolved comment-sensitive classifier is .20.10.1 next,
 then .20.4.1 qualifies foreign and self-administrator settlement.
+
+## Subsequent classifier qualification (R0740)
+
+The defect above is repaired by `.20.10.1`/R0740. Comments, literals and
+following items no longer supply gate credits or API-local graph edges. On
+named305dbb50 source, route keys140 and declared mutations73 remain; four read
+labels and20 other closure counts change. The original32-control red producer
+and its replay are preserved; final36 ordinary/18 admission/17 token controls
+pass. The frozen R0739 snapshot and its recorded defect remain historical;
+its17-kind/15-writer/16-route inventory is unchanged. No new sibling/settlement
+runtime qualification follows. Method, full row census and limits:
+`docs/decisions/2026-10-06_route-gate-labels-require-call-tokens.md`.

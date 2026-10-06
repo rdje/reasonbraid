@@ -373,6 +373,19 @@ with no production change to that read. Response retains identity-only admission
 while separately retaining its complete tenant guards. An admission label alone
 therefore cannot establish whether a request holds a guard through its effects.
 
+R0740 corrects another instrument defect: comments, literals and following
+items could supply gate names and false graph edges. On the same R0739 source,
+all140 route keys and73 declared mutation verbs remain; four read labels and20
+other closure counts change. Metrics/backups now classify as pool authorize,
+breaker inspection as pool tenant-admin inspection, and resource inspection as
+identity only. This repairs the measurement, with no server behavior change.
+The118-route table above remains its historical predicate's observation. A
+named source revision and a named instrument version are both needed to compare
+measurements. The current method and every difference are recorded in
+`docs/decisions/2026-10-06_route-gate-labels-require-call-tokens.md`;
+[the authority chapter](authority.md#reading-the-route-admission-census) explains
+its limits and commands.
+
 The shared-registry write census likewise preserves 43 writer routes while
 correcting its namespaces. Five macro-generated evaluation wrappers now use the
 labelled module-reach over-approximation; resolver registration becomes precisely

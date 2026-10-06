@@ -49,7 +49,7 @@ it falls off a cliff at a particular scope.
 | Scope | Result |
 | --- | --- |
 | the handler's own body | **wrong**: 5 routes called unadmitted, because a handler that delegates carries its admission one level down |
-| local calls to a fixed point, within the handler file | **right** |
+| local calls to a fixed point, within the handler file | **working scope at that snapshot**, with the later predicate corrections below |
 | calls across the whole crate, to reach the SQL in the service modules | **wrong**: 53 of 118 routes classified as reaching the thread-command path, 41 as reaching a guarded transaction — once the closure leaves the handler file it reaches shared helpers that reach everything |
 
 The lesson is not "go transitive" or "don't go transitive". It is that the useful
@@ -61,6 +61,22 @@ When a question genuinely cannot be answered at the working scope, answer it fro
 a different source rather than stretching the instrument. That census gets
 "does this route mutate" from the route's declared HTTP verb — a fact the router
 states — instead of inferring it from code it cannot reach.
+
+## A useful scope still needs a qualified predicate
+
+R0724 retains that API-local scope while following declared private children
+and preserving namespaces. R0740 then reproduces false gate credits from
+comments/literals and from function slices that include following items. The
+corrected call-token/balanced-body predicate preserves140 route keys/73 verbs
+at R0739's source, while correcting four read labels and20 other closure counts.
+An API-local walk can still be wrong before it ever leaves that scope.
+
+Compare a baseline with its original instrument version; retain both when the
+predicate changes. Re-running a changed script on an old source commit asks a
+changed question. The original red producer and complete row differences are
+in `docs/decisions/2026-10-06_route-gate-labels-require-call-tokens.md`. A lexical
+label remains potential reach, not Rust name resolution, execution on every
+branch or proof that authority lasts through commit.
 
 ## Record the wrong answers in the instrument
 

@@ -85,6 +85,127 @@ class AdmissionNamespaceTests(unittest.TestCase):
             admission.api_sources('mod child;', lambda _path: 'fn core() {}')
 
 
+class AdmissionMentionTests(unittest.TestCase):
+    def gate(self, statements, extra=""):
+        root = ('.route("/probe", get(handler))\nfn handler() {\n'
+                + statements + '\nresolve_principal(); authorize_guarded();\n}\n' + extra)
+        return admission.classify(root, {(): root})[0]["gate"]
+
+    def test_negative_comments_do_not_credit_the_unused_inspection_gate(self):
+        for comment in [
+            '// We deliberately do not use authorize_tenant_admin_inspection.',
+            '/// authorize_tenant_admin_inspection() is not used.',
+            '/* authorize_tenant_admin_inspection(); */',
+            '/* outer /* authorize_tenant_admin_inspection(); */ still a comment */',
+        ]:
+            with self.subTest(comment=comment):
+                self.assertEqual(self.gate(comment), "pool authorize")
+
+    def test_string_literals_cannot_supply_gate_calls(self):
+        for literal in [
+            '"authorize_tenant_admin_inspection()"',
+            'b"authorize_tenant_admin_inspection()"',
+            'r"authorize_tenant_admin_inspection()"',
+            'r##"quoted \"authorize_tenant_admin_inspection()\""##',
+            'br#"authorize_tenant_admin_inspection()"#',
+            'c"authorize_tenant_admin_inspection()"',
+            'cr#"authorize_tenant_admin_inspection()"#',
+        ]:
+            with self.subTest(literal=literal):
+                self.assertEqual(self.gate('let unused = ' + literal + ';'), "pool authorize")
+
+    def test_non_call_references_do_not_supply_a_gate(self):
+        for statement in [
+            'let unused = authority::authorize_tenant_admin_inspection;',
+            'let authorize_tenant_admin_inspection = 1;',
+            'fn authorize_tenant_admin_inspection() {}',
+        ]:
+            with self.subTest(statement=statement):
+                self.assertEqual(self.gate(statement), "pool authorize")
+
+    def test_longer_names_do_not_inherit_a_gate(self):
+        for call in ['not_authorize_tenant_admin_inspection()',
+                     'rewrite_in_one_transactionally()']:
+            with self.subTest(call=call):
+                self.assertEqual(self.gate(call + ';'), "pool authorize")
+
+    def test_method_name_does_not_credit_a_free_function_gate(self):
+        self.assertEqual(self.gate('unrelated.authorize_tenant_admin_inspection();'),
+                         "pool authorize")
+
+    def test_function_declaration_is_not_a_call(self):
+        root = ('.route("/probe", get(authorize_tenant_admin_inspection))\n'
+                'fn authorize_tenant_admin_inspection() { resolve_principal(); }')
+        self.assertEqual(admission.classify(root, {(): root})[0]["gate"], "identity only")
+
+    def test_unused_comment_or_literal_cannot_reach_another_api_function(self):
+        for mention in ['// helper();', 'let unused = "helper()";']:
+            with self.subTest(mention=mention):
+                self.assertEqual(self.gate(mention, 'fn helper() { authorize_in_tx(); }'),
+                                 "pool authorize")
+
+    def test_following_impl_body_is_not_part_of_the_handler(self):
+        extra = ('struct Unrelated;\nimpl Unrelated {\n'
+                 'fn helper() { authorize_tenant_admin_inspection(); }\n}')
+        self.assertEqual(self.gate('', extra), "pool authorize")
+
+    def test_real_scoped_gate_calls_retain_their_labels(self):
+        for call, expected in [
+            ('authority::authorize_tenant_admin_inspection()', "pool tenant-admin inspection"),
+            ('authority::retire_role_in_one_transaction()', "guarded transaction"),
+            ('authority::authorize_in_tx()', "guarded transaction"),
+            ('site_registry_response()', "site authority"),
+        ]:
+            with self.subTest(call=call):
+                self.assertEqual(self.gate(call + ';'), expected)
+
+    def test_real_generic_gate_call_is_seen(self):
+        self.assertEqual(self.gate('authority::authorize_tenant_admin_inspection::<Vec<u8>>();'),
+                         "pool tenant-admin inspection")
+
+    def test_spacing_preserves_namespace_and_method_boundaries(self):
+        for method in ['unrelated . authorize_tenant_admin_inspection();',
+                       'unrelated.\n authorize_tenant_admin_inspection();']:
+            with self.subTest(method=method):
+                self.assertEqual(self.gate(method), "pool authorize")
+        self.assertEqual(self.gate('authority :: authorize_tenant_admin_inspection :: <Vec<u8>>();'),
+                         "pool tenant-admin inspection")
+        root = ('.route("/probe", get(handler))\n'
+                'fn handler() { child :: core (); }\n'
+                'fn core() { authorize_in_tx(); }')
+        sources = {(): root, ("child",): 'fn core() { resolve_principal(); }'}
+        self.assertEqual(admission.classify(root, sources)[0]["gate"], "identity only")
+
+    def test_literal_routes_and_modules_are_not_registered_source(self):
+        root = ('.route("/probe", get(handler))\nfn handler() { resolve_principal(); }\n'
+                'const TEXT: &str = r#"\nmod ghost;\n'
+                '.route("/ghost", post(handler))\n"#;')
+        rows = admission.classify(root)
+        self.assertEqual([row["route"] for row in rows], ["GET /probe"])
+
+    def test_commented_namespace_import_preserves_its_binding(self):
+        root = ('.route("/probe", get(handler))\n'
+                'use child /* not an imported gate */ :: core as selected;\n'
+                'fn handler() { selected(); }\nfn core() { authorize_in_tx(); }')
+        sources = {(): root, ("child",): 'fn core() { resolve_principal(); }'}
+        self.assertEqual(admission.classify(root, sources)[0]["gate"], "identity only")
+
+    def test_a_struct_field_value_can_call_an_api_delegate(self):
+        root = ('.route("/probe", get(handler))\n'
+                'fn handler() { let request = Request { value: helper() }; }\n'
+                'fn helper() { authorize_in_tx(); }')
+        self.assertEqual(admission.classify(root, {(): root})[0]["gate"],
+                         "guarded transaction")
+
+    def test_leading_comment_and_generic_signature_do_not_hide_the_body(self):
+        root = ('.route("/probe", get(handler))\n/* before the declaration */ '
+                "async fn handler<'a, const N: usize>(value: &'a [u8; N]) -> Result<(), ()> {\n"
+                "let character = '}';\n"
+                'let text = r#" } fn fake() { authorize_in_tx(); } "#;\n'
+                'resolve_principal(); authorize_guarded();\n}')
+        self.assertEqual(admission.classify(root, {(): root})[0]["gate"], "pool authorize")
+
+
 class WriteModuleTests(unittest.TestCase):
     def setUp(self):
         parent = project_env.local_directory(project_env.ROOT, 'target/recruitment-census-controls')

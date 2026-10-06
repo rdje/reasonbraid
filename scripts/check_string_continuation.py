@@ -48,10 +48,10 @@ TOKEN = re.compile(
     r"""
       (?P<line>//[^\n]*)
     | (?P<block>/\*)
-    | (?P<raw>(?<![A-Za-z0-9_])b?r(?P<hashes>\#*)")
+    | (?P<raw>(?<![A-Za-z0-9_])[bc]?r(?P<hashes>\#*)")
     | (?P<char>(?<![A-Za-z0-9_])b?'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F]{1,6}\}|[^\n])|[^\\'\n])')
     | (?P<lifetime>'[A-Za-z_][A-Za-z0-9_]*)
-    | (?P<string>(?<![A-Za-z0-9_])b?"(?:\\.|[^"\\])*")
+    | (?P<string>(?<![A-Za-z0-9_])[bc]?"(?:\\.|[^"\\])*")
     """,
     re.VERBOSE | re.DOTALL,
 )
@@ -146,6 +146,9 @@ def self_test() -> int:
         ('let m = format!("{x} —          {y}");', [10]),
         ('let m = "escaped \\"quote\\"          then a run";', [10]),
         ('let m = "ends with spaces          ";', []),
+        ('let m = c"ordinary C string          text";', [10]),
+        ('let m = cr#"raw C string \"quoted\"          text"#;', []),
+        ('let m = br#"raw byte string \"quoted\"          text"#;', []),
     ]
     failed = 0
     for source, expected in cases:

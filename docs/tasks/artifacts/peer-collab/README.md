@@ -338,3 +338,50 @@ library293 pass/four unchanged default ignores and fmt0. The ten historical
 producers remain byte-exact. Its native check closures and full raw logs are
 retained in `target/peer_admin_family_proof.json`; no fresh PG or repaired
 classifier result is asserted.
+
+## Admission gate mention producer and corrected census — R0740
+
+Owner: `PEER-COLLAB.4.3.2.2.2.3.20.10.1`. Original source/tool base:
+`305dbb509d578b4f520781634a58dfe2ad9ec59d`. The immutable
+`admission_gate_mentions_baseline.patch` adds eleven ordinary test methods to
+that base's21 controls:32 tests reproduce20 failed assertions/subtests and one
+error, exit1. Negative comments/literals/non-call references/following items
+can credit unused gates or false API children. The original seven self-controls
+pass without covering this defect.
+
+Published producer5045B, SHA256
+`951bccc824831b3d407accaa4d428886b13022628e6d0f242021b799cd8d9f95`.
+Retrieve it from the R0740 commit before using a task-owned local checkout at
+the named base, then:
+
+```bash
+git apply --check docs/tasks/artifacts/peer-collab/admission_gate_mentions_baseline.patch
+git apply docs/tasks/artifacts/peer-collab/admission_gate_mentions_baseline.patch
+python3 -B scripts/project_env.py python3 -B -m unittest discover -s scripts/tests -p test_recruitment_census.py
+```
+
+An isolated project-local replay preserves reverse/apply identity, six actual
+mechanical commands0, and the same32/20/one-error outcome. Production sources
+are not overwritten. Final ordinary source contains36 passing controls,
+including the draft struct-field regression's positive; admission SELF18 and
+token SELF17 pass. Draft28-row differences are withdrawn after restoring four
+genuine `site_name` calls; final24 differences comprise four gate labels and20
+closure-only rows.
+
+`admission_gate_census_305dbb50.json` preserves all140 source rows for original
+and corrected predicates,73 declared mutation verbs, the24 differences and
+first lost-edge witnesses, eleven explicit input fingerprints and limitations.
+It is a historical measurement, not a runtime authority certificate. The R0739
+`admin_writer_census_3ebf32f4.json` and ten prior producers remain byte-exact.
+Complete raw/source/replay custody is in `target/peer_admission_mentions_proof.json`;
+tracked canonical method and claim adjudication:
+`docs/decisions/2026-10-06_route-gate-labels-require-call-tokens.md`.
+
+The original raw5047B producer is preserved unchanged at
+`target/peer_admission_mentions_original_producer.patch`, SHA256
+`427402f03b6bc5ff872dcf912874c3766c91c8d8e5c914d527b505114d8f044f`.
+The final whitespace check reports two blank context spaces. Only those spaces
+are normalized in the published5045B patch, following the R0725 precedent;
+red test payload is unchanged. Six new check/apply/reverse/reapply commands0
+reconstruct both base and frozen original red sources exactly, and the
+normalized replay again yields32/20/one-error/exit1.

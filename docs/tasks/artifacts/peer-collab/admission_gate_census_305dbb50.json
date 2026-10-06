@@ -1,0 +1,3056 @@
+{
+  "work_unit": "REASONBRAID-REPAIR-0740",
+  "owner": "PEER-COLLAB.4.3.2.2.2.3.20.10.1",
+  "date": "2026-10-06",
+  "source_commit": "305dbb509d578b4f520781634a58dfe2ad9ec59d",
+  "measurement": "Historical source at named commit, original and R0740 corrected lexical predicates; not a current runtime certification",
+  "original_tool": {
+    "bytes": 14171,
+    "sha256": "d80264f5c457f0d7d23964d18ff4fdb60d4c040a97fa058360418abfa9531031"
+  },
+  "corrected_tool": {
+    "bytes": 19425,
+    "sha256": "ee5b74c3233ae1e48611c8941dedfa92e383a688f1400bccdda6a157d71f908f"
+  },
+  "original_declared_inputs": {
+    "scripts/census_admission_paths.py": {
+      "bytes": 14171,
+      "sha256": "d80264f5c457f0d7d23964d18ff4fdb60d4c040a97fa058360418abfa9531031"
+    },
+    "scripts/check_string_continuation.py": {
+      "bytes": 8081,
+      "sha256": "18e56fa616829f4ae64e8407ea43ef40462eb8b1d25c78e5caaa540e70f4b375"
+    },
+    "scripts/census_shared_registry_writes.py": {
+      "bytes": 55266,
+      "sha256": "c7b224c222afd78b786ef96d7d3a61650cf878fa3664f4575e1a69af48a19b2e"
+    },
+    "scripts/census_fixture_write_reach.py": {
+      "bytes": 16154,
+      "sha256": "529b02322a6f2a069b7d7dac743db1271d4287a393db99e06c6a0ca11f20f075"
+    },
+    "scripts/tests/test_recruitment_census.py": {
+      "bytes": 9622,
+      "sha256": "575171fcd159479441e834b8c181f3982626a041ca0861dbaedf58bdb64f228b"
+    },
+    "scripts/check_script_controls.py": {
+      "bytes": 6744,
+      "sha256": "610a468c4d122c7fe200c133bc076c44e640c848460a3298a5c7a1769eaa7cb6"
+    },
+    "scripts/project_env.py": {
+      "bytes": 10881,
+      "sha256": "996ce9df5f4352400ed80c1d5b495d36b21cf86d1310fe3481fd10945f30164e"
+    },
+    "crates/reasonbraid-server/src/api.rs": {
+      "bytes": 539051,
+      "sha256": "ff4331e42f7d4039b7f61ef191fa21c86408059fc912445f44c12d4fad08f08c"
+    },
+    "crates/reasonbraid-server/src/api/bootstrap.rs": {
+      "bytes": 9947,
+      "sha256": "3913452961c05bc3e4e273af6f6ec5487988b8fd54b1b3da9274d24edda64ec4"
+    },
+    "crates/reasonbraid-server/src/api/recruitment_open.rs": {
+      "bytes": 12358,
+      "sha256": "8ed9199acc5f2487007241235590883c994c971b894299f6bac21942d19a6dbe"
+    },
+    "crates/reasonbraid-server/src/api/recruitment_transitions.rs": {
+      "bytes": 20573,
+      "sha256": "834baa6291e7d117ed07337454d3df38235cb4c30838667ae912b661988fcd97"
+    }
+  },
+  "corrected_declared_inputs": {
+    "scripts/census_admission_paths.py": {
+      "bytes": 19425,
+      "sha256": "ee5b74c3233ae1e48611c8941dedfa92e383a688f1400bccdda6a157d71f908f"
+    },
+    "scripts/check_string_continuation.py": {
+      "bytes": 8293,
+      "sha256": "a6591547313ca640a79a97df9a8f1ce9fc4fe859cac432f3402f197eb12910c9"
+    },
+    "scripts/census_shared_registry_writes.py": {
+      "bytes": 55266,
+      "sha256": "c7b224c222afd78b786ef96d7d3a61650cf878fa3664f4575e1a69af48a19b2e"
+    },
+    "scripts/census_fixture_write_reach.py": {
+      "bytes": 16154,
+      "sha256": "529b02322a6f2a069b7d7dac743db1271d4287a393db99e06c6a0ca11f20f075"
+    },
+    "scripts/tests/test_recruitment_census.py": {
+      "bytes": 16213,
+      "sha256": "6fbfd6fe1528ec4cf41c8595a07ef01aa35a9794372308d352e054d2787a7672"
+    },
+    "scripts/check_script_controls.py": {
+      "bytes": 6744,
+      "sha256": "610a468c4d122c7fe200c133bc076c44e640c848460a3298a5c7a1769eaa7cb6"
+    },
+    "scripts/project_env.py": {
+      "bytes": 10881,
+      "sha256": "996ce9df5f4352400ed80c1d5b495d36b21cf86d1310fe3481fd10945f30164e"
+    },
+    "crates/reasonbraid-server/src/api.rs": {
+      "bytes": 539051,
+      "sha256": "ff4331e42f7d4039b7f61ef191fa21c86408059fc912445f44c12d4fad08f08c"
+    },
+    "crates/reasonbraid-server/src/api/bootstrap.rs": {
+      "bytes": 9947,
+      "sha256": "3913452961c05bc3e4e273af6f6ec5487988b8fd54b1b3da9274d24edda64ec4"
+    },
+    "crates/reasonbraid-server/src/api/recruitment_open.rs": {
+      "bytes": 12358,
+      "sha256": "8ed9199acc5f2487007241235590883c994c971b894299f6bac21942d19a6dbe"
+    },
+    "crates/reasonbraid-server/src/api/recruitment_transitions.rs": {
+      "bytes": 20573,
+      "sha256": "834baa6291e7d117ed07337454d3df38235cb4c30838667ae912b661988fcd97"
+    }
+  },
+  "input_bank_scope": "Explicit eleven source/tool inputs; not a complete transitive compiler or script corpus bank.",
+  "population": {
+    "routes": 140,
+    "mutating": 73,
+    "changed_rows": 24,
+    "gate_changes": 4,
+    "label_counts": {
+      "guarded transaction": 23,
+      "identity only": 68,
+      "pool authorize": 7,
+      "pool tenant-admin": 9,
+      "pool tenant-admin inspection": 12,
+      "site authority": 21
+    }
+  },
+  "original_rows": [
+    {
+      "route": "GET /v1/admin/breakers",
+      "handler": "inspect_breakers",
+      "gate": "command path",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/resources/{resource_id}",
+      "handler": "get_resource",
+      "gate": "command path",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/admin/boundaries/{boundary_id}/revoke",
+      "handler": "revoke_boundary",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/admin/breakers",
+      "handler": "arm_breaker",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/admin/breakers/reset",
+      "handler": "reset_breaker",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/admin/grants/{grant_id}/revoke",
+      "handler": "revoke_grant",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/admin/nodes/ambiguous-attempts/adjudicate",
+      "handler": "adjudicate_ambiguous_attempt",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 3
+    },
+    {
+      "route": "POST /v1/admin/roles/{role_id}/retire",
+      "handler": "retire_role",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 15
+    },
+    {
+      "route": "POST /v1/calls",
+      "handler": "open_recruitment_call",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 10
+    },
+    {
+      "route": "POST /v1/calls/{call_id}/close",
+      "handler": "close_call",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 14
+    },
+    {
+      "route": "POST /v1/enrollments",
+      "handler": "enroll",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 12
+    },
+    {
+      "route": "POST /v1/federation-agreements",
+      "handler": "propose_federation_agreement",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 3
+    },
+    {
+      "route": "POST /v1/federation-agreements/accept",
+      "handler": "accept_federation_agreement",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 3
+    },
+    {
+      "route": "POST /v1/federation-agreements/revoke",
+      "handler": "revoke_federation_agreement",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 3
+    },
+    {
+      "route": "POST /v1/messages",
+      "handler": "send_message",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 7
+    },
+    {
+      "route": "POST /v1/nodes/enroll-tokens",
+      "handler": "issue_node_enroll_token",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 3
+    },
+    {
+      "route": "POST /v1/nodes/inbox/prune",
+      "handler": "prune_node_inbox",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 3
+    },
+    {
+      "route": "POST /v1/nodes/quarantine",
+      "handler": "quarantine_command",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 3
+    },
+    {
+      "route": "POST /v1/nodes/replay",
+      "handler": "replay_command",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/nodes/revoke",
+      "handler": "revoke_node",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 3
+    },
+    {
+      "route": "POST /v1/profiles/cards/import",
+      "handler": "import_profile_card",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 3
+    },
+    {
+      "route": "POST /v1/profiles/{role_id}/attest",
+      "handler": "attest_capability_claim",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/threads",
+      "handler": "create_thread",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 18
+    },
+    {
+      "route": "POST /v1/threads/auto",
+      "handler": "create_thread_auto",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 16
+    },
+    {
+      "route": "POST /v1/threads/{thread_id}/commands",
+      "handler": "thread_command",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 17
+    },
+    {
+      "route": "DELETE /v1/messages/refusals/{sender_id}",
+      "handler": "clear_refusal",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "DELETE /v1/snapshots/{snapshot_id}",
+      "handler": "withdraw_snapshot_citation",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "GET /v1/calls/offered",
+      "handler": "list_offered_calls",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/claims/{claim_id}/assessments",
+      "handler": "list_claim_assessments",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/decision-rules/{rule}",
+      "handler": "tenant_decision_rule",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/deployment-targets",
+      "handler": "list_deployment_targets",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/deployments",
+      "handler": "list_deployments",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/deployments/{target_id}/{publication_id}/receipts",
+      "handler": "list_deployment_receipts",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/evaluations/calibrations",
+      "handler": "list_evaluation_calibrations",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/evaluations/corpora",
+      "handler": "list_evaluation_corpora",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/evaluations/gates",
+      "handler": "list_evaluation_gates",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/evaluations/gates/{gate_id}/evaluations",
+      "handler": "list_gate_results",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/evaluations/runs",
+      "handler": "list_evaluation_runs",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/evaluations/trials",
+      "handler": "list_evaluation_trials",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/evaluations/trials/{trial_id}/results",
+      "handler": "list_trial_results",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/governance-charters/{charter_digest}",
+      "handler": "read_governance_charter",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 8
+    },
+    {
+      "route": "GET /v1/messages",
+      "handler": "list_messages",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 6
+    },
+    {
+      "route": "GET /v1/messages/refusals",
+      "handler": "list_refusals",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 5
+    },
+    {
+      "route": "GET /v1/messages/sent",
+      "handler": "list_sent_messages",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 5
+    },
+    {
+      "route": "GET /v1/policies",
+      "handler": "list_policies",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policies/{policy_id}/{version}/impact",
+      "handler": "policy_impact",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 6
+    },
+    {
+      "route": "GET /v1/policy-approvals",
+      "handler": "list_policy_approvals",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policy-bundles/{manifest_digest}",
+      "handler": "read_policy_bundle",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policy-corrections",
+      "handler": "list_policy_corrections",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policy-decisions",
+      "handler": "list_policy_decisions",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policy-drift",
+      "handler": "list_policy_drift",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policy-outcomes",
+      "handler": "list_policy_outcomes",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policy-projections",
+      "handler": "list_policy_projections",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policy-proposals",
+      "handler": "list_policy_proposals",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policy-publications",
+      "handler": "list_publications",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policy-reviews",
+      "handler": "list_policy_reviews",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/routing/recommendations",
+      "handler": "list_routing_recommendations",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/routing/resolutions",
+      "handler": "list_routing_resolutions",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/routing/rules",
+      "handler": "list_routing_rules",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/snapshots/stale",
+      "handler": "list_stale_snapshots",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/snapshots/{snapshot_id}",
+      "handler": "get_snapshot",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/snapshots/{snapshot_id}/assessments",
+      "handler": "list_snapshot_assessments",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 5
+    },
+    {
+      "route": "GET /v1/snapshots/{snapshot_id}/derivations",
+      "handler": "list_derivations",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 5
+    },
+    {
+      "route": "GET /v1/workflow-profiles",
+      "handler": "list_workflow_profiles",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/assessments",
+      "handler": "submit_assessment",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 8
+    },
+    {
+      "route": "POST /v1/calls/{call_id}/respond",
+      "handler": "respond_to_call",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 15
+    },
+    {
+      "route": "POST /v1/deployment-targets",
+      "handler": "register_deployment_target",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 9
+    },
+    {
+      "route": "POST /v1/deployments",
+      "handler": "assign_deployment",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 9
+    },
+    {
+      "route": "POST /v1/deployments/{target_id}/{publication_id}/receipt",
+      "handler": "record_deployment_receipt",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 9
+    },
+    {
+      "route": "POST /v1/derivations",
+      "handler": "submit_derivation",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/messages/{message_id}/ack",
+      "handler": "acknowledge_message",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/policies/resolve",
+      "handler": "resolve_policies",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/policy-approvals",
+      "handler": "record_policy_approval",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 9
+    },
+    {
+      "route": "POST /v1/policy-corrections",
+      "handler": "record_policy_correction",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 9
+    },
+    {
+      "route": "POST /v1/policy-decisions",
+      "handler": "record_policy_decision",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 9
+    },
+    {
+      "route": "POST /v1/policy-drift",
+      "handler": "record_policy_drift",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 9
+    },
+    {
+      "route": "POST /v1/policy-outcomes",
+      "handler": "record_policy_outcome",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 9
+    },
+    {
+      "route": "POST /v1/policy-projections",
+      "handler": "project_policies",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/policy-proposals",
+      "handler": "register_policy_proposal",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 9
+    },
+    {
+      "route": "POST /v1/policy-publications",
+      "handler": "stage_publication",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 10
+    },
+    {
+      "route": "POST /v1/policy-publications/{publication_id}/effective",
+      "handler": "mark_publication_effective",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 10
+    },
+    {
+      "route": "POST /v1/policy-publications/{publication_id}/failed",
+      "handler": "mark_publication_failed",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 10
+    },
+    {
+      "route": "POST /v1/policy-publications/{publication_id}/publish",
+      "handler": "publish_publication",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/policy-reviews/schedule",
+      "handler": "schedule_policy_reviews",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/policy-reviews/{review_id}/done",
+      "handler": "mark_policy_review_done",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/resources",
+      "handler": "submit_resource",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/resources/{resource_id}/resolve",
+      "handler": "resolve_resource",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 10
+    },
+    {
+      "route": "POST /v1/routing/recommendations",
+      "handler": "record_routing_recommendation",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/routing/resolve",
+      "handler": "resolve_routing_class",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/snapshots",
+      "handler": "submit_snapshot",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 8
+    },
+    {
+      "route": "PUT /v1/messages/refusals/{sender_id}",
+      "handler": "set_refusal",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "PUT /v1/profiles/{role_id}",
+      "handler": "put_profile",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 9
+    },
+    {
+      "route": "GET /v1/threads",
+      "handler": "list_threads",
+      "gate": "pool authorize",
+      "mutates": false,
+      "reaches": 16
+    },
+    {
+      "route": "GET /v1/threads/{thread_id}",
+      "handler": "get_thread",
+      "gate": "pool authorize",
+      "mutates": false,
+      "reaches": 8
+    },
+    {
+      "route": "GET /v1/threads/{thread_id}/audit",
+      "handler": "get_audit",
+      "gate": "pool authorize",
+      "mutates": false,
+      "reaches": 8
+    },
+    {
+      "route": "GET /v1/threads/{thread_id}/budget",
+      "handler": "get_thread_budget",
+      "gate": "pool authorize",
+      "mutates": false,
+      "reaches": 7
+    },
+    {
+      "route": "GET /v1/threads/{thread_id}/events",
+      "handler": "get_events",
+      "gate": "pool authorize",
+      "mutates": false,
+      "reaches": 8
+    },
+    {
+      "route": "GET /v1/audit/receipts",
+      "handler": "list_cross_domain_receipts",
+      "gate": "pool tenant-admin",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/calls/{call_id}",
+      "handler": "inspect_call",
+      "gate": "pool tenant-admin",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/directory/presence",
+      "handler": "directory_presence",
+      "gate": "pool tenant-admin",
+      "mutates": false,
+      "reaches": 6
+    },
+    {
+      "route": "GET /v1/nodes/inbox",
+      "handler": "inspect_node_inbox",
+      "gate": "pool tenant-admin",
+      "mutates": false,
+      "reaches": 5
+    },
+    {
+      "route": "GET /v1/profiles/{role_id}",
+      "handler": "get_profile",
+      "gate": "pool tenant-admin",
+      "mutates": false,
+      "reaches": 8
+    },
+    {
+      "route": "GET /v1/profiles/{role_id}/card",
+      "handler": "get_profile_card",
+      "gate": "pool tenant-admin",
+      "mutates": false,
+      "reaches": 11
+    },
+    {
+      "route": "GET /v1/profiles/{role_id}/versions",
+      "handler": "list_profile_versions",
+      "gate": "pool tenant-admin",
+      "mutates": false,
+      "reaches": 7
+    },
+    {
+      "route": "GET /v1/profiles/{role_id}/versions/{version}",
+      "handler": "get_profile_version",
+      "gate": "pool tenant-admin",
+      "mutates": false,
+      "reaches": 7
+    },
+    {
+      "route": "POST /v1/directory/match",
+      "handler": "directory_match",
+      "gate": "pool tenant-admin",
+      "mutates": true,
+      "reaches": 7
+    },
+    {
+      "route": "GET /v1/admin/authorization-records/{record_id}",
+      "handler": "inspect_authorization_record",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/backups",
+      "handler": "admin_backups",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 5
+    },
+    {
+      "route": "GET /v1/admin/boundaries",
+      "handler": "list_boundaries",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/grants",
+      "handler": "list_grants",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/incarnations",
+      "handler": "list_incarnations",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/incidents",
+      "handler": "list_active_incidents",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/metrics",
+      "handler": "admin_metrics",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 5
+    },
+    {
+      "route": "GET /v1/admin/nodes/ambiguous-attempts",
+      "handler": "list_ambiguous_attempts",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/nodes/presence",
+      "handler": "list_node_presence",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/resolution-refusals",
+      "handler": "list_resolution_refusals",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/runs",
+      "handler": "list_runs",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 7
+    },
+    {
+      "route": "GET /v1/admin/storm-refusals",
+      "handler": "list_storm_refusals",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/usage",
+      "handler": "admin_usage",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/adapters",
+      "handler": "list_adapters",
+      "gate": "site authority",
+      "mutates": false,
+      "reaches": 5
+    },
+    {
+      "route": "GET /v1/admin/regions",
+      "handler": "list_regions",
+      "gate": "site authority",
+      "mutates": false,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/admin/adapters",
+      "handler": "allow_adapter",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/admin/adapters/{adapter_id}/revoke",
+      "handler": "revoke_adapter",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 8
+    },
+    {
+      "route": "POST /v1/admin/hosts/{host_id}/place",
+      "handler": "place_host",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 8
+    },
+    {
+      "route": "POST /v1/admin/regions",
+      "handler": "declare_region",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/admin/regions/{from}/pair/{to}",
+      "handler": "pair_regions",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 8
+    },
+    {
+      "route": "POST /v1/admin/regions/{from}/unpair/{to}",
+      "handler": "unpair_regions",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 8
+    },
+    {
+      "route": "POST /v1/evaluations/calibrations",
+      "handler": "record_evaluation_calibration",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/evaluations/corpora",
+      "handler": "register_evaluation_corpus",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/evaluations/gates",
+      "handler": "record_evaluation_gate",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/evaluations/gates/{gate_id}/evaluations",
+      "handler": "evaluate_gate_endpoint",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/evaluations/runs",
+      "handler": "record_evaluation_run",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/evaluations/trials",
+      "handler": "create_evaluation_trial",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/evaluations/trials/{trial_id}/results",
+      "handler": "record_trial_results",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/governance-charters",
+      "handler": "register_governance_charter",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/policies",
+      "handler": "register_policy",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/resolvers",
+      "handler": "register_resolver",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/snapshots/expire-due",
+      "handler": "expire_due_snapshots",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/snapshots/{snapshot_id}/tombstone",
+      "handler": "tombstone_snapshot",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/workflow-profiles",
+      "handler": "register_workflow_profile",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    }
+  ],
+  "corrected_rows": [
+    {
+      "route": "POST /v1/admin/boundaries/{boundary_id}/revoke",
+      "handler": "revoke_boundary",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/admin/breakers",
+      "handler": "arm_breaker",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/admin/breakers/reset",
+      "handler": "reset_breaker",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/admin/grants/{grant_id}/revoke",
+      "handler": "revoke_grant",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/admin/nodes/ambiguous-attempts/adjudicate",
+      "handler": "adjudicate_ambiguous_attempt",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 3
+    },
+    {
+      "route": "POST /v1/admin/roles/{role_id}/retire",
+      "handler": "retire_role",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 12
+    },
+    {
+      "route": "POST /v1/calls",
+      "handler": "open_recruitment_call",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 10
+    },
+    {
+      "route": "POST /v1/calls/{call_id}/close",
+      "handler": "close_call",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 14
+    },
+    {
+      "route": "POST /v1/enrollments",
+      "handler": "enroll",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 12
+    },
+    {
+      "route": "POST /v1/federation-agreements",
+      "handler": "propose_federation_agreement",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 3
+    },
+    {
+      "route": "POST /v1/federation-agreements/accept",
+      "handler": "accept_federation_agreement",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 3
+    },
+    {
+      "route": "POST /v1/federation-agreements/revoke",
+      "handler": "revoke_federation_agreement",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 3
+    },
+    {
+      "route": "POST /v1/messages",
+      "handler": "send_message",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 7
+    },
+    {
+      "route": "POST /v1/nodes/enroll-tokens",
+      "handler": "issue_node_enroll_token",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 3
+    },
+    {
+      "route": "POST /v1/nodes/inbox/prune",
+      "handler": "prune_node_inbox",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 3
+    },
+    {
+      "route": "POST /v1/nodes/quarantine",
+      "handler": "quarantine_command",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 3
+    },
+    {
+      "route": "POST /v1/nodes/replay",
+      "handler": "replay_command",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/nodes/revoke",
+      "handler": "revoke_node",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 3
+    },
+    {
+      "route": "POST /v1/profiles/cards/import",
+      "handler": "import_profile_card",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 3
+    },
+    {
+      "route": "POST /v1/profiles/{role_id}/attest",
+      "handler": "attest_capability_claim",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/threads",
+      "handler": "create_thread",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 15
+    },
+    {
+      "route": "POST /v1/threads/auto",
+      "handler": "create_thread_auto",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 13
+    },
+    {
+      "route": "POST /v1/threads/{thread_id}/commands",
+      "handler": "thread_command",
+      "gate": "guarded transaction",
+      "mutates": true,
+      "reaches": 14
+    },
+    {
+      "route": "DELETE /v1/messages/refusals/{sender_id}",
+      "handler": "clear_refusal",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "DELETE /v1/snapshots/{snapshot_id}",
+      "handler": "withdraw_snapshot_citation",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "GET /v1/calls/offered",
+      "handler": "list_offered_calls",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/claims/{claim_id}/assessments",
+      "handler": "list_claim_assessments",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/decision-rules/{rule}",
+      "handler": "tenant_decision_rule",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/deployment-targets",
+      "handler": "list_deployment_targets",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/deployments",
+      "handler": "list_deployments",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/deployments/{target_id}/{publication_id}/receipts",
+      "handler": "list_deployment_receipts",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/evaluations/calibrations",
+      "handler": "list_evaluation_calibrations",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/evaluations/corpora",
+      "handler": "list_evaluation_corpora",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/evaluations/gates",
+      "handler": "list_evaluation_gates",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/evaluations/gates/{gate_id}/evaluations",
+      "handler": "list_gate_results",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/evaluations/runs",
+      "handler": "list_evaluation_runs",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/evaluations/trials",
+      "handler": "list_evaluation_trials",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/evaluations/trials/{trial_id}/results",
+      "handler": "list_trial_results",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/governance-charters/{charter_digest}",
+      "handler": "read_governance_charter",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 5
+    },
+    {
+      "route": "GET /v1/messages",
+      "handler": "list_messages",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 6
+    },
+    {
+      "route": "GET /v1/messages/refusals",
+      "handler": "list_refusals",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 5
+    },
+    {
+      "route": "GET /v1/messages/sent",
+      "handler": "list_sent_messages",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 5
+    },
+    {
+      "route": "GET /v1/policies",
+      "handler": "list_policies",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policies/{policy_id}/{version}/impact",
+      "handler": "policy_impact",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 6
+    },
+    {
+      "route": "GET /v1/policy-approvals",
+      "handler": "list_policy_approvals",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policy-bundles/{manifest_digest}",
+      "handler": "read_policy_bundle",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policy-corrections",
+      "handler": "list_policy_corrections",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policy-decisions",
+      "handler": "list_policy_decisions",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policy-drift",
+      "handler": "list_policy_drift",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policy-outcomes",
+      "handler": "list_policy_outcomes",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policy-projections",
+      "handler": "list_policy_projections",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policy-proposals",
+      "handler": "list_policy_proposals",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policy-publications",
+      "handler": "list_publications",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/policy-reviews",
+      "handler": "list_policy_reviews",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/resources/{resource_id}",
+      "handler": "get_resource",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/routing/recommendations",
+      "handler": "list_routing_recommendations",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/routing/resolutions",
+      "handler": "list_routing_resolutions",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/routing/rules",
+      "handler": "list_routing_rules",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/snapshots/stale",
+      "handler": "list_stale_snapshots",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/snapshots/{snapshot_id}",
+      "handler": "get_snapshot",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/snapshots/{snapshot_id}/assessments",
+      "handler": "list_snapshot_assessments",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 5
+    },
+    {
+      "route": "GET /v1/snapshots/{snapshot_id}/derivations",
+      "handler": "list_derivations",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 5
+    },
+    {
+      "route": "GET /v1/workflow-profiles",
+      "handler": "list_workflow_profiles",
+      "gate": "identity only",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/assessments",
+      "handler": "submit_assessment",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 8
+    },
+    {
+      "route": "POST /v1/calls/{call_id}/respond",
+      "handler": "respond_to_call",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 15
+    },
+    {
+      "route": "POST /v1/deployment-targets",
+      "handler": "register_deployment_target",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/deployments",
+      "handler": "assign_deployment",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/deployments/{target_id}/{publication_id}/receipt",
+      "handler": "record_deployment_receipt",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/derivations",
+      "handler": "submit_derivation",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/messages/{message_id}/ack",
+      "handler": "acknowledge_message",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/policies/resolve",
+      "handler": "resolve_policies",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/policy-approvals",
+      "handler": "record_policy_approval",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/policy-corrections",
+      "handler": "record_policy_correction",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/policy-decisions",
+      "handler": "record_policy_decision",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/policy-drift",
+      "handler": "record_policy_drift",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/policy-outcomes",
+      "handler": "record_policy_outcome",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/policy-projections",
+      "handler": "project_policies",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/policy-proposals",
+      "handler": "register_policy_proposal",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/policy-publications",
+      "handler": "stage_publication",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 7
+    },
+    {
+      "route": "POST /v1/policy-publications/{publication_id}/effective",
+      "handler": "mark_publication_effective",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 7
+    },
+    {
+      "route": "POST /v1/policy-publications/{publication_id}/failed",
+      "handler": "mark_publication_failed",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 7
+    },
+    {
+      "route": "POST /v1/policy-publications/{publication_id}/publish",
+      "handler": "publish_publication",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/policy-reviews/schedule",
+      "handler": "schedule_policy_reviews",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/policy-reviews/{review_id}/done",
+      "handler": "mark_policy_review_done",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/resources",
+      "handler": "submit_resource",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/resources/{resource_id}/resolve",
+      "handler": "resolve_resource",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 10
+    },
+    {
+      "route": "POST /v1/routing/recommendations",
+      "handler": "record_routing_recommendation",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/routing/resolve",
+      "handler": "resolve_routing_class",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 4
+    },
+    {
+      "route": "POST /v1/snapshots",
+      "handler": "submit_snapshot",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 8
+    },
+    {
+      "route": "PUT /v1/messages/refusals/{sender_id}",
+      "handler": "set_refusal",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "PUT /v1/profiles/{role_id}",
+      "handler": "put_profile",
+      "gate": "identity only",
+      "mutates": true,
+      "reaches": 8
+    },
+    {
+      "route": "GET /v1/admin/backups",
+      "handler": "admin_backups",
+      "gate": "pool authorize",
+      "mutates": false,
+      "reaches": 5
+    },
+    {
+      "route": "GET /v1/admin/metrics",
+      "handler": "admin_metrics",
+      "gate": "pool authorize",
+      "mutates": false,
+      "reaches": 5
+    },
+    {
+      "route": "GET /v1/threads",
+      "handler": "list_threads",
+      "gate": "pool authorize",
+      "mutates": false,
+      "reaches": 7
+    },
+    {
+      "route": "GET /v1/threads/{thread_id}",
+      "handler": "get_thread",
+      "gate": "pool authorize",
+      "mutates": false,
+      "reaches": 8
+    },
+    {
+      "route": "GET /v1/threads/{thread_id}/audit",
+      "handler": "get_audit",
+      "gate": "pool authorize",
+      "mutates": false,
+      "reaches": 8
+    },
+    {
+      "route": "GET /v1/threads/{thread_id}/budget",
+      "handler": "get_thread_budget",
+      "gate": "pool authorize",
+      "mutates": false,
+      "reaches": 7
+    },
+    {
+      "route": "GET /v1/threads/{thread_id}/events",
+      "handler": "get_events",
+      "gate": "pool authorize",
+      "mutates": false,
+      "reaches": 8
+    },
+    {
+      "route": "GET /v1/audit/receipts",
+      "handler": "list_cross_domain_receipts",
+      "gate": "pool tenant-admin",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/calls/{call_id}",
+      "handler": "inspect_call",
+      "gate": "pool tenant-admin",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/directory/presence",
+      "handler": "directory_presence",
+      "gate": "pool tenant-admin",
+      "mutates": false,
+      "reaches": 6
+    },
+    {
+      "route": "GET /v1/nodes/inbox",
+      "handler": "inspect_node_inbox",
+      "gate": "pool tenant-admin",
+      "mutates": false,
+      "reaches": 5
+    },
+    {
+      "route": "GET /v1/profiles/{role_id}",
+      "handler": "get_profile",
+      "gate": "pool tenant-admin",
+      "mutates": false,
+      "reaches": 8
+    },
+    {
+      "route": "GET /v1/profiles/{role_id}/card",
+      "handler": "get_profile_card",
+      "gate": "pool tenant-admin",
+      "mutates": false,
+      "reaches": 11
+    },
+    {
+      "route": "GET /v1/profiles/{role_id}/versions",
+      "handler": "list_profile_versions",
+      "gate": "pool tenant-admin",
+      "mutates": false,
+      "reaches": 7
+    },
+    {
+      "route": "GET /v1/profiles/{role_id}/versions/{version}",
+      "handler": "get_profile_version",
+      "gate": "pool tenant-admin",
+      "mutates": false,
+      "reaches": 7
+    },
+    {
+      "route": "POST /v1/directory/match",
+      "handler": "directory_match",
+      "gate": "pool tenant-admin",
+      "mutates": true,
+      "reaches": 7
+    },
+    {
+      "route": "GET /v1/admin/authorization-records/{record_id}",
+      "handler": "inspect_authorization_record",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/boundaries",
+      "handler": "list_boundaries",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/breakers",
+      "handler": "inspect_breakers",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/grants",
+      "handler": "list_grants",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/incarnations",
+      "handler": "list_incarnations",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/incidents",
+      "handler": "list_active_incidents",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/nodes/ambiguous-attempts",
+      "handler": "list_ambiguous_attempts",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/nodes/presence",
+      "handler": "list_node_presence",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/resolution-refusals",
+      "handler": "list_resolution_refusals",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/runs",
+      "handler": "list_runs",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/storm-refusals",
+      "handler": "list_storm_refusals",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/usage",
+      "handler": "admin_usage",
+      "gate": "pool tenant-admin inspection",
+      "mutates": false,
+      "reaches": 4
+    },
+    {
+      "route": "GET /v1/admin/adapters",
+      "handler": "list_adapters",
+      "gate": "site authority",
+      "mutates": false,
+      "reaches": 5
+    },
+    {
+      "route": "GET /v1/admin/regions",
+      "handler": "list_regions",
+      "gate": "site authority",
+      "mutates": false,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/admin/adapters",
+      "handler": "allow_adapter",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/admin/adapters/{adapter_id}/revoke",
+      "handler": "revoke_adapter",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 8
+    },
+    {
+      "route": "POST /v1/admin/hosts/{host_id}/place",
+      "handler": "place_host",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 8
+    },
+    {
+      "route": "POST /v1/admin/regions",
+      "handler": "declare_region",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 6
+    },
+    {
+      "route": "POST /v1/admin/regions/{from}/pair/{to}",
+      "handler": "pair_regions",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 8
+    },
+    {
+      "route": "POST /v1/admin/regions/{from}/unpair/{to}",
+      "handler": "unpair_regions",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 8
+    },
+    {
+      "route": "POST /v1/evaluations/calibrations",
+      "handler": "record_evaluation_calibration",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/evaluations/corpora",
+      "handler": "register_evaluation_corpus",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/evaluations/gates",
+      "handler": "record_evaluation_gate",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/evaluations/gates/{gate_id}/evaluations",
+      "handler": "evaluate_gate_endpoint",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/evaluations/runs",
+      "handler": "record_evaluation_run",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/evaluations/trials",
+      "handler": "create_evaluation_trial",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/evaluations/trials/{trial_id}/results",
+      "handler": "record_trial_results",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/governance-charters",
+      "handler": "register_governance_charter",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/policies",
+      "handler": "register_policy",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/resolvers",
+      "handler": "register_resolver",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/snapshots/expire-due",
+      "handler": "expire_due_snapshots",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/snapshots/{snapshot_id}/tombstone",
+      "handler": "tombstone_snapshot",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    },
+    {
+      "route": "POST /v1/workflow-profiles",
+      "handler": "register_workflow_profile",
+      "gate": "site authority",
+      "mutates": true,
+      "reaches": 5
+    }
+  ],
+  "changed_rows": [
+    {
+      "route": "GET /v1/admin/backups",
+      "before": {
+        "route": "GET /v1/admin/backups",
+        "handler": "admin_backups",
+        "gate": "pool tenant-admin inspection",
+        "mutates": false,
+        "reaches": 5
+      },
+      "after": {
+        "route": "GET /v1/admin/backups",
+        "handler": "admin_backups",
+        "gate": "pool authorize",
+        "mutates": false,
+        "reaches": 5
+      },
+      "removed_closure_nodes": [],
+      "original_gate_text_hits": [
+        {
+          "function": "admit_own_tenant_admin",
+          "source_line": "// `authorize_tenant_admin_inspection`. That entry point applies the"
+        }
+      ],
+      "current_call_tokens": [
+        "admit_own_tenant_admin",
+        "authority::authorize_guarded",
+        "crate::backups::report",
+        "crate::telemetry::metrics",
+        "parse_principal",
+        "reader_tenant",
+        "resolve_principal",
+        "sqlx::query_scalar",
+        "tokio::task::spawn_blocking"
+      ],
+      "original_first_lost_edge_witnesses": []
+    },
+    {
+      "route": "GET /v1/admin/breakers",
+      "before": {
+        "route": "GET /v1/admin/breakers",
+        "handler": "inspect_breakers",
+        "gate": "command path",
+        "mutates": false,
+        "reaches": 4
+      },
+      "after": {
+        "route": "GET /v1/admin/breakers",
+        "handler": "inspect_breakers",
+        "gate": "pool tenant-admin inspection",
+        "mutates": false,
+        "reaches": 4
+      },
+      "removed_closure_nodes": [],
+      "original_gate_text_hits": [
+        {
+          "function": "inspect_breakers",
+          "source_line": "/// (`SIGNOFF-REPAIR.11.4.7.2.1.5.3.3`). Called by `run_thread_command` AFTER it"
+        }
+      ],
+      "current_call_tokens": [
+        "authority::authorize_tenant_admin_inspection",
+        "crate::telemetry::metrics",
+        "inspect_tenant_admin",
+        "let",
+        "parse_principal",
+        "read",
+        "resolve_principal",
+        "sqlx::query_as"
+      ],
+      "original_first_lost_edge_witnesses": []
+    },
+    {
+      "route": "GET /v1/admin/metrics",
+      "before": {
+        "route": "GET /v1/admin/metrics",
+        "handler": "admin_metrics",
+        "gate": "pool tenant-admin inspection",
+        "mutates": false,
+        "reaches": 5
+      },
+      "after": {
+        "route": "GET /v1/admin/metrics",
+        "handler": "admin_metrics",
+        "gate": "pool authorize",
+        "mutates": false,
+        "reaches": 5
+      },
+      "removed_closure_nodes": [],
+      "original_gate_text_hits": [
+        {
+          "function": "admit_own_tenant_admin",
+          "source_line": "// `authorize_tenant_admin_inspection`. That entry point applies the"
+        }
+      ],
+      "current_call_tokens": [
+        "admit_own_tenant_admin",
+        "authority::authorize_guarded",
+        "crate::telemetry::metrics",
+        "parse_principal",
+        "reader_tenant",
+        "resolve_principal",
+        "sqlx::query_scalar"
+      ],
+      "original_first_lost_edge_witnesses": []
+    },
+    {
+      "route": "GET /v1/admin/runs",
+      "before": {
+        "route": "GET /v1/admin/runs",
+        "handler": "list_runs",
+        "gate": "pool tenant-admin inspection",
+        "mutates": false,
+        "reaches": 7
+      },
+      "after": {
+        "route": "GET /v1/admin/runs",
+        "handler": "list_runs",
+        "gate": "pool tenant-admin inspection",
+        "mutates": false,
+        "reaches": 4
+      },
+      "removed_closure_nodes": [
+        "authorize_inspection",
+        "inspect",
+        "json_response"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "list_runs",
+          "source_line_in_original_overwide_slice": "/// inspect (the armed/tripped state with the reason).",
+          "removed_api_node": "inspect"
+        }
+      ]
+    },
+    {
+      "route": "GET /v1/governance-charters/{charter_digest}",
+      "before": {
+        "route": "GET /v1/governance-charters/{charter_digest}",
+        "handler": "read_governance_charter",
+        "gate": "identity only",
+        "mutates": false,
+        "reaches": 8
+      },
+      "after": {
+        "route": "GET /v1/governance-charters/{charter_digest}",
+        "handler": "read_governance_charter",
+        "gate": "identity only",
+        "mutates": false,
+        "reaches": 5
+      },
+      "removed_closure_nodes": [
+        "retired_principal_error",
+        "storage_failure",
+        "unrepresentable_input"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "if unrepresentable_input(&e) {",
+          "removed_api_node": "unrepresentable_input"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "authority::RoleRetireError::Retired(role) => retired_principal_error(&role.to_string()),",
+          "removed_api_node": "retired_principal_error"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "storage_failure(cause, \"quota storage failure\")",
+          "removed_api_node": "storage_failure"
+        }
+      ]
+    },
+    {
+      "route": "GET /v1/resources/{resource_id}",
+      "before": {
+        "route": "GET /v1/resources/{resource_id}",
+        "handler": "get_resource",
+        "gate": "command path",
+        "mutates": false,
+        "reaches": 4
+      },
+      "after": {
+        "route": "GET /v1/resources/{resource_id}",
+        "handler": "get_resource",
+        "gate": "identity only",
+        "mutates": false,
+        "reaches": 4
+      },
+      "removed_closure_nodes": [],
+      "original_gate_text_hits": [
+        {
+          "function": "get_resource",
+          "source_line": "/// inside the create transaction by `run_thread_command` where it can commit"
+        }
+      ],
+      "current_call_tokens": [
+        "crate::resources::get_for_tenant",
+        "parse_principal",
+        "reader_tenant",
+        "resolve_principal",
+        "sqlx::query_scalar"
+      ],
+      "original_first_lost_edge_witnesses": []
+    },
+    {
+      "route": "GET /v1/threads",
+      "before": {
+        "route": "GET /v1/threads",
+        "handler": "list_threads",
+        "gate": "pool authorize",
+        "mutates": false,
+        "reaches": 16
+      },
+      "after": {
+        "route": "GET /v1/threads",
+        "handler": "list_threads",
+        "gate": "pool authorize",
+        "mutates": false,
+        "reaches": 7
+      },
+      "removed_closure_nodes": [
+        "json_body",
+        "json_rejection",
+        "lifecycle_refusal",
+        "projection_refusal",
+        "publication_refusal",
+        "retired_principal_error",
+        "storage_failure",
+        "unrepresentable",
+        "unrepresentable_input"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "list_threads",
+          "source_line_in_original_overwide_slice": "storage_failure(sqlx::Error::Database(Box::new(Coded(code))), \"a store\")",
+          "removed_api_node": "storage_failure"
+        },
+        {
+          "caller": "list_threads",
+          "source_line_in_original_overwide_slice": "let lost = storage_failure(sqlx::Error::PoolTimedOut, \"a store\");",
+          "removed_api_node": "storage_failure"
+        },
+        {
+          "caller": "list_threads",
+          "source_line_in_original_overwide_slice": "json_body(Json::<AssessmentRequest>::from_request(request, &()).await)",
+          "removed_api_node": "json_body"
+        },
+        {
+          "caller": "list_threads",
+          "source_line_in_original_overwide_slice": "let fault = lifecycle_refusal(LifecycleError::Storage(\"relation gone\".into()));",
+          "removed_api_node": "lifecycle_refusal"
+        },
+        {
+          "caller": "list_threads",
+          "source_line_in_original_overwide_slice": "let missing = lifecycle_refusal(LifecycleError::UnknownDecision(\"dec-1\".into()));",
+          "removed_api_node": "lifecycle_refusal"
+        },
+        {
+          "caller": "list_threads",
+          "source_line_in_original_overwide_slice": "let fault = publication_refusal(PublicationError::Storage(\"connection reset\".into()));",
+          "removed_api_node": "publication_refusal"
+        },
+        {
+          "caller": "list_threads",
+          "source_line_in_original_overwide_slice": "let refused = publication_refusal(PublicationError::WrongStage {",
+          "removed_api_node": "publication_refusal"
+        },
+        {
+          "caller": "list_threads",
+          "source_line_in_original_overwide_slice": "let fault = projection_refusal(ProjectionError::Storage(sqlx::Error::PoolClosed));",
+          "removed_api_node": "projection_refusal"
+        },
+        {
+          "caller": "list_threads",
+          "source_line_in_original_overwide_slice": "let missing = projection_refusal(ProjectionError::NotFound(\"pp\".into()));",
+          "removed_api_node": "projection_refusal"
+        },
+        {
+          "caller": "list_threads",
+          "source_line_in_original_overwide_slice": "let corrupt = projection_refusal(ProjectionError::Corrupt {",
+          "removed_api_node": "projection_refusal"
+        },
+        {
+          "caller": "list_threads",
+          "source_line_in_original_overwide_slice": "let refused = projection_refusal(ProjectionError::Duplicate(\"projection `pp`\".into()));",
+          "removed_api_node": "projection_refusal"
+        },
+        {
+          "caller": "list_threads",
+          "source_line_in_original_overwide_slice": "unrepresentable(),",
+          "removed_api_node": "unrepresentable"
+        }
+      ]
+    },
+    {
+      "route": "POST /v1/admin/roles/{role_id}/retire",
+      "before": {
+        "route": "POST /v1/admin/roles/{role_id}/retire",
+        "handler": "retire_role",
+        "gate": "guarded transaction",
+        "mutates": true,
+        "reaches": 15
+      },
+      "after": {
+        "route": "POST /v1/admin/roles/{role_id}/retire",
+        "handler": "retire_role",
+        "gate": "guarded transaction",
+        "mutates": true,
+        "reaches": 12
+      },
+      "removed_closure_nodes": [
+        "retired_principal_error",
+        "storage_failure",
+        "unrepresentable_input"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "if unrepresentable_input(&e) {",
+          "removed_api_node": "unrepresentable_input"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "authority::RoleRetireError::Retired(role) => retired_principal_error(&role.to_string()),",
+          "removed_api_node": "retired_principal_error"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "storage_failure(cause, \"quota storage failure\")",
+          "removed_api_node": "storage_failure"
+        }
+      ]
+    },
+    {
+      "route": "POST /v1/deployment-targets",
+      "before": {
+        "route": "POST /v1/deployment-targets",
+        "handler": "register_deployment_target",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 9
+      },
+      "after": {
+        "route": "POST /v1/deployment-targets",
+        "handler": "register_deployment_target",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 6
+      },
+      "removed_closure_nodes": [
+        "retired_principal_error",
+        "storage_failure",
+        "unrepresentable_input"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "if unrepresentable_input(&e) {",
+          "removed_api_node": "unrepresentable_input"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "authority::RoleRetireError::Retired(role) => retired_principal_error(&role.to_string()),",
+          "removed_api_node": "retired_principal_error"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "storage_failure(cause, \"quota storage failure\")",
+          "removed_api_node": "storage_failure"
+        }
+      ]
+    },
+    {
+      "route": "POST /v1/deployments",
+      "before": {
+        "route": "POST /v1/deployments",
+        "handler": "assign_deployment",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 9
+      },
+      "after": {
+        "route": "POST /v1/deployments",
+        "handler": "assign_deployment",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 6
+      },
+      "removed_closure_nodes": [
+        "retired_principal_error",
+        "storage_failure",
+        "unrepresentable_input"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "if unrepresentable_input(&e) {",
+          "removed_api_node": "unrepresentable_input"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "authority::RoleRetireError::Retired(role) => retired_principal_error(&role.to_string()),",
+          "removed_api_node": "retired_principal_error"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "storage_failure(cause, \"quota storage failure\")",
+          "removed_api_node": "storage_failure"
+        }
+      ]
+    },
+    {
+      "route": "POST /v1/deployments/{target_id}/{publication_id}/receipt",
+      "before": {
+        "route": "POST /v1/deployments/{target_id}/{publication_id}/receipt",
+        "handler": "record_deployment_receipt",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 9
+      },
+      "after": {
+        "route": "POST /v1/deployments/{target_id}/{publication_id}/receipt",
+        "handler": "record_deployment_receipt",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 6
+      },
+      "removed_closure_nodes": [
+        "retired_principal_error",
+        "storage_failure",
+        "unrepresentable_input"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "if unrepresentable_input(&e) {",
+          "removed_api_node": "unrepresentable_input"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "authority::RoleRetireError::Retired(role) => retired_principal_error(&role.to_string()),",
+          "removed_api_node": "retired_principal_error"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "storage_failure(cause, \"quota storage failure\")",
+          "removed_api_node": "storage_failure"
+        }
+      ]
+    },
+    {
+      "route": "POST /v1/policy-approvals",
+      "before": {
+        "route": "POST /v1/policy-approvals",
+        "handler": "record_policy_approval",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 9
+      },
+      "after": {
+        "route": "POST /v1/policy-approvals",
+        "handler": "record_policy_approval",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 6
+      },
+      "removed_closure_nodes": [
+        "retired_principal_error",
+        "storage_failure",
+        "unrepresentable_input"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "if unrepresentable_input(&e) {",
+          "removed_api_node": "unrepresentable_input"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "authority::RoleRetireError::Retired(role) => retired_principal_error(&role.to_string()),",
+          "removed_api_node": "retired_principal_error"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "storage_failure(cause, \"quota storage failure\")",
+          "removed_api_node": "storage_failure"
+        }
+      ]
+    },
+    {
+      "route": "POST /v1/policy-corrections",
+      "before": {
+        "route": "POST /v1/policy-corrections",
+        "handler": "record_policy_correction",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 9
+      },
+      "after": {
+        "route": "POST /v1/policy-corrections",
+        "handler": "record_policy_correction",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 6
+      },
+      "removed_closure_nodes": [
+        "retired_principal_error",
+        "storage_failure",
+        "unrepresentable_input"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "if unrepresentable_input(&e) {",
+          "removed_api_node": "unrepresentable_input"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "authority::RoleRetireError::Retired(role) => retired_principal_error(&role.to_string()),",
+          "removed_api_node": "retired_principal_error"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "storage_failure(cause, \"quota storage failure\")",
+          "removed_api_node": "storage_failure"
+        }
+      ]
+    },
+    {
+      "route": "POST /v1/policy-decisions",
+      "before": {
+        "route": "POST /v1/policy-decisions",
+        "handler": "record_policy_decision",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 9
+      },
+      "after": {
+        "route": "POST /v1/policy-decisions",
+        "handler": "record_policy_decision",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 6
+      },
+      "removed_closure_nodes": [
+        "retired_principal_error",
+        "storage_failure",
+        "unrepresentable_input"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "if unrepresentable_input(&e) {",
+          "removed_api_node": "unrepresentable_input"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "authority::RoleRetireError::Retired(role) => retired_principal_error(&role.to_string()),",
+          "removed_api_node": "retired_principal_error"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "storage_failure(cause, \"quota storage failure\")",
+          "removed_api_node": "storage_failure"
+        }
+      ]
+    },
+    {
+      "route": "POST /v1/policy-drift",
+      "before": {
+        "route": "POST /v1/policy-drift",
+        "handler": "record_policy_drift",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 9
+      },
+      "after": {
+        "route": "POST /v1/policy-drift",
+        "handler": "record_policy_drift",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 6
+      },
+      "removed_closure_nodes": [
+        "retired_principal_error",
+        "storage_failure",
+        "unrepresentable_input"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "if unrepresentable_input(&e) {",
+          "removed_api_node": "unrepresentable_input"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "authority::RoleRetireError::Retired(role) => retired_principal_error(&role.to_string()),",
+          "removed_api_node": "retired_principal_error"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "storage_failure(cause, \"quota storage failure\")",
+          "removed_api_node": "storage_failure"
+        }
+      ]
+    },
+    {
+      "route": "POST /v1/policy-outcomes",
+      "before": {
+        "route": "POST /v1/policy-outcomes",
+        "handler": "record_policy_outcome",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 9
+      },
+      "after": {
+        "route": "POST /v1/policy-outcomes",
+        "handler": "record_policy_outcome",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 6
+      },
+      "removed_closure_nodes": [
+        "retired_principal_error",
+        "storage_failure",
+        "unrepresentable_input"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "if unrepresentable_input(&e) {",
+          "removed_api_node": "unrepresentable_input"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "authority::RoleRetireError::Retired(role) => retired_principal_error(&role.to_string()),",
+          "removed_api_node": "retired_principal_error"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "storage_failure(cause, \"quota storage failure\")",
+          "removed_api_node": "storage_failure"
+        }
+      ]
+    },
+    {
+      "route": "POST /v1/policy-proposals",
+      "before": {
+        "route": "POST /v1/policy-proposals",
+        "handler": "register_policy_proposal",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 9
+      },
+      "after": {
+        "route": "POST /v1/policy-proposals",
+        "handler": "register_policy_proposal",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 6
+      },
+      "removed_closure_nodes": [
+        "retired_principal_error",
+        "storage_failure",
+        "unrepresentable_input"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "if unrepresentable_input(&e) {",
+          "removed_api_node": "unrepresentable_input"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "authority::RoleRetireError::Retired(role) => retired_principal_error(&role.to_string()),",
+          "removed_api_node": "retired_principal_error"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "storage_failure(cause, \"quota storage failure\")",
+          "removed_api_node": "storage_failure"
+        }
+      ]
+    },
+    {
+      "route": "POST /v1/policy-publications",
+      "before": {
+        "route": "POST /v1/policy-publications",
+        "handler": "stage_publication",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 10
+      },
+      "after": {
+        "route": "POST /v1/policy-publications",
+        "handler": "stage_publication",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 7
+      },
+      "removed_closure_nodes": [
+        "retired_principal_error",
+        "storage_failure",
+        "unrepresentable_input"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "if unrepresentable_input(&e) {",
+          "removed_api_node": "unrepresentable_input"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "authority::RoleRetireError::Retired(role) => retired_principal_error(&role.to_string()),",
+          "removed_api_node": "retired_principal_error"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "storage_failure(cause, \"quota storage failure\")",
+          "removed_api_node": "storage_failure"
+        }
+      ]
+    },
+    {
+      "route": "POST /v1/policy-publications/{publication_id}/effective",
+      "before": {
+        "route": "POST /v1/policy-publications/{publication_id}/effective",
+        "handler": "mark_publication_effective",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 10
+      },
+      "after": {
+        "route": "POST /v1/policy-publications/{publication_id}/effective",
+        "handler": "mark_publication_effective",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 7
+      },
+      "removed_closure_nodes": [
+        "retired_principal_error",
+        "storage_failure",
+        "unrepresentable_input"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "if unrepresentable_input(&e) {",
+          "removed_api_node": "unrepresentable_input"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "authority::RoleRetireError::Retired(role) => retired_principal_error(&role.to_string()),",
+          "removed_api_node": "retired_principal_error"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "storage_failure(cause, \"quota storage failure\")",
+          "removed_api_node": "storage_failure"
+        }
+      ]
+    },
+    {
+      "route": "POST /v1/policy-publications/{publication_id}/failed",
+      "before": {
+        "route": "POST /v1/policy-publications/{publication_id}/failed",
+        "handler": "mark_publication_failed",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 10
+      },
+      "after": {
+        "route": "POST /v1/policy-publications/{publication_id}/failed",
+        "handler": "mark_publication_failed",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 7
+      },
+      "removed_closure_nodes": [
+        "retired_principal_error",
+        "storage_failure",
+        "unrepresentable_input"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "if unrepresentable_input(&e) {",
+          "removed_api_node": "unrepresentable_input"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "authority::RoleRetireError::Retired(role) => retired_principal_error(&role.to_string()),",
+          "removed_api_node": "retired_principal_error"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "storage_failure(cause, \"quota storage failure\")",
+          "removed_api_node": "storage_failure"
+        }
+      ]
+    },
+    {
+      "route": "POST /v1/threads",
+      "before": {
+        "route": "POST /v1/threads",
+        "handler": "create_thread",
+        "gate": "guarded transaction",
+        "mutates": true,
+        "reaches": 18
+      },
+      "after": {
+        "route": "POST /v1/threads",
+        "handler": "create_thread",
+        "gate": "guarded transaction",
+        "mutates": true,
+        "reaches": 15
+      },
+      "removed_closure_nodes": [
+        "retired_principal_error",
+        "storage_failure",
+        "unrepresentable_input"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "if unrepresentable_input(&e) {",
+          "removed_api_node": "unrepresentable_input"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "authority::RoleRetireError::Retired(role) => retired_principal_error(&role.to_string()),",
+          "removed_api_node": "retired_principal_error"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "storage_failure(cause, \"quota storage failure\")",
+          "removed_api_node": "storage_failure"
+        }
+      ]
+    },
+    {
+      "route": "POST /v1/threads/auto",
+      "before": {
+        "route": "POST /v1/threads/auto",
+        "handler": "create_thread_auto",
+        "gate": "guarded transaction",
+        "mutates": true,
+        "reaches": 16
+      },
+      "after": {
+        "route": "POST /v1/threads/auto",
+        "handler": "create_thread_auto",
+        "gate": "guarded transaction",
+        "mutates": true,
+        "reaches": 13
+      },
+      "removed_closure_nodes": [
+        "retired_principal_error",
+        "storage_failure",
+        "unrepresentable_input"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "if unrepresentable_input(&e) {",
+          "removed_api_node": "unrepresentable_input"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "authority::RoleRetireError::Retired(role) => retired_principal_error(&role.to_string()),",
+          "removed_api_node": "retired_principal_error"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "storage_failure(cause, \"quota storage failure\")",
+          "removed_api_node": "storage_failure"
+        }
+      ]
+    },
+    {
+      "route": "POST /v1/threads/{thread_id}/commands",
+      "before": {
+        "route": "POST /v1/threads/{thread_id}/commands",
+        "handler": "thread_command",
+        "gate": "guarded transaction",
+        "mutates": true,
+        "reaches": 17
+      },
+      "after": {
+        "route": "POST /v1/threads/{thread_id}/commands",
+        "handler": "thread_command",
+        "gate": "guarded transaction",
+        "mutates": true,
+        "reaches": 14
+      },
+      "removed_closure_nodes": [
+        "retired_principal_error",
+        "storage_failure",
+        "unrepresentable_input"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "if unrepresentable_input(&e) {",
+          "removed_api_node": "unrepresentable_input"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "authority::RoleRetireError::Retired(role) => retired_principal_error(&role.to_string()),",
+          "removed_api_node": "retired_principal_error"
+        },
+        {
+          "caller": "unrepresentable",
+          "source_line_in_original_overwide_slice": "storage_failure(cause, \"quota storage failure\")",
+          "removed_api_node": "storage_failure"
+        }
+      ]
+    },
+    {
+      "route": "PUT /v1/profiles/{role_id}",
+      "before": {
+        "route": "PUT /v1/profiles/{role_id}",
+        "handler": "put_profile",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 9
+      },
+      "after": {
+        "route": "PUT /v1/profiles/{role_id}",
+        "handler": "put_profile",
+        "gate": "identity only",
+        "mutates": true,
+        "reaches": 8
+      },
+      "removed_closure_nodes": [
+        "citer"
+      ],
+      "original_first_lost_edge_witnesses": [
+        {
+          "caller": "profile_error",
+          "source_line_in_original_overwide_slice": "/// The evidence citer (`SIGNOFF-REPAIR.11.14.1`): the tenant whose reads the",
+          "removed_api_node": "citer"
+        }
+      ]
+    }
+  ],
+  "original_red_producer": {
+    "path": "docs/tasks/artifacts/peer-collab/admission_gate_mentions_baseline.patch",
+    "bytes": 5045,
+    "sha256": "951bccc824831b3d407accaa4d428886b13022628e6d0f242021b799cd8d9f95",
+    "base_commit": "305dbb509d578b4f520781634a58dfe2ad9ec59d"
+  },
+  "limits": [
+    "API-local potential free/scoped-call reach only; declared API children and namespaces retained.",
+    "Gate vocabulary uses exact terminal callable names and one declared suffix convention; reporting priority is not authority strength.",
+    "No Rust AST, conditional execution evaluation, dynamic dispatch or runtime SQL analysis.",
+    "Mutates is the declared HTTP verb other than GET, not a proof of persistence.",
+    "No runtime admission correctness, guard retention, caller retirement, administrative sibling or settlement guarantee.",
+    "The original118-route measurement and R0739 snapshot remain historical observations of their named predicates.",
+    "Call-shaped tokens do not resolve Rust callable bindings, local closures or shadowed identifiers."
+  ],
+  "original_raw_producer": {
+    "path": "target/peer_admission_mentions_original_producer.patch",
+    "bytes": 5047,
+    "sha256": "427402f03b6bc5ff872dcf912874c3766c91c8d8e5c914d527b505114d8f044f",
+    "base_commit": "305dbb509d578b4f520781634a58dfe2ad9ec59d"
+  },
+  "producer_normalization": "Only two blank patch context spaces removed; six mechanics0, exact forward/reverse bytes and reproduced32/20/one-error/exit1."
+}

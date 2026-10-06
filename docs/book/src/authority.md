@@ -1063,13 +1063,46 @@ writers and administrative reads are outside this17-kind population. The
 adjacent direct-command/non-effect census is `.20.9`; existing profile self-write
 `.15`, MCP proposal identity `.17`, hidden-target `.10` and legacy open `.14.5`
 retain their owners. No blanket privileged-writer guarantee follows from this
-census. The route classifier also has a reproduced comment-induced false
-gate label: it mistakes a negative mention of an unused inspection exception
-for use of that exception on metrics/backups. P1 `.20.10.1` owns the repair.
-This inventory uses reviewed writer calls and declarations; those gate labels
-provide no authorization guarantee. Its frozen population and method are recorded in
+census. R0740 repairs the route classifier's comment/literal/following-item
+false credits. This inventory uses reviewed writer calls and declarations;
+its gate labels provide no authorization guarantee. Its frozen population and method are recorded in
 `docs/tasks/artifacts/peer-collab/admin_writer_census_3ebf32f4.json` and
 `docs/decisions/2026-10-06_the-administrative-writer-retirement-census.md`.
+
+### Reading the route-admission census
+
+The source census follows call-shaped tokens within API functions and their
+declared children, retaining namespaces. It excludes comments, literals,
+function declarations and following implementations/test modules. Service
+modules stay opaque. For example, a comment saying that a route avoids
+`authorize_tenant_admin_inspection` cannot credit that exception; a real
+`authority::authorize_guarded(...)` call supplies the pool-authorize convention.
+
+At R0739's source, the corrected instrument keeps140 route keys and73 declared
+non-GET verbs. Four read labels change;20 other rows lose spurious closure
+counts while retaining their labels. Server behavior is unchanged.
+
+| Read | Corrected source label | Reason |
+| --- | --- | --- |
+| Metrics and backups | pool authorize | Ordinary own-tenant admin admission; no inspection exception. |
+| Breaker inspection | pool tenant-admin inspection | Actual inspection helper; following documentation no longer supplies a thread-command label. |
+| Resource inspection | identity only | Identity/reader tenant and tenant-scoped resource read; following create-thread documentation is excluded. |
+
+Reproduce the controls and compare the same named source:
+
+```bash
+python3 -B scripts/census_admission_paths.py --self-test
+python3 -B scripts/census_admission_paths.py 305dbb509d578b4f520781634a58dfe2ad9ec59d --json
+```
+
+The result describes potential lexical reach. It does not evaluate Rust name
+resolution, branches, conditional compilation, dynamic dispatch or runtime
+SQL. A label's reporting priority is not authority strength, and a non-GET verb
+is not proof of persistence. Actual guards, fresh admission and commit ordering
+need their own controls. The original red producer, all140 rows for both
+predicates,24 individual differences and repaired36 ordinary controls are
+recorded in `docs/tasks/artifacts/peer-collab/README.md` and
+`docs/decisions/2026-10-06_route-gate-labels-require-call-tokens.md`.
 
 ### Administering a node's inbox
 

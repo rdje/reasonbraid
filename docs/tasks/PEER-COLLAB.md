@@ -6317,13 +6317,13 @@ silently promoted.
                     federation clock .11 and legacy open .14.5 remain their own owners.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.10`
-                  Status: `pending`
+                  Status: `done`
                   Priority: P1 immediately after .20.3 census, before .20.4 public
                     baseline and wider gate-label use; false authority evidence.
                   Goal: make API route admission classification depend on actual
                     scoped calls, not comment/string mentions of unused gate names.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.10.1`
-                    Status: `pending`
+                    Status: `done`
                     Goal: preserve named original red controls; repair the exact
                       comment-induced gate misclassification and census its own
                       sibling mention/namespace cases, retaining API-only closure.
@@ -6343,6 +6343,101 @@ silently promoted.
                       self-controls/SCRIPT-CONTROLS0 and book/live/canonical sync.
                       Re-derive every affected maintained claim before closure;
                       no regex-label output treated as proof a gate is correct.
+                    Active2026-10-06 / REASONBRAID-REPAIR-0740 after clean
+                      305dbb509d578b4f520781634a58dfe2ad9ec59d/all hooks0/brief0/
+                      native handoff OK. Own classifier and ordinary/self-controls,
+                      literal/comment/non-call false credits, bounded namespace/
+                      declared-child traversal and affected claim re-derivation.
+                      Preserve original named source/output/red controls before
+                      production tool edits; no Rust product or submodule change.
+                    Original qualification: named305dbb50 census rc=0/140 rows;
+                      metrics/backups falsely inspection with reaches5 each.
+                      Ordinary32 controls consume1:20 failed assertions/one error
+                      in new mention cases, all21 pre-existing controls pass.
+                      Literal mod ghost causes an attempted nonexistent API child
+                      load; own source-only route/module mentions and C/byte/raw
+                      literal vocabulary in the shared token utility before edits.
+                      Raw original5047B SHA427402f03b6bc5ff872dcf912874c3766c91c8d8e5c914d527b505114d8f044f
+                      at target/peer_admission_mentions_original_producer.patch;
+                      frozen11 named inputs/full raw in target/peer_admission_mentions_proof.json.
+                    Draft regression owned before repair: whitespace call-prefix
+                      regex treated a struct field's single colon as a namespace
+                      separator, dropping genuine site_name calls from four site
+                      routes. Full row review finds actual adapter_id/host/from/to
+                      value calls;28 draft changed rows are withdrawn as signoff
+                      evidence. Preserve draft bank/raw, add matched struct-field
+                      positive and method/namespace negative controls, repair only
+                      the single/double-colon distinction and re-derive all rows.
+                    Related claim owned before correction: tracked Markdown
+                      census635 files/13600472B finds the book blockers A1 restater
+                      still infers "no broken caller" from own-tenant identity.
+                      R0737 trusted foreign issuance disproves that premise. Keep
+                      the deliberate own-tenant gate; withdraw only the unsupported
+                      caller-compatibility claim and cross-link the measured scope.
+
+                    Completed2026-10-06 / REASONBRAID-REPAIR-0740:
+                      actual final36 ordinary controls pass; admission SELF18/18,
+                      token SELF17 and token default0. Same named-source140 route
+                      keys/73 declared mutations,24 changed rows (four gate labels
+                      and20 closure-only); original ten producers/R0739 snapshot
+                      unchanged. Four real site_name field calls restored after
+                      draft36-control one-failure falsifier;28 draft deltas withdrawn.
+                      Source/raw/replay custody target/peer_admission_mentions_proof.json;
+                      tracked full140-row comparison admission_gate_census_305dbb50.json.
+                      Eleven frozen explicit inputs are not a complete compiler/
+                      transitive script corpus. Canonical answers and knowledge
+                      lesson promoted; no Rust product/runtime safety change.
+                    Final diff-check actual2 finds exactly two blank context spaces
+                      in the new producer. Owned lossless published normalization before
+                      mutation, following the R0725 adjudicated identical case: freeze
+                      raw5047B unchanged, remove only two blank context spaces, repeat
+                      six mechanical commands and exact forward/reverse source identity.
+                      Original red assertions and producer payload cannot change.
+                    - [x] ROOT CAUSE — original32 ordinary controls return rc=1:
+                      20 failed assertions/subtests and one ghost-module error,
+                      with all21 pre-existing controls passing. Published5045B
+                      SHA951bccc824831b3d407accaa4d428886b13022628e6d0f242021b799cd8d9f95; normalized replay
+                      again32/20/one-error/rc=1, six new mechanics0 and exact
+                      forward/reverse sources; raw5047B remains unchanged. Negative gate
+                      comment and original slices including following impl/test/
+                      doc items reproduce false label/closure credits. The5047B
+                      raw producer SHA427402f03b6bc5ff872dcf912874c3766c91c8d8e5c914d527b505114d8f044f
+                      replays the same32/20/one-error outcome after six actual Git
+                      apply/reverse/reapply commands rc=0 and exact source identity.
+                    - [x] ADDRESSED — python3 -B scripts/project_env.py python3
+                      -B -m unittest discover -s scripts/tests -p
+                      test_recruitment_census.py rc=0,36 tests pass. Admission
+                      --self-test rc=0,18/18; string-continuation --self-test rc=0,
+                      17 pass. Actual call-shaped tokens/balanced function bodies
+                      remove comments/literals/noncalls/following-item false credits;
+                      real namespace/turbofish/struct-field positives retained.
+                      Metrics/backups pool authorize, breakers inspection,
+                      resource read identity only; unchanged route/verb sets.
+                    - [x] NO REGRESSION — final staged python3 -B
+                      scripts/check_script_controls.py rc=0,1 asked module
+                      test_recruitment_census.py passes. Namespace/private-child/
+                      opaque-service/fixture controls retained. Shared registry
+                      SELF45/45 and --check rc=0:80 mutating routes all classified,
+                      22 precise writers/9 identity-only/10 tables/residue0,
+                      recorded baseline unchanged. Token default rc=0. Frozen
+                      bank_2 eleven inputs, ten historical producers and R0739
+                      snapshot byte-exact; full raw pinned before interpretation.
+                    - [x] FIX / LOCKSTEP — build_book_pages.py generation/check
+                      rc=0, mdbook build rc=0, renderer682 headings/0 missing,
+                      book links/docpaths/ledger runway rc=0. Named-base635-file/
+                      13600472B Markdown census89 hits/26 candidate files classified:
+                      unchanged route/runbook contracts, historical measurements
+                      retained, current book/knowledge/canonical guidance corrected.
+                      A1 "no broken caller" restater withdrawn on existing trusted
+                      foreign-issuance evidence, own-tenant metrics gate unchanged.
+                      MEMORY.md, CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md,
+                      docs/TASK_TREE.md and book/decision/artifact records sync;
+                      permanent standing5279B SHA c5580beda67ebcc98ab3a7a8881d411afa03447099a5378aa620a94b954dd9ae
+                      exact,16 raw rows and G6/G7/G8 unchanged. No current runtime
+                      guard-retention, sibling or settlement qualification claimed.
+
+
+
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.22`
                 Status: `pending`
@@ -8024,7 +8119,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.10.1` | `pending` | Repair reproduced comment-sensitive admission-census gate labels before settlement qualification |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.4.1` | `pending` | Qualify public foreign/self-administrator post-commit settlement with actual invitations and seats |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -8054,6 +8149,7 @@ silently promoted.
 
 ## Verification Log
 
+- `2026-10-06` REPAIR-0740: original32 tests/20 failed assertions/one error retained in raw5047B/published5045B producer and six-mechanic replay0; final36 ordinary/18 admission/17 token controls and staged SCRIPT-CONTROLS0. Same140/73 population, four read labels/20 closure counts corrected; struct-field draft regression falsified and repaired. Eleven-input banks/ten historical producers exact, book renderer682/0 and live/canonical/claim adjudication sync; standing5279B/16 rows unchanged. Next .20.4.1 pending clean commit.
 - `2026-10-06` REPAIR-0739: bounded17-kind/15-writer/16-route census, comment-only source/book corrections, concrete P1 sibling/settlement/classifier owners; final-source strict0/library293+4/fmt0, full source/raw/native custody and lossless changelog rotation. Standing5279B/16 rows unchanged. Next .20.10.1 pending clean commit, then .20.4.1.
 - `2026-10-06` REPAIR-0738: shared minimal router, complete target Exclusive/caller Shared coordination and fresh liveness repair the qualified retirement races; Human original direct Exclusive queue preserved. Final PG309/strict0/library293+4/fmt0/documentary checks0; native observed checks closed,54064 refused61. Public dev-notes16-record rotation reconstructs dirty74457B exact; standing5279B/16 rows unchanged. Next .20.3 census/settlement pending clean per-leaf commit.
 - `2026-10-06` REPAIR-0737: trusted finite A TenantAdmin issuance/live exact HTTP effect qualified; live/fresh positives and eight old tests pass, queued/earlier desired assertions fail (10 pass/2 fail/exit101,0 warnings/ignores/filters). Source362/nine/full raw/native absent/50983 refused61; public reverse361 exact/temp removed,24086B replay four checks0. Book/live/canonical align; P1 .20.2 next, settlement/census .20.3 and P2 CLI .22.1 owned.
@@ -8284,6 +8380,7 @@ silently promoted.
 
 ## Commit Log
 
+- `2026-10-06` — `REASONBRAID-REPAIR-0740` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.10.1`): closed scoped call-token admission-census repair, preserved original red producer,36 ordinary/18 admission/17 token controls/script-controls0 and same140/73 population; four read labels/20 closure counts and maintained claims corrected, full historical evidence retained. Resolve exact commit in Git. Next .20.4.1 pending after clean commit.
 - `2026-10-06` — `REASONBRAID-REPAIR-0737` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.1`): qualify real foreign TenantAdmin premise and two administrative retirement races,10 PG passes/exact2 desired failures; source/raw/native closure and24086B immutable replay/361 restored inputs. Book/live/canonical/task aligned; resolve exact commit in Git. P1 .20.2 next after clean handoff.
 
 - `2026-10-06` — `REASONBRAID-REPAIR-0736` (leaf `PEER-COLLAB.4.3.2.2.2.3.21.2`): explicit zero/one-record no-safe-cut refusal,13 controls/44 self-controls/script-controls0 after exact10-error baseline; book/live/canonical aligned, parent .21 complete. Resolve exact commit in Git; .20.1 next.

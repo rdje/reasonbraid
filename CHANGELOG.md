@@ -1,5 +1,21 @@
 # CHANGELOG.md
 
+## 2026-10-06 — Accept restricted retirement cleanup (`PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.1`)
+
+`REASONBRAID-DOC-0281`. The director accepts the recommended Option A of the
+committed R0742 proposal: finish cleanup as a restricted consequence of the
+committed retirement. Bind original allowed TenantAdmin admission/applied effect,
+tenant/role/original actor; use shared thread writes, explicit cause and isolated
+internal intent; retain historical keys/results and fresh authority for ordinary
+requests. ROADMAP, accepted canonical contracts and book are aligned. Policy
+blocker resolved; .20.4.2.2.2 owns implementation and runtime qualification.
+No production change or new PG result; original R0741 failures remain historical.
+Permanent live status and G6/G7/G8 unchanged.
+Canonical: docs/decisions/2026-10-06_retirement-cleanup-needs-an-explicit-authority-contract.md.
+Verification: fmt/book generation/check/build/links/docpaths/runway/diff0;
+renderer684 headings/zero missing anchors; original362/11 producers and
+permanent5279B status exact. No fresh strict/library/PG claim.
+
 ## 2026-10-06 — Review retirement cleanup authority (`PEER-COLLAB.4.3.2.2.2.3.20.4.2.1`)
 
 `REASONBRAID-REPAIR-0742`. Documentation-only source review at b856f5ec:

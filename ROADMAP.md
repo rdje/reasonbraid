@@ -456,6 +456,15 @@ The governance engine deterministically evaluates:
 
 The result is an `AuthorityProof` or a machine-readable denial. The proof records inputs; it does not merely state “authorized.” Grant revocation does not rewrite historical proofs, but it prevents future actions.
 
+An admitted, committed role retirement obliges the server to finish removing
+that retired role from its tenant's open threads, as a restricted consequence
+of that same operation. Its original allowed TenantAdmin admission and applied
+retirement effect bind the tenant, role and original actor. This grants the
+retired principal no new action or permission. Each removal uses the shared
+thread domain/write path and identifies its retirement cause; legacy replay
+results remain unchanged. Owner-accepted contract and pending implementation:
+`docs/decisions/2026-10-06_retirement-cleanup-needs-an-explicit-authority-contract.md`.
+
 ### 4.6 Human approval throughput
 
 Approval is managed as a capacity-limited workflow:

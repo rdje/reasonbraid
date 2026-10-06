@@ -153,3 +153,16 @@ commit remains independently durable and R0738-qualified. Immediate P1 repair
 `.20.4.2` owns the measured ordering, self-settlement and retry defects.
 Full baseline, immutable producer, restoration and limits:
 `docs/decisions/2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md`.
+
+## Restricted cleanup consequence accepted — 2026-10-06
+
+The director accepted Option A of the R0742 contract review. Decision7's thread
+removals finish as a restricted server consequence of the committed retirement,
+bound to its original allowed TenantAdmin admission, applied effect, tenant,
+role and original actor. Decision5 continues to refuse new actions by retired
+principals. The shared thread command path applies the consequence with explicit
+causal evidence and isolated internal intent; it must not fabricate a fresh
+allowance or reinterpret a historical denial. Initial retirement and later
+thread commits remain separate. Implementation/qualification are pending in
+`PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.2`; the R0741 failures remain historical facts.
+Contract: `docs/decisions/2026-10-06_retirement-cleanup-needs-an-explicit-authority-contract.md`.

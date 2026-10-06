@@ -7,13 +7,13 @@ answers:
 # Retirement cleanup needs an explicit authority contract
 
 - **Type:** source-bound contract review and proposal
-- **Status:** proposed; owner decision required before implementation
+- **Status:** Option A accepted by the owner on 2026-10-06; implementation pending
 - **Owner:** `PEER-COLLAB.4.3.2.2.2.3.20.4.2.1`; implementation `.20.4.2.2` (P1)
 - **Work unit:** `REASONBRAID-REPAIR-0742`
 - **Date:** 2026-10-06
 - **Named source:** `b856f5ecb25eff5b1a29f90b070f65d4aa1e3f3a`
 
-## The decision that is missing
+## The decision identified at R0742
 
 The accepted retirement contract requires open-thread invitations and seats to
 be removed, through the shared thread command path and authored by the retiring
@@ -124,10 +124,10 @@ merely because the initial retirement is durable.
 
 ## Implementation gate and continuity
 
-The owner must choose A or B before production repair `.20.4.2.2`. A is
-recommended because retirement is permanent and its consequences should finish,
-but this proposal does not silently turn a historical authorization record into
-current permission. Neither option is implemented or accepted by this review.
+At R0742, the owner choice blocked production repair. The owner accepted A on
+2026-10-06 (see below). This accepts the restricted consequence contract without
+turning a historical authorization record into current permission. The original
+review implemented neither option; implementation remains separately owned.
 
 After the choice: qualify the selected behavior with ordinary matched and
 negative controls, including actual invitations/seats, live/fresh/queued/earlier
@@ -142,3 +142,26 @@ hashes the explicit source/contract inputs copied from the named commit. This is
 source-bound design evidence, not complete compiler identity or executable
 qualification. The committed sources, records and R0741 producer make the review
 retrievable from a fresh session. No production source changes in R0742.
+
+## Owner acceptance — 2026-10-06
+
+The director replied **"Let's follow your recommendation"** to the committed
+R0742 proposal, accepting **Option A**. `REASONBRAID-DOC-0281`, owned by
+`PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.1`, records this before production changes.
+The decision blocker is resolved. Implementation and runtime qualification are
+`.20.4.2.2.2`; acceptance does not claim the original failures are already fixed.
+
+Cleanup completes the committed retirement as a server obligation, not a new
+action of the retired caller. Its evidence must bind the original allowed
+TenantAdmin admission, applied retirement effect, tenant, retired role and
+original actor. It permits only that role's removal from its own tenant's open
+threads through the shared domain/write path. Preserve historical keys/results;
+use an isolated internal causal intent for recovery. Public caller admission
+and new commands remain governed by the existing fresh authority rules.
+
+The per-thread commit and initial administrative commit remain separate.
+Incomplete cleanup must be reported with the real retirement receipt; no
+rollback or completed-cleanup claim follows from an uncertain later write.
+The foreign race controls now qualify completion of a committed consequence
+and absence of fresh retired-principal admissions, not a new action by a
+retired administrator. Original R0741 producer/results remain immutable.

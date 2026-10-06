@@ -6194,7 +6194,7 @@ silently promoted.
                       permanent5279B/16 rows byte-exact, G6/G7/G8 unchanged.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.4.2`
-                    Status: `blocked`
+                    Status: `active`
                     Goal: repair each demonstrated fresh-settlement principal gap
                       through the smallest shared command-path contract, preserving
                       historical idempotency replay and independently committed
@@ -6274,23 +6274,71 @@ silently promoted.
                         Permanent status and G6/G7/G8 unchanged; owner choice visible.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.4.2.2`
-                      Status: `blocked`
+                      Status: `active`
                       Priority: P1 next, before the sibling administrative repairs.
                       Goal: resolve the documented authority choice with the owner,
                         implement only the selected contract, preserve the original
                         immutable producer and add ordinary matched/negative/recovery
                         controls. Complete focused adjacent PG, strict clippy,
                         library, fmt, book and commit workflow.
-                      Blocker: owner choice required between restricted completion
-                        of the committed retirement and fresh administrator actions
-                        with explicitly pending self-retirement cleanup. Concrete
-                        source-bound proposal/book committed by .20.4.2.1; no new
-                        authority contract inferred from a historical admission.
-                      Decision dependency: whether post-commit removals are a
-                        restricted consequence of the committed retirement or fresh
-                        administrator actions; preserve retired-principal refusal
-                        and historical idempotency either way. No implementation
-                        until this contract is resolved.
+                      Decision2026-10-06: director says "Let's follow your
+                        recommendation" to the concrete R0742 proposal. Option A
+                        accepted: restricted completion from committed retirement,
+                        original actor/cause, no fresh retired-principal allowance,
+                        legacy results preserved. Previous policy blocker resolved.
+                      Split: commit the accepted contract first, then implement
+                        and qualify only that contract in the next bounded leaf.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.1`
+                        Status: `done`
+                        Goal: durably accept Option A across canonical records,
+                          ROADMAP, book and live/task pointers; record qualification
+                          pending and preserve the original R0741 baseline.
+                        Active2026-10-06 / REASONBRAID-DOC-0281 after clean30300850,
+                          all26 hooks0/brief0/untracked/native handoff OK. Own the
+                          directive before any change. Documentation-only; no new
+                          production behavior, PG result or provider activity.
+                        Acceptance: precise causal limits and authority/replay
+                          boundary, explicit owner provenance, docs/book/fmt checks
+                          and clean per-leaf commit before implementation.
+                        Completed2026-10-06: the explicit director reply accepts
+                          R0742 Option A. ROADMAP4.5 and canonical Gone/ordinary
+                          removal contracts name the restricted consequence; book
+                          distinguishes accepted policy from pending implementation.
+                          Original362 executable/test/build inputs and11 historical
+                          producers remain exact; no Rust/script or new PG result.
+                          fmt/book generation/check/build/links/docpaths/diff/runway
+                          rc=0; renderer684 headings/zero missing. Standing5279B
+                          snapshot exact and G6/G7/G8 unchanged. Per-leaf hooks and
+                          commit close policy adoption, then .20.4.2.2.2 next.
+                        - [x] **REPRODUCE / ISSUE** — source-bound R0742 review and
+                          historical R0741 failures remain qualified; the director's
+                          2026-10-06 reply explicitly resolves the authority choice.
+                        - [x] **ROOT CAUSE** — canonical retirement/fresh-action
+                          conflict requires an explicit restricted consequence;
+                          Option A now accepted, not a general historical-proof grant.
+                        - [x] **FIX / ADDRESSED** — ROADMAP, canonical decision/index,
+                          Gone/ordinary removal qualifications and book adopted the
+                          bounded contract. Production fix remains .20.4.2.2.2.
+                        - [x] **NO REGRESSION** — frozen362 original inputs/11 historical
+                          producers hash-exact, cargo fmt --all -- --check rc=0;
+                          no production Rust change or fresh PG/strict/library claim.
+                        - [x] **LOCKSTEP** — four live docs/task/index/pointer/ROADMAP/
+                          canonical/book aligned; generator/check/build/links/docpaths/
+                          runway/diff rc=0, renderer684/0, standing5279B exact.
+
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.2`
+                        Status: `pending`
+                        Priority: P1 next after accepted-contract clean commit.
+                        Goal: implement restricted proof-bound retirement cleanup
+                          through shared thread preparation/write; preserve original
+                          attribution, tenant/role/cause constraints and legacy replay.
+                          Reject public internal-key use; keep original retirement
+                          receipt on post-commit failures; promote matched ordinary
+                          controls and qualify negative/recovery/order behavior.
+                        Acceptance: original producer immutable; executable/source/
+                          native custody, adjacent PG, strict clippy/library/fmt,
+                          book/live/canonical sync and per-leaf commit. No claim for
+                          ordinary commands beyond this bounded cleanup path.
 
                   Self-retirement settlement risk, originally source-only, is now
                     qualified by .20.4.1: .20.2's administrative self fixture has no
@@ -8278,7 +8326,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.4.2.2` | `blocked` | Owner chooses restricted committed cleanup or fresh administrator actions before production repair |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.2` | `pending` | Implement and qualify owner-accepted proof-bound retirement cleanup |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -8307,6 +8355,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-06` DOC-0281: director accepts R0742 Option A; normative ROADMAP/canonical/book alignment, implementation pending. Frozen362/11 producers exact, fmt/book/pages/build/links/docpaths/runway/diff0, renderer684/0 and permanent5279B exact. Policy blocker resolved; .20.4.2.2.2 next after clean per-leaf commit.
 
 - `2026-10-06` REPAIR-0742: named15-input contract review/ten executable-schema-producer inputs exact; no production changes/new PG result. Explicit pending authority proposal and book comparison; fmt/pages/check/build/links/docpaths0, renderer684/0. Actual runway1 remedied by public LIVE rotation37/29retired/38kept, independent whole54427B reconstruction and permanent5279B exact. Required owner choice blocks P1 .20.4.2.2; baseline/legacy history remain unchanged.
 
@@ -8542,6 +8592,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-06` — `REASONBRAID-DOC-0281` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.1`): durably accept director-selected Option A across ROADMAP/canonical/book/live/task records; no executable change or new runtime result. Resolve exact commit in Git. Implementation .20.4.2.2.2 next from clean commit.
 
 - `2026-10-06` — `REASONBRAID-REPAIR-0742` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.4.2.1`): complete source-bound retirement cleanup contract proposal, book/live/canonical sync and routine lossless LIVE rotation. Resolve exact commit in Git. Production .20.4.2.2 blocked on the explicit owner choice; no Rust or new runtime qualification.
 

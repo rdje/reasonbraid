@@ -32,3 +32,15 @@ are .2.10; see docs/decisions/2026-09-10_cli-removal-delegation.md. The server's
 original direct-request evidence alone does not establish caller compatibility. Broader
 consent/depth and authority/revocation ordering remain .3.4/.3.3.4.4. The development
 principal-header trust model and the production evaluator are unchanged.
+
+## Explicit retirement consequence — owner accepted 2026-10-06
+
+Ordinary participant-removal commands retain fresh TenantAdmin authorization
+and the historical replay contract above. The owner separately accepted a
+restricted server consequence of a committed role retirement: only removal of
+that retired role in its own tenant, bound to the original allowed admission
+and applied effect, retaining original actor and explicit cause. This defines
+no implicit permission for an ordinary thread-only grant or retired caller.
+Implementation and negative/recovery qualification remain pending in
+`PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.2`; preserve legacy keys/results verbatim.
+Contract: `docs/decisions/2026-10-06_retirement-cleanup-needs-an-explicit-authority-contract.md`.

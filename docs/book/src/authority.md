@@ -1064,39 +1064,37 @@ The immutable producer, named base, full results and native closure are recorded
 in `docs/decisions/2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md`
 and `docs/tasks/artifacts/peer-collab/README.md`.
 
-### Retirement cleanup contract under review
+### Accepted retirement cleanup contract
 
-The post-commit failures above expose an authority decision. Retirement must
-permanently remove a role's authority, yet the current cleanup asks the retiring
-administrator for fresh permission afterward. When that administrator retires
-itself, the grant needed for cleanup has already been revoked.
+The owner accepted automatic completion of a committed retirement on
+2026-10-06. **Implementation and verification are pending**; the observed
+post-commit failures above remain the current qualification.
 
-Two possible contracts are under review; **neither is implemented**:
-
-| Proposed contract | What a user would see |
-| --- | --- |
-| Automatic completion of the committed retirement (recommended) | Removing the retired role from its own tenant's open threads finishes as a restricted consequence of the retirement already admitted. It can finish after the original administrator retires or loses its grant. No new action is authorized to that retired administrator. |
-| Fresh administrator permission for every removal | Each removal needs a currently eligible administrator. Self-retirement or later loss of the caller's authority can leave cleanup pending; another eligible administrator must complete it. |
+The server will finish removing the retired role from its own tenant's open
+threads as a restricted consequence of the retirement already admitted. That
+completion can finish after the original administrator retires or loses its
+grant. It gives that administrator no permission to submit a new action.
 
 For example, a role administrator has one pending invitation and one accepted
-seat. It retires itself. The current implementation returns200 with0 removed,
-and a later eligible-human retry can still leave both pending. The automatic
-proposal would finish those two removals from the committed retirement's proof;
-the fresh-action proposal would explicitly report pending cleanup until another
-eligible administrator performs it.
+seat, then retires itself. The current implementation can return200 with0
+removed and leave both waiting. Under the accepted contract, the server must
+finish those two removals from the committed retirement's proof. An eligible
+administrator can trigger recovery after interrupted cleanup. A later storage
+failure leaves retirement permanent and must report incomplete cleanup with
+the real retirement receipt.
 
-Automatic completion would be limited to that retired role and tenant. Its
-thread events would retain the original retirement's actor and identify the
-retirement as their cause, rather than claiming a new grant allowance. A recovery
-attempt would keep its own real administrative admission and receipt. Historical
-successes, denials and keys would remain unchanged; a new internal cleanup intent
-would complete participation left pending by an old denied result.
+The proof binds the original allowed administrative admission, applied
+retirement, tenant, retired role and original actor. Thread events identify the
+retirement cause; they do not claim a fresh grant allowance for a retired actor.
+A recovery request retains its own real administrative admission and receipt.
+Historical successes, denials and keys stay unchanged; an isolated internal
+cleanup intent completes participation left pending by an old denied result.
+Ordinary participant-removal commands still need fresh administrator permission.
 
-The owner must choose the contract before the repair proceeds. The proposal and
-required negative, recovery and ordering controls are recorded in
+The exact accepted contract and required negative, recovery and ordering
+controls are recorded in
 `docs/decisions/2026-10-06_retirement-cleanup-needs-an-explicit-authority-contract.md`.
-The observed failures and the independently committed retirement remain exactly
-as qualified above until implementation and verification close.
+Runtime qualification follows the implementation, not this policy acceptance.
 
 ### Administrative writer retirement census
 

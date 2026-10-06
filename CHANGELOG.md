@@ -1,5 +1,23 @@
 # CHANGELOG.md
 
+## 2026-10-06 — Protect permanent live-status content (`PEER-COLLAB.4.3.2.2.2.3.21.1`)
+
+`REASONBRAID-REPAIR-0735`. LIVE_STATUS check/plan/apply refuse a missing,
+duplicate or misplaced permanent Current status section/table before history
+lookup or any write. Apply revalidates the proposed output and compares the
+complete section byte-for-byte. Authoring keeps new dated entries below it.
+All11 focused controls and42 self-controls pass; staged SCRIPT-CONTROLS0 asks
+and passes test_rotate_changelog.py. The exact54901B misplaced input and39033B
+table-losing output each refuse across three public arms, with all bytes
+unchanged. Original62ac1f2a tool: embedded-layout control has four expected
+failures/zero errors; valid rotation control passes. Histories in isolated unit
+rotations are mocked, not a real new Git transition. Actual R0734 predecessor/
+relocated/original reconstruction remains its separately qualified evidence.
+Thresholds/runway/history rules and other-ledger behavior are preserved;
+standing16 rows/G6/G7/G8 unchanged. Small zero/one-record crash .21.2 next,
+then privileged foreign TenantAdmin baseline .20.1. No Rust/provider/VM work.
+
+
 ## 2026-10-06 — Retain closing-principal retirement coordination (`PEER-COLLAB.4.3.2.2.2.3.18.2`)
 
 `REASONBRAID-REPAIR-0734`. Close retains the caller's identity/retirement

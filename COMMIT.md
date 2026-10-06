@@ -32,6 +32,10 @@ apply to code changes.
 - `LIVE_STATUS.md` — the authoritative live progress tracker. Rows use only `Done`,
   `Mostly Done`, `In Progress`, `Not Started`. Review before every commit; summarize the
   snapshot in the completion message and state whether the task changed it.
+  Keep its permanent `## Current status` section and complete table first, before
+  all dated entries. Add the new dated record after that section. The public
+  rotation/check command refuses a missing, duplicated or misplaced snapshot;
+  rotation preserves the complete section byte-for-byte.
 - `MEMORY.md` — the bounded layer-A resume pointer. Overwrite the "current state" block.
 - `CHANGELOG.md` — changelog-style summary of completed work + validation.
 - `DEV_NOTES.md` — detailed technical notes: root cause, implementation, validation.

@@ -24,6 +24,12 @@ per commit is worth more than an accurate filename. The rename is owed, and
 `SIGNOFF-REPAIR.11.4.2.6.2` records it as owed rather than leaving it to be
 noticed.
 
+`--ledger live-status` additionally requires its permanent Current status
+section and table before all dated records and the rotation notice. Plan,
+check and apply refuse a missing or misplaced snapshot; apply also proves the
+complete section is unchanged before writing. Its contents remain governed by
+the current status/claim contracts, rather than inferred from historical entries.
+
 ⛔ **EVERY NUMBER HERE IS DERIVED AT RUN TIME FROM THE LEDGER'S OWN HISTORY.**
 The target is not a constant: it is the ledger's `runway_commits` multiplied by
 the p90 entry size measured over the last `window` non-rotation commits that
@@ -238,6 +244,42 @@ def target_headroom(ledger: Ledger, p90: int) -> int:
     return ledger.runway_commits * p90
 
 
+def permanent_section(ledger: Ledger, text: str) -> str:
+    """Validate and return LIVE_STATUS's leading, non-retirable snapshot.
+
+    A dated-heading census cannot distinguish a permanent section embedded in
+    a record body. R0734's first rotation removed the entire current snapshot
+    while retaining every retired heading in Git. Refuse that layout instead
+    of treating historical recoverability as current-status preservation.
+    """
+    if ledger.path != LIVE_STATUS.path:
+        return ""
+    sections = list(re.finditer(r"^## Current status[ \t]*$", text, re.M))
+    if len(sections) != 1:
+        raise ValueError("LIVE_STATUS requires exactly one Current status section")
+    start = sections[0].start()
+    first_record = HEADING.search(text)
+    footer = text.find(FOOTER_START)
+    if (first_record and start >= first_record.start()) or (footer >= 0 and start >= footer):
+        raise ValueError("Current status must precede all dated records and the rotation notice")
+    following = re.search(r"^## ", text[sections[0].end():], re.M)
+    end = sections[0].end() + following.start() if following else len(text)
+    if footer >= 0:
+        end = min(end, footer)
+    section = text[start:end]
+    lines = section.splitlines()
+    headers = [i for i, line in enumerate(lines)
+               if re.fullmatch(r"\|\s*Area\s*\|\s*Status\s*\|\s*Current evidence and remaining work\s*\|", line)]
+    if len(headers) != 1:
+        raise ValueError("Current status requires exactly one status table")
+    i = headers[0]
+    if (i + 2 >= len(lines)
+            or not re.fullmatch(r"\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|", lines[i + 1])
+            or not lines[i + 2].startswith("|")):
+        raise ValueError("Current status requires a table delimiter and at least one area row")
+    return section
+
+
 def split_ledger(text: str) -> tuple[list[tuple[int, str]], int]:
     """([(offset, heading)], footer offset) for the live ledger.
 
@@ -256,6 +298,7 @@ def split_ledger(text: str) -> tuple[list[tuple[int, str]], int]:
 
 def plan(ledger: Ledger, text: str, p90: int) -> tuple[int, list[str], int]:
     """(cut offset, retired headings, resulting size) to reach the derived target."""
+    permanent_section(ledger, text)
     entries, foot = split_ledger(text)
     target = target_headroom(ledger, p90)
     n = 0
@@ -323,6 +366,11 @@ the first forced another rotation on the very next commit (`SIGNOFF-REPAIR.11.4.
 def apply(ledger: Ledger, leaf: str, bootstrap: bool = False) -> int:
     path = ROOT / ledger.path
     text = path.read_text(encoding="utf-8")
+    try:
+        snapshot = permanent_section(ledger, text)
+    except ValueError as error:
+        print(f"LEDGER-STATUS: REFUSED: {error}", file=sys.stderr)
+        return 1
     p90, median, sample = entry_size_p90(ledger)
     if p90 == 0:
         print("no ledger history to derive a target from", file=sys.stderr)
@@ -385,6 +433,12 @@ def apply(ledger: Ledger, leaf: str, bootstrap: bool = False) -> int:
     # its tail, which already ends in a newline, so this is a no-op there and the
     # byte-identity of `CHANGELOG.md`'s output is untouched.
     body = body.rstrip("\n") + "\n"
+    try:
+        if permanent_section(ledger, body) != snapshot:
+            raise ValueError("rotation changed the permanent Current status section")
+    except ValueError as error:
+        print(f"LEDGER-STATUS: REFUSED: {error}", file=sys.stderr)
+        return 1
     path.write_text(body, encoding="utf-8")
 
     print(f"rotated ({ordinal_word(ordinal)}): {len(retired)} record(s) retired, {kept} kept")
@@ -400,8 +454,16 @@ def apply(ledger: Ledger, leaf: str, bootstrap: bool = False) -> int:
 def check_one(ledger: Ledger) -> int:
     path = ROOT / ledger.path
     if not path.is_file():
+        if ledger.path == LIVE_STATUS.path:
+            print("LEDGER-STATUS: REFUSED: LIVE_STATUS.md is missing", file=sys.stderr)
+            return 1
         return 0
     text = path.read_text(encoding="utf-8")
+    try:
+        permanent_section(ledger, text)
+    except ValueError as error:
+        print(f"LEDGER-STATUS: REFUSED: {error}", file=sys.stderr)
+        return 1
     size = len(text.encode())
     p90, median, sample = entry_size_p90(ledger)
     headroom = ledger.threshold - size
@@ -569,6 +631,25 @@ def self_test() -> int:
         chk("the second ledger yielded no records under the shared boundary",
             len(headings(second)) > 0)
 
+    # The permanent snapshot is current data, not a dated record to retire.
+    status = (ROOT / LIVE_STATUS.path).read_text(encoding="utf-8")
+    try:
+        snapshot = permanent_section(LIVE_STATUS, status)
+        chk("the current permanent status section is missing", bool(snapshot))
+    except ValueError as error:
+        snapshot = ""
+        chk(f"the current permanent status section refused: {error}", False)
+    if snapshot:
+        without = status.replace(snapshot, "", 1)
+        for label, invalid in (("missing", without),
+                               ("misplaced", without + snapshot),
+                               ("duplicated", status + snapshot)):
+            try:
+                permanent_section(LIVE_STATUS, invalid)
+                chk(f"a {label} permanent snapshot was accepted", False)
+            except ValueError:
+                chk(f"a {label} permanent snapshot refuses", True)
+
     # 15-16. Ledger selection is per-ledger and does not leak. ⛔ The thresholds
     #        must differ, or a bug that ignored the argument would still pass.
     chk("the two ledgers share a threshold, so selection cannot be tested",
@@ -691,8 +772,13 @@ def main(argv: list[str]) -> int:
     if "--check" in argv or not argv:
         return check_one(ledger) if "--ledger" in argv else check()
     if "--plan" in argv or "--apply" in argv:
-        p90, median, sample = entry_size_p90(ledger)
         text = (ROOT / ledger.path).read_text(encoding="utf-8")
+        try:
+            permanent_section(ledger, text)
+        except ValueError as error:
+            print(f"LEDGER-STATUS: REFUSED: {error}", file=sys.stderr)
+            return 1
+        p90, median, sample = entry_size_p90(ledger)
         cut, retired, size = plan(ledger, text, p90)
         print(f"entry size p90 {p90} B, median {median} B, over {sample} non-rotation commits")
         print(f"target headroom {target_headroom(ledger, p90)} B "

@@ -5367,7 +5367,7 @@ silently promoted.
 
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.21`
-                Status: `pending`
+                Status: `active`
                 Priority: P1, immediately after clean .18.2, before .20.1.
                 Goal: protect permanent live-ledger status content mechanically
                   during dated-record rotation and enforce its leading placement.
@@ -5385,7 +5385,7 @@ silently promoted.
                 Impact: authoritative current progress disappears while rotation
                   claims lossless and the size-only runway gate can remain green.
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.21.1`
-                  Status: `pending`
+                  Status: `done`
                   Goal: minimal permanent-section placement/preservation refusal
                     in the public live-status rotation/check interfaces; verify
                     misplaced/missing/duplicate snapshots refuse before mutation,
@@ -5393,6 +5393,78 @@ silently promoted.
                   Acceptance: focused public self-controls and script controls,
                     independent byte/row/predecessor reconstruction, rendered book
                     and durable records; clean per-leaf commit before .20.1.
+
+                  Activated2026-10-06/R0735 after clean62ac1f2a, all hooks0,
+                    brief untracked0/native handoff OK. Own rotate_changelog.py,
+                    new test_rotate_changelog.py, focused public self-controls,
+                    Script-CONTROLS, book annex/roadmap and live/canonical records.
+                    Also own COMMIT.md authoring guidance and the existing
+                    DOCTRINE_ENFORCEMENT.md LEDGER-RUNWAY row to describe its
+                    permanent-status refusal; no new registry or threshold.
+                  Scoped read: complete public rotation script/procedure, pinned
+                    thresholds/readme routes and split contract, exact first bad
+                    R0734 output/precurrent/full reconstruction, commit/script-control
+                    interfaces and relevant book roadmap/building sections.
+                  Design before mutation: require one Current status section with
+                    its table before every dated record/footer for LIVE_STATUS only;
+                    plan/check/apply refuse malformed placement before mutation.
+                    Revalidate candidate output and exact permanent section before
+                    write. Preserve existing threshold/runway/ordinal/history and
+                    other-ledger behavior. Qualify real misplaced snapshot at all
+                    public arms, no-write refusals and complete valid rotation
+                    through isolated project-local files with mocked history input.
+                  Qualified R0735: full11 controls/42 self-controls pass,
+                    SCRIPT-CONTROLS0 asks test_rotate_changelog.py. Six exact
+                    original-input refusals keep all bytes/no history; original
+                    tool malformed control4fails/no errors, valid control passes.
+                    Candidate truncation retains valid table shape yet refuses on
+                    whole-section inequality. Other ledgers retain existing plans.
+                    First fixture sizing/helper failures retained and corrected;
+                    single-record crash owned .21.2 next. No Rust changes/retest.
+                  Commit attempt1 consumed1 solely TASK-ACCEPTANCE: compressed
+                    Ran11 test signature unrecognized; all other doctrines green.
+                    Preserve full raw target/peer_ledger_guard_commit.log, correct
+                    to exact actual Ran 11 tests / Ran 2 tests / rc=0 within boxes;
+                    source2 unchanged, no gate bypass or rerun of Rust needed.
+                  - [x] ROOT CAUSE — original public R0734 apply0 removes all16
+                    rows; full54901B/39033B captures preserved. Original62ac1f2a
+                    rotation source falsification: Ran 2 tests in 0.004s;
+                    FAILED (failures=4),
+                    zero errors; malformed placement fails, valid rotation passes.
+                    target/peer_ledger_guard_original_controls_2.log.
+                  - [x] FIX / LOCKSTEP — python3 -B scripts/project_env.py python3
+                    -B -m unittest discover -s scripts/tests -p test_rotate_changelog.py
+                    consumes0: Ran 11 tests in 0.013s; OK. Exact6 public refuses consume1
+                    with LEDGER-STATUS, byte-exact/no write/no history. Complete
+                    leading snapshot retention/reconstruction and damaged candidate
+                    refusal pass. Book/live/canonical/COMMIT/doctrine/task aligned.
+                  - [x] NO REGRESSION — python3 -B scripts/rotate_changelog.py
+                    --self-test rc=0: rotate_changelog --self-test: 42 controls pass;
+                    other-ledger normal
+                    plans and valid full rotation/reconstruction remain green.
+                    python3 -B scripts/check_script_controls.py consumes0: one
+                    asked module test_rotate_changelog.py passes. Source2 exact,
+                    project-local scratch/no external Git mutation; full raw in
+                    target/peer_ledger_guard_proof.json. No Rust changes.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.21.2`
+                  Status: `pending`
+                  Priority: P2, small bounded fix immediately after .21.1 and
+                    before .20.1; independent rotation edge.
+                  Owned2026-10-06 during .21.1 original-tool falsification:
+                    after an unrepaired second rotation leaves one dated entry,
+                    plan indexes entries[len(entries)] because its retirement loop
+                    never enters; native Python raises IndexError rather than an
+                    actionable no-safe-cut refusal. No current large-ledger loss
+                    or size-bound relaxation claimed. Reset each control's original
+                    input so this secondary defect does not confound .21.1 evidence.
+                  Reproduction: plan on one dated record, with sufficient or
+                    insufficient runway; zero-record shape shares the invalid index.
+                  Impact: public plan/apply can crash for a small ledger instead
+                    of explaining that no safe whole-record retirement remains.
+                  Acceptance: explicit zero/one-record public refusals/no write,
+                    preserved newest-entry contract, normal multi-record controls,
+                    durable/book sync and clean separate commit.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.20`
                 Status: `pending`
@@ -7112,7 +7184,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.21.1` | `pending` | protect permanent live-status snapshot during rotation, then public foreign TenantAdmin baseline .20.1 |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.21.2` | `pending` | small zero/one-record rotation refusal, then public foreign TenantAdmin baseline .20.1 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -7141,6 +7213,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-06` REPAIR-0735:11 controls/42 self-controls/SCRIPT-CONTROLS0; six exact original-input refusals unchanged/no history; original malformed layout4fail/valid rotation pass. Permanent leading snapshot preserved, source2/raw pinned, book/live/COMMIT/doctrine sync; zero/one-record .21.2 next before .20.1.
 
 - `2026-10-06` REPAIR-0734: retained closing-principal coordination/fresh liveness and principal-aware scope refusal; profiles188 plus86 fresh adjacent PG =274 pass, strict0/library293-four unchanged default ignores/fmt0. Frozen339/nine exact, whole raw before interpretation, native absence/cluster removed/61525 refused61/handoff OK. Book/canonical/live/replay guide aligned; first library101 and strict130 retained, sampled dyld/fcntl cause remains P2 .16. Immediate P1 .21.1 permanent-ledger guard follows clean commit, then .20.1.
 
@@ -7363,6 +7437,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-06` — `REASONBRAID-REPAIR-0735` (leaf `PEER-COLLAB.4.3.2.2.2.3.21.1`): protect permanent live-status content at public check/plan/apply;11 controls/42 self-controls/staged script controls0, exact refusal/falsification/whole-section retention, synchronized docs. Resolve exact commit in Git; .21.2 next.
 
 - `2026-10-06` — `REASONBRAID-REPAIR-0734` (leaf `PEER-COLLAB.4.3.2.2.2.3.18.2`): retain closing-principal guards/fresh liveness and bounded refusal coordination;274 PG/strict0/library293-four unchanged ignores, full frozen/raw/native teardown. Book/live/canonical/tasks aligned; resolve exact commit in Git. Next P1 .21.1 after clean handoff, then .20.1.
 

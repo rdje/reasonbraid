@@ -1,5 +1,44 @@
 # DEV_NOTES.md
 
+## 2026-10-06 — Protect permanent live-status content (`PEER-COLLAB.4.3.2.2.2.3.21.1`)
+
+`REASONBRAID-REPAIR-0735`. LIVE_STATUS check/plan/apply refuse a missing,
+duplicate or misplaced permanent Current status section/table before history
+lookup or any write. Apply revalidates the proposed output and compares the
+complete section byte-for-byte. Authoring keeps new dated entries below it.
+All11 focused controls and42 self-controls pass; staged SCRIPT-CONTROLS0 asks
+and passes test_rotate_changelog.py. The exact54901B misplaced input and39033B
+table-losing output each refuse across three public arms, with all bytes
+unchanged. Original62ac1f2a tool: embedded-layout control has four expected
+failures/zero errors; valid rotation control passes. Histories in isolated unit
+rotations are mocked, not a real new Git transition. Actual R0734 predecessor/
+relocated/original reconstruction remains its separately qualified evidence.
+Thresholds/runway/history rules and other-ledger behavior are preserved;
+standing16 rows/G6/G7/G8 unchanged. Small zero/one-record crash .21.2 next,
+then privileged foreign TenantAdmin baseline .20.1. No Rust/provider/VM work.
+
+
+Root cause/promotion: docs/decisions/2026-10-06_live-status-is-permanent-rotation-content.md.
+The permanent block had drifted into the dated suffix, and heading-only
+historical recoverability was mistaken for current-content preservation.
+The actual reconstructed section is5279B; R0734 restored it exactly before
+its second rotation. R0735 requires one leading section/table and guards the
+whole output before writing. It does not infer status truth from table shape.
+Evidence master: target/peer_ledger_guard_proof.json; source/test identities
+frozen before staged controls, whole logs retained. New controls use the real
+complete standing section, isolated project-volume files and mocked history;
+none creates or changes another Git repository. Original-tool source is Git
+62ac1f2a:37046B/SHA59c1434fa72a88bf9189cdbaf02f6218bb5ed6efbef778a8e5fd8dd3ab32d527.
+Initial commit hook consumed1 only on compressed evidence signatures; exact
+Ran 11 tests / Ran 2 tests / rc=0 citations corrected in own closing boxes,
+source2 unchanged, no hook bypass. Full first commit raw preserved.
+Initial control run had one fixture-sizing failure: its abbreviated old notice
+expanded on rotation. Replaced the stub with a full existing-format notice;
+no production threshold or footer accounting changed. First falsification helper
+reused mutated inputs and hit the old single-record IndexError; reset original
+bytes per arm, preserved first full raw, reran to four expected failures/no
+errors. The independent single-record defect is owned by next .21.2.
+
 ## 2026-10-06 — Retain closing-principal retirement coordination (`PEER-COLLAB.4.3.2.2.2.3.18.2`)
 
 `REASONBRAID-REPAIR-0734`. Close retains the caller's identity/retirement

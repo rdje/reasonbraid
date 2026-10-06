@@ -388,6 +388,7 @@
 - [`2026-10-05_selected-foreign-offer-can-commit-after-directory-revocation.md`](docs/decisions/2026-10-05_selected-foreign-offer-can-commit-after-directory-revocation.md)
 - [`2026-10-06_close-can-commit-after-its-foreign-principal-is-retired.md`](docs/decisions/2026-10-06_close-can-commit-after-its-foreign-principal-is-retired.md)
 - [`2026-10-06_close-retains-its-principals-retirement-coordination.md`](docs/decisions/2026-10-06_close-retains-its-principals-retirement-coordination.md)
+- [`2026-10-06_live-status-is-permanent-rotation-content.md`](docs/decisions/2026-10-06_live-status-is-permanent-rotation-content.md)
 
 ## Promoted lessons
 

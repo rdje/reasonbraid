@@ -652,6 +652,38 @@ authorized normal push and consume triggered CI results. Details:
 `docs/decisions/2026-09-09_public-repository-policy.md` and
 `docs/tasks/artifacts/signoff_review/publication-precondition.md`.
 
+## Permanent status and dated history
+
+The repository's `LIVE_STATUS.md` starts with its permanent **Current status**
+section and complete progress table. Add each dated repair entry below that
+section. Older dated entries may rotate into named Git history; the current
+snapshot remains in the file. Recoverable history alone does not preserve a
+current status page.
+
+For example, inspect the layout and the derived retirement before writing:
+
+```bash
+python3 -B scripts/rotate_changelog.py --ledger live-status --check
+python3 -B scripts/rotate_changelog.py --ledger live-status --plan
+# Supply the task-tree leaf that owns the actual rotation.
+python3 -B scripts/rotate_changelog.py --ledger live-status --apply YOUR-TREE.1
+```
+
+A missing, duplicated or misplaced Current status section/table produces
+`LEDGER-STATUS: REFUSED` and leaves the file untouched. Restore the authoritative
+section or move its complete bytes above all dated entries, then check again;
+keep every area and its evidence unchanged unless the owning task has qualified
+a status change. Apply also checks that its candidate preserves the complete
+section before writing. Size ceilings and the derived runway remain unchanged.
+
+The local guard qualifies eleven controls and forty-two self-checks, including
+the exact failed inputs and a valid whole-section/whole-file reconstruction.
+It validates placement and preservation; the status values themselves still
+need their recorded evidence. For a real rotation, independently compare
+retired records against the named Git predecessor and reconstruct the whole
+precurrent file. The small zero/one-dated-record planning boundary remains
+under repair. Details: `docs/decisions/2026-10-06_live-status-is-permanent-rotation-content.md`.
+
 ## Periodic compiler artifact cleanup
 
 Review generated artifacts about once per day. Keep diagnostics and failed-run

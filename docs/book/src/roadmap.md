@@ -268,7 +268,10 @@ roadmap to its execution trees.
 from them the qualification page records it. So does the status table at the top of
 `LIVE_STATUS.md`: it states what holds until the corrective review closes and points
 at `scripts/census_open_leaves.py` for the open work, while the dated entries below
-it record each repair. A commit gate refuses a task-tree leaf reference in the plan
+it record each repair. The public ledger check/plan/apply also refuse a missing
+or misplaced permanent snapshot and preserve its complete section during
+rotation ([building and verification](annex-building.md#permanent-status-and-dated-history)).
+A commit gate refuses a task-tree leaf reference in the plan
 and in that table (`PLAN-STATES-TARGETS`), so a progress narrative cannot grow back
 into either.
 

@@ -858,7 +858,7 @@ probe that preceded it, so the binding is visible in the statement that writes.
 | The same node is revoked again | 409 and no further epoch increment, with the effect recording `no_op`. |
 | The node exists but has never had a certificate | The **same** 409, with the effect recording `refused`/`invalid_transition`. |
 | The node is missing, or belongs to another tenant | One identical 404, with the effect recording `refused`/`not_found` in the CALLER's tenant. |
-| The caller does not administer the named tenant | 403; nothing changes and no effect is recorded. |
+| The caller does not administer the named tenant | 403 with a denied admission; no retirement effect or domain change. |
 | The reason is blank, over 1 024 bytes, or carries a control character | 400 before any effect is recorded; the admission still commits. |
 
 **Wire changes.** The reason was already required; it now also has to be at most
@@ -919,7 +919,7 @@ first needs it.
 | The same role is retired again | 409 and no further change, with the effect recording `no_op`. |
 | The role is missing, or belongs to another tenant | One identical 404, with the effect recording `refused`/`not_found`. |
 | The role id is malformed | 400 before the admission. |
-| The caller does not administer the named tenant | 403; nothing changes and no effect is recorded. |
+| The caller does not administer the named tenant | 403 with a denied admission; no retirement effect or domain change. |
 | The reason is blank, over 1 024 bytes, or carries a control character | 400 before any effect is recorded; the admission still commits. |
 
 Presence reads `retired` for the role's node from the moment it is retired
@@ -931,8 +931,11 @@ tenant guards, including through the Rust MCP response core. This does not yet
 qualify every write after a wait: profile-write ordering and MCP proposal
 identity checks remain owned by `PEER-COLLAB.4.3.2.2.2.3.15` and `.3.17`.
 Their post-retirement effects have not been established by runtime controls.
-The foreign-administrator retirement baseline below now qualifies a separate
-privileged writer gap, owned by `PEER-COLLAB.4.3.2.2.2.3.20.2`.
+The foreign-administrator retirement controls below distinguish the original
+gap from the bounded administrative repair, whose retirement suite is
+qualified alongside all ten selected PostgreSQL suites, strict lint and library
+checks. The remaining writer and post-commit settlement census
+is owned by `PEER-COLLAB.4.3.2.2.2.3.20.3`.
 A message to it is answered `410 recipient_retired`, an invitation naming it is
 refused, and a call opened afterwards offers it nothing.
 
@@ -978,16 +981,44 @@ B retirement revokes grants stored in B. PostgreSQL blocker evidence and the
 committed during-hold snapshots establish the orders. All eight existing tests
 and the two positive controls pass; the two desired race assertions fail.
 
-Immediate P1 repair `.20.2` owns complete sorted principal/target guards and
-fresh liveness before admission, retained through the administrative commit.
-Production is unchanged by this baseline. The controlled roles have no thread
-seats or pending invitations; post-commit thread settlement and the remaining
-administrative writers still need their separate `.20.3` census. One sample
-qualifies neither the entire HTTP route lifetime nor every authority writer.
+The R0738 repair collects minimal principal identity/retirement
+IDs, retains A Exclusive plus the caller's other scopes Shared, and freshly
+checks route and liveness before TenantAdmin admission. Both contexts spend
+one 15-second budget for Role callers. Human callers preserve their original
+single target Exclusive transaction, since there is no role route to discover.
+Pre-admission retirement403 and binding-change409 carry
+no fabricated authorization receipt. The corrected-source retirement suite passes
+all14 tests: six new controls and the eight existing ones. Profiles passes all188,
+including the original queued-decline regression control. All ten selected
+PostgreSQL suites pass309 tests with no failures, ignores, filters or compiler
+warnings, and the native runner and test database are closed. Strict all-target
+server lint passes with `-D warnings`; library293 tests pass with four unchanged
+default ignores, and formatting passes. An intermediate run exposed
+the draft's unnecessary Human routing context removing the original writer's
+Exclusive queue position; it passed187 tests and failed the queued-decline
+wait control. The direct Human path is restored, the original control remains
+unchanged, and the corrected-source profiles run verifies the repair.
+
+| Order under the repaired writer | Observed result |
+| --- | --- |
+| A finishes routing and queues its final Exclusive guard behind an A Shared holder, then B retires the caller | B200 during the hold; A then403, without admission, effect or epoch change. |
+| Earlier A action is held at its administrative-effect INSERT, then B retirement starts | B's Exclusive guard waits behind A; release yields A200 then B200. |
+| Same-tenant administrator retires itself | Exclusive remains the strongest guard; retirement and its admin-grant revocation commit. |
+| Eligible caller submits a blank, oversized or control-character reason | Each400 invalid_command retains only its admission; no retirement effect or epoch change. |
+
+The controlled foreign roles have no thread seats or pending invitations.
+Post-commit thread settlement and the remaining administrative writers still
+need their separate `.20.3` census. These controls qualify the administrative
+commit, with actual PostgreSQL wait edges and committed snapshots; they do not
+qualify the entire HTTP route lifetime or every authority writer. Binding-change
+refusal is conservative source behavior without a runtime route-mutation claim.
+
 The immutable producer, named base, complete result and replay instructions
 are recorded in
 `docs/decisions/2026-10-06_role-retirement-can-outlive-its-foreign-administrator.md`
 and `docs/tasks/artifacts/peer-collab/README.md`.
+The current repair and its qualification are recorded in
+`docs/decisions/2026-10-06_role-retirement-retains-its-administrators-coordination.md`.
 
 ### Administering a node's inbox
 

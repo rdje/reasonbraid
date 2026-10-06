@@ -1025,3 +1025,6 @@ async fn what_waited_for_a_retired_role_is_settled_where_its_sender_looks() {
     .expect("the threads' events");
     assert_eq!(removed, 2, "the repeat removed nothing twice");
 }
+
+#[path = "support/admin_role_retirement.rs"]
+mod admin_role_retirement;

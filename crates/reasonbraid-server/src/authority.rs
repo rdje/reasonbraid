@@ -48,6 +48,7 @@ mod conditions;
 mod effects;
 mod federation_admin;
 mod node_admin;
+pub(crate) mod principal;
 mod profile_admin;
 mod records;
 mod revocation;
@@ -74,7 +75,9 @@ pub(crate) use profile_admin::{
 pub use records::load_authorization_record;
 pub(crate) use records::{load_tenant_authorization_record, load_thread_authorization_records};
 pub(crate) use revocation::{revoke_in_one_transaction, RevocationResult, RevocationTarget};
-pub(crate) use role_admin::{retire_role_in_one_transaction, role_retired, RoleRetireResult};
+pub(crate) use role_admin::{
+    retire_role_in_one_transaction, role_retired, RoleRetireError, RoleRetireResult,
+};
 
 /// One request's delegation: the subject the actor acts on behalf of, and the
 /// attenuation the delegator applied — held together because neither is

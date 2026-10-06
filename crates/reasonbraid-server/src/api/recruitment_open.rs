@@ -10,8 +10,8 @@ use reasonbraid_core::{
 use serde_json::{json, Value};
 use sqlx::{PgConnection, PgPool};
 
-use super::recruitment_principal::principal_route;
 use super::{ControlApiError, OpenCallRequest, StormRefusal};
+use crate::authority::principal::principal_route;
 use crate::authority::transaction::{
     database_now_in_tx, transact_with_error, GuardError, GuardMode, Limits, MAX_GUARDS,
 };

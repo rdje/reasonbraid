@@ -5643,13 +5643,274 @@ silently promoted.
                     P2 book CLI selector hazard owned/scheduled .22.1.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.2`
-                  Status: `pending`
+                  Status: `done`
                   Goal: fix every demonstrated privileged principal-liveness gap
                     in a separately owned bounded writer lane, shared current
                     principal routing/complete canonical coordination where needed.
                   Acceptance: ordinary matched public controls, preserves existing
                     writer contracts, focused PG/strict/library and durable/book
                     sync; one clean commit per lane, no broad speculative rewrite.
+
+                  Active2026-10-06 / REASONBRAID-REPAIR-0738 after clean
+                    181645a142093fa7bc8e169557dcb732f0beb2bc/all hooks0/native
+                    handoff OK/brief0. Requirements, actual issuer/evaluator/writer,
+                    principal router/open/close/error mappings/transaction owner,
+                    retirement fixture and authority book reviewed before edits.
+                  Bounded implementation: move unchanged minimal principal-ID
+                    routing to authority's private shared module (typed guard
+                    storage errors), reuse in open/close and role retirement.
+                    Initial target Shared routing context and complete final
+                    target Exclusive/caller Shared context spend one15s budget;
+                    canonical owner sorts/merges strongest scopes. Fresh route
+                    and retirement recheck precedes admission/domain locks.
+                    Typed retired/binding errors roll back with403/409 and no
+                    forged authorization receipt; preserve existing committed
+                    authorization/reason/not-found/no-op/effect/epoch semantics
+                    and unconfirmed-commit mapping. No retry/guard upgrade.
+                    Promote matched four baseline controls into ordinary suite;
+                    existing retirement and adjacent profiles/recruitment/authority
+                    PG controls, strict all-target lint/library/fmt verify shared
+                    move. No post-commit settlement or other-writer safety claim.
+
+                  In flight: native PG26993/run-7b1qtuf2/port51710, repaired
+                    source362/ten historical producers frozen before run. Six
+                    ordinary controls include Shared-holder final-writer wait,
+                    strongest same-tenant self retirement and invalid-reason
+                    admission-only regression. Full raw/native observation before
+                    interpretation; strict/library/fmt pending this exact source.
+
+                  Compiler observation: actual server-lib rustc51954 is sleeping
+                    at the recorded instant; no whole-delay cause is inferred.
+                    One bounded sample wrapper75656 consumes0/child47190 -15
+                    after6s timeout; no completed stack file, no causal sample.
+                    Its raw125B output/receipt are pinned in the repair master;
+                    diagnostic PID/group included in final native absence census.
+                    Existing P2 .16 retains root-cause investigation ownership.
+
+                  Small book defect owned here before correction: the retirement
+                    response table says unauthorized caller changes nothing,
+                    although ordinary authority denial commits an admission.
+                    Specify the denied audit/no effect and distinguish retired
+                    pre-admission refusal; the old root is directly visible in
+                    authorize_in_tx and retained writer result ordering.
+
+                  Additional bounded diagnostics consumed: sample2 wrapper12583
+                    rc=0/child82819 -15 at30s/no completed sample. OS-log wrapper
+                    30158 rc=0/child81842 rc=0, scoped1248B contains only its own
+                    invocation/no independent compiler evidence. Installed-manual
+                    target-only/noText spindump child86971 refuses77: live sampling
+                    requires root; no trace/report or root authority obtained.
+                    Full compiler lsof rc=0/13661B captures FD9/displaydoc and
+                    mapped serde_derive, not an exact blocked syscall/library.
+                    Neither tool denial is an automatic approval-review rejection.
+                    All diagnostic PIDs/groups join final native absence census;
+                    no OS policy or permission-mode causal claim is made.
+
+                  Attempt1 consumed130 after15m compile-only/no runtime output;
+                    source362/ten producers exact. Complete420B outer/109B command/
+                    327B receipt pinned in target/peer_admin_role_repair_attempt_1_proof.json.
+                    Native13 observed PIDs/12 groups absent/51710 refused61/no
+                    postmaster.pid; stopped run-7b1qtuf2 retained/protected.
+                    One identical native attempt2 follows with no source, permission
+                    or compiler-option delta; no whole-delay cause is inferred.
+
+                  Retry48648 runs run-l95ic6md/52123, runner90108/PG90123/
+                    Cargo90146/compiler90155. Native descriptors show more mapped
+                    macro libraries than attempt1 and FD9/schemars_derive versus
+                    first displaydoc; this is a later loading state, not proof
+                    of the blocked syscall or a retry-induced cause. Actual
+                    runtime qualification remains pending.
+                    Installed documented LLDB help24468 rc=0, local module-cache
+                    override/no init/external symbol lookup before attachment.
+                    Bounded wrapper47312 rc=0/child94752 -15 after20s attach
+                    timeout; no successful attach/backtrace/detach acknowledgment.
+                    Native exact debugger PID/group absent/compiler S, no T state
+                    observed. Native thread census rc=0/450B lacks symbolic wait
+                    channels; full retry FD census rc=0/29939B pinned before read.
+
+                  Verified diagnostic cleanup correction: scoped OS log2691B
+                    identifies debugserver94753 attaching to compiler90155. Native
+                    94753/parent1/group94753/--setsid is still live at17m even
+                    though parent LLDB94752 group is absent. The temporary wrapper
+                    assumed parent-group termination covered its helper; it did
+                    not. Owned here before cleanup, exact native argv/group checked,
+                    SIGTERM only verified group94753, native PID/group absent.
+                    Compiler remains S at23:06; no compiler/system-service signal,
+                    no helper exit-code invention. Full cleanup evidence:
+                    target/peer_admin_role_repair_attempt_2_debugserver_cleanup.json.
+                    Future probes capture helper groups while parent is alive and
+                    consume/close every owned group; avoid repeating this wrapper.
+                    This is a verified per-probe defect/fix, not a whole debugger
+                    family or general handoff-checker qualification.
+                    Same compiler's later FD9 changes schemars_derive→time_macros,
+                    with full36289B snapshot/source362/ten producers exact. This
+                    confirms temporal loading progress; cause remains P2 .16.
+
+                  Actual retirement capture:14 pass/0 fail/ignore/filter and no
+                    compiler warning,90.88s after24m51 build. Full23419B raw
+                    target/peer_admin_role_repair_attempt_2_retirement_saved.log
+                    SHA d886a284f0583622c3e9c6a893a0424f5beb8a4f7db8d5f86602a2c0fcbabb88;
+                    source362/ten producers exact before interpretation. Queued
+                    final Exclusive backend40286 blocked by Shared holder40176,
+                    B200 during hold then A403/no admission/effect/epoch change.
+                    Earlier A effect INSERT40337 blocked by40297; B guard40339
+                    blocked by40337, writer unfinished; A200 then B200 after
+                    release with coupled admissions/effects/own epoch advances.
+                    Six new/eight original controls pass, including strongest
+                    self-retirement and three invalid admission-only reasons.
+                    Runner48648 now profiles, launched binary50880/no results
+                    yet; adjacent/strict/library/final native teardown pending.
+
+                  Attempt2 consumes101: retirement14 pass, profiles187 pass/
+                    sole failure at queued-decline control line652; remaining8
+                    suites do not execute. Complete110192B outer SHA
+                    4691934f93644cc0e3e75bbc993a27a1910f241b3ff00bab8c2e2dd2ee882fdb,
+                    profiles86434B SHAfd2b88442fe1cf0ffa1a0d7cf55393780bb02dfb0679678ca52d5a2d0cb2bdb3,
+                    full receipt and source362/ten producers exact. Native17 IDs/
+                    14 groups absent,52123 refused61/no postmaster.pid; stopped
+                    run-l95ic6md retained/protected, no background job remains.
+                  Regression owned before correction: human retirement now queues
+                    at an unnecessary initial Shared routing context instead of
+                    the original final Exclusive writer. Native owned waits show
+                    writer36548 and reply36549 both Shared behind holder36527;
+                    the test's writer-before-reply exclusion premise is absent.
+                    Human has no role identity/retirement route to discover. Keep
+                    its existing one-context target Exclusive contract, using an
+                    empty principal route directly; Role still uses minimal routing
+                    then complete final guards/fresh liveness. Preserve the original
+                    queued-decline test unchanged and requalify the final source.
+
+                  Corrected attempt3 active: native8655/run-iyt6scnk/54064,
+                    runner40890/PG40914/Cargo40927/compiler40933. Frozen362
+                    source inputs/ten producers in the fresh master; only private
+                    principal.rs and role_admin.rs change from attempt2. Human
+                    uses the empty route and direct Exclusive context; Role
+                    retains both bounded contexts. No control or deadline weakened.
+                    Final ten PG suites/strict lint/library/fmt/docs/native closure
+                    remain before signoff; no draft14-pass reuse as final-source
+                    qualification and no wider writer/settlement inference.
+                    Final-source fmt rc=0, generated book/pages/links/docpaths
+                    rc=0; complete permanent5279B status section remains exact.
+                    Runtime binary42817 launched after1m38 build; no final result
+                    yet. Diagnostic proof-reference inspection's mixed string/dict
+                    formatting mistake corrected without historical-proof edits;
+                    both previous proof files verified and pinned in master.
+
+                  Corrected retirement result:14pass/0 fail/ignore/filter/warning,
+                    80.10s/build1m38. Complete23418B raw SHA
+                    fce6dbe4a7651f4d7b1f831f72e424837974c4ddd09abce6b724fd0bc26b5c8a,
+                    source/bank362 and ten producers exact. Queued Exclusive88855
+                    blocked by Shared88740; B200 while held/A403 after release
+                    without A admission/effect/retirement/epoch change. Earlier
+                    A effect INSERT88915 blocked by88866; B Exclusive88868 blocks
+                    behind88915, then A200/B200 and coupled records/epochs after
+                    release. Foreign grant nine fields unchanged/active. Profiles
+                    Cargo89273/compiler89312 now compile; wide checks pending.
+                    Wrong-interpreter shell acceptance invocation consumed1/
+                    SyntaxError and corrected bash invocation0; unstaged check
+                    is explicitly not final staged acceptance qualification.
+
+                  Corrected unchanged queued-decline control now prints ok in
+                    actual profiles harness. Its whole support file remains
+                    byte-identical to failed attempt2. Full progress13 command
+                    saved34223B SHA73123203b3649e7a7f57ee0388925e67364ba2bdef54f8fbdc5fc055ae26d931
+                    before interpretation, source/bank362 and ten producers exact.
+                    Original HTTP post-wait/MCP same-refusal assertions pass;
+                    full188-suite count/remaining8 suites/strict/library pending.
+
+                  Corrected profiles completes188pass/0 fail/ignore/filter/warning,
+                    188.79s/build1m10. Full85634B saved SHA
+                    67be7226310fcc9032d256d6b4ca10a374b687b182c1a6024434d6fd44f068ee;
+                    source/bank362/ten producers exact. Combined final-source202
+                    PG passes so far; authority Cargo15112/test17349 now launched,
+                    remaining8 suites/strict/library/final native closure pending.
+
+                  Adjacent progresses on identical final source: authority22,
+                    transaction16, issuance14, command ordering7 and effects26
+                    all pass/zero fail/ignore/filter/compiler warning. Full complete
+                    captures pinned in repair master adjacent_captures before read;
+                    seven suites/287 PG passes so far. Enrollment35335/test35962
+                    launched; federation/MCP/strict/library/final native closure
+                    pending. Native census records observed descendants/groups,
+                    not invented process IDs for unsampled short-lived phases.
+
+                  Final PG8655 consumed rc=0:309 tests across ten suites
+                    retirement14/profiles188/authority22/transaction16/issuance14/
+                    command7/effects26/enrollment9/federation6/MCP7; zero failures,
+                    ignores, filters or compiler warnings. Whole129095B outer
+                    target/peer_admin_role_repair_attempt_3_outer_saved.log SHA
+                    b10228c02aa3d0807eba38883ab967fc8c56dd4dea4a8caf14421869bcb38acd
+                    pinned/source+bank362/ten producers exact before interpretation.
+                    Native33 observed PIDs/18 groups absent,54064 refused61/
+                    successful run-iyt6scnk removed. Strict all-target server
+                    clippy -D warnings now runs; library/final docs/gates/commit
+                    still required. No post-commit foreign settlement/family claim.
+
+                  Final-source strict verification consumed rc=0:
+                    python3 -B scripts/project_env.py cargo clippy --locked
+                    -p reasonbraid-server --all-targets -- -D warnings,
+                    33m44. Complete183B raw saved/pinned before interpretation,
+                    source+bank362/ten producers exact; all observed lint PIDs/
+                    groups absent. Library24817 now runs on identical source;
+                    final documentary gates and per-leaf commit remain.
+
+                  Final-source library24817 consumed rc=0:297 tests/293 pass/
+                    0 fail/four unchanged default ignores/0 measured/filter,
+                    42.76s/build1m13; complete24611B raw pinned before read.
+                    Native three observed PIDs/one group absent; source+bank362/
+                    ten producers exact. PG309/strict0/library293+4/fmt0 are
+                    complete; final documentary gates/per-leaf commit follow.
+
+                  Final rotation check consumed1 as intended: DEV_NOTES runway
+                    1543B is below derived p90 2768B. Routine lossless dev-notes
+                    rotation is owned here before mutation, using public plan/apply
+                    and complete frozen dirty-input reconstruction/identity checks.
+                    Keep permanent LIVE_STATUS5279B/16 rows byte-exact; no cap or
+                    runway relaxation and no new tooling defect is inferred.
+
+                  Final staged acceptance/docpaths/runway checks rc=0. Knowledge
+                    map generator rc=0/exact stdout staged; first copy helper's
+                    guessed title assertion refused1 before writing, corrected
+                    against observed versioned title without source/data changes.
+
+                  Completed2026-10-06 / REASONBRAID-REPAIR-0738: qualified
+                    bounded retirement writer repair and shared router; six new
+                    ordinary controls, final PG309/strict0/library293+4/fmt0.
+                    Book/pages/links/docpaths rc=0; runway after rotation rc=0.
+                    Public dev-notes plan/apply rc=0:16 retired/15 kept, whole
+                    dirty74457B reconstruction exact through181645a/d0f83a blob.
+                    First reconstruction helper's guessed marker refusal1 corrected
+                    to actual footer; no ledger restoration or output invention.
+                    Whole standing5279B/16 rows remain exact/G6/G7/G8 unchanged.
+                    Native verification jobs consumed and observed groups absent;
+                    final hooks/commit/handoff follow. Next .20.3 pending only
+                    after this clean commit; no foreign settlement/family claim.
+                  - [x] ROOT CAUSE: actual R0737 public retirement baseline
+                    rc=101/10 passed and exactly two desired race failures;
+                    target-only guard plus pre-wait middleware allows queued and
+                    earlier foreign administrator races. Intermediate profiles
+                    rc=101/187 passed+one original queued-decline failure locates
+                    unnecessary Human Shared routing; source/native owned waits
+                    establish writer/reply Shared behind same holder.
+                  - [x] ADDRESSED: corrected native PG runner rc=0/309 passed
+                    across ten suites, including14 retirement and188 profiles;
+                    actual queued A403/no admission/effect/epoch change, earlier
+                    A200 then B200 behind retained caller guard, strongest self
+                    retirement and three admission-only invalid reasons. Original
+                    queued-decline support file byte-unchanged and passing.
+                  - [x] NO REGRESSION: python3 -B scripts/project_env.py cargo
+                    clippy --locked -p reasonbraid-server --all-targets --
+                    -D warnings rc=0; cargo test --locked -p reasonbraid-server
+                    --lib rc=0/293 passed/four unchanged default ignores;
+                    cargo fmt --all -- --check rc=0. Complete source+bank362/
+                    ten historical producers/full captures exact before read;
+                    observed native check PIDs/groups absent, PG54064 refused61.
+                  - [x] DOCS / LOCKSTEP: mdbook build docs/book rc=0,
+                    build_book_pages.py --check rc=0, book links/docpaths rc=0,
+                    rotate_changelog.py --check after public lossless rotation
+                    rc=0. Book/live/canonical/replay/task records align; standing
+                   5279B section and16 rows byte-exact. Explicit settlement and
+                   writer-population limits remain owned by pending .20.3.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.3`
                   Status: `pending`
@@ -7345,7 +7606,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.2` | `pending` | Repair the qualified foreign-administrator retirement races after clean R0737 commit |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.3` | `pending` | Census remaining administrative caller/writer paths and foreign post-commit settlement before a family safety claim |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -7375,6 +7636,7 @@ silently promoted.
 
 ## Verification Log
 
+- `2026-10-06` REPAIR-0738: shared minimal router, complete target Exclusive/caller Shared coordination and fresh liveness repair the qualified retirement races; Human original direct Exclusive queue preserved. Final PG309/strict0/library293+4/fmt0/documentary checks0; native observed checks closed,54064 refused61. Public dev-notes16-record rotation reconstructs dirty74457B exact; standing5279B/16 rows unchanged. Next .20.3 census/settlement pending clean per-leaf commit.
 - `2026-10-06` REPAIR-0737: trusted finite A TenantAdmin issuance/live exact HTTP effect qualified; live/fresh positives and eight old tests pass, queued/earlier desired assertions fail (10 pass/2 fail/exit101,0 warnings/ignores/filters). Source362/nine/full raw/native absent/50983 refused61; public reverse361 exact/temp removed,24086B replay four checks0. Book/live/canonical align; P1 .20.2 next, settlement/census .20.3 and P2 CLI .22.1 owned.
 
 - `2026-10-06` REPAIR-0736: original13 tests/10 IndexError subcase errors/all11 existing controls pass; repaired13 controls/44 self-controls/staged SCRIPT-CONTROLS0. Public/direct no-write refusals, all-ledger primitives, valid small status page and full normal reconstruction pass; source2/full raw/standing5279B exact. Book/live/canonical sync, .21 complete; next .20.1.
@@ -7789,3 +8051,5 @@ silently promoted.
 
 - `2026-10-03`: `.1` closed — the census graded; `.2`, `.3` and `.4` re-scoped on its measurements; `.5` opened as proposed.
 - `2026-09-20`: tree opened at the director's greenlight, after the A↔B bug-report scenario was raised as `[DBINP]` and then explicitly greenlit for task-tree ownership.
+
+- `2026-10-06` — `REASONBRAID-REPAIR-0738` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.2`): retain administrator retirement guards and fresh liveness with preserved Human writer contract; PG309/strict0/library293+4/fmt0, full frozen/raw/native closure and lossless dev-notes rotation. Book/live/canonical/task aligned; resolve exact commit in Git. Next .20.3 pending after clean commit.

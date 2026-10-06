@@ -301,5 +301,18 @@ Stopped workspaces `target/pg-tests/run-ygsslwzl`,
 no runtime control result; the third compiled and launched tests before its
 consumed interruption. See exact phases and limits in
 `docs/decisions/2026-10-06_role-retirement-can-outlive-its-foreign-administrator.md`.
-P1 `.20.2` owns the production repair before live peer use. This immutable
+P1 `.20.2` owns the now-qualified bounded production repair; live peer use
+retains the separate qualification limits below. This immutable
 producer applies at its named baseline, not over future retained controls.
+
+R0738 promotes the four controls to ordinary
+`crates/reasonbraid-server/tests/support/admin_role_retirement.rs` and adds
+same-tenant self-retirement and invalid-reason regression controls. Its queued
+test holds A Shared so routing completes and the final Exclusive writer waits.
+The actual repaired retirement suite passes14 tests, including the six new
+and eight existing controls. Ten selected PG suites pass309 tests on the corrected
+source with native teardown verified; strict lint rc=0/library293 pass with four
+unchanged default ignores/fmt rc=0. Current qualification and the separate settlement limit are
+recorded in
+`docs/decisions/2026-10-06_role-retirement-retains-its-administrators-coordination.md`.
+The24086B historical producer remains byte-exact.

@@ -1,4 +1,4 @@
-//! Minimal principal routing shared by recruitment writes. These reads discover
+//! Minimal principal routing shared by guarded writes. These reads discover
 //! coordination IDs; callers recheck the route and liveness under retained guards.
 
 use std::collections::BTreeSet;
@@ -6,16 +6,16 @@ use std::collections::BTreeSet;
 use reasonbraid_core::{GrantSubject, TenantId};
 use sqlx::PgConnection;
 
-use super::ControlApiError;
+use super::transaction::GuardError;
 
-#[derive(Clone, PartialEq, Eq)]
-pub(super) struct PrincipalRoute {
-    pub(super) enrollment: Option<TenantId>,
+#[derive(Clone, Default, PartialEq, Eq)]
+pub(crate) struct PrincipalRoute {
+    pub(crate) enrollment: Option<TenantId>,
     retirement: Option<TenantId>,
 }
 
 impl PrincipalRoute {
-    pub(super) fn scopes(&self, target: TenantId) -> BTreeSet<TenantId> {
+    pub(crate) fn scopes(&self, target: TenantId) -> BTreeSet<TenantId> {
         [Some(target), self.enrollment, self.retirement]
             .into_iter()
             .flatten()
@@ -23,24 +23,21 @@ impl PrincipalRoute {
     }
 }
 
-fn stored_tenant(value: String) -> Result<TenantId, ControlApiError> {
+fn stored_tenant(value: String) -> Result<TenantId, GuardError> {
     value.parse().map_err(|_| {
-        ControlApiError::internal_with_log(
-            "invalid stored recruitment principal tenant route".to_owned(),
-        )
+        GuardError::Storage(sqlx::Error::Protocol(
+            "invalid stored principal tenant route".to_owned(),
+        ))
     })
 }
 
 /// Identity/retirement tenant IDs only, without evaluating foreign policy.
-pub(super) async fn principal_route(
+pub(crate) async fn principal_route(
     conn: &mut PgConnection,
     principal: &GrantSubject,
-) -> Result<PrincipalRoute, ControlApiError> {
+) -> Result<PrincipalRoute, GuardError> {
     let GrantSubject::Role(role) = principal else {
-        return Ok(PrincipalRoute {
-            enrollment: None,
-            retirement: None,
-        });
+        return Ok(PrincipalRoute::default());
     };
     let enrollment: Option<String> =
         sqlx::query_scalar("SELECT tenant_id FROM agent_roles WHERE role_id = $1")

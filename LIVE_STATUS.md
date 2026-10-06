@@ -27,6 +27,25 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-06 — Retain retiring administrator coordination (`PEER-COLLAB.4.3.2.2.2.3.20.2`)
+
+`REASONBRAID-REPAIR-0738`. Role retirement retains target Exclusive and caller
+identity/retirement Shared guards, rechecks route and liveness after waits, and
+refuses a retired caller before admission. Earlier foreign-admin action holds
+its caller retirement writer through commit. Open/close share the minimal
+router. Human callers retain their original direct Exclusive writer; the draft
+shared-routing regression is repaired without changing its original control.
+Six new ordinary retirement controls plus adjacent suites pass309 PostgreSQL
+tests across ten suites, zero failures/ignores/filters/compiler warnings.
+Frozen362 inputs/ten historical producers and complete129095B raw match;
+native run consumed0, observed33 PIDs/18 groups absent,54064 refused61 and
+successful cluster removed. Strict all-target lint -D warnings rc=0; library293
+pass/four unchanged default ignores, fmt rc=0. Book/pages/links/docpaths and
+post-rotation runway checks pass. Dev-notes16-record rotation reconstructs all
+74457 original dirty-input bytes through the exact Git predecessor.
+Foreign post-commit settlement and writer census remain separately owned by
+.20.3; standing5279B/16 rows and G6/G7/G8 unchanged.
+
 ## 2026-10-06 — Qualify foreign-administrator retirement races (`PEER-COLLAB.4.3.2.2.2.3.20.1`)
 
 `REASONBRAID-REPAIR-0737`. Trusted public A TenantAdmin issuance to a real

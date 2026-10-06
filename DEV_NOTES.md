@@ -1,5 +1,43 @@
 # DEV_NOTES.md
 
+## 2026-10-06 — Retain retiring administrator coordination (`PEER-COLLAB.4.3.2.2.2.3.20.2`)
+
+`REASONBRAID-REPAIR-0738`. Role retirement retains target Exclusive and caller
+identity/retirement Shared guards, rechecks route and liveness after waits, and
+refuses a retired caller before admission. Earlier foreign-admin action holds
+its caller retirement writer through commit. Open/close share the minimal
+router. Human callers retain their original direct Exclusive writer; the draft
+shared-routing regression is repaired without changing its original control.
+Six new ordinary retirement controls plus adjacent suites pass309 PostgreSQL
+tests across ten suites, zero failures/ignores/filters/compiler warnings.
+Frozen362 inputs/ten historical producers and complete129095B raw match;
+native run consumed0, observed33 PIDs/18 groups absent,54064 refused61 and
+successful cluster removed. Strict all-target lint -D warnings rc=0; library293
+pass/four unchanged default ignores, fmt rc=0. Book/pages/links/docpaths and
+post-rotation runway checks pass. Dev-notes16-record rotation reconstructs all
+74457 original dirty-input bytes through the exact Git predecessor.
+Foreign post-commit settlement and writer census remain separately owned by
+.20.3; standing5279B/16 rows and G6/G7/G8 unchanged.
+
+Root: target-only retirement guards omit the foreign caller's lifetime; the
+HTTP retirement gate precedes its wait. The shared authority router decodes only
+minimal tenant IDs. Role spends one15s budget across initial Shared routing and
+complete sorted strongest final guards; fresh routing and retirement checks
+precede admission. Typed retired403/changed-route409 errors roll back without
+fabricated receipts, preserving canonical transaction/commit-uncertainty mapping.
+Human skips the unnecessary routing transaction, preserving its original final
+Exclusive queue. Actual intermediate14 retirement passes/187 profiles passes
+and one queued-decline failure are retained as negative evidence; the unchanged
+original profiles fixture now passes188 on the corrected source. Final queued
+A403 has no A audit/effect/epoch change; earlier A200 retains B until commit,
+then B200. Selected foreign-grant equality covers nine captured fields only.
+Bounded LLDB cleanup found a separate --setsid debugserver group; exact group
+termination and native absence corrected the temporary probe's parent-only
+assumption. No compiler-delay cause is inferred; P2 .16 retains that owner.
+Master: target/peer_admin_role_repair_proof.json. Protected interrupted/failed
+clusters remain; the successful cluster was removed by the public runner.
+Canonical: docs/decisions/2026-10-06_role-retirement-retains-its-administrators-coordination.md.
+
 ## 2026-10-06 — Qualify foreign-administrator retirement races (`PEER-COLLAB.4.3.2.2.2.3.20.1`)
 
 `REASONBRAID-REPAIR-0737`. Trusted public A TenantAdmin issuance to a real
@@ -544,491 +582,23 @@ no product behavior or standing category/G6/G7/G8 promotion. Evidence:
 target/peer_recruitment_open_admission_proof.json. Promotion:
 docs/decisions/2026-10-05_open-can-commit-after-its-invitation-source-is-revoked.md.
 
-## 2026-10-05 — Recruitment retains guards before call rows (`PEER-COLLAB.4.3.2.2.2.3.9.2.2`)
-
-`REASONBRAID-REPAIR-0724`.
-
-- Second hook attempt97509 consumed1/no commit; missing task-index owner cell
-  restored. Newly reachable tenant authority keys are persistent coordination
-  anchors by migration0056, not domain fixture rows. Exact named retention
-  reported separately from seeded reference data; other names/ordinary tables
-  still refuse. All35 plans/13 fixture self-controls/21 focused controls pass.
-  Routing adds four evaluation tables required by conservative module-reach;
-  exact four-line reversal reconstructs earlier hash/bytes, other323 compiler
-  inputs unchanged. Fresh routing5/evaluation3 pass with zero failures, ignores
-  or filtered tests; job12508 consumed0. Final all-target strict lint32621
-  consumed0/39m12. All324 current compiler pins exact; runner removed cluster,
-  exact native PG86146/workspace absent and54017 refused61. Target-only
-  spindump90908 reaped77/current
-  root-privilege requirement/no stack; optional wrapper0, compiler untouched.
-
-- Commit58797 refused census integration before creating a commit. Correct
-  bounded nested module/function re-export reach and retain namespace prefixes;
-  admission walks only declared API children at the requested Git revision.
-  Same-named root helpers no longer credit unrelated admissions/writes. Close's
-  admission becomes guarded; GET evaluation runs becomes identity-only because
-  the old classifier credited API list_runs for crate::evaluation::list_runs.
-  No runtime change to that read. Five generated evaluation wrappers move to
-  labelled module-reach; resolver reaches its precise insert. Same43 writer
-  routes, precise26→22, identity9/tables10/residue0 unchanged. All six named
-  restating documents checked; historical numbers kept explicitly historical.
-  Baseline seven row changes adjudicated,45/45 shared self-controls/check0,
-  7/7 admission self-controls and18 focused namespace controls pass. Book's
-  historical118-route table no longer claims current runtime certification.
-
-- Third commit25092 consumed1/no commit: read-reach drift. All31 table/derivation
-  identities unchanged; offers row only changes reader order with file relocation.
-  Responses gains private call-keyed joiner_ids routing probe/guarded recheck;
-  old close derived join IDs from responses. No new public disclosure; .3.10
-  remains owned. Both rows adjudicated, other29 exact, five restating docs censused.
-
-- R0722 measured direction writers completing while earlier post-consent/card
-  INSERTs were held; R0723 measured close owning the call row before standalone
-  admission's guard. Repair both orders together in a private transition module.
-  Minimal call/role/import/node routing probes precede canonical complete guards;
-  fresh scoped bindings precede policy. Response Shared, close call-tenant
-  Exclusive plus origin/node Shared; no upgrade/nested pool read/automatic retry.
-- Borrowed admission/mint/candidate/effects share the guarded transaction. Every
-  response kind freshly checks retirement; only participation checks eligibility.
-  Close business refusal commits both named-initiator admissions; audit/candidate/
-  panel SQL faults roll them back. Propagate candidate SQL errors and remove the
-  unused private unscoped call-lock helper, with no exported interface change.
-- Close seats only local identities, including coherent origin-bound imports.
-  Scope8 succeeds, scope9 returns authorized400 without foreign policy/panel or
-  dropped candidates; stranger403 exposes no count. Deduplicate origins/strongest
-  modes; ten local roles need one scope. Newly uncovered origin binding409 needs
-  explicit retry. Tenant-bound call lookup refuses drift before foreign decode.
-- Six actual PG suites179pass/0fail/0ignored/0filtered: profiles124 (107+17),
-  cards12, federation6, MCP write7, retirement8, authority22. Actual guard waits
-  precede available NOWAIT call-row probes; minimum409/late200/open/no panel and
-  success200/late409/one panel each preserve admissions6→8. Both directions,
-  queued retirement/response/close, third origin, caps/retry/legacy local-only,
-  tenant drift and SQL rollback controls pass. Rust MCP retired decline records
-  quota1/domain0; proposal path/network transport not qualified here.
-- All369 runtime inputs matched after job6347 consumed0. Success run-r6kzp_52
-  removed by public runner; exact-workspace process inventory empty/50619 refused61
-  independently. Preserve pre-test130, build101 String errors,122pass/2 fixture
-  failures and subsequent repairs in immutable prior-attempt receipts. First
-  strict server all-target Clippy18451 consumed0/43m56. Final owned API doc-comment
-  replacement reconstructs exactly from the preserved runtime file; all other
-  Rust pins match. Final strict40712 consumed0/11m27 and native library13478
-  consumed0/293pass/four declared default ignores; no PG rerun after prose edits.
-- Bounded native sample82941 consumed0, owned sampler13466 terminated/reaped -15
-  after25.018s, no stack; earlier76097 consumed143/no stack. Two actual lint
-  compiler executable matches slept at28m18/0percentCPU. Initial substring reader
-  matched its own shell, corrected before preservation. No exact file/kernel or
-  whole-span root attribution; .3.16 owns native feedback delay independently.
-- First sandbox library274pass/19fail/four ignores; examined bind refusals only.
-  Archive assertion failed before saving and dependent retry incorrectly started,
-  overwriting full first log. Withdraw all19-bind classification; preserve only
-  observed summary/excerpts. Unchanged native full run293 passes. One exact
-  sandbox control reproduces bind refusal0pass/1fail/296filtered; unique full log
-  saved/verified before parse. Use distinct attempt paths and explicit consumed
-  successful predecessor status before dependent mutations. Changelog rotation74
-  retires13/keeps123, historical bodies exact/full pre95684B reconstructs;
-  immediate post87121B, unchanged96000 threshold, runway0.
-- Book narrows blanket retirement refusal to actual early HTTP/guarded-response
-  checks; .3.15/.3.17 own remaining profile/proposal qualifications. Correct typed
-  example, future-date instructions, origin-bound scope examples and rendered
-  outside-book producer link. Historical producer records preserve original
-  measurements. Open .3.14 next; other P1/receipt/journal/host owners retained.
-  Standing16-row table/G6/G7/G8 unchanged. Full evidence:
-  target/peer_recruitment_guards_proof.json. Promotion:
-  docs/decisions/2026-10-05_recruitment-transitions-retain-complete-authority-scopes.md.
-
-## 2026-10-05 — Qualify close's row-before-authority order (`PEER-COLLAB.4.3.2.2.2.3.9.2.1`)
-
-`REASONBRAID-REPAIR-0723`.
-
-- Exact production/frozen367 inputs; actual109 profiles controls107pass/two
-  desired-order failures/0ignored/0filtered/70.17s. Canonical holder blocks close's
-  separate admission backend; NOWAIT55P03 and late response waiting on the outer
-  call-row owner prove row-before-guard. Success200/panel1/late409; minimum409/
-  open/no panel then late200/response1. Both retain2 admissions. No actual future
-  response-only-patch deadlock claimed; complete repair .9.2.2 remains owned.
-- All holder/HTTP jobs consumed before assertions; full original logs/effects/
-  queries/pins retained. Failed run-y4wof0ib stopped, native PG22691 absent/63619
-  refused61 independently. Temporary source restored exact; crates/migrations/
-  Cargo diff empty and321 qualified R0721 source hashes match. Prior strict server
-  all-target lint/library293/four declared ignores/125 actual PG reused; not rerun.
-- Compiler22m06; four-second current sample3567 loader mapSegments/fcntl hits/
-  main3567 join hits. Exact file/kernel/full-span cause unknown. Sampler5755 and
-  supplemental inventory95436 consumed0; no process termination performed.
-- Repair R0722's ignored-producer durability gap: historical10467B/current9926B
-  patches tracked with reproduction. Public check/apply against both exact base
-  copies0, reconstructed hashes equal frozen sources. Initial replay diagnostic
-  compared SHA string to prior bytes/SHA object, stopped despite equal hashes;
-  corrected from actual receipt shape. Producer identity is verified, not a
-  historical database rerun. Local raw outputs remain machine-local evidence.
-- Book distinguishes atomic call writes from separate admissions and preserves
-  both measured outcomes. Source open-admission/fan-out time risks owned P1 .3.14
-  after complete close/response before hidden .3.10; runtime unqualified. Book/live
-  docs pass, standing categories/gates unchanged. Promotion:
-  docs/decisions/2026-10-05_close-locks-the-call-before-authority.md.
-
-## 2026-10-05 — Preserve proof-owned artifacts during daily cleanup (`PEER-COLLAB.4.3.2.2.2.3.13`)
-
-`REASONBRAID-DOC-0279`.
-
-- Clean R0722 boundary; directly cite nine proof-owned failed clusters before
-  guarded census. Frozen eligible set empty; --retire --confirm/residue agree
-  zero removals/zero bytes,268 kept/0 retirable/no depth2 main/worktree strays.
-  All268 directory/device/runner-receipt hashes unchanged. Fixture census has
-  zero reducible fixtures;12 PG payloads kept whole, no browser/console payload.
-- Independent rg confirms9675 incremental cache bins (54225868522 bytes in
-  file census), no checked build logs. Preserve private FIFO0600 without reading,
-  three publisher full pins and three receipt-matching converted APK outputs.
-  Prior independent dataset qualification reused; its reader/judge was not rerun.
-  Evidence target/cleanup_2026-10-05/; all jobs consumed, docs/book gates pass.
-  Normal standing maintenance, no code change/new lesson; promotion declined.
-  Complete recruitment ordering .3.9.2 next; standing categories/gates unchanged.
-
-## 2026-10-05 — Qualify remote-join revocation order (`PEER-COLLAB.4.3.2.2.2.3.9.1`)
-
-`REASONBRAID-REPAIR-0722`.
-
-- Exact HEAD production and367 frozen inputs; five public controls observe the
-  actual post-consent/card INSERT wait.112-test PG run:110pass/two desired-order
-  failures/zero ignored or filtered,69.63s runtime. Existing107 and live/both
-  writer-first controls pass. Each public direction revoke200 finishes while
-  the request's INSERT is held; after release join200 stores one card-bearing
-  join_request/local roles0. Writer-first403 stores no response. Overlap alone
-  is not called unauthorized; the measured limit is absent writer coordination.
-- Both HTTP tasks consumed before desired-order assertions, full effect rows/
-  query/backend/patch/input hashes retained. Failed cluster run-vkuzk44s stopped;
-  native PG19107 absent/61884 refused independently. Temporary tests restored
-  byte-exact to HEAD; all Rust/test/schema/migration/Cargo diffs empty. R0721's
-  strict server lint/library293/four declared ignores/125 PG qualification remains
-  applicable to restored source; no new Rust repair or green negative verdict.
-- Compiler15m45; current sample3984 loader mapSegments/fcntl hits/main4007 join
-  hits. No exact pending file/kernel cause or full-span attribution. Required
-  sampler/baseline jobs consumed; proof target/peer_recruitment_revocation_proof.json.
-- Parent .3.9 still owns repair. Source close locks call row before separate
-  pool authority guards; response-only guard change risks opposite order, actual
-  deadlock unqualified. Complete close/response ordering/third-node scopes and
-  panel/guard-cap contract are next .3.9.2; split bounded children if needed.
-  Hidden-call .3.10/acceptance clock .3.11 precede late receipts; presence clock
-  .3.12 follows native setup .3.8 before host. Book states measured limit and
-  request-vs-seat distinction; live categories/gates unchanged. Promotion:
-  docs/decisions/2026-10-05_remote-join-can-commit-after-direction-revocation.md.
-
-## 2026-10-05 — Recruitment expiry after preceding waits (`PEER-COLLAB.4.3.2.2.2.3.7`)
-
-`REASONBRAID-REPAIR-0721`.
-
-- Actual public baselines: cards10pass/2desiredfail, profiles105pass/2desiredfail,
-  rc101/0ignored/0filtered, live pairs pass. Four backends block on the actual
-  origin guard or call row; BEGIN < expiry < observed database clock. Imports
-  answer200/create roles1/imports1, joins200/store join_request1/local roles0.
-  Cached transaction-start now() in both helper predicates is the shared cause.
-- statement_timestamp() gives both directions one instant after preceding
-  caller waits. Accepted status/recruitment/exact pair remain required; no wire,
-  schema, SDK, interface, pool-helper or guard-scope change. Public finite-expiry
-  positives also require both stored expiries non-NULL; negative payloads stay.
-- First and final actual PG runs each pass125: cards12/profiles107/federation6,
-  zero ignored/filtered. Full server library293pass/four declared default ignores
-  (three schema writers and parent-driven environment probe), strict server
-  all-target --locked -- -D warnings passes before and after final wording/
-  fixture strengthening; fmt/book/pages pass. All367 final input pins match.
-  Production non-doc bytes exact to first repair and unchanged library/schema
-  inputs justify reuse. All jobs consumed; successful clusters removed, native
-  PG26658/91964 absent and ports58671/60575 refused. Failed clusters stopped,
-  PG57293/57254 absent,57513/57505 refused; full baseline evidence retained.
-- Identity-checked PG16 clock probe rolls back: now fixed, later statement time
-  advances. Initial nonexistent receipt-key assumption stopped before BEGIN.
-  Compiler sample884 proc-macro dlopen/mapSegments/fcntl hits; handles/logs add
-  no exact pending file/kernel cause or whole17m26/18m04 attribution. Native test
-  setup remains .3.8. Master target/peer_recruitment_time_proof.json pins evidence.
-- Book corrects stale remote-request/import statements and transaction-wide
-  snapshot overclaim: statement snapshot, atomic writes, import guards order
-  direction writers. Hidden-call no-oracle guarantee replaced with explicit
-  qualification limit. Runtime-unqualified revocation .3.9 and hidden-call .3.10
-  are owned next, before late receipts/report/journal. No automatic panel seat,
-  card signature, live billing/deployment claim or status-category promotion.
-- DEV rotation30 losslessly retires24/keeps55 at unchanged76000 threshold;
-  full bodies equal HEAD and exact74781-byte pre-ledger reconstructs. Promotion:
-  docs/decisions/2026-10-04_recruitment-expiry-is-evaluated-after-waits.md.
-
-## 2026-10-04 — Protect offered work before receipts (`PEER-COLLAB.4.3.2.2.2.3.6.2.2`)
-
-`REASONBRAID-REPAIR-0720`.
-
-- Commit hooks correctly refused prose-only acceptance evidence and three
-  renamed registry readers. Ticked boxes now cite actual results. Re-adjudicate
-  own-node profile/certificate reads under their existing canonical verdicts;
-  exact census31 remains31, only replay→replay_prefix_in_tx labels move, no
-  table/derivation/predicate-marker or disclosure change. Restating corpus
-  checked; baseline refresh owned by this offer leaf, no gate bypass.
-- R0719 qualified a failed dispatch leaving an unmeasured active hold that could
-  be re-lent after expiry. Protect potentially consumed allowance before an
-  offer can reach either older or current nodes: durable potentially_consumed_at
-  commits with offered_at, while replay preserves first stamps. Shared holding
-  predicate covers admission/breakers/inspection; optional marker is shown
-  without a usage/unknown-outcome fiction. Unoffered expiry still frees holds.
-- Canonical Exclusive guards resolve actual inbox/card-import local/origin
-  scopes before stable ceiling/inbox/reservation locks. Shared administration
-  previously locks inbox before ceiling, so guards prevent inverted row order.
-  Fresh database time follows waits; wake/authority/credential/role/reservation
-  bindings are rechecked. Eight-tenant cursor prefixes never skip deferred work;
-  commit uncertainty returns no commands and does not infer rollback.
-- Migration127 backfills only bound active existing offers, including expired
-  and quarantined rows, with a creation-date floor for replaced references.
-  Legacy missing offers are not fabricated. Public role_execution retains its
-  object/columns and uses statement-time expiry. Actual before127 cached-BEGIN
-  resolution and post127 refusal, field fidelity and idempotence pass.
-- Seven PG suites137pass/0fail/0ignored/0filtered: work28/channel60/budget14/
-  upgrade13/ordering7/cards9/federation6. Eleven new controls and strengthened
-  settled-invite withholding/distinct revision fold pass. Final worker rerun28
-  passes after a named test row replaces its complex tuple. Strict Core/Server
-  all-target lint --locked -- -D warnings0; Core budget7pass/79filtered and full
-  Server library293pass/4declared ignores. Public schema writer changes exactly
-  one expiry description; all constraints and14frozen5 schemas unchanged.
-- Failed borrowed-ID compilation, old replay expectation, incomplete upgrade
-  fixture, tuple lint and stale schema-description results/logs/input banks
-  retained; each repaired without relaxing checks. Final366 source/book/schema
-  pins match. Successful clusters removed; native absent52531/69421 and closed
-  54718/56416 independently observed. No jobs remain. Book explains retention,
-  operator inspection, migration limits and prefix behavior; channel6/SDK1 stay.
-- Native test sample corrects the no-harness inference: all601 test-thread hits
-  in actual ApiState/Fetcher native-trust setup,597/601 certificate-worker hits
-  at directory enumeration. No directory identity/full-span/kernel-cause claim.
-  Setup repair .3.8 follows central receipt/journal before host .3.2; separate
-  compiler760 loader samples retained. Next .3.7 qualifies guarded recruitment
-  helper time, then late receipts .6.2.3.1, typed report .6.2.3.2 and atomic
-  failure/event journal .6.2.4. Synthetic evidence, no live spend authority.
-  Promoted: docs/decisions/2026-10-04_offered-work-retains-central-allowance.md.
-
-## 2026-10-04 — Trace ordinary failure into central expiry (`PEER-COLLAB.4.3.2.2.2.3.6.2.1`)
-
-`REASONBRAID-REPAIR-0719`.
-
-- Real worker/SQLite/disposable PG with synthetic output then reason-only failure:
-  dispatch1, failed_known1, no initial event/contribution, next-tick terminal
-  dead letter1. Server active/usageNULL/unknownStampNULL. Public admission of
-  full ceiling(10calls/10000in/10000out/600s) denied expires-1s, accepted expires+1s;
-  supplied ledger clock only. Existing25 controls pass, desired-denial alone
-  fails rc101/0ignored;25.16s compile/48.78s execution. Root: failure emits no
-  usage, terminal dead letter is not unknown stamp, expired unstamped row lends
-  again. R0718 local in-memory charge does not replace durable central accounting.
-- First invalid instrumentation cancelled before execution rc130; next25pass/
-  formatter StripPrefixError rc101, repaired with public runtime repository_root.
-  All logs/inputs/failed private journals retained; supervisors stopped/endpoints
-  closed. Compiler26m33s on earlier run; diagnostic rc255/1 children exited,
-  no sample or exact kernel-cause claim. Later controls clear PG tables: retained
-  clusters are not frozen ordinary-failure ledger snapshots. Original module
-  exact restoration and strict lint/book/pages/path/ledger verification owned here.
-- Correct book's already-stamped hold lapse claim; actual operator verdict
-  controls pass release/full settlement. Next protect possibly consumed work
-  before offering including old/lost-receipt nodes, then authoritative report
-  channel7 with frozen6 served unchanged (ADR-036), then atomic failure/event
-  SQLite journal and replay without provider retry. Production repair remains
-  pending; no live provider/cost/deployment qualification.
-- Strict all-target server lint rc0/38m06s on frozen instrument, then exact
-  original135546-byte module restored; no net Rust/Cargo changes. Fmt/book/pages/
-  paths/ledger gates pass. LIVE runway601 < p90 853 required rotation34:8 retired/
-  67 kept, full old bodies verified in HEAD/table bytes exact, threshold55000
-  unchanged. Correct default footer owner to this executing leaf only; all
-  before/after evidence in final proof. Late receipt after reservation replacement
-  is a source-derived risk, runtime qualification/repair owned .6.2.3.1.
-  Promoted: docs/decisions/2026-10-04_ordinary-failure-outlives-central-accounting.md.
-
-## 2026-10-04 — Separate failure proof from token use (`PEER-COLLAB.4.3.2.2.2.3.6.1`)
-
-`REASONBRAID-REPAIR-0718`.
-
-- Both supervisor failure arms settled unknown tokens without the held fallback;
-  local subtraction left token spend zero. Three unchanged-code direct/lookup/
-  output-overflow controls reproduce(0,0) versus held(5000,5000), rc101. SDK1
-  carries reason only; no live billing is observed. Keep failed verdict and
-  absent receipt, share dispatched_charge(None,hold,elapsed), charge one call
-  and measured elapsed time; core arithmetic unchanged/false rustdoc corrected.
-- All10 budget controls pass, including pre-dispatch unused release/next-reserve
-  availability and refusal to re-lend failed token use. Full node+core suite
-  consumed0/248pass/0fail/26blocks, inputs stable. Five default-ignored entries:
-  manual schema writer, fixture doctest, parent-exercised publication child hook,
-  two paid live controls unrun/owned .4.3.4. Strict node/core clippy --all-targets
-  --locked -- -D warnings consumed0/6m58s; fmt/book/pages/docpaths/ledger pass.
-- Retain2448B baseline log, exact-hash reconstructed19234B baseline tests, three
-  private failed journal fixtures/eight regular files, final24441B test log and
-  394B lint log under target/peer_harness_failed_charge_ final proof. Native
-  sample consumed0/84dlopen-mapSegments-fcntl samples; exact kernel cause not
-  established, no restart/bypass. Compile baseline19m00s/tests0.08s; final compile
-  5m07s. Book separates local charging/operator adjudication and pending central
-  ordinary failure settlement; .6.2 is next before host receipt admission.
-  Promoted: docs/decisions/2026-10-04_failed-results-do-not-prove-zero-token-use.md.
-
-## 2026-10-04 — Keep lifecycle assertions ahead of guard closure (`PEER-COLLAB.4.3.2.2.2.3.5.2`)
-
-`REASONBRAID-REPAIR-0717`.
-
-- Source census finds three external kill blocks targeting recorded PIDs. Adopt
-  qualified per-attempt FIFO guards; abandonment must reap before guard Drop,
-  shared-operation first Drop must reap only first and leave second live, then
-  adapter cancel/stream drain must reap second before either endpoint closes.
-  Remove two unused abandonment branches, preserve all other static stub cases.
-- Five-second PID readers and synthetic silent-stream control settle through a
-  consumed Tokio task. Actual catch_unwind guard cleanup with adapter handle live
-  proves EOF/stream end/reaping and intentionally retains one private panic FIFO;
-  all ordinary lifetime fixtures remove themselves. Native lifecycle controls
-  pass (Claude14/Codex24); all95 adapter tests pass/0fail0ignored, stale kill stderr absent. Strict final adapter
-  clippy --all-targets -- -D warnings/fmt/book/pages/docpaths pass, no SDK/production
-  adapter/package change. Final book is frozen before the full-suite compile.
-- Diff caught an overbroad case edit before runtime testing; incorrect9282B
-  candidate/first lint log retained. Restore exact HEAD cases and remove only13
-  abandonment lines; repair neighboring comment. A misplaced process-helper
-  comment is moved to its prompt test; final lint verifies final source.
-  Promoted: docs/decisions/2026-10-04_lifecycle-tests-retire-stale-PID-signals.md.
-
-## 2026-10-04 — Give test cleanup its own endpoint (`PEER-COLLAB.4.3.2.2.2.3.5.1`)
-
-`REASONBRAID-REPAIR-0716`.
-
-- Existing abandonment stubs busy-loop forever; numeric-PID fallback removal
-  needs independent cleanup. Add private held RDWR FIFO/opt-in shell builtin read,
-  ready PID only after read-end open, EOF event/exit0 when test endpoint closes.
-  Fixture checks runtime root/same volume/private family/inode; closes endpoint
-  before success cleanup or panic retention. Shared static stub write order stays.
-- Native blocking RDWR/read-ready/EOF proof consumes two monitored children and
-  controller, retains2479B receipt. Three actual Rust closure/Drop controls prove
-  live-before/reaped-after with adapter handle retained; all93 adapter tests pass
-  with native process observation, no fail/ignored. Successful FIFO family empty.
-- Initial import/store API prototype failures retained; first lint E0432 needs
-  core test-support dev feature, repaired using established node pattern. Strict
-  adapter clippy --all-targets -- -D warnings/fmt/book/pages/docpaths pass. No new
-  package/production adapter/SDK version change. Legacy kill blocks still present,
-  separately owned .5.2, including bounded PID startup and unwind qualification.
-  Final book bindings10pass. Lossless29th rotation retires32/keeps74 records;
-  derived runway restored and stale active-index future clauses reconciled.
-  Promoted: docs/decisions/2026-10-04_test-lifetime-pipes-own-failure-cleanup.md.
-
-## 2026-10-04 — Keep malformed output usage at its reservation (`PEER-COLLAB.4.3.2.2.2.3.1`)
-
-`REASONBRAID-REPAIR-0715`.
-
-- Actual unchanged public Adapter normalizer baseline: five controls/two passed/
-  three failed, rc101; input -1 preserved, output10/reasoning -5 becomes5, maximum
-  signed output+1 panics in debug. Present invalid reasoning previously defaulted
-  to zero; source root is unrestricted as_i64/unwrap_or/unchecked addition.
-- Filter nonnegative representable counts, distinguish absent extra reasoning
-  from invalid presence, checked_add. Invalid output stays unknown so existing
-  supervisor settlement keeps its hold; known input/valid sum/zero/maxima survive.
-  SDK_VERSION1/types preserved, no new provider receipt semantics or money claim.
-- Final90 adapter tests/zero fail or ignored/strict clippy/formatting/book/pages/
-  docpaths pass. Initial85pass/five denied-ps failures retained; unchanged native
-  process observation rerun verifies lifecycle assertions. Redundant stale-PID
-  test cleanup discovered/source-rooted and owned next as .3.5. Preserve baseline and public OS sample/counters locating the
-  procedural-macro dlopen/segment validation wait; no restart or policy bypass.
-  Book adds receipt examples and reservation effect, host response admission next.
-  Promoted: docs/decisions/2026-10-04_codex-invalid-usage-preserves-the-hold.md.
-
-## 2026-10-04 — Consume actual credential TLS failures (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.2`)
-
-`REASONBRAID-REPAIR-0714`.
-
-- Extend fixed shared server with closed TLS version/private material/fresh paired
-  arrival-release Events; add post-HTTP disconnect classification. Generate three
-  synthetic TLS material sets/query runtime before typed input/key handoff.
-- Native trusted positive168B POST/six-event2024B passes. Untrusted CA/name exit60
-  and TLS1.2-only exit35 makeHTTP0. Active cancel and actual150ms deadline reach
-  matching POST/hold response then stop-15/zero data; all actual cleanup consumed.
-- Seven pre-child port/cancel/expired/body/CA/key/profile replacements start0
-  children; four original/replacement pairs equalbytes/distinctinodes retained,
-  fresh snapshots isolate later cases. Source bytes unchanged/FDs and controller/
-  server threads closed; ten children/three fixture POSTs, private diagnostics only.
-- Seven new/103 controls/current source readback/22 predicate refusals/book pass,
-  CLIstderr0. Close local input/config/key/TLS fixture parents with stated limits;
-  host accounting/spend/journal next, no real key/provider/VM/production/launch.
-  Earlier book sections now describe completed local integrations accurately,
-  replacing obsolete forthcoming/next language while preserving primitive limits.
-  Promoted: docs/decisions/2026-10-04_credential-TLS-lifecycle-consumes-failed-attempts.md.
-
-## 2026-10-04 — Prove private reflection refusal through the actual producer (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.1`)
-
-`REASONBRAID-REPAIR-0713`.
-
-- Extend shared fixed fixture server with closed response-case set; unknown case
-  refuses before TLS/server. Repeatable matrix feeds unchanged actual monitored
-  transport/held inputs/anonymous stdin to private response admission.
-- One positive2024B/six events and nine raw/escaped value/key/status500/type/
-  redirect302/duplicate/partial/oversize cases each make one exact171B POST with
-  Authorization/TLS1.3. Nine refuse coarse/no accepted data/no follow or retry;
-  oversize actual output_limit/-15/partial retains16384 and observes16385 bytes.
-- Twelve children/all groups/pipes/FDs/server threads consumed, source bytes
-  unchanged/no header or raw response file/stderr0. Seven new/96 controls/final
-  focused7/current private proof/25 predicate refusals/book pass. Reflected raw
-  output only in trusted memory, no public hash/ID/usage/spend/auth/production/
-  VM/launch claim; actual trust/cancel/deadline/identity remains next owner.
-  Promoted: docs/decisions/2026-10-04_actual-TLS-response-refusals-keep-reflection-private.md.
-
-## 2026-10-04 — Carry protected stdin through actual TLS admission (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.2`)
-
-`REASONBRAID-REPAIR-0712`.
-
-- Fixed32-argument loopback-only wrapper checks held body/CA complete bytes and
-  names, rewinds private descriptors, uses checked synthetic lease/anonymous
-  stdin and constructor-bound native provider runtime query before dispatch.
-- Actual engine output is privately filtered only after consumed child/resource/
-  input evidence; no raw bytes on refusal or automatic ambiguity retry. Diagnostic
-  retains scopes during pending cleanup for all children, defers interruption.
-- One actual169B POST/TLS1.3/Authorization/six-event2024B response/2068B combined
-  output qualifies, three children/groups/pipes/descriptors/threads consumed,
-  source bytes unchanged/no header file/stderr0. Eleven new/89 controls/current
-  private proof/15 predicate refusals/book pass; first flat-import loader failure
-  retained/corrected. Commit scanner resource-prose false match retained and
-  wording repaired without allowlist; unchanged scanner passes. System trust/
-  production/provider usage/spend/launch false.
-  Promoted: docs/decisions/2026-10-04_fixed-credential-TLS-producer-keeps-output-private.md.
-
-## 2026-10-04 — Bound provider data before any guest handoff (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.1`)
-
-`REASONBRAID-REPAIR-0711`.
-
-- New AcceptedStream checks exact held key/request/profile before/after bounded
-  stdout/metadata/diagnostic, complete child evidence, HTTP200/verify0/no redirects/
-  event-stream type and measured single-data-line SSE/JSON tree/type subset.
-- Raw plus decoded JSON keys/values detect exact key/Unicode-escaped reflections;
-  coarse refusals/private repr/count receipt and copied event snapshots preserve
-  safe original bytes. Unsupported/partial/deep/oversize/unknown cleanup refuse.
-- Nine new/55 controls and private native six-event2024B/eight-refusal/source/FD
-  readback pass; child evidence is synthetic/actual children0/HTTP0/provider0/VM0.
-  Not every event payload/API schema or ID/usage/spend semantics, no public hash.
-  Actual TLS producer/authority integration next; book/live/task align, all jobs done.
-  Promoted: docs/decisions/2026-10-04_provider-response-filter-is-private-data-admission.md.
-
-## 2026-10-04 — Keep credential stdin owned through monitored cleanup (`PEER-COLLAB.4.3.2.2.2.2.3.2.1`)
-
-`REASONBRAID-REPAIR-0710`.
-
-- New anonymous pipe takes checked exact lease, nonblocking positive writes
-  <=1024B before child, closes writer, binds FIFO/read-only/CLOEXEC identity.
-  Native PIPE_BUF512; maximum-key header exceeds it without atomicity assumption.
-- Private _run seam refuses source+asset/wrong/closed/cancel mismatch/long-worker
-  before Popen; public wrappers/VM policy unchanged. Native synthetic76B stdin,
-  key FD absent/argv/env redacted/one monitored child reaped/four refusals pass.
-- First inline regex newline compile error and incorrect broad module invocation
-  retained/corrected; pure header_valid=1 dict-equality admission repaired to exact
-  bool/schema/guard/cleanup checks. Nine new/57 controls/private current proof/
-  book pass; no header file/source key unchanged/FDs closed/stderr0, no wipe claim.
-  Raw private child output still requires forthcoming TLS reflection filter.
-  Promoted: docs/decisions/2026-10-04_credential-stdin-is-an-owned-anonymous-pipe.md.
-
 The entries before those above were rotated into reachable Git history at the
-**thirty-second rotation** (`PEER-COLLAB.4.3.2.2.2.3.14.3.2.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**thirty-third rotation** (`PEER-COLLAB.4.3.2.2.2.3.20.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 0747058c71890ee719d925d6d74e71e7629bfbc1:DEV_NOTES.md
+git show 181645a142093fa7bc8e169557dcb732f0beb2bc:DEV_NOTES.md
 ```
 
-That snapshot is 70568 bytes and 1026 lines, and contains 47 dated
-entries; its Git blob is `ecac35622c4a0d39704f019e7cabcebccabb8f75` and its SHA-256 is
-`496a17ae6fa883147ddcf9cec0d5356fa2260747a7c957bac8fd207cac9d6385`. It carries the thirty-first rotation's
+That snapshot is 71883 bytes and 1036 lines, and contains 30 dated
+entries; its Git blob is `d0f83a388af66eca50fe23c9f72dbd76629fc26e` and its SHA-256 is
+`eb6e145dab319e6440d096cb23f0685b30c6f8cbd7af09e6207c64e931d6e842`. It carries the thirty-second rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **26 record(s) rotated out, 22 kept, lossless** — every retired heading was retrieved from the
+⛔ **16 record(s) rotated out, 15 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

@@ -15,6 +15,8 @@
 //! when it is retired, and settling is not reversible, so an un-retired role
 //! would come back to threads that removed it; a new role starts clean.
 
+use std::time::{Duration, Instant};
+
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AdministrativeEffectRecord, AdministrativeOperation,
@@ -23,8 +25,47 @@ use reasonbraid_core::{
 };
 
 use super::effects::{bounded_detail, record_administrative_effect_in_tx};
-use super::transaction::{transact, GuardError, GuardMode};
+use super::principal::{principal_route, PrincipalRoute};
+use super::transaction::{
+    transact_with_error, transact_with_limits, GuardError, GuardMode, Limits,
+};
 use super::{authorize_in_tx, AuthorityTransactionError, CommandAuthz};
+
+/// Pre-admission refusals abort the transaction and carry no authorization receipt.
+#[derive(Debug)]
+pub(crate) enum RoleRetireError {
+    Transaction(AuthorityTransactionError),
+    Retired(AgentRoleId),
+    BindingChanged,
+}
+
+impl From<GuardError> for RoleRetireError {
+    fn from(error: GuardError) -> Self {
+        Self::Transaction(error)
+    }
+}
+
+impl From<sqlx::Error> for RoleRetireError {
+    fn from(error: sqlx::Error) -> Self {
+        Self::Transaction(GuardError::Storage(error))
+    }
+}
+
+/// Both contexts spend one bounded operation budget, including their commits.
+fn remaining_limits(deadline: Instant) -> Result<Limits, GuardError> {
+    let millis = deadline
+        .saturating_duration_since(Instant::now())
+        .as_millis();
+    if millis == 0 {
+        return Err(GuardError::Deadline);
+    }
+    let total = Duration::from_millis(millis.min(15_000) as u64);
+    Limits::shortened(
+        total.min(Duration::from_secs(5)),
+        total.min(Duration::from_secs(10)),
+        total,
+    )
+}
 
 /// What the one transaction decided. Every variant COMMITTED.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -57,18 +98,69 @@ pub struct RoleRetirement {
     pub result: RoleRetireResult,
 }
 
-/// Admit, select, retire, revoke and record in ONE exclusive-guard transaction.
+/// Route minimal principal IDs, then admit, select, retire, revoke and record in
+/// ONE transaction retaining the target Exclusive and principal Shared guards.
 pub(crate) async fn retire_role_in_one_transaction(
     pool: &sqlx::PgPool,
     principal: &GrantSubject,
     tenant_id: TenantId,
     role_id: AgentRoleId,
     submitted_reason: &str,
-) -> Result<RoleRetirement, AuthorityTransactionError> {
+) -> Result<RoleRetirement, RoleRetireError> {
+    let deadline = Instant::now() + Duration::from_secs(15);
+    let initial_principal = match principal {
+        // A human has no role route to discover. Preserve the original writer's
+        // direct Exclusive wait, which excludes later Shared authority users.
+        GrantSubject::Human(_) => PrincipalRoute::default(),
+        GrantSubject::Role(_) => {
+            let routing_principal = principal.clone();
+            transact_with_limits(
+                pool,
+                &[(tenant_id, GuardMode::Shared)],
+                remaining_limits(deadline)?,
+                move |tx| {
+                    Box::pin(async move {
+                        principal_route(
+                            tx.connection(tenant_id, GuardMode::Shared)?,
+                            &routing_principal,
+                        )
+                        .await
+                    })
+                },
+            )
+            .await?
+        }
+    };
+    let scopes = initial_principal.scopes(tenant_id);
+    let guards: Vec<_> = scopes
+        .iter()
+        .map(|scope| {
+            (
+                *scope,
+                if *scope == tenant_id {
+                    GuardMode::Exclusive
+                } else {
+                    GuardMode::Shared
+                },
+            )
+        })
+        .collect();
     let principal = principal.clone();
     let submitted_reason = submitted_reason.to_owned();
-    transact(pool, &[(tenant_id, GuardMode::Exclusive)], move |tx| {
+    transact_with_error(pool, &guards, remaining_limits(deadline)?, move |tx| {
         Box::pin(async move {
+            let conn = tx.connection(tenant_id, GuardMode::Exclusive)?;
+            let current_principal = principal_route(conn, &principal).await?;
+            if current_principal.enrollment != initial_principal.enrollment
+                || !current_principal.scopes(tenant_id).is_subset(&scopes)
+            {
+                return Err(RoleRetireError::BindingChanged);
+            }
+            if let GrantSubject::Role(role) = &principal {
+                if role_retired(conn, &role.to_string()).await? {
+                    return Err(RoleRetireError::Retired(*role));
+                }
+            }
             // Database time AFTER the guard wait: authority that ended while this
             // retirement queued must be evaluated as ended.
             let at = tx.database_now().await?;

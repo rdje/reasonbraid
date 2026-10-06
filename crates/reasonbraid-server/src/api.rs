@@ -29,7 +29,6 @@ use std::sync::Arc;
 
 mod bootstrap;
 mod recruitment_open;
-mod recruitment_principal;
 mod recruitment_transitions;
 
 pub(crate) use recruitment_transitions::respond_to_call_core;
@@ -411,6 +410,18 @@ impl From<authority::AuthorityTransactionError> for ControlApiError {
                 }
             }
             error => Self::internal_with_log(error.to_string()),
+        }
+    }
+}
+
+impl From<authority::RoleRetireError> for ControlApiError {
+    fn from(error: authority::RoleRetireError) -> Self {
+        match error {
+            authority::RoleRetireError::Transaction(error) => error.into(),
+            authority::RoleRetireError::Retired(role) => retired_principal_error(&role.to_string()),
+            authority::RoleRetireError::BindingChanged => Self::invalid_transition(
+                "the calling principal's tenant bindings changed; inspect the target before retrying",
+            ),
         }
     }
 }

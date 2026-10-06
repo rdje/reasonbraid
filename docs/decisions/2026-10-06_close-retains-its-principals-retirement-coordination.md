@@ -148,3 +148,12 @@ blob79c7b10dc201f2e5f7474d862beca9339105ce08 retrieved via show/cat-file identic
 All16 rows are exact and leading. Public tool checks headings but not permanent
 sections; P1 .21.1 owns mechanical refusal/controls before .20.1. Full proof:
 target/peer_recruitment_close_role_repair_live_rotation_verified.json.
+
+## Qualified shared-router follow-up — R0738
+
+R0738 moves the same minimal enrollment/retirement ID queries to
+`crates/reasonbraid-server/src/authority/principal.rs` for guarded retirement
+reuse. The historical R0734 module name above is its original qualified layout,
+not the current source address. Open/close now import the authority-local helper;
+current shared-move qualification is recorded separately in
+`docs/decisions/2026-10-06_role-retirement-retains-its-administrators-coordination.md`.

@@ -4949,6 +4949,15 @@ silently promoted.
                   controlled native/default-sandbox comparison as appropriate;
                   preserve inputs and forbid security-policy changes or global
                   cache deletion. Existing priority remains P2; no dirty pivot.
+                Additional scoped observation2026-10-06 under active .20.5.3:
+                  own compiler52765/parent52728 remained S at elapsed05:35/CPU
+                  0:10.62; PG/strict wait on build locks. One-second sampler82202
+                  completes collection but symbol processing remains pending.
+                  Verified optional group82184 stopped; native96075 consumed143,
+                  both observed IDs/group absent and no report produced. Full
+                  diagnostic125B pinned in target/peer_admin_breaker_repair_proof.json;
+                  no stack, blocked-file or whole-delay cause claimed. Required
+                  PG14316/strict50293/library26852 continue without interruption.
                 Priority: P2, before native setup .3.8/host work, after P1 repairs.
                 Goal: root and reduce native compiler/diagnostic startup delays
                   without weakening qualification or modifying other repositories.
@@ -6421,7 +6430,7 @@ silently promoted.
                     Current contract: docs/decisions/2026-10-06_retirement-cleanup-is-a-restricted-committed-consequence.md.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.5`
-                  Status: `active`
+                  Status: `done`
                   Priority: P1 after .20.4, before other administrative families.
                   Goal: foreign-caller retirement in grant/boundary revocation and
                     breaker arm/reset (four effect kinds/two writer entry points).
@@ -6559,7 +6568,7 @@ silently promoted.
                       Commit this leaf before .20.5.3 from clean handoff.
                     promotion: docs/decisions/2026-10-06_revocation-retains-its-administrators-coordination.md.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.5.3`
-                    Status: `pending`
+                    Status: `done`
                     Goal: bounded breaker writer repair only where .20.5.1 confirms
                       it; preserve threshold validation/arm/reset/no-op contracts.
                     R0744 qualification: both breaker arm and reset race orders fail
@@ -6567,6 +6576,88 @@ silently promoted.
                       preserve archived23594B producer and original failed result.
                     Acceptance: matched public/adjacent PG/strict/library/fmt/book/
                       live checks and one clean commit.
+                    Owner: REASONBRAID-REPAIR-0746; selected from clean51016f57
+                      after R0745 postcommit handoff0/all26 hooks0/brief0-untracked.
+                    Readiness: ROADMAP4.1–4.5/8.1/10.5/10.7, Knowledge Map,
+                      R0744 original/custody and R0745 complete-principal contract;
+                      breaker writer/HTTP mapping, principal router and canonical
+                      transaction interfaces, original breaker effect controls,
+                      revocation ordinary holder/readbacks and book authority/budget
+                      reviewed. Preserve direct Human Exclusive acquisition, one15s
+                      operation budget, canonical commit-unconfirmed mapping, absent
+                      threshold/reset/no-op/effect and unchanged epoch contracts.
+                      Promote only the eight archived breaker controls; preserve
+                      all13 immutable producers and named original baselines.
+                    Frozen candidate v1: original365/revised366 own inputs and13
+                      immutable producers exact; original7482B postguard/body/helper
+                      suffix and previous effect-test prefix unchanged. Source/raw/
+                      native/receipt custody: target/peer_admin_breaker_repair_proof.json.
+                    Strict native50293 rc=0 for
+                      `python3 -B scripts/project_env.py cargo clippy -p reasonbraid-server --all-targets --locked -- -D warnings`;
+                      complete393B raw read/pinned,46m38s lock-inclusive. All29
+                      observed strict IDs/group52725 absent. Frozen fmt88705 rc=0.
+                    Library native65037 rc=0 with required localhost fixture access:
+                      293pass/0fail/four unchanged default ignores/0filters/45.31s.
+                      Full24557B/305lines raw pinned/read,28m08s lock-inclusive.
+                      Independent named-line counts agree293+4; all19 prior bind
+                      failures now pass under identical frozen source/options.
+                      Two observed IDs/group25370 absent; executable unsampled,
+                      actual exit/Cargo reaping/final handoff supply remaining custody.
+                    Original library26852 rc=101 remains preserved:274pass/19fail/
+                      four unchanged ignores/5.71s. Complete32396B raw read/pinned;
+                      every failure is PermissionDenied/errno1 at an ephemeral
+                      localhost fixture bind. Fixture source and paired restricted
+                      denial/required-access success independently root and resolve
+                      the access prerequisite. Four observed IDs/group absent.
+                    Required PG14316 completes0: 192 passed across eight
+                      suites,0 failed/ignored/filtered. Full raw/eight replays and
+                      source/native closure qualified before final interpretation.
+                    Final book/pages/build/links consumed0; renderer687 headings/
+                      0 missing anchors. Runway/diff0 and permanent5279B exact.
+                      Native handoff26634 consumes0/handoff OK; five inherited-cwd
+                      advisories carry0 repo handles and are not owned jobs.
+                    Acceptance Checklist:
+                    - [x] **ROOT CAUSE** — named original fcd25ebf R0744 native
+                      101/34pass/eight failures includes four exact breaker races.
+                      All26 old plus live/fresh positives pass; early router reads
+                      retirement before waits, target-only writer admits surviving
+                      A authority without retained B principal coordination/fresh
+                      eligibility. Exact23594B producer and all13 historical pins
+                      remain unchanged; no wider writer claim.
+                    - [x] **ADDRESSED** — minimal Role route followed by complete
+                      target Exclusive/distinct principal Shared guards, strongest
+                      coincident mode, fresh binding/retirement before admission.
+                      Human direct Exclusive and one15s budget remain. Private
+                      error preserves canonical deadlines/uncertain commit; no
+                      pre-admission invented receipt. Exact7482B original body
+                      preserves threshold/reset/no-op/effect/reason/epoch behavior.
+                      All ten new controls pass: both matched race orders/live/
+                      fresh, self Exclusive and threshold/idle-reset audits.
+                    - [x] **NO REGRESSION** — required PG14316 rc=0/192 passes,
+                      0failed/ignored/filtered: administrative_effects46, retirement34, authority22, authority_transaction16, command_api46, command_ordering7, mcp_write7, budget14.
+                      Strict50293 rc=0:
+                      `python3 -B scripts/project_env.py cargo clippy -p reasonbraid-server --all-targets --locked -- -D warnings`;
+                      library65037 rc=0/293pass/four unchanged ignores;
+                      frozen fmt88705 rc=0. Original bind101 independently rooted/
+                      preserved/resolved, all19 tests now pass on identical source.
+                      Final book/pages/links/renderer687 headings0 missing and
+                      runway/diff0 pass; staged docpath/acceptance and actual hook
+                      completion bind the per-leaf commit.
+                    - [x] **CLAIM / CUSTODY** — original365/revised366 bank/current
+                      inputs and13 producers reverified exact before interpretation.
+                      Full419777B outer/eight complete command replays exact;
+                      independent named/ok counts agree and bounded cases inspected.
+                      Actual exits consumed; own receipts/postgres96642 argv/ancestry
+                      bind run-o4uiq_s5/59828. Successful runner removes finalreceipt/
+                      cluster. Observed31 IDs/17 groups closed/59828 refused61/
+                      postmaster.pid absent; native handoff26634 rc=0/OK closes
+                      remaining custody (five inherited-cwd advisories/0 handles).
+                      No full debug-dump/transitive compiler/population claim.
+                    - [x] **LOCKSTEP** — book/live/canonical/task/index/pointer and
+                      historical/replay follow-ups agree; permanent5279B status
+                      exact, G6/G7/G8 unchanged. Close .20.5, commit before selecting
+                      node-administration baseline .20.6.1 from clean handoff.
+                    promotion: docs/decisions/2026-10-06_breaker-administration-retains-its-callers-coordination.md.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6`
                   Status: `pending`
@@ -8519,7 +8610,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.5.3` | `pending` | Repair qualified breaker arm/reset foreign-administrator races after clean R0745 commit |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.1` | `pending` | Public seven-kind node-administration caller-retirement baseline after qualified R0746 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -8548,6 +8639,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-06` REPAIR-0746: complete breaker principal coordination qualifies192 PG/46 effects-ten new controls/strict0/library293+4/fmt0. Original365/revised366/13 exact, original7482B body unchanged; full419777B outer/eight exact replays, observed31 IDs/17 groups closed/59828 refused61/success cluster removed. First library bind101 preserved/rooted/resolved with identical source; book/live/canonical/replay aligned, permanent5279B unchanged. Next .20.6.1 after clean per-leaf commit.
 
 - `2026-10-06` REPAIR-0745: complete principal-aware revocation passes168 required PG/36 effect-ten new controls, strict all-target clippy0/library293-four unchanged ignores/fmt0. Original364/revised365/13 producers exact; full263403B outer/seven command replays preserved,55 observed IDs/15 groups absent/55596 refused61/successful cluster removed/handoff0. Source writer suffix exact; book/live/canonical/replay aligned and rotation77 losslessly reconstructs95132B. Next breaker .20.5.3 after clean per-leaf commit.
 
@@ -8792,6 +8885,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-06` — `REASONBRAID-REPAIR-0746` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.5.3`): qualify complete breaker principal coordination and unchanged admitted contracts; preserve original producer/full source/raw/native evidence, align book/live/canonical/replay. Resolve exact commit in Git. Next .20.6.1 pending from clean handoff.
 
 - `2026-10-06` — `REASONBRAID-REPAIR-0745` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.5.2`): complete and qualify principal-aware revocation, preserving original producer and admitted outcomes; align book/live/canonical/replay and lossless changelog rotation. Resolve exact commit in Git. Next .20.5.3 from clean commit.
 

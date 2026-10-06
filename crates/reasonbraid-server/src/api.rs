@@ -438,6 +438,18 @@ impl From<authority::RevocationError> for ControlApiError {
     }
 }
 
+impl From<authority::BreakerError> for ControlApiError {
+    fn from(error: authority::BreakerError) -> Self {
+        match error {
+            authority::BreakerError::Transaction(error) => error.into(),
+            authority::BreakerError::Retired(role) => retired_principal_error(&role.to_string()),
+            authority::BreakerError::BindingChanged => Self::invalid_transition(
+                "the calling principal's tenant bindings changed; inspect the target before retrying",
+            ),
+        }
+    }
+}
+
 impl From<ApplyError> for ControlApiError {
     fn from(e: ApplyError) -> Self {
         match e {

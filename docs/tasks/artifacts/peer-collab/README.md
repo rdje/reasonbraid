@@ -500,3 +500,20 @@ R0744's original producer or failed observations. Replay the archived four-verb
 producer only at its named original source above. Breaker controls remain archived
 and .20.5.3 owns their ordinary promotion/repair. Current contract:
 `docs/decisions/2026-10-06_revocation-retains-its-administrators-coordination.md`.
+
+## Ordinary breaker repair controls — R0746
+
+R0746/.20.5.3 promotes only R0744's eight breaker cases into
+`crates/reasonbraid-server/tests/support/admin_breaker_retirement.rs`, with
+same-tenant Exclusive arm/reset and threshold/idle-reset audit controls added.
+Ten new/46 administrative-effect controls and192 focused PG tests pass;
+strict lint0/library293+four unchanged ignores/fmt0 qualify frozen366 inputs.
+Complete419777B outer and all eight command logs agree with full replay;
+original365 inputs/13 producers remain exact. Observed31 IDs/17 groups
+close;59828 refuses61 after successful runner removal. Master:
+`target/peer_admin_breaker_repair_proof.json`.
+
+This committed production repair and ordinary coverage preserve the immutable
+R0744 producer and original failed observations. Replay that archived producer
+only at its named source, never over later promoted controls. Current contract:
+`docs/decisions/2026-10-06_breaker-administration-retains-its-callers-coordination.md`.

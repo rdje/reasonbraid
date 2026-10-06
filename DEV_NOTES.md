@@ -1,5 +1,68 @@
 # DEV_NOTES.md
 
+## 2026-10-06 — Retain breaker principal coordination (`PEER-COLLAB.4.3.2.2.2.3.20.5.3`)
+
+`REASONBRAID-REPAIR-0746`. Breaker arm/reset now retain complete acting-role
+scopes and recheck binding/retirement before admission. Target Exclusive,
+foreign principal Shared and strongest coincident scopes preserve Human direct
+ordering and one 15-second operation budget. Private BreakerError keeps
+pre-admission 403/409 separate from canonical storage/deadline/unconfirmed-commit
+responses. The original 7482B postguard body/helper suffix is byte-exact,
+including threshold/reset/no-op/effect and unchanged epoch/reason contracts.
+
+All ten new ordinary controls pass, including the eight matched R0744 breaker
+cases. Queued retirement-first refuses 403 without receipt/admission/effect;
+earlier action holds actual B Exclusive retirement until A commits. Same-tenant
+arm/reset Exclusive waits and empty/zero/repeated thresholds/idle-reset audits
+also pass. Required PostgreSQL 14316 consumes 0: 192 passed, zero failures,
+ignores or filters across eight suites. Strict all-target Clippy 50293 consumes 0
+with -D warnings; required-access library 65037 consumes 0/293 passes/four
+unchanged default ignores; frozen fmt 88705 consumes 0. The original library
+bind-denial101 is preserved, independently rooted and resolved on identical
+source/options; all 19 affected tests now pass.
+
+Original 365/revised 366 own inputs and 13 immutable producers remain exact.
+Full 419777B outer and all eight raw command replays are preserved; observed
+31 native IDs/17 groups are closed, port59828 refuses 61 and the successful
+cluster is removed. Book/live/canonical/task records agree; permanent 5279B
+status and G6/G7/G8 unchanged. Next .20.6.1 pending after clean per-leaf commit.
+Canonical: docs/decisions/2026-10-06_breaker-administration-retains-its-callers-coordination.md.
+Custody: target/peer_admin_breaker_repair_proof.json.
+
+The writer discovers only Role identity/retirement routing under target Shared,
+then rereads binding and liveness under complete sorted/deduplicated final
+guards. Human direct Exclusive order remains; routing and final commit use one
+15-second budget. Pre-admission principal errors invent no authorization receipt.
+The postguard admission/selection/arm/reset/helpers/effect suffix is exact 7482B,
+SHA256 `0b44885fb0b299304cbc3b89d611f9406dddbb96671e2b915184b670d44403e2`.
+Existing reservation/trip behavior, thresholds, no-op distinction, null reason,
+epochs and canonical uncertain-commit mapping remain. No breaker-specific
+lost-ack injection or arbitrary-routing-mutation guarantee is claimed.
+
+The matched controls use their own returned holder backend, actual PostgreSQL
+target/effect/B-retirement blocker edges and independent committed during/after
+snapshots. Every HTTP job, holder and scoped trigger is consumed before asserts.
+Actual receipt IDs bind admitted outcomes. Scoped PostgreSQL sum: administrative_effects46, retirement34, authority22, authority_transaction16, command_api46, command_ordering7, mcp_write7, budget14.
+All 46 administrative-effect tests include 36 previously qualified controls and
+ten new breaker controls. Strict full 393B raw is read/pinned,46m38s lock-inclusive;
+library full 24557B/305lines is read/pinned,28m08s lock-inclusive/45.31s runtime.
+Independent 293+4 named lines agree and all 19 original bind-failure names pass.
+Original full 32396B library 101 names only fixture PermissionDenied/errno1;
+paired restricted denial/required-access success and fixture source root the
+access prerequisite. No source/compiler/test-option change remedied that run.
+
+All eight closed command logs equal their complete outer replay segments.
+All summaries and bounded new-control readbacks are inspected, without claiming
+full reading of every large debug dump or complete transitive compiler identity.
+Saved own running receipts bind postgres96642/-D/ancestry/run-o4uiq_s5/59828;
+successful removal leaves no final receipt. Native closure covers 31 observed
+IDs/17 groups and the endpoint. Library executable was not sampled;
+consumed actual exit, Cargo child reaping and final handoff supply remaining
+custody. The optional compiler sample collected but did not finish symbols;
+verified group stopped/actual143 consumed/IDs and group absent/no report. P2 .16
+keeps its existing delay owner, without a current stack or whole-cause claim.
+
+
 ## 2026-10-06 — Retain revocation principal coordination (`PEER-COLLAB.4.3.2.2.2.3.20.5.2`)
 
 `REASONBRAID-REPAIR-0745`. Grant/boundary revocation now retains its acting

@@ -35,7 +35,8 @@
 //!
 //! # What commits, and what does not
 //!
-//! Every path commits its ADMISSION. The final effect record is narrower,
+//! Admitted results commit their ADMISSION. Retired or rerouted principals
+//! refuse before admission without inventing a receipt. The final effect is narrower,
 //! because it describes an operation: a 403 denial records the admission only,
 //! since the request never became an operation and the admission record already
 //! says it was denied.
@@ -43,16 +44,57 @@
 //! Neither verb bumps the tenant's revocation epoch, in any outcome. The epoch
 //! invalidates cached authority decisions; a spend latch is not authority.
 
+use std::time::{Duration, Instant};
+
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AdministrativeEffectRecord, AdministrativeOperation,
-    AdministrativeOutcome, AdministrativeRefusal, BudgetDimensions, GrantAction, GrantSubject,
-    ResourceTarget, TenantId,
+    AdministrativeOutcome, AdministrativeRefusal, AgentRoleId, BudgetDimensions, GrantAction,
+    GrantSubject, ResourceTarget, TenantId,
 };
 
 use super::effects::{bounded_detail, record_administrative_effect_in_tx};
-use super::transaction::{transact, GuardError, GuardMode};
-use super::{authorize_in_tx, AuthorityTransactionError, CommandAuthz};
+use super::principal::{principal_route, PrincipalRoute};
+use super::transaction::{
+    transact_with_error, transact_with_limits, GuardError, GuardMode, Limits,
+};
+use super::{authorize_in_tx, role_retired, AuthorityTransactionError, CommandAuthz};
+
+/// Principal refusals occur before admission and carry no fabricated receipt.
+#[derive(Debug)]
+pub(crate) enum BreakerError {
+    Transaction(AuthorityTransactionError),
+    Retired(AgentRoleId),
+    BindingChanged,
+}
+
+impl From<GuardError> for BreakerError {
+    fn from(error: GuardError) -> Self {
+        Self::Transaction(error)
+    }
+}
+
+impl From<sqlx::Error> for BreakerError {
+    fn from(error: sqlx::Error) -> Self {
+        Self::Transaction(GuardError::Storage(error))
+    }
+}
+
+/// Routing and the final write consume the same operation budget.
+fn remaining_limits(deadline: Instant) -> Result<Limits, GuardError> {
+    let millis = deadline
+        .saturating_duration_since(Instant::now())
+        .as_millis();
+    if millis == 0 {
+        return Err(GuardError::Deadline);
+    }
+    let total = Duration::from_millis(millis.min(15_000) as u64);
+    Limits::shortened(
+        total.min(Duration::from_secs(5)),
+        total.min(Duration::from_secs(10)),
+        total,
+    )
+}
 
 /// Which administrative verb the caller asked for. Neither carries a target:
 /// a breaker's target IS the tenant, which the effect record already names
@@ -121,16 +163,67 @@ struct Armed {
     tripped: bool,
 }
 
-/// Admit, select, mutate and record in ONE exclusive-guard transaction.
+/// Admit, select, mutate and record under complete retained guards: the target
+/// is Exclusive, and each distinct acting-role identity/retirement scope Shared.
 pub(crate) async fn administer_breaker_in_one_transaction(
     pool: &sqlx::PgPool,
     principal: &GrantSubject,
     tenant_id: TenantId,
     command: BreakerCommand,
-) -> Result<BreakerAdministration, AuthorityTransactionError> {
+) -> Result<BreakerAdministration, BreakerError> {
+    let deadline = Instant::now() + Duration::from_secs(15);
+    let initial_principal = match principal {
+        // A Human has no role route to discover. Preserve direct Exclusive
+        // ordering, without an intervening Shared routing transaction.
+        GrantSubject::Human(_) => PrincipalRoute::default(),
+        GrantSubject::Role(_) => {
+            let routing_principal = principal.clone();
+            transact_with_limits(
+                pool,
+                &[(tenant_id, GuardMode::Shared)],
+                remaining_limits(deadline)?,
+                move |tx| {
+                    Box::pin(async move {
+                        principal_route(
+                            tx.connection(tenant_id, GuardMode::Shared)?,
+                            &routing_principal,
+                        )
+                        .await
+                    })
+                },
+            )
+            .await?
+        }
+    };
+    let scopes = initial_principal.scopes(tenant_id);
+    let guards: Vec<_> = scopes
+        .iter()
+        .map(|scope| {
+            (
+                *scope,
+                if *scope == tenant_id {
+                    GuardMode::Exclusive
+                } else {
+                    GuardMode::Shared
+                },
+            )
+        })
+        .collect();
     let principal = principal.clone();
-    transact(pool, &[(tenant_id, GuardMode::Exclusive)], move |tx| {
+    transact_with_error(pool, &guards, remaining_limits(deadline)?, move |tx| {
         Box::pin(async move {
+            let conn = tx.connection(tenant_id, GuardMode::Exclusive)?;
+            let current_principal = principal_route(conn, &principal).await?;
+            if current_principal.enrollment != initial_principal.enrollment
+                || !current_principal.scopes(tenant_id).is_subset(&scopes)
+            {
+                return Err(BreakerError::BindingChanged);
+            }
+            if let GrantSubject::Role(role) = &principal {
+                if role_retired(conn, &role.to_string()).await? {
+                    return Err(BreakerError::Retired(*role));
+                }
+            }
             // Database time AFTER the guard wait: authority that ended while
             // this request queued must be evaluated as ended.
             let at = tx.database_now().await?;

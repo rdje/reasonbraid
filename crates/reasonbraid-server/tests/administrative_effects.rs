@@ -1965,3 +1965,6 @@ async fn an_evidence_failure_rolls_the_breaker_mutation_back_and_the_route_recov
 
 #[path = "support/admin_revocation_retirement.rs"]
 mod admin_revocation_retirement;
+
+#[path = "support/admin_breaker_retirement.rs"]
+mod admin_breaker_retirement;

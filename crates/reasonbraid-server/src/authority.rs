@@ -56,7 +56,9 @@ mod revocation;
 mod role_admin;
 mod selection;
 
-pub(crate) use breaker::{administer_breaker_in_one_transaction, BreakerCommand, BreakerResult};
+pub(crate) use breaker::{
+    administer_breaker_in_one_transaction, BreakerCommand, BreakerError, BreakerResult,
+};
 pub use effects::{load_tenant_administrative_effect, record_administrative_effect_in_tx};
 pub(crate) use federation_admin::{
     accept_direction_in_one_transaction, propose_direction_in_one_transaction,

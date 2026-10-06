@@ -1,5 +1,35 @@
 # CHANGELOG.md
 
+## 2026-10-06 — Retain breaker principal coordination (`PEER-COLLAB.4.3.2.2.2.3.20.5.3`)
+
+`REASONBRAID-REPAIR-0746`. Breaker arm/reset now retain complete acting-role
+scopes and recheck binding/retirement before admission. Target Exclusive,
+foreign principal Shared and strongest coincident scopes preserve Human direct
+ordering and one 15-second operation budget. Private BreakerError keeps
+pre-admission 403/409 separate from canonical storage/deadline/unconfirmed-commit
+responses. The original 7482B postguard body/helper suffix is byte-exact,
+including threshold/reset/no-op/effect and unchanged epoch/reason contracts.
+
+All ten new ordinary controls pass, including the eight matched R0744 breaker
+cases. Queued retirement-first refuses 403 without receipt/admission/effect;
+earlier action holds actual B Exclusive retirement until A commits. Same-tenant
+arm/reset Exclusive waits and empty/zero/repeated thresholds/idle-reset audits
+also pass. Required PostgreSQL 14316 consumes 0: 192 passed, zero failures,
+ignores or filters across eight suites. Strict all-target Clippy 50293 consumes 0
+with -D warnings; required-access library 65037 consumes 0/293 passes/four
+unchanged default ignores; frozen fmt 88705 consumes 0. The original library
+bind-denial101 is preserved, independently rooted and resolved on identical
+source/options; all 19 affected tests now pass.
+
+Original 365/revised 366 own inputs and 13 immutable producers remain exact.
+Full 419777B outer and all eight raw command replays are preserved; observed
+31 native IDs/17 groups are closed, port59828 refuses 61 and the successful
+cluster is removed. Book/live/canonical/task records agree; permanent 5279B
+status and G6/G7/G8 unchanged. Next .20.6.1 pending after clean per-leaf commit.
+Canonical: docs/decisions/2026-10-06_breaker-administration-retains-its-callers-coordination.md.
+Custody: target/peer_admin_breaker_repair_proof.json.
+
+
 ## 2026-10-06 — Retain revocation principal coordination (`PEER-COLLAB.4.3.2.2.2.3.20.5.2`)
 
 `REASONBRAID-REPAIR-0745`. Grant/boundary revocation now retains its acting

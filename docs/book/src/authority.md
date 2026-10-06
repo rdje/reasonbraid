@@ -655,6 +655,32 @@ the reservation path evaluates this latch inside thread-command transactions tha
 hold the *shared* guard, so exclusive mode is what orders an arm against every
 in-flight reservation in the tenant — the latch never lags the ledger it guards.
 
+#### Retaining the calling administrator
+
+R0746 qualifies complete principal coordination for both verbs with ten new
+controls and 192 focused PostgreSQL tests. A Role caller first discovers its identity/retirement tenant IDs
+under target Shared. The final transaction holds target Exclusive and every
+distinct foreign principal scope Shared through commit. Same-tenant scopes keep
+the strongest Exclusive mode. Human callers preserve their direct Exclusive
+acquisition. Both stages share one 15-second operation budget.
+
+The writer rechecks binding and role retirement after the final guard waits,
+before admission. For a role in B administering A, the two orders are:
+
+- B retirement commits while the request queues at A: after acquisition, the
+  retired caller is refused403 without admission, receipt, effect or latch change.
+- A has admitted its earlier action: its retained B Shared guard holds B
+  retirement until the breaker admission, mutation and effect commit together.
+
+Changed enrollment or an uncovered principal scope returns409 invalid_transition
+before admission, with inspect-before-retry wording. Those principal refusals
+carry no invented receipt. Ordinary admitted denials and outcomes retain their
+actual authorization header. Storage/deadline errors and unconfirmed commit
+acknowledgements keep the canonical response; an uncertain commit is not a
+rollback claim. Threshold, arm/reset, no-op and epoch contracts below remain.
+Contract and bounded qualification:
+`docs/decisions/2026-10-06_breaker-administration-retains-its-callers-coordination.md`.
+
 | Order | Result |
 | --- | --- |
 | Another tenant operation holds the authority guard when a breaker request arrives | It waits; nothing is armed or reset until it acquires. |
@@ -684,8 +710,9 @@ successful one. The epoch invalidates cached authority decisions; a spend latch 
 not authority.
 
 **Wire changes.** Request bodies, success bodies, status codes and messages are
-unchanged. Both routes gained the `x-reasonbraid-authorization` receipt header on
-every answer, for the reason revocation did: without it the effect record would
+unchanged. Both routes carry the `x-reasonbraid-authorization` receipt header on
+every answer whose admission committed, for the reason revocation did: without
+it the effect record would
 be unreachable, because there is no list endpoint. Neither verb takes a caller
 reason, so neither records one — `submitted_reason` is `null`, and adding a reason
 requirement to either would be a wire change to be documented and tested as one.
@@ -698,7 +725,7 @@ live/fresh-retired controls pass. A request made after B retirement is refused40
 by the preliminary router check, before its handler, with no fabricated receipt.
 That check does not retain coordination through later writer waits.
 
-Eight race controls fail on the current writer: one queued and one admitted-action
+Eight race controls fail on the original R0744 writer: one queued and one admitted-action
 order for each of grant revoke, boundary revoke, breaker arm and breaker reset.
 The actual PostgreSQL run returns34 pass/eight failures/zero ignored or filtered
 cases. A request queued at A's target guard can apply200 after B retirement200;
@@ -711,8 +738,8 @@ lifetime fence. Boundary revocation changes its parent as the requested A effect
 that parent remains active during B retirement.
 
 R0745 qualifies the revocation repair `.20.5.2` with complete principal guards
-and fresh eligibility. Breaker repair `.20.5.3` immediately owns its two measured
-branches. The original
+and fresh eligibility. R0746 qualifies that coordination for both breaker
+branches with all ten new controls, strict lint and library regression passing. The original
 R0744 baseline restores its production sources and preserves an exact replay
 producer; its historical failures are unchanged by the later implementation. Other
 administrative families and ordinary commands retain their separate owners.
@@ -1209,7 +1236,7 @@ administrative-effect vocabulary, not every privileged write in the server.
 | Administrative family | Effect kinds | Current foreign-caller qualification / next owner |
 | --- | ---: | --- |
 | Grant/boundary revocation | 2 | R0745 complete principal guards/fresh eligibility qualified: ten new/26 existing effect controls, 168 required PG tests, strict lint and library regression. |
-| Breaker arm/reset | 2 | R0744 qualifies both foreign-caller race gaps; P1 `.20.5.3` owns repair. |
+| Breaker arm/reset | 2 | R0744 original gaps preserved; R0746 `.20.5.3` qualifies complete coordination/fresh eligibility, ten new controls and 192 focused PG tests. |
 | Node token, revocation, inbox and attempt administration | 7 | Source-only gaps; distinct public branches and bounded verb repairs `.20.6`. |
 | Profile attestation/card import | 2 | Source-only gaps; card origin and acting principal are separate scopes, `.20.7`. |
 | Federation direction propose/accept/revoke | 3 | Source-only gaps; caller lifetime `.20.8`, counterpart time separately `.11`. |

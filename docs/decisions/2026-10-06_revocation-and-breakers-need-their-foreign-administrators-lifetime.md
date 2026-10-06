@@ -145,3 +145,17 @@ full source/raw/native closure is retained. Breaker branches retain their measur
 gaps and immediate P1 .20.5.3; other families are not inferred. Complete current
 contract and limits:
 `docs/decisions/2026-10-06_revocation-retains-its-administrators-coordination.md`.
+
+## Subsequent breaker qualification — R0746
+
+R0746/.20.5.3 qualifies complete principal coordination and fresh eligibility
+for breaker arm/reset. All eight archived breaker controls pass as ordinary
+coverage, with same-tenant Exclusive waits and threshold/idle-reset audits:
+ten new/46 administrative-effect controls, 192 focused PostgreSQL tests,
+strict lint0/library293+four unchanged ignores. Original threshold/reset/no-op/
+effect/epoch contracts remain; queued retired callers receive403 without an
+invented receipt and earlier admitted actions hold actual B retirement until
+commit. Original R0744 source, failed observations and23594B producer remain
+historical and byte-exact. Other families retain their separate qualification
+owners; next is node administration .20.6.1. Current contract and custody:
+`docs/decisions/2026-10-06_breaker-administration-retains-its-callers-coordination.md`.

@@ -358,8 +358,11 @@ The per-tenant spend latch is armed and reset through two `tenant_admin` routes.
 Since `SIGNOFF-REPAIR.3.3.4.9` each runs **one** transaction under the tenant's
 exclusive authority guard — the admission, the breaker write and a durable record
 of what the operation finally did share a single commit — so an arm is ordered
-against every in-flight reservation in the tenant and against any change to the
-caller's own authority. The contract, the outcomes and what the `409` deliberately
+against every in-flight reservation in the tenant and changes to that tenant's
+authority. R0746 also retains a Role caller's distinct identity/retirement scopes
+through the administrative commit and rechecks eligibility before admission.
+Both caller-retirement orders and same-tenant Exclusive waits are qualified. Routing and the final write share one
+operation budget. The contract, the outcomes and what the `409` deliberately
 does not tell the caller are in
 [arming and resetting a spend breaker](authority.md#arming-and-resetting-a-spend-breaker).
 

@@ -1,5 +1,47 @@
 # DEV_NOTES.md
 
+## 2026-10-06 — Census administrative principal lifetime (`PEER-COLLAB.4.3.2.2.2.3.20.3`)
+
+`REASONBRAID-REPAIR-0739`. Closed17 administrative effect kinds map to15
+writer entry points and16 HTTP routes. Independent declaration/constructor sets
+match; API-local caller closure maps every entry point. R0738 qualifies role
+retirement's administrative commit. Fourteen sibling writers retain target
+(and card-origin where applicable) guards without its general caller lifetime
+contract; public post-retirement effects remain unqualified. Separate P1
+baseline/repair owners .20.4–.20.8 cover settlement, revocation/breaker, node,
+profile and federation families; .20.9 owns adjacent direct command/non-effect
+census. Same-tenant self-retirement settlement is source-only: own grant is
+revoked before later removals re-admit the caller, with no existing seat test.
+Scoped Rust comments now state tenant-bound revocations, committed receipt/
+no-op audit boundaries and legitimate foreign issuance at the own-tenant
+metrics gate. Noncomment source bytes match; executable behavior unchanged.
+Initial comment-source strict lint0/27m05 is historical; library130 was
+compile-only for necessary middleware comment completion. Final-source strict0/
+10m11, library293 pass/four unchanged default ignores/0fail/45.30s, and fmt0.
+Frozen362 inputs/ten producers exact; observed lint/library processes closed.
+Ancillary sampler consumed143 after required library pass; full driver/native
+closure retained, no processed-symbol or compiler-delay cause claim. A reproduced negative
+comment falsely credits the unused inspection gate on metrics/backups; exact
+classifier repair .20.10.1 is next. Writer inventory uses reviewed callers and
+declarations, with no gate-label guarantee. Whole standing5279B/16 rows and G6/G7/G8 unchanged.
+
+Census supplement: named immutable3ebf32f4 read155 own Rust files/3822147B/
+32 direct fixed-name locations, SHA974b6e5de363da9a2f670dd2c35100218a6bfbdff9e2e7b8799f8d0616e3049f;
+independent named-base rerun is byte-exact. Public API census returns140 routes;
+that all-gates population differs from the16 administrative effect routes.
+Lexical tools see no arbitrary SQL/dynamic dispatch and gate reachability is
+not correctness. Snapshot carries all17 kinds/writers/routes/guards/limits/
+owners; source bank22 is explicitly narrower than the155-file fingerprinted
+corpus. No submodule internals, provider call or sibling production repair.
+Settlement path: retirement commit then per-thread query/command with target
+Shared and stable key, original administrator as author. Fresh effect and
+historical replay are separate; source-only foreign/self-admin risks require
+actual public invitations/seats/waits/coupled records, preserve independently
+committed retirement despite later error. The metrics only-two-producers
+comment was contradicted by R0737 trusted foreign issuance; the deliberate
+own-tenant gate remains unchanged. Master: target/peer_admin_family_proof.json.
+Canonical: docs/decisions/2026-10-06_the-administrative-writer-retirement-census.md.
+
 ## 2026-10-06 — Retain retiring administrator coordination (`PEER-COLLAB.4.3.2.2.2.3.20.2`)
 
 `REASONBRAID-REPAIR-0738`. Role retirement retains target Exclusive and caller

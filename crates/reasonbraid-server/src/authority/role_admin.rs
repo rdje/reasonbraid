@@ -4,16 +4,18 @@
 //!
 //! # Why the exclusive guard
 //!
-//! Retirement revokes the role's grants and its node's certificates and bumps
-//! the tenant's revocation epoch, so it is a revocation in the sense the guard
-//! contract means (`node_admin`'s revocation is the precedent): the exclusive
-//! mode fences every admission that has not already selected its evidence.
+//! Retirement revokes the role's grants in the administered tenant and its
+//! tenant-bound node certificates, then bumps that tenant's revocation epoch.
+//! The target Exclusive guard fences that tenant's authority users. The writer
+//! also retains the caller's identity/retirement scopes and freshly checks its
+//! liveness before admission (`PEER-COLLAB.4.3.2.2.2.3.20.2`).
 //!
 //! # Why it cannot be undone
 //!
-//! Nothing deletes from `role_retirements`. What waited for the role is settled
-//! when it is retired, and settling is not reversible, so an un-retired role
-//! would come back to threads that removed it; a new role starts clean.
+//! Nothing deletes from `role_retirements`. Thread settlement can remove the
+//! role's seats irreversibly; restoring the role would not restore those seats.
+//! A new role starts clean. Later settlement's principal lifetime is separately
+//! qualified from the administrative commit (`PEER-COLLAB.4.3.2.2.2.3.20.4`).
 
 use std::time::{Duration, Instant};
 
@@ -70,7 +72,7 @@ fn remaining_limits(deadline: Instant) -> Result<Limits, GuardError> {
 /// What the one transaction decided. Every variant COMMITTED.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RoleRetireResult {
-    /// The role is now retired: this many active grants and node certificates
+    /// The role is now retired: this many tenant-bound active grants and node certificates
     /// were revoked, this many waiting commands of its node were set aside
     /// (`PARTICIPATION.3.3`), and the tenant's epoch advanced once.
     Retired {
@@ -78,7 +80,8 @@ pub enum RoleRetireResult {
         certificates: i64,
         quarantined: i64,
     },
-    /// The role was already retired — the repeated shape. Nothing changed.
+    /// The role was already retired. Its retirement state and the tenant epoch
+    /// are unchanged; the admission and no-op effect still commit.
     AlreadyRetired,
     /// No such role in the admitted tenant — missing and foreign are one answer.
     NotFound,
@@ -240,7 +243,9 @@ pub(crate) async fn retire_role_in_one_transaction(
                 .bind(&record_id)
                 .execute(&mut *conn)
                 .await?;
-                // Its authority: every active grant whose subject is the role.
+                // Its authority in this tenant: active grants naming the role.
+                // Foreign grants remain stored there; retirement is also a
+                // principal-liveness fence, not a cross-tenant grant rewrite.
                 let grants = sqlx::query(
                     "UPDATE authority_grants SET status = 'revoked', revoked_at = $3 \
                      WHERE tenant_id = $1 AND subject_kind = 'role' AND subject_id = $2 \

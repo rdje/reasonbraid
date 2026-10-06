@@ -1050,13 +1050,13 @@ fn api_router_with_state(state: Arc<ApiState>) -> Router {
         .with_state(state)
 }
 
-/// A RETIRED role is not a principal (`PARTICIPATION.3.2.3`, REASONBRAID-DOC-0257
-/// §5): every request presenting one is refused `403 unauthorized` before any
-/// handler runs. Its grants are already revoked, which refuses every
-/// authorized route; this also refuses the routes that admit a role by its
-/// identity alone — its mailbox, its offers, a call response, its refusal
-/// list, the shared reads. A request with no principal, a person, or a header
-/// that does not parse passes on unchanged, to be answered as before.
+/// The control API router refuses a RETIRED role with `403 unauthorized` before
+/// its handler (`PARTICIPATION.3.2.3`, REASONBRAID-DOC-0257 §5). Retirement
+/// revokes grants in the role's tenant; foreign grants can remain active, so
+/// this gate supplies a preliminary principal fence for grant-authorized and
+/// identity-only routes. It precedes handler waits; retained writer guards and
+/// fresh liveness checks have their separate ordering contracts. Missing,
+/// human or malformed principal headers pass on to their ordinary handlers.
 async fn refuse_retired_principal(
     State(state): State<Arc<ApiState>>,
     request: axum::extract::Request,
@@ -2359,10 +2359,12 @@ pub struct RetireRoleResponse {
 /// REASONBRAID-DOC-0257).
 ///
 /// The admission (`tenant_admin`), the tenant-bound role selection, the
-/// retirement row, the revocation of the role's grants and of its node's
-/// certificates, the epoch bump and the effect record share ONE transaction
-/// under the tenant's EXCLUSIVE guard, as a node revocation does. Every answer
-/// carries the `x-reasonbraid-authorization` receipt.
+/// retirement row, tenant-bound grant and node-certificate revocations, epoch
+/// bump and effect share ONE transaction retaining the target EXCLUSIVE and
+/// caller principal guards. Normal committed-result responses carry the
+/// admission receipt; pre-admission and transaction failures carry none. Later
+/// per-thread settlement is separate from the retirement commit; its error can
+/// return before this normal receipt-bearing response is constructed.
 async fn retire_role(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -11120,10 +11122,10 @@ async fn admit_own_tenant_admin(
     // `tenant_admin` grant in ANY tenant. Selection filters on the tenant, so
     // the rule is now "an administrator of your own tenant". Nothing binds a
     // grant's tenant to its subject's tenant (that is `R-85-1` clause 2's shape,
-    // owned at `.3.3`), but the only two producers — development enrolment and
-    // card import — both create the principal in the grant's own tenant, so no
-    // reachable caller loses access. The deliberate half of the width is intact:
-    // an admin still sees ALL the process's counters, not a per-tenant slice.
+    // owned at `.3.3`). Trusted issuance can legitimately name a foreign role
+    // (`PEER-COLLAB.4.3.2.2.2.3.20.1`); such a foreign grant alone does not
+    // pass this deliberate own-tenant metrics gate. An admitted own-tenant
+    // administrator still sees all process counters, not a per-tenant slice.
     let Some(tenant) = reader_tenant(pool, principal).await? else {
         return Err(ControlApiError::unauthorized(refusal));
     };

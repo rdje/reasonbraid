@@ -316,3 +316,25 @@ unchanged default ignores/fmt rc=0. Current qualification and the separate settl
 recorded in
 `docs/decisions/2026-10-06_role-retirement-retains-its-administrators-coordination.md`.
 The24086B historical producer remains byte-exact.
+
+## Administrative writer census at R0738
+
+`admin_writer_census_3ebf32f4.json` is the closed17-kind/15-writer/16-route
+source census at3ebf32f4af8aa2b4e43b58dfe10e3e2001534e31. It records explicit
+guards, public callers, runtime limits and P1 baseline/repair owners. It is a
+frozen source measurement, not a runtime replay producer or a claim that every
+privileged write is safe. Later post-commit foreign settlement belongs to .20.4;
+remaining direct command/non-effect authority population belongs to .20.9.
+Full method and exclusions:
+`docs/decisions/2026-10-06_the-administrative-writer-retirement-census.md`.
+
+The snapshot also records the reproduced route-classifier gate-label defect:
+negative comments credit an unused inspection exception on metrics/backups.
+Its route/handler inventory and independently reviewed writer calls are used
+here; gate labels provide no authority guarantee. P1 .20.10.1 owns repair.
+
+R0739 qualifies the comment-only final source with strict all-target lint0,
+library293 pass/four unchanged default ignores and fmt0. The ten historical
+producers remain byte-exact. Its native check closures and full raw logs are
+retained in `target/peer_admin_family_proof.json`; no fresh PG or repaired
+classifier result is asserted.

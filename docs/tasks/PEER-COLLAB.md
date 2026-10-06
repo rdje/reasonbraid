@@ -5913,7 +5913,7 @@ silently promoted.
                    writer-population limits remain owned by pending .20.3.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.3`
-                  Status: `pending`
+                  Status: `done`
                   Goal: census the affected caller/writer family from public
                     authority contracts and own sources, ensuring each unqualified
                     surface has concrete repair or qualification ownership.
@@ -5925,6 +5925,424 @@ silently promoted.
                   Acceptance: explicit population/exclusions/remaining owners,
                     tool-derived evidence and qualification limits; never promote
                     one role-retire sample to all administrative writers safe.
+
+                  Active2026-10-06 / REASONBRAID-REPAIR-0739 after clean
+                    3ebf32f4af8aa2b4e43b58dfe10e3e2001534e31/all hooks0/brief0/
+                    native handoff OK. Own administrative writer/public contract
+                    population and separate post-commit thread settlement census;
+                    retain qualified sample limits and concrete P1 owners before
+                    broader safety claims. Own source-comment corrections for
+                    tenant-bound revocation and pre-admission receipt refusals.
+                    No provider invocation, submodule implementation inspection,
+                    pin change or production writer rewrite in this census slice.
+
+                  Source-comment defect owned before edits: metrics admission
+                    comment claims only dev enrollment/card import produce grant
+                    subjects in their own tenant, but R0737 trusted public issuer
+                    qualifies a real foreign TenantAdmin subject. Retain deliberate
+                    own-tenant metrics selection while removing the false closed
+                    producer/access-preservation inference; this is source-comment
+                    correction, not a new metrics runtime qualification.
+
+                  Census source-only findings owned2026-10-06 before comment
+                    correction: closed17 administrative effect kinds/15 writer
+                    entry points/16 HTTP routes. Fourteen writers retain target
+                    guards (card import adds card origin), without the qualified
+                    retirement writer's caller routing/fresh retirement contract.
+                    This is a source-established coordination gap, not a proven
+                    post-retirement public effect for each sibling. Concrete P1
+                    public qualification/repair lanes .20.4–.20.8 below; require
+                    real foreign issuer premise/actual waits/committed snapshots
+                    and exact falsifiers before any production sibling rewrite.
+                    Separate settlement: retire_role commits first and then invokes
+                    settle_retired_threads; its fresh per-thread run_thread_command
+                    has only target Shared, claims idempotency then admits without
+                    the retained foreign caller's retirement predicate. Public
+                    foreign-seat/invitation reachability/result remains unqualified;
+                    .20.4 owns it and .20.9 owns remaining direct command callers.
+                    Same-key successful replay is historical evidence, distinct
+                    from a fresh command applying after principal retirement.
+                    Source comments also distinguish tenant-only revocations and
+                    no-op protected state from committed audit/effects.
+
+                  Documentary checks: book/pages/links/docpaths rc=0. Actual
+                    runway session51999 consumes1: CHANGELOG771B headroom below
+                    derived p90 1164B. Helper metadata incorrectly assigned0 in
+                    a success-only loop; corrected to actual1 before signoff,
+                    complete raw retained, no passing rotation qualification.
+                    Routine public changelog plan/apply/whole-input reconstruction
+                    owned here before mutation, frozen exact dirty input. No cap
+                    relaxation; standing LIVE_STATUS remains5279B exact.
+
+                  Routine changelog rotation verified: public plan/apply rc=0,
+                    derived11640B target;16 retired/109 kept/immediate83955B.
+                    Complete95229B frozen dirty-input reconstruction exact from
+                    retained82432B and named3ebf32f4 predecessor suffix12797B;
+                    git show/cat-file identities agree. Subsequent runway rc=0.
+                    Independent named-base authority census rc=0/full output
+                    byte-exact155 files/3822147B/32 locations; public API census
+                    self-test rc=0/7 controls. Snapshot17 variants equals source
+                    constructors,15 entry points/16 routes; no family runtime claim.
+
+                  Related current book defect owned before correction: deployment
+                    observability section claims dev enrollment/card import are the
+                    only reachable producers and therefore no caller loses metrics
+                    access. Trusted foreign issuance R0737 refutes that premise.
+                    Correct the book to the intentional own-tenant gate without
+                    inventing metrics runtime qualification; same scoped census
+                    correction as the source comment, no executable change.
+                    The same book paragraph says every call commits an admission;
+                    preliminary identity/retirement/tenant refusals precede that
+                    gate. Scope its audit claim to ordinary own-tenant admissions
+                    before the book edit; no new runtime guarantee.
+
+                  Strict all-target server clippy --locked -D warnings consumes
+                    rc=0/27m05; complete183B raw pinned/source362/ten producers
+                    exact before interpretation, observed native lint groups absent.
+                    Library88894 now running; documentary final checks still needed.
+                  Census tool defect owned before any tool repair: actual public
+                    baseline labels metrics/backups pool tenant-admin inspection,
+                    although admit_own_tenant_admin calls ordinary authorize_guarded.
+                    classify scans GATES needles in reached bodies including
+                    comments; its explicit negative comment mentions the unused
+                    exception and falsely credits the stronger gate. Minimal actual
+                    control with identical executable calls reproduces ordinary
+                    pool-authorize versus comment-induced inspection, rc=0 witness
+                    (not a repaired tool pass). Existing seven self-controls pass
+                    but do not cover this case. Row route/handler inventory and
+                    separately source-reviewed17-kind/15-writer mapping remain
+                    bounded; gate-label correctness is explicitly withdrawn here.
+                    P1 .20.10.1 owns actual red/repair/ordinary script controls,
+                    next before using the classifier in wider .20.9 qualification.
+
+                  Additional related source-comment defect owned before edits:
+                    refuse_retired_principal says retirement revokes its grants
+                    and therefore refuses every authorized route. R0737 establishes
+                    foreign grants remain active; middleware itself supplies the
+                    preliminary principal fence on the control API router. Scope
+                    the comment to that router and its preliminary position, not
+                    every separately mounted server path or post-wait action.
+                    Current library88894 is stale relative to this required comment
+                    correction; preserve full frozen attempt1/native evidence and
+                    consume/close it before editing source, then fresh final-source
+                    strict/library/fmt. No elapsed-time/compiler-cause termination
+                    rationale or reused old-source final qualification.
+
+                  Attempt1 library88894 consumed130/compile-only/no runtime
+                    qualification for necessary source-comment completion, not a
+                    timer or compiler-cause claim. Full109B raw/source362/ten
+                    producers pinned before interpretation; verified native owned
+                    group88903 received SIGINT, observed PIDs/groups now absent.
+                    Attempt1 strict0/27m05 remains historical source qualification,
+                    not final-source evidence. Exact master retained in
+                    target/peer_admin_family_attempt_1_proof.json.
+                    Final attempt2 also scopes the normal retirement receipt versus
+                    later settlement error, the preliminary control-router fence
+                    (foreign grants remain active) and irreversible seat-removal
+                    rationale without an unqualified settlement guarantee. All
+                    nonblank noncomment bytes equal original source; frozen362
+                    inputs/ten producers in fresh bank_2, fmt --check rc=0.
+                    Final-source strict48536 consumes0/10m11, complete183B raw
+                    pinned before interpretation; observed native PIDs/groups absent.
+                    Library80647 now runs target/peer_admin_family_library_2.log/.pid;
+                    final library/staged gates/commit still required. Read-only
+                    sample57722 of exact compiler89336 sampled1s then processes
+                    symbols (74710/74735/group74710); no cause/result inferred.
+                    Dependent sample-read helper consumed1/FileNotFoundError
+                    before sample completion; correction recorded in master, await
+                    actual completion before raw pin/read. Both native jobs remain
+                    owned here during final verification.
+
+                  Final qualification2026-10-06: final-source strict48536 rc=0/
+                    10m11; library80647 rc=0/293pass/0fail/four byte-exact default
+                    ignore lines/0filter/45.30s, build21m22. Complete raw183B/24612B
+                    pinned before interpretation; frozen362 inputs/ten historical
+                    producers exact and all observed check PIDs/groups absent.
+                    Ancillary sample57722 consumed143 after required library pass;
+                    exact native sampler argv/group74710 verified before SIGINT
+                    then SIGTERM, both observed PIDs/whole group absent. Full driver/
+                    stop/absence retained, no processed report or whole delay cause.
+                    Existing P2 .16 remains owned. No fresh R0739 PG result.
+
+                  - [x] ROOT CAUSE — named-base census_authority_paths.py rc=0
+                    reads155 own Rust files/3822147B/32 fixed-name locations,
+                    byte-exact rerun. Independent declaration/constructor set
+                    control rc=0 finds17 variants; actual API closure and direct
+                    source review map15 writers/16 routes. R0737's trusted foreign
+                    issuer premise refutes the source/book own-tenant-only producer
+                    claim. Minimal classifier control rc=0 witnesses wrong stronger
+                    label from a negative comment; this separate defect is owned
+                    by .20.10.1, with no repaired-tool claim here.
+                  - [x] ADDRESSED — source-comment comparison rc=0: both edited
+                    Rust files retain exact nonblank noncomment bytes. Snapshot
+                    records17 kinds/15 writers/16 routes, guards/exclusions and
+                    concrete P1 .20.4–.20.10 qualification/repair owners. Receipt,
+                    tenant-bound revocation, preliminary-router and metrics claims
+                    are scoped to reviewed contracts; no family runtime guarantee.
+                  - [x] NO REGRESSION — python3 -B scripts/project_env.py cargo
+                    clippy --locked -p reasonbraid-server --all-targets -- -D warnings
+                    rc=0/10m11; cargo test --locked -p reasonbraid-server --lib
+                    rc=0/293pass/0fail/four unchanged default ignores/0filter/45.30s;
+                    cargo fmt --all -- --check rc=0. Final frozen362 inputs and
+                    ten historical producers exact, observed native checks closed.
+                    Initial library130 is compile-only, not runtime qualification.
+                  - [x] DOCS — build_book_pages.py generation/check rc=0,
+                    mdbook build rc=0, bash scripts/check_book_links.sh rc=0,
+                    bash scripts/check_docpaths.sh rc=0 and rotate_changelog.py
+                    --check rc=0. Routine public16-record rotation reconstructs
+                    frozen95229B dirty input exactly using the named predecessor;
+                    standing LIVE_STATUS5279B/16 rows exact, G6/G7/G8 unchanged.
+                    Book/live/canonical/artifact/task records retain explicit
+                    unqualified settlement, sibling writers and classifier labels.
+
+                  Final staged checks: bash scripts/check_task_acceptance.sh
+                    rc=0 (own closing leaf answers every question with tool output),
+                    bash scripts/check_docpaths.sh rc=0, rotate_changelog.py
+                    --check rc=0, git diff --cached --check rc=0. Generated
+                    knowledge map consumes0; exact80945B stdout staged and new
+                    canonical record indexed. Per-leaf hooks/commit/handoff follow.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.20.4`
+                  Status: `pending`
+                  Priority: P1 after .20.10.1 classifier repair; before live peer use.
+                  Goal: qualify and repair foreign-administrator post-commit thread
+                    settlement, separately from the qualified retirement transaction.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.20.4.1`
+                    Status: `pending`
+                    Goal: immutable public baseline with actual pending invitation
+                      and accepted seat; live foreign-admin and same-tenant self-admin
+                      retirement, fresh retired
+                      caller refusal, controlled gap after administrative commit and
+                      queued/earlier per-thread command. Couple retirement records,
+                      authorization/idempotency/thread events and actual wait edges.
+                    Acceptance: public eligibility/reachability premises first; exact
+                      result/falsifier and commit boundary, full source/raw/native
+                      closure, original producer/replay/restoration and book/live sync.
+                      Do not infer route rollback from a later settlement failure;
+                    inspect headers as well as both commits. The source returns
+                    a settlement error through ? before constructing the normal
+                    receipt-bearing response, so a committed retirement alone
+                    does not guarantee a receipt on every final HTTP error.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.20.4.2`
+                    Status: `pending`
+                    Goal: repair each demonstrated fresh-settlement principal gap
+                      through the smallest shared command-path contract, preserving
+                      historical idempotency replay and independently committed
+                      retirement, per-thread error/count/retry semantics.
+                    Acceptance: ordinary matched controls/adjacent command and
+                      retirement checks/strict/library/fmt and clean per-leaf commit;
+                      no all-command-caller claim without separate .20.9 census.
+
+                  Source-only self-retirement settlement risk also owned by .20.4.1:
+                    .20.2 qualifies own admin-grant revocation in the administrative
+                    commit, while subsequent removals re-admit that original caller.
+                    With actual seats/invitations, the caller may lose its own authority
+                    before settling them; .20.2's self fixture has none. Baseline must
+                    distinguish source risk from actual omission and preserve authored
+                    command/retirement receipt/independent commit/retry contracts.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.20.5`
+                  Status: `pending`
+                  Priority: P1 after .20.4, before other administrative families.
+                  Goal: foreign-caller retirement in grant/boundary revocation and
+                    breaker arm/reset (four effect kinds/two writer entry points).
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.20.5.1`
+                    Status: `pending`
+                    Goal: qualified immutable public live/fresh/queued/earlier
+                      baseline for those four verbs using trusted finite foreign
+                      TenantAdmin issuance and exact targets/admissions/effects/epochs.
+                    Acceptance: actual guard/effect waits and committed snapshots,
+                      exact failure or falsifier, source/raw/native custody/replay,
+                      no target-authority revocation confused with caller retirement.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.20.5.2`
+                    Status: `pending`
+                    Goal: bounded complete principal-aware revocation repair only
+                      where .20.5.1 confirms it, preserve denial/reason/privacy/no-op/
+                      epoch/effect and uncertain-commit contracts.
+                    Acceptance: matched public/adjacent PG/strict/library/fmt/book/
+                      live checks and one clean commit before breaker repair.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.20.5.3`
+                    Status: `pending`
+                    Goal: bounded breaker writer repair only where .20.5.1 confirms
+                      it; preserve threshold validation/arm/reset/no-op contracts.
+                    Acceptance: matched public/adjacent PG/strict/library/fmt/book/
+                      live checks and one clean commit.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6`
+                  Status: `pending`
+                  Priority: P1 after .20.5, before remaining profile/federation callers.
+                  Goal: qualify/repair seven node-admin effect kinds, preserving
+                    node scope, credential, delivery and duplicate-risk semantics.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.1`
+                    Status: `pending`
+                    Goal: immutable public foreign-caller baseline for token issue,
+                      node revoke, quarantine, plain/possible-duplicate replay, inbox
+                      prune and ambiguous-attempt adjudication; actual target guard
+                      modes and macro admission with precise committed effects.
+                    Acceptance: public premise/live/fresh/queued/earlier falsifiers,
+                      native/full raw/source/replay custody, bound each result to
+                      its own HTTP branch and effect kind; no duplicate-risk waiver.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.2`
+                    Status: `pending`
+                    Goal: token-issue principal-lifetime repair if confirmed; retain
+                      nonce/one-outstanding-token/issuer admission/refusal contracts.
+                    Acceptance: ordinary matched node enrollment/admin PG checks,
+                      strict/library/fmt/book/live sync and clean per-leaf commit.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.3`
+                    Status: `pending`
+                    Goal: node-revoke principal-lifetime repair if confirmed; retain
+                      target Exclusive/certificate counts/scope/epoch/effect semantics.
+                    Acceptance: ordinary matched node/admin PG checks, strict/library/
+                      fmt/book/live sync and clean per-leaf commit.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4`
+                    Status: `pending`
+                    Goal: repair confirmed inbox/attempt verbs one bounded verb per
+                      child lane; create each detailed leaf before implementation,
+                      preserve shared target guards, replay/adjudication/audit rules.
+                    Acceptance: each verb's immutable baseline and matched ordinary
+                      PG controls/strict/library/fmt/docs, one commit per child lane.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.1`
+                      Status: `pending`
+                      Goal: bounded quarantine principal-lifetime repair if its
+                        .20.6.1 public baseline confirms a gap; retain command/node scope and existing quarantine/no-op audit.
+                      Acceptance: ordinary matched public/adjacent PG controls,
+                        strict/library/fmt/book/live sync and one clean verb commit.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2`
+                      Status: `pending`
+                      Goal: bounded plain replay principal-lifetime repair if its
+                        .20.6.1 public baseline confirms a gap; retain original delivery history, fresh admission and sequence semantics.
+                      Acceptance: ordinary matched public/adjacent PG controls,
+                        strict/library/fmt/book/live sync and one clean verb commit.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3`
+                      Status: `pending`
+                      Goal: bounded possible-duplicate replay principal-lifetime repair if its
+                        .20.6.1 public baseline confirms a gap; retain explicit duplicate-risk authority and outcome_unknown evidence.
+                      Acceptance: ordinary matched public/adjacent PG controls,
+                        strict/library/fmt/book/live sync and one clean verb commit.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4`
+                      Status: `pending`
+                      Goal: bounded inbox prune principal-lifetime repair if its
+                        .20.6.1 public baseline confirms a gap; retain retention/window validation, node scope and deletion/refusal audits.
+                      Acceptance: ordinary matched public/adjacent PG controls,
+                        strict/library/fmt/book/live sync and one clean verb commit.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5`
+                      Status: `pending`
+                      Goal: bounded attempt adjudication principal-lifetime repair if its
+                        .20.6.1 public baseline confirms a gap; retain terminal verdict/quarantine/next-handshake contracts.
+                      Acceptance: ordinary matched public/adjacent PG controls,
+                        strict/library/fmt/book/live sync and one clean verb commit.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.20.7`
+                  Status: `pending`
+                  Priority: P1 after .20.6; distinct from self-profile .15.
+                  Goal: qualify/repair administrative profile attestation and card
+                    import foreign-caller liveness without changing origin consent.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.20.7.1`
+                    Status: `pending`
+                    Goal: immutable public live/fresh/queued/earlier caller baseline
+                      for both effect kinds, actual target/origin/caller tenants,
+                      profile versions/claim metadata/local role/grant/receipts.
+                    Acceptance: trusted foreign issuer, actual waits/coupled records,
+                      full source/raw/native/replay and exact falsifiers; card origin
+                      is not presumed to be the acting principal's own tenant.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.20.7.2`
+                    Status: `pending`
+                    Goal: bounded attestation repair if confirmed; retain target
+                      privacy, taxonomy/evidence/version/refusal/audit contracts.
+                    Acceptance: ordinary matched profiles/admin PG controls, strict/
+                      library/fmt/book/live sync and clean commit.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.20.7.3`
+                    Status: `pending`
+                    Goal: bounded import repair if confirmed with complete canonical
+                      target/origin/principal scopes and existing validation precedence.
+                    Acceptance: ordinary matched profiles/federation/issuance/admin
+                      PG controls, strict/library/fmt/docs and clean commit.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.20.8`
+                  Status: `pending`
+                  Priority: P1 after .20.7; counterpart clock .11 remains separate.
+                  Goal: qualify/repair proposer/acceptor/revoker principal lifetime
+                    for the three federation-direction administrative effect kinds.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.20.8.1`
+                    Status: `pending`
+                    Goal: immutable public foreign-caller live/fresh/queued/earlier
+                      baseline, each side's issuer/guard/direction/digest/cross-domain
+                      receipt/effect separately observed; no effective agreement or
+                      disclosure inferred merely from a pinned direction.
+                    Acceptance: actual public premises/waits/committed snapshots,
+                      full source/raw/native/replay and exact falsifiers.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.20.8.2`
+                    Status: `pending`
+                    Goal: repair demonstrated direction verbs in bounded child
+                      leaves, declared before edits, preserving consent state-machine
+                      precedence, bilateral requirements and counterpart time owner.
+                    Acceptance: one matched ordinary PG/strict/library/fmt/docs
+                      qualification and clean commit per demonstrated verb lane.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.20.8.2.1`
+                      Status: `pending`
+                      Goal: bounded direction-propose principal-lifetime repair only
+                        where .20.8.1 public baseline confirms it, retaining the
+                        verb's consent state-machine and cross-domain receipt.
+                      Acceptance: ordinary matched federation/profile/authority
+                        PG controls, strict/library/fmt/docs and clean verb commit.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.20.8.2.2`
+                      Status: `pending`
+                      Goal: bounded direction-accept principal-lifetime repair only
+                        where .20.8.1 public baseline confirms it, retaining the
+                        verb's consent state-machine and cross-domain receipt.
+                      Acceptance: ordinary matched federation/profile/authority
+                        PG controls, strict/library/fmt/docs and clean verb commit.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.20.8.2.3`
+                      Status: `pending`
+                      Goal: bounded direction-revoke principal-lifetime repair only
+                        where .20.8.1 public baseline confirms it, retaining the
+                        verb's consent state-machine and cross-domain receipt.
+                      Acceptance: ordinary matched federation/profile/authority
+                        PG controls, strict/library/fmt/docs and clean verb commit.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.20.9`
+                  Status: `pending`
+                  Priority: P1 after affected administrative writers, before live peer
+                    use; census excludes direct callers from the17-kind population.
+                  Goal: census remaining direct run_thread_command callers (normal,
+                    delegated/MCP and synthetic node transitions separately) plus
+                    adjacent non-effect authority paths; give each actual finding
+                    bounded qualification/repair ownership, preserve replay semantics.
+                  Acceptance: explicit source-derived population and exclusions,
+                    public caller/action/identity contracts and concrete owners; no
+                    service/helper-name closure promoted to blanket authorization.
+                    Existing profile self-write .15, MCP proposal .17, hidden .10,
+                    federation clock .11 and legacy open .14.5 remain their own owners.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.20.10`
+                  Status: `pending`
+                  Priority: P1 immediately after .20.3 census, before .20.4 public
+                    baseline and wider gate-label use; false authority evidence.
+                  Goal: make API route admission classification depend on actual
+                    scoped calls, not comment/string mentions of unused gate names.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.20.10.1`
+                    Status: `pending`
+                    Goal: preserve named original red controls; repair the exact
+                      comment-induced gate misclassification and census its own
+                      sibling mention/namespace cases, retaining API-only closure.
+                    Reproduce: actual named3ebf32f4 metrics/backups classify as pool
+                      tenant-admin inspection; admit_own_tenant_admin uses ordinary
+                      authorize_guarded and only negatively mentions the exception.
+                      Minimal same executable calls plus negative comment changes
+                      gate from pool authorize to stronger inspection. Tool scans
+                      raw reached body substrings rather than actual call evidence.
+                    Impact: published route gate labels can credit authority that
+                      the route does not reach; current17-kind inventory uses only
+                      route/handler rows and separately reviewed writer calls.
+                    Acceptance: actual original public/ordinary red controls;
+                      comment/string/non-call and actual positive scoped-call cases,
+                      namespace/private-child/opaque-service contracts preserved,
+                      truthful current metrics/backups labels, focused script/
+                      self-controls/SCRIPT-CONTROLS0 and book/live/canonical sync.
+                      Re-derive every affected maintained claim before closure;
+                      no regex-label output treated as proof a gate is correct.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.22`
                 Status: `pending`
@@ -7606,7 +8024,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.3` | `pending` | Census remaining administrative caller/writer paths and foreign post-commit settlement before a family safety claim |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.10.1` | `pending` | Repair reproduced comment-sensitive admission-census gate labels before settlement qualification |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -7636,6 +8054,7 @@ silently promoted.
 
 ## Verification Log
 
+- `2026-10-06` REPAIR-0739: bounded17-kind/15-writer/16-route census, comment-only source/book corrections, concrete P1 sibling/settlement/classifier owners; final-source strict0/library293+4/fmt0, full source/raw/native custody and lossless changelog rotation. Standing5279B/16 rows unchanged. Next .20.10.1 pending clean commit, then .20.4.1.
 - `2026-10-06` REPAIR-0738: shared minimal router, complete target Exclusive/caller Shared coordination and fresh liveness repair the qualified retirement races; Human original direct Exclusive queue preserved. Final PG309/strict0/library293+4/fmt0/documentary checks0; native observed checks closed,54064 refused61. Public dev-notes16-record rotation reconstructs dirty74457B exact; standing5279B/16 rows unchanged. Next .20.3 census/settlement pending clean per-leaf commit.
 - `2026-10-06` REPAIR-0737: trusted finite A TenantAdmin issuance/live exact HTTP effect qualified; live/fresh positives and eight old tests pass, queued/earlier desired assertions fail (10 pass/2 fail/exit101,0 warnings/ignores/filters). Source362/nine/full raw/native absent/50983 refused61; public reverse361 exact/temp removed,24086B replay four checks0. Book/live/canonical align; P1 .20.2 next, settlement/census .20.3 and P2 CLI .22.1 owned.
 
@@ -8052,4 +8471,5 @@ silently promoted.
 - `2026-10-03`: `.1` closed — the census graded; `.2`, `.3` and `.4` re-scoped on its measurements; `.5` opened as proposed.
 - `2026-09-20`: tree opened at the director's greenlight, after the A↔B bug-report scenario was raised as `[DBINP]` and then explicitly greenlit for task-tree ownership.
 
+- `2026-10-06` — `REASONBRAID-REPAIR-0739` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.3`): closed administrative writer census and scoped comment/book corrections, strict0/library293+4/fmt0, full frozen/raw/native closure and lossless changelog rotation; concrete P1 qualifications and reproduced classifier defect retained. Resolve exact commit in Git. Next .20.10.1 pending after clean commit.
 - `2026-10-06` — `REASONBRAID-REPAIR-0738` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.2`): retain administrator retirement guards and fresh liveness with preserved Human writer contract; PG309/strict0/library293+4/fmt0, full frozen/raw/native closure and lossless dev-notes rotation. Book/live/canonical/task aligned; resolve exact commit in Git. Next .20.3 pending after clean commit.

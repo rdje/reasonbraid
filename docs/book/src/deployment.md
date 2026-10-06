@@ -418,8 +418,9 @@ python3 -B scripts/project_env.py python3 -B scripts/rehearse_rollback.py \
   process counters are not authority state.
 
   ⭐ **The read is now audited, and it needed no wire change to become so**
-  (`SIGNOFF-REPAIR.3.5.2.1`). Every call commits an authorization record —
-  allowed or denied — and a successful one returns
+  (`SIGNOFF-REPAIR.3.5.2.1`). Ordinary own-tenant admission records allowances
+  and denials; preliminary identity, retirement or tenant-lookup refusals can
+  precede that admission. A successful admitted read returns
   `x-reasonbraid-authorization` naming it, so `curl -i` retains the receipt
   exactly as it does on the other administrative routes.
 
@@ -431,9 +432,12 @@ python3 -B scripts/project_env.py python3 -B scripts/rehearse_rollback.py \
 
   ⚠️ **One thing narrowed, and it is worth knowing.** The gate used to admit a
   holder of `tenant_admin` in **any** tenant; it now requires you to administer
-  **your own**. Every principal this system can create holds its grant in its own
-  tenant, so no reachable caller loses access — but the rule is strictly
-  stronger than it was.
+  **your own**. Trusted issuance can legitimately grant an administrator
+  authority in another tenant, as the foreign-principal controls establish.
+  That foreign grant alone does not satisfy this intentional own-tenant gate.
+  The earlier claim that every reachable principal held authority only in its
+  own tenant was false; the gate itself is unchanged by this documentation
+  correction. No new foreign-metrics runtime result is claimed.
 
   ⚠️ **The width of what you SEE is unchanged and still deliberate**: the
   payload is process-wide, so an administrator's counters include other tenants'

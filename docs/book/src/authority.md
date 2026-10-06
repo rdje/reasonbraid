@@ -935,7 +935,8 @@ The foreign-administrator retirement controls below distinguish the original
 gap from the bounded administrative repair, whose retirement suite is
 qualified alongside all ten selected PostgreSQL suites, strict lint and library
 checks. The remaining writer and post-commit settlement census
-is owned by `PEER-COLLAB.4.3.2.2.2.3.20.3`.
+is recorded by `PEER-COLLAB.4.3.2.2.2.3.20.3`, with concrete follow-up owners
+`.20.4`–`.20.9` below.
 A message to it is answered `410 recipient_retired`, an invitation naming it is
 refused, and a call opened afterwards offers it nothing.
 
@@ -1007,8 +1008,8 @@ unchanged, and the corrected-source profiles run verifies the repair.
 | Eligible caller submits a blank, oversized or control-character reason | Each400 invalid_command retains only its admission; no retirement effect or epoch change. |
 
 The controlled foreign roles have no thread seats or pending invitations.
-Post-commit thread settlement and the remaining administrative writers still
-need their separate `.20.3` census. These controls qualify the administrative
+The source census below records the remaining administrative writers;
+post-commit foreign settlement has its own `.20.4` public baseline and repair. These controls qualify the administrative
 commit, with actual PostgreSQL wait edges and committed snapshots; they do not
 qualify the entire HTTP route lifetime or every authority writer. Binding-change
 refusal is conservative source behavior without a runtime route-mutation claim.
@@ -1019,6 +1020,56 @@ are recorded in
 and `docs/tasks/artifacts/peer-collab/README.md`.
 The current repair and its qualification are recorded in
 `docs/decisions/2026-10-06_role-retirement-retains-its-administrators-coordination.md`.
+
+### Administrative writer retirement census
+
+The retirement repair qualifies its administrative transaction. The separate
+census at R0738 identifies17 administrative effect kinds implemented by15
+writer entry points and exposed by16 HTTP routes. For example, both grant and
+boundary revocation use one writer, while plain and possible-duplicate node
+replay use one HTTP route and two writers. These counts cover the closed
+administrative-effect vocabulary, not every privileged write in the server.
+
+| Administrative family | Effect kinds | Current foreign-caller qualification / next owner |
+| --- | ---: | --- |
+| Grant/boundary revocation | 2 | Source-only caller-lifetime gap; public baseline and bounded repairs `.20.5`. |
+| Breaker arm/reset | 2 | Source-only gap; `.20.5`. |
+| Node token, revocation, inbox and attempt administration | 7 | Source-only gaps; distinct public branches and bounded verb repairs `.20.6`. |
+| Profile attestation/card import | 2 | Source-only gaps; card origin and acting principal are separate scopes, `.20.7`. |
+| Federation direction propose/accept/revoke | 3 | Source-only gaps; caller lifetime `.20.8`, counterpart time separately `.11`. |
+| Role retirement | 1 | R0738 administrative commit qualified; later foreign thread settlement `.20.4`. |
+
+A target tenant guard orders changes to that tenant's authority. It does not by
+itself retain a foreign caller's identity/retirement scope. Card import also
+retains its card's origin scope, which can differ from the acting principal's
+tenant. Each sibling public effect remains unqualified until its own actual
+live/fresh/queued/earlier controls establish the premise and ordering. The
+census provides source evidence and concrete repair owners, with no new
+runtime safety claim for those siblings.
+
+Retirement and its later thread removals are separate commits. The current
+settlement re-admits the original administrator through the thread-command
+path, using `retire:{role}:{thread}` to replay a removal already committed.
+A fresh removal and a historical replay have different obligations. The next
+baseline includes foreign administrators, actual invitations/seats and
+same-tenant self-retirement: a self-retiring administrator loses its own grant
+before those later admissions. Their actual settlement results remain
+unqualified; the administrative tests with no threads cannot establish them.
+A later settlement failure leaves the already committed retirement in place.
+
+Ordinary/delegated thread commands, node transitions, trusted issuance,
+message/recruitment/profile self-writes, governance verbs, site-authority
+writers and administrative reads are outside this17-kind population. The
+adjacent direct-command/non-effect census is `.20.9`; existing profile self-write
+`.15`, MCP proposal identity `.17`, hidden-target `.10` and legacy open `.14.5`
+retain their owners. No blanket privileged-writer guarantee follows from this
+census. The route classifier also has a reproduced comment-induced false
+gate label: it mistakes a negative mention of an unused inspection exception
+for use of that exception on metrics/backups. P1 `.20.10.1` owns the repair.
+This inventory uses reviewed writer calls and declarations; those gate labels
+provide no authorization guarantee. Its frozen population and method are recorded in
+`docs/tasks/artifacts/peer-collab/admin_writer_census_3ebf32f4.json` and
+`docs/decisions/2026-10-06_the-administrative-writer-retirement-census.md`.
 
 ### Administering a node's inbox
 

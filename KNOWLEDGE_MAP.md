@@ -392,6 +392,7 @@
 - [`2026-10-06_role-retirement-can-outlive-its-foreign-administrator.md`](docs/decisions/2026-10-06_role-retirement-can-outlive-its-foreign-administrator.md)
 - [`2026-10-06_role-retirement-retains-its-administrators-coordination.md`](docs/decisions/2026-10-06_role-retirement-retains-its-administrators-coordination.md)
 - [`2026-10-06_small-ledgers-refuse-unsafe-rotation.md`](docs/decisions/2026-10-06_small-ledgers-refuse-unsafe-rotation.md)
+- [`2026-10-06_the-administrative-writer-retirement-census.md`](docs/decisions/2026-10-06_the-administrative-writer-retirement-census.md)
 
 ## Promoted lessons
 

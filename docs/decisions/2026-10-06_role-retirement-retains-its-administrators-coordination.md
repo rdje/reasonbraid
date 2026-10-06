@@ -327,3 +327,11 @@ The subsequent public runway check consumes0. The entire5279B permanent
 LIVE_STATUS section, including all16 raw table rows and trailing newline, stays
 byte-exact: SHA256 `c5580beda67ebcc98ab3a7a8881d411afa03447099a5378aa620a94b954dd9ae`.
 G6/G7/G8 and standing progress values do not advance.
+
+## Subsequent source census — R0739
+
+The qualified administrative commit remains bounded as above. The closed17-kind
+writer/caller population and concrete pending sibling/settlement owners are now
+recorded in `docs/decisions/2026-10-06_the-administrative-writer-retirement-census.md`.
+Foreign and self-admin later settlement remains runtime-unqualified under .20.4;
+no prior test result or qualification limit is broadened by the source census.

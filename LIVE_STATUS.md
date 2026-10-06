@@ -27,6 +27,31 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-06 — Census administrative principal lifetime (`PEER-COLLAB.4.3.2.2.2.3.20.3`)
+
+`REASONBRAID-REPAIR-0739`. Closed17 administrative effect kinds map to15
+writer entry points and16 HTTP routes. Independent declaration/constructor sets
+match; API-local caller closure maps every entry point. R0738 qualifies role
+retirement's administrative commit. Fourteen sibling writers retain target
+(and card-origin where applicable) guards without its general caller lifetime
+contract; public post-retirement effects remain unqualified. Separate P1
+baseline/repair owners .20.4–.20.8 cover settlement, revocation/breaker, node,
+profile and federation families; .20.9 owns adjacent direct command/non-effect
+census. Same-tenant self-retirement settlement is source-only: own grant is
+revoked before later removals re-admit the caller, with no existing seat test.
+Scoped Rust comments now state tenant-bound revocations, committed receipt/
+no-op audit boundaries and legitimate foreign issuance at the own-tenant
+metrics gate. Noncomment source bytes match; executable behavior unchanged.
+Initial comment-source strict lint0/27m05 is historical; library130 was
+compile-only for necessary middleware comment completion. Final-source strict0/
+10m11, library293 pass/four unchanged default ignores/0fail/45.30s, and fmt0.
+Frozen362 inputs/ten producers exact; observed lint/library processes closed.
+Ancillary sampler consumed143 after required library pass; full driver/native
+closure retained, no processed-symbol or compiler-delay cause claim. A reproduced negative
+comment falsely credits the unused inspection gate on metrics/backups; exact
+classifier repair .20.10.1 is next. Writer inventory uses reviewed callers and
+declarations, with no gate-label guarantee. Whole standing5279B/16 rows and G6/G7/G8 unchanged.
+
 ## 2026-10-06 — Retain retiring administrator coordination (`PEER-COLLAB.4.3.2.2.2.3.20.2`)
 
 `REASONBRAID-REPAIR-0738`. Role retirement retains target Exclusive and caller

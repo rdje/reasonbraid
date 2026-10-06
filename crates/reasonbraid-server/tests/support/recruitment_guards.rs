@@ -921,6 +921,7 @@ async fn close_supports_eight_unique_scopes_and_refuses_nine_without_truncation(
     let client = reqwest::Client::new();
     let local = call_world(&client, &base, "scope-call", 0).await;
     let mut roles = Vec::new();
+    let mut last_origin = None;
     for n in 0..8 {
         let origin = call_world(
             &client,
@@ -980,6 +981,7 @@ async fn close_supports_eight_unique_scopes_and_refuses_nine_without_truncation(
             assert_eq!(admission_count(&pool, &local.tenant).await, before + 2);
             assert_eq!(call_effects(&pool, &call).await, ("closed".into(), 1, 8));
         }
+        last_origin = Some(origin);
     }
     let call = open_for(&client, &base, &local, 9).await;
     for role in &roles {
@@ -1020,6 +1022,15 @@ async fn close_supports_eight_unique_scopes_and_refuses_nine_without_truncation(
     .await;
     assert_eq!(status, 403, "{refused}");
     assert!(!refused["message"].as_str().unwrap().contains("scopes"));
+    super::recruitment_close_role_retirement_coordination::scope_refusal_retains_principal_guard(
+        &pool,
+        &client,
+        &base,
+        &local,
+        &last_origin.unwrap(),
+        &roles,
+    )
+    .await;
 }
 
 #[tokio::test]

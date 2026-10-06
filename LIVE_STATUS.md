@@ -1,5 +1,50 @@
 # LIVE_STATUS.md — authoritative live progress tracker
 
+## Current status
+
+This table states only what holds until the corrective review closes, so it names no task-tree
+leaf (`PLAN-STATES-TARGETS` refuses one): a restated leaf goes false as soon as the leaf moves.
+The moving parts are derived. **Open work**: `python3 -B scripts/census_open_leaves.py` — the corrective tree's open leaves by bug-bar class, then every other tree's open leaves.
+**Where the build differs from the frozen plan**, and the limit each deferral leaves: the book's
+[qualification review](docs/book/src/qualification-review.md). **What each repair changed**: the dated
+entries below. Phases 0–6 read *Mostly Done* because each tree is complete and the corrective review
+re-examines its claims; they return to *Done* when the review requalifies them.
+
+| Area | Status | Current evidence and remaining work |
+| --- | --- | --- |
+| Roadmap and task-tree conversion | Done | `PROGRAM` maps all phases, gates, backlog items, ADRs and demonstrations; `RB-SEED.2` holds the original census. |
+| Claim-verification policy | Done | Local policy matches the director-authorized pgen donor at the startup comparison; subsequent claims still need all three verification legs. |
+| Discipline and continuity | In Progress | The corrective review owns local storage, disposable verification, doctrine defects and document containment. `scripts/check_doctrines.sh` enforces every mechanizable doctrine at each commit and in CI, and the ledgers rotate losslessly through Git history. |
+| Phase 0 — contracts and experiments | Mostly Done | Historical G0 package and owner signoff retained in `PHASE-0`; the corrective review re-examines its authority, budget and adapter claims. |
+| Phase 1 — LAN vertical slice | Mostly Done | Historical demonstration retained in `PHASE-1`, and the web console carries a real-browser control; the corrective review re-examines its authority and demonstration claims. |
+| Phase 2 — identity, delivery and recovery | Mostly Done | Historical machinery retained in `PHASE-2`; the corrective review re-examines revocation, fencing, budget and recovery. No trace sink exists (telemetry stays in the process until a non-loopback deployment), and a restore returns the last backup: there is no point-in-time recovery. The qualification review states both limits. |
+| Phase 3 — directory and recruitment | Mostly Done | Historical machinery retained in `PHASE-3`; the corrective review re-examines tenant visibility, recruitment and automatic initiation. Churn, partition and at-scale storm tests and a relevance evaluation are not built; the qualification review states the limit and what reopens it. |
+| Phase 4 — resources and evidence | Mostly Done | Historical G4 record retained in `PHASE-4`; the corrective review re-examines acquisition isolation, evidence integrity and retention. |
+| Phase 5 — deliberation and evaluation | Mostly Done | Historical G5 subtraction gate withdrew the quality-lift claim; the corrective review re-examines workflow and evaluation. |
+| Phase 6 — governance | Mostly Done | Historical G3 machinery exit retained; binding use remains gated; the corrective review re-examines policy, publication and deployment. |
+| Phase 7 — Internet qualification | Mostly Done | Hardening machinery exists; G6/G7 Internet exposure remains NOT MET. The director greenlit Internet exposure over HTTPS with OAuth on 2026-09-25, security first; owner-only first (the director and their own agents), gated by our own evidence; opening to anyone else still needs an independent threat-model review and penetration test (`docs/runbooks/external-security-review.md`). External threat-model, injection and penetration-test evidence remain required. |
+| Phase 8 — federation and interoperability | Mostly Done | Work is handed to a node only over an open route from the site's home region to the region its host is placed in. A tenant can be exported as a signed bundle, verified offline, and imported by another site that trusts the exporter, every refusal audited. Leaving a site follows a runbook whose round trip is tested. The protocol and the node channel serve one version back, a release can be rolled back, the check that qualifies an adapter reports only what it ran, and an agent node written in Python from the published description alone answers a thread against a live server. G8 was met on 2026-10-02 on the local guard of record, every line within a stated limit; the remote run follows at the next push and the director has not yet signed it. The engine comes before clients and chat (`docs/decisions/2026-09-29_engine-correctness-before-clients-and-chat.md`). |
+| Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
+| Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
+
+## 2026-10-06 — Retain closing-principal retirement coordination (`PEER-COLLAB.4.3.2.2.2.3.18.2`)
+
+`REASONBRAID-REPAIR-0734`. Close retains the caller's identity/retirement
+scopes with the complete strongest sorted guard set and freshly checks liveness
+before admissions. Open and close share private minimal routing. An earlier
+foreign-principal close holds its retirement writer until commit; a queued close
+returns403 after retirement, with no extra admissions or panel. Authorized
+scope overflow retains principal coordination through its400 refusal.
+Five ordinary matched controls and the additional scope-refusal scenario pass.
+Profiles188 plus86 fresh adjacent PG controls pass (274 total), zero failures,
+ignores, filters or compiler warnings. Strict all-target server lint consumes0;
+library293 pass/four unchanged default ignores, fmt0. Frozen339 inputs and nine
+historical producers remain exact; complete raw captures precede interpretation.
+All native checks consumed, observed PIDs/groups absent, cluster removed and
+61525 refused61; native handoff OK. Book/live/canonical/task records aligned.
+Standing14 areas/16 rows and G6/G7/G8 unchanged. P1 `.21.1` first protects
+the permanent ledger section; `.20.1` then qualifies the foreign TenantAdmin premise.
+
 ## 2026-10-06 — Qualify closing-principal retirement gap (`PEER-COLLAB.4.3.2.2.2.3.18.1`)
 
 `REASONBRAID-REPAIR-0733`. A real B role closes A's call with a trusted public
@@ -577,230 +622,23 @@ No observed unrelated-process signal, VM/provider, production or category/gate
 promotion; monitored guards/preparation remain next.
 
 
-## 2026-10-03 — Qualified locally: direct-child public counters (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.1`)
-
-`REASONBRAID-DOC-0271`. Actual native Mach CPU conversion and living held-memory
-observations calibrate against independent worker clocks/page touches. Six
-controls/book pass; one bounded child reaped, no VM/provider. Sampled own-process
-usage only, no peak/tree/hard-cap claim. Parent watchdog and streaming preparation
-remain due, launch false and overall categories/gates unchanged.
-
-
-Rows use only **Done · Mostly Done · In Progress · Not Started**. This is a current
-snapshot. Historical implementation and verification records live in the phase
-task-trees and git; the pre-review snapshot is `9c2d2ba:LIVE_STATUS.md`.
-
-## Current status
-
-This table states only what holds until the corrective review closes, so it names no task-tree
-leaf (`PLAN-STATES-TARGETS` refuses one): a restated leaf goes false as soon as the leaf moves.
-The moving parts are derived. **Open work**: `python3 -B scripts/census_open_leaves.py` — the corrective tree's open leaves by bug-bar class, then every other tree's open leaves.
-**Where the build differs from the frozen plan**, and the limit each deferral leaves: the book's
-[qualification review](docs/book/src/qualification-review.md). **What each repair changed**: the dated
-entries below. Phases 0–6 read *Mostly Done* because each tree is complete and the corrective review
-re-examines its claims; they return to *Done* when the review requalifies them.
-
-| Area | Status | Current evidence and remaining work |
-| --- | --- | --- |
-| Roadmap and task-tree conversion | Done | `PROGRAM` maps all phases, gates, backlog items, ADRs and demonstrations; `RB-SEED.2` holds the original census. |
-| Claim-verification policy | Done | Local policy matches the director-authorized pgen donor at the startup comparison; subsequent claims still need all three verification legs. |
-| Discipline and continuity | In Progress | The corrective review owns local storage, disposable verification, doctrine defects and document containment. `scripts/check_doctrines.sh` enforces every mechanizable doctrine at each commit and in CI, and the ledgers rotate losslessly through Git history. |
-| Phase 0 — contracts and experiments | Mostly Done | Historical G0 package and owner signoff retained in `PHASE-0`; the corrective review re-examines its authority, budget and adapter claims. |
-| Phase 1 — LAN vertical slice | Mostly Done | Historical demonstration retained in `PHASE-1`, and the web console carries a real-browser control; the corrective review re-examines its authority and demonstration claims. |
-| Phase 2 — identity, delivery and recovery | Mostly Done | Historical machinery retained in `PHASE-2`; the corrective review re-examines revocation, fencing, budget and recovery. No trace sink exists (telemetry stays in the process until a non-loopback deployment), and a restore returns the last backup: there is no point-in-time recovery. The qualification review states both limits. |
-| Phase 3 — directory and recruitment | Mostly Done | Historical machinery retained in `PHASE-3`; the corrective review re-examines tenant visibility, recruitment and automatic initiation. Churn, partition and at-scale storm tests and a relevance evaluation are not built; the qualification review states the limit and what reopens it. |
-| Phase 4 — resources and evidence | Mostly Done | Historical G4 record retained in `PHASE-4`; the corrective review re-examines acquisition isolation, evidence integrity and retention. |
-| Phase 5 — deliberation and evaluation | Mostly Done | Historical G5 subtraction gate withdrew the quality-lift claim; the corrective review re-examines workflow and evaluation. |
-| Phase 6 — governance | Mostly Done | Historical G3 machinery exit retained; binding use remains gated; the corrective review re-examines policy, publication and deployment. |
-| Phase 7 — Internet qualification | Mostly Done | Hardening machinery exists; G6/G7 Internet exposure remains NOT MET. The director greenlit Internet exposure over HTTPS with OAuth on 2026-09-25, security first; owner-only first (the director and their own agents), gated by our own evidence; opening to anyone else still needs an independent threat-model review and penetration test (`docs/runbooks/external-security-review.md`). External threat-model, injection and penetration-test evidence remain required. |
-| Phase 8 — federation and interoperability | Mostly Done | Work is handed to a node only over an open route from the site's home region to the region its host is placed in. A tenant can be exported as a signed bundle, verified offline, and imported by another site that trusts the exporter, every refusal audited. Leaving a site follows a runbook whose round trip is tested. The protocol and the node channel serve one version back, a release can be rolled back, the check that qualifies an adapter reports only what it ran, and an agent node written in Python from the published description alone answers a thread against a live server. G8 was met on 2026-10-02 on the local guard of record, every line within a stated limit; the remote run follows at the next push and the director has not yet signed it. The engine comes before clients and chat (`docs/decisions/2026-09-29_engine-correctness-before-clients-and-chat.md`). |
-| Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
-| Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
-
-## 2026-10-03 — Refused: native preparation limit premise (`PEER-COLLAB.4.3.2.2.2.1.3.1.1`)
-
-`REASONBRAID-DOC-0270`. Actual Python/public C ABI memory setup refuses, CPU1
-declaration allows3.2 process CPU seconds despite default/unblocked signal.
-Strict judge refuses; six children reaped, three controls/book pass. Parent
-supervision with truthful strength/hard-required refusal owns replacement;
-no VM/provider workload, preparation/launch or status/gate promotion.
-
-## 2026-10-03 — Qualified locally: public runtime queries (`PEER-COLLAB.4.3.2.2.2.1.2.2`)
-
-`REASONBRAID-REPAIR-0684`. Actual fixed QEMU/curl version/capability queries pass
-with bounded output/deadline/cancel and child/group cleanup; installed dependency
-Git state unchanged under readonly comparison. Fifteen controls/book pass.
-Protected asset/profile/dependency admission complete; bounded preparation next,
-zero VM/provider workloads, launch false, no overall status/gate promotion.
-
-## 2026-10-03 — Qualified locally: protected profile/assets (`PEER-COLLAB.4.3.2.2.2.1.2.1`)
-
-`REASONBRAID-REPAIR-0683`. Fixed private operator snapshot and held pinned
-publisher files refuse unsupported/unsafe/changed state; actual retained assets
-pass. Seven profile and thirteen affected guest controls/book pass. Runtime
-version/capability and preparation remain next; zero VM/provider starts, launch
-false, no node option or overall status/gate promotion.
-
-## 2026-10-03 — Protected: private runtime files (`PEER-COLLAB.4.3.2.2.2.1.1`)
-
-`REASONBRAID-REPAIR-0682`. Held descriptors, owner/device/type/mode/native ACL
-checks precede private bytes; actual inherited-ACL and replaced-directory controls
-pass with five further controls. Book builds; profile/assets and bounded
-preparation remain next, no node integration or overall status/gate change.
-
-## 2026-10-03 — Assessed: conditional guest profile (`PEER-COLLAB.4.3.2.2.1.4`)
-
-`REASONBRAID-DOC-0269`. Verified public assets/completed receipt and same-volume
-storage census separates logical from allocated bytes. The demonstrated local
-arm64/HVF guest is selected as a conditional operator choice; protected storage,
-credential/authoritative spend/bounded lifecycle/adapter, actions, both node
-budgets and live qualification keep executable owners. Two controls and book
-pass; no real-node option, production or overall status/gate promotion.
-
-## 2026-10-03 — Qualified locally: actual synthetic guest inference (`PEER-COLLAB.4.3.2.2.1.3.3`)
-
-`REASONBRAID-DOC-0268`. Actual Linux Codex completes a fresh attributed response
-through the no-NIC guest channel and host-authenticated broker; exactly one
-synthetic POST, all 28 observations and eleven controls pass. Paired startup
-config and distinct route/budget/tool refusals pass; all results consumed/reaped,
-book builds. No live provider/cost or production integration qualification;
-overall categories and release/security gates unchanged.
-
-## 2026-10-03 — Qualified locally: typed synthetic host broker (`PEER-COLLAB.4.3.2.2.1.3.2`)
-
-`REASONBRAID-DOC-0267`. A fixed/bounded host inference broker passes eight
-actual synthetic HTTP/TLS controls with credential injection through host stdin,
-before-dispatch refusals and conservative charged-attempt cancellation/failure.
-All children/services finish; book builds. Actual guest inference, production
-credential acquisition and node integration remain due. Overall status categories
-and release/security gates unchanged.
-
-## 2026-10-03 — Qualified locally: Linux CLI and private channel (`PEER-COLLAB.4.3.2.2.1.3.1`)
-
-`REASONBRAID-DOC-0266`. Actual public Linux Codex version/help and a bounded
-private two-way byte exchange pass inside the no-NIC guest, with named character
-device, read-only driver artifact and private root disk. All 23 required
-observations pass; seven controls and original boot regression pass; book builds.
-No actual inference, credential broker, malicious action or production proof;
-overall status categories and release/security gates unchanged.
-
-## 2026-10-03 — Qualified locally: no-NIC guest boot (`PEER-COLLAB.4.3.2.2.1.2`)
-
-`REASONBRAID-DOC-0265`. The real QEMU/HVF guest boots with full private disk root,
-only loopback and no host share. Permitted input/state/guest-loopback pass;
-synthetic private host reads, environment and host-service access fail with
-living controls before and after. Four script controls and book pass. This is
-trusted boot only: actual Codex, broker, malicious actions and production
-confinement remain unqualified; no overall category or release/security change.
-
-## 2026-10-03 — Selected: exact inference isolation experiment (`PEER-COLLAB.4.3.2.2.1.1`)
-
-`REASONBRAID-DOC-0264`. Public native contracts do not qualify an exact inference
-endpoint; custom macOS sandbox profiles are unsupported for third-party products.
-Installed QEMU supports the selected no-NIC/no-host-share guest and private pipe
-experiment. Boot, credential-separated broker/actual CLI and assessment each have
-an executable owner. No guest has run, production confinement stays unqualified,
-and no runtime adapter, provider or status-table category changes. Book passes.
-
-## 2026-10-03 — Qualified locally: actual harness startup (`PEER-COLLAB.4.3.2.1`)
-
-The actual Codex CLI completes a synthetic response inside the outer restricted
-native profile; allowed input/private runtime writes and denied private reads,
-forbidden writes and direct network controls pass. A paired startup-MCP canary
-distinguishes ignored from loaded user config. Three script controls and book pass.
-Inference required explicit fixture routing to the helper's actual proxy listener;
-a localhost allow rule also reaches another service port. Production confinement,
-exact gateway access, credentials outside the harness and actual malicious-action
-qualification remain due before node opt-in. No live provider, adapter runtime or
-release/security gate changed; overall status categories unchanged.
-
-## 2026-10-03 — Measured: harness command confidentiality (`PEER-COLLAB.4.3.1`)
-
-`REASONBRAID-DOC-0262`.
-
-- Read-only Codex commands can read private synthetic host data and execute
-  subprocesses. A restricted-read command candidate discriminates permitted
-  input from denied direct/redirected private access; complete-harness execution
-  remains unqualified and real adapters remain unavailable in rb-node.
-- One judge control and five local version/help commands pass; the book builds.
-  B3's runtime/action-boundary controls are due before real-node opt-in. Historical
-  live qualifications remain dated; no status-table row or security gate changes.
-
-## 2026-10-03 — Qualified locally: previous-reader identity preparation (`PEER-COLLAB.4.2.2.3`)
-
-`REASONBRAID-REPAIR-0681`.
-
-- Thirteen synthetic checks qualify offline preparation and normal restart
-  with the new and retained previous readers, including exact coherent pairs,
-  idempotence and preserved invalid/unsafe state. The operator runbook and book
-  require this preparation before binary rollback.
-- The direct journal rehearsal's fixture is private regardless of umask and
-  reports identity/journal stages accurately. Three script controls, 17 self-tests
-  and two existing probe controls pass. The broader node result pending at the
-  preceding commit is consumed: 139 pass/0 fail/3 documented skips.
-- The status table is unchanged. This is local synthetic evidence, with Linux
-  execution at the next remote gate; no release/security gate is promoted.
-
-## 2026-10-03 — Built: recoverable private identity pairs (`PEER-COLLAB.4.2.2.2`)
-
-`REASONBRAID-REPAIR-0680`.
-
-- A complete private, bounded redo record precedes the two DER replacements.
-  The cooperating reader recovers valid intent or refuses unsafe/corrupt state,
-  and validates matching keys before network activity. Malformed new material
-  cannot replace the existing pair. The offline recovery command starts no
-  journal, connection or provider.
-- Local focused controls pass: 49 library, including six production-boundary
-  process terminations, and 12 CLI; strict lint, format and book pass. The broader
-  node run is still pending. Previous-binary rollback qualification follows;
-  power loss, network filesystems and real-harness confinement remain unqualified.
-  No status-table row or release/security gate is promoted.
-
-## 2026-10-03 — Measured: interrupted identity publication (`PEER-COLLAB.4.2.2.1`)
-
-`REASONBRAID-DOC-0261`.
-
-- Two coherent synthetic identities verify independently. After a constructed
-  publication is killed between its two renames, the mixed pair fails signature
-  verification but the shipped reader still attempts a handshake. The finding
-  is owned through repair and previous-reader qualification.
-- ADR-037 and the book describe the proposed private recovery record and offline
-  rollback preparation. Recovery remains unbuilt; the existing release rehearsal
-  measures journal rollback, not identity interruption. The status table is
-  unchanged and no gate has been promoted.
-
-## 2026-10-03 — Built: protected node identity replacement (`PEER-COLLAB.4.2.1`)
-
-`REASONBRAID-REPAIR-0679`.
-
-- Enrollment and rotation now share private replacement rather than ordinary
-  writes: mode `0600`, no symlink target write, no shared-inode truncation and
-  both hex fields validated before publication. A macOS inherited read ACL
-  survived the initial mode repair; descriptor-based ACL refusal closes that
-  confirmed gap before bytes are written. The current node suite passes 127
-  controls; two optional live-provider checks remain ignored.
-- The book explains the supported storage profile, refusal and recovery limits.
-  A certificate/key pair still publishes by two renames; its crash-consistency
-  repair and reader qualification are next. Real harness confinement remains
-  unbuilt. The status table's qualification is unchanged.
-
 The entries before those above were rotated into reachable Git history at the
-**thirty-fifth rotation** (`PEER-COLLAB.4.3.2.2.2.3.14.2.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**thirty-sixth rotation** (`PEER-COLLAB.4.3.2.2.2.3.18.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show e5177a11ff044f3270de1fd690ed6185a35aae40:LIVE_STATUS.md
+git show 103c171a03c13b9ac93c59716da971aecfa13d56:LIVE_STATUS.md
 ```
 
-That snapshot is 53883 bytes and 749 lines, and contains 75 dated
-entries; its Git blob is `144146e293939661e5e657e243e9dbc3e90d8018` and its SHA-256 is
-`b421e9f8d71f0a6583d1a7973ebad64a0bb00b76a8928bc7e88e400c4f3e0d10`. It carries the thirty-fourth rotation's
+That snapshot is 53633 bytes and 808 lines, and contains 75 dated
+entries; its Git blob is `79c7b10dc201f2e5f7474d862beca9339105ce08` and its SHA-256 is
+`c851426be0c7b134251066fce7224f9638277a93ff5b862b7e2211cf79bedbfe`. It carries the thirty-fifth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **8 record(s) rotated out, 68 kept, lossless** — every retired heading was retrieved from the
+⛔ **17 record(s) rotated out, 59 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

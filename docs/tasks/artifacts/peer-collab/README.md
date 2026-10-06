@@ -232,13 +232,22 @@ git apply --reverse docs/tasks/artifacts/peer-collab/recruitment_close_role_reti
 ```
 
 Public isolated forward/check/reverse/check0 reconstructs both whole frozen
-files and exact original profiles. The actual worktree is publicly reversed
-after full capture and native absence; all337 original inputs and eight prior
-producers remain exact, and the temporary module is absent. One blank context
+files and exact original profiles. At R0733 baseline completion, the actual
+worktree was publicly reversed after full capture and native absence; all337
+original inputs and eight prior producers remained exact, and the temporary
+module was removed. One blank context
 space is removed from the retained20855B raw diff. Attempt1's single fixture
 warning is corrected by explicit blocker assertions before this measured run.
 Master: `target/peer_recruitment_close_role_proof.json`. Stopped clusters
 `target/pg-tests/run-3vohcg21` and `target/pg-tests/run-v7wuww4r` are protected.
 Canonical results and limits:
 `docs/decisions/2026-10-06_close-can-commit-after-its-foreign-principal-is-retired.md`.
-Immediate P1 `.18.2` owns the verified repair; this producer remains historical.
+The working P1 `.18.2` repair promotes the five matched controls into the
+ordinary profiles suite and adds principal coordination during scope refusal.
+Its ordinary module uses the historical fixture's filename, with additional
+retained coverage. Apply this immutable producer only at its named baseline,
+not over the current retained module. Profiles188, library293/four existing
+ignores and strict lint pass; all86 fresh adjacent PG controls also pass
+(274 PG total). The repair leaves all nine historical producers unchanged.
+Repair record:
+`docs/decisions/2026-10-06_close-retains-its-principals-retirement-coordination.md`.

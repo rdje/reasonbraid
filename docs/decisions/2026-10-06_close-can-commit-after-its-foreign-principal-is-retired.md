@@ -9,7 +9,7 @@ answers:
 - Date: 2026-10-06
 - Work unit: REASONBRAID-REPAIR-0733
 - Owner: `PEER-COLLAB.4.3.2.2.2.3.18.1`
-- Status: qualified production defect; immediate P1 repair `.18.2` follows the clean baseline commit.
+- Status: historical qualified defect at the named base; repaired by R0734/`.18.2`.
 - Base: `8d887e2d46bb25b2e869297d423638b7018f26b0` (DOC0280, unchanged R0732 production).
 - Requirements: ROADMAP8/10.5/10.7, ADR015, the book's retirement and complete-transition contracts.
 
@@ -136,3 +136,12 @@ automatic retry. Standing categories and G6/G7/G8 do not advance.
 Focused fmt/book/pages/check/links/paths/diff/runway checks consume0. All16
 standing raw rows remain exact. Per-leaf doctrine hooks and clean native handoff
 precede repair activation.
+
+## Qualified repair follow-up
+
+R0734/`.18.2` retains principal coordination and freshly checks retirement;
+all five matched ordinary controls and additional scope-refusal scenario pass.
+Profiles188 plus86 fresh adjacent PG total274, strict lint0/library293 with four
+unchanged default ignores; full raw/frozen339/nine/native teardown qualified.
+The historical negative and its producer stay unchanged. Current facts:
+`docs/decisions/2026-10-06_close-retains-its-principals-retirement-coordination.md`.

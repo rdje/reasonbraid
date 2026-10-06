@@ -10,6 +10,7 @@ use reasonbraid_core::{
 use serde_json::{json, Value};
 use sqlx::{PgConnection, PgPool};
 
+use super::recruitment_principal::principal_route;
 use super::{mint_card_in_tx, respondent_candidate, role_tenant_in_tx, ControlApiError};
 use crate::authority::transaction::{
     database_now_in_tx, transact_with_error, GuardMode, Limits, MAX_GUARDS,
@@ -360,11 +361,17 @@ pub(super) async fn close_call_core(
     let call_scope = tenant(&call_route)?;
     let initial_joiners = joiner_ids(pool, call_id).await?;
     let initial_routes = role_routes(pool, &initial_joiners).await?;
+    let initial_principal = {
+        let mut conn = pool.acquire().await?;
+        principal_route(&mut conn, principal).await?
+    };
+    let principal_scopes = initial_principal.scopes(call_scope);
     let mut scopes = close_scopes(call_scope, &initial_routes)?;
+    scopes.extend(&principal_scopes);
     if scopes.len() > MAX_GUARDS {
         // This context only admits a bounded refusal. It never evaluates
         // foreign candidates or writes a panel under an incomplete guard set.
-        scopes = BTreeSet::from([call_scope]);
+        scopes = principal_scopes;
     }
     let guards: Vec<_> = scopes
         .iter()
@@ -391,9 +398,23 @@ pub(super) async fn close_call_core(
                 if call.status != "open" {
                     return Err(ControlApiError::invalid_transition(format!("the call is {}", call.status)));
                 }
+                let current_principal = principal_route(conn, &principal).await?;
+                if current_principal.enrollment != initial_principal.enrollment
+                    || !current_principal.scopes(call_scope).is_subset(&scopes)
+                {
+                    return Err(ControlApiError::invalid_transition(
+                        "the calling principal's tenant bindings changed; inspect the call before retrying",
+                    ));
+                }
+                if let GrantSubject::Role(role) = &principal {
+                    if crate::authority::role_retired(conn, &role.to_string()).await? {
+                        return Err(super::retired_principal_error(&role.to_string()));
+                    }
+                }
                 let joiners = joiner_ids(&mut *conn, &call_id).await?;
                 let routes = role_routes(&mut *conn, &joiners).await?;
-                let current_scopes = close_scopes(call_scope, &routes)?;
+                let mut current_scopes = close_scopes(call_scope, &routes)?;
+                current_scopes.extend(current_principal.scopes(call_scope));
                 let at = database_now_in_tx(conn).await?;
                 if !admit_close(conn, &principal, &call, call_scope, at).await? {
                     return Ok(Err(ControlApiError::unauthorized(

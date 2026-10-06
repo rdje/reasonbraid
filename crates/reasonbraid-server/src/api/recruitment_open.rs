@@ -10,6 +10,7 @@ use reasonbraid_core::{
 use serde_json::{json, Value};
 use sqlx::{PgConnection, PgPool};
 
+use super::recruitment_principal::principal_route;
 use super::{ControlApiError, OpenCallRequest, StormRefusal};
 use crate::authority::transaction::{
     database_now_in_tx, transact_with_error, GuardError, GuardMode, Limits, MAX_GUARDS,
@@ -17,51 +18,9 @@ use crate::authority::transaction::{
 use crate::authority::{authorize_in_tx, AuthorizationOutcome, CommandAuthz};
 use crate::{recruitment, threads};
 
-#[derive(Clone, PartialEq, Eq)]
-struct PrincipalRoute {
-    enrollment: Option<TenantId>,
-    retirement: Option<TenantId>,
-}
-
-impl PrincipalRoute {
-    fn scopes(&self, target: TenantId) -> BTreeSet<TenantId> {
-        [Some(target), self.enrollment, self.retirement]
-            .into_iter()
-            .flatten()
-            .collect()
-    }
-}
-
 fn stored_tenant(value: String) -> Result<TenantId, ControlApiError> {
     value.parse().map_err(|_| {
         ControlApiError::internal_with_log("invalid stored open tenant route".to_owned())
-    })
-}
-
-/// Identity/retirement tenant IDs only, without evaluating foreign policy.
-async fn principal_route(
-    conn: &mut PgConnection,
-    principal: &GrantSubject,
-) -> Result<PrincipalRoute, ControlApiError> {
-    let GrantSubject::Role(role) = principal else {
-        return Ok(PrincipalRoute {
-            enrollment: None,
-            retirement: None,
-        });
-    };
-    let enrollment: Option<String> =
-        sqlx::query_scalar("SELECT tenant_id FROM agent_roles WHERE role_id = $1")
-            .bind(role.to_string())
-            .fetch_optional(&mut *conn)
-            .await?;
-    let retirement: Option<String> =
-        sqlx::query_scalar("SELECT tenant_id FROM role_retirements WHERE role_id = $1")
-            .bind(role.to_string())
-            .fetch_optional(&mut *conn)
-            .await?;
-    Ok(PrincipalRoute {
-        enrollment: enrollment.map(stored_tenant).transpose()?,
-        retirement: retirement.map(stored_tenant).transpose()?,
     })
 }
 

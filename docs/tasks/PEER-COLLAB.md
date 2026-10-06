@@ -4935,6 +4935,20 @@ silently promoted.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.16`
                 Status: `pending`
+                New scoped native evidence2026-10-06 from active .18.2:
+                  sample91358 consumed0/full86000B stack plus234B outer,
+                  target/peer_recruitment_close_role_repair_clippy_sample_saved.txt
+                  and target/peer_recruitment_close_role_repair_proof.json pinned
+                  after frozen339/nine verification before interpretation. During
+                  one second,795 worker samples locate proc-macro library loading
+                  in dyld mapSegments/fcntl; main joins worker, jobserver helper
+                  waits. Public lsof31984 independently records mapped libraries
+                  and current FDs; no exact blocked library or whole-delay cause
+                  follows. Read-only narrow syspolicyd query0/no matching events.
+                  Next diagnostic must measure syscall/cause and duration, with
+                  controlled native/default-sandbox comparison as appropriate;
+                  preserve inputs and forbid security-policy changes or global
+                  cache deletion. Existing priority remains P2; no dirty pivot.
                 Priority: P2, before native setup .3.8/host work, after P1 repairs.
                 Goal: root and reduce native compiler/diagnostic startup delays
                   without weakening qualification or modifying other repositories.
@@ -4979,7 +4993,7 @@ silently promoted.
                   No current stack/file or whole-span cause; .16 still owns.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.18`
-                Status: `active`
+                Status: `done`
                 Priority: P1, after complete open .14/cap .14.4, before profile .15.
                 Goal: qualify and repair close admission for a principal whose
                   identity tenant differs from the call tenant. Source-only,
@@ -5161,7 +5175,117 @@ silently promoted.
                     task/pointer and clean per-leaf commit before `.18.2`.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.18.2`
-                  Status: `pending`
+                  Status: `done`
+                  Owned before mutation2026-10-06: clean R0733 103c171a/all
+                    doctrine hooks0/brief untracked0/native handoff OK. Own
+                    private api recruitment principal routing extraction/open
+                    caller reuse/close core, ordinary matched profiles fixture,
+                    focused PG/strict/library/fmt evidence, nine immutable prior
+                    producers, book/canonical/live/task/pointer/derived docs.
+                  Scoped contract read: ROADMAP8/10.5/10.7, full ADR015, current
+                    book close/retirement/scope/admissions, R0733 qualified raw
+                    baseline, own open/close/retirement/middleware and canonical
+                    transaction interfaces, retirement schema FK and ordinary
+                    fixture helpers. No submodule implementation or pins involved.
+                  Design: share existing minimal principal ID routing privately,
+                    union target/identity/retirement with candidate scopes before
+                    canonical strongest sorted acquisition. Scope overflow retains
+                    principal/target refusal context without candidate evaluation.
+                    After waits recheck principal binding and retirement before
+                    close admissions/panel effects; retain guards through commit.
+                    Preserve closed/hidden/admission/scope/rollback and uncertainty
+                    shapes, no upgrades/retry/schema/authority widening.
+                  Additional bounded qualification owned before mutation: extend
+                    the existing eight/nine-scope ordinary control with a real
+                    foreign initiator from its last origin. Hold the actual close
+                    admission INSERT, require B retirement to wait on the close
+                    tenant guard even in the scope-overflow refusal context, then
+                    consume400/no-panel/two admissions and200 retirement. Reuse
+                    public world/grant/respond/retire helpers; no raw authority
+                    insertion. Own recruitment_guards.rs scenario linkage and new
+                    close fixture helper; preserve historical producers unchanged.
+                  Implemented/frozen attempt1: private shared principal helper
+                    preserves existing ID queries, open reuses it; close adds
+                    identity/retirement scopes before strongest sorted guards,
+                    retains principal refusal context and freshly rechecks before
+                    admissions. Five ordinary matched tests and existing scope9
+                    control with foreign-principal refusal guard scenario. fmt0;
+                    frozen339/nine exact before PG11956/strict1220/library19551.
+                    Clusterrun-0j_g4f5l/port61525; no runtime outcome qualified yet.
+                  Library attempt1 consumed101:274 pass/19 failed/four existing
+                    default ignores; all19 are loopback bind PermissionDenied OS1
+                    under default sandbox, full32396B raw captured/pinned after
+                    all339/nine verified and before interpretation. No source edit
+                    or skipped fixture. Listed library processes absent; identical
+                    escalated rerun33071 allows project-local loopback binds while
+                    strict1220/PG11956 continue. Scope is environment qualification,
+                    not a production regression or a whole compiler-delay cause.
+                  Slow native strict check remains active; queued PG/library
+                    report Cargo build lock. Actual clippy31984/31985 native CPU
+                    near10s after16m elapsed; no whole-delay cause attributed.
+                    Read-only sample91358 of31984 captures1s, still processing
+                    symbols; default ps-M view consumed0, unsupported tid-field
+                    attempt1 retained. Own diagnostic completion/absence here;
+                    full root-cause lane remains P2 .16. Canonical repair draft
+                    explicitly records pending outcomes, never preclaims green.
+                  Read-only external OS diagnostic input: native unified-log
+                    query filtered to syspolicyd/libtokio_macros, session14285
+                    consumed0, full raw captured after339/nine recheck and before
+                    reading; only header/no matching events. No diagnosis follows
+                    from this negative. All outputs remain project-local; no
+                    external write, runtime/build dependency, or policy override.
+                  Native sample91358 consumed0; full86000B stack/234B outer
+                    captured/pinned after339/nine identity check and before
+                    interpretation. One-second sample795 hits: compiler worker
+                    macro-library load → dyld mapSegments → fcntl/__fcntl;
+                    main joins worker, jobserver helper waits. This locates the
+                    sampled wait only, not the whole delay, syscall request,
+                    exact blocked artifact, or a policy cause. Novel narrower
+                    evidence surfaced and scheduled in existing P2 .16.
+                  Strict attempt1 replaced after preserved sampled loader wait:
+                    all339/nine verified/full raw captured before fresh native
+                    group59031 identity check (five owned members), SIGINT only
+                    that group, session1220 consumed130, whole group absent.
+                    Final raw pinned before identical strict retry8588 with
+                    explicit native access. No lint verdict from interrupted run,
+                    no source edit or compiler-delay cause claim; first permission
+                    mode not retained in master, so no causal sandbox comparison.
+                    PG11956/library33071 continue on the same frozen bank.
+                  Native library33071 consumed0:293 pass/0fail/four existing
+                    default ignores/0filtered,45.50s runtime/no compiler warning.
+                    Full24557B raw pinned after339/nine verified, before reading.
+                    All first-run loopback-denied fixtures now pass unchanged.
+                    Profiles188 now executing; actual native test PID recorded
+                    in master observations. Strict8588 checking; both pending.
+                  Profiles per-command0 (runner advanced to cards),188 pass/
+                    0fail/0ignored/0filtered/0compiler warnings,181.94s runtime.
+                    Full85689B command capture pinned after339/nine recheck;
+                    complete outer replay retained before individual log cleanup.
+                    Five ordinary matched cases and scope-refusal scenario pass:
+                    queued403/no new admissions, earlier200 with actual writer
+                    guard wait25632 behind close25646; refusal400/no panel with
+                    writer34776 behind close34515. Native test52411 observed.
+                    Whole PG11956/eight adjacent suites and strict8588 pending;
+                    no completed leaf, broader gate, or CI-green claim yet.
+                  Strict native retry8588 consumed0, exact command
+                    python3 -B scripts/project_env.py cargo clippy --locked
+                    -p reasonbraid-server --all-targets -- -D warnings.
+                    Full237B raw pinned after339/nine verified before reading;
+                    no compiler warning/error. Cargo elapsed34m23s includes
+                    waiting for build lock, not a measured pure compiler duration.
+                    Only remaining eight adjacent suites in PG11956 are in flight;
+                    cards starts after strict releases the lock. No source edit.
+                  Replay guide accuracy owned before edit: scope its temporary
+                    module-removal statement to R0733 baseline completion, and
+                    explain the current ordinary retained controls and named-base
+                    replay requirement. Own artifacts/peer-collab/README.md only;
+                    all nine producer bytes remain immutable and bank339 unchanged.
+                  Novel source-only privileged-principal concern found/owned
+                    in .3.20 with bounded public baseline .20.1, P1 immediately
+                    after this repair/before .15/.17. Actual one-tenant role-admin
+                    writer, early middleware and trusted grant validators reviewed
+                    with tools. No foreign TenantAdmin/runtime privileged effect
+                    qualified yet; current frozen .18.2 qualification unchanged.
                   Goal: repair the qualified closing-principal gap with minimal
                     current identity/retirement routing and complete strongest
                     sorted guards before domain locks, fresh post-wait retirement;
@@ -5170,6 +5294,169 @@ silently promoted.
                     strict server lint/library/fmt, updated book/canonical/live
                     records and clean per-leaf commit. Implement only after the
                     actual baseline `.18.1` adjudicates supported behavior.
+
+                  Rotation defect owned before corrective mutation: first public
+                    apply0 retired the standing Current status section because it
+                    had drifted below dated entries into the proposed suffix. The
+                    script checks retired headings, not permanent sections; exact
+                    reconstruction passed but independent16-row presence refused.
+                    Preserve first output/log, restore the whole precurrent file,
+                    move its complete standing section byte-exact to the leading
+                    prefix, then rerun derived rotation and independently prove
+                    all retained/retired bytes plus exact relocated reconstruction.
+                    Own this doc repair here; P1 .3.21.1 owns mechanical refusal
+                    and controls immediately after this clean commit, before .20.1.
+                  Final runway gate1 owns LIVE_STATUS rotation before mutation:
+                    99B headroom below p90 next entry997B; public plan0 derives
+                    target9970B, retires17 dated records/leaves39035B. Own lossless
+                    live-status rotation with explicit .18.2 owner, precurrent
+                    byte capture, predecessor object and independent reconstruction,
+                    all16 standing rows retained and final runway/doc gates0.
+                  Final rotation result: second public apply0, rotation36,
+                    17retired/59kept/44312B/headroom10688B after exact leading
+                    status-section relocation. Independent original and relocated
+                    complete54901B reconstructions match captures, named HEAD
+                    show/cat-file agree,16 raw rows exact/leading. First39033B
+                    table-losing output/apply0 retained as falsifier; P1 .21.1 next.
+                    target/peer_recruitment_close_role_repair_live_rotation_verified.json.
+                  Staged admission census compares all140 full rows with HEAD:73 mutating;
+                    sole close reach13→15 adds principal_route and retired_principal_error,
+                    gate/handler/verb classifications unchanged. Shared registry80 routes/22
+                    site-global writers/10tables/residue0, read31tables, fixture35plans/no refusals.
+                  Qualified closure2026-10-06/R0734: actual274 PG passes,
+                    strict0/library293-four unchanged default ignores, source339/
+                    nine producers exact, complete raw before interpretation,
+                    all observed native PIDs/groups absent/cluster removed/61525
+                    refused61/handoff OK. First absence selector self-match is
+                    preserved and corrected via inspector ancestry; no real job.
+                    Promotion: docs/decisions/2026-10-06_close-retains-its-principals-retirement-coordination.md.
+                  - [x] ROOT CAUSE — public runner profiles on unchanged named
+                    R0733 baseline consumes101: test result FAILED.186 passed;
+                    2 failed;0 ignored/filtered; two actual post-retirement panels.
+                    Minimal principal scope omission/early HTTP staleness located
+                    in source/scoped history and captured whole in immutable
+                    20854B producer, SHA883c71a063a43023d9ad618ca0fb53c2a3cbf5be017a8be0cdca5958944f9e51.
+                    Baseline target/peer_recruitment_close_role_proof.json and
+                    committed R0733 record; nine producer identities stay exact.
+                  - [x] FIX / LOCKSTEP — python3 -B scripts/project_env.py python3
+                    -B scripts/run_pg_tests.py profiles cards federation mcp_write
+                    retirement authority authority_transaction authority_issuance
+                    rls consumes0. Actual profiles test result ok.188 passed;
+                    0 failed/ignored/filtered,181.94s; live/minimum/fresh/queued/
+                    earlier and scope-refusal effects/wait edges pass. All nine
+                    suites total274 pass. Private routing/complete guards/fresh
+                    liveness and bound fallback implemented; book/canonical/live/
+                    task/pointer/replay guide aligned, qualified master
+                    target/peer_recruitment_close_role_repair_proof.json.
+                  - [x] NO REGRESSION — actual fresh adjacent test results
+                    cards12/federation6/mcp_write7/retirement8/authority22/
+                    authority_transaction16/authority_issuance14/rls1 =86 pass,
+                    0failed/ignored/filtered. Library command cargo test --locked
+                    -p reasonbraid-server --lib consumes0: test result ok.293
+                    passed;0failed;4 unchanged named default ignores;0filtered.
+                    No compiler warnings; fmt check0. Frozen339/nine exact/full
+                    98222B outer captured before interpretation; native handoff0,
+                    all observed PID/groups absent,61525 refused61. First denied
+                    library/interrupted strict outcomes retained, not greens.
+                  - [x] STRICT LINT — python3 -B scripts/project_env.py cargo
+                    clippy --locked -p reasonbraid-server --all-targets -- -D warnings
+                    native session8588 consumes0, Finished dev profile; complete
+                    237B log pinned before interpretation, no warnings/errors.
+                    target/peer_recruitment_close_role_repair_clippy_2_saved.log.
+                    Source bank339 and nine historical producers byte-exact.
+
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.21`
+                Status: `pending`
+                Priority: P1, immediately after clean .18.2, before .20.1.
+                Goal: protect permanent live-ledger status content mechanically
+                  during dated-record rotation and enforce its leading placement.
+                Owned2026-10-06: public live-status apply0 removed Current status
+                  and all16 table rows from the current file. Named predecessor
+                  retained them, so history was recoverable but the current status
+                  contract failed. Root: permanent section drifted inside a dated
+                  record suffix; plan/apply only classify dated headings. Independent
+                  row comparison detected this before commit. Current .18.2 restores
+                  and relocates the exact section before a freshly derived rotation.
+                Reproduction: original54901B precurrent file and first39033B output
+                  in target/peer_recruitment_close_role_repair_live_pre_rotation.md
+                  and target/peer_recruitment_close_role_repair_live_rotation_1_bad.md;
+                  first public plan9970B target/17retired, apply0, current table absent.
+                Impact: authoritative current progress disappears while rotation
+                  claims lossless and the size-only runway gate can remain green.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.21.1`
+                  Status: `pending`
+                  Goal: minimal permanent-section placement/preservation refusal
+                    in the public live-status rotation/check interfaces; verify
+                    misplaced/missing/duplicate snapshots refuse before mutation,
+                    valid prefix survives full rotation, other ledgers unchanged.
+                  Acceptance: focused public self-controls and script controls,
+                    independent byte/row/predecessor reconstruction, rendered book
+                    and durable records; clean per-leaf commit before .20.1.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.20`
+                Status: `pending`
+                Priority: P1, after permanent-ledger guard .21.1 and before profile
+                  .15/MCP .17; qualify the privileged sample before expanding repairs.
+                Goal: qualify and resolve foreign-principal retirement coordination
+                  in administrative authority writers, then census the affected
+                  family and repair every demonstrated gap in bounded leaves.
+                Owned2026-10-06 during .18.2 source review, without dirty pivot:
+                  authority/role_admin.rs::retire_role_in_one_transaction retains
+                  only the administered tenant's Exclusive guard. It passes the
+                  caller to authorize_in_tx and contains no fresh caller retirement
+                  predicate. The HTTP gate is earlier. Published create_grant and
+                  core grant_exceeds_boundary validate target tenant/boundary and
+                  ceilings without constraining subject enrollment to that tenant.
+                  This is a source-only privileged-principal concern; no foreign
+                  TenantAdmin issuance, administrative effect or runtime race has
+                  yet been qualified. ThreadInvite baselines do not establish it.
+                Reproduction/impact to adjudicate: real B role, legitimate finite
+                  A TenantAdmin grant through the trusted public issuer and actual
+                  allowed parent ceiling, controlled A target role. First prove
+                  live HTTP retirement and its coupled records; then A operation
+                  queued after middleware while B retires, and earlier actual A
+                  administrative effect held while public B retirement starts.
+                  Compare source/grants/epochs/principal/target retirements,
+                  admissions/effects and actual PG wait edges. If reachable,
+                  principal retirement can otherwise fail to fence a privileged
+                  foreign-tenant action; no live or untrusted issuance claim.
+                Acceptance: qualified public positive/negative or exact falsifier,
+                  immutable producer/frozen inputs/full raw/native teardown, then
+                  minimal complete principal-aware sorted guards/fresh retirement
+                  under the same writer transaction where demonstrated. Preserve
+                  all authority/refusal/effect/epoch/rollback/uncertain-commit
+                  contracts and no retry/upgrades. Audit remaining writer callers,
+                  schedule each actual gap, ordinary matched/adjacent PG/strict/
+                  library/fmt/book/live/canonical and clean commits per bounded leaf.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.20.1`
+                  Status: `pending`
+                  Goal: public foreign TenantAdmin reachability and immutable
+                    role-retirement writer baseline, live/fresh/queued/earlier
+                    controls with real issuer, target and coupled effects. Stop
+                    speculative impact at the exact failed public premise if false.
+                  Acceptance: full raw/frozen inputs/actual waits/effects and native
+                    absence, replay/whole-file identity, source restoration and
+                    clean evidence commit before any production writer repair.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.20.2`
+                  Status: `pending`
+                  Goal: fix every demonstrated privileged principal-liveness gap
+                    in a separately owned bounded writer lane, shared current
+                    principal routing/complete canonical coordination where needed.
+                  Acceptance: ordinary matched public controls, preserves existing
+                    writer contracts, focused PG/strict/library and durable/book
+                    sync; one clean commit per lane, no broad speculative rewrite.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.20.3`
+                  Status: `pending`
+                  Goal: census the affected caller/writer family from public
+                    authority contracts and own sources, ensuring each unqualified
+                    surface has concrete repair or qualification ownership.
+                  Acceptance: explicit population/exclusions/remaining owners,
+                    tool-derived evidence and qualification limits; never promote
+                    one role-retire sample to all administrative writers safe.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.17`
                 Status: `pending`
@@ -6825,7 +7112,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.18.2` | `pending` | bounded closing-principal repair after qualified R0733 baseline and clean native handoff |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.21.1` | `pending` | protect permanent live-status snapshot during rotation, then public foreign TenantAdmin baseline .20.1 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -6854,6 +7141,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-06` REPAIR-0734: retained closing-principal coordination/fresh liveness and principal-aware scope refusal; profiles188 plus86 fresh adjacent PG =274 pass, strict0/library293-four unchanged default ignores/fmt0. Frozen339/nine exact, whole raw before interpretation, native absence/cluster removed/61525 refused61/handoff OK. Book/canonical/live/replay guide aligned; first library101 and strict130 retained, sampled dyld/fcntl cause remains P2 .16. Immediate P1 .21.1 permanent-ledger guard follows clean commit, then .20.1.
 
 - `2026-10-06` REPAIR-0733: corrected profiles186pass/exact2 desired closing-principal failures/0warnings, ignores or filters; live/minimum/fresh-retired positives and183 existing controls pass. Frozen338/eight exact/full raw/native teardown consumed101;337 original sources restored,20854B public replay identities exact. Book defects fixed, canonical/live/task/derived docs aligned; focused book/pages/links/paths/fmt/runway/diff0. Immediate P1 .18.2 follows clean per-leaf commit.
 
@@ -7074,6 +7363,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-06` — `REASONBRAID-REPAIR-0734` (leaf `PEER-COLLAB.4.3.2.2.2.3.18.2`): retain closing-principal guards/fresh liveness and bounded refusal coordination;274 PG/strict0/library293-four unchanged ignores, full frozen/raw/native teardown. Book/live/canonical/tasks aligned; resolve exact commit in Git. Next P1 .21.1 after clean handoff, then .20.1.
 
 - `2026-10-06` — `REASONBRAID-REPAIR-0733` (leaf `PEER-COLLAB.4.3.2.2.2.3.18.1`): qualify earlier/queued closing-principal retirement gaps,186 PG passes/two desired failures/zero warnings; preserve20854B immutable replay and exact337 original sources, book/live/canonical sync. Resolve work-unit commit in Git; P1 .18.2 pending clean native handoff.
 

@@ -29,6 +29,7 @@ use std::sync::Arc;
 
 mod bootstrap;
 mod recruitment_open;
+mod recruitment_principal;
 mod recruitment_transitions;
 
 pub(crate) use recruitment_transitions::respond_to_call_core;

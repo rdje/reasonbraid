@@ -1,5 +1,23 @@
 # CHANGELOG.md
 
+## 2026-10-06 — Retain closing-principal retirement coordination (`PEER-COLLAB.4.3.2.2.2.3.18.2`)
+
+`REASONBRAID-REPAIR-0734`. Close retains the caller's identity/retirement
+scopes with the complete strongest sorted guard set and freshly checks liveness
+before admissions. Open and close share private minimal routing. An earlier
+foreign-principal close holds its retirement writer until commit; a queued close
+returns403 after retirement, with no extra admissions or panel. Authorized
+scope overflow retains principal coordination through its400 refusal.
+Five ordinary matched controls and the additional scope-refusal scenario pass.
+Profiles188 plus86 fresh adjacent PG controls pass (274 total), zero failures,
+ignores, filters or compiler warnings. Strict all-target server lint consumes0;
+library293 pass/four unchanged default ignores, fmt0. Frozen339 inputs and nine
+historical producers remain exact; complete raw captures precede interpretation.
+All native checks consumed, observed PIDs/groups absent, cluster removed and
+61525 refused61; native handoff OK. Book/live/canonical/task records aligned.
+Standing14 areas/16 rows and G6/G7/G8 unchanged. P1 `.21.1` first protects
+the permanent ledger section; `.20.1` then qualifies the foreign TenantAdmin premise.
+
 ## 2026-10-06 — Qualify closing-principal retirement gap (`PEER-COLLAB.4.3.2.2.2.3.18.1`)
 
 `REASONBRAID-REPAIR-0733`. A real B role closes A's call with a trusted public

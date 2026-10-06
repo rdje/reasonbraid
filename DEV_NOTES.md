@@ -1,5 +1,84 @@
 # DEV_NOTES.md
 
+## 2026-10-06 — Retain closing-principal retirement coordination (`PEER-COLLAB.4.3.2.2.2.3.18.2`)
+
+`REASONBRAID-REPAIR-0734`. Close retains the caller's identity/retirement
+scopes with the complete strongest sorted guard set and freshly checks liveness
+before admissions. Open and close share private minimal routing. An earlier
+foreign-principal close holds its retirement writer until commit; a queued close
+returns403 after retirement, with no extra admissions or panel. Authorized
+scope overflow retains principal coordination through its400 refusal.
+Five ordinary matched controls and the additional scope-refusal scenario pass.
+Profiles188 plus86 fresh adjacent PG controls pass (274 total), zero failures,
+ignores, filters or compiler warnings. Strict all-target server lint consumes0;
+library293 pass/four unchanged default ignores, fmt0. Frozen339 inputs and nine
+historical producers remain exact; complete raw captures precede interpretation.
+All native checks consumed, observed PIDs/groups absent, cluster removed and
+61525 refused61; native handoff OK. Book/live/canonical/task records aligned.
+Standing14 areas/16 rows and G6/G7/G8 unchanged. P1 `.21.1` first protects
+the permanent ledger section; `.20.1` then qualifies the foreign TenantAdmin premise.
+
+Root cause: the R0733 close guarded call/candidate scopes but omitted its
+foreign caller's identity/retirement scope; the early HTTP read could become
+stale, while the A-issued grant survived B retirement. The extracted private
+routing helper preserves open's two ID queries. Close unions principal scopes
+before acquisition, retains target/principal guards during bounded overflow,
+rechecks enrollment/coverage and retirement after waits, and keeps those guards
+through commit. Closed/hidden/admission/minimum/scope/atomic rollback and
+unconfirmed-commit contracts remain under their existing owners; no SDK/schema,
+authority widening, upgrade or automatic retry.
+
+Actual witness: earlier close25646 holds B writer25632 at the tenant guard;
+refusal close34515 holds writer34776. The queued writer-first close returns403
+and adds no close admissions. Ordinary live200/minimum409 preserve two close
+admissions; the scope refusal400 leaves an open call/no panel/two admissions.
+Public B retirement revokes B grants/advances B epoch once; A grant/epoch stay.
+Master: target/peer_recruitment_close_role_repair_proof.json. Complete98222B
+nine-suite outer output and separate85689B profiles,24557B library and237B strict
+captures are pinned after339/nine checks before detailed interpretation.
+Successful public runner cleanup removes its receipt/cluster; initial/progress
+receipts remain preserved, and no nonexistent final stopped receipt is invented.
+Actual profiles test52411/compiler92218 were observed; unobserved intermediate
+compiler/test PIDs are not individually claimed. Native groups/runner cleanup
+and final handoff supply the broader lifecycle boundary.
+
+First library101 was274pass/19 OS1 loopback bind refusals/four unchanged ignores;
+full32396B raw remains. Identical explicitly native retry0 passes293,45.50s.
+First strict attempt130 was deliberately interrupted after full preservation
+and fresh five-member group59031 verification, then consumed/group absent;
+identical native retry0 passes. Original permission mode was not retained, so
+no causal sandbox comparison is claimed for lint. Cargo elapsed profiles71m22s,
+library43m00s and strict34m23s include lock waits, not pure build measurements.
+One-second native sample0 locates795 compiler-worker hits in dyld mapping/fcntl;
+whole-delay cause, syscall request and exact blocked artifact remain unknown,
+owned by P2 .16. Filtered OS query0 yields no matching events. First native
+absence helper self-matched its own parent shell's literal path; first raw is
+retained, corrected inspector-ancestry exclusion gives zero actual jobs. A
+mistyped doc-path command127 was corrected to check_docpaths.sh0; raw remains.
+The cards error is its explicitly declared import-grant fault trigger, and
+its500/full-state rollback assertions pass. No test skip or suppression added.
+
+LIVE_STATUS rotation defect: initial public apply0 removed its misplaced
+permanent status section (all16 rows); preserved39033B output and independent
+row-check failure. Restored original54901B, moved the complete5279B section
+byte-exact before all dated entries, reran derived target9970B. Second apply0:
+rotation36/17 retired/59 kept,44312B/headroom10688B. Both complete relocated
+and original54901B reconstructions equal their captures; predecessor103c171a
+blob79c7b10dc201f2e5f7474d862beca9339105ce08 retrieved via show/cat-file identically.
+All16 rows are exact and leading. Public tool checks headings but not permanent
+sections; P1 .21.1 owns mechanical refusal/controls before .20.1. Full proof:
+target/peer_recruitment_close_role_repair_live_rotation_verified.json.
+
+Staged admission census compares all140 full rows with HEAD:73 mutating;
+sole close reach13→15 adds principal_route and retired_principal_error,
+gate/handler/verb classifications unchanged. Shared registry80 routes/22
+site-global writers/10tables/residue0, read31tables, fixture35plans/no refusals.
+
+Promotion: docs/decisions/2026-10-06_close-retains-its-principals-retirement-coordination.md.
+Source-only administrative concern remains unqualified: foreign TenantAdmin
+public reachability/effect must first be proved by P1 .20.1, immediately after
+the clean repair commit. Existing ThreadInvite controls do not establish it.
+
 ## 2026-10-06 — Qualify closing-principal retirement gap (`PEER-COLLAB.4.3.2.2.2.3.18.1`)
 
 `REASONBRAID-REPAIR-0733`. A real B role closes A's call with a trusted public

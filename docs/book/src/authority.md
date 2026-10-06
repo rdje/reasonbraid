@@ -894,8 +894,12 @@ A grant stored by another tenant can remain active; retirement is also a
 principal-liveness rule. The early HTTP gate refuses an already retired role,
 and each ordered write needs its own retained coordination and post-wait check.
 The [foreign closing-principal baseline](recruitment.md#closing-principal-retirement-baseline)
-qualifies two races where close commits after retirement. P1 repair remains
-owned by `PEER-COLLAB.4.3.2.2.2.3.18.2`.
+qualifies two historical R0733 races where close commits after retirement.
+The retained R0734 repair now guards the caller's identity/retirement scopes
+through commit and checks retirement after waits, before close admissions.
+Earlier close orders retirement behind it; queued retirement refuses403 without
+new admissions or a panel. All274 PG controls/strict lint/library293 with four
+unchanged default ignores pass under `PEER-COLLAB.4.3.2.2.2.3.18.2`.
 
 It is permanent. No route un-retires a role, and nothing brings it back:
 
@@ -927,6 +931,10 @@ tenant guards, including through the Rust MCP response core. This does not yet
 qualify every write after a wait: profile-write ordering and MCP proposal
 identity checks remain owned by `PEER-COLLAB.4.3.2.2.2.3.15` and `.3.17`.
 Their post-retirement effects have not been established by runtime controls.
+Foreign-principal coordination in administrative writers also remains a
+source-only concern under `PEER-COLLAB.4.3.2.2.2.3.20`. Its next bounded baseline
+must first prove legitimate foreign TenantAdmin authority and actual public
+effects; invitation-grant recruitment controls do not establish that premise.
 A message to it is answered `410 recipient_retired`, an invitation naming it is
 refused, and a call opened afterwards offers it nothing.
 

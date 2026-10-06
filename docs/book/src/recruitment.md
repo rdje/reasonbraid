@@ -384,18 +384,21 @@ panel.
 Each transition's call, response, offer or panel writes commit together
 (`SIGNOFF-REPAIR.5.2.4`). Response retains its call, respondent and required
 execution guards. Close retains its call and required candidate execution
-guards. Both acquire them before call-row locks and retain them through commit;
-the closing-principal retirement gap is qualified below.
+guards, including the closing role's identity and retirement scopes. Both
+acquire them before call-row locks and retain them through commit. The historical
+closing-principal gap and the repair's qualification state are described below.
 
 | Transition | What it holds | What that orders |
 | --- | --- | --- |
 | open | complete Shared guards for the target, principal and potential directory partners, then global-actor and target-tenant advisory locks, in that order | fresh authority, retirement and directory policy stay coordinated through atomic admission/call/offers or applicable refusal |
 | respond | Shared authority guards for the call, respondent and required execution scopes, then a shared call-row lock | responses may run together; authority writers and close wait for earlier responses to commit |
-| close | Exclusive authority guard for the call tenant, Shared guards for required origin/node tenants, then an exclusive call-row lock | local responses and authority writers are ordered before the panel evaluation; a second close reads `closed` and receives `409`; panel and call status commit together |
+| close | Exclusive authority guard for the call tenant, Shared guards for the closing principal and required origin/node tenants, then an exclusive call-row lock | local responses, retirement and authority writers are ordered before panel evaluation; a second close reads `closed` and receives `409`; panel and call status commit together |
 
 Close performs its invitation and owner admission checks on the same guarded
-connection. Their records survive a minimum-participant or authorization
-refusal. A storage failure rolls back the provisional admissions and panel
+connection. For a live principal that reaches these checks, their records survive
+a minimum-participant or grant-authorization refusal. A post-wait retirement or
+principal-binding refusal happens before those checks and adds no close
+admissions. A storage failure rolls back the provisional admissions and panel
 writes together. Close evaluates only local enrolled identities; a foreign
 `join_request` never becomes a seat. A local imported role can still participate
 using its origin node while the recruitment consent remains effective.
@@ -403,10 +406,13 @@ using its origin node while the recruitment consent remains effective.
 ### Execution scopes and retrying a changed binding
 
 One close supports **at most eight distinct tenant scopes**, including the
-call's tenant. This is a scope bound, not a participant limit: ten local joiners
+call's tenant and the closing role's identity/retirement scopes. This is a scope
+bound, not a participant limit: with a local closer, ten local joiners
 need one scope, and several origin-bound imports from one origin share that
 origin's scope. An import executing locally needs no guard for its former
-origin. For example, local joiners executing on origin nodes in seven other
+origin. A distinct foreign closing-principal tenant also consumes a scope;
+the examples below assume its scope is already covered. For example, local
+joiners executing on origin nodes in seven other
 tenants need eight scopes and can close normally. Joiners executing on origin
 nodes in eight other tenants need nine; authorized close returns:
 
@@ -476,13 +482,51 @@ two desired race assertions, with zero compiler warnings, ignored or filtered
 tests. All183 existing controls and three new positives pass. The root cause is
 the omitted closing-principal tenant guard and post-wait retirement check; the
 early middleware cannot fence a later retirement. P1 `.3.18.2` owns the bounded
-repair. This records current behavior rather than claiming that repair shipped.
+repair. This records R0733 behavior; the working repair's qualification is below.
 
-The temporary Rust is restored byte-exact; an immutable20854B public replay
+R0733 restored the temporary Rust byte-exact; an immutable20854B public replay
 preserves the negative. Full frozen inputs/raw captures/native teardown and the
 first attempt's corrected fixture warning are in
 `docs/decisions/2026-10-06_close-can-commit-after-its-foreign-principal-is-retired.md`.
 Replay instructions: `docs/tasks/artifacts/peer-collab/README.md`.
+
+### Retained closing-principal coordination
+
+Open and close now share the same private minimal identity/retirement routing.
+Close unions those principal scopes with the call and candidate execution
+scopes before acquiring the strongest guards in canonical order. It rechecks
+the route and retirement after waits, before close admissions or panel effects.
+The foreign principal's Shared guard stays held through commit, ordering its
+tenant's exclusive retirement writer.
+
+When candidate scopes exceed eight, the bounded refusal context retains the
+call and principal scopes. It checks liveness and authority, records the two
+applicable admissions, then returns the scope refusal without evaluating
+uncovered candidates or storing a panel. A changed principal binding returns
+409 for explicit inspection and retry; the server does not retry automatically.
+
+Five ordinary controls carry the historical live, minimum, fresh-retired,
+queued-retirement and earlier-close cases. The existing eight/nine-scope control
+also holds an actual foreign closer's admission INSERT and requires retirement
+to wait at that principal's guard through the 400 scope refusal. All188 profiles
+and86 freshly executed adjacent PostgreSQL controls pass (274 total), with zero
+failures, ignores, filters or compiler warnings. Strict all-target server lint
+passes with `-D warnings`; library293 pass/four unchanged default ignores.
+The raw outputs and frozen339 inputs/nine historical producers are preserved;
+all native jobs are consumed and the test cluster is removed (`.3.18.2`, R0734).
+
+| Order | Current close behavior |
+| --- | --- |
+| Live B initiator, eligible A joiner | 200, one A panel and two close admissions. |
+| Live B initiator, insufficient panel | 409, open call/no panel, two close admissions. |
+| B retires before a fresh close | 403 at the early HTTP gate, no new close admission. |
+| Close waits at A's guard after middleware; B retirement completes first | 403 after the retained guard wait, no new close admission or panel. |
+| Close already holds B's Shared guard | B retirement waits until close commits200/one A panel. |
+| Authorized scope overflow with a B principal | 400/open/no panel/two close admissions; B retirement waits through refusal commit. |
+
+The retained repair is recorded in
+`docs/decisions/2026-10-06_close-retains-its-principals-retirement-coordination.md`.
+It qualifies recruitment close; other writer families keep their own owners.
 
 ### Historical open baselines, before complete coordination
 

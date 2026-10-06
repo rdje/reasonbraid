@@ -382,12 +382,14 @@ panel.
 ## Call writes and authority ordering
 
 Each transition's call, response, offer or panel writes commit together
-(`SIGNOFF-REPAIR.5.2.4`). Response and close acquire their complete tenant
-authority guards before any call-row lock and retain them through commit.
+(`SIGNOFF-REPAIR.5.2.4`). Response retains its call, respondent and required
+execution guards. Close retains its call and required candidate execution
+guards. Both acquire them before call-row locks and retain them through commit;
+the closing-principal retirement gap is qualified below.
 
 | Transition | What it holds | What that orders |
 | --- | --- | --- |
-| open | complete Shared guards for the target, principal and potential directory partners, then the target's opens advisory lock | fresh authority, retirement and directory policy stay coordinated through atomic admission/call/offers or applicable refusal |
+| open | complete Shared guards for the target, principal and potential directory partners, then global-actor and target-tenant advisory locks, in that order | fresh authority, retirement and directory policy stay coordinated through atomic admission/call/offers or applicable refusal |
 | respond | Shared authority guards for the call, respondent and required execution scopes, then a shared call-row lock | responses may run together; authority writers and close wait for earlier responses to commit |
 | close | Exclusive authority guard for the call tenant, Shared guards for required origin/node tenants, then an exclusive call-row lock | local responses and authority writers are ordered before the panel evaluation; a second close reads `closed` and receives `409`; panel and call status commit together |
 
@@ -424,7 +426,7 @@ open without a panel. Inspect it, then send a new close explicitly; that request
 discovers the complete current scope set. The server does not upgrade guards or
 automatically retry a possibly uncertain commit.
 
-The ordinary PostgreSQL controls cover guard-before-row on success and minimum
+R0724's ordinary PostgreSQL controls cover guard-before-row on success and minimum
 refusal, direction writers, origin/node scopes, queued retirement and response,
 scope bounds, changed routing, and storage-failure rollback. Six actual suites
 passed all 179 tests: profiles 124 (107 existing plus 17 new), cards 12, federation 6,
@@ -443,6 +445,44 @@ response. Its separate quota admission still counts the attempt; the control
 observes one use and zero domain rows. That does not qualify MCP's proposal
 path or a network transport. Proposal identity and retirement checks remain
 owned by `.3.17`, and profile-write retirement ordering by `.3.15`.
+
+### Closing-principal retirement baseline
+
+A role enrolled in B can legitimately close an A call when it is the named
+initiator and A's trusted issuer has granted it ThreadInvite on the real thread.
+Retiring it in B revokes B's grants and advances B's epoch. Its A-issued grant
+can stay active, so the close must also coordinate the principal's liveness.
+
+The R0733 baseline uses that real B initiator and a separate eligible A joiner.
+It observes actual PostgreSQL blocker edges, consumes all holds and requests,
+then checks stored grants, epochs, admissions, call status and panels:
+
+| Request order | Actual unchanged-production result | Required result |
+| --- | --- | --- |
+| Live principal, one eligible joiner, minimum1 | Close200/one A panel; two close admissions | Passes |
+| Live principal, one eligible joiner, minimum2 | Close409/open call/no panel; two close admissions | Passes |
+| B retirement completes before the fresh close request | Close403/open call/no new admission | Passes |
+| Close passes middleware and waits at A's guard; B retires before release | Close200/closed call/one A panel | Fresh retirement check must refuse403 |
+| Close waits at its panel INSERT; B retirement starts | B retirement200 finishes while held; release closes200 | B retirement must wait for close's retained principal guard |
+
+Both races leave A's grant active and A's epoch unchanged. B's own grant is
+revoked, its epoch advances once, and allowed administrative admission and
+applied retirement effect commit together. Successful close and minimum refusal
+record the exact A invitation grant/boundary plus a denied owner check. The
+opening invitation is a third record for the B actor in A.
+
+Corrected actual profiles verification passes186 tests and fails exactly the
+two desired race assertions, with zero compiler warnings, ignored or filtered
+tests. All183 existing controls and three new positives pass. The root cause is
+the omitted closing-principal tenant guard and post-wait retirement check; the
+early middleware cannot fence a later retirement. P1 `.3.18.2` owns the bounded
+repair. This records current behavior rather than claiming that repair shipped.
+
+The temporary Rust is restored byte-exact; an immutable20854B public replay
+preserves the negative. Full frozen inputs/raw captures/native teardown and the
+first attempt's corrected fixture warning are in
+`docs/decisions/2026-10-06_close-can-commit-after-its-foreign-principal-is-retired.md`.
+Replay instructions: `docs/tasks/artifacts/peer-collab/README.md`.
 
 ### Historical open baselines, before complete coordination
 
@@ -565,9 +605,10 @@ B's principal identity guard and freshly rechecks retirement alongside A's
 authority, directory scopes/time and atomic effects. This records an offer,
 with no automatic seat.
 
-Closing-principal routing/retirement has a related source-only concern, owned
-by P1 `.3.18` after the open/cap repairs. Its runtime race is not qualified by
-these open controls; the MCP interface has no close tool.
+Closing-principal routing/retirement has its own qualified
+[baseline](#closing-principal-retirement-baseline), with P1 repair owned by
+`.3.18.2`. These open controls qualify the open path; the MCP interface has no
+close tool.
 
 ### Complete bounded open coordination
 

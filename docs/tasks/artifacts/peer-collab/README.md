@@ -5,7 +5,8 @@ These are historical test inputs. The revocation/close producers are owned by
 `PEER-COLLAB.4.3.2.2.2.3.14.1`; the directory-clock producer is owned by
 `PEER-COLLAB.4.3.2.2.2.3.14.2.1`; the direction-order producer is owned by
 `PEER-COLLAB.4.3.2.2.2.3.14.2.2`; the principal-retirement producer is owned by
-`PEER-COLLAB.4.3.2.2.2.3.14.3.1`. They preserve the actual temporary controls
+`PEER-COLLAB.4.3.2.2.2.3.14.3.1`; the closing-principal producer is owned by
+`PEER-COLLAB.4.3.2.2.2.3.18.1`. They preserve the actual temporary controls
 without adding known-failing baseline assertions to the ordinary test suite.
 Apply each patch separately to its named base in a task-owned checkout of this
 repository. Retrieve the patch from the commit that added this record before
@@ -21,6 +22,7 @@ volume. The normal task ownership and commit rules still apply.
 | `docs/tasks/artifacts/peer-collab/recruitment_open_direction_baseline.patch` | `e5177a11ff044f3270de1fd690ed6185a35aae40` | Does either public direction writer wait for the actual selected foreign offer held at its INSERT? |
 | `docs/tasks/artifacts/peer-collab/recruitment_open_role_retirement_baseline.patch` | `29a42f2851ba6a1bc4e9ea42df3d0455f8195663` | Does public B role retirement fence earlier/queued A opens using a live A grant issued by the trusted public Rust service? |
 | `docs/tasks/artifacts/peer-collab/recruitment_open_actor_cap_baseline.patch` | `73faae41511797d9808ef8158e91d9151d7f8f71` | Can two actual HTTP opens in different authorized call tenants exceed one actor’s global cap4? |
+| `docs/tasks/artifacts/peer-collab/recruitment_close_role_retirement_baseline.patch` | `8d887e2d46bb25b2e869297d423638b7018f26b0` | Does public B retirement fence earlier/queued A closes made by its B role with a surviving trusted A grant? |
 
 For any producer, first check and apply the selected patch, then use the
 published PostgreSQL runner. For example, from the named close-baseline base:
@@ -190,3 +192,53 @@ unrelated-actor/distinct-tenant INSERT concurrency control. Actual profiles183
 and fresh adjacent86 pass269 total. Strict lint consumes0; library293 pass/four
 declared default ignores/zero failures/filters/warnings. Current repair qualification is in
 `docs/decisions/2026-10-05_call-opens-serialize-the-global-actor-before-the-tenant.md`.
+
+## Closing-principal retirement producer — R0733
+
+Owner: `PEER-COLLAB.4.3.2.2.2.3.18.1`, base DOC0280
+`8d887e2d46bb25b2e869297d423638b7018f26b0` (unchanged R0732 production).
+Exact20854B producer SHA-256
+`883c71a063a43023d9ad618ca0fb53c2a3cbf5be017a8be0cdca5958944f9e51`.
+It adds five temporary controls through one profiles module. A's trusted public
+Rust grant service issues finite ThreadInvite authority for a real enrolled B
+role; B opens A's thread and A's own eligible role supplies the local panel.
+No raw grant insertion or untrusted HTTP issuance is claimed.
+
+Actual corrected run:186 passes/exact2 desired failures/zero compiler warnings,
+ignored or filtered tests. Live close200, minimum409 with both admissions, and
+fresh-retired403 controls pass. Public B retirement finishes while earlier close
+waits at its actual panel INSERT, or while queued close waits at A's canonical
+guard after middleware. Both then close200/one A panel. A's grant stays active
+and epoch unchanged; B's grant is revoked/epoch+1 with allowed applied admin
+effect. Actual blockers are captured and explicitly asserted; all holders and
+HTTP jobs are consumed before desired assertions.
+
+Retrieve the patch before selecting the named base, in a new task-owned checkout
+of this project on its volume. Apply and use the published PostgreSQL runner:
+
+```bash
+git apply --check docs/tasks/artifacts/peer-collab/recruitment_close_role_retirement_baseline.patch
+git apply docs/tasks/artifacts/peer-collab/recruitment_close_role_retirement_baseline.patch
+RB_DEMO=0 python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py profiles
+```
+
+The qualified baseline exits101 with exactly the two named desired failures.
+Preserve the complete raw logs, frozen source identities and stopped native
+evidence, and consume every job before restoring:
+
+```bash
+git apply --check --reverse docs/tasks/artifacts/peer-collab/recruitment_close_role_retirement_baseline.patch
+git apply --reverse docs/tasks/artifacts/peer-collab/recruitment_close_role_retirement_baseline.patch
+```
+
+Public isolated forward/check/reverse/check0 reconstructs both whole frozen
+files and exact original profiles. The actual worktree is publicly reversed
+after full capture and native absence; all337 original inputs and eight prior
+producers remain exact, and the temporary module is absent. One blank context
+space is removed from the retained20855B raw diff. Attempt1's single fixture
+warning is corrected by explicit blocker assertions before this measured run.
+Master: `target/peer_recruitment_close_role_proof.json`. Stopped clusters
+`target/pg-tests/run-3vohcg21` and `target/pg-tests/run-v7wuww4r` are protected.
+Canonical results and limits:
+`docs/decisions/2026-10-06_close-can-commit-after-its-foreign-principal-is-retired.md`.
+Immediate P1 `.18.2` owns the verified repair; this producer remains historical.

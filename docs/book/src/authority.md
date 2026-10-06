@@ -886,10 +886,16 @@ a long silence: only the tenant knows, so only the tenant declares it
 (`docs/decisions/2026-10-02_gone-is-a-retired-role-declared-by-its-tenant.md`).
 
 Retiring is one transaction under the tenant's **exclusive** guard, as revoking a
-node is, because it revokes authority: the role is recorded as retired, every
-active grant whose subject is the role is revoked, every active certificate of
-the node that runs its work is revoked, the revocation epoch advances once, and
+node is, because it revokes authority: the role is recorded as retired. In
+that tenant, active grants for the role and active certificates for its execution
+node are revoked. The tenant's revocation epoch advances once, and
 the effect records `role_retire` with the reason.
+A grant stored by another tenant can remain active; retirement is also a
+principal-liveness rule. The early HTTP gate refuses an already retired role,
+and each ordered write needs its own retained coordination and post-wait check.
+The [foreign closing-principal baseline](recruitment.md#closing-principal-retirement-baseline)
+qualifies two races where close commits after retirement. P1 repair remains
+owned by `PEER-COLLAB.4.3.2.2.2.3.18.2`.
 
 It is permanent. No route un-retires a role, and nothing brings it back:
 

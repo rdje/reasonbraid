@@ -4979,7 +4979,7 @@ silently promoted.
                   No current stack/file or whole-span cause; .16 still owns.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.18`
-                Status: `pending`
+                Status: `active`
                 Priority: P1, after complete open .14/cap .14.4, before profile .15.
                 Goal: qualify and repair close admission for a principal whose
                   identity tenant differs from the call tenant. Source-only,
@@ -5009,6 +5009,167 @@ silently promoted.
                   authority::authorize_in_tx inspected. Current open baseline
                   continues unchanged; schedule this distinct closing-principal
                   gap rather than expanding the active slice.
+
+                Children: `.18.1` immutable supported-principal baseline;
+                  `.18.2` bounded repair and ordinary matched qualification.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.18.1`
+                  Status: `done`
+                  Goal: qualify foreign closing-principal retirement against
+                    clean DOC0280/R0732 production, without changing its behavior.
+                  Owned before mutation2026-10-06: base8d887e2d46bb25b2e869297d423638b7018f26b0
+                    clean230ahead/all26 hooks0/brief untracked0/native handoff OK.
+                    Temporary profiles module/new support close-role fixture,
+                    immutable replay/artifact README/book/canonical/live/task/
+                    pointer/derived map/pages; target/peer_recruitment_close_role_*
+                    original/frozen banks/full raw/native receipts. Preserve all
+                    eight historical replay producers; restore temporary Rust
+                    exactly before this evidence-only per-leaf commit.
+                  Contract read: ROADMAP8/10.5/10.7, ADR015, book retirement/
+                    complete-transition/admission and actual open-principal route,
+                    private close core/admit_close, authorize_in_tx, public grant/
+                    retirement and canonical transaction fixture interfaces.
+                    Existing open role-grant helper supplies trusted A authority
+                    for a real enrolled B role; no raw authority insertion or claim
+                    of untrusted HTTP grant issuance. Local A joiner supplies a
+                    real eligible panel, independent of B principal retirement.
+                  Documentary defects owned2026-10-06 before correction: book
+                    authority retirement says every active subject-role grant is
+                    revoked, but role_admin writer binds tenant_id and R0728 actual
+                    foreign source remains active. Narrow wording to the retiring
+                    tenant; preserve global principal refusal as a separate rule.
+                    Recruitment transition table also missed qualified R0732 actor
+                    lock; align it with actor→tenant ordering. These direct relevant
+                    doc defects are fixed in this baseline leaf; no production pivot.
+                  Controls: live foreign initiator and minimum refusal preserve
+                    two close admissions; fresh completed retirement refuses403
+                    before core. Queued close held at canonical A guard after
+                    middleware then B public retirement; desired403/no panel.
+                    Earlier close at actual recruitment_panels INSERT then B
+                    retirement; desired retained B guard/writer wait until close.
+                    Capture source/grants/retirement/epochs/admissions/panel/call
+                    status and real PG wait graph, release/consume all holders and
+                    requests before desired assertions. No sleeps as race evidence.
+                  Implementation: five temporary controls, public trusted A
+                    grant for real B role, own eligible A joiner and real panel;
+                    canonical held A guard/one-key held panel INSERT, exact wait
+                    edges and bounded consumed HTTP/holder lifetimes. Named fixture
+                    and evidence records, no lint suppression. Production337 bank
+                    unchanged except temporary profiles declaration; new fixture
+                    freezes338 before native profiles job19673. Full outputs and
+                    input pins must be captured before interpreting any outcome.
+                  Attempt1 native run: target/pg-tests/run-3vohcg21,58282;
+                    observed runner27500/PG28214/Cargo28629/compiler29164 and
+                    native child/group graph. Full raw outputs retained in master;
+                    no outcome qualified yet. Draft20508B producer SHA
+                    65d6520a99928aaa55a7dc1aca5cdc29893cc0e1eea5b56e4da9e51e8ad19f65
+                    reconstructs both whole fixture files and exact original
+                    profiles through public isolated forward/reverse checks0;
+                    draft remains unpromoted before actual runtime outcomes.
+                  Publishable candidate prepared separately: remove one blank
+                    context space from20508B raw draft;20507B SHA
+                    c9cfb8a9afef6bcb57e0a4f09b422a82fcb511def6ac9e434fb1e6440ac2b52a.
+                    Public isolated forward/check/reverse/check0 reconstructs
+                    both frozen whole files and exact original profiles; native
+                    frozen inputs untouched. Candidate remains unpromoted until
+                    actual qualification; original raw draft retained unchanged.
+                  Relevant history audited at actual source introductions:
+                    PHASE3-0015 1c2ee800 call/response surface; R0560 e9e9c539
+                    closes recheck named initiator invitation; R0674 bcc62abd
+                    tenant-bound retirement writer; R0676 8be25869 early global
+                    HTTP gate; R0724 8f4d4c8c complete call/candidate scopes. Full
+                    scoped Git diffs retained in target proof; no whole-history
+                    audit or runtime outcome inferred from this source review.
+                  Attempt1 fixture defect owned: compiler warns Wait.blockers
+                    is never read (Debug does not count). Preserve/consume full
+                    attempt and native teardown before any source edit, then
+                    assert actual blocker membership explicitly and repeat on a
+                    new frozen bank. No warning-free baseline claim for attempt1.
+                  Actual attempt1 consumed101:186 passes/exact2 desired failures,
+                    0ignored/filtered,134.71s runtime after15m25s build,1 owned
+                    fixture warning. Earlier close37608 waits on panel holder
+                    37556; B writer completes200 while held. Queued close37770
+                    waits on canonical holder37720; B retires before release.
+                    Both close200/closed/one real A panel/three B-actor A
+                    admissions, A grant active/A epoch unchanged; B grants
+                    revoked/B epoch+1/one allowed applied admin effect. Live,
+                    minimum and fresh-retired positives plus183 existing pass.
+                    Full84815B command/85076B outer/348B stopped receipt archived
+                    and338/eight pins exact before detailed interpretation.
+                    Native runner/PG/Cargo/compiler/test12950 and observed groups
+                    absent,58282 refused61/no postmaster.pid; cluster3vohcg21 kept.
+                    Root cause now demonstrated: no closing-principal B guard or
+                    fresh retirement check. Final warning-free repeat remains
+                    before baseline signoff; no clean production claim.
+                  Corrected attempt2: actual blocker membership now asserted,
+                    fmt0 and338 newly frozen inputs; only fixture differs from
+                    attempt1. Production/original337 except temporary profiles
+                    and eight producers exact. Native job42204/run-v7wuww4r/port59894; full logs/pins/teardown required before signoff.
+                  Owned live-ledger containment: if final runway requires it,
+                    use the existing public LIVE_STATUS rotation under this leaf,
+                    frozen pre-cut bytes, exact predecessor retired bodies and
+                    lossless reconstruction; preserve all standing status rows.
+                  Final attempt2 consumed101:186pass/exact2 desiredfail/0warnings,
+                    ignored/filtered;140.51s runtime after36.33s build. Earlier
+                    close22088/panel holder22016 and queued close22276/canonical
+                    holder22204 reproduce both200/one-panel outcomes. All183
+                    existing/three positives pass. Full84292B command/84553B
+                    outer/348B stopped receipt pinned and338/eight exact before
+                    detailed interpretation. Runner90794/PG90810/Cargo90826/
+                    test97643/observed groups absent,59894 refused61/no PID file;
+                    v7wuww4r retained. Compiler PID not individually observed;
+                    Cargo group/stopped receipt supplies that boundary.
+                  Immutable20854B producer SHA
+                    883c71a063a43023d9ad618ca0fb53c2a3cbf5be017a8be0cdca5958944f9e51;
+                    one blank context space removed from20855B raw draft. Public
+                    isolated forward/check/reverse/check0 reconstructs both whole
+                    frozen files/exact original profiles. After raw/native proof,
+                    actual public reverse0 restores all337 original inputs,
+                    temporary module absent/eight historical producers exact.
+                  - [x] REPRODUCE / ISSUE: actual profiles command consumed101,
+                    186pass/exact2 desired retirement failures/0warnings/ignores/
+                    filters; full raw and actual wait/effect witnesses in
+                    target/peer_recruitment_close_role_proof.json. Missing B guard
+                    and post-wait retirement check located in own close core;
+                    public writer and early HTTP gate reviewed, scoped relevant
+                    introduction diffs retained. Runtime root cause established.
+                  - [x] FIX / LOCKSTEP: immutable20854B producer/public apply/
+                    reverse checks0 and exact whole-file reconstruction; temporary
+                    sources restored337/eight exact. Narrow tenant retirement and
+                    actor→tenant book defects corrected; canonical/INDEX/live/
+                    task/derived map/pages aligned. P1 .18.2 owns production fix
+                    after this clean baseline commit; no negative rewritten green.
+                  - [x] NO REGRESSION: all183 existing plus3 positive controls pass;
+                    original337 source pins exactly restored, fmt0 and book/pages/
+                    check/links/docpaths/diff/runway0 consumed. Prior R0732 exact-
+                    source strict lint0/library293-four declared ignores retained,
+                    not rerun for this net-Rust-unchanged evidence-only commit.
+                    Standing16 raw rows/14 areas match exactly; G6/G7/G8 unchanged.
+                  - [x] CLAIM / DURABILITY: derive actual summaries/witnesses from
+                    full pinned raw; live/minimum/fresh-retired controls falsify
+                    indiscriminate refusal or missing local panel, actual blocker
+                    edges distinguish both orders. Named committed base/exact
+                    public20854B replay rebuilds both whole fixture files, then
+                    restores original source; all raw native receipts retained.
+                  promotion: docs/decisions/2026-10-06_close-can-commit-after-its-foreign-principal-is-retired.md.
+                  evidence: target/peer_recruitment_close_role_proof.json.
+                  Acceptance: full actual profiles outcomes/expected negatives/
+                    positives; frozen pins before detailed interpretation, complete
+                    logs/receipt/native process-group/port/cluster absence. Exact
+                    immutable producer public isolated forward/reverse/whole-file
+                    identity, all original source restored; book/live/canonical/
+                    task/pointer and clean per-leaf commit before `.18.2`.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.18.2`
+                  Status: `pending`
+                  Goal: repair the qualified closing-principal gap with minimal
+                    current identity/retirement routing and complete strongest
+                    sorted guards before domain locks, fresh post-wait retirement;
+                    preserve two admissions/hidden/closed/scope/atomicity shapes.
+                  Acceptance: ordinary matched controls plus relevant adjacent PG,
+                    strict server lint/library/fmt, updated book/canonical/live
+                    records and clean per-leaf commit. Implement only after the
+                    actual baseline `.18.1` adjudicates supported behavior.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.17`
                 Status: `pending`
@@ -6664,7 +6825,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.18` | `pending` | qualify closing-principal retirement after clean daily cleanup/native handoff |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.18.2` | `pending` | bounded closing-principal repair after qualified R0733 baseline and clean native handoff |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -6693,6 +6854,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-06` REPAIR-0733: corrected profiles186pass/exact2 desired closing-principal failures/0warnings, ignores or filters; live/minimum/fresh-retired positives and183 existing controls pass. Frozen338/eight exact/full raw/native teardown consumed101;337 original sources restored,20854B public replay identities exact. Book defects fixed, canonical/live/task/derived docs aligned; focused book/pages/links/paths/fmt/runway/diff0. Immediate P1 .18.2 follows clean per-leaf commit.
 
 - `2026-10-06` DOC0280: guarded cleanup0removed/0B, frozen independent281 retained directory/device/inode/receipt/count/byte banks exact; protected10/publisher3/guest3/FIFO kept, cache9717bins/54628426890B/no checked logs. Initial uncited pretest protected before act; final0eligible/fixture0reducible25whole/no declared-reach strays. Evidence target/cleanup_2026-10-06/.
 
@@ -6911,6 +7074,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-06` — `REASONBRAID-REPAIR-0733` (leaf `PEER-COLLAB.4.3.2.2.2.3.18.1`): qualify earlier/queued closing-principal retirement gaps,186 PG passes/two desired failures/zero warnings; preserve20854B immutable replay and exact337 original sources, book/live/canonical sync. Resolve work-unit commit in Git; P1 .18.2 pending clean native handoff.
 
 - `2026-10-06` — `REASONBRAID-DOC-0280` (leaf `PEER-COLLAB.4.3.2.2.2.3.19`): preserve proof-owned artifacts and verified daily zero-removal sweep; timestamped latest record/book/live sync. Resolve work-unit commit in Git; closing-principal .3.18 next after native clean handoff.
 

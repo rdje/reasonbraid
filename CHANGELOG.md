@@ -1,5 +1,22 @@
 # CHANGELOG.md
 
+## 2026-10-06 — Qualify closing-principal retirement gap (`PEER-COLLAB.4.3.2.2.2.3.18.1`)
+
+`REASONBRAID-REPAIR-0733`. A real B role closes A's call with a trusted public
+A invitation grant and one eligible A joiner. Public B retirement finishes
+while earlier close waits at its panel INSERT, or queued close waits at A's
+guard after middleware; both then close200/one A panel. A grant stays active/
+A epoch unchanged; B grant revoked/epoch+1 with allowed applied admin effect.
+Live200, minimum409 with both close admissions and fresh-retired403 positives
+pass. Corrected actual profiles:186 pass/exact2 desired failures/0 warnings,
+ignores or filters; all183 existing controls pass. Full frozen338 inputs/eight
+historical producers/raw captures/native teardown consumed101; sources restored
+exactly to all337 originals and temporary module removed. Immutable20854B replay
+passes public whole-file forward/reverse identity checks. Book narrows retirement
+revocations to the retiring tenant and restores actor→tenant open-lock wording.
+P1 `.18.2` owns missing principal guard/fresh retirement repair after clean commit.
+Standing14 areas/16 rows and G6/G7/G8 unchanged; this is a qualified negative.
+
 ## 2026-10-06 — Preserve evidence in daily cleanup (`PEER-COLLAB.4.3.2.2.2.3.19`)
 
 `REASONBRAID-DOC-0280`. Guarded cleanup removes0/0 bytes; frozen manifest and

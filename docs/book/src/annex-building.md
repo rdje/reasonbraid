@@ -676,13 +676,16 @@ keep every area and its evidence unchanged unless the owning task has qualified
 a status change. Apply also checks that its candidate preserves the complete
 section before writing. Size ceilings and the derived runway remain unchanged.
 
-The local guard qualifies eleven controls and forty-two self-checks, including
+The local guard qualifies thirteen controls and forty-four self-checks, including
 the exact failed inputs and a valid whole-section/whole-file reconstruction.
 It validates placement and preservation; the status values themselves still
 need their recorded evidence. For a real rotation, independently compare
 retired records against the named Git predecessor and reconstruct the whole
-precurrent file. The small zero/one-dated-record planning boundary remains
-under repair. Details: `docs/decisions/2026-10-06_live-status-is-permanent-rotation-content.md`.
+precurrent file. A ledger with zero or one dated record refuses plan/apply with
+`LEDGER-ROTATION: REFUSED`: rotation needs an older record to retire while keeping
+the newest entry. Its valid current snapshot can still pass the ordinary check.
+Details: `docs/decisions/2026-10-06_live-status-is-permanent-rotation-content.md`
+and `docs/decisions/2026-10-06_small-ledgers-refuse-unsafe-rotation.md`.
 
 ## Periodic compiler artifact cleanup
 

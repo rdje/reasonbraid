@@ -300,6 +300,8 @@ def plan(ledger: Ledger, text: str, p90: int) -> tuple[int, list[str], int]:
     """(cut offset, retired headings, resulting size) to reach the derived target."""
     permanent_section(ledger, text)
     entries, foot = split_ledger(text)
+    if len(entries) < 2:
+        raise ValueError("rotation requires at least two dated records to preserve the newest entry")
     target = target_headroom(ledger, p90)
     n = 0
     while n < len(entries) - 1:
@@ -375,7 +377,11 @@ def apply(ledger: Ledger, leaf: str, bootstrap: bool = False) -> int:
     if p90 == 0:
         print("no ledger history to derive a target from", file=sys.stderr)
         return 1
-    cut, retired, size = plan(ledger, text, p90)
+    try:
+        cut, retired, size = plan(ledger, text, p90)
+    except ValueError as error:
+        print(f"LEDGER-ROTATION: REFUSED: {error}", file=sys.stderr)
+        return 1
     if not retired:
         print("nothing to rotate", file=sys.stderr)
         return 1
@@ -533,6 +539,13 @@ def self_test() -> int:
     cut, retired, size = plan(CHANGELOG, text, p90=100)
     chk("the plan retired nothing on an oversized ledger", len(retired) >= 0)
     chk("the cut did not land on a heading boundary", cut == 0 or text[cut:cut + 3] == "## ")
+
+    for records in ("", "## 2026-10-06 — only\n\nbody\n"):
+        try:
+            plan(CHANGELOG, "# L\n\n" + records, 100)
+            chk("a zero/one-record plan accepted an unsafe cut", False)
+        except ValueError:
+            chk("a zero/one-record plan refuses without indexing", True)
 
     # 7. THE TARGET SCALES WITH THE MEASURED ENTRY SIZE — the property that makes
     #    it derived rather than a constant in disguise.
@@ -779,7 +792,11 @@ def main(argv: list[str]) -> int:
             print(f"LEDGER-STATUS: REFUSED: {error}", file=sys.stderr)
             return 1
         p90, median, sample = entry_size_p90(ledger)
-        cut, retired, size = plan(ledger, text, p90)
+        try:
+            cut, retired, size = plan(ledger, text, p90)
+        except ValueError as error:
+            print(f"LEDGER-ROTATION: REFUSED: {error}", file=sys.stderr)
+            return 1
         print(f"entry size p90 {p90} B, median {median} B, over {sample} non-rotation commits")
         print(f"target headroom {target_headroom(ledger, p90)} B "
               f"({ledger.runway_commits} commits of runway)")

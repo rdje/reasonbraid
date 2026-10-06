@@ -81,3 +81,11 @@ old single-record IndexError. Each arm now restores its independent original
 input. Small zero/one-record plan/apply refusal is owned by `.21.2`, next before
 `.20.1`; this repair does not claim that boundary is already fixed. No Rust,
 provider, VM, Internet or phase-gate qualification is added.
+
+## Follow-up — small-record boundary closed
+
+R0736 (`PEER-COLLAB.4.3.2.2.2.3.21.2`) qualifies explicit zero/one-record
+plan/apply refusals/no writes after a ten-error baseline; all13 controls and44
+self-controls pass. Details:
+`docs/decisions/2026-10-06_small-ledgers-refuse-unsafe-rotation.md`.
+The R0735 measurements above remain historical evidence of the snapshot repair.

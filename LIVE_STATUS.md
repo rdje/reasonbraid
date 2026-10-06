@@ -27,6 +27,18 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-06 — Refuse unsafe small-ledger rotation (`PEER-COLLAB.4.3.2.2.2.3.21.2`)
+
+`REASONBRAID-REPAIR-0736`. Zero/one dated record now refuses at public
+plan/apply boundaries with LEDGER-ROTATION and no write, preserving the newest
+entry. Named9ff1a010 baseline:13 tests/10 actual IndexError subcase errors,
+11 existing controls pass. Bounded cardinality check and public error handling
+qualify13 controls/44 self-controls/SCRIPT-CONTROLS0. Valid small current-status
+checks and normal multi-record plans/reconstruction pass. Two source identities
+exact before full captures; mocked unit history/project-local scratch, no
+external Git writes. Entire5279B standing section and16 rows unchanged;
+G6/G7/G8 unchanged. P1 .20.1 public foreign TenantAdmin baseline next.
+
 ## 2026-10-06 — Protect permanent live-status content (`PEER-COLLAB.4.3.2.2.2.3.21.1`)
 
 `REASONBRAID-REPAIR-0735`. LIVE_STATUS check/plan/apply refuse a missing,

@@ -1,5 +1,32 @@
 # DEV_NOTES.md
 
+## 2026-10-06 — Refuse unsafe small-ledger rotation (`PEER-COLLAB.4.3.2.2.2.3.21.2`)
+
+`REASONBRAID-REPAIR-0736`. Zero/one dated record now refuses at public
+plan/apply boundaries with LEDGER-ROTATION and no write, preserving the newest
+entry. Named9ff1a010 baseline:13 tests/10 actual IndexError subcase errors,
+11 existing controls pass. Bounded cardinality check and public error handling
+qualify13 controls/44 self-controls/SCRIPT-CONTROLS0. Valid small current-status
+checks and normal multi-record plans/reconstruction pass. Two source identities
+exact before full captures; mocked unit history/project-local scratch, no
+external Git writes. Entire5279B standing section and16 rows unchanged;
+G6/G7/G8 unchanged. P1 .20.1 public foreign TenantAdmin baseline next.
+
+
+Root: plan's loop keeps at least one newest entry; with entry count0/1 the
+loop never enters, n stays0 and entries[len(entries)] raises IndexError. The
+new cardinality refusal occurs before indexing; plan/apply translate ValueError
+into a diagnostic exit1 without modifying the file. Valid status check does not
+require any dated records and still passes under sufficient runway. Existing
+history/runway/threshold/ordinal logic remains unchanged. Direct apply and all
+three ledger primitives are controlled, with six public/direct zero/one cases.
+Master: target/peer_ledger_small_proof.json; full original baseline and final
+outputs/source identities retained. No new Rust qualification is claimed.
+Promotion: docs/decisions/2026-10-06_small-ledgers-refuse-unsafe-rotation.md.
+R0735 acceptance clarification: its checker recognizes generic rc=0, not a Ran
+summary by itself; exact test counts are readable citations, the added actual
+result marker admitted the leaf. No evidence-token registry or gate was relaxed.
+
 ## 2026-10-06 — Protect permanent live-status content (`PEER-COLLAB.4.3.2.2.2.3.21.1`)
 
 `REASONBRAID-REPAIR-0735`. LIVE_STATUS check/plan/apply refuse a missing,

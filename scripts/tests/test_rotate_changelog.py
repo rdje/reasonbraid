@@ -167,6 +167,40 @@ class PermanentStatusTests(unittest.TestCase):
                 self.assertEqual(retired, ["## 2026-10-05 — earlier"])
                 self.assertEqual(rotation.permanent_section(ledger, text), "")
 
+    def test_zero_and_one_record_public_rotation_refuses_without_write(self):
+        first = self.records[:self.records.index("## 2026-10-05")]
+        for count, records in ((0, ""), (1, first)):
+            text = "# L\n\n" + self.snapshot + records + self.footer
+            self.path.write_text(text)
+            before = self.path.read_bytes()
+            for arm in ("--plan", "--apply"):
+                with self.subTest(records=count, arm=arm):
+                    self.path.write_bytes(before)
+                    args = ["--ledger", "live-status", arm]
+                    if arm == "--apply":
+                        args.append("OWNER")
+                    result, _, error = self.invoke(args)
+                    self.assertEqual(result, 1)
+                    self.assertIn("LEDGER-ROTATION: REFUSED:", error)
+                    self.assertIn("at least two dated records", error)
+                    self.assertEqual(self.path.read_bytes(), before)
+            error = StringIO()
+            with redirect_stderr(error):
+                self.assertEqual(rotation.apply(self.ledger, "OWNER"), 1)
+            self.assertIn("LEDGER-ROTATION: REFUSED:", error.getvalue())
+            self.assertEqual(self.path.read_bytes(), before)
+
+    def test_small_page_check_passes_and_all_ledgers_refuse_unsafe_cut(self):
+        first = self.records[:self.records.index("## 2026-10-05")]
+        for records in ("", first):
+            text = "# L\n\n" + self.snapshot + records + self.footer
+            self.path.write_text(text)
+            self.assertEqual(self.invoke(["--ledger", "live-status", "--check"])[0], 0)
+            for ledger in rotation.LEDGERS.values():
+                with self.subTest(records=bool(records), ledger=ledger.path):
+                    with self.assertRaisesRegex(ValueError, "at least two dated records"):
+                        rotation.plan(ledger, text, 100)
+
 
 if __name__ == "__main__":
     unittest.main()

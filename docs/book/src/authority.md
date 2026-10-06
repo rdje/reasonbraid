@@ -940,21 +940,23 @@ is recorded by `PEER-COLLAB.4.3.2.2.2.3.20.3`, with concrete follow-up owners
 A message to it is answered `410 recipient_retired`, an invitation naming it is
 refused, and a call opened afterwards offers it nothing.
 
-What was waiting for the role when it was retired is settled where the people
-waiting already look:
+Retirement has these effects where the people waiting already look. Thread
+settlement runs after the administrative commit and has the authority and retry
+limits qualified below:
 
 | What waited | What happens | Where it shows |
 | --- | --- | --- |
-| A pending invitation, or a seat, in an open thread | the role is removed from the thread by `thread.remove_participant`, authored by the administrator who retired it | the thread records `thread.participant_removed`, and the role reads `revoked` there |
+| A pending invitation, or a seat, in an open thread | settlement attempts `thread.remove_participant`, authored by the retiring administrator; foreign/self-admin limitations are described below | a successful removal records `thread.participant_removed`, and the role reads `revoked` there |
 | Work its node waited for or held | set aside, with the reason `role_retired`, so it no longer counts toward the node's backlog | the node inbox's inspection names the reason |
 | An unread message | nothing is rewritten | the sender's view reads `recipient_retired` |
 | An offer on an open call | nothing is written | the role reads `retired`, so it is never eligible when the call closes |
 
-The answer counts them: `quarantined_work` and `threads_removed`. The thread
-removals run after the retirement commits, each under its own key, so retiring
-the role again settles again — a removal a crash interrupted is finished, and
-one already made is not repeated; the repeat still answers 409, saying how many
-it removed.
+The answer counts `quarantined_work` and successful `threads_removed`.
+Retirement commits before the thread removals. Each thread command has a stable
+key; an identical request replays its stored result. A repeat retirement returns409 and tries
+remaining open invitations/seats again. This does not guarantee recovery:
+stored denied keys can prevent an eligible different administrator from
+finishing a removal, as the self-retirement baseline below demonstrates.
 
 
 ### Foreign-administrator retirement baseline
@@ -1021,6 +1023,47 @@ and `docs/tasks/artifacts/peer-collab/README.md`.
 The current repair and its qualification are recorded in
 `docs/decisions/2026-10-06_role-retirement-retains-its-administrators-coordination.md`.
 
+### Post-commit settlement baseline
+
+Five controls at the R0740 base use real HTTP invitations and acceptance:
+one target has a pending invitation in one open thread and an accepted seat in
+another. Trusted public Rust issuance gives an actual foreign role finite
+TenantAdmin authority under the administered tenant's human and parent boundary.
+The same-tenant control gives that authority to the role that retires itself.
+
+| Order | Actual result |
+| --- | --- |
+| Live foreign administrator | Retirement200 with its stored receipt, removes2, two authored removal events and matching successful keys; both participants become `revoked`. |
+| Foreign administrator retired before a fresh request | Retirement403 without receipt or target changes; invitation and seat remain unchanged. |
+| First removal held at its idempotency INSERT after retirement commits, then the caller is retired in its own tenant | Caller retirement200 finishes while held; release yields retirement200/removes2 with fresh admissions under the retired caller's surviving foreign grant. |
+| First admitted removal held at its event INSERT, then caller retirement starts | Caller retirement200 finishes before release; the earlier thread command retains no foreign caller fence. Release yields retirement200/removes2. |
+| Role administrator retires itself | Retirement200 revokes its own grant, but removes0; two denied thread admissions/keys leave the invitation and seat unchanged. |
+
+The suite passes all14 existing tests and both positive controls; exactly three
+desired settlement assertions fail, with no compiler warnings, ignores or filters.
+The two held cases use actual PostgreSQL blocker edges and committed readback,
+not event transaction timestamps as commit-order clocks. The retirement receipt
+and administrative act are already committed while those thread events are held.
+The nine measured foreign grant fields stay unchanged.
+
+For example, a self-admin's response can report `threads_removed: 0` even though
+its pending invitation and accepted seat still exist. Retrying as the tenant's
+eligible human returns409 and says0 removed, with an allowed retirement no-op
+and authorization receipt. Both participant states and the original denied
+keys remain unchanged. The key binds role/thread while its request hash binds
+the actor; changing administrators therefore conflicts before a fresh thread
+admission. The retirement remains permanent throughout this failed recovery.
+
+Immediate P1 repair `.20.4.2` owns these measured settlement/recovery defects.
+This baseline restores all temporary Rust and changes no production behavior.
+R0738's administrative transaction remains qualified; these results concern the
+separate later commands. A storage error there can also leave retirement
+committed while returning before the normal receipt header is constructed;
+that error-header behavior is source-derived, without a fault-injection result.
+The immutable producer, named base, full results and native closure are recorded
+in `docs/decisions/2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md`
+and `docs/tasks/artifacts/peer-collab/README.md`.
+
 ### Administrative writer retirement census
 
 The retirement repair qualifies its administrative transaction. The separate
@@ -1050,12 +1093,11 @@ runtime safety claim for those siblings.
 Retirement and its later thread removals are separate commits. The current
 settlement re-admits the original administrator through the thread-command
 path, using `retire:{role}:{thread}` to replay a removal already committed.
-A fresh removal and a historical replay have different obligations. The next
-baseline includes foreign administrators, actual invitations/seats and
-same-tenant self-retirement: a self-retiring administrator loses its own grant
-before those later admissions. Their actual settlement results remain
-unqualified; the administrative tests with no threads cannot establish them.
-A later settlement failure leaves the already committed retirement in place.
+A fresh removal and a historical replay have different obligations. R0741's
+post-commit baseline above qualifies actual foreign/self-admin failures with
+invitations/seats and a failed eligible-human recovery; immediate repair is
+owned by `.20.4.2`. The administrative tests with no threads cannot establish
+settlement. A later failure leaves the already committed retirement in place.
 
 Ordinary/delegated thread commands, node transitions, trusted issuance,
 message/recruitment/profile self-writes, governance verbs, site-authority

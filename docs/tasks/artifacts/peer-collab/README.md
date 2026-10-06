@@ -385,3 +385,52 @@ are normalized in the published5045B patch, following the R0725 precedent;
 red test payload is unchanged. Six new check/apply/reverse/reapply commands0
 reconstruct both base and frozen original red sources exactly, and the
 normalized replay again yields32/20/one-error/exit1.
+
+## Post-commit retirement settlement producer — R0741
+
+Owner: `PEER-COLLAB.4.3.2.2.2.3.20.4.1`, named R0740 base
+`55138bf6a75b1603ef96c214f80aa35c5cc274e8`. Exact19750B producer SHA-256
+`bef24dae4159d29fd41eb2aec7482676103a4b828dbdb0b3866b26192fc86a16`.
+Raw/published bytes are identical. Five appended controls leave the original14
+controls/helpers byte-exact. Each target has an actual HTTP pending invitation
+and accepted seat; finite TenantAdmin authority uses the trusted public Rust
+service, a real foreign/self role and the actual permitted enrollment parent.
+No untrusted HTTP issuance or provider activity is claimed.
+
+Retrieve the producer before selecting the named base in a task-owned checkout
+of this project on the repository volume. Use the published native runner:
+
+```bash
+git apply --check docs/tasks/artifacts/peer-collab/admin_settlement_baseline.patch
+git apply docs/tasks/artifacts/peer-collab/admin_settlement_baseline.patch
+RB_DEMO=0 bash scripts/run_pg_tests.sh retirement
+```
+
+Actual run consumes101:16 pass/exactly three desired failures,0 warnings,
+ignored or filtered tests. All14 old controls plus live/fresh-retired positives
+pass. Queued first idempotency INSERT and earlier admitted event INSERT are
+actual post-administrative-commit waits. B retirement200 finishes while held;
+A then200/removes2 under its retired foreign caller. Self-retirement200 removes0
+and stores two denied keys; an eligible Human409/no-op retry removes0 and leaves
+both actual participants and those keys unchanged. This is an original red
+baseline, not a production repair or an all-command-caller guarantee.
+
+Pin full raw/source/native evidence before interpreting it. Consume every HTTP
+request/holder and native runner, independently prove process/port closure,
+then restore the temporary source:
+
+```bash
+git apply --reverse --check docs/tasks/artifacts/peer-collab/admin_settlement_baseline.patch
+git apply --reverse docs/tasks/artifacts/peer-collab/admin_settlement_baseline.patch
+```
+
+Six isolated apply/reverse/reapply mechanics0 reproduce both support files;
+actual working-tree reverse-check/reverse0 restore all362 original inputs.
+Original/test banks each freeze362 explicit own inputs, not complete transitive
+compiler identity;11 historical producers and the new raw/published producer
+remain exact. Full79214B outer/78120B command and native receipt are retained in
+`target/peer_admin_settlement_proof.json`; observed34 IDs/12 groups absent,
+62854 refused61. Stopped `target/pg-tests/run-u6am8ops` is protected evidence.
+Immediate P1 `.20.4.2` owns ordering, self-settlement and retry repair.
+Canonical: `docs/decisions/2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md`.
+Apply this producer at its named base, never over future promoted controls.

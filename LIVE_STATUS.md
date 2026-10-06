@@ -27,6 +27,26 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-06 — Qualify post-commit retirement settlement (`PEER-COLLAB.4.3.2.2.2.3.20.4.1`)
+
+`REASONBRAID-REPAIR-0741`. Named55138bf6 original public HTTP invitations/
+seats and trusted finite foreign/self TenantAdmin issuance qualify settlement
+separately from the repaired administrative act. Focused PG16 pass/exactly
+three desired failures,0 warnings/ignores/filters: queued foreign removal
+admits after caller retirement, earlier admitted removal retains no foreign
+caller fence, and self-retirement removes0. All14 old controls and live/fresh
+positives pass. Self's two denied stable keys also defeat eligible-Human409/
+no-op recovery; both participant states/keys persist. Full79214B outer/78120B
+command pinned first, frozen362 inputs/11 historical producers exact; native
+34 IDs/12 groups absent,62854 refused61, stopped cluster preserved. Exact19750B
+producer/six isolated mechanics0; actual public reverse-check/reverse0 restore
+all362 originals. No production Rust retained. Immediate P1 .20.4.2 owns all
+measured ordering/self/recovery failures; no wider command safety claim.
+Book/live/canonical qualification replaces broad recovery language. Standing
+5279B/16 rows and G6/G7/G8 unchanged. Final fmt/book/pages/links/runway0;
+renderer683 headings/zero missing anchors.
+Canonical: docs/decisions/2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md.
+
 ## 2026-10-06 — Classify admission from scoped call tokens (`PEER-COLLAB.4.3.2.2.2.3.20.10.1`)
 
 `REASONBRAID-REPAIR-0740`. The API-local route census excludes comments,

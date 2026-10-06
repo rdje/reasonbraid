@@ -278,3 +278,14 @@ pass. The frozen R0739 snapshot and its recorded defect remain historical;
 its17-kind/15-writer/16-route inventory is unchanged. No new sibling/settlement
 runtime qualification follows. Method, full row census and limits:
 `docs/decisions/2026-10-06_route-gate-labels-require-call-tokens.md`.
+
+## Settlement qualification follow-up — 2026-10-06
+
+R0741 qualifies actual post-commit foreign/self-administrator settlement with
+HTTP invitations/seats:16 pass/three desired failures, including a self-retiring
+administrator's two denied stable keys and failed eligible-human retry.
+The broad recovery promise is not established for that case. The administrative
+commit remains independently durable and R0738-qualified. Immediate P1 repair
+`.20.4.2` owns the measured ordering, self-settlement and retry defects.
+Full baseline, immutable producer, restoration and limits:
+`docs/decisions/2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md`.

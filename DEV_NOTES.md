@@ -1,5 +1,42 @@
 # DEV_NOTES.md
 
+## 2026-10-06 — Qualify post-commit retirement settlement (`PEER-COLLAB.4.3.2.2.2.3.20.4.1`)
+
+`REASONBRAID-REPAIR-0741`. Named55138bf6 original public HTTP invitations/
+seats and trusted finite foreign/self TenantAdmin issuance qualify settlement
+separately from the repaired administrative act. Focused PG16 pass/exactly
+three desired failures,0 warnings/ignores/filters: queued foreign removal
+admits after caller retirement, earlier admitted removal retains no foreign
+caller fence, and self-retirement removes0. All14 old controls and live/fresh
+positives pass. Self's two denied stable keys also defeat eligible-Human409/
+no-op recovery; both participant states/keys persist. Full79214B outer/78120B
+command pinned first, frozen362 inputs/11 historical producers exact; native
+34 IDs/12 groups absent,62854 refused61, stopped cluster preserved. Exact19750B
+producer/six isolated mechanics0; actual public reverse-check/reverse0 restore
+all362 originals. No production Rust retained. Immediate P1 .20.4.2 owns all
+measured ordering/self/recovery failures; no wider command safety claim.
+Book/live/canonical qualification replaces broad recovery language. Standing
+5279B/16 rows and G6/G7/G8 unchanged. Final fmt/book/pages/links/runway0;
+renderer683 headings/zero missing anchors.
+Canonical: docs/decisions/2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md.
+
+Root: retire_role commits and releases complete administrative coordination;
+later run_thread_command takes only target Shared and re-admits the original
+caller without retained foreign principal/fresh retirement validation.
+Self-retirement revokes its own source grant, so the later admissions deny.
+Stable keys bind role/thread while request_hash binds principal; independent
+hash derivation matches both stored Role hashes and differs for the actual
+Human retry. claim_in_tx conflicts before admission; settlement ignores these
+non-server errors. The internal retry-conflict mechanism is source-derived,
+not an intercepted internal HTTP error. Receipt200 matches stored retirement
+in non-fresh cases; Human retry409 carries a receipt and commits an allowed
+no-op, leaving the permanent retirement/epoch and unfinished participation.
+Actual blockers/during snapshots establish ordering; event transaction
+timestamps are not commit clocks. Banks enumerate explicit own inputs, not
+complete transitive compiler identity. Native receipt matched process and
+workspace, never a newest-directory heuristic. Full custody:
+target/peer_admin_settlement_proof.json. No required background job remains.
+
 ## 2026-10-06 — Classify admission from scoped call tokens (`PEER-COLLAB.4.3.2.2.2.3.20.10.1`)
 
 `REASONBRAID-REPAIR-0740`. The API-local route census excludes comments,

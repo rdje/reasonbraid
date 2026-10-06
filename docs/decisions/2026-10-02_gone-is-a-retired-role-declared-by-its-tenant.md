@@ -142,3 +142,14 @@ vote entry (trigger: the first vote that must close without a retired elector).
 - **What does a sender learn?** That the role is gone, where it already looks:
   the thread, the call's panel, the sent view. Inside one tenant that is the
   point; nothing crosses tenants, since messaging is one tenant only.
+
+## Settlement qualification follow-up — 2026-10-06
+
+R0741 qualifies actual post-commit foreign/self-administrator settlement with
+HTTP invitations/seats:16 pass/three desired failures, including a self-retiring
+administrator's two denied stable keys and failed eligible-human retry.
+The broad recovery promise is not established for that case. The administrative
+commit remains independently durable and R0738-qualified. Immediate P1 repair
+`.20.4.2` owns the measured ordering, self-settlement and retry defects.
+Full baseline, immutable producer, restoration and limits:
+`docs/decisions/2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md`.

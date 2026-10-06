@@ -6103,12 +6103,12 @@ silently promoted.
                     canonical record indexed. Per-leaf hooks/commit/handoff follow.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.4`
-                  Status: `pending`
+                  Status: `active`
                   Priority: P1 after .20.10.1 classifier repair; before live peer use.
                   Goal: qualify and repair foreign-administrator post-commit thread
                     settlement, separately from the qualified retirement transaction.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.4.1`
-                    Status: `pending`
+                    Status: `done`
                     Goal: immutable public baseline with actual pending invitation
                       and accepted seat; live foreign-admin and same-tenant self-admin
                       retirement, fresh retired
@@ -6123,23 +6123,103 @@ silently promoted.
                     a settlement error through ? before constructing the normal
                     receipt-bearing response, so a committed retirement alone
                     does not guarantee a receipt on every final HTTP error.
+                    Active2026-10-06 / REASONBRAID-REPAIR-0741 after clean
+                      55138bf6a75b1603ef96c214f80aa35c5cc274e8/all26 hooks0/
+                      brief0/untracked/native handoff OK. Own named original
+                      public settlement premise and actual foreign/self-admin
+                      invitations/seats, controlled transaction gap and per-thread
+                      command ordering, original source/raw/producer/replay custody.
+                      Preserve administrative commit and final response separately;
+                      no production repair or live-provider activity in this leaf.
+                    Scoped readiness: ROADMAP4.1–4.5/8.1/10.5/10.7, ADR015,
+                      participant-removal and tenant transaction canonical records,
+                      administrative writer/retry/error boundaries, actual public
+                      invitation/acceptance and existing14 retirement controls,
+                      and book authority/protocol/node-channel sections reviewed.
+                      Temporary five controls append only to the existing admin
+                      support fixture; original source is an exact prefix. Native
+                      PostgreSQL uses published runner/actual callbacks, named362
+                      explicit input bank and11 historical producers frozen before
+                      runtime. No full transitive compiler identity claimed.
+                    Original/test banks each362 inputs exact,11 historical
+                      producers unchanged, temporary five cases appended after
+                      byte-exact original14 controls. Published19750B producer
+                      SHA bef24dae4159d29fd41eb2aec7482676103a4b828dbdb0b3866b26192fc86a16
+                      reconstructs both sources with six mechanical commands0;
+                      original raw and published bytes identical. fmt/check rc=0.
+                      Native baseline session33339/root85617 used the published
+                      RB_DEMO=0 bash scripts/run_pg_tests.sh retirement. Owned PG
+                      receipt matched native descendant and exact workspace argv.
+                      Master target/peer_admin_settlement_proof.json owns complete
+                      raw/native/source custody; actual result is below.
+                    Qualified original result2026-10-06: runner33339 consumed101;
+                      all14 existing controls plus live/fresh positives pass16,
+                      exactly three desired failures,0 compiler warnings/ignores/
+                      filters. Queued first idempotency INSERT waits behind18278,
+                      A retirement already visible, B200 before release; then A200/
+                      two removals under the retired caller. Earlier event INSERT
+                      waits behind18318, but B200 finishes while held; A then200/
+                      two removals, no B guard wait. Self-admin200 retires/revokes
+                      its own grant but removes0; invited/accepted states persist
+                      with two denied stable keys. Eligible Human retry409/no_op/
+                      removed0 leaves both states/keys unchanged. Source-derived
+                      hashes reproduce both stored Role hashes and differ for the
+                      actual Human retry; the conflict occurs before admission.
+                      Full79214B outer/78120B command pinned before interpretation;
+                      frozen362/11 producers exact. Observed34 native IDs/12 groups
+                      absent,62854 refuses61, stopped run-u6am8ops preserved.
+                      Actual public reverse-check/reverse0 restore362 original
+                      inputs, preserving11 historical/new raw/published producers.
+                      No temporary Rust remains. Live/book/canonical documentation
+                      complete; final fmt/generator/check/native book/links/runway0,
+                      renderer683 headings/zero missing anchors. Clean per-leaf
+                      commit closes baseline; implementation remains .20.4.2.
+                    - [x] **REPRODUCE / ISSUE** — original19-case native suite above:
+                      actual16 pass/exact3 desired failures and measured Human retry.
+                    - [x] **ROOT CAUSE** — complete raw/blocker/readback plus shared
+                      command target-only guard/no fresh retirement check; self
+                      grant revoked before admission and principal-bound hash
+                      conflicts on stable key before retry admission. Record:
+                      docs/decisions/2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md.
+                    - [x] **FIX / ADDRESSED** — this leaf completes immutable public
+                      baseline qualification, not production repair. Trusted/live/
+                      fresh premise and actual waits qualify defects; restore all
+                      originals and own immediate P1 .20.4.2 implementation.
+                    - [x] **NO REGRESSION** — all14 existing tests plus two positive
+                      controls pass; original support is byte-exact after actual
+                      public reverse0. Final tracked delta contains no Rust source;
+                      no fresh strict/library claim. Six isolated replay mechanics0.
+                    - [x] **LOCKSTEP** — four live docs, book/derived checks, canonical
+                      baseline/index/historical qualification and replay README;
+                      permanent5279B/16 rows byte-exact, G6/G7/G8 unchanged.
+
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.4.2`
                     Status: `pending`
                     Goal: repair each demonstrated fresh-settlement principal gap
                       through the smallest shared command-path contract, preserving
                       historical idempotency replay and independently committed
                       retirement, per-thread error/count/retry semantics.
+                    Priority: P1 immediately after .20.4.1 clean baseline commit.
+                    Owned measured defects: fresh commands omit caller retirement
+                      recheck/retained foreign coordination; self-grant revocation
+                      denies required removals, and denied stable keys prevent
+                      different eligible administrators from recovering them.
+                      Reproduce via immutable R0741 five-control producer at55138bf6;
+                      impact: unauthorized fresh effects and unsettled invitations/
+                      seats despite a committed permanent retirement. Preserve
+                      retired-principal refusal and authored audit/history; resolve
+                      consequence/re-admission semantics before changing the writer.
                     Acceptance: ordinary matched controls/adjacent command and
                       retirement checks/strict/library/fmt and clean per-leaf commit;
                       no all-command-caller claim without separate .20.9 census.
 
-                  Source-only self-retirement settlement risk also owned by .20.4.1:
-                    .20.2 qualifies own admin-grant revocation in the administrative
-                    commit, while subsequent removals re-admit that original caller.
-                    With actual seats/invitations, the caller may lose its own authority
-                    before settling them; .20.2's self fixture has none. Baseline must
-                    distinguish source risk from actual omission and preserve authored
-                    command/retirement receipt/independent commit/retry contracts.
+                  Self-retirement settlement risk, originally source-only, is now
+                    qualified by .20.4.1: .20.2's administrative self fixture has no
+                    threads, while actual invitations/seats remain after self200/
+                    removes0 and eligible-Human409 recovery. Own grant revocation
+                    precedes the later admissions; denied stable keys obstruct a
+                    different actor's retry. Immediate P1 .20.4.2 owns repair, with
+                    authored command/receipt/independent commit/replay contracts.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.5`
                   Status: `pending`
@@ -8119,7 +8199,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.4.1` | `pending` | Qualify public foreign/self-administrator post-commit settlement with actual invitations and seats |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.4.2` | `pending` | Repair measured post-commit caller ordering, self-settlement and eligible-administrator recovery |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -8148,6 +8228,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-06` REPAIR-0741: original19 native controls16pass/three desired failures/0warnings/ignores/filters; all14 old plus live/fresh positives pass. Actual claim/event wait edges and committed snapshots qualify foreign gaps; self200/removes0 plus eligible-Human409/no_op recovery preserve invited/accepted states and two denied keys. Full79214B outer/78120B command/frozen362/11 exact; native34 IDs/12 groups absent/62854 refused61, stopped cluster protected. Immutable19750B producer/six isolated mechanics0, actual public reverse0 restores362 originals; final fmt/book/pages/links/runway0, renderer683/0 and standing5279B/16 unchanged. Immediate P1 .20.4.2 next from clean commit.
 
 - `2026-10-06` REPAIR-0740: original32 tests/20 failed assertions/one error retained in raw5047B/published5045B producer and six-mechanic replay0; final36 ordinary/18 admission/17 token controls and staged SCRIPT-CONTROLS0. Same140/73 population, four read labels/20 closure counts corrected; struct-field draft regression falsified and repaired. Eleven-input banks/ten historical producers exact, book renderer682/0 and live/canonical/claim adjudication sync; standing5279B/16 rows unchanged. Next .20.4.1 pending clean commit.
 - `2026-10-06` REPAIR-0739: bounded17-kind/15-writer/16-route census, comment-only source/book corrections, concrete P1 sibling/settlement/classifier owners; final-source strict0/library293+4/fmt0, full source/raw/native custody and lossless changelog rotation. Standing5279B/16 rows unchanged. Next .20.10.1 pending clean commit, then .20.4.1.
@@ -8379,6 +8461,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-06` — `REASONBRAID-REPAIR-0741` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.4.1`): closed original public settlement baseline16pass/exact3 desired failures and self-retry trap; original Rust restored, immutable producer/replay/full raw/source/native evidence retained, book/live/canonical qualification and immediate P1 repair owned. Resolve exact commit in Git. Next .20.4.2 pending after clean commit.
 
 - `2026-10-06` — `REASONBRAID-REPAIR-0740` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.10.1`): closed scoped call-token admission-census repair, preserved original red producer,36 ordinary/18 admission/17 token controls/script-controls0 and same140/73 population; four read labels/20 closure counts and maintained claims corrected, full historical evidence retained. Resolve exact commit in Git. Next .20.4.1 pending after clean commit.
 - `2026-10-06` — `REASONBRAID-REPAIR-0737` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.1`): qualify real foreign TenantAdmin premise and two administrative retirement races,10 PG passes/exact2 desired failures; source/raw/native closure and24086B immutable replay/361 restored inputs. Book/live/canonical/task aligned; resolve exact commit in Git. P1 .20.2 next after clean handoff.

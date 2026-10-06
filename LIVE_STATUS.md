@@ -27,6 +27,21 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-06 — Qualify foreign-administrator retirement races (`PEER-COLLAB.4.3.2.2.2.3.20.1`)
+
+`REASONBRAID-REPAIR-0737`. Trusted public A TenantAdmin issuance to a real
+B role reaches live HTTP A retirement with exact grant/boundary admission and
+coupled effect. Fresh-retired403 passes. Queued A action instead retires200
+after public B retirement; earlier A effect INSERT lets B retirement finish
+while held. Actual wait edges and committed during snapshots establish both
+defects. Focused retirement:10 pass/exact2 desired failures/zero warnings,
+ignores or filters; all eight existing controls pass. Frozen362 inputs/nine
+historical producers and full raw match; native jobs consumed101/absent,
+50983 refused61, stopped cluster retained. Public replay24086B is exact;
+reverse restores361 originals and removes the temporary module. No production
+repair or post-commit thread-settlement qualification. P1 .20.2 owns the repair;
+.20.3 owns writer/caller census. Standing16 rows/G6/G7/G8 unchanged.
+
 ## 2026-10-06 — Refuse unsafe small-ledger rotation (`PEER-COLLAB.4.3.2.2.2.3.21.2`)
 
 `REASONBRAID-REPAIR-0736`. Zero/one dated record now refuses at public

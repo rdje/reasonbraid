@@ -931,10 +931,8 @@ tenant guards, including through the Rust MCP response core. This does not yet
 qualify every write after a wait: profile-write ordering and MCP proposal
 identity checks remain owned by `PEER-COLLAB.4.3.2.2.2.3.15` and `.3.17`.
 Their post-retirement effects have not been established by runtime controls.
-Foreign-principal coordination in administrative writers also remains a
-source-only concern under `PEER-COLLAB.4.3.2.2.2.3.20`. Its next bounded baseline
-must first prove legitimate foreign TenantAdmin authority and actual public
-effects; invitation-grant recruitment controls do not establish that premise.
+The foreign-administrator retirement baseline below now qualifies a separate
+privileged writer gap, owned by `PEER-COLLAB.4.3.2.2.2.3.20.2`.
 A message to it is answered `410 recipient_retired`, an invitation naming it is
 refused, and a call opened afterwards offers it nothing.
 
@@ -953,6 +951,43 @@ removals run after the retirement commits, each under its own key, so retiring
 the role again settles again — a removal a crash interrupted is finished, and
 one already made is not repeated; the repeat still answers 409, saying how many
 it removed.
+
+
+### Foreign-administrator retirement baseline
+
+The trusted public Rust grant service can issue a finite A `tenant_admin`
+grant to a real role enrolled in B, under A's actual enrolled human and allowed
+parent boundary. A live HTTP request from that B role retires an A target and
+records the exact grant/boundary admission and applied effect. This is a
+qualified development fixture; it establishes no untrusted HTTP issuance.
+
+At the R0736 base, four controls distinguish the authority premise and the
+ordering gap:
+
+| Order | Observed result |
+| --- | --- |
+| Live B administrator acts in A | A200, target retired, one admission/effect, A epoch advances once. |
+| B retires its caller before a fresh A request | A403 unauthorized; no A admission, effect or epoch change. |
+| A passes middleware, queues at A's guard, then B retires its caller | B200 while A is held; A then200 and commits the target retirement. |
+| Earlier A action is held at its actual administrative-effect INSERT, then B retirement starts | B200 before A is released; A then200. |
+
+The last two results violate the intended retirement fence. The first lacks a
+fresh post-wait liveness check; the second lacks retained coordination for the
+caller's B identity/retirement scope. A's foreign grant remains active because
+B retirement revokes grants stored in B. PostgreSQL blocker evidence and the
+committed during-hold snapshots establish the orders. All eight existing tests
+and the two positive controls pass; the two desired race assertions fail.
+
+Immediate P1 repair `.20.2` owns complete sorted principal/target guards and
+fresh liveness before admission, retained through the administrative commit.
+Production is unchanged by this baseline. The controlled roles have no thread
+seats or pending invitations; post-commit thread settlement and the remaining
+administrative writers still need their separate `.20.3` census. One sample
+qualifies neither the entire HTTP route lifetime nor every authority writer.
+The immutable producer, named base, complete result and replay instructions
+are recorded in
+`docs/decisions/2026-10-06_role-retirement-can-outlive-its-foreign-administrator.md`
+and `docs/tasks/artifacts/peer-collab/README.md`.
 
 ### Administering a node's inbox
 

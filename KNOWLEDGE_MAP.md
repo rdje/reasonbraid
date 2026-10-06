@@ -389,6 +389,7 @@
 - [`2026-10-06_close-can-commit-after-its-foreign-principal-is-retired.md`](docs/decisions/2026-10-06_close-can-commit-after-its-foreign-principal-is-retired.md)
 - [`2026-10-06_close-retains-its-principals-retirement-coordination.md`](docs/decisions/2026-10-06_close-retains-its-principals-retirement-coordination.md)
 - [`2026-10-06_live-status-is-permanent-rotation-content.md`](docs/decisions/2026-10-06_live-status-is-permanent-rotation-content.md)
+- [`2026-10-06_role-retirement-can-outlive-its-foreign-administrator.md`](docs/decisions/2026-10-06_role-retirement-can-outlive-its-foreign-administrator.md)
 - [`2026-10-06_small-ledgers-refuse-unsafe-rotation.md`](docs/decisions/2026-10-06_small-ledgers-refuse-unsafe-rotation.md)
 
 ## Promoted lessons

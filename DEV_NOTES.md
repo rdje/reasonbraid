@@ -1,5 +1,36 @@
 # DEV_NOTES.md
 
+## 2026-10-06 — Qualify foreign-administrator retirement races (`PEER-COLLAB.4.3.2.2.2.3.20.1`)
+
+`REASONBRAID-REPAIR-0737`. Trusted public A TenantAdmin issuance to a real
+B role reaches live HTTP A retirement with exact grant/boundary admission and
+coupled effect. Fresh-retired403 passes. Queued A action instead retires200
+after public B retirement; earlier A effect INSERT lets B retirement finish
+while held. Actual wait edges and committed during snapshots establish both
+defects. Focused retirement:10 pass/exact2 desired failures/zero warnings,
+ignores or filters; all eight existing controls pass. Frozen362 inputs/nine
+historical producers and full raw match; native jobs consumed101/absent,
+50983 refused61, stopped cluster retained. Public replay24086B is exact;
+reverse restores361 originals and removes the temporary module. No production
+repair or post-commit thread-settlement qualification. P1 .20.2 owns the repair;
+.20.3 owns writer/caller census. Standing16 rows/G6/G7/G8 unchanged.
+
+Root: the writer retains only target A's Exclusive guard; borrowed authorization
+does not impose global caller liveness. The early HTTP gate precedes A's wait.
+B revokes its own tenant's grants, so legitimate A authority survives. Actual
+queued backend7888 waits on holder7887; earlier backend7896 waits at its scoped
+administrative-effect INSERT on7894. B commits while each is held. Selected A
+grant equality covers nine captured fields, not the entire database row.
+Master: target/peer_admin_role_proof.json. Prototype attempts1/2 consume130
+before compilation finishes; attempt3 consumes130 after compilation/test launch,
+without test-control output. Their phase and whole-delay limits are retained.
+No native permission cause is inferred. Complete optional samples unavailable
+for attempts2/3/4; readonly syscall probe only reports sudo password required.
+Canonical record: docs/decisions/2026-10-06_role-retirement-can-outlive-its-foreign-administrator.md.
+Book tooling preparation also exposed silent writes for unknown CLI selectors;
+owned/scheduled P2 .22.1 after the P1 retirement repairs. The mistaken --help
+invocation rewrote byte-identical derived pages; no actual content loss occurred.
+
 ## 2026-10-06 — Refuse unsafe small-ledger rotation (`PEER-COLLAB.4.3.2.2.2.3.21.2`)
 
 `REASONBRAID-REPAIR-0736`. Zero/one dated record now refuses at public

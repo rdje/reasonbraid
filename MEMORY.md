@@ -3,7 +3,7 @@
 ## Current state (OVERWRITE this block each update — do not append)
 
 - latest_commit: derive on read with `git log -1 --oneline`.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.2.3.20.1` (`pending`).
-- next_action: After clean R0736 ledger guard commit, prove legitimate public foreign TenantAdmin reachability and qualify bounded role-retirement writer baseline; restore temporary sources/preserve replay before any repair.
-- in_flight_uncommitted: none at committed checkpoint; .21 completes13 controls/44 self-controls/script-controls0 after exact zero/one baseline; whole standing section5279B unchanged. R0734 Rust repair stays qualified/unchanged.
-- blockers: none for synthetic work; real operator credential/spend authorization absent. Whole compiler-delay cause remains P2 .16.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.2.3.20.2` (`pending`).
+- next_action: repair R0737 qualified foreign-administrator retirement races with complete principal/target guards and fresh post-wait liveness, promote four controls; then .20.3 writer/settlement census before profile .15/MCP .17. P2 CLI selector hazard .22.1 follows P1 repairs.
+- in_flight_uncommitted: none after R0737 commit; temporary Rust reversed, all361 original inputs exact, all jobs consumed/native absent. Immutable24086B replay and canonical record committed; proof target/peer_admin_role_proof.json retains four attempts and full raw.
+- blockers: none for synthetic work; real operator credential/spend authorization absent. Whole compiler-delay cause remains P2 .16; settlement/family safety not inferred from one sample.

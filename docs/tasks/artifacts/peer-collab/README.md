@@ -251,3 +251,55 @@ ignores and strict lint pass; all86 fresh adjacent PG controls also pass
 (274 PG total). The repair leaves all nine historical producers unchanged.
 Repair record:
 `docs/decisions/2026-10-06_close-retains-its-principals-retirement-coordination.md`.
+
+
+## Foreign-administrator retirement producer — R0737
+
+Owner: `PEER-COLLAB.4.3.2.2.2.3.20.1`, named R0736 base
+`a246f01b6ad2e72c667a88bffd5b0cf254b3441b`. Exact24086B producer SHA-256
+`48bcbb4919861afde75c782b39ebdcd17289805bfe447dceb1ca0d1fbe369063`.
+It adds four temporary controls to the retirement suite. Trusted public Rust
+issuance gives a real B role finite TenantAdmin authority in A, under A's real
+human and active allowed boundary; live HTTP A retirement then succeeds with
+actual coupled admission/effect. No raw grant insertion or untrusted HTTP
+issuance is claimed.
+
+Retrieve this patch before selecting the named base in a task-owned checkout
+of this project on the repository volume. Use the published runner:
+
+```bash
+git apply --check docs/tasks/artifacts/peer-collab/admin_role_retirement_baseline.patch
+git apply docs/tasks/artifacts/peer-collab/admin_role_retirement_baseline.patch
+python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py retirement
+```
+
+Actual qualified run consumes101:10 passes, exactly two desired failures,
+zero compiler warnings, ignored or filtered tests. Live and fresh-retired
+controls pass, along with all eight existing tests. Queued A action succeeds200
+after public B caller retirement; B retirement also finishes while earlier A
+waits at its actual administrative-effect INSERT. Explicit blockers and during
+snapshots establish the order. Controlled roles have no thread seats/invitations,
+so post-commit settlement remains unqualified and separately owned.
+
+Archive the complete raw logs, freeze/compare declared source inputs before
+interpretation, and consume all HTTP/holder/test jobs and native teardown before
+restoring the temporary fixture:
+
+```bash
+git apply --check --reverse docs/tasks/artifacts/peer-collab/admin_role_retirement_baseline.patch
+git apply --reverse docs/tasks/artifacts/peer-collab/admin_role_retirement_baseline.patch
+```
+
+Four public isolated replay checks consume0 with both whole files exact. After
+native absence, actual public reverse restores361 original inputs, removes the
+temporary module and preserves all nine earlier producers. Candidate and raw
+diff are identical; zero context spaces removed. Frozen362-input bank/full
+captures/native receipt are in `target/peer_admin_role_proof.json`.
+Stopped workspaces `target/pg-tests/run-ygsslwzl`,
+`target/pg-tests/run-3bmu4p_y`, `target/pg-tests/run-0s1fx8ge` and
+`target/pg-tests/run-nwhkjgo_` are protected. The first three prototypes qualify
+no runtime control result; the third compiled and launched tests before its
+consumed interruption. See exact phases and limits in
+`docs/decisions/2026-10-06_role-retirement-can-outlive-its-foreign-administrator.md`.
+P1 `.20.2` owns the production repair before live peer use. This immutable
+producer applies at its named baseline, not over future retained controls.

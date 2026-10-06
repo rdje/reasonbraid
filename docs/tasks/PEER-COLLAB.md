@@ -5511,7 +5511,7 @@ silently promoted.
                     target/peer_ledger_small_proof.json; no Rust changes.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.20`
-                Status: `pending`
+                Status: `active`
                 Priority: P1, after completed ledger guards .21 and before profile
                   .15/MCP .17; qualify the privileged sample before expanding repairs.
                 Goal: qualify and resolve foreign-principal retirement coordination
@@ -5524,9 +5524,10 @@ silently promoted.
                   predicate. The HTTP gate is earlier. Published create_grant and
                   core grant_exceeds_boundary validate target tenant/boundary and
                   ceilings without constraining subject enrollment to that tenant.
-                  This is a source-only privileged-principal concern; no foreign
-                  TenantAdmin issuance, administrative effect or runtime race has
-                  yet been qualified. ThreadInvite baselines do not establish it.
+                  At initial ownership this was source-only. R0737 .20.1 now
+                  qualifies trusted foreign TenantAdmin issuance, live administrative
+                  effect and queued/earlier races. P1 .20.2 owns repair; the full
+                  writer population and settlement remain unqualified in .20.3.
                 Reproduction/impact to adjudicate: real B role, legitimate finite
                   A TenantAdmin grant through the trusted public issuer and actual
                   allowed parent ceiling, controlled A target role. First prove
@@ -5547,14 +5548,99 @@ silently promoted.
                   library/fmt/book/live/canonical and clean commits per bounded leaf.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.1`
-                  Status: `pending`
+                  Status: `done` — REPAIR-0737.
                   Goal: public foreign TenantAdmin reachability and immutable
                     role-retirement writer baseline, live/fresh/queued/earlier
                     controls with real issuer, target and coupled effects. Stop
                     speculative impact at the exact failed public premise if false.
+                  Active2026-10-06 / REASONBRAID-REPAIR-0737: clean base
+                    a246f01b6ad2e72c667a88bffd5b0cf254b3441b; read actual
+                    issuer/core ceilings, role writer/HTTP gate, authority book
+                    and canonical ordering. No reachability/effect claim yet.
+                    Temporary own-fixture producer and four bounded controls;
+                    keep unchanged production, freeze before run/interpretation.
+                    Source-comment overstatement also owned by .20.3: role_admin
+                    says every subject grant while SQL revokes only target tenant;
+                    correct in its bounded census lane after this baseline.
+                  In-flight evidence2026-10-06: source362/historical9 frozen;
+                    supervised native PG session92893, cluster run-ygsslwzl,
+                    port49922, runner46823/PG46847/Cargo46893/compiler46916.
+                    Complete progress/sample captures pinned before reading;
+                    macro-load dyld/fcntl snapshot, whole delay cause remains
+                    owned P2 .16. No runtime administrative result yet.
+                    Public isolated candidate forward/reverse checks rc=0 and
+                    both full fixture identities exact; producer remains candidate
+                    until complete raw result and native teardown are consumed.
+                  Attempt1 consumed130 compile-only before source correction;
+                    source362/historical9/full418B outer/109B command/325B receipt
+                    pinned exact; native observed PIDs/groups absent, port49922
+                    refused61, no postmaster.pid, stopped workspace retained.
+                    Fixture-order review caught alphabetic race-before-live order;
+                    corrected to live/fresh/queued/earlier and a FromRow source
+                    reader. Attempt2 freezes new362 bank before native run.
+                    Prior candidate/whole fixtures/raw/sample stay archived.
+                  Attempt2 consumed130 after compile-only stall; source362 and
+                    historical9 remain exact. Full raw/receipt and all observed
+                    PID/group absence saved in target/peer_admin_role_attempt_2_proof.json;
+                    port50062 refused61, run-3bmu4p_y stopped/retained. Optional
+                    sample86039 consumed143, native process/group absent; no completed
+                    sample. Bounded readonly dtruss probe refused1: sudo requires
+                    password, no trace collected. One identical native attempt3
+                    follows without source/permission delta before access escalation.
+                  Attempt3 consumed130/native absence after initial compiler
+                    progress; full final260B command shows compile finished in
+                    8m39s and test executable launched, no running-tests line or
+                    control output. Scope excludes any runtime test qualification.
+                    Native group absence covers the unobserved launched test PID;
+                    do not invent that PID. Port50758 refused61; run-0s1fx8ge
+                    retained. Public reverse restores all361 originals exactly.
+                    Same four controls now use the retirement suite actual public
+                    enrollment fixtures, without recruitment/profiles/nodes or
+                    thread settlement. Ordinary focused eight adjacent controls
+                    accompany them; no production or public-premise change.
                   Acceptance: full raw/frozen inputs/actual waits/effects and native
                     absence, replay/whole-file identity, source restoration and
                     clean evidence commit before any production writer repair.
+
+                  Qualified attempt4: actual retirement12 controls,10 pass/exact2
+                    desired failures/0 ignores/filters/compiler warnings; all8 old
+                    tests plus live/fresh positives pass. Trusted public finite A
+                    TenantAdmin grant to real B role reaches exact A admission/
+                    boundary/coupled applied effect. Queued backend7888 waits on
+                    A holder7887, B retirement commits before release, A then200.
+                    Earlier backend7896 held at scoped A admin-effect INSERT by
+                    holder7894; B commits while held and has no wait behind A.
+                    Captured nine A grant fields remain exact/active; own A/B
+                    grants revoke and corresponding epochs each advance once.
+                    All request/holder/trigger cleanup consumed before assertions.
+                    Source362/historical9/full captures exact before interpretation;
+                    PG34995 consumed101. Native observed10 PIDs/9 groups absent,
+                    50983 refused61/no postmaster.pid/run-nwhkjgo_ stopped/retained.
+                    Optional sample child-15/timeout/no complete sample, no cause;
+                    final lsof1/empty is recorded accurately. Public reverse checks0
+                    restore all361 originals/temp removed, prior9 producers exact.
+                    Producer24086B/SHA48bcbb4919861afde75c782b39ebdcd17289805bfe447dceb1ca0d1fbe369063
+                    is raw-identical; four isolated public checks rc=0/full files
+                    exact. Master target/peer_admin_role_proof.json; canonical
+                    docs/decisions/2026-10-06_role-retirement-can-outlive-its-foreign-administrator.md.
+                  - [x] **ROOT CAUSE (WHY + WHERE)** — target-only Exclusive guard
+                    in authority/role_admin.rs omits caller B's identity/retirement
+                    scope; authorize_in_tx does not impose global liveness, early
+                    middleware predates target wait. Scoped R0674/0676/0677 history
+                    reviewed. Actual 10 pass/exact2 desired failures/exit=101.
+                  - [x] **ADDRESSED (verified)** — this evidence leaf qualifies
+                    the privileged premise and two negative orders; repair is P1
+                    .20.2, not claimed here. Public live200/fresh403 falsifiers,
+                    exact actual PG waits/snapshots/effects and immutable replay
+                    checks rc=0 make evidence durable after source restoration.
+                  - [x] **NO REGRESSION** — all8 existing retirement tests pass,
+                    all361 original inputs restored exactly, temporary module
+                    removed, nine producers unchanged. No retained Rust change
+                    or new strict/library qualification claim in this commit.
+                  - [x] **FIX / LOCKSTEP** — book/live/canonical/replay guide align,
+                    whole standing5279B/16 rows unchanged; next .20.2 pending
+                    clean per-leaf commit. Post-commit settlement remains .20.3;
+                    P2 book CLI selector hazard owned/scheduled .22.1.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.2`
                   Status: `pending`
@@ -5570,9 +5656,40 @@ silently promoted.
                   Goal: census the affected caller/writer family from public
                     authority contracts and own sources, ensuring each unqualified
                     surface has concrete repair or qualification ownership.
+                  Scope limit carried from .20.1: controlled target/caller have
+                    no pending invitations or seats; post-commit thread settlement
+                    is deliberately outside the sample. Census its own principal
+                    lifetime and authorization path separately, alongside other
+                    administrative writers, before any route-wide safety claim.
                   Acceptance: explicit population/exclusions/remaining owners,
                     tool-derived evidence and qualification limits; never promote
                     one role-retire sample to all administrative writers safe.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.22`
+                Status: `pending`
+                Priority: P2 after P1 privileged/profile/MCP retirement repairs,
+                  before remaining P2 native-diagnostic lanes; no dirty pivot.
+                Goal: make book-generation command selection explicit before writes.
+                Owned2026-10-06 during .20.1 tooling preparation: invoking the
+                  undocumented --help option of scripts/build_book_pages.py prints
+                  wrote for both derived pages because main falls through every
+                  unrecognized argument to the default write branch. Those two
+                  regenerated pages remained byte-identical/no Git modification.
+                  This was an operator invocation mistake and exposes a latent
+                  CLI hazard: a misspelled read-only selector can trigger writes.
+                  Root cause verified in main(argv), not inferred from a diff.
+                Reproduce in isolated project-local fixture: --help and a misspelled
+                  --check must leave all fixture bytes unchanged; unknown/conflicting
+                  selectors must refuse, and the four documented modes must keep
+                  their contracts. No broad script-family claim or census yet.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.22.1`
+                  Status: `pending`
+                  Goal: qualify exact original CLI behavior, add nonmutating help
+                    and closed argument validation, preserve write/check/self-test/
+                    renderer modes, ordinary script controls and book/live sync.
+                  Acceptance: original red controls, isolated whole-file no-write
+                    checks and all supported modes, SCRIPT-CONTROLS rc=0, durable
+                    ownership/provenance and clean per-leaf commit.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.17`
                 Status: `pending`
@@ -7228,7 +7345,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.1` | `pending` | public foreign TenantAdmin reachability and bounded privileged-writer baseline after clean R0736 |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.2` | `pending` | Repair the qualified foreign-administrator retirement races after clean R0737 commit |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -7257,6 +7374,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-06` REPAIR-0737: trusted finite A TenantAdmin issuance/live exact HTTP effect qualified; live/fresh positives and eight old tests pass, queued/earlier desired assertions fail (10 pass/2 fail/exit101,0 warnings/ignores/filters). Source362/nine/full raw/native absent/50983 refused61; public reverse361 exact/temp removed,24086B replay four checks0. Book/live/canonical align; P1 .20.2 next, settlement/census .20.3 and P2 CLI .22.1 owned.
 
 - `2026-10-06` REPAIR-0736: original13 tests/10 IndexError subcase errors/all11 existing controls pass; repaired13 controls/44 self-controls/staged SCRIPT-CONTROLS0. Public/direct no-write refusals, all-ledger primitives, valid small status page and full normal reconstruction pass; source2/full raw/standing5279B exact. Book/live/canonical sync, .21 complete; next .20.1.
 
@@ -7483,6 +7602,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-06` — `REASONBRAID-REPAIR-0737` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.1`): qualify real foreign TenantAdmin premise and two administrative retirement races,10 PG passes/exact2 desired failures; source/raw/native closure and24086B immutable replay/361 restored inputs. Book/live/canonical/task aligned; resolve exact commit in Git. P1 .20.2 next after clean handoff.
 
 - `2026-10-06` — `REASONBRAID-REPAIR-0736` (leaf `PEER-COLLAB.4.3.2.2.2.3.21.2`): explicit zero/one-record no-safe-cut refusal,13 controls/44 self-controls/script-controls0 after exact10-error baseline; book/live/canonical aligned, parent .21 complete. Resolve exact commit in Git; .20.1 next.
 

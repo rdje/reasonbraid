@@ -652,7 +652,7 @@ POST /v1/admin/nodes/ambiguous-attempts/adjudicate
 
 The verb is admitted under `tenant_admin`, runs in one shared-guard
 transaction, and writes an administrative effect (`node_attempt_adjudicate`)
-like every other node administration; the response carries the
+like every other node administration; its confirmed admitted outcome carries the
 `x-reasonbraid-authorization` receipt. It **records** the verdict — it does not
 apply it. The node owns its journal: at its next handshake it receives the
 verdict as an `adjudicated` directive whose evidence names the admission, lands

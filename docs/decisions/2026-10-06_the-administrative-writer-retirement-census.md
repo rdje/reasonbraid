@@ -332,3 +332,18 @@ commit. Original R0744 source, failed observations and23594B producer remain
 historical and byte-exact. Other families retain their separate qualification
 owners; next is node administration .20.6.1. Current contract and custody:
 `docs/decisions/2026-10-06_breaker-administration-retains-its-callers-coordination.md`.
+
+## Node-administration qualification follow-up — R0747
+
+R0747/.20.6.1 qualifies the seven node-admin kinds/seven writers/six routes
+against actual public B caller retirement under finite trusted A TenantAdmin
+issuance. Native101:60 pass/exact14 desired failures, all46 existing/live/fresh
+positives pass. Every queued branch applies200 after independently committed B
+retirement; every earlier branch fails to retain B's lifetime, with B retirement
+visible while A's effect is held. All28 bounded source/domain/receipt/epoch
+readbacks agree; stored inbox fixtures qualify no runnable dispatch/provider/
+journal/billing. Original366 sources restored and immutable42614B replay with
+full raw/native closure retained. The original17/15/16 census is unchanged.
+Immediate P1 .20.6.2/.20.6.3/.20.6.4.1–.5 own separate verb repairs. Other
+families retain their own qualifications. Record and custody:
+`docs/decisions/2026-10-06_node-administration-caller-retirement-baseline.md`.

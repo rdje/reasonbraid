@@ -6660,12 +6660,116 @@ silently promoted.
                     promotion: docs/decisions/2026-10-06_breaker-administration-retains-its-callers-coordination.md.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6`
-                  Status: `pending`
+                  Status: `active`
                   Priority: P1 after .20.5, before remaining profile/federation callers.
                   Goal: qualify/repair seven node-admin effect kinds, preserving
                     node scope, credential, delivery and duplicate-risk semantics.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.1`
-                    Status: `pending`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-0747; active2026-10-06 after clean
+                      72970085/all26 hooks0/brief0-untracked/native handoff0.
+                    Readiness: ROADMAP4.1–4.5/8.1/10.5–10.7/11.3/14.6,
+                      Knowledge Map and original17-kind census; all seven named
+                      node-admin writers, target modes/admit_or_return macro,
+                      six HTTP routes including both replay branches and receipt
+                      mapping, ordinary node enrollment/inbox/work/adjudication
+                      fixtures and book authority/node-channel contracts reviewed.
+                      Trusted finite A TenantAdmin issuance to public B role is
+                      the caller premise; actual public B retirement controls
+                      both wait orders. Target fixtures explicitly delimit node,
+                      certificate, delivered/quarantined inbox, held reservation
+                      and open attempt state; no provider call or journal claim.
+                      Own28 live/fresh/queued/earlier controls, exact domain/source/
+                      admission/effect/epoch readbacks and actual PostgreSQL waits.
+                      Target Exclusive holder blocks every original mode; scoped
+                      effect trigger cannot hold B retirement. Preserve all13
+                      producers, freeze named original inputs before temporary
+                      controls, archive immutable replay and restore every original
+                      before closing. No production repair belongs to this leaf.
+                    Small documentation defect owned here: book revocation,
+                      breaker, token and node/inbox receipt wording sometimes
+                      quantifies over every wire answer/reached admission.
+                      Source fence1097 returns before admission; canonical
+                      unconfirmed-commit/storage errors use the ordinary error
+                      response without a receipt. Existing R0745/R0746 public
+                      pre-admission controls and generic commit-uncertainty tests
+                      qualify adjacent falsifiers. Correct to confirmed admitted
+                      outcomes, preserving source/behavior and original producers.
+                    Custody: target/peer_node_admin_retirement_proof.json.
+                    Native v1 launch48660: 367 producer/366 original own inputs
+                      frozen; original42033B raw patch adeb432b70abc3f9c911a2c91b6cfddda4808c5bc8dd15661825e06c8a96c767.
+                      Five actual reverse-check/reverse/apply-check/reapply/reverse-
+                      check0; all366 originals exact during reversal and candidate
+                      bank/current367 exact before launch, all13 producers unchanged.
+                      Public administrative_effects runs all existing controls plus
+                      28 matched cases without filters. Actual48660 consumed101:
+                      compile-only missing Arc/five private module paths; no tests
+                      ran. Complete3997B outer/3650B command pinned/read; own stopped
+                      receipt,10 IDs/8 groups absent,61954 refused61/postmaster.pid
+                      absent close v1. Protect run-5cr683zr. Public root exports,
+                      explicit fixture ceiling3/6000/6000/360 and request/expected
+                      replay1/2000/2000/120 correct fixture only; separately frozen
+                      v2 qualification/restoration complete below. No production repair.
+                    V2 launch2559: public exports/Arc and explicit bounded fixture
+                      dimensions corrected; separately frozen367/366 originals/13
+                      producers and five actual mechanics0. Raw42615B sha256
+                      261985f47543231808dc5f80aeea51c78a6b0541e2d2bd4db4878c2089e5d509.
+                      Own per-attempt workspace/receipt/native custody isolated in
+                      target/peer_node_admin_retirement_v2_proof.json; v1 retained.
+                      At launch administrative_effects ran unfiltered; actual result below.
+                    Qualification: actual2559 consumed101,60pass/exact14 desired
+                      race failures/0warnings/ignored/filtered/88.92s. Same46 original
+                      names all pass plus7 live/7 fresh positives. All28 structured
+                      bounded readbacks independently qualify21 exact admitted
+                      effects/seven fresh pre-AD403; each queued and earlier order
+                      reads actual B committed retirement/local grant/epoch during
+                      A hold. Complete676877B outer/676530B command replay exact.
+                      Own stopped101/postgres9790/-D/ancestry binds run-4jmuipby/
+                      62605;12 observed IDs/10 groups absent,refused61/postmaster.pid
+                      absent. Both v1/v2 failure clusters protected; no required
+                      job cancelled or full debug-dump/transitive identity claim.
+                    Archive/restoration: raw42615B unchanged; published42614B
+                      8913820bcd82f5e82d75adfd8b7d3fe639ca825796cd349813b99b9511f52ac4
+                      normalizes one blank context space only. Six actual archived
+                      mechanics0 reconstruct candidate and restore all366 originals;
+                      temp module absent/Rust diff empty/all13 history exact.
+                    Final documentary checks: original-source fmt23056 rc0;
+                      derived pages16980/pages-check77217 rc0, book rc0;
+                      renderer688 headings/0 missing anchors, links/runway18520/
+                      diff0. Full logs pinned/read in master. Permanent whole5279B
+                      snapshot exact; staged docpaths/acceptance/diff rc0. Native
+                      handoff80869 rc0/handoff OK; inherited session-cwd advisories
+                      are not owned background jobs. Actual hooks bind commit.
+                    Acceptance Checklist:
+                    - [x] **ROOT CAUSE** — preliminary router retirement check
+                      precedes target wait; all seven writers declare only target
+                      mode and direct/macro admission retains no foreign caller
+                      lifetime/fresh postwait eligibility. Actual live/fresh positives
+                      and two races per kind qualify the precise gap. A grant/parent
+                      stay exact; B local retirement independently commits during
+                      A hold. Native101 has exactly14 desired assertion failures.
+                    - [x] **ADDRESSED** — immutable public qualification and
+                      exact source restoration complete; immediate P1 .20.6.2,
+                      .20.6.3 and .20.6.4.1–.5 own each measured repair. Original
+                      producers and failed observations remain immutable; no
+                      production repair retained in this baseline leaf.
+                    - [x] **NO REGRESSION** — all46 original names pass,7 live/
+                      7 fresh positives qualify receipt/domain/epoch contracts;
+                      all366 originals restored byte-exact,13 producers unchanged,
+                      candidate367 bank retained. No fresh strict/library claim
+                      applies to discarded temporary Rust. Final original fmt,
+                      book/pages/renderer/links/runway and staged docpaths/
+                      acceptance/hooks are recorded before per-leaf commit below.
+                    - [x] **CLAIM / CUSTODY** — frozen inputs/raw before launch/
+                      interpretation; independent named counts and all28 parsed
+                      bounded readbacks agree. Own receipts/ancestry/actual native
+                      exits and12 IDs/10 groups absent/62605 refused61/postmaster.pid
+                      absent close v2. V1 compile-only failure separately rooted/
+                      closed/protected. Six final archive mechanics0/366 restored.
+                    - [x] **LOCKSTEP** — book/live/canonical/census/replay/task/
+                      index/pointer agree; confirmed admitted receipt wording
+                      corrects owned doc defect. Permanent5279B live snapshot
+                      exact; G6/G7/G8 unchanged. Commit before .20.6.2 activation.
                     Goal: immutable public foreign-caller baseline for token issue,
                       node revoke, quarantine, plain/possible-duplicate replay, inbox
                       prune and ambiguous-attempt adjudication; actual target guard
@@ -6675,13 +6779,21 @@ silently promoted.
                       its own HTTP branch and effect kind; no duplicate-risk waiver.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.2`
                     Status: `pending`
-                    Goal: token-issue principal-lifetime repair if confirmed; retain
+                    R0747 qualification/priority P1 immediate: token issue live/fresh pass;
+                      queued A200 after B retirement200 and earlier B finishes/commits
+                      during held A effect. Own both exact archived failures; preserve
+                      original42614B producer and promote only this verb’s controls.
+                    Goal: repair confirmed token-issue principal lifetime; retain
                       nonce/one-outstanding-token/issuer admission/refusal contracts.
                     Acceptance: ordinary matched node enrollment/admin PG checks,
                       strict/library/fmt/book/live sync and clean per-leaf commit.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.3`
                     Status: `pending`
-                    Goal: node-revoke principal-lifetime repair if confirmed; retain
+                    R0747 qualification/priority P1 immediate: node revoke live/fresh pass;
+                      queued A200 after B retirement200 and earlier B finishes/commits
+                      during held A effect. Own both exact archived failures; preserve
+                      original42614B producer and promote only this verb’s controls.
+                    Goal: repair confirmed node-revoke principal lifetime; retain
                       target Exclusive/certificate counts/scope/epoch/effect semantics.
                     Acceptance: ordinary matched node/admin PG checks, strict/library/
                       fmt/book/live sync and clean per-leaf commit.
@@ -6695,32 +6807,52 @@ silently promoted.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.1`
                       Status: `pending`
-                      Goal: bounded quarantine principal-lifetime repair if its
-                        .20.6.1 public baseline confirms a gap; retain command/node scope and existing quarantine/no-op audit.
+                      R0747 qualification/priority P1 immediate: quarantine live/fresh pass;
+                        queued A200 after B retirement200 and earlier B finishes/commits
+                        during held A effect. Own both exact archived failures; preserve
+                        original42614B producer and promote only this verb’s controls.
+                      Goal: repair confirmed quarantine principal lifetime;
+                        retain command/node scope and existing quarantine/no-op audit.
                       Acceptance: ordinary matched public/adjacent PG controls,
                         strict/library/fmt/book/live sync and one clean verb commit.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2`
                       Status: `pending`
-                      Goal: bounded plain replay principal-lifetime repair if its
-                        .20.6.1 public baseline confirms a gap; retain original delivery history, fresh admission and sequence semantics.
+                      R0747 qualification/priority P1 immediate: plain replay live/fresh pass;
+                        queued A200 after B retirement200 and earlier B finishes/commits
+                        during held A effect. Own both exact archived failures; preserve
+                        original42614B producer and promote only this verb’s controls.
+                      Goal: repair confirmed plain replay principal lifetime;
+                        retain original delivery history, fresh admission and sequence semantics.
                       Acceptance: ordinary matched public/adjacent PG controls,
                         strict/library/fmt/book/live sync and one clean verb commit.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3`
                       Status: `pending`
-                      Goal: bounded possible-duplicate replay principal-lifetime repair if its
-                        .20.6.1 public baseline confirms a gap; retain explicit duplicate-risk authority and outcome_unknown evidence.
+                      R0747 qualification/priority P1 immediate: possible-duplicate replay live/fresh pass;
+                        queued A200 after B retirement200 and earlier B finishes/commits
+                        during held A effect. Own both exact archived failures; preserve
+                        original42614B producer and promote only this verb’s controls.
+                      Goal: repair confirmed possible-duplicate replay principal lifetime;
+                        retain explicit duplicate-risk authority and outcome_unknown evidence.
                       Acceptance: ordinary matched public/adjacent PG controls,
                         strict/library/fmt/book/live sync and one clean verb commit.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4`
                       Status: `pending`
-                      Goal: bounded inbox prune principal-lifetime repair if its
-                        .20.6.1 public baseline confirms a gap; retain retention/window validation, node scope and deletion/refusal audits.
+                      R0747 qualification/priority P1 immediate: prune live/fresh pass;
+                        queued A200 after B retirement200 and earlier B finishes/commits
+                        during held A effect. Own both exact archived failures; preserve
+                        original42614B producer and promote only this verb’s controls.
+                      Goal: repair confirmed inbox prune principal lifetime;
+                        retain retention/window validation, node scope and deletion/refusal audits.
                       Acceptance: ordinary matched public/adjacent PG controls,
                         strict/library/fmt/book/live sync and one clean verb commit.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5`
                       Status: `pending`
-                      Goal: bounded attempt adjudication principal-lifetime repair if its
-                        .20.6.1 public baseline confirms a gap; retain terminal verdict/quarantine/next-handshake contracts.
+                      R0747 qualification/priority P1 immediate: adjudication live/fresh pass;
+                        queued A200 after B retirement200 and earlier B finishes/commits
+                        during held A effect. Own both exact archived failures; preserve
+                        original42614B producer and promote only this verb’s controls.
+                      Goal: repair confirmed attempt adjudication principal lifetime;
+                        retain terminal verdict/quarantine/next-handshake contracts.
                       Acceptance: ordinary matched public/adjacent PG controls,
                         strict/library/fmt/book/live sync and one clean verb commit.
 
@@ -8610,7 +8742,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.1` | `pending` | Public seven-kind node-administration caller-retirement baseline after qualified R0746 |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.2` | `pending` | R0747 baseline done60pass/exact14 races; immediate P1 token principal-lifetime repair after clean commit |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -8639,6 +8771,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-06` REPAIR-0747: unfiltered native2559 rc101/60pass/exact14 desired failures/0warnings/ignores/filters,74 named controls/88.92s. Same46 original names/live7/fresh7 pass;28 bounded parsed readbacks qualify21 effects/seven fresh403 and every actual B committed retirement during each held race. Original366/candidate367/13 history exact; full676877B outer/676530B command replay, own stopped101 receipt/12 IDs10 groups absent/62605 refused61/postmaster.pid absent. V1 compile-only101 rooted/closed separately; both clusters protected. Published42614B normalizes one blank context space/raw42615 unchanged; six actual archived mechanics0 restore366 originals/temp absent. P1 .20.6.2/.3/.4.1–.5 immediately owned, book receipt wording corrected. Final docs gates/per-leaf commit before next activation.
 
 - `2026-10-06` REPAIR-0746: complete breaker principal coordination qualifies192 PG/46 effects-ten new controls/strict0/library293+4/fmt0. Original365/revised366/13 exact, original7482B body unchanged; full419777B outer/eight exact replays, observed31 IDs/17 groups closed/59828 refused61/success cluster removed. First library bind101 preserved/rooted/resolved with identical source; book/live/canonical/replay aligned, permanent5279B unchanged. Next .20.6.1 after clean per-leaf commit.
 
@@ -8885,6 +9019,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-06` — `REASONBRAID-REPAIR-0747` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.6.1`): qualify immutable seven-kind public retirement baseline60pass/exact14 races; restore every original and preserve raw/source/native/replay custody, align book/live/canonical and own P1 individual repairs. Resolve exact commit in Git. Next .20.6.2 pending from clean handoff.
 
 - `2026-10-06` — `REASONBRAID-REPAIR-0746` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.5.3`): qualify complete breaker principal coordination and unchanged admitted contracts; preserve original producer/full source/raw/native evidence, align book/live/canonical/replay. Resolve exact commit in Git. Next .20.6.1 pending from clean handoff.
 

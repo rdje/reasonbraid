@@ -572,7 +572,7 @@ revocation-epoch bump, and the final effect record.
 | The same target is revoked again | 409 and no further epoch increment, with the effect recording `no_op`. |
 | The target is missing, or belongs to another tenant | One identical 404, with the effect recording `refused`/`not_found` in the CALLER's tenant. |
 
-Every answer — including each refusal — carries an
+Every confirmed admitted outcome — including an admitted refusal — carries an
 `x-reasonbraid-authorization` header naming the admission this request
 committed, which is also the effect record's id when one was written. Without it
 the effect record would be unreachable, because there is no list endpoint.
@@ -711,7 +711,7 @@ not authority.
 
 **Wire changes.** Request bodies, success bodies, status codes and messages are
 unchanged. Both routes carry the `x-reasonbraid-authorization` receipt header on
-every answer whose admission committed, for the reason revocation did: without
+every confirmed admitted outcome, for the reason revocation did: without
 it the effect record would
 be unreachable, because there is no list endpoint. Neither verb takes a caller
 reason, so neither records one — `submitted_reason` is `null`, and adding a reason
@@ -802,7 +802,7 @@ blocked every concurrent thread command in the tenant.
 `expires_at` is now the transaction's own database time plus the requested TTL
 (3 600 seconds by default), so a token's lifetime runs from the instant the
 decision was made rather than from a process clock read before the guard wait.
-Every answer that reached an admission carries the
+Every confirmed admitted outcome carries the
 `x-reasonbraid-authorization` receipt; the validation refusals above deliberately
 do not.
 
@@ -954,12 +954,43 @@ probe that preceded it, so the binding is visible in the statement that writes.
 [site authority](site-authority.md) and grant revocation publish — and it is now
 **persisted** with the effect rather than checked for blankness and discarded.
 `revoked_at` is the transaction's own database time, so the response, the
-certificate rows and the effect record report the same instant. Every answer
-carries the `x-reasonbraid-authorization` receipt.
+certificate rows and the effect record report the same instant. Every confirmed
+admitted outcome carries the `x-reasonbraid-authorization` receipt.
 
 What a revoked node then experiences — the refused handshake, the suspended
 presence, the lease that is not cut — is unchanged and documented in
 [the node channel](node-channel.md).
+
+### Node administration and a foreign caller's retirement
+
+A caller in B can hold finite TenantAdmin authority issued by A. The R0747
+public baseline reproduces two retirement races in all seven node-admin branches:
+token issuance, node revocation, quarantine, plain replay, possible-duplicate
+replay, inbox prune and ambiguous-attempt adjudication. An already retired
+caller is refused with `403` before admission. A caller that passed that preliminary
+check before waiting can still apply an A effect after B retirement commits.
+An earlier admitted A action also fails to hold B retirement until it finishes.
+
+For example, hold A's target guard, start B's authorized token request, then
+retire B over its own public route. B's successful retirement is independently
+visible before releasing A; the token request then returns `200` with a real A receipt
+and token. In the reverse order, hold A's effect INSERT after admission: B
+retirement succeeds while the A write is uncommitted. The other six branches
+reproduce both orders with their own exact target transitions and effect kinds.
+
+The unfiltered suite has 60 passes and exactly 14 desired race failures: all 46 old
+controls plus seven live/seven fresh-retired positives pass. These results own
+immediate P1 repairs in .20.6.2/.20.6.3/.20.6.4.1–.5; their lifetime fixes remain
+pending. The original sources are restored and the immutable replay is retained.
+
+Targets are bounded stored fixtures. Inbox enqueue has NULL work-admission
+metadata and does not qualify runnable dispatch. Possible-duplicate replay
+explicitly requests its flag/reason, retains the original unknown-outcome hold
+and buys a distinct bounded reservation. These controls establish no provider
+call, node journal or billing outcome. Receipt wording refers to confirmed
+admitted outcomes; a pre-admission or unconfirmed-commit failure invents no header.
+Method, exact population, readbacks, replay and custody:
+`docs/decisions/2026-10-06_node-administration-caller-retirement-baseline.md`.
 
 ### Retiring a role
 
@@ -1414,7 +1445,9 @@ What happens in that one transaction:
 be at most 1 024 UTF-8 bytes and free of control characters, and it is persisted
 with the effect as well as on the row. Timestamps in the responses
 (`quarantined_at`, `replayed_at`, `cutoff_at`) are the transaction's own database
-time. Every answer carries the `x-reasonbraid-authorization` receipt. One message
+time. Every confirmed admitted outcome carries the
+`x-reasonbraid-authorization` receipt. A refusal before admission or an
+unconfirmed commit does not invent that header. One message
 is retired: a replay that lost a concurrent race used to say so, and the row lock
 now makes that state indistinguishable from any other command that is not
 dead-lettered, so it receives that same typed answer instead of a claim about a

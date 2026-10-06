@@ -517,3 +517,61 @@ This committed production repair and ordinary coverage preserve the immutable
 R0744 producer and original failed observations. Replay that archived producer
 only at its named source, never over later promoted controls. Current contract:
 `docs/decisions/2026-10-06_breaker-administration-retains-its-callers-coordination.md`.
+
+## Node-administration caller-retirement producer — R0747
+
+Owner: PEER-COLLAB.4.3.2.2.2.3.20.6.1; named original
+7297008504fc9897e5b01102c091e6d72c5a902d. The immutable
+admin_node_retirement_baseline.patch is42614 bytes, SHA256
+8913820bcd82f5e82d75adfd8b7d3fe639ca825796cd349813b99b9511f52ac4.
+Raw42615B SHA256261985f47543231808dc5f80aeea51c78a6b0541e2d2bd4db4878c2089e5d509
+remains retained; only one blank context space is normalized for archival
+whitespace. Six actual archived mechanics0 reconstruct the frozen candidate
+exactly and restore all366 originals; no Rust change is retained.
+
+Retrieve the artifact before selecting the named original, in a task-owned
+workspace of this project on its own volume, after committing the current leaf:
+
+```bash
+git apply --check docs/tasks/artifacts/peer-collab/admin_node_retirement_baseline.patch
+git apply docs/tasks/artifacts/peer-collab/admin_node_retirement_baseline.patch
+RB_DEMO=0 bash scripts/run_pg_tests.sh administrative_effects
+```
+
+The unfiltered run adds28 public controls to46 original tests: seven node-admin
+kinds, each live/fresh-retired/queued retirement-first/earlier admitted-action.
+Trusted public Rust issuance gives a real public B role finite A TenantAdmin
+under its actual issuer/parent. Real B HTTP retirement is independent of that
+selected A grant. Explicit stored token/certificate/inbox/reservation/prune/open-
+attempt fixtures delimit the results; no runnable dispatch/provider/journal or
+billing outcome is established. Possible-duplicate replay explicitly accepts
+its flag/reason and retains the original unknown-outcome hold while buying a
+fresh bounded reservation; no duplicate-risk waiver is inferred.
+
+Actual native2559 consumes101:60 pass/exact14 desired race failures,0 warnings,
+ignored or filtered cases,88.92s runtime. All46 old plus seven live/seven fresh
+positives pass. Every queued A action applies200 after independently committed
+B retirement200. Every earlier action allows real B retirement to finish while
+A's own effect INSERT is held. Full raw676877B outer/676530B command agree;
+all28 structured bounded readbacks qualify21 exact effects/seven fresh403,
+selected source/parent/actor/receipt/epochs and precise domain transitions.
+Pin raw/source/own receipt before interpretation, consume every native/HTTP/
+holder and prove process/port closure, then restore:
+
+```bash
+git apply --reverse --check docs/tasks/artifacts/peer-collab/admin_node_retirement_baseline.patch
+git apply --reverse docs/tasks/artifacts/peer-collab/admin_node_retirement_baseline.patch
+```
+
+Original366/candidate367 explicit own inputs and13 historical producers remain
+exact; no full transitive compiler identity or full debug-dump inspection claim.
+Own stopped101 receipt/postgres9790/-D/ancestry binds target/pg-tests/run-4jmuipby/
+62605. Observed12 IDs/ten groups are absent,62605 refuses61/postmaster.pid absent;
+protect that failed cluster. V1 is separately preserved compile-only101
+(missing Arc/private paths), not a runtime qualification; public exports and
+explicit fixture dimensions correct it in frozen v2. Protect its stopped
+target/pg-tests/run-5cr683zr/61954 as well. No required job was cancelled.
+Master: target/peer_node_admin_retirement_proof.json. Immediate P1 individual
+repairs .20.6.2/.20.6.3/.20.6.4.1–.5; replay this original producer only at its
+named base, never over future promoted controls. Canonical:
+docs/decisions/2026-10-06_node-administration-caller-retirement-baseline.md.

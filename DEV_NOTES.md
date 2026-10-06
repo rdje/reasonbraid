@@ -1,5 +1,38 @@
 # DEV_NOTES.md
 
+
+## 2026-10-06 — Qualify node administration caller retirement (`PEER-COLLAB.4.3.2.2.2.3.20.6.1`)
+
+`REASONBRAID-REPAIR-0747` qualifies seven node-admin effect kinds/seven writers/
+six routes with28 matched public controls. Native2559 consumes101:60 passed,
+exactly14 desired race failures,0 warnings/ignores/filters/88.92s. All46 original
+names and seven live/seven fresh-retired positives pass. Each queued action
+applies200 with its real A admission/effect after real B retirement200; each
+earlier admitted action fails to hold B retirement, independently committed
+while A's effect INSERT is held. All28 bounded parsed snapshots qualify exact
+source/actor/receipt/domain/epoch outcomes,21 applied effects and seven pre-AD403.
+Only node revoke changes A epoch; A grant/parent stay exact. Stored target/NULL
+work-admission fixtures establish no runnable dispatch/provider/journal/billing.
+
+Original366/candidate367 explicit inputs/13 historical producers stay exact.
+Complete676877B outer/676530B command replay retained; summaries/all failure
+sections/bounded readbacks inspected. Own stopped101 receipt binds run-4jmuipby/
+62605;12 observed IDs/ten groups absent,port refused61/postmaster.pid absent.
+V1 compile-only101/missing Arc/private paths is separately rooted/closed and
+protected in run-5cr683zr. Candidate fixed through public exports/explicit finite
+fixtures without production visibility changes. Raw42615B stays immutable;
+published42614B removes one blank context space only. Six archived mechanics0
+reconstruct candidate and restore every original; temporary Rust absent.
+
+P1 immediate repairs: .20.6.2 token, .20.6.3 node revoke, .20.6.4.1–.5 each
+inbox/attempt verb. No production repair is retained here. Book receipt wording
+corrected to confirmed admitted outcomes; pre-AD and unconfirmed errors invent
+no header. Book/live/canonical/replay/task sync, focused final gates and clean
+per-leaf commit precede .20.6.2. Permanent status/G6/G7/G8 unchanged.
+Canonical: docs/decisions/2026-10-06_node-administration-caller-retirement-baseline.md.
+Custody: target/peer_node_admin_retirement_proof.json.
+
+
 ## 2026-10-06 — Retain breaker principal coordination (`PEER-COLLAB.4.3.2.2.2.3.20.5.3`)
 
 `REASONBRAID-REPAIR-0746`. Breaker arm/reset now retain complete acting-role

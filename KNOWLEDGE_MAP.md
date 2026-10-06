@@ -390,6 +390,7 @@
 - [`2026-10-06_close-can-commit-after-its-foreign-principal-is-retired.md`](docs/decisions/2026-10-06_close-can-commit-after-its-foreign-principal-is-retired.md)
 - [`2026-10-06_close-retains-its-principals-retirement-coordination.md`](docs/decisions/2026-10-06_close-retains-its-principals-retirement-coordination.md)
 - [`2026-10-06_live-status-is-permanent-rotation-content.md`](docs/decisions/2026-10-06_live-status-is-permanent-rotation-content.md)
+- [`2026-10-06_node-administration-caller-retirement-baseline.md`](docs/decisions/2026-10-06_node-administration-caller-retirement-baseline.md)
 - [`2026-10-06_retirement-cleanup-is-a-restricted-committed-consequence.md`](docs/decisions/2026-10-06_retirement-cleanup-is-a-restricted-committed-consequence.md)
 - [`2026-10-06_retirement-cleanup-needs-an-explicit-authority-contract.md`](docs/decisions/2026-10-06_retirement-cleanup-needs-an-explicit-authority-contract.md)
 - [`2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md`](docs/decisions/2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md)

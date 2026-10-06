@@ -1,5 +1,28 @@
 # DEV_NOTES.md
 
+## 2026-10-06 — Review retirement cleanup authority (`PEER-COLLAB.4.3.2.2.2.3.20.4.2.1`)
+
+`REASONBRAID-REPAIR-0742`. Documentation-only source review at b856f5ec:
+permanent retirement removes the authority that the current later cleanup
+commands freshly require. R0741's self-retirement and eligible-Human recovery
+failures remain observed, with no production repair claim. Two concrete
+contracts are prepared: restricted completion from the committed retirement
+proof (recommended), or fresh administrator actions with explicitly pending
+cleanup. The owner must choose before P1 .20.4.2.2 implementation. Both options
+preserve retired-principal refusal and legacy keys/results; the recommended
+proposal binds cleanup to the original applied tenant/role retirement and audit
+actor, with no new grant or fabricated admission. Book and canonical proposal
+state the decision and its qualification obligations. No Rust changes, provider
+calls or new runtime claims. Permanent status and G6/G7/G8 remain unchanged.
+Canonical: docs/decisions/2026-10-06_retirement-cleanup-needs-an-explicit-authority-contract.md.
+
+Verification: fmt/book generation/check/build/links/docpaths/diff checks0;
+renderer684 headings/zero missing anchors. Original runway1 is remedied by
+public LIVE rotation37:29 records retired/38 kept, immediate41825B output;
+independent complete54427B dirty reconstruction from b856f5ec and permanent
+5279B snapshot exact. No threshold changed. Full source/rotation/check custody:
+target/peer_admin_settlement_contract_proof.json.
+
 ## 2026-10-06 — Qualify post-commit retirement settlement (`PEER-COLLAB.4.3.2.2.2.3.20.4.1`)
 
 `REASONBRAID-REPAIR-0741`. Named55138bf6 original public HTTP invitations/

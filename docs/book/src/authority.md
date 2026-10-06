@@ -1064,6 +1064,40 @@ The immutable producer, named base, full results and native closure are recorded
 in `docs/decisions/2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md`
 and `docs/tasks/artifacts/peer-collab/README.md`.
 
+### Retirement cleanup contract under review
+
+The post-commit failures above expose an authority decision. Retirement must
+permanently remove a role's authority, yet the current cleanup asks the retiring
+administrator for fresh permission afterward. When that administrator retires
+itself, the grant needed for cleanup has already been revoked.
+
+Two possible contracts are under review; **neither is implemented**:
+
+| Proposed contract | What a user would see |
+| --- | --- |
+| Automatic completion of the committed retirement (recommended) | Removing the retired role from its own tenant's open threads finishes as a restricted consequence of the retirement already admitted. It can finish after the original administrator retires or loses its grant. No new action is authorized to that retired administrator. |
+| Fresh administrator permission for every removal | Each removal needs a currently eligible administrator. Self-retirement or later loss of the caller's authority can leave cleanup pending; another eligible administrator must complete it. |
+
+For example, a role administrator has one pending invitation and one accepted
+seat. It retires itself. The current implementation returns200 with0 removed,
+and a later eligible-human retry can still leave both pending. The automatic
+proposal would finish those two removals from the committed retirement's proof;
+the fresh-action proposal would explicitly report pending cleanup until another
+eligible administrator performs it.
+
+Automatic completion would be limited to that retired role and tenant. Its
+thread events would retain the original retirement's actor and identify the
+retirement as their cause, rather than claiming a new grant allowance. A recovery
+attempt would keep its own real administrative admission and receipt. Historical
+successes, denials and keys would remain unchanged; a new internal cleanup intent
+would complete participation left pending by an old denied result.
+
+The owner must choose the contract before the repair proceeds. The proposal and
+required negative, recovery and ordering controls are recorded in
+`docs/decisions/2026-10-06_retirement-cleanup-needs-an-explicit-authority-contract.md`.
+The observed failures and the independently committed retirement remain exactly
+as qualified above until implementation and verification close.
+
 ### Administrative writer retirement census
 
 The retirement repair qualifies its administrative transaction. The separate

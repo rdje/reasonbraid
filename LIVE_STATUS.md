@@ -27,6 +27,29 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-06 — Review retirement cleanup authority (`PEER-COLLAB.4.3.2.2.2.3.20.4.2.1`)
+
+`REASONBRAID-REPAIR-0742`. Documentation-only source review at b856f5ec:
+permanent retirement removes the authority that the current later cleanup
+commands freshly require. R0741's self-retirement and eligible-Human recovery
+failures remain observed, with no production repair claim. Two concrete
+contracts are prepared: restricted completion from the committed retirement
+proof (recommended), or fresh administrator actions with explicitly pending
+cleanup. The owner must choose before P1 .20.4.2.2 implementation. Both options
+preserve retired-principal refusal and legacy keys/results; the recommended
+proposal binds cleanup to the original applied tenant/role retirement and audit
+actor, with no new grant or fabricated admission. Book and canonical proposal
+state the decision and its qualification obligations. No Rust changes, provider
+calls or new runtime claims. Permanent status and G6/G7/G8 remain unchanged.
+Canonical: docs/decisions/2026-10-06_retirement-cleanup-needs-an-explicit-authority-contract.md.
+
+Verification: fmt/book generation/check/build/links/docpaths/diff checks0;
+renderer684 headings/zero missing anchors. Original runway1 is remedied by
+public LIVE rotation37:29 records retired/38 kept, immediate41825B output;
+independent complete54427B dirty reconstruction from b856f5ec and permanent
+5279B snapshot exact. No threshold changed. Full source/rotation/check custody:
+target/peer_admin_settlement_contract_proof.json.
+
 ## 2026-10-06 — Qualify post-commit retirement settlement (`PEER-COLLAB.4.3.2.2.2.3.20.4.1`)
 
 `REASONBRAID-REPAIR-0741`. Named55138bf6 original public HTTP invitations/
@@ -537,238 +560,23 @@ Same-byte name replacement/current CLI proof and abbreviated numeric-host repair
 pass8new/30 controls/book. JIT key lease/actual TLS remain next; configuration
 never promotes transport/production/node/launch, categories/G6/G7 unchanged.
 
-## 2026-10-04 — Qualified locally: nested provider input boundary (`PEER-COLLAB.4.3.2.2.2.2.1`)
-
-`REASONBRAID-REPAIR-0706`. Shallow broker list check reproduced accepting nested
-provider file/image URL and remote items; strict bounded text/function/reasoning
-subset repairs pre-dispatch gap.7new/85 controls/two exact captured29389B
-requests/fresh actual guest/book pass. Protected production endpoint/auth/TLS
-next; no real key/provider spend/node/launch promotion, categories/G6/G7 unchanged.
-
-## 2026-10-04 — Qualified locally: active guest cancellation (`PEER-COLLAB.4.3.2.2.2.1.3.3.2.2`)
-
-`REASONBRAID-REPAIR-0705`. Actual admitted POST precedes cancelled guest/broker;
-one call charge retained/no response or completed turn/partial bounded console,
-all cleanup consumed. Three native pre-child refusals/current full pins/zero
-source disk qualify;5new/78 controls/book pass. Local preparation/regression
-parent done; production endpoint/auth/input next, categories/G6/G7 unchanged.
-
-## 2026-10-04 — Qualified locally: actual complete prepared guest (`PEER-COLLAB.4.3.2.2.2.1.3.3.2.1`)
-
-`REASONBRAID-REPAIR-0704`. Same pinned regular-file transport repairs silent
-Darwin boot; serial CRLF parsing repaired. All8 physical checks/one synthetic
-Codex turn/200+403+403 and full source/host-canary/cleanup proofs qualify,
-5new/73 controls/book pass. Active cancellation/refusal and production/launch/
-node/spend remain next; categories/G6/G7 unchanged.
-
-## 2026-10-04 — Qualified locally: bounded paused VM diagnostic (`PEER-COLLAB.4.3.2.2.2.1.3.3.1`)
-
-`REASONBRAID-REPAIR-0703`. Fixed guards/log cap/five pinned image FDs/separate
-disk pass9new/65 controls/native paused startup/cancellation/current byte proofs.
-Measured fdset access-mode gap repaired and graceful0 cancellation judge fixed;
-full guest/Codex/production/launch false, categories/G6/G7 unchanged.
-
-## 2026-10-04 — Qualified locally: complete private artifacts (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.4`)
-
-`REASONBRAID-REPAIR-0702`. Native bounded eight-archive gzip/kernel/drivers and
-sparse1GiB disk match independent complete byte proofs;13new/79 controls/book
-pass, worker reaped. Artifact diagnostic qualifies; actual physical guest,
-production and launch remain false, categories/G6/G7 unchanged.
-
-## 2026-10-04 — Qualified locally: fixed generated content (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.3`)
-
-`REASONBRAID-REPAIR-0701`. Required bridge omission repaired before assembly;
-nine fixed generated entries/content/policy and protected physical prerequisite
-scripts pass9new/40 controls/native metadata/book. Original diagnostic bytes
-unchanged; composite/actual guest remain due, categories/G6/G7 unchanged.
-
-## 2026-10-04 — Qualified locally: held prepared inputs (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.2`)
-
-`REASONBRAID-REPAIR-0700`. Actual401MB private input and unchanged raw28517208B
-base pass initial/consumed/private readback pins;15new/54 controls/native/book pass,
-worker reaped. Generated contents/composite/private disk/physical guest remain
-due; publisher admission and progress categories/G6/G7 unchanged.
-
-## 2026-10-04 — Qualified locally: actual Codex prefix encoding (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.4.1`)
-
-`REASONBRAID-REPAIR-0699`. Actual401687156B prefixed newc/54 entries/51 time
-choices match prior public metadata and independent private/public readback;
-7new/62 controls/book pass, worker reaped. Composite/private disk/generated
-contents/guest remain due; no progress category/G6/G7 change.
-
-## 2026-10-04 — Qualified locally: conditional guest placement (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.2`)
-
-`REASONBRAID-REPAIR-0698`. Fixed metadata pins/exact45 overlays/generated
-namespace/prefix/time plans pass14new/46 affected controls and native retained
-source metadata; no prepared archive/VM/provider created. Physical transitions,
-complete artifacts/disk and launch remain due; progress categories/G6/G7 unchanged.
-
-## 2026-10-04 — Corrected: captured focused verification count (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5.1`)
-
-`REASONBRAID-DOC-0278`. The Writer-focused log passes8 tests, not the previously
-claimed12. Exact summary/log SHA and correction are recorded; code, native results
-and progress categories/G6/G7 remain unchanged. Placement policy resumes next.
-
-## 2026-10-04 — Corrected: writer-cap explanation (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.5`)
-
-`REASONBRAID-DOC-0277`. Encoder64 KiB policy and actual256 KiB shared Writer API
-are distinct; native positive/negative boundary/readback verifies correction.
-Code, qualified gzip results and progress categories/G6/G7 remain unchanged.
-
-## 2026-10-04 — Measured: guest layer topology before placement (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.3.1`)
-
-`REASONBRAID-DOC-0276`. Six qualified datasets/900 entries/855 paths/45 overlaps
-measure three base symlink-to-directory changes, owned for explicit policy and
-actual guest regression;6new/32 controls/book pass. No image/launch/provider
-promotion; progress categories/G6/G7 unchanged.
-
-## 2026-10-04 — Qualified locally: bounded gzip encoding (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.2`)
-
-`REASONBRAID-REPAIR-0697`. Exact input verification before finish/footer, private
-reserved streaming output and actual pinned base/two decoded readers qualify;
-14new/50 controls/book pass, worker consumed. Placement/composite images/guest/
-production remain due; progress categories/G6/G7 unchanged.
-
-## 2026-10-04 — Qualified locally: base initramfs source contract (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.3.1`)
-
-`REASONBRAID-DOC-0275`.307 newc entries/one gzip/full decoded digest, public names
-and two sampled bodies qualify;11new/55 controls/book pass, all jobs consumed.
-Complete images/guest/signatures/production remain due; categories/G6/G7 unchanged.
-
-## 2026-10-04 — Qualified locally: selected APK newc conversion (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.3`)
-
-`REASONBRAID-REPAIR-0696`. Three complete pinned two-pass selected conversions
-match public snapshots/private full hashes and OS metadata;11new/98 controls pass,
-all jobs consumed. Complete image/guest/signature/production qualification remains
-due; progress categories and G6/G7 remain unchanged.
-
-## 2026-10-04 — Daily artifact cleanup complete (`PEER-COLLAB.4.3.2.2.2.1.3.2.4`)
-
-`REASONBRAID-DOC-0274`. One guarded cluster retirement/frozen manifest/residue
-verify, retained evidence and publisher inputs preserved. No code/category/gate
-change; protected selected APK newc conversion remains the next frontier.
-
-## 2026-10-04 — Qualified locally: strict APK selected data (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.2`)
-
-`REASONBRAID-REPAIR-0695`. Explicit measured PAX/body/link checksum and full-section/
-datahash policy selects24 guest entries from three pinned packages, matching
-independent public datasets. Ten literal-target plus eight body checksums verify,
-14new/87 controls/book pass, all workers consumed. Newc/images/guest/production
-remain due; no category/security-gate change.
-
-## 2026-10-04 — Qualified locally: APK compressed member hashes (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.2.1`)
-
-`REASONBRAID-REPAIR-0694`. Bounded consumed-member extents/digests agree with public
-gzip decoding and separate pinned slices; actual three declared datahash values
-match compressed data members. Eight new/73 controls/book pass, three workers
-consumed. Strict conversion/signatures/image/guest/production remain due; no
-category/security-gate change.
-
-## 2026-10-04 — Qualified locally: actual APK format census (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.2.1`)
-
-`REASONBRAID-DOC-0273`. Three pinned packages agree across bounded raw/public
-streaming datasets; measured sections/PAX and eight body checksums, six new/27
-controls/book pass, three workers reaped. Declared datahash/signatures and strict
-conversion/image/guest/production remain due; no category/security-gate change.
-
-## 2026-10-04 — Qualified locally: protected ISO member stream (`PEER-COLLAB.4.3.2.2.2.1.3.2.3.1`)
-
-`REASONBRAID-REPAIR-0693`. Held pinned stdin/private reserved stdout uses shared
-monitored reader cleanup; separate diagnostic limits and truthful partial bytes.
-Actual six members/listing/overflow/cancel and retained reference hashes pass,
-13new/157 controls/original8 native guard scenarios/book pass, all jobs consumed.
-APK/image/guest and production remain due; no category/security-gate change.
-
-## 2026-10-04 — Qualified locally: actual pinned newc conversion (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.3.2`)
-
-`REASONBRAID-REPAIR-0692`. Held-source two-pass EOF/digest/metadata checks bind
-streamed private output; explicit seconds-floor and independent newc readback.
-Actual515/54 entry/body datasets agree with prior public references,15 new/144
-controls/book pass; two guarded workers/seven public sample commands consumed.
-Protected image/guest and production remain due; no category/security-gate change.
-
-## 2026-10-03 — Qualified locally: bounded newc representation (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.3.1`)
-
-`REASONBRAID-REPAIR-0691`. Finite private emitter plans link groups/explicit time
-precision, streams bounded bodies and retains partial bytes. Native synthetic
-public reader and9 new/101 controls/book pass, four commands consumed. Actual
-pinned conversion/images/guest and production still due; no category/gate promotion.
-
-## 2026-10-03 — Qualified locally: independent bounded tar (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.2`)
-
-`REASONBRAID-REPAIR-0690`. Strict measured byte-format subset bounds provisional
-entries/bodies and preserves guest metadata/links. Four actual per-entry datasets
-byte-match public references,14 new/84 controls/book pass, children consumed.
-Newc/images/guest and production still due; no overall category/security-gate change.
-
-## 2026-10-03 — Repaired: absolute-root archive entry guard (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.2.1`)
-
-`REASONBRAID-REPAIR-0689`. Slash-only absolute entries now refuse before trimming
-can alias relative root; shared pure guest paths preserve valid links. Six new/
-47 controls and identical actual native census/book pass, two children consumed.
-Strict parser/newc/images and launch remain due; no category/security-gate change.
-
-## 2026-10-03 — Qualified locally: actual tar contract census (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.2.1`)
-
-`REASONBRAID-DOC-0272`. Pinned raw/public streaming passes measure older GNU/
-POSIX+mtime and guest-root links, raw/body sums agree with prior reference.
-Two native monitored children consumed,8 new/41 controls/book pass. Strict tar
-parser/newc/images and launch remain due; no VM/provider, category/gate change.
-
-## 2026-10-03 — Qualified locally: bounded gzip streams (`PEER-COLLAB.4.3.2.2.2.1.3.2.2.1`)
-
-`REASONBRAID-REPAIR-0688`. Exact compressed extent, bounded framing/chunks and
-provisional decoded bytes qualify over actual pinned packages against independent
-readers. Four native monitored children consumed,13 new/33 controls/book pass.
-Tar/newc/image assembly and production remain due; no VM/provider, overall status
-categories, security gates and launch qualification unchanged.
-
-## 2026-10-03 — Qualified locally: private streamed output (`PEER-COLLAB.4.3.2.2.2.1.3.2.1`)
-
-`REASONBRAID-REPAIR-0687`. Held private prepared files reserve logical length/file
-slots before bounded IO, retain partial evidence and distinguish sparse bytes/
-allocated blocks/unknown physical overhead. Late Git-marker guard repaired;
-9 new/51 affected native controls and book pass, all jobs consumed. Archive codec
-and actual image assembly remain next; no VM/provider/node or category/gate change.
-
-
-## 2026-10-03 — Qualified locally: monitored trusted-worker guards (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.2`)
-
-`REASONBRAID-REPAIR-0686`. Explicit sampled CPU/current footprint with bounded
-pipes/deadline/cancel and owned cleanup qualifies on measured native host;
-observed overshoot and unknown peak/tree retained. Hard/tree or unqualified host
-requirements refuse pre-child. Eight native cases,20 controls/calibration/book
-pass, all results consumed, no VM/provider. Streaming images next; launch false,
-no overall category/security gate promotion.
-
-
-## 2026-10-03 — Repaired: owned native group cleanup (`PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.1`)
-
-`REASONBRAID-REPAIR-0685`. Public unreaped observation keeps the leader PID
-reserved until all group signals finish; diagnostic consumers share cleanup,
-strict native zombie-only census handles measured Darwin EPERM. Six new/49
-controls and actual query/metric regressions pass, book builds, jobs consumed.
-No observed unrelated-process signal, VM/provider, production or category/gate
-promotion; monitored guards/preparation remain next.
-
-
 The entries before those above were rotated into reachable Git history at the
-**thirty-sixth rotation** (`PEER-COLLAB.4.3.2.2.2.3.18.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**thirty-seventh rotation** (`PEER-COLLAB.4.3.2.2.2.3.20.4.2.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 103c171a03c13b9ac93c59716da971aecfa13d56:LIVE_STATUS.md
+git show b856f5ecb25eff5b1a29f90b070f65d4aa1e3f3a:LIVE_STATUS.md
 ```
 
-That snapshot is 53633 bytes and 808 lines, and contains 75 dated
-entries; its Git blob is `79c7b10dc201f2e5f7474d862beca9339105ce08` and its SHA-256 is
-`c851426be0c7b134251066fce7224f9638277a93ff5b862b7e2211cf79bedbfe`. It carries the thirty-fifth rotation's
+That snapshot is 53317 bytes and 776 lines, and contains 66 dated
+entries; its Git blob is `b8f655f6a59891613da8cc19aba9f6cb7a72c3e5` and its SHA-256 is
+`082e93edee0fdd33b3bdd5340b93cce15d0659ce4158ffa38e36cb1033dcc3e5`. It carries the thirty-sixth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **17 record(s) rotated out, 59 kept, lossless** — every retired heading was retrieved from the
+⛔ **29 record(s) rotated out, 38 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

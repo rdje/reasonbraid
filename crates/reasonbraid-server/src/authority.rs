@@ -51,6 +51,7 @@ mod node_admin;
 pub(crate) mod principal;
 mod profile_admin;
 mod records;
+mod retirement_cleanup;
 mod revocation;
 mod role_admin;
 mod selection;
@@ -74,6 +75,7 @@ pub(crate) use profile_admin::{
 };
 pub use records::load_authorization_record;
 pub(crate) use records::{load_tenant_authorization_record, load_thread_authorization_records};
+pub(crate) use retirement_cleanup::{load_retirement_cleanup, RetirementCleanup};
 pub(crate) use revocation::{revoke_in_one_transaction, RevocationResult, RevocationTarget};
 pub(crate) use role_admin::{
     retire_role_in_one_transaction, role_retired, RoleRetireError, RoleRetireResult,

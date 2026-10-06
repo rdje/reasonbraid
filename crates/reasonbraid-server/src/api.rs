@@ -2363,8 +2363,8 @@ pub struct RetireRoleResponse {
 /// bump and effect share ONE transaction retaining the target EXCLUSIVE and
 /// caller principal guards. Normal committed-result responses carry the
 /// admission receipt; pre-admission and transaction failures carry none. Later
-/// per-thread settlement is separate from the retirement commit; its error can
-/// return before this normal receipt-bearing response is constructed.
+/// per-thread settlement is a restricted consequence of that committed cause.
+/// Its failure retains the real request receipt and reports incomplete cleanup.
 async fn retire_role(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -2391,7 +2391,21 @@ async fn retire_role(
     let threads_removed = match &retirement.result {
         authority::RoleRetireResult::Retired { .. }
         | authority::RoleRetireResult::AlreadyRetired => {
-            settle_retired_threads(&state.pool, &principal, req.tenant_id, &role_id_raw).await?
+            match settle_retired_threads(&state.pool, req.tenant_id, role_id).await {
+                Ok(removed) => removed,
+                Err((mut error, removed)) => {
+                    error.message = format!(
+                        "role `{role_id_raw}` is retired; thread cleanup is incomplete \
+                         ({removed} removals confirmed in this pass); an eligible administrator \
+                         can retry retirement to finish cleanup"
+                    );
+                    return Ok((
+                        [("x-reasonbraid-authorization", receipt)],
+                        error.into_response(),
+                    )
+                        .into_response());
+                }
+            }
         }
         _ => 0,
     };
@@ -2434,24 +2448,21 @@ async fn retire_role(
     Ok(([("x-reasonbraid-authorization", receipt)], response).into_response())
 }
 
-/// Remove a retired role from every OPEN thread of its tenant where it is
-/// invited or seated (`PARTICIPATION.3.3`, DOC-0257 §7), each by
-/// `thread.remove_participant` through the same command path every thread
-/// change takes, authored by the administrator who retired it and admitted as
-/// `tenant_admin`, under the key `retire:{role}:{thread}` — so a second pass
-/// replays what the first did. The thread records `thread.participant_removed`,
-/// which is where its participants see that the role is gone. Returns how many
-/// removals this pass applied; a thread that changed under it (closed, or the
-/// role left) is skipped, and a storage failure is the caller's.
+/// Complete only the original committed retirement's open-thread removals.
+/// Recovery uses its own request admission, but the private cleanup intent keeps
+/// the original actor/cause. Legacy keys/results are never touched. Count only
+/// newly applied removals; concurrent replays and domain skips count zero.
 async fn settle_retired_threads(
     pool: &PgPool,
-    principal: &GrantSubject,
     tenant_id: TenantId,
-    role_id: &str,
-) -> Result<usize, ControlApiError> {
+    role_id: AgentRoleId,
+) -> Result<usize, (ControlApiError, usize)> {
+    let cleanup = authority::load_retirement_cleanup(pool, tenant_id, role_id)
+        .await
+        .map_err(|error| (ControlApiError::from(error), 0))?;
     let tenant = tenant_id.to_string();
     let claim = tenant.clone();
-    let role = role_id.to_owned();
+    let role = role_id.to_string();
     let threads: Vec<String> = crate::rls::with_tenant_claim(pool, &claim, |tx| {
         Box::pin(async move {
             sqlx::query_scalar(
@@ -2467,47 +2478,30 @@ async fn settle_retired_threads(
             .await
         })
     })
-    .await?;
-    let authz = CommandAuthz {
-        actor: actor_handle_for_subject(principal),
-        principal: principal.clone(),
-        delegation: None,
-        action: GrantAction::TenantAdmin,
-        target: ResourceTarget::Tenant { tenant_id },
-    };
-    let body = json!({ "tenant_id": tenant_id, "participant": role_id });
+    .await
+    .map_err(|error| (ControlApiError::from(error), 0))?;
     let mut removed = 0;
     for raw in threads {
-        let Ok(thread_id) = raw.parse::<ThreadId>() else {
-            continue;
-        };
-        let target = thread_id.to_string();
-        let hash = request_hash(
-            threads::OP_REMOVE_PARTICIPANT,
-            principal,
-            &body,
-            None,
-            Some(target.as_str()),
-        );
-        let outcome = run_thread_command(
-            pool,
-            &tenant_id,
-            principal,
-            &authz,
-            &format!("retire:{role_id}:{target}"),
-            &hash,
-            CommandTarget::Existing {
-                thread_id,
-                operation: threads::OP_REMOVE_PARTICIPANT,
-                body: &body,
-            },
-        )
-        .await;
-        match outcome {
-            Ok((status, _)) if status == StatusCode::OK => removed += 1,
-            Ok(_) => {}
-            Err(error) if error.status.is_server_error() => return Err(error),
-            Err(_) => {}
+        let thread_id = raw.parse::<ThreadId>().map_err(|_| {
+            (
+                ControlApiError::internal_with_log("stored cleanup thread id is malformed".into()),
+                removed,
+            )
+        })?;
+        match run_retirement_cleanup(pool, &cleanup, thread_id).await {
+            Ok((StatusCode::OK, body)) if body.get("replayed") != Some(&json!(true)) => {
+                removed += 1
+            }
+            Ok((StatusCode::OK, _)) => {}
+            Ok(_) => return Err((ControlApiError::internal(), removed)),
+            // The shared domain path rechecks open state and participation under
+            // its aggregate lock. A thread changed since the scan is skipped.
+            Err(error)
+                if matches!(
+                    error.code,
+                    "invalid_command" | "invalid_transition" | "scope_hidden"
+                ) => {}
+            Err(error) => return Err((error, removed)),
         }
     }
     Ok(removed)
@@ -9325,6 +9319,79 @@ pub(crate) async fn run_thread_command(
     request_hash: &str,
     target: CommandTarget<'_>,
 ) -> Result<(StatusCode, Value), ControlApiError> {
+    if idempotency_key.starts_with(authority::RetirementCleanup::KEY_PREFIX) {
+        return Err(ControlApiError::invalid_command(
+            "this idempotency namespace is reserved",
+        ));
+    }
+    run_thread_command_with_authority(
+        pool,
+        tenant_id,
+        principal,
+        ThreadCommandAuthority::Fresh(authz),
+        idempotency_key,
+        request_hash,
+        target,
+    )
+    .await
+}
+
+/// This mode cannot be supplied by an HTTP/MCP caller or constructed from request
+/// metadata. Its fields are private and its only constructor validates stored proof.
+enum ThreadCommandAuthority<'a> {
+    Fresh(&'a CommandAuthz),
+    Retirement(&'a authority::RetirementCleanup),
+}
+
+async fn run_retirement_cleanup(
+    pool: &PgPool,
+    cleanup: &authority::RetirementCleanup,
+    thread_id: ThreadId,
+) -> Result<(StatusCode, Value), ControlApiError> {
+    let tenant_id = cleanup.tenant_id();
+    let principal = cleanup.principal();
+    let body = cleanup.body();
+    let key = cleanup.key(thread_id);
+    let hash = request_hash(
+        threads::OP_REMOVE_PARTICIPANT,
+        principal,
+        &body,
+        None,
+        Some(&thread_id.to_string()),
+    );
+    run_thread_command_with_authority(
+        pool,
+        &tenant_id,
+        principal,
+        ThreadCommandAuthority::Retirement(cleanup),
+        &key,
+        &hash,
+        CommandTarget::Existing {
+            thread_id,
+            operation: threads::OP_REMOVE_PARTICIPANT,
+            body: &body,
+        },
+    )
+    .await
+}
+
+async fn run_thread_command_with_authority(
+    pool: &PgPool,
+    tenant_id: &TenantId,
+    principal: &GrantSubject,
+    authority_mode: ThreadCommandAuthority<'_>,
+    idempotency_key: &str,
+    request_hash: &str,
+    target: CommandTarget<'_>,
+) -> Result<(StatusCode, Value), ControlApiError> {
+    if let ThreadCommandAuthority::Retirement(cleanup) = &authority_mode {
+        let valid_target = matches!(&target, CommandTarget::Existing { thread_id, operation, body }
+            if *operation == threads::OP_REMOVE_PARTICIPANT && **body == cleanup.body()
+                && idempotency_key == cleanup.key(*thread_id));
+        if *tenant_id != cleanup.tenant_id() || principal != cleanup.principal() || !valid_target {
+            return Err(ControlApiError::internal());
+        }
+    }
     let mut tx = crate::db::begin(pool).await?;
 
     // 0. The tenant authority guard, FIRST — before the idempotency key, the
@@ -9352,9 +9419,35 @@ pub(crate) async fn run_thread_command(
         idempotency_key,
         request_hash,
     )
-    .await?
-    {
+    .await
+    .map_err(|error| {
+        let error = ControlApiError::from(error);
+        if matches!(authority_mode, ThreadCommandAuthority::Retirement(_))
+            && error.code == "idempotency_mismatch"
+        {
+            // An older build accepted arbitrary public keys, including this
+            // prefix. Never reinterpret, overwrite or skip a conflicting row.
+            ControlApiError::internal_with_log(format!("retirement cleanup key conflict: {error}"))
+        } else {
+            error
+        }
+    })? {
         ClaimOutcome::Replay { result } => {
+            if let ThreadCommandAuthority::Retirement(cleanup) = &authority_mode {
+                cleanup.validate_in_tx(&mut tx).await?;
+                let CommandTarget::Existing { thread_id, .. } = &target else {
+                    return Err(ControlApiError::internal());
+                };
+                if result.get("retirement_cause") != Some(&cleanup.cause())
+                    || result.get("ok") != Some(&json!(true))
+                    || result.get("thread_id") != Some(&json!(thread_id))
+                    || result.get("event_type") != Some(&json!(threads::EVENT_PARTICIPANT_REMOVED))
+                {
+                    return Err(ControlApiError::internal_with_log(
+                        "stored retirement cleanup replay is not a causal removal".into(),
+                    ));
+                }
+            }
             crate::telemetry::metrics().incr("idempotency_replays");
             tx.commit().await?;
             let mut body = result;
@@ -9385,37 +9478,47 @@ pub(crate) async fn run_thread_command(
     //    them. A grant that expired during those waits must not be evaluated as
     //    though it were still live at the instant the request arrived.
     let now = crate::authority::transaction::database_now_in_tx(&mut tx).await?;
-    let admission = match authorize_in_tx(&mut *tx, authz, now).await? {
-        AuthorizationOutcome::Denied { reason, record_id } => {
-            crate::telemetry::metrics().incr("authorization_denials");
-            let message = format!("authorization denied ({record_id}): {reason}");
-            let err = ControlApiError::unauthorized(message.clone());
-            store_rejection(&mut *tx, tenant_id, idempotency_key, &err.failure_result()).await?;
-            tx.commit().await?;
-            return Err(err);
+    let admission = match &authority_mode {
+        ThreadCommandAuthority::Retirement(cleanup) => {
+            cleanup.validate_in_tx(&mut tx).await?;
+            None
         }
-        AuthorizationOutcome::Allowed {
-            record_id,
-            policy_digest,
-            decided_at,
-        } => {
-            let revocation_epoch: i64 =
-                sqlx::query_scalar("SELECT revocation_epoch FROM tenants WHERE tenant_id = $1")
+        ThreadCommandAuthority::Fresh(authz) => {
+            match authorize_in_tx(&mut *tx, authz, now).await? {
+                AuthorizationOutcome::Denied { reason, record_id } => {
+                    crate::telemetry::metrics().incr("authorization_denials");
+                    let message = format!("authorization denied ({record_id}): {reason}");
+                    let err = ControlApiError::unauthorized(message.clone());
+                    store_rejection(&mut *tx, tenant_id, idempotency_key, &err.failure_result())
+                        .await?;
+                    tx.commit().await?;
+                    return Err(err);
+                }
+                AuthorizationOutcome::Allowed {
+                    record_id,
+                    policy_digest,
+                    decided_at,
+                } => {
+                    let revocation_epoch: i64 = sqlx::query_scalar(
+                        "SELECT revocation_epoch FROM tenants WHERE tenant_id = $1",
+                    )
                     .bind(tenant_id.to_string())
                     .fetch_one(&mut *tx)
                     .await?;
-            Some(AdmissionDecision {
-                authz_ref: record_id,
-                policy_digest,
-                decided_at,
-                revocation_epoch,
-            })
+                    Some(AdmissionDecision {
+                        authz_ref: record_id,
+                        policy_digest,
+                        decided_at,
+                        revocation_epoch,
+                    })
+                }
+            }
         }
     };
 
     // 3. Domain validation (the create path is pure; existing-thread commands read
     //    the LOCKED projection inside this transaction).
-    let (thread_id, prepared) = match &target {
+    let (thread_id, mut prepared) = match &target {
         CommandTarget::Create {
             body,
             workflow_steps,
@@ -9561,6 +9664,17 @@ pub(crate) async fn run_thread_command(
             (*thread_id, prepared)
         }
     };
+
+    if let ThreadCommandAuthority::Retirement(cleanup) = &authority_mode {
+        // Add the server's cause after ordinary domain preparation, never from
+        // untrusted body fields. Original actor attribution is already prepared.
+        for value in [&mut prepared.event_body, &mut prepared.result] {
+            value
+                .as_object_mut()
+                .ok_or_else(ControlApiError::internal)?
+                .insert("retirement_cause".into(), cleanup.cause());
+        }
+    }
 
     // 4. The WP2 durability writes + the ceiling (create) in the SAME transaction.
     //    The projection is re-parsed here (from the state `prepare` just built) so

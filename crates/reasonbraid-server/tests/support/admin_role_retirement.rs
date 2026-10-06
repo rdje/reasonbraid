@@ -754,3 +754,6 @@ async fn f_invalid_reason_keeps_admission_without_effect() {
         ]
     );
 }
+
+#[path = "retirement_cleanup.rs"]
+mod retirement_cleanup;

@@ -7,7 +7,7 @@ use reasonbraid_core::{
     ThreadId,
 };
 use serde_json::Value;
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 
 #[derive(sqlx::FromRow)]
 struct RecordRow {
@@ -134,6 +134,22 @@ pub(crate) async fn load_tenant_authorization_record(
     .bind(tenant_id.to_string())
     .bind(record_id.to_string())
     .fetch_optional(pool)
+    .await?;
+    row.map(AuthorizationDecisionRecord::try_from).transpose()
+}
+
+/// The identical strict tenant-scoped decoder on an already guarded transaction.
+pub(super) async fn load_tenant_authorization_record_in_tx(
+    tx: &mut PgConnection,
+    tenant_id: TenantId,
+    record_id: AuthorizationRecordId,
+) -> Result<Option<AuthorizationDecisionRecord>, sqlx::Error> {
+    let row: Option<RecordRow> = sqlx::query_as(&format!(
+        "{SELECT_RECORD} WHERE tenant_id = $1 AND record_id = $2"
+    ))
+    .bind(tenant_id.to_string())
+    .bind(record_id.to_string())
+    .fetch_optional(tx)
     .await?;
     row.map(AuthorizationDecisionRecord::try_from).transpose()
 }

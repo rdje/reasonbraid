@@ -27,6 +27,31 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-06 — Complete restricted retirement cleanup (`PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.2`)
+
+`REASONBRAID-REPAIR-0743`. The owner-accepted cleanup now finishes as a
+restricted consequence of the original committed role retirement. Strict stored
+admission/effect/grant binding fixes self-retirement and recovery; shared thread
+writes retain the original actor and explicit cause without fresh cleanup
+admissions. New internal keys preserve every old denied result. Public commands
+cannot claim the prefix; pre-upgrade conflicting or noncausal rows fail explicitly
+with incomplete cleanup. Post-commit errors retain the real request receipt and
+count only fresh acknowledged removals; an eligible administrator retries the
+remaining participation. Initial retirement and per-thread commits stay separate.
+No broader ordinary-command lifetime claim: .20.9 owns that census.
+
+Verification: actual focused PostgreSQL runner0,142 pass/0fail/0ignore/0filter
+(retirement34, authority22, administrative_effects26, command_api46,
+command_ordering7, mcp_write7); strict server all-target clippy0 with -D warnings;
+library293 pass/4 unchanged default ignores/0fail; fmt0. Original362 inputs,
+current364-input repair bank and12 immutable historical producers hash-exact.
+Full136403B outer and122171B retirement raw pinned;31 observed owned PIDs/
+10 groups absent, port51443 refused61, successful runner removed its cluster.
+Custody: target/peer_cleanup_repair_proof.json. Book/live/canonical/task records
+aligned; permanent5279B status and G6/G7/G8 unchanged. Next: .20.5.1 revocation/
+breaker baseline after this per-leaf commit.
+Canonical: docs/decisions/2026-10-06_retirement-cleanup-is-a-restricted-committed-consequence.md.
+
 ## 2026-10-06 — Accept restricted retirement cleanup (`PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.1`)
 
 `REASONBRAID-DOC-0281`. The director accepts the recommended Option A of the

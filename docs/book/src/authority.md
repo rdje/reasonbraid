@@ -916,7 +916,7 @@ first needs it.
 | Request | Result |
 | --- | --- |
 | An eligible administrator retires an enrolled role | 200 with `retired_at`, `revoked_grants`, `revoked_certificates`, `quarantined_work` and `threads_removed`; the effect records `applied`. |
-| The same role is retired again | 409 and no further change, with the effect recording `no_op`. |
+| The same role is retired again | 409 with a fresh request receipt and administrative `no_op`; cleanup retries any remaining open invitations/seats and reports removals newly applied in this pass. |
 | The role is missing, or belongs to another tenant | One identical 404, with the effect recording `refused`/`not_found`. |
 | The role id is malformed | 400 before the admission. |
 | The caller does not administer the named tenant | 403 with a denied admission; no retirement effect or domain change. |
@@ -941,23 +941,24 @@ A message to it is answered `410 recipient_retired`, an invitation naming it is
 refused, and a call opened afterwards offers it nothing.
 
 Retirement has these effects where the people waiting already look. Thread
-settlement runs after the administrative commit and has the authority and retry
-limits qualified below:
+cleanup runs after the administrative commit, from the original applied
+retirement proof; the contract and qualification are explained below:
 
 | What waited | What happens | Where it shows |
 | --- | --- | --- |
-| A pending invitation, or a seat, in an open thread | settlement attempts `thread.remove_participant`, authored by the retiring administrator; foreign/self-admin limitations are described below | a successful removal records `thread.participant_removed`, and the role reads `revoked` there |
+| A pending invitation, or a seat, in an open thread | cleanup applies `thread.remove_participant` through the shared thread path, attributed to the original administrator with an explicit retirement cause | a successful removal records `thread.participant_removed`, and the role reads `revoked` there |
 | Work its node waited for or held | set aside, with the reason `role_retired`, so it no longer counts toward the node's backlog | the node inbox's inspection names the reason |
 | An unread message | nothing is rewritten | the sender's view reads `recipient_retired` |
 | An offer on an open call | nothing is written | the role reads `retired`, so it is never eligible when the call closes |
 
-The answer counts `quarantined_work` and successful `threads_removed`.
-Retirement commits before the thread removals. Each thread command has a stable
-key; an identical request replays its stored result. A repeat retirement returns409 and tries
-remaining open invitations/seats again. This does not guarantee recovery:
-stored denied keys can prevent an eligible different administrator from
-finishing a removal, as the self-retirement baseline below demonstrates.
-
+The answer counts `quarantined_work` and removals newly applied in this pass as
+`threads_removed`. Replays and domain skips count zero. Retirement commits before
+the thread removals; each removal commits independently. A repeat retirement
+returns409 and tries remaining open invitations/seats again. It has its own real
+admission/no-op effect and receipt; cleanup keeps the original retirement cause
+and actor. Old denied keys remain unchanged and do not block the new causal
+intent. A later storage failure reports incomplete cleanup with the request's
+real authorization header; it does not undo retirement or earlier removals.
 
 ### Foreign-administrator retirement baseline
 
@@ -1023,9 +1024,9 @@ and `docs/tasks/artifacts/peer-collab/README.md`.
 The current repair and its qualification are recorded in
 `docs/decisions/2026-10-06_role-retirement-retains-its-administrators-coordination.md`.
 
-### Post-commit settlement baseline
+### Historical post-commit settlement baseline
 
-Five controls at the R0740 base use real HTTP invitations and acceptance:
+Before the proof-bound repair, five controls at the R0740 base use real HTTP invitations and acceptance:
 one target has a pending invitation in one open thread and an accepted seat in
 another. Trusted public Rust issuance gives an actual foreign role finite
 TenantAdmin authority under the administered tenant's human and parent boundary.
@@ -1054,7 +1055,8 @@ keys remain unchanged. The key binds role/thread while its request hash binds
 the actor; changing administrators therefore conflicts before a fresh thread
 admission. The retirement remains permanent throughout this failed recovery.
 
-Immediate P1 repair `.20.4.2` owns these measured settlement/recovery defects.
+The proof-bound cleanup repair `.20.4.2.2.2` owns these measured failures;
+their immutable original producer and historical result are preserved.
 This baseline restores all temporary Rust and changes no production behavior.
 R0738's administrative transaction remains qualified; these results concern the
 separate later commands. A storage error there can also leave retirement
@@ -1066,35 +1068,73 @@ and `docs/tasks/artifacts/peer-collab/README.md`.
 
 ### Accepted retirement cleanup contract
 
-The owner accepted automatic completion of a committed retirement on
-2026-10-06. **Implementation and verification are pending**; the observed
-post-commit failures above remain the current qualification.
+The owner accepted this restricted consequence of committed retirement on
+2026-10-06. R0743 implements and qualifies it:34 retirement tests plus108
+adjacent PostgreSQL tests pass, with zero failures/ignores/filters; strict server
+lint passes and library regression passes293 with four unchanged default ignores. The baseline above describes the preceding implementation, not the
+accepted cleanup path.
 
-The server will finish removing the retired role from its own tenant's open
-threads as a restricted consequence of the retirement already admitted. That
-completion can finish after the original administrator retires or loses its
-grant. It gives that administrator no permission to submit a new action.
+The server loads the original tenant-bound retirement, its allowed TenantAdmin
+admission and matching applied role-retire effect. The role, tenant, time and
+reason must agree. The retained original source grant must bind that tenant,
+boundary and actor; its current status is irrelevant to finishing the already
+committed retirement. Missing, malformed, denied, no-op or mismatched evidence
+fails closed. This gives the retired administrator no permission for a new
+request, another role, another tenant or another operation.
 
-For example, a role administrator has one pending invitation and one accepted
-seat, then retires itself. The current implementation can return200 with0
-removed and leave both waiting. Under the accepted contract, the server must
-finish those two removals from the committed retirement's proof. An eligible
-administrator can trigger recovery after interrupted cleanup. A later storage
-failure leaves retirement permanent and must report incomplete cleanup with
-the real retirement receipt.
+Each fresh thread transaction rechecks this cause after the idempotency wait,
+while retaining the administered tenant's guard. The shared domain path locks
+and validates the thread: only the named role's invited/accepted participation
+in an open thread can become `revoked`. A thread closed or settled since the
+scan is skipped. Cleanup dispatches no provider work and creates no fresh
+allowance for the original actor. Ordinary participant removal still requires
+fresh TenantAdmin admission.
 
-The proof binds the original allowed administrative admission, applied
-retirement, tenant, retired role and original actor. Thread events identify the
-retirement cause; they do not claim a fresh grant allowance for a retired actor.
-A recovery request retains its own real administrative admission and receipt.
-Historical successes, denials and keys stay unchanged; an isolated internal
-cleanup intent completes participation left pending by an old denied result.
-Ordinary participant-removal commands still need fresh administrator permission.
+For example, a role administrator with one invitation and one accepted seat
+retires itself. Its own grant is revoked by retirement; cleanup then finishes
+both removals from that committed cause. A healthy response reports
+`threads_removed: 2`. If the second removal fails, the first remains committed
+and the response reports incomplete cleanup with the real retirement receipt
+and one confirmed removal. An eligible administrator can retry: the request
+returns409 with its own allowed administrative no-op receipt and reports one
+new removal. Both events still name the original role administrator.
 
-The exact accepted contract and required negative, recovery and ordering
-controls are recorded in
+The event retains `actor_principal_id` and `removed_principal`, and adds:
+
+```json
+{
+  "retirement_cause": {
+    "kind": "committed_role_retirement",
+    "authorization_record_id": "the-original-retirement-record",
+    "tenant_id": "the-administered-tenant",
+    "role_id": "the-retired-role",
+    "actor": "the-original-audit-actor"
+  }
+}
+```
+
+Those values are the actual typed IDs in a response; the example uses labels
+for readability. The stored successful command result contains the same cause.
+A retrying administrator does not replace the original actor or cause.
+
+Internal keys are `retirement-cleanup:{role}:{original-record}:{thread}`. Their
+hash uses the original principal, so another eligible administrator can trigger
+the same intent. Public HTTP/MCP commands cannot claim this reserved prefix.
+Legacy `retire:{role}:{thread}` keys, hashes, results and events remain unchanged,
+including denials. An older client could already have used the new prefix before
+this upgrade: a conflicting hash or result without the required causal metadata
+reports incomplete cleanup, rather than overwriting the row, skipping the
+failure or treating it as a causal replay. Causal replays revalidate their proof
+and original cause/type/thread binding and count zero new removals.
+
+The administrative and per-thread commits remain independent. A failed or
+unconfirmed later write requires an eligible recovery request; the reported
+count includes only acknowledged new removals. The original failed result is
+not evidence that retirement or all thread writes rolled back. The accepted
+contract is in
 `docs/decisions/2026-10-06_retirement-cleanup-needs-an-explicit-authority-contract.md`.
-Runtime qualification follows the implementation, not this policy acceptance.
+This bounded cleanup mode establishes no general fresh-command caller-lifetime
+guarantee; the wider command census remains `.20.9`.
 
 ### Administrative writer retirement census
 
@@ -1112,7 +1152,7 @@ administrative-effect vocabulary, not every privileged write in the server.
 | Node token, revocation, inbox and attempt administration | 7 | Source-only gaps; distinct public branches and bounded verb repairs `.20.6`. |
 | Profile attestation/card import | 2 | Source-only gaps; card origin and acting principal are separate scopes, `.20.7`. |
 | Federation direction propose/accept/revoke | 3 | Source-only gaps; caller lifetime `.20.8`, counterpart time separately `.11`. |
-| Role retirement | 1 | R0738 administrative commit qualified; later foreign thread settlement `.20.4`. |
+| Role retirement | 1 | R0738 administrative commit qualified; R0743 proof-bound cleanup qualified by34 retirement controls/108 adjacent PG, strict lint and library regression. |
 
 A target tenant guard orders changes to that tenant's authority. It does not by
 itself retain a foreign caller's identity/retirement scope. Card import also
@@ -1122,14 +1162,11 @@ live/fresh/queued/earlier controls establish the premise and ordering. The
 census provides source evidence and concrete repair owners, with no new
 runtime safety claim for those siblings.
 
-Retirement and its later thread removals are separate commits. The current
-settlement re-admits the original administrator through the thread-command
-path, using `retire:{role}:{thread}` to replay a removal already committed.
-A fresh removal and a historical replay have different obligations. R0741's
-post-commit baseline above qualifies actual foreign/self-admin failures with
-invitations/seats and a failed eligible-human recovery; immediate repair is
-owned by `.20.4.2`. The administrative tests with no threads cannot establish
-settlement. A later failure leaves the already committed retirement in place.
+Retirement and its later thread removals are separate commits. R0741 qualified
+foreign/self-admin failures in the former fresh-admission cleanup; R0743 replaces
+that path with the accepted restricted retirement cause described above. The
+administrative tests with no threads cannot establish settlement. A later
+cleanup failure leaves retirement permanent and retains the real request receipt.
 
 Ordinary/delegated thread commands, node transitions, trusted issuance,
 message/recruitment/profile self-writes, governance verbs, site-authority

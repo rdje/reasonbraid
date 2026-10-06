@@ -145,3 +145,19 @@ pub async fn load_tenant_administrative_effect(
     .await?;
     row.map(AdministrativeEffectRecord::try_from).transpose()
 }
+
+/// The identical strict tenant-scoped decoder on an already guarded transaction.
+pub(super) async fn load_tenant_administrative_effect_in_tx(
+    tx: &mut PgConnection,
+    tenant_id: TenantId,
+    record_id: AuthorizationRecordId,
+) -> Result<Option<AdministrativeEffectRecord>, sqlx::Error> {
+    let row: Option<EffectRow> = sqlx::query_as(&format!(
+        "{SELECT_EFFECT} WHERE tenant_id = $1 AND record_id = $2"
+    ))
+    .bind(tenant_id.to_string())
+    .bind(record_id.to_string())
+    .fetch_optional(tx)
+    .await?;
+    row.map(AdministrativeEffectRecord::try_from).transpose()
+}

@@ -6103,7 +6103,7 @@ silently promoted.
                     canonical record indexed. Per-leaf hooks/commit/handoff follow.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.4`
-                  Status: `active`
+                  Status: `done`
                   Priority: P1 after .20.10.1 classifier repair; before live peer use.
                   Goal: qualify and repair foreign-administrator post-commit thread
                     settlement, separately from the qualified retirement transaction.
@@ -6194,7 +6194,7 @@ silently promoted.
                       permanent5279B/16 rows byte-exact, G6/G7/G8 unchanged.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.4.2`
-                    Status: `active`
+                    Status: `done`
                     Goal: repair each demonstrated fresh-settlement principal gap
                       through the smallest shared command-path contract, preserving
                       historical idempotency replay and independently committed
@@ -6274,7 +6274,7 @@ silently promoted.
                         Permanent status and G6/G7/G8 unchanged; owner choice visible.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.4.2.2`
-                      Status: `active`
+                      Status: `done`
                       Priority: P1 next, before the sibling administrative repairs.
                       Goal: resolve the documented authority choice with the owner,
                         implement only the selected contract, preserve the original
@@ -6327,7 +6327,7 @@ silently promoted.
                           runway/diff rc=0, renderer684/0, standing5279B exact.
 
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.2`
-                        Status: `pending`
+                        Status: `done`
                         Priority: P1 next after accepted-contract clean commit.
                         Goal: implement restricted proof-bound retirement cleanup
                           through shared thread preparation/write; preserve original
@@ -6335,10 +6335,81 @@ silently promoted.
                           Reject public internal-key use; keep original retirement
                           receipt on post-commit failures; promote matched ordinary
                           controls and qualify negative/recovery/order behavior.
-                        Acceptance: original producer immutable; executable/source/
-                          native custody, adjacent PG, strict clippy/library/fmt,
-                          book/live/canonical sync and per-leaf commit. No claim for
-                          ordinary commands beyond this bounded cleanup path.
+                        Active2026-10-06 / REASONBRAID-REPAIR-0743 after clean
+                          5af5cfb39ee50f41d55215842e1f85e16548a7b2/all26 hooks0/
+                          brief0/untracked/native handoff OK. DOC-0281 accepted
+                          Option A controls this change; no decision blocker.
+                        Scoped readiness: ROADMAP4.2–4.5/9.2/10.5/10.7, accepted
+                          Gone3/5/7 and ordinary removal canonical contracts, original
+                          R0741 producer/readbacks, shared command claim/admission/
+                          preparation/aggregate apply and dispatch, strict evidence
+                          decoders, initial retirement/error/receipt boundary, actual
+                          public HTTP/legacy retirement controls and MCP shared-call
+                          interface, book authority/protocol reviewed. Internal causal
+                          mode is private; ordinary callers retain existing admission.
+                        Plan: sealed tenant/role/original-record/principal intent
+                          loaded from original allowed admission and applied effect;
+                          validate it inside each guarded fresh thread transaction;
+                          shared preparation/apply with explicit event cause, reserved
+                          internal namespace, legacy keys unchanged. Count fresh
+                          applied removals, preserve original receipt on incomplete
+                          post-commit cleanup. No budget/provider work or generic
+                          fresh-command principal-safety claim; .20.9 retains census.
+                        Completed2026-10-06: frozen364 revised source inputs,
+                          original362 bank/12 immutable producers and original
+                          admin test prefix exact. Actual PG7095 consumed0:
+                          retirement34/authority22/administrative_effects26/
+                          command_api46/command_ordering7/mcp_write7, total142
+                          pass/0fail/0ignore/0filter. Full136403B outer and122171B
+                          retirement raw pinned before final interpretation; strict
+                          61093 consumed0/full237B, library95071 consumed0/
+                          293pass/four unchanged default ignores/full24666B raw.
+                          Native31 observed owned IDs/10 groups absent, own port
+                          51443 refuses61; successful runner stopped and removed
+                          run-o22ggw9l. Prior running receipt/argv/ancestry retained;
+                          final stopped receipt removed by success contract.
+                          No required verification job remains. v1 draft gates
+                          consumed143/groups absent before revised source; no
+                          v1 runtime claim. Sampler92715 consumed0, reaped/no
+                          report; existing P2 .16 owns compiler delay. Custody:
+                          target/peer_cleanup_repair_proof.json.
+                        Additional defect owned R0743: pre-upgrade public commands
+                          accepted arbitrary keys, so the new reserved prefix can
+                          already contain a noncausal result or different hash.
+                          Reproduce by retaining such a row for an existing cause/
+                          thread, then eligible recovery: draft v1 could skip the
+                          conflict/report completion or replay an unrelated result.
+                          Impact: pending participation appears settled without a
+                          causal removal. P1 fix in this leaf: conflict fails with
+                          real receipt/incomplete report; causal replay revalidates
+                          proof and original cause/type/thread metadata. No legacy
+                          row rewritten. Native draft v1 superseded/consumed143
+                          before source edits; no runtime qualification claimed.
+                        - [x] **ROOT CAUSE** — original fresh admission follows
+                          self-grant revocation, actor-bound old key conflicts
+                          block recovery; immutable R0741 and named-source review
+                          establish why. Accepted Option A restricts consequences
+                          to original allowed/applied retirement, not new authority.
+                        - [x] **FIX / ADDRESSED** — private sealed proof validates
+                          tenant/role/time/reason/source-grant actor before each
+                          fresh write; shared preparation/apply, original attribution/
+                          cause, isolated keys, real receipts/fresh counts. Twenty
+                          ordinary controls qualify recovery/negative/order cases;
+                          collision branches fail explicitly and preserve old rows.
+                        - [x] **NO REGRESSION** — python3 -B scripts/project_env.py
+                          cargo clippy -p reasonbraid-server --all-targets --locked
+                          -- -D warnings rc=0; cargo test -p reasonbraid-server
+                          --lib --locked rc=0/293pass/four unchanged default ignores;
+                          cargo fmt --all -- --check rc=0. Focused native PG142 pass;
+                          original14 retirement controls retained, source/producers
+                          exact and actual native exit/closure consumed. Ordinary
+                          command lifetime qualification remains .20.9.
+                        - [x] **LOCKSTEP** — four live docs/task/index/pointer,
+                          new canonical/index and existing contracts/book aligned;
+                          pages/check/build/links/docpaths/runway and final doctrine
+                          hooks are the per-leaf close. Standing5279B exact,
+                          G6/G7/G8 unchanged. Next pending .20.5.1 after clean commit.
+
 
                   Self-retirement settlement risk, originally source-only, is now
                     qualified by .20.4.1: .20.2's administrative self fixture has no
@@ -8326,7 +8397,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.2` | `pending` | Implement and qualify owner-accepted proof-bound retirement cleanup |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.5.1` | `pending` | Qualify public revocation/breaker foreign-administrator baseline |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -8355,6 +8426,9 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-06` REPAIR-0743: restricted cleanup qualified142 PG/strict0/library293+4/fmt0; original362/current364/12 immutable producers exact, full raw and actual native closure retained. Twenty new ordinary controls plus original14; original actor/cause, partial/legacy recovery, strict proof/order/domain/duplicate and both namespace branches. Book/canonical/live/task lockstep; standing5279B unchanged.
+
 
 - `2026-10-06` DOC-0281: director accepts R0742 Option A; normative ROADMAP/canonical/book alignment, implementation pending. Frozen362/11 producers exact, fmt/book/pages/build/links/docpaths/runway/diff0, renderer684/0 and permanent5279B exact. Policy blocker resolved; .20.4.2.2.2 next after clean per-leaf commit.
 
@@ -8592,6 +8666,9 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-06` — `REASONBRAID-REPAIR-0743` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.2`): implement and qualify restricted retirement consequence, receipt/count/recovery and namespace failure semantics; resolve exact commit in Git. Next .20.5.1 from clean commit.
+
 
 - `2026-10-06` — `REASONBRAID-DOC-0281` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.1`): durably accept director-selected Option A across ROADMAP/canonical/book/live/task records; no executable change or new runtime result. Resolve exact commit in Git. Implementation .20.4.2.2.2 next from clean commit.
 

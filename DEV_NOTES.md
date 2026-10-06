@@ -1,5 +1,54 @@
 # DEV_NOTES.md
 
+## 2026-10-06 — Complete restricted retirement cleanup (`PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.2`)
+
+`REASONBRAID-REPAIR-0743`. The owner-accepted cleanup now finishes as a
+restricted consequence of the original committed role retirement. Strict stored
+admission/effect/grant binding fixes self-retirement and recovery; shared thread
+writes retain the original actor and explicit cause without fresh cleanup
+admissions. New internal keys preserve every old denied result. Public commands
+cannot claim the prefix; pre-upgrade conflicting or noncausal rows fail explicitly
+with incomplete cleanup. Post-commit errors retain the real request receipt and
+count only fresh acknowledged removals; an eligible administrator retries the
+remaining participation. Initial retirement and per-thread commits stay separate.
+No broader ordinary-command lifetime claim: .20.9 owns that census.
+
+Verification: actual focused PostgreSQL runner0,142 pass/0fail/0ignore/0filter
+(retirement34, authority22, administrative_effects26, command_api46,
+command_ordering7, mcp_write7); strict server all-target clippy0 with -D warnings;
+library293 pass/4 unchanged default ignores/0fail; fmt0. Original362 inputs,
+current364-input repair bank and12 immutable historical producers hash-exact.
+Full136403B outer and122171B retirement raw pinned;31 observed owned PIDs/
+10 groups absent, port51443 refused61, successful runner removed its cluster.
+Custody: target/peer_cleanup_repair_proof.json. Book/live/canonical/task records
+aligned; permanent5279B status and G6/G7/G8 unchanged. Next: .20.5.1 revocation/
+breaker baseline after this per-leaf commit.
+Canonical: docs/decisions/2026-10-06_retirement-cleanup-is-a-restricted-committed-consequence.md.
+
+The constructor and revalidation use the existing strict record/effect decoders
+on a guarded connection, requiring direct allowed TenantAdmin, BoundaryChecked,
+exact target/role/time/reason and the retained source grant's principal/audit
+actor. Mutable current grant status is irrelevant to a committed consequence.
+Each fresh thread rechecks after the idempotency wait and uses shared domain
+preparation/apply under the target Shared guard. The original administrative
+writer and ordinary admission/replay behavior remain intact, apart from public
+refusal of the new reserved prefix. No new public capability or schema migration.
+
+Twenty new ordinary controls retain the original14 retirement tests byte-for-byte:
+matched live/fresh/queued/earlier/self, partial recovery/original attribution,
+legacy denied rows/public prefix, seven malformed/missing cause variants,
+post-wait proof recheck, concurrent domain change/duplicate request and both
+namespace occupancy branches. Legacy/collision rows are simulated retained
+records, not an old-build HTTP issuance claim. The actual same-hash control
+reaches the noncausal replay diagnostic, independently of the conflict branch.
+The original R0741 producer remains immutable. Draft v1 gates were superseded,
+consumed143 and closed before source edits; no v1 runtime result is certified.
+The successful v2 runner removes its final receipt/cluster by contract; retained
+prior running receipt, full outer raw, actual exit0 and native closure establish
+completion. No retained final stopped-receipt claim. Source banks enumerate own
+inputs, not complete compiler identity. The bounded sampler produced no report;
+existing P2 .16 continues to own compilation delay without a new cause claim.
+
 ## 2026-10-06 — Accept restricted retirement cleanup (`PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.1`)
 
 `REASONBRAID-DOC-0281`. The director accepts the recommended Option A of the

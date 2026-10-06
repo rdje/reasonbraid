@@ -44,3 +44,23 @@ no implicit permission for an ordinary thread-only grant or retired caller.
 Implementation and negative/recovery qualification remain pending in
 `PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.2`; preserve legacy keys/results verbatim.
 Contract: `docs/decisions/2026-10-06_retirement-cleanup-needs-an-explicit-authority-contract.md`.
+
+## R0743 implementation — 2026-10-06
+
+The owned `.20.4.2.2.2` repair implements the accepted private causal mode. It
+loads and rechecks strict original allowed TenantAdmin/applied role-retire
+evidence, exact tenant/role/time/reason and retained source-grant actor binding;
+uses shared thread preparation/apply; records original attribution and explicit
+`retirement_cause`; reserves `retirement-cleanup:{role}:{record}:{thread}`; and
+retains real request receipts/counts on incomplete post-commit cleanup. Legacy
+keys/results remain unchanged. Fresh ordinary commands retain their admission.
+
+Pre-upgrade public keys can already occupy the new namespace. A conflicting
+hash or noncausal replay now fails explicitly as incomplete cleanup, preserving
+that historical row; it cannot be silently skipped or credited as a new removal.
+This newly identified defect is owned and repaired within R0743. Native focused
+PG142 pass/0fail/0ignore/0filter, strict server all-target lint0 with -D warnings,
+library293 pass/four unchanged default ignores and fmt0 qualify the bounded mode.
+Original14 retirement controls plus20 new controls pass; immutable R0741 history
+remains unchanged. Qualification and limits:
+`docs/decisions/2026-10-06_retirement-cleanup-is-a-restricted-committed-consequence.md`.

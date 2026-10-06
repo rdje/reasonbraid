@@ -6414,35 +6414,104 @@ silently promoted.
                   Self-retirement settlement risk, originally source-only, is now
                     qualified by .20.4.1: .20.2's administrative self fixture has no
                     threads, while actual invitations/seats remain after self200/
-                    removes0 and eligible-Human409 recovery. Own grant revocation
-                    precedes the later admissions; denied stable keys obstruct a
-                    different actor's retry. Immediate P1 .20.4.2 owns repair, with
-                    authored command/receipt/independent commit/replay contracts.
+                    removes0 and eligible-Human409 recovery in the historical
+                    baseline. R0743/.20.4.2 now qualifies restricted proof-bound
+                    cleanup, original attribution and isolated recovery keys with
+                    142 focused PG tests; immutable original history remains.
+                    Current contract: docs/decisions/2026-10-06_retirement-cleanup-is-a-restricted-committed-consequence.md.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.5`
-                  Status: `pending`
+                  Status: `active`
                   Priority: P1 after .20.4, before other administrative families.
                   Goal: foreign-caller retirement in grant/boundary revocation and
                     breaker arm/reset (four effect kinds/two writer entry points).
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.5.1`
-                    Status: `pending`
+                    Status: `done`
                     Goal: qualified immutable public live/fresh/queued/earlier
                       baseline for those four verbs using trusted finite foreign
                       TenantAdmin issuance and exact targets/admissions/effects/epochs.
-                    Acceptance: actual guard/effect waits and committed snapshots,
-                      exact failure or falsifier, source/raw/native custody/replay,
-                      no target-authority revocation confused with caller retirement.
+                    Active2026-10-06 / REASONBRAID-REPAIR-0744 after clean
+                      fcd25ebf/all26 hooks0/brief0/untracked/native handoff OK.
+                      Readiness: ROADMAP4.1–4.5/8.1/10.5/10.7, tenant transaction
+                      ordering/revoked-at canonical contracts, actual revocation/
+                      breaker handlers and guarded writers, existing effect fixtures,
+                      trusted finite foreign issuance and PostgreSQL wait controls,
+                      book authority revocation/breaker sections reviewed. Target
+                      Exclusive exists; foreign-principal lifetime is source-only
+                      until public controls qualify it. No production edit owned.
+                      Frozen364 original inputs/12 immutable producers/master:
+                      target/peer_admin_revoke_breaker_proof.json.
+                      Own sixteen public live/fresh/queued/earlier controls for
+                      four verbs; exact target/source/actor/admission/effect/epoch
+                      readbacks, actual target guard/effect waits, all holders/jobs
+                      consumed before assertions. Retain immutable replay, restore
+                      originals byte-for-byte before closing baseline. Small current
+                      ROADMAP pending-implementation label left by R0743 is owned
+                      here for correction to its completed qualification; no new
+                      roadmap scope or policy change. Repairs .20.5.2/.20.5.3 remain
+                      conditional on the measured public defects.
+                    Completed2026-10-06: native7809 consumed101,34pass/
+                      eight exact desired race failures/0warning/ignore/filter.
+                      All26 old+four live/four fresh-retired positives pass.
+                      Source root: preliminary router retirement read precedes
+                      handler waits; two named writer entries retain only target
+                      Exclusive and select surviving A grant without B lifetime.
+                      Queued B retirement commits200 while target guard is held,
+                      A later200/applied; earlier admitted A effect INSERT held,
+                      B retirement200 finishes and is visible during the wait.
+                      Actual target/source/actor/admission/effect/epoch readbacks;
+                      no target-authority revocation confused with B retirement.
+                      Full185373B outer/185026B command pinned before final
+                      interpretation. Native10 observed IDs/eight groups absent,
+                      53780 refuses61, receipt stopped/command101, pid absent;
+                      exact owned failure cluster retained. Original365 frozen
+                      producer/364 named originals/12 prior artifacts exact;
+                      final reverse-check/reverse0 restores all364 originals.
+                      New23594B producer ed73a065 exact, five pre-run mechanics0
+                      plus final reversal0; no Rust/script retained or new strict/
+                      library pass claimed. Compiler15m15s succeeds/runtime56.65s;
+                      existing P2 .16 owns delay without whole-cause claim.
+                    - [x] **REPRODUCE / ISSUE** — exact four-verb public producer
+                      at fcd25ebf, actual PG34pass/eight desired failures101;
+                      old/live/fresh matched positives pass. Observed waits and
+                      committed during/after readbacks qualify both race orders.
+                    - [x] **ROOT CAUSE** — source-bound two writers target-only
+                      guard declaration and grant selection; preliminary router
+                      fence explains fresh403 but precedes the observed waits.
+                      Surviving A authority is not B role lifetime coordination.
+                    - [x] **FIX / ADDRESSED** — immutable baseline and all eight
+                      measured gaps owned immediately P1 .20.5.2/.20.5.3; no
+                      production repair claimed. Restore exact364 original inputs,
+                      qualify raw/native custody, retain replay and scope limits.
+                    - [x] **NO REGRESSION** — all26 old controls plus four live/
+                      four fresh positives pass; actual reverse-check/reverse0
+                      restores364 originals. No final Rust/script delta and no
+                      fresh strict/library claim. cargo fmt --all -- --check
+                      rc=0; book-pages initial1 detects derived index drift,
+                      public generator0/recheck0 correct it without a gate change.
+                      Final book/links/renderer/docpath and doctrine gates close
+                      this documentation/producer leaf with focused evidence.
+                    - [x] **LOCKSTEP** — four live docs/task/index/pointer,
+                      ROADMAP R0743 label correction, canonical/index/census,
+                      book and artifact replay agree. Standing5279B status exact;
+                      G6/G7/G8 unchanged. Next .20.5.2 pending clean commit.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.5.2`
                     Status: `pending`
                     Goal: bounded complete principal-aware revocation repair only
                       where .20.5.1 confirms it, preserve denial/reason/privacy/no-op/
                       epoch/effect and uncertain-commit contracts.
+                    R0744 qualification: both grant and boundary race orders fail
+                      publicly after live/fresh positives; priority P1 immediate,
+                      preserve archived23594B producer and original failed result.
                     Acceptance: matched public/adjacent PG/strict/library/fmt/book/
                       live checks and one clean commit before breaker repair.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.5.3`
                     Status: `pending`
                     Goal: bounded breaker writer repair only where .20.5.1 confirms
                       it; preserve threshold validation/arm/reset/no-op contracts.
+                    R0744 qualification: both breaker arm and reset race orders fail
+                      publicly after live/fresh positives; priority P1 immediate,
+                      preserve archived23594B producer and original failed result.
                     Acceptance: matched public/adjacent PG/strict/library/fmt/book/
                       live checks and one clean commit.
 
@@ -8397,7 +8466,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.5.1` | `pending` | Qualify public revocation/breaker foreign-administrator baseline |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.5.2` | `pending` | Repair qualified grant/boundary foreign-administrator races |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -8426,6 +8495,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-06` REPAIR-0744: actual four-verb PG34pass/eight desired failures101, old/live/fresh positives pass; source/preliminary-router root verified, full raw/source/native/replay retained and original364 restored. Immediate P1 revocation/breaker repairs .20.5.2/.20.5.3.
 
 - `2026-10-06` REPAIR-0743: restricted cleanup qualified142 PG/strict0/library293+4/fmt0; original362/current364/12 immutable producers exact, full raw and actual native closure retained. Twenty new ordinary controls plus original14; original actor/cause, partial/legacy recovery, strict proof/order/domain/duplicate and both namespace branches. Book/canonical/live/task lockstep; standing5279B unchanged.
 
@@ -8666,6 +8737,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-06` — `REASONBRAID-REPAIR-0744` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.5.1`): qualified immutable four-verb caller-retirement baseline, original source restoration and book/live/canonical/replay sync; resolve exact commit in Git. Next .20.5.2 from clean commit.
 
 - `2026-10-06` — `REASONBRAID-REPAIR-0743` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.2`): implement and qualify restricted retirement consequence, receipt/count/recovery and namespace failure semantics; resolve exact commit in Git. Next .20.5.1 from clean commit.
 

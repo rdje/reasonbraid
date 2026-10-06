@@ -27,6 +27,27 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-06 — Qualify revocation/breaker caller retirement (`PEER-COLLAB.4.3.2.2.2.3.20.5.1`)
+
+`REASONBRAID-REPAIR-0744`. At named fcd25ebf, sixteen public controls qualify
+four administrative verbs: grant/boundary revoke and breaker arm/reset. Actual
+native101:34 pass/exactly eight desired failures,0 warnings/ignores/filters.
+All26 existing controls plus four live/four freshly retired positives pass.
+Preliminary router retirement refusal gives fresh403/no receipt; it precedes
+handler waits. For each verb, a queued action applies200 after public B caller
+retirement200 commits, and an admitted A action held at its effect INSERT fails
+to hold B retirement. Committed target/admission/effect/epoch readbacks qualify
+both orders, with the selected A grant surviving B retirement. Immediate P1
+.20.5.2 revocation/.20.5.3 breaker repairs own all eight; no production repair
+or wider caller safety claim. Exact23594B immutable producer,365 frozen inputs/
+364 originals/12 prior producers; full185373B outer/185026B command pinned,
+actual reverse-check/reverse0 restores all364 original sources. Native10 observed
+IDs/8 groups absent,53780 refused61, stopped failure cluster retained.
+Book/live/canonical/task qualification aligned; standing5279B status and
+G6/G7/G8 unchanged. ROADMAP's stale pending R0743 label corrected.
+Canonical: docs/decisions/2026-10-06_revocation-and-breakers-need-their-foreign-administrators-lifetime.md.
+Custody: target/peer_admin_revoke_breaker_proof.json.
+
 ## 2026-10-06 — Complete restricted retirement cleanup (`PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.2`)
 
 `REASONBRAID-REPAIR-0743`. The owner-accepted cleanup now finishes as a

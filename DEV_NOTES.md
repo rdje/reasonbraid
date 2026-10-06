@@ -1,5 +1,55 @@
 # DEV_NOTES.md
 
+## 2026-10-06 — Qualify revocation/breaker caller retirement (`PEER-COLLAB.4.3.2.2.2.3.20.5.1`)
+
+`REASONBRAID-REPAIR-0744`. At named fcd25ebf, sixteen public controls qualify
+four administrative verbs: grant/boundary revoke and breaker arm/reset. Actual
+native101:34 pass/exactly eight desired failures,0 warnings/ignores/filters.
+All26 existing controls plus four live/four freshly retired positives pass.
+Preliminary router retirement refusal gives fresh403/no receipt; it precedes
+handler waits. For each verb, a queued action applies200 after public B caller
+retirement200 commits, and an admitted A action held at its effect INSERT fails
+to hold B retirement. Committed target/admission/effect/epoch readbacks qualify
+both orders, with the selected A grant surviving B retirement. Immediate P1
+.20.5.2 revocation/.20.5.3 breaker repairs own all eight; no production repair
+or wider caller safety claim. Exact23594B immutable producer,365 frozen inputs/
+364 originals/12 prior producers; full185373B outer/185026B command pinned,
+actual reverse-check/reverse0 restores all364 original sources. Native10 observed
+IDs/8 groups absent,53780 refused61, stopped failure cluster retained.
+Book/live/canonical/task qualification aligned; standing5279B status and
+G6/G7/G8 unchanged. ROADMAP's stale pending R0743 label corrected.
+Canonical: docs/decisions/2026-10-06_revocation-and-breakers-need-their-foreign-administrators-lifetime.md.
+Custody: target/peer_admin_revoke_breaker_proof.json.
+
+The four fresh-retired controls are an important falsifier of a broader claim:
+`refuse_retired_principal` already refuses actual fresh HTTP requests. Its pooled
+preliminary read passes before the handler's target guard; both named writers
+then declare target Exclusive only and evaluate the surviving grant/parent in A.
+No fresh B principal check or retained B Shared scope accompanies the later
+admission/effect. The source omission is now qualified only for those four
+public branches, not all administrative or direct command callers.
+
+A trusted finite nondelegable A grant selects the enrolled B role under the
+actual A parent and exact valid windows. B retirement affects B's local grant,
+not that A source. Boundary revocation deliberately targets A's parent: it is
+active during B retirement and changes only with the requested A effect. Reset
+setup's HTTP arm/raw trip belongs to A's Human and is excluded from role-actor
+evidence. Actual blocker IDs/query text, during committed snapshots and consumed
+HTTP tasks/holders establish order; timestamps alone are not commit clocks.
+All admitted-action readbacks pass before their missing-retirement-wait assertion.
+Queued raw readbacks independently show one allowed admission/applied effect and
+changed target. Revocation epoch advances once; breakers do not advance it.
+
+The original patch passes five actual reverse/reapply mechanical operations
+before native launch, plus final reverse-check/reverse0. Full raw is pinned before
+final interpretation; no Rust/script source is retained in this baseline commit,
+so no fresh strict/library pass is asserted. Actual compile15m15s succeeds;
+56.65s runtime produces the exact eight failures. The existing P2 compiler-delay
+owner remains, without a whole-cause claim. Frozen own inputs are not complete
+transitive compiler identity. The stopped owned failure cluster is evidence,
+not an artifact to remove. Immediate .20.5.2 then .20.5.3 restore the ordinary
+matched expectations; preserve this producer and its historical failures.
+
 ## 2026-10-06 — Complete restricted retirement cleanup (`PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.2`)
 
 `REASONBRAID-REPAIR-0743`. The owner-accepted cleanup now finishes as a

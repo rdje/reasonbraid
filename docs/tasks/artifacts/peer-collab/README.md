@@ -434,3 +434,51 @@ remain exact. Full79214B outer/78120B command and native receipt are retained in
 Immediate P1 `.20.4.2` owns ordering, self-settlement and retry repair.
 Canonical: `docs/decisions/2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md`.
 Apply this producer at its named base, never over future promoted controls.
+
+
+## Revocation and breaker caller-retirement producer — R0744
+
+Owner: `PEER-COLLAB.4.3.2.2.2.3.20.5.1`. Original source:
+`fcd25ebfae8a3a591bdcc1bad47fde5fd9d01eb0`. The immutable patch is23594 bytes,
+SHA256 `ed73a06551aba01a9b395efe575d26ca053df86ad9ac8d4cc22ca171da787202`.
+It adds sixteen public controls to the existing administrative-effects suite:
+grant revoke, boundary revoke, breaker arm and breaker reset, each with a live
+foreign administrator, freshly retired caller, queued caller-retirement-first,
+and admitted action-first order. Finite TenantAdmin issuance uses the published
+trusted Rust API under the actual enrolled A boundary. Caller retirement is an
+actual B HTTP retirement, not revocation of the selected A grant or boundary.
+Reset's established fixture arms over HTTP then trips the latch directly;
+its setup effect belongs to A's Human, outside the controlled role-actor rows.
+
+Reproduce only on the named original source, in a disposable project-local
+workspace after committing any current leaf:
+
+```bash
+git apply --check docs/tasks/artifacts/peer-collab/admin_revoke_breaker_baseline.patch
+git apply docs/tasks/artifacts/peer-collab/admin_revoke_breaker_baseline.patch
+RB_DEMO=0 bash scripts/run_pg_tests.sh administrative_effects
+```
+
+The test run must retain its complete output and consume its actual exit before
+interpreting the result. Actual run consumes101:34 pass/exactly eight desired failures,0 warnings,
+ignored or filtered cases. All26 old controls plus four live/four fresh-retired
+positives pass. The preliminary router refuses fresh403/no receipt. For every
+verb, the queued action applies200 after B retirement200; the earlier admitted
+action fails to hold B retirement while its final A effect INSERT is blocked.
+Exact committed target/admission/effect/epoch snapshots and actual blocker edges
+qualify those races. Immediate P1 .20.5.2/.20.5.3 own repair. Source/custody:
+`target/peer_admin_revoke_breaker_proof.json`,364 original/365 producer inputs
+and12 prior immutable producers. Before launch, five actual reverse-check/
+reverse/apply-check/reapply/reverse-check commands pass; every original input
+is byte-exact during reversal. Restore after the baseline:
+
+```bash
+git apply --reverse --check docs/tasks/artifacts/peer-collab/admin_revoke_breaker_baseline.patch
+git apply --reverse docs/tasks/artifacts/peer-collab/admin_revoke_breaker_baseline.patch
+```
+
+Final actual reverse-check/reverse0 restores all364 original inputs; the temporary
+module is absent. Full185373B outer/185026B command raw is pinned, observed10
+owned IDs/eight groups are absent,53780 refuses61 and the stopped failure cluster
+`target/pg-tests/run-gmqc9lr1` is protected evidence. No production Rust retained.
+Canonical: docs/decisions/2026-10-06_revocation-and-breakers-need-their-foreign-administrators-lifetime.md.

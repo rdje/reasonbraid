@@ -289,3 +289,20 @@ commit remains independently durable and R0738-qualified. Immediate P1 repair
 `.20.4.2` owns the measured ordering, self-settlement and retry defects.
 Full baseline, immutable producer, restoration and limits:
 `docs/decisions/2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md`.
+
+
+## Subsequent settlement and revocation/breaker qualification
+
+R0743 implements and qualifies owner-accepted restricted retirement cleanup:
+142 focused PG tests, strict lint0/library293+4, original actor/cause and isolated
+recovery keys; original R0741 failures remain historical. Contract:
+`docs/decisions/2026-10-06_retirement-cleanup-is-a-restricted-committed-consequence.md`.
+
+R0744/.20.5.1 qualifies all four grant/boundary/breaker public branches against
+actual B caller retirement under a trusted finite A grant.34 pass/eight desired
+race failures, all26 old+live/fresh positives pass; preliminary fresh403 works,
+queued200 effects after retirement and earlier action missing B coordination are
+qualified. Original sources restored and23594B immutable producer retained.
+Immediate P1 .20.5.2 revocation and .20.5.3 breaker repairs replace their prior
+conditional source-only status. Other sibling populations remain unqualified.
+Record: `docs/decisions/2026-10-06_revocation-and-breakers-need-their-foreign-administrators-lifetime.md`.

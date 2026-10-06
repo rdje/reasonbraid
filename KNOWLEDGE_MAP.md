@@ -392,6 +392,7 @@
 - [`2026-10-06_retirement-cleanup-is-a-restricted-committed-consequence.md`](docs/decisions/2026-10-06_retirement-cleanup-is-a-restricted-committed-consequence.md)
 - [`2026-10-06_retirement-cleanup-needs-an-explicit-authority-contract.md`](docs/decisions/2026-10-06_retirement-cleanup-needs-an-explicit-authority-contract.md)
 - [`2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md`](docs/decisions/2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md)
+- [`2026-10-06_revocation-and-breakers-need-their-foreign-administrators-lifetime.md`](docs/decisions/2026-10-06_revocation-and-breakers-need-their-foreign-administrators-lifetime.md)
 - [`2026-10-06_role-retirement-can-outlive-its-foreign-administrator.md`](docs/decisions/2026-10-06_role-retirement-can-outlive-its-foreign-administrator.md)
 - [`2026-10-06_role-retirement-retains-its-administrators-coordination.md`](docs/decisions/2026-10-06_role-retirement-retains-its-administrators-coordination.md)
 - [`2026-10-06_route-gate-labels-require-call-tokens.md`](docs/decisions/2026-10-06_route-gate-labels-require-call-tokens.md)

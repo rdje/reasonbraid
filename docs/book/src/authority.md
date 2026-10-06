@@ -567,7 +567,7 @@ revocation-epoch bump, and the final effect record.
 | Order | Result |
 | --- | --- |
 | A revocation arrives while the tenant's exclusive guard is held | It waits; nothing is applied and no epoch advances until it acquires. |
-| The caller's own administration ends while its revocation queues | The post-wait admission sees it ended: 403, and the target and epoch are unchanged. |
+| The selected grant is revoked while its revocation queues | The post-wait admission sees it ended: 403, and the target and epoch are unchanged. |
 | An eligible administrator revokes a live target | 200; status becomes revoked, the epoch advances once, and the effect records `applied` with the submitted reason. |
 | The same target is revoked again | 409 and no further epoch increment, with the effect recording `no_op`. |
 | The target is missing, or belongs to another tenant | One identical 404, with the effect recording `refused`/`not_found` in the CALLER's tenant. |
@@ -593,9 +593,9 @@ be at most 1 024 UTF-8 bytes and free of control characters, the same contract
 accepted; one byte over is `400 invalid_command`, before any effect is recorded.
 And both responses gained the receipt header described above.
 
-Serialization against revocation of the acting administrator's own authority is
-part of this: the admission is evaluated inside the same exclusive guard the
-mutation holds.
+Revocation of the selected authority in the administered tenant is ordered by
+that exclusive guard. The acting principal's retirement can belong to another
+tenant; the four-verb qualification below states that separate limit.
 
 ### Arming and resetting a spend breaker
 
@@ -626,7 +626,7 @@ in-flight reservation in the tenant — the latch never lags the ledger it guard
 | Order | Result |
 | --- | --- |
 | Another tenant operation holds the authority guard when a breaker request arrives | It waits; nothing is armed or reset until it acquires. |
-| The caller's own administration ends while its request queues | The post-wait admission sees it ended: 403, and no breaker changes. |
+| The selected grant is revoked while its request queues | The post-wait admission sees it ended: 403, and no breaker changes. |
 | An administrator arms a breaker that does not exist, or changes its threshold, or re-arms a tripped one | 200; the effect records `applied`. |
 | An administrator arms a threshold that names **no** dimension (`{}`) | 400 `invalid_command`, nothing is armed, and the effect records `refused`/`invalid_command`. Since `SIGNOFF-REPAIR.4.5.6` a breaker constrains only the dimensions its threshold names, so this one could never trip (`SIGNOFF-REPAIR.4.5.6.1`). A dimension set to `0` still names it. |
 | An administrator re-arms the **same** threshold on an untripped breaker | 200, and the effect records `no_op` — no column of the row changes, because re-arming only rewrites the threshold and clears a trip. |
@@ -657,6 +657,33 @@ every answer, for the reason revocation did: without it the effect record would
 be unreachable, because there is no list endpoint. Neither verb takes a caller
 reason, so neither records one — `submitted_reason` is `null`, and adding a reason
 requirement to either would be a wire change to be documented and tested as one.
+
+### Foreign administrator retirement: revocation and breakers
+
+R0744 qualifies the four verbs above with a real role in tenant B holding a
+trusted, finite TenantAdmin grant in A. All26 existing controls and eight
+live/fresh-retired controls pass. A request made after B retirement is refused403
+by the preliminary router check, before its handler, with no fabricated receipt.
+That check does not retain coordination through later writer waits.
+
+Eight race controls fail on the current writer: one queued and one admitted-action
+order for each of grant revoke, boundary revoke, breaker arm and breaker reset.
+The actual PostgreSQL run returns34 pass/eight failures/zero ignored or filtered
+cases. A request queued at A's target guard can apply200 after B retirement200;
+an admitted action held at A's final effect INSERT lets B retirement finish first.
+Committed readbacks show the requested grant/parent revoked, threshold armed or
+trip cleared, with one real allowed admission and applied effect. Revocation
+advances A's epoch once; breaker changes do not advance it. The selected A grant
+survives B retirement, so grant status does not supply the missing principal
+lifetime fence. Boundary revocation changes its parent as the requested A effect;
+that parent remains active during B retirement.
+
+P1 revocation repair `.20.5.2` and breaker repair `.20.5.3` immediately own these
+measured gaps. This baseline restores production sources and preserves an exact
+replay producer; it does not claim those writers have been repaired. Other
+administrative families and ordinary commands retain their separate owners.
+Record and replay:
+`docs/decisions/2026-10-06_revocation-and-breakers-need-their-foreign-administrators-lifetime.md`.
 
 ### Issuing a node enrollment token
 
@@ -1147,8 +1174,8 @@ administrative-effect vocabulary, not every privileged write in the server.
 
 | Administrative family | Effect kinds | Current foreign-caller qualification / next owner |
 | --- | ---: | --- |
-| Grant/boundary revocation | 2 | Source-only caller-lifetime gap; public baseline and bounded repairs `.20.5`. |
-| Breaker arm/reset | 2 | Source-only gap; `.20.5`. |
+| Grant/boundary revocation | 2 | R0744 qualifies both foreign-caller race gaps; P1 `.20.5.2` owns repair. |
+| Breaker arm/reset | 2 | R0744 qualifies both foreign-caller race gaps; P1 `.20.5.3` owns repair. |
 | Node token, revocation, inbox and attempt administration | 7 | Source-only gaps; distinct public branches and bounded verb repairs `.20.6`. |
 | Profile attestation/card import | 2 | Source-only gaps; card origin and acting principal are separate scopes, `.20.7`. |
 | Federation direction propose/accept/revoke | 3 | Source-only gaps; caller lifetime `.20.8`, counterpart time separately `.11`. |

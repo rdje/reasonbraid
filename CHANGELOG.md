@@ -1,6 +1,42 @@
 # CHANGELOG.md
 
 
+## 2026-10-09 — Retain token caller coordination (`PEER-COLLAB.4.3.2.2.2.3.20.6.2`)
+
+`REASONBRAID-REPAIR-0748` completes token-only caller coordination. Issuance
+retains complete sorted target/principal Shared scopes through commit, rechecks
+binding/retirement after waits before admission, and shares one 15-second budget.
+Human direct Shared acquisition, canonical errors, the original 8239-byte issuance
+body and 54849-byte node-admin sibling suffix remain exact.
+
+Frozen-v2 recovery qualifies 210 PG passes in eight unfiltered suites
+(52/26/34/22/16/46/7/7), strict all-target Clippy exit=0 with -D warnings,
+293 library passes/four unchanged ignores and formatting exit=0. All 46 original
+effect names plus four matched token orders/two compatible Shared controls pass.
+Queued retired caller: 403/no admission/effect/receipt; earlier issuance holds
+actual B retirement until A commits. Independent bounded readbacks agree.
+Complete 462238-byte outer/eight exact command replays are pinned;
+72 observed IDs/46 groups absent, own port 51270 refuses with errno 61,
+successful workspace/postmaster.pid absent. Original366/frozen367/history14
+and original body/suffix rechecked exact. Full debug-dump inspection and
+complete transitive compiler identity are not claimed.
+
+V1's strict101/three needless test borrows and both later interrupted launches
+remain preserved; recovery changes no frozen source. LIVE rotation38 remains
+lossless and its permanent 5279-byte snapshot unchanged; G6/G7/G8 unchanged.
+Canonical: docs/decisions/2026-10-06_token-issuance-retains-its-callers-coordination.md.
+Custody: target/peer_admin_token_repair_v2_proof.json.
+DEV_NOTES rotation34 qualifies the complete 72485-byte dirty input:
+12 retired/14 kept, 38708-byte immediate output. The retained 37186-byte
+prefix plus the named 8cc39793 Git suffix reconstruct every input byte;
+git show/cat-file agree and omission/truncation falsifiers refuse. The
+public plan/apply consume0; threshold76000/p90-derived target35270
+remain unchanged. Full before/prefix/Git-suffix/immediate-output custody:
+target/peer_admin_token_repair_recovery_dev_rotation_proof.json.
+
+Stop after this leaf's committed clean handoff at the director's 2026-10-08
+request. Node-revoke .20.6.3 remains pending and is not activated.
+
 ## 2026-10-06 — Qualify node administration caller retirement (`PEER-COLLAB.4.3.2.2.2.3.20.6.1`)
 
 `REASONBRAID-REPAIR-0747` qualifies seven node-admin effect kinds/seven writers/

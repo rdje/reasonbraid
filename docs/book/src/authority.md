@@ -779,6 +779,23 @@ It now runs one transaction under the tenant's **shared** authority guard,
 holding the decision time, the admission, the token insert and the final effect
 record.
 
+The current R0748 implementation also retains a calling role's distinct identity
+and retirement scopes in Shared mode through commit. It discovers the minimal
+route first, acquires the complete sorted scopes, then rechecks binding and
+retirement after waits, before admission. A retired caller receives `403` without
+an admission or receipt; a changed binding receives `409`. A Human keeps direct
+Shared target acquisition. Routing and the write share one 15-second operation
+budget. The token INSERT/nonce/expiry/supersede/refusal body is unchanged.
+
+Its four matched retirement controls and Human/Role compatible Shared-holder
+controls pass in the final frozen candidate: all 52 effect controls and 26 node
+enrollment controls pass, with 210 PostgreSQL passes across eight suites.
+Strict lint passes; the server library has 293 passes and four unchanged ignores.
+A queued retired caller is refused before admission, while an earlier issuance
+holds actual retirement until it commits. The original two token failures remain
+historical, and the other six node-admin repairs remain pending. Contract and
+qualification: `docs/decisions/2026-10-06_token-issuance-retains-its-callers-coordination.md`.
+
 **The guard is shared here, and that is a different answer from the breaker's on
 purpose.** Deciding whether a token was issued or refused is not a
 read-then-write over a row that may not exist — a single insert that does nothing
@@ -963,25 +980,28 @@ presence, the lease that is not cut — is unchanged and documented in
 
 ### Node administration and a foreign caller's retirement
 
-A caller in B can hold finite TenantAdmin authority issued by A. The R0747
-public baseline reproduces two retirement races in all seven node-admin branches:
-token issuance, node revocation, quarantine, plain replay, possible-duplicate
-replay, inbox prune and ambiguous-attempt adjudication. An already retired
-caller is refused with `403` before admission. A caller that passed that preliminary
-check before waiting can still apply an A effect after B retirement commits.
-An earlier admitted A action also fails to hold B retirement until it finishes.
+At R0747's named original source, a caller in B held finite TenantAdmin
+authority issued by A. Its public baseline reproduced two retirement races in
+all seven node-admin branches: token issuance, node revocation, quarantine,
+plain replay, possible-duplicate replay, inbox prune and ambiguous-attempt
+adjudication. An already retired caller was refused with `403` before admission.
+A caller that passed the preliminary check before waiting could still apply an
+A effect after B retirement committed. An earlier admitted A action also failed
+to hold B retirement until it finished.
 
-For example, hold A's target guard, start B's authorized token request, then
-retire B over its own public route. B's successful retirement is independently
-visible before releasing A; the token request then returns `200` with a real A receipt
-and token. In the reverse order, hold A's effect INSERT after admission: B
-retirement succeeds while the A write is uncommitted. The other six branches
-reproduce both orders with their own exact target transitions and effect kinds.
+The original token example held A's target guard, started B's authorized request,
+then retired B over its own public route. B's successful retirement was visible
+before releasing A; the token request then returned `200` with a real A receipt
+and token. In the reverse order, B retirement succeeded while A's effect INSERT
+was held after admission. The other six branches reproduced both orders with
+their own exact target transitions and effect kinds.
 
-The unfiltered suite has 60 passes and exactly 14 desired race failures: all 46 old
+That archived baseline suite had 60 passes and exactly 14 desired race failures: all 46 old
 controls plus seven live/seven fresh-retired positives pass. These results own
-immediate P1 repairs in .20.6.2/.20.6.3/.20.6.4.1–.5; their lifetime fixes remain
-pending. The original sources are restored and the immutable replay is retained.
+immediate P1 repairs in .20.6.2/.20.6.3/.20.6.4.1–.5. R0748 implements the
+token repair, qualified by its four matched orders and two Shared controls; the
+other six repairs remain pending. R0747 restored its original sources and retains
+the immutable replay.
 
 Targets are bounded stored fixtures. Inbox enqueue has NULL work-admission
 metadata and does not qualify runnable dispatch. Possible-duplicate replay
@@ -1268,7 +1288,7 @@ administrative-effect vocabulary, not every privileged write in the server.
 | --- | ---: | --- |
 | Grant/boundary revocation | 2 | R0745 complete principal guards/fresh eligibility qualified: ten new/26 existing effect controls, 168 required PG tests, strict lint and library regression. |
 | Breaker arm/reset | 2 | R0744 original gaps preserved; R0746 `.20.5.3` qualifies complete coordination/fresh eligibility, ten new controls and 192 focused PG tests. |
-| Node token, revocation, inbox and attempt administration | 7 | Source-only gaps; distinct public branches and bounded verb repairs `.20.6`. |
+| Node token, revocation, inbox and attempt administration | 7 | R0747 reproduces both races in all seven kinds: 60 passes/exactly 14 original failures. R0748 token repair is qualified by four matched orders/two Shared controls; the six other repairs remain owned under `.20.6`. |
 | Profile attestation/card import | 2 | Source-only gaps; card origin and acting principal are separate scopes, `.20.7`. |
 | Federation direction propose/accept/revoke | 3 | Source-only gaps; caller lifetime `.20.8`, counterpart time separately `.11`. |
 | Role retirement | 1 | R0738 administrative commit qualified; R0743 proof-bound cleanup qualified by34 retirement controls/108 adjacent PG, strict lint and library regression. |
@@ -1276,10 +1296,10 @@ administrative-effect vocabulary, not every privileged write in the server.
 A target tenant guard orders changes to that tenant's authority. It does not by
 itself retain a foreign caller's identity/retirement scope. Card import also
 retains its card's origin scope, which can differ from the acting principal's
-tenant. Each remaining public effect stays unqualified until its own actual
-live/fresh/queued/earlier controls establish the premise and ordering. The
-census provides source evidence and concrete repair owners, with no new
-runtime safety claim for those siblings.
+tenant. Profile and federation caller-lifetime premises still require their own
+live/fresh/queued/earlier controls. The node baseline qualifies original defects;
+each corrected writer needs separate ordinary verification. The census provides
+bounded source evidence and concrete owners, with no wider runtime safety claim.
 
 Retirement and its later thread removals are separate commits. R0741 qualified
 foreign/self-admin failures in the former fresh-admission cleanup; R0743 replaces

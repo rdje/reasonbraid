@@ -450,6 +450,18 @@ impl From<authority::BreakerError> for ControlApiError {
     }
 }
 
+impl From<authority::TokenIssueError> for ControlApiError {
+    fn from(error: authority::TokenIssueError) -> Self {
+        match error {
+            authority::TokenIssueError::Transaction(error) => error.into(),
+            authority::TokenIssueError::Retired(role) => retired_principal_error(&role.to_string()),
+            authority::TokenIssueError::BindingChanged => Self::invalid_transition(
+                "the calling principal's tenant bindings changed; inspect the target before retrying",
+            ),
+        }
+    }
+}
+
 impl From<ApplyError> for ControlApiError {
     fn from(e: ApplyError) -> Self {
         match e {
@@ -1644,10 +1656,10 @@ pub struct IssueNodeTokenResponse {
 /// serialized by the partial unique index, and a revocation's exclusive mode
 /// fences this transaction whole either way.
 ///
-/// Every answer carries the `x-reasonbraid-authorization` receipt naming the
-/// admission — which is the effect record's id when one was written. The
-/// validation refusal below is deliberately OUTSIDE that: it happens before any
-/// admission exists, so there is no receipt to name.
+/// Every confirmed admitted outcome carries the `x-reasonbraid-authorization`
+/// receipt naming its admission and effect when written. Validation, retired
+/// caller and changed-binding refusals precede admission; canonical transaction
+/// or unconfirmed-commit errors carry no invented receipt.
 async fn issue_node_enroll_token(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,

@@ -401,6 +401,7 @@
 - [`2026-10-06_route-gate-labels-require-call-tokens.md`](docs/decisions/2026-10-06_route-gate-labels-require-call-tokens.md)
 - [`2026-10-06_small-ledgers-refuse-unsafe-rotation.md`](docs/decisions/2026-10-06_small-ledgers-refuse-unsafe-rotation.md)
 - [`2026-10-06_the-administrative-writer-retirement-census.md`](docs/decisions/2026-10-06_the-administrative-writer-retirement-census.md)
+- [`2026-10-06_token-issuance-retains-its-callers-coordination.md`](docs/decisions/2026-10-06_token-issuance-retains-its-callers-coordination.md)
 
 ## Promoted lessons
 

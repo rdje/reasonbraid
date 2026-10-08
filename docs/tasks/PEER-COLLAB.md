@@ -6778,7 +6778,7 @@ silently promoted.
                       native/full raw/source/replay custody, bound each result to
                       its own HTTP branch and effect kind; no duplicate-risk waiver.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.2`
-                    Status: `pending`
+                    Status: `done` — REPAIR-0748, 2026-10-09
                     R0747 qualification/priority P1 immediate: token issue live/fresh pass;
                       queued A200 after B retirement200 and earlier B finishes/commits
                       during held A effect. Own both exact archived failures; preserve
@@ -6787,6 +6787,189 @@ silently promoted.
                       nonce/one-outstanding-token/issuer admission/refusal contracts.
                     Acceptance: ordinary matched node enrollment/admin PG checks,
                       strict/library/fmt/book/live sync and clean per-leaf commit.
+                    Owner: REASONBRAID-REPAIR-0748; active from clean8cc39793
+                      after all26 hooks0/brief0-untracked/postcommit handoff60804 rc0.
+                    Readiness: ROADMAP4.1–4.5/8.1/10.5–10.7/11.3/14.6;
+                      Knowledge Map/canonical R0747 actual token pair/live/fresh,
+                      principal router/complete guards/canonical transaction limits,
+                      breaker private error/API mapping, entire issuance body/HTTP
+                      validation/result interfaces, node enrollment controls and book
+                      authority issuance/lifetime/receipt contracts reviewed.
+                    Scope/contract: token writer only; retain target Shared and Human
+                      direct Shared ordering, complete sorted principal Shared scopes,
+                      postwait binding/liveness before admission, one15s operation
+                      budget and canonical commit uncertainty mapping. Preserve
+                      original postguard issuance body byte-exact: atomic one-token
+                      nonce/issued-under/expiry/supersede/retired TARGET/no-effect denial.
+                      No node revoke or inbox/attempt repair on this leaf. Promote
+                      only four token controls; add Human/Role compatible Shared
+                      holder controls to falsify accidental Exclusive widening.
+                    Freeze named366 original inputs/all14 producer pins before edits;
+                      freeze revised367 before PG/strict/library/fmt. Keep R0747
+                      original failed result and normalized42614B artifact immutable.
+                    Small comment defect owned here: the effects suite header still
+                      says no production route writes effects. Source/public controls
+                      and R0747 census falsify its current-tense wording; preserve
+                      its historical explanation and state current appended coverage.
+                    Routine live-status containment owned here: draft runway rc1
+                      measures1122B headroom below1721B p90; public plan/apply must
+                      rotate to its derived target, preserve permanent5279B snapshot
+                      and reconstruct the complete dirty input through named Git.
+                    Rotation38: public plan/apply0,22 retired/23 kept; complete
+                      dirty53878B reconstructed from retained prefix plus named
+                      8cc39793 suffix (show/cat-file exact); omission/truncation
+                      falsifiers fail equality. Immediate37426B output saved,
+                      permanent5279B snapshot exact; final runway recheck pending.
+                    Pending native progress: own compiler13612 remains under
+                      PG preparation ancestry13159/13163/13166; at19m sampled
+                      CPU11.60s, stateS. Strict/library report Cargo build lock.
+                      Identity-verified lsof observation0/full63052B retained;
+                      only bounded handles inspected, no whole cause/stack claim.
+                      Existing P2 .4.3.2.2.2.3.16 owns native-delay investigation;
+                      no required verification job cancelled or result assumed.
+                    Custody: target/peer_admin_token_repair_proof.json.
+                    Progress update: required runner preparation finished after
+                      22m56s; own postgres81287 binds target/pg-tests/run-vi6mwff3,
+                      port64395 and command1 administrative_effects through exact
+                      ancestry and its saved running receipt. Clippy compilation
+                      owns current Cargo lock; PG command1 and library queue.
+                      Original366 named-Git/bank, revised367 bank/current, all14
+                      producers,8239B body and54849B sibling suffix rechecked exact
+                      at2026-10-06T20:13:04Z. No runtime outcome assumed.
+                    Candidate v1 frozen367 own inputs/original366/all14 historical
+                      producers exact; original8239B issuance body/suffix unchanged
+                      ace5d34e2953975094cec787d24131ee671b591f106664d5f2d9a15e1f0666c2.
+                      Four archived token controls plus Human/Role compatible Shared
+                      controls ordinary; original46 effect controls retained. Fmt0;
+                      required PG81074/strict19109/library28264 are running; actual
+                      native results/full raw/own receipt/closure pending. Exact
+                      commands/root identities are retained in the master.
+                    V1 strict19109 actual101: full1916B raw pinned before
+                      interpretation, frozen367/original366/history14 and exact
+                      body/sibling rechecked. Three needless &path borrows in
+                      promoted token test lines384/389/417: its original owned
+                      String became an &str token-only path. Correct under this
+                      leaf after PG81074/library28264 close; preserve v1 and
+                      freeze/qualify a separate v2. No production defect inferred
+                      from this lint-only failure; required jobs not cancelled.
+                    Related book drift owned before correction: the current
+                      administrative census table still labels all seven node
+                      kinds source-only despite R0747's actual60 passes/exact14
+                      public failures and the nearby original-baseline section.
+                      Reproduce by reading the Current qualification row against
+                      the R0747 canonical/result; update that row to qualified
+                      original defects/pending token candidate and six P1 repairs.
+                      Preserve historical source-census counts and no broad safety
+                      claim; final renderer/book gates verify the correction.
+                    V1 library28264 actual0:293 passes/four unchanged ignores/
+                      45.41s, complete24666B raw read/pinned; named366 original,
+                      revised367/history14/body/sibling recheck exact. All four
+                      observed library IDs/group absent. PG81074 still compiles
+                      its first harness; consume/preserve/close it before exact
+                      three-borrow correction and separate frozen-v2 qualification.
+                    Completed v1 PG commands1/2:52 administrative-effect controls
+                      pass54.77s (same46 old names/six token controls), then26 node
+                      enrollment controls pass66.91s. Command1 complete325287B
+                      raw pinned before interpretation; own advanced receipt closes
+                      it. Four bounded parsed readbacks qualify queued403/noAD/
+                      no-effect/no-receipt after actual B retirement, earlier real
+                      B guard wait until A finishes, live200/fresh403 and Human/
+                      Role compatible Shared-holder positives. Overall runner
+                      still executing remaining suites; v1 strict101 remains
+                      unresolved until three-borrow correction/separate v2 gates.
+                    V1 final custody/closure: actual PG81074 rc0/210 passes in
+                      eight unfiltered suites52/26/34/22/16/46/7/7, complete463292B
+                      outer/eight exact command replays; library0/293+four unchanged
+                      ignores, strict101 rooted. All71 observed IDs/23 groups
+                      absent, own64395 refuses61/workspace/postmaster.pid gone.
+                      Complete v1 proof/bank retained before exactly three borrow
+                      corrections in one test module. Separate v2 frozen367, fmt0;
+                      PG19070/strict12361/library5409 run. Own postgres81255/
+                      ancestry/receipt binds target/pg-tests/run-n0u5sj_7/50588.
+                      Current custody target/peer_admin_token_repair_v2_proof.json.
+                      Root-log metadata typo refused by assertion1, corrected to
+                      exact launcher paths before native custody0; source/jobs
+                      unchanged. No inherited v1 strict pass or final signoff.
+                    Host crash recovery (2026-10-08): the host crashed after the
+                      v2 launch (last job write 2026-10-06 23:17 CEST; reboot
+                      2026-10-07 12:45). PG19070/strict12361/library5409 died
+                      before any result: logs held only build/lock lines and no
+                      exit code exists. All native roots and postgres81255 are
+                      gone; run-n0u5sj_7 keeps its running receipt and stale
+                      postmaster.pid, so the census refuses it and it is retained
+                      as crash evidence. Frozen367 current/original366 named Git/
+                      history14/body8239 rechecked exact after reboot. The same
+                      three commands rerun strictly sequentially (strict, library,
+                      PG) from target/peer_admin_token_repair_v2_rerun.sh; the
+                      interrupted logs stay hashed in the v2 proof.
+                    Recovery checkpoint request (2026-10-08): the subsequent
+                      strict-first rerun root5445 is also absent with no rc and
+                      only its initial build line. Native handoff census0 proves
+                      no project job remains. Preserve both interrupted attempts
+                      and recheck all frozen367/original366/history14/body8239/
+                      sibling54849 exact before a fresh sequential recovery.
+                      Current proof retains interrupted proof/log pins and fresh
+                      check identities. Complete this leaf and STOP at its clean
+                      committed handoff; .20.6.3 remains pending, not activated.
+                    Final frozen-v2 recovery: strict0/library293+four unchanged
+                      ignores/PG210 (52/26/34/22/16/46/7/7), original46 same
+                      effect names plus six token controls; four bounded matched
+                      readbacks and two compatible Shared holders pass. Complete
+                      462238B outer/eight exact command replays retained;
+                      72 observed IDs/46 groups absent/own51270 refused
+                      61/successful workspace/postmaster.pid absent.
+                      Original366/frozen367/history14/body8239/sibling54849 exact.
+                      Both interrupted attempts/v1 strict101 remain preserved;
+                      no required verifier cancelled or result inferred.
+                      Optional one-second sample collected but symbol processing
+                      did not finish; verified group terminated/actual143/full
+                      partial raw and two observed IDs/group closed. No report or
+                      whole-delay cause claim; P2 .16 remains the native owner.
+                      Git fsck --full0/only dangling objects; no corruption/missing
+                      object errors. Strict root survived a later daemon restart;
+                      own shell-captured actual .rc/full raw consumed without rerun.
+                    Acceptance Checklist:
+                    - [x] **ROOT CAUSE** — R0747 archived cargo test token queued/earlier
+                      public failures at named8cc39793 pinpoint preliminary
+                      eligibility before waits and missing foreign caller guards.
+                      Original producer unchanged; source/body recheck exact.
+                    - [x] **ADDRESSED** — complete retained Shared caller scopes/
+                      fresh postwait eligibility; actual queued403/noAD/effect/
+                      receipt and earlier B guard wait until A completion. Four
+                      independent parsed orders/two Shared-mode falsifiers pass
+                      under scripts/run_pg_tests.sh administrative_effects:
+                      test result: ok. 52 passed; 0 failed; 0 ignored.
+                    - [x] **NO REGRESSION** — eight unfiltered PG suites210,
+                      original46 same names; library293/four unchanged ignores,
+                      fmt exit=0; library test result: ok. 293 passed; 0 failed;
+                      4 ignored. Original8239B issuance body/54849B sibling suffix exact.
+                      Full raw readbacks/source/native closure bound in current
+                      proof; no token-specific lost-ack qualification claimed.
+                    - [x] **STRICT LINT** — python3 -B scripts/project_env.py
+                      cargo clippy -p reasonbraid-server --all-targets --locked
+                      -- -D warnings exit=0; complete183B
+                      raw retained. V1 three-borrow101 is preserved separately.
+                    - [x] **CLAIM / CUSTODY** — frozen before launch, eight
+                      summaries/all named results/bounded snapshots agree; native
+                      own running receipts/ancestry/actual exits and closed groups/
+                      refused port/removal. Tracked ordinary controls plus original
+                      immutable replay earn re-derive/falsify/durability; local
+                      target custody is not a portable artifact.
+                    - [x] **LOCKSTEP** — MEMORY.md, CHANGELOG.md, DEV_NOTES.md,
+                      LIVE_STATUS.md, book/canonical/INDEX/task/index/replay README
+                      synchronized; permanent5279B current snapshot/G6/G7/G8
+                      unchanged and existing LIVE rotation38 remains lossless.
+                      lockstep: README.md unchanged (objective/layout/commands).
+                      Frozen ROADMAP unchanged (no departure). Book/pages/
+                      renderer/links and final all-ledger runway/diff exit=0;
+                      pre-commit doctrine hooks verify the staged image on commit.
+                      Book build/pages/renderer (688 headings, 0 missing anchors)/
+                      links exit=0. Runway initially refuses DEV_NOTES by12 bytes;
+                      public plan/apply exit=0/rotation34/12 retired/14 kept.
+                      Full72485B input = retained37186B + named8cc Git suffix;
+                      show/cat-file exact and omission/truncation falsifiers refuse;
+                      immediate38708B output/prefix exact, caps unchanged.
+                      Stop at committed clean handoff; next .20.6.3 stays pending.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.3`
                     Status: `pending`
                     R0747 qualification/priority P1 immediate: node revoke live/fresh pass;
@@ -8742,7 +8925,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.2` | `pending` | R0747 baseline done60pass/exact14 races; immediate P1 token principal-lifetime repair after clean commit |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.3` | `pending` | R0748 token repair closed; node revoke is next after the requested handoff stop |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -8771,6 +8954,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-09` REPAIR-0748: sequential frozen-v2 crash recovery strict0/library293+4/PG210, eight unfiltered suites52/26/34/22/16/46/7/7; original46 names/six new token controls/four bounded parsed orders/two compatible Shared holders pass. Original366/frozen367/history14/body8239/sibling54849 exact; full462238B outer/eight exact replays and 72 observed IDs/46 groups absent/own51270 refused61/successful removal close required native jobs. Both interrupted launches/v1 lint101 retained. Final docs/runway/book/staged hooks and clean per-leaf handoff follow; .20.6.3 remains pending at the director’s stop.
 
 - `2026-10-06` REPAIR-0747: unfiltered native2559 rc101/60pass/exact14 desired failures/0warnings/ignores/filters,74 named controls/88.92s. Same46 original names/live7/fresh7 pass;28 bounded parsed readbacks qualify21 effects/seven fresh403 and every actual B committed retirement during each held race. Original366/candidate367/13 history exact; full676877B outer/676530B command replay, own stopped101 receipt/12 IDs10 groups absent/62605 refused61/postmaster.pid absent. V1 compile-only101 rooted/closed separately; both clusters protected. Published42614B normalizes one blank context space/raw42615 unchanged; six actual archived mechanics0 restore366 originals/temp absent. P1 .20.6.2/.3/.4.1–.5 immediately owned, book receipt wording corrected. Final docs gates/per-leaf commit before next activation.
 
@@ -9019,6 +9204,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-09` — `REASONBRAID-REPAIR-0748` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.6.2`): retain token caller Shared coordination/fresh postwait eligibility; frozen-v2 crash recovery strict0/library293+4/PG210, complete source/raw/native custody and book/live/canonical/task/replay sync. Resolve work-unit commit in Git. Stop at its committed clean handoff; node revoke .20.6.3 remains pending.
 
 - `2026-10-06` — `REASONBRAID-REPAIR-0747` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.6.1`): qualify immutable seven-kind public retirement baseline60pass/exact14 races; restore every original and preserve raw/source/native/replay custody, align book/live/canonical and own P1 individual repairs. Resolve exact commit in Git. Next .20.6.2 pending from clean handoff.
 

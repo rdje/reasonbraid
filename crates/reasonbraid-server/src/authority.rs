@@ -69,7 +69,7 @@ pub(crate) use node_admin::{
     prune_node_inbox_in_one_transaction, quarantine_command_in_one_transaction,
     replay_command_in_one_transaction, replay_command_with_possible_duplicate_in_one_transaction,
     revoke_node_in_one_transaction, AdjudicationResult, DuplicateReplayResult, NodeRevokeResult,
-    PruneResult, QuarantineResult, ReplayResult, TokenIssueResult,
+    PruneResult, QuarantineResult, ReplayResult, TokenIssueError, TokenIssueResult,
 };
 pub(crate) use profile_admin::{
     attest_capability_in_one_transaction, import_card_in_one_transaction, AttestResult,

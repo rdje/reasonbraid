@@ -14,10 +14,10 @@
 //! - malformed stored evidence is a storage failure, never a guessed outcome;
 //! - an absent record reads as absent, not as a successful operation.
 //!
-//! No production route writes an effect record yet — `.8` is the first — so these
-//! controls drive the production writer and reader directly, on their own guarded
-//! transactions, exactly as `.3.3.4.2` qualified the tenant guard before any
-//! application used it.
+//! These original writer/reader controls began before production routes wrote
+//! effects (`.8` was the first), as `.3.3.4.2` qualified the guard before use.
+//! Appended public-route controls now qualify their admitted effects and retained
+//! caller lifetime against actual authority changes.
 #![cfg(any(target_os = "linux", target_os = "macos"))]
 
 #[path = "support/mod.rs"]
@@ -1968,3 +1968,6 @@ mod admin_revocation_retirement;
 
 #[path = "support/admin_breaker_retirement.rs"]
 mod admin_breaker_retirement;
+
+#[path = "support/admin_token_retirement.rs"]
+mod admin_token_retirement;

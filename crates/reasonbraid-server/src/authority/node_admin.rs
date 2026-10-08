@@ -25,6 +25,11 @@
 //! admission and its write. Exclusive mode would add no invariant and would
 //! block every concurrent thread command in the tenant.
 //!
+//! Enrollment-token issuance also retains each distinct acting-role identity/
+//! retirement scope in Shared mode through commit and rechecks that route and
+//! retirement after guard waits, before admission. This does not widen its target
+//! mode or change its one-outstanding-token decision.
+//!
 //! # There is no target row to verify here, and that is measured
 //!
 //! `node_enrollment_tokens.node_id` has no foreign key to `nodes`, deliberately:
@@ -35,16 +40,21 @@
 //! REDEMPTION, owned by `SIGNOFF-REPAIR.4.1`. Inventing a refusal here would be
 //! a wire change on another leaf's finding.
 
+use std::time::{Duration as StdDuration, Instant};
+
 use chrono::{DateTime, Duration, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AdministrativeEffectRecord, AdministrativeOperation,
-    AdministrativeOutcome, AdministrativeRefusal, AdministrativeTargetId, GrantAction,
+    AdministrativeOutcome, AdministrativeRefusal, AdministrativeTargetId, AgentRoleId, GrantAction,
     GrantSubject, ResourceTarget, TenantId,
 };
 
 use super::effects::{bounded_detail, record_administrative_effect_in_tx};
-use super::transaction::{transact, GuardError, GuardMode};
-use super::{authorize_in_tx, AuthorityTransactionError, CommandAuthz};
+use super::principal::{principal_route, PrincipalRoute};
+use super::transaction::{
+    transact, transact_with_error, transact_with_limits, GuardError, GuardMode, Limits,
+};
+use super::{authorize_in_tx, role_retired, AuthorityTransactionError, CommandAuthz};
 
 /// What the one transaction decided. Every variant COMMITTED; the caller maps it
 /// to a status code and must not infer that a non-`Issued` result rolled the
@@ -75,7 +85,44 @@ pub struct TokenIssue {
     pub result: TokenIssueResult,
 }
 
-/// Admit, insert and record in ONE shared-guard transaction.
+/// Calling-role refusals precede admission and carry no invented receipt.
+#[derive(Debug)]
+pub(crate) enum TokenIssueError {
+    Transaction(AuthorityTransactionError),
+    Retired(AgentRoleId),
+    BindingChanged,
+}
+
+impl From<GuardError> for TokenIssueError {
+    fn from(error: GuardError) -> Self {
+        Self::Transaction(error)
+    }
+}
+
+impl From<sqlx::Error> for TokenIssueError {
+    fn from(error: sqlx::Error) -> Self {
+        Self::Transaction(GuardError::Storage(error))
+    }
+}
+
+/// Routing and the final issuance consume one operation budget.
+fn token_issue_limits(deadline: Instant) -> Result<Limits, GuardError> {
+    let millis = deadline
+        .saturating_duration_since(Instant::now())
+        .as_millis();
+    if millis == 0 {
+        return Err(GuardError::Deadline);
+    }
+    let total = StdDuration::from_millis(millis.min(15_000) as u64);
+    Limits::shortened(
+        total.min(StdDuration::from_secs(5)),
+        total.min(StdDuration::from_secs(10)),
+        total,
+    )
+}
+
+/// Admit, insert and record under complete retained shared guards: the target
+/// and each distinct acting-role identity/retirement scope retain Shared mode.
 ///
 /// `node_id` and `host_claim` are the caller's own values, bound as parameters.
 /// The token id and nonce stay server-generated and opaque.
@@ -86,12 +133,52 @@ pub(crate) async fn issue_enrollment_token_in_one_transaction(
     node_id: &str,
     host_claim: &str,
     ttl: Duration,
-) -> Result<TokenIssue, AuthorityTransactionError> {
+) -> Result<TokenIssue, TokenIssueError> {
+    let deadline = Instant::now() + StdDuration::from_secs(15);
+    let initial_principal = match principal {
+        // Preserve a Human's original direct Shared acquisition.
+        GrantSubject::Human(_) => PrincipalRoute::default(),
+        GrantSubject::Role(_) => {
+            let routing_principal = principal.clone();
+            transact_with_limits(
+                pool,
+                &[(tenant_id, GuardMode::Shared)],
+                token_issue_limits(deadline)?,
+                move |tx| {
+                    Box::pin(async move {
+                        principal_route(
+                            tx.connection(tenant_id, GuardMode::Shared)?,
+                            &routing_principal,
+                        )
+                        .await
+                    })
+                },
+            )
+            .await?
+        }
+    };
+    let scopes = initial_principal.scopes(tenant_id);
+    let guards: Vec<_> = scopes
+        .iter()
+        .map(|scope| (*scope, GuardMode::Shared))
+        .collect();
     let principal = principal.clone();
     let node_id = node_id.to_owned();
     let host_claim = host_claim.to_owned();
-    transact(pool, &[(tenant_id, GuardMode::Shared)], move |tx| {
+    transact_with_error(pool, &guards, token_issue_limits(deadline)?, move |tx| {
         Box::pin(async move {
+            let conn = tx.connection(tenant_id, GuardMode::Shared)?;
+            let current_principal = principal_route(conn, &principal).await?;
+            if current_principal.enrollment != initial_principal.enrollment
+                || !current_principal.scopes(tenant_id).is_subset(&scopes)
+            {
+                return Err(TokenIssueError::BindingChanged);
+            }
+            if let GrantSubject::Role(role) = &principal {
+                if role_retired(conn, &role.to_string()).await? {
+                    return Err(TokenIssueError::Retired(*role));
+                }
+            }
             // Database time AFTER the guard wait: authority that ended while
             // this request queued must be evaluated as ended, and the token's
             // lifetime runs from the instant the decision was actually made

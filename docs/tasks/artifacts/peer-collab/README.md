@@ -575,3 +575,20 @@ Master: target/peer_node_admin_retirement_proof.json. Immediate P1 individual
 repairs .20.6.2/.20.6.3/.20.6.4.1–.5; replay this original producer only at its
 named base, never over future promoted controls. Canonical:
 docs/decisions/2026-10-06_node-administration-caller-retirement-baseline.md.
+
+## Ordinary token repair controls — R0748
+
+R0748/.20.6.2 promotes only R0747's four token orders into
+`crates/reasonbraid-server/tests/support/admin_token_retirement.rs`, with Human
+and Role compatible Shared-holder controls added. Six new/52 effect controls
+and210 focused PG tests pass; strict0/library293+four unchanged ignores/fmt0
+qualify frozen367 inputs. Complete source/raw/bounded readback/native closure:
+`target/peer_admin_token_repair_v2_proof.json`. Both interrupted frozen-v2
+launches and v1's resolved three-borrow lint failure remain separate evidence.
+
+The original42614B R0747 producer and failed observations remain immutable.
+Replay that archived producer only at its named original, never over later
+promoted controls. Current ordinary reproduction uses the eight-suite command
+in `docs/decisions/2026-10-06_token-issuance-retains-its-callers-coordination.md`.
+Node-revoke .20.6.3 and the five inbox/attempt repairs remain pending. The
+2026-10-08 checkpoint request stops after R0748's committed clean handoff.

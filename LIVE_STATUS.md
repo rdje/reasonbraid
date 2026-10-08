@@ -27,6 +27,42 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-09 — Retain token caller coordination (`PEER-COLLAB.4.3.2.2.2.3.20.6.2`)
+
+`REASONBRAID-REPAIR-0748` completes token-only caller coordination. Issuance
+retains complete sorted target/principal Shared scopes through commit, rechecks
+binding/retirement after waits before admission, and shares one 15-second budget.
+Human direct Shared acquisition, canonical errors, the original 8239-byte issuance
+body and 54849-byte node-admin sibling suffix remain exact.
+
+Frozen-v2 recovery qualifies 210 PG passes in eight unfiltered suites
+(52/26/34/22/16/46/7/7), strict all-target Clippy exit=0 with -D warnings,
+293 library passes/four unchanged ignores and formatting exit=0. All 46 original
+effect names plus four matched token orders/two compatible Shared controls pass.
+Queued retired caller: 403/no admission/effect/receipt; earlier issuance holds
+actual B retirement until A commits. Independent bounded readbacks agree.
+Complete 462238-byte outer/eight exact command replays are pinned;
+72 observed IDs/46 groups absent, own port 51270 refuses with errno 61,
+successful workspace/postmaster.pid absent. Original366/frozen367/history14
+and original body/suffix rechecked exact. Full debug-dump inspection and
+complete transitive compiler identity are not claimed.
+
+V1's strict101/three needless test borrows and both later interrupted launches
+remain preserved; recovery changes no frozen source. LIVE rotation38 remains
+lossless and its permanent 5279-byte snapshot unchanged; G6/G7/G8 unchanged.
+Canonical: docs/decisions/2026-10-06_token-issuance-retains-its-callers-coordination.md.
+Custody: target/peer_admin_token_repair_v2_proof.json.
+DEV_NOTES rotation34 qualifies the complete 72485-byte dirty input:
+12 retired/14 kept, 38708-byte immediate output. The retained 37186-byte
+prefix plus the named 8cc39793 Git suffix reconstruct every input byte;
+git show/cat-file agree and omission/truncation falsifiers refuse. The
+public plan/apply consume0; threshold76000/p90-derived target35270
+remain unchanged. Full before/prefix/Git-suffix/immediate-output custody:
+target/peer_admin_token_repair_recovery_dev_rotation_proof.json.
+
+Stop after this leaf's committed clean handoff at the director's 2026-10-08
+request. Node-revoke .20.6.3 remains pending and is not activated.
+
 ## 2026-10-06 — Qualify node administration caller retirement (`PEER-COLLAB.4.3.2.2.2.3.20.6.1`)
 
 `REASONBRAID-REPAIR-0747` qualifies seven node-admin effect kinds/seven writers/
@@ -461,279 +497,23 @@ processes absent/62868 refused61. Complete P1 open integration .14.3.2 next,
 then cap .14.4 and separately owned source-only close-principal concern .3.18.
 No production/standing-category/G6/G7/G8 promotion or HTTP issuance claim.
 
-## 2026-10-05 — Qualified directory direction-order gap (`PEER-COLLAB.4.3.2.2.2.3.14.2.2`)
-
-`REASONBRAID-REPAIR-0727`. Either public direction revoke commits while open
-is held at the selected foreign offer INSERT; release commits call1/local1/
-foreign1. Actual profiles127pass/two desired-wait failures/0ignored/0filtered;
-all124 existing and three positives pass. Complete logs archived before parse,
-370 inputs matched/original369 restored/qualified post-fixture324 compiler pins
-exact; producer17046B reconstructed/public checks0. All jobs consumed/stopped
-native evidence retained, exact processes absent/61372 refused61. Initial compile
-alias defect corrected before qualified run. Invitation, expiry and direction-order
-baselines now qualified;
-complete P1 .14.3 next, then cap scope .14.4. Principal-role retirement source
-obligation owned .14.3; actual cross-tenant behavior unqualified. No product,
-standing category or G6/G7/G8 promotion.
-Lossless Git rotation preserves historical entries and the standing table;
-the55000-byte threshold stays unchanged.
-
-## 2026-10-05 — Qualified directory-clock gap (`PEER-COLLAB.4.3.2.2.2.3.14.2.1`)
-
-`REASONBRAID-REPAIR-0726`. Actual network opens commit foreign offer1/local
-offer1 after either finite direction expires during a witnessed serialization
-wait. Four new positives/all124 existing pass;128 PG passes/two desired-clock
-failures/0ignored/0filtered/77.81s. Frozen370 pins match; original369 restored,
-correct qualified post-fixture324 compiler bank exact. Producer reconstructed,
-complete raw logs archived before parse. Job consumed/stopped cluster retained,
-PG60572 absent/58580 refused61. Directory direction .14.2.2 next, then P1 complete
-open repair .14.3; no production or standing-category/G6/G7/G8 promotion.
-
-## 2026-10-05 — Qualified open-admission ordering gap (`PEER-COLLAB.4.3.2.2.2.3.14.1`)
-
-`REASONBRAID-REPAIR-0725`. Actual public grant/boundary revocation commits while
-an earlier admitted open waits at its INSERT; release then stores call1/local
-offer1. Writer-first/live positives pass;127 actual PG passes/two desired-order
-failures/0ignored/0filtered/78.39s. Frozen370 inputs match, source restored/all369
-original pins exact; immutable producer verified, complete logs saved before
-interpretation. Unchanged R0724 strict/library qualification reused. Job consumed,
-stopped cluster retained/native PG94953 absent/57012 refused61. Directory .14.2
-next, then combined P1 repair .14.3. No foreign offer/expired-consent or standing
-category/G6/G7/G8 promotion.
-
-## 2026-10-05 — Recruitment retains complete authority scopes (`PEER-COLLAB.4.3.2.2.2.3.9.2.2`)
-
-`REASONBRAID-REPAIR-0724`. Response/close now acquire
-complete canonical guards before call rows and retain borrowed admission/card/
-effect work through commit. Explicit scope8/9 refusal/dedup/local10 and uncovered
-binding retry preserve panel/admission semantics. Every response kind freshly
-checks retirement; SQL errors roll back, business refusals retain admissions.
-Six actual PG suites179pass/0fail/0ignored/0filtered with17 new controls. All369
-runtime pins matched; successful cluster removed/native workspace process absent/
-50619 refused. First strict lint0/43m56; owned API doc-comment-only correction
-verified exactly, final strict0/11m27/library293 with four declared default ignores. Book/producer reference/retirement
-claim limits corrected. Open .3.14 next, profile .3.15/MCP proposal .3.17 then
-hidden .3.10/acceptance time .3.11; no live execution or standing-category/G6/G7/
-G8 promotion. Remaining native/presence/receipt/journal/host work remains owned.
-Census integration preserves43 writer routes; exact namespace adjudication
-corrects precise26→22, identity9/tables10/residue0 unchanged. Shared45/45/check0,
-admission7/7 and21 focused controls pass;13 fixture self-controls/35 plans pass.
-Persistent tenant coordination keys retained by exact name, routing purge expanded;
-fresh routing5/evaluation3 pass with zero failed, ignored or filtered tests, final
-strict lint0/39m12. All324 compiler inputs exact, PG86146/workspace absent/54017
-refused61; all jobs consumed. Close admission guarded; unrelated
-evaluation-read inspection label corrected, historical book table narrowed.
-
-Read-reach retains31 tables/derivations; offer reader order only and new internal
-call-keyed joiner reader adjudicated; five restating documents censused.
-
-## 2026-10-05 — Qualified gap: close's authority-lock order (`PEER-COLLAB.4.3.2.2.2.3.9.2.1`)
-
-`REASONBRAID-REPAIR-0723`. Actual109 profiles baseline107pass/two desired-order
-failures/0ignored/0filtered/70.17s. Public close owns the call row while its
-separate admission waits on the canonical tenant guard: NOWAIT55P03 and actual
-late-response row wait. Success200/late409 and minimum409/late200 preserve two
-admissions. All367 inputs match; source restored/all321 qualified source hashes
-reverified, prior R0721 lint/library/PG reused. Failed cluster stopped/native
-PG22691 absent/63619 refused; jobs consumed. Both baseline producers now tracked
-and exact public apply/hash checks pass. Complete close/response/origin/scope-limit
-repair .9.2.2 next, then P1 open coordination/time .3.14 before hidden .3.10.
-No demonstrated future-patch deadlock or standing-category/G6/G7/G8 promotion.
-
-## 2026-10-05 — Daily artifact cleanup complete (`PEER-COLLAB.4.3.2.2.2.3.13`)
-
-`REASONBRAID-DOC-0279`. Guarded frozen empty manifest/residue agree zero
-removals/zero bytes,268 protected clusters retained/0 retirable;12 PG payload
-fixtures kept whole,0 reducible. Nine newer proof clusters directly cited before
-census; FIFO metadata/publisher3 pins/APK3 output hashes unchanged. Preserve9675
-incremental cache bins; no checked build logs. Jobs consumed/book/live docs
-synced. Complete recruitment ordering .3.9.2 next; no product behavior,
-qualification-category or G6/G7/G8 change.
-
-## 2026-10-05 — Qualified gap: remote-join revocation order (`PEER-COLLAB.4.3.2.2.2.3.9.1`)
-
-`REASONBRAID-REPAIR-0722`. Actual unchanged-production112-test PG baseline:
-110pass/two desired-order failures/zero ignored or filtered,69.63s runtime.
-Either public direction revoke completes while the earlier join's INSERT is
-held after consent/card read; release stores join_request/card/local roles0.
-Writer-first and live controls pass. All367 inputs match; failed cluster stopped,
-native PG19107 absent/61884 refused, jobs consumed. Temporary tests restored
-byte-exact; current source retains R0721's strict/library/125-PG qualification.
-Book records the limit; parent .3.9 owns complete close/response guard order and
-third-node binding repair .3.9.2 next. Hidden-call .3.10/acceptance clock .3.11
-precede late receipts; presence time .3.12 follows native setup before host.
-No unauthorized-overlap, automatic seat, live execution or category/gate claim.
-
-## 2026-10-05 — Repaired: recruitment expiry after waits (`PEER-COLLAB.4.3.2.2.2.3.7`)
-
-`REASONBRAID-REPAIR-0721`.
-
-Both directions now use fresh statement time after guarded card-import or
-remote-join call-row waits. Four actual baseline effects reproduced; final125
-PG controls pass (cards12/profiles107/federation6, zero ignored/filtered), with
-finite live-pair positives. Server library293/four declared ignores, strict
-server lint/fmt/book/pages pass; final367 inputs match, jobs consumed and
-successful clusters removed/native endpoints closed. DEV lossless rotation30
-retires24/keeps55 with threshold unchanged. Book corrects stale-feature and
-snapshot claims, records hidden-target/revocation qualification limits. Next
-owned P1 .3.9 revocation ordering, then .3.10 hidden-call equivalence, followed
-by late receipts/report/journal and .3.8 native setup before host admission.
-No live billing/deployment claim or standing-category/G6/G7/G8 promotion.
-
-## 2026-10-04 — Repaired: central offer retention (`PEER-COLLAB.4.3.2.2.2.3.6.2.2`)
-
-`REASONBRAID-REPAIR-0720`. Work offers atomically retain potentially consumed
-central allowance past expiry, with guarded fresh-time eligibility and stable
-row locks. Replay stamps remain first instants; closed/expired/foreign work is
-withheld, unoffered expiry still frees allowance. Migration127 backfills bound
-active offers and fixes the delivery view's statement-time expiry; inspection
-and breaker predicates agree without fabricated usage or unknown outcomes.
-Seven actual PG suites137 pass/0fail/0ignored/0filtered, eleven new controls and
-stronger revision assertions; Core budget7/Server library293 pass (79 filtered/
-four declared ignores), strict Core/Server lint/fmt/book/pages pass. Sole schema
-change corrects expiry prose; wire constraints/frozen5 schemas/channel6/SDK1 stay.
-Guarded recruitment-time qualification .3.7 next; late receipt/report/journal
-and owned native test setup .3.8 follow. Synthetic local qualification only;
-no live billing/deployment claim or standing-category/G6/G7/G8 promotion.
-
-## 2026-10-04 — Qualified defect: central ordinary failure expiry (`PEER-COLLAB.4.3.2.2.2.3.6.2.1`)
-
-`REASONBRAID-REPAIR-0719`. Actual worker/SQLite/PG baseline dispatches once,
-keeps failed state/no contribution and emits a terminal dead letter; central
-active hold remains unmeasured/unstamped and full ceiling is re-lent after the
-supplied ledger clock passes expiry. Existing25 controls pass, desired-denial
-alone fails rc101/0ignored. Exact original source restored,
-private inputs/logs/journals and stopped-cluster proof retained. Strict lint
-passes; fmt/book/pages/path/ledger checks pass. Operator controls pass.
-LIVE rotation34 retires8/keeps67, full retired bodies reachable/table unchanged;
-unchanged55000 threshold and derived runway restored.
-Production repair pending in delivery protection .6.2.2, versioned receipt/server
-settlement .6.2.3, atomic node failure journal/delivery .6.2.4. Synthetic accounting
-qualification only; no live billing/deployment claim, categories/G6/G7 unchanged.
-
-## 2026-10-04 — Repaired: failed-attempt token settlement (`PEER-COLLAB.4.3.2.2.2.3.6.1`)
-
-`REASONBRAID-REPAIR-0718`. Three zero-token failures reproduced; direct/proven
-failure and local output overflow now keep unmeasured tokens at their holds.
-Failed state/absent usage/measured time/no retry and pre-dispatch release pass.
-All10 budget/full248 node+core tests pass/0fail/5declared default-ignored, strict
-lint/fmt/book/pages/path checks pass; source pins stable, diagnostics retained.
-SDK1/core arithmetic unchanged. Local supervisor behavior repaired; central
-ordinary failure settlement .6.2 next. No live billing/deployment qualification;
-categories/G6/G7 unchanged.
-
-## 2026-10-04 — Repaired: owned lifecycle-test cleanup (`PEER-COLLAB.4.3.2.2.2.3.5.2`)
-
-`REASONBRAID-REPAIR-0717`. Three external PID signal blocks/two unused abandon
-loops removed; held-guard termination/reaping and independent cancellation pass.
-Actual unwind EOF/reaping and silent startup bound, all95 adapter tests/strict
-lint/fmt/current book/pages/path checks pass; one intentional private panic FIFO
-retained, ordinary fixtures gone. Test-cleanup parent done; host admission next.
-No production adapter/SDK/package/VM/provider change; categories/G6/G7 unchanged.
-
-## 2026-10-04 — Qualified locally: test lifetime guard (`PEER-COLLAB.4.3.2.2.2.3.5.1`)
-
-`REASONBRAID-REPAIR-0716`. Private held FIFO/native two-child EOF proof and three
-actual uncancelled closure/Drop controls pass; full93 adapter tests/strict lint/
-fmt/book/pages pass, successful lifetime fixtures removed. Test-only feature,
-no production adapter/SDK change; legacy PID fallback adoption .5.2 remains next.
-Provider/VM0, categories/G6/G7 unchanged.
-
-## 2026-10-04 — Verified: invalid Codex usage (`PEER-COLLAB.4.3.2.2.2.3.1`)
-
-`REASONBRAID-REPAIR-0715`. Public normalizer reproduces negative counts,
-negative-reasoning undercount and debug overflow; checked nonnegative mapping
-keeps unsupported dimensions unknown and preserves valid counts/SDK1. Four
-new controls/final90 adapter tests/strict lint/book/fmt/docpaths pass; first
-denied-ps failures retained/native observation rerun verified. Stale-PID test
-cleanup .3.5 owned next before host accounting.
-Provider0/guest authority false, categories/G6/G7 unchanged.
-
-## 2026-10-04 — Qualified locally: credential TLS lifecycle (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.2`)
-
-`REASONBRAID-REPAIR-0714`. Trust/name/lower-TLS fail beforeHTTP, active cancel/
-deadline prove matching POST arrival+held response/zero admitted bytes. Seven
-actual no-child refusals/four same-byte distinct pairs, ten consumed children/
-three fixture POSTs/seven new103 controls/private proof/book pass; CLIstderr0.
-Local input/auth/TLS parents done; host ID/usage/spend/journal next, provider0/VM0/
-production/launch/categories/G6/G7 unchanged.
-
-## 2026-10-04 — Qualified locally: actual adverse TLS responses (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.3.1`)
-
-`REASONBRAID-REPAIR-0713`. One positive/nine actual raw+escaped key/status/type/
-redirect/duplicate/partial/oversize cases pass coarse/private admission. Ten
-fixture POSTs/twelve children/all source/FD/thread cleanup, seven new/96 controls/
-current proof/book pass; output-limit partial truthful, stderr0/no raw file.
-Trust/cancel/deadline/identity next; provider0/VM0/production/spend/launch false,
-categories/G6/G7 unchanged.
-
-## 2026-10-04 — Qualified locally: one protected credential TLS fixture (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.2`)
-
-`REASONBRAID-REPAIR-0712`. Held body/CA/runtime/key stdin and actual monitored
-private response admission pass one synthetic Authorization POST/TLS1.3/2024B.
-Eleven new/89 controls/native current proof/book pass; three children and all
-FDs/groups/pipes/threads consumed, no header file/stderr0. External provider0/VM0;
-native adverse cases/ID/usage/spend/production/launch next, categories/G6/G7 unchanged.
-
-## 2026-10-04 — Qualified locally: private provider response filter (`PEER-COLLAB.4.3.2.2.2.2.3.2.2.1`)
-
-`REASONBRAID-REPAIR-0711`. Bounded strict SSE/JSON/status/TLS/type/cleanup data
-admission and raw/escaped credential refusal preserve six-event2024B fixture.
-Nine new/55 controls/native private readback/book pass; synthetic child evidence,
-actual starts0/HTTP0/VM0/provider0. Actual TLS producer/ID/usage/spend/production/
-node/launch remain separate, categories/G6/G7 unchanged.
-
-## 2026-10-04 — Qualified locally: anonymous credential stdin (`PEER-COLLAB.4.3.2.2.2.2.3.2.1`)
-
-`REASONBRAID-REPAIR-0710`. Checked lease/anonymous pipe/private monitored seam
-passes native stdin-only/key-FD absent/one reaped child/four zero-child refusals.
-Nine new/57 controls/current private readback/book pass; nonblocking prefill and
-exact Boolean evidence repair qualify, stderr0. No header file/key hash/HTTP/VM/
-provider/spend or launch; credential TLS integration next, categories/G6/G7 unchanged.
-
-## 2026-10-04 — Qualified locally: installed provider TLS contract (`PEER-COLLAB.4.3.2.2.2.2.3.1`)
-
-`REASONBRAID-REPAIR-0709`. Distinct installed8.22.0/OpenSSL3.6.4 curl passes
-actual loopback TLS1.3/trust/name/lower-version/redirect controls with no API key.
-OS curl minimum gap rooted with physicalTLS1.2 downgrade contrast; fixture
-syntax/disconnect diagnostics repaired. Eleven new/59 controls/current proof/
-book pass, nine children/threads consumed. Two synthetic fixture HTTP POSTs,
-external provider0/VM0; system trust positive/credential transport/production/
-node/spend/launch remain unqualified, categories/G6/G7 unchanged.
-
-## 2026-10-04 — Qualified locally: protected synthetic credential lease (`PEER-COLLAB.4.3.2.2.2.2.2.2`)
-
-`REASONBRAID-REPAIR-0708`. Typed input/deadline/cancel precede bounded private
-versioned key access; held identities and redacted stdin-only handoff qualify.
-Nine new/39 controls/native synthetic child/replacement/current proof/book pass,
-all jobs consumed. No real key/provider/VM/spend; actual TLS fixtures next.
-Configuration/lease parent done; production/node/launch/categories/G6/G7 unchanged.
-
-## 2026-10-04 — Qualified locally: protected provider configuration intent (`PEER-COLLAB.4.3.2.2.2.2.2.1`)
-
-`REASONBRAID-REPAIR-0707`. Private bounded operator endpoint/model/TLS intent and
-versioned credential reference qualify with key absent/reads0/provider0/VM0.
-Same-byte name replacement/current CLI proof and abbreviated numeric-host repair
-pass8new/30 controls/book. JIT key lease/actual TLS remain next; configuration
-never promotes transport/production/node/launch, categories/G6/G7 unchanged.
-
 The entries before those above were rotated into reachable Git history at the
-**thirty-seventh rotation** (`PEER-COLLAB.4.3.2.2.2.3.20.4.2.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**thirty-eighth rotation** (`PEER-COLLAB.4.3.2.2.2.3.20.6.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show b856f5ecb25eff5b1a29f90b070f65d4aa1e3f3a:LIVE_STATUS.md
+git show 8cc3979378f7a32db5eed228ec7ac71ba6a5c161:LIVE_STATUS.md
 ```
 
-That snapshot is 53317 bytes and 776 lines, and contains 66 dated
-entries; its Git blob is `b8f655f6a59891613da8cc19aba9f6cb7a72c3e5` and its SHA-256 is
-`082e93edee0fdd33b3bdd5340b93cce15d0659ce4158ffa38e36cb1033dcc3e5`. It carries the thirty-sixth rotation's
+That snapshot is 52883 bytes and 741 lines, and contains 44 dated
+entries; its Git blob is `00bf547e55bbea818433b0da40f9d015d37efa28` and its SHA-256 is
+`6aaadaad7cb8a2539ac984e9335d4f67ba977132e8f59311591a37d03af5919f`. It carries the thirty-seventh rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **29 record(s) rotated out, 38 kept, lossless** — every retired heading was retrieved from the
+⛔ **22 record(s) rotated out, 23 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

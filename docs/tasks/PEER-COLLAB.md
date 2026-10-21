@@ -9169,6 +9169,37 @@ silently promoted.
                   no-background-job rule. Custody reset_verified.json and native
                   before/after/failed census under target/peer_cua_handoff_2026-10-21/.
 
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.25`
+                Status: `done`
+                Work unit: REASONBRAID-DOC-0284.
+                Goal: durably record the director's 2026-10-21 instruction to
+                  pause at the next handoff-ready checkpoint and wait until
+                  explicitly told to resume.
+                Owned before change: clean1e5c13db/main ahead250, DOC-0283
+                  committed/all26 doctrines0/brief untracked0/native handoff0.
+                  Quarantine .20.6.4.1 remains pending; only its scoped reads
+                  began, with no activation, source edit or verification job.
+                Scope: pause pointer/frontier and live handoff records only.
+                  Preserve all completed R0749/DOC-0283 source/raw/status pins;
+                  no product, Rust/script, roadmap, README or book change.
+                Acceptance: explicit durable wait-for-resume instruction,
+                  pending/unstarted quarantine, focused document/ledger checks,
+                  per-leaf commit, empty untracked brief, clean tree and native
+                  handoff OK. Do not start another PNT unit after this commit.
+                Promotion: declined (director execution instruction under the
+                  existing continuity contract; no new technical lesson).
+
+                - [x] DIRECTIVE / OWNERSHIP: explicit director pause on2026-10-21;
+                  no quarantine activation/source mutation before this checkpoint.
+                - [x] VERIFIED: document paths/book pages/ledger runway/diff
+                  checks0; source501/history15/permanent5279B status exact.
+                  Completed R0749 and diagnostic-runtime closure stay committed.
+                - [x] LOCKSTEP: pause/explicit-resume condition in MEMORY.md,
+                  CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md and task/index.
+                  No product/interface/command change; book/ROADMAP unchanged.
+                  lockstep: README.md unchanged (objective/layout/commands).
+                  Finish commit/empty untracked brief/native handoff, then WAIT.
+
               - ID: `PEER-COLLAB.4.3.2.2.2.3.8`
                 Status: `pending`
                 Priority: P2, after central .6 receipt/journal and before host
@@ -9271,13 +9302,15 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.1` | `pending` | quarantine caller-lifetime repair after clean DOC-0283 runtime closure |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.1` | `pending` | director paused2026-10-21; wait for explicit resume before quarantine |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
 | 5 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
 
 ## Decisions
+
+- `2026-10-21`: director explicitly requests pause at the next handoff-ready checkpoint and wait until told to resume. R0749 and DOC-0283 are committed, quarantine .20.6.4.1 is pending/unstarted, and DOC-0284 records the durable pause. Do not activate further PNT work before explicit resume.
 
 - `2026-09-20`: the scenario is NOT added to `ROADMAP.md` §26 as Demonstration C. The roadmap is frozen at v0.4.1 and §68 sends new features to a parking lot; a demonstration added to the frozen plan without executable evidence is exactly the architecture ratchet `docs/risks.md` R-SCOPE tracks. The tree measures; §26 changes at v0.5.0 if the measurement justifies it.
 - `2026-10-03`: the census (`docs/decisions/2026-10-03_the-peer-collaboration-census.md`) orders the tree `.4` first: the mailbox already carries the conversation, and what is missing is an agent able to read it.
@@ -9300,6 +9333,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-21` DOC-0284: director pause durably recorded; pending/unstarted quarantine, document paths/book pages/ledger runway/diff0, source501/history15/permanent5279B exact. No product/source/script change; previous completed Rust/book/runtime qualification retained. Per-leaf commit, empty brief and final native handoff precede waiting for explicit resume.
 
 - `2026-10-21` DOC-0283: native handoff1/four actual idle CUA identities at clean a5d8449c; documented reset closes4/no replacement, unchanged native census0/OK. Source501/history15/R0749 outer+ten command logs/status5279 exact. Book generation/check/build/renderer690+0/links/docpaths/runway/diff0; no Rust/source/script mutation or new Rust qualification. Actual refusal/identity/closure pins in target/peer_cua_handoff_2026-10-21/. Next quarantine after clean per-leaf commit.
 
@@ -9556,6 +9591,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-21` — `REASONBRAID-DOC-0284` (leaf `PEER-COLLAB.4.3.2.2.2.3.25`): record the director pause checkpoint in the durable pointer/frontier/live records. Resolve exact commit in Git; wait for explicit resume, then quarantine .20.6.4.1 remains the next pending leaf.
 
 - `2026-10-21` — `REASONBRAID-DOC-0283` (leaf `PEER-COLLAB.4.3.2.2.2.3.24`): close the owned persistent diagnostic runtime through its documented lifecycle, qualify unchanged native handoff0 and preserve R0749 source/raw/status custody. Book/live/canonical/task aligned; resolve exact commit in Git. Quarantine .20.6.4.1 next from clean state.
 

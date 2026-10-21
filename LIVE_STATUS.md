@@ -27,6 +27,13 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-21 — Director pause checkpoint (`PEER-COLLAB.4.3.2.2.2.3.25`)
+
+`REASONBRAID-DOC-0284` records the explicit pause after committed R0749 and
+DOC-0283. Wait for the director to resume. Quarantine .20.6.4.1 is pending and
+unstarted; no product/source/script or status-table change. Completed evidence
+is preserved; the resume pointer and task frontier carry the stop condition.
+
 ## 2026-10-21 — Close the owned diagnostic runtime (`PEER-COLLAB.4.3.2.2.2.3.24`)
 
 `REASONBRAID-DOC-0283` closes the idle computer-use kernel left by an earlier

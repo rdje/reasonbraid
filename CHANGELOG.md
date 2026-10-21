@@ -1,6 +1,13 @@
 # CHANGELOG.md
 
 
+## 2026-10-21 — Director pause checkpoint (`PEER-COLLAB.4.3.2.2.2.3.25`)
+
+`REASONBRAID-DOC-0284` records the explicit pause after committed R0749 and
+DOC-0283. Wait for the director to resume. Quarantine .20.6.4.1 is pending and
+unstarted; no product/source/script or status-table change. Completed evidence
+is preserved; the resume pointer and task frontier carry the stop condition.
+
 ## 2026-10-21 — Close the owned diagnostic runtime (`PEER-COLLAB.4.3.2.2.2.3.24`)
 
 `REASONBRAID-DOC-0283` closes the idle computer-use kernel left by an earlier

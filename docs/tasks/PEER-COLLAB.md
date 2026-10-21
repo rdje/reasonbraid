@@ -8823,6 +8823,57 @@ silently promoted.
                   cleanup record; no new cross-cutting lesson). Evidence:
                   target/cleanup_2026-10-06/. Next closing .3.18 after clean commit.
 
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.23`
+                Status: `done`
+                Work unit: REASONBRAID-DOC-0282.
+                Goal: complete overdue guarded artifact cleanup before resuming
+                  node-revoke .20.6.3 under the 2026-10-21 PNT instruction.
+                Owned before mutation: clean b62796e9, main ahead247; latest
+                  cleanup2026-10-06. Same-volume target/cleanup_2026-10-21 owns
+                  dry/frozen inventories, independent identity/receipt/payload
+                  checks, guarded retirement and exact residue verification.
+                Scope: main repository and its own published worktrees only;
+                  no foreign-repository writes, manual evidence/cache deletion,
+                  cargo clean, private FIFO reads or submodule implementation.
+                Contract: startup8/13 and SIGNOFF-REPAIR.11.4.3.1.10; protect
+                  ignored proof-owned clusters with direct tracked citations
+                  before guarded retirement. Preserve retained compiler/native
+                  failure evidence and publisher/guest inputs and outputs.
+                Acceptance: current cluster/fixture/bin/log census; frozen
+                  independent eligible/kept identities and receipts; consumed
+                  public --retire --confirm; exact removed-set/residue and kept
+                  evidence checks; latest cleanup record/book/live/pointer sync,
+                  per-leaf commit, empty untracked message brief, no needed jobs.
+                Startup policy review: claim-verification byte-equal to its
+                  authorized donor; README neutral body equal; containment guide
+                  SHA2568f77fa39c9bcb9cfc43166259a627a6ced64682030088400b727dccc5d674a53
+                  matches the 2026-09-21 local disposition. No policy migration.
+                - [x] CAUSE/ownership: overdue startup8 maintenance at clean
+                  b62796e9; standing guarded-retirement contract, no product bug.
+                - [x] FIX/verified: public native census_pg_test_clusters.py
+                  --retire --confirm exits0 after freeze; retirable0/removed0B,
+                  residue294 exact. Initial overlapping zero-removal sweep is
+                  preserved and excluded from signoff; the repeated sweep is
+                  sequential. Sandbox ps denied; native visibility verified.
+                - [x] NO REGRESSION: frozen/residue directory device/inode,
+                  receipt SHA256, file counts and bytes exact across294 clusters
+                  (256 reduced/38 whole cited); fixture census0 reducible;
+                  no declared-depth strays in main/owned worktree. Six full
+                  publisher/guest pins and FIFO0600 metadata exact, contents
+                  unread. Independent rg/os.walk9753 cache bins55094112187B;
+                  no checked logs. Prior dataset qualification reused, not rerun.
+                - [x] LOCKSTEP: docs/ARTIFACT_CLEANUP.md latest-only timestamp,
+                  annex-building, CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md,
+                  MEMORY.md and frontier/index agree. make book0; derived pages
+                  checked; no Rust/source/script change or lint/test claim.
+                promotion: declined (routine maintenance of the standing
+                  cleanup contract; no new cross-cutting lesson).
+                Custody: target/cleanup_2026-10-21/frozen.json,
+                  residue_and_evidence.json, bin_log_census.json and full logs.
+                  Tracked public census producers reproduce the dispositions;
+                  independent frozen captures are local historical evidence.
+                  Next .20.6.3 only after clean per-leaf commit.
+
               - ID: `PEER-COLLAB.4.3.2.2.2.3.8`
                 Status: `pending`
                 Priority: P2, after central .6 receipt/journal and before host
@@ -8925,7 +8976,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.3` | `pending` | R0748 token repair closed; node revoke is next after the requested handoff stop |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.3` | `pending` | cleanup .23 done; resume node-revoke caller-lifetime repair under PNT |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -8954,6 +9005,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-21` DOC-0282: native guarded cleanup0removed/0B, frozen/residue294 exact (256 reduced/38 whole cited), fixture0reducible/no declared-depth strays. Six publisher/guest pins/FIFO0600 preserved; independent rg/walk9753 bins55094112187B retained/no checked logs. Policy reference checks unchanged; custody target/cleanup_2026-10-21/.
 
 - `2026-10-09` REPAIR-0748: sequential frozen-v2 crash recovery strict0/library293+4/PG210, eight unfiltered suites52/26/34/22/16/46/7/7; original46 names/six new token controls/four bounded parsed orders/two compatible Shared holders pass. Original366/frozen367/history14/body8239/sibling54849 exact; full462238B outer/eight exact replays and 72 observed IDs/46 groups absent/own51270 refused61/successful removal close required native jobs. Both interrupted launches/v1 lint101 retained. Final docs/runway/book/staged hooks and clean per-leaf handoff follow; .20.6.3 remains pending at the director’s stop.
 
@@ -9204,6 +9257,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-21` — `REASONBRAID-DOC-0282` (leaf `PEER-COLLAB.4.3.2.2.2.3.23`): overdue guarded zero-removal cleanup, exact retained custody and latest record/book/live sync. Resolve exact commit in Git; node-revoke .20.6.3 next under resumed PNT.
 
 - `2026-10-09` — `REASONBRAID-REPAIR-0748` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.6.2`): retain token caller Shared coordination/fresh postwait eligibility; frozen-v2 crash recovery strict0/library293+4/PG210, complete source/raw/native custody and book/live/canonical/task/replay sync. Resolve work-unit commit in Git. Stop at its committed clean handoff; node revoke .20.6.3 remains pending.
 

@@ -261,8 +261,8 @@ Periodic maintenance records its latest timestamp and disposition in
 `docs/ARTIFACT_CLEANUP.md`. Inspect retained proof references before the guarded
 sweep: these tools protect names cited by tracked files, so a cluster referenced
 only by an ignored proof record needs a direct tracked citation before cleanup.
-The latest sweep preserved all281 retained directories and their receipts,
-removed no bytes, and kept all25 whole PostgreSQL payload fixtures. Cache bins
+The 2026-10-21 sweep preserved all294 retained directories and their receipts,
+removed no bytes, and kept all38 whole PostgreSQL payload fixtures. Cache bins
 remain build inputs; their filename extension alone does not make them disposable.
 
 Both suites retain a workspace when a run fails, deliberately: the retained

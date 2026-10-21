@@ -27,6 +27,30 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-21 — Guarded artifact cleanup (`PEER-COLLAB.4.3.2.2.2.3.23`)
+
+`REASONBRAID-DOC-0282` completes the overdue cleanup before resumed PNT work.
+The tracked cluster census and native guarded retirement report zero eligible
+clusters, zero removals and 294 retained directories. Independent frozen/residue
+checks preserve directory identity, receipt hashes, file counts and byte sizes;
+256 reduced receipts and 38 whole cited PostgreSQL payloads stay intact.
+The fixture census reports zero reducible fixtures. Within its declared depth,
+the cluster census finds no strays in the main or owned worktree target roots.
+Six publisher/guest pins and owner-only FIFO metadata are unchanged; FIFO contents
+were not read. Independent rg/walk censuses agree on 9,753 incremental cache bins
+(55,094,112,187 bytes), retained, and no checked log files. Full dataset
+qualification is reused from its prior evidence, not rerun.
+
+Custody: `target/cleanup_2026-10-21/`; producers:
+`census_pg_test_clusters.py` (dry and `--retire --confirm`) and
+`census_retained_fixtures.py`, through `scripts/project_env.py`.
+Native process visibility is required: sandbox ps denial was observed, then
+native checks consumed. An initial zero-removal sweep overlapped the inventory;
+the signoff sweep was repeated after its frozen inventory completed.
+Startup reference checks match the adopted README neutral body, claim policy
+and recorded containment-guide hash. No product, Rust, policy or status-table
+contract changes. Next: node-revoke caller lifetime, .20.6.3.
+
 ## 2026-10-09 — Retain token caller coordination (`PEER-COLLAB.4.3.2.2.2.3.20.6.2`)
 
 `REASONBRAID-REPAIR-0748` completes token-only caller coordination. Issuance

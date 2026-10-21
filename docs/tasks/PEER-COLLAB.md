@@ -9114,6 +9114,61 @@ silently promoted.
                   independent frozen captures are local historical evidence.
                   Next .20.6.3 only after clean per-leaf commit.
 
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.24`
+                Status: `done`
+                Work unit: REASONBRAID-DOC-0283.
+                Priority: continuity blocker before quarantine .20.6.4.1.
+                Goal: retire only this session's idle computer-use diagnostic
+                  runtime and requalify the native handoff boundary.
+                Owned before mutation: clean a5d8449c/main ahead249, R0749
+                  committed/all26 doctrines0/brief untracked0; native handoff
+                  check consumed1 and lists four persistent CUA processes.
+                Reproduce: read-only UI inventory leaves its persistent runtime;
+                  native scripts/check_no_background_jobs.sh reports command-line
+                  root matches for56276/56277/56443/56444, session
+                  561e936a98a046c082d3cbf6d96c6b52, elapsed2h39. No test process
+                  remains. Impact: handoff is not ready despite committed code.
+                Root cause: the earlier inventory's CUA kernel/trusted-worker
+                  runtime remains alive after the read-only query completes.
+                  Keep the checker strict; no harness-name exclusion or unsafe
+                  blanket kill. Use documented cua_repl reset lifecycle first.
+                Scope/plan: freeze the actual failed native census under
+                  target/peer_cua_handoff_2026-10-21/, verify exact owned ancestry,
+                  reset this tool session, consume identity closure and native
+                  handoff0; preserve original failure and all R0749 evidence.
+                  No app/tab closure, foreign-repo writes or Rust/script mutation.
+                Acceptance: positively observed owned IDs gone, no replacement
+                  owned kernel left, native handoff prints OK, source/producer
+                  and permanent status pins exact; focused book/docs/ledger
+                  checks, live/task/pointer sync and clean per-leaf commit.
+
+                Verified lifecycle: documented cua_repl.js_reset returns
+                  js kernel reset; independent native readback finds all four
+                  observed IDs absent/no repository-bound replacement. Unchanged
+                  native handoff consumes0/prints OK; seven inherited-cwd/zero-
+                  handle advisories do not change its verdict. Before/after actual
+                  census and direct identity graph retained; no blanket signal,
+                  app/tab-close command or checker change.
+                - [x] REPRODUCE / CAUSE: actual handoff1/four positive native
+                  identities/parent graph; read-only query's persistent kernel
+                  outlives query completion. No verification job remains.
+                - [x] FIX / VERIFIED: documented owner lifecycle closes four
+                  identities/no replacement; identical native census0/OK.
+                - [x] NO REGRESSION: original501 explicit source inputs/history15,
+                  R0749 complete outer/ten command-log hashes and permanent5279B
+                  status section recheck exact. No Rust/source/script mutation;
+                  R0749 qualification reused, no new Rust/product result.
+                - [x] LOCKSTEP: canonical answers/INDEX/book/live/task/pointer
+                  synchronized; book generation/check/build/renderer690+0,
+                  links/docpaths/runway/diff exit0. No rotation required;
+                  permanent5279B status/G6/G7/G8 unchanged. Hooks check staged
+                  closure; quarantine .20.6.4.1 follows clean commit/empty brief.
+                  lockstep: README.md unchanged (objective/layout/commands).
+                Promotion: docs/decisions/2026-10-21_read-only-diagnostics-still-need-runtime-closure.md
+                  records the measured lifecycle boundary under the standing
+                  no-background-job rule. Custody reset_verified.json and native
+                  before/after/failed census under target/peer_cua_handoff_2026-10-21/.
+
               - ID: `PEER-COLLAB.4.3.2.2.2.3.8`
                 Status: `pending`
                 Priority: P2, after central .6 receipt/journal and before host
@@ -9216,7 +9271,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.1` | `pending` | quarantine caller-lifetime repair after clean R0749 node-revoke commit |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.1` | `pending` | quarantine caller-lifetime repair after clean DOC-0283 runtime closure |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -9245,6 +9300,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-21` DOC-0283: native handoff1/four actual idle CUA identities at clean a5d8449c; documented reset closes4/no replacement, unchanged native census0/OK. Source501/history15/R0749 outer+ten command logs/status5279 exact. Book generation/check/build/renderer690+0/links/docpaths/runway/diff0; no Rust/source/script mutation or new Rust qualification. Actual refusal/identity/closure pins in target/peer_cua_handoff_2026-10-21/. Next quarantine after clean per-leaf commit.
 
 - `2026-10-21` REPAIR-0749: original56 controls54pass/exact2 desired failures; immutable23842B replay. Final strict0/library293+4/PG279 in ten unfiltered suites59/26/60/2/34/22/16/46/7/7/fmt0; original52 effects names/new7 and four independently parsed lifetime orders pass. Source501/history15/original6490+8239+45475 ranges exact; complete579555B outer/ten exact command logs. Actual native206 IDs/174 groups absent/54188 refused61/successful removal; diagnostic UTF-8 collector failure preserved and byte-safe replacement consumes0. Book generation/check/build/renderer689+0/links/docpaths/runway/diff0, permanent5279B snapshot unchanged. Next .20.6.4.1 only after clean per-leaf commit.
 
@@ -9499,6 +9556,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-21` — `REASONBRAID-DOC-0283` (leaf `PEER-COLLAB.4.3.2.2.2.3.24`): close the owned persistent diagnostic runtime through its documented lifecycle, qualify unchanged native handoff0 and preserve R0749 source/raw/status custody. Book/live/canonical/task aligned; resolve exact commit in Git. Quarantine .20.6.4.1 next from clean state.
 
 - `2026-10-21` — `REASONBRAID-REPAIR-0749` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.6.3`): retain node-revoke caller coordination; qualify both lifetime orders and original guard/domain contracts with immutable baseline, seven ordinary controls and full source/raw/native custody. Book/live/canonical/task/replay aligned; resolve exact commit in Git. Quarantine .20.6.4.1 remains pending until this clean commit.
 

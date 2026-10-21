@@ -1,6 +1,20 @@
 # DEV_NOTES.md
 
 
+## 2026-10-21 — Close the owned diagnostic runtime (`PEER-COLLAB.4.3.2.2.2.3.24`)
+
+`REASONBRAID-DOC-0283` closes the idle computer-use kernel left by an earlier
+read-only inventory. At clean R0749, native handoff1 positively identified four
+owned wrappers/workers. The documented runtime reset returned success; all
+four IDs disappeared with no replacement, and the unchanged native census
+printed `handoff: OK` (exit 0). No blanket signal or checker exclusion was used.
+
+Source501/history15, R0749 outer/ten command-log pins and the permanent5279-byte
+status snapshot remain exact. R0749 Rust evidence is reused; no Rust/source/
+script or product change. The book, canonical record, task and resume pointer
+record the lifecycle boundary. Custody: target/peer_cua_handoff_2026-10-21/.
+Next: quarantine .20.6.4.1 after this clean per-leaf commit; statuses unchanged.
+
 ## 2026-10-21 — Node revocation retains caller coordination (`PEER-COLLAB.4.3.2.2.2.3.20.6.3`)
 
 `REASONBRAID-REPAIR-0749` closes both reproduced node-revoke caller-lifetime

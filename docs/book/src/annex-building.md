@@ -687,6 +687,25 @@ the newest entry. Its valid current snapshot can still pass the ordinary check.
 Details: `docs/decisions/2026-10-06_live-status-is-permanent-rotation-content.md`
 and `docs/decisions/2026-10-06_small-ledgers-refuse-unsafe-rotation.md`.
 
+## Persistent diagnostics and handoff
+
+Before selecting another task or ending a session, consume verification jobs
+and close any owned persistent diagnostic runtime through its documented
+lifecycle. Run the repository's native process census afterward:
+
+```bash
+bash scripts/check_no_background_jobs.sh
+```
+
+A read-only query can leave a live runtime behind. In the qualified October 21
+case, four idle computer-use kernel/workers remained after a UI inventory and
+made the unchanged census refuse handoff. The tool's reset lifecycle closed all
+four, left no replacement runtime and restored `handoff: OK`. No app/tab-close
+command, blanket signal or checker exclusion was used; the committed source
+and verification evidence stayed exact. Establish ownership before retiring a
+helper, preserve a failed census, and recheck closure with native visibility.
+Method: `docs/decisions/2026-10-21_read-only-diagnostics-still-need-runtime-closure.md`.
+
 ## Periodic compiler artifact cleanup
 
 Review generated artifacts about once per day. Keep diagnostics and failed-run

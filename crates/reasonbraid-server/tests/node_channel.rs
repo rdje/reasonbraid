@@ -4065,9 +4065,10 @@ async fn revocation_refusals_are_typed_and_audited() {
         .unwrap();
     assert_eq!(unknown.status().as_u16(), 404, "an unknown node is a 404");
 
+    // This freshly enrolled role has no TenantAdmin grant.
     let non_admin = client
         .post(format!("{}/v1/nodes/revoke", server.base_url()))
-        .header(PRINCIPAL_HEADER, &role) // a role never carries tenant_admin
+        .header(PRINCIPAL_HEADER, &role)
         .json(&json!({
             "tenant_id": tenant,
             "node_id": node_id,

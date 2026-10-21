@@ -13,6 +13,29 @@ repository. Retrieve the patch from the commit that added this record before
 switching to the older base; keep all checkouts and outputs on the repository's
 volume. The normal task ownership and commit rules still apply.
 
+The node-revocation repair's narrower reproducer is also retained:
+`docs/tasks/artifacts/peer-collab/admin_node_revoke_retirement_repair_baseline.patch`,
+owned by `PEER-COLLAB.4.3.2.2.2.3.20.6.3` (R0749), named base
+`112c87bd244eb26468bf3c4f321368f3d6bda333`. It promotes only the four
+node-revocation orders from R0747's seven-kind premise. Apply it separately at
+that base and run `RB_DEMO=0 bash scripts/run_pg_tests.sh administrative_effects`.
+The actual unfiltered baseline passes54/fails exactly two desired races, with
+zero ignored or filtered; live/fresh-retired positives and all52 old controls
+pass. Queued A200 follows actual B retirement200, and earlier A fails to hold B
+retirement while its effect INSERT waits. This is deliberately failing evidence,
+kept outside the ordinary repaired suite.
+
+Its23842-byte producer SHA256 is
+384a4c3de2313164df11e31effe4c36451d4412df1fb0f48534f611050c0b493;
+raw23843 bytes retain one extra blank context space, with unchanged test payload.
+Actual reverse-check/reverse/apply-check/apply/reverse-check pass; reversal
+restores all500 original explicit own inputs and removes the new support module.
+Full385039-byte outer/exact command replay and stopped101 runner custody remain
+in `target/peer_admin_node_revoke_r0749/` and `target/pg-tests/run-c2sv7ve5`.
+The repair's ordinary module adds guard-mode controls and structured readbacks;
+fixed-source qualification follows in its canonical record:
+`docs/decisions/2026-10-21_node-revocation-retains-its-callers-coordination.md`.
+
 | Producer | Base | Question |
 | --- | --- | --- |
 | `docs/tasks/artifacts/peer-collab/recruitment_revocation_baseline.patch` | `12b487f03772803912169a89151933d60a7f1c93` | Does either public direction writer wait for a foreign join held at its post-read response INSERT? |

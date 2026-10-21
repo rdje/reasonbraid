@@ -27,6 +27,38 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-21 — Node revocation retains caller coordination (`PEER-COLLAB.4.3.2.2.2.3.20.6.3`)
+
+`REASONBRAID-REPAIR-0749` closes both reproduced node-revoke caller-lifetime
+races. The writer retains the target Exclusive and each distinct principal
+scope Shared through commit, rechecks binding/retirement after waits before
+admission, and shares one 15-second budget. Human direct acquisition and
+coincident strongest mode remain intact. Private errors preserve canonical
+mapping; pre-admission refusals invent no receipt.
+
+Original-source baseline: 54 passes/exactly two desired failures. Repaired:
+279 passes in ten unfiltered PostgreSQL suites (59/26/60/2/34/22/16/46/7/7),
+strict all-target Clippy exit 0 with -D warnings, 293 library passes/four
+unchanged ignores, and formatting exit 0. All 52 original effects names and
+seven new controls pass. Independent bounded readbacks show queued retirement
+403/no admission/effect/receipt/A change; earlier revocation holds actual B
+retirement until A commits. Certificate, count, scope, epoch and timestamp
+contracts remain exact. Original 6490-byte revocation/8239-byte token bodies
+and 45475-byte inbox suffix are unchanged.
+
+Complete 579555-byte outer/ten exact command replays and final 501-input/
+15-producer banks agree. Native closure: 206 observed IDs/174 groups absent,
+owned port 54188 refuses with errno 61, successful cluster/postmaster.pid
+absent. A diagnostic collector's UTF-8 failure is retained and repaired with
+byte-safe decoding; all gate processes and the replacement collector consume0.
+Complete transitive compiler identity and full debug-dump inspection are not
+claimed. The immutable 23842-byte baseline and ordinary controls are tracked.
+
+Canonical: docs/decisions/2026-10-21_node-revocation-retains-its-callers-coordination.md.
+Custody: target/peer_admin_node_revoke_r0749/.
+The permanent status snapshot and G6/G7/G8 are unchanged. Next: quarantine,
+.20.6.4.1, after the clean per-leaf commit; five inbox/attempt repairs remain.
+
 ## 2026-10-21 — Guarded artifact cleanup (`PEER-COLLAB.4.3.2.2.2.3.23`)
 
 `REASONBRAID-DOC-0282` completes the overdue cleanup before resumed PNT work.

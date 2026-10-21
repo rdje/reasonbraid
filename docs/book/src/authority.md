@@ -957,13 +957,17 @@ selected its evidence. The node row is selected `FOR UPDATE` bound to the admitt
 tenant, and the `UPDATE` carries its own tenant predicate rather than trusting the
 probe that preceded it, so the binding is visible in the statement that writes.
 
+The following table describes requests that pass the caller's eligibility
+fence and reach admission. Retirement refusals before admission are described
+below.
+
 | Request | Result |
 | --- | --- |
 | An eligible administrator revokes a node with active certificates | 200; the certificates are revoked, the epoch advances once, and the effect records `applied` with the submitted reason. |
 | The same node is revoked again | 409 and no further epoch increment, with the effect recording `no_op`. |
 | The node exists but has never had a certificate | The **same** 409, with the effect recording `refused`/`invalid_transition`. |
 | The node is missing, or belongs to another tenant | One identical 404, with the effect recording `refused`/`not_found` in the CALLER's tenant. |
-| The caller does not administer the named tenant | 403 with a denied admission; no retirement effect or domain change. |
+| The caller does not administer the named tenant | 403 with a denied admission; no revocation effect or domain change. |
 | The reason is blank, over 1 024 bytes, or carries a control character | 400 before any effect is recorded; the admission still commits. |
 
 **Wire changes.** The reason was already required; it now also has to be at most
@@ -977,6 +981,44 @@ admitted outcome carries the `x-reasonbraid-authorization` receipt.
 What a revoked node then experiences — the refused handshake, the suspended
 presence, the lease that is not cut — is unchanged and documented in
 [the node channel](node-channel.md).
+
+#### Caller lifetime during node revocation
+
+The R0749 writer retains the target's Exclusive guard and Shared guards for a
+calling role's distinct identity and retirement tenants through commit. A Human
+still acquires the target directly in Exclusive mode. When a role belongs to the
+administered tenant, that coincident scope remains Exclusive.
+
+After waiting, the writer rechecks the caller's tenant bindings and retirement
+before admission. A caller retired while the request queued receives 403 without
+an admission, effect, certificate change, epoch increment or invented receipt.
+Changed bindings receive 409 before admission. An earlier admitted revocation
+retains its caller's Shared scope until it commits, ordering that action before
+retirement in the caller's tenant. Routing and the final transaction share one
+15-second operation budget.
+
+The certificate mutation, counts, tenant checks, refusal/no-op outcomes and
+coupled response/effect/admission clock remain the original transaction body.
+For example, a role in B with a valid TenantAdmin grant from A submits the
+ordinary revocation request for A's node. The intended ordering contract is:
+
+| Caller's lifetime order | Revocation outcome |
+| --- | --- |
+| The caller remains eligible | 200, the active certificates are revoked, A's epoch advances once, and the real admission/effect receipt is returned. |
+| B retired the caller before the request | 403 before admission; certificates and A's epoch stay unchanged. |
+| The request queued at A's guard and B retired the caller first | 403 after the wait, before admission; no certificate change, epoch increment or fabricated receipt. |
+| The revocation was admitted before B tried to retire the caller | B's retirement waits for the revocation to commit; both operations can complete, with their own historical records. |
+
+The native administrative-effects suite passes all 59 controls, including four
+matched caller orders, Human and same-tenant Role Exclusive targets, and a
+compatible Shared holder in the foreign caller's tenant. Independent bounded
+database readbacks agree with the four lifetime outcomes. Ten unfiltered
+PostgreSQL suites pass 279 tests; strict lint, 293 active library tests and
+formatting pass too. The original-source baseline has 54 passes and exactly two
+desired race failures; it is retained separately from the repaired suite. These
+stored certificate controls establish no provider call or node-journal result.
+Method and reproducible qualification:
+`docs/decisions/2026-10-21_node-revocation-retains-its-callers-coordination.md`.
 
 ### Node administration and a foreign caller's retirement
 
@@ -999,8 +1041,10 @@ their own exact target transitions and effect kinds.
 That archived baseline suite had 60 passes and exactly 14 desired race failures: all 46 old
 controls plus seven live/seven fresh-retired positives pass. These results own
 immediate P1 repairs in .20.6.2/.20.6.3/.20.6.4.1–.5. R0748 implements the
-token repair, qualified by its four matched orders and two Shared controls; the
-other six repairs remain pending. R0747 restored its original sources and retains
+token repair, qualified by its four matched orders and two Shared controls.
+R0749's node-revocation repair is qualified by four matched orders and three
+guard-mode controls; the other five
+inbox/attempt repairs remain pending. R0747 restored its original sources and retains
 the immutable replay.
 
 Targets are bounded stored fixtures. Inbox enqueue has NULL work-admission
@@ -1288,7 +1332,7 @@ administrative-effect vocabulary, not every privileged write in the server.
 | --- | ---: | --- |
 | Grant/boundary revocation | 2 | R0745 complete principal guards/fresh eligibility qualified: ten new/26 existing effect controls, 168 required PG tests, strict lint and library regression. |
 | Breaker arm/reset | 2 | R0744 original gaps preserved; R0746 `.20.5.3` qualifies complete coordination/fresh eligibility, ten new controls and 192 focused PG tests. |
-| Node token, revocation, inbox and attempt administration | 7 | R0747 reproduces both races in all seven kinds: 60 passes/exactly 14 original failures. R0748 token repair is qualified by four matched orders/two Shared controls; the six other repairs remain owned under `.20.6`. |
+| Node token, revocation, inbox and attempt administration | 7 | R0747 reproduces both races in all seven kinds: 60 passes/exactly 14 original failures. R0748 token repair is qualified by four matched orders/two Shared controls; R0749 node revocation is qualified by four matched orders/three guard-mode controls; the other five repairs remain owned under `.20.6`. |
 | Profile attestation/card import | 2 | Source-only gaps; card origin and acting principal are separate scopes, `.20.7`. |
 | Federation direction propose/accept/revoke | 3 | Source-only gaps; caller lifetime `.20.8`, counterpart time separately `.11`. |
 | Role retirement | 1 | R0738 administrative commit qualified; R0743 proof-bound cleanup qualified by34 retirement controls/108 adjacent PG, strict lint and library regression. |

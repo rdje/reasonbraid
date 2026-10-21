@@ -1971,3 +1971,6 @@ mod admin_breaker_retirement;
 
 #[path = "support/admin_token_retirement.rs"]
 mod admin_token_retirement;
+
+#[path = "support/admin_node_revoke_retirement.rs"]
+mod admin_node_revoke_retirement;

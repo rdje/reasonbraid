@@ -6971,7 +6971,7 @@ silently promoted.
                       immediate38708B output/prefix exact, caps unchanged.
                       Stop at committed clean handoff; next .20.6.3 stays pending.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.3`
-                    Status: `pending`
+                    Status: `done`
                     R0747 qualification/priority P1 immediate: node revoke live/fresh pass;
                       queued A200 after B retirement200 and earlier B finishes/commits
                       during held A effect. Own both exact archived failures; preserve
@@ -6980,6 +6980,246 @@ silently promoted.
                       target Exclusive/certificate counts/scope/epoch/effect semantics.
                     Acceptance: ordinary matched node/admin PG checks, strict/library/
                       fmt/book/live sync and clean per-leaf commit.
+                    Owner: REASONBRAID-REPAIR-0749; activated2026-10-21 from
+                      clean112c87bd after DOC-0282 cleanup and empty/untracked brief.
+                    Scoped startup checklist: ROADMAP4.5/16.3–16.4 authority at
+                      action/irreversible boundary; Knowledge Map and canonical
+                      R0747 baseline/R0748 adjacent repair; node_admin revocation,
+                      principal routing/transaction guards, API error/receipt
+                      mapping and ordinary effects/node-enrollment controls read.
+                      Book authority node-certificate revocation/caller baseline
+                      reviewed. No submodule implementation or foreign repo writes.
+                    Plan before code: freeze original own source/build/test inputs
+                      and historical producer pins; promote only four node-revoke
+                      orders and reproduce exact queued/earlier failures. Retain
+                      original target Exclusive, sorted distinct principal Shared,
+                      fresh postwait binding/retirement and one15s budget. Keep
+                      existing postguard certificate/scope/count/epoch/effect
+                      body exact; canonical private error mapping, no wire widening.
+                      Add target-mode/principal-mode controls; qualify ordinary
+                      unfiltered effects/node/admin regression, strict all-target
+                      clippy -D warnings/library/fmt/book, native job closure and
+                      synchronized canonical/live/task/replay evidence before commit.
+                    Baseline custody before fix: target/peer_admin_node_revoke_r0749/
+                      original.json freezes500 own explicit inputs/14 historical
+                      producers; original postguard body6490B SHA256
+                      51e1eb42118d1346fb26d104f30a95407f4f22dd7f86110deac35d50155d055c.
+                      Four promoted orders run over unchanged production in owned
+                      target/pg-tests/run-c2sv7ve5, port51816; retain this cluster
+                      as baseline evidence regardless of its test verdict.
+                    Native compiler wait diagnostic: baseline_lldb_backtrace.log
+                      captures the rustc worker in proc-macro dlopen, dyld
+                      Loader::mapSegments/FileValidationInfo and __fcntl; main
+                      waits on that worker. LLDB detached successfully. Repeated
+                      ps samples show nearly fixed compiler CPU with syspolicyd
+                      active, matching the documented host validation signature.
+                      This is a pending build, not a test verdict. The optional
+                      sample diagnostic reached symbol processing; after LLDB
+                      supplied the stack, exact current command identity was
+                      checked, its owned process terminated and session63578
+                      consumed143. No sampler result is claimed.
+                    Baseline consumed101:56 unfiltered controls,54 pass/exactly
+                      two desired node-revoke queued/earlier failures,0 ignored/
+                      filtered,175.21s harness. Queued actual A200/certificate1
+                      after B200; earlier B200 finishes during held A effect.
+                      Native closure12 observed IDs absent, own51816 refused61,
+                      stopped101 receipt/postmaster.pid absent. Full raw/source/
+                      exact command replay in baseline_result.json and cluster.
+                    Producer archived before fix: admin_node_revoke_retirement_repair_baseline.patch
+                      23842B SHA256384a4c3de2313164df11e31effe4c36451d4412df1fb0f48534f611050c0b493,
+                      raw23843B differs by one blank context space. Actual
+                      reverse-check/reverse/apply-check/apply/reverse-check all0;
+                      reversal restores original500 inputs and absent support.
+                    Fixed-v1 implementation frozen501 explicit inputs/history15;
+                      original revocation6490B/token8239B bodies and inbox45475B
+                      suffix exact. Private NodeRevokeError preserves canonical
+                      mappings; shared deadline helper is only renamed for token
+                      reuse. Four orders plus three guard-mode controls and
+                      structured JSON readbacks now in ordinary effects support.
+                      Strict all-target Clippy session44593 launched against
+                      fixed_v1_frozen.json; its consumed result is recorded below.
+                    Direct-route test census: rg -n /v1/nodes/revoke over
+                      crates/reasonbraid-server/tests identifies ordinary effects,
+                      node_enrollment, node_channel and node_replacement callers.
+                      Add the latter two to the eight adjacent planned suites:
+                      ten PG suites, keeping direct certificate/epoch/lease/
+                      replacement/error/effect contracts in the focused gate.
+                    Related fixture wording owned here, priority P3 before final
+                      qualification: node_channel.rs revocation_refusals_are_typed_and_audited
+                      says a role never carries tenant_admin beside its fresh
+                      default-role fixture. R0747/R0749 live Role200 and the
+                      trusted grant interface falsify that universal wording;
+                      the fixture itself correctly has no admin grant. Narrow
+                      that comment to its actual fixture after fixed-v1 lint is
+                      consumed, then freeze v2 and rerun strict before runtime
+                      qualification. No fixture or authority behavior change.
+                    Fixed-v1 lint wait diagnosed independently: native capture
+                      fixed_v1_strict_lldb.log shows clippy worker in proc-macro
+                      dlopen/dyld mapSegments/FileValidationInfo/__fcntl and
+                      successful detach; diagnostic sessions62568/82107 consume0.
+                      Targeted host-log query yields only its header, so supplies
+                      no usable denial evidence and supports no absence claim.
+                      Earlier strict-process substring query self-matched its
+                      diagnostic and was rejected; corrected executable-token/
+                      package classifier positively observes the four real lint
+                      IDs. All captures remain separate from a lint verdict.
+                    Fixed-v1 strict session44593 consumed0, -D warnings; full
+                      log reports54m42s and source501/history15 recheck exact.
+                      V2 before runtime checks narrows the default-role fixture
+                      comment and requires the compatible principal holder to
+                      remain idle in its transaction at action completion.
+                      These are verification/wording changes within this leaf;
+                      the production repair and original bodies stay exact.
+                    Fixed-v2 frozen501/history15; only node_channel fixture
+                      wording and new mode-control transaction-state predicate
+                      differ from v1. Strict session74940 launched. Authoritative
+                      manifest: fixed_v2_frozen_corrected_metadata.json. Initial
+                      v2 manifest remains preserved: its inherited descriptive
+                      v1 changed-path list4 was corrected to derived5; source501/
+                      history15 hash banks are identical, no code changed in that
+                      metadata correction. Actual v1 four observed IDs absent.
+                    Final v2 strict session74940 consumed0 with -D warnings,
+                      full raw pinned; source501/history15 exact afterward.
+                      Native library session92331 launched against this
+                      same frozen candidate; ten PG suites follow sequentially.
+                    Independent v2 focused checks consumed0: cargo fmt --all
+                      -- --check (session31435), book-page generation15074,
+                      book build and book-link/repository-path checks. Book
+                      examples separate the principal eligibility fence from
+                      admitted denied/no-op/domain outcomes. These documentation
+                      checks establish no library or PostgreSQL runtime verdict.
+                    Native library92331 consumed0:293 pass/4 ignored/0 failed/
+                      filtered,297 unique named results agree; 45.39s harness.
+                      Frozen source501/history15 reverified; observed3 native
+                      IDs absent. Ten-suite PG session30764 now running via
+                      the published supervised runner against the same v2 source.
+                    Candidate source replay independently consumes0 for reverse
+                      check/reverse/check/apply/reverse-check on task-owned copies.
+                      Original five changed files and other495 live original
+                      inputs match; six candidate files restore exactly. Patch
+                      40849B SHA2563737354963c97f3b3179c2501f1fe77de50fe60cf7d8f4017b17ccc7323008b3;
+                      fixed_v2_candidate_replay.json records every command and
+                      confirms live501/history15 unchanged during replay.
+                    Runtime custody: target/pg-tests/run-d82y2ib9, port54188,
+                      runner state running, postmaster73749. Native positive
+                      ancestry/children recorded in fixed_v2_pg_native_observed.json
+                      before any cleanup; ten IDs observed at first capture.
+                      Keep full outer and every exact command replay; consume
+                      all suites and prove native closure before signoff.
+                      Collector86408 copies only this owned workspace's command
+                      logs/receipt transitions and samples actual descendants
+                      every2s into fixed_v2_pg_live_copies. It exits on stopped
+                      receipt/removal; consume it with PG30764. Sampling is not
+                      a complete census of all ephemeral process identities.
+                      Collector86408 consumed1: ps text=True strict UTF-8 decoding
+                      encounters byte0xe9 at86394 in host process output. This
+                      diagnostic failure affects no gate source or running tests.
+                      Own P3 helper repair here: retain partial/failure receipt,
+                      decode ps bytes with backslashreplace and restart collector
+                      in separate v2 custody; validate prefix/full replays at end.
+                      Repaired collector67266 writes fixed_v2_pg_live_copies_v2;
+                      both original partial and actual failure receipt retained.
+                    Administrative-effects command1 now consumes59 pass/0 failed/
+                      ignored/filtered,135.41s; all seven new node-revoke names
+                      pass. Independently parsed four JSON orders verify exact
+                      active source/parent, finite authority at decision, actor/
+                      tenant/grant/receipt/target/effect/time coupling, one changed
+                      certificate and A epoch only on success; fresh/queued403
+                      have no admission/effect/receipt/domain/A epoch change.
+                      Earlier B's real Exclusive guard waits on A's held effect
+                      backend; B unfinished/not retired during hold, both200
+                      afterward. fixed_v2_four_order_verified.json pins complete
+                      command1 raw432840B and bounded readbacks. Remaining nine
+                      suites and outer/native closure still pending.
+                      Exact name comparison verifies original52 unchanged names
+                      all pass plus new7; no regression population was dropped.
+                      Adjacent command2 node_enrollment consumes26 passes, zero
+                      failures/ignores/filters,59.75s. Node_channel command3 next.
+                      Command3 node_channel consumes60 passes,0 failures/ignores/
+                      filters,74.88s. Independent summary/name counts agree for
+                      first3 suites145 passes; full raw pins retained in
+                      fixed_v2_pg_first3_verified.json. Node_replacement next.
+                      Command4 node_replacement consumes2 passes,0 failures/
+                      ignores/filters,46.15s; retirement command5 is building.
+                      Collector v2's byte-safe decoding is held by an actual
+                      strict UTF-8 failure/escaped-byte positive control,
+                      observed test executable and v1 partial-prefix/full-outer
+                      comparison; fixed_v2_collector_repair_verified.json owns
+                      the resolved helper defect. No production source changed.
+                      Command5 retirement consumes34 passes,0 failures/ignores/
+                      filters,63.39s: first five suites181 passes. Authority
+                      command6 next. The task-owned aggregate verifier actually
+                      refuses the unfinished outer log with exit1/AssertionError
+                      and no success result; partial-refusal receipt/raw retained.
+                      Commands6 authority/7 authority_transaction consume22/16
+                      passes,0 failures/ignores/filters,0.69s/4.97s; seven suites
+                      total219. Command_api8 compiled and is launching.
+                      Command8 command_api consumes46 passes,0 failures/ignores/
+                      filters,115.17s: eight suites265 passes. Command_ordering9
+                      is building; mcp_write10 follows. Repaired collector handles
+                      a further actual non-UTF8 host ps sample without stopping.
+                      Command9 command_ordering consumes7 passes,0 failures/
+                      ignores/filters; nine suites272 passes. Final mcp_write10
+                      is building. Targeted book/API receipt wording census finds
+                      no further node-revocation receipt claim needing correction.
+                      Final executable startup checked natively: MCP child53091
+                      under actual command90179, state S/3m29s/0.00CPU and no
+                      harness header yet; fixed_v2_mcp_startup_native.json pins
+                      receipt/ancestry. This is not a test failure or an asserted
+                      cause for the host delay; preserve the running gate.
+                    Final runtime qualification: PG30764 and collector67266
+                      consumed0. Ten unfiltered suites279 passes,0 failures/
+                      ignores/filters (59/26/60/2/34/22/16/46/7/7); unique named
+                      rows agree in each suite. All ten independent command logs
+                      occur exactly once in complete579555B outer SHA256
+                      f8213dcc005f7d8f354bf02c748c752b93752e8d24b12708bde499947da30cf9.
+                      fixed_v2_pg_verified.json binds all raw pins/populations;
+                      source501/history15 and original6490/8239/45475 code ranges
+                      recheck exact. No complete compiler identity/debug-dump claim.
+                    Native closure: sampled206 IDs/174 groups all absent, no
+                      reused identity/group member; actual runner/postmaster roots
+                      absent, own54188 refuses61, successful cluster and PID file
+                      removed. fixed_v2_pg_native_closed.json owns the bounded
+                      closure. Collector v2 retains all ten full logs and handles
+                      two actual non-UTF8 host samples; first failure/partial stays.
+                    Acceptance Checklist:
+                    - [x] **REPRODUCE / ISSUE** — original500 unchanged inputs,
+                      native56 controls54 pass/exact2 queued/earlier failures;
+                      immutable23842B baseline/reversal checks retained.
+                    - [x] **ROOT CAUSE (WHY + WHERE)** — middleware eligibility
+                      precedes waits; node_admin.rs original writer holds only
+                      A Exclusive and no foreign caller coordination. Actual
+                      B retirement200 leaves the selected A grant active.
+                    - [x] **FIX** — sorted complete target Exclusive/distinct
+                      principal Shared scopes, fresh binding/retirement before
+                      admission and one15s budget; private canonical errors,
+                      original domain/effect body and public wire shape exact.
+                    - [x] **ADDRESSED (verified)** — ordinary four matched orders
+                      and three mode controls pass; independent JSON readbacks
+                      prove queued403/no admission/effect/receipt/A change and
+                      earlier B guard wait/not retired until A completion.
+                    - [x] **NO REGRESSION** — ten PG suites279; original52 same
+                      effects names/new7 pass; library293/four unchanged ignores,
+                      fmt0. Original6490B revoke/8239B token/45475B inbox exact.
+                    - [x] **STRICT LINT** — python3 -B scripts/project_env.py
+                      cargo clippy -p reasonbraid-server --all-targets --locked
+                      -- -D warnings exit=0, fixed_v2_strict_result.json/full182B
+                      raw; source501/history15 exact. V1 success kept separately.
+                    - [x] **CLAIM / CUSTODY** — actual original failures, complete
+                      candidate raw/independent names/readbacks, source-copy
+                      reverse/apply proof and unfinished-evidence refusal bind
+                      re-derive/falsify/durability. Native roots/groups/port closed;
+                      tracked producers survive loss of local target custody.
+                    - [x] **LOCKSTEP** — MEMORY.md, CHANGELOG.md, DEV_NOTES.md,
+                      LIVE_STATUS.md, book/derived index/canonical/INDEX/task/
+                      replay README synchronized. Final book generation/check/
+                      build/renderer/links/docpaths/runway/diff exit0; renderer
+                      689 headings/0 missing anchors. Permanent5279B status
+                      snapshot/G6/G7/G8 exact; no ledger rotation required.
+                      lockstep: README.md unchanged (objective/layout/commands).
+                      Frozen ROADMAP unchanged (no departure). Hooks check staged
+                      closure on commit; next .20.6.4.1 stays pending until the
+                      clean committed boundary and empty/untracked brief.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4`
                     Status: `pending`
                     Goal: repair confirmed inbox/attempt verbs one bounded verb per
@@ -8976,7 +9216,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.3` | `pending` | cleanup .23 done; resume node-revoke caller-lifetime repair under PNT |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.1` | `pending` | quarantine caller-lifetime repair after clean R0749 node-revoke commit |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -9005,6 +9245,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-21` REPAIR-0749: original56 controls54pass/exact2 desired failures; immutable23842B replay. Final strict0/library293+4/PG279 in ten unfiltered suites59/26/60/2/34/22/16/46/7/7/fmt0; original52 effects names/new7 and four independently parsed lifetime orders pass. Source501/history15/original6490+8239+45475 ranges exact; complete579555B outer/ten exact command logs. Actual native206 IDs/174 groups absent/54188 refused61/successful removal; diagnostic UTF-8 collector failure preserved and byte-safe replacement consumes0. Book generation/check/build/renderer689+0/links/docpaths/runway/diff0, permanent5279B snapshot unchanged. Next .20.6.4.1 only after clean per-leaf commit.
 
 - `2026-10-21` DOC-0282: native guarded cleanup0removed/0B, frozen/residue294 exact (256 reduced/38 whole cited), fixture0reducible/no declared-depth strays. Six publisher/guest pins/FIFO0600 preserved; independent rg/walk9753 bins55094112187B retained/no checked logs. Policy reference checks unchanged; custody target/cleanup_2026-10-21/.
 
@@ -9257,6 +9499,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-21` — `REASONBRAID-REPAIR-0749` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.6.3`): retain node-revoke caller coordination; qualify both lifetime orders and original guard/domain contracts with immutable baseline, seven ordinary controls and full source/raw/native custody. Book/live/canonical/task/replay aligned; resolve exact commit in Git. Quarantine .20.6.4.1 remains pending until this clean commit.
 
 - `2026-10-21` — `REASONBRAID-DOC-0282` (leaf `PEER-COLLAB.4.3.2.2.2.3.23`): overdue guarded zero-removal cleanup, exact retained custody and latest record/book/live sync. Resolve exact commit in Git; node-revoke .20.6.3 next under resumed PNT.
 

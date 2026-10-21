@@ -105,8 +105,8 @@ impl From<sqlx::Error> for TokenIssueError {
     }
 }
 
-/// Routing and the final issuance consume one operation budget.
-fn token_issue_limits(deadline: Instant) -> Result<Limits, GuardError> {
+/// Principal routing and the final node action consume one operation budget.
+fn node_admin_limits(deadline: Instant) -> Result<Limits, GuardError> {
     let millis = deadline
         .saturating_duration_since(Instant::now())
         .as_millis();
@@ -143,7 +143,7 @@ pub(crate) async fn issue_enrollment_token_in_one_transaction(
             transact_with_limits(
                 pool,
                 &[(tenant_id, GuardMode::Shared)],
-                token_issue_limits(deadline)?,
+                node_admin_limits(deadline)?,
                 move |tx| {
                     Box::pin(async move {
                         principal_route(
@@ -165,7 +165,7 @@ pub(crate) async fn issue_enrollment_token_in_one_transaction(
     let principal = principal.clone();
     let node_id = node_id.to_owned();
     let host_claim = host_claim.to_owned();
-    transact_with_error(pool, &guards, token_issue_limits(deadline)?, move |tx| {
+    transact_with_error(pool, &guards, node_admin_limits(deadline)?, move |tx| {
         Box::pin(async move {
             let conn = tx.connection(tenant_id, GuardMode::Shared)?;
             let current_principal = principal_route(conn, &principal).await?;
@@ -394,19 +394,89 @@ pub struct NodeRevocation {
     pub result: NodeRevokeResult,
 }
 
-/// Admit, select, revoke and record in ONE exclusive-guard transaction.
+/// Calling-role refusals precede admission and carry no invented receipt.
+#[derive(Debug)]
+pub(crate) enum NodeRevokeError {
+    Transaction(AuthorityTransactionError),
+    Retired(AgentRoleId),
+    BindingChanged,
+}
+
+impl From<GuardError> for NodeRevokeError {
+    fn from(error: GuardError) -> Self {
+        Self::Transaction(error)
+    }
+}
+
+impl From<sqlx::Error> for NodeRevokeError {
+    fn from(error: sqlx::Error) -> Self {
+        Self::Transaction(GuardError::Storage(error))
+    }
+}
+
+/// Admit, select, revoke and record with the target Exclusive and each distinct
+/// acting-role identity/retirement scope Shared, all retained through commit.
 pub(crate) async fn revoke_node_in_one_transaction(
     pool: &sqlx::PgPool,
     principal: &GrantSubject,
     tenant_id: TenantId,
     node_id: &str,
     submitted_reason: &str,
-) -> Result<NodeRevocation, AuthorityTransactionError> {
+) -> Result<NodeRevocation, NodeRevokeError> {
+    let deadline = Instant::now() + StdDuration::from_secs(15);
+    let initial_principal = match principal {
+        // Preserve a Human's direct Exclusive acquisition: no role routing.
+        GrantSubject::Human(_) => PrincipalRoute::default(),
+        GrantSubject::Role(_) => {
+            let routing_principal = principal.clone();
+            transact_with_limits(
+                pool,
+                &[(tenant_id, GuardMode::Shared)],
+                node_admin_limits(deadline)?,
+                move |tx| {
+                    Box::pin(async move {
+                        principal_route(
+                            tx.connection(tenant_id, GuardMode::Shared)?,
+                            &routing_principal,
+                        )
+                        .await
+                    })
+                },
+            )
+            .await?
+        }
+    };
+    let scopes = initial_principal.scopes(tenant_id);
+    let guards: Vec<_> = scopes
+        .iter()
+        .map(|scope| {
+            (
+                *scope,
+                if *scope == tenant_id {
+                    GuardMode::Exclusive
+                } else {
+                    GuardMode::Shared
+                },
+            )
+        })
+        .collect();
     let principal = principal.clone();
     let node_id = node_id.to_owned();
     let submitted_reason = submitted_reason.to_owned();
-    transact(pool, &[(tenant_id, GuardMode::Exclusive)], move |tx| {
+    transact_with_error(pool, &guards, node_admin_limits(deadline)?, move |tx| {
         Box::pin(async move {
+            let conn = tx.connection(tenant_id, GuardMode::Exclusive)?;
+            let current_principal = principal_route(conn, &principal).await?;
+            if current_principal.enrollment != initial_principal.enrollment
+                || !current_principal.scopes(tenant_id).is_subset(&scopes)
+            {
+                return Err(NodeRevokeError::BindingChanged);
+            }
+            if let GrantSubject::Role(role) = &principal {
+                if role_retired(conn, &role.to_string()).await? {
+                    return Err(NodeRevokeError::Retired(*role));
+                }
+            }
             // Database time AFTER the guard wait: authority that ended while this
             // revocation queued must be evaluated as ended.
             let at = tx.database_now().await?;

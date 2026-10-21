@@ -462,6 +462,18 @@ impl From<authority::TokenIssueError> for ControlApiError {
     }
 }
 
+impl From<authority::NodeRevokeError> for ControlApiError {
+    fn from(error: authority::NodeRevokeError) -> Self {
+        match error {
+            authority::NodeRevokeError::Transaction(error) => error.into(),
+            authority::NodeRevokeError::Retired(role) => retired_principal_error(&role.to_string()),
+            authority::NodeRevokeError::BindingChanged => Self::invalid_transition(
+                "the calling principal's tenant bindings changed; inspect the target before retrying",
+            ),
+        }
+    }
+}
+
 impl From<ApplyError> for ControlApiError {
     fn from(e: ApplyError) -> Self {
         match e {
@@ -2319,7 +2331,9 @@ pub struct RevokeNodeResponse {
 /// a revocation in the sense the guard contract means, and the exclusive mode is
 /// what fences every admission that has not already selected its evidence.
 ///
-/// Every answer carries the `x-reasonbraid-authorization` receipt.
+/// The acting role's distinct identity/retirement scopes remain Shared through
+/// commit; fresh eligibility is checked after guard waits, before admission.
+/// Every confirmed admitted outcome carries the authorization receipt.
 async fn revoke_node(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,

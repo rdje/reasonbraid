@@ -7229,8 +7229,13 @@ silently promoted.
                       PG controls/strict/library/fmt/docs, one commit per child lane.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.1`
-                      Status: `active`
+                      Status: `done`
                       Work unit: REASONBRAID-REPAIR-0750.
+                      Closed2026-10-22: implementation27bf8d45 plus DOC-0285
+                        qualification child; native286 PG/strict0/library293+4,
+                        frozen505/history3/full raw/native closure and book0.
+                        Intermediate observations below retain checkpoint context;
+                        completed qualification is recorded in .1.2.
                       Resumed: explicit director full-PNT instruction 2026-10-21;
                         clean b1ebb949/main ahead251, hooks .githooks, brief empty.
                         Own quarantine only; other four verbs retain their leaves.
@@ -7475,7 +7480,7 @@ silently promoted.
                           claim; runner69699 remains owned by qualification child.
 
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.1.2`
-                        Status: `active`
+                        Status: `done`
                         Work unit: REASONBRAID-DOC-0285.
                         Goal: consume unchanged runner69699's nine remaining
                           adjacent suites before closing parent quarantine repair.
@@ -7490,6 +7495,49 @@ silently promoted.
                           qualification and one per-leaf documentation commit.
                           Any demonstrated regression gets a bounded child owner
                           before repair. Only then activate preparation .26.1.
+                        - [x] **ROOT CAUSE / SCOPE** — code27bf8d45 closed the
+                          verified implementation before the unchanged adjacent
+                          gate returned. This child consumes that required gate;
+                          no Rust/source/script change. Strict all-target Clippy
+                          and library evidence remains on identical505 inputs:
+                          cargo test -p reasonbraid-server --lib --locked:
+                          test result: ok. 293 passed; 0 failed; 4 ignored.
+                        - [x] **ADDRESSED (verified)** — runner69699 exit=0;
+                          ten complete unfiltered suites66/26/60/2/34/22/16/46/7/7,
+                          286 unique per-suite passing tests, zero failed/ignored/
+                          filtered. Final mcp_write: test result: ok. 7 passed;
+                          0 failed; 0 ignored. Collector51993 exit=0 preserves
+                          complete837B command10 across supervisor removal.
+                        - [x] **NO REGRESSION** — exact named populations and
+                          terminal summaries agree; prior commands1-9 raw/names
+                          unchanged, all59 original/seven quarantine effects pass.
+                          verify_final_pg.py --consumed-tool-exit 0 exit=0;
+                          all ten raw logs occur once in671102B outer, SHA256
+                          c1931fa9108455f3ddeb96f6483d942187eabd57801356d8c5162bcfee8dba06.
+                          Own505/history3 exact; same independent effects reader
+                          hash/four qualified readbacks retained. Strict all-target
+                          Clippy -D warnings and formatting exit=0 reused from
+                          implementation on identical Rust, not rerun needlessly.
+                        - [x] **CLAIM / CUSTODY** — final verifier refuses nine
+                          unfinished summaries under hypothetical success without
+                          creating qualification, then same producer qualifies the
+                          actual completed run exit=0. Native27 sampled IDs/
+                          28 observed tuples/collector absent; port64355 refuses61,
+                          successful cluster/postmaster.pid absent. No exhaustive
+                          historical/transitive compiler census claimed.
+                          bash scripts/check_no_background_jobs.sh exit=0,
+                          handoff: OK. Pins in fixed_pg_result.json and
+                          fixed_native_closed.json, target/peer_quarantine_r0750/.
+                        - [x] **LOCKSTEP** — make book exit=0; renderer691/0,
+                          spelling42 pages, links/docpaths/runway/diff exit=0.
+                          Final canonical/INDEX/artifact README/book/live/task
+                          pointer synchronized; permanent5278B status exact.
+                          lockstep: README.md unchanged (objective/layout/commands).
+                          Frozen ROADMAP unchanged. Preparation .26.1 only activates
+                          after this clean per-leaf qualification commit.
+                          First hooked commit exit=1: LOCKSTEP-CLAIM requires the
+                          exact disclosure prefix above; correct the local claim
+                          and rerun unchanged gate definitions before committing.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2`
                       Status: `pending`
                       R0747 qualification/priority P1 immediate: plain replay live/fresh pass;
@@ -9610,7 +9658,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.1.2` | `active` | consume unchanged adjacent PG gate; verified implementation .1.1 committed first under director checkpoint rule |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.26.1` | `pending` | R0750/DOC-0285 qualified; activate argument/preparation ordering only after the clean qualification commit |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -9644,6 +9692,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-22` DOC-0285: actual runner69699/collector51993 exit=0; ten PG suites286 (66/26/60/2/34/22/16/46/7/7), all unique per-suite names/zero ignored/filter, ten complete exact raw replays in671102B outer. Same final verifier first refuses incomplete nine-summary evidence; positive/source505/history3/effects-reader hash agree. Native27 sampled IDs/28 tuples/collector absent,64355 refused61, successful cluster/postmaster absent; unchanged handoff0. Final book generation/build/renderer691+0/spelling42/links/docpaths/runway/diff0, permanent5278B exact. Reuse strict/library293+4/fmt on unchanged Rust. Parent quarantine closes; preparation .26.1 only after clean per-leaf commit, no push.
 
 - `2026-10-22` REPAIR-0750 implementation child .20.6.4.1.1: strict all-target Clippy0, library293/four unchanged ignores/297 same named outcomes, effects66 (all59 old/seven quarantine), four independently qualified readbacks and actual original two falsifiers. Frozen505/history3 exact; tracked baseline24694B and replay mechanics0; diagnostic controls/load0; book renderer691/0 and spelling42 pages0. Nine adjacent suites remain in runner69699 under active .20.6.4.1.2; parent not closed. Commit-before-wait checkpoint, no push.
 
@@ -9904,6 +9954,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-22` — REASONBRAID-DOC-0285 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.1.2): consume full unchanged PG gate and native closure, finish quarantine qualification/book/live/canonical lockstep after implementation27bf8d45. Exact commit derives from Git subject. Preparation .26.1 remains pending until this clean boundary.
 
 - `2026-10-22` — REASONBRAID-REPAIR-0750 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.1.1): verified quarantine implementation checkpoint; exact commit derives from Git subject. Adjacent qualification remains active under .1.2/DOC-0285 with unchanged runner69699; no completed-parent or handoff-ready claim.
 

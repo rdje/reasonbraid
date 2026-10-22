@@ -637,6 +637,15 @@ These two failures deliberately reproduce superseded behavior; never apply the
 archive over the repaired ordinary module or later promoted controls. The
 ordinary support module is the repair's regression producer.
 
+Completed qualification (DOC-0285, 2026-10-22): all seven quarantine controls
+pass among 66 administrative-effects tests; the full ten-suite runner passes
+286 tests with no failures, ignores or filters. Strict all-target lint, library
+293 passes/four unchanged ignores and formatting pass. All ten raw command logs
+occur exactly once in the retained outer log; the 505-input/three-producer bank
+and four independently checked lifetime readbacks agree. The runner and final-log
+collector exit 0, sampled native processes close, port 64355 refuses and the
+successful cluster is removed. Custody: target/peer_quarantine_r0750/.
+
 The adjacent validation_load_probe.py records only loader diagnostics. Invoke
 it through scripts/project_env.py with an existing repository-relative dylib
 below target/ and a sandbox/native label. Its optional --compiler arm uses its

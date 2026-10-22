@@ -15,7 +15,7 @@ answers:
 - **Date:** 2026-10-21
 - **Named original:** b1ebb949810cda7e940e028d19b3c2b4db5639db
 - **Custody:** target/peer_quarantine_r0750/
-- **Qualification:** candidate checks in progress; do not treat as a completed repair yet.
+- **Qualification:** native checks completed 2026-10-22; DOC-0285 records final qualification after the committed R0750 implementation.
 
 ## The reproduced gap
 
@@ -76,7 +76,7 @@ reason bounds, already-quarantined no-op, missing/foreign refusal and coupled
 admission/effect/response time remain unchanged. No public request, response or
 result type is widened.
 
-## Candidate qualification
+## Native qualification
 
 Strict all-target Clippy consumes exit 0 on the frozen 505 own inputs. Its full
 184-byte log and consumed tool result are bound in fixed_clippy_result.json.
@@ -92,7 +92,14 @@ controls. All 59 pre-existing controls and all seven quarantine controls pass.
 The complete 524322-byte command log is retained as fixed_command_1.log, SHA256
 b80ddbc19ca35906cbcad23fbd2520557997146d6e48fe4911831e5eb25c9d18.
 fixed_effects_verified.json binds its names and four bounded readbacks.
-The adjacent PostgreSQL run and final book/lockstep gates remain pending.
+The complete ten-suite PostgreSQL runner subsequently consumes exit 0: 286
+passes in order 66/26/60/2/34/22/16/46/7/7, zero failed, ignored or filtered.
+Each suite's unique named outcomes agrees with its terminal summary. All ten
+complete command logs occur exactly once in the complete 671102-byte outer
+log, SHA256 c1931fa9108455f3ddeb96f6483d942187eabd57801356d8c5162bcfee8dba06.
+fixed_pg_result.json binds the consumed runner exit, command populations and
+still-exact 505 own inputs and three historical producers. The final-command
+collector also consumes exit 0; byte custody is separate from the runner verdict.
 
 The independent bounded readback reader first refused the unfinished command
 without creating qualification. Reordering the four unchanged actual baseline
@@ -105,8 +112,18 @@ earlier retirement has an actual guard wait and is unfinished during A's held
 effect. Source/parent stay exact and finite-valid; A's epoch stays unchanged.
 Only the two quarantine fields change on successful inbox mutation, with
 database/receipt/effect timestamps coupled. Own 505 inputs and three historical
-producer hashes remain exact after this effects result. This is effects-command
-qualification; the complete ten-suite runner has not finished yet.
+producer hashes remain exact after the complete ten-suite result.
+
+The final output verifier first refuses the unfinished runner's nine summaries,
+even under a hypothetical success status, without creating qualification. The
+same producer later qualifies all ten complete summaries and named populations
+after the actual runner exit is consumed. Native closure finds all 27 sampled
+process IDs absent (28 observed identity tuples, ten groups), and the collector
+PID absent. Port 64355 refuses with errno 61; the successful cluster and its
+postmaster.pid are absent. The unchanged native handoff checker consumes exit 0.
+These are positively sampled project identities, not an exhaustive historical
+process census. Complete transitive compiler identity and full debug-dump
+inspection are not claimed.
 
 ## Durable baseline replay
 
@@ -207,9 +224,9 @@ A dedicated Linux
 build image is an optional infrastructure direction requiring separate
 toolchain, storage and execution qualification; this slice does not reinterpret
 the protected harness profile or claim such a verifier exists. The existing
-native gate continues. This preflight starts no VM or provider.
+native gate subsequently completes unchanged. This preflight starts no VM or provider.
 
-## Reproduce candidate checks
+## Reproduce the repaired checks
 
 ```bash
 python3 -B scripts/project_env.py cargo clippy -p reasonbraid-server --all-targets --locked -- -D warnings
@@ -221,6 +238,6 @@ python3 -B scripts/project_env.py cargo fmt --all -- --check
 Re-derivation uses the actual baseline summary, independent named population
 and bounded readbacks. Falsification is the two desired-order failures against
 unchanged production. The named original, tracked archive and ordinary controls
-provide durable producers. Candidate qualification is still pending. Plain
+provide durable producers. R0750's quarantine repair is qualified. Plain
 replay, possible-duplicate replay, prune and adjudication retain their separate
 owners under .20.6.4; no result for those verbs is claimed here.

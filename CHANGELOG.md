@@ -1,6 +1,32 @@
 # CHANGELOG.md
 
 
+## 2026-10-22 — Quarantine qualification complete (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.1.2`)
+
+`REASONBRAID-DOC-0285` closes the unchanged adjacent gate after implementation
+commit 27bf8d45. The native runner and final-log collector both exit 0. All ten
+PostgreSQL suites pass: 286 tests (66/26/60/2/34/22/16/46/7/7), zero failed,
+ignored or filtered. Each complete command log occurs once in the 671102-byte
+outer log; unique named populations agree with their terminal summaries.
+The final verifier refuses unfinished evidence before qualifying this actual
+completed run. Frozen 505 own inputs/three historical producers remain exact.
+
+The seven quarantine controls and four independently checked readbacks retain
+the previously qualified lifetime/guard contracts. Strict all-target Clippy,
+library 293 passes/four unchanged ignores and formatting from R0750 remain
+valid on identical Rust inputs. No new product or script change in this leaf.
+Native closure: 27 sampled IDs (28 observed identity tuples/ten groups) and the
+collector absent, port 64355 refuses with errno 61, successful cluster and
+postmaster.pid absent; unchanged native handoff check exit 0. This is sampled
+identity closure, not an exhaustive historical or transitive compiler census.
+
+Canonical: docs/decisions/2026-10-21_quarantine-retains-its-callers-coordination.md.
+Custody: target/peer_quarantine_r0750/. Final book build, renderer (691
+headings/zero missing anchors), spelling (42 pages), links, paths and ledger
+checks pass. The permanent status snapshot and G6/G7/G8 are unchanged.
+Next: preparation .26.1 after this clean qualification boundary, then .26.2
+before plain replay. The other four inbox/attempt repairs remain owned.
+
 ## 2026-10-22 — Quarantine caller coordination in qualification (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.1`)
 
 `REASONBRAID-REPAIR-0750` completes the verified implementation child; the

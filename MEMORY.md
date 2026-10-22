@@ -3,8 +3,8 @@
 ## Current state (OVERWRITE this block each update — do not append)
 
 - latest_commit: derive on read with `git log -1 --oneline`.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.2.3.20.6.4.1.2` (`active`).
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.2.3.26.1` (`pending`; activate after clean DOC-0285 commit).
 - execution_state: full PNT active.
-- next_action: consume the remaining adjacent suites in runner69699; close parent quarantine and commit DOC-0285 qualification. Then preparation PEER-COLLAB.4.3.2.2.2.3.26.1/.26.2 before plain replay. Strict/library/effects66 are already verified; no new implementation before gate consumption.
-- in_flight_uncommitted: none at the implementation checkpoint. Background runner69699 owns target/pg-tests/run-_nelk3_5 (port64355); read runner.json for current suite. Its results/closure still require action. Custody: target/peer_quarantine_r0750/.
+- next_action: activate preparation PEER-COLLAB.4.3.2.2.2.3.26.1 after clean DOC-0285 commit, then .26.2 before plain replay. Read public wrapper/runner/tests and protected profiles/extractor contract. R0750 strict/library293+4/PG286 verified on frozen505 inputs; quarantine closed.
+- in_flight_uncommitted: none after DOC-0285 commit. Runner69699/collector51993 consumed exit0; native27 sampled IDs/collector/port64355/cluster closed and handoff0. Final book/renderer691/spelling42/links/paths/runway0. Custody: target/peer_quarantine_r0750/.
 - blockers: none.

@@ -1043,8 +1043,8 @@ controls plus seven live/seven fresh-retired positives pass. These results own
 immediate P1 repairs in .20.6.2/.20.6.3/.20.6.4.1–.5. R0748 implements the
 token repair, qualified by its four matched orders and two Shared controls.
 R0749's node-revocation repair is qualified by four matched orders and three
-guard-mode controls. R0750's quarantine candidate retains the calling role's
-Shared scopes too; its native candidate qualification is still in progress.
+guard-mode controls. R0750's quarantine repair retains the calling role's
+Shared scopes too, qualified by four matched orders and three Shared controls.
 The other four inbox/attempt repairs remain pending. R0747 restored its original sources and retains
 the immutable replay.
 
@@ -1091,8 +1091,11 @@ quarantine's 409/no-op, missing-command refusal and coupled database timestamp
 remain the original mutation/audit body. The four lifetime controls and three
 Shared-holder controls qualify those contracts separately from runnable work;
 these fixtures establish no provider call or node journal result. All seven
-controls pass in the 66-test administrative-effects run. Adjacent regression
-suites and final qualification gates remain in flight. Method and replay:
+controls pass in the 66-test administrative-effects run. The complete adjacent
+qualification passes 286 tests in ten unfiltered PostgreSQL suites; strict
+all-target lint and library tests also pass, with four unchanged default library
+ignores. Native shutdown and the retained source/output checks complete.
+Method and replay:
 `docs/decisions/2026-10-21_quarantine-retains-its-callers-coordination.md`.
 
 ### Retiring a role

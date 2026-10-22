@@ -116,6 +116,12 @@ reaps the owned child before returning. The repository environment bootstrap
 still applies to help/list. This argument-ordering repair makes no claim about
 the build duration of a valid run.
 
+Cargo's [integration-test contract](https://doc.rust-lang.org/cargo/commands/cargo-test.html#target-selection)
+also prepares the selected package's binary targets. The runner's extra workspace
+build prepares other packages too, including the extraction worker needed by
+profiles. Narrower preparation is still in qualification; valid wrapper runs
+currently retain that full workspace build.
+
 To run suites, install PostgreSQL 16 first. The runner finds its binaries through PATH or
 Homebrew; PG_BIN can select an installed directory. It ignores caller
 DATABASE_URL and connection overrides, creates a unique database under

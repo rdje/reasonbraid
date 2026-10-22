@@ -1,6 +1,30 @@
 # CHANGELOG.md
 
 
+## 2026-10-22 — Scoped preparation contracts and baseline (`PEER-COLLAB.4.3.2.2.2.3.26.2.1`)
+
+`REASONBRAID-DOC-0286` recovers the fixture/public-library launch contracts for
+R0750's ten server suites and their retained 286 named results. Cargo's published
+integration-test contract and pinned public server-target metadata distinguish
+package binary preparation from the extra full workspace build. The protected
+profiles/extractor requirement remains explicit.
+
+Sixteen actual unchanged wrapper calls through the ordinary local compiler spy
+all request one full locked workspace-bin build and propagate 43. No compiler
+or PostgreSQL starts; cluster directory names/inodes remain exact. The capture
+and independent verification exit 0, and all 507 frozen own inputs remain exact.
+No runner behavior, Rust source or preparation classification changes here.
+
+Canonical: docs/decisions/2026-10-22_scope-pg-preparation-by-qualified-contract.md.
+Custody: target/peer_pg_preparation_contracts/. Implementation is bounded to an
+explicit subset of the ten suites without demonstration. Defaults and any
+selection containing an unqualified suite retain full preparation. The following qualification must bind
+native population equivalence and matched worker presence/absence evidence,
+complete output/source/artifact custody and native closure. This is a plan and
+baseline, not a new native result or a measured timing improvement.
+The permanent status snapshot and G6/G7/G8 are unchanged. Continue .26.2.2 only
+after this clean per-leaf commit; parent .26.2 stays active through .26.2.3.
+
 ## 2026-10-22 — Validate PostgreSQL arguments before preparation (`PEER-COLLAB.4.3.2.2.2.3.26.1`)
 
 `REASONBRAID-REPAIR-0751` makes wrapper help/list and malformed execution

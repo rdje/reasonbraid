@@ -9600,7 +9600,7 @@ silently promoted.
                     per-leaf commit; scoped preparation is not implemented here.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.26.2`
-                  Status: `pending`
+                  Status: `active`
                   Goal: qualify preparation scoped to R0750's ten selected suites;
                     retain a conservative full build for unqualified selections.
                   Plan: recover their public test/library launch contracts and
@@ -9614,6 +9614,78 @@ silently promoted.
                     required-binary presence/absence falsifiers, unchanged Rust
                     inputs, complete output and native closure; docs/one commit.
                     Split further before changes if qualification grows unsafe.
+                  Split2026-10-22: contract recovery, bounded implementation and
+                    native equivalence are separate commit units. No classification
+                    or preparation change before .1's public-contract evidence.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.26.2.1`
+                    Status: `done`
+                    Work unit: REASONBRAID-DOC-0286.
+                    Start: clean164fdac1/main ahead254, empty untracked brief,
+                      native handoff exit=0; R0751 checks fully consumed.
+                    Goal: recover each selected suite's public launch/fixture
+                      contracts and required executables, freeze the unchanged
+                      valid-run preparation requests and define bounded proof.
+                    Scope: R0750's exact ten suites/286 named results, public
+                      support/library construction and published external-worker
+                      requirements; no submodule implementation inspection.
+                    Acceptance: explicit per-suite evidence, same-volume source/
+                      producer pins and real wrapper build-spy baseline; identify
+                      required-artifact presence/absence controls before mutation.
+                      No classification from grep alone, Rust mutation or new
+                      native Rust result. Book/live/canonical lockstep and commit.
+                    - [x] **SCOPE / CONTRACTS** — ten per-suite constructor/public
+                      library/module contracts and R0750's exact286 named results
+                      mapped in the canonical record. Installed public Cargo
+                      target metadata/help exit=0; official target-selection
+                      contract distinguishes package binaries from workspace-wide
+                      preparation. Metadata normalized for own server package;
+                      no submodule implementation inspection. Profiles' published
+                      worker_path/required-worker assertion remains protected.
+                    - [x] **BASELINE (verified)** — exact current wrapper with
+                      ordinary local compiler spy, capture_preparation.py exit=0:
+                      16 cases/16 exact full locked build requests/status43;
+                      cluster names/inodes exact, no real compiler/PG start.
+                      Cases: each ten singly, combined ten, profiles, mixed
+                      authority/profiles, CLI, default and explicit demonstration.
+                    - [x] **CLAIM / CUSTODY** — independent baseline/source
+                      verification exit=0: 507 own inputs exact, retained286
+                      reference populations exact. Durable behavior producers are
+                      the named164fdac1 wrapper and ordinary compiler-spy controls;
+                      custody helper only orchestrates invocations. Complete
+                      records under target/peer_pg_preparation_contracts/.
+                      Controlled worker-absence and matched two profiles native
+                      positives/negatives are REQUIRED in later children, not
+                      claimed here. No preparation/code change or timing claim.
+                    - [x] **LOCKSTEP** — make book exit=0; renderer691/0,
+                      spelling42 pages, links/docpaths/runway/diff exit=0.
+                      Native handoff exit=0: handoff: OK. Canonical answers/INDEX,
+                      derived Knowledge Map, building annex, live/task/index/
+                      resume aligned; permanent5278B snapshot exact.
+                      lockstep: README.md unchanged (objective/layout/standard commands).
+                      Frozen ROADMAP unchanged. Implementation .26.2.2 only
+                      activates after this clean per-leaf contract commit.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.26.2.2`
+                    Status: `pending`
+                    Goal: implement only the preparation plan qualified by .1,
+                      with conservative full preparation for unqualified/default/
+                      demonstration selections and protected extractor consumers.
+                    Acceptance: ordinary matched build-plan/refusal controls,
+                      required-artifact falsifiers, unchanged Rust inputs and
+                      focused script/native lifecycle checks; book/live/canonical
+                      sync and per-leaf commit. Start the required native gate
+                      only after its population/source/artifact custody is ready.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.26.2.3`
+                    Status: `pending`
+                    Goal: consume complete native selected-population equivalence
+                      and artifact requirements from .2 before closing .26.2.
+                    Acceptance: actual gate exits, exact per-suite names/counts
+                      against R0750, complete logs/source/artifact pins, native
+                      sampled identity/port/cluster closure; final book/live/
+                      canonical qualification and per-leaf commit. No timing
+                      saving or absent-artifact claim without matched evidence.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.8`
                 Status: `pending`
@@ -9717,7 +9789,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.26.2` | `pending` | R0751 validates arguments before preparation; recover required-executable contracts before narrowing any valid build |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.26.2.2` | `pending` | DOC-0286 contract/baseline ready; implement only the bounded group with conservative fallback and required native proof |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -9751,6 +9823,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-22` DOC-0286: per-suite public fixture/library contracts and prior286 named outcomes recovered; pinned Cargo public target metadata/help0 plus official package-bin contract. Actual unchanged wrapper/compiler-spy baseline16/16 full locked builds/status43, cluster inventory exact/no real compiler or PG; capture and independent verification0/frozen507 exact. Controlled R2 absence and two protected profiles presence/absence native cases explicitly required later, not claimed complete. Book build/renderer691+0/spelling42/links/paths/runway/diff0, permanent5278B exact, native handoff0. No Rust/script/preparation behavior change; canonical/INDEX/derived map/book/live/task align. Continue .26.2.2 only after clean per-leaf commit; no push.
 
 - `2026-10-22` REPAIR-0751: exact original wrapper eight controls1pass/7 premature-build failures; current29 focused controls exit=0, all15 original ASTs/eight matched wrapper methods unchanged, five SCRIPT-CONTROLS modules exit=0 including live PG lifecycle. Same current nine-wrapper corpus on exact original isolated source exit=1/7 intended failures/two positives. Actual preparation child SIGTERM130/reaped/group absent/handlers restored; successful selection/default/demo/port paths mocked, required full Cargo request confirmed through real wrapper spy. Non-main definitions/dispatch suffix exact, other503 R0750 inputs/history3 exact/two intended wrapper changes. Syntax/book/renderer691+0/spelling42/links/paths/runway/diff0; permanent5278B exact/native handoff0. Canonical/INDEX/derived map/book/live/task aligned; .26.2 only after clean per-leaf commit, no push.
 
@@ -10015,6 +10089,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-22` — REASONBRAID-DOC-0286 (leaf PEER-COLLAB.4.3.2.2.2.3.26.2.1): recover bounded preparation contracts and exact sixteen-case original build-request baseline; preserve explicit native qualification requirements. Exact commit derives from Git subject; implementation remains pending until the clean boundary.
 
 - `2026-10-22` — REASONBRAID-REPAIR-0751 (leaf PEER-COLLAB.4.3.2.2.2.3.26.1): validate metadata/refusals before supervised preparation while retaining every valid wrapper run's full build. Exact commit derives from Git subject; .26.2 remains pending until this clean boundary.
 

@@ -49,6 +49,27 @@ docs/decisions/2026-10-22_scope-pg-preparation-by-qualified-contract.md.
 
 ## Historical administrative baselines
 
+The plain replay repair preserves its narrower original producer as
+`docs/tasks/artifacts/peer-collab/admin_plain_replay_retirement_baseline.patch`,
+owned by `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.1` (DOC-0288 baseline for R0753), named base
+`b66453830b8e70a7dbe20c4d23ee280a71bb8355`. It promotes only the four plain replay
+orders from R0747 through the qualified R0750 fixture structure. Its25774-byte
+SHA256 is 1ec35117968461b76dd037e6753bdaf55ea56d969f95a3c2d10c50aea59986c5;
+the25775-byte raw diff has one additional blank context space, with the same
+Rust payload. Public reverse-check/local forward-check/apply/reverse-check/
+reverse exit0, exact reconstructed main/module bytes and restored copies.
+Retrieve/apply it separately at that base in a task-owned checkout with the
+published dependency setup, then run
+`RB_DEMO=0 bash scripts/run_pg_tests.sh administrative_effects`.
+The narrower original native baseline consumes101:68pass/exact two intended
+race failures, all66 prior tests pass, zero ignored or filtered. Four readbacks,
+12 copied reader mutants, source507/history3/raw-once/native sampled closure
+qualify; all506 originals are restored and the known-failing controls remain
+only in the archive. No production repair is applied. The fixture has a stored quarantine and NULL
+work-admission metadata, not runnable work/provider/billing evidence.
+Current qualification:
+`docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md`.
+
 These are historical test inputs. The revocation/close producers are owned by
 `PEER-COLLAB.4.3.2.2.2.3.9.2.1`; the open-admission producer is owned by
 `PEER-COLLAB.4.3.2.2.2.3.14.1`; the directory-clock producer is owned by
@@ -703,3 +724,34 @@ creates its local receipt root when needed and refuses linked storage. Timeouts 
 censored observations, never Rust gate verdicts. Receipts pin the producer and
 library hashes; no macro entry point, provider or security setting is involved.
 This diagnostic does not replace strict Clippy or the native test suites.
+
+## Historical fcntl diagnostic producer
+
+DOC-0288 also preserves the exact executed controller, private child and LLDB
+reader in docs/tasks/artifacts/peer-collab/fcntl_reference_producer.patch:
+7830 bytes, SHA256
+2751162e6a0b477166f2a9286b515688fa943a3c6b39d0bf9e175cb235b1b5a7.
+Isolated public forward-check/apply reconstructs all three byte-exact files;
+all three ASTs parse. This is the original macOS arm64/Python3.14 reference,
+with its installed SDK's24-byte flock ABI, not a portable replacement probe.
+
+For a task-owned reproduction under PEER-COLLAB.4.3.2.2.2.3.16.1, retrieve the
+patch at the named baseline and apply in a checkout with fresh target custody
+on the repository volume. The controller refuses an existing
+target/peer_plain_replay_r0753/fcntl_reference/ directory; preserve all earlier
+evidence. These commands are reproduction instructions, not a claim of a
+successful or currently running reference:
+
+```bash
+git apply --check docs/tasks/artifacts/peer-collab/fcntl_reference_producer.patch
+git apply docs/tasks/artifacts/peer-collab/fcntl_reference_producer.patch
+python3 -B scripts/project_env.py python3 -B target/peer_plain_replay_r0753/fcntl_reference.py > target/peer_plain_replay_r0753/fcntl_reference.log 2>&1
+```
+
+Original result: driver99438 exit1. Known descriptor9/command9 produces raw
+stopped x0=4/x1=0; raw stopped registers do not validate original arguments.
+Debugger0/detached and worker blocked through detach qualify that bounded
+negative. After parent unlock the worker times out, then is reaped-15;
+debugger reaped0. Normal lifecycle remains unqualified and is owned by .16.1.
+Never infer a blocked compiler file from its raw0/0 snapshot. No host security,
+shared-cache or foreign-repository mutation is part of this reproduction.

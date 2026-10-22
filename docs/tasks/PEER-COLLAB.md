@@ -4935,6 +4935,43 @@ silently promoted.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.16`
                 Status: `pending`
+                Argument-method falsifier2026-10-22: bounded native reference
+                  session99438 consumes1. Known public fcntl input fd9/F_SETLKW9
+                  and installed read-only SDK flock layout24B; stopped __fcntl
+                  registers read4/0. This disproves original-argument attribution
+                  from the raw stopped registers, so compiler0/0 does NOT name
+                  its blocked descriptor or command. Debugger0/detached and
+                  actual reference remains blocked through detach; after explicit
+                  parent unlock it fails to finish in8s and is terminated/reaped
+                  -15. Full reference lifecycle is NOT qualified; .16.1 owns it.
+                  Raw records retained in target/peer_plain_replay_r0753/;
+                  compiler unaffected, no OS/security/cache changes. Public API
+                  https://docs.python.org/3/library/fcntl.html and installed SDK
+                  header used read-only; no other-repository implementation writes.
+                Syscall observation2026-10-22 from R0753: native LLDB22629/
+                  corrected28586 consume0 and detach. V1 deliberately refuses
+                  changed tracing-parent PPID; exact original PID/start/full argv
+                  preflight and post-detach native parent36898/S corroborate V2.
+                  Raw __fcntl snapshot has x0=0/x1=0/x2=6179256616; descriptor0
+                  metadata names /dev/null. These are RAW REGISTER VALUES, not
+                  qualified original syscall arguments or a blocked-file finding.
+                  Own a bounded known-argument blocking-fcntl native reference
+                  before any argument/file interpretation. Compiler source507
+                  remains exact and resumed; no host or runtime-input change.
+                Scoped native observation2026-10-22 from active R0753:
+                  baseline compiler36959/parent36898 identity confirmed against
+                  owned gate receipt/native cohort. One-second sample65372
+                  consumed exit=0;84214B SHA
+                  d1cbba8a0c18a61c186f0afa517001d2c8c0405db8b53d3301e7c9adad6539ac.
+                  All798 worker hits follow procedural-macro load_dylib/dlopen
+                  through dyld mapSegments into __fcntl; main joins worker.
+                  Native10-second pair holds compiler CPU0:11.61/0:11.61,
+                  syspolicyd72.8/68.7percent. Matches the existing loader-wait
+                  family; no exact blocked file/kernel or whole-span attribution.
+                  Complete sample/two-point proof under
+                  target/peer_plain_replay_r0753/baseline_wait_progress.json.
+                  Source507 remains exact; required baseline continues untouched.
+                  No security, signing, cache, volume or foreign-repo mutation.
                 New scoped native evidence2026-10-06 from active .18.2:
                   sample91358 consumed0/full86000B stack plus234B outer,
                   target/peer_recruitment_close_role_repair_clippy_sample_saved.txt
@@ -5000,6 +5037,32 @@ silently promoted.
                   Evidence target/peer_recruitment_open_role_retirement_compiler_sample_1.json
                   and target/peer_recruitment_open_role_retirement_compiler_sample_absence_1.json.
                   No current stack/file or whole-span cause; .16 still owns.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.16.1`
+                  Status: `pending`
+                  Priority: P2, after current P1 administrative repairs.
+                  Goal: root and qualify controlled fcntl reference completion
+                    after debugger detach and parent record-lock release.
+                  Reproduce: target/peer_plain_replay_r0753/fcntl_reference.py,
+                    native99438 exit1. Ready fd9/cmd9, same inode as held parent;
+                    debugger0/detached/raw4/0, child still blocked through detach.
+                    Explicit parent unlock then8s wait times out; bounded cleanup
+                    reaps private worker -15. No process leak or compiler kill.
+                  Durable producer: docs/tasks/artifacts/peer-collab/fcntl_reference_producer.patch
+                    archives the exact three executed sources (7830B SHA
+                    2751162e6a0b477166f2a9286b515688fa943a3c6b39d0bf9e175cb235b1b5a7).
+                    Isolated public forward-check/apply reconstructs all three
+                    byte-exact files; AST parsing0 without another execution.
+                    Artifact README documents fresh custody and macOS arm64 ABI
+                    limits. Original failed lifecycle is not silently repaired.
+                  Plan: preserve first producer/result, independently inspect lock
+                    ownership/release and post-detach state before a bounded fresh
+                    reference; only task-local files/own children. Keep raw-argument
+                    negative finding separate from unqualified lifecycle success.
+                  Acceptance: tool-backed cause and verified normal child completion
+                    after release, matched blocking/argument controls and all groups
+                    reaped. No security/volume/foreign-write workaround. Exact
+                    compiler syscall/file attribution remains unqualified.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.18`
                 Status: `done`
@@ -7539,7 +7602,7 @@ silently promoted.
                           exact disclosure prefix above; correct the local claim
                           and rerun unchanged gate definitions before committing.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2`
-                      Status: `pending`
+                      Status: `active`
                       Read-only recovery during DOC-0287 wait: node_admin replay
                         writer1390/API1868, inbox book and archived R0747 plain
                         cases reviewed. Preserve target Shared mode, original
@@ -7554,6 +7617,195 @@ silently promoted.
                         retain original delivery history, fresh admission and sequence semantics.
                       Acceptance: ordinary matched public/adjacent PG controls,
                         strict/library/fmt/book/live sync and one clean verb commit.
+                      Start2026-10-22: clean b6645383/main ahead257; all26 hooks
+                        and native handoff exit=0, empty untracked brief. Required
+                        roadmap4/10.6/16.4/16.11, writer/API/guard/principal public
+                        contracts and inbox book recovered before mutation.
+                      Split: bounded repair and its complete focused qualification
+                        commit precede longer adjacent-suite confirmation. Never
+                        claim the latter before consuming its actual result.
+                      Director stop2026-10-22: finish the next handoff-ready
+                        checkpoint, then pause until explicit resume. Original
+                        baseline is consumed and production is still unchanged;
+                        split .2.1 into archival .2.1.1 and pending repair .2.1.2.
+                        Archive/restore/commit the qualified baseline now; do not
+                        apply candidate production changes or start another job.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1`
+                        Status: `active`
+                        Work unit: REASONBRAID-REPAIR-0753.
+                        Goal: preserve original plain replay body while retaining
+                          target and complete caller scopes Shared through commit,
+                          freshly checking caller binding/liveness before admission
+                          with one15s budget and typed pre-admission refusal.
+                        Scope: plain writer/private error/re-export/HTTP mapping only; no
+                          duplicate replay, prune, adjudication or shared helper
+                          behavior changes. Promote only the four R0747 plain
+                          orders; own immutable replay producer, source banks and
+                          native failing-original evidence before production edit.
+                          Add compatible Shared-mode controls for Human/same-role/
+                          foreign caller without weakening the original outcomes.
+                        Custody: target/peer_plain_replay_r0753/.
+                        Diagnostic ownership: one read-only public LLDB capture
+                          may inspect syscall argument registers on the exact
+                          receipt-bound compiler, corroborating identity again
+                          while stopped; numeric-register/FD metadata only, never source or
+                          arbitrary memory. Always detach in finally, verify
+                          resumed state and retain actual result. Route bounded
+                          observations to .16 without altering host policy or
+                          required compiler/gate. No product mutation.
+                          Raw zero register values require a known-argument
+                          blocking-fcntl reference before interpretation. Own one
+                          bounded synthetic native child/controller here with
+                          repository-local lock/logs, public OS/Python API/SDK ABI,
+                          mandatory detach/release/reaping and no compiler touch.
+                          This qualifies the instrument, not the Rust gate.
+
+                        Independent preparation while native baseline runs: draft
+                          candidate copies/patch only under custody, excluded from
+                          every runtime input. Preserve production/source bank
+                          exactly; no application or repair verdict before native
+                          original qualification. Re-export of the new private
+                          plain error is necessary integration, not sibling change.
+                          Read-only compiler evidence is routed to existing P2
+                          .16; no host/security/cache modification or dirty pivot.
+
+                        Draft preparation verified: public rustfmt/patch check
+                          exit=0 for custody-only product and three Shared-control
+                          candidates. Original4946B body and all four original
+                          control source bytes remain exact. No candidate applied.
+                          Public git show comparison exit=0: R0747's complete
+                          plain writer5446B/ordinary HTTP handler2561B equal this
+                          baseline. Scope is those functions, not whole program;
+                          native baseline subsequently consumed below.
+                        Original baseline qualified: runner69804 consumed101,
+                          unfiltered68pass/exact2 desired races, old66 all pass.
+                          Complete four plain readbacks/two actual positives and
+                          two intended reader refusals;12 declared reader mutants
+                          reject. Parser first refuses omitted reservation_id;
+                          published ReplayResponse serde skip confirms omission,
+                          oracle corrected to optional lookup, no wire change.
+                          Prior four quarantine readbacks pass unchanged reader.
+                          All507 inputs/history3/narrowed archive exact; one raw
+                          occurrence in613063B outer SHA
+                          416e7d77d28ee8d7e8ea2f840b595d55c985807cb887256d0bd7fe0e86138c61.
+                          Eight sampled identities absent,57517 refused61,
+                          retained stopped cluster/postmaster absent/native
+                          handoff exit=0. Baseline evidence qualifies a later repair;
+                          production application waits for explicit resume. No
+                          repair verdict or candidate application.
+                        Baseline start: original506 inputs frozen exact; only
+                          effects include/new four-case module differ (507 runtime
+                          inputs). Original42614B R0747 archive exact. Published
+                          narrower25774B producer SHA1ec35117968461b76dd037e6753bdaf55ea56d969f95a3c2d10c50aea59986c5;
+                          public reverse-check/local forward-check/apply/reverse-
+                          check/reverse exit=0 with exact reconstructed files and
+                          restored copies. Bounded stored quarantine/plain replay,
+                          payload/history/five allowed fields/cursor high-water
+                          and coupled receipt/effect times asserted; no provider.
+                          Historical launch69804 (now consumed101): owned cluster
+                          target/pg-tests/run-ggwv2h69, port57517, complete
+                          baseline_pg.log/numbered command log. Production source
+                          is unchanged. Native compiler sample65372 consumed0;
+                          macro load/dyld __fcntl798 hits and two CPU points
+                          qualify observed wait, not a verdict or entire delay.
+                          ROUTING EVIDENCE: existing P2 .16 owns this same measured
+                          compiler-loader family; no new activity or dirty pivot.
+                          All70 names, expected two races and source/raw/native
+                          closure are consumed above. No production edit applied.
+                        Acceptance: real unfiltered original effects baseline
+                          with exactly two intended races, repaired focused PG
+                          population and bounded readbacks, strict server
+                          all-target clippy/library/fmt; original post-guard body
+                          and sibling/source identity, raw logs/native closure.
+                          Book/live/canonical/task lockstep and per-leaf commit.
+                          Longer adjacent selected gate belongs to .2 below.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.1`
+                          Status: `done`
+                          Work unit: REASONBRAID-DOC-0288.
+                          Goal: commit the qualified original plain replay
+                            baseline, restore the exact ordinary sources and
+                            honor the director's next-checkpoint pause.
+                          Scope: immutable four-order producer, bounded native
+                            evidence/canonical/book/live/pointer/frontier sync.
+                            Preserve the exact three-file known-fcntl diagnostic
+                            producer with its negative interpretation and owned
+                            .16.1 lifecycle follow-up. No candidate application,
+                            product repair or new runtime behavior.
+                          Acceptance: 506 original inputs restored byte-exact,
+                            new baseline module absent from ordinary suite;
+                            published producer forward-check/reconstruction and
+                            independent reader/native qualification retained;
+                            diagnostic producer reconstructed byte-exact and
+                            syntax checked without rerunning it. Book/docs gates,
+                            per-leaf commit, empty untracked brief and native
+                            handoff0; explicit-resume condition durable.
+                          - [x] ROOT CAUSE / REPRODUCE: original plain writer
+                            guards only its target, missing the caller lifetime.
+                            Native69804 consumes101:68pass/exact two intended
+                            races, old66 all pass, zero ignored/filtered. Four
+                            bounded snapshots qualify actual timing/target effects.
+                          - [x] ADDRESSED: baseline qualification/archive checkpoint
+                            complete; published25774B producer and original full
+                            source copies preserved, all506 originals restored.
+                            Production repair remains pending under .2.1.2;
+                            director-requested pause is not a repair verdict.
+                          - [x] NO REGRESSION: restored506/history3 exact;
+                            baseline507 inputs/raw612717B once in613063B outer;
+                            all old66/quarantine four readbacks pass. Native8
+                            sampled IDs absent/57517 refused61/stopped retained
+                            cluster/postmaster absent. cargo fmt --all -- --check
+                            exit=0. No Rust/source/script change in this commit;
+                            existing strict/library qualification remains on exact
+                            restored code, no fresh clippy/library pass claimed.
+                          - [x] CLAIM VERIFICATION: frozen Rust producer replays
+                            four real lifetime orders; independent reader admits
+                            two real positives/refuses exact two known-bad orders,
+                            all12 declared copied mutants refused. Diagnostic
+                            three-file producer public reconstruction/AST parsing0;
+                            known9/9 versus raw4/0 falsifies argument attribution.
+                            Driver1/debugger0/worker-15 consumed/reaped; lifecycle
+                            success unqualified and owned by pending P2 .16.1.
+                          - [x] LOCKSTEP: canonical/INDEX/book/derived pages/live
+                            ledgers/pointer/frontier sync. make book0; renderer692
+                            headings/zero missing, generation/check0, spelling42
+                            pages0, links0, all-ledger runway0, diff check0.
+                            Permanent5278B status section byte-exact; G6/G7/G8
+                            and frozen ROADMAP unchanged. Staged doctrine hooks
+                            remain required before commit.
+                            lockstep: README.md unchanged (objective/layout/commands).
+                          - [x] CONTINUITY: explicit 2026-10-22 stop request;
+                            pause after this per-leaf commit, empty untracked brief
+                            and final native handoff0. No new PNT task activation.
+                            Committed source/producer/contracts suffice for resume;
+                            custody-only unapplied drafts are optional evidence.
+                          Promotion: docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md
+                            records original behavior, reproduction, limits and
+                            explicit-resume condition. Custody restoration/reader/
+                            native records under target/peer_plain_replay_r0753/.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.2`
+                          Status: `pending`
+                          Work unit: REASONBRAID-REPAIR-0753.
+                          Goal: apply and qualify the bounded repair described
+                            by .2.1 after explicit director resume. Start from
+                            committed DOC-0288's original source and producer;
+                            custody-only draft patches are optional preparation,
+                            not required resume state or qualified code.
+                          Acceptance: preserve original4946B post-guard body and
+                            all four original control assertions; add Human,
+                            same-role and distinct-caller Shared controls.
+                            Fresh unfiltered administrative-effects73 plus
+                            independent readbacks, strict server all-target
+                            clippy/library/fmt, complete source/raw/native
+                            closure and book/live/canonical per-leaf commit.
+                            Adjacent .2.2 remains a separate later checkpoint.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2`
+                        Status: `pending`
+                        Goal: consume complete adjacent selected PG qualification
+                          for committed R0753 and close the plain replay parent.
+                        Acceptance: exact old names plus intended new controls,
+                          complete raw output/actual exits, independent bounded
+                          readbacks, unchanged source and native cohort/port/
+                          cluster closure; final book/live/canonical and commit.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3`
                       Status: `pending`
                       R0747 qualification/priority P1 immediate: possible-duplicate replay live/fresh pass;
@@ -9998,13 +10250,19 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2` | `pending` | preparation26 complete; next plain replay caller-retirement repair after clean DOC-0287 commit |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.2` | `pending` | Paused by director after DOC-0288; explicit resume required before R0753 plain replay repair/focused qualification |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
 | 5 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
 
 ## Decisions
+
+- `2026-10-22`: director requests stop at the next handoff-ready checkpoint.
+  Native original baseline is fully consumed and production unchanged; split
+  .20.6.4.2.1 into DOC-0288 archival/restore .1 and pending R0753 repair .2.
+  Commit the baseline checkpoint, then pause until explicit resume. Do not
+  apply custody-only candidates or activate another PNT unit before resume.
 
 - `2026-10-21`: explicit full-PNT startup instruction resumes DOC-0284's pause.
   Quarantine .20.6.4.1 owns R0750 from clean b1ebb949; per-leaf commits continue.
@@ -10032,6 +10290,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-22` DOC-0288: original70 outcomes68pass/exact two intended races/all66 old pass; four independent plain readbacks/two positives/two desired refusals,12 copied reader mutants and prior four quarantine readbacks qualify. Full612717B command once in613063B outer/source507/history3 exact; all506 originals restored and baseline module absent. Immutable25774B producer public mechanics0; diagnostic7830B producer reconstructs three exact ASTs without execution. Raw9/9 versus4/0 negative, driver1/debugger0/worker-15 reaped; P2 .16.1 owns lifecycle timeout. Native8 sampled IDs absent/57517 refused61/stopped retained fixture; fmt/book/pages/renderer692+0/spelling42/links/runway/diff0, permanent5278B unchanged. Per-leaf commit/empty brief/final native handoff precede explicit-resume pause. No production repair or fresh Rust lint/library result claimed.
 
 - `2026-10-22` DOC-0287: driver98757 exit=0; full locked workspace-bin preparation0, two exact profiles real-worker cases0/one pass each and matched absent-worker cases101/one intended assertion failure each,187 filtered each. All four full raw logs once in3609B outer, source506/runtime505/history3 and worker bytes/mode exact; archived8557B executed driver/506-record consumed projection byte/AST equivalent0. Native9 sampled IDs absent/56625 refused61/stopped retained fixture/postmaster absent/handoff0. Selected286/readbacks/component38/five modules remain qualified on unchanged source. Final book/live/canonical/task checks recorded in closing leaf. Parents26.2/26 done; plain20.6.4.2 only after clean commit; no timing/full-profiles/exhaustive-absence claim.
 
@@ -10302,6 +10562,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-22` — REASONBRAID-DOC-0288 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.1): qualify/archive original plain replay baseline, restore exact sources, preserve diagnostic negative/follow-up and honor checkpoint pause. Exact commit derives from Git subject; pending .20.6.4.2.1.2 only after explicit director resume.
 
 - `2026-10-22` — REASONBRAID-DOC-0287 (leaf PEER-COLLAB.4.3.2.2.2.3.26.2.3): complete scoped preparation qualification with matched protected-worker positives/intentional negatives, frozen replay producers and native closure. Exact commit derives from Git subject; parents26.2/26 complete; plain20.6.4.2 is next after clean boundary.
 

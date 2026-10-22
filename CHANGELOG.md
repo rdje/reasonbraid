@@ -1,6 +1,36 @@
 # CHANGELOG.md
 
 
+## 2026-10-22 — Plain replay baseline checkpoint and requested pause (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.1`)
+
+`REASONBRAID-DOC-0288` qualifies the narrower original plain replay baseline:
+68 pass/exactly two intended race failures, zero ignored/filtered; all66 prior
+tests pass. Queued replay still applies after its foreign caller retires, and
+an earlier admitted replay fails to hold that caller's retirement until commit.
+The live/fresh-retired orders pass. Four structured readbacks,12 declared
+copied-reader mutants, source507/history3 and complete raw-once checks qualify.
+The immutable25774B original producer is archived. All506 original inputs are
+restored byte-exact, including the ordinary test include; the temporary known-
+failing module is removed from the ordinary suite. Production is unchanged.
+
+Native runner69804 consumes101. All eight sampled native identities are absent,
+port57517 refuses61 and target/pg-tests/run-ggwv2h69 remains stopped with no
+postmaster.pid. No exhaustive process-history claim follows. The exact private
+fcntl reference producer is also archived: known9/9 call inputs yield raw
+stopped4/0, falsifying original-argument attribution from those registers.
+Driver99438 consumes1; debugger0/child-15 are reaped. Normal completion after
+unlock remains unqualified and owned by P2 .16.1. No blocked compiler file or
+host-policy fix is claimed.
+
+The director requested stopping at the next handoff-ready checkpoint. This
+baseline checkpoint closes before any production candidate is applied; PNT
+pauses until explicit resume. Pending .20.6.4.2.1.2 owns R0753's bounded repair
+and fresh focused qualification; .2.2 owns later adjacent confirmation.
+Book/canonical/live/pointer/frontier agree. The permanent status snapshot and
+G6/G7/G8 are unchanged. Canonical:
+docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md.
+Custody: target/peer_plain_replay_r0753/.
+
 ## 2026-10-22 — Scoped preparation qualification complete (`PEER-COLLAB.4.3.2.2.2.3.26.2.3`)
 
 `REASONBRAID-DOC-0287` completes R0752's bounded qualification. After successful

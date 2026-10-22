@@ -1,0 +1,187 @@
+---
+answers:
+  - Which plain replay fields must caller-retirement coordination preserve?
+  - Does the plain replay retirement fixture qualify node dispatch or billing?
+  - How is plain replay's caller-retirement baseline reproduced?
+---
+# Plain replay caller coordination: qualified baseline and pending repair
+
+- **Type:** qualified original-product baseline; production repair pending
+- **Owner:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.2
+- **Checkpoint leaf:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.1
+- **Repair leaf:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.2
+- **Work units:** REASONBRAID-DOC-0288 baseline; REASONBRAID-REPAIR-0753 pending repair
+- **Date:** 2026-10-22
+- **Named original:** b66453830b8e70a7dbe20c4d23ee280a71bb8355
+- **Custody:** target/peer_plain_replay_r0753/
+- **State:** original baseline qualified and sources restored; paused at the director's requested checkpoint until explicit resume
+
+## The original replay contract
+
+The ordinary POST /v1/nodes/replay branch calls
+replay_command_in_one_transaction. Its target tenant guard is Shared. The
+allow_possible_duplicate branch dispatches to a separate writer and is outside
+this repair. Prune and adjudication also retain their separate owners.
+
+The original plain writer binds its locked inbox selection to tenant, node and
+command. Missing, live and possibly executed earlier-incarnation commands retain
+their established refusals. Successful replay clears the quarantine fields,
+refreshes the decision time and current target revocation epoch, and obtains a
+new cursor from the durable high-water allocator. It changes no payload,
+admission reference or delivery history. Its admission, target mutation and
+administrative effect commit together; the effect and response use the same
+database time. The target mode remains Shared because replay does not change
+authority or advance the tenant's epoch.
+
+The original post-guard body, beginning with its database-time read, is 4946
+bytes, SHA256 1b9804fe68d41a84222179eec5e20d10c1ee84a2feb61e4891cf3aa41d42b584.
+Its exact copy and the full 5446-byte writer are frozen in custody before
+production mutation. This is a preservation boundary, not permission to refresh
+other cached decision facts or rewrite replay history.
+
+## The owned authority gap
+
+R0747 already qualifies the two plain replay lifetime races through public HTTP:
+a queued request can apply after its foreign calling role retires, and an
+earlier admitted request fails to retain that caller's retirement coordination
+through its effect commit. The live and fresh-retired counterparts pass.
+The full seven-kind producer remains unchanged in
+docs/tasks/artifacts/peer-collab/admin_node_retirement_baseline.patch; its
+42614-byte SHA256 is
+8913820bcd82f5e82d75adfd8b7d3fe639ca825796cd349813b99b9511f52ac4.
+The original qualification and exact fixture limits remain in
+docs/decisions/2026-10-06_node-administration-caller-retirement-baseline.md.
+
+R0753 owns this verb only. The intended repair uses the existing minimal
+principal routing and retained guard engine: target and distinct caller
+identity/retirement scopes Shared, fresh routing/liveness before admission, one
+15-second operation budget. A retired caller is refused before admission with
+403 and no invented receipt; changed caller bindings receive a typed conflict.
+These are the intended requirements; native qualification must precede closure.
+
+A scoped public Git comparison also finds the complete 5446-byte plain writer
+and 2561-byte ordinary HTTP handler byte-identical between R0747's named original
+and this baseline's named original. target/peer_plain_replay_r0753/historical_plain_continuity.json records
+those hashes. That supports the historical oracle; it does not replace the new
+native baseline or claim whole-program identity.
+
+
+## Narrowed original producer
+
+The four matched orders are promoted through the already qualified R0750
+fixture structure, retaining R0747's plain replay premise. A and B are real
+public Human/Role enrollments; published trusted Rust issuance gives B's role a
+finite A TenantAdmin grant. Actual PostgreSQL blocker edges identify the queued
+target-guard and earlier effect-INSERT waits. All HTTP/holder tasks are consumed
+before the assertions. Structured independent snapshots preserve source/parent
+authority, caller retirement, admissions/effects and complete target rows.
+
+The stored inbox row is enqueued through the public channel API and then given
+the explicit controlled quarantine. Its work-admission metadata is NULL. This
+qualifies stored inbox administration, not runnable dispatch, a provider, a node
+journal, a real handshake or a billing outcome. The replay assertions preserve
+every inbox field except the five existing mutation fields and bind the new
+cursor to the durable high-water row and the response/admission/effect times.
+
+The narrower frozen producer is
+docs/tasks/artifacts/peer-collab/admin_plain_replay_retirement_baseline.patch,
+25774 bytes, SHA256
+1ec35117968461b76dd037e6753bdaf55ea56d969f95a3c2d10c50aea59986c5.
+Public reverse-check and isolated forward-check/apply/reverse-check/reverse all
+exit 0. Reconstructed main/module bytes match the frozen baseline, and the
+isolated original is restored. One blank context space is normalized from the
+raw patch without changing the Rust payload. The original 506 input records
+remain exact except the intended effects include; the new module brings the
+native baseline bank to 507. Production inputs are unchanged.
+
+Retrieve this patch before switching to the named original in a task-owned
+checkout on the repository volume, with the published dependency setup:
+
+```bash
+git apply --check docs/tasks/artifacts/peer-collab/admin_plain_replay_retirement_baseline.patch
+git apply docs/tasks/artifacts/peer-collab/admin_plain_replay_retirement_baseline.patch
+RB_DEMO=0 bash scripts/run_pg_tests.sh administrative_effects
+```
+
+## Consumed original result and restoration
+
+Native runner69804 consumes exit101: 68 pass, exactly two intended failures,
+zero ignored or filtered. All 66 prior tests pass. The four new cases yield:
+
+| Order | Observed original outcome |
+| --- | --- |
+| Caller remains eligible | 200; exact replay mutation, cursor and admission/effect timestamps qualify. |
+| Caller already retired | 403 before admission; no target change or invented receipt. |
+| Request queues at A, then B retires its caller | A still returns200 and applies after B's committed retirement; desired403 assertion fails. |
+| Admitted A action holds its effect INSERT, then B retires its caller | B commits while A remains held; desired retirement-wait assertion fails. |
+
+The independent reader qualifies four complete snapshots, the two actual
+positive orders and the two exact desired-contract refusals. Twelve declared
+mutants of copied readbacks/logs are refused, including payload, admission,
+high-water, epoch, actor, receipt, source, premature target state, invented
+retired receipt, truncation, unknown name and filtered population. They are
+reader controls, not additional native tests. The unchanged R0750 reader also
+qualifies its four quarantine readbacks in this complete run. An initial
+reader KeyError was corrected against the public ReplayResponse serde
+skip-if-None contract: absent reservation_id is optional, with no wire change.
+
+The full command log is 612717 bytes, SHA256
+e045b15a26791369d2064aaa0c3b5c7b92185477dc19753456965ad0c3ff3133.
+It occurs byte-exactly once in the 613063-byte baseline_pg.log, SHA256
+416e7d77d28ee8d7e8ea2f840b595d55c985807cb887256d0bd7fe0e86138c61.
+All 507 runtime inputs and three historical producers match their frozen banks.
+All eight positively sampled native identities are absent; port57517 refuses
+with errno61. The intentional-negative cluster target/pg-tests/run-ggwv2h69
+is retained stopped with postmaster.pid absent. This is sampled closure, not an
+exhaustive process-history claim. Native handoff consumes exit0.
+
+The normal test include and temporary four-case module are restored/removed
+only after preserving the immutable producer and exact source copy. All 506
+original inputs then match their frozen bytes; the normal suite contains no
+new known-failing controls. Public forward-check of the archived patch succeeds
+on the restored original. Production remains unchanged, and the repair is
+pending. Custody baseline_verified.json, baseline_reader_controls.json,
+baseline_native_closed.json and handoff_restoration.json record these checks
+under target/peer_plain_replay_r0753/.
+
+## Compiler diagnostic interpretation and owned follow-up
+
+An owned compiler's one-second native sample observes procedural-macro loading
+through dyld mapSegments into __fcntl, with a waiting main thread. Two native
+CPU points agree with the existing startup-wait family; they establish neither
+an exact blocked file nor the cause of the entire elapsed delay. The required
+compiler is allowed to finish. Public LLDB observations detach and corroborate
+its original process identity after resume.
+
+Raw stopped registers must not be treated as original syscall arguments. A
+private reference child explicitly calls public fcntl with descriptor9 and
+F_SETLKW9 against the controller's held, same-inode lock. Its stopped register
+snapshot instead reads x0=4/x1=0; the compiler snapshot's0/0 therefore identifies
+no blocked descriptor or command. This is a bounded negative argument control,
+not an attribution of kernel behavior. The installed SDK's 24-byte flock ABI
+and [Python's public fcntl contract](https://docs.python.org/3/library/fcntl.html)
+are read-only dependencies; no host policy, cache or foreign repository changes.
+
+The debugger exits0/detaches and the child remains blocked through detach.
+After explicit parent unlock the child does not finish within8s. Driver99438
+exits1; bounded cleanup reaps debugger0 and child-15. The full reference
+lifecycle is **not qualified**. P2 PEER-COLLAB.4.3.2.2.2.3.16.1 owns root cause
+and normal-completion repair after the current P1 administrative repairs.
+Exact executed three-file producer:
+docs/tasks/artifacts/peer-collab/fcntl_reference_producer.patch, 7830 bytes,
+SHA256 2751162e6a0b477166f2a9286b515688fa943a3c6b39d0bf9e175cb235b1b5a7.
+Isolated forward-check/apply reconstructs all three exact files; AST parsing
+passes without executing another probe. Instructions and limits are in
+docs/tasks/artifacts/peer-collab/README.md. Original observations and failed
+lifecycle remain under target/peer_plain_replay_r0753/.
+
+## Resume contract
+
+The director requested stopping at the next handoff-ready checkpoint on
+2026-10-22. DOC-0288 closes this baseline archive checkpoint, then PNT pauses
+until explicit resume. R0753's pending repair leaf retains the original4946B
+body, four assertions, intended Shared-mode controls and fresh qualification
+requirements. A fresh session can start from the committed source, producer
+and this record; custody-only candidate drafts are optional and unqualified.
+Longer adjacent confirmation remains a separate later leaf. No repair,
+performance improvement or project-completion claim follows from this checkpoint.

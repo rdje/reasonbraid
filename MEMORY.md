@@ -2,9 +2,10 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: derive on read with `git log -1 --oneline`.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.2.3.20.6.4.2` (`pending`, plain replay).
-- execution_state: full PNT active.
-- next_action: after clean DOC-0287 commit, activate plain replay .20.6.4.2; recover frozen R0747 four-order producer, qualify unchanged-source races, repair caller lifetime/fresh eligibility without changing original replay effects. Read docs/decisions/2026-10-06_node-administration-caller-retirement-baseline.md and the active leaf first.
-- in_flight_uncommitted: none after DOC-0287 commit; no proof jobs running. Selected286 and matched worker proof/source/raw/native closure qualified; parents26.2/26 complete. Frozen replay producers under docs/tasks/artifacts/peer-collab/; detailed custody target/peer_pg_preparation_r0752/.
-- blockers: none.
+- latest_commit: derive on read with `git log -1 --oneline` (DOC-0288 baseline checkpoint).
+- active_work_unit: `PEER-COLLAB` → next frontier leaf `.4.3.2.2.2.3.20.6.4.2.1.2` (`pending`, R0753 plain replay repair); DOC-0288 .2.1.1 complete.
+- execution_state: paused by director's 2026-10-22 request to stop at the next handoff-ready checkpoint. Wait for explicit resume; do not activate another PNT unit.
+- next_action: after explicit resume only, read docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md and .20.6.4.2.1.2. Implement complete Shared caller scopes/fresh eligibility/typed refusal/one15s budget while preserving original4946B replay body; retain four original assertions, add three Shared controls, fresh focused PG73/strict server all-target lint/library/fmt/book/live/canonical. Adjacent .2.2 follows its component commit.
+- in_flight_uncommitted: none after DOC-0288 commit; no required jobs running. Original runner69804 consumed101:68pass/exact two intended races, all66 prior pass. Immutable25774B producer, four readbacks/12 copied reader mutants/raw/native closure qualified; all506 original inputs restored, production unchanged. Exact diagnostic producer archived; known9/9 versus stopped4/0 invalidates argument attribution. Driver99438 consumed1, debugger0/worker-15 reaped; P2 .16.1 owns natural-completion timeout. No blocked-file claim.
+- durable_resume: committed source, archived producers, canonical record and task contracts suffice alone. Custody target/peer_plain_replay_r0753/ retains full historical evidence and optional unapplied candidate drafts; no draft is qualified production or required resume state.
+- blockers: none requiring director input; remaining defects have owners/priorities. Pause is explicit, not an engineering blocker.

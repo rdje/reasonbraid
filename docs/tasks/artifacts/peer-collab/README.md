@@ -1,4 +1,53 @@
-# Recruitment baseline producers
+# Frozen qualification producers
+
+## Scoped preparation worker proof
+
+DOC-0287 / PEER-COLLAB.4.3.2.2.2.3.26.2.3 archives the exact executed driver,
+docs/tasks/artifacts/peer-collab/pg_preparation_profiles_worker_proof.py
+(8557 bytes, SHA256
+9e4adda07787ac3c651f5d197a9c91abc835c3b6ace5e9f6f9e4f8b6052509f2), and its
+consumed source bank,
+docs/tasks/artifacts/peer-collab/pg_preparation_profiles_worker_inputs.json
+(506 records, 85531 bytes, SHA256
+d2303a9f9776bd0b339e23d9517bc856099482b76e03a9e74083daf83ae8e635).
+Byte comparison proves the driver is the qualified producer. AST inspection
+proves it consumes only the unchanged inputs projection of the custody bank;
+supplemental custody metadata is not an input to this replay.
+
+Use a task-owned checkout at the named implementation
+05caca300f2358e09084350963b40be06003f686 with the published repository dependency
+setup. Retrieve these two artifacts from the qualification commit first. Keep
+all checkout/output paths on the repository volume. Preserve existing evidence:
+the following commands assume fresh custody paths, not an existing qualified run.
+The driver's imports require its target location; do not run it from docs/.
+
+```bash
+mkdir -p target/peer_pg_preparation_r0752
+cp docs/tasks/artifacts/peer-collab/pg_preparation_profiles_worker_proof.py target/peer_pg_preparation_r0752/profiles_worker_proof.py
+cp docs/tasks/artifacts/peer-collab/pg_preparation_profiles_worker_inputs.json target/peer_pg_preparation_r0752/fixed_v2_inputs.json
+python3 -B scripts/project_env.py python3 -B target/peer_pg_preparation_r0752/profiles_worker_proof.py > target/peer_pg_preparation_r0752/worker_proof.log 2>&1
+```
+
+The frozen bank intentionally refuses later changed sources. This producer uses
+the public full workspace-bin preparation and runner-owned PostgreSQL lifecycle;
+it does not inspect worker/submodule implementation or move existing binaries.
+It runs exactly the ordinary profiles controls
+`the_r2_acquisition_persists_the_served_document_s_own_evidence` and
+`the_r2_mismatch_refusal_persists_neither_snapshot_nor_derivation`, first with the
+prepared worker and then with a configured absent path. Each real-worker case
+passes with exit 0; each missing-worker case fails at the required-worker
+assertion with exit 101. Every invocation executes one test and filters 187;
+this is not a full profiles run. The proof driver succeeds only when all four
+expected outcomes and unchanged source/worker pins qualify.
+
+The qualified driver consumes exit 0. All four complete logs and the 3609-byte
+outer output remain under target/peer_pg_preparation_r0752/. Intentional negative
+evidence remains in stopped target/pg-tests/run-hv3_d527 (last command 101);
+all nine sampled native identities are absent, port56625 refuses61 and
+postmaster.pid is absent. Canonical evidence and limits:
+docs/decisions/2026-10-22_scope-pg-preparation-by-qualified-contract.md.
+
+## Historical administrative baselines
 
 These are historical test inputs. The revocation/close producers are owned by
 `PEER-COLLAB.4.3.2.2.2.3.9.2.1`; the open-admission producer is owned by

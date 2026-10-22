@@ -7540,6 +7540,12 @@ silently promoted.
                           and rerun unchanged gate definitions before committing.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2`
                       Status: `pending`
+                      Read-only recovery during DOC-0287 wait: node_admin replay
+                        writer1390/API1868, inbox book and archived R0747 plain
+                        cases reviewed. Preserve target Shared mode, original
+                        earlier-incarnation refusal, quarantine clearing, fresh
+                        decision/epoch and durable cursor high-water semantics.
+                        No activation or implementation before clean .26.2 closure.
                       R0747 qualification/priority P1 immediate: plain replay live/fresh pass;
                         queued A200 after B retirement200 and earlier B finishes/commits
                         during held A effect. Own both exact archived failures; preserve
@@ -9501,7 +9507,7 @@ silently promoted.
                   Finish commit/empty untracked brief/native handoff, then WAIT.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.26`
-                Status: `active`
+                Status: `done`
                 Priority: P1 verification enabler after committed R0750 quarantine,
                   before plain replay; never alter the in-flight R0750 gate.
                 Goal: remove unnecessary PG preparation requests without losing
@@ -9600,7 +9606,7 @@ silently promoted.
                     per-leaf commit; scoped preparation is not implemented here.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.26.2`
-                  Status: `active`
+                  Status: `done`
                   Goal: qualify preparation scoped to R0750's ten selected suites;
                     retain a conservative full build for unqualified selections.
                   Plan: recover their public test/library launch contracts and
@@ -9765,8 +9771,24 @@ silently promoted.
                       only after its population/source/artifact custody is ready.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.26.2.3`
-                    Status: `active`
+                    Status: `done`
                     Work unit: REASONBRAID-DOC-0287.
+                    Worker-proof start: clean05caca30/main ahead256, empty
+                      untracked brief and native handoff exit=0. Use the existing
+                      public runner lifecycle: full locked workspace-bin
+                      preparation, then the two exact profiles controls with
+                      present and deliberately missing R2_WORKER_BIN paths.
+                      Four targeted cases only; retain intentional failures,
+                      exact-one-test summaries and complete raw output. Freeze
+                      the prepared worker before cases and verify bytes/source
+                      after each; no artifact moves/deletions or submodule
+                      implementation access. Parent closes only after this proof.
+                    Worker-proof job98757 consumed exit=0: full preparation
+                      exit=0, both exact real-worker cases exit=0/one passed;
+                      both controlled missing-worker cases exit=101/one failed
+                      at required-worker assertion8796. Each filters187 others;
+                      this is not a full profiles suite. Complete raw output,
+                      worker/source pins and native closure independently qualify.
                     Selected runner59438 and collector81947 already consumed0:
                       full286 exact outcomes/ten complete raw logs, source505/
                       current506 component/history3 and four readbacks agree.
@@ -9774,11 +9796,31 @@ silently promoted.
                       collector absent/refused61/cluster removed/native handoff0.
                       Records: selected_pg_verified.json, selected_native_closed.json,
                       fixed_v2_inputs.json in target/peer_pg_preparation_r0752/.
-                    Next: qualify the two named profiles worker requirements,
-                      with full preparation and controlled missing/present R2
-                      paths; source/worker bytes, expected exact-test populations,
-                      full output and native closure are REQUIRED before parent
-                      closure. Do not move/delete existing worker artifacts.
+                    Hook interruption investigation: initial native commit21093
+                      exits1 after seven green checks; shell reports SIGTERM15
+                      on doctrine driver, before LESSON-PROMOTION verdict. No
+                      commit created. Own native process/log observation and
+                      isolated check reproduction here; do not infer a doctrine
+                      breach or bypass the installed hook. P2 .27 owns remaining
+                      signal attribution after P1 repairs. Native handoff0 finds
+                      no leaked project process; source checks remain exact.
+                    Full native gate retry43845 finishes exit=1:25 green,
+                      PROJECT-SPECIFIC correctly refuses ambiguous shorthand
+                      profiles.rs plus line8796 (two tracked files). Correct the new leaf
+                      citation to the full root-relative test source before
+                      retrying installed hooks. No signal recurrence; isolated
+                      LESSON-PROMOTION46157 exit=0. .27 retains unknown sender.
+                    Lockstep maintenance: public runway check exits1 because
+                      LIVE_STATUS has1307B headroom against historical p901860B.
+                      Own its normal lossless rotation here before final commit;
+                      use the published plan/apply/check, preserve the permanent
+                      snapshot exactly and retain the Git reconstruction notice.
+                    Durable replay scope: archive the exact qualified driver and
+                      its consumed506 input records under this tree's artifacts.
+                      Verify byte identity/JSON consumer equivalence before
+                      publication; document copying them to the expected local
+                      target path at the named implementation. These are frozen
+                      replay producers, not a new general verification interface.
                     Goal: consume complete native selected-population equivalence
                       and artifact requirements from .2 before closing .26.2.
                     Acceptance: actual gate exits, exact per-suite names/counts
@@ -9786,6 +9828,73 @@ silently promoted.
                       sampled identity/port/cluster closure; final book/live/
                       canonical qualification and per-leaf commit. No timing
                       saving or absent-artifact claim without matched evidence.
+
+                    - [x] **REPRODUCE / ISSUE** — R0752 checkpoint correctly
+                      leaves the two required profiles consumers unqualified;
+                      worker_proof_verified.json binds actual driver98757 exit=0
+                      and all four native case outcomes, not a grep/skip.
+                    - [x] **ROOT CAUSE (WHY + WHERE)** — public worker_path and
+                      require_extraction_worker contract needs the other package's
+                      binary. Both exact missing cases exit=101, one failed at
+                      crates/reasonbraid-server/tests/profiles.rs:8796 naming
+                      the controlled path;187 filtered
+                      each. Positive counterparts exit=0, one passed each.
+                    - [x] **FIX / ADDRESSED (verified)** — full workspace-bin
+                      preparation exit=0; matched present/missing paths under the
+                      public owned runner, no existing binary moved/deleted.
+                      Driver98757 exit=0, qualified=true; native one-test names/
+                      summaries and all four raw logs independently verified
+                      exit=0. Exact executed8557B driver and506 consumed input
+                      records archived, byte/AST projection equivalence exit=0.
+                    - [x] **NO REGRESSION** — current506 source/control inputs,
+                      native505 inputs/history3 exact after each case; prepared
+                      worker11636456B/SHA/mode0700 exact. Selected runner59438/
+                      collector81947 exit=0;286 exact R0750 named outcomes, ten
+                      unfiltered suites, four readbacks via unchanged reader0.
+                      R0752 focused38/five derived modules remain qualified on
+                      unchanged inputs; no Rust/product/runner-entrypoint change.
+                      Four raw case logs match numbered retained logs and occur
+                      once in3609B outer. Native9 sampled IDs absent/56625
+                      refused61/postmaster absent/stopped fixture retained;
+                      native handoff exit=0. Not a full profiles-suite result.
+                    - [x] **LOCKSTEP** — make book exit=0; renderer691/0 missing
+                      anchors, spelling42 pages, links/docpaths/derived pages/
+                      diff exit=0. Canonical/INDEX/live/task/frontier/resume and
+                      frozen replay instructions align. Public live-status
+                      rotation plan/apply exit=0:15 records retired/18 kept,
+                      lossless Git retrieval notice/permanent snapshot preserved.
+                      lockstep: README.md unchanged (objective/layout/standard commands).
+                      lockstep: KNOWLEDGE_MAP.md unchanged (published generator; same canonical sources).
+                      Frozen ROADMAP/permanent5278B snapshot exact. Parents
+                      .26.2/.26 complete; plain .20.6.4.2 pending until clean commit.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.27`
+                Status: `pending`
+                Priority: P2 continuity diagnostic after P1 administrative repairs;
+                  escalate immediately if native hooks are repeatedly interrupted.
+                Goal: attribute unexpected native doctrine-driver termination.
+                Reproduction: DOC-0287 native git commit session21093 exits1 after
+                  seven green checks; shell reports Terminated:15 on the driver,
+                  before LESSON-PROMOTION verdict. No commit or doctrine failure
+                  result is produced. Focused same-stage check46157 exits0 and
+                  native handoff34832 exits0; narrow native system log97137 exits0
+                  without an attributable event. Signal sender/root cause unknown,
+                  not an established product or gate-logic defect.
+                Retry: full native gate43845 finishes exit1 without a signal;
+                  all25 other checks pass, positional-reference check correctly
+                  refuses this slice's ambiguous new citation (corrected here).
+                  Independent native cwd observation distinguishes a concurrent
+                  other-checkout gate; no signal attribution follows from it.
+                Impact: lost commit attempt; no source/evidence loss or leaked
+                  project process observed. Installed hooks must never be bypassed.
+                Plan: consume full native retry output; retain exact stage/actual
+                  exits and capture signal provenance if the interruption recurs.
+                  Recover supported host signal-observation access before changing
+                  process supervision. No speculative gate/timeout weakening.
+                Acceptance: evidence-backed sender/cause or a reproducible owned
+                  supervision defect, verified correction and unchanged doctrine
+                  controls/native handoff. A successful retry alone is not a root
+                  cause. Custody: target/peer_pg_preparation_r0752/doc0287_*.log.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.8`
                 Status: `pending`
@@ -9889,7 +9998,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.26.2.3` | `active` | selected286/raw/source/native closure verified; qualify protected profiles worker presence/absence after implementation commit |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2` | `pending` | preparation26 complete; next plain replay caller-retirement repair after clean DOC-0287 commit |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -9923,6 +10032,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-22` DOC-0287: driver98757 exit=0; full locked workspace-bin preparation0, two exact profiles real-worker cases0/one pass each and matched absent-worker cases101/one intended assertion failure each,187 filtered each. All four full raw logs once in3609B outer, source506/runtime505/history3 and worker bytes/mode exact; archived8557B executed driver/506-record consumed projection byte/AST equivalent0. Native9 sampled IDs absent/56625 refused61/stopped retained fixture/postmaster absent/handoff0. Selected286/readbacks/component38/five modules remain qualified on unchanged source. Final book/live/canonical/task checks recorded in closing leaf. Parents26.2/26 done; plain20.6.4.2 only after clean commit; no timing/full-profiles/exhaustive-absence claim.
 
 - `2026-10-22` REPAIR-0752 implementation: focused current38 controls/five derived modules exit=0, real wrapper12 selected/46 conservative fallback cases, same current v2 corpus on exact original source exit=1/12 intended subcase failures. Original15 ASTs/helpers/full cluster-dispatch suffix exact; no Rust change. Complete native selected59438/collector81947 exit=0,286 exact R0750 named outcomes/ten unfiltered suites/ten raw logs once in669771B outer; effects66/four readbacks through unchanged falsified reader0. Native12 sampled IDs/collector absent/54501 refused61/cluster removed/handoff0. Current local wrapper fixtures independent of global inventory; launch506/component-v1 preserved/all505 native runtime/current506 component/history3 exact. Book/renderer691+0/spelling42/links/paths/runway/diff0; permanent5278B/map exact. Commit before longer profiles presence/absence proof under active DOC-0287/.26.2.3; parent not closed, no timing claim or push.
 
@@ -10191,6 +10302,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-22` — REASONBRAID-DOC-0287 (leaf PEER-COLLAB.4.3.2.2.2.3.26.2.3): complete scoped preparation qualification with matched protected-worker positives/intentional negatives, frozen replay producers and native closure. Exact commit derives from Git subject; parents26.2/26 complete; plain20.6.4.2 is next after clean boundary.
 
 - `2026-10-22` — REASONBRAID-REPAIR-0752 (leaf PEER-COLLAB.4.3.2.2.2.3.26.2.2): scoped preparation implementation checkpoint with conservative fallback, matched controls/full selected286/native closure and readbacks. Exact commit derives from Git subject. DOC-0287/.26.2.3 owns protected profiles worker qualification; parent remains active.
 

@@ -124,8 +124,11 @@ profiles, whose extraction worker belongs to another package. A build failure
 returns its status without creating a cluster. Interrupting preparation reaps the
 owned child before returning. The repository environment bootstrap still applies
 to help/list. The ten-suite native comparison passes all 286 unchanged named
-tests with a controlled missing R2 worker. Qualification of the protected profiles
-worker requirement remains open; no valid-run timing improvement is claimed.
+tests with a controlled missing R2 worker. The two protected profiles worker
+controls also pass with the prepared worker and fail at the required-worker
+assertion when its configured path is absent. Each targeted invocation runs one
+test and filters 187 others; this does not qualify the full profiles suite.
+No valid-run timing improvement is claimed.
 
 Cargo's [integration-test contract](https://doc.rust-lang.org/cargo/commands/cargo-test.html#target-selection)
 also prepares the selected package's binary targets. The fallback workspace build

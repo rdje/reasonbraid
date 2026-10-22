@@ -1,6 +1,38 @@
 # CHANGELOG.md
 
 
+## 2026-10-22 — Scoped preparation qualification complete (`PEER-COLLAB.4.3.2.2.2.3.26.2.3`)
+
+`REASONBRAID-DOC-0287` completes R0752's bounded qualification. After successful
+full locked workspace-bin preparation, both named ordinary profiles worker
+controls pass with the prepared worker (exit 0), and both intentionally fail at
+the required-worker assertion with a configured absent path (exit 101). Each
+invocation runs one test and filters 187; this is not a full profiles run.
+The proof driver consumes exit 0. Existing worker bytes/mode remain exact after
+each case, as do all 506 source/control inputs, 505 native runtime inputs and
+three historical producers. Four complete raw logs match retained numbered logs
+and occur once in the 3609-byte outer output. No existing binary is moved/deleted.
+
+Native closure: all nine positively sampled identities absent, port56625
+refuses61, retained intentional-negative cluster target/pg-tests/run-hv3_d527
+stopped with postmaster.pid absent. Native handoff exits 0. The exact driver and
+consumed input projection are archived under docs/tasks/artifacts/peer-collab/;
+byte/AST equivalence qualifies their named-implementation replay contract.
+The earlier complete selected comparison remains 286 exact passing outcomes in
+ten unfiltered suites, with four bounded effects readbacks and sampled closure.
+No Rust/product or runner-entrypoint behavior changes in this qualification.
+The live-status ledger is losslessly rotated through Git; its permanent table
+is preserved byte-for-byte.
+The first hook attempt terminates with SIGTERM15 before a verdict;
+P2 PEER-COLLAB.4.3.2.2.2.3.27 owns unresolved signal attribution after P1 repairs.
+Focused stage reproduction passes; the installed hooks remain mandatory.
+
+Canonical: docs/decisions/2026-10-22_scope-pg-preparation-by-qualified-contract.md.
+Custody: target/peer_pg_preparation_r0752/. Parents .26.2/.26 close; plain replay
+.20.6.4.2 is next after the clean per-leaf commit. The permanent status snapshot
+and G6/G7/G8 are unchanged. No timing-saving or exhaustive executable-absence
+claim follows from this proof.
+
 ## 2026-10-22 — Scoped preparation implementation in qualification (`PEER-COLLAB.4.3.2.2.2.3.26.2.2`)
 
 `REASONBRAID-REPAIR-0752` implements DOC-0286's bounded preparation decision.

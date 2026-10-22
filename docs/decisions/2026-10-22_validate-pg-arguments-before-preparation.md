@@ -98,8 +98,10 @@ expectation. R0750 remains the previous product qualification, not a claim that
 these changed wrapper bytes were present in its run.
 
 This repair removes preparation requests from metadata/refusal paths. It makes
-no timing claim for valid runs. Scoped preparation and native population
-equivalence belong to the separately owned .26.2 before plain replay.
+no timing claim for valid runs. Separately owned .26.2 subsequently qualifies
+scoped preparation, the unchanged 286-test population and the protected worker
+presence/absence contract; see
+docs/decisions/2026-10-22_scope-pg-preparation-by-qualified-contract.md.
 
 ## Ordinary reproduction
 

@@ -6,6 +6,7 @@ answers:
   - What evidence must precede closing scoped PostgreSQL preparation?
   - How do mixed or remapped PostgreSQL targets affect preparation?
   - How are wrapper inventory controls isolated from concurrent qualification?
+  - Do protected profiles controls refuse an absent required worker?
 ---
 # Scope PostgreSQL preparation by a qualified contract
 
@@ -18,15 +19,15 @@ answers:
 - **Custody:** target/peer_pg_preparation_contracts/
 - **Implementation:** REASONBRAID-REPAIR-0752, PEER-COLLAB.4.3.2.2.2.3.26.2.2
 - **Qualification leaf:** PEER-COLLAB.4.3.2.2.2.3.26.2.3, REASONBRAID-DOC-0287
-- **State:** component and selected native population qualified; protected worker presence/absence proof remains required.
+- **State:** bounded implementation, selected native population and protected worker presence/absence qualified; parent complete.
 
 ## The boundary being qualified
 
 At the named original, R0751 makes metadata and argument errors finish before
 preparation. Every valid wrapper run requests
 `cargo build --workspace --bins --locked`. The original baseline below records
-that behavior. R0752 implements only the bounded change defined here; final
-native qualification is still required.
+that behavior. R0752 implements only the bounded change defined here; DOC-0287
+completes its native qualification below.
 
 Cargo prepares a selected package's binary targets when it builds an integration
 test. That differs from preparing all workspace packages. The published
@@ -87,7 +88,7 @@ named original are the durable behavior producers; capture_preparation.py in
 custody merely orchestrates those public invocations. The frozen 507 own inputs
 include the current wrapper, ordinary controls and prior product input bank.
 
-## Implementation in qualification
+## Qualified implementation
 
 R0752 omits the extra build only for an explicit nonempty selection entirely
 inside the reviewed ten-suite group, without demonstration. The registered
@@ -114,8 +115,8 @@ and current component producer have separate pins in custody.
 
 The native effects command has now completed successfully: 66 exact named passing
 outcomes and four bounded quarantine readbacks qualify through the unchanged,
-independently falsified R0750 reader. This is the effects result only, not the
-complete ten-suite or protected worker qualification.
+independently falsified R0750 reader. The complete ten-suite and protected worker
+qualifications are recorded separately below.
 
 The selected ten-suite native runner and collector consume exit 0: 286 passes,
 zero failed, ignored or filtered, with every named result matching R0750.
@@ -128,11 +129,52 @@ consumes exit 0. This is sampled project closure, not an exhaustive historical
 or transitive compiler census. selected_pg_verified.json and
 selected_native_closed.json bind the actual results and source/raw custody.
 
-The protected profiles presence/absence cases remain required under DOC-0287.
-Custody: target/peer_pg_preparation_r0752/. The parent remains active; no
-timing-saving claim follows from these results.
+DOC-0287 also consumes the protected profiles proof driver with actual exit 0.
+The full locked workspace-bin preparation succeeds before the two exact ordinary
+tests named below. Each passes with the prepared worker (exit 0, one passed),
+then fails with the controlled nonexistent R2_WORKER_BIN (exit 101, one failed).
+Both intended negatives reach require_extraction_worker's assertion at
+crates/reasonbraid-server/tests/profiles.rs:8796 and name the controlled path.
+Each invocation filters 187 other cases; this is four targeted invocations,
+not a full profiles-suite result or four passing tests.
+
+The prepared target/debug/reasonbraid-extract remains a regular same-volume file,
+11636456 bytes, mode 0700, SHA256
+fb66d4901b21177d27d1d08ed784a9d56de4dfbb949ca05d4eb855e6c156fc1c.
+Its bytes/mode and all 506 current source/control inputs are checked after every
+case; the 505 native runtime inputs and three historical producers remain exact.
+No existing worker is moved or deleted. All four full raw logs match the retained
+cluster's numbered logs and occur once in the 3609-byte outer worker_proof.log,
+SHA256 e10c4145502f3bd10099c69382141d8b5daf46496e6ab629427865c7ebd32a3a.
+worker_proof_verified.json independently binds actual exits, exact names,
+summaries, assertion locations and source/worker custody.
+
+Native closure finds all nine positively sampled identities absent and port
+56625 refusing with errno 61. target/pg-tests/run-hv3_d527 is retained stopped
+intentional-negative evidence, with postmaster.pid absent; its last command's
+101 is expected. worker_native_closed.json records the sampled closure and the
+native background checker consumes exit 0. This is bounded cohort closure.
+
+The exact executed 8557-byte driver is archived as
+docs/tasks/artifacts/peer-collab/pg_preparation_profiles_worker_proof.py,
+SHA256 9e4adda07787ac3c651f5d197a9c91abc835c3b6ace5e9f6f9e4f8b6052509f2.
+Its consumed 506 input records are archived in
+docs/tasks/artifacts/peer-collab/pg_preparation_profiles_worker_inputs.json,
+85531 bytes, SHA256 d2303a9f9776bd0b339e23d9517bc856099482b76e03a9e74083daf83ae8e635.
+Byte comparison and an AST check establish that the driver reads only the
+unchanged inputs projection, not the omitted supplemental custody metadata.
+The artifact README gives the expected target locations and named-implementation
+replay contract. These frozen producers survive loss of machine-local custody;
+they correctly refuse changed source inputs rather than qualifying later code.
+
+Custody: target/peer_pg_preparation_r0752/. Parent .26.2 and preparation activity
+.26 are complete. No timing-saving or exhaustive executable-absence claim follows
+from these results. Plain replay .20.6.4.2 resumes after the clean commit.
 
 ## Required proof before closure
+
+The following acceptance requirements are discharged by the component and native
+results above. They remain here as the qualification contract, not open work.
 
 Implementation may omit only the extra workspace-wide build for an explicit,
 nonempty selection drawn entirely from these ten suites, without a demonstration.

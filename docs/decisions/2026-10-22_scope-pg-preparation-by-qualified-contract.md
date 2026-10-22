@@ -4,23 +4,29 @@ answers:
   - Does Cargo prepare a selected package's binary targets for integration tests?
   - How will scoped preparation preserve the extraction worker requirement?
   - What evidence must precede closing scoped PostgreSQL preparation?
+  - How do mixed or remapped PostgreSQL targets affect preparation?
+  - How are wrapper inventory controls isolated from concurrent qualification?
 ---
 # Scope PostgreSQL preparation by a qualified contract
 
-- **Type:** bounded preparation qualification plan and original baseline
+- **Type:** bounded preparation implementation and qualification
 - **Owner:** PEER-COLLAB.4.3.2.2.2.3.26.2
 - **Contract leaf:** PEER-COLLAB.4.3.2.2.2.3.26.2.1
 - **Work unit:** REASONBRAID-DOC-0286
 - **Date:** 2026-10-22
 - **Named original:** 164fdac1116c362eda3c9f87d117d657bfcec54c
 - **Custody:** target/peer_pg_preparation_contracts/
-- **State:** contract/baseline recovered; scoped preparation is not implemented or natively qualified yet.
+- **Implementation:** REASONBRAID-REPAIR-0752, PEER-COLLAB.4.3.2.2.2.3.26.2.2
+- **Qualification leaf:** PEER-COLLAB.4.3.2.2.2.3.26.2.3, REASONBRAID-DOC-0287
+- **State:** component and selected native population qualified; protected worker presence/absence proof remains required.
 
 ## The boundary being qualified
 
-R0751 makes metadata and argument errors finish before preparation. Every valid
-wrapper run still requests `cargo build --workspace --bins --locked`. This
-record defines the next bounded qualification; it does not change that behavior.
+At the named original, R0751 makes metadata and argument errors finish before
+preparation. Every valid wrapper run requests
+`cargo build --workspace --bins --locked`. The original baseline below records
+that behavior. R0752 implements only the bounded change defined here; final
+native qualification is still required.
 
 Cargo prepares a selected package's binary targets when it builds an integration
 test. That differs from preparing all workspace packages. The published
@@ -80,6 +86,51 @@ the exact R0750 populations totaling 286. The wrapper and ordinary spy at the
 named original are the durable behavior producers; capture_preparation.py in
 custody merely orchestrates those public invocations. The frozen 507 own inputs
 include the current wrapper, ordinary controls and prior product input bank.
+
+## Implementation in qualification
+
+R0752 omits the extra build only for an explicit nonempty selection entirely
+inside the reviewed ten-suite group, without demonstration. The registered
+package/test mapping must still be the reviewed server target; a remapped target
+conservatively requests the full build. The selector also fails conservatively
+for a removed/unknown target, while ordinary CLI validation still refuses unknown
+suite names before preparation. Other registered suites,
+mixed/unqualified selections, defaults and demonstrations retain full preparation.
+The shell wrapper and entire cluster/dispatch/cleanup suffix remain byte-exact.
+Existing lifecycle helper definitions and the original 15 controls retain exact
+ASTs. Of 506 frozen product/build/control inputs, 504 are unchanged; only the
+runner and control module intentionally differ. Rust/product inputs are unchanged.
+
+All 38 focused controls pass, as do the five modules derived by SCRIPT-CONTROLS.
+The real-wrapper controls cover 12 selected combinations reaching PG preflight
+without an extra build and 46 fallback cases retaining the exact Cargo request.
+Metadata/refusal behavior remains covered. The same current selected-control
+producer on isolated exact original sources fails at all 12 intended extra-build
+assertions. Exact wrapper copies run under isolated local roots with quotes,
+keeping inventory assertions independent of concurrent owned gates. The component
+fixture was refined after native launch and requalified: all 505 actual native
+runtime inputs remain unchanged, while its initial 506-input/component snapshot
+and current component producer have separate pins in custody.
+
+The native effects command has now completed successfully: 66 exact named passing
+outcomes and four bounded quarantine readbacks qualify through the unchanged,
+independently falsified R0750 reader. This is the effects result only, not the
+complete ten-suite or protected worker qualification.
+
+The selected ten-suite native runner and collector consume exit 0: 286 passes,
+zero failed, ignored or filtered, with every named result matching R0750.
+All ten full command logs occur exactly once in the 669771-byte outer log,
+SHA256 c4d8cc4419dabad05129079c5705863bd0f5f1dcb32750f7a6e5b24062bba869.
+The controlled nonexistent R2_WORKER_BIN stays absent. Native closure finds
+all 12 sampled IDs and the collector absent, port 54501 refusing with errno 61,
+and the successful cluster/postmaster.pid absent. The native background checker
+consumes exit 0. This is sampled project closure, not an exhaustive historical
+or transitive compiler census. selected_pg_verified.json and
+selected_native_closed.json bind the actual results and source/raw custody.
+
+The protected profiles presence/absence cases remain required under DOC-0287.
+Custody: target/peer_pg_preparation_r0752/. The parent remains active; no
+timing-saving claim follows from these results.
 
 ## Required proof before closure
 

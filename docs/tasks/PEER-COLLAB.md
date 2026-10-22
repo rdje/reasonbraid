@@ -9667,7 +9667,94 @@ silently promoted.
                       activates after this clean per-leaf contract commit.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.26.2.2`
-                    Status: `pending`
+                    Status: `done`
+                    Work unit: REASONBRAID-REPAIR-0752.
+                    Start: clean47b567b4/main ahead255, empty untracked brief,
+                      native handoff exit=0; DOC-0286 contract/baseline consumed.
+                    Implementation boundary: explicit nonempty selections from
+                      the ten reviewed server targets, no demonstration; valid
+                      unqualified/remapped/default/demo requests retain the full
+                      build. CLI-invalid names keep early refusal; the selector
+                      is conservative if called with unknown/removed targets.
+                      No Rust/product/PG lifecycle change.
+                    Custody: target/peer_pg_preparation_r0752/.
+                    Earlier progress:38 focused Python controls and five derived script
+                      modules consume exit=0;12 selected no-build subcases and46
+                      actual wrapper fallback cases. Same current producer on
+                      exact isolated original source reproduces12 intended
+                      extra-build failures. Candidate506 inputs frozen;504
+                      unchanged, only runner/test module intended changes.
+                      Native selected runner59438 owns target/pg-tests/run-yzldkv__,
+                      port54501, administrative_effects active. Its first Cargo
+                      test preparation finishes1.05s (not an overall timing claim).
+                      Controlled R2_WORKER_BIN is absent; full286 equivalence,
+                      readbacks/native closure and profiles worker proof pending.
+                      Collector81947 holds numbered command-log descriptors and
+                      copies completed logs into custody across supervisor cleanup;
+                      byte custody only, not a native gate verdict. Consume both
+                      jobs and use the unchanged R0750 readback reader before the
+                      implementation checkpoint; remaining qualification stays .3.
+                    Checkpoint: component implementation and complete selected286
+                      population are now verified. Commit before the longer
+                      protected-worker qualification, per director instruction;
+                      that proof remains REQUIRED under active .3.
+                    - [x] **ROOT CAUSE (WHY + WHERE)** — valid reviewed selections
+                      unconditionally requested the extra full workspace build.
+                      Exact original wrapper/compiler-spy control exit=1:
+                      Ran 1 test; FAILED (failures=12), ten suites/combined/
+                      duplicate combinations at their intended extra-build
+                      assertion. No real compiler or PostgreSQL in that baseline.
+                    - [x] **ADDRESSED (verified)** — explicit scoped decision;
+                      nonempty reviewed server mapping/no demo only. Valid
+                      unqualified/remapped/mixed/default/demo requests keep full
+                      preparation; invalid CLI names retain early refusal and
+                      the selector is conservative for unknown/removed targets.
+                      python3 -B scripts/project_env.py python3 -B -m unittest
+                      scripts.tests.test_pg_runner exit=0: Ran 38 tests; OK.
+                      Real wrapper12 selected/46 fallback cases covered.
+                    - [x] **NO REGRESSION** — original15 lifecycle control ASTs/
+                      existing helper definitions and full cluster/dispatch/
+                      cleanup suffix exact (Python source verification exit=0).
+                      All66 native effects names exactly match R0750, all four
+                      bounded readbacks qualify with its same falsified reader:
+                      test result: ok. 66 passed; 0 failed; 0 ignored;
+                      reader exit=0. Full selected runner59438/collector81947
+                      exit=0:286 passes in ten unfiltered suites, every exact
+                      named outcome matches R0750. No Rust/product mutation.
+                      Both protected profiles worker requirements remain in .3,
+                      not dropped or claimed complete at this checkpoint.
+                    - [x] **SCRIPT CONTROLS** — current isolated-wrapper producer:
+                      python3 -B scripts/project_env.py python3 -B
+                      scripts/check_script_controls.py exit=0:
+                      SCRIPT-CONTROLS: OK — 5 modules pass (CI browser/environment/
+                      scanners, PG unit and live PG lifecycle). Shell/Python
+                      syntax exit=0. Exact script copies use local roots with
+                      quotes, so unrelated gate cleanup cannot alter inventories.
+                    - [x] **CLAIM / CUSTODY** — same current v2 selected producer
+                      on exact isolated original sources exit=1: Ran 1 test;
+                      FAILED (failures=12), all intended assertions. Initial
+                      caption reader refuses a duplicate traceback/source phrase
+                      count; corrected terminal-caption verification exit=0.
+                      Launch506/component-v1 bank retained; fixture refinement
+                      separately requalified38/5, all505 actual native runtime
+                      inputs unchanged. fixed_v2_inputs.json binds current
+                      component and runtime sources; effects/readbacks retained.
+                      Native receipt/data/port positively corroborated exit=0;
+                      initial relative-path expectation refused actual runtime
+                      absolute argv, corrected against repository-derived root.
+                      Ten raw logs occur once in669771B outer; source505/native
+                      runtime/current506 component/history3 exact. Native12
+                      sampled IDs/collector absent,54501 refused61, successful
+                      cluster/postmaster.pid absent; native handoff exit=0.
+                      Both gate/custody results consumed; worker proof remains .3.
+                    - [x] **LOCKSTEP** — make book exit=0; renderer691/0 missing
+                      anchors, spelling42 pages, links/docpaths/runway/diff
+                      exit=0. Book/live/current canonical/INDEX/task/index/
+                      resume aligned with native qualification pending.
+                      lockstep: README.md unchanged (objective/layout/standard commands).
+                      lockstep: KNOWLEDGE_MAP.md unchanged (published generator exit=0; no new canonical source).
+                      Frozen ROADMAP and permanent5278B status exact. This is
+                      the implementation checkpoint; parent .26.2 stays active.
                     Goal: implement only the preparation plan qualified by .1,
                       with conservative full preparation for unqualified/default/
                       demonstration selections and protected extractor consumers.
@@ -9678,7 +9765,20 @@ silently promoted.
                       only after its population/source/artifact custody is ready.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.26.2.3`
-                    Status: `pending`
+                    Status: `active`
+                    Work unit: REASONBRAID-DOC-0287.
+                    Selected runner59438 and collector81947 already consumed0:
+                      full286 exact outcomes/ten complete raw logs, source505/
+                      current506 component/history3 and four readbacks agree.
+                      target/pg-tests/run-yzldkv__/54501 closed:12 sampled IDs/
+                      collector absent/refused61/cluster removed/native handoff0.
+                      Records: selected_pg_verified.json, selected_native_closed.json,
+                      fixed_v2_inputs.json in target/peer_pg_preparation_r0752/.
+                    Next: qualify the two named profiles worker requirements,
+                      with full preparation and controlled missing/present R2
+                      paths; source/worker bytes, expected exact-test populations,
+                      full output and native closure are REQUIRED before parent
+                      closure. Do not move/delete existing worker artifacts.
                     Goal: consume complete native selected-population equivalence
                       and artifact requirements from .2 before closing .26.2.
                     Acceptance: actual gate exits, exact per-suite names/counts
@@ -9789,7 +9889,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.26.2.2` | `pending` | DOC-0286 contract/baseline ready; implement only the bounded group with conservative fallback and required native proof |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.26.2.3` | `active` | selected286/raw/source/native closure verified; qualify protected profiles worker presence/absence after implementation commit |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -9823,6 +9923,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-22` REPAIR-0752 implementation: focused current38 controls/five derived modules exit=0, real wrapper12 selected/46 conservative fallback cases, same current v2 corpus on exact original source exit=1/12 intended subcase failures. Original15 ASTs/helpers/full cluster-dispatch suffix exact; no Rust change. Complete native selected59438/collector81947 exit=0,286 exact R0750 named outcomes/ten unfiltered suites/ten raw logs once in669771B outer; effects66/four readbacks through unchanged falsified reader0. Native12 sampled IDs/collector absent/54501 refused61/cluster removed/handoff0. Current local wrapper fixtures independent of global inventory; launch506/component-v1 preserved/all505 native runtime/current506 component/history3 exact. Book/renderer691+0/spelling42/links/paths/runway/diff0; permanent5278B/map exact. Commit before longer profiles presence/absence proof under active DOC-0287/.26.2.3; parent not closed, no timing claim or push.
 
 - `2026-10-22` DOC-0286: per-suite public fixture/library contracts and prior286 named outcomes recovered; pinned Cargo public target metadata/help0 plus official package-bin contract. Actual unchanged wrapper/compiler-spy baseline16/16 full locked builds/status43, cluster inventory exact/no real compiler or PG; capture and independent verification0/frozen507 exact. Controlled R2 absence and two protected profiles presence/absence native cases explicitly required later, not claimed complete. Book build/renderer691+0/spelling42/links/paths/runway/diff0, permanent5278B exact, native handoff0. No Rust/script/preparation behavior change; canonical/INDEX/derived map/book/live/task align. Continue .26.2.2 only after clean per-leaf commit; no push.
 
@@ -10089,6 +10191,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-22` — REASONBRAID-REPAIR-0752 (leaf PEER-COLLAB.4.3.2.2.2.3.26.2.2): scoped preparation implementation checkpoint with conservative fallback, matched controls/full selected286/native closure and readbacks. Exact commit derives from Git subject. DOC-0287/.26.2.3 owns protected profiles worker qualification; parent remains active.
 
 - `2026-10-22` — REASONBRAID-DOC-0286 (leaf PEER-COLLAB.4.3.2.2.2.3.26.2.1): recover bounded preparation contracts and exact sixteen-case original build-request baseline; preserve explicit native qualification requirements. Exact commit derives from Git subject; implementation remains pending until the clean boundary.
 

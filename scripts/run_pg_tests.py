@@ -28,6 +28,14 @@ SERVER_SUITES = (
 ).split()
 SUITES = {name: ("reasonbraid-server", name) for name in SERVER_SUITES}
 SUITES.update({"mcp": ("reasonbraid-mcp", None), "cli_end_to_end": ("reasonbraid-cli", "cli_end_to_end")})
+# DOC-0286 records the fixture/library contracts for this bounded group. Cargo
+# prepares the server package's binaries when building these integration tests.
+# If a fixture requires another package's executable, remove its suite until that
+# preparation contract is qualified again. Other selections keep the full build.
+SUITES_WITHOUT_WORKSPACE_BUILD = frozenset(
+    "administrative_effects node_enrollment node_channel node_replacement retirement "
+    "authority authority_transaction command_api command_ordering mcp_write".split()
+)
 TERMINAL_SIGNALS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
 CHILD_EXEC = """
 import os, signal, sys
@@ -360,6 +368,15 @@ def interrupted(signum, _frame):
     raise KeyboardInterrupt(f"signal {signum}")
 
 
+def requires_workspace_build(suites: list[str], demonstration: bool) -> bool:
+    """Retain full preparation unless every explicit target has a scoped contract."""
+    return demonstration or not suites or any(
+        suite not in SUITES_WITHOUT_WORKSPACE_BUILD
+        or SUITES.get(suite) != ("reasonbraid-server", suite)
+        for suite in suites
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suites", nargs="*", help="named integration suites; no names runs the broad suite")
@@ -386,13 +403,15 @@ def main() -> int:
         env = project_environment(ROOT, ambient, toolchain_directory(ROOT, ambient))
         for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
             signal.signal(sig, interrupted)
-        if args.prepare_workspace_binaries:
+        if args.prepare_workspace_binaries and requires_workspace_build(args.suites, args.demo):
             # The shell entrypoint requests the same preparation locally and in
             # CI. Keep it outside the suite list, after validation and before any
             # cluster, with the existing child publication/reaping discipline.
             code = run_command(["cargo", "build", "--workspace", "--bins", "--locked"], env).returncode
             if code:
                 return code if code > 0 else 128 - code
+        elif args.prepare_workspace_binaries:
+            print("pg-tests: using Cargo's package preparation for selected server suites", flush=True)
         cluster = Cluster(ROOT, pg_tools(ambient), env, args.port)
         cluster.start()
         suites = list(dict.fromkeys(args.suites)) if args.suites else list(SUITES)

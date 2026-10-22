@@ -1,6 +1,36 @@
 # DEV_NOTES.md
 
 
+## 2026-10-22 — Scoped preparation implementation in qualification (`PEER-COLLAB.4.3.2.2.2.3.26.2.2`)
+
+`REASONBRAID-REPAIR-0752` implements DOC-0286's bounded preparation decision.
+Explicit nonempty selections from the reviewed ten server targets use Cargo's
+package preparation. Defaults, demonstrations, unqualified or remapped targets,
+and selections containing them retain the full locked workspace-bin build.
+The wrapper and entire cluster/dispatch/cleanup suffix are unchanged.
+
+Verified component checks: 38 focused controls and five derived script modules
+pass. Real-wrapper controls cover 12 selected combinations and 46 fallback
+cases. The current isolated-wrapper producer still reproduces all 12 intended
+extra-build failures on exact original sources. Wrapper copies use local roots
+with quotes, keeping inventory assertions independent of other live gates.
+All 505 actual native runtime inputs remain frozen; the component fixture was
+refined and qualified separately, preserving its original launch snapshot.
+
+The complete native comparison and collector consume exit 0: all 286 named
+outcomes match R0750 across ten unfiltered suites. All ten complete command logs
+occur once in the 669771-byte outer log; the controlled worker path stays absent.
+The same independently falsified reader qualifies the four effects readbacks.
+Native closure: 12 sampled IDs/collector absent, port54501 refuses61, successful
+cluster/postmaster.pid absent; native handoff exit 0. Both protected profiles
+worker presence/absence cases remain required under DOC-0287/.26.2.3; the parent
+is not closed. Custody: target/peer_pg_preparation_r0752/.
+
+Canonical: docs/decisions/2026-10-22_scope-pg-preparation-by-qualified-contract.md.
+This follows the director's verified-commit-before-wait rule. No Rust/product
+change or timing improvement is claimed. The permanent status snapshot and
+G6/G7/G8 are unchanged. Continue qualification after the clean per-leaf commit.
+
 ## 2026-10-22 — Scoped preparation contracts and baseline (`PEER-COLLAB.4.3.2.2.2.3.26.2.1`)
 
 `REASONBRAID-DOC-0286` recovers the fixture/public-library launch contracts for

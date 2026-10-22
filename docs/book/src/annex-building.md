@@ -105,22 +105,33 @@ bash scripts/run_pg_tests.sh authority --demo
 
 Help and listing request no workspace build or PostgreSQL cluster. Listing also
 works after a suite name, for example `bash scripts/run_pg_tests.sh authority --list`.
-Unknown suites/options and malformed ports return an argument diagnostic with
+For an execution request, unknown suites/options and malformed ports return an argument diagnostic with
 exit 2 before preparation. For example, `bash scripts/run_pg_tests.sh not_a_real_suite`
 reports `unknown suite(s): not_a_real_suite` without starting a build.
 
-A valid wrapper run still builds the workspace binaries with the lockfile before
-creating its cluster; suites such as profiles need the extraction worker. A build
-failure returns its status without creating a cluster. Interrupting preparation
-reaps the owned child before returning. The repository environment bootstrap
-still applies to help/list. This argument-ordering repair makes no claim about
-the build duration of a valid run.
+A focused selection drawn only from administrative_effects, node_enrollment,
+node_channel, node_replacement, retirement, authority, authority_transaction,
+command_api, command_ordering and mcp_write uses Cargo's selected-package
+preparation and omits the extra workspace-wide binary build. For example:
+
+```bash
+bash scripts/run_pg_tests.sh administrative_effects retirement command_api
+```
+
+Default collections, `--demo`, and any selection containing another suite retain
+the full locked workspace-bin build before cluster creation. This includes
+profiles, whose extraction worker belongs to another package. A build failure
+returns its status without creating a cluster. Interrupting preparation reaps the
+owned child before returning. The repository environment bootstrap still applies
+to help/list. The ten-suite native comparison passes all 286 unchanged named
+tests with a controlled missing R2 worker. Qualification of the protected profiles
+worker requirement remains open; no valid-run timing improvement is claimed.
 
 Cargo's [integration-test contract](https://doc.rust-lang.org/cargo/commands/cargo-test.html#target-selection)
-also prepares the selected package's binary targets. The runner's extra workspace
-build prepares other packages too, including the extraction worker needed by
-profiles. Narrower preparation is still in qualification; valid wrapper runs
-currently retain that full workspace build.
+also prepares the selected package's binary targets. The fallback workspace build
+prepares other packages too, including the extraction worker needed by profiles.
+Qualification method and current limits:
+`docs/decisions/2026-10-22_scope-pg-preparation-by-qualified-contract.md`.
 
 To run suites, install PostgreSQL 16 first. The runner finds its binaries through PATH or
 Homebrew; PG_BIN can select an installed directory. It ignores caller

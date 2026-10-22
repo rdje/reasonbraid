@@ -61,6 +61,12 @@ toolchain inputs that bootstrap checks.
 
 ## Qualification and limits
 
+R0752 subsequently narrows preparation for the reviewed ten-suite group while
+retaining R0751's metadata/refusal and supervised lifecycle contracts. That change
+is still in native qualification; its current scope and remaining proof are in
+`docs/decisions/2026-10-22_scope-pg-preparation-by-qualified-contract.md`.
+The full-build statements in this record describe the original R0751 checkpoint.
+
 All 29 focused Python controls pass with consumed exit 0: 15 original lifecycle
 controls, nine real-wrapper controls and five preparation controls. The original
 eight wrapper controls retain identical method ASTs. The ninth proves a valid

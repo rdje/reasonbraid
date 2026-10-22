@@ -16,6 +16,12 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import run_pg_tests as runner
 
+CONTRACT_SERVER_SUITES = (
+    "administrative_effects", "node_enrollment", "node_channel", "node_replacement",
+    "retirement", "authority", "authority_transaction", "command_api",
+    "command_ordering", "mcp_write",
+)
+
 
 class PgRunnerTests(unittest.TestCase):
     def setUp(self):
@@ -212,6 +218,45 @@ class PgRunnerTests(unittest.TestCase):
         cluster.finish(False)
 
 
+class PgPreparationPlanTests(unittest.TestCase):
+    def test_every_registered_target_agrees_with_the_reviewed_contract(self):
+        self.assertEqual(runner.SUITES_WITHOUT_WORKSPACE_BUILD, frozenset(CONTRACT_SERVER_SUITES))
+        for suite in runner.SUITES:
+            with self.subTest(suite=suite):
+                self.assertEqual(
+                    runner.requires_workspace_build([suite], False),
+                    suite not in CONTRACT_SERVER_SUITES,
+                )
+
+    def test_default_collection_keeps_full_preparation(self):
+        self.assertTrue(runner.requires_workspace_build([], False))
+        self.assertTrue(runner.requires_workspace_build([], True))
+
+    def test_demonstration_keeps_full_preparation(self):
+        for suites in ([suite] for suite in CONTRACT_SERVER_SUITES):
+            self.assertTrue(runner.requires_workspace_build(suites, True))
+        self.assertTrue(runner.requires_workspace_build(list(CONTRACT_SERVER_SUITES), True))
+
+    def test_mixed_and_unknown_selections_keep_full_preparation(self):
+        for suites in (
+            ["authority", "profiles"], ["authority", "cli_end_to_end"],
+            ["authority", "future_suite"], ["future_suite"],
+        ):
+            with self.subTest(suites=suites):
+                self.assertTrue(runner.requires_workspace_build(suites, False))
+
+    def test_combined_and_duplicate_reviewed_selections_need_no_extra_build(self):
+        self.assertFalse(runner.requires_workspace_build(list(CONTRACT_SERVER_SUITES), False))
+        self.assertFalse(runner.requires_workspace_build(["authority", "authority", "retirement"], False))
+
+    def test_remapped_or_removed_target_keeps_full_preparation(self):
+        for target in (("reasonbraid-cli", "authority"), ("reasonbraid-server", "profiles")):
+            with self.subTest(target=target), patch.dict(runner.SUITES, {"authority": target}):
+                self.assertTrue(runner.requires_workspace_build(["authority"], False))
+        with patch.dict(runner.SUITES, {}, clear=True):
+            self.assertTrue(runner.requires_workspace_build(["authority"], False))
+
+
 class PgPreparationTests(unittest.TestCase):
     def invoke(self, arguments, *, build_exit=0, prepare=True):
         events = []
@@ -274,7 +319,7 @@ class PgPreparationTests(unittest.TestCase):
     def test_failed_preparation_preserves_exit_status_and_creates_no_cluster(self):
         for build_exit, expected in ((7, 7), (-signal.SIGTERM, 143)):
             with self.subTest(build_exit=build_exit):
-                code, preparation, tools, cluster, events = self.invoke(["authority"], build_exit=build_exit)
+                code, preparation, tools, cluster, events = self.invoke(["profiles"], build_exit=build_exit)
                 self.assertEqual(code, expected)
                 preparation.assert_called_once()
                 tools.assert_not_called()
@@ -287,6 +332,17 @@ class PgPreparationTests(unittest.TestCase):
         preparation.assert_not_called()
         self.assertEqual(events, ["pg-tools", "cluster-start"])
         cluster.return_value.run_test_command.assert_called_once_with(runner.cargo_command("authority"))
+
+    def test_reviewed_selection_preserves_commands_without_extra_preparation(self):
+        code, preparation, _tools, cluster, events = self.invoke(["authority", "authority", "retirement"])
+        self.assertEqual(code, 0)
+        preparation.assert_not_called()
+        self.assertEqual(events, ["pg-tools", "cluster-start"])
+        self.assertEqual(
+            [call.args[0] for call in cluster.return_value.run_test_command.call_args_list],
+            [runner.cargo_command("authority"), runner.cargo_command("retirement")],
+        )
+        cluster.return_value.finish.assert_called_once_with(True)
 
     def test_interrupted_preparation_reaps_its_child_before_returning(self):
         parent = runner.local_directory(runner.ROOT, "target/pg-preparation-controls")
@@ -305,7 +361,7 @@ class PgPreparationTests(unittest.TestCase):
                 return original([sys.executable, "-B", "-c", code], environment)
 
             with (
-                patch.object(sys, "argv", ["run_pg_tests.py", "--prepare-workspace-binaries", "authority"]),
+                patch.object(sys, "argv", ["run_pg_tests.py", "--prepare-workspace-binaries", "profiles"]),
                 patch.object(runner, "project_environment", return_value=dict(os.environ)),
                 patch.object(runner, "toolchain_directory"),
                 patch.object(runner, "run_command", side_effect=owned_build),
@@ -327,6 +383,13 @@ class PgWrapperArgumentTests(unittest.TestCase):
         parent = runner.local_directory(runner.ROOT, "target/pg-wrapper-controls")
         self.temporary = tempfile.TemporaryDirectory(dir=parent)
         self.root = Path(self.temporary.name)
+        # Keep inventory assertions independent of other supervised PG runs.
+        # The wrapper/environment/runner bytes are exact; only their root moves.
+        self.wrapper_root = self.root / "wrapper root with 'quotes'"
+        for name in ("scripts/run_pg_tests.sh", "scripts/run_pg_tests.py", "scripts/project_env.py", "rust-toolchain.toml"):
+            destination = self.wrapper_root / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes((runner.ROOT / name).read_bytes())
         pin = tomllib.loads((runner.ROOT / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
         toolchain = self.root / f"{pin}-wrapper-control"
         binaries = toolchain / "bin"
@@ -359,11 +422,11 @@ class PgWrapperArgumentTests(unittest.TestCase):
         self.temporary.cleanup()
 
     def assert_metadata(self, arguments, expected_code, expected_output):
-        clusters = runner.ROOT / "target/pg-tests"
+        clusters = self.wrapper_root / "target/pg-tests"
         before = {p.name: p.stat().st_ino for p in clusters.glob("run-*")}
         result = subprocess.run(
             ["bash", "scripts/run_pg_tests.sh", *arguments],
-            cwd=runner.ROOT, env=self.env, capture_output=True, text=True, timeout=20,
+            cwd=self.wrapper_root, env=self.env, capture_output=True, text=True, timeout=20,
         )
         after = {p.name: p.stat().st_ino for p in clusters.glob("run-*")}
         self.assertEqual(after, before, "metadata request changed the cluster inventory")
@@ -396,12 +459,13 @@ class PgWrapperArgumentTests(unittest.TestCase):
     def test_missing_port_refuses_before_preparation(self):
         self.assert_metadata(["--port"], 2, "expected one argument")
 
-    def test_valid_request_keeps_the_required_workspace_build(self):
-        clusters = runner.ROOT / "target/pg-tests"
+    def assert_workspace_build(self, arguments):
+        clusters = self.wrapper_root / "target/pg-tests"
         before = {p.name: p.stat().st_ino for p in clusters.glob("run-*")}
+        self.requests.unlink(missing_ok=True)
         result = subprocess.run(
-            ["bash", "scripts/run_pg_tests.sh", "authority"],
-            cwd=runner.ROOT, env=self.env, capture_output=True, text=True, timeout=20,
+            ["bash", "scripts/run_pg_tests.sh", *arguments],
+            cwd=self.wrapper_root, env=self.env, capture_output=True, text=True, timeout=20,
         )
         self.assertEqual(result.returncode, 43, result.stdout + result.stderr)
         self.assertEqual(
@@ -409,6 +473,38 @@ class PgWrapperArgumentTests(unittest.TestCase):
             [["cargo", "build", "--workspace", "--bins", "--locked"]],
         )
         self.assertEqual({p.name: p.stat().st_ino for p in clusters.glob("run-*")}, before)
+
+    def test_valid_request_keeps_the_required_workspace_build(self):
+        self.assert_workspace_build(["profiles"])
+
+    def test_all_unqualified_targets_and_default_demo_mixed_requests_keep_the_build(self):
+        selections = [[suite] for suite in runner.SUITES if suite not in CONTRACT_SERVER_SUITES]
+        selections += [[], ["authority", "--demo"], ["authority", "profiles"]]
+        for arguments in selections:
+            with self.subTest(arguments=arguments):
+                self.assert_workspace_build(arguments)
+
+    def test_reviewed_server_selections_reach_pg_preflight_without_a_workspace_build(self):
+        selections = [(suite, [suite]) for suite in CONTRACT_SERVER_SUITES]
+        selections += [
+            ("combined", list(CONTRACT_SERVER_SUITES)),
+            ("duplicates", ["authority", "authority", "retirement"]),
+        ]
+        clusters = self.wrapper_root / "target/pg-tests"
+        before = {p.name: p.stat().st_ino for p in clusters.glob("run-*")}
+        for label, arguments in selections:
+            with self.subTest(selection=label):
+                self.requests.unlink(missing_ok=True)
+                result = subprocess.run(
+                    ["bash", "scripts/run_pg_tests.sh", *arguments],
+                    cwd=self.wrapper_root, env=self.env, capture_output=True, text=True, timeout=20,
+                )
+                self.assertEqual({p.name: p.stat().st_ino for p in clusters.glob("run-*")}, before)
+                requests = self.requests.read_text().splitlines() if self.requests.exists() else []
+                self.assertEqual(requests, [], "reviewed selection requested extra workspace preparation")
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("pg-tests: refused:", result.stderr)
+                self.assertIn("no-postgres-tools", result.stderr)
 
 
 if __name__ == "__main__":

@@ -403,6 +403,7 @@
 - [`2026-10-06_the-administrative-writer-retirement-census.md`](docs/decisions/2026-10-06_the-administrative-writer-retirement-census.md)
 - [`2026-10-06_token-issuance-retains-its-callers-coordination.md`](docs/decisions/2026-10-06_token-issuance-retains-its-callers-coordination.md)
 - [`2026-10-21_node-revocation-retains-its-callers-coordination.md`](docs/decisions/2026-10-21_node-revocation-retains-its-callers-coordination.md)
+- [`2026-10-21_quarantine-retains-its-callers-coordination.md`](docs/decisions/2026-10-21_quarantine-retains-its-callers-coordination.md)
 - [`2026-10-21_read-only-diagnostics-still-need-runtime-closure.md`](docs/decisions/2026-10-21_read-only-diagnostics-still-need-runtime-closure.md)
 
 ## Promoted lessons

@@ -787,7 +787,28 @@ macro_rules! admit_or_return {
     }};
 }
 
-/// Quarantine one inbox command, with its reason, in ONE shared-guard transaction.
+/// Calling-role refusals precede admission and carry no invented receipt.
+#[derive(Debug)]
+pub(crate) enum QuarantineError {
+    Transaction(AuthorityTransactionError),
+    Retired(AgentRoleId),
+    BindingChanged,
+}
+
+impl From<GuardError> for QuarantineError {
+    fn from(error: GuardError) -> Self {
+        Self::Transaction(error)
+    }
+}
+
+impl From<sqlx::Error> for QuarantineError {
+    fn from(error: sqlx::Error) -> Self {
+        Self::Transaction(GuardError::Storage(error))
+    }
+}
+
+/// Quarantine one inbox command while retaining the target and each distinct
+/// acting-role identity/retirement scope Shared through the final commit.
 pub(crate) async fn quarantine_command_in_one_transaction(
     pool: &sqlx::PgPool,
     principal: &GrantSubject,
@@ -795,13 +816,53 @@ pub(crate) async fn quarantine_command_in_one_transaction(
     node_id: &str,
     command_id: &str,
     submitted_reason: &str,
-) -> Result<InboxAdministration<QuarantineResult>, AuthorityTransactionError> {
+) -> Result<InboxAdministration<QuarantineResult>, QuarantineError> {
+    let deadline = Instant::now() + StdDuration::from_secs(15);
+    let initial_principal = match principal {
+        // Preserve a Human's original direct Shared acquisition.
+        GrantSubject::Human(_) => PrincipalRoute::default(),
+        GrantSubject::Role(_) => {
+            let routing_principal = principal.clone();
+            transact_with_limits(
+                pool,
+                &[(tenant_id, GuardMode::Shared)],
+                node_admin_limits(deadline)?,
+                move |tx| {
+                    Box::pin(async move {
+                        principal_route(
+                            tx.connection(tenant_id, GuardMode::Shared)?,
+                            &routing_principal,
+                        )
+                        .await
+                    })
+                },
+            )
+            .await?
+        }
+    };
+    let scopes = initial_principal.scopes(tenant_id);
+    let guards: Vec<_> = scopes
+        .iter()
+        .map(|scope| (*scope, GuardMode::Shared))
+        .collect();
     let principal = principal.clone();
     let node_id = node_id.to_owned();
     let command_id = command_id.to_owned();
     let submitted_reason = submitted_reason.to_owned();
-    transact(pool, &[(tenant_id, GuardMode::Shared)], move |tx| {
+    transact_with_error(pool, &guards, node_admin_limits(deadline)?, move |tx| {
         Box::pin(async move {
+            let conn = tx.connection(tenant_id, GuardMode::Shared)?;
+            let current_principal = principal_route(conn, &principal).await?;
+            if current_principal.enrollment != initial_principal.enrollment
+                || !current_principal.scopes(tenant_id).is_subset(&scopes)
+            {
+                return Err(QuarantineError::BindingChanged);
+            }
+            if let GrantSubject::Role(role) = &principal {
+                if role_retired(conn, &role.to_string()).await? {
+                    return Err(QuarantineError::Retired(*role));
+                }
+            }
             let at = tx.database_now().await?;
             let conn = tx.connection(tenant_id, GuardMode::Shared)?;
             let record_id = admit_or_return!(conn, &principal, tenant_id, at, |reason| {

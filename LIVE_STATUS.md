@@ -27,6 +27,31 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-22 — Quarantine caller coordination in qualification (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.1`)
+
+`REASONBRAID-REPAIR-0750` completes the verified implementation child; the
+parent remains active through its adjacent qualification child DOC-0285. This
+checkpoint follows the director's commit-before-wait rule.
+Quarantine retains complete target/caller Shared guards through commit, checks
+bindings and retirement after waits before admission, and shares one 15-second
+budget. Its original mutation/audit body remains byte-exact.
+
+Verified so far: strict all-target Clippy exit 0 with -D warnings; 293 library
+passes/four unchanged ignores (all 297 named outcomes match R0749); 66 effects
+passes, including all 59 existing and seven quarantine controls. The same
+independent reader that refuses both original races qualifies all four repaired
+readbacks. Queued retirement refuses 403 without admission/effect/receipt or A
+change; earlier quarantine holds actual B retirement behind its commit.
+Adjacent PG qualification and final book/lockstep gates remain in flight; this
+record does not close the repair. Current command: the owned runner.json.
+
+Custody: target/peer_quarantine_r0750/; active cluster:
+target/pg-tests/run-_nelk3_5, port64355. Canonical:
+docs/decisions/2026-10-21_quarantine-retains-its-callers-coordination.md.
+The permanent status snapshot and G6/G7/G8 are unchanged. The preparation
+finding is owned by PEER-COLLAB.4.3.2.2.2.3.26; its two children follow the clean
+R0750 boundary before plain replay. No preparation behavior changes in R0750.
+
 ## 2026-10-21 — Director pause checkpoint (`PEER-COLLAB.4.3.2.2.2.3.25`)
 
 `REASONBRAID-DOC-0284` records the explicit pause after committed R0749 and

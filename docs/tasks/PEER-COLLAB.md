@@ -7221,7 +7221,7 @@ silently promoted.
                       closure on commit; next .20.6.4.1 stays pending until the
                       clean committed boundary and empty/untracked brief.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4`
-                    Status: `pending`
+                    Status: `active`
                     Goal: repair confirmed inbox/attempt verbs one bounded verb per
                       child lane; create each detailed leaf before implementation,
                       preserve shared target guards, replay/adjudication/audit rules.
@@ -7229,7 +7229,185 @@ silently promoted.
                       PG controls/strict/library/fmt/docs, one commit per child lane.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.1`
-                      Status: `pending`
+                      Status: `active`
+                      Work unit: REASONBRAID-REPAIR-0750.
+                      Resumed: explicit director full-PNT instruction 2026-10-21;
+                        clean b1ebb949/main ahead251, hooks .githooks, brief empty.
+                        Own quarantine only; other four verbs retain their leaves.
+                      Plan: freeze unchanged own source and historical producer;
+                        promote four matched quarantine lifetime orders, consume
+                        original two desired race failures, archive replay patch;
+                        retain sorted target/caller Shared scopes through commit,
+                        fresh route/retirement before admission and one deadline;
+                        qualify ordinary lifetime and compatible-holder controls,
+                        strict all-target clippy/library/focused PG/fmt/book,
+                        then synchronize live/canonical/task records and commit.
+                      Scope reads: ROADMAP sections4/10.6/16.4/16.11, principal
+                        route and node_admin/transaction/API, effects-suite and
+                        R0747/R0749 producers, authority book and race-closure card.
+                        Startup policy comparison: claim donor byte-exact;
+                        containment guide hash matches adopted 2026-09-21 record;
+                        README donor differs in reviewed local adoption only.
+                        Cleanup today2026-10-21T14:07:59+02:00, not due.
+                      Custody: target/peer_quarantine_r0750/ (same-volume own
+                        inputs/raw outputs only; retained clusters cited below).
+                      Baseline cluster custody: target/pg-tests/run-o_flyhav,
+                        port58968 (first running receipt observed; preserve failure).
+                      Owned fixture defect: first baseline consumes101 at compile,
+                        E0433 missing std::sync::Arc in new enqueue fixture;
+                        impact: no runtime qualification. Preserve full failure
+                        log/cluster above; import explicitly and rerun unchanged
+                        production. This leaf owns correction and verification.
+                      Corrected baseline custody: target/pg-tests/run-aq00r72x,
+                        port59344. First compile101 is not a race verdict;
+                        corrected test compilation consumes0 (runtime pending).
+                      Native wait diagnostic: repeated own compiler CPU near-fixed
+                        with active syspolicyd; LLDB batch capture exit0, thread3
+                        in dyld __fcntl/Loader::mapSegments FileValidationInfo,
+                        explicit detach succeeds. Matches recorded host-validation
+                        mechanism, no duration guarantee. OS/SDK/pinned compiler
+                        are read-only platform inputs; captures stay in custody.
+                      Qualified baseline-v2: native runner exit101; complete
+                        command520349B/outer520696B exact containment,63 unique
+                        named controls61pass/exact2 desired failures,0 ignore/filter.
+                        Live200 and fresh-retired403 pass; queued A200 after actual
+                        B retirement200, earlier A200 lets B retire200 while held.
+                        Four structured readbacks agree; source/parent unchanged.
+                        Original504 own-input bank: only intended test wiring
+                        differs. Immutable tracked24694B archive sha256
+                        3b162659814a5ab86cff523a1d73397da7ca93692e469c47807c64c4701a5f3e;
+                        six scratch forward/reverse/check commands exit0, exact
+                        original/test-module restoration. Original R0747 untouched.
+                        Native baseline-v2 sampled9 identities absent, own port
+                        59344 refuses61, receipt stopped/postmaster.pid absent.
+                        First compile's sampled9/port58968 likewise closed.
+                      Candidate: complete target/caller Shared scopes, fresh route
+                        and retirement before admission, private typed refusals,
+                        one15s operation budget. New three Shared-compatibility
+                        controls appended after consumed original baseline.
+                        Frozen505 own inputs/3 historical producers; original3300B
+                        postguard quarantine body exact (7e7bb3b2dd917e25debebcd1888cd52587692a1bd3e571f21f1007437e60ec00),
+                        all preceding/following node-admin code exact.
+                        Strict all-target clippy -D warnings consumed0 (session94034);
+                        target/peer_quarantine_r0750/fixed_clippy_result.json binds
+                        full log and505 exact own inputs. Native library tests
+                        consume0 (session96938):293 pass/four ignored,297 unique
+                        names; full24612B fixed_library.log bound by
+                        fixed_library_result.json. All297 named outcomes match
+                        the retained R0749 fixed_v2_library.log, including four
+                        default ignores. Own505 inputs remain exact.
+                        Ten-suite native PostgreSQL runner69699 in fixed_pg.log
+                        has finished the workspace build (Cargo80m57s) and owns
+                        target/pg-tests/run-_nelk3_5, port64355; the first suite is
+                        administrative_effects. Its runner.json gives the current
+                        command; no final PG verdict yet. Preserve this cluster
+                        if the runner fails. Library tests use no shared database.
+                        Independent readback reader in custody refuses the live
+                        unfinished command without creating qualification. It also
+                        rejects each original queued/earlier race at its intended
+                        lifetime assertion when that unchanged actual JSON row is
+                        placed first (reordering only, no field edits). Full raw
+                        baseline/hash and reader hash bind both falsifiers in
+                        readback_reader_falsifiers.json; candidate remains pending.
+                        Native effects wait: initial2878 had already exited; the
+                        identity guard refused before any debugger launch. Current
+                        Cargo2869 owns effects3580/site3581/server3582/reconciler3583.
+                        Exact-command-verified effects3580 backtrace consumes0,
+                        again dyld __fcntl/Loader::mapSegments FileValidationInfo;
+                        explicit detach succeeds (debugger session88674 consumed0).
+                        Full capture/identity and native cohort sample retained.
+                        This is a loader-wait diagnosis, not a Rust gate verdict.
+                        Effects command now completes0 (supervisor advances to
+                        node_enrollment):66 pass/0 ignored/filter,66 unique names
+                        exactly baseline63 plus three compatible-holder cases.
+                        All59 original/seven quarantine cases pass. Full524322B
+                        command copied to fixed_command_1.log; SHA256
+                        b80ddbc19ca35906cbcad23fbd2520557997146d6e48fe4911831e5eb25c9d18.
+                        Same falsified reader qualifies all four native readbacks:
+                        live/earlier200 with coupled records/times; fresh/queued403
+                        without receipt/admission/effect/A change; earlier B has
+                        actual guard wait/unfinished writer/no retirement during.
+                        Own505/history3 exact; fixed_effects_verified.json binds
+                        names/readbacks/reader. Remaining nine PG suites pending.
+                      Earlier lint diagnostics: coordinator2076/group2064 was
+                        live; initial2179/2181 workers exited and dependent targets
+                        started. Exact-command-verified target41202 backtrace
+                        consumes0, again dyld __fcntl/Loader::mapSegments with
+                        FileValidationInfo; explicit detach succeeds. Native lsof
+                        positive visibility consumes0: its open macro library
+                        advances from thiserror_impl to asn1_rs_derive; other
+                        targets show asn1_rs_impl. This is observed library-load
+                        progress despite near-fixed CPU, not a lint verdict or
+                        a duration guarantee. Two later native censuses and
+                        scoped raw metadata are retained in custody. Late
+                        read-only command responses were consumed0. No source,
+                        security setting or volume change was used to advance it.
+                      Verification fallback preflight (owned before investigation):
+                        read existing published guest/operator integration and
+                        asset manifests for an already available same-volume
+                        Linux verifier while the strict run was in flight.
+                        This is feasibility recovery for this leaf's verification;
+                        any new infrastructure or operator-profile decision must
+                        get its own detailed owner/authority before implementation.
+                        Result: the two published 2026-10-03 guest/profile records
+                        qualify a fixed Codex/Alpine no-NIC harness, with a 1GiB
+                        private root and explicit launch/production qualification
+                        limits. They do not qualify a Rust1.98/PostgreSQL16 builder.
+                        Reuse for verification would require a separately scoped
+                        image/toolchain/storage qualification; it is an optional
+                        infrastructure direction, not an existing fallback or a
+                        reason to reinterpret the protected harness profile.
+                        Current public PROFILE_ID/ASSETS declarations in
+                        scripts/harness_guest_assets.py and the exact-profile
+                        admission in scripts/harness_runtime_profile.py rechecked
+                        by rg: still the fixed Codex/Alpine candidate.
+                        The native strict run remained intact; no VM/provider start.
+                      Paired load diagnostic (owned before implementation): test
+                        whether the command sandbox contributes to the observed
+                        load delay. Same existing own macro library and installed
+                        read-only SDK, separate sandbox/native receipts; retain
+                        held library descriptor and exact bytes/hash. Only dlopen,
+                        no macro invocation, compiler-output overwrite, security
+                        setting change or provider. Required lint remained intact.
+                        A load result is diagnostic, not Rust qualification.
+                        Direct ctypes loads consume0 in both contexts. Extend
+                        the comparison to the compiler's public macro-discovery
+                        path with a tiny isolated source/metadata output and
+                        a declared30s child budget; invoke no macro entry point.
+                        Keep timeout observations censored, not load-duration
+                        measurements; settle the owned probe process group.
+                        Result: both compiler probes reach the declared30s bound,
+                        record SIGTERM/reap(-15); neither produces a compiler
+                        verdict. The script maps that branch to124, but its
+                        top-level tool exits were not retained. Claims bind the
+                        durable child receipts, not unconsumed outer statuses.
+                        Both direct loads0 therefore do not
+                        support a simple sandbox-wide delay; no comparison or
+                        performance claim follows from this single warmed pair.
+                        Syntax and three actual CLI path refusals2 create no
+                        receipt directory (loader_probe_controls.json). Original
+                        lint later consumes0 unchanged,124m19s reported by Cargo;
+                        no required job cancelled. Native library96938 later
+                        consumed0; ten-PG runner69699 advanced through the
+                        MCP/server/site/reconciler build to its cluster above. Native own
+                        ancestry/target samples stay in gates_native_samples.jsonl.
+                        All probe outputs remain separate from gates.
+                      Owned diagnostic defect: new validation_load_probe.py assumes
+                        its receipt root exists. Isolated same-volume fresh-root
+                        control (existing empty dylib) raises FileNotFoundError
+                        before its intended bounded-size refusal; no receipt root
+                        created. loader_bootstrap_baseline.json binds old producer
+                        and exact input/root. Fix safe local root creation now;
+                        verify fresh-root refusal and current-source real load,
+                        without moving active custody or changing Rust inputs.
+                        Fixed: safely create/check the local receipt root. Actual
+                        fresh-root control now records bounded library_refused2;
+                        linked receipt storage refuses2 with destination unchanged.
+                        Syntax/three no-write path controls pass on current7b39a5e0
+                        producer. Real load smoke10838 consumes0, with both
+                        handles and unchanged input hash, in load-sandbox-oav89y0f;
+                        loader_probe_smoke_result.json binds the actual tool exit
+                        and events. No timing comparison or compiler verdict.
                       R0747 qualification/priority P1 immediate: quarantine live/fresh pass;
                         queued A200 after B retirement200 and earlier B finishes/commits
                         during held A effect. Own both exact archived failures; preserve
@@ -7237,7 +7415,81 @@ silently promoted.
                       Goal: repair confirmed quarantine principal lifetime;
                         retain command/node scope and existing quarantine/no-op audit.
                       Acceptance: ordinary matched public/adjacent PG controls,
-                        strict/library/fmt/book/live sync and one clean verb commit.
+                        strict/library/fmt/book/live sync. The director's commit-
+                        before-wait rule splits the verified implementation from
+                        its already-running adjacent qualification. All earlier
+                        changes were owned by this active parent before creation;
+                        no scope or required check is dropped by the split.
+
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.1.1`
+                        Status: `done`
+                        Work unit: REASONBRAID-REPAIR-0750.
+                        Goal: retain quarantine caller coordination and commit the
+                          verified implementation/lifetime corpus; parent stays
+                          active until adjacent qualification .1.2 closes.
+                        - [x] **ROOT CAUSE (WHY + WHERE)** — original middleware
+                          liveness preceded target-only quarantine guard waits;
+                          native baseline61pass/exact2 desired failures among63
+                          names: test result: FAILED. 61 passed; 2 failed; 0 ignored.
+                          Queued200 after B retirement and overtaken earlier
+                          action. Full logs/four readbacks and archived producer
+                          bind the attribution to unchanged original production.
+                        - [x] **ADDRESSED (verified)** — complete sorted Shared
+                          scopes/fresh pre-admission checks/one15s budget;66 native
+                          effects controls: test result: ok. 66 passed; 0 failed;
+                          0 ignored. All seven quarantine
+                          controls pass. Independent same-falsified reader verifies
+                          four corrected orders, exact source/parent/epochs and
+                          coupled records/timestamps; no runnable/provider claim.
+                        - [x] **NO REGRESSION** — all59 pre-existing effects names
+                          and new7 pass; library293/four unchanged ignores, all297
+                          outcomes match R0749. cargo test -p reasonbraid-server
+                          --lib --locked: test result: ok. 293 passed; 0 failed;
+                          4 ignored. cargo fmt --all -- --check exit=0 on frozen Rust.
+                          Original3300B mutation/audit and preceding/following code
+                          exact. Nine adjacent suites remain REQUIRED under .1.2;
+                          this checkpoint does not close the parent or that gate.
+                        - [x] **STRICT LINT** — python3 -B scripts/project_env.py
+                          cargo clippy -p reasonbraid-server --all-targets --locked
+                          -- -D warnings exit=0; fixed_clippy_result.json/full
+                          raw184B and exact505 own inputs bind the actual result.
+                        - [x] **CLAIM / CUSTODY** — original two actual failures,
+                          immutable24694B baseline/six replay mechanics0, candidate
+                          five-command source replay exit=0 and four bounded
+                          readbacks (verify_effects.py exit=0);
+                          unfinished-evidence refusal/two original semantic
+                          falsifiers. Own505/history3 exact. Diagnostic source
+                          syntax/path/bootstrap/link controls and real load0.
+                        - [x] **LOCKSTEP** — book/canonical/INDEX, MEMORY.md,
+                          CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md, task/index
+                          and artifact README synchronized with explicit pending
+                          adjacent gate. Book build/renderer691 anchors0/spelling
+                          42 pages0; make book exit=0; permanent status snapshot
+                          exact. Final staged
+                          path/link/runway/doctrine checks run before commit.
+                          Public CHANGELOG rotation78 consumes0:15 records
+                          retained through Git history,93 kept,16579B headroom;
+                          follow-up all-ledger check consumes0. Paths/links/diff0.
+                          lockstep: README.md unchanged (objective/layout/commands).
+                          Frozen ROADMAP unchanged. No push or completed-parent
+                          claim; runner69699 remains owned by qualification child.
+
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.1.2`
+                        Status: `active`
+                        Work unit: REASONBRAID-DOC-0285.
+                        Goal: consume unchanged runner69699's nine remaining
+                          adjacent suites before closing parent quarantine repair.
+                        Scope: node_enrollment/node_channel/node_replacement/
+                          retirement/authority/authority_transaction/command_api/
+                          command_ordering/mcp_write, same frozen Rust505 inputs.
+                          Own live cluster target/pg-tests/run-_nelk3_5/64355 and
+                          full outer log; do not restart or weaken the active gate.
+                        Acceptance: actual runner exit, per-suite unique names and
+                          complete raw output/source continuity, native sampled
+                          identity/port/cluster closure, final book/live/canonical
+                          qualification and one per-leaf documentation commit.
+                          Any demonstrated regression gets a bounded child owner
+                          before repair. Only then activate preparation .26.1.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2`
                       Status: `pending`
                       R0747 qualification/priority P1 immediate: plain replay live/fresh pass;
@@ -9200,6 +9452,62 @@ silently promoted.
                   lockstep: README.md unchanged (objective/layout/commands).
                   Finish commit/empty untracked brief/native handoff, then WAIT.
 
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.26`
+                Status: `pending`
+                Priority: P1 verification enabler after committed R0750 quarantine,
+                  before plain replay; never alter the in-flight R0750 gate.
+                Goal: remove unnecessary PG preparation requests without losing
+                  any selected suite, required executable or supervised lifecycle.
+                Finding/impact: scripts/run_pg_tests.sh builds all workspace bins
+                  whenever its first argument is not --list, so --help/invalid
+                  requests also enter preparation. During R0750 this phase reports
+                  80m57s; the following effects Cargo command again compiles
+                  rb_site/rb_server/rb_reconciler alongside administrative_effects.
+                  This is observed duplicate target work, not a quantified saving
+                  or a claim that the build is unnecessary for every suite.
+                  R0750 native target samples bind both cohorts. A scoped search
+                  of its ten selected test sources and their support directory
+                  finds no workspace-binary spawn path (browser support is not
+                  selected); published library/helper contracts still need review.
+                  The wrapper's SIGNOFF-REPAIR.11.34 rationale protects profiles'
+                  actual reasonbraid-extract dependency and must stay satisfied.
+                Scope: public wrapper/runner argument and preparation interfaces,
+                  existing PG Python controls, affected book/command guidance.
+                  No Rust product, submodule, OS security or volume-policy change.
+                Acceptance: immutable baseline and real wrapper/build spy,
+                  matched ordinary script controls, native selected population
+                  equivalence/source continuity, complete logs and per-leaf commits.
+                  No timing claim from one run; preserve all required Rust gates.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.26.1`
+                  Status: `pending`
+                  Goal: help/list and malformed suite/option requests finish
+                    before requesting builds or creating a PG cluster.
+                  Plan: freeze public wrapper/runner/controls; exercise the exact
+                    unchanged wrapper with a task-local build spy (no expensive
+                    invalid-input build), retain its erroneous build request;
+                    repair only argument/preparation ordering, preserving normal
+                    build/suite/demo/signal semantics and all raw diagnostics.
+                  Acceptance: original red/matched green metadata/refusal controls,
+                    no-build/no-cluster proofs, existing PG/script controls,
+                    book/live/canonical sync and clean per-leaf commit.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.26.2`
+                  Status: `pending`
+                  Goal: qualify preparation scoped to R0750's ten selected suites;
+                    retain a conservative full build for unqualified selections.
+                  Plan: recover their public test/library launch contracts and
+                    required executable paths; baseline the exact preparation
+                    requests before changing them. Narrow only a proven group,
+                    protect profiles/extractor and every other binary requirement,
+                    preserve selection/default/demo/admission/lifecycle behavior.
+                    Do not derive a classification merely from text searches.
+                  Acceptance: matched build-plan/refusal controls and native
+                    selected population equivalence against committed R0750;
+                    required-binary presence/absence falsifiers, unchanged Rust
+                    inputs, complete output and native closure; docs/one commit.
+                    Split further before changes if qualification grows unsafe.
+
               - ID: `PEER-COLLAB.4.3.2.2.2.3.8`
                 Status: `pending`
                 Priority: P2, after central .6 receipt/journal and before host
@@ -9302,13 +9610,16 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.1` | `pending` | director paused2026-10-21; wait for explicit resume before quarantine |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.1.2` | `active` | consume unchanged adjacent PG gate; verified implementation .1.1 committed first under director checkpoint rule |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
 | 5 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
 
 ## Decisions
+
+- `2026-10-21`: explicit full-PNT startup instruction resumes DOC-0284's pause.
+  Quarantine .20.6.4.1 owns R0750 from clean b1ebb949; per-leaf commits continue.
 
 - `2026-10-21`: director explicitly requests pause at the next handoff-ready checkpoint and wait until told to resume. R0749 and DOC-0283 are committed, quarantine .20.6.4.1 is pending/unstarted, and DOC-0284 records the durable pause. Do not activate further PNT work before explicit resume.
 
@@ -9333,6 +9644,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-22` REPAIR-0750 implementation child .20.6.4.1.1: strict all-target Clippy0, library293/four unchanged ignores/297 same named outcomes, effects66 (all59 old/seven quarantine), four independently qualified readbacks and actual original two falsifiers. Frozen505/history3 exact; tracked baseline24694B and replay mechanics0; diagnostic controls/load0; book renderer691/0 and spelling42 pages0. Nine adjacent suites remain in runner69699 under active .20.6.4.1.2; parent not closed. Commit-before-wait checkpoint, no push.
 
 - `2026-10-21` DOC-0284: director pause durably recorded; pending/unstarted quarantine, document paths/book pages/ledger runway/diff0, source501/history15/permanent5279B exact. No product/source/script change; previous completed Rust/book/runtime qualification retained. Per-leaf commit, empty brief and final native handoff precede waiting for explicit resume.
 
@@ -9591,6 +9904,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-22` — REASONBRAID-REPAIR-0750 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.1.1): verified quarantine implementation checkpoint; exact commit derives from Git subject. Adjacent qualification remains active under .1.2/DOC-0285 with unchanged runner69699; no completed-parent or handoff-ready claim.
 
 - `2026-10-21` — `REASONBRAID-DOC-0284` (leaf `PEER-COLLAB.4.3.2.2.2.3.25`): record the director pause checkpoint in the durable pointer/frontier/live records. Resolve exact commit in Git; wait for explicit resume, then quarantine .20.6.4.1 remains the next pending leaf.
 

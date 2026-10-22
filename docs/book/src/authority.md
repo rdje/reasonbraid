@@ -1043,8 +1043,9 @@ controls plus seven live/seven fresh-retired positives pass. These results own
 immediate P1 repairs in .20.6.2/.20.6.3/.20.6.4.1–.5. R0748 implements the
 token repair, qualified by its four matched orders and two Shared controls.
 R0749's node-revocation repair is qualified by four matched orders and three
-guard-mode controls; the other five
-inbox/attempt repairs remain pending. R0747 restored its original sources and retains
+guard-mode controls. R0750's quarantine candidate retains the calling role's
+Shared scopes too; its native candidate qualification is still in progress.
+The other four inbox/attempt repairs remain pending. R0747 restored its original sources and retains
 the immutable replay.
 
 Targets are bounded stored fixtures. Inbox enqueue has NULL work-admission
@@ -1055,6 +1056,44 @@ call, node journal or billing outcome. Receipt wording refers to confirmed
 admitted outcomes; a pre-admission or unconfirmed-commit failure invents no header.
 Method, exact population, readbacks, replay and custody:
 `docs/decisions/2026-10-06_node-administration-caller-retirement-baseline.md`.
+
+
+#### Caller lifetime during quarantine
+
+Quarantine retains Shared guards for the administered tenant and each distinct
+identity/retirement tenant of the calling role until commit. A Human still
+acquires the target directly in Shared mode. A role belonging to that same
+tenant also keeps Shared mode: quarantine changes no revocation epoch.
+
+After waiting, the writer rechecks the role's bindings and retirement before
+admission. A retired caller receives 403 without an admission, effect or
+invented receipt; changed bindings receive 409 before admission. Routing and
+the final action share one 15-second operation budget.
+
+For example, a role in B holds a valid TenantAdmin grant from A and submits
+A's ordinary quarantine request:
+
+```text
+POST /v1/nodes/quarantine
+{ "tenant_id": "ten_…", "node_id": "nod_…", "command_id": "work_…",
+  "reason": "the operator confirmed a poison payload" }
+```
+
+| Caller's lifetime order | Quarantine outcome |
+| --- | --- |
+| The caller stays eligible | 200 with the command's quarantine timestamp and the real admission/effect receipt. |
+| B retired the caller before the request | 403 before admission; the inbox row and A's epoch remain unchanged. |
+| The request queued at A's guard and B retired the caller first | 403 after the wait, before admission; no quarantine or invented receipt. |
+| The quarantine was admitted before B tried to retire the caller | B's retirement waits for quarantine to commit; both operations can then complete with their own historical records. |
+
+The original node/command/tenant checks, row lock, reason validation, repeated
+quarantine's 409/no-op, missing-command refusal and coupled database timestamp
+remain the original mutation/audit body. The four lifetime controls and three
+Shared-holder controls qualify those contracts separately from runnable work;
+these fixtures establish no provider call or node journal result. All seven
+controls pass in the 66-test administrative-effects run. Adjacent regression
+suites and final qualification gates remain in flight. Method and replay:
+`docs/decisions/2026-10-21_quarantine-retains-its-callers-coordination.md`.
 
 ### Retiring a role
 

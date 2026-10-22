@@ -615,3 +615,33 @@ promoted controls. Current ordinary reproduction uses the eight-suite command
 in `docs/decisions/2026-10-06_token-issuance-retains-its-callers-coordination.md`.
 Node-revoke .20.6.3 and the five inbox/attempt repairs remain pending. The
 2026-10-08 checkpoint request stops after R0748's committed clean handoff.
+
+## Quarantine caller-retirement baseline — R0750
+
+Owner: PEER-COLLAB.4.3.2.2.2.3.20.6.4.1; named original
+b1ebb949810cda7e940e028d19b3c2b4db5639db. The immutable
+admin_quarantine_retirement_baseline.patch is 24694 bytes, SHA256
+3b162659814a5ab86cff523a1d73397da7ca93692e469c47807c64c4701a5f3e.
+It adds only quarantine's four lifetime orders to the original effects suite.
+Six scratch forward/reverse/check commands consume 0 and reproduce the exact
+baseline sources. The corrected native baseline consumes 101: 61 pass and
+exactly the queued-retired and earlier-action cases fail, with no ignored or
+filtered tests. The first missing-Arc compilation failure is retained separately
+and establishes no runtime result.
+
+Retrieve the producer from the repair commit into a task-owned checkout of the
+named original on this repository's volume. The exact commands and original
+failure interpretation are in
+docs/decisions/2026-10-21_quarantine-retains-its-callers-coordination.md.
+These two failures deliberately reproduce superseded behavior; never apply the
+archive over the repaired ordinary module or later promoted controls. The
+ordinary support module is the repair's regression producer.
+
+The adjacent validation_load_probe.py records only loader diagnostics. Invoke
+it through scripts/project_env.py with an existing repository-relative dylib
+below target/ and a sandbox/native label. Its optional --compiler arm uses its
+own metadata directory and a declared 30-second child budget. The producer
+creates its local receipt root when needed and refuses linked storage. Timeouts are
+censored observations, never Rust gate verdicts. Receipts pin the producer and
+library hashes; no macro entry point, provider or security setting is involved.
+This diagnostic does not replace strict Clippy or the native test suites.

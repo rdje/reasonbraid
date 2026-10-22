@@ -474,6 +474,18 @@ impl From<authority::NodeRevokeError> for ControlApiError {
     }
 }
 
+impl From<authority::QuarantineError> for ControlApiError {
+    fn from(error: authority::QuarantineError) -> Self {
+        match error {
+            authority::QuarantineError::Transaction(error) => error.into(),
+            authority::QuarantineError::Retired(role) => retired_principal_error(&role.to_string()),
+            authority::QuarantineError::BindingChanged => Self::invalid_transition(
+                "the calling principal's tenant bindings changed; inspect the target before retrying",
+            ),
+        }
+    }
+}
+
 impl From<ApplyError> for ControlApiError {
     fn from(e: ApplyError) -> Self {
         match e {

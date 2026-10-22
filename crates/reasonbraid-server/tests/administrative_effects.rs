@@ -1974,3 +1974,6 @@ mod admin_token_retirement;
 
 #[path = "support/admin_node_revoke_retirement.rs"]
 mod admin_node_revoke_retirement;
+
+#[path = "support/admin_quarantine_retirement.rs"]
+mod admin_quarantine_retirement;

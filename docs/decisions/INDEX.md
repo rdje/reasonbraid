@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-21 Quarantine retains its caller's coordination](2026-10-21_quarantine-retains-its-callers-coordination.md) | implementation and native qualification | R0750 candidate: original61 passes/two desired races; retained Shared caller scopes and fresh eligibility; native candidate checks pending. |
 | [2026-10-21 Read-only diagnostics still need runtime closure](2026-10-21_read-only-diagnostics-still-need-runtime-closure.md) | qualified continuity maintenance | DOC-0283: actual idle CUA kernel makes native handoff1 at clean R0749; documented reset closes all four identities, unchanged census0, source/raw/status pins exact. |
 | [2026-10-21 Node revocation retains its caller's coordination](2026-10-21_node-revocation-retains-its-callers-coordination.md) | implementation and native qualification | R0749: original 54 passes/two races; target Exclusive, distinct caller Shared and fresh eligibility. Seven ordinary controls, 279 PG/strict0/library293+4, exact original bodies/source bank and native closure. |
 | [2026-10-06 Token issuance retains its caller’s coordination](2026-10-06_token-issuance-retains-its-callers-coordination.md) | implementation and native qualification | R0748: complete Shared principal scopes/fresh eligibility/one budget, exact original body/siblings; six ordinary token controls/210 PG/strict0/library293+4; frozen crash recovery closes at clean handoff. |

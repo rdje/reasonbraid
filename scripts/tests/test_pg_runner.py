@@ -9,6 +9,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from unittest.mock import patch
 
@@ -209,6 +210,205 @@ class PgRunnerTests(unittest.TestCase):
             self.assertEqual(command.call_count, 2)  # initdb + read-only probe; no createdb
         cluster.process = None
         cluster.finish(False)
+
+
+class PgPreparationTests(unittest.TestCase):
+    def invoke(self, arguments, *, build_exit=0, prepare=True):
+        events = []
+
+        def build(command, environment):
+            events.append("build")
+            self.assertEqual(command, ["cargo", "build", "--workspace", "--bins", "--locked"])
+            self.assertEqual(environment, {"prepared": "environment"})
+            return subprocess.CompletedProcess(command, build_exit)
+
+        argv = ["run_pg_tests.py"]
+        if prepare:
+            argv.append("--prepare-workspace-binaries")
+        with (
+            patch.object(sys, "argv", [*argv, *arguments]),
+            patch.object(runner, "project_environment", return_value={"prepared": "environment"}),
+            patch.object(runner, "toolchain_directory"),
+            patch.object(runner, "pg_tools") as tools,
+            patch.object(runner, "run_command", side_effect=build) as preparation,
+            patch.object(runner, "Cluster") as cluster,
+        ):
+            tools.side_effect = lambda _ambient: events.append("pg-tools") or Path("unused/tools")
+            cluster.return_value.env = {"DATABASE_URL": "postgres://owned-fixture"}
+            cluster.return_value.start.side_effect = lambda: events.append("cluster-start")
+            cluster.return_value.run_test_command.return_value = 0
+            code = runner.main()
+        return code, preparation, tools, cluster, events
+
+    def test_preparation_precedes_cluster_and_preserves_selected_suites_and_demo(self):
+        code, preparation, _tools, cluster, events = self.invoke(
+            ["authority", "authority", "regions", "--demo", "--port", "55432"]
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(events, ["build", "pg-tools", "cluster-start"])
+        preparation.assert_called_once()
+        self.assertEqual(cluster.call_args.args[-1], 55432)
+        commands = [call.args[0] for call in cluster.return_value.run_test_command.call_args_list]
+        self.assertEqual(commands, [
+            runner.cargo_command("authority"), runner.cargo_command("regions"),
+            ["bash", "scripts/demo_two_host.sh", "--database-url", "postgres://owned-fixture"],
+        ])
+        cluster.return_value.finish.assert_called_once_with(True)
+
+    def test_default_selection_and_demo_policy_are_preserved(self):
+        for demo in ("0", "1"):
+            with self.subTest(demo=demo), patch.dict(os.environ, {"RB_DEMO": demo}):
+                code, preparation, _tools, cluster, _events = self.invoke([])
+                self.assertEqual(code, 0)
+                preparation.assert_called_once()
+                expected = [runner.cargo_command(suite) for suite in runner.SUITES]
+                if demo == "1":
+                    expected.append([
+                        "bash", "scripts/demo_two_host.sh", "--database-url", "postgres://owned-fixture",
+                    ])
+                self.assertEqual(
+                    [call.args[0] for call in cluster.return_value.run_test_command.call_args_list], expected,
+                )
+                cluster.return_value.finish.assert_called_once_with(True)
+
+    def test_failed_preparation_preserves_exit_status_and_creates_no_cluster(self):
+        for build_exit, expected in ((7, 7), (-signal.SIGTERM, 143)):
+            with self.subTest(build_exit=build_exit):
+                code, preparation, tools, cluster, events = self.invoke(["authority"], build_exit=build_exit)
+                self.assertEqual(code, expected)
+                preparation.assert_called_once()
+                tools.assert_not_called()
+                cluster.assert_not_called()
+                self.assertEqual(events, ["build"])
+
+    def test_direct_runner_keeps_its_original_unprepared_command_list(self):
+        code, preparation, _tools, cluster, events = self.invoke(["authority"], prepare=False)
+        self.assertEqual(code, 0)
+        preparation.assert_not_called()
+        self.assertEqual(events, ["pg-tools", "cluster-start"])
+        cluster.return_value.run_test_command.assert_called_once_with(runner.cargo_command("authority"))
+
+    def test_interrupted_preparation_reaps_its_child_before_returning(self):
+        parent = runner.local_directory(runner.ROOT, "target/pg-preparation-controls")
+        with tempfile.TemporaryDirectory(dir=parent) as temporary:
+            pidfile = Path(temporary) / "build.pid"
+            code = (
+                "import os, signal, time; from pathlib import Path; "
+                f"Path({str(pidfile)!r}).write_text(str(os.getpid())); "
+                "os.kill(os.getppid(), signal.SIGTERM); time.sleep(60)"
+            )
+            original = runner.run_command
+            handlers = {sig: signal.getsignal(sig) for sig in runner.TERMINAL_SIGNALS}
+
+            def owned_build(command, environment):
+                self.assertEqual(command, ["cargo", "build", "--workspace", "--bins", "--locked"])
+                return original([sys.executable, "-B", "-c", code], environment)
+
+            with (
+                patch.object(sys, "argv", ["run_pg_tests.py", "--prepare-workspace-binaries", "authority"]),
+                patch.object(runner, "project_environment", return_value=dict(os.environ)),
+                patch.object(runner, "toolchain_directory"),
+                patch.object(runner, "run_command", side_effect=owned_build),
+                patch.object(runner, "Cluster") as cluster,
+            ):
+                self.assertEqual(runner.main(), 130)
+                cluster.assert_not_called()
+            self.assertEqual({sig: signal.getsignal(sig) for sig in runner.TERMINAL_SIGNALS}, handlers)
+            pid = int(pidfile.read_text())
+            self.assertFalse(runner.group_exists(pid))
+            with self.assertRaises(ChildProcessError):
+                os.waitpid(pid, os.WNOHANG)
+
+
+class PgWrapperArgumentTests(unittest.TestCase):
+    """Exercise the published shell entrypoint without invoking a real compiler."""
+
+    def setUp(self):
+        parent = runner.local_directory(runner.ROOT, "target/pg-wrapper-controls")
+        self.temporary = tempfile.TemporaryDirectory(dir=parent)
+        self.root = Path(self.temporary.name)
+        pin = tomllib.loads((runner.ROOT / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
+        toolchain = self.root / f"{pin}-wrapper-control"
+        binaries = toolchain / "bin"
+        binaries.mkdir(parents=True)
+        self.requests = self.root / "compiler-requests.jsonl"
+        spy = self.root / "compiler_spy.py"
+        spy.write_text(
+            "import json, os, sys\n"
+            "from pathlib import Path\n"
+            "with Path(os.environ['RB_WRAPPER_TEST_REQUESTS']).open('a') as output:\n"
+            "    output.write(json.dumps([Path(sys.argv[1]).name, *sys.argv[2:]]) + '\\n')\n"
+            "raise SystemExit(43)\n"
+        )
+        for name in ("cargo", "rustc", "rustdoc", "rustfmt", "cargo-clippy"):
+            executable = binaries / name
+            executable.write_text(
+                '#!/bin/sh\nexec "$RB_WRAPPER_TEST_PYTHON" "$RB_WRAPPER_TEST_SPY" "$0" "$@"\n'
+            )
+            executable.chmod(0o700)
+        self.env = {
+            **os.environ,
+            "RB_READONLY_TOOLCHAIN": str(toolchain),
+            "RB_WRAPPER_TEST_PYTHON": sys.executable,
+            "RB_WRAPPER_TEST_SPY": str(spy),
+            "RB_WRAPPER_TEST_REQUESTS": str(self.requests),
+            "PG_BIN": str(self.root / "no-postgres-tools"),
+        }
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def assert_metadata(self, arguments, expected_code, expected_output):
+        clusters = runner.ROOT / "target/pg-tests"
+        before = {p.name: p.stat().st_ino for p in clusters.glob("run-*")}
+        result = subprocess.run(
+            ["bash", "scripts/run_pg_tests.sh", *arguments],
+            cwd=runner.ROOT, env=self.env, capture_output=True, text=True, timeout=20,
+        )
+        after = {p.name: p.stat().st_ino for p in clusters.glob("run-*")}
+        self.assertEqual(after, before, "metadata request changed the cluster inventory")
+        requests = self.requests.read_text().splitlines() if self.requests.exists() else []
+        self.assertEqual(requests, [], "metadata/refusal requested compiler preparation")
+        self.assertEqual(result.returncode, expected_code, result.stdout + result.stderr)
+        self.assertIn(expected_output, result.stdout + result.stderr)
+
+    def test_help_needs_no_preparation(self):
+        self.assert_metadata(["--help"], 0, "usage:")
+
+    def test_list_needs_no_preparation(self):
+        self.assert_metadata(["--list"], 0, "administrative_effects")
+
+    def test_list_after_a_suite_needs_no_preparation(self):
+        self.assert_metadata(["authority", "--list"], 0, "administrative_effects")
+
+    def test_unknown_suite_refuses_before_preparation(self):
+        self.assert_metadata(["not_a_real_suite"], 2, "unknown suite(s): not_a_real_suite")
+
+    def test_unknown_option_refuses_before_preparation(self):
+        self.assert_metadata(["--not-a-real-option"], 2, "unrecognized arguments")
+
+    def test_out_of_range_port_refuses_before_preparation(self):
+        self.assert_metadata(["authority", "--port", "65536"], 2, "port must be between")
+
+    def test_non_integer_port_refuses_before_preparation(self):
+        self.assert_metadata(["--port", "not_an_integer"], 2, "invalid int value")
+
+    def test_missing_port_refuses_before_preparation(self):
+        self.assert_metadata(["--port"], 2, "expected one argument")
+
+    def test_valid_request_keeps_the_required_workspace_build(self):
+        clusters = runner.ROOT / "target/pg-tests"
+        before = {p.name: p.stat().st_ino for p in clusters.glob("run-*")}
+        result = subprocess.run(
+            ["bash", "scripts/run_pg_tests.sh", "authority"],
+            cwd=runner.ROOT, env=self.env, capture_output=True, text=True, timeout=20,
+        )
+        self.assertEqual(result.returncode, 43, result.stdout + result.stderr)
+        self.assertEqual(
+            [json.loads(line) for line in self.requests.read_text().splitlines()],
+            [["cargo", "build", "--workspace", "--bins", "--locked"]],
+        )
+        self.assertEqual({p.name: p.stat().st_ino for p in clusters.glob("run-*")}, before)
 
 
 if __name__ == "__main__":

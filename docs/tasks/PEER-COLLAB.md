@@ -9501,7 +9501,7 @@ silently promoted.
                   Finish commit/empty untracked brief/native handoff, then WAIT.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.26`
-                Status: `pending`
+                Status: `active`
                 Priority: P1 verification enabler after committed R0750 quarantine,
                   before plain replay; never alter the in-flight R0750 gate.
                 Goal: remove unnecessary PG preparation requests without losing
@@ -9528,7 +9528,20 @@ silently promoted.
                   No timing claim from one run; preserve all required Rust gates.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.26.1`
-                  Status: `pending`
+                  Status: `done`
+                  Work unit: REASONBRAID-REPAIR-0751.
+                  Start: clean 2e7f0561/main ahead253, empty untracked brief,
+                    native handoff exit=0; no R0750 jobs remain.
+                  Scoped understanding: public wrapper, full runner lifecycle,
+                    project_env preparation, existing PG controls, building annex
+                    and SIGNOFF-REPAIR.11.34's published extractor requirement.
+                    No Rust or preparation classification change in this child.
+                  Design: the wrapper requests preparation explicitly from the
+                    runner; parse/validate metadata first, then supervise the
+                    unchanged workspace-bin build before cluster creation.
+                    Preserve direct Python invocation without preparation and
+                    test failure/signal/default/demo/selection behavior.
+                  Custody: target/peer_pg_arguments_r0751/.
                   Goal: help/list and malformed suite/option requests finish
                     before requesting builds or creating a PG cluster.
                   Plan: freeze public wrapper/runner/controls; exercise the exact
@@ -9539,6 +9552,52 @@ silently promoted.
                   Acceptance: original red/matched green metadata/refusal controls,
                     no-build/no-cluster proofs, existing PG/script controls,
                     book/live/canonical sync and clean per-leaf commit.
+                  - [x] **ROOT CAUSE (WHY + WHERE)** — shell first-argument guard
+                    builds before Python validation for help, later-position list
+                    and malformed requests. Exact original wrapper/compiler-spy
+                    corpus exit=1: Ran 8 tests; FAILED (failures=7). First-position
+                    list passes; seven failures record the actual full build
+                    request, with no real compiler or PostgreSQL start.
+                  - [x] **ADDRESSED (verified)** — explicit wrapper preparation
+                    after parsing/validation, unchanged full build before cluster,
+                    supervised owned child and signal handlers before preparation.
+                    python3 -B scripts/project_env.py python3 -B -m unittest
+                    scripts.tests.test_pg_runner exit=0: Ran 29 tests; OK.
+                    Nine wrapper controls cover metadata/refusals and actual
+                    valid-build request/status43; inventory names/inodes exact.
+                    Actual preparation SIGTERM returns130/child reaped/group
+                    absent/handlers restored; successful dispatch is mocked.
+                  - [x] **NO REGRESSION** — all15 original lifecycle controls
+                    retain exact ASTs and pass; non-main runner definitions and
+                    suite-dispatch suffix exact (Python source verification exit=0).
+                    Selected/default/deduplicated/demo/port and build failure
+                    statuses covered. Exactly two intended wrapper inputs differ
+                    from R0750; other503 inputs/history3 exact. Initial overbroad
+                    identity assertion exit=1 finds these expected two; explicit
+                    corrected expectation exit=0. No Rust/product change or new
+                    Rust integration result claimed; .26.2 owns native equivalence.
+                  - [x] **SCRIPT CONTROLS** — python3 -B scripts/project_env.py
+                    python3 -B scripts/check_script_controls.py exit=0:
+                    SCRIPT-CONTROLS: OK — 5 modules pass, test_ci_browser.py,
+                    test_ci_env.py, test_ci_scanners.py, test_pg_runner.py and
+                    test_pg_runner_live.py. Shell/Python syntax exit=0.
+                  - [x] **CLAIM / CUSTODY** — current nine wrapper controls on
+                    isolated exact original sources exit=1: Ran 9 tests;
+                    FAILED (failures=7), same seven intended assertions; two
+                    list/valid-build positives pass. Original eight methods exact.
+                    Complete baseline/falsifier/current logs and producer pins
+                    under target/peer_pg_arguments_r0751/. Native handoff exit=0,
+                    handoff: OK; all required jobs consumed. Permanent5278B
+                    status snapshot exact. No valid-run timing claim.
+                  - [x] **LOCKSTEP** — canonical answers/INDEX/Knowledge Map,
+                    building annex/live/task/index/resume aligned; make book
+                    exit=0, renderer691/0 missing anchors, spelling42 pages,
+                    links/docpaths/runway/diff exit=0. Protected .11.34 extractor
+                    rationale and original b5f40b6c diff reviewed; full binary
+                    preparation retained for every valid wrapper run.
+                    lockstep: README.md unchanged (objective/layout/standard commands).
+                    Frozen ROADMAP unchanged. .26.2 only activates after clean
+                    per-leaf commit; scoped preparation is not implemented here.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.26.2`
                   Status: `pending`
@@ -9658,7 +9717,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.26.1` | `pending` | R0750/DOC-0285 qualified; activate argument/preparation ordering only after the clean qualification commit |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.26.2` | `pending` | R0751 validates arguments before preparation; recover required-executable contracts before narrowing any valid build |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -9692,6 +9751,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-22` REPAIR-0751: exact original wrapper eight controls1pass/7 premature-build failures; current29 focused controls exit=0, all15 original ASTs/eight matched wrapper methods unchanged, five SCRIPT-CONTROLS modules exit=0 including live PG lifecycle. Same current nine-wrapper corpus on exact original isolated source exit=1/7 intended failures/two positives. Actual preparation child SIGTERM130/reaped/group absent/handlers restored; successful selection/default/demo/port paths mocked, required full Cargo request confirmed through real wrapper spy. Non-main definitions/dispatch suffix exact, other503 R0750 inputs/history3 exact/two intended wrapper changes. Syntax/book/renderer691+0/spelling42/links/paths/runway/diff0; permanent5278B exact/native handoff0. Canonical/INDEX/derived map/book/live/task aligned; .26.2 only after clean per-leaf commit, no push.
 
 - `2026-10-22` DOC-0285: actual runner69699/collector51993 exit=0; ten PG suites286 (66/26/60/2/34/22/16/46/7/7), all unique per-suite names/zero ignored/filter, ten complete exact raw replays in671102B outer. Same final verifier first refuses incomplete nine-summary evidence; positive/source505/history3/effects-reader hash agree. Native27 sampled IDs/28 tuples/collector absent,64355 refused61, successful cluster/postmaster absent; unchanged handoff0. Final book generation/build/renderer691+0/spelling42/links/docpaths/runway/diff0, permanent5278B exact. Reuse strict/library293+4/fmt on unchanged Rust. Parent quarantine closes; preparation .26.1 only after clean per-leaf commit, no push.
 
@@ -9954,6 +10015,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-22` — REASONBRAID-REPAIR-0751 (leaf PEER-COLLAB.4.3.2.2.2.3.26.1): validate metadata/refusals before supervised preparation while retaining every valid wrapper run's full build. Exact commit derives from Git subject; .26.2 remains pending until this clean boundary.
 
 - `2026-10-22` — REASONBRAID-DOC-0285 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.1.2): consume full unchanged PG gate and native closure, finish quarantine qualification/book/live/canonical lockstep after implementation27bf8d45. Exact commit derives from Git subject. Preparation .26.1 remains pending until this clean boundary.
 

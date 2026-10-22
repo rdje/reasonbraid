@@ -27,6 +27,31 @@ re-examines its claims; they return to *Done* when the review requalifies them.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-22 — Validate PostgreSQL arguments before preparation (`PEER-COLLAB.4.3.2.2.2.3.26.1`)
+
+`REASONBRAID-REPAIR-0751` makes wrapper help/list and malformed execution
+arguments finish before requesting a workspace build or PostgreSQL cluster.
+Valid runs still request the full locked workspace-bin build; it now uses the
+runner's existing supervised child lifecycle before cluster creation. Direct
+Python calls retain their previous unprepared command list. Suite selection,
+deduplication, port, demonstration policy and build failure statuses are preserved.
+
+Original exact-wrapper controls: eight tests, seven premature-build failures.
+Repaired: 29 focused Python controls pass; all five SCRIPT-CONTROLS modules pass,
+including real PostgreSQL lifecycle controls. A real preparation child is reaped
+after SIGTERM; the runner returns 130 and restores handlers. The same current
+nine wrapper controls against frozen original sources still fail at the same
+seven assertions; listing and valid-build controls pass. Compiler spies prevent
+expensive builds in metadata/refusal controls.
+
+Exactly two intended wrapper inputs differ from R0750's bank; the remaining
+503 inputs and three historical producers are exact. No Rust/product change or
+new Rust-suite result. Canonical:
+docs/decisions/2026-10-22_validate-pg-arguments-before-preparation.md.
+Custody: target/peer_pg_arguments_r0751/. The permanent status snapshot and
+G6/G7/G8 are unchanged. Scoped preparation remains separately owned by .26.2;
+no timing improvement is claimed for valid runs.
+
 ## 2026-10-22 — Quarantine qualification complete (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.1.2`)
 
 `REASONBRAID-DOC-0285` closes the unchanged adjacent gate after implementation

@@ -366,6 +366,7 @@ def main() -> int:
     parser.add_argument("--list", action="store_true", help="list supported suite names without starting PostgreSQL")
     parser.add_argument("--demo", action="store_true", help="also run the two-host demonstration")
     parser.add_argument("--port", type=int, default=0, help="explicit loopback port; default chooses an available port")
+    parser.add_argument("--prepare-workspace-binaries", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.list:
         print("\n".join(SUITES))
@@ -383,9 +384,16 @@ def main() -> int:
     try:
         ambient = dict(os.environ)
         env = project_environment(ROOT, ambient, toolchain_directory(ROOT, ambient))
-        cluster = Cluster(ROOT, pg_tools(ambient), env, args.port)
         for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
             signal.signal(sig, interrupted)
+        if args.prepare_workspace_binaries:
+            # The shell entrypoint requests the same preparation locally and in
+            # CI. Keep it outside the suite list, after validation and before any
+            # cluster, with the existing child publication/reaping discipline.
+            code = run_command(["cargo", "build", "--workspace", "--bins", "--locked"], env).returncode
+            if code:
+                return code if code > 0 else 128 - code
+        cluster = Cluster(ROOT, pg_tools(ambient), env, args.port)
         cluster.start()
         suites = list(dict.fromkeys(args.suites)) if args.suites else list(SUITES)
         commands = [cargo_command(suite) for suite in suites]

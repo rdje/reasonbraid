@@ -405,6 +405,7 @@
 - [`2026-10-21_node-revocation-retains-its-callers-coordination.md`](docs/decisions/2026-10-21_node-revocation-retains-its-callers-coordination.md)
 - [`2026-10-21_quarantine-retains-its-callers-coordination.md`](docs/decisions/2026-10-21_quarantine-retains-its-callers-coordination.md)
 - [`2026-10-21_read-only-diagnostics-still-need-runtime-closure.md`](docs/decisions/2026-10-21_read-only-diagnostics-still-need-runtime-closure.md)
+- [`2026-10-22_validate-pg-arguments-before-preparation.md`](docs/decisions/2026-10-22_validate-pg-arguments-before-preparation.md)
 
 ## Promoted lessons
 

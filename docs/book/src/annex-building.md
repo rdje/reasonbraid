@@ -93,6 +93,7 @@ shows whether a release rolls back.
 ## Focused PostgreSQL verification
 
 ```bash
+bash scripts/run_pg_tests.sh --help
 bash scripts/run_pg_tests.sh --list
 bash scripts/run_pg_tests.sh authority command_api
 bash scripts/run_pg_tests.sh site_registry_http allowlist regions
@@ -102,7 +103,20 @@ RB_DEMO=0 bash scripts/run_pg_tests.sh
 bash scripts/run_pg_tests.sh authority --demo
 ```
 
-Install PostgreSQL 16 first. The runner finds its binaries through PATH or
+Help and listing request no workspace build or PostgreSQL cluster. Listing also
+works after a suite name, for example `bash scripts/run_pg_tests.sh authority --list`.
+Unknown suites/options and malformed ports return an argument diagnostic with
+exit 2 before preparation. For example, `bash scripts/run_pg_tests.sh not_a_real_suite`
+reports `unknown suite(s): not_a_real_suite` without starting a build.
+
+A valid wrapper run still builds the workspace binaries with the lockfile before
+creating its cluster; suites such as profiles need the extraction worker. A build
+failure returns its status without creating a cluster. Interrupting preparation
+reaps the owned child before returning. The repository environment bootstrap
+still applies to help/list. This argument-ordering repair makes no claim about
+the build duration of a valid run.
+
+To run suites, install PostgreSQL 16 first. The runner finds its binaries through PATH or
 Homebrew; PG_BIN can select an installed directory. It ignores caller
 DATABASE_URL and connection overrides, creates a unique database under
 `target/pg-tests/run-*`, and verifies the server belongs to that run before

@@ -730,7 +730,8 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0005; exact commit through Git.
 
 - ID: `DEV-TOOLING.2.3.2`
-  Status: `pending`
+  Status: `active`
+  Children: DEV-TOOLING.2.3.2.1, DEV-TOOLING.2.3.2.2.
   Goal: combined book/API command, honest standalone landing/navigation and
     complete reviewable artifact layout after standalone rendering is restored.
   Acceptance: actual complete combined artifact and rendered navigation, no
@@ -739,6 +740,73 @@ preserving their existing commands, environment, diagnostics and exit status.
   Startup order: DEV-TOOLING.5.1 owns the required lossless LIVE_STATUS rotation
     at the clean boundary before the intervening source slice; recheck runway
     before combined-source changes. Preserve permanent rows and prior bytes.
+  Verification: pending.
+  Commit: pending.
+
+- ID: `DEV-TOOLING.2.3.2.1`
+  Status: `done`
+  Work unit: REASONBRAID-TOOLING-0008.
+  Goal: an honest API landing route in the standalone book, with current build
+    instructions and a source-owned publication marker for the combined builder.
+  Startup: clean224c3200/277 ahead, all26 hooks0, brief0/untracked and native
+    handoff5915 rc=0. Read current Annex API/xtask section, book configuration,
+    standalone recipe and .2.3 acceptance. No Rust/schema/interface changes.
+  Acceptance: actual pinned renderer copies the HTML/marker byte-exactly;
+    rendered book links reach the landing, its relative links/anchors resolve,
+    and instructions invoke only existing commands. Focused book/source checks,
+    synchronized live/canonical/task records and per-leaf commit.
+  Plan: add docs/book/src/api/index.html plus reasonbraid-api-owner.txt, link
+    the route from Annex A, and validate actual output with independent HTML/link
+    and file/device identities. The page describes cargo xtask api and its
+    existing output; combined-command instructions wait for .2.3.2.2.
+  Verification: actual make book rc=0 copies1205B HTML/58bab6e5 and31B owner/
+    831c6b8f byte-for-byte. Independent reader rc=0 validates same-volume regular
+    files, Annex-to-landing link, both relative target pages and the API-section
+    anchor; no checkout root. Three copied command/link/anchor faults refuse.
+    The initial reader is retained: its equality check short-circuits copied
+    link mutations. Final reader moves asset identity outside link qualification,
+    so negative copies exercise command, missing target and missing anchor gates.
+    Complete source/rendered/owner/qualifier identities in api_landing custody.
+  - [x] **ROOT CAUSE (WHY + WHERE)** — Annex names the existing generated path
+    but has no API landing link at baseline224c3200; source api/ is absent.
+    This leaf owns the static route before the combined publisher.
+  - [x] **ADDRESSED (verified)** — make book rc=0 and verify_landing.py rc=0:
+    landing/marker copied exactly, Annex link and both relative targets/anchor
+    resolve. Instructions invoke the already qualified cargo xtask api command.
+  - [x] **NO REGRESSION** — source/rendered1205B/owner31B identities equal,
+    three copied command/link/anchor faults refuse; no Rust/schema/CLI change.
+    Focused book gates and source identity checks precede the commit.
+  - [x] **LOCKSTEP** — book/live/canonical/INDEX/task/frontier/pointer align;
+    only current commands are shown. Combined command remains .2.3.2.2 and all14
+    macro values/G6G7G8 stay unchanged.
+  Final book pages/renderer696 with zero missing anchors/spelling42/links/
+    runway rc=0; source357 Rust/schema pins and all prior ledger history/complete
+    permanent14-row section remain exact. Native handoff39746 rc=0; no required
+    job remains. New canonical question is staged before deriving the Map.
+  Commit: REASONBRAID-TOOLING-0008; exact commit through Git.
+
+- ID: `DEV-TOOLING.2.3.2.2`
+  Status: `pending`
+  Goal: cargo xtask docs/make docs build and publish a complete book/API tree,
+    retaining the standalone landing route and adding the API-to-book backlink.
+  Acceptance: guarded fresh API publication/no stale library pages, all assets
+    and relative navigation, actual complete artifact, meaningful failure/
+    ownership/concurrency controls, focused strict lint/tests/fmt and book sync.
+  Implementation plan: retain direct make book. Add cargo xtask docs/make docs;
+    keep the API cache writer lock through generation, book rendering and copy.
+    Extend the existing generator with a completion callback while preserving
+    cargo xtask api behavior. Preflight complete book output/ancestors before
+    rendering; clear only marker-owned previous API publication. Renderer copies
+    the current landing/owner; copy all fresh rustdoc assets under book/api while
+    keeping its landing index until the complete API index/backlink publishes
+    last. Validate file/device/Git boundaries before removal and after copy.
+    Preserve API compiler caches/raw custody. Book-output writers are serialized
+    by workflow; independent make book during combined publication is outside
+    the qualified concurrent workflow. No deployed/public serving guarantee.
+    Use existing FS guards with clear internal visibility rather than duplicate
+    safety logic. Fake public command controls precede actual full combined
+    artifact qualification; strict xtask lint/tests/fmt and complete linked
+    asset/portability checks are required. First read affected Rust interfaces.
   Verification: pending.
   Commit: pending.
 
@@ -979,7 +1047,7 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.2.3.2` | `pending` | Combined reference/book navigation and artifact |
+| 1 | `DEV-TOOLING.2.3.2.2` | `pending` | Guarded combined book/reference publication |
 | 2 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
 | 3 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
 
@@ -1003,6 +1071,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 ## Verification Log
 
+- 2026-10-23 TOOLING0008: actual make book/landing reader rc0,1205B HTML and31B owner exact/same-volume regular; Annex route/both relative targets/API anchor resolve. Three copied command/link/anchor faults refused by their own gates, initial short-circuiting reader retained. No Rust/schema/CLI change.
+
 - 2026-10-23 TOOLING0007: original rc1/three curated failures/seven passes; repaired rc0/ten passes on identical a4e1dc38 tests, old seven methods byte-exact/main index unchanged. Result reader rc0/four copied faults refuse, full1839B raw/be05d89c; Bash syntax/existing shell self-check7 rc0 separately. No Rust change.
 
 - 2026-10-23 TOOLING0006: final paired source57465569/original rc1 (5 fail2 pass)/repaired rc0 (7 pass); generator self-checks7 separate/Bash syntax0. Independent result faults4 refused; actual map438 rows/378 decisions261 metadata/knowledge60, baseline437 blobs and knowledge bytes exact, three copied map faults refused. Curated working-source gap independently owned .5.3.
@@ -1022,6 +1092,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 - 2026-10-23 DEV-TOOLING.1: final strict0/tests2/fmt0, actual alias help0/book0, source10 exact, public failure/signal/root/store controls and fixture cleanup qualify. Book renderer694/0 missing anchors/spelling42/links/README/release census0. Sample0 is a bounded launch observation, not a whole-delay cause. All14 status values unchanged.
 
 ## Commit Log
+
+- DEV-TOOLING.2.3.2.1: REASONBRAID-TOOLING-0008, standalone API landing and ownership asset; exact commit through Git.
 
 - DEV-TOOLING.5.3: REASONBRAID-TOOLING-0007, curated input selects indexed bytes with public source-scope controls; exact commit through Git.
 

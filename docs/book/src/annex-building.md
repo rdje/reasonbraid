@@ -75,6 +75,9 @@ Design and qualification: `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.
 
 ### Rust API documentation
 
+The [Rust API reference landing page](api/index.html) provides the current
+build instructions from a standalone book.
+
 Run `cargo xtask api` through the environment launcher, then open
 `target/api-reference-build/doc/index.html` from the repository root. The task
 discovers workspace library targets from Cargo metadata and derives the index

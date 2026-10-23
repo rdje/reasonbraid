@@ -1,4 +1,4 @@
-answers: How are Cargo xtasks invoked without leaving the repository volume? How are fresh Rust API references generated safely through Cargo xtask? Which library APIs and executable examples are verified, and what remains to generate? Why does standalone make book render without going through Cargo?
+answers: How are Cargo xtasks invoked without leaving the repository volume? How are fresh Rust API references generated safely through Cargo xtask? Which library APIs and executable examples are verified, and what remains to generate? Why does standalone make book render without going through Cargo? Where does the standalone book link to the Rust API reference?
 
 # Rustdoc reference and gradual xtask adoption
 
@@ -413,3 +413,20 @@ are rechecked. Existing rotation/containment contracts remain authoritative;
 this is per-run maintenance, with no code or qualification change. The book
 clarifies that ordering. Question-retrieval repair remains .5.2, then combined
 reference/navigation and CI before PEER P1 resumption.
+
+## TOOLING-0008 standalone API landing
+
+Annex A links api/index.html. The static page describes the existing cargo xtask
+api command and target/api-reference-build/doc/index.html, with links back to
+the book and the API documentation section. A source-owned31B publication marker
+is copied beside it for the upcoming guarded combined publisher. No combined
+command is advertised before implementation.
+
+Actual make book rc=0 copies the1205B HTML and marker byte-for-byte. Independent
+verification checks regular same-volume files, source/output identity, both
+relative target pages, the API heading anchor and the Annex route. Three copied
+command/link/anchor faults refuse independently; source identity is checked
+outside those gates so it cannot short-circuit their negative controls. The
+initial weaker reader and its output are retained with full final identities in
+target/dev_tooling/api_landing/. No Rust/schema/interface change. Combined
+publication remains DEV-TOOLING.2.3.2.2; all14 qualification values are unchanged.

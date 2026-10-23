@@ -1,6 +1,20 @@
 # DEV_NOTES.md
 
 
+## 2026-10-23 — Standalone API landing (`DEV-TOOLING.2.3.2.1`)
+
+`REASONBRAID-TOOLING-0008` links Annex A to a static API landing with the existing
+cargo xtask api command and output path. The pinned renderer copies1205B HTML
+and31B publication owner byte-exactly. Independent reader rc=0 checks same-volume
+regular files, Annex link, both relative target pages and the API-section anchor;
+no checkout-root bytes. Three copied command/link/anchor faults refuse through
+separate checks. The initial short-circuiting reader remains retained.
+
+Source/rendered/owner/qualifier identities: target/dev_tooling/api_landing/.
+No Rust/schema/CLI change. Book/live/canonical/task records align; the combined
+publisher is .2.3.2.2, followed by CI, PROGRAM routing and PEER P1.
+All14 macro values/G6G7G8 unchanged; no push.
+
 ## 2026-10-23 — Curated map input obeys the index (`DEV-TOOLING.5.3`)
 
 `REASONBRAID-TOOLING-0007` reads curated subsystem inclusion/content from the

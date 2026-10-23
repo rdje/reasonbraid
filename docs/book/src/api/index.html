@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReasonBraid Rust API reference</title>
+  <style>
+    body { font: 1rem/1.6 system-ui, sans-serif; margin: 3rem auto; padding: 0 1.25rem; max-width: 46rem; color: #202b35; background: #fafafa; }
+    h1 { line-height: 1.2; }
+    a { color: #205c9e; }
+    pre { padding: 1rem; overflow-x: auto; background: #eef1f4; border-radius: .4rem; }
+    code { font-size: .9em; }
+  </style>
+</head>
+<body>
+  <nav><a href="../index.html">ReasonBraid book</a></nav>
+  <h1>Rust API reference</h1>
+  <p>Generate the current workspace library reference from a ReasonBraid checkout:</p>
+  <pre><code>python3 -B scripts/project_env.py cargo xtask api</code></pre>
+  <p>Then open <code>target/api-reference-build/doc/index.html</code> in that checkout.</p>
+  <p>The task discovers library targets, uses default features and treats documentation warnings as errors. The book describes feature scope, executable examples and compatibility limits.</p>
+  <p><a href="../annex-building.html#rust-api-documentation">API documentation and contributor instructions</a></p>
+</body>
+</html>

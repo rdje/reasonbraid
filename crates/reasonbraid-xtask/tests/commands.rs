@@ -11,7 +11,11 @@ fn help_succeeds_and_invalid_arguments_are_refused() {
     assert!(help.status.success());
     assert!(String::from_utf8_lossy(&help.stdout).contains("book"));
 
-    for args in [["unknown"].as_slice(), ["book", "unexpected"].as_slice()] {
+    for args in [
+        ["unknown"].as_slice(),
+        ["book", "unexpected"].as_slice(),
+        ["api", "unexpected"].as_slice(),
+    ] {
         let output = Command::new(env!("CARGO_BIN_EXE_xtask"))
             .args(args)
             .output()

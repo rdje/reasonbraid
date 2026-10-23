@@ -1,4 +1,4 @@
-answers: How are Cargo xtasks invoked without leaving the repository volume? What is the rustdoc and gradual xtask adoption plan? Which library APIs and executable examples are verified, and what remains to generate?
+answers: How are Cargo xtasks invoked without leaving the repository volume? How are fresh Rust API references generated safely through Cargo xtask? Which library APIs and executable examples are verified, and what remains to generate?
 
 # Rustdoc reference and gradual xtask adoption
 
@@ -21,8 +21,10 @@ DEV-TOOLING.3 respectively; neither is claimed complete by the first slice.
 
 ## Small tool, existing environment
 
-`crates/reasonbraid-xtask` is a dependency-free workspace package with the
-development-only binary `xtask`. The release ledger classifies it as a tool;
+`crates/reasonbraid-xtask` began as a dependency-free workspace package with the
+development-only binary `xtask`. TOOLING0003 reuses the already locked serde_json
+for Cargo metadata; only that tool's dependency edge changes, with no version or
+source movement. The release ledger classifies it as a tool;
 it is not distributed. `.cargo/config.toml` adds the locked Cargo alias.
 This follows the project-binary pattern described by the
 [primary cargo-xtask specification](https://github.com/matklad/cargo-xtask)
@@ -236,11 +238,94 @@ explicitly permitted documentation paths/12 inline substitutions, and all47
 schema JSON files/frozen15. Formatting and strict lint pass. Book renderer695/
 zero missing anchors, spelling42 and links0 qualify the scope/examples and
 derived index. All14 macro status values and G6/G7/G8 restrictions stay exact.
-Fresh output/index, combined navigation/book queue repair and CI are still the
-next owned slices; this commit qualifies documentation and examples only.
+At the TOOLING0002 boundary, fresh output/index and integration were next;
+that commit qualified documentation and examples only. TOOLING0003 below owns
+the subsequently completed generator.
 Custody:
 target/dev_tooling/rustdoc_repair/. The original baseline does not qualify this
 candidate; its own completed checks will supply the final result.
+
+## TOOLING-0003 qualified fresh reference
+
+After clean217ca048/271 ahead, DEV-TOOLING.2.2 owns cargo xtask api. Cargo's
+[versioned metadata interface](https://doc.rust-lang.org/cargo/commands/cargo-metadata.html)
+supplies workspace membership, library target kinds/names and package selectors.
+The candidate refuses incomplete, escaping or colliding inventories and derives
+the index instead of maintaining another crate list. All library kinds listed
+by Cargo are handled; binaries/examples/tests/build scripts are excluded.
+
+The existing marker-owned target/api-reference-build cache is reserved for the
+task. An exclusive file lock spans metadata, generation and publication; its
+cleanup verifies the held file identity and preserves a replaced successor.
+Only doc is refreshed, after recursive type/device/Git-boundary checks. Marker,
+compiler intermediates and historical raw/source/schema evidence stay intact.
+The task forces -D warnings, requires every library entry page and atomically
+publishes its derived index last. It forwards child diagnostics and failure
+status. Metadata failure preserves previous output; generation failure creates
+no task index. The Unix/native layout is explicit. This qualifies cooperating
+task invocations, not hostile concurrent filesystem replacement.
+
+Instrumented public-command fixtures use the real project_env and a separately
+selected local toolchain control: the launcher prepends compiler PATH, so a
+plain PATH override would not instrument Cargo. Fixtures are project-owned
+data without Git repositories. Frozen candidate inputs comprise310 direct
+source/build/environment files and47 schema files, not a transitive census.
+Focused driver3526 consumes0: strict all-target Clippy, eight tests (2 unit,
+4 API commands,2 legacy commands), and formatting; zero failures/ignores/filters.
+An independent reader binds all eight names and full1450B raw/a6cd4409; five
+copied test-result faults refuse. Independent rg enumeration agrees with all310
+Git-based source inputs; three copied missing/hash/count input faults refuse.
+All357 recorded candidate files remain exact.
+
+Real-Cargo control74886 consumes0 in a marked synthetic workspace without a Git
+repository. Both rlib and procedural-macro pages/index qualify at positive0;
+deliberate broken-link101 explicitly denies warnings despite inherited plain/
+encoded/build allow flags. Full positive650B raw/70c980bd and negative912B/
+4d9ef576, actual exits, source/page/producer/binary identities are retained in
+tiny_control-1. Stale pages disappear, no failed task index appears, the compiler-
+area sentinel/owner marker remain exact and the lock is removed. The marked
+workspace remains a reproducible synthetic input; these controls are not extra
+ReasonBraid native tests.
+
+Actual project driver30564 and the supported cargo xtask api alias consume0
+after2510.921 seconds. Nine titled entry pages and nine relative index links
+match an independent metadata/tracked-library inventory. Full1878B raw SHA256
+`bf5436afeafd3605825a96dfd4ba7e772f5efaaac085222f3fb24268af6a4189`;
+1400B index SHA256
+`a622ee15df76251cc5ea694dc089267132cf446eed865814d87de8f7224782c6`.
+The owned stale probe is absent, compiler sentinel/marker exact, lock removed
+and optional core fixture absent. All357 recorded files remain exact, including
+all47 schema JSON files/frozen15; no engine or wire change.
+
+Final reader0 binds exits/raw/page/index/producer identities and refuses four
+copied missing/duplicate-link, wrong-page and wrong-exit faults. Independent
+os.walk/rg inventories agree on1890 generated files. None embeds the current
+checkout root; an injected copy is refused by the same detector and gate, and
+all output hashes reconsume. This is a current-root byte scan, not a claim to
+classify every possible external path. Native public handoff0 confirms closure.
+Book695/zero missing anchors/spelling42/links0, live/task/canonical alignment and
+unchanged14 macro statuses qualify the slice. Combined navigation and the owned
+standalone-book queue repair are DEV-TOOLING.2.3; CI is DEV-TOOLING.3.
+Custody: target/dev_tooling/api_reference/.
+
+### Final filenames and pending artifact refresh
+
+The first TOOLING0003 commit refuses at POSITIONAL-REF: adding two api.rs files
+makes existing historical server citations ambiguous. Unique api_reference.rs
+and api_reference_commands.rs names repair resolution (883 occurrences, gate0),
+without changing either body; main changes only its private module binding.
+An independent inverse proof and three copied body/binding faults qualify that
+claim. Final-name strict all-target Clippy0/native8/fmt0, full1442B test raw/
+765c3f8a, independent357-input reader and eight copied faults qualify again.
+Real compiler valid0/broken101 also passes with forced strict flags, no failed
+index and preserved compiler data. Source/library/schema inputs remain exact.
+
+The complete generation numbers above belong to the pre-rename run. Their raw,
+producers and sources remain immutable. Final-name custody is the separate
+final_names/ subtree. Actual project driver55649/alias79950 is still pending.
+DEV-TOOLING.2.2.1 commits the verified implementation first, per the director's
+continuity rule; .2.2.2 owns consumption, complete artifact verification and its
+follow-up commit before another implementation slice. No final exit is inferred.
 
 ## Standalone book queue — owned by DEV-TOOLING.2.3
 

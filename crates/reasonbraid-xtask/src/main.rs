@@ -1,5 +1,7 @@
 //! Repository development tasks. The outer project_env launcher precedes Cargo.
 
+mod api_reference;
+
 use std::env;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, ExitStatus};
@@ -8,6 +10,7 @@ const HELP: &str = "ReasonBraid development tasks\n\
 Usage: python3 -B scripts/project_env.py cargo xtask <task>\n\
 \n\
 Tasks:\n\
+  api     Build a fresh Rust library reference and derived index\n\
   book    Build the mdBook with the existing local environment\n\
   help    Show this help\n";
 
@@ -48,7 +51,7 @@ fn run() -> Result<ExitCode, String> {
             print!("{HELP}");
             return Ok(ExitCode::SUCCESS);
         }
-        [task] if task == "book" => {}
+        [task] if task == "book" || task == "api" => {}
         _ => {
             eprintln!("xtask: unknown task or extra arguments\n\n{HELP}");
             return Ok(ExitCode::from(2));
@@ -57,6 +60,9 @@ fn run() -> Result<ExitCode, String> {
 
     let cwd = env::current_dir().map_err(|error| format!("current directory: {error}"))?;
     let root = repository_root(&cwd)?;
+    if args[0] == "api" {
+        return api_reference::build(&root);
+    }
     let status = Command::new("python3")
         .args([
             "-B",

@@ -52,6 +52,7 @@ package store and temporary files also stay on the repository volume:
 
 ```bash
 python3 -B scripts/project_env.py cargo xtask help
+python3 -B scripts/project_env.py cargo xtask api
 python3 -B scripts/project_env.py cargo xtask book
 make book
 ```
@@ -64,19 +65,36 @@ including when called from a nested directory; saved build paths are not used.
 
 Keep using the existing Make and script commands for other workflows. Each
 later migration needs its own behavior and failure checks before replacing an
-entry point. Reference preparation has inventoried nine Rust library targets;
-the generated reference entry point and combined book navigation are pending.
+entry point. The API task builds the Rust library reference; combined book
+navigation remains the next documentation slice.
 Design and qualification: `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
 
 ### Rust API documentation
 
-The initial reference covers the nine workspace libraries: a2a, adapter,
-cert-spike, cli, core, mcp, node, policy-compiler and server. It uses their
-default features, excludes dependency documentation and private items, and
-treats documentation warnings as errors. The core `test-support` fixture
-module is optional and absent from that default reference. The inventory
-includes implementation libraries and the certificate experiment; each
-library retains its own compatibility and qualification scope.
+Run `cargo xtask api` through the environment launcher, then open
+`target/api-reference-build/doc/index.html` from the repository root. The task
+discovers workspace library targets from Cargo metadata and derives the index
+from that inventory. Binary targets are excluded. It uses default features,
+excludes dependency documentation and private items, and treats documentation
+warnings as errors. Inherited documentation flags are replaced by that strict
+setting. The core `test-support` fixture module is optional and absent from the
+default reference. Implementation libraries and the certificate experiment
+retain their own compatibility and qualification scope.
+
+Each successful invocation builds fresh documentation: removed library pages
+disappear, and every selected library needs its entry page before the new index
+is published. The marked cache is `target/api-reference-build`; only its `doc`
+subtree is refreshed. Compiler intermediates and other cache contents survive.
+Metadata failures preserve previous pages; a documentation failure returns its
+child status and publishes no new index. Child diagnostics remain visible.
+
+The task checks filesystem ownership and volume boundaries on Unix and uses the
+native target layout; an inherited `CARGO_BUILD_TARGET` is refused. It refuses
+unknown cache markers, symlinks, nested Git boundaries and special files before
+removing old output. An exclusive lock covers cooperating task invocations;
+this cache is reserved for the task. A retained or replaced lock requires
+inspection. Concurrent external replacement of filesystem paths is outside the
+qualified workflow.
 
 Crate introductions describe their current exports. Core's executable examples
 show a tenant ID round-trip and rejection of a thread-ID prefix, plus a
@@ -99,8 +117,7 @@ passes only when the compiler refuses its deliberately invalid assignment.
 
 Rustdoc explains Rust types and methods. Use the book for operational workflows
 and qualification limits, and the published schema/protocol records for wire
-contracts. The fresh-output entry point and combined navigation are the next
-owned documentation slices.
+contracts. Combined book/reference navigation follows in its own slice.
 
 ## The development loop
 

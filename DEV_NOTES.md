@@ -1,6 +1,61 @@
 # DEV_NOTES.md
 
 
+## 2026-10-23 — Fresh Rust API reference through xtask (`DEV-TOOLING.2.2`)
+
+`REASONBRAID-TOOLING-0003` adds cargo xtask api. Versioned Cargo metadata
+selects workspace libraries across their declared crate kinds; binaries are
+excluded, and unsafe, incomplete or colliding inventories refuse. The derived
+index follows that inventory. Only xtask's existing serde_json dependency edge
+is added to Cargo.lock; no package versions or sources move.
+
+The marked target/api-reference-build cache owns fresh documentation. The task
+checks file types/devices/Git boundaries, takes an exclusive lock, refreshes
+only doc, forces -D warnings, checks every entry page and publishes the index
+atomically. Lock cleanup verifies its held inode and preserves a replacement.
+Compiler caches survive; no cargo clean or foreign-repository write occurs.
+This is a cooperative Unix/native workflow, with its limits stated in the book.
+
+Before the filename repair, supported alias and native driver consume0: nine titled library pages,
+nine relative index links, stale probe absent, compiler sentinel/owner marker
+exact and lock removed. Full1878B raw SHA256
+bf5436afeafd3605825a96dfd4ba7e772f5efaaac085222f3fb24268af6a4189;
+1400B index SHA256 a622ee15df76251cc5ea694dc089267132cf446eed865814d87de8f7224782c6.
+Independent metadata and tracked library roots agree. All357 direct recorded
+inputs (310 Rust/build/environment files and47 schemas, including15 frozen
+versions) stay exact; this is not a transitive input census.
+
+Strict all-target xtask Clippy0, eight tests (2 unit/4 API/2 legacy), formatting0;
+zero failures/ignores/filters. Named outcomes join full1450B raw/a6cd4409 and
+actual exits. Independent rg and Git input populations agree; eight copied
+result/input faults refuse. Public controls cover stale/missing pages, child37/
+streams, inherited flags, marker/namespace refusal and writer exclusion; native
+filesystem checks include a device positive and explicitly injected mismatch,
+not an off-volume write experiment.
+
+Real synthetic rlib/proc-macro control0 builds both pages; deliberate broken
+link101 proves strict flags override inherited allow settings. Its old probe
+is removed, no failed task index appears, sentinel/marker stay exact and lock
+clears. These are compiler-policy controls, not additional project native tests.
+Final readers bind raw/page/index/producer identities and refuse four copied
+index/page/exit faults. Independent walk/rg inventories agree on1890 generated
+files, with no current checkout-root bytes; an injected copy is refused by the
+same detector/gate. Native public handoff0 confirms closure.
+
+Book commands/output scope, derived index, live/canonical/task/pointer records
+align; renderer695/zero missing anchors, spelling42/links0. Custody:
+target/dev_tooling/api_reference/. Next: combined navigation/standalone-book
+Cargo queue repair, CI/artifact and PROGRAM routing, then PEER P1 work.
+Final-name repair: the first commit refuses ambiguous archival api.rs citations.
+Unique api_reference.rs/api_reference_commands.rs names restore resolution of all883
+references; both file bodies remain exact and only the private dispatcher binding
+changes. Final strict lint0/native8/fmt0; full1442B test raw/765c3f8a and all357
+inputs join actual exits, with copied faults refused. Real compiler valid0/broken101
+qualifies strict flags and output preservation again. Earlier raw/results remain
+immutable. TOOLING0003 commits implementation (.2.2.1) before waiting; renewed
+actual project driver55649/alias79950 is pending in .2.2.2, not a final success.
+All14 status values/G6G7G8 unchanged; no full CI claim or push.
+
 ## 2026-10-23 — Rust library documentation and executable examples (`DEV-TOOLING.2.1.2`)
 
 `REASONBRAID-TOOLING-0002` fixes all21 original rustdoc warnings and refreshes

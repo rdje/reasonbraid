@@ -393,13 +393,185 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0002; resolve exact commit in Git.
 
 - ID: `DEV-TOOLING.2.2`
-  Status: `pending`
+  Status: `active`
+  Children: DEV-TOOLING.2.2.1, DEV-TOOLING.2.2.2.
   Goal: fresh rustdoc output and derived library index through cargo xtask api,
     preserving build caches and refusing ambiguous/symlink/volume escapes.
   Acceptance: actual complete reference, meaningful stale-output/failure/
     locality/concurrency controls and strict lint/tests; each run's diagnostics
     remain reviewable. Output ownership is explicit before generated deletion.
-  Verification: pending.
+  Startup: TOOLING0002 committed217ca048, all26 hooks0, clean271 ahead,
+    brief0/untracked and native postcommit handoff0 before activation. Read the
+    complete dispatcher/tests/tool manifest, root workspace/alias, project_env
+    contract/implementation, Cargo metadata/doc primary manuals and Annex A.
+    Cleanup06:03:45+02:00 remains under24h. No library/schema change planned.
+  Owned implementation: add cargo xtask api with serde_json metadata parsing
+    (already locked elsewhere in this workspace), runtime workspace membership
+    and all library crate kinds; derive the HTML index from selected targets,
+    default features, --lib/--no-deps/--locked, forced -D warnings. Keep the
+    existing bootstrap before Cargo and all book behavior until .2.3.
+    Marker-owned target/api-reference-build is the existing generated cache;
+    remove only its doc subtree after recursive regular-file/directory/device
+    checks. Refuse symlinks, nested Git boundaries, special files, unknown
+    ownership and simultaneous cooperative writers. Preserve compiler caches,
+    raw historical evidence and source/schema banks; no cargo clean. Publish
+    the index only after successful generation and complete library-page checks.
+    Guard cleanup with an exclusive lock whose removal checks its own identity.
+  Verification plan: focused strict all-target xtask lint/tests/fmt; isolated
+    project-owned fixtures for dynamic inventory, stale pages, failure/streams,
+    ownership/symlink/device controls and writer exclusion. Fixtures are data
+    under this repository, not other Git repositories. The real launcher
+    prepends compiler PATH, so instrumented controls use an explicit local fake
+    read-only-toolchain directory rather than assuming PATH can shadow Cargo.
+    Native device-positive plus explicit injected mismatch controls do not
+    claim an off-volume write experiment. Actual full-project API invocation,
+    all9 linked entry pages, stale sentinel removal/cache preservation, and
+    real tiny-workspace valid/broken-link controls qualify the end-to-end path.
+    Keep streams visible and actual child status; captured diagnostics remain
+    repository-local. State the cooperative-workspace concurrency limit; no
+    hostile concurrent filesystem-change qualification is claimed.
+  Candidate: API dispatcher/module, explicit owner marker and inode-checked
+    exclusive lock, recursive pre/post generation output checks and atomic
+    derived index. Controls exercise rlib/proc-macro inventory, omitted binaries,
+    inherited warning-flag replacement, stale/missing pages, preserved compiler
+    data, child37/streams, ambiguous inventory/ownership, links/nested Git/FIFO,
+    native device identity plus injected mismatch, and16 concurrent lock attempts
+    while one owner holds the file; a replaced lock successor is preserved.
+    Fixtures never git-init another repository and retain themselves on panic.
+    Dependency resolution0 changes only xtask's existing serde_json dependency
+    edge in Cargo.lock; no version/source changes. Formatter0 before freezing.
+    Direct candidate bank pins310 source/build/environment files and47 schemas
+    (357 total, not transitive); focused driver3526/native Clippy child61112
+    starts, then xtask tests and formatting. Full raw/results/history in
+    target/dev_tooling/api_reference/. Do not edit frozen sources while running.
+    Focused driver3526 fully consumes0: strict all-target Clippy0, xtask tests
+    2 unit+4 API+2 legacy command tests/zero fail-ignore-filter, fmt0; all357
+    recorded inputs exact. Synthetic real-Cargo control74886 fully0: rlib/
+    proc-macro reference positive0, deliberate broken-link101 with -D warnings
+    despite inherited plain/encoded/build allow flags. Source/page/raw/actual
+    exit/producer/binary identities retained in tiny_control-1; stale probe
+    removed, no failed task index, compiler-area sentinel/marker exact, lock
+    removed. These are synthetic compiler-policy controls, not extra native
+    ReasonBraid tests; marked workspace retained for reproducibility.
+    Actual project driver30564/alias child78028 now runs after independent
+    metadata inventory agrees with tracked9 src/lib.rs targets. It seeds only
+    an exclusive owned stale-document probe and compiler-area sentinel, retains
+    full API stdout/stderr/results and checks all357 inputs before/after.
+    Root cache marker/type/device/native layout checked before seeding. No
+    actual project success is claimed until this child and verifier complete.
+    Final artifact qualification also scans generated documentation bytes for
+    this checkout's absolute root, independently of the derived-index check,
+    so the published reference does not accidentally depend on this machine's
+    checkout location. This is an output check, not a transitive input census.
+  Pre-rename verification: actual alias/driver30564 consume0 after2510.921s;
+    all9 titled pages and nine index links qualify, independent metadata versus
+    tracked lib roots agrees. Source310/schema47 (357 direct inputs) exact;
+    stale probe absent, compiler sentinel/marker exact, lock removed and core's
+    optional fixture absent. Full1878B raw/bf5436af, index1400B/a622ee15 and all
+    page/producer identities retained. Four copied index/page/exit faults refuse.
+    Focused reader0 binds native8/zero fail-ignore-filter/full1450B raw/a6cd4409;
+    independent rg source310 matches Git bank, five copied test and three copied
+    input faults refuse. Real tiny control0/expected broken-link101 remains
+    distinct from native tests. Artifact scan0 joins os.walk/rg1890 files,
+    no current checkout-root bytes, injected copy refused by same detector/gate;
+    all artifact hashes reconsume. Native public handoff0.
+  - [x] **ROOT CAUSE (WHY + WHERE)** — pre-edit dispatcher cat0 lists book/help
+    only, without an API task; Cargo's public doc contract is cumulative.
+    Missing/stale output
+    and namespace ambiguity are owned before generated deletion, with the
+    existing baseline marker proving cache ownership.
+  - [ ] **ADDRESSED (verified)** — actual cargo xtask api0 builds nine entry
+    pages/derived index and removes the owned stale probe while preserving the
+    compiler area/marker. Native tiny positive0/broken101 and public refusal/
+    failure/writer controls qualify the workflow; no failed task index publishes.
+  - [ ] **NO REGRESSION** — cargo clippy --locked --offline -p reasonbraid-xtask
+    --all-targets -- -D warnings0; cargo test --locked --offline -p
+    reasonbraid-xtask0, native8/zero fail-ignore-filter; fmt0. Source357 exact,
+    schema47/frozen15 unchanged, actual API9, portability scan1890 and book
+    renderer695/zero missing anchors/spelling42/links0. No engine or wire change.
+  - [ ] **LOCKSTEP** — book/live/canonical/INDEX/task/frontier/pointer aligned;
+    all14 permanent statuses/G6G7G8 unchanged. Final doctrine hooks follow.
+  README review: its existing contributor-command route to Annex A stays valid;
+    this slice adds no Make entry point or change to the project objective/layout.
+  Commit repair ownership: first commit71122 consumes1 at POSITIONAL-REF.
+    Adding src/api.rs and tests/api.rs makes existing historical api.rs:N
+    citations name three tracked files, including the original server module.
+    The full refusal is retained; no historical citation or gate is weakened.
+    Reopen this leaf, use unique api_reference.rs/api_reference_commands.rs
+    names (independent rg finds neither name), preserve source/body/binding
+    equivalence and all pre-rename evidence, then renew focused, real-compiler
+    and actual-project qualification under final_names before retrying commit.
+    Current inputs/bodies are archived before the move. This is a filename/
+    private binding repair; no generator algorithm or public command changes.
+    Rename proof0: both file bodies exact, main inverse substitution exact,
+    all357 final inputs pinned. Final-name focused driver74252/native child64429
+    starts; all v1 producers/diagnostics retained without overwrite.
+    Final-name focused74252 consumes0: strict lint0/native8/fmt0, full1442B
+    test raw/765c3f8a; independent reader0/all357 exact/eight copied faults refuse.
+    Rename classifier0 and three copied body/binding faults refuse; positional
+    gate0 resolves all883 occurrences after staged filenames update. Tiny real
+    compiler driver0: valid0/broken101, strict override/no failed index/cache
+    preservation qualify again. Actual full-project API now starts on final
+    inputs; prior raw/artifacts remain separate from final_names evidence.
+    Actual final-name driver55649/alias79950 remains pending. Native descendant
+    observation0 at05:23 shows Cargo plus six Rustdoc processes; each Rustdoc
+    has about13s CPU. One cert-spike entry is visible, not a complete reference.
+    No delay cause is inferred; existing PEER P2 build-cost ownership remains.
+  Commit: REASONBRAID-TOOLING-0003; resolve exact commit in Git.
+
+- ID: `DEV-TOOLING.2.2.1`
+  Status: `done`
+  Work unit: REASONBRAID-TOOLING-0003.
+  Goal: commit the qualified API generator before waiting on its final artifact
+    refresh, following the director's commit-before-wait continuity rule.
+  Acceptance: final-name strict lint/tests/fmt, real compiler positive/negative,
+    exact rename proof, prior actual nine-library generation and explicit scope
+    of the still-pending final-name artifact run. No premature final success.
+  Verification: focused74252 fully0, cargo clippy --locked --offline -p
+    reasonbraid-xtask --all-targets -- -D warnings0; cargo test --locked --offline
+    -p reasonbraid-xtask0/native8/zero fail-ignore-filter, fmt0. Independent
+    reader joins full1442B raw/765c3f8a and actual0, all357 pins exact/eight copied
+    result/input faults refuse. Real compiler controls0: valid0/broken101 despite
+    inherited allow flags, stale output removed/no failed index/cache preserved.
+    Both renamed bodies exact, dispatcher inverse substitution exact, three
+    copied body/binding faults refuse. POSITIONAL-REF0/all883 references resolve.
+    Actual complete project generation30564 was0 before the filename repair;
+    its libraries and generator bodies are unchanged. Renewed final-name
+    driver55649/alias79950 remains pending and belongs only to .2.2.2.
+  - [x] **ROOT CAUSE (WHY + WHERE)** — original dispatcher supports book/help
+    only; cumulative Cargo documentation needs explicit fresh-output ownership.
+  - [x] **ADDRESSED (verified)** — real generator builds complete nine-library
+    reference before rename; final-name command controls and real compiler
+    positive0/strict broken101 pass on identical generator bytes. The final
+    all-library refresh is explicitly pending in the next verification child.
+  - [x] **NO REGRESSION** — cargo clippy --locked --offline -p reasonbraid-xtask
+    --all-targets -- -D warnings0 (focused74252); cargo test --locked --offline
+    -p reasonbraid-xtask0/native8, fmt0 on final names. Exact357 recorded
+    inputs/schema47/frozen15, copied fault controls and citation
+    gate0. Previous book695/zero missing anchors/spelling42/links0 stays scoped
+    to unchanged book source. No engine/wire behavior changes.
+  - [x] **LOCKSTEP** — book/live/canonical/INDEX/task/pointer distinguish prior
+    complete generation from pending final-name refresh;14 macro values unchanged.
+  Commit record repair: attempt42977 consumes1, only TASK-ACCEPTANCE fails:
+    strict lint command was in Verification prose, absent from the ticked box.
+    Add the already qualified command/result inside NO REGRESSION; no rerun or
+    weaker gate is needed. Other25 hooks pass, original full refusal retained
+    in final_names/commit_implementation.log. Frozen source357 stays exact.
+  Commit: REASONBRAID-TOOLING-0003; exact commit through Git; verification pending.
+
+- ID: `DEV-TOOLING.2.2.2`
+  Status: `active`
+  Work unit: REASONBRAID-TOOLING-0004.
+  Goal: consume final-name actual API run and qualify the complete generated
+    artifact before closing .2.2 or selecting the next implementation slice.
+  Ownership: driver55649/alias79950, immutable source357 bank and producers under
+    target/dev_tooling/api_reference/final_names/. Do not edit their inputs.
+  Acceptance: actual alias/driver0, all9 titled library pages/relative index,
+    stale probe removal/compiler sentinel and owner marker exact/lock removed,
+    independent complete output scan/root-path refusal, joined exit/raw/page/
+    producer identities, copied fault controls and public native closure.
+    Update live/canonical/task/pointer records, close parent and commit.
+  Verification: pending; no successful exit is inferred from generated pages.
   Commit: pending.
 
 - ID: `DEV-TOOLING.2.3`
@@ -458,7 +630,7 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.2.2` | `pending` | Fresh generated reference after diagnostics qualify |
+| 1 | `DEV-TOOLING.2.2.2` | `active` | Consume pending final-name artifact verification after implementation commit |
 | 2 | `DEV-TOOLING.2.3` | `pending` | Combined build and rendered navigation |
 | 3 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
 | 4 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
@@ -474,14 +646,16 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 ## Open Questions
 
-- Baseline rustdoc diagnostics and exact library/feature scope are measured
-  in DEV-TOOLING.2; they do not block the small xtask entry point.
+- None for the qualified reference scope. Combined navigation and CI retain
+  concrete owners in DEV-TOOLING.2.3 and DEV-TOOLING.3.
 
 ## Blockers
 
 - None.
 
 ## Verification Log
+
+- 2026-10-23 TOOLING0003: strict xtask lint0/native8/fmt0; actual supported API0/all9 pages/index links, stale probe absent/cache preserved/source357 exact. Tiny real-compiler positive0/broken101, copied parser/input/index faults refuse; artifact walk/rg1890/no checkout prefix/injected refusal. Book695/0 anchors/spelling42/links0, native handoff0. Compiler controls and repeated invocations are separate populations.
 
 - 2026-10-23 TOOLING0002: strict rustdoc9/Clippy5/fmt0, core85+1 and native server293+4/zero fail-filter, actual schema checks0, doctests3+1/all9 groups0; source14 doc-only/12 substitutions/schema47/frozen15/all359 pins exact. Initial restricted101 and native0 recovery retained; parser/source copied controls qualify, native handoff0/book gates0. No product gate change or push.
 
@@ -490,6 +664,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 - 2026-10-23 DEV-TOOLING.1: final strict0/tests2/fmt0, actual alias help0/book0, source10 exact, public failure/signal/root/store controls and fixture cleanup qualify. Book renderer694/0 missing anchors/spelling42/links/README/release census0. Sample0 is a bounded launch observation, not a whole-delay cause. All14 status values unchanged.
 
 ## Commit Log
+
+- DEV-TOOLING.2.2.1: REASONBRAID-TOOLING-0003, qualified API generator committed with final-name artifact verification pending in .2.2.2; exact commit through Git.
 
 - DEV-TOOLING.2.1.2: REASONBRAID-TOOLING-0002, library documentation and qualified examples; exact commit through Git.
 

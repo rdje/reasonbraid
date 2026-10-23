@@ -86,10 +86,11 @@ The complete `docs/book/book` directory can be copied together; copying only
 the HTML entry pages omits required assets.
 
 Compilation and complete API asset copying have passed for the current
-nine-library workspace. Full navigation qualification remains open: rendered
-book citations can escape the artifact, inherited dependency documentation
-contains malformed links, and two generated implementation-script targets need
-diagnosis. These have explicit repair owners in `docs/tasks/DEV-TOOLING.md`;
+nine-library workspace. Repository citations now use inline paths, and the source
+link gate rejects targets outside the book. Full navigation qualification remains
+open: inherited dependency documentation contains malformed links, and two
+generated implementation-script targets need diagnosis. These have explicit
+repair owners in `docs/tasks/DEV-TOOLING.md`;
 CI artifact integration follows their repair and complete navigation checks.
 The retained failing baseline and its limits are described in
 `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
@@ -158,6 +159,23 @@ passes only when the compiler refuses its deliberately invalid assignment.
 Rustdoc explains Rust types and methods. Use the book for operational workflows
 and qualification limits, and the published schema/protocol records for wire
 contracts. The linked artifact preserves those separate roles.
+
+### Linking book pages and repository records
+
+Link book pages by their sibling paths, such as `api/index.html`. Files cited
+from elsewhere in the repository use inline paths relative to the repository
+root. For example:
+
+```markdown
+[API reference](api/index.html)
+Evidence record: `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
+```
+
+The book link gate checks that resolved Markdown targets stay inside
+`docs/book/src` and exist. Parent paths that remain inside that directory work;
+an existing repository file or a symlink leading outside it is refused. Run
+`bash scripts/check_book_links.sh` before rendering. Checkout existence alone
+does not make a file part of the published book.
 
 ## The development loop
 

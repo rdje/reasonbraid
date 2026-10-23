@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # scripts/check_book_links.sh — BOOK-LINKS doctrine.
 #
-# Every intra-book Markdown link resolves to a file that exists.
+# Every intra-book Markdown link stays inside the book source and has an existing target.
 #
 # `mdbook build` does not validate links, so three dead ones sat in the rendered
 # book — the surface the director actually reads — until a census found them.
@@ -13,8 +13,8 @@
 # `cli-state.html`. The doctrine's intent was satisfied and the navigation broke.
 #
 # So this is not a style rule. It is the check that makes the book's own
-# navigation an enforced property rather than an assumption. Around thirty links
-# resolve in milliseconds.
+# navigation an enforced property rather than an assumption. A target existing
+# elsewhere in the checkout does not make it part of the rendered book.
 #
 # Out of scope by design: external URLs (a network dependency in a commit hook
 # is a flake generator) and prose mentions of repository files, which the book
@@ -71,23 +71,27 @@ if sys.argv[1] == "--self-test":
 src = pathlib.Path("docs/book/src")
 if not src.is_dir():
     sys.exit(0)
+source_root = src.resolve()
 
 broken = []
 checked = 0
 for page in sorted(src.rglob("*.md")):
     for target in targets(page.read_text()):
         checked += 1
-        if not (page.parent / target).resolve().exists():
-            broken.append((page, target))
+        resolved = (page.parent / target).resolve()
+        if not resolved.is_relative_to(source_root):
+            broken.append((page, target, "outside the book source"))
+        elif not resolved.exists():
+            broken.append((page, target, "target does not exist"))
 
 if broken:
     print(
-        "BOOK-LINKS: an intra-book link does not resolve. mdbook does not check "
-        "these, so a dead link ships to the rendered book.",
+        "BOOK-LINKS: an intra-book link does not resolve within the book source. "
+        "mdbook does not check these, so a dead link ships to the rendered book.",
         file=sys.stderr,
     )
-    for page, target in broken:
-        print(f"    {page}: [...]({target})", file=sys.stderr)
+    for page, target, reason in broken:
+        print(f"    {page}: [...]({target}) — {reason}", file=sys.stderr)
     print(
         "  Book pages link to each other by SIBLING filename (cli-state.md). A "
         "repo-root path is correct for prose references written as inline code, "

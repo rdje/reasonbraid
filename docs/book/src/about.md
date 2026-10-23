@@ -27,7 +27,7 @@ Build locally with `make book` (requires `mdbook`).
 
 Generated files stay on the repository's volume. Daily cleanup retires only
 project-owned test clusters whose current guard proves stopped, uncited and safe;
-cited diagnostic evidence and build caches stay. The [cleanup record](../../../docs/ARTIFACT_CLEANUP.md)
+cited diagnostic evidence and build caches stay. The cleanup record (`docs/ARTIFACT_CLEANUP.md`)
 contains only the latest date, disposition and retained evidence pointer.
 The 2026-10-04 sweep verified its removed set and residue, then reverified the
 publisher inputs and strict APK evidence used by the ongoing adapter qualification.

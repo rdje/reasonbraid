@@ -1,4 +1,4 @@
-answers: How are Cargo xtasks invoked without leaving the repository volume? How are fresh Rust API references generated safely through Cargo xtask? Which library APIs and executable examples are verified, and what remains to generate? Why does standalone make book render without going through Cargo? Where does the standalone book link to the Rust API reference? How does make docs produce one complete linked book and API artifact? Why does a successful documentation build still require rendered navigation verification?
+answers: How are Cargo xtasks invoked without leaving the repository volume? How are fresh Rust API references generated safely through Cargo xtask? Which library APIs and executable examples are verified, and what remains to generate? Why does standalone make book render without going through Cargo? Where does the standalone book link to the Rust API reference? How does make docs produce one complete linked book and API artifact? Why does a successful documentation build still require rendered navigation verification? How does the book source gate reject existing files outside its publication?
 
 # Rustdoc reference and gradual xtask adoption
 
@@ -506,3 +506,37 @@ snapshots are retained without process attribution; the existing P2 host/build
 cost owner remains PEER-COLLAB.4.3.2.2.2.3.16. Cleanup record remains within24h
 at the director's reminder, next due2026-10-24T06:03:45+02:00; no deletion or
 record refresh is claimed. All14 qualification values remain unchanged.
+
+## TOOLING-0011 book citations stay inside the publication (2026-10-24)
+
+The source gate resolves each Markdown target and requires containment beneath
+`docs/book/src` before checking existence. This rejects an existing repository
+record, a parent file outside the configured source and a symlink to an outside
+file. A parent path that normalizes inside the source remains valid. Existing
+CLI and extraction behavior stay supported; external URLs are not fetched.
+
+Seven public Bash controls use a virtual worktree with this same project's Git
+directory read-only. No new Git repository or index is created; every case guards
+the real index. Identical5115B/5f90790c tests change original three intended
+failures/four passes (exit1) to repaired seven passes (exit0). The copied actual
+book with35 existing record targets returns0 on the original script and1 with36
+escape diagnostics on the repaired script. Legacy eight extraction self-checks
+and Bash syntax pass separately.
+
+Only36 archived escaping Markdown citations in adapter-boundary/about become
+labels plus repository-relative inline paths. Inverse reconstruction recovers
+every original byte and all35 canonical target hashes remain unchanged. The
+actual renderer removes72 escaping href occurrences (including print) to0.
+An independent reader checks2593 narrative relative page/asset occurrences with
+no missing targets, binds named test outcomes/raw/exits/source identities and
+refuses six copied result/HTML faults. All359 original direct Rust/build/schema/
+Make pins and the full historical1971-file failing artifact remain exact.
+
+Book source links, rendered anchors697/zero missing, spelling42 and source gate
+pass. The current standalone82-file rendering is retained as a complete manifest
+plus50 changed/new files against the immutable baseline. Evidence and producers:
+`target/dev_tooling/book_link_boundary/`. Python7, legacy8 and copied controls
+are separate populations; no new native Rust run or product/schema/API change.
+Inherited Rustdoc links and two missing implementation scripts remain owned by
+DEV-TOOLING.2.3.2.2.2.3. Full artifact qualification and CI still wait. All14
+qualification values remain unchanged; cleanup timing/retention is unchanged.

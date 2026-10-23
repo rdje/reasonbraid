@@ -953,14 +953,59 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0010; exact commit through Git.
 
 - ID: `DEV-TOOLING.2.3.2.2.2.2`
-  Status: `pending`
+  Status: `done`
+  Work unit: REASONBRAID-TOOLING-0011.
   Priority: P1 documentation correctness/gate scope, before artifact signoff.
   Goal: repair book repository citations as repo-relative references and ensure
     the source link gate rejects targets outside the book even when they exist.
   Acceptance: original false-pass reproduction, meaningful boundary/CLI controls,
     rendered book checks, exact unrelated source/API preservation and book sync.
-  Verification: pending.
-  Commit: pending.
+  Startup: cleanbdcfb1bb/280 ahead/all26 hooks0/brief0-untracked/native
+    handoff97097 rc=0. Read full source gate/caller contract and all36 citation
+    contexts in adapter-boundary/about; canonical baseline source manifest and
+    current Annex qualification limits reviewed. Scoped roadmap §19/§24 stays
+    contributor documentation, no product/Rust/schema change.
+  Plan: seven public Bash controls use a virtual worktree with this same Git
+    directory read-only, no new Git repository or index mutation. Pair unchanged
+    test source against original/repaired gate; resolve each target and require
+    containment in source root, including symlinks. Convert only the36 archived
+    escaping Markdown citations to label plus repository-relative inline path,
+    preserving every target record and all surrounding prose. Keep existing
+    self-test/CLI. Actual rendering must remove all72 escaped references; API
+    inherited-link/script defects remain explicitly owned by the next leaf.
+  - [x] **ROOT CAUSE (WHY + WHERE)** — original python3 -B scripts/project_env.py
+    python3 -B -m unittest discover -s scripts/tests -p test_book_links.py -v
+    rc=1 (three intended outside-existing/symlink failures, four passes); gate
+    only calls exists after resolution. Copied real-book source with35 existing
+    record targets returns0 on original gate despite36 escaping citations.
+    Same project Git directory is read-only; main index remains unchanged.
+  - [x] **ADDRESSED (verified)** — resolved target must remain inside source
+    root. Final unchanged5115B/5f90790c tests rc=0/all7 pass. The copied real book
+    now refuses1 with36 outside-source diagnostics. Exact36 source replacements
+    across two files reconstruct old bytes inversely; all35 target records exact.
+    Actual rendering removes72 escaped href occurrences to0. Full API navigation
+    remains open in the next leaf, not promoted by this narrative repair.
+  - [x] **NO REGRESSION (verified)** — python3 -B scripts/project_env.py python3
+    -B -m unittest discover -s scripts/tests -p test_book_links.py -v rc=0,
+    seven passes/zero failures-errors-skips. Bash syntax/legacy self-test8/source
+    gate rc=0; make book/pages/renderer697 with zero missing anchors/spelling42
+    rc=0. Independent reader rc=0 checks2593 narrative relative page/asset
+    occurrences with0 missing and refuses6 copied result/HTML faults. All359
+    direct Rust/build/schema/Make pins and archived1971-file baseline exact.
+    Python7, legacy8 and copied controls are separate populations; no Rust run.
+  - [x] **LOCKSTEP** — MEMORY.md, CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md,
+    task/index, canonical question/index and book/derived index sync. Annex
+    documents sibling links, root-relative inline record paths, resolved source
+    containment and current API qualification limit. make book rc=0; pages/
+    renderer/spelling/source-link checks rc=0. All14 macro values and
+    G6G7G8 unchanged. No Rust/schema/API/dependency pin or public CLI change.
+  Evidence: target/dev_tooling/book_link_boundary/ retains original/final test
+    and gate sources, paired full raw/exits, original failed fixtures, copied
+    real-source counterfactual and input owner, exact replacement/inverse banks,
+    independent reader,35 record pins and closure logs. Current standalone82-file
+    rendering reconstructs from retained baseline plus50 changed/new files;
+    manifest/delta retained separately from the failing full API artifact.
+  Commit: REASONBRAID-TOOLING-0011; exact commit through Git.
 
 - ID: `DEV-TOOLING.2.3.2.2.2.3`
   Status: `pending`
@@ -1228,11 +1273,10 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.2.3.2.2.2.2` | `pending` | Activate after baseline commit; fix escaping citations and source gate |
-| 2 | `DEV-TOOLING.2.3.2.2.2.3` | `pending` | Diagnose/repair Rustdoc inherited links and implementation assets |
-| 3 | `DEV-TOOLING.2.3.2.2.2.4` | `pending` | Complete repaired artifact qualification |
-| 4 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
-| 5 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
+| 1 | `DEV-TOOLING.2.3.2.2.2.3` | `pending` | Activate after book/gate commit; diagnose and repair inherited API links/scripts |
+| 2 | `DEV-TOOLING.2.3.2.2.2.4` | `pending` | Complete repaired artifact qualification |
+| 3 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
+| 4 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
 
 ## Decisions
 
@@ -1253,6 +1297,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 - None.
 
 ## Verification Log
+
+- 2026-10-24 TOOLING0011: original seven controls rc1/three intended failures/four passes to final rc0/seven passes on identical5f90790c test source; legacy8/Bash syntax separate0. Copied real book original0/repaired1 with36 diagnostics/main index exact. Inverse two source files/36 citations and35 targets exact; actual rendered escapes72→0,2593 narrative relative occurrences/zero missing,697 headings/zero anchors. Independent six copied faults refuse,359 direct pins/archive1971 exact. Standalone82-file after snapshot/delta retained; API defects remain next.
 
 - 2026-10-24 TOOLING0010: actual make docs0/2002.371s/all9, copy graph1890/1891/1971 exact; complete navigation NOT qualified. Archived revision-bound reader0 verifies1514 candidates (72 escaping book/288 dispatcher/1152 Rust schemes/2 unclassified scripts), independent raw/source counts and four copied faults. Original source gate0 false-pass reproduced; original reader defects retained/repaired for baseline. All408 source/book inputs Gitc9698dd3 exact; no Rust/schema change.
 

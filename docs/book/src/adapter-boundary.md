@@ -411,8 +411,8 @@ Darwin's actual native pipe behavior is measured;
 [Linux documents read/write FIFO opens](https://man7.org/linux/man-pages/man7/fifo.7.html),
 while POSIX leaves them undefined. This is test machinery for those profiles,
 not a production containment boundary. See the
-[guard qualification](../../../docs/decisions/2026-10-04_test-lifetime-pipes-own-failure-cleanup.md)
-and [adoption record](../../../docs/decisions/2026-10-04_lifecycle-tests-retire-stale-PID-signals.md).
+guard qualification (`docs/decisions/2026-10-04_test-lifetime-pipes-own-failure-cleanup.md`)
+and adoption record (`docs/decisions/2026-10-04_lifecycle-tests-retire-stale-PID-signals.md`).
 `PEER-COLLAB.4.3.2.2.2.3.5.1` owns guard qualification, `.5.2` adoption.
 
 **A cancelled attempt has no verdict** (`SIGNOFF-REPAIR.10.1.4`). `cancel` kills the
@@ -549,7 +549,7 @@ selected gateway experiment are recorded in
 These experiments retain their receipts, failed-test payloads and pinned inputs
 under `target/`. Daily artifact cleanup uses the guarded census and preserves
 cited evidence and build caches; it does not use `cargo clean`. The latest
-[cleanup record](../../../docs/ARTIFACT_CLEANUP.md) records what was eligible and
+cleanup record (`docs/ARTIFACT_CLEANUP.md`) records what was eligible and
 what was removed. A zero-removal cleanup is a valid result when every artifact
 is still needed.
 
@@ -832,7 +832,7 @@ about0.73CPU seconds and15.2MiB current footprint; no lifetime peak/tree/hard-ca
 claim follows. All four children exit0/reaped, stderr empty;13 new and33 total
 focused controls pass. No VM/provider is started. Tar names/links/metadata, newc,
 actual image assembly and prepared guest regression remain next. The
-[canonical gzip record](../../../docs/decisions/2026-10-03_gzip-chunks-remain-provisional-until-framing-validates.md)
+canonical gzip record (`docs/decisions/2026-10-03_gzip-chunks-remain-provisional-until-framing-validates.md`)
 contains exact receipts, bounds and provisional-output examples. No real node
 option or production readiness follows from gzip qualification.
 
@@ -850,7 +850,7 @@ validated literal targets as archive data and refuses traversal above guest root
 Git targets and unsafe entry paths. It performs no host path lookup, extraction
 or link following. Neither input has entries beneath a symlink. Unknown metadata,
 special/sparse objects, duplicate overwrites and forward/unknown hardlinks retain
-strict refusal ownership. The [tar census record](../../../docs/decisions/2026-10-03_tar-links-belong-to-the-guest-root.md)
+strict refusal ownership. The tar census record (`docs/decisions/2026-10-03_tar-links-belong-to-the-guest-root.md`)
 records the complete measured format, bounds and limitations. Newc/image/guest
 and production qualification remain next, with no real node enabled.
 
@@ -861,7 +861,7 @@ Relative ./ remains root for directory admission; validated literal guest symlin
 targets are preserved. It rejects malformed strings/components and guest-root
 escapes without host path lookup, extraction or link following. Six new/47 focused
 controls and actual two-archive regression pass, with all prior census facts
-identical and both children consumed. The [absolute-entry repair record](../../../docs/decisions/2026-10-03_absolute-entries-refuse-before-root-normalization.md)
+identical and both children consumed. The absolute-entry repair record (`docs/decisions/2026-10-03_absolute-entries-refuse-before-root-normalization.md`)
 contains the before witness and DOC-0272 correction. Strict tar parsing and image
 assembly remain next; pure path validation alone enables no real node.
 
@@ -886,7 +886,7 @@ datasets match byte for byte: all names, kinds, permissions, uid/gid, timestamps
 link targets, sizes and file-body SHA256 agree. No regular file body is saved or
 materialized, no host extraction occurs. Fourteen new/84 focused controls pass,
 all workers exit0/reaped/stderr0. Native sampled resource observations remain
-monitored only, not hard/peak/tree guarantees. The [tar reader record](../../../docs/decisions/2026-10-03_tar-entries-and-bodies-are-bounded-provisional-data.md)
+monitored only, not hard/peak/tree guarantees. The tar reader record (`docs/decisions/2026-10-03_tar-entries-and-bodies-are-bounded-provisional-data.md`)
 contains exact bounds and per-entry evidence. Bounded newc/image assembly and
 prepared guest regression are next; no real node or production launch is enabled.
 
@@ -907,7 +907,7 @@ completion nor a Ready image. Source/image/launch flags remain false.
 A fixed620B synthetic archive passes the native public OS reader: known hardlink,
 guest-absolute symlink, numeric permissions/ownership/link counts and regular
 payload agree. Nine new/101 focused controls pass; four bounded public commands
-are consumed. The [newc record](../../../docs/decisions/2026-10-03_newc-plans-select-link-groups-and-time-precision.md)
+are consumed. The newc record (`docs/decisions/2026-10-03_newc-plans-select-link-groups-and-time-precision.md`)
 contains exact fields, bounds, corrections and proof limits. Actual pinned
 conversion is now qualified below; protected image assembly and guest regression follow;
 no host extraction, VM/provider workload or real node is enabled here.
@@ -944,7 +944,7 @@ It admits only the measured Darwin arm64 profile and fixed publisher-pinned inpu
 outputs stay private below target/harness-gateway-probes/tar-to-newc. No archive
 is extracted onto the host. Conversion source identity is qualified at its
 held-descriptor checkpoints; the emitter's own source flag stays false and every
-image/launch flag stays false. The [conversion record](../../../docs/decisions/2026-10-04_conversion-verifies-the-source-before-and-after-output.md)
+image/launch flag stays false. The conversion record (`docs/decisions/2026-10-04_conversion-verifies-the-source-before-and-after-output.md`)
 contains exact bounds, independent hashes and retained failed diagnostic corrections.
 Protected image assembly and an actual prepared guest remain necessary before
 production authority, spend or node opt-in can be considered.
@@ -980,7 +980,7 @@ python3 -B scripts/project_env.py python3 -B scripts/probe_harness_iso_stream.py
 ```
 
 It leaves private outputs beneath target/harness-gateway-probes/iso-stream and
-extracts no archive onto the host. The [ISO streaming record](../../../docs/decisions/2026-10-04_public-readers-stream-into-private-reserved-files.md)
+extracts no archive onto the host. The ISO streaming record (`docs/decisions/2026-10-04_public-readers-stream-into-private-reserved-files.md`)
 contains exact member pins, reservations, resource/byte scope and retained native
 controls. Signed APK archive semantics and complete image assembly still have
 their own owners before prepared-guest regression or production admission.
@@ -1012,7 +1012,7 @@ python3 -B scripts/project_env.py python3 -B scripts/probe_harness_apk_contract.
 Three guarded workers finish and are reaped; six new and 27 affected controls
 pass. Raw/logical private datasets are independently compared and rehashed.
 This qualifies public-format observations; strict parser, signature, image and
-launch flags stay false. The [APK record](../../../docs/decisions/2026-10-04_apk-sections-and-checksums-are-format-requirements.md)
+launch flags stay false. The APK record (`docs/decisions/2026-10-04_apk-sections-and-checksums-are-format-requirements.md`)
 contains exact source pins by reference, section/body counts, dataset digests,
 resource scopes and retained evidence. Bounded selected-payload conversion and
 complete private image assembly follow before another protected guest run.
@@ -1032,7 +1032,7 @@ python3 -B scripts/project_env.py python3 -B scripts/probe_harness_apk_framing.p
   target/harness-gateway-probes/iso-stream/<receipt-work-id>
 ```
 
-The [member-binding record](../../../docs/decisions/2026-10-04_apk-datahash-binds-the-complete-compressed-member.md)
+The member-binding record (`docs/decisions/2026-10-04_apk-datahash-binds-the-complete-compressed-member.md`)
 contains exact ranges, digests and resource scopes. Eight new and 73 affected
 controls pass; three guarded workers are reaped. This verifies package consistency
 under the pinned-source authority, while RSA signatures, strict payload selection,
@@ -1059,7 +1059,7 @@ python3 -B scripts/project_env.py python3 -B scripts/probe_harness_apk_stream.py
   target/harness-gateway-probes/apk-contract/<census-work-id>
 ```
 
-The [strict selected-data record](../../../docs/decisions/2026-10-04_apk-selected-data-verifies-body-and-link-checksums.md)
+The strict selected-data record (`docs/decisions/2026-10-04_apk-selected-data-verifies-body-and-link-checksums.md`)
 contains the checksum finding, exact selection counts/digests and retained refused
 runs. All selected bytes remain provisional until full EOF/datahash/section checks
 settle. The trusted caller proves the held source pin; the codec's own source
@@ -1090,7 +1090,7 @@ python3 -B scripts/project_env.py python3 -B scripts/probe_harness_apk_to_newc.p
   target/harness-gateway-probes/apk-stream/<selected-work-id>
 ```
 
-The [selected conversion record](../../../docs/decisions/2026-10-04_selected-apk-conversion-settles-both-source-passes.md)
+The selected conversion record (`docs/decisions/2026-10-04_selected-apk-conversion-settles-both-source-passes.md`)
 contains exact output/dataset digests, independent readback and resource scopes.
 These archive results do not qualify complete images, RSA signatures, guest
 launch or provider inference. Complete bounded image/sparse-disk assembly is next.
@@ -1116,7 +1116,7 @@ python3 -B scripts/project_env.py python3 -B scripts/probe_harness_initramfs_con
   target/harness-gateway-probes/iso-stream/<iso-work-id>
 ```
 
-The [base-source record](../../../docs/decisions/2026-10-04_base-initramfs-is-a-bounded-measured-newc-source.md)
+The base-source record (`docs/decisions/2026-10-04_base-initramfs-is-a-bounded-measured-newc-source.md`)
 contains exact framing, trailer, dataset/sample hashes and resource scopes.
 Bounded gzip encoding, placement and complete private artifacts/disk remain next.
 
@@ -1141,9 +1141,9 @@ python3 -B scripts/project_env.py python3 -B scripts/probe_harness_gzip_encoder.
   target/harness-gateway-probes/iso-stream/<iso-work-id>
 ```
 
-The [gzip-output record](../../../docs/decisions/2026-10-04_gzip-output-finishes-after-the-input-checkpoint.md)
+The gzip-output record (`docs/decisions/2026-10-04_gzip-output-finishes-after-the-input-checkpoint.md`)
 contains exact hashes, failure controls and direct-process resource scopes.
-The [chunk-limit correction](../../../docs/decisions/2026-10-04_encoder-chunk-policy-is-smaller-than-storage-cap.md)
+The chunk-limit correction (`docs/decisions/2026-10-04_encoder-chunk-policy-is-smaller-than-storage-cap.md`)
 records the actual storage boundary and corrects the earlier explanation. The
 retained focused storage run passes eight tests; the earlier twelve-test claim
 was incorrect and is explicitly superseded in that record.
@@ -1172,7 +1172,7 @@ python3 -B scripts/project_env.py python3 -B scripts/probe_harness_guest_layers.
   target/harness-gateway-probes/apk-stream/<apk-work-id>
 ```
 
-The [layer-census record](../../../docs/decisions/2026-10-04_guest-layers-have-three-directory-type-transitions.md)
+The layer-census record (`docs/decisions/2026-10-04_guest-layers-have-three-directory-type-transitions.md`)
 contains exact overlaps, source dataset pins, representation choices and owners.
 The fixed placement policy now binds each layer to its canonical metadata hash
 and admits only those exact 45 source overlaps. It refuses altered ownership,
@@ -1199,7 +1199,7 @@ python3 -B scripts/project_env.py python3 -B scripts/probe_harness_guest_placeme
   target/harness-gateway-probes/apk-stream/<apk-work-id>
 ```
 
-The [placement record](../../../docs/decisions/2026-10-04_guest-placement-binds-metadata-before-output.md)
+The placement record (`docs/decisions/2026-10-04_guest-placement-binds-metadata-before-output.md`)
 contains exact metadata pins, generated rules and refusal evidence. Complete
 bounded artifact assembly and disk preparation follow.
 
@@ -1220,7 +1220,7 @@ python3 -B scripts/project_env.py python3 -B scripts/probe_harness_codex_to_newc
   target/harness-gateway-probes/tar-stream/<tar-work-id>/1-reference
 ```
 
-The [prefix record](../../../docs/decisions/2026-10-04_codex-prefix-keeps-source-and-output-bindings-separate.md)
+The prefix record (`docs/decisions/2026-10-04_codex-prefix-keeps-source-and-output-bindings-separate.md`)
 contains output/source/dataset pins and resource scope. A prepared output may be
 larger than the publisher-asset limit: this one is verified through its private
 file descriptor, while publisher admission remains capped at 256 MiB. Held
@@ -1246,7 +1246,7 @@ python3 -B scripts/project_env.py python3 -B scripts/probe_harness_guest_sources
   target/harness-gateway-probes/codex-prefix/<prefix-work-id>
 ```
 
-The [prepared-input record](../../../docs/decisions/2026-10-04_prepared-inputs-verify-complete-private-passes.md)
+The prepared-input record (`docs/decisions/2026-10-04_prepared-inputs-verify-complete-private-passes.md`)
 contains exact pins, retained refusal evidence and resource scope. Trusted
 generated content, complete composite/disk and actual guest regression follow.
 No image, launch or provider qualification is inferred from these file passes.
@@ -1276,7 +1276,7 @@ python3 -B scripts/project_env.py python3 -B scripts/probe_harness_guest_program
   target/harness-gateway-probes/<attempt-id>/private-canary
 ```
 
-The [generated-content record](../../../docs/decisions/2026-10-04_generated-guest-content-includes-its-http-bridge.md)
+The generated-content record (`docs/decisions/2026-10-04_generated-guest-content-includes-its-http-bridge.md`)
 contains the repaired dependency, exact content scope and verification. This is
 a synthetic qualification program; production provider/adapter code requires its
 own profile. Complete bounded artifacts and disk, then actual guest checks, follow.
@@ -1415,7 +1415,7 @@ and existing private-disk/named-channel/refusal/cancellation behavior. Productio
 credentials, compiled adapter and real node opt-in remain later owned work.
 
 Full argument order, per-archive offsets/pins, refusal controls and retained
-native evidence: [Complete guest artifacts have independent byte proofs](../../decisions/2026-10-04_complete-guest-artifacts-have-independent-byte-proofs.md).
+native evidence: Complete guest artifacts have independent byte proofs (`docs/decisions/2026-10-04_complete-guest-artifacts-have-independent-byte-proofs.md`).
 
 
 ### The fixed VM diagnostic has its own bounds
@@ -1458,7 +1458,7 @@ not the current regular-file transport or actual guest completion. The current
 helper requires the current transport. The full guest proof follows below;
 production/launch remain unqualified.
 
-Public access-mode finding, exact native receipts and limits: [QEMU disk fdsets need both access modes](../../decisions/2026-10-04_qemu-disk-fdsets-need-both-access-modes.md).
+Public access-mode finding, exact native receipts and limits: QEMU disk fdsets need both access modes (`docs/decisions/2026-10-04_qemu-disk-fdsets-need-both-access-modes.md`).
 
 
 ### Complete prepared artifacts now run the physical guest checks
@@ -1512,7 +1512,7 @@ now have the separate proof below. Production TLS/auth/input, authoritative spen
 compiled SDK/actions/node selection/live execution remain separately owned.
 
 Root cause, exact receipts and replay boundaries:
-[Prepared guest boot needs independent file opens](../../decisions/2026-10-04_prepared-guest-boot-needs-independent-file-opens.md).
+Prepared guest boot needs independent file opens (`docs/decisions/2026-10-04_prepared-guest-boot-needs-independent-file-opens.md`).
 
 
 ### Cancellation is measured after an actual admitted request
@@ -1554,7 +1554,7 @@ earlier completed R0704 evidence remains a separate run. This closes local
 preparation/regression prerequisites. Production endpoint/auth/typed input is
 next; spend/lifecycle/compiled SDK/actions/node/live opt-in remain separately
 owned and unqualified. Full limits and exact retained receipt:
-[Active guest cancellation retains the admitted call](../../decisions/2026-10-04_active-guest-cancellation-retains-the-admitted-call.md).
+Active guest cancellation retains the admitted call (`docs/decisions/2026-10-04_active-guest-cancellation-retains-the-admitted-call.md`).
 
 
 ### Provider input types have their own boundary
@@ -1601,7 +1601,7 @@ production endpoint, expose credentials, authorize local model-directed actions
 or create spend/node/launch authority. Protected operator auth/TLS is next.
 
 Actual census, limits, public API references and retained bytes:
-[Provider fetch inputs refuse before dispatch](../../decisions/2026-10-04_provider-fetch-inputs-refuse-before-dispatch.md).
+Provider fetch inputs refuse before dispatch (`docs/decisions/2026-10-04_provider-fetch-inputs-refuse-before-dispatch.md`).
 
 
 ### Configuration intent precedes credential resolution
@@ -1652,7 +1652,7 @@ trust fields remain declarations until actual transport verification. Required
 OS trust/toolchain inputs are read-only; all project data stay on this volume.
 
 Exact configuration-intent evidence and the subsequent credential/TLS contracts:
-[Provider configuration intent does not read a key](../../decisions/2026-10-04_provider-configuration-intent-does-not-read-a-key.md).
+Provider configuration intent does not read a key (`docs/decisions/2026-10-04_provider-configuration-intent-does-not-read-a-key.md`).
 
 
 ### A protected credential lease does not authorize spend
@@ -1691,7 +1691,7 @@ replacement/current readback pass. That child is a host fixture, with no HTTP,
 real key or VM; it does not qualify provider transport or guest containment.
 
 Examples, exact native pins and lifecycle limits:
-[Credential lease holds identity without granting spend](../../decisions/2026-10-04_credential-lease-holds-identity-without-granting-spend.md).
+Credential lease holds identity without granting spend (`docs/decisions/2026-10-04_credential-lease-holds-identity-without-granting-spend.md`).
 
 
 ### TLS negotiation must also enforce the minimum
@@ -1741,7 +1741,7 @@ local public TLS contract, external calls0/credential reads0/VM0 and false
 system-trust-positive/production-transport/launch qualification. Protected
 credential/reflection/cancel/size transport integration is qualified in the following sections.
 Exact runtime matrix, corrected attribution and retained evidence:
-[Curl TLS negotiation does not prove a minimum](../../decisions/2026-10-04_curl-tls-negotiation-does-not-prove-a-minimum.md).
+Curl TLS negotiation does not prove a minimum (`docs/decisions/2026-10-04_curl-tls-negotiation-does-not-prove-a-minimum.md`).
 
 
 ### Credential stdin stays owned through child cleanup
@@ -1778,7 +1778,7 @@ receipt qualifies stdin ownership only; authorization/transport/launch false.
 Closing Python/kernel references does not prove memory erasure. Raw captured
 child output is private; the fixed TLS wrapper filters reflection
 before returning admitted provider data. Exact lifecycle and retained evidence:
-[Credential stdin is an owned anonymous pipe](../../decisions/2026-10-04_credential-stdin-is-an-owned-anonymous-pipe.md).
+Credential stdin is an owned anonymous pipe (`docs/decisions/2026-10-04_credential-stdin-is-an-owned-anonymous-pipe.md`).
 
 
 ### Provider bytes remain private until response admission
@@ -1812,7 +1812,7 @@ starts0 children/HTTP/VM/provider calls. It preserves the existing six-event2024
 Codex-shaped synthetic fixture; nine new/55 affected controls/eight pure refusals/
 private unchanged-source/closed-FD readback pass. The actual TLS producer is
 qualified below; trusted provider-attempt accounting remains the next owner. Full limits/evidence:
-[Provider response filter is private data admission](../../decisions/2026-10-04_provider-response-filter-is-private-data-admission.md).
+Provider response filter is private data admission (`docs/decisions/2026-10-04_provider-response-filter-is-private-data-admission.md`).
 
 
 ### One protected credential POST qualifies only the fixed TLS fixture
@@ -1847,7 +1847,7 @@ private current readback pass. Custom CA is fixture-only: system trust positive,
 external provider spend, ID/usage semantics, VM launch and production/node opt-in
 remain separate. The following sections qualify actual adverse response/lifecycle failures.
 Exact bounds, ownership and retained native/current evidence:
-[Fixed credential TLS producer keeps output private](../../decisions/2026-10-04_fixed-credential-TLS-producer-keeps-output-private.md).
+Fixed credential TLS producer keeps output private (`docs/decisions/2026-10-04_fixed-credential-TLS-producer-keeps-output-private.md`).
 
 
 ### Reflected and incomplete responses refuse through actual TLS children
@@ -1875,7 +1875,7 @@ controls and current private readback with25 predicate refusals pass. Ten local
 fixture POSTs are explicit, external provider/VM0. The matrix grants no provider
 usage/ID/spend/production/node/launch authority. The next section qualifies
 trust/lower-version/cancel/deadline/identity lifecycle. Exact counts, evidence and scope:
-[Actual TLS response refusals keep reflection private](../../decisions/2026-10-04_actual-TLS-response-refusals-keep-reflection-private.md).
+Actual TLS response refusals keep reflection private (`docs/decisions/2026-10-04_actual-TLS-response-refusals-keep-reflection-private.md`).
 
 
 ### Credential TLS failures stop before data admission
@@ -1908,4 +1908,4 @@ three local fixture POSTs, external provider/VM0. Seven new/103 affected control
 CLIstderr0. Sampled CPU/current/wall/output guards have no hard/peak/tree claim.
 Local input/config/key/TLS fixture acceptance is complete; system trust positive,
 host ID/usage/spend/journal and real operator dispatch remain distinct prerequisites.
-[Credential TLS lifecycle consumes failed attempts](../../decisions/2026-10-04_credential-TLS-lifecycle-consumes-failed-attempts.md).
+Credential TLS lifecycle consumes failed attempts (`docs/decisions/2026-10-04_credential-TLS-lifecycle-consumes-failed-attempts.md`).

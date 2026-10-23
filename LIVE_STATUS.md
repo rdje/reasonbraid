@@ -32,6 +32,23 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-24 — Book links stay within the publication (`DEV-TOOLING.2.3.2.2.2.2`)
+
+`REASONBRAID-TOOLING-0011` resolves source targets and rejects escapes even when
+the target exists, including symlinks. Unchanged seven public controls change
+original three intended failures/four passes to seven passes; virtual worktrees
+read the same project Git metadata and preserve its index. Copied real book:
+original0/repaired1 with36 diagnostics. Legacy extraction8/syntax pass separately.
+
+Exact36 citation replacements preserve two source files inversely and35 records;
+actual rendered escapes72→0. Independent reader checks2593 narrative relative
+occurrences/zero missing, refuses six copied faults and binds raw/source/exits.
+Book697 headings/zero missing anchors/spelling42 pass;359 direct pins and archived
+1971-file failing artifact exact. Standalone82-file snapshot/delta retained in
+target/dev_tooling/book_link_boundary/. No Rust/schema/API change or Rust rerun.
+Book/live/canonical/task sync; all14 macro values/G6G7G8 unchanged. Inherited API
+links/two scripts remain next, then final artifact/CI/PROGRAM/PEER P1. No push.
+
 ## 2026-10-24 — Actual documentation navigation baseline (`DEV-TOOLING.2.3.2.2.2.1`)
 
 `REASONBRAID-TOOLING-0010` retains the actual make docs0/all9-library artifact:

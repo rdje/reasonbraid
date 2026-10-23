@@ -1,6 +1,28 @@
 # CHANGELOG.md
 
 
+## 2026-10-23 — Due guarded artifact cleanup (`PEER-COLLAB.4.3.2.2.2.3.29`)
+
+`REASONBRAID-DOC-0289` completes the standing daily cleanup. Public native
+censuses find299 retained clusters:256 reduced and43 whole cited; zero eligible
+for retirement and zero fixtures reducible. The guarded act consumes0 and
+removes0 paths/0 bytes. Independent frozen/residue device/inode/receipt/file-
+count/byte banks agree for every cluster; the main and owned-worktree reach
+contains no strays within its declared depth2. Five additional retained clusters
+since the prior sweep are cited evidence, not unowned leftovers.
+
+All six publisher/guest input hashes and FIFO0600 metadata remain exact; FIFO
+contents are never read. Independent rg/scandir cache inventories agree on
+10,510 .bin components/62,894,028,318 logical bytes, all kept; no .log appears
+in the checked cache roots. The2,607 top-level logs are kept without a qualified
+standalone-log disposition. No compiler-cache purge, manual cluster/log removal,
+foreign-repository write or physical-space-recovery claim is made.
+
+The latest-only cleanup record is overwritten; book/live/task/pointer agree.
+No tracked code or Rust change. The permanent status snapshot and G6/G7/G8 are unchanged.
+Custody: target/cleanup_2026-10-23/. Next .30 reconciles the stale status preamble,
+then adjacent replay .20.6.4.2.2 resumes. PNT continues.
+
 ## 2026-10-23 — Handoff refuses unavailable inspection (`PEER-COLLAB.4.3.2.2.2.3.28`)
 
 `REASONBRAID-REPAIR-0754` makes failed or unusable process/open-file observations

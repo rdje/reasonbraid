@@ -10370,7 +10370,53 @@ silently promoted.
                   docs/decisions/2026-10-22_handoff-census-requires-process-visibility.md.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.29`
-                Status: `pending`
+                Status: `done` — REASONBRAID-DOC-0289.
+                Work unit: REASONBRAID-DOC-0289.
+                Custody: target/cleanup_2026-10-23/.
+                Started2026-10-23 from clean4106de7a/main ahead260; brief0/
+                  untracked, all26 prior hooks0 and repaired native handoff0.
+                  Cleanup record, SIGNOFF-REPAIR.11.4.3.1.10, public guard help,
+                  last .23 proof and building-annex contract reviewed.
+                - [x] ROOT CAUSE: prior record2026-10-21T14:07:59+02:00 is
+                  over24h old. Public native census81218 rc=0: retirable: 0;
+                  kept: 299, within main/one owned worktree. Fixture census82214
+                  rc=0: reducible: 0; kept whole: 43. Independent freeze53462
+                  rc=0: FROZEN 299 clusters;6 pins exact; FIFO metadata only.
+                  All43 whole clusters cited;256 already reduced. Complete
+                  per-directory identities/receipt hashes/file-count/byte banks
+                  agree with the public per-cluster table before any act.
+                - [x] ADDRESSED: python3 -B scripts/project_env.py python3 -B
+                  scripts/census_pg_test_clusters.py --retire --confirm →
+                  residue verified: 299 cluster(s) remain, 0 bytes removed;
+                  rc=0 (91369), after the completed freeze/native visibility.
+                  Independent residue60098 rc=0; all299 directory/receipt/count/
+                  byte banks and six publisher/guest hashes exact. FIFO0600
+                  device/inode/mode exact without reading content. Five new
+                  retained clusters since .23 are cited; no prior path missing.
+                  Declared depth2 stray reach: target/own-worktree target, none.
+                - [x] NO REGRESSION: independent rg --files --hidden --no-ignore
+                  -0 -g '*.bin' -g '*.log' per recorded cache root and scandir
+                  sets agree, inventory23735 rc=0. Main9765 plus own-worktree745
+                  bins =10510 components/62894028318 logical bytes, all kept;
+                  zero cache-root logs. Top-level2607 logs kept without a
+                  qualified standalone-log disposition. No manual cache/log/
+                  cluster deletion, cargo clean or foreign-repository write.
+                  Native own-PID visibility positive and main postmaster names
+                  absent; no unbounded process-history or physical-space claim.
+                - [x] LOCKSTEP: make book → HTML book written, rc=0.
+                  MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md, latest-only
+                  docs/ARTIFACT_CLEANUP.md, book and tree/index aligned. Pages
+                  generation/check0, renderer692/0 missing, spelling42 pages0,
+                  links/docpaths/runway/diff0. Complete permanent status bytes
+                  unchanged, G6/G7/G8 and frozen ROADMAP unchanged. Installed
+                  hooks/per-leaf commit precede .30. README commands/layout/
+                  objective reviewed unchanged; no tracked code changed.
+                promotion: declined (routine guarded maintenance follows the
+                  existing SIGNOFF-REPAIR.11.4.3.1.10 contract; latest-only record
+                  and this leaf retain its date, dispositions and method).
+                Final receipt: target/cleanup_2026-10-23/residue_and_evidence.json;
+                  full frozen/residue/source/bin-log banks and complete guard
+                  outputs retained. Cleanup completed2026-10-23T06:03:45+02:00.
                 Priority: due daily maintenance after P1 .28, before longer
                   adjacent replay confirmation. Last cleanup2026-10-21; current
                   local date2026-10-23. No deletion while verification is live.
@@ -10517,13 +10563,12 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.29` | `pending` | Due guarded daily cleanup after qualified R0754 |
-| 2 | `PEER-COLLAB.4.3.2.2.2.3.30` | `pending` | Reconcile the status preamble's obsolete review framing against the recorded closure |
-| 3 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2` | `pending` | Complete adjacent confirmation for committed R0753 before closing plain replay |
-| 4 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
-| 5 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
-| 6 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
-| 7 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.30` | `pending` | Reconcile the status preamble's obsolete review framing against the recorded closure |
+| 2 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2` | `pending` | Complete adjacent confirmation for committed R0753 before closing plain replay |
+| 3 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
+| 4 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
+| 5 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
+| 6 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
 
 ## Decisions
 
@@ -10563,6 +10608,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-23` DOC-0289: public native cluster/fixture censuses0,299 retained/0 retirable/43 whole cited/0 reducible; independent frozen299/act91369 rc0/residue60098 rc0 agree directory device/inode/receipt hashes/file counts/bytes exactly. Removed0 paths/0 bytes,256 reduced/43 cited whole kept; five new cited clusters/no prior path missing. Native visibility/main-postmaster inactivity verified; depth2 main/own-worktree reach no strays. Six publisher/guest hashes/FIFO0600 metadata exact, no FIFO reads; prior independent data qualification reused. Independent rg/scandir10510 bins62894028318 logical bytes/zero cache-root logs retained,2607 top-level logs kept without qualified disposal; no manual cache/cluster/log deletion. Latest record2026-10-23T06:03:45+02:00/book/live/task/pointer aligned; permanent status bytes exact. Book/pages/renderer692+0/spelling42/links/docpaths/runway/diff0. Commit/empty brief/native handoff before .30; no tracked code change or push.
 
 - `2026-10-23` REPAIR-0754: final12 focused methods0/no skips; exact original final corpus1/10 desired failures/two healthy positives. Native final producer26244 consumes0, source pins exact; own ps0, clear0/self-test0/actual holder ps+lsof0/held census1/after-reap0. Restricted actual tool3 bracketed by same child1830 PID/start, normal child exit0; complete_pair.json/native-b9ri7icl/result.json retain full output. Original classifier/helpers exact, complete help and failed-self-test cleanup qualified. Prototype full-ps comparison failure retained:45s controller deadline/driver1/child0; corrected fresh lifetime-key pair passes. Public79th changelog rotation0:31 retired/70 kept/75936B; independent literal reconstruction94606B/retired18671B once in92745B HEAD, permanent status unchanged. Book generation/check/build0/renderer692+0/spelling42/links/docpaths/runway/diff0. Installed hooks/per-leaf commit before due .29; no Rust change or push.
 
@@ -10839,6 +10886,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-23` — REASONBRAID-DOC-0289 (leaf PEER-COLLAB.4.3.2.2.2.3.29): complete due guarded cleanup with frozen/residue299 exact/0 removals, preserved input/FIFO/cache/log evidence and latest-only record. Exact commit derives from Git subject; .30 only after clean per-leaf boundary.
 
 - `2026-10-23` — REASONBRAID-REPAIR-0754 (leaf PEER-COLLAB.4.3.2.2.2.3.28): refuse unavailable/unusable census as3 UNVERIFIED, preserve actual blocking/clear classification and probe cleanup, publish complete help and bounded native/restricted qualification. Resolve exact commit from Git subject; due cleanup .29 only after the clean boundary.
 

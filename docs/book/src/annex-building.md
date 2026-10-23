@@ -767,8 +767,15 @@ before checking. Reproduction, the historical false-green and evidence limits:
 
 ## Periodic compiler artifact cleanup
 
-Review generated artifacts about once per day. Keep diagnostics and failed-run
-fixtures until their owning task has established a safe disposition. An old
+Review generated artifacts about once per day. The latest sweep and its retained
+evidence are recorded in `docs/ARTIFACT_CLEANUP.md`. The October 23, 2026 sweep
+found no eligible PostgreSQL retirement: every retained cluster was cited
+evidence or already reduced to receipts. Independent before/after inventories
+and preserved input hashes agreed, so zero paths were removed. Compiler caches
+and logs without a qualified deletion disposition were kept.
+
+Keep diagnostics and failed-run fixtures until their owning task has established
+a safe disposition. An old
 `.bin` file alone is not disposable evidence: incremental compiler sessions contain
 related cache components and may be in use or shared by hard links.
 

@@ -3,8 +3,8 @@
 ## Current state (OVERWRITE this block each update — do not append)
 
 - latest_commit: derive on read with `git log -1 --oneline`.
-- active_work_unit: `PEER-COLLAB` → frontier `.4.3.2.2.2.3.29` (`pending`).
+- active_work_unit: `PEER-COLLAB` → frontier `.4.3.2.2.2.3.30` (`pending`).
 - execution_state: full PNT resumed by director on 2026-10-22; continue after every clean per-leaf commit.
-- next_action: activate due guarded artifact cleanup .29; preserve all cited proof/source/fixtures and FIFO metadata. Then repair stale status framing .30 and run adjacent replay confirmation .20.6.4.2.2 before closing plain replay.
-- current_checkpoint: R0754 qualifies12 Python controls, original10 desired failures/two positives, native clear/held/clear0/1/0 and restricted3 bracketed by the same owned holder; native producer/child0 and source pins exact. Handoff now returns3 UNVERIFIED for unavailable/unusable inspection. Derive its component commit from Git and start .29 only from a clean boundary. R0753's server qualification remains on unchanged Rust.
-- blockers: none. Canonical: docs/decisions/2026-10-22_handoff-census-requires-process-visibility.md; custody target/handoff_visibility_r0754/. Previous R0753 contract: docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md.
+- next_action: reconcile LIVE_STATUS.md's obsolete pre-review-closure framing under .30, checking canonical closure/gate/book records without inventing phase completion. Then run adjacent plain replay confirmation .20.6.4.2.2 before closing the parent.
+- current_checkpoint: DOC-0289 guarded cleanup completed2026-10-23T06:03:45+02:00;299 frozen/residue cluster banks exact/0 removed, six preserved input hashes/FIFO metadata exact, compiler-cache/log inventories retained. Derive its commit from Git; begin .30 only from the clean boundary. R0754 handoff0/1/2/3 contract and R0753 server qualification remain committed.
+- blockers: none. Cleanup custody: target/cleanup_2026-10-23/; latest record docs/ARTIFACT_CLEANUP.md. Plain replay contract: docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md.

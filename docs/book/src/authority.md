@@ -1045,8 +1045,9 @@ token repair, qualified by its four matched orders and two Shared controls.
 R0749's node-revocation repair is qualified by four matched orders and three
 guard-mode controls. R0750's quarantine repair retains the calling role's
 Shared scopes too, qualified by four matched orders and three Shared controls.
-The other four inbox/attempt repairs remain pending. R0747 restored its original sources and retains
-the immutable replay.
+R0753's plain replay repair has [focused qualification below](#plain-replays-caller-lifetime); broader confirmation remains separate.
+Possible-duplicate replay, prune and adjudication remain pending. R0747 restored
+its original sources and retains the immutable replay.
 
 Targets are bounded stored fixtures. Inbox enqueue has NULL work-admission
 metadata and does not qualify runnable dispatch. Possible-duplicate replay
@@ -1098,12 +1099,15 @@ ignores. Native shutdown and the retained source/output checks complete.
 Method and replay:
 `docs/decisions/2026-10-21_quarantine-retains-its-callers-coordination.md`.
 
-#### Plain replay's qualified gap
+#### Plain replay's caller lifetime
 
-Plain replay still has the two caller-retirement races. DOC-0288 qualifies a
-narrower original-product baseline: 68 tests pass and exactly two desired-order
-assertions fail, with no ignored or filtered tests. All 66 existing controls
-pass, as do the new live and already-retired cases. This is a pending P1 repair.
+Ordinary replay retains Shared authority guards for its target and each
+distinct calling role's identity and retirement tenant through commit. It
+rechecks those bindings and retirement after waiting, before admission. A
+retired caller receives `403` with no authorization receipt or replay change;
+a changed caller binding receives `409 invalid_transition`. Routing and the
+final transaction share one 15-second operation budget. Human callers retain
+the direct Shared target path.
 
 For example, B's role has a finite TenantAdmin grant issued by A and requests
 ordinary replay of a stored, quarantined A command:
@@ -1113,21 +1117,32 @@ POST /v1/nodes/replay
 { "tenant_id": "ten_…", "node_id": "nod_…", "command_id": "work_…" }
 ```
 
-| Observed original order | Current outcome and remaining defect |
+| Order | Replay and caller retirement |
 | --- | --- |
-| B's caller remains eligible | 200 clears quarantine, refreshes the decision/epoch and allocates a new durable cursor. |
-| B retired its caller before the request | 403 before admission; no target change or invented receipt. |
-| The request waits at A's guard, then B retires the caller | A still applies replay with200 after B retirement commits. The repair must refuse before admission. |
-| A is admitted and its effect INSERT is held, then B retires the caller | B retirement commits while A remains held. The repair must retain caller coordination through A's commit. |
+| B's caller remains eligible | Replay clears quarantine, refreshes the decision/epoch and allocates a new durable cursor. |
+| B retires its caller before the request or while it waits at A's guard | Replay refuses before admission; the inbox stays unchanged. |
+| A is admitted before B attempts retirement | B's retirement cannot commit ahead of A's guarded transaction; its normal wait deadline still applies. |
 
-The intended repair preserves the original target checks, earlier-incarnation
-refusal, payload, admission reference and delivery history. These stored inbox
-fixtures have NULL work-admission metadata and establish no runnable dispatch,
-node journal, provider or billing result. The four-order producer and full
-result are preserved; all original sources are restored, so the ordinary suite
-contains no new known-failing baseline assertions. Production repair is pending
-and work pauses at the director's requested checkpoint until explicit resume.
-Method, exact mutations, evidence limits and the pending repair contract:
+The target and caller scopes stay Shared: another compatible Shared operation
+can continue in the target tenant or the foreign caller's tenant. Replay changes
+no authority epoch. It preserves the original target checks, earlier-incarnation
+refusal, payload, admission reference and delivery history. The admission,
+mutation and final effect still commit together with one database decision time.
+
+DOC-0288 preserves the original failing baseline: 68 tests pass, and exactly two
+desired-order assertions fail. Its queued replay applies after retirement, and
+its earlier admitted replay lets retirement overtake it. R0753 retains those
+four controls and adds Human, same-tenant-role and foreign-caller Shared-mode
+controls. The focused PostgreSQL run passes all 73 tests with no failures,
+ignored or filtered cases, and the independent reader qualifies all four
+bounded snapshots. Strict all-target lint and library qualification pass, with
+four unchanged default library ignores. Broader adjacent confirmation follows
+the component commit.
+
+These stored inbox fixtures have NULL work-admission metadata and establish no
+runnable dispatch, node journal, provider or billing result. Possible-duplicate
+replay, prune and adjudication retain their separate qualification and repair
+owners. Method, original producer, evidence limits and repair contract:
 `docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md`.
 
 ### Retiring a role

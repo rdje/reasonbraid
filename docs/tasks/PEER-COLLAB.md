@@ -4935,6 +4935,33 @@ silently promoted.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.16`
                 Status: `pending`
+                Lightweight follow-up2026-10-23: installed ps keyword help
+                  names wchan/nwchan; native -M query of freshly verified
+                  compiler61993/parent83044 consumes0, reports generic S
+                  threads and unavailable wait channels (-/0). These fields
+                  establish no wait location or cause. Raw metadata retained:
+                  target/peer_plain_replay_r0753/repair/clippy_thread_waits.log.
+                Follow-up2026-10-23: supervised capture62551 consumes0;
+                  public sample61993 collects its1s stack, then remains in
+                  reported symbol processing until the180s diagnostic bound.
+                  Supervisor kills/reaps only its sample child (-9); no stack
+                  file is produced. Required compiler61993 and cargo83044
+                  retain their exact pre/post native identities. This qualifies
+                  diagnostic lifecycle/phase only, not the compiler's stack,
+                  blocked file or whole-delay cause. Full producer/receipt/tool
+                  output under target/peer_plain_replay_r0753/repair/:
+                  capture_clippy_wait.py, clippy_stack_capture.json and
+                  clippy_stack_tool.log. No host-policy/input changes.
+                R0753 repair observation2026-10-23: strict compiler15185/
+                  15186 (same native starts00:01:09) retain nearly constant
+                  CPU across saved points. Bounded public sample attempt4603
+                  exits1 on20s diagnostic timeout, produces no stack file;
+                  subprocess.run reaps its diagnostic child. Both required
+                  compiler identities remain present afterward and untouched.
+                  No current stack/file/cause or whole-span attribution follows.
+                  Existing P2 diagnostic owner applies; no dirty pivot or host
+                  policy change. Complete failed attempt/native aftermath:
+                  target/peer_plain_replay_r0753/repair/clippy_sample_timeout.json.
                 Argument-method falsifier2026-10-22: bounded native reference
                   session99438 consumes1. Known public fcntl input fd9/F_SETLKW9
                   and installed read-only SDK flock layout24B; stopped __fcntl
@@ -7631,7 +7658,7 @@ silently promoted.
                         Archive/restore/commit the qualified baseline now; do not
                         apply candidate production changes or start another job.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1`
-                        Status: `active`
+                        Status: `done` — focused implementation/qualification R0753; both checkpoint children done.
                         Work unit: REASONBRAID-REPAIR-0753.
                         Goal: preserve original plain replay body while retaining
                           target and complete caller scopes Shared through commit,
@@ -7783,7 +7810,24 @@ silently promoted.
                             explicit-resume condition. Custody restoration/reader/
                             native records under target/peer_plain_replay_r0753/.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.2`
-                          Status: `pending`
+                          Status: `done` — REASONBRAID-REPAIR-0753; adjacent confirmation remains separate.
+                          Resumed 2026-10-22: director requests full PNT. Clean
+                            2dd25f45/main ahead258; bootstrap/README/pointer/leaf,
+                            roadmap4/10.6/16.4/16.11, principal/guard/writer/API,
+                            all four preserved controls and authority book reviewed.
+                            Scope and ownership confirmed; no product ambiguity.
+                            Initial sandbox handoff silence is not evidence: own
+                            ps visibility probe refused EPERM. Native own-PID
+                            positive and complete handoff census both exit0.
+                            Native PG72528 ran run-kwz6thf0/port50848 (consumed0
+                            below); strict
+                            all-target59963 and library75717 now consume0.
+                            Frozen507 own inputs, original4946B body and24287B
+                            four-control prefix exact; no shared helper changes.
+                            README/claim donor review and containment guide hash
+                            checked read-only; project-local stores retained.
+                            Overdue daily cleanup follows this committed leaf
+                            under a separately owned unit; no evidence deletion.
                           Work unit: REASONBRAID-REPAIR-0753.
                           Goal: apply and qualify the bounded repair described
                             by .2.1 after explicit director resume. Start from
@@ -7798,6 +7842,93 @@ silently promoted.
                             clippy/library/fmt, complete source/raw/native
                             closure and book/live/canonical per-leaf commit.
                             Adjacent .2.2 remains a separate later checkpoint.
+                          Focused repair evidence (qualified 2026-10-23):
+                          - [x] REPRODUCE / ROOT CAUSE: DOC-0288 native69804
+                            consumes101/68pass/exact two desired failures;
+                            archived original guards only the target, missing
+                            the foreign caller's lifetime. Four full independent
+                            snapshots locate queued-retired apply and earlier
+                            retirement overtaking the held effect INSERT.
+                          - [x] FIX: PlainReplayError/re-export/HTTP mapping;
+                            complete Shared scopes with fresh route/liveness
+                            before admission and one15s budget. Original4946B
+                            body and24287B four-case source prefix remain exact;
+                            three compatible Shared controls added. Frozen507
+                            inputs change only four intended original paths and
+                            add one module; historical3 producers exact.
+                          - [x] CLAIM VERIFICATION: tracked exact7112B reader
+                            SHA57ff25749080db7da6b3e85a7b2d11aebf8a95595416a1b7334f28817c158e43
+                            rechecks original actual positives/two bad orders;
+                            baseline12 copied-reader mutations retain their
+                            source-identical historical qualification. New73-name
+                            checkpoint derives old66 plus source7 controls;
+                            fresh native73 outcomes and all four desired
+                            independent repaired readbacks qualify below.
+                            Independent Git source checker now consumes0 against
+                            retained2dd25f45: original4946B body, preceding and
+                            following siblings, whole HTTP source except the
+                            new mapping, existing re-exports and ordinary test
+                            source preserved; original24287B four-case prefix
+                            reconstructed by public Git. All four Git check/
+                            apply/reverse-check/reverse commands0 and scratch
+                            restored; all8 declared copied-source mutants refuse.
+                            Tracked producer: docs/tasks/artifacts/peer-collab/plain_replay_source_identity.py.
+                            Custody: target/peer_plain_replay_r0753/repair/source_identity_final.log.
+                          - [x] ADDRESSED: native72528 consumes0/73pass,
+                            zero failures/ignores/filters; all old66 plus four
+                            exact original cases/three Shared cases pass. All
+                            four desired independent readbacks qualify. Collector
+                            14988 consumes0; full616751B raw occurs once in617079B
+                            outer, all507/history3 exact. All34 sampled PG IDs
+                            absent,50848 refused61, successful cluster removed.
+                            Strict/library0; per-leaf installed hooks/commit follow.
+                          - [x] STRICT LINT: cargo clippy --locked -p reasonbraid-server --all-targets -- -D warnings
+                            consumes0 (59963), complete clippy.log/tool result
+                            retained on the frozen final source.
+                          - [x] NO REGRESSION: cargo test --locked -p
+                            reasonbraid-server --lib consumes0 (75717),293pass/
+                            four unchanged default ignores/all297 exact R0750
+                            named outcomes. cargo fmt --all -- --check0.
+                            Full logs/tool exits and final507 source equality
+                            retained. Native process/known repository-file
+                            visibility0; declared sampled identities absent and
+                            bash scripts/check_no_background_jobs.sh native0/OK.
+                            final_native_closure.json/final_source_and_library.json
+                            retain the bounded proof; no exhaustive history claim.
+                          - [x] LOCKSTEP: MEMORY.md/CHANGELOG.md/DEV_NOTES.md/
+                            LIVE_STATUS.md, canonical/INDEX/book/derived pages,
+                            this tree/index staged together. Permanent status
+                            snapshot byte-exact; G6/G7/G8 and frozen ROADMAP
+                            unchanged. Book generation/check/build0, renderer692
+                            headings/zero missing, spelling42 pages0, links0,
+                            docpaths0 and all-ledger runway0. Installed doctrine
+                            hooks remain required before the per-leaf commit.
+                            First hook consumes1 only for the combined STRICT
+                            LINT/NO REGRESSION label; all25 other doctrines pass.
+                            Separate required bullets now carry the same actual
+                            evidence; no product/input or gate-rule change.
+                          Promotion: existing answerable plain-replay record
+                            updated; new answerable handoff-visibility record
+                            owns P1 .28. README objective/layout/commands unchanged.
+                          Historical-check correction: an ad hoc dictionary was
+                            compared with a hash string; field-level hashes and
+                            independent Git bytes now qualify all three originals.
+                            Reproduction/correction: historical_source_check.json.
+                          Completed bounded diagnostic: one public1s sample of a
+                            freshly verified current child of own strict cargo;
+                            supervised180s symbol-processing bound, actual tool
+                            status/output and pre/post identities retained. No
+                            target signals, debugger attachment, host-policy or
+                            runtime-input changes. Route qualified limits to
+                            existing P2 .16; required strict/library now both0.
+                            The sampler exceeded its processing bound and was
+                            reaped; no current stack/blocked-file cause is claimed.
+                          Additional P1 finding: .28 owns reproduced handoff
+                            false-green under denied process inspection. Native
+                            known-job census1 versus restricted census0 is
+                            retained; use only positively verified native
+                            visibility for this unit's closure. .28 follows
+                            this component commit before adjacent .2.2.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2`
                         Status: `pending`
                         Goal: consume complete adjacent selected PG qualification
@@ -10148,6 +10279,83 @@ silently promoted.
                   controls/native handoff. A successful retry alone is not a root
                   cause. Custody: target/peer_pg_preparation_r0752/doc0287_*.log.
 
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.28`
+                Status: `pending`
+                Priority: P1 gate truth; fix after the currently running R0753
+                  component is verified/committed, before adjacent confirmation.
+                Goal: make the handoff census refuse when process visibility is
+                  unavailable rather than declaring a false clean workspace.
+                Reproduction2026-10-22 during R0753: default sandbox invocation
+                  exits0/prints handoff OK while required PG/compiler/library/
+                  collector jobs are running. Native same-script invocation
+                  exits1 and names13 actual project processes. Own-PID ps probe
+                  independently refuses EPERM in the sandbox and passes native.
+                Why/where: scripts/check_no_background_jobs.sh suppresses ps
+                  stderr, assigns failed SNAP/LSOF commands without checking
+                  status, then classifies empty data as no blocking processes.
+                  set -uo pipefail does not abort the failed assignments.
+                Impact: false safe-to-clear claim under restricted execution;
+                  native current R0753 evidence remains required and valid.
+                Scope: only this repository's handoff census/controls/docs;
+                  no permission bypass, host-policy or foreign-repo changes.
+                Acceptance: exact original known-job false-green control;
+                  refusal on denied/unusable ps or handle census with explicit
+                  unverified result; native owned-job positive still blocks and
+                  native empty handoff succeeds; all existing self-test cases
+                  and relevant Python controls remain green. Verify complete
+                  output/actual exits and lifecycle cleanup, book/live/canonical
+                  alignment, focused gate and one per-leaf commit.
+                Custody: target/peer_plain_replay_r0753/repair/
+                  handoff_sandbox_while_running.log and
+                  handoff_native_while_running.log. Canonical:
+                  docs/decisions/2026-10-22_handoff-census-requires-process-visibility.md.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.29`
+                Status: `pending`
+                Priority: due daily maintenance after P1 .28, before longer
+                  adjacent replay confirmation. Last cleanup2026-10-21; current
+                  local date2026-10-23. No deletion while verification is live.
+                Goal: perform the standing guarded artifact cleanup and overwrite
+                  the latest-only cleanup record without losing proof custody.
+                Scope: own repository/owned published worktrees; public cluster
+                  and retained-fixture censuses, safe bin/log inventory. Preserve
+                  all cited failures, immutable replay/source/readback producers,
+                  publisher/guest inputs and FIFO metadata without content reads.
+                  No cargo clean, manual cluster deletion, host cache alteration,
+                  ambiguous deletion or foreign-repository writes.
+                Acceptance: freeze identities/receipts/counts/bytes, classify
+                  eligibility using the public guards, consume --retire --confirm
+                  only after the freeze, prove exact removal/residue/kept pins;
+                  record strays and retain any uncertain artifact. Update
+                  docs/ARTIFACT_CLEANUP.md, book/live/task/pointer; focused doc
+                  gates, one per-leaf commit/empty brief/native handoff0.
+                Contract: startup8/13 and SIGNOFF-REPAIR.11.4.3.1.10; the prior
+                  .23 proof supplies the previous protected population, not a
+                  new deletion authorization or an assumed current count.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.30`
+                Status: `pending`
+                Priority: P2 documentation truth; after P1 .28/due cleanup .29,
+                  before the longer adjacent replay confirmation.
+                Goal: reconcile LIVE_STATUS.md's preamble with its recorded
+                  corrective-review closure without inventing phase completion.
+                Reproduction: the permanent preamble says the table holds until
+                  the review closes and phases return Done when it requalifies
+                  them, while its review row and README record closure2026-09-29.
+                Root/history: SIGNOFF-REPAIR.11.44/REPAIR-0566 deliberately wrote
+                  the temporary framing before closure; DOC-0208 later closed the
+                  review at its bug bar. This temporal difference distinguishes
+                  the earlier correct ruling. Current qualification limits and
+                  phase statuses must be read from canonical gate/book records.
+                Impact: stale explanation of the present, not evidence that any
+                  phase or release gate is complete. This component preserves the
+                  snapshot unchanged and schedules the wording repair explicitly.
+                Acceptance: check the closure/gate/book records, replace only
+                  obsolete temporal framing with supported current language;
+                  preserve status values unless their own evidence warrants a
+                  change. Focused plan/status/book/doc checks, live/task/pointer
+                  lockstep, one per-leaf commit and native handoff0.
+
               - ID: `PEER-COLLAB.4.3.2.2.2.3.8`
                 Status: `pending`
                 Priority: P2, after central .6 receipt/journal and before host
@@ -10250,13 +10458,20 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.2` | `pending` | Paused by director after DOC-0288; explicit resume required before R0753 plain replay repair/focused qualification |
-| 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
-| 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
-| 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
-| 5 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.28` | `pending` | P1 handoff census false-green under denied process inspection; R0753 focused component is qualified |
+| 2 | `PEER-COLLAB.4.3.2.2.2.3.29` | `pending` | Due guarded daily cleanup after the P1 checker repair |
+| 3 | `PEER-COLLAB.4.3.2.2.2.3.30` | `pending` | Reconcile the status preamble's obsolete review framing against the recorded closure |
+| 4 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2` | `pending` | Complete adjacent confirmation for committed R0753 before closing plain replay |
+| 5 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
+| 6 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
+| 7 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
+| 8 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
 
 ## Decisions
+
+- `2026-10-22`: full-PNT startup instruction explicitly resumes DOC-0288.
+  R0753 repair/focused qualification runs from clean 2dd25f45; commit before
+  adjacent confirmation and overdue separately owned daily cleanup.
 
 - `2026-10-22`: director requests stop at the next handoff-ready checkpoint.
   Native original baseline is fully consumed and production unchanged; split
@@ -10290,6 +10505,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-23` REPAIR-0753: unfiltered effects73pass/zero fail-ignore-filter; all66 prior/four original/three Shared controls and four independently checked snapshots qualify. Full616751B raw once in617079B outer/source507/history3 exact. Independent Git source checker0/eight copied-source refusals/four public Git operations0, original4946B body and24287B controls exact. Strict server all-target clippy -D warnings0; library293pass/four unchanged ignores/all297 prior named outcomes exact; fmt0. PG collector0/34 sampled identities absent/50848 refused61/successful cluster removed. Final native process/file visibility0/declared retained identities absent/public handoff0. Canonical/book/live/source reports aligned; final doc gates/hooks precede commit. Next P1 .28, due cleanup .29, stale status framing .30, then adjacent .20.6.4.2.2; no push.
 
 - `2026-10-22` DOC-0288: original70 outcomes68pass/exact two intended races/all66 old pass; four independent plain readbacks/two positives/two desired refusals,12 copied reader mutants and prior four quarantine readbacks qualify. Full612717B command once in613063B outer/source507/history3 exact; all506 originals restored and baseline module absent. Immutable25774B producer public mechanics0; diagnostic7830B producer reconstructs three exact ASTs without execution. Raw9/9 versus4/0 negative, driver1/debugger0/worker-15 reaped; P2 .16.1 owns lifecycle timeout. Native8 sampled IDs absent/57517 refused61/stopped retained fixture; fmt/book/pages/renderer692+0/spelling42/links/runway/diff0, permanent5278B unchanged. Per-leaf commit/empty brief/final native handoff precede explicit-resume pause. No production repair or fresh Rust lint/library result claimed.
 
@@ -10562,6 +10779,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-23` — REASONBRAID-REPAIR-0753 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.2): retain plain replay caller coordination; qualify original lifetime orders/Shared compatibility, preserve source/producer contracts and close focused lint/library/native checks. Exact commit derives from Git subject. Adjacent confirmation remains pending; P1 handoff .28 starts only after the clean per-leaf boundary.
 
 - `2026-10-22` — REASONBRAID-DOC-0288 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.1): qualify/archive original plain replay baseline, restore exact sources, preserve diagnostic negative/follow-up and honor checkpoint pause. Exact commit derives from Git subject; pending .20.6.4.2.1.2 only after explicit director resume.
 

@@ -4,17 +4,17 @@ answers:
   - Does the plain replay retirement fixture qualify node dispatch or billing?
   - How is plain replay's caller-retirement baseline reproduced?
 ---
-# Plain replay caller coordination: qualified baseline and pending repair
+# Plain replay caller coordination: original baseline and bounded repair
 
-- **Type:** qualified original-product baseline; production repair pending
+- **Type:** qualified original-product baseline and focused repair; adjacent confirmation pending
 - **Owner:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.2
 - **Checkpoint leaf:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.1
 - **Repair leaf:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.2
-- **Work units:** REASONBRAID-DOC-0288 baseline; REASONBRAID-REPAIR-0753 pending repair
+- **Work units:** REASONBRAID-DOC-0288 baseline; REASONBRAID-REPAIR-0753 qualified focused repair
 - **Date:** 2026-10-22
 - **Named original:** b66453830b8e70a7dbe20c4d23ee280a71bb8355
 - **Custody:** target/peer_plain_replay_r0753/
-- **State:** original baseline qualified and sources restored; paused at the director's requested checkpoint until explicit resume
+- **State:** original baseline committed by DOC-0288; full PNT resumed on 2026-10-22. R0753 focused PostgreSQL, strict lint/library, source preservation and native closure qualify on 2026-10-23; adjacent confirmation remains separate.
 
 ## The original replay contract
 
@@ -177,6 +177,9 @@ lifecycle remain under target/peer_plain_replay_r0753/.
 
 ## Resume contract
 
+This section records the historical DOC-0288 handoff. The current state above
+and R0753 qualification below record the subsequent explicit PNT resume.
+
 The director requested stopping at the next handoff-ready checkpoint on
 2026-10-22. DOC-0288 closes this baseline archive checkpoint, then PNT pauses
 until explicit resume. R0753's pending repair leaf retains the original4946B
@@ -185,3 +188,64 @@ requirements. A fresh session can start from the committed source, producer
 and this record; custody-only candidate drafts are optional and unqualified.
 Longer adjacent confirmation remains a separate later leaf. No repair,
 performance improvement or project-completion claim follows from this checkpoint.
+
+## R0753 retained repair: focused PostgreSQL qualification (2026-10-23)
+
+The director's full-PNT instruction resumes the paused baseline checkpoint.
+The plain writer now uses the existing principal-routing and retained-guard
+engine, holding target and distinct caller identity/retirement scopes Shared
+through the final commit. A fresh route/liveness check precedes admission.
+Changed bindings map through private PlainReplayError to typed409; retirement
+maps to403 without an invented admission receipt. Transaction storage/deadline/
+unconfirmed-commit errors retain their existing mapping. Routing and final
+execution consume one15s operation budget; the Human direct Shared path remains.
+The original4946B post-guard body and24287B four-case control prefix are exact.
+Sibling writers and shared helpers remain unchanged.
+
+Native session72528 consumes0:73 pass, zero failures/ignores/filters. Every old66
+name passes, as do all four original plain-replay cases and the three additional
+Human/same-tenant-role/foreign-caller Shared controls. Queued retirement-first
+now refuses403 with unchanged target and no admission/effect/receipt. An earlier
+admitted replay holds the actual foreign retirement guard until its effect
+commits. The independent tracked reader qualifies all four complete bounded
+snapshots, with exact source authority, epoch, cursor high-water, allowed
+mutation fields and coupled admission/effect/response times. Its actual original
+native counterpart still yields the two intended reader refusals. The same
+reader's baseline12 copied-reader controls are source-identical historical
+evidence, not additional native tests in this run.
+
+The preserved reader is docs/tasks/artifacts/peer-collab/plain_replay_readbacks.py;
+plain_replay_expected_results.json beside it freezes this checkpoint's exact
+native population. Invocation and limits are in that directory's README.md.
+The three Shared cases retain their native assertions; the independent snapshot
+reader covers the original four lifetime cases.
+
+The companion plain_replay_source_identity.py independently verifies the source
+preservation boundaries against retained Git base2dd25f45, instead of trusting
+the cached source bank. Public Git check/apply/reverse-check/reverse reconstructs
+the original four-case producer in exclusive repository-local scratch and
+restores it exactly. The original4946B body, sibling code, HTTP source outside
+the new error mapping, existing re-exports, ordinary test source and24287B
+four-case prefix remain exact. Eight declared copied-source mutants are refused;
+these are source-checker controls, not additional native tests. Full report:
+target/peer_plain_replay_r0753/repair/source_identity_final.log (actual exit0).
+
+The complete command log is 616751 bytes, SHA256c55ab919464cb54549368200fc15898b12f32dbdcf32be42c04da4f699be8b38. It occurs exactly once in the 617079-byte outer log, SHA256e7a50d22dbb5accdee2c214d5f8e056eaaa4c5341f4c4b50c7b0a8022eea8e42. All507 source/control inputs and three historical producers remain exact. Native collector14988 consumes0 and retains34 sampled identities; all are absent, port50848 refuses61 and the successful cluster target/pg-tests/run-kwz6thf0 is removed. This is sampled closure, not an exhaustive process-history claim.
+
+Strict `python3 -B scripts/project_env.py cargo clippy --locked -p reasonbraid-server --all-targets -- -D warnings`
+consumes0 (session59963). The library command with --locked/-p reasonbraid-server/--lib
+consumes0 (session75717):293 pass, four unchanged default ignores; all297 named
+outcomes equal R0750's retained fixed_library.log. Formatting passes. Final507
+runtime inputs agree with the independent source checker, which consumes0 and
+refuses all eight copied-source controls. An additional historical check first
+compared the wrong manifest field shape; corrected hash-field checks and direct
+Git bytes agree for all three producers (historical_source_check.json).
+Native own-process and known repository-file visibility both pass; all declared
+retained sampled identities are absent and the public handoff census consumes0.
+Full closure/source/library records are in final_native_closure.json and
+final_source_and_library.json. The focused component closes; broader adjacent
+confirmation belongs to the later .2.2 leaf. The
+reproduced handoff-census visibility defect is owned by P1 .28, after this
+component commit and before adjacent confirmation; current closure uses native
+process inspection with a known-present visibility control. Full custody:
+target/peer_plain_replay_r0753/repair/. The original baseline remains immutable.

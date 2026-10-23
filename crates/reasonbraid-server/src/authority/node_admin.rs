@@ -1381,7 +1381,28 @@ async fn possibly_run_by_an_earlier_incarnation_in_tx(
     .await
 }
 
-/// Replay one dead-lettered inbox command in ONE shared-guard transaction.
+/// Plain replay calling-role refusals precede admission and carry no receipt.
+#[derive(Debug)]
+pub(crate) enum PlainReplayError {
+    Transaction(AuthorityTransactionError),
+    Retired(AgentRoleId),
+    BindingChanged,
+}
+
+impl From<GuardError> for PlainReplayError {
+    fn from(error: GuardError) -> Self {
+        Self::Transaction(error)
+    }
+}
+
+impl From<sqlx::Error> for PlainReplayError {
+    fn from(error: sqlx::Error) -> Self {
+        Self::Transaction(GuardError::Storage(error))
+    }
+}
+
+/// Replay one dead-lettered inbox command while retaining the target and each
+/// distinct acting-role identity/retirement scope Shared through final commit.
 ///
 /// ⛔ Which decision facts a replay refreshes is NOT this leaf's to change —
 /// `SIGNOFF-REPAIR.3.4` owns the cached-decision rebinding. The same two fields
@@ -1393,12 +1414,52 @@ pub(crate) async fn replay_command_in_one_transaction(
     tenant_id: TenantId,
     node_id: &str,
     command_id: &str,
-) -> Result<InboxAdministration<ReplayResult>, AuthorityTransactionError> {
+) -> Result<InboxAdministration<ReplayResult>, PlainReplayError> {
+    let deadline = Instant::now() + StdDuration::from_secs(15);
+    let initial_principal = match principal {
+        // Preserve a Human's original direct Shared acquisition.
+        GrantSubject::Human(_) => PrincipalRoute::default(),
+        GrantSubject::Role(_) => {
+            let routing_principal = principal.clone();
+            transact_with_limits(
+                pool,
+                &[(tenant_id, GuardMode::Shared)],
+                node_admin_limits(deadline)?,
+                move |tx| {
+                    Box::pin(async move {
+                        principal_route(
+                            tx.connection(tenant_id, GuardMode::Shared)?,
+                            &routing_principal,
+                        )
+                        .await
+                    })
+                },
+            )
+            .await?
+        }
+    };
+    let scopes = initial_principal.scopes(tenant_id);
+    let guards: Vec<_> = scopes
+        .iter()
+        .map(|scope| (*scope, GuardMode::Shared))
+        .collect();
     let principal = principal.clone();
     let node_id = node_id.to_owned();
     let command_id = command_id.to_owned();
-    transact(pool, &[(tenant_id, GuardMode::Shared)], move |tx| {
+    transact_with_error(pool, &guards, node_admin_limits(deadline)?, move |tx| {
         Box::pin(async move {
+            let conn = tx.connection(tenant_id, GuardMode::Shared)?;
+            let current_principal = principal_route(conn, &principal).await?;
+            if current_principal.enrollment != initial_principal.enrollment
+                || !current_principal.scopes(tenant_id).is_subset(&scopes)
+            {
+                return Err(PlainReplayError::BindingChanged);
+            }
+            if let GrantSubject::Role(role) = &principal {
+                if role_retired(conn, &role.to_string()).await? {
+                    return Err(PlainReplayError::Retired(*role));
+                }
+            }
             let at = tx.database_now().await?;
             let conn = tx.connection(tenant_id, GuardMode::Shared)?;
             let record_id = admit_or_return!(conn, &principal, tenant_id, at, |reason| {

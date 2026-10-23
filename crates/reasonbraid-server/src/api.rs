@@ -486,6 +486,18 @@ impl From<authority::QuarantineError> for ControlApiError {
     }
 }
 
+impl From<authority::PlainReplayError> for ControlApiError {
+    fn from(error: authority::PlainReplayError) -> Self {
+        match error {
+            authority::PlainReplayError::Transaction(error) => error.into(),
+            authority::PlainReplayError::Retired(role) => retired_principal_error(&role.to_string()),
+            authority::PlainReplayError::BindingChanged => Self::invalid_transition(
+                "the calling principal's tenant bindings changed; inspect the target before retrying",
+            ),
+        }
+    }
+}
+
 impl From<ApplyError> for ControlApiError {
     fn from(e: ApplyError) -> Self {
         match e {

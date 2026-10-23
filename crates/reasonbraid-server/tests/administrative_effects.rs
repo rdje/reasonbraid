@@ -1977,3 +1977,6 @@ mod admin_node_revoke_retirement;
 
 #[path = "support/admin_quarantine_retirement.rs"]
 mod admin_quarantine_retirement;
+
+#[path = "support/admin_plain_replay_retirement.rs"]
+mod admin_plain_replay_retirement;

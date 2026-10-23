@@ -1,6 +1,44 @@
 # DEV_NOTES.md
 
 
+## 2026-10-23 — Plain replay caller coordination qualified (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.2`)
+
+`REASONBRAID-REPAIR-0753` resumes full PNT after DOC-0288. Plain replay now
+retains Shared guards for the target and its calling role's distinct enrollment
+and retirement scopes. It rechecks bindings and retirement before admission,
+within one total15s budget. A retired caller receives typed403 without an
+invented receipt; changed bindings produce typed409. Human callers preserve
+their direct Shared path. The original4946B replay body, sibling writers and
+four original baseline cases remain byte-exact; three Shared compatibility
+controls are added.
+
+The unfiltered native effects run consumes0:73 pass, zero failed/ignored/
+filtered. All66 prior tests and seven plain-replay controls pass. Four complete
+independently checked readbacks qualify both caller-lifetime orders. The exact
+original baseline still yields its two intended reader refusals;12 copied-
+reader controls remain historical evidence. The tracked Git source checker
+reconstructs the original producer through public Git in repository-local
+scratch, verifies preservation and restoration, and refuses all eight declared
+copied-source mutants. Those are source controls, not extra native tests.
+
+Full616751B raw occurs once in617079B outer; all507 runtime source/control
+inputs and three historical producers remain exact. Collector14988 consumes0;
+all34 sampled PG identities are absent, port50848 refuses61 and the successful
+cluster is removed. Strict server all-target clippy with -D warnings consumes0;
+the library run consumes0/293pass/four unchanged ignores, matching all297 prior
+named outcomes. Formatting passes. Native process/open-file visibility controls
+and the final public handoff census pass. This closes the focused component;
+adjacent confirmation remains separate. Full custody:
+target/peer_plain_replay_r0753/repair/.
+
+A paired native/restricted census reproduces a handoff false-green when process
+inspection is denied. P1 .28 owns the explicit unavailable-census repair after
+this component commit, before adjacent confirmation; current closure requires
+native visibility with a known-present control. Due cleanup .29 follows it.
+Canonical records: docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md
+and docs/decisions/2026-10-22_handoff-census-requires-process-visibility.md.
+The permanent live-status snapshot and G6/G7/G8 are unchanged. PNT continues.
+
 ## 2026-10-22 — Plain replay baseline checkpoint and requested pause (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.1`)
 
 `REASONBRAID-DOC-0288` qualifies the narrower original plain replay baseline:

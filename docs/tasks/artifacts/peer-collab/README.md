@@ -755,3 +755,55 @@ negative. After parent unlock the worker times out, then is reaped-15;
 debugger reaped0. Normal lifecycle remains unqualified and is owned by .16.1.
 Never infer a blocked compiler file from its raw0/0 snapshot. No host security,
 shared-cache or foreign-repository mutation is part of this reproduction.
+
+## Plain replay repair readback checker (R0753)
+
+The companion `plain_replay_source_identity.py` verifies preservation directly
+against the retained DOC-0288 Git object, independently of local source banks:
+
+```bash
+python3 -B docs/tasks/artifacts/peer-collab/plain_replay_source_identity.py
+```
+
+Run it on the R0753 source checkpoint with its original Git object available.
+It applies the archived producer only in an exclusive repository-local proof
+directory, verifies the original body and sibling code, reconstructs all four
+original cases byte-exactly, and refuses each declared copied-source mutant.
+It then reverses the scratch patch and verifies restoration. Its printed report
+names the retained proof directory. This is a checkpoint source checker, not a
+live-suite gate; later sibling repairs intentionally change its input contract.
+
+Owner: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.2`.
+`plain_replay_readbacks.py` preserves the exact reader qualified during DOC-0288;
+its SHA-256 is `57ff25749080db7da6b3e85a7b2d11aebf8a95595416a1b7334f28817c158e43`.
+The original baseline's real bad orders and declared copied-reader mutations
+remain historical controls. `plain_replay_expected_results.json` freezes the
+66 prior names, the four original plain-replay cases and three Shared-mode
+cases for the repair checkpoint. A different checkpoint needs its own reviewed expected population; preserve
+this fixture as the R0753 checkpoint rather than a live count of future suites.
+
+After the ordinary runner, inspect its complete raw command log with:
+
+```bash
+python3 -B - target/peer_plain_replay_r0753/repair/pg_raw.log <<'PY'
+import json
+from pathlib import Path
+import runpy
+import sys
+
+base = Path('docs/tasks/artifacts/peer-collab')
+reader = runpy.run_path(str(base / 'plain_replay_readbacks.py'))
+expected = json.loads((base / 'plain_replay_expected_results.json').read_text())
+result = reader['native'](Path(sys.argv[1]), expected)
+for row in result['readbacks']:
+    reader['desired'](row)
+print(result['summary'], 'all four bounded replay readbacks qualified')
+PY
+```
+
+The suite itself checks the three Shared cases. The independent reader checks
+the four complete lifetime snapshots and exact unfiltered native population;
+it does not claim provider dispatch, a node journal or a billing result. Full
+runner output, held raw-log capture, source bank and sampled native closure
+remain local historical custody. Canonical qualification and limits:
+`docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md`.

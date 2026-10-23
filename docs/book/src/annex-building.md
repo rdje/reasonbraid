@@ -740,6 +740,15 @@ and verification evidence stayed exact. Establish ownership before retiring a
 helper, preserve a failed census, and recheck closure with native visibility.
 Method: `docs/decisions/2026-10-21_read-only-diagnostics-still-need-runtime-closure.md`.
 
+Process inspection must be available before an empty census can establish a
+clean handoff. On 2026-10-22, restricted execution of the current checker
+printed `handoff: OK` while the native invocation correctly reported the running
+verification jobs. The checker currently ignores failed process/handle reads;
+its P1 refusal repair is owned by `PEER-COLLAB.4.3.2.2.2.3.28`. Until it
+qualifies, use native process inspection and a known-present visibility control;
+a sandbox's silence is not evidence that the jobs ended. Reproduction and scope:
+`docs/decisions/2026-10-22_handoff-census-requires-process-visibility.md`.
+
 ## Periodic compiler artifact cleanup
 
 Review generated artifacts about once per day. Keep diagnostics and failed-run

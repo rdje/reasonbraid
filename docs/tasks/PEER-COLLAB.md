@@ -8125,8 +8125,17 @@ silently promoted.
                           spelling42/links rc=0. Required live-status rotation
                           preserves the complete permanent section byte-exact.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.2`
-                        Status: `pending`
+                        Status: `done`
                         Work unit: REASONBRAID-REPAIR-0756.
+                        Startup: clean main659375f8/266 ahead, hooks installed,
+                          brief0/untracked and native postcommit handoff0. Read
+                          roadmap11.3/14.6, duplicate writer/API/export/error
+                          contracts, principal routing/retained transaction
+                          precedent, original controls and relevant book. Own
+                          only duplicate caller coordination and typed mapping,
+                          original four controls/Shared compatibility and proof.
+                          Preserve8717B original post-guard body, all siblings,
+                          archive28981B and reader ee73c24d unchanged.
                         Goal: retain caller coordination and fresh pre-admission
                           eligibility for possible-duplicate replay, preserving
                           its original post-guard decision/reservation body.
@@ -8134,6 +8143,197 @@ silently promoted.
                           compatibility, exact old names/readbacks, strict
                           all-target lint/library/fmt, immutable producers and
                           source proof, book/live/task and per-leaf commit.
+                        Required containment: after the focused qualification
+                          entry, DEV_NOTES runway2124 is below p903527 under
+                          the unchanged76000B threshold. This leaf owns public
+                          --ledger dev-notes rotation to its derived target,
+                          frozen working/Git identities and independent exact
+                          reconstruction/retrieval of every retired byte.
+                          Public apply26022 rc=0:thirty-fifth rotation retires12,
+                          keeps22,40628B/headroom35372 versus target35270.
+                          Independent frozen checkpoint reconstructs73876B from
+                          kept39102B plus34774B Git suffix (33252B records and
+                          old notice), present once in71518B HEAD predecessor;
+                          show/cat-file equal/blobfa83ccc0 exact. Three copied
+                          faults refuse. Initial precompletion reconstruction1
+                          corrected by consuming apply0 before proof0; no tool
+                          or threshold change. Frozen before/after/Git bytes
+                          and verified.json retain full custody under
+                          target/peer_duplicate_replay_r0756/repair/dev_rotation/.
+                        Qualification in progress: candidate retains sorted,
+                          deduplicated Shared target/caller guards and fresh
+                          route/retirement checks before admission, within one
+                          total15s budget. Typed pre-admission refusals preserve
+                          existing HTTP shapes. Original8717B body and27391B
+                          four-case prefix exact; three Shared controls added.
+                          Checkpoint duplicate_replay_source_identity.py rc=0
+                          reconstructs original via4 public Git operations and
+                          refuses8 copied-source mutations (not native tests).
+                          Native47386/public runner consumed0:80 pass, zero
+                          failures/ignores/filters/warnings, exact prior73 and
+                          four complete lifetime/reservation readbacks. Three
+                          native Shared controls pass; old four plain snapshots
+                          qualify. Frozen508 inputs/history19 exact. Raw751092B
+                          once in751420B outer5e660a6c. Six copied-output faults
+                          refuse (not new native tests). Native closure0:
+                          769 observed identities absent/59432 refuses61/cluster
+                          removed/known ps and descriptor visibility. Fresh
+                          strict lint/library/fmt98026 runs sequentially on the
+                          same frozen inputs; actual Rust outcomes pending.
+                          Custody: target/peer_duplicate_replay_r0756/repair/.
+                        Actual strict98026 consumes101 after1571.545s: three
+                          clippy::needless_borrow errors in the archived-prefix
+                          request calls (543/548/576). Original-source readback
+                          refutes the initial owned-String interpretation: both
+                          request helpers return &'static str and the original
+                          R0747 fixture already has these three borrows. Own
+                          only their no-op borrow elision in promoted controls,
+                          with explicit source normalization and fresh PG/Rust
+                          qualification; keep request type/assertions unchanged;
+                          no lint suppression or production-body change. Keep
+                          immutable baseline patch/77 fixture/reader exact and
+                          retain the first passing80/failed strict evidence.
+                        Final attempt: original27391B prefix is reconstructed
+                          from the immutable archive, then only the three known
+                          redundant borrow operators are elided (promoted27388B,
+                          SHAa753fe2c). Source checker0/eight copied mutations
+                          refused/four public Git operations0; production8717B
+                          body and all siblings/API/export invariants exact.
+                          Strict53048 consumes0 in12m45s; fmt56776 consumes0
+                          after the same cleanup. Repeated native7793 and fresh library30734
+                          both consume0 on final508 inputs/history19.
+                          Final custody:
+                          target/peer_duplicate_replay_r0756/repair/final/.
+                          Final native7793/public runner consumed0:80 passes,
+                          no failures/ignores/filters/warnings; four independent
+                          lifetime/reservation snapshots and prior four plain
+                          snapshots qualify. Old73 names pass; Shared3 pass.
+                          Final source508/history19 exact. Final raw751136B once
+                          in751464B outerd17dd8d8; parser copied-fault6 refuse.
+                          Native closure0:371 observed identities absent,
+                          61319 refuses61/cluster removed/known ps+FD visible.
+                          Fresh library30734 consumes0:293 pass/four unchanged
+                          default ignores/all297 names exact/zero failure/filter.
+                          Final component verifier0 and public native handoff0
+                          complete focused signoff; no old library run reused.
+                        - [x] **STRICT LINT** — cargo clippy --locked -p reasonbraid-server --all-targets -- -D warnings rc=0;
+                          via project_env.py, actual53048, Finished dev profile
+                          in12m45s. Final normalized fixture/source bank exact;
+                          first actual98026 rc=101 remains in first-run custody.
+                        Runtime qualification diagnostic: same four compiler
+                          identities remain with near-constant sampled CPU.
+                          Own one bounded public1s/10ms stack sample of the
+                          identified administrative-suite compiler, consuming
+                          and reaping only its diagnostic child. Keep required
+                          gate/native identities untouched; no whole-delay,
+                          blocked-file or host-policy inference. Existing P2
+                          .16 retains the broader build-cost investigation.
+                          Consumed39884 rc=1: sample52792 completes collection,
+                          remains in symbol processing through35s bound, then
+                          SIGTERM/reaped-15/group absent. No stack file. Native
+                          compiler33504 retains PID/start/parent/argv identity
+                          and CPU0:11.31 before/after; required gate untouched.
+                          Full receipt/log/actual tool result saved in native/.
+                        DBIQNP2026-10-23: director asks when local agents can
+                          synchronize and solve problems together. Readiness
+                          answer rechecks shipped fake-only rb-node, messages
+                          chapter and .4.1 design/.4.3-.6 owners: HTTP transport
+                          exists; real harness enablement, budgeted mailbox
+                          handling, authorized context and two-real-agent proof
+                          remain. Existing-session connector is separate. No
+                          reliable calendar ETA or qualification promotion;
+                          no pivot, R0756 verification continues unchanged.
+                        DBIQNP2026-10-23 rustdoc/xtask feasibility discussion
+                          owned here as session continuity, not implementation:
+                          director explicitly confirms discussion only. Public
+                          Rust library reference can use existing doc comments
+                          and Cargo/rustdoc; HTTP/MCP/node wire contracts still
+                          need their schema/protocol reference, with mdBook as
+                          the narrative entry. Proposed gradual xtask route:
+                          small project-owned tool first delegates existing
+                          workflows, then migrates one with parity controls.
+                          Preserve root-relative/on-volume environment BEFORE
+                          Cargo starts (building xtask precedes running it),
+                          lightweight bootstrap hooks and the release ledger's
+                          explicit tool disposition. No speedup claim, no new
+                          gates, Cargo/config edits or adoption task activated.
+                          References: doc.rust-lang.org/cargo/commands/cargo-doc.html,
+                          doc.rust-lang.org/rustdoc/lints.html and the primary
+                          github.com/matklad/cargo-xtask pattern specification.
+                        Subsequent director instruction2026-10-23: "go for both
+                          rustdoc and gradual adoption of xtask" authorizes
+                          adoption. Finish R0756 focused signoff and .3.3
+                          adjacent confirmation, commit each and establish a
+                          clean native boundary before pivot. Then create the
+                          adoption task-tree: Rust library API reference first,
+                          a minimal xtask entry point and gradual workflow
+                          migration with parity/locality/bootstrap/release-tool
+                          controls. This supersedes discussion-only status for
+                          future adoption; no Cargo/config/tooling change is
+                          made in this dirty repair. Prune .4/adjudication .5
+                          retain their P1 ownership after the adoption foundation.
+                        - [x] **REPRODUCE / ISSUE** — DOC0293 native80692
+                          rc=101; test result: FAILED.75 passed/2 failed/0
+                          ignored/filtered. Original queued A200/fresh hold after
+                          B retirement and earlier B commit during held A INSERT
+                          are independently read back; original73 names pass.
+                        - [x] **ROOT CAUSE (WHY + WHERE)** — git show659375f8
+                          and saved snapshots qualify target-only Shared writer
+                          coordination with no fresh caller-lifetime check after
+                          waits. B retirement takes B Exclusive and did not wait
+                          on A's admitted action. qualify_repair.py rc=0 refuses
+                          both actual original bad states by their exact reasons.
+                        - [x] **ADDRESSED** — final native7793/public runner
+                          rc=0; test result: ok.80 passed/0 failed/ignored/
+                          filtered. Four independent lifetime/reservation
+                          snapshots qualify queued403/no receipt/target change
+                          and retirement waiting behind an earlier admitted
+                          replay. Shared Human/same-role/foreign-role3 pass with
+                          holders still open through HTTP completion. Sorted
+                          target/caller Shared guards, fresh route/retirement
+                          before admission and one total15s budget preserve the
+                          original8717B decision/reservation body.
+                        - [x] **FALSIFIED** — unchanged reader accepts final4
+                          and refuses original queued/earlier actual bad states;
+                          source checker rc=0 reconstructs original via4 public
+                          Git operations and refuses8 copied-source mutations;
+                          final raw positive/six copied-output faults qualify
+                          parser controls, not additional native tests. Strict
+                          first101/three inherited needless_borrow errors are
+                          fixed only by3 operator elisions; no suppression/type/
+                          assertion change. Original27391B archive stays exact,
+                          promoted27388B matches its declared normalization.
+                        - [x] **NO REGRESSION** — fresh cargo test --locked -p
+                          reasonbraid-server --lib rc=0, actual30734; test result:
+                          ok.293 passed/0 failed/4 unchanged default ignores/0
+                          filtered, all297 prior names exact. Final old73/four
+                          prior plain snapshots pass. cargo fmt --all -- --check
+                          rc=0 on identical final source; strict0 cited above.
+                          Source508/history19/API/sibling/export invariants hold.
+                          Broader nine-suite confirmation stays pending .3.3.
+                        - [x] **CLAIM / CUSTODY** — verify_signoff.py rc=0:
+                          all actual exits/raw751136B once in751464B outerd17d/
+                          source508/history19/reader/producer/control pins hold.
+                          Native371 observed identities absent/61319 refuses61/
+                          cluster removed/known ps+FD visible; public handoff
+                          rc=0. Bounded sampler1 after35s symbol timeout is
+                          reaped/group absent/compiler unchanged, no stack/file/
+                          whole-delay cause; existing P2 .16 owns. Frozen DEV
+                          rotation reconstructs73876B/show-cat equal/three copied
+                          faults refuse rc=0; permanent status14/G6G7G8 exact.
+                        - [x] **LOCKSTEP** — CHANGELOG.md, DEV_NOTES.md,
+                          LIVE_STATUS.md, MEMORY.md, docs/TASK_TREE.md, canonical/
+                          INDEX, artifact README and book authority updated;
+                          derived index/contents verified unchanged. Saved
+                          source checker/expected80 and
+                          normalized promoted controls preserve the original77/
+                          patch/reader. Canonical answers promote qualification;
+                          no provider/journal/billing or other-verb qualification.
+                          make book rc=0; renderer693/0 missing anchors, spelling42
+                          and links rc=0; final doc gates/hooks precede per-leaf
+                          commit/brief0/native boundary before .3.3. Director's
+                          rustdoc/gradual-xtask adoption is next only after R0756
+                          parent closure; no tooling code change in this slice.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.3`
                         Status: `pending`
                         Goal: complete broader adjacent qualification after
@@ -10916,7 +11116,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.2` | `pending` | R0756 possible-duplicate caller coordination on preserved original baseline |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.3` | `pending` | Complete adjacent confirmation after the committed focused R0756 repair; tooling adoption follows parent closure |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -10960,6 +11160,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-23` REPAIR0756: final7793/public0 focused80/four independent snapshots/Shared3/old73 exact; source508/history19 exact, old8717B body and all siblings/API preserved. Original27391B prefix reconstructs; only3 inherited redundant borrows elided to27388B. First strict98026 actual101/root inference corrected by original source; final strict530480, fresh lib307340293+4 exact297/fmt0; final component verifier0. Final raw751136 once751464 d17dd8d8, native371 observed identities absent/61319 refuses61/cluster removed/known visibility/public handoff0. Source8/parser6/Git4 controls pass without suppression; not extra native tests. DEV35th rotation12/22 reconstructs73876B from Git; all14 statuses/G6G7G8 exact. Book/live/canonical/artifacts/task/pointer synchronized. Adjacent .3.3 next after clean commit, then director-authorized rustdoc/gradual xtask foundation; no push.
 
 - `2026-10-23` DOC0293: native80692/public101,75pass/exact two desired races/old73 exact/four bounded reservation snapshots, warnings/ignores/filters0. Tracked reader accepts actual retained positives/refuses old bad orders plus13 copied state/3 protocol faults; initial unfinished qualifier1. Source508/history18 exact, raw747687B once in748033B f90e5a8b. Source507 restored/module absent after6 public Git operations0; original8717B body/Git exact, narrowed28981B archive/saved reader/expected77 durable. Native271 observed identities absent/58156 refuses61/stopped receipt101 retained/known visibility/public handoff0. No production repair; canonical/INDEX/book/artifact/live/task/pointer aligned, all14 statuses/G6G7G8 unchanged. R0756 .3.2 starts only after clean per-leaf commit.
 
@@ -11248,6 +11450,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0756` (`.4.3.2.2.2.3.20.6.4.3.2`): retain possible-duplicate caller coordination, final focused80/four bounded snapshots/Shared3, strict0/library293+4 exact297/fmt0/source/native signoff; preserve baseline, normalize only3 inherited borrows, rotate DEV losslessly and sync live/book/canonical records. Resolve exact commit via Git; adjacent .3.3 next, then authorized rustdoc/gradual xtask adoption.
 
 - `2026-10-23` — REASONBRAID-DOC-0293 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.1): qualify/archive possible-duplicate current-original races with independent reservation reader and exact restoration/native closure. Resolve exact commit in Git; R0756 repair .3.2 follows clean boundary.
 

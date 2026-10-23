@@ -1,6 +1,54 @@
 # CHANGELOG.md
 
 
+## 2026-10-23 — Possible-duplicate replay caller coordination (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.2`)
+
+`REASONBRAID-REPAIR-0756` retains sorted, deduplicated Shared target/caller
+scopes through the possible-duplicate decision commit. Fresh route/retirement
+checks precede admission, using the existing minimal routing and transaction
+engine within one total15s budget. Human callers retain the direct Shared path;
+typed403/409 refusals carry no invented receipt. The8717B original decision/
+reservation body stays exact, with surrounding siblings/API handler/exports
+preserved except the private error bridge. The first run retains the27391B
+four-case prefix; final promotion elides only3 redundant borrow operators,
+yielding27388B with request type and every assertion unchanged.
+
+The first native47386/public runner0 passes all80, zero failures/ignores/filters/warnings:
+the exact prior73, original four lifetime cases and three compatible Shared
+controls. The unchanged reader qualifies all four full reservation/receipt/
+epoch/cursor/clock snapshots, reconsumes the actual original two unsafe orders
+as intended refusals, and qualifies prior four plain snapshots. Copied-output
+faults6 and source mutations8 refuse; these are not additional native tests.
+Public Git source reconstruction/reversal4 operations pass. Source508/history19
+remain exact; the original77 fixture, narrowed28981B patch and reader are kept.
+
+Raw751092B occurs once in751420B outer5e660a6c; full pins are in the canonical
+record and focused_verified.json. Native769 observed identities are absent,
+including observer children; port59432 refuses61, the successful cluster is
+removed and known-present ps/descriptor visibility qualifies. No exhaustive
+process history or retained final stopped receipt is claimed.
+
+Compilation took59m13s. The bounded sampler completed collection but timed out
+at35s symbol processing, then was reaped-15/group absent with the required
+compiler identity preserved. It gives no stack/file/whole-delay cause; P2 .16
+retains ownership. First strict98026 consumes101:3 needless_borrow errors
+inherited from the original fixture. An initial type-change explanation is
+refuted by source inspection; only the3 operators are removed. Fresh strict53048
+consumes0 in12m45s on final508 (only that test input differs by3B). Final
+native7793/public0 also passes80, with four readbacks and six copied-output
+fault refusals. Final raw751136B occurs once in751464B outerd17dd8d8. Native371
+observed identities are absent/61319 refuses61/cluster removed/known visibility0.
+Fresh library30734 consumes0:293 passes/four unchanged default ignores, all297
+prior names exact/zero failures/filters. Strict53048 and fmt56776 pass on the
+identical final source. Final component verifier0/public native handoff0 qualify
+all actual exits/raw/source/control/native evidence. The two80-case runs remain
+separate checkpoints. Broader adjacent .3.3 follows the clean commit; authorized
+rustdoc/gradual-xtask adoption starts only after the whole R0756 parent closes.
+
+Canonical promotion: docs/decisions/2026-10-23_possible-duplicate-replay-caller-coordination.md.
+Custody: target/peer_duplicate_replay_r0756/repair/. Book/live/task agree; all14
+qualification values/G6G7G8 stay unchanged. No provider/journal/billing claim.
+
 ## 2026-10-23 — Possible-duplicate replay original baseline (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.1`)
 
 `REASONBRAID-DOC-0293` qualifies the current original before R0756 production

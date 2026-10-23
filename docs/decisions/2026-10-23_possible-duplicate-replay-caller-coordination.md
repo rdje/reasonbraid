@@ -6,7 +6,7 @@ answers:
 ---
 # Possible-duplicate replay caller coordination
 
-- **Type:** qualified current-original baseline; production repair pending
+- **Type:** qualified original baseline and focused repair; adjacent confirmation pending
 - **Owner:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.3
 - **Baseline leaf:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.1 / DOC-0293
 - **Repair leaf:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.2 / R0756
@@ -108,6 +108,109 @@ This is sampled closure, not an exhaustive process-history claim.
 
 Full local custody: target/peer_duplicate_replay_r0756/. The saved restored
 verifier checks Git/current source, candidate/reader/archive/raw pins, six replay
-operations and native closure. The current original is restored; R0756 owns
-the immediate repair. Roadmap11.3/14.6, provider/journal/billing limits and all
+operations and native closure. DOC-0293's committed checkpoint restores the
+original; R0756 owns the immediate repair. Roadmap11.3/14.6, provider/journal/billing limits and all
 phase/gate qualification values remain unchanged.
+
+## R0756 — final focused signoff
+
+The repair adds private DuplicateReplayError mapping and retained Shared
+target/caller scopes, using the existing minimal principal route and transaction
+engine. Route/binding and retirement checks run after guard waits, before
+admission; a Human retains the direct Shared target path. Routing and final
+execution consume one total15s operation budget. The original8717B body,
+surrounding siblings remain exact. The first native run retains the27391B
+four-case prefix exactly; final promotion removes only three redundant borrow
+operators, producing a27388B prefix with request type and assertions unchanged.
+Three compatible
+Shared-holder controls are added for Human, same-tenant Role and foreign Role
+callers, including full original/fresh reservation and reference checks.
+
+The first native47386 consumes0 and its public runner returns0 with no observer error.
+All80 tests pass, zero failures/ignored/filtered/warnings: exact prior73,
+original four lifetime cases and three Shared-holder controls. The unchanged
+reader qualifies all four complete snapshots and reconsumes DOC-0293's actual
+two unsafe states as the same desired-contract refusals.
+
+| Order | Qualified repair result |
+| --- | --- |
+| Live caller | A200 with coupled admission/effect, one fresh bounded hold and the complete original unknown hold unchanged. |
+| Already retired | A403 without a receipt, admission, effect or target/ledger change. |
+| Queued behind A; B retires first | A403 after the actual guard wait, with no receipt or target/ledger change. |
+| A admitted and held at its effect INSERT | B waits on A's retained caller guard; A200 commits before B retirement can complete. |
+
+The checkpoint source checker reconstructs the original through four public
+Git operations, verifies all surrounding siblings/API handler/exports plus the
+8717B body and original27391B prefix, and refuses eight copied-source mutations.
+The final source checker additionally normalizes exactly the three declared
+borrow sites when comparing the27388B promoted prefix. Six
+copied-output faults also refuse through the unchanged reader; neither set is
+additional native tests. All508 source/runtime inputs and19 historical producers
+remain exact. The separate repaired fixture freezes80 names; the original77
+fixture,28981B patch and reader remain unchanged.
+
+Complete751092B raw output, SHA256
+`7dacf92f71b0e31582d2e4fa96a8e96b9d1cd1763d244420643dcf0ad22793f7`,
+occurs once in751420B outer output, SHA256
+`5e660a6c0fc98deb2c75ddea31fdb02b92f1f2cc59e74dcc0b0f1626c4307b35`.
+Native closure qualifies769 observed identities absent (observer children
+included), known-present ps/descriptor visibility, port59432 refusing61 and
+successful cluster removal. No retained final stopped receipt or exhaustive
+process-history claim is made. Custody: target/peer_duplicate_replay_r0756/repair/.
+
+Compilation took59m13s before runtime. A bounded1s/10ms sampler reached symbol
+processing, timed out at35s, and was terminated/reaped-15 with its group absent
+and the compiler's native identity preserved. No stack file, blocked file or
+whole-delay cause is qualified; existing P2 .16 retains that investigation.
+The first strict all-target gate98026 consumes101 after1571.545s: three
+clippy::needless_borrow errors at543/548/576 in the retained fixture. The original
+R0747 helper and its call sites have the same borrowed-string shape; inspection
+refutes an initial explanation attributing an owned-to-borrowed type change to
+specialization. Promotion removes only those three redundant borrow operators,
+without a lint suppression or change to request types, assertions or production.
+The original archive stays exact. First-run custody remains in
+target/peer_duplicate_replay_r0756/repair/ and its first_rust_attempt/ subdirectory. The final bank differs
+only in that one test input by three bytes. Fresh strict53048 consumes0
+(12m45s); repeated focused7793 also consumes0. Format
+56776 already consumes0 after the same borrow cleanup. Final custody:
+target/peer_duplicate_replay_r0756/repair/final/.
+Broader adjacent confirmation remains .3.3 after the focused signoff commit.
+
+Final native7793/public0 qualifies all80 outcomes again on the lint-clean fixture,
+with the same73 prior names, four independent complete lifetime/reservation
+snapshots and three Shared cases. No failures/ignores/filters/warnings. Original
+actual queued/earlier bad states still refuse through the same unchanged reader;
+prior four plain snapshots qualify and six copied-output faults refuse. All508
+recorded inputs/history19 match the final bank. This is a second80-case run,
+separate from the first source checkpoint, not a single combined population.
+
+Complete751136B raw output, SHA256
+`7a3a104cd4599e19f86be109f88eec2f7399406265f4f5722f1e7118b2806ab7`,
+occurs once in751464B outer output, SHA256
+`d17dd8d8fc4d1a6d30a7d4055726203b96908b6fe43f71df0502e8798d1eac94`.
+Native371 observed identities are absent (observer children included), port61319
+refuses61, the successful cluster is removed, and known-present ps/descriptor
+visibility qualifies. Compilation reports25m35s; no whole-delay cause follows.
+Fresh library30734 consumes0 in186.163s:293 passes, zero failures, the same four
+default ignores, zero filters and all297 prior names/outcomes exact. Full24611B
+output SHA256 is
+`8c3fbc0aa94df25f866bbac43e291eb34fce85689349f31b96d3613d2d9754e7`.
+Strict all-target lint and format pass on the identical final source. The final
+component verifier consumes0 and checks all tool exits, output/source/reader
+pins, original bad-state refusals, eight source/six copied-output controls,
+three borrow elisions and native closure. Public native handoff also passes0.
+Broader adjacent confirmation remains a separately committed .3.3 leaf; no
+provider/journal/billing or blanket administrative-lifetime claim is promoted.
+
+The required thirty-fifth DEV_NOTES rotation uses the unchanged76000B
+threshold and derived35270B target runway:12 records retire,22 remain at40628B
+with35372B headroom. Independent reconstruction recovers every73876 working
+byte from39102 retained bytes and a34774B suffix, including the older notice,
+which occurs once in the71518B Git predecessor659375f8. `git show` and
+`git cat-file` agree on blobfa83ccc005d0275100b1984e259a557ef4e3097c;
+three copied faults refuse. The first reconstruction ran before asynchronous
+apply completed and refused; the consumed public apply0 precedes final proof0.
+Frozen before/after/Git snapshots and verification are in
+target/peer_duplicate_replay_r0756/repair/dev_rotation/.
+Later edits to the new live entry are checked separately from that rotation
+checkpoint. No retired history or qualification value is discarded.

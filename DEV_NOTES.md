@@ -1,6 +1,54 @@
 # DEV_NOTES.md
 
 
+## 2026-10-23 — Possible-duplicate replay caller coordination (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.2`)
+
+`REASONBRAID-REPAIR-0756` retains sorted, deduplicated Shared target/caller
+scopes through the possible-duplicate decision commit. Fresh route/retirement
+checks precede admission, using the existing minimal routing and transaction
+engine within one total15s budget. Human callers retain the direct Shared path;
+typed403/409 refusals carry no invented receipt. The8717B original decision/
+reservation body stays exact, with surrounding siblings/API handler/exports
+preserved except the private error bridge. The first run retains the27391B
+four-case prefix; final promotion elides only3 redundant borrow operators,
+yielding27388B with request type and every assertion unchanged.
+
+The first native47386/public runner0 passes all80, zero failures/ignores/filters/warnings:
+the exact prior73, original four lifetime cases and three compatible Shared
+controls. The unchanged reader qualifies all four full reservation/receipt/
+epoch/cursor/clock snapshots, reconsumes the actual original two unsafe orders
+as intended refusals, and qualifies prior four plain snapshots. Copied-output
+faults6 and source mutations8 refuse; these are not additional native tests.
+Public Git source reconstruction/reversal4 operations pass. Source508/history19
+remain exact; the original77 fixture, narrowed28981B patch and reader are kept.
+
+Raw751092B occurs once in751420B outer5e660a6c; full pins are in the canonical
+record and focused_verified.json. Native769 observed identities are absent,
+including observer children; port59432 refuses61, the successful cluster is
+removed and known-present ps/descriptor visibility qualifies. No exhaustive
+process history or retained final stopped receipt is claimed.
+
+Compilation took59m13s. The bounded sampler completed collection but timed out
+at35s symbol processing, then was reaped-15/group absent with the required
+compiler identity preserved. It gives no stack/file/whole-delay cause; P2 .16
+retains ownership. First strict98026 consumes101:3 needless_borrow errors
+inherited from the original fixture. An initial type-change explanation is
+refuted by source inspection; only the3 operators are removed. Fresh strict53048
+consumes0 in12m45s on final508 (only that test input differs by3B). Final
+native7793/public0 also passes80, with four readbacks and six copied-output
+fault refusals. Final raw751136B occurs once in751464B outerd17dd8d8. Native371
+observed identities are absent/61319 refuses61/cluster removed/known visibility0.
+Fresh library30734 consumes0:293 passes/four unchanged default ignores, all297
+prior names exact/zero failures/filters. Strict53048 and fmt56776 pass on the
+identical final source. Final component verifier0/public native handoff0 qualify
+all actual exits/raw/source/control/native evidence. The two80-case runs remain
+separate checkpoints. Broader adjacent .3.3 follows the clean commit; authorized
+rustdoc/gradual-xtask adoption starts only after the whole R0756 parent closes.
+
+Canonical promotion: docs/decisions/2026-10-23_possible-duplicate-replay-caller-coordination.md.
+Custody: target/peer_duplicate_replay_r0756/repair/. Book/live/task agree; all14
+qualification values/G6G7G8 stay unchanged. No provider/journal/billing claim.
+
 ## 2026-10-23 — Possible-duplicate replay original baseline (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.1`)
 
 `REASONBRAID-DOC-0293` qualifies the current original before R0756 production
@@ -572,497 +620,23 @@ Canonical: docs/decisions/2026-10-06_node-administration-caller-retirement-basel
 Custody: target/peer_node_admin_retirement_proof.json.
 
 
-## 2026-10-06 — Retain breaker principal coordination (`PEER-COLLAB.4.3.2.2.2.3.20.5.3`)
-
-`REASONBRAID-REPAIR-0746`. Breaker arm/reset now retain complete acting-role
-scopes and recheck binding/retirement before admission. Target Exclusive,
-foreign principal Shared and strongest coincident scopes preserve Human direct
-ordering and one 15-second operation budget. Private BreakerError keeps
-pre-admission 403/409 separate from canonical storage/deadline/unconfirmed-commit
-responses. The original 7482B postguard body/helper suffix is byte-exact,
-including threshold/reset/no-op/effect and unchanged epoch/reason contracts.
-
-All ten new ordinary controls pass, including the eight matched R0744 breaker
-cases. Queued retirement-first refuses 403 without receipt/admission/effect;
-earlier action holds actual B Exclusive retirement until A commits. Same-tenant
-arm/reset Exclusive waits and empty/zero/repeated thresholds/idle-reset audits
-also pass. Required PostgreSQL 14316 consumes 0: 192 passed, zero failures,
-ignores or filters across eight suites. Strict all-target Clippy 50293 consumes 0
-with -D warnings; required-access library 65037 consumes 0/293 passes/four
-unchanged default ignores; frozen fmt 88705 consumes 0. The original library
-bind-denial101 is preserved, independently rooted and resolved on identical
-source/options; all 19 affected tests now pass.
-
-Original 365/revised 366 own inputs and 13 immutable producers remain exact.
-Full 419777B outer and all eight raw command replays are preserved; observed
-31 native IDs/17 groups are closed, port59828 refuses 61 and the successful
-cluster is removed. Book/live/canonical/task records agree; permanent 5279B
-status and G6/G7/G8 unchanged. Next .20.6.1 pending after clean per-leaf commit.
-Canonical: docs/decisions/2026-10-06_breaker-administration-retains-its-callers-coordination.md.
-Custody: target/peer_admin_breaker_repair_proof.json.
-
-The writer discovers only Role identity/retirement routing under target Shared,
-then rereads binding and liveness under complete sorted/deduplicated final
-guards. Human direct Exclusive order remains; routing and final commit use one
-15-second budget. Pre-admission principal errors invent no authorization receipt.
-The postguard admission/selection/arm/reset/helpers/effect suffix is exact 7482B,
-SHA256 `0b44885fb0b299304cbc3b89d611f9406dddbb96671e2b915184b670d44403e2`.
-Existing reservation/trip behavior, thresholds, no-op distinction, null reason,
-epochs and canonical uncertain-commit mapping remain. No breaker-specific
-lost-ack injection or arbitrary-routing-mutation guarantee is claimed.
-
-The matched controls use their own returned holder backend, actual PostgreSQL
-target/effect/B-retirement blocker edges and independent committed during/after
-snapshots. Every HTTP job, holder and scoped trigger is consumed before asserts.
-Actual receipt IDs bind admitted outcomes. Scoped PostgreSQL sum: administrative_effects46, retirement34, authority22, authority_transaction16, command_api46, command_ordering7, mcp_write7, budget14.
-All 46 administrative-effect tests include 36 previously qualified controls and
-ten new breaker controls. Strict full 393B raw is read/pinned,46m38s lock-inclusive;
-library full 24557B/305lines is read/pinned,28m08s lock-inclusive/45.31s runtime.
-Independent 293+4 named lines agree and all 19 original bind-failure names pass.
-Original full 32396B library 101 names only fixture PermissionDenied/errno1;
-paired restricted denial/required-access success and fixture source root the
-access prerequisite. No source/compiler/test-option change remedied that run.
-
-All eight closed command logs equal their complete outer replay segments.
-All summaries and bounded new-control readbacks are inspected, without claiming
-full reading of every large debug dump or complete transitive compiler identity.
-Saved own running receipts bind postgres96642/-D/ancestry/run-o4uiq_s5/59828;
-successful removal leaves no final receipt. Native closure covers 31 observed
-IDs/17 groups and the endpoint. Library executable was not sampled;
-consumed actual exit, Cargo child reaping and final handoff supply remaining
-custody. The optional compiler sample collected but did not finish symbols;
-verified group stopped/actual143 consumed/IDs and group absent/no report. P2 .16
-keeps its existing delay owner, without a current stack or whole-cause claim.
-
-
-## 2026-10-06 — Retain revocation principal coordination (`PEER-COLLAB.4.3.2.2.2.3.20.5.2`)
-
-`REASONBRAID-REPAIR-0745`. Grant/boundary revocation now retains its acting
-role's complete principal scopes through commit and rechecks binding/retirement
-before admission. Minimal role routing precedes sorted target Exclusive/principal
-Shared guards; coincident scopes keep the strongest mode. Human direct Exclusive
-acquisition and one budget of 15 seconds remain. Retired/changed-route refusals
-carry no fabricated receipt; existing admitted outcomes and uncertain-commit
-mapping remain. The post-guard admission/mutation/epoch/token/effect body is
-byte-exact against the original source bank.
-
-All ten new ordinary controls and 26 existing administrative-effect controls
-pass. Queued retirement-first refuses 403/no admission/no effect; earlier action
-holds actual B retirement until A commits. Live/fresh, strongest self-source and
-invalid-reason audit controls pass. Required PostgreSQL runner10869 consumes 0:
-168 tests passed, zero failures/ignores/filters across seven suites. Strict server
-all-target Clippy11260 consumes 0 with -D warnings; library30460 consumes 0 with
-293 passes/four unchanged default ignores/zero failures; frozen-source fmt passes.
-Original364/revised365 inputs and 13 historical producers are hash-exact. Full
-263403-byte outer and all seven command logs are retained; native55 observed PIDs/
-15 groups absent, port55596 refused61 and successful cluster removed. Final
-handoff passes. Book/live/canonical/task records agree; permanent5279-byte status
-and G6/G7/G8 unchanged. Breaker .20.5.3 is next after the clean per-leaf commit.
-Canonical: docs/decisions/2026-10-06_revocation-retains-its-administrators-coordination.md.
-Custody: target/peer_admin_revocation_repair_proof.json.
-
-The original R0744 failures are caused by the router's retirement read preceding
-handler waits and the writer retaining only A. Its surviving A grant cannot order
-B's principal lifetime. This repair uses R0738's minimal principal route, checks
-fresh enrollment/covered scopes and retirement under the complete final context,
-and samples database time after those waits. Private RevocationError distinguishes
-pre-admission403/409 from original storage/deadline/commit errors. It introduces
-no automatic retry, grant upgrade, membership inference or effect-schema change.
-
-The holder reports its own guarded backend. Matched public controls retain actual
-target/effect INSERT waits and independently committed snapshots; each HTTP job,
-holder and trigger is consumed before assertions. Same-tenant selected-source
-revocation proves final Exclusive acquisition, while three invalid reasons retain
-real allowed admissions and no effects. Token-voiding source is preserved, without
-claiming additional token-specific runtime coverage. The scoped 168-test sum is
-36 administrative_effects +34 retirement +22 authority +16 authority_transaction
-+46 command_api +7 command_ordering +7 mcp_write. Generic transaction controls
-also retain deferred failure and commit uncertainty; no revocation-specific
-lost-ack injection is claimed.
-
-Strict lint's45m30s and library compilation's47m30s include build-lock waits;
-actual library runtime is45.39s. Full237-byte strict/24666-byte library raw is
-pinned before interpretation. All closed command copies equal their complete
-outer replay segments; final835-byte MCP raw is recovered from that same replay.
-127868-byte administrative-effects and122116-byte retirement raw are preserved.
-Bounded case readbacks and all summaries are inspected, without claiming full
-reading of every debug dump. Own365-input custody is not complete transitive
-compiler identity. Saved running receipts prove postgres17371's exact data argv/
-ancestry/port; successful runner removal means no retained final receipt. All55
-observed IDs/15 groups and endpoint are independently closed. Existing P2 .16
-owns native/compiler delays; no whole-cause claim or required-job cancellation.
-The immutable R0744 producer and its four original revocation failures remain
-historical. Breaker gaps stay P1 .20.5.3; other families retain their own owners.
-
-Routine changelog rotation77 retires16 records and keeps100. The complete
-95132-byte dirty input is frozen before mutation. The retained80334-byte prefix
-and14798-byte suffix from named6c69d097 (Git show/cat-file blob identity agree)
-independently reconstruct every input byte; truncation/omission falsifiers differ.
-Immediate output81861B is captured before later ledger work; the cap is unchanged.
-Evidence: target/peer_admin_revocation_repair_proof.json (changelog_rotation).
-
-## 2026-10-06 — Qualify revocation/breaker caller retirement (`PEER-COLLAB.4.3.2.2.2.3.20.5.1`)
-
-`REASONBRAID-REPAIR-0744`. At named fcd25ebf, sixteen public controls qualify
-four administrative verbs: grant/boundary revoke and breaker arm/reset. Actual
-native101:34 pass/exactly eight desired failures,0 warnings/ignores/filters.
-All26 existing controls plus four live/four freshly retired positives pass.
-Preliminary router retirement refusal gives fresh403/no receipt; it precedes
-handler waits. For each verb, a queued action applies200 after public B caller
-retirement200 commits, and an admitted A action held at its effect INSERT fails
-to hold B retirement. Committed target/admission/effect/epoch readbacks qualify
-both orders, with the selected A grant surviving B retirement. Immediate P1
-.20.5.2 revocation/.20.5.3 breaker repairs own all eight; no production repair
-or wider caller safety claim. Exact23594B immutable producer,365 frozen inputs/
-364 originals/12 prior producers; full185373B outer/185026B command pinned,
-actual reverse-check/reverse0 restores all364 original sources. Native10 observed
-IDs/8 groups absent,53780 refused61, stopped failure cluster retained.
-Book/live/canonical/task qualification aligned; standing5279B status and
-G6/G7/G8 unchanged. ROADMAP's stale pending R0743 label corrected.
-Canonical: docs/decisions/2026-10-06_revocation-and-breakers-need-their-foreign-administrators-lifetime.md.
-Custody: target/peer_admin_revoke_breaker_proof.json.
-
-The four fresh-retired controls are an important falsifier of a broader claim:
-`refuse_retired_principal` already refuses actual fresh HTTP requests. Its pooled
-preliminary read passes before the handler's target guard; both named writers
-then declare target Exclusive only and evaluate the surviving grant/parent in A.
-No fresh B principal check or retained B Shared scope accompanies the later
-admission/effect. The source omission is now qualified only for those four
-public branches, not all administrative or direct command callers.
-
-A trusted finite nondelegable A grant selects the enrolled B role under the
-actual A parent and exact valid windows. B retirement affects B's local grant,
-not that A source. Boundary revocation deliberately targets A's parent: it is
-active during B retirement and changes only with the requested A effect. Reset
-setup's HTTP arm/raw trip belongs to A's Human and is excluded from role-actor
-evidence. Actual blocker IDs/query text, during committed snapshots and consumed
-HTTP tasks/holders establish order; timestamps alone are not commit clocks.
-All admitted-action readbacks pass before their missing-retirement-wait assertion.
-Queued raw readbacks independently show one allowed admission/applied effect and
-changed target. Revocation epoch advances once; breakers do not advance it.
-
-The original patch passes five actual reverse/reapply mechanical operations
-before native launch, plus final reverse-check/reverse0. Full raw is pinned before
-final interpretation; no Rust/script source is retained in this baseline commit,
-so no fresh strict/library pass is asserted. Actual compile15m15s succeeds;
-56.65s runtime produces the exact eight failures. The existing P2 compiler-delay
-owner remains, without a whole-cause claim. Frozen own inputs are not complete
-transitive compiler identity. The stopped owned failure cluster is evidence,
-not an artifact to remove. Immediate .20.5.2 then .20.5.3 restore the ordinary
-matched expectations; preserve this producer and its historical failures.
-
-## 2026-10-06 — Complete restricted retirement cleanup (`PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.2`)
-
-`REASONBRAID-REPAIR-0743`. The owner-accepted cleanup now finishes as a
-restricted consequence of the original committed role retirement. Strict stored
-admission/effect/grant binding fixes self-retirement and recovery; shared thread
-writes retain the original actor and explicit cause without fresh cleanup
-admissions. New internal keys preserve every old denied result. Public commands
-cannot claim the prefix; pre-upgrade conflicting or noncausal rows fail explicitly
-with incomplete cleanup. Post-commit errors retain the real request receipt and
-count only fresh acknowledged removals; an eligible administrator retries the
-remaining participation. Initial retirement and per-thread commits stay separate.
-No broader ordinary-command lifetime claim: .20.9 owns that census.
-
-Verification: actual focused PostgreSQL runner0,142 pass/0fail/0ignore/0filter
-(retirement34, authority22, administrative_effects26, command_api46,
-command_ordering7, mcp_write7); strict server all-target clippy0 with -D warnings;
-library293 pass/4 unchanged default ignores/0fail; fmt0. Original362 inputs,
-current364-input repair bank and12 immutable historical producers hash-exact.
-Full136403B outer and122171B retirement raw pinned;31 observed owned PIDs/
-10 groups absent, port51443 refused61, successful runner removed its cluster.
-Custody: target/peer_cleanup_repair_proof.json. Book/live/canonical/task records
-aligned; permanent5279B status and G6/G7/G8 unchanged. Next: .20.5.1 revocation/
-breaker baseline after this per-leaf commit.
-Canonical: docs/decisions/2026-10-06_retirement-cleanup-is-a-restricted-committed-consequence.md.
-
-The constructor and revalidation use the existing strict record/effect decoders
-on a guarded connection, requiring direct allowed TenantAdmin, BoundaryChecked,
-exact target/role/time/reason and the retained source grant's principal/audit
-actor. Mutable current grant status is irrelevant to a committed consequence.
-Each fresh thread rechecks after the idempotency wait and uses shared domain
-preparation/apply under the target Shared guard. The original administrative
-writer and ordinary admission/replay behavior remain intact, apart from public
-refusal of the new reserved prefix. No new public capability or schema migration.
-
-Twenty new ordinary controls retain the original14 retirement tests byte-for-byte:
-matched live/fresh/queued/earlier/self, partial recovery/original attribution,
-legacy denied rows/public prefix, seven malformed/missing cause variants,
-post-wait proof recheck, concurrent domain change/duplicate request and both
-namespace occupancy branches. Legacy/collision rows are simulated retained
-records, not an old-build HTTP issuance claim. The actual same-hash control
-reaches the noncausal replay diagnostic, independently of the conflict branch.
-The original R0741 producer remains immutable. Draft v1 gates were superseded,
-consumed143 and closed before source edits; no v1 runtime result is certified.
-The successful v2 runner removes its final receipt/cluster by contract; retained
-prior running receipt, full outer raw, actual exit0 and native closure establish
-completion. No retained final stopped-receipt claim. Source banks enumerate own
-inputs, not complete compiler identity. The bounded sampler produced no report;
-existing P2 .16 continues to own compilation delay without a new cause claim.
-
-## 2026-10-06 — Accept restricted retirement cleanup (`PEER-COLLAB.4.3.2.2.2.3.20.4.2.2.1`)
-
-`REASONBRAID-DOC-0281`. The director accepts the recommended Option A of the
-committed R0742 proposal: finish cleanup as a restricted consequence of the
-committed retirement. Bind original allowed TenantAdmin admission/applied effect,
-tenant/role/original actor; use shared thread writes, explicit cause and isolated
-internal intent; retain historical keys/results and fresh authority for ordinary
-requests. ROADMAP, accepted canonical contracts and book are aligned. Policy
-blocker resolved; .20.4.2.2.2 owns implementation and runtime qualification.
-No production change or new PG result; original R0741 failures remain historical.
-Permanent live status and G6/G7/G8 unchanged.
-Canonical: docs/decisions/2026-10-06_retirement-cleanup-needs-an-explicit-authority-contract.md.
-Verification: fmt/book generation/check/build/links/docpaths/runway/diff0;
-renderer684 headings/zero missing anchors; original362/11 producers and
-permanent5279B status exact. No fresh strict/library/PG claim.
-
-## 2026-10-06 — Review retirement cleanup authority (`PEER-COLLAB.4.3.2.2.2.3.20.4.2.1`)
-
-`REASONBRAID-REPAIR-0742`. Documentation-only source review at b856f5ec:
-permanent retirement removes the authority that the current later cleanup
-commands freshly require. R0741's self-retirement and eligible-Human recovery
-failures remain observed, with no production repair claim. Two concrete
-contracts are prepared: restricted completion from the committed retirement
-proof (recommended), or fresh administrator actions with explicitly pending
-cleanup. The owner must choose before P1 .20.4.2.2 implementation. Both options
-preserve retired-principal refusal and legacy keys/results; the recommended
-proposal binds cleanup to the original applied tenant/role retirement and audit
-actor, with no new grant or fabricated admission. Book and canonical proposal
-state the decision and its qualification obligations. No Rust changes, provider
-calls or new runtime claims. Permanent status and G6/G7/G8 remain unchanged.
-Canonical: docs/decisions/2026-10-06_retirement-cleanup-needs-an-explicit-authority-contract.md.
-
-Verification: fmt/book generation/check/build/links/docpaths/diff checks0;
-renderer684 headings/zero missing anchors. Original runway1 is remedied by
-public LIVE rotation37:29 records retired/38 kept, immediate41825B output;
-independent complete54427B dirty reconstruction from b856f5ec and permanent
-5279B snapshot exact. No threshold changed. Full source/rotation/check custody:
-target/peer_admin_settlement_contract_proof.json.
-
-## 2026-10-06 — Qualify post-commit retirement settlement (`PEER-COLLAB.4.3.2.2.2.3.20.4.1`)
-
-`REASONBRAID-REPAIR-0741`. Named55138bf6 original public HTTP invitations/
-seats and trusted finite foreign/self TenantAdmin issuance qualify settlement
-separately from the repaired administrative act. Focused PG16 pass/exactly
-three desired failures,0 warnings/ignores/filters: queued foreign removal
-admits after caller retirement, earlier admitted removal retains no foreign
-caller fence, and self-retirement removes0. All14 old controls and live/fresh
-positives pass. Self's two denied stable keys also defeat eligible-Human409/
-no-op recovery; both participant states/keys persist. Full79214B outer/78120B
-command pinned first, frozen362 inputs/11 historical producers exact; native
-34 IDs/12 groups absent,62854 refused61, stopped cluster preserved. Exact19750B
-producer/six isolated mechanics0; actual public reverse-check/reverse0 restore
-all362 originals. No production Rust retained. Immediate P1 .20.4.2 owns all
-measured ordering/self/recovery failures; no wider command safety claim.
-Book/live/canonical qualification replaces broad recovery language. Standing
-5279B/16 rows and G6/G7/G8 unchanged. Final fmt/book/pages/links/runway0;
-renderer683 headings/zero missing anchors.
-Canonical: docs/decisions/2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md.
-
-Root: retire_role commits and releases complete administrative coordination;
-later run_thread_command takes only target Shared and re-admits the original
-caller without retained foreign principal/fresh retirement validation.
-Self-retirement revokes its own source grant, so the later admissions deny.
-Stable keys bind role/thread while request_hash binds principal; independent
-hash derivation matches both stored Role hashes and differs for the actual
-Human retry. claim_in_tx conflicts before admission; settlement ignores these
-non-server errors. The internal retry-conflict mechanism is source-derived,
-not an intercepted internal HTTP error. Receipt200 matches stored retirement
-in non-fresh cases; Human retry409 carries a receipt and commits an allowed
-no-op, leaving the permanent retirement/epoch and unfinished participation.
-Actual blockers/during snapshots establish ordering; event transaction
-timestamps are not commit clocks. Banks enumerate explicit own inputs, not
-complete transitive compiler identity. Native receipt matched process and
-workspace, never a newest-directory heuristic. Full custody:
-target/peer_admin_settlement_proof.json. No required background job remains.
-
-## 2026-10-06 — Classify admission from scoped call tokens (`PEER-COLLAB.4.3.2.2.2.3.20.10.1`)
-
-`REASONBRAID-REPAIR-0740`. The API-local route census excludes comments,
-literals, declarations and following items from call/gate evidence, retaining
-namespaces and genuine struct-field calls. At named305dbb50 source,140 route
-keys/73 declared mutation verbs remain; four read labels and20 other closure
-counts change. Metrics/backups use pool authorize, breakers tenant-admin
-inspection, resource inspection identity only. Server behavior is unchanged.
-Published5045B original red producer (raw5047B preserved) replays32 tests/20 failed assertions/one error
-with six mechanical apply/reverse/reapply commands0. Final ordinary36 pass,
-admission SELF18/token SELF17 pass; default token and shared-registry checks0,
-registry SELF45/45 and its existing population unchanged. A draft colon-prefix
-regression fails one matched control, then all four real site_name edges are
-restored; draft28-row totals withdrawn. Full original/final eleven-input banks,
-raw results,24-row witnesses and635-file claim census retained. Book/live/
-canonical/knowledge guidance corrected, including the unsupported metrics
-"no broken caller" restater. Lexical labels qualify no runtime gate, caller
-lifetime or guard retention. Standing5279B/16 rows and G6/G7/G8 unchanged.
-Staged SCRIPT-CONTROLS rc=0 (one asked module); book/pages/links/docpaths/
-runway rc=0, rendered682 headings/zero missing anchors.
-Canonical: docs/decisions/2026-10-06_route-gate-labels-require-call-tokens.md.
-
-Root: substring gate credit plus function slices ending at the next declaration
-include later impl/test/doc items. Shared token masking, balanced bodies and
-call-shaped namespace tokens repair the bounded predicate. All140 original/
-corrected rows and24 deltas are tracked in admission_gate_census_305dbb50.json;
-source commit and instrument version are both necessary to compare. Eleven
-inputs are explicit, not the complete transitive compiler/script corpus.
-Historical producers/snapshot remain exact. Complete custody:
-target/peer_admission_mentions_proof.json. Related lesson promoted into the
-canonical answers and docs/knowledge/a-census-is-an-instrument-not-a-table.md.
-
-## 2026-10-06 — Census administrative principal lifetime (`PEER-COLLAB.4.3.2.2.2.3.20.3`)
-
-`REASONBRAID-REPAIR-0739`. Closed17 administrative effect kinds map to15
-writer entry points and16 HTTP routes. Independent declaration/constructor sets
-match; API-local caller closure maps every entry point. R0738 qualifies role
-retirement's administrative commit. Fourteen sibling writers retain target
-(and card-origin where applicable) guards without its general caller lifetime
-contract; public post-retirement effects remain unqualified. Separate P1
-baseline/repair owners .20.4–.20.8 cover settlement, revocation/breaker, node,
-profile and federation families; .20.9 owns adjacent direct command/non-effect
-census. Same-tenant self-retirement settlement is source-only: own grant is
-revoked before later removals re-admit the caller, with no existing seat test.
-Scoped Rust comments now state tenant-bound revocations, committed receipt/
-no-op audit boundaries and legitimate foreign issuance at the own-tenant
-metrics gate. Noncomment source bytes match; executable behavior unchanged.
-Initial comment-source strict lint0/27m05 is historical; library130 was
-compile-only for necessary middleware comment completion. Final-source strict0/
-10m11, library293 pass/four unchanged default ignores/0fail/45.30s, and fmt0.
-Frozen362 inputs/ten producers exact; observed lint/library processes closed.
-Ancillary sampler consumed143 after required library pass; full driver/native
-closure retained, no processed-symbol or compiler-delay cause claim. A reproduced negative
-comment falsely credits the unused inspection gate on metrics/backups; exact
-classifier repair .20.10.1 is next. Writer inventory uses reviewed callers and
-declarations, with no gate-label guarantee. Whole standing5279B/16 rows and G6/G7/G8 unchanged.
-
-Census supplement: named immutable3ebf32f4 read155 own Rust files/3822147B/
-32 direct fixed-name locations, SHA974b6e5de363da9a2f670dd2c35100218a6bfbdff9e2e7b8799f8d0616e3049f;
-independent named-base rerun is byte-exact. Public API census returns140 routes;
-that all-gates population differs from the16 administrative effect routes.
-Lexical tools see no arbitrary SQL/dynamic dispatch and gate reachability is
-not correctness. Snapshot carries all17 kinds/writers/routes/guards/limits/
-owners; source bank22 is explicitly narrower than the155-file fingerprinted
-corpus. No submodule internals, provider call or sibling production repair.
-Settlement path: retirement commit then per-thread query/command with target
-Shared and stable key, original administrator as author. Fresh effect and
-historical replay are separate; source-only foreign/self-admin risks require
-actual public invitations/seats/waits/coupled records, preserve independently
-committed retirement despite later error. The metrics only-two-producers
-comment was contradicted by R0737 trusted foreign issuance; the deliberate
-own-tenant gate remains unchanged. Master: target/peer_admin_family_proof.json.
-Canonical: docs/decisions/2026-10-06_the-administrative-writer-retirement-census.md.
-
-## 2026-10-06 — Retain retiring administrator coordination (`PEER-COLLAB.4.3.2.2.2.3.20.2`)
-
-`REASONBRAID-REPAIR-0738`. Role retirement retains target Exclusive and caller
-identity/retirement Shared guards, rechecks route and liveness after waits, and
-refuses a retired caller before admission. Earlier foreign-admin action holds
-its caller retirement writer through commit. Open/close share the minimal
-router. Human callers retain their original direct Exclusive writer; the draft
-shared-routing regression is repaired without changing its original control.
-Six new ordinary retirement controls plus adjacent suites pass309 PostgreSQL
-tests across ten suites, zero failures/ignores/filters/compiler warnings.
-Frozen362 inputs/ten historical producers and complete129095B raw match;
-native run consumed0, observed33 PIDs/18 groups absent,54064 refused61 and
-successful cluster removed. Strict all-target lint -D warnings rc=0; library293
-pass/four unchanged default ignores, fmt rc=0. Book/pages/links/docpaths and
-post-rotation runway checks pass. Dev-notes16-record rotation reconstructs all
-74457 original dirty-input bytes through the exact Git predecessor.
-Foreign post-commit settlement and writer census remain separately owned by
-.20.3; standing5279B/16 rows and G6/G7/G8 unchanged.
-
-Root: target-only retirement guards omit the foreign caller's lifetime; the
-HTTP retirement gate precedes its wait. The shared authority router decodes only
-minimal tenant IDs. Role spends one15s budget across initial Shared routing and
-complete sorted strongest final guards; fresh routing and retirement checks
-precede admission. Typed retired403/changed-route409 errors roll back without
-fabricated receipts, preserving canonical transaction/commit-uncertainty mapping.
-Human skips the unnecessary routing transaction, preserving its original final
-Exclusive queue. Actual intermediate14 retirement passes/187 profiles passes
-and one queued-decline failure are retained as negative evidence; the unchanged
-original profiles fixture now passes188 on the corrected source. Final queued
-A403 has no A audit/effect/epoch change; earlier A200 retains B until commit,
-then B200. Selected foreign-grant equality covers nine captured fields only.
-Bounded LLDB cleanup found a separate --setsid debugserver group; exact group
-termination and native absence corrected the temporary probe's parent-only
-assumption. No compiler-delay cause is inferred; P2 .16 retains that owner.
-Master: target/peer_admin_role_repair_proof.json. Protected interrupted/failed
-clusters remain; the successful cluster was removed by the public runner.
-Canonical: docs/decisions/2026-10-06_role-retirement-retains-its-administrators-coordination.md.
-
-## 2026-10-06 — Qualify foreign-administrator retirement races (`PEER-COLLAB.4.3.2.2.2.3.20.1`)
-
-`REASONBRAID-REPAIR-0737`. Trusted public A TenantAdmin issuance to a real
-B role reaches live HTTP A retirement with exact grant/boundary admission and
-coupled effect. Fresh-retired403 passes. Queued A action instead retires200
-after public B retirement; earlier A effect INSERT lets B retirement finish
-while held. Actual wait edges and committed during snapshots establish both
-defects. Focused retirement:10 pass/exact2 desired failures/zero warnings,
-ignores or filters; all eight existing controls pass. Frozen362 inputs/nine
-historical producers and full raw match; native jobs consumed101/absent,
-50983 refused61, stopped cluster retained. Public replay24086B is exact;
-reverse restores361 originals and removes the temporary module. No production
-repair or post-commit thread-settlement qualification. P1 .20.2 owns the repair;
-.20.3 owns writer/caller census. Standing16 rows/G6/G7/G8 unchanged.
-
-Root: the writer retains only target A's Exclusive guard; borrowed authorization
-does not impose global caller liveness. The early HTTP gate precedes A's wait.
-B revokes its own tenant's grants, so legitimate A authority survives. Actual
-queued backend7888 waits on holder7887; earlier backend7896 waits at its scoped
-administrative-effect INSERT on7894. B commits while each is held. Selected A
-grant equality covers nine captured fields, not the entire database row.
-Master: target/peer_admin_role_proof.json. Prototype attempts1/2 consume130
-before compilation finishes; attempt3 consumes130 after compilation/test launch,
-without test-control output. Their phase and whole-delay limits are retained.
-No native permission cause is inferred. Complete optional samples unavailable
-for attempts2/3/4; readonly syscall probe only reports sudo password required.
-Canonical record: docs/decisions/2026-10-06_role-retirement-can-outlive-its-foreign-administrator.md.
-Book tooling preparation also exposed silent writes for unknown CLI selectors;
-owned/scheduled P2 .22.1 after the P1 retirement repairs. The mistaken --help
-invocation rewrote byte-identical derived pages; no actual content loss occurred.
-
-## 2026-10-06 — Refuse unsafe small-ledger rotation (`PEER-COLLAB.4.3.2.2.2.3.21.2`)
-
-`REASONBRAID-REPAIR-0736`. Zero/one dated record now refuses at public
-plan/apply boundaries with LEDGER-ROTATION and no write, preserving the newest
-entry. Named9ff1a010 baseline:13 tests/10 actual IndexError subcase errors,
-11 existing controls pass. Bounded cardinality check and public error handling
-qualify13 controls/44 self-controls/SCRIPT-CONTROLS0. Valid small current-status
-checks and normal multi-record plans/reconstruction pass. Two source identities
-exact before full captures; mocked unit history/project-local scratch, no
-external Git writes. Entire5279B standing section and16 rows unchanged;
-G6/G7/G8 unchanged. P1 .20.1 public foreign TenantAdmin baseline next.
-
-
-Root: plan's loop keeps at least one newest entry; with entry count0/1 the
-loop never enters, n stays0 and entries[len(entries)] raises IndexError. The
-new cardinality refusal occurs before indexing; plan/apply translate ValueError
-into a diagnostic exit1 without modifying the file. Valid status check does not
-require any dated records and still passes under sufficient runway. Existing
-history/runway/threshold/ordinal logic remains unchanged. Direct apply and all
-three ledger primitives are controlled, with six public/direct zero/one cases.
-Master: target/peer_ledger_small_proof.json; full original baseline and final
-outputs/source identities retained. No new Rust qualification is claimed.
-Promotion: docs/decisions/2026-10-06_small-ledgers-refuse-unsafe-rotation.md.
-R0735 acceptance clarification: its checker recognizes generic rc=0, not a Ran
-summary by itself; exact test counts are readable citations, the added actual
-result marker admitted the leaf. No evidence-token registry or gate was relaxed.
-
 The entries before those above were rotated into reachable Git history at the
-**thirty-fourth rotation** (`PEER-COLLAB.4.3.2.2.2.3.20.6.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**thirty-fifth rotation** (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 8cc3979378f7a32db5eed228ec7ac71ba6a5c161:DEV_NOTES.md
+git show 659375f8a05959c8b39784a7d67066164bb64949:DEV_NOTES.md
 ```
 
-That snapshot is 70690 bytes and 1017 lines, and contains 25 dated
-entries; its Git blob is `009ed9a56445995c059e03ddd67da3e1bd9b8390` and its SHA-256 is
-`ce44a87e070f2e0a8bb418d40bc4bc514f9561e8aa8305741d7d849b4aeda0c6`. It carries the thirty-third rotation's
+That snapshot is 71518 bytes and 1070 lines, and contains 33 dated
+entries; its Git blob is `fa83ccc005d0275100b1984e259a557ef4e3097c` and its SHA-256 is
+`db8e03ab8bb55be4125a4cfdd9be0273e630c42eb3b25f92ffd789d27b003d84`. It carries the thirty-fourth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **12 record(s) rotated out, 14 kept, lossless** — every retired heading was retrieved from the
+⛔ **12 record(s) rotated out, 22 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

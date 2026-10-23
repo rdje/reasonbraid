@@ -1119,9 +1119,31 @@ pub(crate) async fn adjudicate_ambiguous_attempt_in_one_transaction(
     .await
 }
 
+/// Possible-duplicate replay calling-role refusals precede admission and carry no receipt.
+#[derive(Debug)]
+pub(crate) enum DuplicateReplayError {
+    Transaction(AuthorityTransactionError),
+    Retired(AgentRoleId),
+    BindingChanged,
+}
+
+impl From<GuardError> for DuplicateReplayError {
+    fn from(error: GuardError) -> Self {
+        Self::Transaction(error)
+    }
+}
+
+impl From<sqlx::Error> for DuplicateReplayError {
+    fn from(error: sqlx::Error) -> Self {
+        Self::Transaction(GuardError::Storage(error))
+    }
+}
+
 /// Replay one dead-lettered command WITH the possible-duplicate authorization,
-/// in ONE shared-guard transaction (`SIGNOFF-REPAIR.4.4.7.2.2`; ROADMAP §11.3's
+/// in one retained Shared-guard decision transaction (`SIGNOFF-REPAIR.4.4.7.2.2`; ROADMAP §11.3's
 /// third policy, §14.6's only sanctioned retry of an `outcome_unknown`).
+/// Target and distinct caller scopes remain Shared through commit; binding and
+/// retirement are rechecked after waits, before admission, within one total budget.
 ///
 /// Only a row the node dead-lettered for want of exactly this authorization
 /// takes it: the node lost a provider response, recorded `outcome_unknown`, and
@@ -1142,13 +1164,53 @@ pub(crate) async fn replay_command_with_possible_duplicate_in_one_transaction(
     node_id: &str,
     command_id: &str,
     submitted_reason: &str,
-) -> Result<InboxAdministration<DuplicateReplayResult>, AuthorityTransactionError> {
+) -> Result<InboxAdministration<DuplicateReplayResult>, DuplicateReplayError> {
+    let deadline = Instant::now() + StdDuration::from_secs(15);
+    let initial_principal = match principal {
+        // Preserve a Human's original direct Shared acquisition.
+        GrantSubject::Human(_) => PrincipalRoute::default(),
+        GrantSubject::Role(_) => {
+            let routing_principal = principal.clone();
+            transact_with_limits(
+                pool,
+                &[(tenant_id, GuardMode::Shared)],
+                node_admin_limits(deadline)?,
+                move |tx| {
+                    Box::pin(async move {
+                        principal_route(
+                            tx.connection(tenant_id, GuardMode::Shared)?,
+                            &routing_principal,
+                        )
+                        .await
+                    })
+                },
+            )
+            .await?
+        }
+    };
+    let scopes = initial_principal.scopes(tenant_id);
+    let guards: Vec<_> = scopes
+        .iter()
+        .map(|scope| (*scope, GuardMode::Shared))
+        .collect();
     let principal = principal.clone();
     let node_id = node_id.to_owned();
     let command_id = command_id.to_owned();
     let submitted_reason = submitted_reason.to_owned();
-    transact(pool, &[(tenant_id, GuardMode::Shared)], move |tx| {
+    transact_with_error(pool, &guards, node_admin_limits(deadline)?, move |tx| {
         Box::pin(async move {
+            let conn = tx.connection(tenant_id, GuardMode::Shared)?;
+            let current_principal = principal_route(conn, &principal).await?;
+            if current_principal.enrollment != initial_principal.enrollment
+                || !current_principal.scopes(tenant_id).is_subset(&scopes)
+            {
+                return Err(DuplicateReplayError::BindingChanged);
+            }
+            if let GrantSubject::Role(role) = &principal {
+                if role_retired(conn, &role.to_string()).await? {
+                    return Err(DuplicateReplayError::Retired(*role));
+                }
+            }
             let at = tx.database_now().await?;
             let conn = tx.connection(tenant_id, GuardMode::Shared)?;
             let record_id = admit_or_return!(conn, &principal, tenant_id, at, |reason| {

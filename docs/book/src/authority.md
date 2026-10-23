@@ -1151,9 +1151,9 @@ replay, prune and adjudication retain their separate qualification and repair
 owners. Method, original producer, evidence limits and repair contract:
 `docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md`.
 
-#### Possible-duplicate replay's caller-lifetime baseline
+#### Possible-duplicate replay's caller lifetime
 
-The current original still has both retirement races in the explicit
+DOC-0293's named original has both retirement races in the explicit
 possible-duplicate branch. A caller from B can pass the early check, wait at A,
 then receive `200` and a fresh bounded reservation after B retirement commits.
 An earlier admitted A action also lets B retirement commit while A's effect
@@ -1166,8 +1166,26 @@ exactly the two desired race assertions fail, with no ignored or filtered
 cases. All73 existing controls and the new live/fresh-retired positives pass.
 Four complete bounded snapshots are independently checked. Temporary Rust
 controls are archived and every original source input restored. The immediate
-repair remains owned by R0756; this checkpoint does not qualify the branch as
-safe against caller retirement.
+repair is owned by R0756; that original checkpoint does not qualify the branch
+as safe against caller retirement.
+
+R0756's current repair retains Shared guards for the target and each distinct
+caller identity or retirement scope through commit. It rechecks bindings and
+retirement after guard waits, before admission, within one 15-second operation
+budget. The original reservation and decision logic is preserved. A retired
+caller receives `403`; changed tenant bindings produce `409` with guidance to
+inspect the target before retrying. These refusals return no authorization receipt.
+
+The final focused PostgreSQL run passes all 80 tests: the same 73 prior
+controls, the four original lifetime cases and three compatible
+Shared-holder controls, with no failures, ignores or filters. The unchanged
+independent reader qualifies all four bounded snapshots, including the complete
+original unknown hold, fresh reservation and coupled reference/receipt clocks.
+A queued retired caller is refused before admission, and retirement waits for
+an earlier admitted replay to finish. Strict lint and formatting pass after a
+small test-fixture cleanup, and the repeated focused run passes too. The fresh
+library check passes 293 tests with the same four default ignores and all 297
+prior named outcomes unchanged. Broader adjacent confirmation follows separately.
 
 The fixture uses a finite ceiling and explicitly marks one stored reservation
 as an unknown outcome. It invokes no provider or node journal and establishes

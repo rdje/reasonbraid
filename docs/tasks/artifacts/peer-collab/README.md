@@ -872,6 +872,64 @@ target/pg-tests/run-mlo1zi8n. Canonical scope and native closure:
 `docs/decisions/2026-10-23_possible-duplicate-replay-caller-coordination.md`.
 R0756 owns the immediate repair after the clean baseline commit.
 
+## Possible-duplicate replay repair checkpoint (R0756)
+
+Owner: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.2`.
+`duplicate_replay_source_identity.py` checks this repair against DOC-0293's
+committed original659375f8, independently of the local source bank:
+
+```bash
+python3 -B docs/tasks/artifacts/peer-collab/duplicate_replay_source_identity.py
+```
+
+It applies the immutable narrowed producer in an exclusive repository-local
+proof directory, checks the original8717B decision body and all surrounding
+siblings, HTTP code and exports, reconstructs the original27391B four-case
+prefix, then checks the promoted27388B prefix after exactly three declared
+redundant path-borrow elisions. Request type, payload and assertions remain
+unchanged; no lint suppression is added. It refuses eight declared copied-source
+mutations. Public reverse
+operations restore the scratch original. This is a checkpoint source checker;
+later sibling repairs intentionally change its inputs. Its controls are source
+checks, not additional PostgreSQL tests.
+
+`duplicate_replay_repaired_expected_results.json` freezes this checkpoint's80
+expected names: the prior73, the original four lifetime cases and three native
+compatible Shared-holder cases. The baseline77 fixture, narrowed patch and
+`duplicate_replay_readbacks.py` remain unchanged. After the public runner:
+
+```bash
+python3 -B - target/peer_duplicate_replay_r0756/repair/final/native/command-1.log <<'PY'
+import json
+from pathlib import Path
+import runpy
+import sys
+
+base = Path('docs/tasks/artifacts/peer-collab')
+reader = runpy.run_path(str(base / 'duplicate_replay_readbacks.py'))
+expected = json.loads((base / 'duplicate_replay_repaired_expected_results.json').read_text())
+result = reader['native'](Path(sys.argv[1]), expected)
+for row in result['readbacks']:
+    reader['desired'](row)
+print(result['summary'], 'all four bounded duplicate-replay readbacks qualified')
+PY
+```
+
+The suite checks Shared compatibility for Human, same-tenant Role and foreign
+Role callers. The independent reader checks full lifetime/reservation snapshots
+and exact unfiltered outcomes. The first native80 and all four readbacks qualify; the
+exact prior73 outcomes pass, and six copied-output parser faults refuse without
+changing the actual raw. These are not additional native outcomes. Strict lint
+signoff has passed on the normalized fixture. First strict101 exposed the three
+inherited borrows; final native80/four readbacks and fresh library293/four
+unchanged default ignores (all297 names exact) qualify. Final component/native
+signoff and public handoff pass. Broader adjacent confirmation remains separate.
+Final custody is under the final/ subdirectory.
+Local custody:
+target/peer_duplicate_replay_r0756/repair/. The canonical record above retains
+the original failure and the boundary excluding provider, journal and billing
+claims.
+
 ## Native handoff visibility control (R0754)
 
 `handoff_visibility_native.py` exercises the public checker in a context with

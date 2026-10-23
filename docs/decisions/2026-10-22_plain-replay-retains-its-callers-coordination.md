@@ -3,13 +3,15 @@ answers:
   - Which plain replay fields must caller-retirement coordination preserve?
   - Does the plain replay retirement fixture qualify node dispatch or billing?
   - How is plain replay's caller-retirement baseline reproduced?
+  - Which adjacent suites qualified the retained plain replay repair?
 ---
 # Plain replay caller coordination: original baseline and bounded repair
 
-- **Type:** qualified original-product baseline and focused repair; adjacent confirmation pending
+- **Type:** qualified original-product baseline, focused repair and adjacent confirmation
 - **Owner:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.2
 - **Checkpoint leaf:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.1
 - **Repair leaf:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.2
+- **Adjacent confirmation leaf:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2 (DOC-0292)
 - **Work units:** REASONBRAID-DOC-0288 baseline; REASONBRAID-REPAIR-0753 qualified focused repair
 - **Date:** 2026-10-22
 - **Named original:** b66453830b8e70a7dbe20c4d23ee280a71bb8355
@@ -249,3 +251,54 @@ reproduced handoff-census visibility defect is owned by P1 .28, after this
 component commit and before adjacent confirmation; current closure uses native
 process inspection with a known-present visibility control. Full custody:
 target/peer_plain_replay_r0753/repair/. The original baseline remains immutable.
+
+## DOC-0292 — adjacent confirmation (2026-10-23)
+
+From clean62c746a6, the existing public wrapper runs node_enrollment,
+node_channel, node_replacement, retirement, authority, authority_transaction,
+command_api, command_ordering and mcp_write, with RB_DEMO=0. Native driver
+session2495 consumes0; its public child also returns0 and the descriptor
+collector reports no diagnostic error. The nine terminal populations are
+26/60/2/34/22/16/46/7/7:220 passes, zero failures/ignores/filters. Every
+per-suite name and outcome equals the retained R0750 population, rather than
+only agreeing on totals. Each of the nine complete raw descriptor captures
+occurs exactly once in the146415B outer log, SHA256
+`961d9a4d75a6bc75851951f25fefcc05cd0e5063dfbfb4237e81ee6f9f7c7bf9`.
+
+All507 recorded own source/build/schema/test/runtime inputs and three
+historical producers match the focused R0753 bank before and after execution.
+Strict all-target lint, library293/four unchanged default ignores and format
+results carry on those unchanged inputs; they are not rerun or counted as new
+native tests. The focused73 remain their separate invocation. The tracked
+reader reconsumes its exact616751B raw and all four bounded snapshots pass.
+Its native summary is a tuple: an initial diagnostic compared it to a JSON-
+style list; source inspection corrected the caller's normalization, without
+changing the reader or its desired-state assertions.
+
+Before completion, a verifier invocation refuses the unfinished live gate under
+a hypothetical exit0. After the tuple normalization correction, one healthy
+copied historical-output fixture and six declared synthetic
+faults qualify its parser: same-count changed name, truncated summary, filtered
+summary, failed public child, missing raw descriptor and changed source pin.
+These are parser controls, not additional runtime results. The final verifier
+accepts the consumed native result and unchanged source bank.
+
+Native closure confirms569 sampled identities absent, including observer
+children; this is not a count of test workers or an exhaustive process history.
+The observer's own ps row and a known repository descriptor are visible with
+successful tool statuses. Port56546 refuses61 and the public runner removed
+target/pg-tests/run-hxu4d7k3. No retained final stopped receipt is claimed.
+The public handoff checker correctly reports1 during execution (10 owned
+processes) and0 after closure. The bounded sampler used during the initial
+compiler wait times out at45s while processing symbols; only its owned group
+is stopped/reaped, and a native signal0 probe confirms that group absent.
+It establishes no wait-stack or blocked-file cause; P2 .16 retains that work.
+
+Complete local custody is target/peer_plain_replay_r0753/adjacent/: inputs.json,
+driver_tool_result.json, result.json, verified.json, native_closed.json,
+diagnostic_identity.json, reader_controls.json and full raw/outer/native logs.
+The original baseline and retained producers remain unchanged. The plain
+replay parent closes after book/live/task synchronization and per-leaf commit;
+possible-duplicate replay, prune and adjudication keep their separate owners.
+No provider dispatch, journal, billing, global caller-lifetime or phase/gate
+promotion follows from this bounded qualification.

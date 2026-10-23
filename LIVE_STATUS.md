@@ -32,6 +32,37 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-23 — Plain replay adjacent qualification completes (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2`)
+
+`REASONBRAID-DOC-0292` consumes native driver2495 exit0 and the public
+nine-suite runner exit0. Node enrollment/channel/replacement, retirement,
+authority/transaction, command API/ordering and MCP write pass
+26/60/2/34/22/16/46/7/7:220 tests, zero failures/ignores/filters. Each per-suite
+name and outcome equals the prior population. All nine complete descriptor
+captures occur once in the146415B outer log, pinned in verified.json.
+
+All507 recorded own source/build/runtime inputs and three historical producers
+remain exact. Focused R0753's separate73 and four bounded readbacks reconsume;
+strict all-target lint, library293/four unchanged default ignores and formatting
+carry on unchanged inputs. These are separate native invocations, not one
+293-test command. The final parser accepts copied historical output and refuses
+six deliberate synthetic faults; these controls add no native test outcomes.
+
+Native closure verifies569 sampled identities absent, including observer
+children, known-present ps/file visibility, port56546 refusing61 and successful
+cluster removal. No exhaustive process history or retained final stopped receipt
+is claimed. Public handoff correctly reports1 while running and0 after closure.
+The bounded compiler sampler timed out during symbol processing and was reaped;
+its group is independently absent, with no wait-stack/root-cause qualification.
+Existing P2 .16 retains build-cost work. The initial tuple/list diagnostic caller
+normalization is corrected without changing the tracked readback reader.
+
+Canonical/INDEX, artifact methods, book and task/pointer agree; the original
+baseline stays immutable. No code change or broader provider/journal/billing/
+caller-lifetime promotion. All14 status values and G6/G7/G8 rows remain exact.
+Custody: target/peer_plain_replay_r0753/adjacent/. The plain replay parent closes;
+next P1 possible-duplicate replay .20.6.4.3 only after clean per-leaf commit.
+
 ## 2026-10-23 — Retirement overview separates mechanisms from qualification (`PEER-COLLAB.4.3.2.2.2.3.31`)
 
 `REASONBRAID-DOC-0291` corrects the second participation row in the book's

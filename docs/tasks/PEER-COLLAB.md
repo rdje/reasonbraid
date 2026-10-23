@@ -7629,7 +7629,13 @@ silently promoted.
                           exact disclosure prefix above; correct the local claim
                           and rerun unchanged gate definitions before committing.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2`
-                      Status: `active`
+                      Status: `done`
+                      Closure: R0753 focused repair and DOC0292 adjacent
+                        confirmation complete; source507/history3 unchanged,
+                        native220 exact names plus retained focused73/four
+                        readbacks, prior strict/library/fmt and native closure.
+                        Per-leaf qualification commit closes this parent only;
+                        possible-duplicate replay/prune/adjudication stay owned.
                       Read-only recovery during DOC-0287 wait: node_admin replay
                         writer1390/API1868, inbox book and archived R0747 plain
                         cases reviewed. Preserve target Shared mode, original
@@ -7930,13 +7936,93 @@ silently promoted.
                             visibility for this unit's closure. .28 follows
                             this component commit before adjacent .2.2.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2`
-                        Status: `pending`
+                        Status: `done`
+                        Work unit: REASONBRAID-DOC-0292.
+                        Runtime2026-10-23T04:54:49Z: native driver session2495,
+                          driver80879/runner80881, supervised cluster
+                          target/pg-tests/run-hxu4d7k3 on56546. Full custody
+                          target/peer_plain_replay_r0753/adjacent/; driver
+                          retains command-log descriptors through successful
+                          removal and samples native descendants every5s.
+                          No exhaustive process-history claim. Actual completion,
+                          nine raw/name/source proofs and native closure pending.
+                          Retained focused73/four readbacks reconsume; initial
+                          diagnostic compared tuple to JSON-style list, source
+                          inspection normalized it without changing the reader.
+                        Reader qualification while gate runs: copied historical
+                          nine-suite output is accepted; six declared synthetic
+                          faults refuse (same-count name change, truncation,
+                          filtering, runner failure, missing raw descriptor and
+                          source-pin change). These are parser controls, not
+                          fresh native outcomes. Complete inputs/reasons and
+                          same-volume scratch cleanup: reader_controls.json.
+                        Native wait observation: compiler80939 remained same
+                          PID/start with nearly unchanged CPU over7min. A1s
+                          read-only sample completed sampling but exceeded45s
+                          during symbol processing; owned sampler51725 reaped
+                          -15, target unchanged, driver82948 consumed0. No
+                          usable stack or blocked-file/whole-delay cause is
+                          qualified. Existing P2 .16 owns build-cost diagnosis;
+                          this observation does not interrupt the native gate.
+                        Mid-run native handoff session56040 consumes1, correctly
+                          reports10 owned processes; no clean handoff claimed.
+                          First node_enrollment compilation finishes16m16s,
+                          then its test binary starts. Terminal suite outcomes
+                          remain pending until the complete public run returns.
+                        Startup: clean main62c746a6,264 ahead; native handoff
+                          rc=0, brief0/untracked and hooks installed. Own nine
+                          adjacent suites node_enrollment/node_channel/
+                          node_replacement/retirement/authority/
+                          authority_transaction/command_api/command_ordering/
+                          mcp_write. Derive exact220 prior outcomes from R0750;
+                          freeze R0753's507 own inputs/history3 before launch.
+                          No Rust/source change; strict/library evidence can
+                          carry only while those input pins remain identical.
                         Goal: consume complete adjacent selected PG qualification
                           for committed R0753 and close the plain replay parent.
                         Acceptance: exact old names plus intended new controls,
                           complete raw output/actual exits, independent bounded
                           readbacks, unchanged source and native cohort/port/
                           cluster closure; final book/live/canonical and commit.
+                        - [x] **ROOT CAUSE / SCOPE** — R0753 already commits
+                          the focused repair; this child consumes nine adjacent
+                          suites on identical507 own inputs/history3. Exact old
+                          outcomes derive from R0750 raw/named custody, not a
+                          hand-carried total. No Rust or script change.
+                        - [x] **ADDRESSED** — native driver2495 consumes rc=0,
+                          public child returncode0/diagnostic_error null;
+                          nine captures retained through public removal. Final
+                          verify.py --consumed-driver-exit 0 rc=0:220 exact
+                          prior named outcomes,26/60/2/34/22/16/46/7/7, zero
+                          failures/ignores/filters. mcp_write test result: ok.
+                          7 passed; 0 failed; 0 ignored; 0 filtered out.
+                        - [x] **FALSIFIED** — before completion, hypothetical
+                          success still refuses no public-runner result rc=1.
+                          Final parser accepts copied historical raw and refuses
+                          six declared synthetic faults; reader_controls.json
+                          preserves inputs/reasons/scratch cleanup. No synthetic
+                          fixture is counted as a new native result.
+                        - [x] **NO REGRESSION** — all nine raw logs occur once
+                          in146415B outer/SHA256961d9a4d75a6bc75851951f25fefcc05cd0e5063dfbfb4237e81ee6f9f7c7bf9;
+                          source507/history3 exact. Retained focused73/four
+                          bounded snapshots pass through unchanged reader.
+                          Strict cargo clippy --all-targets -- -D warnings rc=0
+                          and library293/four unchanged default ignores/fmt0
+                          carry from R0753 on identical inputs, not new runs.
+                        - [x] **CLAIM / CUSTODY** — native close_native.py rc=0,
+                          own ps/known repo FD visible,569 sampled identities
+                          absent (observer children included),56546 refuses61,
+                          public successful cluster removed. No exhaustive
+                          process history/final stopped receipt claim. Handoff
+                          during56040 rc=1; after8345 rc=0. Bounded sampler's
+                          owned group absent; no qualified wait-stack/root cause.
+                        - [x] **LOCKSTEP** — CHANGELOG.md, DEV_NOTES.md,
+                          LIVE_STATUS.md, MEMORY.md, docs/TASK_TREE.md, canonical/
+                          INDEX, artifact README and book authority updated.
+                          Canonical answers promote the qualification; original
+                          baseline/source reader preserved. Book/doc gates and
+                          installed hooks precede per-leaf commit, brief0 and
+                          clean native boundary. All14 values/G6G7G8 unchanged.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3`
                       Status: `pending`
                       R0747 qualification/priority P1 immediate: possible-duplicate replay live/fresh pass;
@@ -10722,7 +10808,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2` | `pending` | Complete adjacent confirmation for committed R0753 before closing plain replay |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3` | `pending` | P1 possible-duplicate replay caller-lifetime repair after qualified plain replay |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -10766,6 +10852,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-23` DOC0292: native driver2495/public child0, nine selected PG suites220 exact prior per-suite named outcomes/zero fail-ignore-filter, full nine raw captures once in146415B outer961d9a4d. Source507/history3 exact; retained focused73/four bounded readbacks reconsume; strict all-target lint/library293+4/fmt carry on identical inputs. Initial unfinished refusal1; final copied-output positive/six synthetic faults qualify parser, not additional native tests. Native569 sampled identities absent (observer children included)/56546 refuses61/cluster removed/own ps+known FD visible; public handoff during1/after0. Sampler45s symbol timeout/reaped/group absent, no root-cause qualification; P2 .16 owns. Canonical/INDEX/artifact/book/live/task/pointer aligned; parent plain replay closes, next P1 possible-duplicate .20.6.4.3 after clean commit. No code change or push.
 
 - `2026-10-23` DOC0291: overview one-row/intro correction distinguishes built mechanisms from remaining queued-write qualification and human deferral; separate commits/incomplete cleanup/eligible retry retained. Exact history0676→0677(row introduced)→0258 checked, source/control mapping and R0743 contract read; historical qualification not presented as fresh runtime proof. Nine source/detail/control pins and every other table row exact; permanent status14/G6G7G8/old dates unchanged. Book/build/pages/renderer692+0/spelling42/links0; canonical answers promotion/live/task/pointer aligned. Per-leaf commit before adjacent replay confirmation; no code change or push.
 
@@ -11050,6 +11138,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-23` — REASONBRAID-DOC-0292 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2): consume exact nine-suite adjacent220 qualification and complete raw/source/native closure on unchanged R0753 inputs; close plain replay parent only. Exact commit derives from Git; possible-duplicate replay starts after clean boundary.
 
 - `2026-10-23` — REASONBRAID-DOC-0291 (leaf PEER-COLLAB.4.3.2.2.2.3.31): clarify built retirement mechanisms and their remaining qualification/retry limits in the overview; exact commit derives from Git. Adjacent replay .20.6.4.2.2 only after clean native boundary.
 

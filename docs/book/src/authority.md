@@ -1045,7 +1045,7 @@ token repair, qualified by its four matched orders and two Shared controls.
 R0749's node-revocation repair is qualified by four matched orders and three
 guard-mode controls. R0750's quarantine repair retains the calling role's
 Shared scopes too, qualified by four matched orders and three Shared controls.
-R0753's plain replay repair has [focused qualification below](#plain-replays-caller-lifetime); broader confirmation remains separate.
+R0753's plain replay repair has [focused and adjacent qualification below](#plain-replays-caller-lifetime).
 Possible-duplicate replay, prune and adjudication remain pending. R0747 restored
 its original sources and retains the immutable replay.
 
@@ -1136,8 +1136,14 @@ four controls and adds Human, same-tenant-role and foreign-caller Shared-mode
 controls. The focused PostgreSQL run passes all 73 tests with no failures,
 ignored or filtered cases, and the independent reader qualifies all four
 bounded snapshots. Strict all-target lint and library qualification pass, with
-four unchanged default library ignores. Broader adjacent confirmation follows
-the component commit.
+four unchanged default library ignores. After the component commit, nine
+adjacent PostgreSQL suites passed another 220 tests, with no failures, ignores
+or filters and the exact prior named outcomes. They cover node enrollment,
+channel and replacement, retirement, authority and its transactions, the
+command API and ordering, and MCP writes. Both invocations retain the same
+507 recorded source/build/runtime inputs; the focused 73 and adjacent 220
+remain separate runs. The retained focused snapshots recheck successfully, and
+the adjacent run's sampled processes, database port and cluster are closed.
 
 These stored inbox fixtures have NULL work-admission metadata and establish no
 runnable dispatch, node journal, provider or billing result. Possible-duplicate

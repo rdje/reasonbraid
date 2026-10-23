@@ -808,6 +808,16 @@ runner output, held raw-log capture, source bank and sampled native closure
 remain local historical custody. Canonical qualification and limits:
 `docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md`.
 
+DOC-0292 consumes the separate nine-suite adjacent confirmation on the same
+507 recorded own inputs and three historical producers:220 exact prior named
+outcomes pass, with zero failures/ignores/filters. All nine raw captures occur
+once in the complete outer output; sampled native/port/cluster closure and the
+public handoff check pass. Retained focused73/four bounded readbacks reconsume
+through the unchanged reader above. The six modified parser fixtures are
+explicitly synthetic controls, not additional PostgreSQL tests. Full local
+custody: target/peer_plain_replay_r0753/adjacent/. The canonical record carries
+the consumed tool status, output pins and scope; preserve the original baseline.
+
 ## Native handoff visibility control (R0754)
 
 `handoff_visibility_native.py` exercises the public checker in a context with

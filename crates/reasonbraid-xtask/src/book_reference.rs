@@ -90,6 +90,10 @@ fn publish(root: &Path, source: &Path) -> Result<ExitCode, String> {
     // The renderer's honest landing stays visible until every asset has copied.
     copy_contents(source, &api, true)?;
     check_tree(root_device, &api)?;
+    let code = crate::check_reference(root, "--check-book")?;
+    if code != ExitCode::SUCCESS {
+        return Ok(code);
+    }
     let temporary = api.join(".reasonbraid-linked-index.tmp");
     let mut output =
         create_file(&temporary).map_err(|error| format!("create linked API index: {error}"))?;

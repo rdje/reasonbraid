@@ -42,6 +42,11 @@ impl Fixture {
             root.join("rust-toolchain.toml"),
         )
         .unwrap();
+        fs::copy(
+            repository.join("scripts/rustdoc_reference.py"),
+            root.join("scripts/rustdoc_reference.py"),
+        )
+        .unwrap();
         fs::write(
             root.join("Cargo.toml"),
             b"[workspace]\nmembers = [\"crates/*\"]\n",
@@ -209,6 +214,8 @@ elif args[0] == 'doc':
         asset.write_text(content)
     if mode == 'publication_collision':
         (doc/'reasonbraid-api-owner.txt').write_text('collision')
+    if mode == 'broken_api_link':
+        (doc/'alpha_api/index.html').write_text('<a href="missing.html">missing</a>')
     print('doc stdout')
     print('doc stderr', file=sys.stderr)
     if mode == 'doc_failure':
@@ -235,6 +242,8 @@ book = root/'docs/book/book'
 book.mkdir(parents=True, exist_ok=True)
 if mode != 'missing_book_index':
     (book/'index.html').write_text('<a href="api/index.html">API reference</a>')
+if mode == 'broken_book_link':
+    (book/'index.html').write_text('<a href="missing.html">missing</a>')
 api = book/'api'
 api.mkdir()
 (api/'index.html').write_text('<title>fallback</title>')
@@ -297,11 +306,17 @@ fn failed_children_keep_status_and_streams_and_never_publish_a_partial_index() {
         }
         fixture.unlocked();
     }
-    let fixture = Fixture::new();
-    fixture.seed(true);
-    assert_eq!(fixture.run("missing_page").status.code(), Some(1));
-    assert!(!fixture.cache().join("doc/index.html").exists());
-    fixture.unlocked();
+    for mode in ["missing_page", "broken_api_link"] {
+        let fixture = Fixture::new();
+        fixture.seed(true);
+        let output = fixture.run(mode);
+        assert_eq!(output.status.code(), Some(1));
+        if mode == "broken_api_link" {
+            assert!(String::from_utf8_lossy(&output.stderr).contains("missing target"));
+        }
+        assert!(!fixture.cache().join("doc/index.html").exists());
+        fixture.unlocked();
+    }
 }
 
 #[test]
@@ -476,6 +491,7 @@ fn docs_refuse_unsafe_outputs_and_leave_the_fallback_until_publication_is_comple
         "missing_book_index",
         "missing_book_owner",
         "publication_collision",
+        "broken_book_link",
     ] {
         let fixture = Fixture::new();
         let output = fixture.run_task("docs", mode);

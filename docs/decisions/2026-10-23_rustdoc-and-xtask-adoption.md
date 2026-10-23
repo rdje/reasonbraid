@@ -562,3 +562,77 @@ this is an application of the existing contract, not broader adoption work.
 All14 macro values and G6G7G8 remain unchanged. No code, generated-artifact
 cleanup, dependency or product change. Inherited Rustdoc repair follows this
 commit; complete artifact/CI and PROGRAM then precede PEER P1 resumption.
+
+## TOOLING-0012 native Rustdoc fallbacks and publication checks (2026-10-24)
+
+The raw reference's1442 broken occurrences have two proven causes. Rustdoc
+imports tracing blanket-implementation summaries without resolving all their
+links. Its [public manual](https://doc.rust-lang.org/rustdoc/write-documentation/linking-to-items-by-name.html)
+states that failures imported from another crate produce no warning; strict
+warnings alone therefore cannot qualify navigation. The native compiler refuses
+`--extern-html-root-url` without unstable options. No unstable override or pin
+change is authorized or needed. Actual borrowed headers have plain trait names,
+without a namespace/source URL; guessing an external destination is avoided.
+
+The project-owned standard-library Python helper recognizes only the pinned
+registry tracing0.1.44 Instrument/WithSubscriber method/href/label shapes in
+borrowed implementation summaries without source links. It unwraps those broken
+anchors to their unchanged labels. Unknown versions, ambiguous lock records,
+changed contexts and other invalid targets refuse. This compatibility fallback
+preserves signatures and visibility. Complete upstream documentation stays an
+explicit external reference rather than a fabricated destination.
+
+The native std-only trait probe separates empty/private implementation lists
+from populated/public lists: Rustdoc emits an absent async trait.impl JS loader
+for the former and real data for the latter. Actual AttemptStream implementors
+are private, while ListenUpstream's implementation is test-only. Only an absent
+async loader immediately after an exact empty list is omitted; existing scripts
+and implementation data remain exact. No JavaScript ABI is fabricated.
+
+Before any compatibility write, all proposed HTML is validated for local
+href/src file targets and known URL schemes. Edits use offsets, preserving every
+unselected byte. Parent-held PID lock/cache owner and regular same-volume trees,
+ancestors, Git boundaries and special-file guards apply. Exclusive same-parent
+temporary writes/fsync/rename follow full validation. The Rust API command calls
+preparation before its index; the combined publisher checks the rendered book
+read-only after copying and before replacing the instruction landing. Index
+publication is still last, with the existing writer lock held throughout.
+
+The first controls found an HTMLParser field-name collision. Its source/raw and
+failed fixtures remain retained; the fix renames the method and makes tracebacks
+fail expected-refusal controls. Real mdBook then exposed its root404 base href=/;
+the gate permits exactly that single hosting fallback on root404 and rejects
+other base elements. A second tiny run correctly rejected its incomplete Annex
+fixture. Completing that fixture changes no production code. A positive root
+parent-directory control also exposed an accidental leading slash; appending the
+index component before joining repairs ordinary and encoded trailing slashes.
+The identical final positive control refuses the prior helper. Superseded native
+checks are recorded separately and cannot qualify the final frozen candidate.
+
+Final helper copied-native proof independently reconstructs every changed byte:
+1889 existing files excluding the deliberately unpublished root index,290 HTML
+files changed,1440 anchor wrappers removed (288 current,288 Span,576 Subscriber,
+288 default) and two absent loader elements omitted. Every other byte matches
+raw native output. A flat parser checks27256 remaining local references with
+zero missing/invalid targets; original1442 occurrences and five deliberately
+corrupted copies distinguish the fix from a false-pass checker. This is copied
+native output qualification, not a fresh full-project build or fragment/browser
+qualification. Root404 hosting and remote availability remain explicit limits.
+
+Custody: `target/dev_tooling/rustdoc_links/`, including initial sources/logs,
+exact stop census, probe output, all tiny attempts, copied actual output and
+independent reader. Final focused checks and commit closure are recorded in the
+owning leaf. Fresh all-nine-library make docs confirmation remains
+DEV-TOOLING.2.3.2.2.2.4, before CI and gradual migration follow-up. No product,
+schema, public Rust API, dependency source/pin or macro qualification change.
+
+Final strict all-target Clippy, native11 groups2/7/2 and formatting consume0 on
+361 frozen direct inputs. The independent source-name/raw/exit/input reader
+refuses eight copied faults. Final Python7 pass. Tiny-4 real compiler/mdBook
+qualifies a70-file API tree. Valid, broken-book and broken-Rustdoc commands
+return0,1 and101 respectively. The mixed1971-file composition passes read-only
+checks with fallback and final index separately.
+Book renderer697/zero missing anchors, spelling42 and source gates pass. All
+superseded results are consumed and separate; final full-project confirmation
+still follows the implementation commit. The existing P2 delay owner remains;
+no process snapshot establishes a whole-delay cause.

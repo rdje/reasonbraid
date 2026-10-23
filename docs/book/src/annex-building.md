@@ -86,14 +86,30 @@ The complete `docs/book/book` directory can be copied together; copying only
 the HTML entry pages omits required assets.
 
 Compilation and complete API asset copying have passed for the current
-nine-library workspace. Repository citations now use inline paths, and the source
-link gate rejects targets outside the book. Full navigation qualification remains
-open: inherited dependency documentation contains malformed links, and two
-generated implementation-script targets need diagnosis. These have explicit
-repair owners in `docs/tasks/DEV-TOOLING.md`;
-CI artifact integration follows their repair and complete navigation checks.
-The retained failing baseline and its limits are described in
-`docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
+nine-library workspace. Repository citations use inline paths, and the source
+link gate rejects targets outside the book. The rendered-reference gate also
+checks local `href` and `src` file targets before publishing either API index.
+A fresh complete-project confirmation and CI artifact integration remain owned
+by `docs/tasks/DEV-TOOLING.md`. The retained failing baseline and repair evidence
+are described in `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
+
+Rustdoc can emit unresolved references in borrowed dependency summaries without
+a warning. For the locked tracing 0.1.44 `Instrument` and `WithSubscriber`
+summaries, the builder preserves the recognized labels as plain text: for
+example, “current Span” remains readable without a broken link. It requires the
+known method, label and borrowed-implementation shape; a changed dependency or
+an unknown broken target fails the build. Complete dependency documentation is
+available in the [tracing reference](https://docs.rs/tracing/latest/tracing/).
+The builder also omits a dangling async implementation loader only immediately
+after an empty trait implementor list. Existing loaders and public implementation
+data stay intact. No private implementation is exposed or JavaScript invented.
+
+For example, a missing rendered `missing.html` target makes `cargo xtask api`
+return a failure with the referring page and URL in its diagnostic. No new API
+index is published. A missing book target makes `cargo xtask docs` fail before
+the complete API index replaces its instruction landing. The gate checks local
+file destinations, not remote URL availability or every fragment's browser
+behavior; compiler warnings and the book's source/heading checks remain separate.
 
 The combined task first generates the strict reference, then renders the book
 and copies every API asset. The renderer's instruction landing stays in place

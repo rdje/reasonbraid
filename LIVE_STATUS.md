@@ -32,6 +32,27 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-24 — Rendered API target checks (`DEV-TOOLING.2.3.2.2.2.3`)
+
+`REASONBRAID-TOOLING-0012` preserves known borrowed tracing0.1.44 labels as
+plain text, omits only missing empty-list implementation loaders, and rejects
+other broken local href/src targets before API/combined index publication.
+Parent lock/owner/typed same-volume guards and index-last semantics remain.
+
+Final strict Clippy/native11 (2/7/2)/fmt pass on361 direct inputs. Independent
+source-name/raw/exit reader refuses eight copied faults. Python7 pass; identical
+root-directory positive refuses prior helper. Real compiler/mdBook control70
+API files passes; broken book1 preserves fallback, Rustdoc101 preserves book.
+Copied retained native output:1442 broken occurrences→0,1440 labels/two loaders,
+290 changed HTML/all other bytes exact;27256 remaining local references and five
+copied faults. Mixed1971-file book check is read-only before/after final index.
+
+Initial parser collision, root404 fallback, incomplete tiny fixture and root
+normalization failures/corrections remain retained; superseded native runs do
+not qualify final source. Custody: target/dev_tooling/rustdoc_links/. Book/live/
+canonical/task sync. Fresh full-project confirmation remains next before CI;
+no fragment/remote-host, product/schema/API/pin or macro qualification change.
+
 ## 2026-10-24 — Changelog runway (`DEV-TOOLING.6`)
 
 `REASONBRAID-DOC-0297` rotates16 older records/keeps41 via exact Gitdbb94b2d.

@@ -86,6 +86,22 @@ fn build_book(root: &Path) -> Result<ExitCode, String> {
     Ok(exit_code(status))
 }
 
+fn check_reference(root: &Path, mode: &str) -> Result<ExitCode, String> {
+    let status = Command::new("python3")
+        .args([
+            "-B",
+            "scripts/project_env.py",
+            "python3",
+            "-B",
+            "scripts/rustdoc_reference.py",
+            mode,
+        ])
+        .current_dir(root)
+        .status()
+        .map_err(|error| format!("check rendered reference: {error}"))?;
+    Ok(exit_code(status))
+}
+
 fn main() -> ExitCode {
     match run() {
         Ok(code) => code,

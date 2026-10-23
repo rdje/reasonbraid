@@ -416,6 +416,10 @@ fn generate(root: &Path, cache: &Path) -> Result<ExitCode, String> {
             false,
         )?;
     }
+    let code = crate::check_reference(root, "--prepare-api")?;
+    if code != ExitCode::SUCCESS {
+        return Ok(code);
+    }
     publish_index(&doc, &libraries)?;
     println!("API reference: {CACHE}/doc/index.html");
     Ok(ExitCode::SUCCESS)

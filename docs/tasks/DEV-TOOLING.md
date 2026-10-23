@@ -1008,7 +1008,8 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0011; exact commit through Git.
 
 - ID: `DEV-TOOLING.2.3.2.2.2.3`
-  Status: `pending`
+  Status: `done`
+  Work unit: REASONBRAID-TOOLING-0012.
   Priority: P1 complete reference navigation, before artifact signoff.
   Goal: diagnose inherited Rustdoc links/missing implementation assets against
     primary public docs and repair project-owned generation without changing
@@ -1016,8 +1017,121 @@ preserving their existing commands, environment, diagnostics and exit status.
   Acceptance: explicit narrow root causes and qualified compatibility strategy,
     focused tests/strict lint for Rust edits, actual compiler/artifact controls,
     copied bad-link/asset faults and truthful upstream/feature scope.
-  Verification: pending.
-  Commit: pending.
+  Startup: clean6c396077/282 ahead/all26 hooks0/brief0-untracked/native
+    handoff61786 rc=0. Changelog runway restored before code changes. Review
+    API generator/index/lock callback, book publisher/index-last, launcher and
+    complete public command fixtures; current Annex/default API scope and
+    failing artifact/corrected historical reader are canonical inputs.
+  Investigation/implementation plan: inspect actual borrowed-impl HTML context,
+    primary tracing docs and pinned Cargo.lock; reproduce empty versus populated
+    trait implementor scripts through a real owned std-only compiler control.
+    Only after root causes are proven, add a narrow project-owned link repair/
+    validation helper using Python standard-library HTML/TOML parsing, invoked
+    by the existing Rust orchestration under its writer lock before publishing
+    the API index. Version-bound fallback shapes, scoped borrowed-trait contexts,
+    missing empty implementation loader handling and all other bytes need
+    explicit positive/negative controls. Validate the combined book before its
+    final index publication too, so builder success owns rendered target checks.
+    No dependency source/pin/public Rust API change. Reject unknown broken
+    targets rather than broad rewrites. Keep root discovery runtime-relative,
+    Unix file/device/Git guards and same-volume storage; no network build gate.
+    Focused strict lint/native/script tests and real tiny compiler/renderer
+    controls precede an implementation commit. Full-project fresh confirmation
+    remains the next .2.3.2.2.2.4 leaf; commit before waiting on that build.
+  Proven investigation: trait_probe std-only actual API rc=0 in0.759s.
+    Empty has a private implementor, empty implementors-list and absent async
+    JS; Populated has public Visible inline and its data JS. Actual AttemptStream
+    handles are private; ListenUpstream implementation occurs in test code.
+    Native --extern-html-root-url capability probe rc=1 explicitly requires
+    -Z unstable-options; do not enable it. Public Rustdoc manual states imported
+    link failures emit no warning. Real borrowed impl headers are plain names
+    without dependency namespace/source hrefs, so do not guess destinations.
+    Decision: recognize only pinned tracing0.1.44 Instrument/WithSubscriber
+    summary method/href/label shapes with no source link, unwrap the unresolved
+    anchors to their unchanged labels. All other broken URLs refuse. The book
+    can point to complete upstream docs separately. Omit only a missing async
+    trait.impl loader immediately after a confirmed empty list; populated or
+    otherwise missing scripts refuse. Preserve every other byte. No JS data is
+    fabricated. Parent writer lock/same-volume typed trees remain required.
+    Evidence: target/dev_tooling/rustdoc_links/trait_probe/observed.json,
+    extern_option_probe.log/result and actual API output. Primary references:
+    https://doc.rust-lang.org/rustdoc/write-documentation/linking-to-items-by-name.html
+    and docs.rs tracing0.1.44/trace-core0.1.36 pages. All native probe jobs consumed0;
+    capability rc1 is an expected scoped result, not a failed project gate.
+  Implementation: scripts/rustdoc_reference.py prepares all narrow HTML edits
+    in memory and checks every local href/src file target before writing. Only
+    recognized borrowed tracing0.1.44 contexts lose their anchor wrappers;
+    labels, native signatures and all other bytes remain. Only an absent async
+    trait.impl loader immediately after the exact empty list can be omitted.
+    Parent PID lock/owner, regular same-device files, ancestors and nested Git
+    boundaries are checked. Unknown schemes, missing targets and escapes refuse.
+    Per-file exclusive temporary write/fsync/rename follows complete validation.
+    Rust calls prepare before root index publication and read-only book checks
+    after copying/before linked index publication; child statuses propagate.
+  Control-driven corrections: initial HTMLParser method offset collided with
+    its integer field; original failed output/source retained in attempt-1.
+    Rename character_offset and require no Traceback in expected-refusal tests.
+    Real tiny control then exposed root404 base href=/; the pinned renderer and
+    actual book both emit this hosting fallback. Permit exactly one such base
+    on root404 only, reject other bases; no remote-host availability claim.
+    Initial native QA was stopped143 with exact owned descendant census; no
+    test completion is claimed. Tiny-2 then correctly refused its incomplete
+    fixture (copied landing linked absent Annex A); add the referenced chapter,
+    leaving production code unchanged. Tiny-3 compiler/renderer valid0, broken
+    book1 before final index, broken Rustdoc101 preserving book; actual70-file
+    API copy graph/public implementation JS match, empty loader omitted.
+    Root-directory positive probe further showed ../ incorrectly mapped to
+    /index.html. Append index component before joining, including encoded slash.
+    Final identical positive control is red on prior helper1, green on repair.
+    Second native bank therefore becomes superseded; final frozen run required.
+    All failed attempts/sources/owned fixtures stay in rustdoc_links custody.
+  Verification: final attempt-3 strict cargo clippy --locked --offline -p
+    reasonbraid-xtask --all-targets -- -D warnings rc=0, cargo test --locked
+    --offline -p reasonbraid-xtask rc=0/186.212s, cargo fmt --all -- --check rc=0.
+    Native11 groups2/7/2 all pass; raw1608B/3d567097 joins all source names/exits,
+    independent rg population and361 direct input identities; eight copied
+    result/input faults refuse. Final Python7 pass, root prior-helper positive1
+    versus final0, no traceback accepted. Tiny-4 final compiler/renderer valid0,
+    broken book1/fallback retained, Rustdoc101/book exact;70 API files/public
+    populated JS exact, missing empty loader omitted. Final actual_copy-3 helper
+    and independent flat/raw reader1442→0,1440 label wrappers/two loaders only,
+    all1889 files/290 changed HTML/remaining bytes exact;27256 local references,
+    five copied faults refused. Mixed composition1971 files checks read-only0
+    with fallback and linked index separately; not fresh full-project output.
+    Book/pages/renderer697-zero-anchors/spelling42/links pass. Fresh full-project
+    .2.3.2.2.2.4 remains required before signoff/CI. No required QA job in flight.
+    Attempt-2 tests0 later hit the source-identity guard1 after the known root fix;
+    it is superseded and never claimed as final frozen qualification. First
+    owned native driver/children were stopped143; all results consumed.
+  - [x] **REPRODUCE / ISSUE** — retained nine-library native output contains1442
+    malformed/missing API reference occurrences; independent old/new reader
+    re-derives exact hrefs and native trait probe distinguishes empty/populated.
+  - [x] **ROOT CAUSE (WHY + WHERE)** — imported tracing summaries retain relative
+    Rust-style references without warnings; missing async JS emitted beside
+    private-only empty trait list. Primary manual/native probes corroborate.
+  - [x] **FIX** — narrowly unwrap recognized pinned borrowed anchors and omit
+    only missing empty-list loader; validate local href/src targets under parent
+    writer lock before both indexes; preserve other bytes/implementation data.
+  - [x] **ADDRESSED (verified)** — independent before1442/after0 plus exact raw
+    byte reconstruction; real compiler/renderer70-file control0 and broken
+    book1/API101 distinguish pre-index failure behavior. Copied faults refuse.
+  - [x] **NO REGRESSION** — cargo clippy --locked --offline -p reasonbraid-xtask
+    --all-targets -- -D warnings0; native11/fmt0, Python7, immutable361 direct
+    inputs, mixed1971-file readonly target check0 and book gates0. No product
+    source, schema or dependency pin change. All14 macro values unchanged.
+  - [x] **LOCKSTEP** — MEMORY/CHANGELOG/DEV_NOTES/LIVE_STATUS, canonical/INDEX,
+    Annex A/task/index synchronized; README/Map contract unchanged. Complete
+    fresh artifact and CI remain explicitly pending; no complete signoff claim.
+  Commit gate correction: first hook1 preserves initial_commit.log/result.
+    Pointer-currency main check passed, but its self-test correctly refused my
+    shortened active_work_unit field without the required frontier token. Restore
+    canonical frontier-leaf syntax; no checker change. Redacted staged secret
+    report identifies only canonical line632's slash-concatenated result prose
+    after the words API files. It is a generic-api-key heuristic false positive,
+    with no credential involved. Rewrite as ordinary result sentences; do not
+    allowlist or weaken the scanner. Re-run staged scan/pointer self-test and
+    complete hooks; all361 code/verification inputs remain exact.
+  Commit: REASONBRAID-TOOLING-0012; exact commit through Git.
 
 - ID: `DEV-TOOLING.2.3.2.2.2.4`
   Status: `pending`
@@ -1318,10 +1432,9 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.2.3.2.2.2.3` | `pending` | Activate after maintenance commit; repair inherited API links/scripts |
-| 2 | `DEV-TOOLING.2.3.2.2.2.4` | `pending` | Complete repaired artifact qualification |
-| 3 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
-| 4 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
+| 1 | `DEV-TOOLING.2.3.2.2.2.4` | `pending` | Fresh complete artifact qualification after repaired publisher commit |
+| 2 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
+| 3 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
 
 ## Decisions
 
@@ -1342,6 +1455,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 - None.
 
 ## Verification Log
+
+- 2026-10-24 TOOLING0012: final strict0/native11 (2/7/2)/fmt0 on361 inputs, independent eight faults; Python7 and prior-helper root positive1/final0. Final real tiny70-file compiler/renderer0/book1/API101, copied native1442→0 with every unselected byte exact/five faults, mixed1971-file checks readonly0. Book697/0/spelling42/links/runway0. All attempted jobs consumed; fresh complete-project generation remains next.
 
 - 2026-10-24 DOC0297: public plan/apply0/81st rotation16 retired41 kept; source91425B/Gitdbb94b2d/blob00cb5268 and70385+21040 reconstruct0. Independent60 deltas/p902286/median1385/target22860; frozen71886/headroom24114 and five copied faults refuse. Plan71891 difference5 is old/new footer, independently proved. Own entry is separate, final composition/runway checked before commit. No code/policy/status/artifact deletion.
 
@@ -1372,6 +1487,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 - 2026-10-23 DEV-TOOLING.1: final strict0/tests2/fmt0, actual alias help0/book0, source10 exact, public failure/signal/root/store controls and fixture cleanup qualify. Book renderer694/0 missing anchors/spelling42/links/README/release census0. Sample0 is a bounded launch observation, not a whole-delay cause. All14 status values unchanged.
 
 ## Commit Log
+
+- DEV-TOOLING.2.3.2.2.2.3: REASONBRAID-TOOLING-0012, guarded rendered-target preparation/checks; exact commit through Git.
 
 - DEV-TOOLING.2.3.2.1: REASONBRAID-TOOLING-0008, standalone API landing and ownership asset; exact commit through Git.
 

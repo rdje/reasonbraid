@@ -32,6 +32,38 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-23 — Original Rust reference baseline (`DEV-TOOLING.2.1.1`)
+
+`REASONBRAID-DOC-0295` qualifies native68065/public cargo0 after4176.742s:
+all9 workspace library entry pages generated, source308 direct tracked Rust/
+build/environment inputs unchanged, schema-tree47/frozen15 byte-exact. Actual
+Cargo metadata independently joins all9 src/lib.rs targets. This is not a
+transitive input census or a strict-warning pass.
+
+The complete11688B raw log (SHA256 a8c2899288041f5d61d7599bc47b32583b405b270db3eadfb5dd9db01bcc0e1f)
+contains21 owned documentation warnings: core8/CLI1/server12, with every source
+location recorded. Native/public exits, all9 page identities and raw/source/
+schema pins qualify. The parser refuses four copied output/exit/page faults.
+Direct pinned rustdoc refuses a deliberate broken link1 and accepts a valid
+target0; its exclusive scratch is removed. Copied source classifiers refuse
+code/undeclared doc changes. These controls are not project doctests and do
+not by themselves prove Cargo flag propagation. No Rust source is edited.
+
+The build finishes before this checkpoint commits, superseding the in-flight
+observation. Native handoff0 confirms closure. Existing P2
+PEER-COLLAB.4.3.2.2.2.3.16 owns host/build cost; no whole-delay cause is inferred.
+DEV-TOOLING.2.1.2 owns all21 warning repairs, introductions and executable
+examples, then strict lint/rustdoc/doctests/schema checks. Fresh generation,
+book navigation/CI and stale PROGRAM routing remain owned next steps.
+Custody: target/dev_tooling/rustdoc_baseline/. Canonical/book/live/task agree.
+
+Required eightieth changelog rotation0:34 retired/46 kept, frozen74268B/
+headroom21732. Independent proof reconstructs all95152 working bytes from the
+retained prefix and22390B suffix/old notice once in Git80f99e4c93276B/blob6fa4f69c;
+show/cat-file agree and three copied byte/truncation faults refuse. Later owned
+entry edits are verified separately. All14 permanent status values/G6G7G8 exact;
+no threshold changes, lost history, publication or push.
+
 ## 2026-10-23 — Minimal Cargo xtask and book delegation (`DEV-TOOLING.1`)
 
 `REASONBRAID-TOOLING-0001` introduces a dependency-free workspace development

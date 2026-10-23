@@ -64,7 +64,8 @@ including when called from a nested directory; saved build paths are not used.
 
 Keep using the existing Make and script commands for other workflows. Each
 later migration needs its own behavior and failure checks before replacing an
-entry point. Rust API reference generation is the next owned tooling slice.
+entry point. Reference preparation has inventoried nine Rust library targets;
+the generated reference entry point and combined book navigation are pending.
 Design and qualification: `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
 
 ## The development loop

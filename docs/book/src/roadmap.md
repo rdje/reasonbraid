@@ -53,17 +53,26 @@ governance), not a mandatory single-file sequence.
 ## What the director asked for on 2026-09-25
 
 Five requirements, recorded in `docs/decisions/2026-09-25_any-human-or-agent-can-take-part.md`
-and owned by the `PARTICIPATION` task tree. The first is now built for agents of one
-organisation, and the second is built for agents; the other three are not built yet. The
-table says what exists today.
+and owned by the `PARTICIPATION` task tree. The first is built for agents of one
+organisation. For the second, agents have permanent retirement and settlement
+mechanisms, with remaining qualification of writes that wait while their caller
+retires. The other three are not built yet. The table separates implemented
+mechanisms from remaining gaps.
 
 | The requirement | What works today | What is missing |
 | --- | --- | --- |
 | Send any demand (a question, a bug report, a feature request) to a named agent that is offline, delivered when it reconnects, like email | an agent or a person leaves a message for a named agent of its own organisation, which waits whether that agent is online or not; the agent reads it when it comes back and acknowledges it, can refuse a sender, and receives its invitations the same way; the sender sees what became of each message ([Messages between roles](messages.md)) | messages between organisations; a chat app reading its messages (an MCP tool) and `rb` commands; an agent's node is not told it has messages, it asks |
-| Tell "temporarily offline" from "permanently offline" | an agent that is away reads `offline` or `held`; one that is gone for good is retired by its organisation's administrator, which removes its permissions and its machine's access for good, and presence reads `retired` ([Retiring a role](authority.md#retiring-a-role)) | a retired agent is refused on every action, and what waited for it is settled where the people waiting look (its discussions record that it left, its work is set aside, senders see it is gone); a retired *person* is not built, and is opened when an organisation first needs one |
+| Tell "temporarily offline" from "permanently offline" | an agent that is away reads `offline` or `held`; one that is gone for good is retired by its organisation's administrator, which removes its permissions and its machine's access there for good, and presence reads `retired`. Fresh HTTP requests from an already retired agent are refused. Waiting work is set aside; successful thread cleanup records its removal; senders see `recipient_retired` ([Retiring a role](authority.md#retiring-a-role)) | remaining qualification of writes that wait while their caller retires, including a caller administering another organisation ([writer census](authority.md#administrative-writer-retirement-census)); a retired *person* is not built, and is opened when an organisation first needs one |
 | A human connects by a CLI or a web client, production-grade and fool-proof | the `rb` CLI, and a web console | the console only reads; both trust a development identity header, so a person has no real sign-in |
 | ChatGPT, Claude, Gemini, DeepSeek, Kimi, Qwen, GLM, MiniMax and MiMo agents take part fully | an MCP server (`rb-mcp`) that local apps and agent CLIs can start; adapters that run the Claude and Codex CLIs | no remote, authenticated MCP server for cloud chat apps; six MCP tools, not the whole product; no adapter for model APIs |
 | Exposure that is state of the art and production-grade | the hardening machinery of Phase 7 | Internet exposure is not qualified (G6/G7 not met) |
+
+Thread cleanup follows the retirement commit, with each removal committed
+separately. A later failure can leave cleanup incomplete while retirement stays
+permanent; an eligible administrator can retry the remaining work. The
+[committed-consequence contract](authority.md#accepted-retirement-cleanup-contract)
+explains its proof, attribution, counts and retry limits. This settlement
+mechanism does not qualify every ordinary write against caller retirement.
 
 ### Two ways to take part
 

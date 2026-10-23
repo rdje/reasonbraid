@@ -1,6 +1,31 @@
 # DEV_NOTES.md
 
 
+## 2026-10-23 — Retirement overview separates mechanisms from qualification (`PEER-COLLAB.4.3.2.2.2.3.31`)
+
+`REASONBRAID-DOC-0291` corrects the second participation row in the book's
+roadmap overview. Permanent agent retirement, fresh HTTP refusals, pending
+work quarantine, successful thread cleanup and sender-visible retired state
+are implemented. The row now places those mechanisms in What works today,
+while keeping remaining queued-write/caller-lifetime qualification and the
+retired-person deferral in What is missing. The introduction matches that
+split; a short paragraph explains separate commits, incomplete cleanup and
+eligible retry without promising atomic settlement or all-write safety.
+
+The source and controlling records were checked. Row blame is072020197, the
+very R0677 settlement commit; fresh refusals already landed at8be25869.
+DOC0258 at86553c77 updated detailed retirement/glossary/index while leaving
+that overview wording. R0743's restricted consequence and its historical
+qualification remain the source of the cleanup contract; DOC0291 runs no new
+PostgreSQL qualification. The answerable R0743 record gains this mapping.
+
+Independent checks preserve every other table row, all pinned production and
+retirement-control sources, the detailed authority chapter and all14 live
+status values/G6/G7/G8 rows. Focused book/build/pages/renderer/spelling/links
+checks pass. No production behavior, roadmap target or qualification status
+changes. Custody: target/retirement_overview_doc0291/. Next the separately owned
+adjacent replay confirmation .20.6.4.2.2 after clean per-leaf commit.
+
 ## 2026-10-23 — Plan/status detection derives registered roots (`PEER-COLLAB.4.3.2.2.2.3.32`)
 
 `REASONBRAID-REPAIR-0755` replaces the detector's fixed prefix list with the

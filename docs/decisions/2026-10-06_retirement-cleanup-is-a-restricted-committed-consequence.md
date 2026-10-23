@@ -4,6 +4,7 @@ answers:
   - Which stored evidence permits retirement cleanup without a fresh admission?
   - Which actor and authorization receipt does retirement recovery retain?
   - Can old denied keys or public internal-key claims be rewritten as cleanup?
+  - Which retirement mechanisms are built, and what does the roadmap overview still leave unqualified?
 ---
 # Retirement cleanup is a restricted committed consequence
 
@@ -126,3 +127,29 @@ no PostgreSQL runtime result was produced. The revised source is frozen before
 qualification. The canonical historical R0741 record and its exact19750B
 producer remain unchanged. The book distinguishes that historical failure from
 the newly accepted and implemented causal mode.
+
+## DOC-0291 — overview mechanisms and qualification are separate
+
+On 2026-10-23 the overview's second participation row still listed fresh
+retired-role refusals and waiting-item settlement as missing, while its own
+introduction called the requirement built. Row blame places that staged
+description at072020197 on2026-10-03, the very commit completing settlement
+in PARTICIPATION.3.3. Fresh refusals had already landed in .3.2.3 at8be25869;
+.3.4 at86553c77 updated authority/glossary/index while leaving the overview
+wording. This is the bounded documentation defect owned
+by PEER-COLLAB.4.3.2.2.2.3.31, not a new implementation claim.
+
+The corrected row names permanent retirement, the early HTTP refusal, work
+quarantine, successful thread cleanup and sender-visible recipient_retired as
+implemented. Source mapping: api.rs::refuse_retired_principal, role_admin.rs's
+tenant-bound quarantine, messages.rs's derived sender state and the shared
+cleanup path documented here. Existing retirement.rs controls cover fresh
+refusals and sender-visible settlement; this record's R0743 qualification is
+historical evidence for the restricted consequence, not a fresh DOC-0291 run.
+
+The row retains remaining queued-write/caller-lifetime qualification, including
+foreign administration, and the retired-person deferral. The overview explains
+separate retirement/thread commits, incomplete cleanup and eligible retry;
+it does not claim atomic settlement or that all ordinary writes are safe.
+No production source or qualification value changes. The book's detailed
+retirement and accepted-contract sections retain their full limits.

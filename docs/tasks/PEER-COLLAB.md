@@ -10497,8 +10497,15 @@ silently promoted.
                   lockstep, one per-leaf commit and native handoff0.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.31`
-                Status: `pending`
-                Priority: P2 book truth; immediately after .30, before the
+                Status: `done`
+                Work unit: REASONBRAID-DOC-0291.
+                Startup: clean main35e0c33a,263 ahead; installed hooks, brief0
+                  untracked and native handoff rc=0. Read overview, retirement
+                  chapter, Part3 completion, original design/R0743 contract and
+                  current role-admin/middleware/retirement-control surfaces.
+                  Own only overview truth and supporting book/live/task record;
+                  retain all actual qualification and human-retirement limits.
+                Priority: P2 book truth; immediately after .32, before the
                   longer adjacent replay confirmation. No pivot while dirty.
                 Goal: reconcile the roadmap overview's retirement capability
                   row with shipped mechanisms and their qualification limits.
@@ -10522,6 +10529,27 @@ silently promoted.
                   promotion. Align introductory wording if needed; book/pages/
                   spelling/links/gate checks, live/task/pointer sync and one
                   per-leaf commit before adjacent replay confirmation.
+                - [x] **REPRODUCE / ISSUE** — original overview row/intro at
+                  Git35e0c33a saved in target/retirement_overview_doc0291/;
+                  actual blame072020197 is the R0677 settlement commit, with
+                  R0676 fresh refusals already8be25869 and DOC0258 book pass
+                  later86553c77. Missing wording survived implementation.
+                - [x] **ADDRESSED** — one capability row/intro corrected;
+                  source mapping covers early HTTP gate, tenant-bound revoke/
+                  quarantine, derived sender state and restricted thread
+                  consequence. Remaining queued-write qualification, human
+                  deferral, separate commits and incomplete-cleanup retry stay
+                  explicit. R0743 result is historical, no new PG run claimed.
+                - [x] **NO REGRESSION** — independent verified.json confirms
+                  every other table row exact, nine pinned detailed/source/
+                  control inputs unchanged; permanent status section/old dates
+                  exact. make book rc=0, renderer692/0, spelling42/links rc=0.
+                  No tracked code or Rust change and no phase/status promotion.
+                - [x] **LOCKSTEP** — book roadmap, existing answerable R0743
+                  record, CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md, MEMORY.md,
+                  docs/TASK_TREE.md and task updated; the canonical section
+                  promotes this bounded lesson. README surfaces unchanged.
+                  Per-leaf commit/brief0/native handoff precede adjacent replay.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.32`
                 Status: `done`
@@ -10694,12 +10722,11 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.31` | `pending` | Reconcile retirement overview mechanisms and qualification limits |
-| 2 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2` | `pending` | Complete adjacent confirmation for committed R0753 before closing plain replay |
-| 3 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
-| 4 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
-| 5 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
-| 6 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2` | `pending` | Complete adjacent confirmation for committed R0753 before closing plain replay |
+| 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
+| 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
+| 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
+| 5 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
 
 ## Decisions
 
@@ -10739,6 +10766,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-23` DOC0291: overview one-row/intro correction distinguishes built mechanisms from remaining queued-write qualification and human deferral; separate commits/incomplete cleanup/eligible retry retained. Exact history0676→0677(row introduced)→0258 checked, source/control mapping and R0743 contract read; historical qualification not presented as fresh runtime proof. Nine source/detail/control pins and every other table row exact; permanent status14/G6G7G8/old dates unchanged. Book/build/pages/renderer692+0/spelling42/links0; canonical answers promotion/live/task/pointer aligned. Per-leaf commit before adjacent replay confirmation; no code change or push.
 
 - `2026-10-23` REPAIR-0755: public original0/1/0 reproduces current-root miss; exact original matches Git48633dc3. Independent staged registry/file sets18 equal/six outside original branches/one current-scope historical citation. Shared canonical row reader replaces fixed roots; stable RB-SEED tree-file citation preserves historical fact without exemption. Nine public tests0/original27 intended failures/no errors; real index byte invariants and fixture cleanup hold. Book/build/pages renderer692+0/spelling42/links/docpaths0; all14 values/G6G7G8 rows/prior dates exact. Canonical/INDEX/book/live/task/pointer aligned; per-leaf commit before .31, no Rust change or push.
 
@@ -11021,6 +11050,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-23` — REASONBRAID-DOC-0291 (leaf PEER-COLLAB.4.3.2.2.2.3.31): clarify built retirement mechanisms and their remaining qualification/retry limits in the overview; exact commit derives from Git. Adjacent replay .20.6.4.2.2 only after clean native boundary.
 
 - `2026-10-23` — REASONBRAID-REPAIR-0755 (leaf PEER-COLLAB.4.3.2.2.2.3.32): derive plan/status prefix membership from staged canonical registry, retain historical fact with stable pointer, qualify public original/fixed controls. Exact commit derives from Git subject; .31 only after clean native boundary.
 

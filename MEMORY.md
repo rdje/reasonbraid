@@ -3,8 +3,8 @@
 ## Current state (OVERWRITE this block each update — do not append)
 
 - latest_commit: derive on read with `git log -1 --oneline`.
-- active_work_unit: `PEER-COLLAB` → frontier `.4.3.2.2.2.3.31` (`pending`).
+- active_work_unit: `PEER-COLLAB` → frontier `.4.3.2.2.2.3.20.6.4.2.2` (`pending`).
 - execution_state: full PNT resumed by director on 2026-10-22; continue after each clean per-leaf commit.
-- next_action: reconcile overview .31 with shipped retirement refusals/settlement and remaining lifetime/human limits; then adjacent replay .20.6.4.2.2 before closing plain replay.
-- current_checkpoint: R0755 derives plan/status root membership from the staged registry; public original0/1/0, repaired9 tests0 and exact-original27 intended failures qualify. Independent registry/file sets18 agree. Original census fact retains stable tree-file pointer; all14 status values/G6G7G8 rows/old dated records exact. Book/doc checks pass. Derive commit from Git; begin .31 from clean state. Cleanup2026-10-23T06:03:45+02:00 is current.
-- blockers: none. Canonical: docs/decisions/2026-10-23_plan-status-detection-misses-the-current-tree.md. Full custody: target/plan_status_r0755/. R0753/R0754 server/handoff qualifications remain committed.
+- next_action: qualify the nine adjacent PostgreSQL suites for committed R0753, with frozen inputs, complete named-result comparison/raw custody/native closure; then close plain replay and pick the next owned administrative writer slice.
+- current_checkpoint: DOC0291 corrects the retirement overview's Missing cell/intro, preserving queued-write lifetime and human-retirement gaps plus separate-commit/retry limits. Source/control/detailed-chapter pins and all other table rows exact; status14/G6G7G8 unchanged. Book/doc checks pass; no new runtime qualification. Derive commit from Git; adjacent .20.6.4.2.2 starts only from clean state. R0755 detector repair is committed35e0c33a. Cleanup2026-10-23T06:03:45+02:00 is current.
+- blockers: none. DOC0291 mapping: docs/decisions/2026-10-06_retirement-cleanup-is-a-restricted-committed-consequence.md. Custody: target/retirement_overview_doc0291/. R0753 focused73/strict0/library293+4 remain committed; adjacent220 expected names must be derived and run.

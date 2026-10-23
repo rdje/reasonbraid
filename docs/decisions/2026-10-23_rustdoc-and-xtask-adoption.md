@@ -398,3 +398,18 @@ fault qualify the single-line scope. All357 recorded Rust/schema inputs exact,
 including47 schemas/frozen15. These controls are not project Rust tests and do
 not establish a general rendering-time speedup. Custody:
 target/dev_tooling/book_standalone/. Combined navigation remains .2.3.2.
+
+## DOC-0296 live-ledger maintenance
+
+Before the next implementation, DEV-TOOLING.5.1 performs the forty-first
+LIVE_STATUS rotation:12 older records retired/13 kept, frozen33296B/headroom21704
+against derived21220. Source is exact Git107ee896/52706B; independent show and
+cat-file agree. Retained31794B prefix plus20912B named Git suffix (including old
+notice) reconstruct every source byte. Complete14-row status section stays
+byte-exact; four copied corruption/object faults refuse. Full identities,
+producers and raw receipts are retained under target/dev_tooling/live_status_rotation/.
+Own maintenance entry follows the frozen proof, then final composition/runway
+are rechecked. Existing rotation/containment contracts remain authoritative;
+this is per-run maintenance, with no code or qualification change. The book
+clarifies that ordering. Question-retrieval repair remains .5.2, then combined
+reference/navigation and CI before PEER P1 resumption.

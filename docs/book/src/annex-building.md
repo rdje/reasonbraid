@@ -791,6 +791,12 @@ keep every area and its evidence unchanged unless the owning task has qualified
 a status change. Apply also checks that its candidate preserves the complete
 section before writing. Size ceilings and the derived runway remain unchanged.
 
+Freeze and verify the rotation before adding its new dated maintenance entry.
+The footer names an exact commit and blob: `git show COMMIT:LIVE_STATUS.md`
+and `git cat-file blob BLOB` must retrieve identical predecessor bytes. Keep the
+frozen rotation proof separate from the later entry, and check runway again
+after adding it.
+
 The local guard qualifies thirteen controls and forty-four self-checks, including
 the exact failed inputs and a valid whole-section/whole-file reconstruction.
 It validates placement and preservation; the status values themselves still

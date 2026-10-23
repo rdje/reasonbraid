@@ -1,6 +1,24 @@
 # CHANGELOG.md
 
 
+## 2026-10-23 — Lossless live-status rotation (`DEV-TOOLING.5.1`)
+
+`REASONBRAID-DOC-0296` performs the forty-first LIVE_STATUS rotation before the
+next source slice. Public plan/apply rc=0 retires12 older records and keeps13;
+frozen33296B/headroom21704, p902122B/target21220. Source52706B is exact Git
+107ee896e0ee146d4a63e7ca7ceb8b292cf017a7, blob
+a7542d866d7457d63ba823d839e149886fead250, SHA256
+30831a85c5360624567202eb0bae01b4e9f5d63264afb4ecfdf64ee105dcc642.
+
+Independent reader rc=0 joins show/cat-file, unchanged31794B prefix and20912B
+Git suffix including the old notice, reconstructing all52706 source bytes.
+All14 permanent rows/full section remain byte-exact. Four copied source/prefix/
+truncation/object faults refuse. Freeze the rotation proof before adding this
+maintenance entry; recheck the final runway separately. No code, schema, gate
+threshold or qualification status changes. Book documents that ordering.
+Custody: target/dev_tooling/live_status_rotation/. Next: owned decision-question
+retrieval repair, combined docs/CI, PROGRAM routing and PEER P1.
+
 ## 2026-10-23 — Standalone book bypasses the Cargo queue (`DEV-TOOLING.2.3.1`)
 
 `REASONBRAID-TOOLING-0005` restores make book to the direct local-environment

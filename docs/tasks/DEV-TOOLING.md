@@ -770,7 +770,7 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: pending.
 
 - ID: `DEV-TOOLING.5`
-  Status: `pending`
+  Status: `active`
   Children: DEV-TOOLING.5.1, DEV-TOOLING.5.2.
   Priority: P2, small continuity defect; fix immediately after TOOLING0005's
     clean boundary, before the next implementation slice.
@@ -790,18 +790,53 @@ preserving their existing commands, environment, diagnostics and exit status.
     project alternate indexes, preserved real-index bytes, no foreign Git repo
     or submodule changes. Re-derive map, verify copied/source fault controls and
     normal hooks, update the book/live/canonical/task records and commit.
-  Verification: pending.
-  Commit: pending.
+  Verification: through children.
+  Commit: through children.
 
 - ID: `DEV-TOOLING.5.1`
-  Status: `pending`
+  Status: `done`
+  Work unit: REASONBRAID-DOC-0296.
   Goal: losslessly rotate LIVE_STATUS at the clean boundary before the next
     source slice or larger entry, preserving all14 permanent rows and history.
+  Startup: clean107ee896/274 ahead, all26 hooks0, brief0/untracked and native
+    handoff48489 rc=0. Read local rotation/containment canonical contracts and
+    public tool help/apply implementation; no source/compiler/schema change.
+    Rotate the committed live ledger before adding this leaf’s own entry.
   Acceptance: public rotation plan/apply, exact predecessor/retrieval/byte proof,
     unchanged permanent section, sufficient reserved runway, synchronized
     ownership/live records and a dedicated maintenance commit. No code change.
-  Verification: pending.
-  Commit: pending.
+  Verification: public plan/apply92588 rc=0; forty-first rotation retires12
+    records/keeps13, frozen33296B/headroom21704. p902122/target21220 from60
+    non-rotation commits. Source Git107ee896e0ee146d4a63e7ca7ceb8b292cf017a7,
+    blob a7542d866d7457d63ba823d839e149886fead250; source52706B/SHA256
+    30831a85c5360624567202eb0bae01b4e9f5d63264afb4ecfdf64ee105dcc642.
+    Independent verify_rotation.py rc=0: show/cat-file equal;31794B retained
+    prefix plus20912B Git suffix including old notice reconstruct every source
+    byte. Source25 records join retained13/retired12. Permanent14 rows/full
+    section byte-exact; four copied source/prefix/truncation/object faults refuse.
+    Complete raw/actual receipts/producers/frozen before/after identities retained
+    in target/dev_tooling/live_status_rotation/. Own dated entry added only after
+    frozen proof; verify final composition/runway separately before commit.
+  - [x] **ROOT CAUSE (WHY + WHERE)** — prior runway23526 rc=1 identifies reserved
+    headroom pressure; compacting the new digest permits TOOLING0005's clean
+    boundary, but the next larger entry needs this owned rotation first.
+  - [x] **ADDRESSED (verified)** — python3 -B scripts/rotate_changelog.py
+    --ledger live-status --apply DEV-TOOLING.5.1 rc=0 retires12/keeps13;
+    frozen headroom21704 exceeds derived target21220, with no cap increase.
+  - [x] **NO REGRESSION** — python3 -B
+    target/dev_tooling/live_status_rotation/verify_rotation.py rc=0 reconstructs
+    all52706 bytes from named Git source;14 permanent rows byte-exact, four
+    copied faults refuse. No production source/schema change or Rust rerun.
+  - [x] **LOCKSTEP** — book/live/canonical/INDEX/task/frontier/pointer align;
+    all14 qualification values/G6G7G8 unchanged. Final docs/native/commit checks
+    precede clean boundary; frozen transition and own entry remain distinct.
+  promotion: declined (Per-run lossless ledger transition; existing canonical rotation and containment contracts remain authoritative.)
+  Final composition rc=0: remove only the416B own entry and recover frozen
+    rotation exactly; final33712B/headroom21288 remains above target21220.
+    Other ledger histories and all357 direct inputs exact. Actual make book,
+    derived pages/renderer695 with zero missing anchors/spelling42/links/runway
+    rc=0; native handoff30814 rc=0. No required job remains before commit hooks.
+  Commit: REASONBRAID-DOC-0296; exact commit through Git.
 
 - ID: `DEV-TOOLING.5.2`
   Status: `pending`
@@ -816,11 +851,10 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.5.1` | `pending` | Lossless LIVE_STATUS rotation from the clean boundary |
-| 2 | `DEV-TOOLING.5.2` | `pending` | Small observed decision-question retrieval gap |
-| 3 | `DEV-TOOLING.2.3.2` | `pending` | Ledger rotation, then combined reference/book artifact |
-| 4 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
-| 5 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
+| 1 | `DEV-TOOLING.5.2` | `pending` | Verify and repair the observed decision-question retrieval gap |
+| 2 | `DEV-TOOLING.2.3.2` | `pending` | Ledger rotation, then combined reference/book artifact |
+| 3 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
+| 4 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
 
 ## Decisions
 
@@ -842,6 +876,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 ## Verification Log
 
+- 2026-10-23 DOC0296: public plan/apply rc=0/forty-first rotation12 retired13 kept; source52706B/Git107ee896/31794B prefix+20912B Git suffix reconstruct0, show/cat-file equal/permanent14-row bytes exact/four copied faults refused. Frozen33296B/headroom21704; own entry follows proof, final runway separately checked. No code change.
+
 - 2026-10-23 TOOLING0005: native workflow driver50189/independent reader0; old make queue10s/probe reaped-15, new make0 during same Cargo holder, direct artifact80 exact, renderer37/streams preserved/Make2, intentional holder101 after release/group absent. One recipe only, Rust/schema357 exact, copied workflow/recipe faults refuse. Compiler-holder and renderer controls are not extra project Rust tests.
 
 - 2026-10-23 TOOLING0004: final-name actual alias/driver55649 fully0 after1547.660s,9 titled pages/relative index, raw1406B/8c5ea1d2/index1400B/a622ee15. Source357/schema47/frozen15 exact; copied artifact faults refuse/walk-rg1890/no checkout root/stale/cache/lock checks pass. Native8 and compiler controls remain separate; no code change.
@@ -855,6 +891,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 - 2026-10-23 DEV-TOOLING.1: final strict0/tests2/fmt0, actual alias help0/book0, source10 exact, public failure/signal/root/store controls and fixture cleanup qualify. Book renderer694/0 missing anchors/spelling42/links/README/release census0. Sample0 is a bounded launch observation, not a whole-delay cause. All14 status values unchanged.
 
 ## Commit Log
+
+- DEV-TOOLING.5.1: REASONBRAID-DOC-0296, lossless LIVE_STATUS rotation before retrieval implementation; exact commit through Git.
 
 - DEV-TOOLING.2.3.1: REASONBRAID-TOOLING-0005, standalone direct renderer restored and controlled Cargo queue regression qualified; exact commit through Git.
 

@@ -1,6 +1,28 @@
 # DEV_NOTES.md
 
 
+## 2026-10-23 — Standalone book bypasses the Cargo queue (`DEV-TOOLING.2.3.1`)
+
+`REASONBRAID-TOOLING-0005` restores make book to the direct local-environment
+mdbook command. Optional cargo xtask book stays available; API generation is
+unchanged. Only one Make recipe changes, with full-body inverse proof and a
+copied unrelated-change refusal. All357 recorded Rust/schema inputs stay exact.
+
+Native workflow50189/independent reader0: old actual make book waits10s for the
+public Cargo build-directory lock. Its own probe group is terminated/reaped-15;
+new make book0 renders during the same active controlled Cargo holder. All80
+artifact files match a direct renderer run; full snapshot/raw/producer/exit banks
+are retained. A renderer37 control keeps both diagnostic streams and Error37;
+Make returns2 and the artifact stays exact. The holder deliberately exits42 on
+release/Cargo101 as designed, then its group is absent. These are workflow/
+compiler-holder controls, not additional project Rust tests or a broad speed claim.
+Four copied workflow faults refuse and all snapshot identities reconsume.
+
+Book explains the standalone and optional Cargo routes; canonical answer/index,
+live/task/frontier/pointer records align. Custody:
+target/dev_tooling/book_standalone/. Next: owned question-retrieval repair, then
+combined artifact/navigation, CI, PROGRAM routing and PEER P1. All14 macro values/G6G7G8 unchanged; no push.
+
 ## 2026-10-23 — Final-name API artifact verified (`DEV-TOOLING.2.2.2`)
 
 `REASONBRAID-TOOLING-0004` consumes final-name native driver55649 and the actual

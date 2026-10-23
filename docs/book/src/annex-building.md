@@ -57,11 +57,15 @@ python3 -B scripts/project_env.py cargo xtask book
 make book
 ```
 
-The first migrated task is the book build. `make book` calls the same task,
-which delegates to the existing `mdbook build docs/book` command through the
-local environment launcher. Child output stays visible and a failed build
-returns its failure status. The command finds the current checkout at runtime,
-including when called from a nested directory; saved build paths are not used.
+The optional `cargo xtask book` task delegates to `mdbook build docs/book`
+through the local environment launcher. It finds the current checkout at
+runtime, including from a nested directory; saved build paths are not used.
+
+For standalone narrative rendering, `make book` runs mdBook directly through
+the same environment launcher. It does not enter Cargo or acquire Cargo's
+build-directory lock. This lets the book render during a Rust build; the Cargo
+entry point can wait for that lock before its task starts. Both routes keep
+renderer diagnostics visible and return a failure when rendering fails.
 
 Keep using the existing Make and script commands for other workflows. Each
 later migration needs its own behavior and failure checks before replacing an

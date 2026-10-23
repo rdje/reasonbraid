@@ -38,7 +38,7 @@ preserving their existing commands, environment, diagnostics and exit status.
 - ID: `DEV-TOOLING`
   Status: `active`
   Goal: rustdoc reference and incremental, evidence-backed workflow adoption.
-  Children: DEV-TOOLING.1, DEV-TOOLING.2, DEV-TOOLING.3, DEV-TOOLING.4.
+  Children: DEV-TOOLING.1, DEV-TOOLING.2, DEV-TOOLING.3, DEV-TOOLING.4, DEV-TOOLING.5.
 
 - ID: `DEV-TOOLING.1`
   Status: `done`
@@ -624,7 +624,8 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0004; exact commit through Git.
 
 - ID: `DEV-TOOLING.2.3`
-  Status: `pending`
+  Status: `active`
+  Children: DEV-TOOLING.2.3.1, DEV-TOOLING.2.3.2.
   Goal: combined book/reference command, honest standalone-book landing page,
     rendered reference navigation and stable reviewable artifact layout.
   Acceptance: make book remains a fast standalone narrative build with usable
@@ -645,6 +646,99 @@ preserving their existing commands, environment, diagnostics and exit status.
     make book; keep cargo xtask book and the combined Rust docs command.
     Verify the standalone path during an active Cargo build, plus ordinary
     command/output parity before closing .2.3.
+  Verification: pending.
+  Commit: pending.
+
+- ID: `DEV-TOOLING.2.3.1`
+  Status: `done`
+  Work unit: REASONBRAID-TOOLING-0005.
+  Goal: restore direct standalone make book rendering, preserving optional Cargo
+    book/API commands and removing the measured Cargo build-lock queue.
+  Startup: clean843e6930/273 ahead, all26 hooks0, brief0/untracked and native
+    handoff18413 consumes0. Read Makefile, Annex A, workspace/launcher contract,
+    parent latency evidence and current complete API qualification. No Rust or
+    schema changes planned; README's make book description remains accurate.
+  Acceptance: one recipe change only; before/after actual make book during the
+    same controlled Cargo build, direct-render artifact parity, failed renderer
+    diagnostics/failure propagation, native closure and synchronized records.
+  Verification plan: own synthetic Cargo workspace under
+    target/dev_tooling/book_standalone/ (no Git repository). Its build script
+    derives storage from runtime cwd, writes ready and waits at most180s for
+    release, then intentionally exits42 so Cargo101 is the expected holder
+    control result; it does not run project tests. The real project_env invokes
+    Cargo against its manifest while using this repository's actual build store.
+    Bound the old make book probe10s in its own process group, capture queue
+    text, terminate/reap only that group and prove it absent. After the model
+    changes the recipe, the driver renders actual make book while the holder
+    remains active, compares direct-render artifact hashes, and exercises a
+    renderer37/streams control. Finally release/reap the Cargo holder; preserve
+    every raw/receipt and expected negative separately from project test results.
+    The driver never writes tracked files. All fixtures/stores remain local;
+    no global cache, cargo clean or foreign repository writes.
+  Runtime: driver50189/native holder53553 starts; baseline must qualify before
+    recipe mutation. Producer syntax0; initial lockfile creation is
+    explicitly offline before the subsequent locked Cargo build. All357 existing
+    direct Rust/schema inputs are checked throughout. No tracked code changed.
+  Verification: native driver50189 consumes0. Actual old make book waits10s
+    with the public build-directory-lock diagnostic while the controlled Cargo
+    holder stays active; only the probe group is terminated/reaped-15 and its
+    absence verified. One recipe changes to direct local-environment mdbook.
+    Actual candidate make book0 and direct renderer0 complete while that same
+    holder remains active; all80 artifact files match byte-for-byte. Failed
+    renderer37 keeps stdout/stderr/Error37 and Make returns2; the existing
+    artifact stays exact. Holder is deliberately released to build-script42/
+    Cargo101, both explicitly expected controls, then its group is absent.
+    Independent reader0 joins raw exits/producers, os.walk/snapshot population80
+    and all hashes, refuses four copied workflow faults. Full Makefile inverse
+    proof0/copy fault refused; all357 prior direct Rust/schema inputs exact.
+    Snapshot/raw/source/receipt custody target/dev_tooling/book_standalone/.
+    No extra project Rust test outcome or broad performance claim is implied.
+  - [x] **ROOT CAUSE (WHY + WHERE)** — old actual make book probe50189 waits10s
+    on Cargo's build-directory lock under the controlled holder; prior bounded
+    probe70934 independently observes the same queue during real project QA.
+  - [x] **ADDRESSED (verified)** — python3 -B scripts/project_env.py python3 -B
+    target/dev_tooling/book_standalone/run_control.py rc=0 (50189); actual
+    make book rc=0 renders while
+    the same holder is active after only the recipe changes to direct mdbook.
+    Independent reader0 binds exits and the complete80-file parity snapshot.
+  - [x] **NO REGRESSION** — python3 -B
+    target/dev_tooling/book_standalone/verify_control.py rc=0; direct renderer
+    rc=0/artifact80 byte-exact, child37
+    stdout/stderr/failure preserved (Make2), expected Cargo101 holder and probe
+    groups reaped. Makefile full-body inverse proof0/copied fault refused,
+    all357 Rust/schema pins exact; no Rust source or wire change.
+  - [x] **LOCKSTEP** — book/live/canonical/INDEX/task/frontier/pointer align;
+    new canonical answer explains standalone rendering without Cargo; all14
+    permanent statuses/G6G7G8 unchanged. Actual make book/derived pages/spelling42/
+    links0, renderer695/zero missing anchors and native handoff0 qualify. Final
+    commit hooks follow.
+  Documentation containment: first runway23526 consumes1 because the new live
+    entry leaves1522B under55000 versus p902122. Condense only this uncommitted
+    digest, retaining complete canonical/task/raw evidence and every prior entry;
+    do not raise thresholds. Same runway recheck0 at2291B headroom. Native
+    closure93588 consumes0; no required job remains.
+  Retrieval finding: preview79433 refuses the diagnostic's assumed map change;
+    direct no-index comparison0 proves the candidate is identical, despite the
+    staged new decision question and passing promotion gate. Native generator
+    decision loop emits filenames only. DEV-TOOLING.5 owns the small fix next;
+    current map stays faithfully derived, with no manual patch or gate change.
+  Commit record repair: first97905 consumes1 solely at TASK-ACCEPTANCE: compact
+    make0/reader0 labels match no tool-output signature. Paste the existing
+    invocation and actual rc=0 into the ticked boxes, keeping all evidence and
+    the gate unchanged. Other25 hooks pass; full refusal retained in commit.log.
+    No implementation, runtime control or source-bank change is needed.
+  Commit: REASONBRAID-TOOLING-0005; exact commit through Git.
+
+- ID: `DEV-TOOLING.2.3.2`
+  Status: `pending`
+  Goal: combined book/API command, honest standalone landing/navigation and
+    complete reviewable artifact layout after standalone rendering is restored.
+  Acceptance: actual complete combined artifact and rendered navigation, no
+    stale pages, guarded publication and meaningful failure controls; focused
+    strict lint/tests/fmt for changed Rust and synchronized book/live records.
+  Startup order: DEV-TOOLING.5.1 owns the required lossless LIVE_STATUS rotation
+    at the clean boundary before the intervening source slice; recheck runway
+    before combined-source changes. Preserve permanent rows and prior bytes.
   Verification: pending.
   Commit: pending.
 
@@ -675,13 +769,58 @@ preserving their existing commands, environment, diagnostics and exit status.
   Verification: pending.
   Commit: pending.
 
+- ID: `DEV-TOOLING.5`
+  Status: `pending`
+  Children: DEV-TOOLING.5.1, DEV-TOOLING.5.2.
+  Priority: P2, small continuity defect; fix immediately after TOOLING0005's
+    clean boundary, before the next implementation slice.
+  Goal: render decision-record answers in the derived Knowledge Map, honoring
+    the promotion route the existing LESSON-PROMOTION gate accepts.
+  Reproduction/root cause: the staged rustdoc/xtask decision gains “Why does
+    standalone make book render without going through Cargo?”; public generator
+    output stays byte-identical and contains the filename but not that question.
+    Native lesson gate27926 returns0/decision recorded. The generator's Decision
+    records loop emits filenames only; only the docs/knowledge loop reads staged
+    answers metadata. Evidence: book_standalone/decision_question_retrieval_gap.json,
+    candidate map/source/producer hashes. No claim about every retrieval route.
+  Impact: a promoted decision remains reachable by filename, but its declared
+    question is absent from the orientation map's searchable text.
+  Acceptance: staged decision questions rendered, missing metadata legal, working
+    edits/untracked sources excluded; meaningful public controls against existing
+    project alternate indexes, preserved real-index bytes, no foreign Git repo
+    or submodule changes. Re-derive map, verify copied/source fault controls and
+    normal hooks, update the book/live/canonical/task records and commit.
+  Verification: pending.
+  Commit: pending.
+
+- ID: `DEV-TOOLING.5.1`
+  Status: `pending`
+  Goal: losslessly rotate LIVE_STATUS at the clean boundary before the next
+    source slice or larger entry, preserving all14 permanent rows and history.
+  Acceptance: public rotation plan/apply, exact predecessor/retrieval/byte proof,
+    unchanged permanent section, sufficient reserved runway, synchronized
+    ownership/live records and a dedicated maintenance commit. No code change.
+  Verification: pending.
+  Commit: pending.
+
+- ID: `DEV-TOOLING.5.2`
+  Status: `pending`
+  Goal: verify the question-retrieval contract and repair the observed decision
+    metadata gap with staged-source public controls and derived map/book sync.
+  Acceptance: parent's retrieval controls and normal focused script checks;
+    preserve real index and source-scope limits, commit before combined docs.
+  Verification: pending.
+  Commit: pending.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.2.3` | `pending` | Combined build, rendered navigation and standalone book repair |
-| 2 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
-| 3 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
+| 1 | `DEV-TOOLING.5.1` | `pending` | Lossless LIVE_STATUS rotation from the clean boundary |
+| 2 | `DEV-TOOLING.5.2` | `pending` | Small observed decision-question retrieval gap |
+| 3 | `DEV-TOOLING.2.3.2` | `pending` | Ledger rotation, then combined reference/book artifact |
+| 4 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
+| 5 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
 
 ## Decisions
 
@@ -703,6 +842,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 ## Verification Log
 
+- 2026-10-23 TOOLING0005: native workflow driver50189/independent reader0; old make queue10s/probe reaped-15, new make0 during same Cargo holder, direct artifact80 exact, renderer37/streams preserved/Make2, intentional holder101 after release/group absent. One recipe only, Rust/schema357 exact, copied workflow/recipe faults refuse. Compiler-holder and renderer controls are not extra project Rust tests.
+
 - 2026-10-23 TOOLING0004: final-name actual alias/driver55649 fully0 after1547.660s,9 titled pages/relative index, raw1406B/8c5ea1d2/index1400B/a622ee15. Source357/schema47/frozen15 exact; copied artifact faults refuse/walk-rg1890/no checkout root/stale/cache/lock checks pass. Native8 and compiler controls remain separate; no code change.
 
 - 2026-10-23 TOOLING0003: strict xtask lint0/native8/fmt0; actual supported API0/all9 pages/index links, stale probe absent/cache preserved/source357 exact. Tiny real-compiler positive0/broken101, copied parser/input/index faults refuse; artifact walk/rg1890/no checkout prefix/injected refusal. Book695/0 anchors/spelling42/links0, native handoff0. Compiler controls and repeated invocations are separate populations.
@@ -714,6 +855,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 - 2026-10-23 DEV-TOOLING.1: final strict0/tests2/fmt0, actual alias help0/book0, source10 exact, public failure/signal/root/store controls and fixture cleanup qualify. Book renderer694/0 missing anchors/spelling42/links/README/release census0. Sample0 is a bounded launch observation, not a whole-delay cause. All14 status values unchanged.
 
 ## Commit Log
+
+- DEV-TOOLING.2.3.1: REASONBRAID-TOOLING-0005, standalone direct renderer restored and controlled Cargo queue regression qualified; exact commit through Git.
 
 - DEV-TOOLING.2.2.2: REASONBRAID-TOOLING-0004, final-name complete reference verification and parent closure; exact commit through Git.
 

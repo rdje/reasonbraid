@@ -32,6 +32,16 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-23 — Standalone book bypasses the Cargo queue (`DEV-TOOLING.2.3.1`)
+
+`REASONBRAID-TOOLING-0005` restores direct make book rendering; optional Cargo
+book/API tasks stay available. Actual make0 completes while the same controlled
+Cargo holder blocks the old route10s. Direct artifact80 is byte-exact; renderer37
+keeps diagnostics/failure (Make2), and all owned groups close. Independent reader
+and copied faults pass; Rust/schema357 exact. Full evidence:
+target/dev_tooling/book_standalone/ and the canonical rustdoc/xtask record.
+Book/task records align; all14 values/G6G7G8 unchanged. Retrieval repair next.
+
 ## 2026-10-23 — Final-name API artifact verified (`DEV-TOOLING.2.2.2`)
 
 `REASONBRAID-TOOLING-0004` consumes final-name native driver55649 and the actual

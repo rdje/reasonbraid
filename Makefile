@@ -52,7 +52,7 @@ secret-scan:
 	$(PROJECT_RUN) gitleaks detect --source . --redact
 
 book:
-	$(PROJECT_RUN) cargo xtask book
+	$(PROJECT_RUN) mdbook build docs/book
 
 # The WP6 two-host demonstration (.6.2): the full crash/reconnect scenario with
 # real kill points and a grep-verified acceptance bundle. Runs the server suites +

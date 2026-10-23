@@ -1,4 +1,4 @@
-answers: How are Cargo xtasks invoked without leaving the repository volume? How are fresh Rust API references generated safely through Cargo xtask? Which library APIs and executable examples are verified, and what remains to generate?
+answers: How are Cargo xtasks invoked without leaving the repository volume? How are fresh Rust API references generated safely through Cargo xtask? Which library APIs and executable examples are verified, and what remains to generate? Why does standalone make book render without going through Cargo?
 
 # Rustdoc reference and gradual xtask adoption
 
@@ -371,3 +371,30 @@ during Rust builds. Cargo xtask book stays available, and the combined reference
 book workflow remains an xtask command. Verify concurrent standalone rendering
 and command/output parity before closing that leaf; the fix is owned and
 scheduled before foundation closure.
+
+## TOOLING-0005 standalone book repair
+
+Make book now invokes mdbook build docs/book directly through project_env.
+Optional cargo xtask book remains supported. This keeps narrative rendering
+out of Cargo's build-directory lock while preserving the local environment,
+renderer diagnostics and failure result; no Rust/API/schema behavior changes.
+
+Native controlled driver50189 qualifies the before/after on the same active
+Cargo holder: the old actual make route waits10s with Cargo's public lock
+message. Only its diagnostic group is terminated/reaped-15 and proved absent.
+After one recipe change, actual make book0 completes while the holder remains
+active. A direct renderer0 produces identical80-file output. The full snapshot
+is retained before book prose changes, and an independent os.walk enumeration
+agrees with the manifest/all identities. Renderer37 preserves stdout/stderr and
+Error37; Make returns2 and the existing artifact remains exact.
+
+The owned synthetic holder uses Cargo's public manifest/build-script interface,
+not a private lock file. Runtime cwd locates its data, and its wait is bounded.
+After release it deliberately exits42, so Cargo101 is the expected control
+outcome; its group is absent. Fixtures never create another Git repository.
+Independent reader0 joins all raw/exits/producer identities and refuses four
+copied workflow faults. Full Makefile inverse proof and unrelated-change copied
+fault qualify the single-line scope. All357 recorded Rust/schema inputs exact,
+including47 schemas/frozen15. These controls are not project Rust tests and do
+not establish a general rendering-time speedup. Custody:
+target/dev_tooling/book_standalone/. Combined navigation remains .2.3.2.

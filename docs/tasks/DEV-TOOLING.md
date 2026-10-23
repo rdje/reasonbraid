@@ -38,7 +38,7 @@ preserving their existing commands, environment, diagnostics and exit status.
 - ID: `DEV-TOOLING`
   Status: `active`
   Goal: rustdoc reference and incremental, evidence-backed workflow adoption.
-  Children: DEV-TOOLING.1, DEV-TOOLING.2, DEV-TOOLING.3, DEV-TOOLING.4, DEV-TOOLING.5.
+  Children: DEV-TOOLING.1, DEV-TOOLING.2, DEV-TOOLING.3, DEV-TOOLING.4, DEV-TOOLING.5, DEV-TOOLING.6.
 
 - ID: `DEV-TOOLING.1`
   Status: `done`
@@ -1269,11 +1269,56 @@ preserving their existing commands, environment, diagnostics and exit status.
     job remains before normal commit hooks.
   Commit: REASONBRAID-TOOLING-0007; exact commit through Git.
 
+- ID: `DEV-TOOLING.6`
+  Status: `done`
+  Work unit: REASONBRAID-DOC-0297.
+  Priority: P2 continuity prerequisite before the larger API repair/confirmation.
+  Goal: restore the existing derived changelog runway through lossless public
+    rotation; keep every retired byte retrievable through exact Git identities.
+  Startup: cleandbb94b2d/281 ahead/all26 hooks0/brief0-untracked/native
+    handoff75417 rc=0. Current changelog91425B under96000B ceiling leaves4575B;
+    public plan rc=0 derives p902286B/60 non-rotation commits, target22860B,
+    retire16 and estimate71891B/headroom24109. Ordinary check rc=0; two p90 entries
+    would consume4572B, so rotate before the forthcoming code/verification pair.
+    Read published rotation help, canonical2026-09-09 procedure and Annex's
+    frozen-proof/own-entry ordering. Donor containment guide is read-only and
+    unchanged21327B/SHA2568f77fa39c9bcb9cfc43166259a627a6ced64682030088400b727dccc5d674a53.
+  Ownership: changelog rotation and exact source/retained/retired reconstruction,
+    current entry, live/book/task/canonical records. No policy/threshold/code
+    change or artifact deletion. All prior permanent14 macro bytes stay exact.
+  Acceptance: freeze Git predecessor/blob and compare show/cat-file; public
+    plan/apply, independent reconstruction/retired counts/retrieval and copied
+    faults, separate frozen/own-entry proofs, final runway/book/native/commit0.
+  promotion: declined (per-run maintenance instance; canonical rotation and containment contracts are unchanged)
+  - [x] **RE-DERIVE** — public plan/apply rc=0, eighty-first rotation16
+    retired/41 retained from57 source records. Exact Gitdbb94b2d/blob00cb5268
+    source91425B; show/cat-file equal. Independent70385B prefix+21040B Git
+    suffix including old notice reconstruct every byte. Independent historical
+    blob reader derives60 positive non-rotation deltas, upper p902286/median1385,
+    target22860. No threshold/source-code/policy change.
+  - [x] **FALSIFY** — five copied source/prefix/seal-hash/seal-commit/count
+    faults refuse. Plan71891 versus actual frozen71886 differs exactly5B:
+    planning keeps the old footer, apply regenerates it. Independent old/new
+    footer lengths reproduce that difference; no unexplained byte drift.
+  - [x] **DURABILITY** — source Git commit/blob/full before/frozen/entry bytes,
+    plan/apply raw/exits, independent60-pair history bank/reader retained at
+    target/dev_tooling/changelog_rotation_2026-10-24/. Frozen headroom24114;
+    own entry672B follows proof, final72558B/headroom23442≥target22860, with
+    exact inverse composition. Final actual book/runway/native checks precede
+    commit; current full14-row status section stays byte-exact.
+  - [x] **LOCKSTEP** — MEMORY.md, CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md,
+    tree/index/canonical records and book clarify frozen/entry and estimated/
+    actual notice sizes. make book/pages/renderer697/spelling42/source links/
+    all-ledger runway rc=0. All14 macro values/G6G7G8 unchanged; inherited API
+    repair/complete artifact signoff remain pending. No generated artifact
+    cleanup or deletion; daily record/next-due time unchanged.
+  Commit: REASONBRAID-DOC-0297; exact commit through Git.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.2.3.2.2.2.3` | `pending` | Activate after book/gate commit; diagnose and repair inherited API links/scripts |
+| 1 | `DEV-TOOLING.2.3.2.2.2.3` | `pending` | Activate after maintenance commit; repair inherited API links/scripts |
 | 2 | `DEV-TOOLING.2.3.2.2.2.4` | `pending` | Complete repaired artifact qualification |
 | 3 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
 | 4 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
@@ -1297,6 +1342,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 - None.
 
 ## Verification Log
+
+- 2026-10-24 DOC0297: public plan/apply0/81st rotation16 retired41 kept; source91425B/Gitdbb94b2d/blob00cb5268 and70385+21040 reconstruct0. Independent60 deltas/p902286/median1385/target22860; frozen71886/headroom24114 and five copied faults refuse. Plan71891 difference5 is old/new footer, independently proved. Own entry is separate, final composition/runway checked before commit. No code/policy/status/artifact deletion.
 
 - 2026-10-24 TOOLING0011: original seven controls rc1/three intended failures/four passes to final rc0/seven passes on identical5f90790c test source; legacy8/Bash syntax separate0. Copied real book original0/repaired1 with36 diagnostics/main index exact. Inverse two source files/36 citations and35 targets exact; actual rendered escapes72→0,2593 narrative relative occurrences/zero missing,697 headings/zero anchors. Independent six copied faults refuse,359 direct pins/archive1971 exact. Standalone82-file after snapshot/delta retained; API defects remain next.
 

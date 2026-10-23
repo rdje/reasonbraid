@@ -1,6 +1,17 @@
 # DEV_NOTES.md
 
 
+## 2026-10-24 — Changelog runway (`DEV-TOOLING.6`)
+
+`REASONBRAID-DOC-0297` rotates16 older records/keeps41 via exact Gitdbb94b2d.
+Independent show/cat-file/prefix+suffix proof reconstructs all91425 source bytes;
+five copied faults refuse. Independent60-commit metric confirms p902286B and
+22860B target. Frozen71886B/headroom24114; the maintenance entry follows that
+proof. Original planning estimate differs5B because it retains the old footer.
+Evidence: target/dev_tooling/changelog_rotation_2026-10-24/.
+No code, threshold, policy, macro status or artifact deletion. Book/gate repair
+is committed; inherited API links/scripts remain next before artifact/CI signoff.
+
 ## 2026-10-24 — Book links stay within the publication (`DEV-TOOLING.2.3.2.2.2.2`)
 
 `REASONBRAID-TOOLING-0011` resolves source targets and rejects escapes even when

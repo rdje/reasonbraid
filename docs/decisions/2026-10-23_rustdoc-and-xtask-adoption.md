@@ -540,3 +540,25 @@ are separate populations; no new native Rust run or product/schema/API change.
 Inherited Rustdoc links and two missing implementation scripts remain owned by
 DEV-TOOLING.2.3.2.2.2.3. Full artifact qualification and CI still wait. All14
 qualification values remain unchanged; cleanup timing/retention is unchanged.
+
+## DOC-0297 changelog runway before API repair (2026-10-24)
+
+The eighty-first public rotation retires16 older records/keeps41 from57 in the
+91425B exact Gitdbb94b2d predecessor (blob00cb526814aac9a3ff2ad2839c69e77dd3e1ffc6).
+Independent show/cat-file equality and70385B retained prefix+21040B named Git
+suffix reconstruct every byte, including the previous notice. Five copied
+source/prefix/seal-hash/seal-commit/count faults refuse. An independent historical
+blob reader selects60 positive non-rotation deltas and reproduces the defined
+upper p902286B/median1385B and22860B derived target. No cap or policy changes.
+
+The plan estimates71891B using the previous footer. Apply's regenerated footer
+is5B shorter, independently explaining actual frozen71886B/headroom24114. The
+new maintenance entry follows that frozen proof and is checked separately;
+final composition/runway and normal book/native/commit checks precede closure.
+Source/raw/producer/history/reader/entry banks remain at
+`target/dev_tooling/changelog_rotation_2026-10-24/`. The read-only donor guide
+still matches21327B/SHA2568f77fa39c9bcb9cfc43166259a627a6ced64682030088400b727dccc5d674a53;
+this is an application of the existing contract, not broader adoption work.
+All14 macro values and G6G7G8 remain unchanged. No code, generated-artifact
+cleanup, dependency or product change. Inherited Rustdoc repair follows this
+commit; complete artifact/CI and PROGRAM then precede PEER P1 resumption.

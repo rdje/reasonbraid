@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-24 — Changelog runway (`DEV-TOOLING.6`)
+
+`REASONBRAID-DOC-0297` rotates16 older records/keeps41 via exact Gitdbb94b2d.
+Independent show/cat-file/prefix+suffix proof reconstructs all91425 source bytes;
+five copied faults refuse. Independent60-commit metric confirms p902286B and
+22860B target. Frozen71886B/headroom24114; the maintenance entry follows that
+proof. Original planning estimate differs5B because it retains the old footer.
+Evidence: target/dev_tooling/changelog_rotation_2026-10-24/.
+No code, threshold, policy, macro status or artifact deletion. Book/gate repair
+is committed; inherited API links/scripts remain next before artifact/CI signoff.
+
 ## 2026-10-24 — Book links stay within the publication (`DEV-TOOLING.2.3.2.2.2.2`)
 
 `REASONBRAID-TOOLING-0011` resolves source targets and rejects escapes even when

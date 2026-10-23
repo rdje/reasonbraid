@@ -850,6 +850,11 @@ and `git cat-file blob BLOB` must retrieve identical predecessor bytes. Keep the
 frozen rotation proof separate from the later entry, and check runway again
 after adding it.
 
+The changelog follows the same ordering: the default `--plan` and `--apply LEAF`
+select it. Planning estimates size with the previous notice; apply writes a new
+notice, so retain the actual file size separately from that estimate. Preserve
+the whole-file reconstruction proof before adding the maintenance entry.
+
 The local guard qualifies thirteen controls and forty-four self-checks, including
 the exact failed inputs and a valid whole-section/whole-file reconstruction.
 It validates placement and preservation; the status values themselves still

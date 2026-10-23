@@ -836,8 +836,11 @@ answers:
 Deeper continuation lines join the preceding question. A blank line ends the
 list; older prose sections and records without question metadata keep their
 filename links. Edit and stage the source record; the commit hook regenerates
-record entries from staged content. Unstaged record text and unindexed record
-files do not enter those entries.
+the entries from staged content. The curated subsystem description in
+`knowledge-map/subsystems.md` also comes from the index, with its HTML comments
+stripped. Staged content can render before a physical working file exists;
+unindexed working sources are omitted. Stage those source changes before
+regenerating the map.
 
 ## Persistent diagnostics and handoff
 

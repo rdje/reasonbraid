@@ -32,6 +32,23 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-23 — Curated map input obeys the index (`DEV-TOOLING.5.3`)
+
+`REASONBRAID-TOOLING-0007` reads curated subsystem inclusion/content from the
+Git index, preserving comment stripping and visible read failures. Staged data
+needs no physical file; unindexed working data stays out of the map.
+
+The paired ten-case public suite changes original three failures/seven passes
+to repaired ten passes on identical tests. Prior seven methods stay byte-exact.
+Owned alternate indexes/virtual worktree use this same Git directory, preserve
+the real index and retain failure receipts. Independent reader rc=0 binds all
+names/exits/source/raw identities and refuses four copied faults. Full1839B raw/
+be05d89c is retained under target/dev_tooling/curated_index/. Bash syntax and
+existing seven shell self-checks pass separately; no Rust/schema/wire change.
+Book/canonical/live/task records align; actual staged output and final gates
+precede commit. All14 macro values/G6G7G8 unchanged. Next: combined docs/artifact,
+CI integration, PROGRAM routing and PEER P1 prune/adjudication.
+
 ## 2026-10-23 — Decision questions become searchable (`DEV-TOOLING.5.2`)
 
 `REASONBRAID-TOOLING-0006` renders staged decision answers beside their Map links,

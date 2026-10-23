@@ -770,7 +770,7 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: pending.
 
 - ID: `DEV-TOOLING.5`
-  Status: `active`
+  Status: `done`
   Children: DEV-TOOLING.5.1, DEV-TOOLING.5.2, DEV-TOOLING.5.3.
   Priority: P2, small continuity defect; fix immediately after TOOLING0005's
     clean boundary, before the next implementation slice.
@@ -908,7 +908,8 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0006; exact commit through Git.
 
 - ID: `DEV-TOOLING.5.3`
-  Status: `pending`
+  Status: `done`
+  Work unit: REASONBRAID-TOOLING-0007.
   Priority: P2, small generated-input scope repair immediately after .5.2's
     clean commit, before combined documentation implementation.
   Goal: make the curated subsystem source obey the staged-source ownership
@@ -925,17 +926,62 @@ preserving their existing commands, environment, diagnostics and exit status.
     repository; staged curated text wins, omitted source stays absent, comment
     stripping preserved and main index unchanged. Focused script checks/book/
     live/canonical/task sync, normal hooks and per-leaf clean commit.
-  Verification: pending.
-  Commit: pending.
+  Startup: clean054569b9/276 ahead, all26 hooks0, brief0/untracked and native
+    handoff55407 rc=0. Generator decision/knowledge metadata repair is committed;
+    curated branch still reads -f/sed from the working path. Read the branch,
+    public test fixture/metadata contracts and current book/source scope.
+  Plan: freeze current generator dae05d56 and seven-test source57465569; add
+    three public controls for staged override/comment stripping, staged source
+    without a physical file, and omitted index source despite a working file.
+    All use this project's alternate index and virtual blobs; the missing-file
+    case uses an owned temporary worktree directory with this same Git directory,
+    never another repository. Preserve main-index bytes and failed-fixture owner
+    receipts. Capture original failures before replacing working-file reads with
+    indexed reads; then focused suite/self-check/syntax/actual map/book gates.
+  Controls: original public suite rc=1/three curated failures/seven old passes;
+    repaired suite rc=0/ten passed on identical a4e1dc38 test source. Prior seven
+    methods remain byte-exact against frozen57465569. Original generator
+    dae05d56/final a268ea75; full1839B repaired raw/be05d89c and original19815B/
+    5292d000 retained. verify_controls.py rc=0 binds ten names/outcomes/source
+    identities and refuses four copied result faults. Bash syntax rc=0; existing
+    generator self-check rc=0/seven arms, separate from Python outcomes.
+  Verification: paired controls and copied faults qualify; actual staged
+    curated/record output and final book/script/native/commit gates follow.
+  - [x] **ROOT CAUSE (WHY + WHERE)** — original public suite exit=1/three
+    curated-source failures; retained alternate index omits the curated path
+    while old stdout contains its working text. Old branch uses -f/sed.
+  - [x] **ADDRESSED (verified)** — python3 -B -m unittest discover -s scripts/tests
+    -p test_knowledge_map_answers.py -v rc=0/ten passed, including staged override,
+    missing physical file and omitted indexed source; comment stripping holds.
+  - [x] **NO REGRESSION** — identical paired source a4e1dc38/old seven methods
+    byte-exact, main index fingerprints hold; existing generator self-check rc=0/
+    seven arms and bash -n knowledge-map/scripts/gen_knowledge_map.sh rc=0.
+    Four copied outcome faults refuse; no Rust/schema/wire change.
+  - [x] **LOCKSTEP** — book/live/canonical/INDEX/generated map/task/pointer align;
+    data-source contract now covers curated text and record entries. All14
+    qualification values/G6G7G8 unchanged; final actual publication checks follow.
+
+
+  Documentation: actual make book/derived pages/renderer696 with zero missing
+    anchors/spelling42/links/runway rc=0. All ledger history/permanent14-row
+    section and357 recorded Rust/schema inputs exact. Actual map/index-source
+    pinning and native closure precede the normal commit hooks.
+  Actual staged generator39806 rc=0; verify_map.py rc=0 matches438 record rows/
+    378 decisions261 metadata/60 knowledge, all437 baseline blobs exact. Curated
+    prefix and knowledge section stay byte-exact versus committed output;
+    indexed curated SHA25660cb2241 binds its bytes. Four copied map faults
+    refuse, including curated-prefix mutation. Complete151613B output/c2acbebc
+    and input/producer identities retained. Native handoff30785 rc=0; no required
+    job remains before normal commit hooks.
+  Commit: REASONBRAID-TOOLING-0007; exact commit through Git.
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.5.3` | `pending` | Small curated-source index-scope defect after the question repair |
-| 2 | `DEV-TOOLING.2.3.2` | `pending` | Ledger rotation, then combined reference/book artifact |
-| 3 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
-| 4 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
+| 1 | `DEV-TOOLING.2.3.2` | `pending` | Combined reference/book navigation and artifact |
+| 2 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
+| 3 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
 
 ## Decisions
 
@@ -957,6 +1003,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 ## Verification Log
 
+- 2026-10-23 TOOLING0007: original rc1/three curated failures/seven passes; repaired rc0/ten passes on identical a4e1dc38 tests, old seven methods byte-exact/main index unchanged. Result reader rc0/four copied faults refuse, full1839B raw/be05d89c; Bash syntax/existing shell self-check7 rc0 separately. No Rust change.
+
 - 2026-10-23 TOOLING0006: final paired source57465569/original rc1 (5 fail2 pass)/repaired rc0 (7 pass); generator self-checks7 separate/Bash syntax0. Independent result faults4 refused; actual map438 rows/378 decisions261 metadata/knowledge60, baseline437 blobs and knowledge bytes exact, three copied map faults refused. Curated working-source gap independently owned .5.3.
 
 - 2026-10-23 DOC0296: public plan/apply rc=0/forty-first rotation12 retired13 kept; source52706B/Git107ee896/31794B prefix+20912B Git suffix reconstruct0, show/cat-file equal/permanent14-row bytes exact/four copied faults refused. Frozen33296B/headroom21704; own entry follows proof, final runway separately checked. No code change.
@@ -974,6 +1022,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 - 2026-10-23 DEV-TOOLING.1: final strict0/tests2/fmt0, actual alias help0/book0, source10 exact, public failure/signal/root/store controls and fixture cleanup qualify. Book renderer694/0 missing anchors/spelling42/links/README/release census0. Sample0 is a bounded launch observation, not a whole-delay cause. All14 status values unchanged.
 
 ## Commit Log
+
+- DEV-TOOLING.5.3: REASONBRAID-TOOLING-0007, curated input selects indexed bytes with public source-scope controls; exact commit through Git.
 
 - DEV-TOOLING.5.2: REASONBRAID-TOOLING-0006, staged decision-question rendering and public controls; exact commit through Git.
 

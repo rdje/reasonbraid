@@ -122,9 +122,10 @@ cat <<'HDR'
 
 ## Key subsystems
 HDR
-if [ -f knowledge-map/subsystems.md ]; then
+curated_source="$(git ls-files --cached -- knowledge-map/subsystems.md)" || exit $?
+if [ -n "$curated_source" ]; then
   # embed the curated section, stripping its leading HTML comment block
-  sed '/^<!--/,/-->/d' knowledge-map/subsystems.md
+  git show ':knowledge-map/subsystems.md' | sed '/^<!--/,/-->/d' || exit $?
 fi
 
 echo

@@ -115,5 +115,33 @@ class KnowledgeMapAnswers(unittest.TestCase):
         self.verified = True
 
 
+    def test_curated_subsystems_use_staged_text_and_strip_comments(self):
+        self.stage('knowledge-map/subsystems.md', '<!--\nPRIVATE_CURATED_COMMENT\n-->\nINDEX_CURATED_MARKER\n')
+        working = next(line for line in (ROOT / 'knowledge-map/subsystems.md').read_text().splitlines()
+                       if len(line) > 100 and not line.startswith(('<!--', '-->')))
+        rendered = self.render()
+        self.assertIn('INDEX_CURATED_MARKER', rendered)
+        self.assertNotIn('PRIVATE_CURATED_COMMENT', rendered)
+        self.assertNotIn(working, rendered)
+        self.verified = True
+
+    def test_curated_staged_source_needs_no_physical_worktree_file(self):
+        self.stage('knowledge-map/subsystems.md', 'INDEX_ONLY_CURATED_MARKER\n')
+        directory = self.fixture / 'worktree'
+        directory.mkdir()
+        git_directory = self.git('rev-parse', '--absolute-git-dir').stdout.decode().strip()
+        self.environment['GIT_DIR'] = git_directory
+        self.environment['GIT_WORK_TREE'] = str(directory)
+        self.assertFalse((directory / 'knowledge-map/subsystems.md').exists())
+        self.assertIn('INDEX_ONLY_CURATED_MARKER', self.render())
+        self.verified = True
+
+    def test_unindexed_curated_working_source_is_omitted(self):
+        working = next(line for line in (ROOT / 'knowledge-map/subsystems.md').read_text().splitlines()
+                       if len(line) > 100 and not line.startswith(('<!--', '-->')))
+        self.assertNotIn(working, self.render())
+        self.verified = True
+
+
 if __name__ == '__main__':
     unittest.main()

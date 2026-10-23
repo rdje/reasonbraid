@@ -1,6 +1,24 @@
 # CHANGELOG.md
 
 
+## 2026-10-23 — Decision questions become searchable (`DEV-TOOLING.5.2`)
+
+`REASONBRAID-TOOLING-0006` renders staged decision answers beside their Map links,
+using a shared inline/list reader with continuation support. Prose-only records
+keep links; complete-source consumption avoids early-pipe failures. Seven public
+alternate-index controls move from original five failures/two passes to seven
+passes on identical tests; real index preserved, no foreign Git repository.
+Existing seven shell self-checks and Bash syntax pass separately. Independent
+reader joins actual exits/raw/source identities and refuses four copied faults.
+
+Baseline437 records includes260 decision metadata fields (230 lists/839 items,
+30 inline),27 prose sections/90 without metadata, and60 inline knowledge notes.
+Full baseline blob/hash bank and both raw runs retained under
+target/dev_tooling/decision_answers/. No Rust/schema/wire change. New canonical
+record and book explain the metadata contract; actual staged-map coverage and
+final documentation gates precede commit. All14 status values/G6G7G8 unchanged.
+Next: curated-source index repair, combined docs/CI, PROGRAM routing, PEER P1.
+
 ## 2026-10-23 — Lossless live-status rotation (`DEV-TOOLING.5.1`)
 
 `REASONBRAID-DOC-0296` performs the forty-first LIVE_STATUS rotation before the

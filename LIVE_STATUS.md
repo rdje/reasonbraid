@@ -32,6 +32,24 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-23 — Decision questions become searchable (`DEV-TOOLING.5.2`)
+
+`REASONBRAID-TOOLING-0006` renders staged decision answers beside their Map links,
+using a shared inline/list reader with continuation support. Prose-only records
+keep links; complete-source consumption avoids early-pipe failures. Seven public
+alternate-index controls move from original five failures/two passes to seven
+passes on identical tests; real index preserved, no foreign Git repository.
+Existing seven shell self-checks and Bash syntax pass separately. Independent
+reader joins actual exits/raw/source identities and refuses four copied faults.
+
+Baseline437 records includes260 decision metadata fields (230 lists/839 items,
+30 inline),27 prose sections/90 without metadata, and60 inline knowledge notes.
+Full baseline blob/hash bank and both raw runs retained under
+target/dev_tooling/decision_answers/. No Rust/schema/wire change. New canonical
+record and book explain the metadata contract; actual staged-map coverage and
+final documentation gates precede commit. All14 status values/G6G7G8 unchanged.
+Next: curated-source index repair, combined docs/CI, PROGRAM routing, PEER P1.
+
 ## 2026-10-23 — Lossless live-status rotation (`DEV-TOOLING.5.1`)
 
 `REASONBRAID-DOC-0296`: forty-first rotation,12 retired/13 kept. Independent

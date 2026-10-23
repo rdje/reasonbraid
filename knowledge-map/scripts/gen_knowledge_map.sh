@@ -75,6 +75,44 @@ if [ "${1:-}" = "--self-test" ]; then
 fi
 cd "$ROOT"
 
+# Question metadata is either an inline field or a contiguous indented list.
+# A blank line after an empty field starts a prose section, not metadata.
+# Consume the entire source even after the field ends: early awk exit can
+# give git show SIGPIPE on a large record under the driver's pipefail.
+indexed_answers() {
+  git show ":$1" | awk '
+    function trim(text) {
+      sub(/^[ \t]+/, "", text)
+      sub(/[ \t\r]+$/, "", text)
+      return text
+    }
+    !found && /^answers:[ \t]*/ {
+      found = 1
+      text = $0
+      sub(/^answers:[ \t]*/, "", text)
+      answer = trim(text)
+      active = (answer == "")
+      next
+    }
+    active && /^[ \t]+-[ \t]+/ {
+      indentation = match($0, /[^ \t]/) - 1
+      text = $0
+      sub(/^[ \t]+-[ \t]+/, "", text)
+      answer = answer (items ? "; " : "") trim(text)
+      items++
+      next
+    }
+    active && items && /^[ \t]+[^ \t]/ {
+      if (match($0, /[^ \t]/) - 1 > indentation) {
+        answer = answer " " trim($0)
+        next
+      }
+    }
+    active { active = 0 }
+    END { if (answer != "") print answer }
+  '
+}
+
 cat <<'HDR'
 # KNOWLEDGE_MAP — derived orientation map
 
@@ -105,7 +143,13 @@ echo
 found=0
 for f in $(git ls-files -- ':(glob)docs/decisions/*.md' 2>/dev/null | LC_ALL=C sort); do
   b="$(basename "$f")"; case "$b" in INDEX.md|TEMPLATE.md) continue;; esac
-  echo "- [\`$b\`](docs/decisions/$b)"; found=1
+  answers="$(indexed_answers "$f")" || exit $?
+  if [ -n "$answers" ]; then
+    printf '%s\n' "- [\`$b\`](docs/decisions/$b) — $answers"
+  else
+    printf '%s\n' "- [\`$b\`](docs/decisions/$b)"
+  fi
+  found=1
 done
 if [ "$found" = 0 ]; then echo "- _none yet_"; fi
 
@@ -119,11 +163,11 @@ echo
 found=0
 for f in $(git ls-files -- ':(glob)docs/knowledge/*.md' 2>/dev/null | LC_ALL=C sort); do
   b="$(basename "$f")"; case "$b" in INDEX.md|TEMPLATE.md) continue;; esac
-  answers="$(git show ":$f" 2>/dev/null | sed -n 's/^answers: *//p' | head -1)"
+  answers="$(indexed_answers "$f")" || exit $?
   if [ -n "$answers" ]; then
-    echo "- [\`$b\`](docs/knowledge/$b) — $answers"
+    printf '%s\n' "- [\`$b\`](docs/knowledge/$b) — $answers"
   else
-    echo "- [\`$b\`](docs/knowledge/$b)"
+    printf '%s\n' "- [\`$b\`](docs/knowledge/$b)"
   fi
   found=1
 done

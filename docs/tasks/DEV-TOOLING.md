@@ -771,7 +771,7 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 - ID: `DEV-TOOLING.5`
   Status: `active`
-  Children: DEV-TOOLING.5.1, DEV-TOOLING.5.2.
+  Children: DEV-TOOLING.5.1, DEV-TOOLING.5.2, DEV-TOOLING.5.3.
   Priority: P2, small continuity defect; fix immediately after TOOLING0005's
     clean boundary, before the next implementation slice.
   Goal: render decision-record answers in the derived Knowledge Map, honoring
@@ -839,11 +839,92 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-DOC-0296; exact commit through Git.
 
 - ID: `DEV-TOOLING.5.2`
-  Status: `pending`
+  Status: `done`
+  Work unit: REASONBRAID-TOOLING-0006.
   Goal: verify the question-retrieval contract and repair the observed decision
     metadata gap with staged-source public controls and derived map/book sync.
   Acceptance: parent's retrieval controls and normal focused script checks;
     preserve real index and source-scope limits, commit before combined docs.
+  Startup: clean c5728fac/275 ahead, all26 hooks0, brief0/untracked/native
+    handoff78633 rc=0. Read generator, lesson-promotion contract, decision template,
+    metadata examples and local generated-index route. Existing generator's
+    seven controls cover knowledge metadata/index scoping; the decision loop
+    emits filenames only. Inventory indexed metadata formats before editing.
+  Verification plan: public generator controls with temporary alternate indexes
+    in this same repository, virtual staged blobs and no other Git repository.
+    Preserve main-index bytes; cover indexed versus working content, missing
+    metadata, supported answer formats and omitted sources. Capture original
+    failing case first, then focused Python/script checks and actual map render.
+  Metadata inventory rc=0:437 indexed top-level records =377 decisions/60
+    knowledge. Decisions have30 inline fields,230 front-matter lists (839
+    single-line items),27 freeform prose answers sections and90 without answers;
+    knowledge60 inline. Preserve prose-only filename links; render nonempty
+    inline fields and contiguous indented question lists, with continuation
+    support. This avoids copying historical essays into the orientation map.
+    Full index blob/size/hash/format bank is metadata_inventory.json; source
+    remains unchanged, original generator frozen before the failing controls.
+    Consume complete input in the metadata reader to avoid early-pipe SIGPIPE.
+  Controls: initial source/tests b0e79479 and both raw runs remain retained;
+    before final qualification add fixture owner receipts and printf output,
+    strengthen literal text control with a backslash and Bash xpg_echo enabled.
+    Final test SHA57465569 stays identical across original-copy replay and the
+    repaired public command. Original exact generator5646026e returns rc=1/five
+    failures/two passes; final dae05d56 returns rc=0/seven passed. Final full1336B
+    raw/ed16e73c, baseline41648B/fbaafbca and actual receipts retained under
+    final_controls/. Real index preserved; failures retain owner/index/raws,
+    successful fixtures removed. Independent final reader/copy faults follow.
+    No Rust or schema changes; repeated invocations are separate populations.
+  Verification: final independent controls reader rc=0 on identical source57465569,
+    original-copy5646026e/repaired dae05d56; native Python7 pass, original5 fail2
+    pass, four copied result faults refuse. Existing shell self-check rc=0/seven
+    arms remains separate. Actual generator rc=0; independent map reader rc=0
+    matches438 staged record rows,378 decisions/261 with metadata/60 knowledge.
+    All437 baseline blobs remain exact and knowledge section byte-identical;
+    three copied duplicate/missing/wrong-question map faults refuse. Complete
+    output151559B/87e55ee3 and staged input blobs/hashes retained. Final book/
+    script/native/commit gates follow; no Rust/schema/wire change.
+  - [x] **ROOT CAUSE (WHY + WHERE)** — original public controls exit=1/five
+    failures, generator's decision loop emits filenames only while promotion
+    accepts answers metadata; retained exact staged-question reproduction0.
+  - [x] **ADDRESSED (verified)** — python3 -B -m unittest discover -s scripts/tests
+    -p test_knowledge_map_answers.py -v rc=0/seven passed; final actual generator
+    rc=0 and verify_map.py rc=0 match all438 rows/261 decision metadata fields.
+  - [x] **NO REGRESSION** — final original-copy/public pair uses identical tests,
+    real-index fingerprints hold; existing generator --self-test rc=0/seven arms,
+    Bash syntax rc=0, all437 baseline metadata blobs/knowledge section exact.
+    Four copied result and three map faults refuse; no Rust changes.
+  - [x] **LOCKSTEP** — new canonical answers/INDEX, generated Map, book/live/task/
+    pointer align; all14 status values/G6G7G8 unchanged. Record input scope is
+    explicit; separate curated-source gap is owned by .5.3 before more source work.
+
+  Documentation: make book/derived pages/renderer696 with zero missing anchors/
+    spelling42/links/Bash syntax/runway rc=0. All prior ledger history,14-row
+    permanent section and357 recorded Rust/schema inputs exact. Final staged-map
+    pinning and native closure precede commit hooks.
+  Final indexed generation98887 rc=0 is byte-exact with the151559B candidate;
+    verify_final_map.py rc=0 binds final staged blob identities and all438 rows,
+    with three copied map faults refused. Native handoff88272 rc=0; no required
+    job remains before normal hooks. Separate curated input remains .5.3.
+  Commit: REASONBRAID-TOOLING-0006; exact commit through Git.
+
+- ID: `DEV-TOOLING.5.3`
+  Status: `pending`
+  Priority: P2, small generated-input scope repair immediately after .5.2's
+    clean commit, before combined documentation implementation.
+  Goal: make the curated subsystem source obey the staged-source ownership
+    contract, then state the whole generated map's scope accurately.
+  Reproduction/root cause: retained final-control alternate index omits
+    knowledge-map/subsystems.md, but its public generator stdout contains a
+    distinctive long line from the real working file. curated_input_gap.json
+    binds the owned fixture/index/owner/marker evidence. Generator reads that
+    section with -f/sed on the working path; record loops use Git's index.
+  Impact: an unstaged curated edit can enter a generated commit even though the
+    generator header says sources come from the index. Current .5.2 claims are
+    explicitly scoped to record entries; no manual map patch or waiver follows.
+  Acceptance: public original/repaired controls with alternate indexes in this
+    repository; staged curated text wins, omitted source stays absent, comment
+    stripping preserved and main index unchanged. Focused script checks/book/
+    live/canonical/task sync, normal hooks and per-leaf clean commit.
   Verification: pending.
   Commit: pending.
 
@@ -851,7 +932,7 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.5.2` | `pending` | Verify and repair the observed decision-question retrieval gap |
+| 1 | `DEV-TOOLING.5.3` | `pending` | Small curated-source index-scope defect after the question repair |
 | 2 | `DEV-TOOLING.2.3.2` | `pending` | Ledger rotation, then combined reference/book artifact |
 | 3 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
 | 4 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
@@ -876,6 +957,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 ## Verification Log
 
+- 2026-10-23 TOOLING0006: final paired source57465569/original rc1 (5 fail2 pass)/repaired rc0 (7 pass); generator self-checks7 separate/Bash syntax0. Independent result faults4 refused; actual map438 rows/378 decisions261 metadata/knowledge60, baseline437 blobs and knowledge bytes exact, three copied map faults refused. Curated working-source gap independently owned .5.3.
+
 - 2026-10-23 DOC0296: public plan/apply rc=0/forty-first rotation12 retired13 kept; source52706B/Git107ee896/31794B prefix+20912B Git suffix reconstruct0, show/cat-file equal/permanent14-row bytes exact/four copied faults refused. Frozen33296B/headroom21704; own entry follows proof, final runway separately checked. No code change.
 
 - 2026-10-23 TOOLING0005: native workflow driver50189/independent reader0; old make queue10s/probe reaped-15, new make0 during same Cargo holder, direct artifact80 exact, renderer37/streams preserved/Make2, intentional holder101 after release/group absent. One recipe only, Rust/schema357 exact, copied workflow/recipe faults refuse. Compiler-holder and renderer controls are not extra project Rust tests.
@@ -891,6 +974,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 - 2026-10-23 DEV-TOOLING.1: final strict0/tests2/fmt0, actual alias help0/book0, source10 exact, public failure/signal/root/store controls and fixture cleanup qualify. Book renderer694/0 missing anchors/spelling42/links/README/release census0. Sample0 is a bounded launch observation, not a whole-delay cause. All14 status values unchanged.
 
 ## Commit Log
+
+- DEV-TOOLING.5.2: REASONBRAID-TOOLING-0006, staged decision-question rendering and public controls; exact commit through Git.
 
 - DEV-TOOLING.5.1: REASONBRAID-DOC-0296, lossless LIVE_STATUS rotation before retrieval implementation; exact commit through Git.
 

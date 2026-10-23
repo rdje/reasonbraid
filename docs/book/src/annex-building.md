@@ -808,6 +808,37 @@ the newest entry. Its valid current snapshot can still pass the ordinary check.
 Details: `docs/decisions/2026-10-06_live-status-is-permanent-rotation-content.md`
 and `docs/decisions/2026-10-06_small-ledgers-refuse-unsafe-rotation.md`.
 
+## Finding project decisions
+
+Search `KNOWLEDGE_MAP.md` for question keywords, then follow its record link:
+
+```bash
+rg -n -i 'documentation|workflow' KNOWLEDGE_MAP.md
+```
+
+Decision records and promoted knowledge notes can declare searchable questions
+with an inline field:
+
+```text
+answers: Why does this command use the local launcher?
+```
+
+Or use a contiguous indented list, including in a metadata front matter block:
+
+```text
+---
+answers:
+  - Which workflows preserve existing commands?
+  - How are documentation failures reported?
+---
+```
+
+Deeper continuation lines join the preceding question. A blank line ends the
+list; older prose sections and records without question metadata keep their
+filename links. Edit and stage the source record; the commit hook regenerates
+record entries from staged content. Unstaged record text and unindexed record
+files do not enter those entries.
+
 ## Persistent diagnostics and handoff
 
 Before selecting another task or ending a session, consume verification jobs

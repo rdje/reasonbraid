@@ -266,14 +266,22 @@ owns the frontier itself, and `docs/tasks/PROGRAM.md` maps the complete frozen
 roadmap to its execution trees.
 `ROADMAP.md` follows the same rule: it states targets, and where the build differs
 from them the qualification page records it. So does the status table at the top of
-`LIVE_STATUS.md`: it states what holds until the corrective review closes and points
+`LIVE_STATUS.md`: it states current qualification with its remaining limits and points
 at `scripts/census_open_leaves.py` for the open work, while the dated entries below
 it record each repair. The public ledger check/plan/apply also refuse a missing
 or misplaced permanent snapshot and preserve its complete section during
 rotation ([building and verification](annex-building.md#permanent-status-and-dated-history)).
 A commit gate refuses a task-tree leaf reference in the plan
-and in that table (`PLAN-STATES-TARGETS`), so a progress narrative cannot grow back
-into either.
+and in that table (`PLAN-STATES-TARGETS`). It derives tree names from the staged
+Active Task Trees registry in `docs/TASK_TREE.md`, so a newly registered tree is
+covered without another list of names. For example, a numbered `PEER-COLLAB`
+reference is refused there; a stable `docs/tasks/PEER-COLLAB.md` pointer is
+admitted. Versions such as `v0.4.1` and section numbers such as `§20.3` remain
+legal. Historical leaf citations belong in the dated entries below the current
+status section: the standing snapshot cites the original census through
+`docs/tasks/RB-SEED.md`. An unusable registry or missing status heading is
+refused. The gate judges staged documents, including the registry, rather than
+unstaged edits.
 
 The full-read source census and its repair leaves are in
 `docs/tasks/SIGNOFF-REPAIR.md`; the underlying records are in

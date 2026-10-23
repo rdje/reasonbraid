@@ -10524,7 +10524,13 @@ silently promoted.
                   per-leaf commit before adjacent replay confirmation.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.32`
-                Status: `pending`
+                Status: `done`
+                Work unit: REASONBRAID-REPAIR-0755.
+                Startup: clean main48633dc3,262 ahead of origin/main; message
+                  file0/untracked and native handoff rc=0. Own this detector,
+                  its staged canonical-root input, focused controls and book
+                  contract; no Rust change. Public original CLI reproduction
+                  and prior historical-reference adjudication precede repair.
                 Priority: P1 gate truth; immediately after clean .30, before
                   P2 overview .31 and longer adjacent replay confirmation.
                 Goal: make plan/status frontier detection cover the project's
@@ -10554,6 +10560,37 @@ silently promoted.
                   commit before .31 or adjacent replay confirmation.
                 Custody: target/status_framing_doc0290/plan_root_coverage_probe.json.
                 Canonical: docs/decisions/2026-10-23_plan-status-detection-misses-the-current-tree.md.
+                - [x] **REPRODUCE / ISSUE** — actual public CLI on the exact
+                  original7592B/a1065995 source, isolated index: current peer
+                  frontier rc=0, older positive rc=1, version negative rc=0;
+                  public_original.json retains complete output and real-index
+                  byte invariant. Original matches Git48633dc3. Independent
+                  file/registry sets18 agree; six roots outside old branches.
+                - [x] **ROOT CAUSE** — LEAF hardcoded three prefix families.
+                  Scoped staged census finds only RB-SEED.2 in current guarded
+                  documents; prior .11.44 retained its historical fact. Stable
+                  tree-file citation preserves it without a semantic exemption.
+                - [x] **ADDRESSED** — staged Active Task Trees registry read
+                  through shared index_rows; unusable registry refuses. Current
+                  roots, relative ids, staged-only new membership, status scope
+                  and offsets qualify; all14 values and G6/G7/G8 rows unchanged.
+                - [x] **FALSIFIED** — same final public controls against exact
+                  original source: rc=1, Ran 9 tests,27 intended assertion
+                  failures/no errors; current repaired run rc=0, Ran 9 tests,
+                  OK. Complete logs and independent source/status proof in
+                  target/plan_status_r0755/; alternate indexes only, real index
+                  unchanged and fixture directories cleaned.
+                - [x] **NO REGRESSION** — python3 -B scripts/project_env.py
+                  python3 -B -m unittest discover -s scripts/tests -p
+                  test_plan_states_targets.py: rc=0, Ran 9 tests, OK; old
+                  seven refused/seven admitted examples preserved. No Rust
+                  changes; book/build/pages renderer692/0, spelling42, links
+                  and docpaths rc=0. Installed hook reruns derived controls.
+                - [x] **LOCKSTEP** — CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md,
+                  MEMORY.md, docs/TASK_TREE.md, book roadmap and canonical/INDEX
+                  updated. Canonical answers entry promotes the lesson; no
+                  README objective/command/layout change. Per-leaf commit,
+                  empty untracked brief and native handoff before .31.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.8`
                 Status: `pending`
@@ -10657,13 +10694,12 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.32` | `pending` | P1 plan/status detector misses the current peer-tree root |
-| 2 | `PEER-COLLAB.4.3.2.2.2.3.31` | `pending` | Reconcile retirement overview mechanisms and qualification limits |
-| 3 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2` | `pending` | Complete adjacent confirmation for committed R0753 before closing plain replay |
-| 4 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
-| 5 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
-| 6 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
-| 7 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.31` | `pending` | Reconcile retirement overview mechanisms and qualification limits |
+| 2 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2` | `pending` | Complete adjacent confirmation for committed R0753 before closing plain replay |
+| 3 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
+| 4 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
+| 5 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
+| 6 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
 
 ## Decisions
 
@@ -10703,6 +10739,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-23` REPAIR-0755: public original0/1/0 reproduces current-root miss; exact original matches Git48633dc3. Independent staged registry/file sets18 equal/six outside original branches/one current-scope historical citation. Shared canonical row reader replaces fixed roots; stable RB-SEED tree-file citation preserves historical fact without exemption. Nine public tests0/original27 intended failures/no errors; real index byte invariants and fixture cleanup hold. Book/build/pages renderer692+0/spelling42/links/docpaths0; all14 values/G6G7G8 rows/prior dates exact. Canonical/INDEX/book/live/task/pointer aligned; per-leaf commit before .31, no Rust change or push.
 
 - `2026-10-23` DOC-0290: original preamble matches Git c898f6e8, closure0208/engine order0209 distinguish original correct0566 framing from now. Intro corrected/seven row verbs made historical; all14 area/status pairs unchanged/G6G7G8 rows byte-exact/all old dated entries exact. Book/pages/build0/renderer692+0/spelling42/links/docpaths/runway/diff0. No tracked code or qualification-value change. Current pure plan detector accepts PEER moving-root sentence while refusing equivalent SIGNOFF root/version negative admitted; retained source-level result owns P1 .32/public CLI still due. Retirement overview ambiguity owns P2 .31 with actual Part3 completion/control/canonical mapping and row blame. New answerable .32 card/INDEX promoted; live/book/task/pointer agree. Commit before .32, then .31/adjacent replay; no push.
 
@@ -10983,6 +11021,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-23` — REASONBRAID-REPAIR-0755 (leaf PEER-COLLAB.4.3.2.2.2.3.32): derive plan/status prefix membership from staged canonical registry, retain historical fact with stable pointer, qualify public original/fixed controls. Exact commit derives from Git subject; .31 only after clean native boundary.
 
 - `2026-10-23` — REASONBRAID-DOC-0290 (leaf PEER-COLLAB.4.3.2.2.2.3.30): reconcile review framing with its historical exit while preserving all status values/gate rows; own detector-root and retirement-overview findings. Resolve exact commit in Git; next P1 .32 only after clean boundary.
 

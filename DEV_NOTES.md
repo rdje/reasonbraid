@@ -1,6 +1,34 @@
 # DEV_NOTES.md
 
 
+## 2026-10-23 — Plan/status detection derives registered roots (`PEER-COLLAB.4.3.2.2.2.3.32`)
+
+`REASONBRAID-REPAIR-0755` replaces the detector's fixed prefix list with the
+staged Active Task Trees registry, read through the shared row parser. The
+exact original public CLI accepted the current peer frontier, refused an
+older-tree frontier and admitted a version control (0/1/0). Independent
+registry/file inventories agree on 18 roots; six were outside the original
+branches. The scoped current-document census found one historical leaf
+citation: the original census in the first status row.
+
+Prior SIGNOFF-REPAIR.11.44 kept that fact as standing and true, without a
+historical-root exemption. Its stable docs/tasks/RB-SEED.md pointer preserves
+the fact and original owner; numbered history remains legal in dated records.
+All 14 status values, complete G6/G7/G8 rows and prior dated entries remain
+exact. The book documents staged registry coverage and corrects its remaining
+obsolete pre-closure phrase. No roadmap target or product behavior changes.
+
+Nine public-CLI tests pass, including every registered root on each of the
+three surfaces, the original examples, staged-only new membership, registry
+refusals, history scope and staged precedence. The exact original source
+produces 27 intended assertion failures, no errors. Alternate indexes stay on
+the repository volume; no nested Git repository is created, and the real index
+is byte-checked. Canonical promotion:
+docs/decisions/2026-10-23_plan-status-detection-misses-the-current-tree.md.
+Custody: target/plan_status_r0755/. Next .31, then adjacent replay confirmation;
+per-leaf commit and clean native boundary precede selection. Qualification
+values and G6/G7/G8 limits remain unchanged.
+
 ## 2026-10-23 — Status framing follows the recorded review closure (`PEER-COLLAB.4.3.2.2.2.3.30`)
 
 `REASONBRAID-DOC-0290` removes the status preamble's obsolete pre-closure

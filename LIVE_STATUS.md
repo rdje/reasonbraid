@@ -17,7 +17,7 @@ separate evidence; each row states its qualification and remaining limits.
 
 | Area | Status | Current evidence and remaining work |
 | --- | --- | --- |
-| Roadmap and task-tree conversion | Done | `PROGRAM` maps all phases, gates, backlog items, ADRs and demonstrations; `RB-SEED.2` holds the original census. |
+| Roadmap and task-tree conversion | Done | `PROGRAM` maps all phases, gates, backlog items, ADRs and demonstrations; `docs/tasks/RB-SEED.md` holds the original census. |
 | Claim-verification policy | Done | Local policy matches the director-authorized pgen donor at the startup comparison; subsequent claims still need all three verification legs. |
 | Discipline and continuity | In Progress | The corrective review owns local storage, disposable verification, doctrine defects and document containment. `scripts/check_doctrines.sh` enforces every mechanizable doctrine at each commit and in CI, and the ledgers rotate losslessly through Git history. |
 | Phase 0 — contracts and experiments | Mostly Done | Historical G0 package and owner signoff retained in `PHASE-0`; the corrective review re-examined its authority, budget and adapter claims. |
@@ -31,6 +31,34 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 8 — federation and interoperability | Mostly Done | Work is handed to a node only over an open route from the site's home region to the region its host is placed in. A tenant can be exported as a signed bundle, verified offline, and imported by another site that trusts the exporter, every refusal audited. Leaving a site follows a runbook whose round trip is tested. The protocol and the node channel serve one version back, a release can be rolled back, the check that qualifies an adapter reports only what it ran, and an agent node written in Python from the published description alone answers a thread against a live server. G8 was met on 2026-10-02 on the local guard of record, every line within a stated limit; the remote run follows at the next push and the director has not yet signed it. The engine comes before clients and chat (`docs/decisions/2026-09-29_engine-correctness-before-clients-and-chat.md`). |
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
+
+## 2026-10-23 — Plan/status detection derives registered roots (`PEER-COLLAB.4.3.2.2.2.3.32`)
+
+`REASONBRAID-REPAIR-0755` replaces the detector's fixed prefix list with the
+staged Active Task Trees registry, read through the shared row parser. The
+exact original public CLI accepted the current peer frontier, refused an
+older-tree frontier and admitted a version control (0/1/0). Independent
+registry/file inventories agree on 18 roots; six were outside the original
+branches. The scoped current-document census found one historical leaf
+citation: the original census in the first status row.
+
+Prior SIGNOFF-REPAIR.11.44 kept that fact as standing and true, without a
+historical-root exemption. Its stable docs/tasks/RB-SEED.md pointer preserves
+the fact and original owner; numbered history remains legal in dated records.
+All 14 status values, complete G6/G7/G8 rows and prior dated entries remain
+exact. The book documents staged registry coverage and corrects its remaining
+obsolete pre-closure phrase. No roadmap target or product behavior changes.
+
+Nine public-CLI tests pass, including every registered root on each of the
+three surfaces, the original examples, staged-only new membership, registry
+refusals, history scope and staged precedence. The exact original source
+produces 27 intended assertion failures, no errors. Alternate indexes stay on
+the repository volume; no nested Git repository is created, and the real index
+is byte-checked. Canonical promotion:
+docs/decisions/2026-10-23_plan-status-detection-misses-the-current-tree.md.
+Custody: target/plan_status_r0755/. Next .31, then adjacent replay confirmation;
+per-leaf commit and clean native boundary precede selection. Qualification
+values and G6/G7/G8 limits remain unchanged.
 
 ## 2026-10-23 — Status framing follows the recorded review closure (`PEER-COLLAB.4.3.2.2.2.3.30`)
 

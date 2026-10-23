@@ -1,48 +1,69 @@
 //! # reasonbraid-adapter
 //!
-//! The harness adapter boundary (`KICKOFF.md` §3): the narrow, vendor-neutral contract
-//! the node supervises, the deterministic fake adapter (the conformance oracle), and
-//! the sanitized outcome fixture corpus.
+//! The harness SDK boundary, supervised provider-CLI adapters, deterministic
+//! conformance fixtures, certification helpers and deliberation benchmarks.
 //!
-//! `PHASE-0.4.1` lands:
+//! A harness implements [`Adapter`] in process and declares [`AdapterCapabilities`].
+//! [`InvokeOutcome::Accepted`] acknowledges dispatch; the returned [`AttemptHandle`]
+//! carries later events. Completion or a proven failure settles the attempt.
+//! An unsupported status lookup preserves uncertainty and supplies no retry
+//! authorization. Credentials are resolved by each implementation outside this
+//! contract.
 //!
-//! - `contract` — the [`Adapter`] trait and its types: capabilities are
-//!   declared, a dispatch acknowledgement is distinct from completion, an unsupported
-//!   status lookup is an honest fact (never a retry recommendation), and no credential
-//!   field exists anywhere in the contract.
-//! - `fake` — the deterministic scripted [`FakeAdapter`]: stream, fail, hang
-//!   (cancellation-Notify, no sleeps), report usage, ignore cancellation, and lose a
-//!   response after dispatch — the `ROADMAP.md` §11.6 conformance oracle.
-//! - [`fixtures`] — the sanitized outcome corpus (`fixtures/*.json`), mechanically
-//!   credential-scanned and coverage-checked.
+//! # Exercise the boundary without a provider
 //!
-//! `.4.2` qualifies the first REAL harness behind this same contract, and
-//! `PHASE-1.4.1` the second: [`ClaudeCliAdapter`], the `.4.2` mirror over
-//! `claude -p --output-format stream-json`.
+//! The embedded [`fixtures`] corpus configures [`FakeAdapter`]. This example
+//! consumes two scripted chunks and a terminal completion through the same
+//! [`Adapter`] interface used by the node:
 //!
-//! `PHASE-0.7` lands [`mod@bench`] — the WP7 deliberation/routing benchmark: a versioned
-//! eight-case corpus run through four workflows (single / blind-independent /
-//! critique-revise / moderator-synthesis) with deterministic graders, per-case
-//! confidence, cost accounting, and a spread-bearing report; the scripted agent
-//! proves the harness, the `RB_LIVE_CODEX=1` real mode produces the numbers.
+//! ```
+//! use reasonbraid_adapter::{
+//!     fixtures, Adapter, AttemptEvent, FakeAdapter, InvokeOutcome, RunRequest,
+//! };
 //!
-//! `PHASE-8.4.1` lands [`resolver`] — the §12.2 resolver advertise, the
-//! declarative row a third-party resolver publishes for the server's capability
-//! registry to filter and rank.
+//! # let runtime = tokio::runtime::Builder::new_current_thread().build().unwrap();
+//! # runtime.block_on(async {
+//! let fixture = fixtures::corpus()
+//!     .into_iter()
+//!     .find(|fixture| fixture.name == "complete_streaming")
+//!     .unwrap();
+//! let adapter = FakeAdapter::from_spec(fixture);
+//! let request = RunRequest {
+//!     payload: serde_json::json!({"prompt": "Example input"}),
+//!     deadline: None,
+//!     budget_hint: None,
+//! };
+//! let InvokeOutcome::Accepted(_ack, mut events) =
+//!     adapter.invoke(&request, "rustdoc-stream").await
+//! else {
+//!     panic!("the scripted fixture must accept");
+//! };
 //!
-//! ⛔ **The two boundaries in this crate are not the same shape, and the crate
-//! root says so rather than leaving it to be inferred from which traits exist.**
-//! A HARNESS is implemented in process, through [`Adapter`]. A
-//! RESOLVER is not: it contributes [`resolver::ResolverAdvertise`] and an
-//! out-of-process worker binary, and there is no acquisition trait for it —
-//! `SIGNOFF-REPAIR.11.24.1.5`, and [`resolver`]'s own header carries the
-//! argument. The asymmetry is ADR-018's: a resolver's advertised
-//! `sandbox_level` states what its code provides and the server filters on it,
-//! so a surface that let third-party code run in this process could only ever
-//! honestly claim `none` while being able to claim anything.
+//! let mut chunks = Vec::new();
+//! let mut completed = false;
+//! while let Some(event) = events.next().await {
+//!     match event {
+//!         AttemptEvent::OutputChunk { chunk } => chunks.push(chunk),
+//!         AttemptEvent::Completed { .. } => completed = true,
+//!         other => panic!("unexpected scripted event: {other:?}"),
+//!     }
+//! }
+//! assert_eq!(chunks.join(" "), "first fragment second fragment");
+//! assert!(completed);
+//! # });
+//! ```
 //!
-//! See `docs/decisions/2026-09-06_fake-adapter.md` for the design record and
-//! `docs/book/src/adapter-boundary.md` for the boundary documentation.
+//! # Integration surfaces
+//!
+//! [`CodexCliAdapter`] and [`ClaudeCliAdapter`] supervise their respective CLI
+//! processes. [`certification`] and [`mod@bench`] retain their own qualification
+//! and measurement scopes. [`SDK_VERSION`] identifies the harness contract.
+//!
+//! A resolver instead publishes [`resolver::ResolverAdvertise`] and runs through
+//! an out-of-process worker. Resolver acquisition uses that process boundary;
+//! the harness trait does not define an in-process acquisition plugin.
+//!
+//! Operational contracts and current limits: `docs/book/src/adapter-boundary.md`.
 
 mod claude;
 mod codex;

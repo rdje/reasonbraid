@@ -1,22 +1,21 @@
-//! reasonbraid-cli — the Phase 0 command surface (`PHASE-0.6.1`).
+//! # reasonbraid-cli
 //!
-//! The `rb` binary drives the WP6 flow — enroll, create thread, invite, contribute,
-//! challenge, revise, close, inspect — against the control API over HTTP JSON. This
-//! library is the testable body of that binary: configuration, the local state file
-//! (principal name → id, thread → tenant), the HTTP client, and one [`run_*`] function
-//! per verb returning printable output. `main.rs` is thin clap glue.
+//! The library behind the `rb` operator command: configuration, durable local
+//! state and bootstrap recovery, the HTTP control client, and command functions
+//! that return printable output. The binary supplies the argument parser.
 //!
-//! # Dev-profile identity
+//! [`Config`] selects the server and state directory. The supported project
+//! launcher sets CLI state under `.project-data/cli`; without an environment
+//! override, the library uses `.reasonbraid-cli`. Storage operations resolve paths
+//! against the current repository. [`DEFAULT_SERVER`] is the loopback development
+//! address.
 //!
-//! The CLI presents the principal in the `x-reasonbraid-principal` header (trusted
-//! dev credentials — no certificate issuer in Phase 0). Names are resolved against
-//! the local state dir; raw `hpr_…`/`rol_…` ids are accepted directly.
+//! The development profile presents [`PRINCIPAL_HEADER`] as its trusted principal
+//! header. Locally stored names and explicit principal IDs feed that profile.
+//! Deployment identity and authority requirements remain those of the server.
 //!
-//! # State dir locality (§13)
-//!
-//! The state dir defaults to `<repo>/.reasonbraid-cli` and honors a repository-
-//! relative `REASONBRAID_CLI_STATE` — never a temporary or home-cache fallback. The
-//! server URL defaults to `http://127.0.0.1:4310` (`REASONBRAID_SERVER`).
+//! Command and recovery contracts: `docs/book/src/cli.md`,
+//! `docs/book/src/cli-state.md` and `docs/book/src/cli-bootstrap-state.md`.
 
 use std::collections::BTreeMap;
 use std::fmt;

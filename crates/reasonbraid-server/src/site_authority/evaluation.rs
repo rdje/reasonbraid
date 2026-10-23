@@ -25,7 +25,7 @@
 //! re-validate regardless (`SIGNOFF-REPAIR.8.2.5.2`). A refusal here is rendered
 //! as an authorization reason, so an input error wrapped in a site act would be
 //! a 403 about authority for a 400 about input. This is the contract
-//! [`super::workflows`] states in its own words and [`super::policies`] follows.
+//! `super::workflows` states in its own words and `super::policies` follows.
 
 use super::*;
 

@@ -34,7 +34,7 @@
 //!   `expect` on that read-back would abort the server. Adding an external
 //!   store is therefore a CODE change, not only a configuration one.
 //!
-//! That last point is held by [`tests::the_registry_is_read_only_and_single_profile`]
+//! That last point is held by `tests::the_registry_is_read_only_and_single_profile`
 //! rather than by this comment: adding a profile name fails that test until
 //! the creation path is routed too.
 

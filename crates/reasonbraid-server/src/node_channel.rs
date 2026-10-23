@@ -900,14 +900,14 @@ impl NodeChannelState {
     }
 
     /// Append a command to a node's inbox ledger; returns its assigned per-node cursor
-    /// (monotonic, starting at 1), allocated by [`next_cursor_in_tx`] from the node's
+    /// (monotonic, starting at 1), allocated by `next_cursor_in_tx` from the node's
     /// DURABLE high-water mark (`SIGNOFF-REPAIR.4.3.2`), so it lies above everything
     /// the node has ever been given — pruned rows included — and the allocation and
     /// the row commit together.
     ///
     /// Plain channel traffic carries NO admission decision (the decision columns are
     /// NULL — a node would refuse to dispatch it, fail-closed); dispatched WORK items
-    /// ride [`enqueue_in_tx`] with the full `.1.5.2` metadata.
+    /// ride `enqueue_in_tx` with the full `.1.5.2` metadata.
     pub async fn enqueue(
         &self,
         node_id: &str,
@@ -1044,7 +1044,7 @@ impl NodeChannelState {
     /// terminal and then be delivered and acknowledged into
     /// `transport_received` — a terminal the row LEFT, and a view that lies.
     ///
-    /// The predicate is the negation of [`super::authority::grant_is_live`]'s
+    /// The predicate is the negation of `super::authority::grant_is_live`'s
     /// own two reasons (`SIGNOFF-REPAIR.9.3.1` collapsed five spellings of that
     /// question into one; this adds no sixth). Like the credential check below
     /// it is a FILTER, not a refusal: the rows are withheld and stay inspectable

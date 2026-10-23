@@ -1,6 +1,49 @@
 # DEV_NOTES.md
 
 
+## 2026-10-23 — Rust library documentation and executable examples (`DEV-TOOLING.2.1.2`)
+
+`REASONBRAID-TOOLING-0002` fixes all21 original rustdoc warnings and refreshes
+five crate introductions. Fourteen Rust files change documentation only:
+leading introductions and12 declared inline link substitutions. The independent
+byte proof covers308 recorded source/build inputs, preserving all remaining
+bytes beyond those documentation edits, and all47 schema-tree JSON files,
+including15 frozen versions; no algorithm, visibility,
+validation field or schema is changed. These are direct recorded inputs, not a
+transitive input census.
+
+Strict nine-library rustdoc consumes0 with -D warnings and no diagnostics;
+all9 titled entry pages qualify. Complete1513B raw SHA256
+6d0b700d692c1f2c6e303cae777f51b68ed585b4aeb64d3b9f093979ef702307.
+Affected-crate all-target/all-feature strict Clippy0 and formatting0 pass.
+Core library85 passed/one intentional schema-writer ignore; server293 passed/
+four declared ignores; zero failures or filters in the qualified runs. Actual
+core/read/channel/command schema synchronization and version comparisons pass;
+no golden is regenerated. The ignored server Git probe is driven by its passing
+parent; three other ignores are explicit schema writers.
+
+All9 doctest groups consume0 with -D warnings:3 passed/one existing ignored
+fixture illustration/zero failures-filters. The new examples exercise typed-ID
+roundtrip/prefix rejection, compile-time brand rejection and two-chunk fake
+stream completion. Their source identities/locations join the actual outcomes.
+Full2824B doctest raw SHA256
+869a6c739b7ce224d8eaea2cdfcd8585259ca128429996765d575b97deb16312.
+
+The original restricted server invocation fails101 at19 denied loopback binds
+(274 pass/four ignores); this invocation mistake and full raw remain retained.
+Identical bind controls refuse1 in the restricted context and succeed0 natively,
+both closed. Native server recovery0 preserves all297 names and changes exactly
+those19 failures to ok. Native driver0 then completes doctests. All359 frozen
+source/schema/instrument pins match; copied reader/source fault controls pass,
+with initial reader mistakes retained and corrected. These controls are not
+additional native tests. Native public handoff0 confirms no required job remains.
+
+Book scope/examples and derived index, canonical record, live ledgers and task
+frontier align. Renderer695/zero missing anchors, spelling42 and links0.
+Custody: target/dev_tooling/rustdoc_repair/. Next: fresh generation/index, combined
+navigation/standalone-book queue repair, CI and PROGRAM routing. All14 status
+values/G6G7G8 unchanged; no full CI claim or push.
+
 ## 2026-10-23 — Original Rust reference baseline (`DEV-TOOLING.2.1.1`)
 
 `REASONBRAID-DOC-0295` qualifies native68065/public cargo0 after4176.742s:

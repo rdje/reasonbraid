@@ -119,7 +119,7 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: pending.
 
 - ID: `DEV-TOOLING.2.1`
-  Status: `active`
+  Status: `done`
   Children: DEV-TOOLING.2.1.1, DEV-TOOLING.2.1.2.
   Goal: baseline actual library inventory/rustdoc diagnostics, repair reference
     link and introduction defects and add meaningful executable examples.
@@ -177,8 +177,10 @@ preserving their existing commands, environment, diagnostics and exit status.
     both complete logs retained, exclusive scratch removed, all308 original
     input hashes still exact. link_controls.json records source identities and
     actual argv/exits. This does not claim Cargo flag propagation by itself.
-  Verification: pending.
-  Commit: pending.
+  Verification: original baseline DOC0295 and final warning/example qualification
+    TOOLING0002 complete; all9 libraries, strict lint/rustdoc, core/server schema
+    checks and doctests qualify on documentation-only changes.
+  Commit: through children DOC0295 and TOOLING0002; exact commits in Git.
 
 - ID: `DEV-TOOLING.2.1.1`
   Status: `done`
@@ -212,7 +214,7 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-DOC-0295; resolve exact commit in Git.
 
 - ID: `DEV-TOOLING.2.1.2`
-  Status: `active`
+  Status: `done`
   Work unit: REASONBRAID-TOOLING-0002.
   Goal: fix the21 owned baseline reference warnings/introduction defects, add executable
     examples and qualify the library documentation without code/schema drift.
@@ -222,6 +224,125 @@ preserving their existing commands, environment, diagnostics and exit status.
   Startup: baseline68065/public cargo0, all9 pages/21 diagnostics and source308/
     schema47/frozen15 fully qualified in baseline_verified.json; no source edit
     before DOC0295 commit/brief0/clean native boundary.
+    DOC0295 committed aeefae20 at clean270 ahead, all26 hooks0, brief0/untracked
+    and native postcommit handoff0. TOOLING0002 starts only after that boundary.
+    Before editing: read all warning contexts, root exports, typed IDs and fake
+    stream/fixture contracts, current schema producers/canonical records and
+    Annex A. Own exactly leading introductions plus explicit doc substitutions;
+    retain raw baseline and producer/proof versions, no algorithm change.
+  Pre-edit proof extension: repair custody target/dev_tooling/rustdoc_repair/
+    retains all baseline inputs;12 exact substitutions (core3/server9 contexts)
+    declared before source edits. First classifier consumes1 because its own
+    synthetic mutation changes /// item docs but leaves //! module docs at
+    sites6/12 unchanged. Diagnostic census confirms both unchanged mutations;
+    the initial helper/receipt are retained. Fix the mutation for both forms,
+    require it changes the copy, then re-run all copied controls before edits.
+    No production source is changed by this failure or its repair.
+    Corrected classifier consumes0:12 copied positives,12 code faults and12
+    undeclared-doc faults qualify both comment forms; no source changed yet.
+  Candidate applied:14 documentation-only Rust files, five refreshed crate
+    introductions and12 exact inline substitutions; three new doctest examples
+    cover typed-ID roundtrip, compile-time brand refusal and scripted streaming
+    completion. Byte verifier0 preserves all remaining source bytes and all47
+    schema-tree JSON files/frozen15. Final formatter22415 consumes0.
+  Runtime QA: serial driver38687/public rustdoc66826 starts on frozen source308,
+    schema47 and4 instrument inputs (final_inputs.json). Strict rustdoc9 first,
+    then strict all-target/all-feature Clippy for the five changed crates, core
+    and server library/schema controls, and doctests for all9 libraries.
+    Complete stage logs/results/history/running state are under repair custody.
+    Consume actual exits before signoff; do not edit frozen code or producers.
+    Strict rustdoc consumes0 after1523.489s, flags -D warnings; independent
+    qualifier0 finds zero warnings/errors and all9 titled entry pages, with raw/
+    page hashes retained in rustdoc_verified.json. All21 baseline warnings are
+    removed without visibility/algorithm changes. Driver proceeds to strict
+    Clippy child30114 subsequently consumes0 after2300.906s: all-target/
+    all-feature strict lint for core/adapter/CLI/node/server, -D warnings.
+    Core library29526 consumes0 after363.680s:85 passed/one intentionally
+    ignored envelope::tests::write_schema_goldens/zero failed-filtered. The
+    actual schema_goldens_are_in_sync_with_types check passes. Source at
+    envelope.rs confirms the ignored helper deliberately writes goldens only
+    when explicitly requested; no regeneration is needed or performed here.
+    Independent reader0 joins all86 unique names to running/summary counts,
+    binds full6722B raw/e84db3e6 and actual0 receipt, checks all359 frozen inputs,
+    and refuses five copied name/outcome/summary/exit faults. These are parser
+    controls, not extra native test outcomes. Server library32255 now runs;
+    doctests for all9 libraries follow.
+    Read the ignored writer's manifest-derived schema path before classifying it:
+    SIGNOFF-REPAIR.11.2.1.2.1 and .11.31 distinguish tracked SOURCE beside a
+    crate (explicitly including these schema goldens) from generated SCRATCH
+    under target. Do not turn that documented source case into an inferred
+    generated-storage defect or enable the ignored writer during this gate.
+  Server invocation failure/recovery owner: QA38687 consumes actual101 at
+    server_library after2156.616s (build32m52s, harness5.06s). Full output has
+    274 passed/19 failed/four ignored/zero filtered; all19 fail at ephemeral
+    loopback listener binds with PermissionDenied/Operation not permitted.
+    The initial serial driver was launched in the restricted sandbox despite
+    this repository's known native socket requirement. This is an invocation
+    mistake, not evidence of a source regression. Preserve the original driver,
+    raw failed log/actual101 receipt and all completed stage evidence. No
+    doctest stage ran. First compare the same bounded loopback bind control in
+    restricted/native contexts, then rerun only server library and remaining
+    doctests through a new native driver on the same359 frozen inputs. Keep
+    original failures visible; no source edits or ignored-test changes.
+    Identical bind-control source a394c07d consumes restricted1/errno1 and
+    native0/listening, both listener_closed=true. Native recovery owns a new,
+    exclusively created native_retry directory, pins its own producer, and
+    checks all359 original frozen inputs before/after each stage. It reruns
+    server library first and executes all9-library doctests only on success.
+    Initial driver tool101 is retained separately; original logs stay intact.
+    Failure reader0 binds all297 names,274/19/4 outcomes, all19 permission-
+    denied listener diagnostics, actual101 and full32580B raw/101c1c84;
+    all359 input pins still match. Four copied name/section/error/exit faults
+    refuse. Two initial reader attempts consume1: unbounded DOTALL header
+    capture merges sections; bounded reader omits the observed credential-
+    origin bind wording. Read full diagnostics, retain the initial helper,
+    and qualify the corrected final reader0 without editing production inputs.
+    Native retry97582/server55754 reuses the built binary (build2.63s) and
+    subsequently consumes0 after156.016s:293 passed/four declared ignores/
+    zero failures-filters. All297 names preserved and exactly the19 denied
+    binds change FAILED→ok. Independent reader0 binds full24501B raw/b1723804,
+    actual receipt/producer identity/all359 pins and rejects six copied name/
+    outcome/summary/exit faults. The three schema writers remain intentionally
+    ignored; the fourth Git environment probe is driven by its passing parent.
+    Actual read/channel/command schema type/description checks pass, including
+    version_6_is_version_5_with_exactly_adr_036s_changes; no golden regenerated.
+    Native doctests child85860 now compiles all9 libraries with -D warnings;
+    no doctest result or complete recovery exit is claimed yet.
+    Source-only predeclared expected_examples.json binds the two core fences
+    (lines14/run and25/compile_fail) and adapter fence19/run to frozen source
+    hashes before native outcomes. Existing fixture.rs fence32/ignore is
+    conditional test-support illustration, not a newly executed test claim.
+    Native process snapshot confirms compiler children; no wait cause inferred.
+  Reader correction: the first independent inline reader consumes1 because an
+    overescaped regular expression cannot compile. A dependent progress edit
+    prematurely calls that reader successful; this is a bookkeeping error,
+    not a compiler result. Replace it with the retained byte-prefix reader
+    verify_rustdoc.py, consume its actual0, and repeat0 after context recovery.
+    It independently checks the actual rustdoc0 receipt, full diagnostics,
+    all9 titled entry pages and three copied diagnostic/completion faults.
+    rustdoc_verified.json binds the1513B raw log/6d0b700d and page hashes.
+    No frozen input or required QA process changes during this correction.
+  Book sync: Annex A documents reference scope, feature limits and the typed-ID/
+    fake-stream examples; regenerate the derived Contents/Index. Direct local
+    mdbook consumes0 while lint runs, renderer695/zero missing anchors,
+    spelling42 and book links0. Repeated byte verifier0 still binds14 doc-only
+    paths,12 substitutions, all remaining source bytes/schema47/frozen15.
+    Native process snapshots show lint children completing between observations;
+    the still-running stage has no consumed exit yet. No delay cause inferred.
+    One bounded native sample of child37271 consumes diagnostic1: the requested
+    one-second sample exceeds its20s subprocess timeout, producing no output
+    file. Python kills/reaps its own sampler; native follow-up census0 finds no
+    matching sampler. Required QA stays untouched. Receipt:
+    clippy_sample_timeout.json. This supplies no completed sample or wait cause.
+    A later bounded descriptor command returns1/empty for child43288; native
+    ps then shows that PID absent, without treating empty lsof as closure proof.
+    Third full descendant snapshot identifies a new group of lint drivers under
+    the same Cargo parent. The stage is progressing through targets, not done.
+  Bounded workflow probe ownership: check whether make book's new Cargo entry
+    queues behind application compilation. A separate process group may run
+    cargo xtask book for10s, retain complete output, then terminate/reap only
+    that diagnostic group if needed. Keep the required QA untouched; this is
+    a latency/control observation, not an extra project test or gate result.
   Defect ownership P2 immediate: server12 comprises private outbox/node_channel
     root links, AuthorizationOutcome→authorize_in_tx, ReadRefused→mcp_write,
     evaluation→workflows/policies, execute→authorized, expire_evidence→lock,
@@ -234,8 +355,42 @@ preserving their existing commands, environment, diagnostics and exit status.
     runway output identifies CHANGELOG, and DOC0295 .2.1.1 owns the required
     rotation now. Keep the14-row permanent status section unchanged; never raise
     thresholds or discard history. Recheck runway before this leaf's new entry.
-  Verification: pending.
-  Commit: pending.
+  Final verification: native recovery97582 consumes0, doctests85860 consume0
+    after5056.700s. All9 library groups match Cargo inventory;3 passed/one
+    existing fixture ignore/zero failed-filtered. All three predeclared new
+    source fences join native ok outcomes, including the compile-fail brand
+    control. Full2824B raw/869a6c73 and actual receipts pinned; seven copied
+    name/library/outcome/summary/exit/flag faults refuse. Native recovery producer
+    identity and all359 frozen inputs exact. The final rustdoc reader retains
+    original scope evidence and emits a completed-run scope; all9 page hashes
+    and raw1513B/6d0b700d still agree. Repeated byte proof0 preserves14 doc-only
+    paths/12 substitutions/remaining source/schema47/frozen15. Native handoff0.
+  - [x] **ROOT CAUSE (WHY + WHERE)** — original native rustdoc0 records21
+    private/disabled/nonexistent links at exact source locations; five crate
+    introductions retain obsolete implementation descriptions. DOC0295 owns
+    the original inventory/raw diagnostics before source edits.
+  - [x] **ADDRESSED (verified)** — strict nine-library rustdoc -D warnings
+    consumes0 with no warnings and all9 entry pages; new doctests3 pass/one
+    existing ignored illustration. Public exports/algorithms stay unchanged.
+  - [x] **NO REGRESSION** — cargo clippy --locked --offline --all-targets
+    --all-features -p reasonbraid-core -p reasonbraid-adapter -p reasonbraid-cli
+    -p reasonbraid-node -p reasonbraid-server -- -D warnings consumes0;
+    core85/one ignore and native server293/four ignores/zero failures-filters;
+    actual schema checks pass, fmt0, source/schema byte proof0, book gates0.
+    Restricted server101 and native recovery0 retained separately; no skipped
+    loopback assertions or manufactured initial pass. All required jobs consumed.
+  - [x] **LOCKSTEP** — book/live/canonical/INDEX/task/frontier/pointer aligned;
+    all14 permanent status values/G6G7G8 unchanged. Final doctrine hooks follow.
+  Commit repair: first commit37873 consumes1 at SELF-TEST: the live pointer no
+    longer parses. The ordinary pointer check was silent because the new prose
+    omitted its carried frontier/status format. Read the actual parser contract
+    and live-file positive control; restore `frontier leaf: .2.2 (pending)` in
+    MEMORY rather than weakening either check. This leaf owns the correction.
+    Retain first full hook output as commit_initial_refused.log; restage the
+    pointer/tree; normal check0 and self-test17 controls0 qualify before retry.
+    No frozen
+    Rust/schema/instrument input changes, so prior successful QA remains valid.
+  Commit: REASONBRAID-TOOLING-0002; resolve exact commit in Git.
 
 - ID: `DEV-TOOLING.2.2`
   Status: `pending`
@@ -254,6 +409,21 @@ preserving their existing commands, environment, diagnostics and exit status.
   Acceptance: make book remains a fast standalone narrative build with usable
     instructions; complete docs build links all selected libraries, with actual
     rendered-target checks and focused tests. No public deployment.
+  Owned defect P2 mandatory before foundation closure: the new make book route
+    invokes Cargo, so it queues behind application builds even when its tool is
+    already built. Bounded native probe70934/child95400 records only “Blocking
+    waiting for file lock on build directory”, remains pending10s, then only
+    its separate diagnostic group is terminated/reaped-15 and proven absent.
+    Required QA38687 remains in rustdoc; direct local-environment mdbook build
+    succeeds0 during that same gate. This is a latency observation, not a failed
+    book build or an additional project test. Custody:
+    target/dev_tooling/rustdoc_repair/book_lock_probe.json and
+    target/dev_tooling/rustdoc_repair/book_direct_probe.log. Root: the first
+    delegation makes book rendering acquire Cargo's build-directory lock.
+    Restore direct rendering for standalone
+    make book; keep cargo xtask book and the combined Rust docs command.
+    Verify the standalone path during an active Cargo build, plus ordinary
+    command/output parity before closing .2.3.
   Verification: pending.
   Commit: pending.
 
@@ -288,11 +458,10 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.2.1.2` | `active` | Consume the baseline, then qualify reference documentation |
-| 2 | `DEV-TOOLING.2.2` | `pending` | Fresh generated reference after diagnostics qualify |
-| 3 | `DEV-TOOLING.2.3` | `pending` | Combined build and rendered navigation |
-| 4 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
-| 5 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
+| 1 | `DEV-TOOLING.2.2` | `pending` | Fresh generated reference after diagnostics qualify |
+| 2 | `DEV-TOOLING.2.3` | `pending` | Combined build and rendered navigation |
+| 3 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
+| 4 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
 
 ## Decisions
 
@@ -314,11 +483,15 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 ## Verification Log
 
+- 2026-10-23 TOOLING0002: strict rustdoc9/Clippy5/fmt0, core85+1 and native server293+4/zero fail-filter, actual schema checks0, doctests3+1/all9 groups0; source14 doc-only/12 substitutions/schema47/frozen15/all359 pins exact. Initial restricted101 and native0 recovery retained; parser/source copied controls qualify, native handoff0/book gates0. No product gate change or push.
+
 - 2026-10-23 DOC0295: native68065/public0 after4176.742s; all9 entry pages/21 exact-location warnings (core8/CLI1/server12), source308/schema47/frozen15 exact, raw11688B/a8c28992. Copied parser4/source faults refuse; direct compiler broken1/valid0/scratch removed, not project doctests. No source edits. Native handoff0, eightieth CH rotation34/46 reconstructs95152B losslessly; all14 values unchanged. Book/doc gates and hooks qualify the original baseline; .2.1.2 fixes warnings/examples next.
 
 - 2026-10-23 DEV-TOOLING.1: final strict0/tests2/fmt0, actual alias help0/book0, source10 exact, public failure/signal/root/store controls and fixture cleanup qualify. Book renderer694/0 missing anchors/spelling42/links/README/release census0. Sample0 is a bounded launch observation, not a whole-delay cause. All14 status values unchanged.
 
 ## Commit Log
+
+- DEV-TOOLING.2.1.2: REASONBRAID-TOOLING-0002, library documentation and qualified examples; exact commit through Git.
 
 - DEV-TOOLING.2.1.1: REASONBRAID-DOC-0295, qualified original reference baseline and inventory/controls; exact commit through Git.
 

@@ -1,4 +1,4 @@
-answers: How are Cargo xtasks invoked without leaving the repository volume? What is the rustdoc and gradual xtask adoption plan? Which library targets and controls qualify the initial Rust API reference preparation?
+answers: How are Cargo xtasks invoked without leaving the repository volume? What is the rustdoc and gradual xtask adoption plan? Which library APIs and executable examples are verified, and what remains to generate?
 
 # Rustdoc reference and gradual xtask adoption
 
@@ -145,7 +145,7 @@ nine entry-page hashes are in baseline_verified.json. Four copied parser faults
 are not additional native project tests. Native public handoff returns0 after
 completion. The earlier six-page/in-flight observation is superseded.
 
-The current source classifiers qualify only leading introductions and three
+The baseline source classifiers qualify only leading introductions and three
 explicit inline link replacements; copied positives and code/undeclared-doc
 faults qualify the classifiers, not project test outcomes. All47 published-tree
 JSON files are pinned. Existing canonical schema rules remain in force: current
@@ -167,3 +167,94 @@ Git show/cat-file agree; three copied byte/truncation faults refuse. Later
 owned entry edits are checked separately against the frozen rotation output,
 and DEV/LIVE history plus the14-row permanent status section remain exact.
 Evidence: target/dev_tooling/rustdoc_baseline/changelog_rotation/.
+
+## TOOLING-0002 verified library documentation
+
+After cleanaeefae20, the candidate changes14 Rust documentation files: five
+crate introductions and12 explicit inline doc-link substitutions. Typed-ID
+roundtrip, compile-time brand refusal and a deterministic fake stream provide
+three new executable examples. Public Rust visibility and the remaining source
+bytes are unchanged; all47 schema-tree JSON files, including15 frozen versions,
+remain exact under the independent byte proof.
+
+The extended source classifier first refuses its own faulty synthetic mutation:
+it handled item-doc prefixes but left module-doc prefixes unchanged at two
+sites. The initial helper and actual1 are retained. After handling both forms
+and requiring the mutation to change its copy, all12 copied positives/code
+faults/undeclared-doc faults qualify before production source edits. These are
+classifier controls, not native project tests. Baseline evidence is unchanged.
+
+Serial QA38687 starts with strict rustdoc child66826, then affected-crate strict
+all-target/all-feature lint, core/server library and schema checks, and doctests
+for all nine libraries. Source308/schema47/four instrument inputs are frozen;
+strict rustdoc consumes0 after1523.489 seconds with -D warnings. Its independent
+reader confirms no warning/error diagnostics and all nine titled entry pages;
+the1513B raw log has SHA256
+`6d0b700d692c1f2c6e303cae777f51b68ed585b4aeb64d3b9f093979ef702307`.
+The first reader fails1 on a malformed regular expression, and a progress edit
+prematurely labels it successful. The corrected retained byte-prefix reader
+actually consumes0, rejects three copied diagnostic/completion faults, and
+repeats0 after context recovery. This corrects the bookkeeping without changing
+the actual compiler result or any frozen input. Strict Clippy then consumes0
+after2300.906 seconds for all targets/features of the five changed crates,
+with warnings denied. Core library tests consume0 after363.680 seconds:
+85 passed, one intentionally ignored schema-writing helper, zero failures or
+filters; the actual schema synchronization check passes. The independent reader
+joins all86 named outcomes to the harness/summary, binds the6722B raw log/
+e84db3e6 and actual receipt, verifies all359 frozen inputs, and refuses five
+copied name/outcome/summary/exit faults.
+
+The initial server invocation consumes101:274 pass,19 denied loopback listener
+binds and four declared ignores. The driver was mistakenly launched in the
+restricted context; it stops before doctests. All19 failure diagnostics and all
+297 names are bound to the full32580B raw/101c1c84 and actual exit; four copied
+reader faults refuse. Two failed reader attempts are retained and corrected
+(unbounded header capture, then omitted credential-origin wording).
+The same bounded bind control fails1/errno1 in the restricted context and
+succeeds0 natively; both listeners close. No production input changes.
+
+Native recovery97582 runs only server and the unrun doctests. Server consumes0
+after156.016 seconds:293 passed, four declared ignores, zero failures/filters.
+All297 names match; exactly19 denied-bind failures become ok. The24501B raw/
+b1723804, actual receipt, pinned recovery producer and all359 inputs qualify;
+six copied name/outcome/summary/exit faults refuse. Published read/channel/
+command type/description checks pass, as does the version6/version5 comparison;
+no schema is regenerated. Three manual schema writers remain intentionally
+ignored, and the fourth ignored Git probe is driven by its passing parent.
+All-nine-library doctests then consume0 after5056.700 seconds, with -D warnings:
+three passed, one existing ignored fixture illustration, zero failures/filters.
+All9 groups match the inventory, and all three predeclared new source fences
+join actual ok outcomes, including compile-time brand rejection. The complete
+2824B raw has SHA256
+`869a6c739b7ce224d8eaea2cdfcd8585259ca128429996765d575b97deb16312`.
+Seven copied name/library/outcome/summary/exit/flag faults refuse. Native driver0,
+producer identity and all359 frozen inputs qualify; native public handoff0
+confirms closure. Original restricted101 and native recovery0 remain separate.
+
+Final byte proof preserves all remaining recorded source bytes beyond14
+explicitly permitted documentation paths/12 inline substitutions, and all47
+schema JSON files/frozen15. Formatting and strict lint pass. Book renderer695/
+zero missing anchors, spelling42 and links0 qualify the scope/examples and
+derived index. All14 macro status values and G6/G7/G8 restrictions stay exact.
+Fresh output/index, combined navigation/book queue repair and CI are still the
+next owned slices; this commit qualifies documentation and examples only.
+Custody:
+target/dev_tooling/rustdoc_repair/. The original baseline does not qualify this
+candidate; its own completed checks will supply the final result.
+
+## Standalone book queue — owned by DEV-TOOLING.2.3
+
+A bounded concurrent probe observes cargo xtask book waiting for the shared
+build-directory lock for10 seconds during QA38687. The probe's separate process
+group is terminated/reaped-15 and absent; required QA is untouched. Direct
+local-environment mdbook rendering succeeds0 during the same Cargo gate.
+This is a measured queue delay, not a completed book failure or another native
+project test. Raw probe outputs and receipt are in
+target/dev_tooling/rustdoc_repair/.
+
+The first delegation introduced this coupling. DEV-TOOLING.2.3 will restore
+direct rendering for standalone make book so the narrative remains available
+during Rust builds. Cargo xtask book stays available, and the combined reference/
+book workflow remains an xtask command. Verify concurrent standalone rendering
+and command/output parity before closing that leaf; the fix is owned and
+scheduled before foundation closure.

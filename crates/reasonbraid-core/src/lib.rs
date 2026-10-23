@@ -1,46 +1,60 @@
 //! # reasonbraid-core
 //!
-//! The ReasonBraid domain-model crate (`KICKOFF.md` §3): strong identifiers,
-//! command/event envelopes, and the minimal thread/participation/provider-attempt
-//! state machines.
+//! Domain types shared by the control plane, node, adapters and clients: branded
+//! identifiers, command/event envelopes, authority and budget records, workload
+//! messages, and deterministic lifecycle transitions.
 //!
-//! At this point (WP1) the strong identifiers, the command/event envelopes, and the
-//! minimal state machines are implemented. This is the first real crate in the
-//! repository.
+//! # Identifiers and wire representations
 //!
-//! # Strong identifiers
+//! [`Id`] brands a [`uuid::Uuid`] with an identifier kind. `Id::new` creates a
+//! UUIDv7; explicit constructors can wrap an existing UUID. Each kind has its own
+//! prefix-checked wire representation. A stored tenant identifier round-trips as
+//! the same type and is refused as a thread identifier:
 //!
-//! Every identifier is a branded newtype over a UUIDv7 ([`uuid::Uuid`]). Distinct
-//! identifier families are distinct Rust types and serialize to distinct,
-//! prefix-checked wire forms, so a tenant ID can never be mistaken for a thread ID
-//! in code or on the wire. See [`id`] and
-//! `docs/decisions/2026-09-06_id-representation.md`.
+//! ```
+//! use reasonbraid_core::{TenantId, ThreadId};
 //!
-//! # Envelopes
+//! let tenant = TenantId::new();
+//! let stored = tenant.to_string();
+//! assert_eq!(stored.parse::<TenantId>().unwrap(), tenant);
+//! assert!(stored.parse::<ThreadId>().is_err());
+//! ```
 //!
-//! Clients submit intent through [`CommandEnvelope`]; the server commits authoritative
-//! [`CommittedEvent`]s. See [`envelope`] and
-//! `docs/decisions/2026-09-06_envelope-representation.md`.
+//! Identifier kinds also stay distinct at compile time:
 //!
-//! # State machines
+//! ```compile_fail
+//! use reasonbraid_core::{TenantId, ThreadId};
 //!
-//! [`ThreadState`], [`ParticipationState`], and [`ProviderAttemptState`] are minimal
-//! orthogonal lifecycles whose only operation is a fallible, deterministic `apply`.
-//! See [`state`] and `docs/decisions/2026-09-06_state-transitions.md`.
+//! let tenant: TenantId = ThreadId::new();
+//! ```
 //!
-//! # Errors and reason codes
+//! # Commands, authority and budgets
 //!
-//! [`KnownReasonCode`] is the stable §9.8 registry, [`ReasonCode`] preserves unknown
-//! codes, and [`DomainError`] is the typed, machine-actionable error. See [`error`] and
-//! `docs/decisions/2026-09-06_reason-codes.md`.
+//! Clients describe intent with [`CommandEnvelope`]; committed history uses
+//! [`CommittedEvent`]. Authority records include [`EnrollmentAuthorityBoundary`],
+//! [`AuthorityGrant`] and [`AuthorizationDecisionRecord`]. [`BudgetDimensions`]
+//! and [`ReservationReference`] describe bounded reservations carried by the
+//! workload contracts. Their wire and operational contracts are documented in
+//! `docs/book/src/authority.md` and `docs/book/src/budget.md`.
 //!
-//! # Test fixtures
+//! # Lifecycles and errors
 //!
-//! [`fixture::Fixture`] is a generated fixture directory that removes itself when
-//! its test PASSES and retains itself — with everything in it — when the test is
-//! unwinding from a panic. It lives here because it needs [`repository_root`], and
-//! it is behind the `test-support` feature so it reaches every suite and ships in
-//! no release build (`SIGNOFF-REPAIR.11.2.1.3.2.2`).
+//! [`ThreadState`], [`ParticipationState`] and [`ProviderAttemptState`] expose
+//! fallible, deterministic transitions. [`KnownReasonCode`], [`ReasonCode`] and
+//! [`DomainError`] carry typed reasons while preserving unknown wire codes.
+//! [`schema_window`] describes the supported compatibility window.
+//!
+//! # Optional test support
+//!
+//! The `test-support` feature enables `fixture::Fixture`. Its directory is cleaned
+//! on ordinary drop unless explicitly retained, and preserved during panic
+//! unwinding. It uses [`repository_root`] to keep fixtures inside the checkout.
+//! The module is absent from the default library reference.
+//!
+//! Representation and transition records:
+//! `docs/decisions/2026-09-06_id-representation.md`,
+//! `docs/decisions/2026-09-06_envelope-representation.md` and
+//! `docs/decisions/2026-09-06_state-transitions.md`.
 
 mod authority;
 mod budget;

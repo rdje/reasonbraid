@@ -226,11 +226,13 @@ impl ParticipationTransition {
 /// `outcome_unknown → {completed, failed_known, reconciled}`. `completed`,
 /// `failed_before_dispatch`, `failed_known`, and `reconciled` are terminal.
 ///
-/// [`FailedKnown`] is a **proven** failure only — a definitive provider rejection at
-/// runtime, or a provider-lookup result recovered from an ambiguous attempt
+/// [`ProviderAttemptState::FailedKnown`] is a **proven** failure only — a definitive
+/// provider rejection at runtime, or a provider-lookup result recovered from an
+/// ambiguous attempt
 /// (`ROADMAP.md` §11.3: `OutcomeUnknown --> Completed | FailedKnown: provider lookup`).
 /// It is never a guess: a result that cannot be proven stays
-/// [`OutcomeUnknown`] until a proof or an authorized reconciliation exists.
+/// [`ProviderAttemptState::OutcomeUnknown`] until a proof or an authorized
+/// reconciliation exists.
 /// `cancelled_known` from the full §8.4 set remains out of Phase 0 scope.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]

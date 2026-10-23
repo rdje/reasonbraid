@@ -846,8 +846,8 @@ pub struct AuthorizationDecisionRecord {
 }
 
 /// SHA-256 over the documented field-order input, hex-encoded. The digest names the
-/// exact policy inputs + decision an [`AuthorizationRecord`] was produced from — it
-/// changes whenever any of them changes, and it contains no secrets.
+/// exact policy inputs + decision an [`AuthorizationDecisionRecord`] was produced
+/// from — it changes whenever any of them changes, and it contains no secrets.
 pub fn policy_digest(
     boundary: Option<&EnrollmentAuthorityBoundary>,
     grant: Option<&AuthorityGrant>,

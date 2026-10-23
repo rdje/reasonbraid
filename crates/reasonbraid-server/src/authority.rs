@@ -131,7 +131,7 @@ impl CommandAuthz {
     }
 }
 
-/// The outcome of [`authorize_in_tx`]. An allowance carries what the delivery
+/// The outcome of `authorize_in_tx`. An allowance carries what the delivery
 /// needs (`.1.5.2`, ADR-008): the record id, the policy digest the record bound,
 /// and the decision time (the node-side freshness TTL runs from it).
 #[derive(Debug, Clone, PartialEq)]

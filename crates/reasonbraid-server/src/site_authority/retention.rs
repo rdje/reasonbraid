@@ -16,7 +16,7 @@ use super::*;
 /// Authorize, sweep and audit as one ordered site transaction.
 ///
 /// The cutoff is the database's own `clock_timestamp()`, read AFTER the guard
-/// lock by [`lock`] — the same instant the audit record is stamped with. The
+/// lock by `lock` — the same instant the audit record is stamped with. The
 /// caller supplies a reason, never a time: a deletion reason of "the retention
 /// expired" is a factual claim, and a caller that chooses the clock can make it
 /// false about every tenant's evidence at once.

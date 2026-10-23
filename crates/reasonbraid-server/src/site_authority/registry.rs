@@ -79,7 +79,7 @@ impl RegistryCommand {
 }
 
 /// Authorize, mutate/read and audit as one ordered site transaction
-/// ([`authorized`]). A denial commits its own record; an audit failure rolls
+/// (`authorized`). A denial commits its own record; an audit failure rolls
 /// back an otherwise allowed write.
 pub async fn execute(
     pool: &PgPool,

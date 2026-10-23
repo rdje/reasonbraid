@@ -68,6 +68,40 @@ entry point. Reference preparation has inventoried nine Rust library targets;
 the generated reference entry point and combined book navigation are pending.
 Design and qualification: `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
 
+### Rust API documentation
+
+The initial reference covers the nine workspace libraries: a2a, adapter,
+cert-spike, cli, core, mcp, node, policy-compiler and server. It uses their
+default features, excludes dependency documentation and private items, and
+treats documentation warnings as errors. The core `test-support` fixture
+module is optional and absent from that default reference. The inventory
+includes implementation libraries and the certificate experiment; each
+library retains its own compatibility and qualification scope.
+
+Crate introductions describe their current exports. Core's executable examples
+show a tenant ID round-trip and rejection of a thread-ID prefix, plus a
+compile-fail example that prevents assigning a thread ID to a tenant ID:
+
+```rust
+use reasonbraid_core::{TenantId, ThreadId};
+
+let tenant = TenantId::new();
+let stored = tenant.to_string();
+assert_eq!(stored.parse::<TenantId>().unwrap(), tenant);
+assert!(stored.parse::<ThreadId>().is_err());
+```
+
+The adapter introduction exercises the embedded `complete_streaming` fixture
+through the real `Adapter` interface: it accepts a request, emits two scripted
+chunks and completes. It needs no provider process or credential. Run examples
+with `cargo test --doc` through the environment launcher. A compile-fail example
+passes only when the compiler refuses its deliberately invalid assignment.
+
+Rustdoc explains Rust types and methods. Use the book for operational workflows
+and qualification limits, and the published schema/protocol records for wire
+contracts. The fresh-output entry point and combined navigation are the next
+owned documentation slices.
+
 ## The development loop
 
 ```bash

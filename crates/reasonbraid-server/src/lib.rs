@@ -1,29 +1,22 @@
-//! reasonbraid-server — the control-plane crate (`KICKOFF.md` §3).
+//! # reasonbraid-server
 //!
-//! WP2 (`.2.1`) lands the atomic command transaction here; `.2.2` lands the leased outbox
-//! worker with fencing and kill-point tests on top of it; `.3.2` lands the node channel's
-//! server side.
+//! The control-plane implementation library used by `rb-server`, integration
+//! facades and verification fixtures.
 //!
-//! - [`tx::apply_command`] writes current `aggregate_state`, the ordered `event_log`, the
-//!   `idempotency` result, and an `outbox` item in one PostgreSQL transaction — a successful
-//!   response corresponds to committed durable state, a resubmission with the same key+hash
-//!   returns the original result, a different hash is a conflict, and a transport redelivery
-//!   produces exactly one domain effect. `PHASE-1.1.1` extracts that machinery into the
-//!   aggregate/event/outbox library [`agg`] (the single write path; backlog 9, ADR-004) and
-//!   re-expresses `tx` as its typed compatibility shim.
-//! - [`outbox`] is the leased worker over that outbox: [`outbox::claim_ready`] leases ready
-//!   items with a per-claim fencing token and expiry, [`outbox::deliver`] writes the deduped
-//!   delivery effect, and [`outbox::complete`] acknowledges — a stale worker whose lease was
-//!   superseded by a newer fencing value can never commit.
-//! - [`node_channel`] is the server half of the WP3 node channel: the durable per-node inbox
-//!   with a monotonic cursor, replay from the cursor the node reports, deduplicated node-event
-//!   receipts, and the reconciliation handshake ([`node_channel::node_router`] + the
-//!   `migrations/0003_node_inbox.sql` schema).
+//! [`app`] composes the application. [`agg`] implements aggregate, event and outbox
+//! transactions, with [`apply_command`] providing the typed compatibility entry.
+//! [`apply_authorized_command`] binds command execution to authority evaluation.
+//! [`claim_ready`], [`deliver`] and [`complete`] expose the leased outbox machinery.
+//! [`node_router`] and [`NodeChannelState`] provide the node-channel HTTP surface.
 //!
-//! The schema lives at the repository-root `migrations/` (as `KICKOFF.md` §3 sketches);
-//! it is applied by the integration tests via [`sqlx::migrate!`] and by
-//! `scripts/run_pg_tests.sh` / CI. The HTTP/SSE command surface and the general-purpose
-//! API are later leaves (`.3.2` completes WP3; WP5/WP6 follow).
+//! The library also contains resource/evidence, policy/publication, recruitment,
+//! evaluation and [`site_authority`] services. Public Rust visibility describes
+//! the implementation interface; deployment authorization and operational
+//! qualification follow each service's documented contract.
+//!
+//! PostgreSQL migrations live under `migrations/`. The narrative contracts and
+//! current qualification limits are in `docs/book/src/authority.md`,
+//! `docs/book/src/node-channel.md` and `docs/book/src/qualification-review.md`.
 
 pub mod agg;
 mod api;

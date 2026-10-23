@@ -33,7 +33,7 @@ use sqlx::PgPool;
 /// tools surface these as the tool errors).
 ///
 /// The family is the HTTP surface's own error CODE (`unauthorized`,
-/// `scope_hidden`, `invalid_command`, …). Unlike [`crate::mcp_write`]'s
+/// `scope_hidden`, `invalid_command`, …). Unlike `crate::mcp_write`'s
 /// `WriteRefused`, nothing is prefixed `handler:`: the read seam adds no
 /// gate of its own, so every refusal already IS the handler's.
 #[derive(Debug)]

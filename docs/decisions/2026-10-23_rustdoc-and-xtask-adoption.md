@@ -1,4 +1,4 @@
-answers: How are Cargo xtasks invoked without leaving the repository volume? How are fresh Rust API references generated safely through Cargo xtask? Which library APIs and executable examples are verified, and what remains to generate? Why does standalone make book render without going through Cargo? Where does the standalone book link to the Rust API reference?
+answers: How are Cargo xtasks invoked without leaving the repository volume? How are fresh Rust API references generated safely through Cargo xtask? Which library APIs and executable examples are verified, and what remains to generate? Why does standalone make book render without going through Cargo? Where does the standalone book link to the Rust API reference? How does make docs produce one complete linked book and API artifact?
 
 # Rustdoc reference and gradual xtask adoption
 
@@ -430,3 +430,36 @@ outside those gates so it cannot short-circuit their negative controls. The
 initial weaker reader and its output are retained with full final identities in
 target/dev_tooling/api_landing/. No Rust/schema/interface change. Combined
 publication remains DEV-TOOLING.2.3.2.2; all14 qualification values are unchanged.
+
+## TOOLING-0009 combined builder
+
+`make docs` runs the environment-wrapped `cargo xtask docs`. The API generation
+callback retains its exclusive writer lock through book rendering and copying.
+Existing file/device/Git guards preflight the whole book output; only a matching
+publication owner permits clearing its old API subtree. The renderer restores
+the source-owned instruction landing. All fresh API assets copy exclusively,
+then a derived API index with a relative book backlink replaces the landing last.
+The API cache's raw index remains unchanged. Compiler cache contents outside
+`doc` survive; direct `make book` remains outside Cargo's queue.
+
+Book-output writers run sequentially; independent make book during publication
+is outside the qualified workflow. There is no deployment or atomic live-site
+replacement claim. API generation failure leaves the previous book; other
+failures return no newly qualified artifact. Source-owned fallback instructions
+now describe the combined command and the separate API-only command.
+
+Corrected strict xtask Clippy, native11 (2/7/2, no fail/ignore/filter) and format
+pass on359 direct inputs. The first run's three fixture failures were caused by
+missing fake-renderer PATH selection; a launcher diagnostic proves it and the
+original raw/source/receipts remain. Corrected controls explicitly select the
+fixture bin. The independent reader derives names from Rust source and refuses
+eight copied faults. Real Cargo/rustdoc/mdBook0.5.4 qualifies a two-library
+combined artifact/all63 API files. A deliberately broken doc link returns101
+and preserves the published book byte-for-byte; five independent copied faults
+refuse. This compiler/renderer population is separate from native11.
+Custody: target/dev_tooling/combined_docs/.
+
+Commit the qualified implementation before the full-project artifact wait.
+Actual nine-library combined output remains pending DEV-TOOLING.2.3.2.2.2;
+CI/artifact integration follows in .3. All14 macro qualification values remain
+unchanged; there is no product or schema change.

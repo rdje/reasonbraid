@@ -1,6 +1,23 @@
 # CHANGELOG.md
 
 
+## 2026-10-23 — Combined documentation builder (`DEV-TOOLING.2.3.2.2.1`)
+
+`REASONBRAID-TOOLING-0009` adds make docs/cargo xtask docs: guarded owned API
+refresh inside the book, complete asset copy, API lock through publication and
+a relative book backlink/index published last. Direct make book remains.
+Corrected strict Clippy/native11 (2/7/2)/format pass; original fixture renderer
+selection failure is diagnosed, repaired and retained. Independent reader
+checks source-derived names/eight copied faults on359 frozen direct inputs.
+Real Cargo/rustdoc/mdBook0.5.4 builds two libraries/all63 API files; broken
+Rustdoc link101 preserves the published book. Five separate copied faults
+refuse. Compiler/renderer controls are not extra native tests.
+
+Custody: target/dev_tooling/combined_docs/. Book/README/live/canonical/task sync.
+Verified implementation commits before full-project confirmation .2.3.2.2.2;
+CI/artifact and PROGRAM follow, then PEER P1. All14 macro values/G6G7G8 unchanged.
+No product/schema change or push.
+
 ## 2026-10-23 — Standalone API landing (`DEV-TOOLING.2.3.2.1`)
 
 `REASONBRAID-TOOLING-0008` links Annex A to a static API landing with the existing

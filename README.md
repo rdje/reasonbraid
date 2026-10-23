@@ -24,11 +24,11 @@ git config core.hooksPath .githooks
 make check    # fmt, lint, browser tests
 make gate     # doctrine enforcer
 make book     # mdBook (requires mdbook)
+make docs     # mdBook with the complete linked Rust API reference
 make dev      # one-command dev environment (ephemeral PG + rb-server)
 ```
 
-Contributor automation is moving gradually to Cargo xtasks; commands and local
-storage requirements are in `docs/book/src/annex-building.md`.
+Cargo xtasks and local storage: `docs/book/src/annex-building.md`.
 
 ## Where to read more
 

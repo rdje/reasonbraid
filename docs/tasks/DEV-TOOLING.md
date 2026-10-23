@@ -786,7 +786,8 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0008; exact commit through Git.
 
 - ID: `DEV-TOOLING.2.3.2.2`
-  Status: `pending`
+  Status: `active`
+  Children: DEV-TOOLING.2.3.2.2.1, DEV-TOOLING.2.3.2.2.2.
   Goal: cargo xtask docs/make docs build and publish a complete book/API tree,
     retaining the standalone landing route and adding the API-to-book backlink.
   Acceptance: guarded fresh API publication/no stale library pages, all assets
@@ -807,6 +808,72 @@ preserving their existing commands, environment, diagnostics and exit status.
     safety logic. Fake public command controls precede actual full combined
     artifact qualification; strict xtask lint/tests/fmt and complete linked
     asset/portability checks are required. First read affected Rust interfaces.
+  Startup: clean695b6cbc/278 ahead, all26 hooks0, brief0/untracked and native
+    handoff41230 rc=0. Re-read dispatcher/exit mapping, API FS guards/generate/
+    lock closure and complete public command fixtures; current Annex/static
+    landing/owner and Make interfaces reviewed. Relevant roadmap/tooling scope
+    stays contributor documentation, no product/schema/interface promotion.
+  Verification: pending.
+  Commit: pending.
+
+- ID: `DEV-TOOLING.2.3.2.2.1`
+  Status: `done`
+  Work unit: REASONBRAID-TOOLING-0009.
+  Goal: implement and qualify the guarded combined builder before waiting on
+    the full-project artifact confirmation; commit verified code promptly.
+  Ownership: dispatcher/docs target, completion callback keeping the API lock,
+    shared FS guards, book_reference module, public command controls and docs.
+  Acceptance: strict xtask all-target lint/tests/fmt; meaningful fake CLI child/
+    ownership/cache/backlink/asset/writer controls and real compiler/renderer
+    synthetic artifact; exact source/schema pins and synchronized book/live
+    records. Full-project artifact remains explicitly pending in .2.3.2.2.2.
+  Runtime: frozen359 direct inputs (311 Rust/build/environment,47 schemas,
+    Makefile1; not transitive), focused driver53764. Strict cargo clippy --locked
+    --offline -p reasonbraid-xtask --all-targets -- -D warnings rc=0 in48.485s;
+    tests50426 rc=101: four integration tests pass, three combined controls
+    invoke installed mdBook instead of the fixture. Launcher PATH diagnostic
+    proves fixture bin was never selected; tests must explicitly prepend it.
+    Original producer/input bank/raw/results and test source retained under
+    target/dev_tooling/combined_docs/attempt-1; corrected controls require a new
+    frozen bank and complete focused rerun. This fixture defect is owned here.
+  - [x] **ROOT CAUSE (WHY + WHERE)** — prior dispatcher/Make provide api and
+    book separately; standalone fallback links instructions, not a complete
+    linked reference. Original focused three fixture failures are owned here:
+    launcher diagnostic selects installed mdBook because fake bin is absent
+    from PATH. Explicit fixture PATH repairs that setup; original evidence stays.
+  - [x] **ADDRESSED (verified)** — completion callback retains the API lock;
+    guarded marker-owned book/api refresh, full asset copy and index-last book
+    backlink. Corrected native11 (groups2/7/2) rc=0; real Cargo/rustdoc/mdBook0.5.4
+    synthetic two-library artifact rc=0/all63 API files; broken doc link rc=101
+    leaves published book exact. Ownership, stale-page, stream/status, lock and
+    cache controls pass. Separate copied faults refuse8 focused/5 synthetic.
+  - [x] **NO REGRESSION (verified)** — cargo clippy --locked --offline -p
+    reasonbraid-xtask --all-targets -- -D warnings rc=0 (41.933s); cargo test
+    --locked --offline -p reasonbraid-xtask rc=0 (352.098s), zero fail/ignore/
+    filter; cargo fmt --all -- --check rc=0. All359 direct inputs remain exact
+    through qualification (311 source/build/environment,47 schema,Makefile1;
+    not exhaustive transitive inputs). Existing standalone api/book behavior
+    remains qualified. Full-project artifact is pending .2.3.2.2.2, no CI claim.
+  - [x] **LOCKSTEP** — README60/2322B, Annex/fallback, derived book pages,
+    canonical answers/index and live/task records sync. Book pages/links/
+    spelling rc=0. All14 macro values/G6G7G8 unchanged; no product/schema change.
+  Evidence: target/dev_tooling/combined_docs/attempt-1 and renderer selection
+    diagnostic retain initial rc101; attempt-2 holds final frozen bank, raw,
+    actual exits and independent named-source reader. tiny_control-1 preserves
+    real tool inputs/logs/artifact/binary/producer hashes and independent reader.
+    Synthetic/compiler/copied controls are not extra native tests. Commit verified
+    implementation now, then activate full-project confirmation from clean Git.
+  Commit: REASONBRAID-TOOLING-0009; exact commit through Git.
+
+- ID: `DEV-TOOLING.2.3.2.2.2`
+  Status: `pending`
+  Work unit: REASONBRAID-TOOLING-0010.
+  Goal: consume the actual full-project make docs/cargo alias result, verify
+    complete book/API assets, navigation and portability, then close parents.
+  Acceptance: native actual exit0/all9 API entries and complete source-to-output
+    asset identity graph, book links/backlink, fresh old-page removal/owner/cache
+    preservation, source/schema/book input identities, meaningful copied faults,
+    public native closure and a follow-up verification commit before CI.
   Verification: pending.
   Commit: pending.
 
@@ -1047,9 +1114,9 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.2.3.2.2` | `pending` | Guarded combined book/reference publication |
-| 2 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
-| 3 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
+| 1 | `DEV-TOOLING.2.3.2.2.2` | `pending` | Activate after implementation commit; actual complete artifact qualification |
+| 3 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
+| 4 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
 
 ## Decisions
 
@@ -1070,6 +1137,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 - None.
 
 ## Verification Log
+
+- 2026-10-23 TOOLING0009: corrected strict lint/native11/fmt rc=0; initial renderer-selection rc101 retained and fixed. Independent reader derives names from Rust source/refuses8 copied faults, all359 direct inputs exact. Real Cargo/rustdoc/mdBook0.5.4 two-library combined artifact rc0/all63 API files; strict broken link101 preserves published book; independent5 copied faults refuse. Full-project confirmation explicitly pending .2.3.2.2.2.
 
 - 2026-10-23 TOOLING0008: actual make book/landing reader rc0,1205B HTML and31B owner exact/same-volume regular; Annex route/both relative targets/API anchor resolve. Three copied command/link/anchor faults refused by their own gates, initial short-circuiting reader retained. No Rust/schema/CLI change.
 

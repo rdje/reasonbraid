@@ -1,6 +1,7 @@
 //! Repository development tasks. The outer project_env launcher precedes Cargo.
 
 mod api_reference;
+mod book_reference;
 
 use std::env;
 use std::path::{Path, PathBuf};
@@ -12,6 +13,7 @@ Usage: python3 -B scripts/project_env.py cargo xtask <task>\n\
 Tasks:\n\
   api     Build a fresh Rust library reference and derived index\n\
   book    Build the mdBook with the existing local environment\n\
+  docs    Build the book and complete linked Rust API reference\n\
   help    Show this help\n";
 
 fn repository_root(start: &Path) -> Result<PathBuf, String> {
@@ -51,7 +53,7 @@ fn run() -> Result<ExitCode, String> {
             print!("{HELP}");
             return Ok(ExitCode::SUCCESS);
         }
-        [task] if task == "book" || task == "api" => {}
+        [task] if task == "book" || task == "api" || task == "docs" => {}
         _ => {
             eprintln!("xtask: unknown task or extra arguments\n\n{HELP}");
             return Ok(ExitCode::from(2));
@@ -63,6 +65,13 @@ fn run() -> Result<ExitCode, String> {
     if args[0] == "api" {
         return api_reference::build(&root);
     }
+    if args[0] == "docs" {
+        return book_reference::build(&root);
+    }
+    build_book(&root)
+}
+
+fn build_book(root: &Path) -> Result<ExitCode, String> {
     let status = Command::new("python3")
         .args([
             "-B",

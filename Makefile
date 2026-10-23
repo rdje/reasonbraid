@@ -2,7 +2,7 @@
 SHELL := /usr/bin/env bash
 PROJECT_RUN := python3 -B scripts/project_env.py
 
-.PHONY: help gate check fmt clippy test deny secret-scan book demo dev showcase release hooks bootstrap update-scaffold
+.PHONY: help gate check fmt clippy test deny secret-scan book docs demo dev showcase release hooks bootstrap update-scaffold
 
 help:
 	@echo "make gate            - run the doctrine enforcer (scripts/check_doctrines.sh)"
@@ -13,6 +13,7 @@ help:
 	@echo "make deny            - cargo deny check: advisories/bans/licenses/sources (requires cargo-deny)"
 	@echo "make secret-scan     - gitleaks detect (secret scan; requires gitleaks)"
 	@echo "make book            - build the mdBook (requires mdbook)"
+	@echo "make docs            - build the book and linked Rust API reference"
 	@echo "make demo            - the two-host crash/reconnect demo (ephemeral PG + evidence bundle)"
 	@echo "make dev             - one-command dev environment: ephemeral PG + rb-server (Ctrl-C cleans up)"
 	@echo "make showcase        - try it live: two answering agents + a local page (ask, progress, feedback)"
@@ -53,6 +54,9 @@ secret-scan:
 
 book:
 	$(PROJECT_RUN) mdbook build docs/book
+
+docs:
+	$(PROJECT_RUN) cargo xtask docs
 
 # The WP6 two-host demonstration (.6.2): the full crash/reconnect scenario with
 # real kill points and a grep-verified acceptance bundle. Runs the server suites +

@@ -29,13 +29,13 @@ fn launcher(root: &Path, program: &str) -> Command {
 }
 
 #[cfg(unix)]
-fn device(metadata: &fs::Metadata) -> Result<u64, String> {
+pub(crate) fn device(metadata: &fs::Metadata) -> Result<u64, String> {
     use std::os::unix::fs::MetadataExt;
     Ok(metadata.dev())
 }
 
 #[cfg(not(unix))]
-fn device(_: &fs::Metadata) -> Result<u64, String> {
+pub(crate) fn device(_: &fs::Metadata) -> Result<u64, String> {
     Err("API output checks currently require a Unix filesystem".to_owned())
 }
 
@@ -46,7 +46,11 @@ fn same_device(expected: u64, actual: u64) -> Result<(), String> {
     Ok(())
 }
 
-fn check_entry(root_device: u64, path: &Path, directory: bool) -> Result<fs::Metadata, String> {
+pub(crate) fn check_entry(
+    root_device: u64,
+    path: &Path,
+    directory: bool,
+) -> Result<fs::Metadata, String> {
     let metadata = fs::symlink_metadata(path)
         .map_err(|error| format!("inspect API output {}: {error}", path.display()))?;
     if metadata.file_type().is_symlink()
@@ -84,7 +88,7 @@ fn create_directory(path: &Path) -> std::io::Result<()> {
     builder.create(path)
 }
 
-fn checked_directory(root: &Path, relative: &Path) -> Result<PathBuf, String> {
+pub(crate) fn checked_directory(root: &Path, relative: &Path) -> Result<PathBuf, String> {
     let root_device = device(&fs::metadata(root).map_err(|error| format!("repository: {error}"))?)?;
     let mut current = root.to_path_buf();
     for component in relative.components() {
@@ -109,7 +113,7 @@ fn checked_directory(root: &Path, relative: &Path) -> Result<PathBuf, String> {
     Ok(current)
 }
 
-fn create_file(path: &Path) -> std::io::Result<File> {
+pub(crate) fn create_file(path: &Path) -> std::io::Result<File> {
     let mut options = OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]
@@ -147,7 +151,7 @@ fn owned_cache(root: &Path) -> Result<PathBuf, String> {
     Ok(cache)
 }
 
-fn check_tree(root_device: u64, path: &Path) -> Result<(), String> {
+pub(crate) fn check_tree(root_device: u64, path: &Path) -> Result<(), String> {
     check_entry(root_device, path, true)?;
     no_git_boundary(path)?;
     for entry in fs::read_dir(path).map_err(|error| format!("read API output: {error}"))? {
@@ -418,9 +422,23 @@ fn generate(root: &Path, cache: &Path) -> Result<ExitCode, String> {
 }
 
 pub(crate) fn build(root: &Path) -> Result<ExitCode, String> {
+    with_generated(root, |_| Ok(ExitCode::SUCCESS))
+}
+
+/// Keep the cache writer lock through a consumer's publication phase.
+pub(crate) fn with_generated(
+    root: &Path,
+    publish: impl FnOnce(&Path) -> Result<ExitCode, String>,
+) -> Result<ExitCode, String> {
     let cache = owned_cache(root)?;
     let mut lock = OutputLock::acquire(&cache)?;
-    let result = generate(root, &cache);
+    let result = generate(root, &cache).and_then(|code| {
+        if code == ExitCode::SUCCESS {
+            publish(&cache.join("doc"))
+        } else {
+            Ok(code)
+        }
+    });
     if let Err(error) = lock.release() {
         if result.as_ref().is_ok_and(|code| *code == ExitCode::SUCCESS) {
             return Err(error);

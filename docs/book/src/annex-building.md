@@ -54,7 +54,9 @@ package store and temporary files also stay on the repository volume:
 python3 -B scripts/project_env.py cargo xtask help
 python3 -B scripts/project_env.py cargo xtask api
 python3 -B scripts/project_env.py cargo xtask book
+python3 -B scripts/project_env.py cargo xtask docs
 make book
+make docs
 ```
 
 The optional `cargo xtask book` task delegates to `mdbook build docs/book`
@@ -69,14 +71,35 @@ renderer diagnostics visible and return a failure when rendering fails.
 
 Keep using the existing Make and script commands for other workflows. Each
 later migration needs its own behavior and failure checks before replacing an
-entry point. The API task builds the Rust library reference; combined book
-navigation remains the next documentation slice.
+entry point. The API task builds the Rust library reference; the docs task
+builds the book and its complete linked reference together.
 Design and qualification: `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
 
 ### Rust API documentation
 
 The [Rust API reference landing page](api/index.html) provides the current
-build instructions from a standalone book.
+build instructions from a standalone book. For a complete linked artifact, run
+`make docs` (the environment-wrapped `cargo xtask docs` entry) and open
+`docs/book/book/index.html`. The API route is `api/index.html` beneath that book,
+with a backlink to the book and all Rustdoc source pages, scripts and styles.
+The complete `docs/book/book` directory can be copied together; copying only
+the HTML entry pages omits required assets.
+
+The combined task first generates the strict reference, then renders the book
+and copies every API asset. The renderer's instruction landing stays in place
+until the complete API index publishes last. A marked previous API publication
+is refreshed, so removed library pages do not survive a successful build. The
+book output is checked before rendering; unknown API owners, symlinks, nested
+Git boundaries, special files and volume escapes are refused. Compiler caches
+outside the API cache's `doc` directory survive.
+
+The API writer lock covers generation, rendering and copying. Run book-output
+writers sequentially: independent `make book` during a combined publication is
+outside the qualified workflow. `make book` alone retains the instruction
+landing. A failed combined command has no newly qualified artifact; an API
+generation failure can leave the previous book intact. Build into a checkout
+before publishing the complete directory; this is not a live-site deployment
+or an atomic replacement of an externally served book.
 
 Run `cargo xtask api` through the environment launcher, then open
 `target/api-reference-build/doc/index.html` from the repository root. The task
@@ -125,7 +148,7 @@ passes only when the compiler refuses its deliberately invalid assignment.
 
 Rustdoc explains Rust types and methods. Use the book for operational workflows
 and qualification limits, and the published schema/protocol records for wire
-contracts. Combined book/reference navigation follows in its own slice.
+contracts. The linked artifact preserves those separate roles.
 
 ## The development loop
 

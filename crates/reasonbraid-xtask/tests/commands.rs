@@ -15,6 +15,7 @@ fn help_succeeds_and_invalid_arguments_are_refused() {
         ["unknown"].as_slice(),
         ["book", "unexpected"].as_slice(),
         ["api", "unexpected"].as_slice(),
+        ["docs", "unexpected"].as_slice(),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_xtask"))
             .args(args)

@@ -72,15 +72,27 @@ impl Fixture {
         let cargo = toolchain.join("bin/cargo");
         fs::write(&cargo, CARGO).unwrap();
         fs::set_permissions(&cargo, fs::Permissions::from_mode(0o755)).unwrap();
+        let mdbook = root.join(".project-data/cargo/bin/mdbook");
+        fs::create_dir_all(mdbook.parent().unwrap()).unwrap();
+        fs::write(&mdbook, MDBOOK).unwrap();
+        fs::set_permissions(&mdbook, fs::Permissions::from_mode(0o755)).unwrap();
         Self { root, toolchain }
     }
 
     fn run(&self, mode: &str) -> Output {
+        self.run_task("api", mode)
+    }
+
+    fn run_task(&self, task: &str, mode: &str) -> Output {
+        let mut paths = vec![self.root.join(".project-data/cargo/bin")];
+        paths.extend(env::split_paths(&env::var_os("PATH").unwrap()));
         Command::new(env!("CARGO_BIN_EXE_xtask"))
-            .arg("api")
+            .arg(task)
             .current_dir(self.root.join("crates/alpha"))
             .env("RB_READONLY_TOOLCHAIN", &self.toolchain)
             .env("API_CONTROL_MODE", mode)
+            .env("XTASK_CONTROL_BINARY", env!("CARGO_BIN_EXE_xtask"))
+            .env("PATH", env::join_paths(paths).unwrap())
             .env("RUSTDOCFLAGS", "--cap-lints allow")
             .env("CARGO_ENCODED_RUSTDOCFLAGS", "--cap-lints\u{1f}allow")
             .env("CARGO_BUILD_RUSTDOCFLAGS", "--cap-lints allow")
@@ -110,6 +122,27 @@ impl Fixture {
             fs::write(
                 self.cache().join(".reasonbraid-rustdoc"),
                 b"reasonbraid-rustdoc-v1\n",
+            )
+            .unwrap();
+        }
+    }
+
+    fn publication(&self) -> PathBuf {
+        self.root.join("docs/book/book/api")
+    }
+
+    fn seed_publication(&self, owned: bool) {
+        fs::create_dir_all(self.publication().join("removed_library")).unwrap();
+        fs::write(
+            self.publication().join("removed_library/index.html"),
+            b"stale",
+        )
+        .unwrap();
+        fs::write(self.publication().join("index.html"), b"old publication").unwrap();
+        if owned {
+            fs::write(
+                self.publication().join("reasonbraid-api-owner.txt"),
+                b"reasonbraid-api-publication-v1\n",
             )
             .unwrap();
         }
@@ -170,12 +203,43 @@ elif args[0] == 'doc':
             continue
         (doc/target).mkdir(parents=True)
         (doc/target/'index.html').write_text('<title>'+target+'</title>')
+    for name, content in [('static.files/control.css', 'asset control'), ('src/alpha_api/lib.rs.html', 'source control')]:
+        asset = doc/name
+        asset.parent.mkdir(parents=True, exist_ok=True)
+        asset.write_text(content)
+    if mode == 'publication_collision':
+        (doc/'reasonbraid-api-owner.txt').write_text('collision')
     print('doc stdout')
     print('doc stderr', file=sys.stderr)
     if mode == 'doc_failure':
         sys.exit(37)
 else:
     raise AssertionError(args)
+"#;
+
+const MDBOOK: &str = r#"#!/usr/bin/env python3
+import os, subprocess, sys
+from pathlib import Path
+root = Path.cwd()
+mode = os.environ['API_CONTROL_MODE']
+assert sys.argv[1:] == ['build', 'docs/book']
+assert (root/'target/api-reference-build/.xtask-api.lock').is_file()
+contender = subprocess.run([os.environ['XTASK_CONTROL_BINARY'], 'api'], capture_output=True)
+assert contender.returncode == 1 and b'cannot lock API output' in contender.stderr
+(root/'book-called').write_text('renderer entered while API lock held\n')
+print('book stdout')
+print('book stderr', file=sys.stderr)
+if mode == 'book_failure':
+    sys.exit(37)
+book = root/'docs/book/book'
+book.mkdir(parents=True, exist_ok=True)
+if mode != 'missing_book_index':
+    (book/'index.html').write_text('<a href="api/index.html">API reference</a>')
+api = book/'api'
+api.mkdir()
+(api/'index.html').write_text('<title>fallback</title>')
+if mode != 'missing_book_owner':
+    (api/'reasonbraid-api-owner.txt').write_text('reasonbraid-api-publication-v1\n')
 "#;
 
 #[test]
@@ -298,4 +362,133 @@ fn symlinks_nested_git_and_existing_writer_preserve_their_contents() {
         fs::read(fixture.cache().join("doc/index.html")).unwrap(),
         b"old index"
     );
+}
+
+#[test]
+fn docs_publish_complete_fresh_assets_with_a_book_backlink_under_the_api_lock() {
+    let fixture = Fixture::new();
+    fixture.seed(true);
+    fixture.seed_publication(true);
+    let output = fixture.run_task("docs", "success");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let index = fs::read_to_string(fixture.publication().join("index.html")).unwrap();
+    for href in [
+        "alpha_api/index.html",
+        "beta_api/index.html",
+        "../index.html",
+    ] {
+        assert!(index.contains(&format!("href=\"{href}\"")));
+    }
+    assert_eq!(
+        fs::read(fixture.publication().join("static.files/control.css")).unwrap(),
+        b"asset control"
+    );
+    assert_eq!(
+        fs::read(fixture.publication().join("src/alpha_api/lib.rs.html")).unwrap(),
+        b"source control"
+    );
+    assert!(!fixture.publication().join("removed_library").exists());
+    assert!(!fs::read_to_string(fixture.cache().join("doc/index.html"))
+        .unwrap()
+        .contains("href=\"../index.html\""));
+    assert_eq!(
+        fs::read(fixture.cache().join("compiler-sentinel")).unwrap(),
+        b"preserve compiler cache"
+    );
+    assert!(String::from_utf8_lossy(&output.stdout).contains("book stdout"));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("book stderr"));
+    assert!(fixture.root.join("book-called").is_file());
+    fixture.unlocked();
+}
+
+#[test]
+fn docs_preserve_child_status_and_do_not_publish_after_failed_generation_or_rendering() {
+    for mode in ["metadata_failure", "doc_failure", "book_failure"] {
+        let fixture = Fixture::new();
+        fixture.seed(true);
+        fixture.seed_publication(true);
+        let output = fixture.run_task("docs", mode);
+        assert_eq!(
+            output.status.code(),
+            Some(37),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        if mode == "book_failure" {
+            assert!(fixture.root.join("book-called").is_file());
+            assert!(!fixture.publication().join("index.html").exists());
+            assert!(String::from_utf8_lossy(&output.stdout).contains("book stdout"));
+            assert!(String::from_utf8_lossy(&output.stderr).contains("book stderr"));
+        } else {
+            assert!(!fixture.root.join("book-called").exists());
+            assert_eq!(
+                fs::read(fixture.publication().join("index.html")).unwrap(),
+                b"old publication"
+            );
+        }
+        fixture.unlocked();
+    }
+}
+
+#[test]
+fn docs_refuse_unsafe_outputs_and_leave_the_fallback_until_publication_is_complete() {
+    let fixture = Fixture::new();
+    fixture.seed_publication(false);
+    assert_eq!(fixture.run_task("docs", "success").status.code(), Some(1));
+    assert_eq!(
+        fs::read(fixture.publication().join("index.html")).unwrap(),
+        b"old publication"
+    );
+    assert!(!fixture.root.join("book-called").exists());
+    fixture.unlocked();
+
+    for boundary in ["link", "git"] {
+        let fixture = Fixture::new();
+        fixture.seed_publication(true);
+        fs::write(fixture.root.join("outside"), b"preserved").unwrap();
+        if boundary == "link" {
+            symlink(
+                fixture.root.join("outside"),
+                fixture.root.join("docs/book/book/link"),
+            )
+            .unwrap();
+        } else {
+            fs::create_dir(fixture.root.join("docs/book/book/.git")).unwrap();
+        }
+        assert_eq!(fixture.run_task("docs", "success").status.code(), Some(1));
+        assert_eq!(
+            fs::read(fixture.root.join("outside")).unwrap(),
+            b"preserved"
+        );
+        assert_eq!(
+            fs::read(fixture.publication().join("index.html")).unwrap(),
+            b"old publication"
+        );
+        assert!(!fixture.root.join("book-called").exists());
+        fixture.unlocked();
+    }
+
+    for mode in [
+        "missing_book_index",
+        "missing_book_owner",
+        "publication_collision",
+    ] {
+        let fixture = Fixture::new();
+        let output = fixture.run_task("docs", mode);
+        assert_eq!(
+            output.status.code(),
+            Some(1),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(
+            fs::read(fixture.publication().join("index.html")).unwrap(),
+            b"<title>fallback</title>"
+        );
+        fixture.unlocked();
+    }
 }

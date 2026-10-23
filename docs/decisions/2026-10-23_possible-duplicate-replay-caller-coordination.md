@@ -3,10 +3,11 @@ answers:
   - Does possible-duplicate replay retain a foreign caller's lifetime while waiting?
   - Which reservation fields must a possible-duplicate caller-lifetime repair preserve?
   - Does this possible-duplicate fixture qualify provider retries or billing?
+  - Which adjacent checks qualify the possible-duplicate replay repair?
 ---
 # Possible-duplicate replay caller coordination
 
-- **Type:** qualified original baseline and focused repair; adjacent confirmation pending
+- **Type:** qualified original baseline, focused repair and adjacent confirmation
 - **Owner:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.3
 - **Baseline leaf:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.1 / DOC-0293
 - **Repair leaf:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.2 / R0756
@@ -214,3 +215,33 @@ Frozen before/after/Git snapshots and verification are in
 target/peer_duplicate_replay_r0756/repair/dev_rotation/.
 Later edits to the new live entry are checked separately from that rotation
 checkpoint. No retired history or qualification value is discarded.
+
+## DOC-0294 adjacent confirmation — qualified
+
+After clean focused commit eafff4e4, DOC0294 owns nine public adjacent suites:
+node_enrollment26/node_channel60/node_replacement2/retirement34/authority22/
+authority_transaction16/command_api46/command_ordering7/mcp_write7. The exact
+prior220 names and raw pins are taken from actual DOC0292 output, not inferred
+from a total. Source508/history19 and the focused/Rust evidence remain exact.
+
+Native92767 and its public runner both consume0. Every suite passes with zero
+failures, ignores or filters, and each exact prior name/outcome map agrees.
+All nine complete held-descriptor captures occur once in the146414B outer log,
+SHA256 `be95ba02fab64bba5d2cac48be4ec9772bfc5139e5c580bfdb07eab08a17815d`.
+Per-command byte lengths and full hashes are retained in final_verified.json.
+
+All508 recorded own source/build/runtime inputs and19 archived producers match
+the focused checkpoint. Its separate focused80/four independent bounded
+readbacks reconsume; strict all-target lint, library293/four unchanged default
+ignores/all297 names and formatting retain their actual successful exits.
+This is not one combined native test population or a transitive-toolchain census.
+
+Actual directory/port/argv and known ps/descriptor visibility qualify. All683
+sampled native identities are absent, port62694 refuses61 and the successful
+cluster run-m4dblfc4 is removed. No exhaustive process history or retained final
+stopped receipt is claimed. A copied historical positive and six modified parser
+faults qualify the reader; an unfinished actual-result invocation refuses.
+These are synthetic/parser controls, not new native outcomes. Final component
+verification and public native handoff return0. Custody:
+target/peer_duplicate_replay_r0756/adjacent/. The R0756 parent closes before
+the director's authorized rustdoc/gradual-xtask adoption begins at a clean boundary.

@@ -8024,7 +8024,7 @@ silently promoted.
                           installed hooks precede per-leaf commit, brief0 and
                           clean native boundary. All14 values/G6G7G8 unchanged.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3`
-                      Status: `active`
+                      Status: `done`
                       Startup2026-10-23: clean maine2bed34c/265 ahead;
                         hooks installed, brief0/untracked and native handoff0.
                         Own possible-duplicate writer/API mapping, original
@@ -8335,12 +8335,62 @@ silently promoted.
                           rustdoc/gradual-xtask adoption is next only after R0756
                           parent closure; no tooling code change in this slice.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.3`
-                        Status: `pending`
+                        Status: `done`
+                        Work unit: REASONBRAID-DOC-0294.
+                        Startup: clean maineafff4e4/267 ahead, all26 hooks0,
+                          brief0/untracked/native postcommit handoff0. Current
+                          R0756 final source508/history19 and original body/
+                          normalized controls unchanged; strict/library/fmt and
+                          focused80/four bounded readbacks fully consumed0.
+                          Own nine-suite adjacent execution, prior exact220
+                          named maps/raw capture, copied parser controls,
+                          source/receipt/native closure and final book/live/
+                          canonical/task/commit evidence. Relevant node,
+                          retirement, authority/transaction, command and MCP
+                          public interfaces/fixtures and book qualification
+                          boundaries retain their R0756/R0753 contracts. No
+                          production or Rust source change; no push. Close
+                          parent before clean pivot to authorized rustdoc and
+                          gradual xtask adoption. Full custody:
+                          target/peer_duplicate_replay_r0756/adjacent/.
+                        Runtime: native92767 starts public nine-suite runner;
+                          driver83952/runner84019/PG84294, owned cluster
+                          target/pg-tests/run-m4dblfc4 on62694. Source508 and
+                          history19 pinned to clean eafff4e4; previous actual
+                          DOC0292 nine named maps/raw pins qualify exact220.
+                          Native argv/directory/port/known ps+FD visibility0.
+                          Copied parser positive/six synthetic faults pass0,
+                          unfinished actual-result qualifier refuses1. Neither
+                          is a new native outcome. Six producer/reader pins
+                          frozen; no library/lint rerun on unchanged source.
                         Goal: complete broader adjacent qualification after
                           the repair's focused checkpoint, then close parent.
                         Acceptance: all required actual exits, exact named/raw/
                           source/readback/native closure; final book/live/task
-                          sync and per-leaf commit before prune .4.
+                          sync and per-leaf commit; tooling adoption follows
+                          parent closure, with prune .4/adjudication .5 owned.
+                        - [x] **WHY / WHERE** — unchanged eafff4e4 source508/
+                          history19; public nine-suite runner and exact prior
+                          named/raw maps pinned before execution. No Rust edit.
+                        - [x] **VERIFY** — native92767/public0, all nine suites
+                          pass220/exact prior names, zero fail-ignore-filter.
+                          All nine raw captures once in146414B outerbe95ba02;
+                          source508/history19 exact; separate focused80/four
+                          bounded snapshots and strict0/library293+4 exact297/
+                          fmt0 reconsume on identical inputs. Final verifier0;
+                          copied parser positive/six synthetic rejects, not
+                          additional native outcomes. Custody final_verified.json.
+                        - [x] **CLOSURE** — native683 sampled identities absent,
+                          port62694 refuses61/cluster removed/known visibility0;
+                          public handoff0. No exhaustive history/final retained
+                          stopped receipt claim. Parent .3 closes.
+                        - [x] **LOCKSTEP** — CHANGELOG.md, DEV_NOTES.md,
+                          LIVE_STATUS.md, MEMORY.md, docs/TASK_TREE.md, canonical/
+                          INDEX, artifact README and book authority synchronized.
+                          All14 values/G6G7G8 unchanged. Documentation checks and
+                          hooks precede commit/brief0/clean native boundary.
+                          Next: director-authorized tooling foundation before
+                          owned P1 prune .4/adjudication .5. No push.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4`
                       Status: `pending`
                       R0747 qualification/priority P1 immediate: prune live/fresh pass;
@@ -11116,7 +11166,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.3` | `pending` | Complete adjacent confirmation after the committed focused R0756 repair; tooling adoption follows parent closure |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4` | `pending` | Owned P1 prune repair; director-authorized rustdoc/gradual xtask foundation takes the next clean-tree slot |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -11160,6 +11210,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-23` DOC0294: native92767/public0; nine suites220 exact prior names/zero fail-ignore-filter; nine raw captures once in146414B outerbe95ba02. Unchanged508/history19, separate focused80/four bounded snapshots and strict/library293+4 exact297/fmt evidence reconsume. Final verifier0; copied positive/six parser faults qualify, not native tests. Native683 identities absent/62694 refuses61/cluster removed/known visibility/public handoff0. All14 statuses unchanged; parent .3 closes. Authorized rustdoc/gradual xtask foundation follows clean commit, then owned P1 prune/adjudication. No Rust edit or push.
 
 - `2026-10-23` REPAIR0756: final7793/public0 focused80/four independent snapshots/Shared3/old73 exact; source508/history19 exact, old8717B body and all siblings/API preserved. Original27391B prefix reconstructs; only3 inherited redundant borrows elided to27388B. First strict98026 actual101/root inference corrected by original source; final strict530480, fresh lib307340293+4 exact297/fmt0; final component verifier0. Final raw751136 once751464 d17dd8d8, native371 observed identities absent/61319 refuses61/cluster removed/known visibility/public handoff0. Source8/parser6/Git4 controls pass without suppression; not extra native tests. DEV35th rotation12/22 reconstructs73876B from Git; all14 statuses/G6G7G8 exact. Book/live/canonical/artifacts/task/pointer synchronized. Adjacent .3.3 next after clean commit, then director-authorized rustdoc/gradual xtask foundation; no push.
 
@@ -11450,6 +11502,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0294` (`.4.3.2.2.2.3.20.6.4.3.3`): qualify nine adjacent suites220 on unchanged508/history19, focused/Rust evidence carry and native closure; close R0756 parent and sync book/live/canonical/task. Resolve exact commit in Git; authorized tooling adoption next after clean boundary.
 
 - `REASONBRAID-REPAIR-0756` (`.4.3.2.2.2.3.20.6.4.3.2`): retain possible-duplicate caller coordination, final focused80/four bounded snapshots/Shared3, strict0/library293+4 exact297/fmt0/source/native signoff; preserve baseline, normalize only3 inherited borrows, rotate DEV losslessly and sync live/book/canonical records. Resolve exact commit via Git; adjacent .3.3 next, then authorized rustdoc/gradual xtask adoption.
 

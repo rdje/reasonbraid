@@ -1185,7 +1185,10 @@ A queued retired caller is refused before admission, and retirement waits for
 an earlier admitted replay to finish. Strict lint and formatting pass after a
 small test-fixture cleanup, and the repeated focused run passes too. The fresh
 library check passes 293 tests with the same four default ignores and all 297
-prior named outcomes unchanged. Broader adjacent confirmation follows separately.
+prior named outcomes unchanged. Nine adjacent PostgreSQL suites also pass all
+220 tests with their prior names and outcomes unchanged. These are separate
+checks on the same recorded source inputs. Their successful temporary database
+is removed, with process and socket closure verified.
 
 The fixture uses a finite ceiling and explicitly marks one stored reservation
 as an unknown outcome. It invokes no provider or node journal and establishes

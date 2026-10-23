@@ -32,6 +32,28 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-23 — Possible-duplicate replay adjacent confirmation (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.3`)
+
+`REASONBRAID-DOC-0294` consumes native92767/public runner0: nine PostgreSQL
+suites pass26/60/2/34/22/16/46/7/7, all220 exact prior names/outcomes with zero
+failures/ignores/filters. All nine complete raw captures occur once in146414B
+outer log, SHA256 be95ba02fab64bba5d2cac48be4ec9772bfc5139e5c580bfdb07eab08a17815d.
+All508 recorded own source/build/runtime inputs and19 archived producers match
+focused eafff4e4. Its separate80/four bounded readbacks reconsume, and strict
+all-target lint/library293+4 exact297/fmt retain their actual successful exits.
+No combined native population or transitive-toolchain census is claimed.
+
+Final component verifier0 binds actual exits, raw/source/producer/evidence pins,
+one copied parser positive and six synthetic fault refusals. These controls are
+not new native test outcomes. Native683 sampled identities absent, port62694
+refuses61, cluster run-m4dblfc4 removed, known-present ps/descriptor visibility
+qualified and public handoff0; no exhaustive process history or retained final
+stopped receipt is claimed. Custody: target/peer_duplicate_replay_r0756/adjacent/.
+Canonical: docs/decisions/2026-10-23_possible-duplicate-replay-caller-coordination.md.
+Book/live/canonical/task agree. The R0756 parent closes; authorized rustdoc and
+gradual xtask adoption follow at a clean boundary, then owned P1 prune and
+adjudication. All14 qualification values/G6G7G8 stay unchanged. No code or push.
+
 ## 2026-10-23 — Possible-duplicate replay caller coordination (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.2`)
 
 `REASONBRAID-REPAIR-0756` retains sorted, deduplicated Shared target/caller

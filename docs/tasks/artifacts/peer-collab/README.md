@@ -953,3 +953,14 @@ producer closes/reaps the holder on failure and stops owned command groups if
 Python command supervision is interrupted. It never changes host permissions
 or kills unrelated jobs. Source and bounded qualification:
 `docs/decisions/2026-10-22_handoff-census-requires-process-visibility.md`.
+
+## Possible-duplicate replay adjacent confirmation (DOC-0294)
+
+Nine public suites pass220/exact prior names on unchanged R0756 source508/
+history19. Full nine raw captures occur once in146414B outerbe95ba02; separate
+focused80/four bounded snapshots, strict/library293+4 exact297/fmt reconsume.
+Native683 identities absent/62694 refuses61/cluster removed/known visibility0.
+One copied parser positive/six synthetic faults qualify; not extra native tests.
+Actual exits, producer/evidence pins and full hashes: target/peer_duplicate_replay_r0756/adjacent/final_verified.json.
+Canonical: docs/decisions/2026-10-23_possible-duplicate-replay-caller-coordination.md.
+No historical producer, reader or expected population is changed.

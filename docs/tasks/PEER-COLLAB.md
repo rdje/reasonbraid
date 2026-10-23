@@ -10439,7 +10439,42 @@ silently promoted.
                   new deletion authorization or an assumed current count.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.30`
-                Status: `pending`
+                Status: `done` — REASONBRAID-DOC-0290.
+                Work unit: REASONBRAID-DOC-0290.
+                Started2026-10-23 from clean c898f6e8/main ahead261, brief0/
+                  untracked/all26 hooks0/native handoff0. Original .11.44 ruling,
+                  DOC-0208 closure in the qualification review, DOC-0209 engine
+                  order, status rows and public plan/status gate reviewed.
+                Scope: obsolete preamble and matching review-tense wording;
+                  preserve all status cells and G6/G7/G8 rows exactly.
+                - [x] ROOT CAUSE: .11.44/REPAIR-0566 deliberately authored the
+                  pre-closure frame; DOC-0208's recorded2026-09-29 bug-bar exit
+                  and DOC-0209's subsequent engine order contradict its present
+                  tense now. Baseline LIVE_STATUS_before.md equals git show
+                  c898f6e8:LIVE_STATUS.md, rc=0; relevant record/book/rows read.
+                - [x] ADDRESSED: current qualification/remaining limits replace
+                  until-review-closes framing; seven row verbs become historical
+                  re-examined. Actual invariant script rc=0: Final14 status
+                  pairs/existing dated entries exact; only7 review-tense row
+                  changes; G6/G7/G8 rows exact. No status value or release gate
+                  promotion. Book About the review states the same distinction.
+                - [x] NO REGRESSION: make book → HTML book written, rc=0;
+                  generation/check0, renderer692 headings/0 missing, spelling42
+                  pages0, links/docpaths/runway/diff0. No tracked code change.
+                  Saved verified.json pins before/after sections; literal row
+                  comparison to Git preserves all14 area/status pairs and every
+                  prior dated entry apart from this new event.
+                - [x] LOCKSTEP: MEMORY.md/CHANGELOG.md/DEV_NOTES.md/
+                  LIVE_STATUS.md, book, this tree/index and new answerable .32
+                  discovery record/INDEX aligned. Source/card factual scope is
+                  pure detector only; public staged-CLI reproduction still due.
+                  .31 and P1 .32 both owned/scheduled, never inert findings.
+                  README commands/layout/objective unchanged; frozen roadmap
+                  untouched. Installed hooks/commit before next P1 .32.
+                Promotion: .32's new answerable decision/fact record makes the
+                  reproduced root-coverage finding retrievable. The temporal
+                  correction uses existing closure/engine-order records.
+                Custody: target/status_framing_doc0290/.
                 Priority: P2 documentation truth; after P1 .28/due cleanup .29,
                   before the longer adjacent replay confirmation.
                 Goal: reconcile LIVE_STATUS.md's preamble with its recorded
@@ -10460,6 +10495,65 @@ silently promoted.
                   preserve status values unless their own evidence warrants a
                   change. Focused plan/status/book/doc checks, live/task/pointer
                   lockstep, one per-leaf commit and native handoff0.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.31`
+                Status: `pending`
+                Priority: P2 book truth; immediately after .30, before the
+                  longer adjacent replay confirmation. No pivot while dirty.
+                Goal: reconcile the roadmap overview's retirement capability
+                  row with shipped mechanisms and their qualification limits.
+                Reproduction: roadmap.md says its first two agent requirements
+                  are built, yet the second row's Missing cell still lists fresh
+                  retired-role refusals and waiting-item settlement. Completed
+                  PARTICIPATION.3.2.3/.3.3/.3.4 and retirement.rs controls cover
+                  those mechanisms; DOC-0257's later R0743 section qualifies the
+                  repaired committed-consequence settlement. Remaining foreign-
+                  caller lifetime races and human-retirement deferral must stay
+                  explicit rather than turning this into an all-actions claim.
+                Root/history: staged capability prose was retained after its
+                  implementation; .3.4's book pass changed authority/glossary/
+                  index, leaving the overview's old Missing wording. Check the
+                  exact row blame and canonical qualifications before editing.
+                Impact: readers cannot distinguish unbuilt mechanisms from
+                  remaining correctness qualification in the overview.
+                Acceptance: source/canonical/control mapping for this one row;
+                  move only supported shipped behavior into What works today,
+                  retain all genuine gaps and avoid global retirement-safety
+                  promotion. Align introductory wording if needed; book/pages/
+                  spelling/links/gate checks, live/task/pointer sync and one
+                  per-leaf commit before adjacent replay confirmation.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.32`
+                Status: `pending`
+                Priority: P1 gate truth; immediately after clean .30, before
+                  P2 overview .31 and longer adjacent replay confirmation.
+                Goal: make plan/status frontier detection cover the project's
+                  current task-tree roots while preserving legitimate history.
+                Reproduction2026-10-23 at c898f6e8: actual breaches() reports the
+                  SIGNOFF-REPAIR.11.44 moving-work sentence but returns an empty
+                  list for the equivalent PEER-COLLAB.4.3.2.2.2.3.30 sentence;
+                  both name real task-tree leaves. Version0.4.1 stays admitted.
+                  Native/public staged-CLI reproduction remains required; this
+                  finding currently qualifies the pure detector only.
+                Why/where: scripts/check_plan_states_targets.py LEAF hardcodes
+                  SIGNOFF-REPAIR/PARTICIPATION/PHASE prefixes. The universal
+                  no-frontier-copy rule outlived its hand-maintained root list.
+                Impact: a current peer frontier can be copied into the frozen
+                  plan or live status without this detector reporting it.
+                Scope/acceptance: preserve original detector/actual public CLI
+                  falsifier; census staged tree roots and current legitimate
+                  historical references before extending coverage. Derive root
+                  membership from a canonical source instead of adding one more
+                  hardcoded prefix. Prior .11.44 deliberately kept the stable
+                  RB-SEED original-census reference: recover/adjudicate that
+                  distinction rather than silently rewriting its rule. Existing
+                  refused/admitted controls, real current-root refusals, version/
+                  section/path negatives and scoped historical positives must
+                  qualify. No gate bypass, unfreezing or foreign-repo changes;
+                  book/live/canonical/task, focused Python/gates and per-leaf
+                  commit before .31 or adjacent replay confirmation.
+                Custody: target/status_framing_doc0290/plan_root_coverage_probe.json.
+                Canonical: docs/decisions/2026-10-23_plan-status-detection-misses-the-current-tree.md.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.8`
                 Status: `pending`
@@ -10563,12 +10657,13 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.30` | `pending` | Reconcile the status preamble's obsolete review framing against the recorded closure |
-| 2 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2` | `pending` | Complete adjacent confirmation for committed R0753 before closing plain replay |
-| 3 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
-| 4 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
-| 5 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
-| 6 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.32` | `pending` | P1 plan/status detector misses the current peer-tree root |
+| 2 | `PEER-COLLAB.4.3.2.2.2.3.31` | `pending` | Reconcile retirement overview mechanisms and qualification limits |
+| 3 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2` | `pending` | Complete adjacent confirmation for committed R0753 before closing plain replay |
+| 4 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
+| 5 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
+| 6 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
+| 7 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
 
 ## Decisions
 
@@ -10608,6 +10703,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-23` DOC-0290: original preamble matches Git c898f6e8, closure0208/engine order0209 distinguish original correct0566 framing from now. Intro corrected/seven row verbs made historical; all14 area/status pairs unchanged/G6G7G8 rows byte-exact/all old dated entries exact. Book/pages/build0/renderer692+0/spelling42/links/docpaths/runway/diff0. No tracked code or qualification-value change. Current pure plan detector accepts PEER moving-root sentence while refusing equivalent SIGNOFF root/version negative admitted; retained source-level result owns P1 .32/public CLI still due. Retirement overview ambiguity owns P2 .31 with actual Part3 completion/control/canonical mapping and row blame. New answerable .32 card/INDEX promoted; live/book/task/pointer agree. Commit before .32, then .31/adjacent replay; no push.
 
 - `2026-10-23` DOC-0289: public native cluster/fixture censuses0,299 retained/0 retirable/43 whole cited/0 reducible; independent frozen299/act91369 rc0/residue60098 rc0 agree directory device/inode/receipt hashes/file counts/bytes exactly. Removed0 paths/0 bytes,256 reduced/43 cited whole kept; five new cited clusters/no prior path missing. Native visibility/main-postmaster inactivity verified; depth2 main/own-worktree reach no strays. Six publisher/guest hashes/FIFO0600 metadata exact, no FIFO reads; prior independent data qualification reused. Independent rg/scandir10510 bins62894028318 logical bytes/zero cache-root logs retained,2607 top-level logs kept without qualified disposal; no manual cache/cluster/log deletion. Latest record2026-10-23T06:03:45+02:00/book/live/task/pointer aligned; permanent status bytes exact. Book/pages/renderer692+0/spelling42/links/docpaths/runway/diff0. Commit/empty brief/native handoff before .30; no tracked code change or push.
 
@@ -10886,6 +10983,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-23` — REASONBRAID-DOC-0290 (leaf PEER-COLLAB.4.3.2.2.2.3.30): reconcile review framing with its historical exit while preserving all status values/gate rows; own detector-root and retirement-overview findings. Resolve exact commit in Git; next P1 .32 only after clean boundary.
 
 - `2026-10-23` — REASONBRAID-DOC-0289 (leaf PEER-COLLAB.4.3.2.2.2.3.29): complete due guarded cleanup with frozen/residue299 exact/0 removals, preserved input/FIFO/cache/log evidence and latest-only record. Exact commit derives from Git subject; .30 only after clean per-leaf boundary.
 

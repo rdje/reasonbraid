@@ -1,6 +1,30 @@
 # CHANGELOG.md
 
 
+## 2026-10-23 — Status framing follows the recorded review closure (`PEER-COLLAB.4.3.2.2.2.3.30`)
+
+`REASONBRAID-DOC-0290` removes the status preamble's obsolete pre-closure
+explanation. The corrective review met its bug bar on2026-09-29; subsequent
+engine work and new findings retain their owners. Seven phase-row references
+to that review use past tense. All14 area/status pairs remain unchanged, as do
+the complete G6/G7/G8 rows. No phase or release qualification is promoted.
+The book explains the same historical-milestone/current-qualification distinction.
+The saved baseline equals the committed c898f6e8 source; dated entries remain
+unchanged apart from this new record.
+
+Two documentation checks create owned follow-ups. P2 .31 reconciles the
+retirement overview's Missing cell with completed refusal/settlement mechanisms
+while retaining genuine qualification gaps. The actual plan/status detector
+rejects an old moving-root sentence but misses an equivalent live PEER-COLLAB
+reference; P1 .32 owns the pure-detector gap, public staged-CLI reproduction and
+canonical-root/historical-citation adjudication. Its new answerable record is
+docs/decisions/2026-10-23_plan-status-detection-misses-the-current-tree.md.
+
+No tracked code change. The live qualification values and gate states are
+unchanged; only their temporal framing is corrected. Custody:
+target/status_framing_doc0290/. Next P1 .32, then .31 and adjacent replay
+.20.6.4.2.2. PNT continues after the per-leaf commit.
+
 ## 2026-10-23 — Due guarded artifact cleanup (`PEER-COLLAB.4.3.2.2.2.3.29`)
 
 `REASONBRAID-DOC-0289` completes the standing daily cleanup. Public native

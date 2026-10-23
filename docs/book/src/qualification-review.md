@@ -18,6 +18,12 @@ before public tables are created; forged proof and replacement connections are
 covered. Foreign-tenant grant and boundary revocation, and the repeated-revoke
 epoch defect, are now reproduced and corrected under `.3.1`; 34 focused tests pass. `docs/tasks/SIGNOFF-REPAIR.md` owns the repairs and their verification.
 
+The corrective review met its bug bar on 2026-09-29. Subsequent engine work and
+new findings retain their task-tree owners; the engine-first decision is recorded
+in `docs/decisions/2026-09-29_engine-correctness-before-clients-and-chat.md`.
+The live status table records qualification with its remaining limits, alongside
+historical phase exits and that dated review closure.
+
 Historical test results in this manual describe the assertions exercised at those
 commits. They do not establish current production qualification. Internet exposure
 remains gated by G6/G7; binding governance and quality-lift claims retain their

@@ -3,8 +3,8 @@
 ## Current state (OVERWRITE this block each update — do not append)
 
 - latest_commit: derive on read with `git log -1 --oneline`.
-- active_work_unit: `PEER-COLLAB` → frontier `.4.3.2.2.2.3.30` (`pending`).
-- execution_state: full PNT resumed by director on 2026-10-22; continue after every clean per-leaf commit.
-- next_action: reconcile LIVE_STATUS.md's obsolete pre-review-closure framing under .30, checking canonical closure/gate/book records without inventing phase completion. Then run adjacent plain replay confirmation .20.6.4.2.2 before closing the parent.
-- current_checkpoint: DOC-0289 guarded cleanup completed2026-10-23T06:03:45+02:00;299 frozen/residue cluster banks exact/0 removed, six preserved input hashes/FIFO metadata exact, compiler-cache/log inventories retained. Derive its commit from Git; begin .30 only from the clean boundary. R0754 handoff0/1/2/3 contract and R0753 server qualification remain committed.
-- blockers: none. Cleanup custody: target/cleanup_2026-10-23/; latest record docs/ARTIFACT_CLEANUP.md. Plain replay contract: docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md.
+- active_work_unit: `PEER-COLLAB` → frontier `.4.3.2.2.2.3.32` (`pending`).
+- execution_state: full PNT resumed by director on 2026-10-22; continue after each clean per-leaf commit.
+- next_action: P1 .32 must reproduce the public staged plan/status detector miss for the current peer-tree root, derive root coverage and adjudicate historical references against prior .11.44. Then overview .31 and adjacent replay .20.6.4.2.2 before closing plain replay.
+- current_checkpoint: DOC-0290 corrects obsolete review framing; all14 status values and G6/G7/G8 rows unchanged, seven review-tense row edits only, prior dated entries exact. Book/doc checks pass. New pure-detector gap is qualified at source-function level only; public CLI proof remains pending. Derive its commit from Git; begin .32 from clean state. Cleanup record is current2026-10-23T06:03:45+02:00.
+- blockers: none. Canonical finding: docs/decisions/2026-10-23_plan-status-detection-misses-the-current-tree.md. Custody: target/status_framing_doc0290/. R0753/R0754 server/handoff qualifications remain committed.

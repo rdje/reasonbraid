@@ -2,30 +2,59 @@
 
 ## Current status
 
-This table states only what holds until the corrective review closes, so it names no task-tree
-leaf (`PLAN-STATES-TARGETS` refuses one): a restated leaf goes false as soon as the leaf moves.
-The moving parts are derived. **Open work**: `python3 -B scripts/census_open_leaves.py` — the corrective tree's open leaves by bug-bar class, then every other tree's open leaves.
-**Where the build differs from the frozen plan**, and the limit each deferral leaves: the book's
-[qualification review](docs/book/src/qualification-review.md). **What each repair changed**: the dated
-entries below. Phases 0–6 read *Mostly Done* because each tree is complete and the corrective review
-re-examines its claims; they return to *Done* when the review requalifies them.
+This table records current qualification and its remaining limits. Historical
+phase exits and the corrective review's closure are dated milestones; current
+qualification remains bounded by the scope and restrictions stated here and in
+the book. Moving work is derived rather than copied into this table.
+**Open work**: `python3 -B scripts/census_open_leaves.py` — the corrective tree's
+open leaves by bug-bar class, then every other tree's open leaves.
+**Where the build differs from the frozen plan**, and the limit each deferral
+leaves: the book's [qualification review](docs/book/src/qualification-review.md).
+**What each repair changed**: the dated entries below. The corrective review
+closed at its bug bar on 2026-09-29; subsequent engine work and findings retain
+their task-tree owners. Phase-tree completion and current qualification have
+separate evidence; each row states its qualification and remaining limits.
 
 | Area | Status | Current evidence and remaining work |
 | --- | --- | --- |
 | Roadmap and task-tree conversion | Done | `PROGRAM` maps all phases, gates, backlog items, ADRs and demonstrations; `RB-SEED.2` holds the original census. |
 | Claim-verification policy | Done | Local policy matches the director-authorized pgen donor at the startup comparison; subsequent claims still need all three verification legs. |
 | Discipline and continuity | In Progress | The corrective review owns local storage, disposable verification, doctrine defects and document containment. `scripts/check_doctrines.sh` enforces every mechanizable doctrine at each commit and in CI, and the ledgers rotate losslessly through Git history. |
-| Phase 0 — contracts and experiments | Mostly Done | Historical G0 package and owner signoff retained in `PHASE-0`; the corrective review re-examines its authority, budget and adapter claims. |
-| Phase 1 — LAN vertical slice | Mostly Done | Historical demonstration retained in `PHASE-1`, and the web console carries a real-browser control; the corrective review re-examines its authority and demonstration claims. |
-| Phase 2 — identity, delivery and recovery | Mostly Done | Historical machinery retained in `PHASE-2`; the corrective review re-examines revocation, fencing, budget and recovery. No trace sink exists (telemetry stays in the process until a non-loopback deployment), and a restore returns the last backup: there is no point-in-time recovery. The qualification review states both limits. |
-| Phase 3 — directory and recruitment | Mostly Done | Historical machinery retained in `PHASE-3`; the corrective review re-examines tenant visibility, recruitment and automatic initiation. Churn, partition and at-scale storm tests and a relevance evaluation are not built; the qualification review states the limit and what reopens it. |
-| Phase 4 — resources and evidence | Mostly Done | Historical G4 record retained in `PHASE-4`; the corrective review re-examines acquisition isolation, evidence integrity and retention. |
-| Phase 5 — deliberation and evaluation | Mostly Done | Historical G5 subtraction gate withdrew the quality-lift claim; the corrective review re-examines workflow and evaluation. |
-| Phase 6 — governance | Mostly Done | Historical G3 machinery exit retained; binding use remains gated; the corrective review re-examines policy, publication and deployment. |
+| Phase 0 — contracts and experiments | Mostly Done | Historical G0 package and owner signoff retained in `PHASE-0`; the corrective review re-examined its authority, budget and adapter claims. |
+| Phase 1 — LAN vertical slice | Mostly Done | Historical demonstration retained in `PHASE-1`, and the web console carries a real-browser control; the corrective review re-examined its authority and demonstration claims. |
+| Phase 2 — identity, delivery and recovery | Mostly Done | Historical machinery retained in `PHASE-2`; the corrective review re-examined revocation, fencing, budget and recovery. No trace sink exists (telemetry stays in the process until a non-loopback deployment), and a restore returns the last backup: there is no point-in-time recovery. The qualification review states both limits. |
+| Phase 3 — directory and recruitment | Mostly Done | Historical machinery retained in `PHASE-3`; the corrective review re-examined tenant visibility, recruitment and automatic initiation. Churn, partition and at-scale storm tests and a relevance evaluation are not built; the qualification review states the limit and what reopens it. |
+| Phase 4 — resources and evidence | Mostly Done | Historical G4 record retained in `PHASE-4`; the corrective review re-examined acquisition isolation, evidence integrity and retention. |
+| Phase 5 — deliberation and evaluation | Mostly Done | Historical G5 subtraction gate withdrew the quality-lift claim; the corrective review re-examined workflow and evaluation. |
+| Phase 6 — governance | Mostly Done | Historical G3 machinery exit retained; binding use remains gated; the corrective review re-examined policy, publication and deployment. |
 | Phase 7 — Internet qualification | Mostly Done | Hardening machinery exists; G6/G7 Internet exposure remains NOT MET. The director greenlit Internet exposure over HTTPS with OAuth on 2026-09-25, security first; owner-only first (the director and their own agents), gated by our own evidence; opening to anyone else still needs an independent threat-model review and penetration test (`docs/runbooks/external-security-review.md`). External threat-model, injection and penetration-test evidence remain required. |
 | Phase 8 — federation and interoperability | Mostly Done | Work is handed to a node only over an open route from the site's home region to the region its host is placed in. A tenant can be exported as a signed bundle, verified offline, and imported by another site that trusts the exporter, every refusal audited. Leaving a site follows a runbook whose round trip is tested. The protocol and the node channel serve one version back, a release can be rolled back, the check that qualifies an adapter reports only what it ran, and an agent node written in Python from the published description alone answers a thread against a live server. G8 was met on 2026-10-02 on the local guard of record, every line within a stated limit; the remote run follows at the next push and the director has not yet signed it. The engine comes before clients and chat (`docs/decisions/2026-09-29_engine-correctness-before-clients-and-chat.md`). |
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
+
+## 2026-10-23 — Status framing follows the recorded review closure (`PEER-COLLAB.4.3.2.2.2.3.30`)
+
+`REASONBRAID-DOC-0290` removes the status preamble's obsolete pre-closure
+explanation. The corrective review met its bug bar on2026-09-29; subsequent
+engine work and new findings retain their owners. Seven phase-row references
+to that review use past tense. All14 area/status pairs remain unchanged, as do
+the complete G6/G7/G8 rows. No phase or release qualification is promoted.
+The book explains the same historical-milestone/current-qualification distinction.
+The saved baseline equals the committed c898f6e8 source; dated entries remain
+unchanged apart from this new record.
+
+Two documentation checks create owned follow-ups. P2 .31 reconciles the
+retirement overview's Missing cell with completed refusal/settlement mechanisms
+while retaining genuine qualification gaps. The actual plan/status detector
+rejects an old moving-root sentence but misses an equivalent live PEER-COLLAB
+reference; P1 .32 owns the pure-detector gap, public staged-CLI reproduction and
+canonical-root/historical-citation adjudication. Its new answerable record is
+docs/decisions/2026-10-23_plan-status-detection-misses-the-current-tree.md.
+
+No tracked code change. The live qualification values and gate states are
+unchanged; only their temporal framing is corrected. Custody:
+target/status_framing_doc0290/. Next P1 .32, then .31 and adjacent replay
+.20.6.4.2.2. PNT continues after the per-leaf commit.
 
 ## 2026-10-23 — Due guarded artifact cleanup (`PEER-COLLAB.4.3.2.2.2.3.29`)
 

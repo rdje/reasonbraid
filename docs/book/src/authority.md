@@ -1151,6 +1151,29 @@ replay, prune and adjudication retain their separate qualification and repair
 owners. Method, original producer, evidence limits and repair contract:
 `docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md`.
 
+#### Possible-duplicate replay's caller-lifetime baseline
+
+The current original still has both retirement races in the explicit
+possible-duplicate branch. A caller from B can pass the early check, wait at A,
+then receive `200` and a fresh bounded reservation after B retirement commits.
+An earlier admitted A action also lets B retirement commit while A's effect
+write is held. The independent snapshots preserve the original unknown-outcome
+hold and show the new reservation, payload reference, cursor and coupled
+receipt; they do not infer provider execution or a charge.
+
+DOC-0293 qualifies that baseline on the named current source:75 tests pass and
+exactly the two desired race assertions fail, with no ignored or filtered
+cases. All73 existing controls and the new live/fresh-retired positives pass.
+Four complete bounded snapshots are independently checked. Temporary Rust
+controls are archived and every original source input restored. The immediate
+repair remains owned by R0756; this checkpoint does not qualify the branch as
+safe against caller retirement.
+
+The fixture uses a finite ceiling and explicitly marks one stored reservation
+as an unknown outcome. It invokes no provider or node journal and establishes
+no billing result. Reproduction, immutable producer, source and native closure:
+`docs/decisions/2026-10-23_possible-duplicate-replay-caller-coordination.md`.
+
 ### Retiring a role
 
 ```text

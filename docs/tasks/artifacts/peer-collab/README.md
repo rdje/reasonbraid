@@ -818,6 +818,60 @@ explicitly synthetic controls, not additional PostgreSQL tests. Full local
 custody: target/peer_plain_replay_r0753/adjacent/. The canonical record carries
 the consumed tool status, output pins and scope; preserve the original baseline.
 
+## Possible-duplicate replay original baseline (DOC-0293)
+
+`admin_duplicate_replay_retirement_baseline.patch` is28981B/SHA256
+`893e1f2e1933e3e7f9746708f795e5c92addee1d8f42da203658f00f383c47a3`.
+Its named original is e2bed34c3f3ff0893ad52aa78b150758d97d24c0. It adds only
+four temporary cases from the immutable R0747 producer; no production code is
+patched. From that original, public `git apply --check`/apply and
+`git apply --reverse --check`/reverse preserve the complete source. Run the
+ordinary `RB_DEMO=0 bash scripts/run_pg_tests.sh administrative_effects`.
+The original intentionally returns101:75 passes and exactly two desired races,
+with all73 prior names passing and no ignored/filtered cases. Preserve that
+failure instead of treating reproduction as repaired behavior.
+
+`duplicate_replay_baseline_expected_results.json` freezes all77 original
+outcomes. `duplicate_replay_readbacks.py` checks the four structured snapshots,
+including complete unknown/fresh holds, finite dimensions, reference window,
+payload/cursor, authority/receipt and decision clocks. A repaired checkpoint
+needs a different reviewed outcome population; this fixture is not a live count.
+The reader's13 copied state mutations and three synthetic protocol faults are
+reader controls, not additional native tests. No provider, journal or billing
+result is inferred from these stored fixtures.
+
+For the retained original output:
+
+```python
+import json
+from pathlib import Path
+import runpy
+
+base = Path('docs/tasks/artifacts/peer-collab')
+reader = runpy.run_path(str(base / 'duplicate_replay_readbacks.py'))
+expected = json.loads((base / 'duplicate_replay_baseline_expected_results.json').read_text())
+result = reader['native'](
+    Path('target/peer_duplicate_replay_r0756/command-1.log'), expected)
+for row in result['readbacks']:
+    if row['order'] in ('Live', 'FreshRetired'):
+        reader['desired'](row)
+    else:
+        reader['applied'](row)  # qualify the actual bad transition first
+        try:
+            reader['desired'](row)
+        except AssertionError:
+            print(row['order'], 'desired contract refused on original')
+        else:
+            raise AssertionError('the named original race was not reproduced')
+```
+
+All507 original inputs are restored after six public replay operations, and the
+temporary Rust module is absent. Complete local custody remains under
+target/peer_duplicate_replay_r0756/, including the actual stopped fixture at
+target/pg-tests/run-mlo1zi8n. Canonical scope and native closure:
+`docs/decisions/2026-10-23_possible-duplicate-replay-caller-coordination.md`.
+R0756 owns the immediate repair after the clean baseline commit.
+
 ## Native handoff visibility control (R0754)
 
 `handoff_visibility_native.py` exercises the public checker in a context with

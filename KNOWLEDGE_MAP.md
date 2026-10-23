@@ -410,6 +410,7 @@
 - [`2026-10-22_scope-pg-preparation-by-qualified-contract.md`](docs/decisions/2026-10-22_scope-pg-preparation-by-qualified-contract.md)
 - [`2026-10-22_validate-pg-arguments-before-preparation.md`](docs/decisions/2026-10-22_validate-pg-arguments-before-preparation.md)
 - [`2026-10-23_plan-status-detection-misses-the-current-tree.md`](docs/decisions/2026-10-23_plan-status-detection-misses-the-current-tree.md)
+- [`2026-10-23_possible-duplicate-replay-caller-coordination.md`](docs/decisions/2026-10-23_possible-duplicate-replay-caller-coordination.md)
 
 ## Promoted lessons
 

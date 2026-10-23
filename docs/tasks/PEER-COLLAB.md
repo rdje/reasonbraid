@@ -8024,7 +8024,13 @@ silently promoted.
                           installed hooks precede per-leaf commit, brief0 and
                           clean native boundary. All14 values/G6G7G8 unchanged.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3`
-                      Status: `pending`
+                      Status: `active`
+                      Startup2026-10-23: clean maine2bed34c/265 ahead;
+                        hooks installed, brief0/untracked and native handoff0.
+                        Own possible-duplicate writer/API mapping, original
+                        matched retirement controls and bounded reservations/
+                        unknown-outcome readbacks, affected book/roadmap11.3/
+                        14.6 and per-slice verification. Parent work unit R0756.
                       R0747 qualification/priority P1 immediate: possible-duplicate replay live/fresh pass;
                         queued A200 after B retirement200 and earlier B finishes/commits
                         during held A effect. Own both exact archived failures; preserve
@@ -8033,6 +8039,108 @@ silently promoted.
                         retain explicit duplicate-risk authority and outcome_unknown evidence.
                       Acceptance: ordinary matched public/adjacent PG controls,
                         strict/library/fmt/book/live sync and one clean verb commit.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.1`
+                        Status: `done`
+                        Work unit: REASONBRAID-DOC-0293.
+                        Required containment: LIVE_STATUS runway check reports
+                          headroom1609 under55000 versus p901961. This leaf
+                          owns its public live-status rotation, frozen byte-
+                          reconstruction/retrieval proof and permanent-section
+                          identity; never raise the threshold or lose entries.
+                          Completed fortieth rotation:10 retired/17 kept,
+                          35390B/19610 headroom. Independent literal bytes
+                          reconstruct all53391 working bytes;18007B retired
+                          suffix occurs once in51323B HEAD predecessor,
+                          show/cat-file agree and permanent snapshot exact.
+                          rotation_verified.json retains identities; apply rc=0.
+                        Runtime2026-10-23T06:04:50Z: native driver80692,
+                          driver42762/public runner42763, owned cluster
+                          target/pg-tests/run-mlo1zi8n on58156. Source508 inputs
+                          frozen (old507, only main registration changed, plus
+                          one temporary module),18 historical producers exact;
+                          original production is unchanged. Full custody:
+                          target/peer_duplicate_replay_r0756/. Four narrowed
+                          Git replay operations0;17 shared function/type bodies
+                          exact plus observation-only Serialize/JSON additions.
+                          Historical reader: actual old four states qualify two
+                          positives/two intended refusals;13 copied state
+                          mutations and3 synthetic protocol faults refuse.
+                          These are not current native test results. Actual
+                          running PG argv/directory/port/ancestry and known
+                          observer visibility verified in native_running.json.
+                        Goal: reconstruct only the four possible-duplicate
+                          controls from immutable R0747 producer, preserve its
+                          public caller/target/ceiling/unknown-hold premises and
+                          qualify the current original before production edits.
+                        Acceptance: tools-first bounded source mechanics; exact
+                          current73 names plus four matched cases, independent
+                          before/during/after reservation/receipt/epoch/cursor
+                          readbacks, full raw/native/source closure. Archive a
+                          replayable narrowed producer and restore every current
+                          input; book/live/canonical/task sync and commit before
+                          repair. No provider/journal/billing inference.
+                        - [x] **REPRODUCE / ISSUE** — native80692 consumes
+                          rc=101, public returncode101/observer error null;
+                          test result: FAILED. 75 passed; 2 failed; 0 ignored;
+                          0 measured; 0 filtered out. Exact old73 names pass;
+                          only queued-retired/earlier-action cases fail. Native
+                          compiler warnings0; actual A200/new hold after B
+                          retirement and B commit during held A INSERT qualify.
+                        - [x] **ADDRESSED** — baseline checkpoint only: four
+                          bounded snapshots independently verify original/fresh
+                          holds, finite dimensions/window/reference, authority/
+                          receipt/epoch/cursor/clock coupling and unchanged
+                          fields. Original8717B body matches current/Git. R0756
+                          owns immediate production repair; no repair claim here.
+                          qualify_baseline.py --consumed-driver-exit 101 rc=0
+                          reports Live/Fresh qualified and exactly the two
+                          known desired-contract refusals with actual transitions.
+                        - [x] **FALSIFIED** — actual retained R0747 four states
+                          qualify two positives/two exact desired refusals;
+                          13 copied state mutations and3 synthetic protocol
+                          faults refuse. These add no native test outcomes.
+                          Unfinished hypothetical101 refuses rc=1; current raw
+                          qualifies through the same frozen tracked reader.
+                        - [x] **NO REGRESSION** — source508/history18 exact
+                          during baseline; source507 restored after6 public
+                          reverse/replay/reverse operations rc=0, module absent.
+                          Original73 and prior four plain snapshots pass. Raw
+                          747687B once in748033B outer; saved verify_restored.py
+                          rc=0 enforces actual tool/source/Git/reader/archive/
+                          raw/native identities. cargo fmt --all -- --check rc=0.
+                        - [x] **CLAIM / CUSTODY** — native close_baseline.py
+                          rc=0:271 observed identities absent/58156 refuses61,
+                          actual stopped/command_exit101 retained at cited
+                          run-mlo1zi8n, postmaster.pid absent. Own ps/known FD
+                          visible; public handoff19616 rc=0. No exhaustive
+                          process-history/provider/journal/billing claim.
+                        - [x] **LOCKSTEP** — CHANGELOG.md, DEV_NOTES.md,
+                          LIVE_STATUS.md, MEMORY.md, docs/TASK_TREE.md, book
+                          authority, canonical/INDEX, artifacts/README updated.
+                          Producer28981B, baseline77 fixture and reader archived;
+                          answerable C record promotes the lesson. Original
+                          README/roadmap surfaces unchanged. Doc gates/hooks,
+                          per-leaf commit, brief0/native boundary before R0756.
+                          make book rc=0; renderer693/0 missing anchors,
+                          spelling42/links rc=0. Required live-status rotation
+                          preserves the complete permanent section byte-exact.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.2`
+                        Status: `pending`
+                        Work unit: REASONBRAID-REPAIR-0756.
+                        Goal: retain caller coordination and fresh pre-admission
+                          eligibility for possible-duplicate replay, preserving
+                          its original post-guard decision/reservation body.
+                        Acceptance: original matched orders plus Shared-mode
+                          compatibility, exact old names/readbacks, strict
+                          all-target lint/library/fmt, immutable producers and
+                          source proof, book/live/task and per-leaf commit.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.3`
+                        Status: `pending`
+                        Goal: complete broader adjacent qualification after
+                          the repair's focused checkpoint, then close parent.
+                        Acceptance: all required actual exits, exact named/raw/
+                          source/readback/native closure; final book/live/task
+                          sync and per-leaf commit before prune .4.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4`
                       Status: `pending`
                       R0747 qualification/priority P1 immediate: prune live/fresh pass;
@@ -10808,7 +10916,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3` | `pending` | P1 possible-duplicate replay caller-lifetime repair after qualified plain replay |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.2` | `pending` | R0756 possible-duplicate caller coordination on preserved original baseline |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -10852,6 +10960,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-23` DOC0293: native80692/public101,75pass/exact two desired races/old73 exact/four bounded reservation snapshots, warnings/ignores/filters0. Tracked reader accepts actual retained positives/refuses old bad orders plus13 copied state/3 protocol faults; initial unfinished qualifier1. Source508/history18 exact, raw747687B once in748033B f90e5a8b. Source507 restored/module absent after6 public Git operations0; original8717B body/Git exact, narrowed28981B archive/saved reader/expected77 durable. Native271 observed identities absent/58156 refuses61/stopped receipt101 retained/known visibility/public handoff0. No production repair; canonical/INDEX/book/artifact/live/task/pointer aligned, all14 statuses/G6G7G8 unchanged. R0756 .3.2 starts only after clean per-leaf commit.
 
 - `2026-10-23` DOC0292: native driver2495/public child0, nine selected PG suites220 exact prior per-suite named outcomes/zero fail-ignore-filter, full nine raw captures once in146415B outer961d9a4d. Source507/history3 exact; retained focused73/four bounded readbacks reconsume; strict all-target lint/library293+4/fmt carry on identical inputs. Initial unfinished refusal1; final copied-output positive/six synthetic faults qualify parser, not additional native tests. Native569 sampled identities absent (observer children included)/56546 refuses61/cluster removed/own ps+known FD visible; public handoff during1/after0. Sampler45s symbol timeout/reaped/group absent, no root-cause qualification; P2 .16 owns. Canonical/INDEX/artifact/book/live/task/pointer aligned; parent plain replay closes, next P1 possible-duplicate .20.6.4.3 after clean commit. No code change or push.
 
@@ -11138,6 +11248,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-23` — REASONBRAID-DOC-0293 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.1): qualify/archive possible-duplicate current-original races with independent reservation reader and exact restoration/native closure. Resolve exact commit in Git; R0756 repair .3.2 follows clean boundary.
 
 - `2026-10-23` — REASONBRAID-DOC-0292 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2): consume exact nine-suite adjacent220 qualification and complete raw/source/native closure on unchanged R0753 inputs; close plain replay parent only. Exact commit derives from Git; possible-duplicate replay starts after clean boundary.
 

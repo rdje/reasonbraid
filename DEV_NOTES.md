@@ -1,6 +1,44 @@
 # DEV_NOTES.md
 
 
+## 2026-10-23 — Possible-duplicate replay original baseline (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.1`)
+
+`REASONBRAID-DOC-0293` qualifies the current original before R0756 production
+edits. Native80692/public child101:77 outcomes,75 passes and exactly the queued-
+retired/earlier-action desired race failures; zero warnings/ignored/filtered.
+All73 prior controls and both new live/fresh-retired positives pass. Independent
+four-state readbacks verify actual admissions/effects, source/parent/epochs,
+complete original unknown hold, fresh finite hold/reference, payload/cursor and
+coupled decision clocks. Prior four plain snapshots also qualify.
+
+The queued retired caller still applies200 and obtains a fresh bounded hold.
+B retirement also commits while an earlier A effect INSERT remains held. These
+are the already owned principal-lifetime defects; no provider/journal/billing
+result is inferred. Reader qualification uses actual retained R0747 states plus
+13 copied state mutations and three synthetic protocol faults, not new native
+results. An unfinished hypothetical101 is refused before interpretation.
+
+Source508/history18/reader/archive pins qualify before restoration. Four initial
+producer replay operations and six final reverse/replay/reverse operations pass;
+all507 originals are restored and the temporary module is absent. Production
+source stays unchanged, including its8717B post-guard body. The narrowed28981B
+producer, expected77 population and reader are durable artifacts. Raw747687B
+occurs once in748033B outer; full pins are in baseline_verified.json.
+
+Native271 observed identities are absent, port58156 refuses61 and the failed
+fixture retains its actual stopped/command_exit101 receipt. Known-present
+ps/file visibility and public handoff pass; no exhaustive process-history claim.
+Canonical promotion: docs/decisions/2026-10-23_possible-duplicate-replay-caller-coordination.md.
+Custody: target/peer_duplicate_replay_r0756/. Book/live/task agree; all14 status
+values/G6G7G8 stay unchanged. Immediate next .3.2 R0756 only after clean commit.
+
+The required fortieth live-status rotation retires10 records/keeps17 at35390B,
+leaving19610B runway. Independent reconstruction recovers all53391 working
+bytes from the retained prefix and the exact18007B retired suffix/old notice in
+Git's51323B predecessor; show and blob retrieval agree. The permanent status
+section is byte-exact. No threshold changes. rotation_verified.json retains
+full identities and checks.
+
 ## 2026-10-23 — Plain replay adjacent qualification completes (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2`)
 
 `REASONBRAID-DOC-0292` consumes native driver2495 exit0 and the public

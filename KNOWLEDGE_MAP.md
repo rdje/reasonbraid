@@ -16,6 +16,7 @@
 
 - [`BOOK.md`](docs/tasks/BOOK.md)
 - [`BOOTSTRAP.md`](docs/tasks/BOOTSTRAP.md)
+- [`DEV-TOOLING.md`](docs/tasks/DEV-TOOLING.md)
 - [`PARTICIPATION.md`](docs/tasks/PARTICIPATION.md)
 - [`PEER-COLLAB.md`](docs/tasks/PEER-COLLAB.md)
 - [`PHASE-0.md`](docs/tasks/PHASE-0.md)
@@ -411,6 +412,7 @@
 - [`2026-10-22_validate-pg-arguments-before-preparation.md`](docs/decisions/2026-10-22_validate-pg-arguments-before-preparation.md)
 - [`2026-10-23_plan-status-detection-misses-the-current-tree.md`](docs/decisions/2026-10-23_plan-status-detection-misses-the-current-tree.md)
 - [`2026-10-23_possible-duplicate-replay-caller-coordination.md`](docs/decisions/2026-10-23_possible-duplicate-replay-caller-coordination.md)
+- [`2026-10-23_rustdoc-and-xtask-adoption.md`](docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md)
 
 ## Promoted lessons
 

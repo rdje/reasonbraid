@@ -43,6 +43,30 @@ The launcher controls default stores; explicit output paths and worker-specific
 storage remain subject to the same-volume policy. It is not a filesystem sandbox.
 Details and verification: `docs/decisions/2026-09-09_repository-local-command-environment.md`.
 
+## Cargo xtask
+
+Contributor automation is moving gradually into the repository's small Rust
+`xtask` binary. It is built from this checkout; there is no separate plugin to
+install. Run it through the environment launcher so Cargo's own compilation,
+package store and temporary files also stay on the repository volume:
+
+```bash
+python3 -B scripts/project_env.py cargo xtask help
+python3 -B scripts/project_env.py cargo xtask book
+make book
+```
+
+The first migrated task is the book build. `make book` calls the same task,
+which delegates to the existing `mdbook build docs/book` command through the
+local environment launcher. Child output stays visible and a failed build
+returns its failure status. The command finds the current checkout at runtime,
+including when called from a nested directory; saved build paths are not used.
+
+Keep using the existing Make and script commands for other workflows. Each
+later migration needs its own behavior and failure checks before replacing an
+entry point. Rust API reference generation is the next owned tooling slice.
+Design and qualification: `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
+
 ## The development loop
 
 ```bash

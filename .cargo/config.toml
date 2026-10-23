@@ -1,0 +1,3 @@
+[alias]
+# Enter through scripts/project_env.py (or Make) so even this build is on-volume.
+xtask = "run --locked --package reasonbraid-xtask --bin xtask --"

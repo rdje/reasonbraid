@@ -32,6 +32,33 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-23 — Minimal Cargo xtask and book delegation (`DEV-TOOLING.1`)
+
+`REASONBRAID-TOOLING-0001` introduces a dependency-free workspace development
+tool and locked Cargo alias. The existing pre-Cargo project_env launcher stays
+the entry point; make book now delegates through xtask to the same local mdBook
+command. The release ledger explicitly classifies xtask as a tool. Cargo.lock
+adds only this local package; no external dependency or product behavior changes.
+
+Final strict all-target clippy69693/fmt0, crate tests39551 pass2/zero failures,
+ignores or filters, actual make book0 and alias help0. The two public-command
+tests cover unknown/extra arguments, help, child37/streams, Unix signal143,
+nested-directory root and actual local Cargo/temp stores. Their owned fixture
+is removed. Ten direct source/build/environment pins remain exact. Rendered
+book694 headings/zero missing anchors; spelling42, links and README policy0.
+The initial README route refusal is resolved by keeping commands in Annex A.
+
+A bounded native sample0 captures86 observations at _dyld_start in the silent
+empty test harness; no binary images or whole-delay cause is established. The
+sampler is reaped and required target unchanged; the test command later passes.
+Existing P2 PEER-COLLAB.4.3.2.2.2.3.16 owns further host/build-cost diagnosis.
+Full evidence: target/dev_tooling/xtask/. Canonical decision:
+docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md. Rustdoc generation and
+CI remain owned next steps. First commit hook14856 refuses1 for the missing
+book-surface judgement of the new binary; full dispatcher/Annex A re-read,
+covered witness recorded and public census0. Rust inputs unchanged. All14
+status values/G6G7G8 unchanged; no push.
+
 ## 2026-10-23 — Possible-duplicate replay adjacent confirmation (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.3`)
 
 `REASONBRAID-DOC-0294` consumes native92767/public runner0: nine PostgreSQL

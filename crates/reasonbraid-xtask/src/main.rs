@@ -1,0 +1,82 @@
+//! Repository development tasks. The outer project_env launcher precedes Cargo.
+
+use std::env;
+use std::path::{Path, PathBuf};
+use std::process::{Command, ExitCode, ExitStatus};
+
+const HELP: &str = "ReasonBraid development tasks\n\
+Usage: python3 -B scripts/project_env.py cargo xtask <task>\n\
+\n\
+Tasks:\n\
+  book    Build the mdBook with the existing local environment\n\
+  help    Show this help\n";
+
+fn repository_root(start: &Path) -> Result<PathBuf, String> {
+    start
+        .ancestors()
+        .find(|path| {
+            path.join("Cargo.toml").is_file()
+                && path.join("CLAUDE.md").is_file()
+                && path.join("scripts/project_env.py").is_file()
+        })
+        .map(Path::to_path_buf)
+        .ok_or_else(|| "run xtask inside the ReasonBraid checkout".to_owned())
+}
+
+fn exit_code(status: ExitStatus) -> ExitCode {
+    if let Some(code) = status.code() {
+        return ExitCode::from(u8::try_from(code).unwrap_or(1));
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::ExitStatusExt;
+        if let Some(signal) = status.signal() {
+            return ExitCode::from(u8::try_from(128 + signal).unwrap_or(1));
+        }
+    }
+    ExitCode::FAILURE
+}
+
+fn run() -> Result<ExitCode, String> {
+    let args: Vec<_> = env::args_os().skip(1).collect();
+    match args.as_slice() {
+        [] => {
+            print!("{HELP}");
+            return Ok(ExitCode::SUCCESS);
+        }
+        [task] if task == "help" || task == "--help" || task == "-h" => {
+            print!("{HELP}");
+            return Ok(ExitCode::SUCCESS);
+        }
+        [task] if task == "book" => {}
+        _ => {
+            eprintln!("xtask: unknown task or extra arguments\n\n{HELP}");
+            return Ok(ExitCode::from(2));
+        }
+    }
+
+    let cwd = env::current_dir().map_err(|error| format!("current directory: {error}"))?;
+    let root = repository_root(&cwd)?;
+    let status = Command::new("python3")
+        .args([
+            "-B",
+            "scripts/project_env.py",
+            "mdbook",
+            "build",
+            "docs/book",
+        ])
+        .current_dir(root)
+        .status()
+        .map_err(|error| format!("start book build: {error}"))?;
+    Ok(exit_code(status))
+}
+
+fn main() -> ExitCode {
+    match run() {
+        Ok(code) => code,
+        Err(error) => {
+            eprintln!("xtask: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}

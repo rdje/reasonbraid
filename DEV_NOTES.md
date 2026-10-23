@@ -1,6 +1,34 @@
 # DEV_NOTES.md
 
 
+## 2026-10-23 — Handoff refuses unavailable inspection (`PEER-COLLAB.4.3.2.2.2.3.28`)
+
+`REASONBRAID-REPAIR-0754` makes failed or unusable process/open-file observations
+return3 UNVERIFIED instead of a false clean handoff. Successful command status,
+the checker's own process row and a known read-only repository descriptor are
+required before classification. The original classifier/helpers remain exact;
+the new descriptor cannot leak into idle self-test probes. Failed self-test
+inspection still reaps its owned children. Complete help now includes usage
+and the0/1/2/3 exit contract, which the old fixed-line excerpt omitted.
+
+Twelve focused Python methods pass/zero skips. The same final corpus on exact
+original source intentionally fails10, retaining two healthy positives. Native
+clear/self-test/known-holder/after-reap qualify0/0/1/0; actual process/file
+visibility is positive. Restricted execution returns3 while the same owned
+holder PID/start is independently present before and after. The holder exits0;
+the final native producer consumes0, with complete output and source pins.
+
+A prototype controller overcompared full ps command text; the Python command
+path changed while PID/start matched. That controller's45s window expired,
+driver1/holder0 were consumed and evidence retained. A fresh corrected pair
+qualifies on the final source; no host cause or exhaustive-history claim is made.
+Tracked controls/producer, canonical method, book and task records agree.
+Canonical: docs/decisions/2026-10-22_handoff-census-requires-process-visibility.md.
+Custody: target/handoff_visibility_r0754/. No Rust/product change; R0753's
+qualification remains on unchanged server code. The permanent status snapshot
+and G6/G7/G8 are unchanged. Next: due guarded cleanup .29, then status framing
+.30 and adjacent replay confirmation .20.6.4.2.2. PNT continues.
+
 ## 2026-10-23 — Plain replay caller coordination qualified (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.2`)
 
 `REASONBRAID-REPAIR-0753` resumes full PNT after DOC-0288. Plain replay now

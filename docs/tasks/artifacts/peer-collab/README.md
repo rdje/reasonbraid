@@ -807,3 +807,27 @@ it does not claim provider dispatch, a node journal or a billing result. Full
 runner output, held raw-log capture, source bank and sampled native closure
 remain local historical custody. Canonical qualification and limits:
 `docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md`.
+
+## Native handoff visibility control (R0754)
+
+`handoff_visibility_native.py` exercises the public checker in a context with
+native process/open-file access. It requires an initially clean census, runs
+the existing real-process self-test, holds a repository file in a child whose
+command names no checkout, requires that child to block handoff, then consumes
+its normal exit and requires clean handoff. Complete observations, source pins
+and the producer hash are retained in an exclusive on-volume run directory.
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/handoff_visibility_native.py
+```
+
+`--hold-for-control` additionally keeps the holder alive for at most45s after
+printing HOLDER_READY. During that window a separate restricted invocation can
+be bracketed by native PID/start observations; touch `release` inside that
+unique run directory afterward. active_native.json in the custody parent names
+the run and its holder, and is a retained coordination record, not evidence that
+the holder remains alive later. Verify its lifetime before using it. The
+producer closes/reaps the holder on failure and stops owned command groups if
+Python command supervision is interrupted. It never changes host permissions
+or kills unrelated jobs. Source and bounded qualification:
+`docs/decisions/2026-10-22_handoff-census-requires-process-visibility.md`.

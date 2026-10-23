@@ -740,13 +740,29 @@ and verification evidence stayed exact. Establish ownership before retiring a
 helper, preserve a failed census, and recheck closure with native visibility.
 Method: `docs/decisions/2026-10-21_read-only-diagnostics-still-need-runtime-closure.md`.
 
-Process inspection must be available before an empty census can establish a
-clean handoff. On 2026-10-22, restricted execution of the current checker
-printed `handoff: OK` while the native invocation correctly reported the running
-verification jobs. The checker currently ignores failed process/handle reads;
-its P1 refusal repair is owned by `PEER-COLLAB.4.3.2.2.2.3.28`. Until it
-qualifies, use native process inspection and a known-present visibility control;
-a sandbox's silence is not evidence that the jobs ended. Reproduction and scope:
+An empty classification establishes handoff only when inspection works. The
+checker requires successful process and open-file reads, its own process row
+and a known open repository file before accepting an empty result.
+
+| Exit | What to do |
+| --- | --- |
+| `0` | No blocking project work was found by the qualified census. |
+| `1` | Consume or close the identified owned jobs, then recheck. |
+| `2` | Correct the command usage; `--help` describes the options. |
+| `3` | Inspection is **UNVERIFIED**. Job state is unknown; rerun with authorized process visibility before declaring handoff. |
+
+For example, a restricted context that cannot run `ps` now returns `3` and
+prints `handoff: UNVERIFIED`, even if its failed read produced no processes.
+An actual project file holder still returns `1`; after that holder is reaped,
+a qualified empty census returns `0`. The self-test closes its owned probes
+even when inspection fails. No permission or host-policy change is automatic.
+
+The repair passes12 focused controls and the real-process self-test. The same
+final controls expose10 intended failures on the original checker. Native and
+restricted observations also bracket one actual holder: native blocks it,
+restricted execution returns `3`, and native clears after it exits. The census
+retains its documented user/handle/command scope; consume known job outcomes
+before checking. Reproduction, the historical false-green and evidence limits:
 `docs/decisions/2026-10-22_handoff-census-requires-process-visibility.md`.
 
 ## Periodic compiler artifact cleanup

@@ -49,20 +49,27 @@
 #                which costs ~6 s): three holding a repo file under harness-, Codex- and Cursor-shaped
 #                command lines must be BLOCKING, one running this script by name must be excluded, and an
 #                idle one with only an inherited cwd must be ADVISORY
+# A clean result requires successful ps/lsof reads, the checker's own process row,
+# and a known read-only repository descriptor in the handle census. Denied, empty
+# or unusable observations are UNVERIFIED, never proof that work has finished.
 # Exit:   0 = no project work running · 1 = project work still running · 2 = usage error
+#         3 = UNVERIFIED: process or open-file inspection is unavailable/unusable
 
 set -uo pipefail
 
 SHOW_ALL=""; SELF_TEST=""
 case "${1:-}" in
-  -h|--help) sed -n '2,40p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  -h|--help)
+    awk 'NR == 1 {next} /^#/ {sub(/^# ?/, ""); print; next}
+         /^[[:space:]]*$/ {print; next} {exit}' "${BASH_SOURCE[0]}"
+    exit 0 ;;
   --all) SHOW_ALL=1 ;;
   --self-test) SELF_TEST=1 ;;
   "") : ;;
   *) printf 'usage: bash scripts/check_no_background_jobs.sh [--all | --self-test]\n' >&2; exit 2 ;;
 esac
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" || exit 2
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)" || exit 2
 
 # The caller's own ancestry: this script, the shell that ran it, the harness above that.
 # ⚠️ This walk CAN TRUNCATE if an intermediate shell has already exited and the caller is
@@ -80,13 +87,64 @@ EXCLUDE=" $(ancestry "$$" | tr '\n' ' ') "
 # ONE lsof call, pattern-free: which pids hold a repo FILE, and which merely inherited a repo cwd.
 # The selector is the caller's: the whole uid for the check, the probes' own pids for --self-test.
 repo_handles() {
-  lsof "$@" -Fpfn 2>/dev/null | awk -v R="$REPO_ROOT/" -v RE="$REPO_ROOT" '
+  lsof "$@" -Fpfn 2>/dev/null | awk -v R="$REPO_ROOT/" -v RE="$REPO_ROOT" \
+    -v SELF="$$" -v PROBE="$REPO_ROOT/scripts/check_no_background_jobs.sh" '
   /^p/ { pid = substr($0, 2); next }
   /^f/ { fd  = substr($0, 2); next }
   /^n/ { n = substr($0, 2)
+         if (pid == SELF && fd == "9" && n == PROBE) visible = 1
          if (index(n, R) == 1 || n == RE) { if (fd == "cwd") c[pid] = 1; else h[pid]++ } }
   END  { for (p in c) printf "%s cwd %d\n", p, h[p] + 0
-         for (p in h) if (!(p in c)) printf "%s hnd %d\n", p, h[p] }'
+         for (p in h) if (!(p in c)) printf "%s hnd %d\n", p, h[p]
+         if (visible) printf "%s probe 1\n", SELF
+       }'
+}
+
+unverified() {
+  printf 'handoff: UNVERIFIED — %s; successful process and open-file inspection is required.\n' "$1" >&2
+  return 3
+}
+
+# Open fd9 after starting the self-test children, so the idle probe does not
+# inherit it. Include ourselves even in that probe-only census.
+observe() {
+  local -a handle_args=(-u "$(id -u)") process_args=(-Ao pid=,etime=,command=)
+  local census_rc
+  if [ -n "${1:-}" ]; then
+    handle_args=(-p "$1,$$")
+    process_args=(-o pid=,etime=,command= -p "$1,$$")
+  fi
+  if ! exec 9<"$REPO_ROOT/scripts/check_no_background_jobs.sh"; then
+    unverified 'cannot open the read-only repository visibility probe'
+    return 3
+  fi
+  if LSOF="$(repo_handles "${handle_args[@]}")"; then :; else
+    census_rc=$?
+    exec 9<&-
+    unverified "open-file census failed (status $census_rc)"
+    return 3
+  fi
+  if SNAP="$(ps "${process_args[@]}" 2>/dev/null)"; then :; else
+    census_rc=$?
+    exec 9<&-
+    unverified "process census failed (status $census_rc)"
+    return 3
+  fi
+  exec 9<&-
+  # Consume complete streams: early-exit consumers can turn printf's SIGPIPE
+  # into a false refusal under pipefail when the census is large.
+  if ! printf '%s\n' "$LSOF" | awk -v P="$$" '
+      $1 == P && $2 == "probe" && $3 == 1 {seen=1} END {exit !seen}'; then
+    unverified 'open-file census did not observe the known repository descriptor'
+    return 3
+  fi
+  if ! printf '%s\n' "$SNAP" | awk -v P="$$" '
+      NF && ($1 !~ /^[0-9]+$/ || NF < 3) {bad=1}
+      $1 == P {seen=1} END {exit bad || !seen}'; then
+    unverified 'process census is malformed or did not observe the checker'
+    return 3
+  fi
+  return 0
 }
 
 cwd_in_repo()  { printf '%s\n' "$LSOF" | grep -q "^$1 cwd "; }
@@ -138,21 +196,24 @@ if [ -n "$SELF_TEST" ]; then
     [ -e "$dir/claude" ] && [ -e "$dir/codex" ] && [ -e "$dir/cursor" ] && [ -e "$dir/self" ] && break
     sleep 0.1
   done
-  LSOF="$(repo_handles -p "$pids")"
-  SNAP="$(ps -o pid=,etime=,command= -p "$pids" 2>/dev/null)"
-  classify
+  census_rc=0
+  observe "$pids" || census_rc=$?
   failures=""
   # A BLOCKING row starts with its pid; an ADVISORY row carries a five-word tag before it.
   listed() { printf '%s\n' "$1" | awk -v p="$2" '$1==p || $6==p {found=1} END {exit !found}'; }
-  for probe in "claude:$p_claude" "codex:$p_codex" "cursor:$p_cursor"; do
-    listed "$BLOCKING" "${probe#*:}" || failures="$failures a repo-holding ${probe%%:*}-shaped process was not BLOCKING;"
-  done
-  listed "$BLOCKING" "$p_self" && failures="$failures a process running this script was not excluded;"
-  listed "$BLOCKING" "$p_idle" && failures="$failures an idle inherited-cwd process was BLOCKING;"
-  listed "$ADVISORY" "$p_idle" || failures="$failures an idle inherited-cwd process was not ADVISORY;"
+  if [ "$census_rc" -eq 0 ]; then
+    classify
+    for probe in "claude:$p_claude" "codex:$p_codex" "cursor:$p_cursor"; do
+      listed "$BLOCKING" "${probe#*:}" || failures="$failures a repo-holding ${probe%%:*}-shaped process was not BLOCKING;"
+    done
+    listed "$BLOCKING" "$p_self" && failures="$failures a process running this script was not excluded;"
+    listed "$BLOCKING" "$p_idle" && failures="$failures an idle inherited-cwd process was BLOCKING;"
+    listed "$ADVISORY" "$p_idle" || failures="$failures an idle inherited-cwd process was not ADVISORY;"
+  fi
   for p in $p_claude $p_codex $p_cursor $p_self $p_idle; do pkill -P "$p" 2>/dev/null; kill "$p" 2>/dev/null; done
   wait 2>/dev/null
   rm -rf "$dir"
+  [ "$census_rc" -eq 0 ] || exit "$census_rc"
   if [ -n "$failures" ]; then
     printf 'check_no_background_jobs --self-test FAILED:%s\n' "$failures" >&2
     exit 1
@@ -161,8 +222,7 @@ if [ -n "$SELF_TEST" ]; then
   exit 0
 fi
 
-LSOF="$(repo_handles -u "$(id -u)")"
-SNAP="$(ps -Ao pid=,etime=,command= 2>/dev/null)"
+observe || exit $?
 classify
 
 if [ -n "$BLOCKING" ]; then

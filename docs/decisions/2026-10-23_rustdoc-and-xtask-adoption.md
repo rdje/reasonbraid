@@ -1,4 +1,4 @@
-answers: How are Cargo xtasks invoked without leaving the repository volume? How are fresh Rust API references generated safely through Cargo xtask? Which library APIs and executable examples are verified, and what remains to generate? Why does standalone make book render without going through Cargo? Where does the standalone book link to the Rust API reference? How does make docs produce one complete linked book and API artifact?
+answers: How are Cargo xtasks invoked without leaving the repository volume? How are fresh Rust API references generated safely through Cargo xtask? Which library APIs and executable examples are verified, and what remains to generate? Why does standalone make book render without going through Cargo? Where does the standalone book link to the Rust API reference? How does make docs produce one complete linked book and API artifact? Why does a successful documentation build still require rendered navigation verification?
 
 # Rustdoc reference and gradual xtask adoption
 
@@ -463,3 +463,46 @@ Commit the qualified implementation before the full-project artifact wait.
 Actual nine-library combined output remains pending DEV-TOOLING.2.3.2.2.2;
 CI/artifact integration follows in .3. All14 macro qualification values remain
 unchanged; there is no product or schema change.
+
+## TOOLING-0010 actual publication baseline (2026-10-24)
+
+Actual make docs and native driver8423 return0 after2002.371s. All nine library
+entry pages exist; the independent source1890/published1891/book1971 file graph
+matches exactly, including hidden .lock. Stale probes disappear, compiler cache
+sentinel survives, owners match and the API writer lock is removed. This is
+compiler/copy evidence; full artifact navigation is NOT qualified.
+
+The rendered checker refuses. Its original363 candidates omit Rust-like URL
+schemes and include a root-normalization error. The corrected historical reader
+separates72 escaping book references (36 source occurrences repeated in print),
+288 inherited dispatcher URLs,1152 malformed Rust-scheme links, and two missing
+implementation-script targets still awaiting diagnosis. These1514 occurrences
+are not1514 distinct defects. The original source gate returns0 because each
+repository citation exists in the checkout even though it is outside the book.
+The generated404 site-root URL is tracked separately from relative targets.
+
+DOM counts and independent raw href/source counts agree. Four copied missing,
+duplicate, wrong-family and exit faults refuse. A scheme control distinguishes
+an HTTPS URL from super::Subscriber. Whole failing artifact, raw logs/receipts,
+reader revisions and manifests remain under
+`target/dev_tooling/combined_docs/project_run/navigation_baseline/`.
+All408 source/book inputs match exact Gitc9698dd3; the final reader checks those
+Git objects and reconstructs raw API bytes from the retained publication/index,
+so later source/cache changes cannot reinterpret this baseline. No Rust/schema
+change. Prior native11 and real compiler/renderer controls remain separate.
+
+Book citations/source-gate repair is owned by DEV-TOOLING.2.3.2.2.2.2; inherited
+Rustdoc links and missing script diagnosis by .2.3.2.2.2.3; final complete artifact
+signoff by .2.3.2.2.2.4. CI integration waits. Public tracing documentation
+confirms the borrowed subscriber/default-dispatcher context:
+[dispatcher documentation](https://docs.rs/tracing/latest/tracing/dispatcher/)
+and [WithSubscriber source documentation](https://docs.rs/tracing/latest/src/tracing/instrument.rs.html).
+No dependency source, pin or public Rust API has changed.
+
+The read-only runtime sample collected but symbol processing stalled; only the
+identified sampler was terminated143 and native absence/no children/same Rustdoc
+parent verified. No usable sample or whole-delay cause is claimed. Disk/memory
+snapshots are retained without process attribution; the existing P2 host/build
+cost owner remains PEER-COLLAB.4.3.2.2.2.3.16. Cleanup record remains within24h
+at the director's reminder, next due2026-10-24T06:03:45+02:00; no deletion or
+record refresh is claimed. All14 qualification values remain unchanged.

@@ -85,6 +85,15 @@ with a backlink to the book and all Rustdoc source pages, scripts and styles.
 The complete `docs/book/book` directory can be copied together; copying only
 the HTML entry pages omits required assets.
 
+Compilation and complete API asset copying have passed for the current
+nine-library workspace. Full navigation qualification remains open: rendered
+book citations can escape the artifact, inherited dependency documentation
+contains malformed links, and two generated implementation-script targets need
+diagnosis. These have explicit repair owners in `docs/tasks/DEV-TOOLING.md`;
+CI artifact integration follows their repair and complete navigation checks.
+The retained failing baseline and its limits are described in
+`docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
+
 The combined task first generates the strict reference, then renders the book
 and copies every API asset. The renderer's instruction landing stays in place
 until the complete API index publishes last. A marked previous API publication

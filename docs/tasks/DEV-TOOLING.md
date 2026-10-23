@@ -866,14 +866,120 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0009; exact commit through Git.
 
 - ID: `DEV-TOOLING.2.3.2.2.2`
-  Status: `pending`
-  Work unit: REASONBRAID-TOOLING-0010.
+  Status: `active`
   Goal: consume the actual full-project make docs/cargo alias result, verify
     complete book/API assets, navigation and portability, then close parents.
   Acceptance: native actual exit0/all9 API entries and complete source-to-output
     asset identity graph, book links/backlink, fresh old-page removal/owner/cache
     preservation, source/schema/book input identities, meaningful copied faults,
     public native closure and a follow-up verification commit before CI.
+  Startup: implementationc9698dd3/279 ahead, clean/all26 hooks0/brief0-untracked;
+    native handoff61260 rc=0. Read actual make docs producer, current Annex/API
+    source/owner/config and complete publication contract. No code change is
+    planned: consume actual make docs and independently qualify the full tree.
+  Runtime: native driver8423/child20973 make docs selected all9 libraries;
+    frozen359 direct plus49 book/config/assets/README inputs. Source walk/rg
+    sets agree. Consume actual outer/child exit before qualification; no frozen
+    code/book edits. Prepared independent full-copy/navigation reader must pass.
+  Runtime diagnostic: native process observation records owned Rustdoc children;
+    doc/.lock lsof has no holder. One-second sample collects, then symbol work
+    exceeds the useful interval; terminate only identified sampler23450, native
+    exit143/PID absent/no children/same Rustdoc parent proved. No sample file or
+    whole-delay cause established. Raw receipts retained under project_run/;
+    existing P2 PEER-COLLAB.4.3.2.2.2.3.16 keeps host/build-cost ownership.
+  Documentation closure plan: first consume/qualify the actual frozen-source
+    artifact and retain its complete tree plus source commitc9698dd3. Then add
+    the book's qualification note. Render that narrative through direct make
+    book and compose it with the unchanged retained API subtree, with checked
+    owner/types/device/Git boundaries and no competing writer. Re-derive the
+    complete final asset/navigation graph and current49 book inputs separately.
+    This one-off evidence narrative refresh is not another public build command;
+    the actual make docs run retains its own frozen49 source/receipt evidence.
+  Result: actual make docs/driver8423 rc=0 after2002.371s; all9 entry pages,
+    source1890/published1891/book1971 file identity graph passes, stale probes
+    absent/owner exact/cache sentinel retained/lock removed. Direct359 and49
+    source inputs exact. Independent whole-artifact navigation then refuses;
+    do not promote compiler/copy success into a complete-navigation claim.
+  Children: .2.3.2.2.2.1 baseline/triage, .2.3.2.2.2.2 book links/source gate,
+    .2.3.2.2.2.3 Rustdoc link compatibility, .2.3.2.2.2.4 final qualification.
+  Verification: pending; no complete artifact signoff.
+  Commit: pending.
+
+- ID: `DEV-TOOLING.2.3.2.2.2.1`
+  Status: `done`
+  Work unit: REASONBRAID-TOOLING-0010.
+  Goal: retain and independently triage the actual successful builder's failing
+    navigation baseline; commit bounded findings before separate repairs.
+  Ownership: exact frozen source/raw/asset graph and failing artifact, reader
+    correctness controls, canonical/live/book/task synchronization.
+  Reproduction: run actual make docs, then the retained verify_project_docs.py.
+    Its href/src target check refuses despite strict compiler success. Snapshot
+    target/dev_tooling/combined_docs/project_run/navigation_baseline/artifact
+    retains the complete1971-file failing publication, exact to producer bank.
+  Findings: book adapter-boundary/about citations escape book source/output;
+    source check only tests checkout existence, allowing this publication gap.
+    Rustdoc inherited Instrument docs contain dispatcher#setting-the-default-
+    subscriber and super::Subscriber URLs. Two trait.impl JS paths are absent.
+    Separate checker path normalization also mishandles root '/' in404.html.
+    Diagnose each family before classifying/counting genuine defects; upstream
+    generated output is observed through public HTML, no dependency edits.
+  - [x] **RE-DERIVE** — actual make docs/driver8423 rc=0 after2002.371s;
+    independent archived graph is source1890/published1891/book1971 exact.
+    DOM and independent raw href counts agree:72 escaping book references
+    (36 source occurrences, repeated in print),288 inherited dispatcher URLs,
+    1152 invalid Rust-scheme URLs; two absent implementation scripts remain
+    unclassified. Total1514 occurrences are candidates including those two,
+    not1514 distinct defects. Original source gate rc=0 reproduces false pass.
+  - [x] **FALSIFY** — copied missing/duplicate/wrong-family/exit faults refuse;
+    HTTPS stays external while super::Subscriber is diagnosed. Original reader
+    skipped Rust schemes and mishandled root '/' in404; revisions retained.
+    Final reader records that site-root URL separately from relative targets.
+  - [x] **DURABILITY** — complete failing artifact/raw/producer/reader/input
+    banks retained under project_run/navigation_baseline. All408 direct/book
+    inputs match exact Gitc9698dd3 through independent batch object reads.
+    Raw API source reconstructs exactly from retained publication and its raw
+    index. Final reader uses that Git revision/archive, so later docs/cache
+    changes cannot silently alter this historical baseline.
+  - [x] **LOCKSTEP** — MEMORY.md, CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md,
+    task/index, canonical question/index and Annex align. Current narrative
+    explicitly reports open navigation qualification; no Rust/schema change.
+    All14 macro values/G6G7G8 unchanged. Book/normal hooks precede commit.
+  Limits: this qualifies a failing baseline, not complete navigation. Existing
+    native11/compiler controls remain separate; no new project Rust test run.
+    Missing script diagnosis/repair belongs .2.3.2.2.2.3; book/gate repair .2.
+  Cleanup steering: current record2026-10-23T06:03:45+02:00 was18h12m old
+    at2026-10-23T22:15:59Z; next due2026-10-24T06:03:45+02:00. No cleanup
+    performed or record overwritten; all cited artifacts/caches retained.
+  Commit: REASONBRAID-TOOLING-0010; exact commit through Git.
+
+- ID: `DEV-TOOLING.2.3.2.2.2.2`
+  Status: `pending`
+  Priority: P1 documentation correctness/gate scope, before artifact signoff.
+  Goal: repair book repository citations as repo-relative references and ensure
+    the source link gate rejects targets outside the book even when they exist.
+  Acceptance: original false-pass reproduction, meaningful boundary/CLI controls,
+    rendered book checks, exact unrelated source/API preservation and book sync.
+  Verification: pending.
+  Commit: pending.
+
+- ID: `DEV-TOOLING.2.3.2.2.2.3`
+  Status: `pending`
+  Priority: P1 complete reference navigation, before artifact signoff.
+  Goal: diagnose inherited Rustdoc links/missing implementation assets against
+    primary public docs and repair project-owned generation without changing
+    dependency sources, pins, Rust public API or product behavior.
+  Acceptance: explicit narrow root causes and qualified compatibility strategy,
+    focused tests/strict lint for Rust edits, actual compiler/artifact controls,
+    copied bad-link/asset faults and truthful upstream/feature scope.
+  Verification: pending.
+  Commit: pending.
+
+- ID: `DEV-TOOLING.2.3.2.2.2.4`
+  Status: `pending`
+  Goal: re-qualify the complete real-project book/API graph after both repairs;
+    only then close the publication parents and proceed to CI.
+  Acceptance: actual successful builder, independently checked complete assets/
+    navigation, source identities and failure controls, docs and native closure.
   Verification: pending.
   Commit: pending.
 
@@ -884,6 +990,14 @@ preserving their existing commands, environment, diagnostics and exit status.
   Acceptance: existing CI environment and book stay supported; generated
     reference and book navigation match the artifact layout, relevant controls
     pass, remaining gradual migrations have concrete owners and triggers.
+  Integration notes recovered while .2.3.2.2.2 waits (no CI edit yet): existing
+    job installs mdbook in .project-data/cargo/bin and calls it by explicit path;
+    cargo xtask docs will need that bin on PATH. Keep ci_env --rust bootstrap.
+    Prior verified1890-file API manifest includes hidden .lock; narrow complete
+    docs/book/book artifact upload must preserve hidden generated files too.
+    Existing workflows use actions/upload-artifact@v4; primary GitHub artifact
+    docs still show v4, directory path, missing-file error and hidden-file opt-in.
+    Local workflow/body checks are distinct from pending remote execution.
   Verification: pending.
   Commit: pending.
 
@@ -1114,9 +1228,11 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.2.3.2.2.2` | `pending` | Activate after implementation commit; actual complete artifact qualification |
-| 3 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
-| 4 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
+| 1 | `DEV-TOOLING.2.3.2.2.2.2` | `pending` | Activate after baseline commit; fix escaping citations and source gate |
+| 2 | `DEV-TOOLING.2.3.2.2.2.3` | `pending` | Diagnose/repair Rustdoc inherited links and implementation assets |
+| 3 | `DEV-TOOLING.2.3.2.2.2.4` | `pending` | Complete repaired artifact qualification |
+| 4 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
+| 5 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
 
 ## Decisions
 
@@ -1137,6 +1253,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 - None.
 
 ## Verification Log
+
+- 2026-10-24 TOOLING0010: actual make docs0/2002.371s/all9, copy graph1890/1891/1971 exact; complete navigation NOT qualified. Archived revision-bound reader0 verifies1514 candidates (72 escaping book/288 dispatcher/1152 Rust schemes/2 unclassified scripts), independent raw/source counts and four copied faults. Original source gate0 false-pass reproduced; original reader defects retained/repaired for baseline. All408 source/book inputs Gitc9698dd3 exact; no Rust/schema change.
 
 - 2026-10-23 TOOLING0009: corrected strict lint/native11/fmt rc=0; initial renderer-selection rc101 retained and fixed. Independent reader derives names from Rust source/refuses8 copied faults, all359 direct inputs exact. Real Cargo/rustdoc/mdBook0.5.4 two-library combined artifact rc0/all63 API files; strict broken link101 preserves published book; independent5 copied faults refuse. Full-project confirmation explicitly pending .2.3.2.2.2.
 

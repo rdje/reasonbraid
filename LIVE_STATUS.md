@@ -32,6 +32,24 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-24 — Actual documentation navigation baseline (`DEV-TOOLING.2.3.2.2.2.1`)
+
+`REASONBRAID-TOOLING-0010` retains the actual make docs0/all9-library artifact:
+source1890/published1891/book1971 files match, owners/cache/stale/lock checks pass.
+Full navigation is NOT qualified. Independent baseline reader0 re-derives72
+escaping book references,288 dispatcher URLs,1152 Rust-scheme URLs and two
+unclassified implementation scripts. Occurrences include print/repeated summaries;
+these are not1514 distinct defects. Original source gate0 false-pass reproduced;
+original reader's skipped schemes/root normalization are recorded and corrected.
+Four copied faults refuse; all408 input identities match Gitc9698dd3, and the
+whole failing artifact/raw/index/manifests/reader versions are retained.
+
+Custody: target/dev_tooling/combined_docs/project_run/navigation_baseline/.
+Annex/live/canonical/task records state the limit. Book/gate and Rustdoc repairs
+have explicit next leaves before final signoff/CI, then PROGRAM and PEER P1.
+No Rust/schema change or new project-native test population. All14 macro values/
+G6G7G8 unchanged. Cleanup record remains within24h; no deletion/refresh or push.
+
 ## 2026-10-23 — Combined documentation builder (`DEV-TOOLING.2.3.2.2.1`)
 
 `REASONBRAID-TOOLING-0009` adds make docs/cargo xtask docs: guarded owned API

@@ -1,6 +1,32 @@
 # CHANGELOG.md
 
 
+## 2026-10-23 — Final-name API artifact verified (`DEV-TOOLING.2.2.2`)
+
+`REASONBRAID-TOOLING-0004` consumes final-name native driver55649 and the actual
+cargo xtask api alias at0 after1547.660s. All9 titled entry pages and nine relative
+index links join independent Cargo metadata/tracked library roots. Complete1406B
+raw SHA256 8c5ea1d2375b4d68f6a62d24bd8afbb101540e2d473ebbb37b242840a34e31ff;
+index1400B/a622ee15 is exact versus the earlier run. Stale probe absent, compiler
+sentinel/owner marker exact, lock removed, optional core fixture absent.
+
+All357 direct recorded inputs remain exact (310 source/build/environment and47
+schema files, including15 frozen versions); no transitive census is claimed.
+Reader0 binds actual exits/raw/page/index/producer identities; four copied
+artifact faults refuse. Independent walk/rg populations agree on1890 generated
+regular files with no current checkout-root bytes; injected copy refused by the
+same detector/gate and all output hashes reconsume. Final strict lint0/native8/
+fmt0 and real compiler valid0/broken101 stay scoped to TOOLING0003. Repeated
+invocations and copied/compiler controls are separate populations, never summed.
+
+The bounded read-only sample times out20s during symbol processing without a
+report; its own sampler is killed/reaped and required generation stays untouched.
+No delay cause is inferred. Existing PEER P2 host/build-cost ownership remains.
+Custody: target/dev_tooling/api_reference/final_names/. No Rust/schema change.
+Book clarifies reference generation versus executing examples; live/canonical/
+task records align. Next: combined navigation/standalone book queue repair, CI
+and PROGRAM routing, then PEER P1. All14 macro values/G6G7G8 unchanged; no push.
+
 ## 2026-10-23 — Fresh Rust API reference through xtask (`DEV-TOOLING.2.2`)
 
 `REASONBRAID-TOOLING-0003` adds cargo xtask api. Versioned Cargo metadata

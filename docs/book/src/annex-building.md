@@ -111,7 +111,8 @@ assert!(stored.parse::<ThreadId>().is_err());
 
 The adapter introduction exercises the embedded `complete_streaming` fixture
 through the real `Adapter` interface: it accepts a request, emits two scripted
-chunks and completes. It needs no provider process or credential. Run examples
+chunks and completes. It needs no provider process or credential. Generating the
+reference renders examples; it does not execute them. Run examples separately
 with `cargo test --doc` through the environment launcher. A compile-fail example
 passes only when the compiler refuses its deliberately invalid assignment.
 

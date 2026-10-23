@@ -327,6 +327,34 @@ DEV-TOOLING.2.2.1 commits the verified implementation first, per the director's
 continuity rule; .2.2.2 owns consumption, complete artifact verification and its
 follow-up commit before another implementation slice. No final exit is inferred.
 
+## TOOLING-0004 final-name artifact closure
+
+After implementation43ee1537, final-name driver55649 and supported cargo xtask api
+consume0 after1547.660s. Nine titled entry pages and nine relative links match
+independent metadata/tracked library roots. Full1406B raw SHA256
+`8c5ea1d2375b4d68f6a62d24bd8afbb101540e2d473ebbb37b242840a34e31ff`;
+index1400B/a622ee15 matches the pre-rename index exactly. All357 recorded direct
+inputs/schema47/frozen15 remain exact; no transitive input claim is added.
+Stale probe absent/compiler sentinel and owner marker exact/lock removed/core
+optional fixture absent. Final reader0 binds actual exits/raw/pages/producers,
+refuses four copied artifact faults and reconsumes all generated identities.
+Independent walk/rg manifests agree on1890 regular files/no current checkout-root
+bytes; the same detector/gate refuses an injected copied root. Focused native8,
+real compiler valid0/broken101 and repeated invocations remain separate scopes.
+
+A bounded one-second/10ms read-only native sample of a current Rustdoc descendant
+times out after20s while processing symbols; no report is produced. Its sampler
+is killed/reaped; required generation stays untouched and later completes0.
+The observed target has unchanged13.24s CPU between elapsed21:51 and22:11, with
+parent identity exact. This supplies no whole-delay cause. Existing PEER P2
+build-cost ownership remains. Raw/receipts are retained with final-name custody.
+
+DEV-TOOLING.2.2.2 closes its parent .2.2 after full consumption; no Rust/schema
+change here. Book clarifies rendering examples versus executing doctests. Native
+closure and final documentation gates precede commit. Combined navigation and
+standalone book queue repair follow in .2.3, CI/artifact in .3, PROGRAM routing
+in .4, then the PEER P1 work. All14 macro values/G6G7G8 stay unchanged; no push.
+
 ## Standalone book queue — owned by DEV-TOOLING.2.3
 
 A bounded concurrent probe observes cargo xtask book waiting for the shared

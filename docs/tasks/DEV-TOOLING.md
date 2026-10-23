@@ -393,7 +393,7 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0002; resolve exact commit in Git.
 
 - ID: `DEV-TOOLING.2.2`
-  Status: `active`
+  Status: `done`
   Children: DEV-TOOLING.2.2.1, DEV-TOOLING.2.2.2.
   Goal: fresh rustdoc output and derived library index through cargo xtask api,
     preserving build caches and refusing ambiguous/symlink/volume escapes.
@@ -480,16 +480,16 @@ preserving their existing commands, environment, diagnostics and exit status.
     Missing/stale output
     and namespace ambiguity are owned before generated deletion, with the
     existing baseline marker proving cache ownership.
-  - [ ] **ADDRESSED (verified)** — actual cargo xtask api0 builds nine entry
+  - [x] **ADDRESSED (verified)** — actual cargo xtask api0 builds nine entry
     pages/derived index and removes the owned stale probe while preserving the
     compiler area/marker. Native tiny positive0/broken101 and public refusal/
     failure/writer controls qualify the workflow; no failed task index publishes.
-  - [ ] **NO REGRESSION** — cargo clippy --locked --offline -p reasonbraid-xtask
+  - [x] **NO REGRESSION** — cargo clippy --locked --offline -p reasonbraid-xtask
     --all-targets -- -D warnings0; cargo test --locked --offline -p
     reasonbraid-xtask0, native8/zero fail-ignore-filter; fmt0. Source357 exact,
     schema47/frozen15 unchanged, actual API9, portability scan1890 and book
     renderer695/zero missing anchors/spelling42/links0. No engine or wire change.
-  - [ ] **LOCKSTEP** — book/live/canonical/INDEX/task/frontier/pointer aligned;
+  - [x] **LOCKSTEP** — book/live/canonical/INDEX/task/frontier/pointer aligned;
     all14 permanent statuses/G6G7G8 unchanged. Final doctrine hooks follow.
   README review: its existing contributor-command route to Annex A stays valid;
     this slice adds no Make entry point or change to the project objective/layout.
@@ -560,8 +560,12 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0003; exact commit through Git; verification pending.
 
 - ID: `DEV-TOOLING.2.2.2`
-  Status: `active`
+  Status: `done`
   Work unit: REASONBRAID-TOOLING-0004.
+  Startup: implementation committed43ee1537516a9c699d302363152b1084c1685435,
+    all26 hooks0, clean272 ahead and brief0/untracked. Required reference job
+    remains active, so no handoff or safe-to-clear state is claimed. No code
+    changes are planned in this verification child; all357 source pins stay exact.
   Goal: consume final-name actual API run and qualify the complete generated
     artifact before closing .2.2 or selecting the next implementation slice.
   Ownership: driver55649/alias79950, immutable source357 bank and producers under
@@ -571,8 +575,53 @@ preserving their existing commands, environment, diagnostics and exit status.
     independent complete output scan/root-path refusal, joined exit/raw/page/
     producer identities, copied fault controls and public native closure.
     Update live/canonical/task/pointer records, close parent and commit.
-  Verification: pending; no successful exit is inferred from generated pages.
-  Commit: pending.
+  Verification: native driver55649 and actual cargo xtask api consume0 after
+    1547.660s on final names. All9 titled entry pages/nine relative index links
+    join independent metadata/tracked library roots. Full1406B raw SHA256
+    8c5ea1d2375b4d68f6a62d24bd8afbb101540e2d473ebbb37b242840a34e31ff;
+    index1400B/a622ee15 is exact versus pre-rename. All357 recorded inputs exact,
+    schema47/frozen15 unchanged. Stale probe absent/compiler sentinel and owner
+    marker exact/lock removed/core optional fixture absent. Final reader0 joins
+    actual exits/raw/pages/producers and refuses four copied link/page/exit
+    faults. Independent walk/rg manifests agree on1890 regular generated files,
+    no current checkout-root bytes; injected copied root is refused by the same
+    detector/gate. All output hashes reconsume. Focused native8 and real compiler
+    valid0/broken101 remain separate populations, with no summed repeated tests.
+    Custody final_names/completion_verified.json and all producer/raw/page banks.
+    Final native public handoff60990 consumes0; all required jobs close. Book
+    renderer695/zero missing anchors, derived pages/spelling42/links0; live-ledger
+    history and complete14-row permanent section byte-exact, all357 inputs exact.
+  Bounded diagnostic ownership: while the required job stays untouched, select
+    one current Rustdoc descendant by native parent identity and take a read-only
+    one-second/10ms public sample, bounded20s. Retain output/receipt and recheck
+    identity; timeout reaps only the sampler. This can narrow one observation,
+    not qualify the whole delay. Existing PEER P2 build-cost owner stays intact.
+    Sample driver31576 consumes0 as a diagnostic receipt: its sampler times out
+    at20s and is killed/reaped by subprocess.run; no sample file is produced.
+    Native Rustdoc80053 stays under Cargo80010 with unchanged13.24s CPU from
+    elapsed21:51 to22:11. This is not a completed sample or a root cause. Retain
+    rustdoc_sample.log/result.json; required reference driver55649 stays running.
+  - [x] **ROOT CAUSE (WHY + WHERE)** — final source filenames differ from the
+    first qualified run; explicit final-name actual invocation closes that gap.
+  - [x] **ADDRESSED (verified)** — driver55649/actual alias0,9 titled pages and
+    relative index links, full1406B raw/8c5ea1d2 and index1400B/a622ee15 pinned;
+    all357 inputs exact and complete generated artifact independently qualified.
+  - [x] **NO REGRESSION** — final source strict all-target Clippy0/native8/fmt0
+    in .2.2.1 remains exact, schema47/frozen15 untouched, copied artifact faults
+    refuse and cache/stale/lock checks pass. No code changes in this child.
+  - [x] **LOCKSTEP** — live/canonical/book/INDEX/task/frontier/pointer align;
+    all14 permanent values/G6G7G8 unchanged. Required compilation is consumed.
+  promotion: declined (Per-run artifact renewal; the existing canonical record already answers the general rustdoc/xtask questions.)
+  Commit record repair: attempt27965 consumes1 solely at LESSON-PROMOTION;
+    the new dated verification note lacks an explicit decision, while its
+    canonical record already has the same answers header. Record the per-run
+    decline above instead of manufacturing another question. Other25 hooks0;
+    full original refusal retained in final_names/commit_qualification.log.
+    Targeted47726 first refuses a wrapped decline: its parser requires the token
+    and parenthesized reason on one physical line. Unwrap that declaration,
+    preserve the gate, and recheck before retry. No source/output/input changes
+    or renewed Rust compilation are needed.
+  Commit: REASONBRAID-TOOLING-0004; exact commit through Git.
 
 - ID: `DEV-TOOLING.2.3`
   Status: `pending`
@@ -630,10 +679,9 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.2.2.2` | `active` | Consume pending final-name artifact verification after implementation commit |
-| 2 | `DEV-TOOLING.2.3` | `pending` | Combined build and rendered navigation |
-| 3 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
-| 4 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
+| 1 | `DEV-TOOLING.2.3` | `pending` | Combined build, rendered navigation and standalone book repair |
+| 2 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
+| 3 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
 
 ## Decisions
 
@@ -655,6 +703,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 ## Verification Log
 
+- 2026-10-23 TOOLING0004: final-name actual alias/driver55649 fully0 after1547.660s,9 titled pages/relative index, raw1406B/8c5ea1d2/index1400B/a622ee15. Source357/schema47/frozen15 exact; copied artifact faults refuse/walk-rg1890/no checkout root/stale/cache/lock checks pass. Native8 and compiler controls remain separate; no code change.
+
 - 2026-10-23 TOOLING0003: strict xtask lint0/native8/fmt0; actual supported API0/all9 pages/index links, stale probe absent/cache preserved/source357 exact. Tiny real-compiler positive0/broken101, copied parser/input/index faults refuse; artifact walk/rg1890/no checkout prefix/injected refusal. Book695/0 anchors/spelling42/links0, native handoff0. Compiler controls and repeated invocations are separate populations.
 
 - 2026-10-23 TOOLING0002: strict rustdoc9/Clippy5/fmt0, core85+1 and native server293+4/zero fail-filter, actual schema checks0, doctests3+1/all9 groups0; source14 doc-only/12 substitutions/schema47/frozen15/all359 pins exact. Initial restricted101 and native0 recovery retained; parser/source copied controls qualify, native handoff0/book gates0. No product gate change or push.
@@ -664,6 +714,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 - 2026-10-23 DEV-TOOLING.1: final strict0/tests2/fmt0, actual alias help0/book0, source10 exact, public failure/signal/root/store controls and fixture cleanup qualify. Book renderer694/0 missing anchors/spelling42/links/README/release census0. Sample0 is a bounded launch observation, not a whole-delay cause. All14 status values unchanged.
 
 ## Commit Log
+
+- DEV-TOOLING.2.2.2: REASONBRAID-TOOLING-0004, final-name complete reference verification and parent closure; exact commit through Git.
 
 - DEV-TOOLING.2.2.1: REASONBRAID-TOOLING-0003, qualified API generator committed with final-name artifact verification pending in .2.2.2; exact commit through Git.
 

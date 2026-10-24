@@ -32,6 +32,31 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-24 — Fresh complete reference qualification (`DEV-TOOLING.2.3.2.2.2.4`)
+
+`REASONBRAID-TOOLING-0013` qualifies the fresh actual `make docs` run on
+Git2fd68ad0: exit0 after2184.309s, nine libraries,1890 source/1891 published
+API files/1971 complete book files. All410 recorded direct/publication inputs
+match that revision; this is not an exhaustive transitive-input census.
+Independent graph/navigation checks find29859 local references and zero missing
+or invalid file targets; ten copied faults refuse. Whole original output stays
+retained under target/dev_tooling/docs_confirmation/project_run/.
+
+The initial strict prior-byte oracle refuses native shared search differences.
+Native order/private-type controls reproduce them. Complete decoded columns
+(12503 IDs) match under an explicit15-ID bijection and three exact empty/absent
+signature forms; inverted memberships remain checked. All31 recorded engine
+query tables match, seven semantic/four shared-resource faults refuse. Official
+unmodified search-test CLI expected cases pass for both corpora and a wrong
+expectation refuses. Tracked evidence producers preserve the diagnostic path;
+Node is diagnostic only, with no normal-build dependency or browser claim.
+
+After frozen qualification, the book note is rendered separately and composed
+with1891 unchanged API files. Its full1971-file reconstruction uses49 changed
+files plus the retained original; five copied faults refuse. Book697 headings/
+zero missing anchors, spelling42 and source links pass. CI is next; no remote,
+all-fragment, cross-run bitwise, public SDK or macro qualification claim.
+
 ## 2026-10-24 — Rendered API target checks (`DEV-TOOLING.2.3.2.2.2.3`)
 
 `REASONBRAID-TOOLING-0012` preserves known borrowed tracing0.1.44 labels as

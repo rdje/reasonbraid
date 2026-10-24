@@ -636,3 +636,47 @@ Book renderer697/zero missing anchors, spelling42 and source gates pass. All
 superseded results are consumed and separate; final full-project confirmation
 still follows the implementation commit. The existing P2 delay owner remains;
 no process snapshot establishes a whole-delay cause.
+
+## Fresh complete-project qualification — TOOLING0013
+
+The actual public make docs command and its driver consume0 after2184.309s
+on committed2fd68ad0. All361 recorded direct code/schema/build inputs plus49
+publication inputs match Git before/after, without claiming a transitive census.
+All nine libraries agree with the independent tracked src/lib.rs inventory.
+Complete source1890/publication1891/book1971 file graphs, owners/cache/sentinel/
+stale/lock checks pass. Independent navigation checks29859 local href/src file
+references with zero invalid/missing targets and ten deliberate copied faults.
+
+The first cross-run byte oracle correctly refuses. Native reversed crate-order
+controls reproduce help/settings selected-crate metadata. A private-type
+signature control reproduces absent versus empty detailed signature encodings;
+no public visibility or dependency pin changes. The actual shared search chunks
+contain a15-ID path permutation and three exact zero-detail signature forms,
+not discarded search data. The complete12503-ID decoded columns, every reference,
+function/type/inverted membership and31 recorded ordered query tables match
+under that explicit bijection/equivalence. Seven semantic/four shared-resource
+faults refuse; every asset is bound to its per-run decoded manifest. All other
+common native files are byte-exact. An initial observer's incorrect assumption
+of zero inverted memberships refuses and is corrected; each of the three rows
+has one membership, preserved. Failed observers/full native output stay retained.
+
+The official tagged rustdoc1.98.0 search-test helper is read-only input, pinned
+to SHA256427b891c0fdc2b90617a35ce4fe5abc95af8ced9c721b47dc5c251be81f92231.
+Its adapter only omits CLI execution and exposes the existing loader/decoded
+object. The unmodified CLI separately passes ten expected cases on both corpora
+and refuses a wrong expectation. Node26.8.1 is a diagnostic runtime; normal
+builds acquire no Node/browser dependency. Tracked source instruments and replay
+preconditions live in docs/tasks/artifacts/dev-tooling/. This proves the stated
+search-engine controls, not full DOM/browser behavior or cross-run bitwise
+reproducibility. Keep a build's complete assets together.
+
+Only after frozen qualification, the book note is updated/rendered separately
+and composed under exclusive writer lock with the unchanged1891 API files.
+The final1971 files reconstruct exactly from the original plus49 changed files;
+independent note verification refuses five faults and checks the same29859 local
+references,361 direct inputs and final49 publication inputs. Only Annex changes,
+with bounded inverse proof. Complete original/delta/manifests/raw/input banks
+remain at target/dev_tooling/docs_confirmation/. Book697 headings/zero missing
+anchors, spelling42/source links pass. CI integration remains .3; macro/product,
+remote URL/all-fragment, stable SDK, deployment and host-delay cause claims stay
+unchanged. No generated evidence is deleted or tracked in Git.

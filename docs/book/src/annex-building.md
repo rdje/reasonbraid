@@ -85,13 +85,18 @@ with a backlink to the book and all Rustdoc source pages, scripts and styles.
 The complete `docs/book/book` directory can be copied together; copying only
 the HTML entry pages omits required assets.
 
-Compilation and complete API asset copying have passed for the current
-nine-library workspace. Repository citations use inline paths, and the source
-link gate rejects targets outside the book. The rendered-reference gate also
-checks local `href` and `src` file targets before publishing either API index.
-A fresh complete-project confirmation and CI artifact integration remain owned
-by `docs/tasks/DEV-TOOLING.md`. The retained failing baseline and repair evidence
-are described in `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
+The complete default-feature reference for the workspace libraries has passed
+the combined builder and an independent check of every published file and local
+`href`/`src` file target. Repository citations use inline paths,
+and the source link gate rejects targets outside the book. The rendered-reference
+gate checks local file targets before publishing either API index.
+CI artifact integration is tracked in `docs/tasks/DEV-TOOLING.md`. The retained
+failing baseline, repairs and successful confirmation are described in
+`docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
+
+Keep files from a single build together. Rustdoc's shared search files and
+helper-page metadata can vary between equivalent builds; their resource
+references belong to that build.
 
 Rustdoc can emit unresolved references in borrowed dependency summaries without
 a warning. For the locked tracing 0.1.44 `Instrument` and `WithSubscriber`

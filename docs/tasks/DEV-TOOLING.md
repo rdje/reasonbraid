@@ -100,7 +100,7 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0001; resolve exact commit in Git.
 
 - ID: `DEV-TOOLING.2`
-  Status: `active`
+  Status: `done`
   Children: DEV-TOOLING.2.1, DEV-TOOLING.2.2, DEV-TOOLING.2.3.
   Goal: baseline actual workspace-library rustdoc output, fix observed link/
     example defects, generate fresh public library reference through xtask,
@@ -115,8 +115,9 @@ preserving their existing commands, environment, diagnostics and exit status.
   Acceptance: exact library inventory, actual rustdoc build and diagnostics,
     meaningful doctests, no stale removed pages, on-volume outputs; strict
     focused lint/tests for any changed Rust and book/output verification.
-  Verification: pending.
-  Commit: pending.
+  Verification: complete qualification in child .2.3.2.2.2.4 plus earlier
+    strict/native/example and standalone-control children closes this parent.
+  Commit: REASONBRAID-TOOLING-0013 parent closure; exact commit through Git.
 
 - ID: `DEV-TOOLING.2.1`
   Status: `done`
@@ -624,7 +625,7 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0004; exact commit through Git.
 
 - ID: `DEV-TOOLING.2.3`
-  Status: `active`
+  Status: `done`
   Children: DEV-TOOLING.2.3.1, DEV-TOOLING.2.3.2.
   Goal: combined book/reference command, honest standalone-book landing page,
     rendered reference navigation and stable reviewable artifact layout.
@@ -646,8 +647,9 @@ preserving their existing commands, environment, diagnostics and exit status.
     make book; keep cargo xtask book and the combined Rust docs command.
     Verify the standalone path during an active Cargo build, plus ordinary
     command/output parity before closing .2.3.
-  Verification: pending.
-  Commit: pending.
+  Verification: complete qualification in child .2.3.2.2.2.4 plus earlier
+    strict/native/example and standalone-control children closes this parent.
+  Commit: REASONBRAID-TOOLING-0013 parent closure; exact commit through Git.
 
 - ID: `DEV-TOOLING.2.3.1`
   Status: `done`
@@ -730,7 +732,7 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0005; exact commit through Git.
 
 - ID: `DEV-TOOLING.2.3.2`
-  Status: `active`
+  Status: `done`
   Children: DEV-TOOLING.2.3.2.1, DEV-TOOLING.2.3.2.2.
   Goal: combined book/API command, honest standalone landing/navigation and
     complete reviewable artifact layout after standalone rendering is restored.
@@ -740,8 +742,9 @@ preserving their existing commands, environment, diagnostics and exit status.
   Startup order: DEV-TOOLING.5.1 owns the required lossless LIVE_STATUS rotation
     at the clean boundary before the intervening source slice; recheck runway
     before combined-source changes. Preserve permanent rows and prior bytes.
-  Verification: pending.
-  Commit: pending.
+  Verification: complete qualification in child .2.3.2.2.2.4 plus earlier
+    strict/native/example and standalone-control children closes this parent.
+  Commit: REASONBRAID-TOOLING-0013 parent closure; exact commit through Git.
 
 - ID: `DEV-TOOLING.2.3.2.1`
   Status: `done`
@@ -786,7 +789,7 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0008; exact commit through Git.
 
 - ID: `DEV-TOOLING.2.3.2.2`
-  Status: `active`
+  Status: `done`
   Children: DEV-TOOLING.2.3.2.2.1, DEV-TOOLING.2.3.2.2.2.
   Goal: cargo xtask docs/make docs build and publish a complete book/API tree,
     retaining the standalone landing route and adding the API-to-book backlink.
@@ -813,8 +816,9 @@ preserving their existing commands, environment, diagnostics and exit status.
     lock closure and complete public command fixtures; current Annex/static
     landing/owner and Make interfaces reviewed. Relevant roadmap/tooling scope
     stays contributor documentation, no product/schema/interface promotion.
-  Verification: pending.
-  Commit: pending.
+  Verification: complete qualification in child .2.3.2.2.2.4 plus earlier
+    strict/native/example and standalone-control children closes this parent.
+  Commit: REASONBRAID-TOOLING-0013 parent closure; exact commit through Git.
 
 - ID: `DEV-TOOLING.2.3.2.2.1`
   Status: `done`
@@ -866,7 +870,7 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0009; exact commit through Git.
 
 - ID: `DEV-TOOLING.2.3.2.2.2`
-  Status: `active`
+  Status: `done`
   Goal: consume the actual full-project make docs/cargo alias result, verify
     complete book/API assets, navigation and portability, then close parents.
   Acceptance: native actual exit0/all9 API entries and complete source-to-output
@@ -902,8 +906,9 @@ preserving their existing commands, environment, diagnostics and exit status.
     do not promote compiler/copy success into a complete-navigation claim.
   Children: .2.3.2.2.2.1 baseline/triage, .2.3.2.2.2.2 book links/source gate,
     .2.3.2.2.2.3 Rustdoc link compatibility, .2.3.2.2.2.4 final qualification.
-  Verification: pending; no complete artifact signoff.
-  Commit: pending.
+  Verification: complete artifact qualified in child .2.3.2.2.2.4; original
+    failures and their repair children remain retained separately.
+  Commit: REASONBRAID-TOOLING-0013 parent closure; exact commit through Git.
 
 - ID: `DEV-TOOLING.2.3.2.2.2.1`
   Status: `done`
@@ -1134,13 +1139,119 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0012; exact commit through Git.
 
 - ID: `DEV-TOOLING.2.3.2.2.2.4`
-  Status: `pending`
+  Status: `done`
+  Work unit: REASONBRAID-TOOLING-0013.
   Goal: re-qualify the complete real-project book/API graph after both repairs;
     only then close the publication parents and proceed to CI.
   Acceptance: actual successful builder, independently checked complete assets/
     navigation, source identities and failure controls, docs and native closure.
-  Verification: pending.
-  Commit: pending.
+  Startup: clean2fd68ad0/283 ahead/all26 hooks0/brief0-untracked/native
+    handoff21915 rc=0. No owned background job. UTC00:01:06 confirms cleanup
+    not due until04:03:45UTC (06:03:45+02:00); no deletion/record refresh.
+  Plan: freeze361 direct code/schema/build inputs plus current49 book/README
+    inputs, all bound to committed Git2fd68ad0; not exhaustive transitive inputs.
+    Confirm old native1890-file source reconstructs from retained baseline before
+    documented owned API refresh. Run actual make docs with same-volume stale
+    API/book probes and preserved compiler sentinel; consume driver and child.
+    Independently enumerate every source/publication/book file (walk plus rg),
+    compare full byte graphs/index/backlink/library inventory/owner/cache/lock,
+    validate all local href/src file targets including invalid schemes and root
+    escapes; root404 hosting fallback stays explicit. Compare every fresh API byte
+    to the independently byte-qualified normalized native corpus and every fresh
+    book byte to the prior qualified current-source composition; diagnose any
+    difference before accepting it. Retain whole final artifact
+    and manifests/raw/receipts. Copied missing/corrupt/owner/exit/scheme/escape
+    controls must refuse. Fragment/browser/remote availability scope stays honest.
+    Book/docs/live closure and commit precede CI .3; no product/pin changes.
+  Narrative closure follows the parent .2.3.2.2.2's existing plan: retain and
+    qualify the actual frozen artifact first; only then update the book note,
+    render direct make book and compose unchanged archived API under exclusive
+    cache writer lock/typed same-volume guards. Check before/after final index,
+    independent targets/full API identity and final49 publication inputs. Keep
+    original410-input actual evidence separate from this one-off narrative
+    refresh; retain final manifest/changed-file delta for exact reconstruction.
+    No extra public builder or Rust source change. Prepared reader's synthetic
+    positive graph/navigation and ten copied faults pass; actual result pending.
+  Running: tool session82268, make PID61192; durable
+    target/dev_tooling/docs_confirmation/project_running.json names the job.
+    Producer preflight confirms361+49 direct inputs exact against Git2fd68ad0,
+    old1890 native files reconstruct byte-exact from retained baseline before
+    refresh. Actual compiler starts all9 libraries; completion not claimed.
+  Fresh result: actual make docs/driver0 after2184.309s, raw1814B/cd72af10;
+    source1890/published1891/book1971 complete graph, all9 entries,410 input
+    identities/cache/stale/lock controls pass. Full fresh qualification pending.
+  Owned suspicious difference: first independent reader1 on exact prior-byte
+    oracle. Preserve reader_before_triage.py and full fresh1971-file artifact
+    under project_run/byte_triage/. Same1890 file count; eight removed/eight new
+    content-addressed search chunks, search.index/root.js changes, plus help/
+    settings data-current-crate metadata. All other shared filenames are exact.
+    Priority P1 verification, impact not yet classified: establish shared-output
+    root cause and search integrity through native public controls and runtime
+    behavior before accepting any exception. Do not broadly ignore differences.
+  Diagnosed: native two-crate order control changes only help/settings selected
+    crate. A second native public/private-type control reproduces absent versus
+    empty detailed signature metadata; both orders'12 query tables are exact.
+    Official rustdoc1.98.0 Node test integration, pinned source SHA, decodes all
+    search rows. An explicit15-ID bijection preserves every name/path/entry/
+    function/type/description and inverted membership under three narrowly
+    defined empty/absent signature encodings. Fourteen main and nine edge query
+    tables match exactly; seven semantic corruptions refuse. Initial semantic
+    reader's assumption that empty-detail rows had zero inverted memberships was
+    false: each of the three has one, preserved on both sides. Retain/refuse
+    that attempt; correct the observer without changing native output.
+  Durability extension owned here before source edits: keep the verification
+    producer, complete index dumper/comparator, native order reproducer and
+    pinned official-helper adapter preparation as tracked evidence instruments
+    under docs/tasks/artifacts/dev-tooling/. No new normal-build dependency or
+    public task; Node is an optional read-only diagnostic runtime. Record public
+    tagged upstream helper URL/hash and exact adapter changes; output/caches
+    remain under target/. Re-run meaningful positive/corruption controls on
+    tracked sources. Narrow final reader to proven native variations and bind
+    complete per-run file hashes; never skip the search subtree wholesale.
+  Final qualification: tracked dumpers enumerate31 query tables, including the
+    earlier edge cases and eight tiny-control queries; all match. Complete search
+    census12503 names/976 paths/11980 entries/10732 functions/763 types/2635
+    descriptions;15-ID bijection and all references/signatures/memberships exact
+    under only three native empty/absent encodings (IDs5164,5178,12224).
+    Seven semantic and four shared-resource copied faults refuse. Official
+    unmodified helper CLI's ten expected cases pass for both corpora; wrong
+    expectation1. No browser/remote/full-fragment or bitwise reproducibility claim.
+  - [x] **ROOT CAUSE (WHY + WHERE)** — first full-byte reader1 retained with
+    all fresh output. Native reversed-order controls reproduce help/settings
+    selected-crate metadata and private-type empty/absent signatures. Eight
+    changed hash-named chunks/root are bound to complete decoded projections;
+    all other common files are byte-exact. Observer's false zero-membership
+    assumption is corrected and failed attempts retained, no native edit.
+  - [x] **ADDRESSED (verified)** — actual make docs/driver0 after2184.309s,
+    raw1814B/SHA256cd72af10ae6b949c9480827006106a44a94be492b2c11214bb60d0fbd74156d8.
+    Independent reader0:1890 source/1891 publication/1971 book files, all9
+    library entries,29859 local-reference occurrences/zero missing-invalid.
+    Ten graph/navigation faults refuse; owners/cache/sentinel/stale/lock checks0.
+    All410 input identities exact against committed2fd68ad0. Narrow shared
+    resource qualifier binds every per-run asset hash and semantic dump hash.
+  - [x] **NO REGRESSION** — committed TOOLING0012 strict Clippy/native11/fmt
+    inputs361 stay exact; no Rust/helper/product source changed. Tracked search
+    adapter preparation/dumps/semantic/shared-resource controls consume0;
+    output guards refuse dangling/out-of-namespace destinations. Final note
+    reader0 preserves all1891 API files, reconstructs1971 files from original
+    plus49 deltas, checks29859 targets/zero missing,361 direct inputs and final49
+    publication inputs; only Annex changed with exact bounded inverse. Five
+    narrative faults refuse. Final book pages/renderer697/0/spelling42/links0.
+  - [x] **RE-DERIVE / FALSIFY / DURABILITY** — complete producers tracked under
+    docs/tasks/artifacts/dev-tooling/ with replay preconditions and limits.
+    Pinned official rustdoc1.98.0 helper URL/SHA256 recorded; observed Node26.8.1
+    read-only runtime. All raw results, failed observers/native controls/full
+    original artifact, final manifest/delta and source banks retained under
+    target/dev_tooling/docs_confirmation/. Final narrative reader4965B/
+    SHA2560600ac21da244157cb8c3276b0dcddd032cc4cb0c7fd05fc30e625c82d846a64.
+  - [x] **LOCKSTEP** — Annex qualification and keep-one-build-together advice,
+    live/canonical/INDEX/task/pointer align. All14 macro rows/G6G7G8 unchanged;
+    CI artifact/migration follow-up remains .3, PROGRAM routing .4, then PEER P1.
+    Native closure and normal commit hooks follow; no cleanup/deletion/pin change.
+  Verification: all required qualification jobs consumed0; final runway0 and
+    native handoff94865 rc=0. Normal hooks are recorded at commit. Prior failed/superseded runs
+    remain evidence and are not promoted into final success.
+  Commit: REASONBRAID-TOOLING-0013; exact commit through Git.
 
 - ID: `DEV-TOOLING.3`
   Status: `pending`
@@ -1157,6 +1268,11 @@ preserving their existing commands, environment, diagnostics and exit status.
     Existing workflows use actions/upload-artifact@v4; primary GitHub artifact
     docs still show v4, directory path, missing-file error and hidden-file opt-in.
     Local workflow/body checks are distinct from pending remote execution.
+  Adjacent owned P2 documentation defect: actual make help says clippy runs
+    --all-targets -- -D warnings, while make --dry-run clippy shows --all-features
+    too. The command description understates feature coverage. Correct that
+    help line with .3 migration/CI docs after .4's frozen Make input is released;
+    no Make/code change during the current actual artifact qualification.
   Verification: pending.
   Commit: pending.
 
@@ -1432,9 +1548,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.2.3.2.2.2.4` | `pending` | Fresh complete artifact qualification after repaired publisher commit |
-| 2 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
-| 3 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
+| 1 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
+| 2 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
 
 ## Decisions
 
@@ -1455,6 +1570,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 - None.
 
 ## Verification Log
+
+- 2026-10-24 TOOLING0013: fresh actual0/2184.309s/410 Git-bound direct inputs; complete1890/1891/1971 asset graph,29859 local refs/zero bad and ten faults. Native ordering root cause proved; complete12503-ID decoded search/31 query tables equal, seven semantic/four resource faults. Separate final narrative1971/unchanged API1891/delta49/five faults. Book697/0/spelling42/links0; all macro values unchanged.
 
 - 2026-10-24 TOOLING0012: final strict0/native11 (2/7/2)/fmt0 on361 inputs, independent eight faults; Python7 and prior-helper root positive1/final0. Final real tiny70-file compiler/renderer0/book1/API101, copied native1442→0 with every unselected byte exact/five faults, mixed1971-file checks readonly0. Book697/0/spelling42/links/runway0. All attempted jobs consumed; fresh complete-project generation remains next.
 
@@ -1487,6 +1604,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 - 2026-10-23 DEV-TOOLING.1: final strict0/tests2/fmt0, actual alias help0/book0, source10 exact, public failure/signal/root/store controls and fixture cleanup qualify. Book renderer694/0 missing anchors/spelling42/links/README/release census0. Sample0 is a bounded launch observation, not a whole-delay cause. All14 status values unchanged.
 
 ## Commit Log
+
+- DEV-TOOLING.2.3.2.2.2.4: REASONBRAID-TOOLING-0013, fresh complete artifact/search qualification and publication-parent closure; exact commit through Git.
 
 - DEV-TOOLING.2.3.2.2.2.3: REASONBRAID-TOOLING-0012, guarded rendered-target preparation/checks; exact commit through Git.
 

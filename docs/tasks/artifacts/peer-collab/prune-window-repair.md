@@ -1,0 +1,97 @@
+# Checked prune-window instruments
+
+Owner: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.2` / R0758.
+Named original: `8948249acc59898d52f86aa0d8b7e65640a2c6ca`.
+Custody: `target/peer_prune_window_r0758/repair/`.
+
+Recorded qualification: strict all-target server lint0, library294 passes/four
+unchanged ignores/all298 exact names, fmt0 and public PostgreSQL136 exact passes.
+Eight full window/recovery states, binary boundary and native closure qualify;
+seventeen copied state/codec/completion faults refuse. Source and original
+counterexamples remain exact. `final_verified.json` joins actual consumed Rust
+and PG exits, full outputs, frozen inputs and successful fixture removal.
+
+## Ordinary revalidation
+
+On the committed repair, all controls are ordinary repository tests. They need
+no model-provider access and write through the project-local environment:
+
+```bash
+python3 -B scripts/project_env.py cargo clippy --locked -p reasonbraid-server --all-targets -- -D warnings
+python3 -B scripts/project_env.py cargo test --locked -p reasonbraid-server --lib
+python3 -B scripts/project_env.py cargo fmt --all -- --check
+RB_DEMO=0 bash scripts/run_pg_tests.sh node_inbox node_work administrative_effects
+```
+
+The promoted module retains seven original HTTP cases and adds native ordinary
+state/receipt assertions. The supported BC case and exact finite-floor codec
+case are additional controls. The library edge test checks arithmetic, both
+microsecond sides of the floor and formatting. Stored acknowledged fixtures
+establish no node execution, provider, journal or billing result.
+
+## Recorded signoff custody
+
+The prepare instrument first freezes original519/history21 at the named
+predecessor, before source mutation. Expected names are derived from committed
+original populations and the previously qualified library registry; this is
+metadata, separate from the fresh native outcomes. Candidate sealing checks
+the exact three changed original paths plus the promoted module and pins every
+runtime, observer and expected-result input. Existing custody is preserved.
+
+The source instrument reconstructs the original archived module through public
+Git in a same-project proof directory. It checks exact HTTP/type tokens, caller/
+admission/deletion/effect inverse and matched original fixture, deliberately
+damaging eight copies. Its public operations do not create a foreign repository.
+
+The sequential Rust driver retains strict all-target lint, full server library
+and formatting logs and actual command exits. Consume its tool result into
+`rust_tool_result.json` before using:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_verify.py --rust-only
+```
+
+The first required lint attempt was interrupted after two hours without a lint
+verdict. Its actual exit130, complete original source/observer bank, gate record
+and log are retained under `rust_restart/attempt1/`. Fresh ancestry, recorded
+process starts, group membership, command and repository cwd qualified the
+owned-group interruption; the resulting process group was absent. No cache or
+host policy was changed. The retry uses `CARGO_BUILD_JOBS=1` with identical Rust
+inputs and checks. `inputs_qualified.json` records that environment and only
+three observer loader/reporting changes, whose exact inverses reconstruct the
+original observers. This is no causal explanation or performance comparison.
+The recovery custody and four deliberately damaged copies are rechecked with:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_retry_verify.py
+```
+
+Both recorded collectors require the qualified environment. Prefix their
+invocation with `CARGO_BUILD_JOBS=1`; ordinary test revalidation above can use
+the caller's chosen build concurrency.
+
+The public PostgreSQL collector holds all three complete command descriptors
+before successful fixture removal and records a sampled native cohort. Consume
+the actual tool result into `pg_tool_result.json`, then qualify readbacks and
+close the native boundary:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_verify.py
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_close.py
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_verify.py --final
+```
+
+The historical join also requires the cited original native custody. Its exact
+raw hashes describe that recorded run. A fresh original failure measurement uses
+the named source and replay described by
+`docs/tasks/artifacts/peer-collab/prune-window-baseline.md`; ordinary repaired
+test execution does not require the historical logs.
+
+The independent reader validates negative-year clocks with integer Gregorian
+arithmetic checked against Python's supported dates and the database's Julian
+zero. It verifies complete unchanged source/target fields, grant/parent clocks,
+eligible admission receipts, exact deletion classes, no effect on invalid ages,
+healthy recovery and the binary codec boundary. Copied semantic and completion
+faults must refuse. Pending actual results refuse2. Successful process/socket
+closure and public fixture removal precede final signoff. Failed fixtures remain
+retained; no manual cache or PostgreSQL cleanup is part of this slice.

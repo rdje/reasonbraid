@@ -1062,10 +1062,12 @@ These operator actions harden the per-node inbox (on the control API,
   requires an eligible row's own clock to be at least an hour old; an old
   quarantined row still survives. Pruning never moves the node's cursor: rows
   enqueued or replayed afterwards are numbered above everything the node has
-  acknowledged (`SIGNOFF-REPAIR.4.3.2`). Very large input windows currently
-  have independently reproduced handler/storage failures; the authority
-  chapter's [window qualification](authority.md#prunes-retention-window-limits)
-  states the exact cases and the owned checked repair.
+  acknowledged (`SIGNOFF-REPAIR.4.3.2`). Window validation checks duration,
+  date and database timestamp ranges. An eligible invalid window returns
+  `400 invalid_command` with its admission receipt and no administrative effect.
+  The authority chapter's [window qualification](authority.md#prunes-retention-window-limits)
+  separates the original failures from the checked implementation's verified
+  native boundary, admission receipts and recovery behavior.
 - **Inspection** (`rb node inbox --node …`): every row's delivery +
   quarantine facts, in cursor order — **for the tenant you name, and only that
   tenant**. The inspection is admitted on the tenant in the request, which

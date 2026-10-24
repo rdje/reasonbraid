@@ -2224,15 +2224,15 @@ pub(crate) async fn inbox_inspection(
     })
 }
 
-/// The `POST /v1/nodes/inbox/prune` body: the retention window. TWO classes of
+/// The `POST /v1/nodes/inbox/prune` body: the retention window. Three classes of
 /// row at least this old are deleted, and the response reports them separately
 /// (`SIGNOFF-REPAIR.11.24.1.1.2.1.1`):
 ///
-/// 1. **delivered** rows, acknowledged by the node, aged by `acknowledged_at`;
-/// 2. rows that were **never delivered** and reached §10.6's `expired` — the
+/// 1. **acknowledged** rows, aged by `acknowledged_at`;
+/// 2. **unacknowledged** rows that reached §10.6's `expired` — the
 ///    admitting grant passed its own `expires_at` — aged by that same instant,
 ///    which is exactly when the row entered the terminal;
-/// 3. rows that were **never delivered** and reached §10.6's `revoked`, aged by
+/// 3. **unacknowledged** rows that reached §10.6's `revoked`, aged by
 ///    the instant of the revocation itself (`migrations/0077`).
 ///
 /// A QUARANTINED row is never prunable (§16.11, `.1.3.3`): the preservation
@@ -2249,27 +2249,33 @@ pub(crate) async fn inbox_inspection(
 pub struct PruneInboxRequest {
     pub tenant_id: TenantId,
     pub node_id: String,
+    /// Nonnegative whole seconds since each eligible row's retention clock.
+    /// An unsupported duration or cutoff timestamp returns `400 invalid_command`.
+    /// The duration, date and database ranges are checked. An eligible caller's
+    /// admission receipt is retained; no administrative effect is recorded.
     pub min_age_seconds: i64,
 }
 
 /// ⚠️ **`deleted` is the TOTAL, and its meaning widened with the verb.** It used
 /// to be reachable only by delivered rows, so a client reading it as *delivered
-/// rows removed* was accidentally right; it is now the sum of both classes, and
+/// rows removed* was accidentally right; it is now the sum of three classes, and
 /// the breakdown beside it is what keeps an operator's retention statement true.
 /// Pre-1.0, development profile, and the alternative is a receipt that says
 /// *delivered* about work that was never handed over.
 #[derive(Debug, Clone, Serialize)]
 pub struct PruneInboxResponse {
     pub deleted: i64,
+    /// Acknowledged rows removed; the legacy field name is preserved.
     pub deleted_delivered: i64,
     pub deleted_expired: i64,
     pub deleted_revoked: i64,
     pub before: i64,
     pub after: i64,
+    /// The cutoff instant in ISO 8601 form, including a signed year for BC dates.
     pub cutoff_at: String,
 }
 
-/// Prune delivered inbox rows older than a window.
+/// Prune eligible inbox rows older than a window.
 ///
 /// One transaction under the tenant's shared guard since
 /// `SIGNOFF-REPAIR.3.3.4.10.3`. The counts were already measured in one

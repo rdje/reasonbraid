@@ -1,0 +1,131 @@
+---
+answers:
+  - How does inbox prune refuse unsupported time windows without panicking?
+  - Which timestamp boundary limits prune windows and how is it verified?
+  - What admission receipt and effect accompany an invalid prune window?
+---
+# Checked prune windows
+
+- **Type:** qualified bounded repair
+- **Owner:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.2 / R0758
+- **Date:** 2026-10-24
+- **Named predecessor:** `8948249acc59898d52f86aa0d8b7e65640a2c6ca`
+
+## Original failure and chosen boundary
+
+DOC0302 preserves the exact original19-test result:16 passes and three desired
+range failures. Duration/date overflow panic their handler and lose the HTTP
+response; a Chrono-valid but PostgreSQL-unsupported cutoff produces500.
+The three requests roll back admission and leave no effect or target change;
+each valid follow-up succeeds. Original evidence and replay remain in
+`docs/decisions/2026-10-24_prune-window-baseline.md`.
+
+The repair validates the duration and derived UTC cutoff. It adds no business
+retention cap. Chrono0.4.45's public checked seconds constructor and checked
+date subtraction return an unavailable result for unsupported arithmetic.
+The cutoff must also fall within the database timestamp range. The finite
+PostgreSQL floor is represented as Unix seconds-210866803200: Julian day zero
+at midnight UTC, Gregorian4714-11-24 BC (astronomical year-4713).
+DOC0302 reports that metadata; R0758 additionally binds the exact floor and
+preceding microsecond through the binary driver.
+
+Primary contracts:
+[Chrono TimeDelta](https://docs.rs/chrono/0.4.45/chrono/struct.TimeDelta.html),
+[Chrono DateTime](https://docs.rs/chrono/0.4.45/chrono/struct.DateTime.html),
+[PostgreSQL timestamp types](https://www.postgresql.org/docs/16/datatype-datetime.html)
+and [Julian dates](https://www.postgresql.org/docs/16/datetime-julian-dates.html).
+Response formatting is part of the tested path: an accepted BC cutoff must
+produce a supported ISO8601 string after commit.
+
+## Bounded behavior change
+
+The existing negative-age refusal message remains unchanged. Other unsupported
+ages return400 `invalid_command` with message
+`min_age_seconds exceeds the supported retention window`.
+Validation stays after eligible admission and before any delete or effect.
+Consequently an eligible invalid request retains its allowed admission receipt
+and has no administrative effect. Caller retirement/binding checks still precede
+admission, and real transaction/storage errors retain their existing mapping.
+
+The HTTP handler, DTO field types and all caller routing, retained guards,
+admission, three tenant-bound deletion predicates, counts and effect writes
+remain unchanged. The public docs correct three stale class counts in the
+request, response and PruneResult. Retention descriptions use acknowledgement
+state; `deleted_delivered` remains the existing wire field name.
+
+## Verification method and current status
+
+Original519 runtime inputs/history21 are frozen from the named predecessor.
+Candidate520 changes only the two production files, the inbox test registration
+and its promoted module. The original seven-case fixture is recovered through
+the public archived patch. The source inverse reconstructs its exact original
+module, HTTP non-documentation tokens and original caller/admission/retention/
+effect source after removing only the bounded helper, validation and unit test.
+Eight copied source faults refuse; four public Git operations reconstruct and
+reverse the original test patch.
+
+The ordinary Rust controls retain the original response assertions and add
+receipt/admission/effect/target checks. A supported BC window checks that large
+valid values remain usable. A separate driver control tests the exact storage
+floor, its preceding microsecond and a healthy query. One library test checks
+duration/date overflow, negative/ordinary windows, exact finite floor and both
+microsecond sides, plus response formatting and roundtrip.
+
+The independent reader implements signed-year Gregorian arithmetic so it does
+not depend on Python datetime's BC limitations. It agrees with48 independently
+computed datetime cases, an offset conversion and the Julian-zero epoch. It
+checks eight full before/after/recovery HTTP states and the separate codec
+record, exact named native results and complete output occurrence. The original
+three actual failures still fail the new desired-state predicate; all four
+original healthy states remain accepted.
+
+Strict all-target server lint passes with `-D warnings`. The fresh library run
+passes294 tests with the same four default ignores and all298 exact named
+outcomes, including the new edge/format-roundtrip unit. All297 prior outcomes
+remain unchanged. Workspace formatting passes. The consumed Rust driver exits0;
+its independent qualifier also reconsumes the prior library log and rejects four
+deliberately damaged or incomplete result protocols.
+
+The public PostgreSQL run passes all136 exact named tests across node_inbox21,
+node_work28 and administrative_effects87, with no failures, ignores, filters or
+warnings. Eight independent full HTTP state/recovery records confirm controlled
+400 responses for all three formerly unsafe values, eligible allowed admission
+receipts, no invalid-window effect or target change, unchanged quarantine and
+source authority, and healthy valid follow-ups. The supported BC window returns
+200 with a no-op on the two-hour-old fixture; no business age cap was added.
+
+The binary driver accepts and round-trips the exact floor. Its preceding
+microsecond returns SQLSTATE22008 `timestamp out of range`; the next query
+succeeds. Seventeen copied state, codec and completion faults refuse. The
+qualifier also refuses2 when required consumed results are missing.
+
+Actual public tool12951 exits0 with no collector error. Complete raw logs of
+160877B, 8226B and 870013B each occur once in the 1039813B outer output; pins
+and full named outcomes are re-derived by the final qualifier. Native closure
+verifies268 sampled identities absent, positive process/file visibility,
+port64800 refusing61 and removal of `target/pg-tests/run-mb_66zc7` by the public
+runner. This is a sampled cohort claim, not exhaustive process history.
+Final source/raw/Rust/native join9f62a5 consumes0 on unchanged520 inputs and
+21 historical archives. No node/provider/journal/billing execution or external
+gate is promoted. Adjacent confirmation and the complete current API reference
+remain the next owned leaf.
+
+## Interrupted attempt and qualified retry
+
+The first strict attempt is retained with its actual interrupted exit130 and
+no lint verdict. Fresh recorded starts, complete ancestry/group membership,
+command and repository cwd qualified interruption of only its owned group;
+that group was absent afterward. Original source/observer banks and outputs
+are preserved before retry. Three observer loader/reporting changes have exact
+inverses to the original producers; four copied custody faults refuse.
+
+The qualified retry records `CARGO_BUILD_JOBS=1` and identical Rust inputs.
+All required gates then pass. Observed compiler progress and overlapping host
+validation activity do not identify a blocked file or establish the whole delay's
+cause. No cache deletion, host/security setting change or causal speedup claim
+is part of this repair. Recovery custody and safe revalidation are documented
+in the instrument guide below.
+
+Tracked instruments and fresh commands:
+`docs/tasks/artifacts/peer-collab/prune-window-repair.md`.
+Generated custody: `target/peer_prune_window_r0758/repair/`.

@@ -718,15 +718,15 @@ pub enum DuplicateReplayResult {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PruneResult {
     Pruned {
-        /// Every row this call removed — the two classes below, summed.
+        /// Every row this call removed — the three classes below, summed.
         deleted: i64,
         /// Rows the node acknowledged holding, aged by `acknowledged_at`.
         deleted_delivered: i64,
-        /// Rows that were NEVER delivered and reached §10.6's `expired`,
+        /// Unacknowledged rows that reached §10.6's `expired`,
         /// aged by the admitting grant's own `expires_at`
         /// (`SIGNOFF-REPAIR.11.24.1.1.2.1.1`).
         deleted_expired: i64,
-        /// Rows that were NEVER delivered and reached §10.6's `revoked`, aged by
+        /// Unacknowledged rows that reached §10.6's `revoked`, aged by
         /// the instant of the revocation itself
         /// (`SIGNOFF-REPAIR.11.24.1.1.2.1.1.1`). A revocation with no recoverable
         /// instant leaves its rows retained.
@@ -1655,7 +1655,27 @@ impl From<sqlx::Error> for PruneError {
     }
 }
 
-/// Prune delivered inbox rows older than a window, in ONE shared-guard
+// PostgreSQL's finite timestamp floor is Julian day 0 at midnight UTC,
+// Gregorian 4714-11-24 BC (astronomical year -4713). Compare UTC instants,
+// independently of the session timezone. Native controls bind this boundary
+// and the preceding microsecond through the public PostgreSQL driver.
+const MIN_PRUNE_CUTOFF_UNIX_SECONDS: i64 = -210_866_803_200;
+const UNSUPPORTED_PRUNE_WINDOW: &str = "min_age_seconds exceeds the supported retention window";
+
+fn checked_prune_cutoff(
+    at: DateTime<Utc>,
+    min_age_seconds: i64,
+) -> Result<DateTime<Utc>, &'static str> {
+    if min_age_seconds < 0 {
+        return Err("min_age_seconds must be >= 0");
+    }
+    Duration::try_seconds(min_age_seconds)
+        .and_then(|age| at.checked_sub_signed(age))
+        .filter(|cutoff| cutoff.timestamp() >= MIN_PRUNE_CUTOFF_UNIX_SECONDS)
+        .ok_or(UNSUPPORTED_PRUNE_WINDOW)
+}
+
+/// Prune eligible inbox rows older than a window, in ONE shared-guard
 /// transaction.
 ///
 /// Target and distinct caller scopes remain Shared through commit. Binding and
@@ -1721,14 +1741,16 @@ pub(crate) async fn prune_node_inbox_in_one_transaction(
                 PruneResult::Denied { reason }
             });
 
-            if min_age_seconds < 0 {
-                return Ok(InboxAdministration {
-                    record_id,
-                    effected_at: at,
-                    result: PruneResult::InvalidWindow("min_age_seconds must be >= 0".to_owned()),
-                });
-            }
-            let cutoff = at - Duration::seconds(min_age_seconds);
+            let cutoff = match checked_prune_cutoff(at, min_age_seconds) {
+                Ok(cutoff) => cutoff,
+                Err(detail) => {
+                    return Ok(InboxAdministration {
+                        record_id,
+                        effected_at: at,
+                        result: PruneResult::InvalidWindow(detail.to_owned()),
+                    });
+                }
+            };
             let operation = AdministrativeOperation::NodeInboxPrune {
                 node_id: AdministrativeTargetId::new(node_id.clone()).map_err(|error| {
                     GuardError::Storage(sqlx::Error::Protocol(format!(
@@ -1935,4 +1957,43 @@ async fn record_inbox_effect(
     )
     .await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod prune_window_tests {
+    use super::*;
+
+    #[test]
+    fn cutoff_checks_ranges_and_preserves_the_finite_timestamp_edges() {
+        let at = DateTime::<Utc>::from_timestamp(0, 0).unwrap();
+        let floor = DateTime::<Utc>::from_timestamp(MIN_PRUNE_CUTOFF_UNIX_SECONDS, 0).unwrap();
+        let age_to_floor = -MIN_PRUNE_CUTOFF_UNIX_SECONDS;
+        assert_eq!(checked_prune_cutoff(at, 0), Ok(at));
+        let one_minute_earlier = DateTime::<Utc>::from_timestamp(-60, 0).unwrap();
+        assert_eq!(checked_prune_cutoff(at, 60), Ok(one_minute_earlier));
+        assert_eq!(checked_prune_cutoff(at, age_to_floor), Ok(floor));
+        assert_eq!(
+            checked_prune_cutoff(at + Duration::microseconds(1), age_to_floor),
+            Ok(floor + Duration::microseconds(1))
+        );
+        for (instant, age) in [
+            (at - Duration::microseconds(1), age_to_floor),
+            (at, age_to_floor + 1),
+            (at, Duration::MAX.num_seconds()),
+            (at, i64::MAX),
+        ] {
+            assert_eq!(
+                checked_prune_cutoff(instant, age),
+                Err(UNSUPPORTED_PRUNE_WINDOW)
+            );
+        }
+        assert_eq!(
+            checked_prune_cutoff(at, -1),
+            Err("min_age_seconds must be >= 0")
+        );
+        // The HTTP handler uses this formatter after committing the prune.
+        let formatted = floor.to_rfc3339();
+        assert!(formatted.starts_with("-4713-11-24T00:00:00"), "{formatted}");
+        assert_eq!(formatted.parse::<DateTime<Utc>>(), Ok(floor));
+    }
 }

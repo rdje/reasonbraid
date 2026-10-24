@@ -135,3 +135,9 @@ refuse. Runtime519 and historical20 remain unchanged. The actual and observer-
 qualified banks stay immutable; a separate publication bank records the new
 archive representation. The final restored join consumes0 across all three.
 Tracked publisher: `docs/tasks/artifacts/peer-collab/prune_window_publish_archive.py`.
+
+## Checked implementation owner
+
+R0758's bounded checked implementation and its completed native qualification are
+tracked in `docs/decisions/2026-10-24_checked-prune-windows.md`. The original
+failures, raw hashes, source and observer/publication history above are unchanged.

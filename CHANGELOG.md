@@ -1,6 +1,42 @@
 # CHANGELOG.md
 
 
+## 2026-10-24 — Checked prune windows (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.2`)
+
+R0758 replaces unchecked duration/date arithmetic with checked construction,
+checked subtraction and the UTC finite PostgreSQL floor. Unsupported windows
+return400 invalid_command after eligible admission, retaining its allowed
+receipt with no effect or target change. The negative message, caller guards,
+15-second budget, tenant-bound retention SQL and wire types remain unchanged;
+no business age cap is added. Public rustdoc now names all three retention
+classes and the delivered-count field's acknowledgement meaning.
+
+Fresh public PostgreSQL136 passes with exact names across inbox21/work28/
+administrative_effects87 and no failures/ignores/filters/warnings. Independent
+readers verify eight complete HTTP/state/recovery records, unchanged source/
+target/quarantine and receipt/effect clocks. Supported BC200/no-op remains
+usable; the exact binary floor round-trips, its preceding microsecond returns
+22008 and a healthy query follows. All three original unsafe states still
+refuse; four original healthy states accept. Seventeen copied state/codec/
+completion faults, eight source faults and four library protocol faults refuse.
+
+Strict server all-target Clippy with -D warnings and workspace fmt pass.
+Library294 passes/four unchanged default ignores/all298 names exact, including
+the new arithmetic/BC-format-roundtrip unit; all297 prior outcomes unchanged.
+Frozen520 inputs/history21 remain exact. Public12951 consumes0/collector error
+None; three complete raw logs occur once in1039813B outer. Native268 sampled
+identities absent/positive visibility controls pass, port64800 refuses61 and
+public successful fixture run-mb_66zc7 is removed. Final complete join0.
+
+Original interrupted lint130/no verdict and its full source/observer/log bank
+remain retained. A separately qualified one-worker retry changes no Rust input;
+three observer inverses and four custody faults qualify its explicit profile.
+No cache/host/security changes or causal performance claim. No node/provider/
+journal/billing or external gate promotion. Broader adjacent/API-reference
+confirmation is next. Book/canonical/task/map/live routes agree; macro statuses
+unchanged. Method: docs/decisions/2026-10-24_checked-prune-windows.md; commands:
+docs/tasks/artifacts/peer-collab/prune-window-repair.md.
+
 ## 2026-10-24 — Prune window baseline (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.1`)
 
 DOC0302 qualifies original public HTTP19:16 passes/exact three range failures,

@@ -14,6 +14,9 @@ mod pg_test_support;
 #[path = "support/cleanup.rs"]
 mod pg_cleanup;
 
+#[path = "support/prune_window.rs"]
+mod prune_window;
+
 use std::net::SocketAddr;
 use std::sync::{Arc, OnceLock};
 

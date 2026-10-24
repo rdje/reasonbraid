@@ -1223,8 +1223,8 @@ or retirement scope in Shared mode through commit. It rechecks tenant bindings
 and retirement after waits, before admission, within one 15-second operation
 budget. A retired caller returns `403` without an authorization receipt; changed
 bindings return `409` with guidance to inspect the target before retrying.
-The original retention SQL, counts, cutoff calculation and audit body remain
-unchanged.
+That caller repair preserved the original retention SQL, counts, cutoff
+calculation and audit body. The subsequent window validation is described below.
 
 The fresh focused PostgreSQL run passes all 87 tests with no failures, ignores,
 filters or warnings. All 80 prior names pass, along with the four lifetime and
@@ -1259,7 +1259,7 @@ eligible acknowledged row. `86400` seconds returns a measured no-op on the
 two-hour-old fixture. A negative age returns `400 invalid_command` with its
 allowed admission receipt and no administrative effect.
 
-The current unchecked duration/date calculation has two distinct overflow
+The original unchecked duration/date calculation has two distinct overflow
 failures. Ages `9223372036854775807` and `9223372036854775` seconds panic their
 request handler and lose the HTTP response. An age of `315360000000` seconds
 fits Chrono but produces a cutoff PostgreSQL cannot represent; it returns
@@ -1270,10 +1270,43 @@ quarantine evidence, source authority and tenant epochs remain exact.
 The complete 19-test result is 16 passes and those three failures, with no
 ignores, filters or warnings. Native closure and public restoration of all
 519 original inputs are verified; the stopped failure fixture is retained.
-Checked validation and exact boundary qualification remain owned before the
-prune parent closes. This stored-state checkpoint establishes no node,
-provider, journal or billing execution outcome. Reproduction, observer
-correction and limits: `docs/decisions/2026-10-24_prune-window-baseline.md`.
+This stored-state checkpoint establishes no node, provider, journal or billing
+execution outcome. Reproduction, observer correction and limits:
+`docs/decisions/2026-10-24_prune-window-baseline.md`.
+
+R0758 implements checked duration construction, checked date subtraction and a
+UTC database timestamp bound. It preserves the negative-age message and uses
+`400 invalid_command` for other unsupported ages, with message
+`min_age_seconds exceeds the supported retention window`. An eligible invalid
+request retains its allowed admission receipt and records no administrative
+effect. Validation precedes deletion; caller eligibility still precedes it.
+
+For example, an ordinary `min_age_seconds: 3600` keeps the existing hour-old
+retention rule. An unsupported `min_age_seconds: 315360000000` now takes the
+controlled refusal path. Large supported ages remain permitted; there is no
+new business retention cap. The existing delivered-count wire field means
+acknowledged rows removed, and the total sums all three class counts.
+
+Strict all-target server lint and formatting pass. Library regression passes 294
+tests with the same four default ignores and all 298 exact named outcomes. The
+new unit verifies the arithmetic edges, finite floor and both microsecond sides,
+plus BC formatting and roundtrip.
+
+The public PostgreSQL run passes all 136 tests: 21 inbox, 28 work and 87
+administrative-effect controls, with exact names and no failures, ignores,
+filters or warnings. Independent readers verify eight complete window/recovery
+states. The three formerly unsafe values now return `400` with allowed admission
+receipts, no effect and no target change. Quarantine and source authority stay
+unchanged; every valid follow-up succeeds. A supported
+`min_age_seconds: 100000000000` returns `200` with a BC cutoff and no deletion
+on the two-hour-old fixture.
+
+The exact database floor round-trips through the binary timestamp driver;
+the preceding microsecond returns SQLSTATE `22008`, and a healthy query follows.
+Complete source/raw output and sampled process/socket closure are verified;
+the successful fixture is removed. These stored-state controls establish no
+node, provider, journal or billing execution outcome. Method and limits:
+`docs/decisions/2026-10-24_checked-prune-windows.md`.
 
 The separate original caller producer and its scope remain in
 `docs/decisions/2026-10-24_prune-caller-retirement-baseline.md`.

@@ -8971,7 +8971,7 @@ silently promoted.
                         spelling42/fmt/links/pages/runway0; map/paths/hooks follow.
                       Commit: REASONBRAID-DOC-0302; exact commit through Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.2`
-                      Status: `pending`
+                      Status: `done`
                       Work unit: REASONBRAID-REPAIR-0758.
                       Goal: checked duration/date/store representability without
                         an arbitrary business cap; controlled typed refusal for
@@ -8982,8 +8982,260 @@ silently promoted.
                       Acceptance: matched controls/recovery and source-fault proof,
                         strict server all-target lint/library/fmt, appropriate
                         public PG checks and book/live/canonical sync; clean commit.
-                      Verification: pending .4.1 original qualification.
-                      Commit: pending.
+                      Startup: clean8948249a/main ahead291/all26 hooks0,
+                        brief0/untracked/native10738 consumes0. DOC0302 original
+                        19/16+3, all seven states/recoveries and restored519/history20
+                        are committed. New window archive is the21st historical
+                        producer for this repair; actual/qualified/publication banks
+                        stay separate and stopped run-kel08sp4 stays retained.
+                      Scope: preserve caller routing/guards/admission and three
+                        tenant-bound retention SQL predicates; replace only unsafe
+                        cutoff validation and correct three public rustdoc surfaces.
+                        Promote matched seven cases, add supported BC cutoff and
+                        exact storage/formatting edge qualification. No arbitrary
+                        business age cap or global storage-error remapping.
+                      DBIQNP2026-10-24: director asks comparison with Grok Bot,
+                        OpenAI dots, Meta Muse and Claude Duet (name clarified).
+                        Official public docs confirm persistent/proactive agents;
+                        Grok explicitly documents parallel coordination, messaging,
+                        shared context and task ownership. Comparison judgment:
+                        multi-agent work alone is no unique differentiator. Assess
+                        ReasonBraid's inspectable authority/budget/order/evidence/
+                        recovery contracts on matched tasks; do not claim greater
+                        intelligence, security or maturity without measurements.
+                        Real peer-agent acceptance and external gates remain open.
+                        Director clarification: ReasonBraid is agent-agnostic;
+                        asks whether it can spawn a chosen Grok/GPT/Opus/Sonnet.
+                        Rechecked adapter contract, Claude/Codex subprocess spawn
+                        sites and shipped rb-node.rs: vendor-neutral capabilities;
+                        two real library adapters can launch their CLI harnesses,
+                        but normal rb-node execution still selects FakeAdapter.
+                        Provider/model/harness CLI flags record incarnation facts,
+                        not a generic model/agent factory. Logical roles, harness
+                        processes and selected models are separate concepts.
+                        Agnosticism permits adapter-managed launch; arbitrary
+                        provider-agent provisioning is not implemented/qualified.
+                        This is discussion only: no feature, adapter, benchmark
+                        execution, roadmap change or frontier pivot authorized.
+                        Follow-up DBIQNP: asks whether useful persistent-agent
+                        platform features should inform ReasonBraid's roadmap.
+                        Discussion candidates: persistent goal/progress views
+                        (dots), parallel ownership/context handoffs and reusable
+                        workflows (Grok Bot), attention summaries/notifications
+                        (Duet), visible action review/history/control (Muse/dots).
+                        Map first to existing ROADMAP §§11.1/11.5/26.1 and
+                        PARTICIPATION goals: durable inboxes, bounded wake,
+                        governed cross-harness work, receipts/recovery and human
+                        controls. Adopt behavior through our own contracts and
+                        provider-neutral adapters; documented product claims are
+                        not measured interoperability/security superiority.
+                        Public-doc review is available now; hands-on comparisons
+                        need actual product access and a separately owned slice.
+                        Record candidate fit/gap/evidence before proposing scope;
+                        frozen roadmap/parking-lot triggers remain binding. No
+                        implementation, product use, new frontier or pivot here.
+                        Primary sources checked2026-10-24:
+                        https://docs.x.ai/grok-bot/overview
+                        https://learn.chatgpt.com/docs/dots
+                        https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/
+                        https://claude.com/resources/articles/claude-duet
+                      Implemented: checked seconds/subtraction and UTC finite
+                        PostgreSQL cutoff floor; negative detail unchanged and all
+                        invalid ranges return InvalidWindow after eligible admission,
+                        before deletion/effect. Public request/response/PruneResult
+                        docs describe three acknowledgement-state classes and ranges.
+                        Matched seven controls promoted through public patch; add
+                        supported BC window, binary floor/preceding-microsecond
+                        codec control and private exact-edge/format-roundtrip unit.
+                      Source proof0: HTTP non-doc tokens exact, complete original
+                        caller/admission/retention/effect source inverse exact;
+                        original169-line fixture inverse exact, eight copied source
+                        faults/four public Git replay ops0. Independent Gregorian
+                        reader agrees with48 datetime cases/offset/Julian-zero
+                        epoch. Original native19 exact-name parser preflight0;
+                        actual-result qualifier refuses pending2 as required.
+                      Frozen: original519/history21 from Git8948249a, candidate520
+                        changes only api.rs/node_admin.rs/node_inbox.rs plus new
+                        promoted module. Source/observer/expected-bank pins sealed.
+                        Expected PG21+28+87=136, library297 prior + one unit=298;
+                        these are populations, no fresh outcome qualified yet.
+                      Native observation2026-10-24T16:07Z: public ps current
+                        driver/Cargo/Clippy descendants present, observer visible;
+                        target/peer_prune_window_r0758/repair/rust_native_observation.json.
+                        No wait-file/stack/cause inferred. Re-read P2 .4.3.2.2.2.3.16:
+                        prior wchan unavailable and bounded samples failed in symbol
+                        processing; do not repeat or alter host/cache/security policy.
+                        Active leaf retains required gate/result/closure ownership.
+                      Required-gate recovery owned here: first strict attempt
+                        remains pending after more than1h, identical observed cohort
+                        at16:07/16:39 with very little CPU increment. Read-only lsof0
+                        retains current handles, including an open Tokio macro DLL;
+                        this does not identify the blocked artifact or cause. Prior
+                        .16 records the same observational family and negative OS
+                        log queries; do not repeat failed traces or alter host policy.
+                        Preserve full first attempt/source/producer bank, interrupt
+                        only freshly verified own group, consume actual tool exit
+                        and prove group absence. Retry identical checks with explicit
+                        CARGO_BUILD_JOBS=1, separate qualified observer/environment
+                        bank; no source/test changes, no causal performance claim.
+                        New recovery producer and its safe source/lifecycle guards
+                        belong to this leaf before creation or signal.
+                        Actual preflight2c0bce consumes1 at the cohort-identity
+                        guard, before any signal or retirement directory creation.
+                        Fresh16:57 observation confirms compiler30561 gone and
+                        successor71584 present. Existing gate is preserved; no
+                        restart, source/observer-bank or environment change occurs.
+                        Refused helper bytes/tool metadata/current rows retained
+                        under target/peer_prune_window_r0758/repair/rust_retry_preflight/;
+                        unexecuted retry functionality removed from the worktree.
+                        Original seven observer pins and candidate520 stay frozen.
+                        A second recovery decision after the whole strict gate
+                        reaches2h requires the same recorded driver/Cargo starts,
+                        fresh complete ancestry/group ownership, argv/cwd/source
+                        identity and no later library phase. Worker membership may
+                        naturally change; that is not ownership authority. Use
+                        bounded own-group SIGINT/absence and preserve actual130,
+                        then identical checks under explicit compile-job count1.
+                        No source change or cause/performance attribution follows.
+                      Recovery actual: own group38148 interrupted17:32:56Z,
+                        tool77d7c5 consumes0, retirement_after remaining0;
+                        original gate61445 consumes130/chunk9884ab, no lint
+                        verdict. Prepare eaf567 consumes0; preserve full V1
+                        inputs/log/gate/three observers/four changed Rust sources
+                        before relocating only this attempt's gate/log names.
+                        retry_verify9698ce consumes0: source520/history21 exact,
+                        three observer-only inverses exact, four copied custody
+                        faults refuse. New qualified bank records explicit
+                        CARGO_BUILD_JOBS=1 and separate recovery producers.
+                        Source candidate is unchanged; no cause/performance claim.
+                      Verification: native retry66952 started17:45:50Z,
+                        driver55783/first Cargo55797. Run strict all-target
+                        Clippy, full server
+                        library and fmt sequentially on frozen candidate before
+                        public native PG suites. Preserve all outputs/actual exits;
+                        no runtime/observer mutation during required gates.
+                        Resume policy checks0: upstream claim bytes exact;
+                        README neutral body exact with local adoption header;
+                        containment donor8f77fa39 matches adopted record. Cleanup
+                        record24Oct09:22:33Z current. AST parse of nine repair
+                        instruments0; live-ledger runway check0. Corrected an
+                        extra component in this slice's index frontier pointer.
+                        Native progress8b2fe5/ce9fd1 consume0: retry group
+                        remains owned/observable; compiler membership changes
+                        between17:49 and17:57. Current compiler argv names
+                        charters. Observations are in rust_retry_observation.json
+                        and rust_retry_followup.json; no whole-delay cause or
+                        speedup is established. Required lint verdict pending.
+                        Follow-up b43410 consumes0 at18:08:22Z, retained in
+                        rust_retry_observation_1808.json: same observed compiler
+                        identity71374, reported CPU11.28s to11.30s since17:57.
+                        This bounds that observed interval only, not whole-delay
+                        attribution; no host/cache/security mutation follows.
+                        Independent old-state preflight55b29f consumes0: the
+                        frozen new reader accepts all four actual original
+                        healthy states and rejects the three actual unsafe
+                        states. This exercises the tracked final verifier's
+                        original-counterexample join without inventing a fresh
+                        repaired native outcome. Required Rust gate still pending.
+                        Library-parser preflight ca0be3 consumes0 on the pinned
+                        actual prior log: all297 names/293 passes/four ignores
+                        agree, and demanding the new298 registry refuses the
+                        missing unit. Fresh new-unit execution remains pending.
+                        Bounded host observation38634 consumes0/a78b40:
+                        two native ps samples18:29:50Z/18:30:00Z under
+                        rust_retry_host_observation.json. Compiler71374 has
+                        exited; current own compiler42062 starts18:29:48Z and
+                        accumulates CPU. syspolicyd is active alongside it;
+                        amfid counter unchanged. Selection is the owned group
+                        plus compiler/validation comm names, using the frozen
+                        retry producer's processes reader with its positive
+                        visibility control. This establishes observed progress
+                        and overlapping activity, not the blocked artifact or
+                        whole-delay cause. No host/cache/security changes.
+                        Native progress69448c consumes0 at18:50:08Z:
+                        compiler44337/current migration_upgrade starts18:31:36Z,
+                        replacing prior42062; retained rust_retry_progress_1854.json
+                        carries the actual timestamp/argv/group. Source target
+                        remains unchanged. Strict phase still pending. Read-only
+                        capacity/swap queries427234/cd0e87 consume0; no capacity
+                        blocker or pressure/cause inference established. Scoped
+                        server/core query-macro search f6bc7f has no matches;
+                        this is not a whole-build cause exclusion.
+                      - [x] REPRODUCE / ISSUE: DOC0302's original19 exact-name
+                        native result includes16 passes and three desired
+                        window failures, with full rollback/recovery states.
+                      - [x] ROOT CAUSE: original unchecked duration construction
+                        and date subtraction panic at their separate range
+                        boundaries; a Chrono-valid cutoff below the PostgreSQL
+                        finite floor is rejected by storage. Original raw/native
+                        custody and public contract links are in the canonical
+                        baseline and checked-window record.
+                      - [x] FIX: bounded checked_prune_cutoff after eligible
+                        admission, before operation/delete/effect; exact source
+                        and matched-fixture inverses plus eight source faults0.
+                      - [x] ADDRESSED: public native12951 consumes0/a9979f,
+                        all136 exact named tests pass without ignores, filters
+                        or warnings. Independent qualifier9d0591 consumes0:
+                        eight full window/recovery states, eligible allowed
+                        receipts/no invalid effect, unchanged source/target/
+                        quarantine and healthy recoveries. Binary floor exact,
+                        preceding microsecond22008/healthy query1. Original
+                        three unsafe states still refuse; four healthy states
+                        accept. Seventeen state/codec/completion faults refuse.
+                        Full raw160877B/8226B/870013B each occurs once in
+                        1039813B outer. Source520/history21/producers stay exact.
+                      - [x] NO REGRESSION: strict/library/fmt and focused PG136
+                        all pass on the frozen candidate.
+                        Fresh Rust driver66952 consumes0/chunk8017bf:
+                        strict0/library0/fmt0 on identical520/history21 inputs.
+                        Library294 passes/four unchanged default ignores, all298
+                        names exact and all297 prior outcomes unchanged; the new
+                        arithmetic/format-roundtrip unit passes. Actual library
+                        log24729B/SHA3bdae34791907ef881cb703de7ad48af3a21a1cce64aec93b12fe460fd71aee9;
+                        fmt output0B. Qualifier ca141a consumes0, reconsumes prior
+                        native297 and refuses all four protocol faults.
+                        Pre-launch census15786f consumes0. Public PG12951
+                        starts19:31:25Z, driver45697/runner45698, suites21/28/87
+                        with RB_DEMO=0 and CARGO_BUILD_JOBS=1. Fresh136 outcomes
+                        and all raw/actual exits are qualified. Native close
+                        e5e2d7 consumes0:268 sampled identities absent/own ps
+                        and known file visible, port64800 refuses61, public
+                        successful fixture run-mb_66zc7 removed. Final complete
+                        Rust/source/raw/native join9f62a5 consumes0.
+                      - [x] STRICT LINT: cargo clippy --locked -p reasonbraid-server --all-targets -- -D warnings returns0.
+                        Actual driver row completes19:04:54Z/4744.016s,
+                        strict log183B/SHA1283d5badedefecaa34e692d6315ea0d00e5368a0b9da511c3548ff93f52dc8f;
+                        tool66952 emits the phase0 result in chunk8ac411.
+                        Source/history/observer pins remain exact across the
+                        gate. Library starts19:04:54Z, child24129; its later0,
+                        fmt0 and overall tool66952 consumption are joined above.
+                        Native library observation21233a consumes0 at19:21:59Z:
+                        Cargo24129/rustc24134 still present under driver55783;
+                        rust_library_observation.json retains exact rows and
+                        completed strict/current library records. Compilation
+                        remains pending; no test outcome or cause inferred.
+                        Pre-PG census56f44d consumes0: recorded before_runs
+                        still equals the current fixture directory inventory.
+                      - [x] LOCKSTEP: current book/canonical/live ledgers,
+                        map, task/frontier updated with the verified repair.
+                        Current Rust-qualified/pending-PG prose: book61173a0,
+                        renderer d2495d0 (699 headings/0 missing anchors),
+                        pages18b21f0, spelling46124e0 (42 pages), links2822030,
+                        diff33f0520. Final native outcomes now qualified and
+                        records refreshed before commit; final doc/map/hooks
+                        follow. No API-reference or external gate promotion.
+                        Commit-log sync also restores predecessor DOC0302's
+                        omitted summary, verified against Git8948249a.
+                        Final book f703ed0/renderer60c2670 (699/0), pagesca589a0,
+                        links266a380/spelling5beeee0 (42 pages), runwayf230bf0
+                        and diff5fcb8e0. Independent ledger inverseecfd630
+                        reconstructs all three predecessors byte-for-byte,
+                        identical new entries and the full status snapshot.
+                        Staged mapc97b060/path0507b40 and staged diffda5ecc0
+                        pass;28 intended files, no unstaged source change.
+                        Normal hooks and native handoff are enforced by the
+                        final COMMIT.md workflow; derive the commit through Git.
+                      Commit: REASONBRAID-REPAIR-0758; exact commit through Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3`
                       Status: `pending`
                       Goal: reconsume checked repair and run warranted adjacent
@@ -8993,7 +9245,8 @@ silently promoted.
                       Acceptance: actual required native/doc exits, full output/
                         input/closure evidence, current docs/reference and clean
                         per-leaf commit before prune-parent closure/adjudication.
-                      Verification: pending .4.2 repair.
+                      Verification: .4.2 qualified; this leaf starts only
+                        after its clean commit boundary.
                       Commit: pending.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5`
@@ -11846,11 +12099,45 @@ silently promoted.
       acknowledge, no route shows the exchange again — the mailbox lists only
       unacknowledged messages and the sender's view carries no body.
 
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.34`
+                Status: `pending`
+                Priority: P2 after the current P1 caller-lifetime/binding repairs,
+                  before subsequent non-defect tooling; owner repo-local workflow.
+                Goal: qualify and repair caller target-id errors that reach the
+                  inbox-prune storage-error path. Deduplicate relevant earlier
+                  owners/precedents first; do not count source hits as defects.
+                Source finding2026-10-24: PruneInboxRequest.node_id is String;
+                  after eligible admission, AdministrativeTargetId::new failure
+                  maps to GuardError::Storage(sqlx::Error::Protocol). The HTTP
+                  SQLx conversion maps Protocol to500 dependency_unavailable.
+                  Core authority/effect.rs bounds caller target ids as nonblank,
+                  at most256 UTF-8 bytes and no control characters. This is input
+                  validation routed through a storage classification; exact HTTP,
+                  receipt and rollback behavior still needs native qualification.
+                Reproduce: eligible human tenant administrator POST
+                  /v1/nodes/inbox/prune with own tenant_id, node_id="" and
+                  min_age_seconds=0. Include whitespace,257-byte/control-character
+                  cases and valid absent targets; freeze matched source/fixtures
+                  and require exact responses/readbacks, not any generic failure.
+                Impact: deterministic malformed requests may be reported as
+                  dependency availability failures. No unauthorized mutation or
+                  leak is established by this source review.
+                Scope: census relevant administrative target constructors and
+                  classify reachable caller input versus corrupt stored evidence;
+                  preserve true storage failures, target privacy, caller lifetime
+                  and valid opaque identifiers. Do not mutate frozen R0758.
+                Acceptance: matched original reproduction, controlled typed input
+                  refusal with explicit admission/effect policy, valid-target/
+                  storage-fault regressions, strict/library/fmt/relevant native
+                  checks, book/live/canonical sync and clean per-leaf commit.
+                Verification: pending; source premise only, no native outcome.
+                Commit: pending.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.2` | `pending` | Repair qualified prune-window failures and API rustdoc counts |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3` | `pending` | Confirm checked repair's adjacent behavior and current complete API reference |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -12194,6 +12481,10 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0758` (`.4.3.2.2.2.3.20.6.4.4.4.2`): checked prune ranges, public three-class rustdoc, exact source/PG136/library298/strict/fmt/native qualification and preserved interrupted-attempt custody; exact commit through Git.
+
+- `REASONBRAID-DOC-0302` (`.4.3.2.2.2.3.20.6.4.4.4.1`): original window19/16+3, full state/raw/native and observer/archive inverse qualification with original519 restored; commit8948249acc59898d52f86aa0d8b7e65640a2c6ca.
 
 - `REASONBRAID-DOC-0301` (`.4.3.2.2.2.3.20.6.4.4.3`): eleven adjacent suites260/source/raw/native confirmation and required lossless LIVE rotation; exact commit through Git.
 

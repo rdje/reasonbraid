@@ -17,6 +17,10 @@ Build output stays in `target/`; Cargo packages, temporary files, XDG data and C
 state live under ignored `.project-data/`. A symlink or volume escape in those
 store paths is refused. Moving the checkout does not require editing saved paths.
 
+To resume repository work, read `MEMORY.md` and follow the named task-tree's
+frontier. `docs/TASK_TREE.md` indexes the owners; `docs/tasks/PROGRAM.md` maps the
+frozen roadmap. Current qualification and remaining limits are in `LIVE_STATUS.md`.
+
 Inspect the selected paths or run a focused command:
 
 ```bash

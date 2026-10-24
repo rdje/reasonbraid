@@ -1329,7 +1329,7 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0014; exact commit through Git.
 
 - ID: `DEV-TOOLING.4`
-  Status: `pending`
+  Status: `done`
   Priority: P2, small navigation repair after .3 before returning to engine work.
   Goal: repair the discovered stale PROGRAM execution routing without creating
     another copied frontier. Own PROGRAM's index-only text and task-index row.
@@ -1342,8 +1342,45 @@ preserving their existing commands, environment, diagnostics and exit status.
   Acceptance: inspect the relevant PROGRAM record/history, route execution to
     the canonical pointer, preserve historical gate evidence and index-only
     role, relevant doc/doctrine checks and per-leaf commit. No product scope.
-  Verification: pending.
-  Commit: pending.
+  Work unit: REASONBRAID-DOC-0298.
+  Startup: clean03e12dfd/285 ahead/all26 hooks0/brief0-untracked/native
+    handoff21215 rc=0; UTC01:50:35, cleanup not due until04:03:45UTC.
+    Read complete PROGRAM and relevant index/Annex/canonical memory authority.
+    Git97fe885ce17ea32565df744b6308993e0577091d (2026-09-11) introduced the
+    historical pause/frontier; Gitb58c646f53d5f18e4298a1d28e12dabde215590d
+    (2026-09-09) introduced the index's current-tree copy. Exact patches read;
+    both were valid past routing, now stale against canonical current pointer.
+  Plan owned before edits: route PROGRAM/index to MEMORY.md/owning frontier,
+    qualify phase table as historical through LIVE_STATUS.md and preserve every
+    phase/gate/backlog/ADR/demo/previous-synchronization byte. Book explains
+    canonical resume route without copying a leaf. Normal derived/book/live/
+    focused doctrine/native/commit checks; no product/code change.
+  promotion: declined (routine routing repair; existing MEMORY_ARCHITECTURE and
+    docs/decisions/2026-09-11_mechanized-document-invariants.md defines the rule)
+  - [x] **ROOT CAUSE (WHY + WHERE)** — Git97fe885c's exact PROGRAM diff
+    introduced the old paused frontier; Gitb58c646f introduced the copied index
+    tree. Both persist in current03e12dfd despite MEMORY's different active
+    owner and current full-PNT authority. They were valid past instructions,
+    preserved in Git/history, not current execution authority.
+  - [x] **ADDRESSED (verified)** — PROGRAM/index now route execution to
+    MEMORY.md/owning frontier and qualification to LIVE_STATUS.md. Old current
+    pause/executable assertions removed; phase table and post-LAN/gate/backlog/
+    ADR/demo/previous synchronization sections compare byte-exact against
+    committed03e12dfd, except the explicitly replaced qualification paragraph.
+    Before/after hashes and comparison scopes retained in source_verified.json;
+    replay uses git show03e12dfd and named section boundaries in PROGRAM.
+  - [x] **NO REGRESSION** — actual make book/derived pages/renderer697/zero
+    missing anchors/spelling42/source links/frontier gate0. No code/schema/
+    compiler/action pin changes. All14 permanent qualification rows and every
+    prior dated ledger byte are preserved; focused documentation checks and
+    normal hooks qualify this routing change.
+  - [x] **LOCKSTEP** — PROGRAM/index, Annex/derived index, live ledgers and
+    DEV-TOOLING tree/pointer agree. Later .7 migrations stay pending behind
+    PEER P1 prune/adjudication. Commit then clean/native handoff before pivot;
+    MEMORY's next action names that transition without activating another tree.
+  Verification: source/book/runway/pointer gates0; native handoff72490 rc=0.
+    Normal hooks follow before clean boundary.
+  Commit: REASONBRAID-DOC-0298; exact commit through Git.
 
 - ID: `DEV-TOOLING.5`
   Status: `done`
@@ -1640,9 +1677,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
-| 2 | `DEV-TOOLING.7.1` | `pending` | Scheduled after PEER P1 prune/adjudication; opt-in check delegation |
-| 3 | `DEV-TOOLING.7.2` | `pending` | After .7.1, single check orchestration owner |
+| 1 | `DEV-TOOLING.7.1` | `pending` | Scheduled after PEER P1 prune/adjudication; opt-in check delegation |
+| 2 | `DEV-TOOLING.7.2` | `pending` | After .7.1, single check orchestration owner |
 
 ## Decisions
 
@@ -1663,6 +1699,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 - None.
 
 ## Verification Log
+
+- 2026-10-24 DOC0298: exact Git97fe885c/b58c646f origin diffs; current routes use MEMORY/owning frontier and LIVE_STATUS. Phase table/maps/gates/previous synchronization byte-exact; actual book697/0/spelling42/links/frontier0. No code or macro change. Clean boundary precedes PEER P1 return.
 
 - 2026-10-24 TOOLING0014: YAML/Bash/extracted-body0/37/1/101 controls and Make help/dry-run parity; all other jobs/Make bytes exact. Native ci_env8/reference7 pass; actual book697/0/spelling42/links0. Complete artifact upload configured; Linux/upload remains pending next push. Migration .7 owners/triggers scheduled after PEER P1, macro rows unchanged.
 
@@ -1699,6 +1737,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 - 2026-10-23 DEV-TOOLING.1: final strict0/tests2/fmt0, actual alias help0/book0, source10 exact, public failure/signal/root/store controls and fixture cleanup qualify. Book renderer694/0 missing anchors/spelling42/links/README/release census0. Sample0 is a bounded launch observation, not a whole-delay cause. All14 status values unchanged.
 
 ## Commit Log
+
+- DEV-TOOLING.4: REASONBRAID-DOC-0298, canonical programme execution/qualification routing; exact commit through Git.
 
 - DEV-TOOLING.3: REASONBRAID-TOOLING-0014, complete documentation CI artifact and gradual migration owners; exact commit through Git.
 

@@ -32,6 +32,24 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-24 — Canonical programme routing (`DEV-TOOLING.4`)
+
+`REASONBRAID-DOC-0298` removes PROGRAM's copied execution tree/frontier and
+historical pause condition from current routing. PROGRAM and its index row now
+send execution through MEMORY.md and the owning task-tree frontier; current
+qualification routes to LIVE_STATUS.md. Annex A explains those same authorities.
+The phase table, gates, backlog/ADR/demo maps and previous synchronization
+history stay byte-exact. Git97fe885c (2026-09-11) and b58c646f (2026-09-09)
+establish the old pause/index origins; no past authorization is rewritten.
+
+Book/pages/renderer697/zero missing anchors/spelling42/source links and frontier
+check pass. Existing pointer and map authorities are unchanged; this routine
+routing repair adds no new policy, product behavior or macro qualification.
+After the per-leaf commit/clean native boundary, resume owned PEER P1 prune and
+adjudication. Later xtask migrations remain scheduled after that work.
+Evidence: target/dev_tooling/program_routing/; comparison scope and Git sources
+are recorded in DEV-TOOLING.4. All14 permanent status rows remain exact.
+
 ## 2026-10-24 — Documentation CI and gradual migration ownership (`DEV-TOOLING.3`)
 
 `REASONBRAID-TOOLING-0014` changes the existing book CI job to run the

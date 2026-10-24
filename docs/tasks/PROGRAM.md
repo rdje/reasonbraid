@@ -17,7 +17,7 @@ post-LAN track has a named owner. This tree does not implement product code.
 
 ## Non-Goals
 
-- Executing product work (owned by `PHASE-*` and `SIGNOFF-REPAIR`).
+- Executing product work (owned by the implementation task-trees).
 - Un-freezing v0.4.1 or writing v0.5.0.
 - Hosting day-to-day Phase 0 issues (that is `KICKOFF.md` + `PHASE-0`).
 
@@ -27,7 +27,9 @@ post-LAN track has a named owner. This tree does not implement product code.
 | --- | --- |
 | `ROADMAP.md` | architecture, scope, gates, tracks, non-goals |
 | `KICKOFF.md` | Phase 0 day-to-day execution |
-| `docs/tasks/PHASE-*.md` | owned implementation |
+| `docs/tasks/PHASE-*.md` | owned phase implementation |
+| `MEMORY.md` | current execution pointer, then the owning task-tree frontier |
+| `LIVE_STATUS.md` | current qualification and remaining limits |
 | `docs/parking-lot.md` | non-blocking ideas (created in `PHASE-0.0.3`) |
 
 ## Phase trees
@@ -46,9 +48,10 @@ post-LAN track has a named owner. This tree does not implement product code.
 | 9 | `PHASE-9` | `proposed` | 12–24 after beta | sustained operational evidence | G9 |
 
 The phase states above record historical execution closure. Current qualification
-is under `SIGNOFF-REPAIR`; see `LIVE_STATUS.md`. Source findings reopen affected
-guarantees without erasing historical evidence. The repair tree owns the full-read
-census and is the current executable prerequisite for `PHASE-8.5.3`.
+and remaining limits are recorded in `LIVE_STATUS.md`. `SIGNOFF-REPAIR` retains
+the corrective review's evidence and its owned follow-ups. Source findings can
+reopen affected guarantees without erasing historical evidence. Resume execution
+from `MEMORY.md`, then the owning task-tree's current frontier.
 
 After Phase 1, phase numbers are work packages on parallel tracks, not a
 mandatory single-file sequence (`ROADMAP.md` §20.1.1).
@@ -166,7 +169,7 @@ after the corrective exit bar (`REASONBRAID-DOC-0162`).
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| — | (none in this file) | — | next executable work is `SIGNOFF-REPAIR.7.3.3.2.2` after the director resumes PNT, direct extraction worker completion before exclusive input integration and the full checkpoint; return to `PHASE-8.5.3` after corrective prerequisites |
+| — | (none in this file) | — | Read `MEMORY.md` and follow its owning task-tree frontier; this programme map retains roadmap ownership and historical gate records. |
 
 ## Previous index synchronization — SIGNOFF-REPAIR.3.3.3.1
 

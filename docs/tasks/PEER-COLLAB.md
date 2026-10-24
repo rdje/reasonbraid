@@ -8392,7 +8392,7 @@ silently promoted.
                           Next: director-authorized tooling foundation before
                           owned P1 prune .4/adjudication .5. No push.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4`
-                      Status: `pending`
+                      Status: `active`
                       R0747 qualification/priority P1 immediate: prune live/fresh pass;
                         queued A200 after B retirement200 and earlier B finishes/commits
                         during held A effect. Own both exact archived failures; preserve
@@ -8401,6 +8401,221 @@ silently promoted.
                         retain retention/window validation, node scope and deletion/refusal audits.
                       Acceptance: ordinary matched public/adjacent PG controls,
                         strict/library/fmt/book/live sync and one clean verb commit.
+                      Startup2026-10-24: clean7ed2424c/286 ahead/all26 hooks0,
+                        brief0/untracked/native handoff96354 rc=0. Authorized
+                        rustdoc/xtask foundation and PROGRAM routing are committed;
+                        return to this existing P1 owner before later tooling .7.
+                        UTC01:56:07: cleanup next due04:03:45UTC; run separately at
+                        a clean boundary when due, preserving cited evidence.
+                      Children: .4.1 original checkpoint, .4.2 bounded caller repair,
+                        .4.3 adjacent confirmation, .4.4 window validation; commit
+                        each before proceeding and close the parent afterwards.
+                      Plan before code: re-read roadmap11.3/14.6/16.11, current
+                        prune writer/API/guard/admission interfaces, ordinary tests
+                        and book. Preserve immutable42614B R0747 producer; narrow
+                        only its four prune orders against named7ed2424c. Qualify
+                        unchanged current production and independent complete prune
+                        state/readback failures before repair, restore temporary
+                        source and commit the checkpoint. Keep retention SQL,
+                        target privacy and audits intact in the later repair.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.1`
+                      Status: `done`
+                      Work unit: REASONBRAID-DOC-0299.
+                      Goal: qualify immutable current-original prune caller
+                        live/fresh/queued/earlier orders and bounded full state,
+                        then archive narrow producer and restore source.
+                      Acceptance: public native exits/full raw/exact prior names,
+                        actual HTTP/holder/guard/retirement/receipt premises,
+                        independent state checks and copied falsifiers, source
+                        pins/public patch replay/restore/native closure, book/live
+                        sync and one clean baseline commit before any repair.
+                      Scope: API and production writer unchanged; no dispatch,
+                        provider/journal/billing or other verb qualification.
+                      Replay durability extension: keep the exact executed legacy
+                        setup/source pins. Add a separate Git-derived replay
+                        initializer, since that legacy discovery reads retained
+                        prior input banks. Discover all named-base crates/migrations
+                        plus the fourteen explicit root/runtime inputs; prove its
+                        membership equals all518 frozen originals and that the
+                        initializer differs only in discovery/self identity. This
+                        removes ignored-bank prerequisites from fresh replay,
+                        without editing the running candidate or legacy producer.
+                      Prepared: setup34334 rc=0 reconstructs immutable R0747 with
+                        public Git operations inside same-project proof copies.
+                        Seventeen common helpers exact; select only prune setup/
+                        request/outcome and four orders, add Serialize/structured
+                        observation, elide three already-known redundant path
+                        borrows. Candidate24809 unformatted bytes, formatted and
+                        source/patch controls0. Original518 direct/runtime inputs
+                        Git7ed2424c exact; candidate519 differs only by registration
+                        and new temporary module;19 archived producers exact.
+                        Frozen baseline_inputs.json, original/ copies and public
+                        narrow archive support interrupted-session restoration.
+                      Reader preflight0: four retained R0747 prune snapshots,
+                        desired live/fresh positives and exact queued/earlier
+                        unsafe states. Twelve copied state faults and six
+                        synthetic protocol faults refuse; parser84 is synthetic,
+                        not new native outcomes. Normal public runner follows;
+                        expected82 pass/two desired failures, no production edit.
+                      Running: native tool session81203, driver75020/public
+                        runner75388, owned target/pg-tests/run-wmmutn2_ port64482.
+                        started.json records exact source5204B/49270974; receipt
+                        history and held logs are retained under
+                        target/peer_prune_r0757/. Formatting82673 rc=0 before
+                        launch. Consume the actual result; native outcome pending.
+                      Draft book/source checks33880 rc=0: corrected stale
+                        quarantine retention/offer acknowledgement text and
+                        authority summaries; actual direct book renderer697/zero
+                        missing anchors/spelling42/source links0. Original519
+                        frozen candidate/producers remain exact. No current
+                        native verdict is promoted from these draft doc checks.
+
+
+
+                      Adjacent owned P1 false documentation claim, observed before
+                        native preparation: node-channel's limitations says
+                        quarantined rows are pruned after a window and that the
+                        ack covers every quarantined hole. Current prune SQL
+                        excludes quarantined rows in all three deletion classes;
+                        current offer-based ack paragraphs contradict that blanket
+                        statement. Retention bullet also omits expired/revoked
+                        classes and introduction calls four listed actions two.
+                        Diagnose exact history/source/tests now; correct this
+                        bounded book coverage as part of this checkpoint's docs,
+                        preserving code and native baseline scope. No unowned
+                        deferral or product change; source/evidence checks required.
+                      Book diagnosis: original stale quarantine/prune statement
+                        entered at Git0e47b2775150ff45ef24d6e0372dda57b489fef4.
+                        Guarded writer preserving quarantine is recorded in
+                        Git55d5f9ed; offer-based acknowledgement in Git7a859a80.
+                        Current SQL and ordinary quarantine/node_inbox/node_work
+                        controls establish the retention classes and offer facts.
+                        Prune writer8081B/431c3980 and HTTP handler1994B/129bc196
+                        compare exact to R0747's named original72970085.
+                      Additional range hypothesis owned here before diagnostic:
+                        prune accepts nonnegative i64 min_age_seconds then calls
+                        Duration::seconds and unchecked timestamp subtraction.
+                        Verify the pinned public Chrono operators in an isolated
+                        on-volume probe without changing frozen production/tests.
+                        If confirmed, schedule HTTP/range repair in a separate
+                        .4.4 after caller signoff; do not widen the caller patch
+                        or promote an unobserved HTTP outcome.
+                        Pinned Chrono0.4.45 public contracts confirm constructor
+                        and DateTime subtraction can panic outside their ranges:
+                        https://docs.rs/chrono/0.4.45/chrono/struct.TimeDelta.html#method.seconds
+                        and https://docs.rs/chrono/0.4.45/chrono/struct.DateTime.html#method.checked_sub_signed. This
+                        is static/public-contract evidence; native operator and
+                        actual HTTP behavior remain separately qualified below.
+                        Optional dependency listing77475 completed0 with twelve
+                        retained artifact names; no probe/server outcome inferred
+                        from those artifacts. Precise HTTP/range controls remain
+                        .4.4, using the actual locked server build. Original native
+                        caller baseline81203 continues unchanged.
+
+
+                      Also owned adjacent book summary drift: authority's main
+                        node paragraph still calls possible-duplicate pending,
+                        and its current-family table says five repairs remain,
+                        despite later qualified quarantine/plain/duplicate
+                        subsections. Correct the summary to link per-verb current
+                        qualification, leaving historical R0747 numbers intact.
+                        All these edits belong to DOC0299's book sync; no new
+                        runtime safety claim is inferred from a doc correction.
+
+
+                      - [x] **ROOT CAUSE (WHY + WHERE)** — native/public101
+                        has exact queued/earlier failures, with real B retirement
+                        and A guard/effect waits; not a generic error. Current
+                        writer8081B/431c3980 and handler1994B/129bc196 match
+                        R0747's named original. Target-only Shared guard does not
+                        retain foreign caller lifetime; source stays unchanged.
+                      - [x] **ADDRESSED (verified checkpoint)** — actual84 names:
+                        82 pass/two desired failures, all80 prior pass, no warnings/
+                        ignores/filters. Reader qualifies all four full states,
+                        retention/deletion/cutoff/actor/receipt/epochs and every
+                        unaffected target field. Native tool81203 consumed101 at
+                        resume08:38:34UTC; actual job finished03:06:47UTC, no observer
+                        error. No caller repair or wider safety claim is made.
+                      - [x] **NO REGRESSION** — original518 source/runtime inputs
+                        bound to Git7ed2424c, candidate519 only registration/new
+                        module;19 archived producers exact. Public six reverse/
+                        reapply/reverse operations0 restore all518 originals and
+                        remove the temporary module. Formatting82673 rc=0;
+                        compiler warnings0 and exact80 prior outcomes pass. No
+                        production Rust change is retained in this checkpoint.
+                      - [x] **RE-DERIVE / FALSIFY / DURABILITY** — actual complete
+                        852837B/e0cbbbbe command occurs once in853183B/2f11b4b7 outer.
+                        Four historical rows plus12 copied state/six synthetic
+                        protocol/five completion faults distinguish the reader;
+                        precompletion refuses2. Tracked projection/setup/Git-only
+                        replay/reader/qualifier/closure/restoration/final verifier
+                        sources retain the method and exact scopes. Git replay
+                        scope518/source inverse0; actual legacy source unchanged.
+                        All raw/banks/proof operations under target/peer_prune_r0757/.
+                      - [x] **LOCKSTEP** — book authority/current limits and
+                        node-channel retention/offer facts, live ledgers, canonical/
+                        INDEX/task/pointer align. All14 macro rows/G6G7G8 unchanged.
+                        Range validation owns child .4; caller .2 and adjacent .3
+                        remain separate. Cleanup overdue, selected only after this
+                        commit/clean native boundary; no generated data deleted.
+                      Verification: native closure0/733 sampled identities absent,
+                        known-present ps/FD visibility0/port64482 refuses61; failed
+                        target/pg-tests/run-wmmutn2_ stopped101, retained. Native
+                        handoff41228 rc=0. Restored verifier89402 rc=0, source/raw/
+                        reader/archive/replay/Git identities exact. Cargo prints
+                        49m19 build/164.59s runtime; no whole-delay cause inferred.
+                        Final actual book/pages/renderer698/zero missing anchors/
+                        spelling42/source links/runway0; precommit native79385
+                        rc=0. Normal hooks follow before clean boundary.
+                      Commit: REASONBRAID-DOC-0299; exact commit through Git.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.2`
+                      Status: `pending`
+                      Goal: repair prune caller scope/lifetime coordination using
+                        current minimal routing and one bounded operation budget;
+                        retain original decision/deletion/count/audit body.
+                      Acceptance: promote only qualified prune controls, shared
+                        Human/same-tenant/foreign-role compatibility, ordinary PG
+                        results/strict/library/fmt/source-fault proof/book/live,
+                        clean per-leaf commit before adjacent confirmation.
+                      Verification: pending.
+                      Commit: pending.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.3`
+                      Status: `pending`
+                      Goal: reconsume focused signoff and qualify relevant node/
+                        retirement/authority/command siblings on exact repair
+                        inputs, preserving names and complete native evidence.
+                      Acceptance: actual public adjacent runner results, independent
+                        source/raw/state/exit checks, native closure and book/live
+                        sync. Hand off to .4.4 window validation before prune
+                        parent closure and adjudication .5.
+                      Verification: pending.
+                      Commit: pending.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4`
+                      Status: `pending`
+                      Priority: validate and repair before prune parent closure.
+                      Goal: make every accepted prune window produce a controlled
+                        result; unchecked duration/timestamp range operations
+                        cannot panic for a nonnegative JSON i64 request.
+                      Source premise: min_age_seconds accepts i64, only negatives
+                        are refused before Duration::seconds and DateTime minus.
+                        Chrono0.4.45's public API documents both overflow panics;
+                        this is a confirmed source/contract mismatch, with actual
+                        HTTP transport/server impact still to qualify.
+                      Trigger: caller .4.2 signoff and .4.3 confirmation committed;
+                        preserve the caller repair's exact original body first,
+                        then qualify/fix the separate bounded range path here.
+                      Acceptance: matched public HTTP baseline for negative/zero/
+                        normal/duration-overflow/date-overflow windows, exact
+                        admission/effect/target outcomes and recovery. Use checked
+                        constructors/subtraction without an arbitrary new retention
+                        cap; preserve receipt and quarantine semantics, strict/
+                        relevant PG/library/fmt/book/live sync and clean commit.
+                      Verification: pending.
+                      Commit: pending.
+
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5`
                       Status: `pending`
                       R0747 qualification/priority P1 immediate: adjudication live/fresh pass;
@@ -11166,7 +11381,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4` | `pending` | Owned P1 prune repair; director-authorized rustdoc/gradual xtask foundation takes the next clean-tree slot |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.2` | `pending` | Qualified prune original restored; overdue daily cleanup at clean boundary, then bounded caller repair |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -11210,6 +11425,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-24` DOC0299: current-original native/public101,84 names/82 pass/two exact prune race failures, four full readbacks/all80 prior pass. Source519/518 restore/history19 and public replay0;12 state/6 protocol/5 completion faults. Native733 absent/port64482 refuses61/stopped failed fixture retained; final restored verifier0. No product/macro change; daily cleanup precedes repair.
 
 - `2026-10-23` DOC0294: native92767/public0; nine suites220 exact prior names/zero fail-ignore-filter; nine raw captures once in146414B outerbe95ba02. Unchanged508/history19, separate focused80/four bounded snapshots and strict/library293+4 exact297/fmt evidence reconsume. Final verifier0; copied positive/six parser faults qualify, not native tests. Native683 identities absent/62694 refuses61/cluster removed/known visibility/public handoff0. All14 statuses unchanged; parent .3 closes. Authorized rustdoc/gradual xtask foundation follows clean commit, then owned P1 prune/adjudication. No Rust edit or push.
 
@@ -11502,6 +11719,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0299` (`.4.3.2.2.2.3.20.6.4.4.1`): qualified current-original prune checkpoint, restored source, bounded reader/archival proof and book corrections; exact commit through Git.
 
 - `REASONBRAID-DOC-0294` (`.4.3.2.2.2.3.20.6.4.3.3`): qualify nine adjacent suites220 on unchanged508/history19, focused/Rust evidence carry and native closure; close R0756 parent and sync book/live/canonical/task. Resolve exact commit in Git; authorized tooling adoption next after clean boundary.
 

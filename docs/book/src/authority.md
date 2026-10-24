@@ -1046,7 +1046,8 @@ R0749's node-revocation repair is qualified by four matched orders and three
 guard-mode controls. R0750's quarantine repair retains the calling role's
 Shared scopes too, qualified by four matched orders and three Shared controls.
 R0753's plain replay repair has [focused and adjacent qualification below](#plain-replays-caller-lifetime).
-Possible-duplicate replay, prune and adjudication remain pending. R0747 restored
+R0756's possible-duplicate replay repair has [its own qualification below](#possible-duplicate-replays-caller-lifetime).
+Prune and adjudication retain their separate P1 repair owners. R0747 restored
 its original sources and retains the immutable replay.
 
 Targets are bounded stored fixtures. Inbox enqueue has NULL work-admission
@@ -1194,6 +1195,33 @@ The fixture uses a finite ceiling and explicitly marks one stored reservation
 as an unknown outcome. It invokes no provider or node journal and establishes
 no billing result. Reproduction, immutable producer, source and native closure:
 `docs/decisions/2026-10-23_possible-duplicate-replay-caller-coordination.md`.
+
+#### Prune's caller lifetime
+
+DOC-0299 rechecks the unchanged prune writer on a named current source after
+the earlier sibling repairs. All 80 existing controls pass, as do the new live
+and already-retired caller cases. Exactly the two desired race assertions fail:
+a queued prune applies after the foreign caller's retirement commits, and
+retirement can finish while an earlier admitted prune is held at its effect write.
+
+Four complete state snapshots independently confirm the grants, caller,
+receipts, effect and deletion counts. The applied prune removes one old
+acknowledged row and retains the old quarantined row unchanged; the cursor and
+all other stored target fields stay exact. The retired-before-request control
+returns `403` without admission, effect or target change. These results qualify
+the original defect; the caller repair remains pending.
+
+The complete 84-test baseline has 82 passes and those two expected failures,
+with no ignores, filters or warnings. Its temporary Rust controls are archived
+and all 518 original recorded inputs are restored. This stored inbox fixture
+establishes no runnable dispatch, provider, journal or billing outcome.
+
+Very large retention windows also need separate checked validation: the current
+writer uses duration and date operations with upper range limits. Their precise
+HTTP behavior and repair have their own owner before the prune parent closes;
+this caller baseline does not qualify those inputs. Original producer, bounded
+method, native closure and remaining work:
+`docs/decisions/2026-10-24_prune-caller-retirement-baseline.md`.
 
 ### Retiring a role
 
@@ -1471,7 +1499,7 @@ administrative-effect vocabulary, not every privileged write in the server.
 | --- | ---: | --- |
 | Grant/boundary revocation | 2 | R0745 complete principal guards/fresh eligibility qualified: ten new/26 existing effect controls, 168 required PG tests, strict lint and library regression. |
 | Breaker arm/reset | 2 | R0744 original gaps preserved; R0746 `.20.5.3` qualifies complete coordination/fresh eligibility, ten new controls and 192 focused PG tests. |
-| Node token, revocation, inbox and attempt administration | 7 | R0747 reproduces both races in all seven kinds: 60 passes/exactly 14 original failures. R0748 token repair is qualified by four matched orders/two Shared controls; R0749 node revocation is qualified by four matched orders/three guard-mode controls; the other five repairs remain owned under `.20.6`. |
+| Node token, revocation, inbox and attempt administration | 7 | R0747 reproduces both original races in all seven kinds. [Per-verb current qualification](#node-administration-and-a-foreign-callers-retirement) records the subsequent repairs and remaining limits; each writer has its own verification under `.20.6`. |
 | Profile attestation/card import | 2 | Source-only gaps; card origin and acting principal are separate scopes, `.20.7`. |
 | Federation direction propose/accept/revoke | 3 | Source-only gaps; caller lifetime `.20.8`, counterpart time separately `.11`. |
 | Role retirement | 1 | R0738 administrative commit qualified; R0743 proof-bound cleanup qualified by34 retirement controls/108 adjacent PG, strict lint and library regression. |

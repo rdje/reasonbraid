@@ -1041,7 +1041,7 @@ paid the provider for work it could not yet deliver.
 
 ## Inbox hardening (`.1.2.3`)
 
-Two operator actions harden the per-node inbox (both on the control API,
+These operator actions harden the per-node inbox (on the control API,
 `tenant_admin`-authorized and audited — `rb node …` verbs in the CLI chapter):
 
 - **Quarantine** (`rb node quarantine --node … --command … --reason …`): the
@@ -1051,12 +1051,18 @@ Two operator actions harden the per-node inbox (both on the control API,
   explainable. A node that received the command before the quarantine may
   still return a result: quarantine controls *delivery*, not result
   application.
-- **Retention** (`rb node prune --node … --min-age-seconds …`): deletes
-  DELIVERED rows older than the window — an explicit, measured operator action
-  (the response reports `before`/`deleted`/`after`), never a background sweep.
-  Pruning never moves the node's cursor: rows enqueued or replayed afterwards
-  are numbered above everything the node has acknowledged
-  (`SIGNOFF-REPAIR.4.3.2`).
+- **Retention** (`rb node prune --node … --min-age-seconds …`): deletes old
+  acknowledged rows, and unacknowledged rows whose admitting authority expired
+  or was revoked. Each class has its own clock: acknowledgement time, grant
+  expiry, or the recorded revocation time. An unacknowledged revoked row with
+  no recorded revocation time stays retained. Quarantined rows stay retained in every class,
+  including rows acknowledged before quarantine. This is an explicit operator
+  action: the response reports `before`/`deleted`/`after` and separate delivered,
+  expired and revoked deletion counts. For example, `--min-age-seconds 3600`
+  requires an eligible row's own clock to be at least an hour old; an old
+  quarantined row still survives. Pruning never moves the node's cursor: rows
+  enqueued or replayed afterwards are numbered above everything the node has
+  acknowledged (`SIGNOFF-REPAIR.4.3.2`).
 - **Inspection** (`rb node inbox --node …`): every row's delivery +
   quarantine facts, in cursor order — **for the tenant you name, and only that
   tenant**. The inspection is admitted on the tenant in the request, which
@@ -1312,7 +1318,8 @@ derives from these rows rather than being declared beside them
   that changes.
 - Live delivery is a poll of the tail; the streaming profile is the formal
   ADR-006 decision.
-- A quarantined row leaves a permanent hole in the node's cursor ledger (the
-  node never holds it) — acknowledgements still converge because the ack path
-  covers it. Quarantined rows are pruned like any other delivered row once the
-  retention window passes.
+- While a row is quarantined, delivery skips it and pruning preserves it as
+  evidence. An acknowledgement covers only rows with a recorded offer: a row
+  quarantined before any offer earns no receipt, while one offered before
+  quarantine can still be acknowledged. Both stay retained until quarantine
+  is reversed; age alone never removes the quarantine evidence.

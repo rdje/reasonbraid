@@ -964,3 +964,11 @@ One copied parser positive/six synthetic faults qualify; not extra native tests.
 Actual exits, producer/evidence pins and full hashes: target/peer_duplicate_replay_r0756/adjacent/final_verified.json.
 Canonical: docs/decisions/2026-10-23_possible-duplicate-replay-caller-coordination.md.
 No historical producer, reader or expected population is changed.
+
+## Prune caller-lifetime checkpoint (DOC0299)
+
+Producer, reader and replay instructions:
+`docs/tasks/artifacts/peer-collab/prune-baseline.md`.
+Only the four prune orders are specialized from the unchanged R0747 archive;
+current-original qualification and the later caller/range repairs have separate
+owners under `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4`.

@@ -3,8 +3,8 @@
 ## Current state (OVERWRITE this block each update — do not append)
 
 - latest_commit: derive on read with `git log -1 --oneline`.
-- active_work_unit: `DEV-TOOLING` → frontier leaf: `.7.1` (`pending`).
-- execution_state: full PNT; tooling foundation/routing complete, further migrations scheduled after PEER P1.
-- next_action: after DOC0298 commit/clean native handoff, pivot to PEER-COLLAB.4.3.2.2.2.3.20.6.4.4 prune, then .5 adjudication. Activate that owning leaf before changes; .7.1 waits for P1 completion.
-- in_flight_uncommitted: none after this commit; all source/book checks consumed and no required background job.
-- blockers: none. Check cleanup due time at the next clean boundary; full CI before push and consume the new remote docs job then.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `.4.3.2.2.2.3.20.6.4.4.2` (`pending`).
+- execution_state: full PNT; DOC0299 original prune checkpoint qualified/restored; caller repair pending.
+- next_action: commit DOC0299 and verify clean/native handoff; daily cleanup is overdue, so activate its existing SIGNOFF-REPAIR owner at that clean boundary and commit cleanup before returning here for prune caller repair, adjacent confirmation and window validation.
+- in_flight_uncommitted: none after this commit; native test/closure/restore/final verifier consumed. Final document/commit checks precede the clean boundary.
+- blockers: none. Preserve stopped run-wmmutn2_ and cited evidence. Full CI before push; consume new remote docs job then.

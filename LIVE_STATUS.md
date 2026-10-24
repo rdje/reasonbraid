@@ -32,6 +32,32 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-24 — Current-original prune checkpoint (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.1`)
+
+`REASONBRAID-DOC-0299` qualifies the unchanged prune writer at Git7ed2424c.
+The public/native baseline consumes101:82 pass/exact two desired race failures,
+all80 prior names pass, zero warnings/ignores/filters. Four independent full
+state readbacks confirm the live/fresh positives and exact unsafe queued/earlier
+orders. This is an original-defect checkpoint, not the repair.
+
+Only four prune cases are specialized from immutable R0747; seventeen common
+helpers stay exact. Formatted module24646B and narrow26036B patch qualify through
+public proof-copy replay. Original518/current candidate519 direct/runtime inputs
+and19 prior producers are pinned; all518 originals are restored after six public
+restore/reapply/restore operations. Twelve state/six synthetic protocol/five
+completion faults refuse, and a pending actual result refuses2. Complete raw
+852837B occurs once in853183B outer output. Native733 sampled identities absent,
+port64482 refuses61, stopped failed fixture retained at run-wmmutn2_.
+
+The book corrects stale quarantine retention/acknowledgement text and links
+current per-verb qualification. A separate large-window source/contract risk
+owns HTTP/range validation before prune-parent closure; no HTTP consequence is
+inferred from the public dependency contract. Git-based replay removes earlier
+ignored-bank discovery prerequisites while preserving the exact executed setup.
+Custody: target/peer_prune_r0757/; tracked instruments and canonical record
+preserve method/scope. No product code/pin/schema or macro qualification change.
+Daily cleanup is overdue and runs at the clean boundary before caller repair.
+
 ## 2026-10-24 — Canonical programme routing (`DEV-TOOLING.4`)
 
 `REASONBRAID-DOC-0298` removes PROGRAM's copied execution tree/frontier and

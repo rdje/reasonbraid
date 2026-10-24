@@ -1,0 +1,119 @@
+---
+answers:
+  - Does inbox prune retain a foreign caller's lifetime while it waits?
+  - Which exact current-original prune outcomes and stored states are qualified?
+  - Does retention pruning delete old quarantined rows?
+  - What remains to verify about very large prune windows?
+---
+# Inbox prune caller-retirement baseline
+
+- **Type:** qualified current-original baseline; repair pending
+- **Owner:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.1 / REASONBRAID-DOC-0299
+- **Date:** 2026-10-24
+- **Named original:** `7ed2424c397d5a3c2c771961148aa58404a900c1`
+
+## Scope and source
+
+The unchanged R0747 archive remains42614B/SHA256
+`8913820bcd82f5e82d75adfd8b7d3fe639ca825796cd349813b99b9511f52ac4`.
+Public Git apply/reverse reconstructs it inside owned same-project proof copies.
+Only its four prune orders are specialized. Seventeen common helpers remain
+byte-exact. Changes select the prune request/setup/outcome, remove unused
+unselected fixture fields/constants, add Serialize/structured observation and
+elide three known redundant path borrows. No request/assertion is weakened.
+
+The formatted temporary module is24646B/SHA256
+`5562cea422d6786227bda5b096229d329c35b67c75e6aba3991ec6a3a99fbc5f`.
+The new26036B narrowed archive has SHA256
+`b943b62f1fe6c56ff02c361ec5acb9c7ee59bcc29c6791c02c4b60b81875c760`.
+Its public proof-copy replay qualifies before installation. The original518
+recorded runtime/direct inputs match named Git; candidate519 differs only by
+one test registration and its new module. Nineteen historical producers remain
+exact. This is not an exhaustive transitive-toolchain census.
+
+The prune writer8081B/SHA256431c3980af83009bb95153761c0bc9dde202b6be26d2a7d79f361ffd70593e3b
+and HTTP handler1994B/SHA256129bc196b14bc70081a16996aef422cd31c6cede20454ddd5cee21940c71a8c8
+match their R0747 named original72970085 exactly. Current dependencies and
+sibling integration still receive a fresh native run.
+
+## Actual native outcomes
+
+The public runner and native tool both consume101, with no observer error.
+All84 named outcomes qualify:82 passes and exactly two desired race failures,
+zero warnings/ignores/filters. Every one of the80 prior names still passes.
+
+| Order | Actual unchanged original |
+| --- | --- |
+| Live caller | A200, one coupled allowed admission/effect; one old acknowledged row deleted, old quarantined evidence retained exactly. |
+| Already retired | A403, no receipt/admission/effect or target change. |
+| Queued at A; B retires first | B200 commits and is visible before release; A then200 prunes after retirement. Desired403 fails. |
+| A admitted and held at effect INSERT | B200 finishes while A is held; no B wait on A, then A200 commits. Desired retirement-wait assertion fails. |
+
+The reader checks all before/during/after fields, selected source/parent,
+actual retirement, actor/receipt/effect coupling, both tenant epochs, complete
+quarantine/cursor/other target preservation, deletion-class counts and the
+60-second cutoff clock. An unrelated error is not accepted as either unsafe
+state. Four retained R0747 prune states independently qualify the reader's
+live/fresh positives and its two desired-contract refusals. Twelve copied
+state faults, six synthetic protocol faults and five completed-result faults
+refuse; these are not additional native tests. A pre-completion invocation
+refuses2 instead of accepting a hypothetical result.
+
+Complete852837B command output, SHA256
+`e0cbbbbea3758423bc36897ab08eb62629e0d3875a4cd8ae4aca697826a4a8f1`,
+occurs once in853183B outer output, SHA256
+`2f11b4b7476d6b528de855b7c24a9f777ce707fa125ddb8e69b7eae00311eb05`.
+Cargo reports49m19s compilation and164.59s test runtime; this establishes no
+whole-delay cause. Existing P2 host/build-cost ownership remains separate.
+
+Native closure verifies733 sampled identities absent, known-present process/
+repository-descriptor visibility and port64482 refusing61. The failed fixture
+stays stopped with command_exit101 at target/pg-tests/run-wmmutn2_, with no
+postmaster.pid. No exhaustive process-history claim is made. Six public
+restore/reapply/restore operations recover all518 originals; the temporary
+module is absent. The independent restored verifier joins fresh Git, raw/source/
+archive/reader pins, replay receipts and public native handoff.
+
+The stored inbox has NULL work-admission metadata. No real node dispatch,
+provider invocation, node journal or billing result is established. This is a
+baseline, not a caller-lifetime repair or a broader administrative safety claim.
+
+## Durable replay
+
+Tracked instructions and source instruments:
+`docs/tasks/artifacts/peer-collab/prune-baseline.md`.
+The exact executed legacy initializer is retained. A separate Git-based replayer
+removes ignored earlier-bank prerequisites: all named crate/migration paths plus
+fourteen explicit root/runtime inputs reproduce the exact518-member scope.
+Source inverse comparison confirms only discovery, self identity and explanatory
+text differ. The running native candidate and legacy producer stay unchanged.
+Full generated custody remains under target/peer_prune_r0757/.
+
+## Adjacent book corrections and remaining range work
+
+The node-channel limitations paragraph wrongly said quarantine evidence ages
+into pruning and every quarantined hole earns acknowledgement. That text entered
+at Git0e47b277; later guarded prune preservation (Git55d5f9ed) and offer-based
+acknowledgement (Git7a859a80) did not update that paragraph. Current prune SQL
+excludes quarantined rows in all three deletion classes. Acknowledgement keys
+on a recorded offer, so a previously offered quarantined row can earn a receipt,
+while a never-offered row cannot. The book now states those rules and all three
+retention clocks, including retention of unacknowledged revoked rows without a
+revocation time. Its authority summaries link current per-verb qualification.
+
+A separate source/contract mismatch is owned by child .4 before parent closure:
+nonnegative i64 windows flow into unchecked duration construction and timestamp
+subtraction. The locked dependency documents out-of-range panics in its
+[duration constructor](https://docs.rs/chrono/0.4.45/chrono/struct.TimeDelta.html#method.seconds)
+and [date subtraction](https://docs.rs/chrono/0.4.45/chrono/struct.DateTime.html#impl-Sub%3CTimeDelta%3E-for-DateTime%3CTz%3E).
+Those public contracts identify the source risk; precise HTTP/server behavior
+is still unqualified. The separate repair must test negative/zero/normal and
+unsupported duration/date/database windows, preserve audit/target/recovery
+semantics and avoid an arbitrary new retention cap. The caller repair .2 and
+adjacent confirmation .3 retain their original scope first. No dependency pin,
+public schema, roadmap or macro qualification value changes here.
+
+Final actual book/pages/renderer698/zero missing anchors/spelling42/source links
+and ledger runway pass. Public native handoff passes after restoration; the
+normal commit hooks qualify the durable checkpoint. Daily cleanup is overdue
+and takes the next clean boundary before caller repair.

@@ -1,0 +1,78 @@
+# Original prune-window checkpoint
+
+Owner: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.1` / DOC0302.
+Named original: `9adcbfa8c0d0ad66c2155def2884bbacd12b1c45`.
+Generated custody: `target/peer_prune_window_r0758/original/`.
+
+This checkpoint separates input-range behavior from the already qualified caller
+repair. Seven public HTTP cases use negative, zero, ordinary, supported-large,
+duration-overflow, date-overflow and database-unsupported ages. Each starts with
+one old acknowledged inbox row and one old acknowledged quarantined row. The
+fixture has no work-admission metadata and proves no node execution, provider,
+journal or billing result. Every case emits the original request, public response
+or transport error, complete bounded target/source/admission/effect states and
+a valid follow-up request. The follow-up is part of the required evidence.
+
+The archive is `docs/tasks/artifacts/peer-collab/prune_window_original.patch`.
+Apply only at the named original in an owned workspace of this same project,
+after making the current task handoff-ready. Retrieve the archived instruments
+before selecting that original. Never apply this archive over later promoted
+window controls.
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_checkpoint.py freeze
+git apply --check docs/tasks/artifacts/peer-collab/prune_window_original.patch
+git apply docs/tasks/artifacts/peer-collab/prune_window_original.patch
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_checkpoint.py seal
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_run.py
+```
+
+Freeze and seal refuse existing custody. Freeze derives original runtime inputs
+and historical archives from public Git objects. Seal checks the exact two-path
+candidate scope and reconstructs it through public apply/reverse/reapply in a
+repository-local proof directory. The collector invokes the ordinary supervised
+`RB_DEMO=0 bash scripts/run_pg_tests.sh node_inbox`, holds complete command-log
+descriptors, and records a sampled native cohort. It changes no runner policy.
+
+Consume the actual tool result, then record its exit in
+`driver_tool_result.json` under that custody. Do not infer an exit from a log.
+The independent reader requires exact named outcomes, state changes and
+case-attributed panic/database diagnostics; a generic failure cannot qualify.
+It also deliberately damages copied state, diagnostic and completion inputs.
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_readbacks.py
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_close.py
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_checkpoint.py restore
+```
+
+Close checks actual stopped-fixture ownership, sampled identities, socket closure
+and positive visibility controls. It preserves failure evidence. Restore uses the
+public archive inverse and checks every original input and absent temporary module.
+Do not delete a PostgreSQL fixture or cache by hand.
+
+Chrono's supported duration and checked subtraction are probed through its public
+API. The database reports its own version, timezone and Julian-zero Gregorian
+date/epoch. The independent reader compares epochs for BC dates, which Python's
+`datetime` cannot represent. The tested unsupported store date does not establish
+an exact acceptance boundary; boundary qualification belongs to the checked repair.
+
+The executed first observer incorrectly required a Chrono frame for date
+subtraction; the native panic reports the original caller line instead. Its V1
+sources and refusal remain in custody. The tracked correction producer is
+`docs/tasks/artifacts/peer-collab/prune_window_qualify_observer.py`; it changes
+only attribution/qualified-bank selection and preserves every state predicate.
+`docs/tasks/artifacts/peer-collab/prune_window_final.py` joins the historical
+actual/qualified banks, complete native output, public source inverse and
+closure, reconstructing V1 from tracked inverse transformations. That historical
+join requires the recorded revision evidence; a fresh replay with the corrected
+reader does not need to recreate the original observer mistake.
+
+The published patch omits two optional blank context markers to match existing
+archives and pass the ordinary whitespace check. The executed V1 bytes remain
+preserved and reconstructible by restoring only those markers. The tracked
+`docs/tasks/artifacts/peer-collab/prune_window_publish_archive.py` qualifies that
+inverse, four damaged copies and six additional public Git operations against
+identical candidate bytes. Its historical publication bank is separate from
+both actual and observer-qualified native banks. Fresh replays use the already
+normalized published patch.

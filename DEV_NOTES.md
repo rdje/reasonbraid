@@ -1,6 +1,33 @@
 # DEV_NOTES.md
 
 
+## 2026-10-24 — Prune window baseline (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.1`)
+
+DOC0302 qualifies original public HTTP19:16 passes/exact three range failures,
+all12 prior names pass. Seven complete target/source/admission/effect/receipt
+states and valid follow-ups agree. Duration/date overflow lose the response;
+the Chrono-valid/store-unsupported cutoff returns500. Those three commit no
+admission/effect or target change; all seven recoveries return200 and old
+quarantine evidence stays exact. No node/provider/journal/billing claim.
+
+Native22690 consumes101/collector errorNone; full137509B raw occurs once in
+137844B outer. Public fixture run-kel08sp4 is stopped/retained,443 sampled
+identities absent, port59168 refuses61 and positive visibility controls pass.
+Candidate520 restored to all519 original inputs/history20 through public Git;
+no temporary module or crates/migrations diff. Initial reader1 required the
+wrong date-panic source frame; preserved V1/native bank and exact tracked
+inverse qualify corrected V2 without changing state predicates or native inputs.
+Fifteen copied reader faults and six final-join faults refuse; final join0.
+Staged whitespace2 is resolved by normalizing exactly two optional blank context
+markers in the published archive, preserving/reconstructing executed V1 exactly.
+Six additional public Git operations produce the same candidate; four archive
+faults refuse. Actual/observer-qualified/publication banks remain separate.
+
+Method: docs/decisions/2026-10-24_prune-window-baseline.md and
+replay: docs/tasks/artifacts/peer-collab/prune-window-baseline.md.
+Checked range/boundary repair and three public rustdoc count corrections are
+owned by R0758 next; current runtime behavior is unchanged. Macro statuses unchanged.
+
 ## 2026-10-24 — Prune adjacent confirmation (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.3`)
 
 DOC0301 qualifies eleven ordinary public PostgreSQL suites260 with zero

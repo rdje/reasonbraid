@@ -8848,7 +8848,25 @@ silently promoted.
                         rc=0. Staged map/paths/normal hooks and native boundary follow.
                       Commit: REASONBRAID-DOC-0301; exact commit through Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4`
-                      Status: `pending`
+                      Status: `active`
+                      Startup: clean9adcbfa8/main ahead290/all26 hooks0,
+                        empty untracked brief/native51183 rc=0. Current caller
+                        and eleven-suite adjacent qualification are committed.
+                      Children: .4.1 matched original HTTP baseline/checkpoint,
+                        .4.2 checked range repair and API rustdoc correction,
+                        .4.3 adjacent/API-reference confirmation; commit each.
+                      Owned API documentation defect: api.rs PruneInboxRequest
+                        says TWO classes while listing three, and response docs
+                        say sum of both despite three deletion-count fields.
+                        Reproduce by reading DTO docs/fields; generated rustdoc
+                        exposes these false counts. Priority: fix with .4.2's
+                        supported-window contract after immutable .4.1 baseline.
+                        Also describe acknowledgement state precisely, consistent
+                        with the already qualified retention predicates/book.
+                        Scoped review finds public PruneResult::Pruned.deleted
+                        has the same stale two-class count: blame41d9f2fd6 versus
+                        third class b01d3b9b4. Own its rustdoc correction in .4.2
+                        with both DTOs; current-original source remains unchanged.
                       Priority: validate and repair before prune parent closure.
                       Goal: make every accepted prune window produce a controlled
                         result; unchecked duration/timestamp range operations
@@ -8868,6 +8886,114 @@ silently promoted.
                         cap; preserve receipt and quarantine semantics, strict/
                         relevant PG/library/fmt/book/live sync and clean commit.
                       Verification: pending.
+                      Commit: pending.
+
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.1`
+                      Status: `done`
+                      Work unit: REASONBRAID-DOC-0302.
+                      Goal: qualify actual original public HTTP behavior for
+                        negative/zero/normal and supported-large windows plus
+                        duration-overflow/date-overflow/database-unsupported ones.
+                        Include exact target/admission/effect/receipt and healthy
+                        recovery readbacks; distinguish transport panic/error
+                        from a controlled typed refusal, never accept any error
+                        as reproduction. Verify public dependency/storage limits.
+                      Scope: current Rust production/API docs remain unchanged;
+                        freeze original519 inputs/20 archives and narrow temporary
+                        controls, then ordinary matched native outcomes, full raw/
+                        independent state/source/exit/native closure, public replay/
+                        restoration and per-leaf checkpoint before .4.2.
+                      Acceptance: reproducible exact original outcomes/readbacks,
+                        immutable producer/public mechanics, falsified readers,
+                        all original runtime inputs restored, book/live/canonical
+                        sync, normal hooks/brief0/clean native boundary.
+                      Prepared: original519 Git-exact/20 historical archives frozen;
+                        temporary node_inbox registration + seven HTTP controls
+                        sealed as candidate520. Narrow patch replays/reverses in a
+                        same-project proof directory through six public Git ops0.
+                        Original12 expected names retained; seven new cases carry
+                        complete bounded before/after/recovery JSON. Public Chrono
+                        0.4.45 duration/date and PostgreSQL16 date contracts reviewed.
+                        ConnectionLease closes unconfirmed transaction connections
+                        on unwind; no transaction-leak finding established.
+                      Launch: native tool22690 pending; public RB_DEMO=0 node_inbox,
+                        driver42892/runner42905, complete raw descriptors/
+                        sampled native identities retained under
+                        target/peer_prune_window_r0758/original/. Runtime/candidate/
+                        observer pins frozen before launch. No outcome qualified yet.
+                      Actual: tool22690 consumed101/public101/observer errorNone;
+                        native19 reports16 passes/exact three desired failures,
+                        all12 original names pass. Complete137509B raw and137844B
+                        outer retained; public failed fixture run-kel08sp4 stopped.
+                        First reader consumes1: actual date-overflow panic reports
+                        node_admin.rs:1731:26 rather than a Chrono source frame.
+                        Own this observer attribution defect here: preserve V1
+                        producers/bank/refusal, prove old rejection/new exact-frame
+                        acceptance, qualify separate observer bank. No runtime or
+                        test-source change; original HTTP/state outcomes unchanged.
+                      Verification: corrected reader0, native closure0, public
+                        restoration0 and final join0. Exact V1 rejection/V2 caller
+                        attribution acceptance reproduced; seven state predicates
+                        unchanged and both readers pass all seven actual snapshots.
+                        V1 reconstructed independently from tracked transformations.
+                        Fifteen copied reader faults/six final faults refuse.
+                        All443 observed identities absent, port59168 refuses61,
+                        own process/known file visible; stopped fixture retained.
+                        Six proof Git ops0 + two live inverse ops0; original519/
+                        history20 exact, temporary module absent, crates/migrations
+                        diff empty. Full raw once/outer pins exact. Cargo reports
+                        compilation33m38s/native44.08s; whole-delay cause unqualified,
+                        existing P2 .4.3.2.2.2.3.16 retains host-delay ownership.
+                      - [x] REPRODUCE / ISSUE — public19 shows16 passes/exact three
+                        failures; all12 prior names and seven actual states verified.
+                      - [x] ROOT CAUSE — original unchecked duration/date operation
+                        and unsupported PostgreSQL cutoff; exact case diagnostics
+                        separate incomplete response from typed500 and healthy recovery.
+                      - [x] FIX — close the measurement gap with archived public
+                        controls/readers/replay; production repair remains R0758.
+                      - [x] ADDRESSED — complete raw/source/exit/state/closure joins0;
+                        observer before1/after0 and21 damaged-copy controls refuse.
+                      - [x] NO REGRESSION — all12 old outcomes exact; every healthy
+                        follow-up200; all original519/history20 restored, fmt0.
+                      - [x] LOCKSTEP — canonical/index/map, book, three live ledgers,
+                        task/index and bounded pointer aligned; macro statuses exact.
+                      Publication containment: staged diff-check2 flags two
+                        standard blank context-marker lines in the new archive.
+                        Existing archives omit that optional marker on blank context.
+                        Own normalization here: retain executed V1/native bank,
+                        publish only the two-marker-normalized V2 with reversible
+                        byte proof, six fresh public Git replay operations and
+                        exact candidate520 payload. No native/source outcome change.
+                        Published V2 removes only context marker spaces at lines
+                        zero-based7/13; executed V1 inverse exact, six new Git ops0,
+                        four copied archive faults refuse. Three separate banks
+                        retained; final complete restored join0. Final book699/0,
+                        spelling42/fmt/links/pages/runway0; map/paths/hooks follow.
+                      Commit: REASONBRAID-DOC-0302; exact commit through Git.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.2`
+                      Status: `pending`
+                      Work unit: REASONBRAID-REPAIR-0758.
+                      Goal: checked duration/date/store representability without
+                        an arbitrary business cap; controlled typed refusal for
+                        unsupported nonnegative windows. Preserve caller lifetime,
+                        target privacy, normal deletion/clocks/audits and existing
+                        negative-window behavior. Correct public DTO rustdoc's
+                        two/both-class counts and publish supported-window semantics.
+                      Acceptance: matched controls/recovery and source-fault proof,
+                        strict server all-target lint/library/fmt, appropriate
+                        public PG checks and book/live/canonical sync; clean commit.
+                      Verification: pending .4.1 original qualification.
+                      Commit: pending.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3`
+                      Status: `pending`
+                      Goal: reconsume checked repair and run warranted adjacent
+                        retention/authority regressions; refresh the complete
+                        combined book/API reference with corrected rustdoc and
+                        actual source/site/resource checks. Keep all scope limits.
+                      Acceptance: actual required native/doc exits, full output/
+                        input/closure evidence, current docs/reference and clean
+                        per-leaf commit before prune-parent closure/adjudication.
+                      Verification: pending .4.2 repair.
                       Commit: pending.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5`
@@ -11724,7 +11850,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4` | `pending` | Prune caller/adjacent qualified; separate retention-window validation next |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.2` | `pending` | Repair qualified prune-window failures and API rustdoc counts |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

@@ -122,3 +122,10 @@ Final actual book/pages/renderer698/zero missing anchors/spelling42/source links
 and ledger runway pass. Public native handoff passes after restoration; the
 normal commit hooks qualify the durable checkpoint. Daily cleanup is overdue
 and takes the next clean boundary before caller repair.
+
+## Later range checkpoint
+
+DOC0302 separately qualifies three uncontrolled original window outcomes and
+seven complete HTTP/state/recovery cases, restoring all original runtime inputs.
+The caller qualification above is unchanged. Range evidence and the owned
+checked repair: `docs/decisions/2026-10-24_prune-window-baseline.md`.

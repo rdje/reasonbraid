@@ -1,0 +1,137 @@
+---
+answers:
+  - How are extreme inbox-prune windows reproduced before repair?
+  - What distinguishes a controlled prune-window refusal from a handler panic or storage error?
+---
+# Original prune-window qualification
+
+- **Type:** original public HTTP checkpoint; checked repair separately owned
+- **Owner:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.1 / DOC0302
+- **Date:** 2026-10-24
+- **Named original:** `9adcbfa8c0d0ad66c2155def2884bbacd12b1c45`
+
+## Contract and source premise
+
+The JSON request accepts an `i64` age. The current original admits an eligible
+administrator, refuses a negative age, then calls unchecked duration construction
+and timestamp subtraction. The caller-lifetime repair deliberately preserved
+that body. Scoped blame traces the negative check and unchecked calculation to
+55d5f9edf,2026-09-12; the caller repair did not introduce them. This checkpoint
+measures range behavior separately from its already
+qualified caller ordering and three retention classes.
+
+The lockfile pins Chrono0.4.45. Its public
+[TimeDelta contract](https://docs.rs/chrono/0.4.45/chrono/struct.TimeDelta.html)
+documents a finite duration range, a panicking seconds constructor and a checked
+alternative. Its public
+[DateTime contract](https://docs.rs/chrono/0.4.45/chrono/struct.DateTime.html)
+also distinguishes checked subtraction from an overflowing subtraction.
+[PostgreSQL16 timestamp types](https://www.postgresql.org/docs/16/datatype-datetime.html)
+have their own finite range. Its
+[Julian-date description](https://www.postgresql.org/docs/16/datetime-julian-dates.html)
+distinguishes Julian and Gregorian calendar dates and its midnight-based Julian
+input. A broad range-table year is insufficient to invent an exact lower bound.
+The native fixture reports its Julian-zero date and UTC epoch; exact repair
+boundary acceptance must be verified separately.
+
+The transaction runner uses a connection lease that closes an unconfirmed
+connection on unwind. No transaction leak is established by reading the unchecked
+arithmetic. Actual response, persistent state and recovery determine the impact.
+
+## Reproducible bounded method
+
+Seven cases exercise negative, zero, ordinary, supported-large, duration-overflow,
+date-overflow and database-unsupported ages through the public HTTP endpoint.
+The supported-large case is86400 seconds relative to two-hour-old fixture rows;
+it checks a valid no-op, not the upper acceptance boundary.
+Each owns a human administrator and a stored inbox with one old acknowledged
+row and one old acknowledged quarantined row. The first request and a valid
+60-second follow-up each have full bounded target, authority source, admission,
+effect and receipt readbacks. Whole unaffected fields and tenant epochs must
+remain exact. These fixtures establish no node execution, provider, journal or
+billing result.
+
+Before mutation, public Git objects freeze the519 original runtime inputs and20
+historical archives. The temporary registration/module is a two-path archive;
+public apply/reverse/reapply reconstructs it in a same-project proof directory.
+The public PostgreSQL runner and cleanup policy remain unchanged. Complete raw
+command descriptors and a sampled native cohort are retained. A generic error
+cannot qualify a panic or storage failure: the independent reader ties each
+diagnostic to its request, checks the exact native names and full state, and
+rejects damaged copies. The actual consumed tool exit, native closure and public
+source restoration are required before checkpoint completion.
+
+Tracked instruments and cold replay:
+`docs/tasks/artifacts/peer-collab/prune-window-baseline.md`.
+Generated custody: `target/peer_prune_window_r0758/original/`.
+
+## Actual result and remaining work
+
+The consumed native tool22690/public runner both return101 with no collector
+error. The complete19-test corpus has16 passes and exactly three desired
+failures, with no ignores, filters or compiler warnings. All12 prior names pass.
+Cargo reports33m38s compilation and44.08s native tests; no cause is established
+for the whole compilation delay.
+
+| Age in seconds | Actual initial outcome | Committed admission/effect |
+| --- | --- | --- |
+| -1 |400 `invalid_command`, original negative-age message and receipt |one allowed admission; no effect |
+|0 and60 |200, exactly one acknowledged row removed |one allowed admission and applied effect each |
+|86400 |200, measured no-op on this two-hour-old fixture |one allowed admission and no-op effect |
+|9223372036854775807 |handler duration panic; incomplete HTTP response |none |
+|9223372036854775 |handler date panic; incomplete HTTP response |none |
+|315360000000 |500 `dependency_unavailable`; native timestamp-out-of-range error |none |
+
+Both transport errors are non-timeout/non-connect errors with an incomplete
+message diagnostic, tied to their exact native panic between the case's BEGIN
+and state record. Date overflow reports the original caller at
+`crates/reasonbraid-server/src/authority/node_admin.rs:1731:26`. The store-error
+case has a500 response without an authorization receipt and no handler panic.
+All three leave the complete target unchanged; their admissions roll back.
+Every valid follow-up returns200 with its correct receipt and effect. Old
+quarantine evidence, cursor, source authority and tenant epoch remain exact.
+
+The actual backend reports PostgreSQL16.15, session UTC, and Julian zero as
+Gregorian4714-11-24 BC with UTC epoch-210866803200. The unsupported store cutoff
+is before that value. This metadata does not qualify the exact API acceptance
+boundary; the checked repair owns that separate proof.
+
+The initial reader refuses1 because it requires a Chrono source frame for both
+panics. The actual date panic reports its caller instead. V1 sources, bank and
+refusal are preserved; V2 accepts only that exact caller frame for the date
+case. All state/admission predicates are byte-exact and both readers pass all
+seven complete states. A separate qualified bank changes only reader/restore
+observer pins and adds the correction producer; runtime/archive pins remain
+exact. The final join reconstructs V1 from tracked inverse transformations,
+independently of its retained local copies. Fifteen damaged state/completion/
+diagnostic copies and six final-join faults all refuse.
+
+The full137509B command output, SHA256
+`9bf0de505ba71a05b5d655ca8453d2023dc5621801aa2a7b2b5e5a803010e480`,
+occurs once in137844B outer output, SHA256
+`7c39b4237707e899881887f07487400b2b7bc96d3113a4362c15649845ce6598`.
+All443 sampled native identities are absent, the known-present process and file
+are visible, and port59168 refuses61. The public runner's actual stopped
+fixture `target/pg-tests/run-kel08sp4` is retained. This is a sampled-cohort
+closure claim, not an exhaustive process-history claim.
+
+Six proof-directory public Git operations reconstruct/reverse/reapply the
+candidate; two public inverse operations then restore the live workspace.
+All519 original inputs and20 historical archives are exact, with no temporary
+module or crates/migrations diff. The new archive remains separate. The final
+restored join consumes0. Checked arithmetic/storage-range handling, exact
+boundary checks and API rustdoc correction remain owned by
+PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.2 / R0758.
+
+## Published archive representation
+
+The staged whitespace check refuses2 on two optional blank context markers in
+the new patch. Existing archived patches use empty context lines instead. The
+executed V1 archive is preserved; the published V2 removes exactly those two
+marker spaces, at zero-based lines7 and13. Reconstructing V1 restores its exact
+native-bank hash. Six additional public Git check/apply/reverse/reapply operations
+produce the byte-exact same520-input candidate; four damaged archive copies
+refuse. Runtime519 and historical20 remain unchanged. The actual and observer-
+qualified banks stay immutable; a separate publication bank records the new
+archive representation. The final restored join consumes0 across all three.
+Tracked publisher: `docs/tasks/artifacts/peer-collab/prune_window_publish_archive.py`.

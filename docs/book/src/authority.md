@@ -1250,11 +1250,32 @@ fixture removal are verified. Large-window validation remains separately owned.
 
 Current method and limits: `docs/decisions/2026-10-24_prune-caller-coordination.md`.
 
-Very large retention windows also need separate checked validation: the current
-writer uses duration and date operations with upper range limits. Their precise
-HTTP behavior and repair have their own owner before the prune parent closes;
-this caller baseline does not qualify those inputs. Original producer, bounded
-method, native closure and remaining work:
+#### Prune's retention-window limits
+
+DOC-0302 qualifies the original window behavior separately from caller ordering.
+All 12 existing inbox tests pass; seven new public HTTP cases produce four
+passes and three exact desired failures. Ages of `0` and `60` seconds remove one
+eligible acknowledged row. `86400` seconds returns a measured no-op on the
+two-hour-old fixture. A negative age returns `400 invalid_command` with its
+allowed admission receipt and no administrative effect.
+
+The current unchecked duration/date calculation has two distinct overflow
+failures. Ages `9223372036854775807` and `9223372036854775` seconds panic their
+request handler and lose the HTTP response. An age of `315360000000` seconds
+fits Chrono but produces a cutoff PostgreSQL cannot represent; it returns
+`500 dependency_unavailable`. These three requests commit no admission or
+effect and leave the target unchanged. Every valid follow-up succeeds. Old
+quarantine evidence, source authority and tenant epochs remain exact.
+
+The complete 19-test result is 16 passes and those three failures, with no
+ignores, filters or warnings. Native closure and public restoration of all
+519 original inputs are verified; the stopped failure fixture is retained.
+Checked validation and exact boundary qualification remain owned before the
+prune parent closes. This stored-state checkpoint establishes no node,
+provider, journal or billing execution outcome. Reproduction, observer
+correction and limits: `docs/decisions/2026-10-24_prune-window-baseline.md`.
+
+The separate original caller producer and its scope remain in
 `docs/decisions/2026-10-24_prune-caller-retirement-baseline.md`.
 
 ### Retiring a role

@@ -171,3 +171,10 @@ Very large retention-window validation remains a separate child before
 prune-parent closure. The stored fixture has NULL work-admission
 metadata and establishes no provider invocation, runnable dispatch, node journal
 or billing result. No dependency, schema, roadmap or macro qualification change.
+
+## Later range checkpoint
+
+DOC0302 separately qualifies three uncontrolled original window outcomes and
+seven complete HTTP/state/recovery cases, restoring all original runtime inputs.
+The caller qualification above is unchanged. Range evidence and the owned
+checked repair: `docs/decisions/2026-10-24_prune-window-baseline.md`.

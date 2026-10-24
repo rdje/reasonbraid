@@ -1,6 +1,44 @@
 # DEV_NOTES.md
 
 
+## 2026-10-24 — Prune caller coordination (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.2`)
+
+R0757 retains Shared guards for the target and each distinct acting-role
+identity/retirement scope, rechecks route and liveness after waits before
+admission, and shares one15-second budget across routing and the final write.
+Private typed refusals map retired callers to403 and changed bindings to409
+without a fabricated receipt. Original7653B admission/deletion/count/audit body,
+HTTP handler, sibling writers and exact24646B four-case baseline remain intact.
+
+Actual public native87 passes/zero warnings/ignores/filters, all80 prior names
+unchanged. Four complete lifetime and three Shared observations independently
+qualify queued refusal, earlier-action fencing, compatible Human/same-tenant/
+foreign-role guards, quarantine retention and clock/receipt/effect coupling.
+The same reader still rejects both exact original unsafe states. Ten copied
+Shared state/three framing/five completion faults refuse. Full870063B command
+occurs once in870391B outer; native546 sampled identities absent/port53717
+refuses61/successful fixture removed. Frozen519 runtime/history19 remain exact.
+Strict server all-target Clippy passes with -D warnings; library regression
+passes293 with the same four default ignores and all297 prior named outcomes
+exact. Workspace formatting passes. Final signoff independently joins actual
+consumed exits, complete raw/source/observer pins and native closure.
+
+The initial Shared reader misses the Human JSON emitted on the harness's test
+line and qualification refuses1. Only record framing changes; all state checks
+stay exact. Native bank/v1 observer retained, separate qualified-observer bank
+changes one reader pin. Real prefix/unprefix copies agree and bad framing
+refuses; no Rust rerun or native result is inferred from observer controls.
+The source proof refuses eight copied faults and four public replay operations
+pass. Early source-directory/new-archive census diagnostics remain preserved.
+
+Book retention summary now names three existing classes and receipt fields;
+41d9f2fd's two-class sentence survived b01d3b9b's third-class addition. No
+retention behavior changes here. Canonical method/results and durable replay:
+docs/decisions/2026-10-24_prune-caller-coordination.md and
+docs/tasks/artifacts/peer-collab/prune-repair.md. Adjacent confirmation and
+separate range validation remain owned before prune-parent closure. No provider,
+node-journal, billing, schema, dependency or macro qualification change.
+
 ## 2026-10-24 — Guarded daily cleanup (`PEER-COLLAB.4.3.2.2.2.3.33`)
 
 `REASONBRAID-DOC-0300` completes overdue guarded daily maintenance at the

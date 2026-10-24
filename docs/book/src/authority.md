@@ -1047,7 +1047,9 @@ guard-mode controls. R0750's quarantine repair retains the calling role's
 Shared scopes too, qualified by four matched orders and three Shared controls.
 R0753's plain replay repair has [focused and adjacent qualification below](#plain-replays-caller-lifetime).
 R0756's possible-duplicate replay repair has [its own qualification below](#possible-duplicate-replays-caller-lifetime).
-Prune and adjudication retain their separate P1 repair owners. R0747 restored
+R0757's prune caller repair has [focused qualification below](#prunes-caller-lifetime);
+adjacent confirmation and range validation remain owned. Adjudication retains
+its separate P1 caller-repair owner. R0747 restored
 its original sources and retains the immutable replay.
 
 Targets are bounded stored fixtures. Inbox enqueue has NULL work-admission
@@ -1209,12 +1211,36 @@ receipts, effect and deletion counts. The applied prune removes one old
 acknowledged row and retains the old quarantined row unchanged; the cursor and
 all other stored target fields stay exact. The retired-before-request control
 returns `403` without admission, effect or target change. These results qualify
-the original defect; the caller repair remains pending.
+the original defect; they do not qualify the caller repair.
 
 The complete 84-test baseline has 82 passes and those two expected failures,
 with no ignores, filters or warnings. Its temporary Rust controls are archived
 and all 518 original recorded inputs are restored. This stored inbox fixture
 establishes no runnable dispatch, provider, journal or billing outcome.
+
+The current caller repair retains the target and each distinct caller identity
+or retirement scope in Shared mode through commit. It rechecks tenant bindings
+and retirement after waits, before admission, within one 15-second operation
+budget. A retired caller returns `403` without an authorization receipt; changed
+bindings return `409` with guidance to inspect the target before retrying.
+The original retention SQL, counts, cutoff calculation and audit body remain
+unchanged.
+
+The fresh focused PostgreSQL run passes all 87 tests with no failures, ignores,
+filters or warnings. All 80 prior names pass, along with the four lifetime and
+three Shared-compatibility controls. Independent readers qualify every complete
+lifetime and Shared snapshot: a queued retired caller is refused before admission,
+and retirement waits for an earlier admitted prune to commit. Old quarantined
+evidence and all unaffected target fields remain unchanged. The captured raw
+command occurs once in the outer output. Sampled process identities and socket
+closure are verified, and the successful fixture is removed.
+
+Strict all-target server lint and formatting pass. Library regression passes
+293 tests with the same four default ignores and all 297 prior named outcomes
+unchanged. These checks use the same frozen runtime inputs. Adjacent
+confirmation and the separate range repair remain pending.
+
+Current method and limits: `docs/decisions/2026-10-24_prune-caller-coordination.md`.
 
 Very large retention windows also need separate checked validation: the current
 writer uses duration and date operations with upper range limits. Their precise
@@ -1687,17 +1713,18 @@ race the lock no longer permits.
 The retention rule is unchanged: prune never deletes a **quarantined** row, so an
 age-based sweep cannot destroy quarantine evidence.
 
-**Prune removes two classes of row, and its receipt names them separately.**
-Rows the node acknowledged holding are aged by that acknowledgement. Rows that
-were never delivered because the grant admitting them passed its own expiry —
-§10.6's `expired` — are aged by that expiry, which is the exact instant the row
-entered the terminal, so the window measures time *in* the state being retained.
-The response carries `deleted_delivered` and `deleted_expired` beside the total,
-because a receipt saying *delivered* about work that was never handed over is a
-false retention statement.
+**Prune removes three classes of row, and its receipt names them separately.**
+Rows the node acknowledged holding are aged by that acknowledgement. Rows
+without an acknowledgement whose admitting grant is still marked active but
+has passed its expiry — §10.6's `expired` — are aged by that expiry. The window
+measures time since the grant expired, independently of whether the row had
+previously been offered. The response carries `deleted_delivered` for the
+acknowledged class, and `deleted_expired` and `deleted_revoked` beside the total
+for the two unacknowledged classes. These fields describe stored receipts and
+authority clocks; they do not prove provider execution.
 
-Rows that were never delivered because the admitting grant was **revoked** are
-the third class, aged by the instant of the revocation itself. `migrations/0077`
+Unacknowledged rows whose admitting grant was **revoked** are the third class,
+aged by the instant of the revocation itself. `migrations/0077`
 gave the grant that instant: the status change and the effect record are stamped
 with the same database time, sampled once after the guard wait, so the row and
 the audit trail agree by construction rather than by two clocks matching.

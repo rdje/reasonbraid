@@ -1983,3 +1983,6 @@ mod admin_plain_replay_retirement;
 
 #[path = "support/admin_duplicate_replay_retirement.rs"]
 mod admin_duplicate_replay_retirement;
+
+#[path = "support/admin_prune_retirement.rs"]
+mod admin_prune_retirement;

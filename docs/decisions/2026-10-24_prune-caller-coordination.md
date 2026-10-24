@@ -1,0 +1,130 @@
+---
+answers:
+  - How does inbox prune retain its caller's authority through commit?
+  - Which prune decision and retention behavior does the caller repair preserve?
+  - Which native and source checks qualify the prune caller repair?
+---
+# Prune caller coordination
+
+- **Type:** qualified focused caller repair; adjacent and range validation pending
+- **Owner:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.2 / R0757
+- **Date:** 2026-10-24
+- **Named predecessor:** `acc737450534e13219e241d8576c3763e54e70c0`
+
+## Original premise
+
+DOC0299 qualifies the current-original writer's two caller-retirement races:
+82 native passes and exactly two desired failures, with four complete bounded
+stored-state readbacks. A grant issued independently by target A for caller B
+stays active after B's own tenant retires that role. The original writer retains
+only A's Shared guard. A queued request can therefore prune after retirement
+commits, and retirement can overtake an earlier admitted prune held at its
+effect write. The immutable baseline and its limits remain in
+`docs/decisions/2026-10-24_prune-caller-retirement-baseline.md`.
+
+## Bounded caller change
+
+Prune uses the same minimal principal-route contract as the already repaired
+inbox writers. A role first discovers enrollment/retirement tenant IDs under
+the target's Shared guard, without decoding foreign policy. The final guarded
+transaction acquires the target and each distinct caller scope in Shared mode,
+ordered and deduplicated by the existing transaction layer. A Human keeps its
+direct target acquisition. Routing and the final operation share one15-second
+budget rather than each receiving a fresh full budget.
+
+After guard waits, the transaction reloads the route and checks enrollment and
+scope coverage, then checks role retirement before admission. Private PruneError
+preserves transaction errors and commit uncertainty. Its typed retired-principal
+refusal maps to403 and a changed binding maps to409 with inspection guidance;
+neither invents an authorization receipt. The HTTP handler is byte-exact. The API module adds only the separate error
+conversion before it.
+
+The original post-guard clock/admission/decision/deletion/count/effect/result
+body is7653B/SHA256
+`9da559adbb4df759fc552781f305ac9c6a780ad6e876f5e5bc7dcccfbd01459b`.
+It remains byte-exact, as do the preceding/following writers and HTTP siblings.
+This caller change preserves the three retention classes, quarantine evidence,
+window behavior, tenant binding, result fields and audit semantics.
+
+## Source and native qualification method
+
+The four permanent lifetime controls begin with the exact24646B DOC0299 module,
+SHA256 `5562cea422d6786227bda5b096229d329c35b67c75e6aba3991ec6a3a99fbc5f`.
+Three appended controls exercise Human/same-tenant role/foreign-role requests
+while the relevant canonical Shared guard is held. Complete target, selected
+source/parent, admission/effect clocks, receipt and tenant epochs are emitted
+for an independent reader. No test assertion or lint suppression is weakened.
+
+The source instrument reconstructs the immutable narrowed producer through four
+public Git check/apply/reverse operations in an exclusive same-project proof
+directory. It verifies the original body, surrounding writers, HTTP source,
+re-export change, ordinary registration and original four cases. Eight copied
+source faults refuse. Frozen519 direct/runtime inputs and19 earlier archived
+producers remain separate from the new baseline archive. The expected current
+population is87 names: all80 older controls plus four matched lifetime and three
+Shared-compatibility controls. The actual native run passes all87 names with zero failures, ignores,
+filters or warnings. The original84 outcomes and repaired87 expectations stay separate.
+
+The complete raw native command must occur once in the captured outer output.
+The unchanged lifetime reader must qualify both original unsafe states and all
+four desired repaired states; the Shared reader checks three complete snapshots
+and rejects ten copied faults. Five copied completion faults refuse. Required
+actual exits, native process/socket closure and successful public fixture removal
+precede sequential strict all-target server Clippy, exact prior library results
+and workspace formatting. Pending qualifiers refuse2.
+
+**Current verification:** native driver3248/public runner consume0. All87 names,
+four desired lifetime and three Shared snapshots qualify; all80 prior names and
+the prior plain/possible-duplicate snapshots pass. Ten copied Shared state faults,
+three framing faults and five completion faults refuse. The same reader still
+identifies both exact unsafe original orders. Full870063B command output occurs
+once in870391B outer output. Native546 sampled identities absent, port53717
+refuses61 and the successful fixture is removed. Strict all-target server Clippy
+passes with -D warnings, library regression
+passes293 with four unchanged default ignores and all297 prior named outcomes
+exact, and workspace formatting passes. Tool7796 consumes0; final signoff joins
+all actual exits, complete output/source/observer pins and native closure on the
+same519 runtime inputs. Cargo reports38m10s compilation/169.35s native tests;
+this establishes no whole-delay cause.
+
+Raw command SHA256: `5b6122311abcde34f9beab2a9ab5c8f0d7b0684a90dd0304214a4b2e2c2f9a80`.
+Outer output SHA256: `eee193bddf98ebc1da7ba8679b0aa1ad971536d6c96bfce34f03b3e0fbc31b30`.
+
+Tracked replay and qualification instructions: `docs/tasks/artifacts/peer-collab/prune-repair.md`.
+Generated custody: target/peer_prune_r0757/repair/.
+
+## Corrections and limits
+
+The authority chapter's two-class retention summary originated at41d9f2fd;
+b01d3b9b added a third class below it without updating that sentence. The book
+now names all three existing classes and receipt fields, using acknowledgement
+state directly. The SQL has no offered_at predicate for the unacknowledged
+classes, so the text does not infer physical delivery from a missing receipt.
+This is a source-derived definition, not new offered-row native qualification.
+The original SQL and
+retention behavior are unchanged by this correction.
+
+The actual Human Shared observation begins after the harness's test-name prefix
+on the same line. The initial column-zero reader misses it and the qualifier
+refuses1. The corrected reader changes only that framing expression; all state
+predicates remain byte-exact. Actual prefixed and unprefixed copies agree, and
+missing/duplicate/malformed records refuse. The actual native bank and exact v1
+observer are retained; a separate qualified-observer bank changes only that
+reader pin, preserving all519 runtime and19 earlier producer identities. The
+Git-based builder reproduces this qualified bank exactly. No Rust rerun is
+inferred or needed for this observer-only correction.
+
+The first source proof used a mislabeled0756 output directory in this same
+repository; the label was corrected before final verification/freeze. Initial
+Git-based reconstruction counted the new archive among the earlier producers
+and refused; excluding it reproduces the exact frozen bank. Both initial logs
+remain. One bounded native compiler sample collected its interval but timed out
+in reported symbol processing, leaving no stack file; only the diagnostic was
+terminated/reaped and the required compiler identity was preserved. Existing
+P2 host/build-delay ownership retains that investigation; no whole-delay cause
+is inferred.
+
+Adjacent confirmation and very large retention-window validation have their own
+children before prune-parent closure. The stored fixture has NULL work-admission
+metadata and establishes no provider invocation, runnable dispatch, node journal
+or billing result. No dependency, schema, roadmap or macro qualification change.

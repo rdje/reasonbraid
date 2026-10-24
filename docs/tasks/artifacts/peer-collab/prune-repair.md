@@ -1,0 +1,81 @@
+# Prune caller-coordination repair instruments
+
+Owner: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.2` / R0757.
+Named predecessor: `acc737450534e13219e241d8576c3763e54e70c0`.
+Generated custody: `target/peer_prune_r0757/repair/`.
+
+The four permanent prune lifetime controls begin with the exact formatted
+DOC0299 baseline module. Three appended Shared-holder controls distinguish
+Human target, same-tenant role target and distinct foreign-caller scope. Each
+request completes while its known holder still has an open transaction. Complete
+stored target, selected source/parent, receipt/effect, clocks and tenant epochs
+are checked independently from emitted JSON. Stored inbox fixtures establish
+no provider invocation, node dispatch, node journal or billing result.
+
+The caller repair preserves the predecessor's original decision/deletion/count/
+audit body and exact HTTP handler. It adds minimal principal routing, retained
+Shared scopes and post-wait binding/liveness checks within one total operation
+budget. Range validation is separately owned; this fixture uses a normal60-second
+retention window.
+
+Run from the repository root through `scripts/project_env.py`. Before starting a
+new public run, use an owned clean same-project checkout containing the promoted
+repair and instruments. Keep the separately qualified original raw baseline
+available as documented by `prune-baseline.md`. Existing custody is never an
+invitation to overwrite evidence.
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_source_identity.py
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_repair_prepare.py
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_repair_run_and_collect.py
+```
+
+Prepare derives membership from predecessor Git crate/migration paths plus
+fourteen explicit runtime roots, adds the promoted module and preserves the
+separate archive identity. `--check-existing` independently compares a current
+bank without writing it. The actual first bank was created before launch;
+the Git-based builder's check reproduces it exactly. It excludes the new prune
+archive from the nineteen earlier producers and records that archive separately.
+
+Consume the actual native tool result before recording its exit in
+`repair/pg_tool_result.json`. Then run `prune_qualify_repair.py` and
+`prune_repair_close_native.py`. The qualifier requires exact87 named results,
+four desired lifetime snapshots, three Shared snapshots, both exact unsafe
+original states through the same reader, and unchanged prior sibling snapshots.
+It rejects ten copied Shared faults and five completion faults.
+`prune_shared_protocol_controls.py` replays the original framing refusal, proves
+actual prefixed/unprefixed records agree and rejects three damaged-record forms. Pending result
+files refuse2. Closure checks sampled process identities, known-present native
+visibility, the socket and the public runner's successful fixture removal.
+
+After that native boundary, `prune_run_rust_gates.py` runs sequential strict
+server all-target Clippy, server library tests and workspace formatting on the
+same frozen runtime inputs. Preserve and consume that tool result in
+`rust_gates_tool_result.json`. `prune_verify_signoff.py` joins the actual exits,
+full output pins, exact297 library names, input/producer identities, source
+preservation and native closure. Freeze all diagnostic-source pins in the
+custody's diagnostic_identity.json before invoking these final instruments.
+The independent source proof uses public Git apply/reverse in an exclusively
+created same-project directory and refuses eight copied-source faults.
+
+The initial proof directory label0756 was corrected to0757 before freeze.
+Initial reconstruction of the earlier-producer set counted the new archive and
+refused; the corrected explicit separation reproduces the actual bank. Both
+initial diagnostics remain in generated custody. Neither changed runtime inputs.
+The earlier failed fixture run-wmmutn2_ remains protected. No manual PostgreSQL,
+compiler-cache or log deletion belongs to this repair.
+
+The first actual run froze a column-zero Shared reader. Its Human observation
+starts on the harness's test-name line, so initial qualification refused1. The
+reader now changes only its framing expression. The original bank remains
+inputs.json with the exact old observer preserved in observer_revision/;
+inputs_qualified.json records only the corrected observer pin. Runtime519 and
+historical19 identities are unchanged. Qualifiers and --check-existing select
+that separate bank when present. A fresh replay starts with the corrected reader
+and needs no separate bank. No Rust outcome is inferred from copied controls.
+
+`prune_retention_source.py` independently checks the three hash-pinned original
+DELETE predicates for the book's acknowledgement/grant-clock definitions. Its
+bounded parser handles continued strings and trailing argument commas and
+refuses incomplete extraction. This source census adds no native offered-row
+qualification. The final signoff joins its source pin and complete result.

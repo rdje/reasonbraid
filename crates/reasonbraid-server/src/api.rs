@@ -510,6 +510,18 @@ impl From<authority::PlainReplayError> for ControlApiError {
     }
 }
 
+impl From<authority::PruneError> for ControlApiError {
+    fn from(error: authority::PruneError) -> Self {
+        match error {
+            authority::PruneError::Transaction(error) => error.into(),
+            authority::PruneError::Retired(role) => retired_principal_error(&role.to_string()),
+            authority::PruneError::BindingChanged => Self::invalid_transition(
+                "the calling principal's tenant bindings changed; inspect the target before retrying",
+            ),
+        }
+    }
+}
+
 impl From<ApplyError> for ControlApiError {
     fn from(e: ApplyError) -> Self {
         match e {

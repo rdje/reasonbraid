@@ -4935,6 +4935,16 @@ silently promoted.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.16`
                 Status: `pending`
+                R0757 gate observation2026-10-24: native compiler74341 has no
+                  current descendants, CPU0:10.83→0:10.84 across roughly3min/S.
+                  Bounded one-second public sample60105 consumes1: sampler57251
+                  remains in reported symbol processing until35.08s timeout,
+                  SIGTERM/reaped -15/group absent; no stack output. Required
+                  compiler PID/start/argv identity and CPU unchanged. Current
+                  capture_compile_wait.py/compiler_sample_result.json/raw log
+                  under target/peer_prune_r0757/repair/; no file/cause or whole-span
+                  inference and no host/security/cache mutation. Active caller
+                  leaf owns gate closure; this P2 retains diagnostic follow-up.
                 Lightweight follow-up2026-10-23: installed ps keyword help
                   names wchan/nwchan; native -M query of freshly verified
                   compiler61993/parent83044 consumes0, reports generic S
@@ -8571,7 +8581,27 @@ silently promoted.
                       Commit: REASONBRAID-DOC-0299; exact commit through Git.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.2`
-                      Status: `pending`
+                      Status: `done`
+                      Work unit: REASONBRAID-REPAIR-0757.
+                      promotion: docs/decisions/2026-10-24_prune-caller-coordination.md
+                        records the bounded repair method/current pending results;
+                        its answers are promoted through the index/derived map.
+                      Startup: cleanacc73745/main ahead288/all26 hooks0, empty
+                        untracked brief/native54329 rc=0. Roadmap11.3/14.6/16.11,
+                        prune writer/API, minimal principal routing and bounded
+                        transaction/error contracts plus focused tests/book read.
+                      Scope: add private typed principal refusals and retain target/
+                        enrollment/retirement Shared scopes, recheck after waits,
+                        use one15s budget. Preserve the original admission through
+                        deletion/count/audit/result body and exact HTTP handler.
+                        Promote four qualified controls unchanged plus three Shared
+                        compatibility cases. Freeze direct/runtime and historical
+                        producer inputs before strict/library/public native checks.
+                      Owned adjacent docs defect: authority.md says two retention
+                        classes immediately before describing the third. Correct
+                        that count and receipt summary against unchanged three SQL
+                        deletes while documenting this caller repair; no behavior
+                        change or additional window claim.
                       Goal: repair prune caller scope/lifetime coordination using
                         current minimal routing and one bounded operation budget;
                         retain original decision/deletion/count/audit body.
@@ -8579,8 +8609,111 @@ silently promoted.
                         Human/same-tenant/foreign-role compatibility, ordinary PG
                         results/strict/library/fmt/source-fault proof/book/live,
                         clean per-leaf commit before adjacent confirmation.
-                      Verification: pending.
-                      Commit: pending.
+                      Implementation: typed PruneError/API conversion; minimal
+                        route and retained Shared set with post-wait recheck and
+                        one15s budget. Original7653B body SHA9da559ad unchanged;
+                        original24646B four cases SHA5562cea4 promoted exactly.
+                        Source verifier0/eight copied source faults/four public
+                        Git operations0; earlier diagnostic output directory
+                        mislabeled0756 (same repository) corrected to0757 before
+                        final verification/freeze, initial log retained.
+                      Native launch3248: public RB_DEMO=0 administrative_effects,
+                        driver74149/runner74167, run-qnud8a1l/port53717. Frozen519
+                        direct/runtime inputs,19 historical producers and exact87
+                        expected names; no runtime-source mutation while running.
+                        Pending qualifier refuses2; all runtime outcomes pending.
+                        Strict all-target lint/library/fmt follow native completion.
+                      Docs provenance: old two-class sentence Git41d9f2fd,
+                        third-class addition b01d3b9b left that sentence stale;
+                        book now names all three receipt fields/classes against
+                        unchanged writer. The summary also names acknowledgement
+                        state directly: SQL does not infer physical delivery from
+                        NULL acknowledged_at and imposes no offered_at predicate
+                        on the expired/revoked classes. Keep those source-derived
+                        definitions exact; no new offered-row runtime claim here.
+                        Bounded byte-pinned source census0 independently extracts
+                        three DELETE predicates/zero offered_at predicates. Its
+                        initial diagnostic omitted Rust's trailing argument comma
+                        and refused incomplete parsing; corrected tracked census
+                        qualifies all three exact strings. No silent zero result.
+                        No new retention behavior claimed.
+                      - [x] REPRODUCE / ISSUE: DOC0299 ordinary84 results82 pass/
+                        exact two race failures, four independently qualified
+                        stored states; original caller races remain immutable.
+                      - [x] ROOT CAUSE: original writer retains only target Shared;
+                        a foreign caller's independently issued A grant survives
+                        B retirement and no post-wait caller eligibility is checked.
+                      - [x] FIX: minimal IDs then full retained Shared set, fresh
+                        binding/liveness and typed pre-admission errors; original
+                        body/API/sibling source and four controls exact by source
+                        verifier0/eight faults/four public Git operations0.
+                      - [x] ADDRESSED: actual native3248/public runner0, all87
+                        exact names pass/zero warnings/ignores/filters. Four desired
+                        lifetime and three complete Shared states qualify; both
+                        exact original unsafe orders remain refused. Ten copied
+                        Shared state/three protocol/five completion faults refuse.
+                        Prior80 names and both prior sibling four-snapshot sets pass.
+                        Full870063B raw occurs once in870391B outer; native546
+                        sampled identities absent/53717 refuses61/fixture removed.
+                      - [x] NO REGRESSION: tool7796 consumes0, sequential
+                        cargo clippy --locked -p reasonbraid-server --all-targets
+                        -- -D warnings rc=0; cargo test --locked -p
+                        reasonbraid-server --lib rc=0/293 pass/four unchanged
+                        default ignores/all297 prior names exact; cargo fmt --all
+                        -- --check rc=0. Final signoff0 joins complete source/raw/
+                        observer pins/native closure on unchanged519/history19.
+                      - [x] LOCKSTEP: CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md,
+                        MEMORY.md, docs/TASK_TREE.md, canonical/INDEX/derived map,
+                        book and this tree staged together; all14 permanent status
+                        rows/prior dated ledger bytes exact. Actual final book0,
+                        pages39823/renderer698+0/links/spelling42/paths/map33651/
+                        all-ledger runway94598/diff rc=0. New answers present in
+                        staged-derived map; no README command/objective change.
+                        Normal hooks/empty brief/clean native boundary follow
+                        before adjacent .4.3. No pending required verification job.
+                      Gate observation: owned compiler74341/parent74270 has no
+                        current descendants and CPU0:10.83→0:10.84 across roughly
+                        three minutes, still S. Current native tuple captured;
+                        existing P2 .16 covers known loader-wait investigations.
+                        Own one read-only public sample attempt here, bounded35s
+                        with independent child-group reap and required compiler
+                        identity preservation. No signals to compiler, host policy,
+                        signing/security/cache or foreign-repository changes.
+                        Actual60105 consumes1: sample57251 collects1s then remains
+                        in reported symbol processing; bounded35.08s supervisor
+                        SIGTERM/reaps diagnostic -15, group absent/no stack file.
+                        Required compiler74341 native identity and CPU0:10.84 stay
+                        exact before/after. Raw/result in repair custody; no stack,
+                        blocked file or whole-delay cause is qualified. No repeated
+                        sampling or diagnostic ownership pivot while gate runs.
+                      Observer defect owned here: actual native3248 consumes0,
+                        but the Human Shared JSON line follows the harness's
+                        `test … ... ` prefix on that same line. The new reader's
+                        column-zero regex omits it. Preserve actual run/frozen
+                        bank/v1 reader, reproduce the qualifier refusal before
+                        fixing only framing; retain all state predicates exactly.
+                        Add actual prefixed/unprefixed positive and missing/
+                        duplicate/malformed framing controls, qualify a separately
+                        identified observer revision without changing native inputs.
+                      Observer correction qualified: initial qualifier1 retained;
+                        only the framing expression changes, all state predicates
+                        exact. Actual native bank/v1 observer preserved; separate
+                        qualified bank changes only observer pin, runtime519/history19
+                        remain exact; independent builder13732 rc=0 reproduces it.
+                        Protocol actual-prefix/unprefix positives and three damaged
+                        copies qualify; no Rust/runtime mutation or rerun inference.
+                      Verification: strict/library/fmt tool7796 consumed0;
+                        final signoff0, source7653B/eight faults/Git4 operations,
+                        native87 and complete raw/state/closure joins qualify.
+                        Final native source and raw pins are in focused_verified.json.
+                        Earlier pending native checkpoint: book build,
+                        derived pages/check/source links/spelling42/renderer698+0
+                        and preclosure all-ledger runway6061 consume0. Git-based
+                        bank builder independently reproduces existing519/history19/
+                        expected87 after correcting initial new-archive census;
+                        initial refusal and successful rederive retained. Pending
+                        runtime/signoff qualifiers refuse2, never infer an exit.
+                      Commit: REASONBRAID-REPAIR-0757; exact commit through Git.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.3`
                       Status: `pending`
@@ -11470,7 +11603,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.2` | `pending` | Original qualified/restored and daily cleanup complete; bounded caller repair |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.3` | `pending` | Focused prune caller repair qualified; adjacent confirmation next |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -11514,6 +11647,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-24` REPAIR-0757: public87 all pass/four lifetime/three Shared states, all80 old names and both sibling four-state sets exact; strict all-target0/library293+4 exact297/fmt0/final signoff0. Original7653B body/four controls/siblings/API preserved, source8 faults/Git4 operations0. Ten Shared state/three framing/five completion faults refuse; original two unsafe states retained. Observer v1/bank preserved; only framing changes in qualified bank, all519 runtime/history19 exact. Full870063B raw once in870391B outer, native546 absent/53717 refuses61/fixture removed. Three bounded retention DELETE predicates qualify book receipt/clock definitions; no offered-row native claim. Book/pages/renderer698+0/spelling42/links/runway0; final map/staged hooks/native boundary follow. Adjacent .4.3 then separate range .4.4 remain; no macro qualification change or push.
 
 - `2026-10-24` DOC0300: public dry/retained-fixture/freeze/guarded act/residue/cache observers0,301 clusters/256 reduced/45 cited, zero paths removed. Exact protected banks/six hashes/FIFO metadata;10756 .bin/63827583997 logical bytes and2608 logs retained, five copied faults refused. Latest-only record refreshed; caller repair next after clean commit.
 
@@ -11810,6 +11945,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0757` (`.4.3.2.2.2.3.20.6.4.4.2`): retain prune caller Shared scopes, qualify focused87 and strict/library/fmt/source/raw/native closure; exact commit through Git.
 
 - `REASONBRAID-DOC-0300` (`.4.3.2.2.2.3.33`): guarded daily cleanup and exact retained evidence/cache inventories; exact commit through Git.
 

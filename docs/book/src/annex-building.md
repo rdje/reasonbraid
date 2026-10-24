@@ -73,6 +73,12 @@ Keep using the existing Make and script commands for other workflows. Each
 later migration needs its own behavior and failure checks before replacing an
 entry point. The API task builds the Rust library reference; the docs task
 builds the book and its complete linked reference together.
+The next scheduled migration is an opt-in `cargo xtask check` delegating the
+existing checks after the current P1 prune/adjudication repairs. It is planned,
+not implemented. A later slice may move that orchestration into Rust only after
+command, environment, failure and browser/database boundaries are verified.
+Owners and activation conditions are in `docs/tasks/DEV-TOOLING.md`. Standalone
+book rendering and pre-Cargo environment setup retain their direct entry points.
 Design and qualification: `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
 
 ### Rust API documentation
@@ -90,9 +96,15 @@ the combined builder and an independent check of every published file and local
 `href`/`src` file target. Repository citations use inline paths,
 and the source link gate rejects targets outside the book. The rendered-reference
 gate checks local file targets before publishing either API index.
-CI artifact integration is tracked in `docs/tasks/DEV-TOOLING.md`. The retained
-failing baseline, repairs and successful confirmation are described in
-`docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
+The documentation CI job runs the combined task with the pinned local renderer
+and uploads the complete directory as `reasonbraid-documentation` after success.
+Download and extract the whole artifact, then open `index.html`; its API route
+remains `api/index.html`. The upload includes hidden generated files and fails
+when output is missing. It is a review artifact, not a site deployment. The new
+job's remote result remains pending until the next push is consumed. Local
+qualification and the retained failing baseline/repairs are described in
+`docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`; CI details are in
+`docs/ci.md`.
 
 Keep files from a single build together. Rustdoc's shared search files and
 helper-page metadata can vary between equivalent builds; their resource

@@ -1,6 +1,29 @@
 # CHANGELOG.md
 
 
+## 2026-10-24 — Documentation CI and gradual migration ownership (`DEV-TOOLING.3`)
+
+`REASONBRAID-TOOLING-0014` changes the existing book CI job to run the
+qualified combined cargo xtask docs command, retaining ci_env --rust and pinned
+local mdBook0.5.4. Local Cargo/bin is added to PATH; a90-minute job budget covers
+the expanded cold-build work. Only docs/book/book/ is uploaded after success as
+reasonbraid-documentation, hidden files included/missing output an error.
+Other jobs stay byte-exact; no action-version or deployment change.
+
+Parsed actual YAML/Bash and instrumented extracted-body controls pass: positive0,
+installer37/version1/docs101, with correct renderer lookup/first-failure behavior.
+These are local controls, not a Linux/upload result. Existing native ci_env8 and
+reference-helper7 controls pass; actual book/pages/renderer697/zero anchors/
+spelling42/source links pass. Initial derived-index check1 is resolved by the
+normal page generator. Make help now states its actual all-feature lint flags;
+docs/ci.md refers to the registry instead of a stale13-doctrine count.
+
+DEV-TOOLING.7.1/.7.2 own opt-in check delegation and later single Rust orchestration,
+activated after PEER P1 prune/adjudication. Existing Make/Python contracts and
+fast book rendering stay supported. Remote job qualification is pending next
+push/full local CI; all14 macro values and product qualification stay unchanged.
+Evidence: target/dev_tooling/documentation_ci/ and its tracked producer.
+
 ## 2026-10-24 — Fresh complete reference qualification (`DEV-TOOLING.2.3.2.2.2.4`)
 
 `REASONBRAID-TOOLING-0013` qualifies the fresh actual `make docs` run on

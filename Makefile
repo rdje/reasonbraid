@@ -8,7 +8,7 @@ help:
 	@echo "make gate            - run the doctrine enforcer (scripts/check_doctrines.sh)"
 	@echo "make check           - format + strict lint + make test (pinned browser)"
 	@echo "make fmt             - cargo fmt --all"
-	@echo "make clippy          - cargo clippy --all-targets -- -D warnings"
+	@echo "make clippy          - cargo clippy --all-targets --all-features -- -D warnings"
 	@echo "make test            - build workers + locked tests with pinned browser"
 	@echo "make deny            - cargo deny check: advisories/bans/licenses/sources (requires cargo-deny)"
 	@echo "make secret-scan     - gitleaks detect (secret scan; requires gitleaks)"

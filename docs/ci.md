@@ -13,11 +13,22 @@ Three GitHub Actions workflows fire on every push and pull request:
 | `rust` (job `check`) | local pinned compiler, required Chrome, strict format/lint, locked workspace worker build and tests; database suites skip here and run live in pg-tests | worker build + `make check` |
 | `rust` (job `pg-tests`) | all Python controls, then the full owned PostgreSQL 16 collection and required crash/reconnect demonstration, run through the pinned-browser launcher so the console's browser controls (`console_browser`, which need both) run rather than skip | Python unittest discovery + `python3 -B scripts/ci_browser.py -- bash scripts/run_pg_tests.sh --demo` |
 | `rust` (job `rollback-rehearsal`, on push only) | the release this push replaced (`github.event.before`) built in a worktree and rehearsed against this one: the restore path always, and rollback by binary for the server and the node whenever that release has the rollback window and nothing was contracted since (`PHASE-8.6.6.5`); not yet run remotely, so its first push must be consumed | `python3 -B scripts/project_env.py python3 -B scripts/rehearse_release.py [--previous REV]` |
-| `rust` (job `book`) | pinned mdBook 0.5.4 installation in local stores and book build | `make book` with the matching installed renderer |
-| `doctrines` | the 13-doctrine enforcer (same as the pre-commit hook) | `make gate` |
+| `rust` (job `book`) | pinned local mdBook 0.5.4 plus strict workspace library reference and rendered local-file checks; complete linked documentation artifact | `make docs` with the matching installed renderer |
+| `doctrines` | the doctrine enforcer driven by its registry (same as the pre-commit hook) | `make gate` |
 | `supply-chain` | `cargo deny` (advisories/bans/licenses/sources) + `gitleaks` secret scan | `make deny` / `make secret-scan` |
 
 The first two are the discipline spine; `supply-chain` is what `.0.7` added.
+
+The `book` job enters `scripts/ci_env.py --rust` before Cargo, installs the
+pinned renderer under `.project-data/cargo`, then runs `cargo xtask docs`.
+After a successful build it uploads only `docs/book/book/` as
+`reasonbraid-documentation`, including hidden generated files such as Rustdoc's
+empty `.lock`. Missing output fails the upload. Download and extract the whole
+artifact, then open `index.html`; the API reference is at `api/index.html` with
+its scripts, styles and source pages. Build caches and stores are outside this
+upload. This is a review artifact, not a deployment. The new job's remote result
+must be consumed at the next push; local command controls and the qualified
+full-project build are separate evidence.
 
 ## Commands
 

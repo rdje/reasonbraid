@@ -117,15 +117,23 @@ jobs:
 
   book:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Build book with a pinned local renderer
+      - name: Build linked book and API reference with a pinned local renderer
         run: |
           python3 -B scripts/ci_env.py --rust -- bash -euo pipefail <<'CHECKS'
           cargo install mdbook --version 0.5.4 --locked --root .project-data/cargo --target-dir target/ci-mdbook-build
           test "$(.project-data/cargo/bin/mdbook --version)" = "mdbook v0.5.4"
-          .project-data/cargo/bin/mdbook build docs/book
+          export PATH="$CARGO_HOME/bin:$PATH"
+          cargo xtask docs
           CHECKS
+      - name: Retain complete linked documentation
+        uses: actions/upload-artifact@v4
+        with:
+          name: reasonbraid-documentation
+          path: docs/book/book/
+          include-hidden-files: true
+          if-no-files-found: error

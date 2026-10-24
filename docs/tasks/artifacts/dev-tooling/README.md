@@ -64,3 +64,13 @@ This qualification covers default-feature library output, local file targets
 and the stated search-engine controls. Remote URLs, all fragment/browser
 behavior, bit-for-bit cross-run reproducibility, a stable external SDK and
 public deployment are not claimed.
+
+`qualify_documentation_ci.py` owns TOOLING0014's separate local CI controls.
+Run it through the same environment launcher. It parses the actual workflow
+with Ruby's standard YAML reader, checks untouched jobs against Git2a3b9cdc,
+and runs the extracted Bash body with local instrumented Cargo/renderer tools.
+Installer37, wrong renderer1 and docs101 must stop/propagate; the positive case
+checks PATH and complete tiny fixture layout. Make help must match the actual
+strict lint recipe. It refuses existing target/dev_tooling/documentation_ci/;
+read and retain prior evidence before a separately owned replay. No compiler
+installation, Linux runner or remote artifact upload is performed.

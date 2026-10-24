@@ -38,7 +38,7 @@ preserving their existing commands, environment, diagnostics and exit status.
 - ID: `DEV-TOOLING`
   Status: `active`
   Goal: rustdoc reference and incremental, evidence-backed workflow adoption.
-  Children: DEV-TOOLING.1, DEV-TOOLING.2, DEV-TOOLING.3, DEV-TOOLING.4, DEV-TOOLING.5, DEV-TOOLING.6.
+  Children: DEV-TOOLING.1, DEV-TOOLING.2, DEV-TOOLING.3, DEV-TOOLING.4, DEV-TOOLING.5, DEV-TOOLING.6, DEV-TOOLING.7.
 
 - ID: `DEV-TOOLING.1`
   Status: `done`
@@ -1254,7 +1254,7 @@ preserving their existing commands, environment, diagnostics and exit status.
   Commit: REASONBRAID-TOOLING-0013; exact commit through Git.
 
 - ID: `DEV-TOOLING.3`
-  Status: `pending`
+  Status: `done`
   Goal: integrate reference build with the existing documentation CI job and
     retain a reviewable documentation artifact; close the adoption foundation.
   Acceptance: existing CI environment and book stay supported; generated
@@ -1273,8 +1273,60 @@ preserving their existing commands, environment, diagnostics and exit status.
     too. The command description understates feature coverage. Correct that
     help line with .3 migration/CI docs after .4's frozen Make input is released;
     no Make/code change during the current actual artifact qualification.
-  Verification: pending.
-  Commit: pending.
+  Work unit: REASONBRAID-TOOLING-0014.
+  Startup: clean2a3b9cdc/284 ahead/all26 hooks0/brief0-untracked/native
+    handoff50291 rc=0. Read workflow book/check/PG jobs, ci_env/project_env
+    boundaries, Make/help/dispatcher, docs/ci.md and Annex A, ROADMAP19/24.
+  Plan owned before edits: replace only book job's renderer-only command with
+    cargo xtask docs, keep pinned local renderer/bootstrap, add local cargo/bin
+    to PATH, allow90-minute cold build, upload only complete docs/book/book with
+    hidden files included and missing output an error. Default success condition
+    prevents publishing a failed command's output. Keep existing action versions.
+    Verify parsed YAML/unchanged other jobs, Bash syntax and extracted body with
+    instrumented tool failures/version/PATH, existing ci_env and reference-helper
+    controls. Actual full-project builder is qualified in TOOLING0013; do not
+    relabel local body controls as remote Linux/upload evidence. Remote result
+    remains pending next push, with full local CI before that push.
+    Fix owned make-help feature flag and adjacent docs/ci.md stale13-doctrine
+    label (actual registry driver reports26); remove copied numeric total.
+    Add concrete DEV-TOOLING.7 migration owners/triggers after PEER P1; keep
+    fast standalone make book/direct policy launchers. Synchronize live/book/
+    canonical records and commit before PROGRAM routing.
+  - [x] **ROOT CAUSE (WHY + WHERE)** — prior workflow book job invokes only
+    mdbook build docs/book. Make help omits actual recipe's --all-features;
+    docs/ci.md carries13 while the current driver prints26. Exact baseline
+    Git2a3b9cdc/source copies and actual make help/dry-run establish the mismatch.
+  - [x] **ADDRESSED (verified)** — parsed actual YAML retains pre-Cargo
+    ci_env --rust, pinned local renderer/install args; extracted Bash body
+    positive0 verifies local renderer PATH and tiny complete fixture output.
+    Installer37/version1/docs101 stop or propagate exactly. Narrow upload path,
+    hidden-file true/missing-file error/default-success settings verified against
+    official upload-artifact@v4 documentation; actual remote upload is not run.
+    Make help and real dry-run strict all-feature command agree; all other
+    Make bytes and other jobs are exact against2a3b9cdc. No compiler/action pin
+    or product source changes.90-minute timeout is a budget, not a Linux timing.
+  - [x] **NO REGRESSION** — native python unittest test_ci_env.py8 and
+    test_rustdoc_reference.py7 consume0. Existing actual default-library combined
+    builder/tool qualification remains TOOLING0013, distinct from local body
+    controls. Actual direct make book0; derived pages/check/renderer697/zero
+    missing anchors/spelling42/source links0. First derived-index check1 precedes
+    normal regeneration, no failed build promoted. No new Rust source.
+  - [x] **RE-DERIVE / FALSIFY / DURABILITY** — tracked
+    docs/tasks/artifacts/dev-tooling/qualify_documentation_ci.py parses actual
+    workflow via installed read-only Ruby YAML, executes the extracted body with
+    instrumented tools and records exact source/producer identities/raw/events.
+    Positive plus three distinct failing stages exercise order/PATH/status.
+    All evidence stays target/dev_tooling/documentation_ci/. No compiler
+    installation, Linux execution or artifact service invocation is claimed.
+  - [x] **LOCKSTEP** — live ledgers, pointer/tree/index, canonical answers/INDEX,
+    docs/ci.md, Make help and book Annex/derived index align. DEV-TOOLING.7.1/.7.2
+    hold concrete migration goals, ownership, triggers and parity contracts after
+    PEER P1. Existing fast standalone book/pre-Cargo launchers stay direct.
+    All14 macro rows/G6G7G8 unchanged. Remote result is owned for the next push;
+    full local CI precedes push. No public serving or release claim.
+  Verification: focused/control/book/runway gates0; native handoff10599 rc=0.
+    Normal hooks follow before clean boundary. Daily cleanup not yet due.
+  Commit: REASONBRAID-TOOLING-0014; exact commit through Git.
 
 - ID: `DEV-TOOLING.4`
   Status: `pending`
@@ -1544,12 +1596,53 @@ preserving their existing commands, environment, diagnostics and exit status.
     cleanup or deletion; daily record/next-due time unchanged.
   Commit: REASONBRAID-DOC-0297; exact commit through Git.
 
+- ID: `DEV-TOOLING.7`
+  Status: `pending`
+  Priority: P2, scheduled gradual migration after the P1 engine repairs.
+  Goal: adopt further workflow orchestration one verified command at a time.
+  Children: DEV-TOOLING.7.1, DEV-TOOLING.7.2.
+  Activation: after PEER-COLLAB.4.3.2.2.2.3.20.6.4.4 prune and .5 adjudication
+    close, unless an engine integrity finding extends the P1 chain. Current
+    foundation/routing .3/.4 finish first. No new command is implemented here.
+  Limit: Make/Python commands stay authoritative until their migration proves
+    equivalent; direct make book and pre-Cargo environment launchers stay direct.
+
+- ID: `DEV-TOOLING.7.1`
+  Status: `pending`
+  Owner: repo-local contributor workflow; scheduled by TOOLING0014.
+  Goal: add opt-in cargo xtask check delegating the existing make check workflow,
+    without changing Make's current recipe or moving its process ownership.
+  Acceptance: read current Make/check/test/browser contracts; preserve argv,
+    working root, local stores, streams, first failure and signal statuses;
+    unknown/extra arguments refuse. Focused strict all-target Clippy/tests/fmt,
+    meaningful command controls and book sync. Real full gate at a significant
+    milestone/before push, not a new full gate for every small migration.
+  Trigger: parent .7 activation, then clean/native handoff before implementation.
+  Verification: pending.
+  Commit: pending.
+
+- ID: `DEV-TOOLING.7.2`
+  Status: `pending`
+  Owner: repo-local contributor workflow; scheduled by TOOLING0014.
+  Goal: after .7.1 qualification, move the check sequence into one Rust owner
+    and make the compatibility target delegate without recursion or duplicate
+    steps. Keep database/browser launchers as public process-ownership contracts.
+  Acceptance: freeze the current ordered format/lint/binary-build/test-build/
+    browser-execution sequence and flags, observe command/failure parity, preserve
+    locality and deadline boundaries; strict lint/tests/fmt and relevant gate.
+    No Cargo speedup claim. Keep focused fmt/clippy and standalone book direct.
+  Trigger: .7.1 complete, P1 priority clear, relevant contracts re-read; split
+    further if one safe slice cannot own both implementation and qualification.
+  Verification: pending.
+  Commit: pending.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-TOOLING.3` | `pending` | CI and artifact integration after the reference works |
-| 2 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
+| 1 | `DEV-TOOLING.4` | `pending` | Small observed PROGRAM navigation defect, then engine work |
+| 2 | `DEV-TOOLING.7.1` | `pending` | Scheduled after PEER P1 prune/adjudication; opt-in check delegation |
+| 3 | `DEV-TOOLING.7.2` | `pending` | After .7.1, single check orchestration owner |
 
 ## Decisions
 
@@ -1570,6 +1663,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 - None.
 
 ## Verification Log
+
+- 2026-10-24 TOOLING0014: YAML/Bash/extracted-body0/37/1/101 controls and Make help/dry-run parity; all other jobs/Make bytes exact. Native ci_env8/reference7 pass; actual book697/0/spelling42/links0. Complete artifact upload configured; Linux/upload remains pending next push. Migration .7 owners/triggers scheduled after PEER P1, macro rows unchanged.
 
 - 2026-10-24 TOOLING0013: fresh actual0/2184.309s/410 Git-bound direct inputs; complete1890/1891/1971 asset graph,29859 local refs/zero bad and ten faults. Native ordering root cause proved; complete12503-ID decoded search/31 query tables equal, seven semantic/four resource faults. Separate final narrative1971/unchanged API1891/delta49/five faults. Book697/0/spelling42/links0; all macro values unchanged.
 
@@ -1604,6 +1699,8 @@ preserving their existing commands, environment, diagnostics and exit status.
 - 2026-10-23 DEV-TOOLING.1: final strict0/tests2/fmt0, actual alias help0/book0, source10 exact, public failure/signal/root/store controls and fixture cleanup qualify. Book renderer694/0 missing anchors/spelling42/links/README/release census0. Sample0 is a bounded launch observation, not a whole-delay cause. All14 status values unchanged.
 
 ## Commit Log
+
+- DEV-TOOLING.3: REASONBRAID-TOOLING-0014, complete documentation CI artifact and gradual migration owners; exact commit through Git.
 
 - DEV-TOOLING.2.3.2.2.2.4: REASONBRAID-TOOLING-0013, fresh complete artifact/search qualification and publication-parent closure; exact commit through Git.
 

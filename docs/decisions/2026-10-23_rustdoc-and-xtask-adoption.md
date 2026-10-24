@@ -1,4 +1,4 @@
-answers: How are Cargo xtasks invoked without leaving the repository volume? How are fresh Rust API references generated safely through Cargo xtask? Which library APIs and executable examples are verified, and what remains to generate? Why does standalone make book render without going through Cargo? Where does the standalone book link to the Rust API reference? How does make docs produce one complete linked book and API artifact? Why does a successful documentation build still require rendered navigation verification? How does the book source gate reject existing files outside its publication?
+answers: How are Cargo xtasks invoked without leaving the repository volume? How are fresh Rust API references generated safely through Cargo xtask? Which library APIs and executable examples are verified, and what remains to generate? Why does standalone make book render without going through Cargo? Where does the standalone book link to the Rust API reference? How does make docs produce one complete linked book and API artifact? Why does a successful documentation build still require rendered navigation verification? How does the book source gate reject existing files outside its publication? How does CI retain the complete linked documentation? Which workflow migrates into xtask next and when?
 
 # Rustdoc reference and gradual xtask adoption
 
@@ -680,3 +680,39 @@ remain at target/dev_tooling/docs_confirmation/. Book697 headings/zero missing
 anchors, spelling42/source links pass. CI integration remains .3; macro/product,
 remote URL/all-fragment, stable SDK, deployment and host-delay cause claims stay
 unchanged. No generated evidence is deleted or tracked in Git.
+
+## CI artifact and gradual migration — TOOLING0014
+
+The existing rust workflow's book job now runs cargo xtask docs after the same
+ci_env --rust bootstrap and pinned local mdBook0.5.4 installation. It puts local
+CARGO_HOME/bin on PATH for the task's renderer lookup. The timeout increases
+from45 to90 minutes for the expanded cold build; this is no observed Linux
+runtime claim. Other jobs and action versions stay exact. Successful completion
+uploads only docs/book/book/ as reasonbraid-documentation, with hidden generated
+files included and missing output an error. The whole extracted artifact opens
+at index.html and preserves the relative api/index.html route. No deployment.
+The [official v4 upload contract](https://github.com/actions/upload-artifact/blob/v4/README.md)
+specifies directory paths, hidden-file opt-in and missing-file error behavior.
+
+The tracked local qualifier parses the actual YAML, checks Bash syntax and runs
+its extracted inner body using instrumented Cargo/renderer tools. Positive0,
+installer37, version1 and task101 prove order, renderer PATH and failure
+propagation. This does not execute Linux CI, install a compiler or contact the
+artifact service. Existing native ci_env8/reference-helper7 controls pass;
+actual book/pages/renderer697/zero missing anchors/spelling42/source links pass.
+Initial derived-index check1 is resolved by normal regeneration. Make help's
+missing --all-features is corrected with byte-exact remainder/actual dry-run
+parity; docs/ci.md's stale13-doctrine label now points to the registry instead.
+Custody: target/dev_tooling/documentation_ci/, source qualifier under the tracked
+artifact-instrument directory. Remote result remains pending next push; full
+local CI precedes that push and the new remote job must be consumed.
+
+DEV-TOOLING.7.1 owns opt-in cargo xtask check delegation of existing make check,
+activated after PEER P1 prune/adjudication (.20.6.4.4/.5) close, subject to any
+new P1 integrity chain. DEV-TOOLING.7.2 then owns moving orchestration into one
+Rust owner with Make compatibility, without recursion or duplicated steps.
+Each re-reads current contracts and proves ordered commands/flags, local stores,
+streams, failure/signal status and browser/database ownership/deadline parity.
+They are scheduled work, not implemented commands. Fast standalone book and
+pre-Cargo environment setup remain direct; no wholesale Python rewrite or
+speedup claim. Macro/product qualification values remain unchanged.

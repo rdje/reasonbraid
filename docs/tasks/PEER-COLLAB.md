@@ -9237,7 +9237,7 @@ silently promoted.
                         final COMMIT.md workflow; derive the commit through Git.
                       Commit: REASONBRAID-REPAIR-0758; exact commit through Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3`
-                      Status: `pending`
+                      Status: `active`
                       Goal: reconsume checked repair and run warranted adjacent
                         retention/authority regressions; refresh the complete
                         combined book/API reference with corrected rustdoc and
@@ -9248,6 +9248,132 @@ silently promoted.
                       Verification: .4.2 qualified; this leaf starts only
                         after its clean commit boundary.
                       Commit: pending.
+                      Coverage: adjacent runtime/source/raw/native confirmation
+                        belongs to .3.1; current combined API/book generation,
+                        full assets/navigation and rendered prune contracts
+                        belong to .3.2. Both children commit before this parent
+                        and the prune parent close; no product/Rust change.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3.1`
+                        Status: `done`
+                        Work unit: REASONBRAID-DOC-0303.
+                        Goal: run the nine established adjacent public PG suites
+                          on committed R0758 and qualify exact prior220 names,
+                          raw occurrence, unchanged inputs and native closure.
+                        Acceptance: reconsume R0758's final136/Rust298 evidence;
+                          freeze current Git/source/producer and nine-suite
+                          expected banks; actual public0/all220 exact outcomes;
+                          independent copied result/completion faults and native
+                          closure; book/canonical/live/map sync and clean commit.
+                        Startup: clean5ee04ff3/main ahead292/all26 hooks0,
+                          brief0/untracked/native82432 consumes0. R0758's
+                          strict0/library294+4 exact298/fmt0, PG136/eight full
+                          states/binary boundary/final join0 are committed.
+                        Plan: no new Rust/public-runner source. Preserve all
+                          520 recorded runtime inputs/history21 and prior native
+                          evidence. Derive nine expected arrays from committed
+                          DOC0301, excluding newly qualified inbox/work; all
+                          selected test registry inputs must stay byte-exact.
+                          Retain complete nine raw descriptors and sampled
+                          native cohort before public successful fixture removal.
+                          First qualify readers against retained actual logs
+                          and deliberate protocol/completion corruption. Only
+                          then run native suites, consume actual tool result,
+                          join source/readbacks/closure and sync/commit this leaf.
+                          New instruments use prune_window_confirmation_pg_*
+                          and their own target namespace, preserving older
+                          prune_adjacent_* and repair producer banks untouched.
+                        Verification: syntax55b3940; prepare6847e80 reconsumes
+                          R0758 final0, verifies520 inputs/history21 Git5ee exact,
+                          all nine root test registries unchanged from2fe5fa14,
+                          and prior actual220 names. Eight protocol and eight
+                          completion faults refuse. Qualifier0214b4 returns
+                          expected pending2 before actual results. Native73034
+                          starts20:26:16Z, driver11455/runner11482; all source/
+                          producer pins frozen, RB_DEMO=0/CARGO_BUILD_JOBS=1.
+                          Native73034 consumes0/43f4bf, all nine logs captured,
+                          collector errorNone. Qualifier e34509 consumes0 with
+                          exact220 outcomes and sixteen refused corruptions.
+                          Native close59a752 consumes0:1137 sampled identities
+                          absent, positive process/file visibility, port49879
+                          refuses61 and public successful run-ntqo7ebl removed.
+                          Owned metadata-label defect before commit: d3f2f1
+                          pinpoints controls()'s fixed prior_named_outcomes/prior
+                          scope string while main() supplies fresh raw logs.
+                          Outcomes/predicates pass; labels misattribute inputs.
+                          Preserve V1 bank/report/prepare+verifier sources, use
+                          neutral native-input labels and a qualified observer
+                          bank, prove exact inverse and identical parsed/fault
+                          values. New correction producer belongs here before
+                          creation; no runtime change or native rerun implied.
+                          Correction7060e3/eee435 consume0: exact inverse of
+                          both observers, completion predicate byte-exact,
+                          all220 parsed values and16 fault verdicts identical.
+                          Three source/value/membership corruptions refuse.
+                          Final qualified observer/source/raw/R0758/native
+                          join49fb0e consumes0. Original actual-run bank/V1
+                          report/sources remain preserved; qualified bank only
+                          updates declared observer pins and correction source.
+                        - [x] REPRODUCE / ISSUE: prior220 scope was an older
+                          source; fresh nine-suite confirmation on committed
+                          R0758 was absent. Initial e34509 also reproduces the
+                          new control-summary prior/fresh label mismatch.
+                        - [x] ROOT CAUSE: selected tests are unchanged but
+                          runtime cutoff validation moved; native evidence must
+                          follow the changed source. Fixed strings in controls()
+                          cause the separate metadata attribution error, shown
+                          by d3f2f1 and retained V1 report/function replay.
+                        - [x] FIX: task-owned frozen-source nine-suite collector,
+                          independent exact-name/output parser and native closer;
+                          neutral control labels with exact observer inverses.
+                          No Rust or public-runner source changes.
+                        - [x] ADDRESSED: actual73034 exits0/all220 names match;
+                          nine full raw logs once in146416B outer, no warnings/
+                          ignores/filters/failures. Final49fb0e joins actual
+                          tool/raw/source/control/native closure and R0758 carry.
+                        - [x] NO REGRESSION: all520 runtime/history21 inputs
+                          stay exact; all selected registry sources match2fe5fa14.
+                          R0758's separate136/eight states/binary edge, strict0/
+                          library294+4 exact298/fmt0 reconsume. Eight protocol/
+                          eight completion/three observer custody faults refuse.
+                        - [x] LOCKSTEP: book/current and predecessor canonical
+                          records, INDEX/map, live ledgers/task/pointer align;
+                          API child remains pending and no macro gate changes.
+                          Focused doc checks/normal hooks/native handoff follow
+                          the required COMMIT.md workflow. No job remains.
+                          Final book38f8ca0/pages3765b80/links564a130/
+                          spelling57341c0 (42 pages)/rendererb249710 (699/0),
+                          runway25002b0/diff814efd0. b08bf40 parses all five
+                          instruments and independently reconstructs all three
+                          ledger predecessors/full status snapshot with identical
+                          new entries. Staged map006c840/path e66ff00 and
+                          diff f969ff0 pass;17 intended files/no unstaged changes.
+                          Normal hooks/native handoff complete the commit workflow.
+                        Commit: REASONBRAID-DOC-0303; exact commit through Git.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3.2`
+                        Status: `pending`
+                        Goal: refresh and independently qualify the complete
+                          current book/API reference on the clean .3.1 source.
+                          Public make docs/Cargo xtask uses default-feature
+                          library docs, excluding private items and binary docs.
+                        Acceptance: Git/source/publication/producer identities;
+                          actual native make docs0/all library entries; full
+                          source/published/book inventories and byte-copy graph,
+                          local resource targets, current rendered prune DTO/
+                          result semantics and meaningful copied faults; all
+                          required output/process/lock closure; live/book/map
+                          sync, clean commit and parent closure.
+                        Plan: preserve cited prior artifact custody before
+                          documented owned API refresh; no cache clean or
+                          private-item/new-feature scope. Stage any factual book
+                          usage note before freezing publication inputs so the
+                          successful builder renders the final narrative once.
+                          Keep book-output writers sequential. Source and final
+                          artifact checks derive current counts, not old totals;
+                          no cross-run bitwise, browser/all-fragment or remote
+                          availability/deployment claim. Preserve prior proven
+                          native search variation rules without broad exclusions.
+                        Verification: pending .3.1 clean commit.
+                        Commit: pending.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5`
                       Status: `pending`
@@ -12137,7 +12263,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3` | `pending` | Confirm checked repair's adjacent behavior and current complete API reference |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3.2` | `pending` | Refresh and qualify the complete current book/API artifact after adjacent confirmation |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -12481,6 +12607,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0303` (`.4.3.2.2.2.3.20.6.4.4.4.3.1`): nine adjacent suites220 on checked source, complete raw/source/native qualification, preserved metadata-only observer correction and synchronized records; exact commit through Git.
 
 - `REASONBRAID-REPAIR-0758` (`.4.3.2.2.2.3.20.6.4.4.4.2`): checked prune ranges, public three-class rustdoc, exact source/PG136/library298/strict/fmt/native qualification and preserved interrupted-attempt custody; exact commit through Git.
 

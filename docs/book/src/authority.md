@@ -1308,6 +1308,16 @@ the successful fixture is removed. These stored-state controls establish no
 node, provider, journal or billing execution outcome. Method and limits:
 `docs/decisions/2026-10-24_checked-prune-windows.md`.
 
+Nine adjacent PostgreSQL suites also pass all 220 tests on the committed
+checked-window source, with their exact names and no failures, ignores, filters
+or warnings. They cover enrollment, the node channel and replacement, retirement,
+authority and guarded transactions, command APIs and ordering, and MCP writes.
+These outcomes are separate from the focused 136. All recorded runtime inputs
+stay unchanged; complete output, sampled process/socket closure and successful
+fixture removal are verified. The complete current API-reference refresh remains
+a separate checkpoint. Method and limits:
+`docs/decisions/2026-10-24_checked-prune-adjacent.md`.
+
 The separate original caller producer and its scope remain in
 `docs/decisions/2026-10-24_prune-caller-retirement-baseline.md`.
 

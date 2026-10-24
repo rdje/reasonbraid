@@ -1,6 +1,33 @@
 # DEV_NOTES.md
 
 
+## 2026-10-25 — Checked-prune adjacent confirmation (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3.1`)
+
+DOC0303 qualifies nine ordinary public PostgreSQL suites on committed R0758:
+all220 exact names pass with no failures/ignores/filters/warnings. All520
+recorded runtime inputs/history21 stay exact; nine test registries remain
+byte-exact from R0757. R0758's separate focused136/eight full states/binary
+edge and strict0/library294+4 exact298/fmt0 reconsume without another execution.
+
+Actual native73034 consumes0/collector errorNone/all nine full logs captured.
+Each raw occurs once in146416B outer; native1137 sampled identities absent,
+known process/file controls pass, port49879 refuses61 and successful public
+fixture run-ntqo7ebl is removed. Eight protocol/eight completion corruptions
+refuse. Final actual-exit/source/raw/control/closure join49fb0e consumes0.
+
+The first successful observer labels fresh control inputs as prior. V1 bank,
+report and sources remain preserved; neutral labels/qualified-bank loader have
+exact inverses and preserve the complete predicate, all220 parsed outcomes and
+all16 fault verdicts. Three further source/value/membership faults refuse.
+No Rust/public-runner change or native rerun is inferred from this correction.
+
+Book/canonical/INDEX/task/map/live records align; all14 macro statuses unchanged.
+Complete current API-reference confirmation remains a separate next child, so
+the prune parent stays open. No provider, billing, Internet or release gate
+promotion. Native run finishes2026-10-24T21:54:14Z; this checkpoint closes on
+2026-10-25 local time. Method: docs/decisions/2026-10-24_checked-prune-adjacent.md;
+commands: docs/tasks/artifacts/peer-collab/checked-prune-adjacent.md.
+
 ## 2026-10-24 — Checked prune windows (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.2`)
 
 R0758 replaces unchecked duration/date arithmetic with checked construction,

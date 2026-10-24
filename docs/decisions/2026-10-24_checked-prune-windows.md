@@ -107,8 +107,9 @@ port64800 refusing61 and removal of `target/pg-tests/run-mb_66zc7` by the public
 runner. This is a sampled cohort claim, not exhaustive process history.
 Final source/raw/Rust/native join9f62a5 consumes0 on unchanged520 inputs and
 21 historical archives. No node/provider/journal/billing execution or external
-gate is promoted. Adjacent confirmation and the complete current API reference
-remain the next owned leaf.
+gate is promoted. Separate adjacent confirmation is qualified in
+`docs/decisions/2026-10-24_checked-prune-adjacent.md`; the complete current API
+reference remains the next owned child.
 
 ## Interrupted attempt and qualified retry
 

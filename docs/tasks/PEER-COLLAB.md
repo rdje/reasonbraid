@@ -8716,7 +8716,27 @@ silently promoted.
                       Commit: REASONBRAID-REPAIR-0757; exact commit through Git.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.3`
-                      Status: `pending`
+                      Status: `done`
+                      Work unit: REASONBRAID-DOC-0301.
+                      Startup: clean2fe5fa14/main ahead289/all26 hooks0, empty
+                        untracked brief/native82480 rc=0. Current R0757 signoff,
+                        roadmap11.3/14.6/16.11 and prune interfaces/book retained.
+                        Relevant node_inbox/node_work prune/refusal/expiry/revoked
+                        controls and public runner contracts reviewed; no runtime
+                        source change belongs to this confirmation.
+                      Scope: rederive519 runtime inputs against named Git and20
+                        published archives (19 earlier plus prune baseline); retain
+                        original native/qualified observer banks separately.
+                        Reconsume focused87/strict0/library293+4/fmt0 signoff.
+                        Select prior nine suites220 plus node_inbox and node_work
+                        for direct prune retention/class and dispatch integration.
+                        Obtain those two exact populations through public native
+                        Cargo test --list (metadata only, no test result claimed).
+                        Preserve complete listing/logs/exits and then freeze all
+                        eleven expected suites before ordinary public PG launch.
+                        Capture complete raw per-suite replays/native cohort;
+                        exact names/outcomes and negative completion controls,
+                        independent process/socket/public-fixture closure required.
                       Goal: reconsume focused signoff and qualify relevant node/
                         retirement/authority/command siblings on exact repair
                         inputs, preserving names and complete native evidence.
@@ -8724,8 +8744,109 @@ silently promoted.
                         source/raw/state/exit checks, native closure and book/live
                         sync. Hand off to .4.4 window validation before prune
                         parent closure and adjudication .5.
-                      Verification: pending.
-                      Commit: pending.
+                      Preflight: prepare69174 consumes0,519 current inputs exact
+                        to Git2fe5fa14 and R0757 bank;20 archives exact. Prior
+                        actual nine suites220 names/raw/test-source pins match.
+                        Source declarations show node_inbox12/node_work28 with
+                        no root ignores/nested test modules; actual registries
+                        remain pending. Metadata tool4473 running; population
+                        qualifier refuses2 before actual consumed result.
+                      Preflight readers: retained focused reconsume0 confirms87/
+                        four lifetime/Shared3/library297 on current519 inputs.
+                        Adjacent parser0 on nine actual retained outputs220 plus
+                        two synthetic source populations12/28; eight copied bad
+                        names/statuses/summaries/warnings refuse. These are reader
+                        controls, not fresh native outcomes. Tracked replay guide
+                        prune-adjacent.md and read-only source/list/population/
+                        collector/verifier/closure instruments retain the method.
+                      Metadata actual: native4473 consumes0/diagnostic errorNone;
+                        node_inbox12/node_work28 registries exactly match root
+                        declarations, no ignored attributes. Four actual copied
+                        marker/name/footer/count faults refuse. Native metadata
+                        closure0:532 sampled identities absent/known own ps and
+                        repository FD visible. Frozen plan519/history20/observers9,
+                        eleven suites260 expected; source/public wrapper preserves
+                        caller selector order. All metadata bytes/results retained.
+                      - [x] REPRODUCE / ISSUE: focused R0757 signoff87 is complete;
+                        this separately owned adjacent confirmation must qualify
+                        current integration before range work. Prior nine actual
+                        raw/source/name maps220 and two actual registries12/28
+                        establish the bounded expected population, not new outcomes.
+                      - [x] ROOT CAUSE: caller coordination touches the shared
+                        authority boundary; node inbox/work controls exercise
+                        existing retention/refusal/dispatch contracts beyond the
+                        stored caller fixture. Runtime519 equals Git2fe5fa14.
+                      - [x] FIX: tracked read-only preparation/list/population/
+                        collector/parser/closure/freezer and public normal runner;
+                        complete retained output/actual exits/source pins required.
+                        Metadata four and result-reader eight faults refuse.
+                      - [x] ADDRESSED: actual native97620/public runner0,
+                        eleven unfiltered suites260/exact names/zero warnings,
+                        ignores or filters; all eleven complete raw outputs occur
+                        once in156929B outer SHA4775f423. Nine prior220 names
+                        unchanged plus actual node_inbox12/node_work28 pass.
+                      - [x] NO REGRESSION: final full verifier0/metadata4/result
+                        reader8 copied faults refuse; exact runtime519/Git2fe5fa14
+                        and20 archives. Retained focused87/four lifetime/Shared3,
+                        library293+4/all297 names and strict all-target Clippy/fmt
+                        reconsume0 from unchanged R0757 inputs. Metadata532 plus
+                        PG591 =1123 sampled IDs absent/own ps+known FD visible,
+                        port56805 refuses61/public fixture removed. No Rust change;
+                        focused Rust gates reused, no extra native outcomes imputed.
+                      promotion: docs/decisions/2026-10-24_prune-caller-coordination.md
+                        gains the adjacent question/method/results; baseline record
+                        gains a forward pointer preserving original identities.
+                      - [x] LOCKSTEP: CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md,
+                        MEMORY.md, docs/TASK_TREE.md, both canonical records/INDEX,
+                        book, derived map and this tree staged together. All14
+                        permanent status rows exact; CH/DEV prior dated bytes exact,
+                        LIVE complete predecessor losslessly reconstructed. Final
+                        book/pages52085/renderer698+0/links/spelling42/paths/map21538/
+                        runway58836/diff rc=0; new adjacent question in staged map.
+                        Normal hooks/brief0/clean native boundary precede .4.
+                        No README objective/command change or required job pending.
+                      Launch: native97620 runs the public eleven selected suites,
+                        RB_DEMO=0; complete raw descriptors and observed cohort
+                        retained under target/peer_prune_r0757/adjacent/. No
+                        runtime/runner/source mutation while this candidate runs.
+                      Actual native97620/public runner0/diagnostic errorNone,
+                        eleven complete commands/all260 report passes. First
+                        evidence join refuses1 at tuple-versus-JSON-list summary
+                        comparison in focused(). Own this observer defect here:
+                        preserve V1 sources/bank/raw refusal, normalize the return
+                        boundary, add a roundtrip/type regression control, and
+                        qualify a separate observer bank. No runtime/test source
+                        change or inferred additional native outcome.
+                      Observer fix verified: V1 focused() returns tuple, V2 list;
+                        actual old assertion refuses and JSON-normalized values
+                        exactly match. Added list/type/roundtrip regression0;
+                        V1 sources/native bank/failure preserved. Qualified bank
+                        changes only verifier/control pins; runtime519/archives20
+                        unchanged. All original state predicates preserved.
+                      Required containment: final runway75832 consumes1,
+                        LIVE_STATUS headroom1058B below measured p902291B.
+                        Own lossless LIVE rotation here before commit: freeze exact
+                        Git2fe5fa14 predecessor without the new DOC0301 entry,
+                        public plan/apply, independent complete reconstruction/
+                        show-cat-file retrieval and damaged-copy controls, permanent
+                        status section exact, then owned entry separately. Preserve
+                        initial refusal; no threshold raise or policy change.
+                        Actual plan69944/apply49664 rc=0:42nd rotation10 retired/
+                        18 kept, exact source52229B/blob24cb33d0/SHA3cfc656b.
+                        Independent whole reconstruction/show-cat-file/source/
+                        permanent14 rows exact; five copied faults refuse. Derived
+                        60-sample p902291/median1544/target22910B independently
+                        agree; frozen31979B/headroom23021B before own entry.
+                        Separate owned-entry inverse restores frozen bytes exactly.
+                        Tracked prune_status_rotation.py and separate proof banks
+                        retain method; donor8f77fa39 unchanged/read-only.
+                      Verification: corrected complete and final joins consume0,
+                        eleven exact suites260 and reused focused87 separated;
+                        metadata/native closure0. Final book/pages51506/renderer698+0/
+                        spelling42/links/diff0; initial runway75832 rc=1 followed
+                        by qualified rotation and final all-ledger runway36373
+                        rc=0. Staged map/paths/normal hooks and native boundary follow.
+                      Commit: REASONBRAID-DOC-0301; exact commit through Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4`
                       Status: `pending`
                       Priority: validate and repair before prune parent closure.
@@ -11603,7 +11724,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.3` | `pending` | Focused prune caller repair qualified; adjacent confirmation next |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4` | `pending` | Prune caller/adjacent qualified; separate retention-window validation next |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -11647,6 +11768,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-24` DOC0301: actual metadata4473/list roots12+28/four faults0, eleven ordinary PG97620/260 exact names/zero skips or warnings; old nine220 plus added40 all pass. Eleven full raw logs once in156929B outer/SHA4775f423, runtime519/Git2fe5fa14/history20 exact, focused87 and library297/strict/fmt retained separately. V1 tuple/list boundary failure preserved; exact functions reproduce failure/same normalized values, V2 roundtrip and reader8 faults0; qualified observer bank changes only verifier/control pins. Final join0, metadata532+PG591 sampled identities absent/56805 refuses61/fixture removed. Required LIVE rotation42 retires10/keeps18, exact52229B reconstruction/permanent14 rows/source Git/blob/independent p902291 target22910/five faults0; frozen31979B, separate own-entry inverse exact, final runway0. Book/pages/renderer698+0/spelling42/links0; staged map/paths/hooks and clean per-leaf boundary follow. Range .4 before parent closure; no Rust or runner change/push.
 
 - `2026-10-24` REPAIR-0757: public87 all pass/four lifetime/three Shared states, all80 old names and both sibling four-state sets exact; strict all-target0/library293+4 exact297/fmt0/final signoff0. Original7653B body/four controls/siblings/API preserved, source8 faults/Git4 operations0. Ten Shared state/three framing/five completion faults refuse; original two unsafe states retained. Observer v1/bank preserved; only framing changes in qualified bank, all519 runtime/history19 exact. Full870063B raw once in870391B outer, native546 absent/53717 refuses61/fixture removed. Three bounded retention DELETE predicates qualify book receipt/clock definitions; no offered-row native claim. Book/pages/renderer698+0/spelling42/links/runway0; final map/staged hooks/native boundary follow. Adjacent .4.3 then separate range .4.4 remain; no macro qualification change or push.
 
@@ -11945,6 +12068,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0301` (`.4.3.2.2.2.3.20.6.4.4.3`): eleven adjacent suites260/source/raw/native confirmation and required lossless LIVE rotation; exact commit through Git.
 
 - `REASONBRAID-REPAIR-0757` (`.4.3.2.2.2.3.20.6.4.4.2`): retain prune caller Shared scopes, qualify focused87 and strict/library/fmt/source/raw/native closure; exact commit through Git.
 

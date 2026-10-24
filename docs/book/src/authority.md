@@ -1237,8 +1237,16 @@ closure are verified, and the successful fixture is removed.
 
 Strict all-target server lint and formatting pass. Library regression passes
 293 tests with the same four default ignores and all 297 prior named outcomes
-unchanged. These checks use the same frozen runtime inputs. Adjacent
-confirmation and the separate range repair remain pending.
+unchanged. These checks use the same frozen runtime inputs.
+
+Eleven adjacent PostgreSQL suites also pass all 260 tests, with their exact
+names and no failures, ignores, filters or warnings. The nine established
+regression suites retain 220 outcomes; the 12 inbox and 28 work tests add direct
+checks of prune's existing refusal, acknowledgement and expired/revoked grant
+clocks alongside dispatch integration. Actual test-name listings were checked
+before execution. These fresh adjacent outcomes remain separate from the focused
+87. Their complete logs, unchanged sources, process/socket closure and successful
+fixture removal are verified. Large-window validation remains separately owned.
 
 Current method and limits: `docs/decisions/2026-10-24_prune-caller-coordination.md`.
 

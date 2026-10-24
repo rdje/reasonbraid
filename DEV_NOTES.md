@@ -1,6 +1,39 @@
 # DEV_NOTES.md
 
 
+## 2026-10-24 — Prune adjacent confirmation (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.3`)
+
+DOC0301 qualifies eleven ordinary public PostgreSQL suites260 with zero
+failures/ignores/filters/warnings, exact declared names and eleven complete raw
+outputs once in156929B outer output. Nine prior suites retain all220 outcomes;
+node_inbox12/node_work28 add direct retention/refusal/grant-clock/dispatch
+regression. Their actual native registries match source declarations; four
+metadata and eight result-parser copied faults refuse. Listing is metadata,
+separate from these fresh native outcomes.
+
+All519 runtime inputs match committed R0757 and20 archived producers remain
+exact. Retained focused87/four lifetime/Shared3, strict0/library293+4 exact297/
+fmt0 reconsume successfully. Final native closure verifies1123 sampled identities
+absent, known-present process/file visibility, port56805 refusing61 and public
+successful fixture removal. Raw evidence/custody: target/peer_prune_r0757/adjacent/.
+
+The initial join refuses a tuple-versus-JSON-list boundary in the new verifier.
+Exact V1/V2 functions reproduce the type failure and prove the same parsed
+values; normalization plus JSON-roundtrip regression passes. Original native
+bank/V1 sources/refusal stay preserved; a separate qualified observer bank changes
+only verifier/control pins. Runtime/tests remain unchanged; no native rerun is
+inferred from observer controls. Replay: docs/tasks/artifacts/peer-collab/prune-adjacent.md.
+Canonical/index/map/book/live/task routes agree; macro statuses unchanged.
+Separate window validation remains next before prune-parent closure/adjudication.
+These bounded regressions add no general provider, billing or Internet claim.
+
+Required LIVE_STATUS containment: initial runway1058B below p902291B;
+public forty-second rotation retires10/keeps18 through named Git2fe5fa14.
+Independent reconstruction preserves all52229 predecessor bytes and the full
+14-row status section; show/cat-file agree, five copied faults refuse, and
+60 historical samples independently derive22910B target headroom. Frozen31979B
+leaves23021B before this separately inserted entry. No threshold/policy change.
+
 ## 2026-10-24 — Prune caller coordination (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.2`)
 
 R0757 retains Shared guards for the target and each distinct acting-role

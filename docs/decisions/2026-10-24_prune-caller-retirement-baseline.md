@@ -12,6 +12,11 @@ answers:
 - **Date:** 2026-10-24
 - **Named original:** `7ed2424c397d5a3c2c771961148aa58404a900c1`
 
+**Subsequent qualification:** R0757 qualifies the caller repair and DOC0301
+qualifies eleven adjacent suites260. Current method and remaining window work:
+`docs/decisions/2026-10-24_prune-caller-coordination.md`. The original source,
+outcomes and replay evidence below retain their historical identities.
+
 ## Scope and source
 
 The unchanged R0747 archive remains42614B/SHA256

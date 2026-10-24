@@ -3,11 +3,14 @@ answers:
   - How does inbox prune retain its caller's authority through commit?
   - Which prune decision and retention behavior does the caller repair preserve?
   - Which native and source checks qualify the prune caller repair?
+  - Which adjacent suites qualify the prune caller repair?
 ---
 # Prune caller coordination
 
-- **Type:** qualified focused caller repair; adjacent and range validation pending
-- **Owner:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.2 / R0757
+- **Type:** qualified caller repair and adjacent confirmation; range validation pending
+- **Owner:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.4
+- **Repair:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.2 / R0757
+- **Adjacent confirmation:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.3 / DOC0301
 - **Date:** 2026-10-24
 - **Named predecessor:** `acc737450534e13219e241d8576c3763e54e70c0`
 
@@ -93,6 +96,46 @@ Outer output SHA256: `eee193bddf98ebc1da7ba8679b0aa1ad971536d6c96bfce34f03b3e0fb
 Tracked replay and qualification instructions: `docs/tasks/artifacts/peer-collab/prune-repair.md`.
 Generated custody: target/peer_prune_r0757/repair/.
 
+## Adjacent confirmation
+
+DOC0301 consumes native97620/public runner0 without an observer error. Eleven
+unfiltered suites pass260 exact named outcomes: node_enrollment26,
+node_channel60, node_replacement2, retirement34, authority22,
+authority_transaction16, command_api46, command_ordering7, mcp_write7,
+node_inbox12 and node_work28. The nine earlier suites preserve220 names and
+outcomes. The two added suites cover existing prune refusal/acknowledgement,
+expired/revoked grant clocks and dispatch integration under their fixture limits.
+
+Before that run, actual public Cargo listings name all12/28 added tests,
+independently matched to their root declarations. Metadata tool4473 consumes0;
+four copied registry faults refuse and532 sampled metadata identities close.
+This listing does not execute the tests. The fresh public runner uses its
+normal workspace preparation and retains every complete per-suite raw log.
+All eleven occur once in156929B outer output, SHA256
+`4775f423d39202c85c8fcd49901b5cdd0c2f38eb6fc881027ad3e2443f9fefa1`.
+There are no warnings, failures, ignored or filtered tests. Eight copied output
+faults reject lost/changed names, bad statuses, incomplete/duplicate summaries,
+wrong counts and warnings.
+
+All519 runtime inputs match Git2fe5fa14 exactly;20 baseline archives remain
+exact, including the separate prune producer. The focused87, four lifetime and
+three Shared observations plus all297 library names and strict/fmt results are
+reconsumed separately on unchanged runtime inputs. They are not added into the
+fresh260 population. Native closure joins the metadata and PG sampled cohorts:
+1123 identities absent, own process/known repository descriptor visible,
+port56805 refuses61 and the successful fixture is removed. No final stopped
+receipt or exhaustive process history is claimed.
+
+The first evidence join refuses a tuple/list summary mismatch in its new
+focused helper. Exact V1/V2 functions on the real retained output reproduce
+that failure and prove identical parsed values after JSON normalization. The
+corrected boundary and JSON-roundtrip check pass. Original bank/V1 source and
+failure are preserved; a separate qualified observer bank changes only the
+verifier and its control pins. The native/test inputs and all semantic outcome
+checks remain unchanged. Replay and instruments:
+`docs/tasks/artifacts/peer-collab/prune-adjacent.md`.
+Custody: target/peer_prune_r0757/adjacent/.
+
 ## Corrections and limits
 
 The authority chapter's two-class retention summary originated at41d9f2fd;
@@ -124,7 +167,7 @@ terminated/reaped and the required compiler identity was preserved. Existing
 P2 host/build-delay ownership retains that investigation; no whole-delay cause
 is inferred.
 
-Adjacent confirmation and very large retention-window validation have their own
-children before prune-parent closure. The stored fixture has NULL work-admission
+Very large retention-window validation remains a separate child before
+prune-parent closure. The stored fixture has NULL work-admission
 metadata and establishes no provider invocation, runnable dispatch, node journal
 or billing result. No dependency, schema, roadmap or macro qualification change.

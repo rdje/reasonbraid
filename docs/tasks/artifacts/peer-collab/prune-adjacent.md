@@ -1,0 +1,77 @@
+# Prune adjacent confirmation
+
+Owner: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.3` / DOC0301.
+Named runtime source: `2fe5fa14a27ae1bddad5a7011738f4f52d029841`.
+Custody: `target/peer_prune_r0757/adjacent/`.
+
+This confirmation changes no Rust or public runner source. It preserves R0757's
+519 recorded runtime inputs and20 published baseline archives (the19 earlier
+producers plus the separate prune baseline). The retained focused87, library297
+names, strict lint and formatting are reconsumed separately; they are not extra
+outcomes in the fresh adjacent run.
+
+The nine earlier adjacent suites preserve their220 actual named outcomes and
+exact test sources. node_inbox and node_work are added for prune's refusal,
+acknowledged retention, expired/revoked grant clocks and dispatch integration.
+Their populations come from actual public Cargo test-name listings and are
+independently compared with their root test declarations. Listing is metadata,
+not a test execution result. Only after consuming that actual native tool exit
+and verifying its process closure may the expected eleven-suite population be
+frozen for the PostgreSQL run.
+
+Run these task-owned instruments from the repository root with
+`scripts/project_env.py` in an owned same-project workspace. Setup refuses
+existing custody and requires every runtime input to match the named Git object.
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_adjacent_prepare.py
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_adjacent_list.py
+```
+
+Consume the actual listing tool result and record its exit in
+metadata_tool_result.json. Then run prune_adjacent_populations.py and
+prune_adjacent_close_native.py --metadata-only. Preserve complete listing output,
+source/registry equality, four damaged-listing refusals and observed native
+closure. The parser refuses pending actual exits. A separate reader control
+reconsumes nine retained native outputs, uses two synthetic protocol fixtures
+and refuses eight damaged result forms; none is a new native test outcome.
+
+After metadata closure, run prune_adjacent_freeze.py to freeze inputs.json,
+expected results and observer source pins. Then invoke:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_adjacent_run_and_collect.py
+```
+
+The collector uses the ordinary public runner with RB_DEMO=0 and all eleven
+selected suites, retains complete per-suite descriptors and samples a declared
+native process cohort. Consume its actual exit into pg_tool_result.json before
+prune_adjacent_verify.py. The reader requires every exact native name/outcome,
+all eleven full summaries, complete raw output occurring once in the outer log,
+source/producer pins and unchanged focused readbacks/library names. No partial
+or still-running result qualifies.
+
+Finally run prune_adjacent_close_native.py without --metadata-only. It verifies
+all sampled metadata/PG identities absent, known-present process/file visibility,
+the socket and the public runner's successful fixture removal. Run
+prune_adjacent_verify.py --final to reconsume the full evidence and join both
+closures plus the falsified reader before closing this leaf. No manual
+PostgreSQL, cache or log deletion belongs to this confirmation. The earlier
+failed fixture run-wmmutn2_ stays protected. Adjacent confirmation does not close
+the prune parent: separate large-window validation remains the next child.
+
+The first full join refused the focused helper's tuple summary when compared
+with a JSON list. V1 sources, native bank and refusal remain in custody. Only
+the focused return boundary is normalized, with a JSON-roundtrip/type regression
+control; exact V1/V2 functions preserve all parsed values. inputs_qualified.json
+changes only the verifier/control observer pins and is selected when present.
+The original inputs.json remains the actual run bank. A fresh replay begins
+with the corrected observer and needs no separate bank. No runtime/test source
+or native result changes because of this observer correction.
+
+This leaf also owns required LIVE_STATUS containment. prune_status_rotation.py
+independently reconstructs the frozen pre-entry rotation from exact Git commit/
+blob, preserves the complete permanent status section, derives the history
+metric and rejects five copied faults. Separate composition evidence verifies
+that removing only this leaf's new dated entry restores the frozen bytes.
+Rotation custody is the live_rotation/ child under this instance's target root.

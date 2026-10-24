@@ -984,7 +984,7 @@ before checking. Reproduction, the historical false-green and evidence limits:
 ## Periodic compiler artifact cleanup
 
 Review generated artifacts about once per day. The latest sweep and its retained
-evidence are recorded in `docs/ARTIFACT_CLEANUP.md`. The October 23, 2026 sweep
+evidence are recorded in `docs/ARTIFACT_CLEANUP.md`. The October 24, 2026 sweep
 found no eligible PostgreSQL retirement: every retained cluster was cited
 evidence or already reduced to receipts. Independent before/after inventories
 and preserved input hashes agreed, so zero paths were removed. Compiler caches

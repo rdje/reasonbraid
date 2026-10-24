@@ -11279,6 +11279,95 @@ silently promoted.
                   README objective/command/layout change. Per-leaf commit,
                   empty untracked brief and native handoff before .31.
 
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.33`
+                Status: `done`
+                Work unit: REASONBRAID-DOC-0300.
+                Priority: overdue standing §8 maintenance, before prune caller repair.
+                Started2026-10-24: cleanfea579b6/main ahead287/all26 hooks0,
+                  brief0/untracked/native handoff10691 rc=0. Last cleanup
+                  2026-10-23T06:03:45+02:00 is over24h old. Policy owner
+                  SIGNOFF-REPAIR.11.4.3.1.10 and last instance .29 reviewed;
+                  public guard help and building-annex maintenance contract read.
+                Goal: run the guarded daily sweep, prove eligibility/residue and
+                  overwrite the latest-only record; commit before caller repair.
+                Required containment: precommit runway10698 returned1 (2709B
+                  headroom below p903502B). The commit was started before that
+                  result was inspected; normal hooks47566 refused1/HEAD unchanged.
+                  Own the lossless DEV_NOTES rotation here before retrying. Freeze
+                  the exact Git predecessor without the new cleanup entry, use
+                  public plan/apply, independently reconstruct/retrieve all bytes
+                  and falsify copied damage, then add the owned entry separately.
+                  Preserve initial refusal; no threshold change or bypass.
+                Scope: current repository and own published worktrees only.
+                  Freeze directory/receipt/count/byte identities before any act;
+                  consume public --retire --confirm only after independently
+                  qualified eligibility. Preserve cited failures including
+                  target/pg-tests/run-wmmutn2_, compiler/runtime/build evidence,
+                  six publisher/guest hashes and FIFO metadata without content.
+                  Census declared release/incremental/deps .bin/.log roots with
+                  independent methods. Keep any artifact without a proven safe
+                  disposition; no cargo clean, manual cache/cluster/log deletion,
+                  shared global cache change or foreign-repository write.
+                Durability: publish this instance's read-only population/cache
+                  observers under docs/tasks/artifacts/peer-collab/cleanup_2026_10_24/;
+                  generated banks/raw stay target/cleanup_2026-10-24/. Existing
+                  public guards remain unchanged; prior .29 data supplies only
+                  protected input identities, never assumed current counts.
+                Acceptance: actual public dry/retained-fixture censuses, native
+                  visibility/inactivity and same-device checks; frozen eligibility,
+                  public act, independent residue and exact preserved banks/pins.
+                  .bin/.log inventories agree by rg/scandir; keep uncertain data.
+                  Latest-only record, book/live/task/pointer aligned; focused docs,
+                  normal hooks/empty brief/clean native handoff per leaf.
+                promotion: declined (routine maintenance follows the existing
+                  cleanup contract; this dated task and latest-only record retain
+                  actual scope and results)
+                - [x] ROOT CAUSE: prior record2026-10-23T06:03:45+02:00 is
+                  over24h old. Native public dry33279/fixture16517 rc=0 qualify
+                  retirable0/kept301 and reducible0/whole45. Independent freeze
+                  38463 rc=0 matches301 rows/256 reduced/45 cited; six protected
+                  hashes and FIFO metadata exact. New mlo1zi8n/wmmutn2_ are the
+                  two known cited baselines since prior299; no prior path missing.
+                - [x] ADDRESSED: public --retire --confirm77286 rc=0 reports
+                  residue301/removed0B. Fresh census/residue31046 rc=0; exact
+                  before/after device/inode/receipt/count/byte banks, six input
+                  hashes and FIFO0600 device/inode/mode unchanged/content unread.
+                  Native own-PID visibility positive/postmaster names absent.
+                  Declared depth2 main/owned-worktree stray reach: none.
+                - [x] NO REGRESSION: cache observer38684 rc=0, independent
+                  rg/scandir sets match. Main10011/worktree745 =10756 .bin
+                  components/63827583997 logical bytes, all retained; zero cache
+                  root logs. Top-level2608 logs retained without a qualified
+                  standalone disposition. No manual cache/cluster/log deletion,
+                  cargo clean, host-cache change or foreign-repository write.
+                - [x] RE-DERIVE / FALSIFY / DURABILITY: tracked read-only
+                  population/cache observers and joined verifier under
+                  docs/tasks/artifacts/peer-collab/cleanup_2026_10_24/ retain
+                  method/scope; raw/frozen/residue/inventory banks under
+                  target/cleanup_2026-10-24/. Verifier0/five copied missing/count/
+                  receipt/input/FIFO faults refused, source hash a996f779.
+                  No exhaustive filesystem/process or physical-space claim.
+                - [x] LOCKSTEP: latest-only cleanup record overwritten with
+                  2026-10-24T11:22:33+02:00, book/live/tree/index/pointer align;
+                  all14 permanent status bytes/G6G7G8/frozen roadmap unchanged.
+                  Final book/runway/native/normal hooks precede return to caller
+                  repair .20.6.4.4.2; no production code or policy change.
+                Verification: all cleanup jobs consumed0; actual book/pages/
+                  renderer698/zero missing anchors/spelling42/links0. Initial
+                  runway10698 rc=1 and commit47566 rc=1 are retained; final runway
+                  retry now has all-ledger runway36152 rc=0; normal hooks follow.
+                  Native precommit33698 rc=0.
+                Containment qualified: public plan/apply0, thirty-sixth DEV_NOTES
+                  rotation19 retired/23 kept. Independent show/cat-file/source
+                  reconstruct all71872B from retained38139B plus retired33733B
+                  including previous notice; frozen39656B/headroom36344B meets
+                  independently derived35020B target (60 samples/p903502B). Five
+                  damaged-copy faults refuse; new entry inverse restores frozen
+                  bytes exactly. Tracked verify_rotation.py and separate raw/
+                  source/composition banks retain proof; thresholds unchanged.
+                Commit: REASONBRAID-DOC-0300; exact commit through Git.
+
+
               - ID: `PEER-COLLAB.4.3.2.2.2.3.8`
                 Status: `pending`
                 Priority: P2, after central .6 receipt/journal and before host
@@ -11381,7 +11470,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.2` | `pending` | Qualified prune original restored; overdue daily cleanup at clean boundary, then bounded caller repair |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.2` | `pending` | Original qualified/restored and daily cleanup complete; bounded caller repair |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -11425,6 +11514,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-24` DOC0300: public dry/retained-fixture/freeze/guarded act/residue/cache observers0,301 clusters/256 reduced/45 cited, zero paths removed. Exact protected banks/six hashes/FIFO metadata;10756 .bin/63827583997 logical bytes and2608 logs retained, five copied faults refused. Latest-only record refreshed; caller repair next after clean commit.
 
 - `2026-10-24` DOC0299: current-original native/public101,84 names/82 pass/two exact prune race failures, four full readbacks/all80 prior pass. Source519/518 restore/history19 and public replay0;12 state/6 protocol/5 completion faults. Native733 absent/port64482 refuses61/stopped failed fixture retained; final restored verifier0. No product/macro change; daily cleanup precedes repair.
 
@@ -11719,6 +11810,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0300` (`.4.3.2.2.2.3.33`): guarded daily cleanup and exact retained evidence/cache inventories; exact commit through Git.
 
 - `REASONBRAID-DOC-0299` (`.4.3.2.2.2.3.20.6.4.4.1`): qualified current-original prune checkpoint, restored source, bounded reader/archival proof and book corrections; exact commit through Git.
 

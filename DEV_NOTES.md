@@ -1,6 +1,37 @@
 # DEV_NOTES.md
 
 
+## 2026-10-24 — Guarded daily cleanup (`PEER-COLLAB.4.3.2.2.2.3.33`)
+
+`REASONBRAID-DOC-0300` completes overdue guarded daily maintenance at the
+clean prune checkpoint. Public dry/fixture censuses and the independent freeze
+qualify301 retained clusters:256 reduced/45 whole cited. Only the two known
+cited duplicate-replay/prune baselines were added since the prior299; none is
+missing. The public guarded sweep removes0 paths/0 bytes; independent residue
+preserves every directory/receipt/count/byte bank, six input hashes and FIFO0600
+device/inode/mode without reading its contents. Five copied faults refuse.
+
+Independent rg/scandir populations agree across declared main/owned-worktree
+release/incremental/deps roots:10756 .bin components/63827583997 logical bytes,
+zero cache-root logs. All compiler data and2608 top-level logs are kept without
+an independently qualified deletion disposition. Declared depth2 stray census
+is empty. No cargo clean, manual cache/log/cluster deletion or foreign write.
+
+Latest-only docs/ARTIFACT_CLEANUP.md now records 2026-10-24T11:22:33+02:00; book/live/
+task/pointer align. Read-only observers and verifier are tracked under the
+cleanup_2026_10_24 artifact directory, raw/banks under target/cleanup_2026-10-24/.
+Existing cleanup contract/guards and all14 macro qualification rows stay unchanged.
+Prune caller repair resumes after the per-leaf commit and clean native boundary.
+
+Required containment: the initial runway check failed (2709B below p903502B);
+the commit was started before inspecting it and normal hooks refused. The
+thirty-sixth DEV_NOTES rotation now retires19/keeps23 records through exact Git
+fea579b6. Independent reconstruction preserves all71872 predecessor bytes,
+show/cat-file agree, and five copied faults refuse. Frozen39656B leaves36344B
+headroom against the derived35020B target. Only after that proof is this entry
+added; its inverse restores the frozen bytes. Tracked verify_rotation.py retains
+the method; initial refusal and separate composition proof stay in custody.
+
 ## 2026-10-24 — Current-original prune checkpoint (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.1`)
 
 `REASONBRAID-DOC-0299` qualifies the unchanged prune writer at Git7ed2424c.
@@ -588,525 +619,23 @@ caller-lifetime promotion. All14 status values and G6/G7/G8 rows remain exact.
 Custody: target/peer_plain_replay_r0753/adjacent/. The plain replay parent closes;
 next P1 possible-duplicate replay .20.6.4.3 only after clean per-leaf commit.
 
-## 2026-10-23 — Retirement overview separates mechanisms from qualification (`PEER-COLLAB.4.3.2.2.2.3.31`)
-
-`REASONBRAID-DOC-0291` corrects the second participation row in the book's
-roadmap overview. Permanent agent retirement, fresh HTTP refusals, pending
-work quarantine, successful thread cleanup and sender-visible retired state
-are implemented. The row now places those mechanisms in What works today,
-while keeping remaining queued-write/caller-lifetime qualification and the
-retired-person deferral in What is missing. The introduction matches that
-split; a short paragraph explains separate commits, incomplete cleanup and
-eligible retry without promising atomic settlement or all-write safety.
-
-The source and controlling records were checked. Row blame is072020197, the
-very R0677 settlement commit; fresh refusals already landed at8be25869.
-DOC0258 at86553c77 updated detailed retirement/glossary/index while leaving
-that overview wording. R0743's restricted consequence and its historical
-qualification remain the source of the cleanup contract; DOC0291 runs no new
-PostgreSQL qualification. The answerable R0743 record gains this mapping.
-
-Independent checks preserve every other table row, all pinned production and
-retirement-control sources, the detailed authority chapter and all14 live
-status values/G6/G7/G8 rows. Focused book/build/pages/renderer/spelling/links
-checks pass. No production behavior, roadmap target or qualification status
-changes. Custody: target/retirement_overview_doc0291/. Next the separately owned
-adjacent replay confirmation .20.6.4.2.2 after clean per-leaf commit.
-
-## 2026-10-23 — Plan/status detection derives registered roots (`PEER-COLLAB.4.3.2.2.2.3.32`)
-
-`REASONBRAID-REPAIR-0755` replaces the detector's fixed prefix list with the
-staged Active Task Trees registry, read through the shared row parser. The
-exact original public CLI accepted the current peer frontier, refused an
-older-tree frontier and admitted a version control (0/1/0). Independent
-registry/file inventories agree on 18 roots; six were outside the original
-branches. The scoped current-document census found one historical leaf
-citation: the original census in the first status row.
-
-Prior SIGNOFF-REPAIR.11.44 kept that fact as standing and true, without a
-historical-root exemption. Its stable docs/tasks/RB-SEED.md pointer preserves
-the fact and original owner; numbered history remains legal in dated records.
-All 14 status values, complete G6/G7/G8 rows and prior dated entries remain
-exact. The book documents staged registry coverage and corrects its remaining
-obsolete pre-closure phrase. No roadmap target or product behavior changes.
-
-Nine public-CLI tests pass, including every registered root on each of the
-three surfaces, the original examples, staged-only new membership, registry
-refusals, history scope and staged precedence. The exact original source
-produces 27 intended assertion failures, no errors. Alternate indexes stay on
-the repository volume; no nested Git repository is created, and the real index
-is byte-checked. Canonical promotion:
-docs/decisions/2026-10-23_plan-status-detection-misses-the-current-tree.md.
-Custody: target/plan_status_r0755/. Next .31, then adjacent replay confirmation;
-per-leaf commit and clean native boundary precede selection. Qualification
-values and G6/G7/G8 limits remain unchanged.
-
-## 2026-10-23 — Status framing follows the recorded review closure (`PEER-COLLAB.4.3.2.2.2.3.30`)
-
-`REASONBRAID-DOC-0290` removes the status preamble's obsolete pre-closure
-explanation. The corrective review met its bug bar on2026-09-29; subsequent
-engine work and new findings retain their owners. Seven phase-row references
-to that review use past tense. All14 area/status pairs remain unchanged, as do
-the complete G6/G7/G8 rows. No phase or release qualification is promoted.
-The book explains the same historical-milestone/current-qualification distinction.
-The saved baseline equals the committed c898f6e8 source; dated entries remain
-unchanged apart from this new record.
-
-Two documentation checks create owned follow-ups. P2 .31 reconciles the
-retirement overview's Missing cell with completed refusal/settlement mechanisms
-while retaining genuine qualification gaps. The actual plan/status detector
-rejects an old moving-root sentence but misses an equivalent live PEER-COLLAB
-reference; P1 .32 owns the pure-detector gap, public staged-CLI reproduction and
-canonical-root/historical-citation adjudication. Its new answerable record is
-docs/decisions/2026-10-23_plan-status-detection-misses-the-current-tree.md.
-
-No tracked code change. The live qualification values and gate states are
-unchanged; only their temporal framing is corrected. Custody:
-target/status_framing_doc0290/. Next P1 .32, then .31 and adjacent replay
-.20.6.4.2.2. PNT continues after the per-leaf commit.
-
-## 2026-10-23 — Due guarded artifact cleanup (`PEER-COLLAB.4.3.2.2.2.3.29`)
-
-`REASONBRAID-DOC-0289` completes the standing daily cleanup. Public native
-censuses find299 retained clusters:256 reduced and43 whole cited; zero eligible
-for retirement and zero fixtures reducible. The guarded act consumes0 and
-removes0 paths/0 bytes. Independent frozen/residue device/inode/receipt/file-
-count/byte banks agree for every cluster; the main and owned-worktree reach
-contains no strays within its declared depth2. Five additional retained clusters
-since the prior sweep are cited evidence, not unowned leftovers.
-
-All six publisher/guest input hashes and FIFO0600 metadata remain exact; FIFO
-contents are never read. Independent rg/scandir cache inventories agree on
-10,510 .bin components/62,894,028,318 logical bytes, all kept; no .log appears
-in the checked cache roots. The2,607 top-level logs are kept without a qualified
-standalone-log disposition. No compiler-cache purge, manual cluster/log removal,
-foreign-repository write or physical-space-recovery claim is made.
-
-The latest-only cleanup record is overwritten; book/live/task/pointer agree.
-No tracked code or Rust change. The permanent status snapshot and G6/G7/G8 are unchanged.
-Custody: target/cleanup_2026-10-23/. Next .30 reconciles the stale status preamble,
-then adjacent replay .20.6.4.2.2 resumes. PNT continues.
-
-## 2026-10-23 — Handoff refuses unavailable inspection (`PEER-COLLAB.4.3.2.2.2.3.28`)
-
-`REASONBRAID-REPAIR-0754` makes failed or unusable process/open-file observations
-return3 UNVERIFIED instead of a false clean handoff. Successful command status,
-the checker's own process row and a known read-only repository descriptor are
-required before classification. The original classifier/helpers remain exact;
-the new descriptor cannot leak into idle self-test probes. Failed self-test
-inspection still reaps its owned children. Complete help now includes usage
-and the0/1/2/3 exit contract, which the old fixed-line excerpt omitted.
-
-Twelve focused Python methods pass/zero skips. The same final corpus on exact
-original source intentionally fails10, retaining two healthy positives. Native
-clear/self-test/known-holder/after-reap qualify0/0/1/0; actual process/file
-visibility is positive. Restricted execution returns3 while the same owned
-holder PID/start is independently present before and after. The holder exits0;
-the final native producer consumes0, with complete output and source pins.
-
-A prototype controller overcompared full ps command text; the Python command
-path changed while PID/start matched. That controller's45s window expired,
-driver1/holder0 were consumed and evidence retained. A fresh corrected pair
-qualifies on the final source; no host cause or exhaustive-history claim is made.
-Tracked controls/producer, canonical method, book and task records agree.
-Canonical: docs/decisions/2026-10-22_handoff-census-requires-process-visibility.md.
-Custody: target/handoff_visibility_r0754/. No Rust/product change; R0753's
-qualification remains on unchanged server code. The permanent status snapshot
-and G6/G7/G8 are unchanged. Next: due guarded cleanup .29, then status framing
-.30 and adjacent replay confirmation .20.6.4.2.2. PNT continues.
-
-## 2026-10-23 — Plain replay caller coordination qualified (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.2`)
-
-`REASONBRAID-REPAIR-0753` resumes full PNT after DOC-0288. Plain replay now
-retains Shared guards for the target and its calling role's distinct enrollment
-and retirement scopes. It rechecks bindings and retirement before admission,
-within one total15s budget. A retired caller receives typed403 without an
-invented receipt; changed bindings produce typed409. Human callers preserve
-their direct Shared path. The original4946B replay body, sibling writers and
-four original baseline cases remain byte-exact; three Shared compatibility
-controls are added.
-
-The unfiltered native effects run consumes0:73 pass, zero failed/ignored/
-filtered. All66 prior tests and seven plain-replay controls pass. Four complete
-independently checked readbacks qualify both caller-lifetime orders. The exact
-original baseline still yields its two intended reader refusals;12 copied-
-reader controls remain historical evidence. The tracked Git source checker
-reconstructs the original producer through public Git in repository-local
-scratch, verifies preservation and restoration, and refuses all eight declared
-copied-source mutants. Those are source controls, not extra native tests.
-
-Full616751B raw occurs once in617079B outer; all507 runtime source/control
-inputs and three historical producers remain exact. Collector14988 consumes0;
-all34 sampled PG identities are absent, port50848 refuses61 and the successful
-cluster is removed. Strict server all-target clippy with -D warnings consumes0;
-the library run consumes0/293pass/four unchanged ignores, matching all297 prior
-named outcomes. Formatting passes. Native process/open-file visibility controls
-and the final public handoff census pass. This closes the focused component;
-adjacent confirmation remains separate. Full custody:
-target/peer_plain_replay_r0753/repair/.
-
-A paired native/restricted census reproduces a handoff false-green when process
-inspection is denied. P1 .28 owns the explicit unavailable-census repair after
-this component commit, before adjacent confirmation; current closure requires
-native visibility with a known-present control. Due cleanup .29 follows it.
-Canonical records: docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md
-and docs/decisions/2026-10-22_handoff-census-requires-process-visibility.md.
-The permanent live-status snapshot and G6/G7/G8 are unchanged. PNT continues.
-
-## 2026-10-22 — Plain replay baseline checkpoint and requested pause (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.1`)
-
-`REASONBRAID-DOC-0288` qualifies the narrower original plain replay baseline:
-68 pass/exactly two intended race failures, zero ignored/filtered; all66 prior
-tests pass. Queued replay still applies after its foreign caller retires, and
-an earlier admitted replay fails to hold that caller's retirement until commit.
-The live/fresh-retired orders pass. Four structured readbacks,12 declared
-copied-reader mutants, source507/history3 and complete raw-once checks qualify.
-The immutable25774B original producer is archived. All506 original inputs are
-restored byte-exact, including the ordinary test include; the temporary known-
-failing module is removed from the ordinary suite. Production is unchanged.
-
-Native runner69804 consumes101. All eight sampled native identities are absent,
-port57517 refuses61 and target/pg-tests/run-ggwv2h69 remains stopped with no
-postmaster.pid. No exhaustive process-history claim follows. The exact private
-fcntl reference producer is also archived: known9/9 call inputs yield raw
-stopped4/0, falsifying original-argument attribution from those registers.
-Driver99438 consumes1; debugger0/child-15 are reaped. Normal completion after
-unlock remains unqualified and owned by P2 .16.1. No blocked compiler file or
-host-policy fix is claimed.
-
-The director requested stopping at the next handoff-ready checkpoint. This
-baseline checkpoint closes before any production candidate is applied; PNT
-pauses until explicit resume. Pending .20.6.4.2.1.2 owns R0753's bounded repair
-and fresh focused qualification; .2.2 owns later adjacent confirmation.
-Book/canonical/live/pointer/frontier agree. The permanent status snapshot and
-G6/G7/G8 are unchanged. Canonical:
-docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md.
-Custody: target/peer_plain_replay_r0753/.
-
-## 2026-10-22 — Scoped preparation qualification complete (`PEER-COLLAB.4.3.2.2.2.3.26.2.3`)
-
-`REASONBRAID-DOC-0287` completes R0752's bounded qualification. After successful
-full locked workspace-bin preparation, both named ordinary profiles worker
-controls pass with the prepared worker (exit 0), and both intentionally fail at
-the required-worker assertion with a configured absent path (exit 101). Each
-invocation runs one test and filters 187; this is not a full profiles run.
-The proof driver consumes exit 0. Existing worker bytes/mode remain exact after
-each case, as do all 506 source/control inputs, 505 native runtime inputs and
-three historical producers. Four complete raw logs match retained numbered logs
-and occur once in the 3609-byte outer output. No existing binary is moved/deleted.
-
-Native closure: all nine positively sampled identities absent, port56625
-refuses61, retained intentional-negative cluster target/pg-tests/run-hv3_d527
-stopped with postmaster.pid absent. Native handoff exits 0. The exact driver and
-consumed input projection are archived under docs/tasks/artifacts/peer-collab/;
-byte/AST equivalence qualifies their named-implementation replay contract.
-The earlier complete selected comparison remains 286 exact passing outcomes in
-ten unfiltered suites, with four bounded effects readbacks and sampled closure.
-No Rust/product or runner-entrypoint behavior changes in this qualification.
-The live-status ledger is losslessly rotated through Git; its permanent table
-is preserved byte-for-byte.
-The first hook attempt terminates with SIGTERM15 before a verdict;
-P2 PEER-COLLAB.4.3.2.2.2.3.27 owns unresolved signal attribution after P1 repairs.
-Focused stage reproduction passes; the installed hooks remain mandatory.
-
-Canonical: docs/decisions/2026-10-22_scope-pg-preparation-by-qualified-contract.md.
-Custody: target/peer_pg_preparation_r0752/. Parents .26.2/.26 close; plain replay
-.20.6.4.2 is next after the clean per-leaf commit. The permanent status snapshot
-and G6/G7/G8 are unchanged. No timing-saving or exhaustive executable-absence
-claim follows from this proof.
-
-## 2026-10-22 — Scoped preparation implementation in qualification (`PEER-COLLAB.4.3.2.2.2.3.26.2.2`)
-
-`REASONBRAID-REPAIR-0752` implements DOC-0286's bounded preparation decision.
-Explicit nonempty selections from the reviewed ten server targets use Cargo's
-package preparation. Defaults, demonstrations, unqualified or remapped targets,
-and selections containing them retain the full locked workspace-bin build.
-The wrapper and entire cluster/dispatch/cleanup suffix are unchanged.
-
-Verified component checks: 38 focused controls and five derived script modules
-pass. Real-wrapper controls cover 12 selected combinations and 46 fallback
-cases. The current isolated-wrapper producer still reproduces all 12 intended
-extra-build failures on exact original sources. Wrapper copies use local roots
-with quotes, keeping inventory assertions independent of other live gates.
-All 505 actual native runtime inputs remain frozen; the component fixture was
-refined and qualified separately, preserving its original launch snapshot.
-
-The complete native comparison and collector consume exit 0: all 286 named
-outcomes match R0750 across ten unfiltered suites. All ten complete command logs
-occur once in the 669771-byte outer log; the controlled worker path stays absent.
-The same independently falsified reader qualifies the four effects readbacks.
-Native closure: 12 sampled IDs/collector absent, port54501 refuses61, successful
-cluster/postmaster.pid absent; native handoff exit 0. Both protected profiles
-worker presence/absence cases remain required under DOC-0287/.26.2.3; the parent
-is not closed. Custody: target/peer_pg_preparation_r0752/.
-
-Canonical: docs/decisions/2026-10-22_scope-pg-preparation-by-qualified-contract.md.
-This follows the director's verified-commit-before-wait rule. No Rust/product
-change or timing improvement is claimed. The permanent status snapshot and
-G6/G7/G8 are unchanged. Continue qualification after the clean per-leaf commit.
-
-## 2026-10-22 — Scoped preparation contracts and baseline (`PEER-COLLAB.4.3.2.2.2.3.26.2.1`)
-
-`REASONBRAID-DOC-0286` recovers the fixture/public-library launch contracts for
-R0750's ten server suites and their retained 286 named results. Cargo's published
-integration-test contract and pinned public server-target metadata distinguish
-package binary preparation from the extra full workspace build. The protected
-profiles/extractor requirement remains explicit.
-
-Sixteen actual unchanged wrapper calls through the ordinary local compiler spy
-all request one full locked workspace-bin build and propagate 43. No compiler
-or PostgreSQL starts; cluster directory names/inodes remain exact. The capture
-and independent verification exit 0, and all 507 frozen own inputs remain exact.
-No runner behavior, Rust source or preparation classification changes here.
-
-Canonical: docs/decisions/2026-10-22_scope-pg-preparation-by-qualified-contract.md.
-Custody: target/peer_pg_preparation_contracts/. Implementation is bounded to an
-explicit subset of the ten suites without demonstration. Defaults and any
-selection containing an unqualified suite retain full preparation. The following qualification must bind
-native population equivalence and matched worker presence/absence evidence,
-complete output/source/artifact custody and native closure. This is a plan and
-baseline, not a new native result or a measured timing improvement.
-The permanent status snapshot and G6/G7/G8 are unchanged. Continue .26.2.2 only
-after this clean per-leaf commit; parent .26.2 stays active through .26.2.3.
-
-## 2026-10-22 — Validate PostgreSQL arguments before preparation (`PEER-COLLAB.4.3.2.2.2.3.26.1`)
-
-`REASONBRAID-REPAIR-0751` makes wrapper help/list and malformed execution
-arguments finish before requesting a workspace build or PostgreSQL cluster.
-Valid runs still request the full locked workspace-bin build; it now uses the
-runner's existing supervised child lifecycle before cluster creation. Direct
-Python calls retain their previous unprepared command list. Suite selection,
-deduplication, port, demonstration policy and build failure statuses are preserved.
-
-Original exact-wrapper controls: eight tests, seven premature-build failures.
-Repaired: 29 focused Python controls pass; all five SCRIPT-CONTROLS modules pass,
-including real PostgreSQL lifecycle controls. A real preparation child is reaped
-after SIGTERM; the runner returns 130 and restores handlers. The same current
-nine wrapper controls against frozen original sources still fail at the same
-seven assertions; listing and valid-build controls pass. Compiler spies prevent
-expensive builds in metadata/refusal controls.
-
-Exactly two intended wrapper inputs differ from R0750's bank; the remaining
-503 inputs and three historical producers are exact. No Rust/product change or
-new Rust-suite result. Canonical:
-docs/decisions/2026-10-22_validate-pg-arguments-before-preparation.md.
-Custody: target/peer_pg_arguments_r0751/. The permanent status snapshot and
-G6/G7/G8 are unchanged. Scoped preparation remains separately owned by .26.2;
-no timing improvement is claimed for valid runs.
-
-## 2026-10-22 — Quarantine qualification complete (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.1.2`)
-
-`REASONBRAID-DOC-0285` closes the unchanged adjacent gate after implementation
-commit 27bf8d45. The native runner and final-log collector both exit 0. All ten
-PostgreSQL suites pass: 286 tests (66/26/60/2/34/22/16/46/7/7), zero failed,
-ignored or filtered. Each complete command log occurs once in the 671102-byte
-outer log; unique named populations agree with their terminal summaries.
-The final verifier refuses unfinished evidence before qualifying this actual
-completed run. Frozen 505 own inputs/three historical producers remain exact.
-
-The seven quarantine controls and four independently checked readbacks retain
-the previously qualified lifetime/guard contracts. Strict all-target Clippy,
-library 293 passes/four unchanged ignores and formatting from R0750 remain
-valid on identical Rust inputs. No new product or script change in this leaf.
-Native closure: 27 sampled IDs (28 observed identity tuples/ten groups) and the
-collector absent, port 64355 refuses with errno 61, successful cluster and
-postmaster.pid absent; unchanged native handoff check exit 0. This is sampled
-identity closure, not an exhaustive historical or transitive compiler census.
-
-Canonical: docs/decisions/2026-10-21_quarantine-retains-its-callers-coordination.md.
-Custody: target/peer_quarantine_r0750/. Final book build, renderer (691
-headings/zero missing anchors), spelling (42 pages), links, paths and ledger
-checks pass. The permanent status snapshot and G6/G7/G8 are unchanged.
-Next: preparation .26.1 after this clean qualification boundary, then .26.2
-before plain replay. The other four inbox/attempt repairs remain owned.
-
-## 2026-10-22 — Quarantine caller coordination in qualification (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.1`)
-
-`REASONBRAID-REPAIR-0750` completes the verified implementation child; the
-parent remains active through its adjacent qualification child DOC-0285. This
-checkpoint follows the director's commit-before-wait rule.
-Quarantine retains complete target/caller Shared guards through commit, checks
-bindings and retirement after waits before admission, and shares one 15-second
-budget. Its original mutation/audit body remains byte-exact.
-
-Verified so far: strict all-target Clippy exit 0 with -D warnings; 293 library
-passes/four unchanged ignores (all 297 named outcomes match R0749); 66 effects
-passes, including all 59 existing and seven quarantine controls. The same
-independent reader that refuses both original races qualifies all four repaired
-readbacks. Queued retirement refuses 403 without admission/effect/receipt or A
-change; earlier quarantine holds actual B retirement behind its commit.
-Adjacent PG qualification and final book/lockstep gates remain in flight; this
-record does not close the repair. Current command: the owned runner.json.
-
-Custody: target/peer_quarantine_r0750/; active cluster:
-target/pg-tests/run-_nelk3_5, port64355. Canonical:
-docs/decisions/2026-10-21_quarantine-retains-its-callers-coordination.md.
-The permanent status snapshot and G6/G7/G8 are unchanged. The preparation
-finding is owned by PEER-COLLAB.4.3.2.2.2.3.26; its two children follow the clean
-R0750 boundary before plain replay. No preparation behavior changes in R0750.
-
-## 2026-10-21 — Director pause checkpoint (`PEER-COLLAB.4.3.2.2.2.3.25`)
-
-`REASONBRAID-DOC-0284` records the explicit pause after committed R0749 and
-DOC-0283. Wait for the director to resume. Quarantine .20.6.4.1 is pending and
-unstarted; no product/source/script or status-table change. Completed evidence
-is preserved; the resume pointer and task frontier carry the stop condition.
-
-## 2026-10-21 — Close the owned diagnostic runtime (`PEER-COLLAB.4.3.2.2.2.3.24`)
-
-`REASONBRAID-DOC-0283` closes the idle computer-use kernel left by an earlier
-read-only inventory. At clean R0749, native handoff1 positively identified four
-owned wrappers/workers. The documented runtime reset returned success; all
-four IDs disappeared with no replacement, and the unchanged native census
-printed `handoff: OK` (exit 0). No blanket signal or checker exclusion was used.
-
-Source501/history15, R0749 outer/ten command-log pins and the permanent5279-byte
-status snapshot remain exact. R0749 Rust evidence is reused; no Rust/source/
-script or product change. The book, canonical record, task and resume pointer
-record the lifecycle boundary. Custody: target/peer_cua_handoff_2026-10-21/.
-Next: quarantine .20.6.4.1 after this clean per-leaf commit; statuses unchanged.
-
-## 2026-10-21 — Node revocation retains caller coordination (`PEER-COLLAB.4.3.2.2.2.3.20.6.3`)
-
-`REASONBRAID-REPAIR-0749` closes both reproduced node-revoke caller-lifetime
-races. The writer retains the target Exclusive and each distinct principal
-scope Shared through commit, rechecks binding/retirement after waits before
-admission, and shares one 15-second budget. Human direct acquisition and
-coincident strongest mode remain intact. Private errors preserve canonical
-mapping; pre-admission refusals invent no receipt.
-
-Original-source baseline: 54 passes/exactly two desired failures. Repaired:
-279 passes in ten unfiltered PostgreSQL suites (59/26/60/2/34/22/16/46/7/7),
-strict all-target Clippy exit 0 with -D warnings, 293 library passes/four
-unchanged ignores, and formatting exit 0. All 52 original effects names and
-seven new controls pass. Independent bounded readbacks show queued retirement
-403/no admission/effect/receipt/A change; earlier revocation holds actual B
-retirement until A commits. Certificate, count, scope, epoch and timestamp
-contracts remain exact. Original 6490-byte revocation/8239-byte token bodies
-and 45475-byte inbox suffix are unchanged.
-
-Complete 579555-byte outer/ten exact command replays and final 501-input/
-15-producer banks agree. Native closure: 206 observed IDs/174 groups absent,
-owned port 54188 refuses with errno 61, successful cluster/postmaster.pid
-absent. A diagnostic collector's UTF-8 failure is retained and repaired with
-byte-safe decoding; all gate processes and the replacement collector consume0.
-Complete transitive compiler identity and full debug-dump inspection are not
-claimed. The immutable 23842-byte baseline and ordinary controls are tracked.
-
-Canonical: docs/decisions/2026-10-21_node-revocation-retains-its-callers-coordination.md.
-Custody: target/peer_admin_node_revoke_r0749/.
-The permanent status snapshot and G6/G7/G8 are unchanged. Next: quarantine,
-.20.6.4.1, after the clean per-leaf commit; five inbox/attempt repairs remain.
-
-## 2026-10-21 — Guarded artifact cleanup (`PEER-COLLAB.4.3.2.2.2.3.23`)
-
-`REASONBRAID-DOC-0282` completes the overdue cleanup before resumed PNT work.
-The tracked cluster census and native guarded retirement report zero eligible
-clusters, zero removals and 294 retained directories. Independent frozen/residue
-checks preserve directory identity, receipt hashes, file counts and byte sizes;
-256 reduced receipts and 38 whole cited PostgreSQL payloads stay intact.
-The fixture census reports zero reducible fixtures. Within its declared depth,
-the cluster census finds no strays in the main or owned worktree target roots.
-Six publisher/guest pins and owner-only FIFO metadata are unchanged; FIFO contents
-were not read. Independent rg/walk censuses agree on 9,753 incremental cache bins
-(55,094,112,187 bytes), retained, and no checked log files. Full dataset
-qualification is reused from its prior evidence, not rerun.
-
-Custody: `target/cleanup_2026-10-21/`; producers:
-`census_pg_test_clusters.py` (dry and `--retire --confirm`) and
-`census_retained_fixtures.py`, through `scripts/project_env.py`.
-Native process visibility is required: sandbox ps denial was observed, then
-native checks consumed. An initial zero-removal sweep overlapped the inventory;
-the signoff sweep was repeated after its frozen inventory completed.
-Startup reference checks match the adopted README neutral body, claim policy
-and recorded containment-guide hash. No product, Rust, policy or status-table
-contract changes. Next: node-revoke caller lifetime, .20.6.3.
-
-## 2026-10-09 — Retain token caller coordination (`PEER-COLLAB.4.3.2.2.2.3.20.6.2`)
-
-`REASONBRAID-REPAIR-0748` completes token-only caller coordination. Issuance
-retains complete sorted target/principal Shared scopes through commit, rechecks
-binding/retirement after waits before admission, and shares one 15-second budget.
-Human direct Shared acquisition, canonical errors, the original 8239-byte issuance
-body and 54849-byte node-admin sibling suffix remain exact.
-
-Frozen-v2 recovery qualifies 210 PG passes in eight unfiltered suites
-(52/26/34/22/16/46/7/7), strict all-target Clippy exit=0 with -D warnings,
-293 library passes/four unchanged ignores and formatting exit=0. All 46 original
-effect names plus four matched token orders/two compatible Shared controls pass.
-Queued retired caller: 403/no admission/effect/receipt; earlier issuance holds
-actual B retirement until A commits. Independent bounded readbacks agree.
-Complete 462238-byte outer/eight exact command replays are pinned;
-72 observed IDs/46 groups absent, own port 51270 refuses with errno 61,
-successful workspace/postmaster.pid absent. Original366/frozen367/history14
-and original body/suffix rechecked exact. Full debug-dump inspection and
-complete transitive compiler identity are not claimed.
-
-V1's strict101/three needless test borrows and both later interrupted launches
-remain preserved; recovery changes no frozen source. LIVE rotation38 remains
-lossless and its permanent 5279-byte snapshot unchanged; G6/G7/G8 unchanged.
-Canonical: docs/decisions/2026-10-06_token-issuance-retains-its-callers-coordination.md.
-Custody: target/peer_admin_token_repair_v2_proof.json.
-DEV_NOTES rotation34 qualifies the complete 72485-byte dirty input:
-12 retired/14 kept, 38708-byte immediate output. The retained 37186-byte
-prefix plus the named 8cc39793 Git suffix reconstruct every input byte;
-git show/cat-file agree and omission/truncation falsifiers refuse. The
-public plan/apply consume0; threshold76000/p90-derived target35270
-remain unchanged. Full before/prefix/Git-suffix/immediate-output custody:
-target/peer_admin_token_repair_recovery_dev_rotation_proof.json.
-
-Stop after this leaf's committed clean handoff at the director's 2026-10-08
-request. Node-revoke .20.6.3 remains pending and is not activated.
-
-## 2026-10-06 — Qualify node administration caller retirement (`PEER-COLLAB.4.3.2.2.2.3.20.6.1`)
-
-`REASONBRAID-REPAIR-0747` qualifies seven node-admin effect kinds/seven writers/
-six routes with28 matched public controls. Native2559 consumes101:60 passed,
-exactly14 desired race failures,0 warnings/ignores/filters/88.92s. All46 original
-names and seven live/seven fresh-retired positives pass. Each queued action
-applies200 with its real A admission/effect after real B retirement200; each
-earlier admitted action fails to hold B retirement, independently committed
-while A's effect INSERT is held. All28 bounded parsed snapshots qualify exact
-source/actor/receipt/domain/epoch outcomes,21 applied effects and seven pre-AD403.
-Only node revoke changes A epoch; A grant/parent stay exact. Stored target/NULL
-work-admission fixtures establish no runnable dispatch/provider/journal/billing.
-
-Original366/candidate367 explicit inputs/13 historical producers stay exact.
-Complete676877B outer/676530B command replay retained; summaries/all failure
-sections/bounded readbacks inspected. Own stopped101 receipt binds run-4jmuipby/
-62605;12 observed IDs/ten groups absent,port refused61/postmaster.pid absent.
-V1 compile-only101/missing Arc/private paths is separately rooted/closed and
-protected in run-5cr683zr. Candidate fixed through public exports/explicit finite
-fixtures without production visibility changes. Raw42615B stays immutable;
-published42614B removes one blank context space only. Six archived mechanics0
-reconstruct candidate and restore every original; temporary Rust absent.
-
-P1 immediate repairs: .20.6.2 token, .20.6.3 node revoke, .20.6.4.1–.5 each
-inbox/attempt verb. No production repair is retained here. Book receipt wording
-corrected to confirmed admitted outcomes; pre-AD and unconfirmed errors invent
-no header. Book/live/canonical/replay/task sync, focused final gates and clean
-per-leaf commit precede .20.6.2. Permanent status/G6/G7/G8 unchanged.
-Canonical: docs/decisions/2026-10-06_node-administration-caller-retirement-baseline.md.
-Custody: target/peer_node_admin_retirement_proof.json.
-
-
 The entries before those above were rotated into reachable Git history at the
-**thirty-fifth rotation** (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**thirty-sixth rotation** (`PEER-COLLAB.4.3.2.2.2.3.33`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 659375f8a05959c8b39784a7d67066164bb64949:DEV_NOTES.md
+git show fea579b6e0061df269c4f7025f44d5a44935da50:DEV_NOTES.md
 ```
 
-That snapshot is 71518 bytes and 1070 lines, and contains 33 dated
-entries; its Git blob is `fa83ccc005d0275100b1984e259a557ef4e3097c` and its SHA-256 is
-`db8e03ab8bb55be4125a4cfdd9be0273e630c42eb3b25f92ffd789d27b003d84`. It carries the thirty-fourth rotation's
+That snapshot is 71872 bytes and 1114 lines, and contains 42 dated
+entries; its Git blob is `e3ad1b7069b253ae62c99dc3b396e7114b279845` and its SHA-256 is
+`2b486b7bb027433c54938c2d064ac10f940d7c741ea031e36f3c7c32f914246b`. It carries the thirty-fifth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **12 record(s) rotated out, 22 kept, lossless** — every retired heading was retrieved from the
+⛔ **19 record(s) rotated out, 23 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

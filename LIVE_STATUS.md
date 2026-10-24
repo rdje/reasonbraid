@@ -32,6 +32,30 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-24 — Guarded daily cleanup (`PEER-COLLAB.4.3.2.2.2.3.33`)
+
+`REASONBRAID-DOC-0300` completes overdue guarded daily maintenance at the
+clean prune checkpoint. Public dry/fixture censuses and the independent freeze
+qualify301 retained clusters:256 reduced/45 whole cited. Only the two known
+cited duplicate-replay/prune baselines were added since the prior299; none is
+missing. The public guarded sweep removes0 paths/0 bytes; independent residue
+preserves every directory/receipt/count/byte bank, six input hashes and FIFO0600
+device/inode/mode without reading its contents. Five copied faults refuse.
+
+Independent rg/scandir populations agree across declared main/owned-worktree
+release/incremental/deps roots:10756 .bin components/63827583997 logical bytes,
+zero cache-root logs. All compiler data and2608 top-level logs are kept without
+an independently qualified deletion disposition. Declared depth2 stray census
+is empty. No cargo clean, manual cache/log/cluster deletion or foreign write.
+
+Latest-only docs/ARTIFACT_CLEANUP.md now records 2026-10-24T11:22:33+02:00; book/live/
+task/pointer align. Read-only observers and verifier are tracked under the
+cleanup_2026_10_24 artifact directory, raw/banks under target/cleanup_2026-10-24/.
+Existing cleanup contract/guards and all14 macro qualification rows stay unchanged.
+Required DEV_NOTES containment is lossless through named Git history; its
+initial runway/hook refusal and independently verified retry are recorded in the leaf.
+Prune caller repair resumes after the per-leaf commit and clean native boundary.
+
 ## 2026-10-24 — Current-original prune checkpoint (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.1`)
 
 `REASONBRAID-DOC-0299` qualifies the unchanged prune writer at Git7ed2424c.

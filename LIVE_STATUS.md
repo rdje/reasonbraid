@@ -32,6 +32,26 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-25 — Qualified compiler cache retired (`PEER-COLLAB.4.3.2.2.2.3.37.2`)
+
+DOC0311 consumes actual cleanup child/outer0:172669 single-link deps files and
+124117564844 logical bytes removed after full3076205-entry validation/native
+inactivity. Exact2903536 retained entries,128407 identities/119588 hashes and
+clean registered worktree agree. Worker, diagnostics, shared cache, incremental,
+PG/native/reference evidence and all seven retained allocation roots stay exact.
+
+Debug allocation233731928→112177540 KiB decreases121554388 KiB (115.9 GiB);
+volume observations are separate from exclusive physical recovery. Final reader0
+rejects13 actual receipt faults. Driver5/filesystem14 controls and CLI help0
+qualify the scope; failed attempts and original unknown exits remain preserved.
+Current book1971/API1891 recompose unchanged Rustdoc bytes with29867 valid local
+targets/four faults; runtime521 exact, no fresh rustdoc claim. Latest cleanup,
+book/canonical/live records align; all14 macro statuses unchanged.
+New P1 .38 owns checkpoint reference/browser parity, full local CI and due push
+before profile20.7. No new Rust/runtime/full-CI/release claim.
+
+Evidence: docs/tasks/artifacts/peer-collab/disk_review_2026_10_25/README.md.
+
 ## 2026-10-25 — Evidence-aware disk review prepared (`PEER-COLLAB.4.3.2.2.2.3.37.1`)
 
 DOC0310 reviews the authorized Desktop project notes and corrects blanket target

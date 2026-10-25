@@ -13547,7 +13547,7 @@ silently promoted.
 
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.37`
-                Status: `active`
+                Status: `done`
                 Priority: next clean checkpoint after DOC0309, before profile .20.7
                   or a new heavy CI/build; director disk-note instruction2026-10-25.
                 Goal: safely act on the director-authorized Desktop disk-notes
@@ -13687,7 +13687,9 @@ silently promoted.
                   - [x] NO REGRESSION — cache.py validate84658 consumed0/1a51ed,
                     all3076205 live entries exact. make book b69100 rc=0; pages97821
                     consumed0/fbcc96, links334aee rc=0/docpaths d0ca9c rc=0;
-                    renderer67510 consumed0/ff2b09; runway85694 consumed0/1e047d.
+                    source-shape census67510 consumed0/ff2b09 (DOC0311 corrects
+                    the original renderer label; it was not an anchor check);
+                    actual rendered make book0 above. Runway85694 consumed0/1e047d.
                     Complete API owner remains582fd7 rc=0. No retirement in this leaf.
                   - [x] SCRIPT-CONTROLS — controls.py b27162 rc=0,14 real same-volume
                     controls pass, including actual removal/native find residue and
@@ -13702,8 +13704,102 @@ silently promoted.
                     Git. Commit prep with normal hooks before activating .37.2.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.37.2`
-                  Status: `pending`
+                  Status: `done`
                   Priority: immediately after clean .37.1; then profile20.7.
+                  Activation: clean68523115/DOC0310, all26 hooks0/actual75897
+                    consumed0/85c06e, brief0/untracked b59991 rc=0, native handoff
+                    41162 consumed0/77509c with5 zero-handle inherited-cwd advisories.
+                  Instrument ownership before implementation: add a read-only
+                    final qualifier beside the existing checkpoint tools. It joins
+                    actual consumed operation/protection/residue/size receipts to
+                    the original frozen manifest, independently derives selected
+                    logical counts, checks retained allocations and records volume
+                    observations without exclusive attribution. Use synthetic and
+                    copied-fault refusal controls, not extra native application tests.
+                  Instrument control defect owned/fixed here: the first qualifier's
+                    synthetic allocation fixture omitted target, so its positional
+                    retained-size fault mutated deps in the actual row order and
+                    could miss. Original actual49ca84 rc=0 is synthetic-only, not
+                    credited against native data. The same unchanged qualifier with
+                    the actual row order reproduces its missed-fault assertion;
+                    preserve source/raw before correcting to named-path mutation
+                    and including the actual schema in its fixture. No operation yet.
+                  Wrapper defect owned here: first actual4d781c rc=1, traceback
+                    cae691 rc=0 identifies command[6] as retire rather than the
+                    cache source; checksum was evaluated after Popen. No launch/
+                    child-result/intent existed. Initial native lookup352a7b rc=1
+                    found no child and sent no signal; full native f0a3a0 rc=0/
+                    readback7f1348 rc=0 confirms no cleanup/driver remains. No
+                    removal occurred (intent precedes every unlink in frozen source).
+                    Preserve exact driver/raw/empty child log/first protection in
+                    retire_attempt1, including original unknown child exit. Correct
+                    with a named source path and all preflight before Popen; track
+                    run_retirement.py and native zero/nonzero/pre-spawn controls
+                    before retrying. Re-freeze protection to include the final driver.
+                    Corrected tracked driver5f910a rc=0: native0 and7 wait statuses
+                    exact, missing source/wrong hash/existing output all refuse
+                    before the child/log starts. First qualifier actual-row-order
+                    red427b23 rc=1 and fixed thirteen controls e4df47 rc=0 retained.
+                    Fresh protection25723 consumes0/d5e744:128407 identities,
+                    119588 hashes/3856 sibling roots/clean worktree. Final source
+                    includes the named-path wait driver and final qualifier.
+                    The Python fence below is the FAILED original invocation,
+                    retained for root-cause evidence; do not replay it.
+                  Native invocation custody: protection98901 consumed0/80617a,
+                    128406 identities/119587 hashes/3856 sibling roots/clean worktree.
+                    Wrap the unchanged cache command in this exact native-child wait
+                    driver. Its child result is distinct from the outer tool receipt;
+                    keep any lost outer status unknown. Driver/source/raw are saved
+                    before invocation, on the repository volume.
+
+                  ```python
+                  from pathlib import Path
+                  from datetime import datetime, timezone
+                  import subprocess, json, os, sys, hashlib
+                  out = Path('target/disk_review_2026-10-25')
+                  command = ['python3', '-B', 'scripts/project_env.py', 'python3', '-B', 'docs/tasks/artifacts/peer-collab/disk_review_2026_10_25/cache.py', 'retire', '--confirm']
+                  def save(name, data):
+                      with (out / name).open('x') as stream:
+                          json.dump(data, stream, indent=2)
+                          stream.flush()
+                          os.fsync(stream.fileno())
+                  with (out / 'retire.log').open('xb') as log:
+                      child = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
+                      launch = dict(command=command, driver_pid=os.getpid(), child_pid=child.pid, started_at=datetime.now(timezone.utc).isoformat(), cache_sha256=hashlib.sha256(Path(command[6]).read_bytes()).hexdigest())
+                      save('retire_launch.json', launch)
+                      status = child.wait()
+                      log.flush()
+                      os.fsync(log.fileno())
+                  result = dict(**launch, finished_at=datetime.now(timezone.utc).isoformat(), native_child_exit=status)
+                  save('retire_child_result.json', result)
+                  print(json.dumps(result, indent=2))
+                  sys.exit(status)
+                  ```
+
+                  Actual operation:61450 consumed0/d71716; native child74735
+                    wait0 persisted by driver74727. Full3076205 identities qualify
+                    before first unlink. Native visibility positive/0 compilers/0 debug
+                    handles at2026-10-25T16:21:23.265637Z; intent follows, operation
+                    ends16:23:10.029841Z. Removed172669 files/124117564844 logical
+                    bytes/0 directories;2903536 manifest entries retained. Actual
+                    residue/protection/allocated-after qualification is still pending.
+                    No inferred physical/exclusive-volume recovery claim yet.
+                  Documentation-mode qualification: additional published API check
+                    230750 rc=1 wrongly expected1891 files after standalone make
+                    book. Independent98642c rc=0 finds expected2/actual2, no missing
+                    or extra against the cleanup protection snapshot. Public Annex
+                    contract b00c36 rc=0 and actual dispatcher1e0092 rc=0 confirm
+                    standalone rendering intentionally publishes build instructions;
+                    this is a diagnostic premise error, not cache-loss evidence.
+                    Preserve failed raw. Own a fresh current-book composition here:
+                    use unchanged archived complete API with source/protection pins,
+                    exclusive existing writer lock and index-last publication,
+                    fresh full graph/local-target check and source/API preservation.
+                    No old checkpoint main is rerun and no fresh rustdoc result is
+                    claimed. Existing qualified composition procedure b20f1f rc=0
+                    is a reference only; add a newly scoped tracked producer before
+                    running it. All cleanup native/protection/size evidence stays
+                    immutable; fresh publication has its own custody and proof.
                   Goal: perform only the qualified single-link deps retirement,
                     preserve worker/shared incremental/evidence/worktree, verify
                     exact residue and protection plus post-operation allocations,
@@ -13716,11 +13812,109 @@ silently promoted.
                     no heavy build until the operation is closed. Full local CI
                     still precedes push; .36's generic completion gap stays owned.
 
+                  - [x] ROOT CAUSE — authorized note/citation/shared-inode census
+                    faf73f/33b940/9ff27a rc=0 establishes preservation and checkpoint
+                    premises. Real qualifier order red427b23 rc=1 and wrapper
+                    4d781c rc=1/trace cae691 rc=0 identify local instrument defects;
+                    failed source/raw/native absence f0a3a0 rc=0 preserved. No
+                    deletion occurred in the failed wrapper; no lost exit becomes0.
+                  - [x] ADDRESSED — final retirement61450 consumed0/d71716 and
+                    native child0:3076205 validated entries/172669 files/124117564844
+                    logical bytes removed after positive native visibility and0
+                    compilers/debug handles. Named-path driver preflights source
+                    before spawning; actual child result saved separately. Final
+                    qualify10176 consumed0/f0a6d0 joins all7 actual native receipts.
+                  - [x] NO REGRESSION — residue49499 consumed0/60e0cc:all2903536
+                    retained entries exact/all selected absent. Protection50823
+                    consumed0/151bb0:128407 identities/119588 hashes/3856 sibling
+                    roots/worktree exact; diagnostic3496b1/shared pair565700 rc=0.
+                    Both observed driver/child absent11ef3c rc=0; CLI f97dc7 rc=0.
+                    One-pass allocated46018 consumed0/1e5560:debug233731928 to
+                    112177540 KiB, all7 retained roots equal; volume-oracle9913aa
+                    rc=0/native manual e9c2ef rc=0 supports named accounting bases.
+                  - [x] SCRIPT-CONTROLS — unchanged core's prior filesystem14
+                    b27162 rc=0 plus final driver5 native controls5f910a rc=0,
+                    corrected qualifier13 synthetic e4df47 rc=0/13 actual f0a6d0
+                    rc=0. Fresh publication5999 consumed0/41eeab has4 copied
+                    API/source/navigation faults; all521 runtime inputs and1891
+                    API bytes unchanged. No old checkpoint main is rerun.
+                  - [x] LOCKSTEP — final c8e034 rc=0:all3 identical1247B entries,
+                    SHA93a58b36b62ccef6c471fb625f400d16f8eb0c1fd5507335b244ac22511cfab1;
+                    all14 permanent status rows unchanged and current49 publication
+                    sources exact. make book43cb51 rc=0 follows page generation
+                    e62d2b rc=0; actual renderer abd7a7 rc=0:701 headings/0 missing,
+                    pages check f3e5ba rc=0/links3aa0ea rc=0/spelling90e5a4 rc=0/
+                    final paths393c0c rc=0/runway367100 rc=0. Standalone two-file
+                    API diagnostic230750 rc=1 is corrected by documented mode,
+                    not a cache-loss claim; fresh composed book1971/API1891/9 roots/
+                    29867 local targets/0 missing, archive exact and lock released
+                    6e4adb rc=0. Latest cleanup/book/canonical/live records agree.
+                  Completion: REASONBRAID-DOC-0311. All .37 work is exhausted;
+                    source/native/failed/unknown custody stays immutable. P1 .38.1
+                    follows clean normal-hook commit/native handoff, before full
+                    local CI/push and then profile20.7. No runtime/release promotion.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.38`
+                Status: `pending`
+                Priority: P1 immediately after clean .37.2, before the due full
+                  local-CI/pre-push milestone and then profile20.7. No dirty pivot.
+                Goal: repair and qualify local checkpoint currency before using
+                  it as the director-required full local CI and consuming the
+                  next push's remote results.
+                Finding: public unchanged run_checkpoint.py --list faf73f rc=0/
+                  bdf92d rc=0 ends08-book: make book, while current rust.yml book
+                  body6316b1 rc=0 runs cargo xtask docs and retains full API/book.
+                  DEV-TOOLING.3 already qualifies the CI migration; checkpoint
+                  parity was not included. Its04-pg-demo directly calls bash
+                  run_pg_tests.sh --demo, unlike CI's required ci_browser launcher.
+                  Browser contract96329d/f6e314 rc=0 explicitly returns an
+                  unqualified skip without R3_BROWSER_BIN; project_env/PG runner
+                  do not set it. Source-level missing required launcher is confirmed;
+                  no claim is made about counts skipped in any historical run.
+                  Current override-presence and exact eight input hashes are in
+                  target/disk_review_2026-10-25/checkpoint_currency_finding.json.
+                Ownership: repo-local; newly discovered checkpoint drift is owned
+                  and scheduled here, not repaired during dirty disk verification.
+                  Keep the fast standalone book command and pre-Cargo launchers;
+                  this is checkpoint parity, not an unrequested xtask migration.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.1`
+                  Status: `pending`
+                  Goal: recover exact current CI/checkpoint contracts and focused
+                    change history; cheap public/stand-in baseline reproduces
+                    omitted reference and browser requirements without a new
+                    compiler/PG job. Freeze inputs and concrete bounded parity plan.
+                  Acceptance: current source/list evidence, real intended falsifiers,
+                    preserved scope/old outcomes, book/live/canonical sync and commit.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.2`
+                  Status: `pending`
+                  Goal: bounded checkpoint command/docs/controls repair, preserving
+                    clean-revision binding, command logs, stop-first-failure,
+                    native exit receipts and explicit resumed/dirty qualifications.
+                  Acceptance: public argument/list and actual command-wiring controls,
+                    original-source falsification, relevant ordinary script controls,
+                    full-CI definition/documentation parity and clean commit.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.3`
+                  Status: `pending`
+                  Goal: consume complete current local CI on the clean repaired
+                    revision with actual required browser/reference qualification,
+                    source/raw/native custody and no skipped-step success claim.
+                  Acceptance: all current required local steps pass with actual
+                    receipts; own any failure, fix in bounded committed slices,
+                    distinguish local platform and remote-only evidence, commit
+                    result before any push. No compiler termination or dirty gate.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.4`
+                  Status: `pending`
+                  Goal: after full local CI/clean final workflow, perform the due
+                    batch push and consume remote CI/artifacts; own any failure.
+                  Acceptance: exact pushed revision, consumed required remote jobs
+                    and honest platform/artifact limits, clean committed handoff;
+                    then resume profile20.7.1. No public/release/G6/G7 promotion.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.37.2` | `pending` | Guarded deps-only disk retirement after clean DOC0310; preserve evidence/shared cache and qualify residue/allocations |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.38.1` | `pending` | Qualify checkpoint reference/browser parity baseline before bounded repair, full local CI and due push; disk review37 complete |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

@@ -1006,32 +1006,43 @@ before checking. Reproduction, the historical false-green and evidence limits:
 
 ## Periodic compiler artifact cleanup
 
-The director's October 25 disk-note review prepares a narrower cleanup than the
-note's suggested whole target removal. Target also holds retained native results,
-source banks, complete references and a registered Git worktree. Keep that evidence
-and worktree. The exact extraction worker remains pinned in debug; a historically
-mapped diagnostic library has an exact retained copy before any cache retirement.
+The director's October 25 disk-note review retires a qualified subset of compiler
+output. It removes 172,669 single-link files under debug/deps, totaling
+124,117,564,844 logical bytes. Exact residue retains 2,903,536 entries. Before/after
+protection agrees on 128,407 identities and 119,588 regular-file hashes, including
+the pinned extraction worker, retained diagnostics, current references and native
+evidence. The managed Git worktree remains clean and registered.
 
-The current candidate is only single-link files under debug/deps, from a frozen
-identity manifest with live native checks and exact residue/protection required.
-Keep hardlinked deps files and the entire incremental tree: its first freeze
-correctly refused shared data. A native same-device/inode pair confirms that deps
-and incremental overlap, so independently measured subtree totals cannot be added
-as recoverable space. Fourteen real fixture controls qualify the bounded tool;
-execution and after-size qualification remain separate. No removal is claimed by
-this preparation. Detailed commands and limits are in
+At the measured checkpoint, debug's allocated size falls from 233,731,928 to
+112,177,540 KiB, a 115.9 GiB decrease. This is distinct from logical file lengths
+and exclusive physical recovery. Seven retained roots have unchanged allocated
+totals: incremental, release, the mutation worktree, gateway probes, PG evidence,
+dependency stores and the API-reference cache. Observed available volume space
+increases from 2,292,000,000 to 2,412,000,000 KiB; shared APFS space and other
+activity prevent attributing that entire delta to this operation.
+
+Keep the entire incremental tree and shared deps files: the first attempted
+incremental freeze correctly refused hardlinks. A native same-device/inode pair
+confirms the two roots overlap, so separately measured subtree totals cannot be
+added as recoverable space. The checkpoint uses accepted cold-cache rebuilding,
+full frozen-manifest validation and a fresh native inactivity census; it is not
+a general automatic cache cleaner. Fourteen filesystem controls, five native
+wrapper controls and thirteen actual receipt faults qualify the bounded operation.
+Failed preparations and original unknown outer exits remain separately preserved.
+Commands, exact custody and limits are in
 `docs/tasks/artifacts/peer-collab/disk_review_2026_10_25/README.md`.
 
 Review generated artifacts about once per day. The latest sweep and its retained
-evidence are recorded in `docs/ARTIFACT_CLEANUP.md`. The October 25, 2026 sweep
+evidence are recorded in `docs/ARTIFACT_CLEANUP.md`. The earlier October 25, 2026 sweep
 found no eligible PostgreSQL retirement: all 303 retained clusters were cited
 evidence or already reduced to receipts. Independent before/after inventories
 and preserved input hashes agreed, so zero paths and zero bytes were removed.
 The current adjudication proof and complete archived API/book also retained all
 2,472 protected identities, including 2,201 regular-file hashes. Six legacy
 input hashes and FIFO metadata stayed unchanged without reading FIFO contents.
-Independent inventories agreed on 10,777 compiler `.bin` components and 2,608
-top-level logs; these were kept without a qualified deletion disposition.
+Independent inventories agreed on 10,777 incremental compiler `.bin` components
+and 2,608 top-level logs; these were kept without a qualified deletion disposition.
+The later deps-only retirement above preserves the entire incremental tree.
 
 Keep diagnostics and failed-run fixtures until their owning task has established
 a safe disposition. An old

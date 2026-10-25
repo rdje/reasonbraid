@@ -10633,7 +10633,7 @@ silently promoted.
                       separate import implementation step20.7.3 becomes its deferred
                       native qualification, with20.7.1 covering attestation.
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.8`
-                  Status: `pending`
+                  Status: `active`
                   Priority: P1 after .20.7; counterpart clock .11 remains separate.
                   Goal: qualify/repair proposer/acceptor/revoker principal lifetime
                     for the three federation-direction administrative effect kinds.
@@ -10648,7 +10648,7 @@ silently promoted.
                     Acceptance: actual public premises/waits/committed snapshots,
                       full source/raw/native/replay and exact falsifiers.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.8.2`
-                    Status: `pending`
+                    Status: `active`
                     Goal: repair demonstrated direction verbs in bounded child
                       leaves, declared before edits, preserving consent state-machine
                       precedence, bilateral requirements and counterpart time owner.
@@ -10660,27 +10660,61 @@ silently promoted.
                       commit. Broad source banks/replay/native/lint collections wait
                       for20.8.1 and the later verification batch unless a concrete
                       failure requires them. Review existing consent/clock contracts.
-                - ID: `PEER-COLLAB.4.3.2.2.2.3.20.8.2.1`
-                      Status: `pending`
-                      Goal: bounded direction-propose principal-lifetime repair only
-                        where .20.8.1 public baseline confirms it, retaining the
-                        verb's consent state-machine and cross-domain receipt.
-                      Acceptance: ordinary matched federation/profile/authority
-                        PG controls, strict/library/fmt/docs and clean verb commit.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.20.8.2.1`
+                      Status: `done`
+                      Goal: implement caller-lifetime coordination for propose,
+                        accept and revoke together, preserving each admitted consent
+                        state machine, clock and cross-domain receipt contract.
+                      Acceptance: one fast Rust syntax/format check, book/live sync,
+                        normal hooks and clean implementation commit. Type/runtime
+                        qualification follows in the later batch20.8.1/.2/.3/38.3.
+                      Activation: clean cd79f84c/R0761, all26 hooks0, brief0 and
+                        untracked. Full PNT and the director's feature-first policy
+                        remain active; this is not a session handoff.
+                      Ownership before code: federation_admin currently declares
+                        only the target Exclusive guard in all three verbs (source
+                        read52fa4b). Discover minimal PrincipalRoute IDs, retain
+                        target Exclusive plus distinct caller Shared scopes, reload
+                        binding/liveness before admission, and share the existing15s
+                        ceiling across discovery/final work. Add a private typed
+                        error with existing403/409 HTTP conversion. Counterparty
+                        identity is not caller identity; retain existing counterpart
+                        read/time semantics under their separate owner11.
+                        Review85c74d/e1887a/10bf8a/dd8fe4 covers roadmap20.10,
+                        book, public handlers and existing federation effect/receipt
+                        controls. No extra PG/lint/replay or Rustdoc run per feature.
+                      - [x] ROOT CAUSE — read52fa4b shows all three original
+                        direction writers declaring only target Exclusive. Minimal
+                        PrincipalRoute read10bf8a distinguishes caller scopes from
+                        counterpart identity; native ordering is not inferred here.
+                      - [x] ADDRESSED — diff f560ef shows complete caller scopes,
+                        strongest target mode, fresh checks before admission and
+                        one15s budget. Admitted SQL/state-machine bodies unchanged;
+                        private HTTP conversion preserves transaction errors and
+                        gives existing403/409 no-receipt caller refusals.
+                      - [x] NO REGRESSION — cargo fmt -p reasonbraid-server -- --check
+                        e4d68d rc=0, limited syntax/format smoke. Type and live
+                        qualification remain20.8.1/.2.2/.2.3/38.3 for the later batch.
+                      - [x] LOCKSTEP — canonical/INDEX, source book, CHANGELOG.md,
+                        DEV_NOTES.md, LIVE_STATUS.md and pointer/index updated.
+                        Pages8a3828 rc=0; make book82effb rc=0; a2a8b6 rc=0 restores
+                        the labelled API snapshot without fresh Rustdoc or audit.
+                      Completion: REASONBRAID-REPAIR-0762, implementation-only.
+                        Next feature is profile self-write15, then MCP proposal17.
+                        Remaining command census20.9 and broad/native qualification
+                        remain scheduled for the later verification batch.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.8.2.2`
                       Status: `pending`
-                      Goal: bounded direction-accept principal-lifetime repair only
-                        where .20.8.1 public baseline confirms it, retaining the
-                        verb's consent state-machine and cross-domain receipt.
-                      Acceptance: ordinary matched federation/profile/authority
-                        PG controls, strict/library/fmt/docs and clean verb commit.
+                      Goal: later native acceptance caller-lifetime qualification,
+                        including preserved idle precedence and digest/receipt rules.
+                      Acceptance: actual caller waits/outcomes and matched public
+                        controls in the later verification batch; implementation .1.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.8.2.3`
                       Status: `pending`
-                      Goal: bounded direction-revoke principal-lifetime repair only
-                        where .20.8.1 public baseline confirms it, retaining the
-                        verb's consent state-machine and cross-domain receipt.
-                      Acceptance: ordinary matched federation/profile/authority
-                        PG controls, strict/library/fmt/docs and clean verb commit.
+                      Goal: later native revocation caller-lifetime qualification,
+                        including preserved applied/no-op and receipt rules.
+                      Acceptance: actual caller waits/outcomes and matched public
+                        controls in the later verification batch; implementation .1.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.9`
                   Status: `pending`
@@ -14227,7 +14261,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.8.2.1` | `pending` | Profile administration implementation complete with a syntax smoke; next federation-direction caller implementation, broad qualification in a later batch |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.15` | `pending` | Implement profile self-write retirement coordination next; MCP proposal follows, broad qualification and remaining command census in the later batch |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

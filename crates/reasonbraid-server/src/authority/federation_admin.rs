@@ -18,7 +18,7 @@
 //! direction between another verb's look and its write, so the exactness has to
 //! come from tenant-level exclusion.
 //!
-//! # One guard key, not two
+//! # One application-state tenant, plus caller coordination
 //!
 //! Each verb writes only the LOCAL tenant's own direction row — the pairing is
 //! both-sides precisely so that neither side mutates the other's — and the
@@ -26,6 +26,8 @@
 //! proposal additionally READS `tenants` to check its counterparty exists, which
 //! is the minimal foreign-ID existence probe the guard contract permits: it
 //! decodes no foreign policy and mutates no foreign state.
+//! Distinct acting-role enrollment/retirement scopes are retained Shared through
+//! commit. They identify the caller and need not identify either counterparty.
 //!
 //! Card import declares both keys in one sorted set: the importing tenant
 //! Exclusive and the origin Shared (`SIGNOFF-REPAIR.3.3.4.12.1`). Either
@@ -33,16 +35,128 @@
 //! dependent import writes. Call transitions integrate that same coordination
 //! under `PEER-COLLAB.4.3.2.2.2.3.9.2.2`.
 
+use std::{
+    collections::BTreeSet,
+    time::{Duration as StdDuration, Instant},
+};
+
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{
     actor_handle_for_subject, AdministrativeEffectRecord, AdministrativeOperation,
-    AdministrativeOutcome, AdministrativeRefusal, GrantAction, GrantSubject, ResourceTarget,
-    TenantId,
+    AdministrativeOutcome, AdministrativeRefusal, AgentRoleId, GrantAction, GrantSubject,
+    ResourceTarget, TenantId,
 };
 
 use super::effects::{bounded_detail, record_administrative_effect_in_tx};
-use super::transaction::{transact, GuardError, GuardMode, TenantTransaction};
-use super::{authorize_in_tx, AuthorityTransactionError, CommandAuthz};
+use super::principal::{principal_route, PrincipalRoute};
+use super::transaction::{
+    transact_with_error, transact_with_limits, GuardError, GuardMode, Limits, TenantTransaction,
+};
+use super::{authorize_in_tx, role_retired, AuthorityTransactionError, CommandAuthz};
+
+/// Calling-role refusals precede admission and carry no authorization receipt.
+#[derive(Debug)]
+pub(crate) enum DirectionAdminError {
+    Transaction(AuthorityTransactionError),
+    Retired(AgentRoleId),
+    BindingChanged,
+}
+
+impl From<GuardError> for DirectionAdminError {
+    fn from(error: GuardError) -> Self {
+        Self::Transaction(error)
+    }
+}
+
+impl From<sqlx::Error> for DirectionAdminError {
+    fn from(error: sqlx::Error) -> Self {
+        Self::Transaction(GuardError::Storage(error))
+    }
+}
+
+/// Routing and the final transaction consume one existing operation ceiling.
+fn direction_limits(deadline: Instant) -> Result<Limits, GuardError> {
+    let millis = deadline
+        .saturating_duration_since(Instant::now())
+        .as_millis();
+    if millis == 0 {
+        return Err(GuardError::Deadline);
+    }
+    let total = StdDuration::from_millis(millis.min(15_000) as u64);
+    Limits::shortened(
+        total.min(StdDuration::from_secs(5)),
+        total.min(StdDuration::from_secs(10)),
+        total,
+    )
+}
+
+/// Discover only coordination IDs; admission remains in the final transaction.
+async fn direction_principal_route(
+    pool: &sqlx::PgPool,
+    principal: &GrantSubject,
+    tenant_id: TenantId,
+    deadline: Instant,
+) -> Result<PrincipalRoute, GuardError> {
+    match principal {
+        GrantSubject::Human(_) => Ok(PrincipalRoute::default()),
+        GrantSubject::Role(_) => {
+            let routing_principal = principal.clone();
+            transact_with_limits(
+                pool,
+                &[(tenant_id, GuardMode::Shared)],
+                direction_limits(deadline)?,
+                move |tx| {
+                    Box::pin(async move {
+                        principal_route(
+                            tx.connection(tenant_id, GuardMode::Shared)?,
+                            &routing_principal,
+                        )
+                        .await
+                    })
+                },
+            )
+            .await
+        }
+    }
+}
+
+async fn require_direction_principal(
+    conn: &mut sqlx::PgConnection,
+    principal: &GrantSubject,
+    tenant_id: TenantId,
+    initial: &PrincipalRoute,
+    scopes: &BTreeSet<TenantId>,
+) -> Result<(), DirectionAdminError> {
+    let current = principal_route(conn, principal).await?;
+    if current.enrollment != initial.enrollment || !current.scopes(tenant_id).is_subset(scopes) {
+        return Err(DirectionAdminError::BindingChanged);
+    }
+    if let GrantSubject::Role(role) = principal {
+        if role_retired(conn, &role.to_string()).await? {
+            return Err(DirectionAdminError::Retired(*role));
+        }
+    }
+    Ok(())
+}
+
+fn direction_guards(
+    scopes: &BTreeSet<TenantId>,
+    tenant_id: TenantId,
+) -> Vec<(TenantId, GuardMode)> {
+    scopes
+        .iter()
+        .map(|scope| {
+            (
+                *scope,
+                if *scope == tenant_id {
+                    GuardMode::Exclusive
+                } else {
+                    GuardMode::Shared
+                },
+            )
+        })
+        .collect()
+}
 
 /// What a proposal decided. Every variant COMMITTED.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -187,10 +301,22 @@ pub(crate) async fn propose_direction_in_one_transaction(
     directory_visibility: bool,
     recruitment: bool,
     expires_at: Option<DateTime<Utc>>,
-) -> Result<DirectionOutcome<ProposeResult>, AuthorityTransactionError> {
+) -> Result<DirectionOutcome<ProposeResult>, DirectionAdminError> {
+    let deadline = Instant::now() + StdDuration::from_secs(15);
+    let initial_principal = direction_principal_route(pool, principal, tenant_id, deadline).await?;
+    let scopes = initial_principal.scopes(tenant_id);
+    let guards = direction_guards(&scopes, tenant_id);
     let principal = principal.clone();
-    transact(pool, &[(tenant_id, GuardMode::Exclusive)], move |tx| {
+    transact_with_error(pool, &guards, direction_limits(deadline)?, move |tx| {
         Box::pin(async move {
+            require_direction_principal(
+                tx.connection(tenant_id, GuardMode::Exclusive)?,
+                &principal,
+                tenant_id,
+                &initial_principal,
+                &scopes,
+            )
+            .await?;
             let at = tx.database_now().await?;
             let record_id = match admit(tx, &principal, tenant_id, at).await? {
                 Ok(id) => id,
@@ -312,10 +438,22 @@ pub(crate) async fn accept_direction_in_one_transaction(
     principal: &GrantSubject,
     tenant_id: TenantId,
     remote_tenant_id: TenantId,
-) -> Result<DirectionOutcome<AcceptResult>, AuthorityTransactionError> {
+) -> Result<DirectionOutcome<AcceptResult>, DirectionAdminError> {
+    let deadline = Instant::now() + StdDuration::from_secs(15);
+    let initial_principal = direction_principal_route(pool, principal, tenant_id, deadline).await?;
+    let scopes = initial_principal.scopes(tenant_id);
+    let guards = direction_guards(&scopes, tenant_id);
     let principal = principal.clone();
-    transact(pool, &[(tenant_id, GuardMode::Exclusive)], move |tx| {
+    transact_with_error(pool, &guards, direction_limits(deadline)?, move |tx| {
         Box::pin(async move {
+            require_direction_principal(
+                tx.connection(tenant_id, GuardMode::Exclusive)?,
+                &principal,
+                tenant_id,
+                &initial_principal,
+                &scopes,
+            )
+            .await?;
             let at = tx.database_now().await?;
             let record_id = match admit(tx, &principal, tenant_id, at).await? {
                 Ok(id) => id,
@@ -433,10 +571,22 @@ pub(crate) async fn revoke_direction_in_one_transaction(
     principal: &GrantSubject,
     tenant_id: TenantId,
     remote_tenant_id: TenantId,
-) -> Result<DirectionOutcome<RevokeDirectionResult>, AuthorityTransactionError> {
+) -> Result<DirectionOutcome<RevokeDirectionResult>, DirectionAdminError> {
+    let deadline = Instant::now() + StdDuration::from_secs(15);
+    let initial_principal = direction_principal_route(pool, principal, tenant_id, deadline).await?;
+    let scopes = initial_principal.scopes(tenant_id);
+    let guards = direction_guards(&scopes, tenant_id);
     let principal = principal.clone();
-    transact(pool, &[(tenant_id, GuardMode::Exclusive)], move |tx| {
+    transact_with_error(pool, &guards, direction_limits(deadline)?, move |tx| {
         Box::pin(async move {
+            require_direction_principal(
+                tx.connection(tenant_id, GuardMode::Exclusive)?,
+                &principal,
+                tenant_id,
+                &initial_principal,
+                &scopes,
+            )
+            .await?;
             let at = tx.database_now().await?;
             let record_id = match admit(tx, &principal, tenant_id, at).await? {
                 Ok(id) => id,

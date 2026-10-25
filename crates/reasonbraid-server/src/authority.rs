@@ -62,7 +62,8 @@ pub(crate) use breaker::{
 pub use effects::{load_tenant_administrative_effect, record_administrative_effect_in_tx};
 pub(crate) use federation_admin::{
     accept_direction_in_one_transaction, propose_direction_in_one_transaction,
-    revoke_direction_in_one_transaction, AcceptResult, ProposeResult, RevokeDirectionResult,
+    revoke_direction_in_one_transaction, AcceptResult, DirectionAdminError, ProposeResult,
+    RevokeDirectionResult,
 };
 pub(crate) use node_admin::{
     adjudicate_ambiguous_attempt_in_one_transaction, issue_enrollment_token_in_one_transaction,

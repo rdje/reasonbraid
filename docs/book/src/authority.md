@@ -1674,7 +1674,7 @@ administrative-effect vocabulary, not every privileged write in the server.
 | Breaker arm/reset | 2 | R0744 original gaps preserved; R0746 `.20.5.3` qualifies complete coordination/fresh eligibility, ten new controls and 192 focused PG tests. |
 | Node token, revocation, inbox and attempt administration | 7 | R0747 reproduces both original races in all seven kinds. [Per-verb current qualification](#node-administration-and-a-foreign-callers-retirement) records the subsequent repairs and remaining limits; each writer has its own verification under `.20.6`. |
 | Profile attestation/card import | 2 | Both implementations retain distinct caller scopes and recheck retirement before admission; syntax/format smoke check only. Native attestation/import interleavings are deferred to the later batch under `.20.7.1`/`.20.7.3`. Card origin and acting principal remain separate scopes. |
-| Federation direction propose/accept/revoke | 3 | Source-only gaps; caller lifetime `.20.8`, counterpart time separately `.11`. |
+| Federation direction propose/accept/revoke | 3 | All three implementations retain caller enrollment/retirement scopes and fresh pre-admission checks; syntax/format smoke only. Native qualification is deferred to `.20.8.1`/`.20.8.2.2`/`.20.8.2.3`; counterpart time remains separately `.11`. |
 | Role retirement | 1 | R0738 administrative commit qualified; R0743 proof-bound cleanup qualified by34 retirement controls/108 adjacent PG, strict lint and library regression. |
 
 A target tenant guard orders changes to that tenant's authority. It does not by
@@ -2101,11 +2101,35 @@ this, each admitted through a shared-guard transaction that had already
 committed and then mutated on the connection pool, with nothing recording what
 the request did.
 
-**One guard key, not two.** Each verb writes only the local tenant's own row —
+**One application-state tenant, with caller coordination.** Each verb writes only the local tenant's own row —
 the pairing is both-sides precisely so that neither side mutates the other's —
 and the acceptance's receipt is a local row naming a remote reference. A proposal
 additionally reads `tenants` to check its counterparty exists, which is the
 minimal foreign-ID existence probe the guard contract permits.
+
+All three verbs also retain each distinct acting role's enrollment and retirement
+tenant in Shared mode through commit. The target stays Exclusive when scopes
+overlap. Humans acquire the target directly; roles first discover only minimal
+coordination IDs, then acquire the complete sorted set and reload the caller's
+binding and retirement before admission. Discovery and final work share one
+fifteen-second operation budget. A retired caller receives the existing
+`403 unauthorized`; a changed binding receives `409 invalid_transition` and must
+inspect the target before retrying. Both occur before admission and carry no
+`x-reasonbraid-authorization` receipt. Ordinary admitted denials and outcomes
+keep their existing receipt/effect contract below.
+
+For example, a role enrolled in tenant A may administer tenant B's direction
+toward C using a grant from B. The final guards are B Exclusive and A Shared;
+C is not presumed to be the caller. If that role's retirement scope is a distinct
+tenant D, D is retained Shared too. If B and A are the same tenant, B's Exclusive
+mode covers both purposes. A caller's retirement while the request waits is
+checked before the direction can change.
+
+This caller-coordination implementation has passed the fast Rust syntax/format
+smoke check. Type checking and live propose/accept/revoke interleavings remain
+scheduled for the later verification batch. The existing counterparty expiry
+read and its separate time owner are unchanged; this implementation does not
+qualify that clock or make an acceptance alone an effective agreement.
 
 **Why exclusive.** Not because a direction is a revocation in the epoch sense —
 none of these advances the tenant's revocation epoch. It is the other reason: all

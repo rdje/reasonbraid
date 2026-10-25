@@ -1,6 +1,16 @@
 # CHANGELOG.md
 
 
+## 2026-10-25 — Federation direction caller lifetime (`PEER-COLLAB.4.3.2.2.2.3.20.8.2.1`)
+
+R0762 implements retained caller enrollment/retirement scopes for propose,
+accept and revoke, with fresh pre-admission checks and one operation budget.
+The local target stays Exclusive, distinct caller scopes Shared. Admitted consent
+state machines, digest pins, receipts and responses retain their logic. Fast
+Rust syntax/format check passes; type/native qualification remains in the later
+batch and the API remains a labelled snapshot. Macro statuses unchanged.
+Details: docs/decisions/2026-10-25_federation-direction-caller-coordination.md.
+
 ## 2026-10-25 — Profile administration caller lifetime (`PEER-COLLAB.4.3.2.2.2.3.20.7.2`)
 
 R0761 implements retained caller scopes and fresh binding/retirement checks for

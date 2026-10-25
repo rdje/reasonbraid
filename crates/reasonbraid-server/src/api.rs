@@ -546,6 +546,18 @@ impl From<authority::ProfileAdminError> for ControlApiError {
     }
 }
 
+impl From<authority::DirectionAdminError> for ControlApiError {
+    fn from(error: authority::DirectionAdminError) -> Self {
+        match error {
+            authority::DirectionAdminError::Transaction(error) => error.into(),
+            authority::DirectionAdminError::Retired(role) => retired_principal_error(&role.to_string()),
+            authority::DirectionAdminError::BindingChanged => Self::invalid_transition(
+                "the calling principal's tenant bindings changed; inspect the target before retrying",
+            ),
+        }
+    }
+}
+
 impl From<ApplyError> for ControlApiError {
     fn from(e: ApplyError) -> Self {
         match e {
@@ -2666,8 +2678,11 @@ pub struct FederationAgreementRequest {
 /// administrator is the right and only authority for it; the pairing is
 /// both-sides precisely so that neither side mutates the other's row.
 ///
-/// Every answer carries the `x-reasonbraid-authorization` receipt naming the
-/// admission this request committed, which is also the effect record's id.
+/// Distinct caller enrollment/retirement scopes remain Shared through commit;
+/// fresh binding/retirement checks precede admission. Every admitted answer carries
+/// the `x-reasonbraid-authorization` receipt naming the admission this request
+/// committed, which is also the effect record's id. Pre-admission caller refusals
+/// carry no receipt.
 ///
 /// `POST /v1/federation-agreements` — propose one direction. A proposal widens
 /// NOTHING by itself (the pairing needs the remote side's own row).

@@ -32,6 +32,15 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-25 — Feature-first checks (`PEER-COLLAB.4.3.2.2.2.3.38.3.1`)
+
+DOC0313 records the director-approved small-check-per-feature workflow and later
+full verification batch. Rust commit evidence allows a focused check; ordinary
+work avoids duplicate audits. The native broad run was deliberately interrupted
+at01-build; logs/cache remain and no full pass is claimed. Feature20.7 resumes;
+rehearsal output preservation is owned before its deferred batch run. Macro
+statuses unchanged. Policy: docs/decisions/2026-10-25_focused-feature-checks-and-later-batch-verification.md.
+
 ## 2026-10-25 — Checkpoint browser/reference repair (`PEER-COLLAB.4.3.2.2.2.3.38.2`)
 
 R0760 changes only04-pg-demo to the required environment/browser launcher and

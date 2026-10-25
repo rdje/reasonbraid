@@ -10,8 +10,8 @@
 # commit is judged by the families it carries. Price a row before adopting it:
 #     scripts/check_task_acceptance.sh --calibrate-conditional 300
 #
-# STRICT LINT (`SIGNOFF-REPAIR.11.81.1`): COMMIT.md step 2 asks for a focused strict clippy
-# whenever Rust changes, and nothing checked that it ran. Eight Rust-changing commits in a row
-# on 2026-10-02 named none; the second brought a lint failure the next push would have met
-# (`SIGNOFF-REPAIR.11.81`). The pre-commit gate cannot run clippy itself: it costs minutes.
-STRICT LINT	\.rs$|(^|/)Cargo\.(toml|lock)$	clippy.*-D[[:space:]]*warnings
+# Focused feature checks (director instruction2026-10-25): one small relevant
+# check per feature; broad strict lint/integration verification is a later batch
+# activity. Keep evidence required without forcing strict clippy on every Rust
+# commit. This supersedes the per-commit STRICT LINT row from11.81.1.
+FOCUSED CHECK	\.rs$|(^|/)Cargo\.(toml|lock)$	cargo[[:space:]]+(test|check|clippy)|run_pg_tests

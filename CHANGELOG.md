@@ -1,6 +1,15 @@
 # CHANGELOG.md
 
 
+## 2026-10-25 — Feature-first checks (`PEER-COLLAB.4.3.2.2.2.3.38.3.1`)
+
+DOC0313 records the director-approved small-check-per-feature workflow and later
+full verification batch. Rust commit evidence allows a focused check; ordinary
+work avoids duplicate audits. The native broad run was deliberately interrupted
+at01-build; logs/cache remain and no full pass is claimed. Feature20.7 resumes;
+rehearsal output preservation is owned before its deferred batch run. Macro
+statuses unchanged. Policy: docs/decisions/2026-10-25_focused-feature-checks-and-later-batch-verification.md.
+
 ## 2026-10-25 — Checkpoint browser/reference repair (`PEER-COLLAB.4.3.2.2.2.3.38.2`)
 
 R0760 changes only04-pg-demo to the required environment/browser launcher and

@@ -84,6 +84,14 @@ refuses before fixture writes. See
 
 ### Required local and remote evidence
 
+The director's 2026-10-25 feature-first instruction sets the execution order:
+implement features with one small relevant check each, then run broad verification
+in a separately scheduled later batch. Ordinary features do not trigger full
+workspace/PG/browser/strict-lint collections or repeated artifact/source audits.
+The current clean8e201395 checkpoint was deliberately interrupted during its
+workspace build; its logs/cache remain, and no full pass is claimed. The next
+feature work proceeds before the deferred verification/push batch.
+
 The director's current startup directive §16 requires **complete local CI before
 every push**. Ordinary commits use focused checks. Run the complete checkpoint
 below on a clean revision, with no skipped steps or dirty override, and consume

@@ -381,6 +381,20 @@ Detailed contracts: `docs/decisions/2026-09-09_disposable-postgresql-runner.md` 
 
 ## Full checkpoint before pushing
 
+Feature implementation takes priority. After each feature, run one small check
+of the changed behaviour and commit. Broad workspace, database/browser, strict
+lint and integration verification run in a separately scheduled later batch.
+Keep normal lightweight safeguards and fix concrete failures; repeat a check
+when its inputs change or a real concern requires it. Repeated inventories,
+artifact-copying protocols and re-proving unchanged facts are not routine
+feature work. The director approved this tradeoff on October 25, 2026.
+
+The broad checkpoint started that day was deferred during its binary build at
+the director's request. Its partial build cache and full logs are preserved;
+there is no completed full-CI result. Feature work resumes before the later
+verification and push batch. The complete local suite remains the pre-push
+boundary, and remote results are consumed afterwards.
+
 The October 25 checkpoint repair now requires the pinned browser before the
 full owned PG/demo collection and the complete linked reference at its final
 step. The public eight step identifiers stay unchanged, including `08-book`,
@@ -412,14 +426,18 @@ extraction worker can cause an early return, and offline database skips do not
 qualify live database behavior. Ignored Codex/Claude provider runs require separate
 live-provider qualification; the schema-golden writer is deliberate regeneration.
 
-The current source census finds 38 server suites plus MCP and CLI in the owned
-runner (40 commands), and 86 Cargo test-enabled targets across 12 packages. These
-are inventory counts, not passing-test counts. At the census commit, workflow
-locality/Python coverage and publisher/browser fixture lifetimes still need their
-tracked checkpoint repairs before broad execution. No fresh full-CI or release
-claim follows from the inventory. See `docs/ci.md` for exact commands and
-`docs/tasks/artifacts/signoff_review/ci-checkpoint-census.md` for source evidence,
-tool boundaries and the concrete repair sequence.
+Discover the current execution inventory from the tools rather than carrying
+historical counts as live constants:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py --list
+python3 -B scripts/project_env.py cargo metadata --format-version 1 --no-deps --locked --offline
+```
+
+Suite registration and Cargo test-enabled targets are inventories, not passing
+assertion counts. The earlier census in
+`docs/tasks/artifacts/signoff_review/ci-checkpoint-census.md` describes its named
+historical revision. Current commands and qualification limits are in docs/ci.md.
 
 CI now has a shared setup launcher:
 

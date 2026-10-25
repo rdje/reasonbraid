@@ -10541,6 +10541,10 @@ silently promoted.
                     import foreign-caller liveness without changing origin consent.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.7.1`
                     Status: `pending`
+                    Scheduling: director2026-10-25 defers this broad baseline/replay
+                      package to the later verification batch. It is not a separate
+                      prerequisite commit before20.7.2/.3; source review and one
+                      focused regression control belong to each implementation.
                     Goal: immutable public live/fresh/queued/earlier caller baseline
                       for both effect kinds, actual target/origin/caller tenants,
                       profile versions/claim metadata/local role/grant/receipts.
@@ -10551,14 +10555,16 @@ silently promoted.
                     Status: `pending`
                     Goal: bounded attestation repair if confirmed; retain target
                       privacy, taxonomy/evidence/version/refusal/audit contracts.
-                    Acceptance: ordinary matched profiles/admin PG controls, strict/
-                      library/fmt/book/live sync and clean commit.
+                    Acceptance: one focused matched attestation check and relevant
+                      book/live sync, normal hooks and clean commit. Broad strict
+                      lint/library/adjacent collection is deferred to the later batch.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.7.3`
                     Status: `pending`
                     Goal: bounded import repair if confirmed with complete canonical
                       target/origin/principal scopes and existing validation precedence.
-                    Acceptance: ordinary matched profiles/federation/issuance/admin
-                      PG controls, strict/library/fmt/docs and clean commit.
+                    Acceptance: one focused matched import check, relevant docs,
+                      normal hooks and clean commit. Broad federation/issuance/admin,
+                      strict lint and library verification wait for the later batch.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.8`
                   Status: `pending`
@@ -14046,7 +14052,55 @@ silently promoted.
                   Acceptance: all current required local steps pass with actual
                     receipts; own any failure, fix in bounded committed slices,
                     distinguish local platform and remote-only evidence, commit
-                    result before any push. No compiler termination or dirty gate.
+                    result before any push. Director-requested deferral is recorded
+                    separately below; it does not qualify a broad pass.
+                  Director override2026-10-25: feature completeness and speed now
+                    take priority; one small focused check per feature, full
+                    verification in a separately scheduled later batch. The current
+                    clean8e201395 checkpoint is explicitly deferred, not a failed
+                    product test. Native owned group53413 interrupted normally0e6e49
+                    rc=0; outer exit1/65588c,01-build actual receipt-2 after4714.8s;
+                    no later gate started. Native090c0b rc=0 proves group absent.
+                    Logs/cache remain target/full_checkpoint_2026-10-25 and the
+                    named target/checkpoint run. No broad pass or push is claimed.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.38.3.1`
+                    Status: `done`
+                    Goal: record the accepted feature-first workflow and deferred
+                      checkpoint; allow a focused Rust test/check at commit time
+                      instead of mandatory per-feature strict clippy. Keep later
+                      full verification and pre-push/remote evidence, normal hooks,
+                      ownership and code/book sync. No new audit framework.
+                    Ownership before edits: COMMIT/doctrine guide/docsCI/book/live/canonical and
+                      conditional_evidence config; two small default-policy controls
+                      in test_task_acceptance.py. Remove stale live inventory counts
+                      from the book in favor of public discovery. Keep existing API
+                      bytes while rendering changed prose; no fresh API reproof.
+                    Focused test failure owned here: first module8733ca exit1,
+                      15 tests/14 failures all at the fixture empty-scratch assertion.
+                      Native98d4b2 rc=0 proves xcrun_db already exists before checker,
+                      stays the same name afterwards and checker itself returns0.
+                      Snapshot pre-existing fixture names before the invocation;
+                      still reject any new scratch entry. No cache-name allowlist
+                      or checker weakening; retry only the affected module.
+                    Acceptance: one affected acceptance-control module, a book build,
+                      normal hooks and clean commit; then resume20.7.1, with broader
+                      engine/adjacent/lint/replay work postponed to the later batch.
+                    - [x] ROOT CAUSE — current strict-clippy conditional contradicts
+                      the director-approved one-small-check feature workflow;
+                      source/config review2b3a2b rc=0 identifies the guide copy too.
+                    - [x] ADDRESSED — config accepts focused Rust test/check/clippy
+                      evidence; default-policy positive/refusal are included in
+                      the affected module96623 consumed0/af5bd8,15 pass/3.700s.
+                    - [x] NO REGRESSION — all existing acceptance controls pass in
+                      that same run; fixture cache-baseline correction addresses
+                      the observed14 failures without allowing new scratch names.
+                      make book904cf5 rc=0; qualified unchanged API reused13277c
+                      rc=0 without another Rustdoc or artifact-audit protocol.
+                    - [x] LOCKSTEP — COMMIT/doctrine guide/docsCI/book, canonical,
+                      live summaries and feature frontier agree. No full-CI pass
+                      is claimed; later gate/rehearsal owners remain scheduled.
+                    Completion: REASONBRAID-DOC-0313; normal hooks/brief0/clean,
+                      then feature20.7.2. No broad verification until the later batch.
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.38.4`
                   Status: `pending`
                   Goal: after full local CI/clean final workflow, perform the due
@@ -14054,6 +14108,22 @@ silently promoted.
                   Acceptance: exact pushed revision, consumed required remote jobs
                     and honest platform/artifact limits, clean committed handoff;
                     then resume profile20.7.1. No public/release/G6/G7 promotion.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.5`
+                  Status: `pending`
+                  Priority: before the later batch's release rehearsal; does not
+                    block profile feature delivery.
+                  Goal: preserve earlier output/worktree custody in release reruns.
+                  Reproduction: scripts/rehearse_release.py main reuses fixed
+                    WORKTREE and previous-prefix binary directory, and timestamp-
+                    only receipt names. Actual earlier ad1c5b97 binaries/receipt
+                    exist. Local-spy controls reproduce overwrite, existing-worktree
+                    removal and same-second collisions; native rehearsal not run.
+                    Exploratory controls and isolated namespace/storage-guard proposal
+                    remain target/full_checkpoint_2026-10-25; production unchanged.
+                  Acceptance: exclusive per-run namespace, preserve existing data,
+                    focused control of those cases, then native rehearsal at batch
+                    verification. Do not delete the retained historical evidence.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.39`
                 Status: `pending`
@@ -14084,7 +14154,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.38.3` | `pending` | R0760 repairs checkpoint browser/reference parity; consume the full clean local CI before the due push/remote results, then profile20.7 |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.7.2` | `pending` | Implement the next profile collaboration slice with one focused check; broad baseline/full verification and push follow in a later batch |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

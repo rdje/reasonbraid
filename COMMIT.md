@@ -52,17 +52,19 @@ apply to code changes.
 ## Required commit workflow (exact order)
 
 1. Ensure the task is complete and tested.
-2. Run the Rust checks when Rust files changed — focused to what the slice touched
-   (`cargo clippy -p <crate> --all-targets -- -D warnings`, the crate's tests, and
-   `cargo fmt --all -- --check`). Strict lint must pass. A whole-workspace `make check`
-   belongs to the complete local pre-push checkpoint, not the per-commit check
-   (§16). Remote CI is consumed separately after the push.
-   The leaf the commit closes cites the strict clippy run, command and result:
-   `TASK-ACCEPTANCE` refuses a Rust-changing commit whose closing leaf names none
-   (`.doctrine/conditional_evidence.txt`, `SIGNOFF-REPAIR.11.81.1`).
-   A commit that changes a script also runs the Python controls that exercise it
-   (`SCRIPT-CONTROLS`, `SIGNOFF-REPAIR.11.84.1`); the whole suite still runs before
-   a push.
+2. Run **one small focused check** of the changed behaviour. For Rust, use a
+   selected test or a package check where appropriate; the closing leaf records
+   its actual command/result. `TASK-ACCEPTANCE` accepts focused test/check/clippy
+   evidence through `.doctrine/conditional_evidence.txt`. Strict workspace/crate
+   lint, whole-library suites, adjacent integration collections and full replay
+   audits belong to the separately scheduled later verification batch, unless a
+   concrete failure or changed shared contract makes them necessary now.
+   Script changes run the relevant Python controls (`SCRIPT-CONTROLS`). Normal
+   hooks remain active. Do not add manual repetitions of unchanged checks, source
+   censuses, artifact manifests or evidence-copying rituals to ordinary features.
+   Recheck when relevant inputs change, a check fails or a concrete concern remains.
+   Authority: the director's feature-first instructions of 2026-10-25; see
+   docs/decisions/2026-10-25_focused-feature-checks-and-later-batch-verification.md.
 3. Update every relevant tracked doc (`MEMORY.md`, `CHANGELOG.md`, `DEV_NOTES.md`,
    `LIVE_STATUS.md`, `README.md`, the owning `docs/tasks/<TREE>.md`, `docs/decisions/`,
    `docs/book/` as applicable). Treat markdown sync as systematic, not optional.
@@ -82,6 +84,11 @@ apply to code changes.
 
 Commit per completed leaf; **push in batches of about 300 commits**. A push is
 not a per-commit operation: the remote is public and each push spends a CI run.
+The director's 2026-10-25 instruction prioritizes feature implementation. Finish
+coherent feature work before scheduling the later full verification/push batch;
+passing the approximate cadence is not a reason to interrupt each feature with
+broad checks. The current broad checkpoint was deferred at the director's request.
+
 
 **Complete local CI is required before every push.** The director's current
 startup directive §16 requires the full local suite at this boundary, while

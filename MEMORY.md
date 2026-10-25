@@ -3,8 +3,7 @@
 ## Current state (OVERWRITE this block each update — do not append)
 
 - latest_commit: derive on read with `git log -1 --oneline`.
-- active_work_unit: `PEER-COLLAB` → frontier `.4.3.2.2.2.3.38.3` (`pending`), full local CI after the normal-hook R0760 repair commit.
-- execution_state: full PNT;38.2 complete/verified, commit workflow finishing. No compiler/PG/browser/full gate started; all owned component/publication jobs consumed0.
-- next_action: finish clean normal-hook R0760, then run the complete current checkpoint on that clean revision without --from/--allow-dirty. Consume full logs/actual receipts, own failures in bounded committed slices. Full local CI38.3 precedes due push+consumed remote38.4, then profile20.7.1. Never push before full local CI; distinguish remote-only evidence.
-- in_flight_uncommitted: R0760 two checkpoint argv changes, five ordinary controls/original fixture, docs/ci+COMMIT/book/live/canonical and fresh cached publication. Component original4fail/1pass becomes5pass; driver7/adjacent29 pass. Custody target/checkpoint_repair_2026-10-25/. Task-tree holds exact receipts/scope; full checkpoint remains unrun.
-- blockers: none for starting the owned checkpoint after commit. Last session-handoff verdict1 is external read-only DiskWatch root directory watch; .39 owns qualification. No app signal or green exit/handoff claim. Cleanup37 complete/latest2026-10-25T16:23:10Z; .36 owns completion durability. No other-repository writes.
+- active_work_unit: `PEER-COLLAB` → frontier `.4.3.2.2.2.3.20.7.2` (`pending`).
+- next_action: after clean DOC0313, implement the profile attestation collaboration slice: read its relevant contract/code/tests/book, apply the bounded change and run one focused check, then commit. Card import20.7.3 follows. Full baseline20.7.1 and broad verification38.3/push38.4 are a separately scheduled later batch; do not restart them automatically.
+- in_flight_uncommitted: DOC0313 accepted workflow/config/control/doc changes, normal commit workflow finishing. Current native checkpoint was deliberately interrupted at the director's request; actual receipt-2/outer1 and all owned group members absent090c0b. Cache/logs preserved in target/full_checkpoint_2026-10-25/; no full pass claimed.
+- blockers: none for feature work. Existing external directory watch remains .39's session-handoff qualification; no app signal or green exit claim. Rehearsal output safety38.5 is scheduled before its later native run. Latest cleanup2026-10-25T16:23:10Z. No other-repository writes.

@@ -82,6 +82,9 @@ class TaskAcceptanceTests(unittest.TestCase):
         self.git("add", "--", *files)
 
     def check(self, expected, message=None):
+        # Git's macOS launcher can populate its cache during fixture setup.
+        # Require the checker to leave no new scratch entry of its own.
+        before = {path.name for path in (self.repo / "scratch").iterdir()}
         result = subprocess.run(
             ["bash", str(CHECKER)], cwd=self.repo, env=self.env,
             capture_output=True, text=True, timeout=20,
@@ -89,11 +92,27 @@ class TaskAcceptanceTests(unittest.TestCase):
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         if message:
             self.assertIn(message, result.stdout + result.stderr)
-        self.assertEqual(list((self.repo / "scratch").iterdir()), [])
+        self.assertEqual({path.name for path in (self.repo / "scratch").iterdir()}, before)
 
     def test_the_closing_leaf_with_a_full_checklist_is_accepted(self):
         self.stage({"src/main.rs": "fn main() {}\n", "docs/tasks/VALID.md": leaf("PROJ.1")})
         self.check(0, "task-acceptance: OK")
+
+    def test_default_policy_accepts_a_focused_rust_test(self):
+        self.stage({
+            ".doctrine/conditional_evidence.txt": (ROOT / ".doctrine/conditional_evidence.txt").read_text(),
+            "src/main.rs": "fn main() {}\n",
+            "docs/tasks/VALID.md": leaf("PROJ.1"),
+        })
+        self.check(0, "task-acceptance: OK")
+
+    def test_default_policy_requires_more_than_build_only_evidence(self):
+        self.stage({
+            ".doctrine/conditional_evidence.txt": (ROOT / ".doctrine/conditional_evidence.txt").read_text(),
+            "src/main.rs": "fn main() {}\n",
+            "docs/tasks/VALID.md": leaf("PROJ.1").replace("cargo test", "cargo build"),
+        })
+        self.check(1, "FOCUSED CHECK")
 
     def test_the_leaf_this_commit_closes_is_the_one_asked(self):
         """🔴 THE REGRESSION TEST FOR THE DEFECT (`SIGNOFF-REPAIR.11.2.6`).

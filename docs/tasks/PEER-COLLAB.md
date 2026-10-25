@@ -3935,13 +3935,13 @@ silently promoted.
                           source/book/schema366 pins remain unchanged.
                         - [x] **REGISTRY RE-ADJUDICATION** — exact31→31 table set; only three replay reader labels extracted, all derivations/predicate markers unchanged. Own-node binding/Exclusive guards preserve canonical profile/certificate verdicts. Named restating corpus checked. census_registry_read_reach.py --check rc0 (31 unchanged); --self-test rc0 (0 failures). Baseline refresh does not expand disclosure or policy-library scope.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3`
-                        Status: `pending`
+                        Status: `active`
                         Goal: add a strict compatible failed-attempt receipt and
                           server-owned reservation settlement with idempotency,
                           tenant fencing and unknown-usage conservatism.
                         Children:
                           - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3.1`
-                            Status: `pending`
+                            Status: `active`
                             Priority: before new receipt implementation.
                             Goal: qualify late-receipt reservation binding across
                               possible-duplicate authorization and repair any
@@ -3953,11 +3953,142 @@ silently promoted.
                               authorized new reservation and late old receipt;
                               inspect both holds/new result idempotency, ensure
                               each attempted charge stays bound to its own hold.
+                            Feature-first split2026-10-26: implement immutable
+                              physical-command/reservation identity and one logical
+                              outcome first; native race qualification remains later.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3.1.1`
+                              Status: `done`
+                              Goal: issue a fresh command for each authorized risky
+                                retry, retain immutable prior payload/reservation,
+                                bind retries to one server-owned logical outcome,
+                                and settle each physical result's own reservation.
+                              Ownership before code: clean40d4d95f/R0769, all26
+                                hooks0, brief0/untracked (d54e96/6b2063). Sources
+                                af5d72/7e3ade/5aed64/f40d31/84e7b7/110d5a/34bdfc
+                                rc0 confirm in-place payload replacement, optional
+                                node attempt ids and ignored reservation_id, physical
+                                fold key, strict SDK1/frozen6 shapes, guarded replay
+                                and row-bound tenant selection. Fresh physical ids
+                                preserve the existing channel grammar. New nullable inbox metadata retains the root and
+                                superseding command ids under existing node/tenant/
+                                thread binding; no new ledger table. Old rows stay
+                                quarantined. A separate stable-hash idempotency slot
+                                serializes the logical outcome, alongside unchanged
+                                physical result claims and reservation payloads. Both replay paths refuse a
+                                superseded parent; the result fold keeps physical
+                                idempotency and a serialized logical outcome gate.
+                                An already-resolved logical work refuses another
+                                physical answer but settles that attempt's own hold.
+                                Ordinary report parsing/authorization and unknown
+                                usage conservatism remain. Inbox row locks precede
+                                physical and logical idempotency claims; no client accounting id is authority.
+                              Current implementation refinements before commit:
+                                use nullable metadata0128 and unchanged expanded
+                                inbox view, not a new table; protect idempotency
+                                read with admitted-tenant RLS. Shared source controls
+                                8ff549/b1ee07/0d978b rc0 confirm these contracts.
+                                Update the current administration/replacement test
+                                expectations for fresh ids. Earlier captured original
+                                producers/receipts stay at their recorded revisions;
+                                they do not qualify this new population. Current
+                                worker receipt-order assertions are authored only.
+                              Acceptance: one small Rust syntax/format check,
+                                synced behavior/limits in book/live/canonical docs,
+                                normal hooks and clean implementation-only commit.
+                                Native ordering/settlement/SDK compatibility is .2.
+                              - [x] ROOT CAUSE — 7e3ade/f40d31/84e7b7/110d5a/
+                                34bdfc rc0: same command payload replaced its hold;
+                                delayed reports still chose that current payload
+                                and physical claim. Optional attempt/ignored budget
+                                ids cannot supply the missing server generation.
+                              - [x] ADDRESSED — source754f6f/8c07ea/0d978b/b1ee07
+                                rc0 and final diff a8e6ec rc0: fresh physical id/hold,
+                                retained parent JSON/quarantine, private nullable
+                                metadata0128, one stable-hash logical outcome,
+                                physical settlement on second-answer refusal,
+                                RLS-bound terminal lookup and superseded refusal
+                                in both replay modes. No report/SDK field added.
+                              - [x] NO REGRESSION — cargo fmt -p reasonbraid-server
+                                -- --check final58308 consumed rc0, syntax/format only.
+                                Both receipt orders/forged ignored reservation id/
+                                own holds/redelivery/one contribution and current
+                                admin/replacement assertions authored, unexecuted.
+                                Type/native/migration/rollback/frozen producers
+                                remain6.2.3.1.2/38.3. Historical ambiguity is .1.3;
+                                no runtime wrong-charge/race closure is promoted.
+                              - [x] LOCKSTEP — canonical/INDEX, authority/node-
+                                channel book, CHANGELOG.md, DEV_NOTES.md,
+                                LIVE_STATUS.md and pointer/tree index synchronized.
+                                Pages156840 rc0; make bookd883de rc0; labelled API
+                                snapshot restored. README commands/objective and
+                                knowledge rules unchanged; no new generic lesson.
+                                Macro statuses unchanged; next failure receipt .2.
+                              Hook correction owned before source mutation: actual
+                                commit667840 rc1/no commit, BOUND-INSTANTS phantom
+                                because its parser omits INSERT SELECT. Keep the
+                                established node_inbox.decided_at database-clock
+                                adjudication. Select parent payload/authz/digest
+                                into the existing locked typed row and insert the
+                                successor with explicit VALUES, preserving every
+                                admitted/parent/result behavior. Recheck syntax
+                                after this source refinement; tool repair is .1.4.
+                              Correction verified: a9ff80 rc0 gives VALUES one
+                                decided_at binding and SELECT none; c71950 rc0
+                                restores BOUND-INSTANTS with its existing exact
+                                database-clock verdict, no baseline deletion.
+                                Final syntax/format check58308 consumed rc0 after
+                                explicit VALUES/import/safe object mutation. SQL
+                                uses the same locked parent metadata and at; no
+                                primitive admission/ledger behavior is broadened.
+                              Completion: REASONBRAID-REPAIR-0770, implementation-only.
+
+                            - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3.1.2`
+                              Status: `pending`
+                              Goal: later native old/new receipt orders, repeated
+                                retry authorization, lost-incarnation, tenant and
+                                physical idempotency/usage controls; one logical
+                                effect and correct independent holds via HTTP and
+                                actual frozen/current node producers in batch38.3.
+                              Acceptance: actual public results and both ledger
+                                snapshots; no runtime closure from source smoke.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3.1.3`
+                              Status: `pending`
+                              Goal: reconcile pre-upgrade in-place retries through
+                                retained effects/events/reservations. Do not infer
+                                missing historical generations or silently remap
+                                old receipts when immutable evidence is absent.
+                              Acceptance: classify actual retained history and own
+                                repairs; keep ambiguous holds conservative until
+                                sufficient evidence or authorized adjudication.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3.1.4`
+                              Status: `pending`
+                              Priority: P2, before the later timestamp-census batch.
+                              Goal: extend/fail-closed the bound-instant census for
+                                INSERT SELECT. R0770 hook667840 rc1 reports the old
+                                decided_at adjudication phantom after replacing an
+                                UPDATE with INSERT SELECT. Sourcea92e77 rc0 proves
+                                analyse matches only INSERT VALUES. The same bound
+                                timestamp SELECT form is omitted rather than mapped.
+                              Reproduction: analyse('INSERT INTO node_inbox
+                                (decided_at) VALUES ($1)', ['at']) yields decided_at;
+                                the corresponding SELECT $1 yields an empty list.
+                                No population-wide omission count is inferred.
+                              Impact: future SELECT-based bound writes could escape
+                                the census; the actual R0770 hook correctly blocked
+                                this transition because the prior key was phantom.
+                                R0770 uses explicit VALUES and retains its existing
+                                database-clock adjudication; do not delete the key.
+                              Acceptance: diagnostic positive/refusal controls,
+                                exact current corpus re-adjudication as needed and
+                                normal clean commit; no broad verification now.
                           - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3.2`
                             Status: `pending`
                             Goal: implement versioned strict failure report and
-                              server settlement after binding qualification;
+                              server settlement after binding implementation;
                               preserve frozen6 vocabulary and SDK1.
+                            Feature-first sequencing: R0770 implements binding;
+                              native .1.2 remains in the later batch. Keep parent
+                              qualification open while adding the strict receipt.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4`
                         Status: `pending`
                         Goal: atomically journal terminal failure with its receipt,
@@ -14694,7 +14825,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2.3.1` | `pending` | Bind late receipts across possible-duplicate replay before adding failure receipts; native qualification remains a later batch |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2.3.2` | `pending` | Add versioned failed-attempt receipts with server-owned settlement; native binding checks remain a later batch |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

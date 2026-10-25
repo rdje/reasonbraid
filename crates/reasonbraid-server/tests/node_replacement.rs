@@ -785,15 +785,25 @@ async fn the_replacement_ritual_recovers_a_lost_node() {
             1,
             "the replayed admission dispatched exactly once"
         );
+        let retry_operation = node
+            .journal()
+            .work_items()
+            .await
+            .expect("work items")
+            .into_iter()
+            .find(|w| Some(w.command_id.as_str()) == replayed["command_id"].as_str())
+            .and_then(|w| w.operation_id)
+            .expect("the retry has its own operation");
+        assert_ne!(retry_operation, fenced_operation);
         let settled = node
             .journal()
-            .attempts_for_operation(&fenced_operation)
+            .attempts_for_operation(&retry_operation)
             .await
             .expect("attempt list");
         assert_eq!(
             settled.iter().filter(|a| a.status == "completed").count(),
             1,
-            "the replay's one attempt completed, beside the fenced refusals: {settled:?}"
+            "the retry's own attempt completed; prior fenced attempts keep their operation: {settled:?}"
         );
     }
 

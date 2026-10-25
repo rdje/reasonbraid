@@ -557,6 +557,20 @@ And the work given up:
   U+FFFD, which the server cannot store; the schema states the rule the runs
   follow, and a result whose runs do not hold is refused.
 
+### Retry results retain their own reservation
+
+An administrator's possible-duplicate authorization now issues a fresh command
+id, while keeping the previous command quarantined with its original reservation.
+The [replay response](authority.md#replaying-with-the-possible-duplicate-authorization)
+identifies the new command. A node reports the id it actually received; it adds no
+generation or accounting field. A server-owned logical root prevents two physical
+attempts from adding two answers to the same work. A later physical answer is
+refused with `invalid_transition`, but its own reservation is settled because the
+provider attempt still consumed allowance. A malformed report continues to change
+nothing and can be corrected. A redelivery of one physical result remains
+idempotent. Either receipt order has current authored controls; their native run
+is deferred. Pre-upgrade in-place retries still need historical reconciliation.
+
 ## Ambiguous attempts on the operator surface
 
 An attempt is **ambiguous** when the node crossed the dispatch boundary and never

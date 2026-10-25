@@ -1199,6 +1199,11 @@ as an unknown outcome. It invokes no provider or node journal and establishes
 no billing result. Reproduction, immutable producer, source and native closure:
 `docs/decisions/2026-10-23_possible-duplicate-replay-caller-coordination.md`.
 
+R0770 changes the retry identity after that recorded R0756 qualification:
+new commands keep independent holds and one logical outcome. The current fixture
+expectations follow that behavior, but their new native run remains pending;
+the historical R0756 receipts do not qualify this changed retry implementation.
+
 #### Prune's caller lifetime
 
 DOC-0299 rechecks the unchanged prune writer on a named current source after
@@ -1800,7 +1805,8 @@ check-then-act, so an older snapshot cannot produce an unauthorized effect.
 | Quarantine a command that is already quarantined | 409; the effect records `no_op`. |
 | Replay a dead-lettered command | 200; the quarantine is reversed and the effect records `applied`. |
 | Replay a command that is not dead-lettered | 409; the effect records `refused`/`invalid_transition`. |
-| Replay with `allow_possible_duplicate: true` and a reason, for a command the node dead-lettered as `retry_requires_authorization` | 200 with a fresh `reservation_id`; the effect records `applied` under its own kind, `node_command_replay_possible_duplicate`, with the reason. |
+| Replay with `allow_possible_duplicate: true` and a reason, for a command the node dead-lettered as `retry_requires_authorization` | 200 with a fresh `command_id` and `reservation_id`; the parent stays quarantined and the effect records `applied` under `node_command_replay_possible_duplicate`, with the reason. |
+| Either replay mode on a superseded parent | 409 `invalid_transition`; follow the new command id from the original retry response. |
 | The same for any other command | 409; the effect records `refused`/`invalid_transition`. |
 | The same when the thread's ceiling has no room | 409 `budget_unavailable`; the denial is also recorded in the budget ledger. |
 | Prune, with rows old enough | 200 with the measured `before`/`deleted`/`after`; the effect records `applied`. |
@@ -1823,7 +1829,7 @@ POST /v1/nodes/replay
   "allow_possible_duplicate": true,
   "reason": "the provider's own records show no charge for the lost call" }
 
-200 { "node_id": "rol_…", "command_id": "work_evt_…",
+200 { "node_id": "rol_…", "command_id": "work_retry_…",
       "replayed_at": "…", "reservation_id": "res_…" }
 ```
 
@@ -1839,11 +1845,36 @@ What happens in that one transaction:
   refused with `budget_unavailable`. The original is held past its ten-minute
   window, because its attempt's outcome is unknown (`SIGNOFF-REPAIR.4.5.1`, the
   budget chapter).
-- The work item carries `allow_possible_duplicate: true` and the new
-  reservation, and is re-sequenced like any replay. The node takes those two
-  fields from the re-delivery and nothing else about the work
-  ([the node channel](node-channel.md)), and its retry gate re-runs the item
-  once more under the new reservation.
+- The retry is a **new command** carrying `allow_possible_duplicate: true` and
+  its fresh reservation. Follow the response's `command_id`, not the id submitted
+  in the request. It has a new cursor and local operation; the parent remains
+  quarantined with its original payload and reservation. Replaying that parent
+  again, with either replay mode, returns `409`. If the retry itself later needs
+  authorization, submit its new id. The server keeps its original logical root.
+- Results still name the physical command they actually ran. Each settles only
+  that command's reservation, even if an older result arrives late. A separate
+  server-owned idempotency claim chooses one logical outcome across the family.
+  A second physical answer gets `invalid_transition` in its event receipt and
+  still settles its own usage: another provider attempt is spend even when its
+  answer cannot become another contribution. Unknown counts retain the reserved
+  charge. Re-emitting one physical result remains idempotent.
+
+For example, if `work_evt_A` used `res_A` and its authorized retry is
+`work_retry_B` using `res_B`, a late report naming A settles A. A report naming B
+settles B. Whichever first reaches the logical outcome gate determines the
+work's answer or domain refusal; the other cannot take its physical result slot
+or add a second contribution. This identity rule adds no work-report fields and
+continues to ignore a node-supplied `reservation_id`.
+
+R0770 implements this prospectively. Its small Rust syntax/format check passes;
+new old/new receipt-order and current replay/replacement assertions are authored
+but unexecuted. Native races, migration/rollback and frozen/current-node checks
+remain in the later verification batch. Earlier in-place replays may already
+have overwritten their old binding; they are not automatically reconstructed or
+qualified by this migration. Historical reconciliation has its own owner. The
+node-channel grammar and SDK1 shapes remain, but an older server binary does
+not implement this new logical-outcome rule. Details:
+`docs/decisions/2026-10-26_retry-commands-keep-their-own-reservations.md`.
 
 **Wire changes.** The quarantine reason was already required; it now also has to
 be at most 1 024 UTF-8 bytes and free of control characters, and it is persisted

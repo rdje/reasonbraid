@@ -32,6 +32,19 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Immutable retry identities (`PEER-COLLAB.4.3.2.2.2.3.6.2.3.1.1`)
+
+R0770 issues a fresh command/reservation for an authorized risky retry, keeps the
+parent payload/hold quarantined, and chooses one server-owned logical outcome.
+Late physical answers settle only their own hold, including a refused second
+answer. The replay response identifies the new command; superseded parents
+refuse replay. Nullable private metadata0128 preserves existing view/channel/SDK
+shapes. Receipt-order and current replay/replacement controls are authored,
+unexecuted; small Rust syntax/format check passes. Native/type/migration/rollback
+qualification6.2.3.1.2 and historical reconciliation6.2.3.1.3 remain later owners.
+Macro statuses unchanged. Details:
+docs/decisions/2026-10-26_retry-commands-keep-their-own-reservations.md.
+
 ## 2026-10-26 — Recruitment presence evaluation time (`PEER-COLLAB.4.3.2.2.2.3.12.1`)
 
 R0769 compares candidate lease expiry with respond/close's database evaluation

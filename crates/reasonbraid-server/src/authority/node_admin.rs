@@ -48,6 +48,7 @@ use reasonbraid_core::{
     AdministrativeOutcome, AdministrativeRefusal, AdministrativeTargetId, AgentRoleId, GrantAction,
     GrantSubject, ResourceTarget, TenantId,
 };
+use serde_json::Value;
 
 use super::effects::{bounded_detail, record_administrative_effect_in_tx};
 use super::principal::{principal_route, PrincipalRoute};
@@ -679,6 +680,8 @@ pub enum QuarantineResult {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ReplayResult {
     Replayed,
+    /// A risky retry has its own command; this parent must not run again.
+    Superseded,
     /// An earlier incarnation of this node may have run the command
     /// (`SIGNOFF-REPAIR.11.52`): only the possible-duplicate replay may re-run it.
     PossibleDuplicate,
@@ -694,8 +697,9 @@ pub enum ReplayResult {
 /// What a possible-duplicate replay decided (`SIGNOFF-REPAIR.4.4.7.2.2`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DuplicateReplayResult {
-    /// The row re-delivers with the authorization and the fresh reservation.
+    /// A new command carries the authorization and its own fresh reservation.
     Replayed {
+        command_id: String,
         reservation_id: String,
     },
     /// The command exists and is not quarantined for want of this authorization:
@@ -1201,6 +1205,18 @@ impl From<sqlx::Error> for DuplicateReplayError {
     }
 }
 
+#[derive(sqlx::FromRow)]
+struct DuplicateReplayTarget {
+    quarantine_reason: Option<String>,
+    thread_id: String,
+    reservation_id: Option<String>,
+    work_root_command_id: Option<String>,
+    superseded_by_command_id: Option<String>,
+    payload: Value,
+    authz_ref: Option<String>,
+    policy_digest: Option<String>,
+}
+
 /// Replay one dead-lettered command WITH the possible-duplicate authorization,
 /// in one retained Shared-guard decision transaction (`SIGNOFF-REPAIR.4.4.7.2.2`; ROADMAP §11.3's
 /// third policy, §14.6's only sanctioned retry of an `outcome_unknown`).
@@ -1209,15 +1225,15 @@ impl From<sqlx::Error> for DuplicateReplayError {
 ///
 /// Only a row the node dead-lettered for want of exactly this authorization
 /// takes it: the node lost a provider response, recorded `outcome_unknown`, and
-/// its retry gate refused `retry_requires_authorization`. The row then carries
+/// its retry gate refused `retry_requires_authorization`. A new command carries
 /// `allow_possible_duplicate: true` and a FRESH reservation, reserved here
 /// against the thread's ceiling on the dispatch's own path. The original stays
 /// held, because the lost attempt may have consumed it (§14.6: *cancellation
 /// releases only amounts not potentially consumed*), so the possible duplicate
 /// is paid from its own bounded allowance, and a ceiling with no room refuses
-/// the re-run. Then, as a plain replay: the quarantine cleared, the decision
-/// refreshed, the row re-sequenced. The node takes the two authorization fields
-/// from the re-delivery (`.4.4.7.2.1`). The effect is its own operation kind,
+/// the re-run. The parent stays quarantined with its original payload; the
+/// successor receives a new cursor/decision and a server-owned logical root.
+/// The effect is its own operation kind,
 /// with the operator's reason, so the audit cannot mistake it for a replay.
 pub(crate) async fn replay_command_with_possible_duplicate_in_one_transaction(
     pool: &sqlx::PgPool,
@@ -1298,8 +1314,11 @@ pub(crate) async fn replay_command_with_possible_duplicate_in_one_transaction(
                 command_id: AdministrativeTargetId::new(command_id.as_str()).map_err(unusable)?,
             };
 
-            let row: Option<(Option<String>, String, Option<String>)> = sqlx::query_as(
-                "SELECT quarantine_reason, thread_id, payload->'reservation'->>'reservation_id' \
+            let row: Option<DuplicateReplayTarget> = sqlx::query_as(
+                "SELECT quarantine_reason, thread_id, \
+                        payload->'reservation'->>'reservation_id' AS reservation_id, \
+                        work_root_command_id, superseded_by_command_id, \
+                        payload, authz_ref, policy_digest \
                  FROM node_inbox \
                  WHERE node_id = $1 AND command_id = $2 AND tenant_id = $3 FOR UPDATE",
             )
@@ -1312,13 +1331,43 @@ pub(crate) async fn replay_command_with_possible_duplicate_in_one_transaction(
                 "dead-lettered: {}",
                 reasonbraid_core::RETRY_REQUIRES_AUTHORIZATION
             );
+            // Include old physical outcomes: a result committed before this
+            // migration did not write the new logical-outcome slot.
+            let resolved = if let Some(target) = &row {
+                crate::rls::set_tenant_claim(&mut *conn, &tenant_id.to_string()).await?;
+                let root = target
+                    .work_root_command_id
+                    .as_deref()
+                    .unwrap_or(&command_id);
+                sqlx::query_scalar::<_, bool>(
+                    "SELECT EXISTS (SELECT 1 FROM idempotency \
+                     WHERE tenant_id = $1 AND idempotency_key = ANY($2) \
+                       AND response_result IS NOT NULL)",
+                )
+                .bind(tenant_id.to_string())
+                .bind(vec![
+                    crate::api::node_result_fold_key(&node_id, root),
+                    crate::api::node_work_outcome_key(&node_id, root),
+                ])
+                .fetch_one(&mut *conn)
+                .await?
+            } else {
+                false
+            };
             // `SIGNOFF-REPAIR.11.52`: a quarantined row an EARLIER incarnation
             // may have run takes this authorization too. Its node's report never
             // came (the journal was lost with the machine), so the original
             // reservation is held here for the unknown outcome, as the report
             // would have held it.
             let lost_incarnation = match &row {
-                Some((Some(quarantine), _, _)) if quarantine != &awaiting => {
+                Some(target)
+                    if target
+                        .quarantine_reason
+                        .as_ref()
+                        .is_some_and(|reason| reason != &awaiting)
+                        && target.superseded_by_command_id.is_none()
+                        && !resolved =>
+                {
                     possibly_run_by_an_earlier_incarnation_in_tx(
                         &mut *conn,
                         &node_id,
@@ -1340,8 +1389,11 @@ pub(crate) async fn replay_command_with_possible_duplicate_in_one_transaction(
                         ),
                     },
                 ),
-                Some((quarantine, _, _))
-                    if quarantine.as_deref() != Some(awaiting.as_str()) && !lost_incarnation =>
+                Some(target)
+                    if target.superseded_by_command_id.is_some()
+                        || resolved
+                        || (target.quarantine_reason.as_deref() != Some(awaiting.as_str())
+                            && !lost_incarnation) =>
                 {
                     (
                         DuplicateReplayResult::NotAwaitingAuthorization,
@@ -1355,7 +1407,16 @@ pub(crate) async fn replay_command_with_possible_duplicate_in_one_transaction(
                         },
                     )
                 }
-                Some((_, thread_id, original)) => {
+                Some(DuplicateReplayTarget {
+                    thread_id,
+                    reservation_id: original,
+                    work_root_command_id: root,
+                    mut payload,
+                    authz_ref,
+                    policy_digest,
+                    ..
+                }) => {
+                    let root = root.as_deref().unwrap_or(&command_id);
                     if lost_incarnation {
                         if let Some(original) = original.as_deref() {
                             crate::budget::hold_for_unknown_outcome_in_tx(
@@ -1414,29 +1475,55 @@ pub(crate) async fn replay_command_with_possible_duplicate_in_one_transaction(
                                     .await?;
                             let reference = serde_json::to_value(&reservation.reference)
                                 .expect("a reservation reference serializes");
+                            let retry_id: String = sqlx::query_scalar(
+                                "SELECT 'work_retry_' || gen_random_uuid()::text",
+                            )
+                            .fetch_one(&mut *conn)
+                            .await?;
+                            // Leave the parent's payload unchanged: a delayed
+                            // receipt naming it still settles its original hold.
+                            // A new physical identity also works for old nodes
+                            // without adding fields to their strict work format.
+                            let fields = payload.as_object_mut().ok_or_else(|| {
+                                GuardError::Storage(sqlx::Error::Protocol(
+                                    "the stored work payload is not an object".to_owned(),
+                                ))
+                            })?;
+                            fields.insert("allow_possible_duplicate".to_owned(), Value::Bool(true));
+                            fields.insert("reservation".to_owned(), reference);
                             sqlx::query(
-                                "UPDATE node_inbox SET \
-                                   quarantined_at = NULL, \
-                                   quarantine_reason = NULL, \
-                                   decided_at = $4, \
-                                   revocation_epoch = $5, \
-                                   cursor = $6, \
-                                   payload = jsonb_set(jsonb_set(payload, \
-                                       '{allow_possible_duplicate}', 'true'::jsonb), \
-                                       '{reservation}', $7) \
+                                "INSERT INTO node_inbox \
+                                   (node_id, cursor, command_id, tenant_id, thread_id, payload, \
+                                    authz_ref, policy_digest, decided_at, revocation_epoch, \
+                                    work_root_command_id) \
+                                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
+                            )
+                            .bind(&node_id)
+                            .bind(cursor)
+                            .bind(&retry_id)
+                            .bind(tenant_id.to_string())
+                            .bind(&thread_id)
+                            .bind(payload)
+                            .bind(authz_ref)
+                            .bind(policy_digest)
+                            .bind(at)
+                            .bind(epoch)
+                            .bind(root)
+                            .execute(&mut *conn)
+                            .await?;
+                            sqlx::query(
+                                "UPDATE node_inbox SET superseded_by_command_id = $4 \
                                  WHERE node_id = $1 AND command_id = $2 AND tenant_id = $3",
                             )
                             .bind(&node_id)
                             .bind(&command_id)
                             .bind(tenant_id.to_string())
-                            .bind(at)
-                            .bind(epoch)
-                            .bind(cursor)
-                            .bind(reference)
+                            .bind(&retry_id)
                             .execute(&mut *conn)
                             .await?;
                             (
                                 DuplicateReplayResult::Replayed {
+                                    command_id: retry_id,
                                     reservation_id: reservation.reference.reservation_id,
                                 },
                                 AdministrativeOutcome::Applied {},
@@ -1591,8 +1678,8 @@ pub(crate) async fn replay_command_in_one_transaction(
             });
             let operation = inbox_operation(&node_id, &command_id, false)?;
 
-            let row: Option<(Option<DateTime<Utc>>,)> = sqlx::query_as(
-                "SELECT quarantined_at FROM node_inbox \
+            let row: Option<(Option<DateTime<Utc>>, Option<String>)> = sqlx::query_as(
+                "SELECT quarantined_at, superseded_by_command_id FROM node_inbox \
                  WHERE node_id = $1 AND command_id = $2 AND tenant_id = $3 FOR UPDATE",
             )
             .bind(&node_id)
@@ -1614,7 +1701,17 @@ pub(crate) async fn replay_command_in_one_transaction(
                 // Only a DEAD-LETTERED command replays: quarantine is the
                 // terminal the replay reverses, and a live command re-delivered
                 // twice would double-dispatch.
-                Some((None,)) => (
+                Some((_, Some(_))) => (
+                    ReplayResult::Superseded,
+                    AdministrativeOutcome::Refused {
+                        code: AdministrativeRefusal::InvalidTransition,
+                        detail: bounded_detail(
+                            "a possible-duplicate retry superseded this command; use its new command id"
+                                .to_owned(),
+                        ),
+                    },
+                ),
+                Some((None, None)) => (
                     ReplayResult::NotDeadLettered,
                     AdministrativeOutcome::Refused {
                         code: AdministrativeRefusal::InvalidTransition,
@@ -1624,7 +1721,7 @@ pub(crate) async fn replay_command_in_one_transaction(
                         ),
                     },
                 ),
-                Some((Some(_),))
+                Some((Some(_), None))
                     if possibly_run_by_an_earlier_incarnation_in_tx(
                         &mut *conn,
                         &node_id,
@@ -1646,7 +1743,7 @@ pub(crate) async fn replay_command_in_one_transaction(
                         },
                     )
                 }
-                Some((Some(_),)) => {
+                Some((Some(_), None)) => {
                     // The fresh admission decision (`.1.5.2` shape): the CURRENT
                     // revocation epoch, the decision clock restarted. Read under
                     // the same guard that fences the writer which advances it.

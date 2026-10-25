@@ -2345,23 +2345,33 @@ where
     .await
 }
 
+#[derive(sqlx::FromRow)]
+pub(crate) struct TenantWorkCommand {
+    pub tenant_id: String,
+    pub thread_id: String,
+    pub payload: Value,
+    pub work_root_command_id: Option<String>,
+}
+
 /// The same lookup, bound to the tenant whose authority guard the caller holds
 /// (`SIGNOFF-REPAIR.3.3.4.5`). The fold's effect SQL names the guarded tenant, so
 /// a row that changed between the pre-lock resolution and this guarded read
 /// matches nothing instead of being folded under a guard that does not cover it.
+/// Lock the physical command before result claims, serializing with retry
+/// administration while keeping its reservation and logical root together.
 pub(crate) async fn load_command_for_tenant_in_tx<'e, E>(
     mut tx: E,
     node_id: &str,
     command_id: &str,
     tenant_id: &str,
-) -> Result<Option<(String, String, Value)>, sqlx::Error>
+) -> Result<Option<TenantWorkCommand>, sqlx::Error>
 where
     E: std::ops::DerefMut,
     for<'c> &'c mut <E as std::ops::Deref>::Target: sqlx::Executor<'c, Database = Postgres>,
 {
-    sqlx::query_as::<_, (String, String, Value)>(
-        "SELECT tenant_id, thread_id, payload FROM node_inbox \
-         WHERE node_id = $1 AND command_id = $2 AND tenant_id = $3",
+    sqlx::query_as::<_, TenantWorkCommand>(
+        "SELECT tenant_id, thread_id, payload, work_root_command_id FROM node_inbox \
+         WHERE node_id = $1 AND command_id = $2 AND tenant_id = $3 FOR UPDATE",
     )
     .bind(node_id)
     .bind(command_id)

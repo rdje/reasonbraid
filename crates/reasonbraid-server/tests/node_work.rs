@@ -2960,6 +2960,12 @@ async fn lose_one_response(
 /// node re-runs it to a contribution. Before this leaf no verb could re-run it.
 #[tokio::test]
 async fn a_possible_duplicate_replay_re_runs_an_unknown_outcome() {
+    retry_results_keep_their_own_holds(false).await;
+    retry_results_keep_their_own_holds(true).await;
+}
+
+// R0770 current controls; native execution is scheduled in the later batch.
+async fn retry_results_keep_their_own_holds(old_result_first: bool) {
     let _g = guard().await;
     let Some(pool) = pool().await else { return };
     let server = TestServer::start(&pool).await;
@@ -2975,6 +2981,13 @@ async fn a_possible_duplicate_replay_re_runs_an_unknown_outcome() {
         _fixture,
     } = lose_one_response(&client, &server, &pool, "possible-duplicate").await;
 
+    let old_payload: Value =
+        sqlx::query_scalar("SELECT payload FROM node_inbox WHERE node_id=$1 AND command_id=$2")
+            .bind(&role)
+            .bind(&command_id)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
     // THE authorized replay.
     let response = client
         .post(format!("{}/v1/nodes/replay", server.base()))
@@ -3000,15 +3013,27 @@ async fn a_possible_duplicate_replay_re_runs_an_unknown_outcome() {
         fresh, original_reservation,
         "a NEW reservation pays for the possible duplicate"
     );
+    let retry_command = body["command_id"].as_str().unwrap().to_string();
+    assert_ne!(
+        retry_command, command_id,
+        "a new physical command owns the new hold"
+    );
+    let (retained_payload, successor): (Value, Option<String>) = sqlx::query_as(
+        "SELECT payload, superseded_by_command_id FROM node_inbox WHERE node_id=$1 AND command_id=$2",
+    )
+    .bind(&role).bind(&command_id).fetch_one(&pool).await.unwrap();
+    assert_eq!(retained_payload, old_payload);
+    assert_eq!(successor.as_deref(), Some(retry_command.as_str()));
     let (flag, carried): (Option<bool>, String) = sqlx::query_as(
         "SELECT (payload->>'allow_possible_duplicate')::boolean, \
                 payload->'reservation'->>'reservation_id' \
-         FROM node_inbox WHERE node_id = $1",
+         FROM node_inbox WHERE node_id = $1 AND command_id = $2",
     )
     .bind(&role)
+    .bind(&retry_command)
     .fetch_one(&pool)
     .await
-    .expect("the row");
+    .expect("the retry row");
     assert_eq!((flag, carried.as_str()), (Some(true), fresh.as_str()));
     let held: String =
         sqlx::query_scalar("SELECT status FROM budget_reservations WHERE reservation_id = $1")
@@ -3018,12 +3043,91 @@ async fn a_possible_duplicate_replay_re_runs_an_unknown_outcome() {
             .expect("the original reservation");
     assert_eq!(held, "active", "the lost attempt's reservation stays held");
 
+    // A delayed old receipt even names the NEW reservation in the ignored
+    // compatibility field. Only its physical command's server-owned hold counts.
+    let old_result = work_result(
+        &command_id,
+        "contribute",
+        "delayed original answer",
+        &fresh,
+        "old-attempt",
+    );
+    let old_operation = node
+        .journal()
+        .ensure_operation(&command_id, Utc::now())
+        .await
+        .unwrap()
+        .operation_id;
+    if old_result_first {
+        node.emit_event(
+            &old_operation,
+            &reasonbraid_core::EventId::new().to_string(),
+            &old_result,
+        )
+        .await
+        .unwrap();
+        let new_status: String =
+            sqlx::query_scalar("SELECT status FROM budget_reservations WHERE reservation_id=$1")
+                .bind(&fresh)
+                .fetch_one(&pool)
+                .await
+                .unwrap();
+        assert_eq!(
+            new_status, "active",
+            "the old receipt cannot settle the new hold"
+        );
+    }
     // The node re-runs it.
     let completing = fake_worker(
         &node,
         vec![reasonbraid_adapter::ScriptStep::Complete { usage: None }],
     );
     completing.tick().await.expect("the re-run");
+    if !old_result_first {
+        node.emit_event(
+            &old_operation,
+            &reasonbraid_core::EventId::new().to_string(),
+            &old_result,
+        )
+        .await
+        .unwrap();
+    }
+    let old_ledger: (String, Value) =
+        sqlx::query_as("SELECT status, usage FROM budget_reservations WHERE reservation_id=$1")
+            .bind(&original_reservation)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(old_ledger.0, "settled");
+    assert_eq!(old_ledger.1["input_tokens"], 41);
+    assert_eq!(old_ledger.1["output_tokens"], 17);
+    let fresh_ledger: (String, Value) =
+        sqlx::query_as("SELECT status, usage FROM budget_reservations WHERE reservation_id=$1")
+            .bind(&fresh)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(
+        fresh_ledger.0, "settled",
+        "a refused second answer still pays its own attempt"
+    );
+    node.emit_event(
+        &old_operation,
+        &reasonbraid_core::EventId::new().to_string(),
+        &old_result,
+    )
+    .await
+    .unwrap();
+    let unchanged: (String, Value) =
+        sqlx::query_as("SELECT status, usage FROM budget_reservations WHERE reservation_id=$1")
+            .bind(&fresh)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(
+        unchanged, fresh_ledger,
+        "old redelivery cannot rewrite the successor's usage"
+    );
     let events = thread_events(&client, &server.base(), &thread, &tenant, &human).await;
     assert_eq!(
         events
@@ -3031,7 +3135,20 @@ async fn a_possible_duplicate_replay_re_runs_an_unknown_outcome() {
             .filter(|e| e["event_type"] == "thread.contribution_submitted")
             .count(),
         1,
-        "the re-run's contribution landed"
+        "the logical work produced exactly one contribution in either receipt order"
+    );
+
+    let plain = client
+        .post(format!("{}/v1/nodes/replay", server.base()))
+        .header(PRINCIPAL_HEADER, &human)
+        .json(&json!({"tenant_id":tenant,"node_id":role,"command_id":command_id}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(
+        plain.status().as_u16(),
+        409,
+        "a superseded parent never re-runs"
     );
 
     // The authorization attaches to nothing else: this row is no longer

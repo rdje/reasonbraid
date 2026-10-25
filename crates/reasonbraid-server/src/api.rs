@@ -1921,6 +1921,8 @@ pub struct ReplayRequest {
 #[derive(Debug, Clone, Serialize)]
 pub struct ReplayResponse {
     pub node_id: String,
+    /// The command to follow: the requested id for plain replay, a fresh id
+    /// for a possible-duplicate retry with its own reservation.
     pub command_id: String,
     pub replayed_at: String,
     /// The fresh reservation a possible-duplicate replay runs under; absent for a
@@ -1975,6 +1977,10 @@ async fn replay_command(
         authority::ReplayResult::PossibleDuplicate => ControlApiError::invalid_transition(
             "an earlier incarnation of this node received the command, so it may already have \
              run — replay it with allow_possible_duplicate and a reason",
+        )
+        .into_response(),
+        authority::ReplayResult::Superseded => ControlApiError::invalid_transition(
+            "a possible-duplicate retry superseded this command; use its new command id",
         )
         .into_response(),
         authority::ReplayResult::NotDeadLettered => ControlApiError::invalid_transition(
@@ -2040,9 +2046,12 @@ async fn replay_with_possible_duplicate(
             message: format!("the ceiling has no room for the possible duplicate: {detail}"),
         }
         .into_response(),
-        authority::DuplicateReplayResult::Replayed { reservation_id } => Json(ReplayResponse {
+        authority::DuplicateReplayResult::Replayed {
+            command_id,
+            reservation_id,
+        } => Json(ReplayResponse {
             node_id: req.node_id.clone(),
-            command_id: req.command_id.clone(),
+            command_id,
             replayed_at: replay.effected_at.to_rfc3339(),
             reservation_id: Some(reservation_id),
         })
@@ -10387,6 +10396,12 @@ pub(crate) fn node_result_fold_key(node_id: &str, command_id: &str) -> String {
     format!("{node_id}:{command_id}")
 }
 
+/// A separate slot chooses one logical outcome across physical risky retries.
+/// The ordinary result key and hash still deduplicate each physical report.
+pub(crate) fn node_work_outcome_key(node_id: &str, root_command_id: &str) -> String {
+    format!("work-outcome:{node_id}:{root_command_id}")
+}
+
 /// The `.6.2` node-result path (called from the node channel's `events` handler):
 /// fold a node-emitted `work_result` into its thread through the SAME
 /// claim → authorize → validate → apply flow a CLI command rides. The idempotency
@@ -10434,7 +10449,12 @@ pub(crate) async fn apply_node_result_in_tx(
     // The inbox row binds the result to its tenant/thread scope and work kind —
     // selected BY the guarded tenant, so the row this fold uses is the row whose
     // guard is held.
-    let Some((tenant_raw, thread_raw, work)) = node_channel::load_command_for_tenant_in_tx(
+    let Some(node_channel::TenantWorkCommand {
+        tenant_id: tenant_raw,
+        thread_id: thread_raw,
+        payload: work,
+        work_root_command_id: root_command_id,
+    }) = node_channel::load_command_for_tenant_in_tx(
         &mut *tx,
         node_id,
         command_id,
@@ -10519,6 +10539,50 @@ pub(crate) async fn apply_node_result_in_tx(
     match tx::claim_idempotency_in_tx(&mut *tx, &tenant_id.to_string(), &fold_key, &hash).await? {
         ClaimOutcome::Replay { .. } => return Ok(()),
         ClaimOutcome::Fresh => {}
+    }
+
+    // Each physical command keeps the reservation it was issued with. A late
+    // answer cannot consume a successor's hold or claim its result slot. The
+    // stable logical hash deliberately excludes this attempt's answer/usage:
+    // different attempts still compete for exactly one logical outcome.
+    let root_command_id = root_command_id.as_deref().unwrap_or(command_id);
+    let outcome_key = node_work_outcome_key(node_id, root_command_id);
+    let outcome_hash = request_hash(
+        "work.resolve",
+        &principal,
+        &json!({"node_id": node_id, "command_id": root_command_id}),
+        None,
+        None,
+    );
+    match tx::claim_idempotency_in_tx(
+        &mut *tx,
+        &tenant_id.to_string(),
+        &outcome_key,
+        &outcome_hash,
+    )
+    .await?
+    {
+        ClaimOutcome::Replay { .. } => {
+            let err = ControlApiError::invalid_transition(
+                "another physical command already resolved this logical work",
+            );
+            store_rejection(&mut *tx, &tenant_id, &fold_key, &err.failure_result()).await?;
+            settle_work_item_reservation(&mut *tx, &work, result.usage.as_ref()).await?;
+            return Err(err);
+        }
+        ClaimOutcome::Fresh => {
+            crate::agg::store_result_in_tx(
+                &mut *tx,
+                &tenant_id.to_string(),
+                &outcome_key,
+                &json!({"command_id": command_id}),
+            )
+            .await
+            .map_err(|error| {
+                eprintln!("control api: storing the logical work outcome failed: {error}");
+                ControlApiError::internal()
+            })?;
+        }
     }
 
     // The node may act for that role only while the role's work RUNS ON IT,
@@ -10670,7 +10734,7 @@ async fn apply_dead_letter_in_tx(
     // on the inbox row, read under the guarded tenant, never one the node
     // names.
     if dead.reason == reasonbraid_core::RETRY_REQUIRES_AUTHORIZATION {
-        if let Some((_, _, work)) = node_channel::load_command_for_tenant_in_tx(
+        if let Some(command) = node_channel::load_command_for_tenant_in_tx(
             &mut *tx,
             node_id,
             command_id,
@@ -10678,7 +10742,8 @@ async fn apply_dead_letter_in_tx(
         )
         .await?
         {
-            if let Some(reservation_id) = work
+            if let Some(reservation_id) = command
+                .payload
                 .get("reservation")
                 .and_then(|r| r.get("reservation_id"))
                 .and_then(|v| v.as_str())

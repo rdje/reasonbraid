@@ -1,4 +1,5 @@
-//! DOC0293 four-case possible-duplicate replay original baseline, from R0747.
+//! Current controls descended from DOC0293/R0747; R0770 expects fresh retry ids.
+//! Captured original producers/results remain historical evidence at their revisions.
 //! Matched source/actor/target fixtures and actual PostgreSQL wait edges.
 //! Stored node fixtures delimit the claim; no provider invocation or node journal.
 use super::*;
@@ -439,7 +440,25 @@ fn check_applied(t: &Target, before: &Snapshot, after: &Snapshot, reply: &Reply)
     assert_eq!(before.target["nodes"], after.target["nodes"]);
     assert_eq!(before.target["ceilings"], after.target["ceilings"]);
     let old = only_row(&before.target, "inbox");
-    let new = only_row(&after.target, "inbox");
+    let after_rows = after.target["inbox"].as_array().unwrap();
+    assert_eq!(after_rows.len(), 2);
+    let new = after_rows
+        .iter()
+        .find(|r| r["command_id"] == reply.2["command_id"])
+        .unwrap();
+    assert_ne!(new["command_id"], old["command_id"]);
+    let parent = after_rows
+        .iter()
+        .find(|r| r["command_id"] == old["command_id"])
+        .unwrap();
+    let mut expected_parent = old.clone();
+    expected_parent["superseded_by_command_id"] = new["command_id"].clone();
+    assert_eq!(
+        parent, &expected_parent,
+        "the parent retains its payload/hold/quarantine"
+    );
+    assert_eq!(new["work_root_command_id"], old["command_id"]);
+    assert!(new["superseded_by_command_id"].is_null());
     assert!(!old["quarantined_at"].is_null());
     assert!(new["quarantined_at"].is_null() && new["quarantine_reason"].is_null());
     assert!(new["cursor"].as_i64().unwrap() > old["cursor"].as_i64().unwrap());
@@ -450,7 +469,6 @@ fn check_applied(t: &Target, before: &Snapshot, after: &Snapshot, reply: &Reply)
     );
     for key in [
         "node_id",
-        "command_id",
         "tenant_id",
         "thread_id",
         "authz_ref",
@@ -895,7 +913,7 @@ async fn compatible_shared(case: SharedCase) {
         "SELECT to_jsonb(i) FROM node_inbox i WHERE node_id=$1 AND command_id=$2",
     )
     .bind(&target.node)
-    .bind(&target.command)
+    .bind(reply.2["command_id"].as_str().unwrap())
     .fetch_one(&pool)
     .await
     .unwrap();
@@ -917,8 +935,21 @@ async fn compatible_shared(case: SharedCase) {
     let mut expected_cursor = old_cursor;
     expected_cursor["high_water"] = new["cursor"].clone();
     assert_eq!(cursor_after, expected_cursor);
+    let parent: Value = sqlx::query_scalar(
+        "SELECT to_jsonb(i) FROM node_inbox i WHERE node_id=$1 AND command_id=$2",
+    )
+    .bind(&target.node)
+    .bind(&target.command)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    let mut expected_parent = old.clone();
+    expected_parent["superseded_by_command_id"] = new["command_id"].clone();
+    assert_eq!(parent, expected_parent);
     let mut expected = old;
     for key in [
+        "command_id",
+        "work_root_command_id",
         "quarantined_at",
         "quarantine_reason",
         "decided_at",
@@ -932,7 +963,8 @@ async fn compatible_shared(case: SharedCase) {
     assert_eq!(new, expected);
     assert_eq!(new["revocation_epoch"], 0);
     assert_eq!(reply.2["node_id"], target.node);
-    assert_eq!(reply.2["command_id"], target.command);
+    assert_ne!(reply.2["command_id"], target.command);
+    assert_eq!(new["work_root_command_id"], target.command);
     let after_reservations = rows(
         &pool,
         "SELECT to_jsonb(r) FROM budget_reservations r WHERE thread_id=$1 ORDER BY reservation_id",

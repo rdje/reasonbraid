@@ -1,6 +1,22 @@
 # DEV_NOTES.md
 
 
+## 2026-10-25 — Guarded daily artifact cleanup (`PEER-COLLAB.4.3.2.2.2.3.35`)
+
+DOC0306: public controls/dry/guarded act/after and independent residue pass.
+All303 clusters remain (256 reduced/47 whole cited); zero paths/bytes removed.
+Six input hashes/FIFO metadata unchanged without reading FIFO contents.
+
+All2472 protected identities/2201 regular-file hashes preserve adjudication
+proof and complete old API/book. Independent rg/scandir agree:10777 .bin
+components/63965457302 logical bytes and2608 top-level logs retained; zero
+cache logs. No strays within depth2 main/owned-worktree reach. Five residue,
+four protection and two completion faults refuse. Actual tool results consumed.
+
+Latest cleanup record overwritten; book/live/task/MEMORY align. All14 macro
+statuses unchanged. Adjacent/current reference .20.6.4.5.3 follows this clean
+commit. Evidence: docs/tasks/artifacts/peer-collab/cleanup_2026_10_25/README.md.
+
 ## 2026-10-25 — Adjudication retains caller coordination (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.2`)
 
 REPAIR0759 holds target and distinct caller scopes Shared through adjudication

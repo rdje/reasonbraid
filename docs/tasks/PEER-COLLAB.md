@@ -13079,7 +13079,7 @@ silently promoted.
                 Commit: pending.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.35`
-                Status: `pending`
+                Status: `done`
                 Work unit: REASONBRAID-DOC-0306.
                 Priority: next clean boundary after R0759, before adjudication
                   adjacent/reference .20.6.4.5.3; timed maintenance, no dirty pivot.
@@ -13096,19 +13096,100 @@ silently promoted.
                   outcomes and exact protected before/after identities; latest
                   one-entry ARTIFACT_CLEANUP record/live/book/task sync and clean
                   per-leaf commit before adjacent/reference activation.
-                Verification: pending; only scheduled, not started while dirty.
-                Commit: pending.
+                Startup: clean42f4523c/main ahead296 relative to local origin;
+                  R0759 normal26 hooks0, brief0/untracked and native handoff27419
+                  consumed0/3683ba (six inherited-cwd/zero-handle advisories).
+                  Prior sweep2026-10-24T09:22:33Z; due since25th09:22:33Z.
+                  Public census/retirement contract, compiler disposition,
+                  prior24th observers and book periodic-cleanup section reviewed.
+                Plan: copy only the read-only daily observers into a new25th
+                  namespace, preserve old producers/proof unchanged, use current
+                  prior24th protected pins/FIFO metadata without content reads.
+                  Public dry census before action; independently freeze main/
+                  own-worktree populations/receipts/counts/bytes/citations, and
+                  preserve full current adjudication proof plus old complete
+                  API/book content. Nonempty eligibility requires explicit audit
+                  before the public guarded act. Compare actual after-census,
+                  all frozen identities and meaningful copied faults. Inventory
+                  .bin/.log via independent rg/scandir; delete nothing without
+                  a qualified safe disposition. Own new population.py,
+                  cache_inventory.py, protection.py, verify.py and README under
+                  docs/tasks/artifacts/peer-collab/cleanup_2026_10_25/ with output
+                  target/cleanup_2026-10-25/. Latest one-entry record/live/book/
+                  task/map sync and normal per-leaf commit follow verified sweep.
+                Verification: preparation522bea0 copies three prior observers
+                  into new25th namespace without changing old source/proof.
+                  AST/preservationd93d110 verifies four Python files, population/
+                  cache date/prior/owner-only specialization and byte-exact old
+                  residue predicate. New protection/completion predicates have
+                  four/two copied faults alongside five old residue faults.
+                  Public guard self-testf228c60 fires seven refusal/six stray/
+                  seven worktree arms and both citation directions. Actual dry
+                  census launches next; no cleanup result/removal yet claimed.
+                  Dry81961 consumes0/2ec6c8:303 kept/zero eligible, no strays
+                  within depth2 target/owned-worktree reach. Independent freeze
+                  13303 consumes0/88dbdd, exact303/legacy6/FIFO metadata; protection
+                  before3ea6cb0 captures2472 identities. Cache34467 consumes0/
+                  e80202; rg/scandir populations agree. Guarded act69873 consumes0/
+                  8f0112: residue verified303 remain/zero bytes removed. Public
+                  after27472 consumes0/9355c4 and independent residue80036
+                  consumes0/d5dceb preserve every cluster/receipt/count/byte bank.
+                  Protection after7420ef0 preserves2472 identities/2201 hashes.
+                  Actual nine consumed tool results joined by verifiere1b9250:
+                  303=256 reduced+47 whole cited; five residue/four protection/
+                  two completion faults refuse. New cited clusters run-dn7oxh5n
+                  and run-kel08sp4 are retained, all prior301 remain. Cache10777
+                  .bin/63965457302 logical bytes, zero cache logs;2608 top-level
+                  logs retained. Verified at2026-10-25T11:27:57.052443Z; latest
+                  record overwritten only after actual qualification. No Rust
+                  change, deletion/space-recovery or broader stray-reach claim.
+                Final checks: book9b25280/renderer1c61ca0 has701 headings/zero
+                  missing anchors; spelling0dd9040/linksd1314d0/paths07fa620 and
+                  runway5f44ff0 pass. Custody16f4890 rechecks all2472 protected
+                  identities after docs and exact928B identical own entries;
+                  removing only each entry restores all three42f4523c ledgers,
+                  including the byte-exact permanent14-status section. No rotation
+                  or threshold change; existing derived runway gate passes.
+                Acceptance checklist:
+                - [x] ROOT CAUSE: prior record read0e01580 names24th09:22:33Z;
+                  due assertionae56290 rc=0 on25th after09:22:33Z establishes
+                  the timed maintenance trigger. Public dry81961 rc=0/2ec6c8
+                  independently reports303 kept/zero eligible/no depth2 strays.
+                - [x] FIX: public census_pg_test_clusters.py --retire --confirm
+                  rc=0/8f0112 reports residue verified303 remain/0 bytes removed.
+                  Latest one-entry record now carries verified_at25th11:27:57Z;
+                  unqualified compiler/log deletion is not introduced.
+                - [x] NO REGRESSION: population.py residue rc=0/d5dceb and
+                  protection.py after rc=0/7420ef preserve every frozen cluster/
+                  receipt/count/byte bank, legacy6/FIFO metadata and2472 protected
+                  entries/2201 file hashes. Custody16f4890 rc=0 repeats protected
+                  equality after docs, restores all three parent ledgers exactly
+                  after subtracting only928B entries and preserves14 statuses.
+                - [x] SCRIPT CONTROLS: public --self-test rc=0/f228c6 fires
+                  seven refusal/six stray/seven worktree arms plus citation
+                  directions. verify.py rc=0/e1b925 rejects five residue/four
+                  protection/two completion faults using actual nine consumed
+                  tool results. AST/preservationd93d110 rc=0 authenticates four
+                  observer sources and unchanged copied residue predicate.
+                - [x] LOCKSTEP: record/three live ledgers/MEMORY/task/index/
+                  book/observer guide align. make book rc=0/9b2528 and renderer
+                  rc=0/1c61ca retain701 headings/zero missing anchors; spelling/
+                  links/paths/runway rc=0. No product or Rust source changes.
+                promotion: declined — this is a dated operational sweep under
+                  existing compiler-disposition canonical/public guard protocol;
+                  the latest record, this leaf and tracked observers retain its
+                  bounded evidence. No new cross-cutting decision or map route.
+                Commit: REASONBRAID-DOC-0306; exact commit through Git.
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.35` | `pending` | DOC0306 daily cleanup due; activate only after verified R0759 commit and clean handoff |
-| 2 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3` | `pending` | Adjacent/full current reference follows cleanup; caller repair .5.2 qualified |
-| 3 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
-| 4 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
-| 5 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
-| 6 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3` | `pending` | Adjacent/full current reference from clean R0759 and DOC0306; caller repair and overdue cleanup qualified |
+| 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
+| 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
+| 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
+| 5 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
 
 ## Decisions
 
@@ -13448,6 +13529,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-25` — REASONBRAID-DOC-0306 (leaf PEER-COLLAB.4.3.2.2.2.3.35): public guarded daily sweep/independent residue0,303 kept/zero removals, legacy6/FIFO and2472 protected entries exact;10777 compiler .bin/63965457302 logical bytes and2608 logs retained. Eleven copied faults/public refusal controls pass. Latest record/book/live/task aligned, permanent14 statuses exact, no rotation. Exact commit through Git. Next adjudication adjacent/current reference .20.6.4.5.3 only after clean commit/handoff.
 
 - `2026-10-25` — REASONBRAID-REPAIR-0759 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.2): retained adjudication caller Shared/fresh coordination with exact admitted/HTTP preservation; PG94/seven states/source9/Shared19/framing10/Rust15, strict0/library294+4/fmt0 and native1056/2087 closure qualify. Both frozen banks/failed preparations preserved; source521/history22/provenance79 and post-native ledger proof0, lossless83rd CH rotation/14 statuses unchanged. Book701/0, canonical/map/live/task aligned. Exact commit via Git. Next .35 overdue cleanup from clean handoff, then adjacent/reference .5.3.
 

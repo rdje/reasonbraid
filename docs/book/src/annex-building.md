@@ -1001,11 +1001,15 @@ before checking. Reproduction, the historical false-green and evidence limits:
 ## Periodic compiler artifact cleanup
 
 Review generated artifacts about once per day. The latest sweep and its retained
-evidence are recorded in `docs/ARTIFACT_CLEANUP.md`. The October 24, 2026 sweep
-found no eligible PostgreSQL retirement: every retained cluster was cited
+evidence are recorded in `docs/ARTIFACT_CLEANUP.md`. The October 25, 2026 sweep
+found no eligible PostgreSQL retirement: all 303 retained clusters were cited
 evidence or already reduced to receipts. Independent before/after inventories
-and preserved input hashes agreed, so zero paths were removed. Compiler caches
-and logs without a qualified deletion disposition were kept.
+and preserved input hashes agreed, so zero paths and zero bytes were removed.
+The current adjudication proof and complete archived API/book also retained all
+2,472 protected identities, including 2,201 regular-file hashes. Six legacy
+input hashes and FIFO metadata stayed unchanged without reading FIFO contents.
+Independent inventories agreed on 10,777 compiler `.bin` components and 2,608
+top-level logs; these were kept without a qualified deletion disposition.
 
 Keep diagnostics and failed-run fixtures until their owning task has established
 a safe disposition. An old

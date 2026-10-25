@@ -1381,8 +1381,16 @@ The focused native run passes all 94 tests. Four lifetime records and three
 Shared records qualify, including queued refusal and retirement waiting for an
 earlier admitted action. Native process, socket and fixture closure pass.
 Strict all-target lint, the exact 298 library results (294 passes and four
-unchanged ignored tests), formatting and both native closures pass. Adjacent
-suites and complete current API reference confirmation have a separate owner.
+unchanged ignored tests), formatting and both native closures pass.
+
+Nine adjacent PostgreSQL suites also pass all 220 original named tests: node
+enrollment, channel and replacement; retirement, authority and authority
+transactions; command API, command ordering and MCP writes. There are no
+failures, ignored or filtered tests. The full raw outputs, unchanged 521
+runtime inputs and 22 historical archives qualify, and sampled native process,
+socket and fixture closure pass. The focused 94 and Rust checks above reconsume
+separately; this is no additional execution of those gates. The complete
+current API/book reference refresh remains a separate child.
 Current method and limits:
 `docs/decisions/2026-10-25_adjudication-caller-coordination.md`.
 

@@ -10188,7 +10188,7 @@ silently promoted.
                           now carries its own actual command/result evidence.
                         Commit: REASONBRAID-REPAIR-0759; exact commit through Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3`
-                        Status: `pending`
+                        Status: `active`
                         Goal: confirm warranted adjacent authority/node/retention
                           suites on sealed repair and refresh current reference
                           with link-coverage controls; retain original named
@@ -10197,6 +10197,107 @@ silently promoted.
                         Acceptance: actual selected native/reference exits,
                           exact named outcomes, complete artifact/target/source
                           qualification, all closures and clean docs commit.
+                        Split: DOC0307 owns nine-suite adjacent confirmation;
+                          DOC0308 separately owns the complete current reference.
+                          Activate from clean a6077211 after DOC0306 native handoff0.
+                        Children: `.20.6.4.5.3.1`, `.20.6.4.5.3.2`.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.1`
+                          Status: `done`
+                          Goal: qualify the original nine adjacent authority/node
+                            suites and exact220 named outcomes on committed R0759
+                            runtime521/history22, with separately reconsumed focused
+                            PG94/seven states/strict/library298/fmt evidence.
+                          Scope: node_enrollment, node_channel, node_replacement,
+                            retirement, authority, authority_transaction, command_api,
+                            command_ordering and mcp_write. Preserve all original
+                            named scopes; checked prune inbox/work21/28 remain their
+                            separately qualified source-exact R0758 checkpoint.
+                          Acceptance: actual public runner exit0, all220 exact named
+                            outcomes/full raw output once, source/bank identity,
+                            protocol/completion controls, sampled native/process/
+                            socket/fixture closure and complete per-leaf commit.
+                          Plan: new adjudication_adjacent_* checkpoint namespace;
+                            old producers/banks/raw/failed attempts immutable; pin
+                            and verify complete old API/book and R0759 evidence.
+                          Owner: repo-local / REASONBRAID-DOC-0307.
+                          Ledger scope: re-derive runway after the final own entry;
+                            if required use the public lossless rotation and a
+                            separate post-native adjudication_adjacent_ledgers.py
+                            proof. Do not rewrite the sealed native source bank.
+                          Preparation: 82d8390 activates from clean a6077211;
+                            3b43e90 parses all4 ASTs and observes actual pending
+                            qualifier rc=2. Prepare54521 consumes rc=0/0365f0;
+                            runtime521/history22/222 protected R0759 files and
+                            complete1971-file old reference exact. Eight protocol
+                            and eight completion copied faults refuse on retained
+                            real220-name logs; synthetic framing is not a new run.
+                          In flight: native64183 launch84f8dc since
+                            2026-10-25T11:48:37.128136Z; driver16788/runner16789;
+                            cluster run-8u666edp/port52133. Full nine scopes use
+                            RB_DEMO0/jobs1/target override unset. Actual completion,
+                            reader/native closure/final join still required.
+                          Progress: node_enrollment completes26 passes/0 failures/
+                            ignores/filters in106.41s after16m55s compilation;
+                            node_channel starts next. Overall native64183 and
+                            exact-name/source/raw/closure qualification still pending.
+                          - [x] **REPRODUCE / ISSUE** — actual-result qualifier
+                            --final rc=2/3b43e9 before native metadata; the retained
+                            focused94/strict/library proof does not execute adjacent
+                            suites. Named nine scopes and expected220 frozen first.
+                          - [x] **ROOT CAUSE (WHY + WHERE)** — prepare54521
+                            rc=0/0365f0 and independent recheck84d693 rc=0 identify
+                            the remaining qualification gap on exact521/22 inputs;
+                            old222-file custody/1971-file reference remain exact.
+                          - [x] **FIX** — adjudication_adjacent_prepare.py rc=0,
+                            distinct scope-only collector/closure and exact prior
+                            completed/controls predicates; native64183 rc=0/2d4ad9
+                            passes all220 with full nine raw logs and no observer error.
+                          - [x] **ADDRESSED (verified)** — adjudication_adjacent_verify.py
+                            rc=0/47a408 and --final rc=0/99926f qualify exact per-name
+                            outcomes/full146415B raw once/source521/history22/
+                            provenance88, retained PG94/seven records and Rust proof.
+                          - [x] **NO REGRESSION** — final rc=0/99926f reconsumes
+                            strict lint/library294+4/fmt on unchanged candidate,
+                            all222 prior files and old1971-file reference. Native
+                            close rc=0/0f38d2 proves573 sampled identities absent,
+                            port52133 refuses61 and successful fixture removal.
+                          - [x] **SCRIPT CONTROLS** — prepare rc=0/0365f0 and
+                            actual final verifier rc=0/99926f refuse8 protocol and
+                            8 completion corruptions; missing actual metadata rc=2.
+                            Ledger verifier rc=0/009a0c refuses5 copied custody faults
+                            with complete Git show/cat-file source reconstruction.
+                          - [x] **LOCKSTEP** — make book rc=0/31e9b0; renderer
+                            --renderer rc=0/55f05c (701/0), pages rc=0/2936fc,
+                            spelling29fd2a0/links8921df0/paths40ea010/runway8bed910.
+                            Book/canonical/INDEX/map/live/task/MEMORY align; README
+                            objective/layout/commands unchanged and all14 statuses
+                            exact. Public84th CH rotation rc=0/984a06 retires1/keeps41;
+                            independent009a0c0 reconstructs71141B, five faults refuse,
+                            three identical939B entries and permanent status exact.
+                          Final: tool/reader/close/final actual receipts consumed;
+                            no background gate remains. Parent .3 stays active;
+                            current complete reference .3.2 activates after clean
+                            per-leaf commit and native handoff only.
+                          Commit preflight: first18454 consumes rc=1/5c0e9d;
+                            SELF-TEST refuses the new MEMORY active_work_unit shape
+                            without the required frontier token. All other25 checks
+                            pass. check_pointer_currency.py's imported classifier
+                            identifies unparsed; preserve first pointer/full log/
+                            actual result, then restore established tree → frontier
+                            leaf/status format only. No native bank/source/raw change.
+                            Focused pointer --self-test rc=0/2373bf qualifies the
+                            corrected staged format before normal commit retry.
+                          Commit: REASONBRAID-DOC-0307; exact commit through Git.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2`
+                          Status: `pending`
+                          Goal: refresh and qualify the complete current book/API
+                            reference on committed caller repair with all nine
+                            public library roots, full artifacts/local link graph,
+                            source semantic checks and copied corruptions.
+                          Acceptance: actual complete native docs exit0, exact source/
+                            target/link coverage, retained artifact/provenance, writer
+                            lock/native closure, book/live/canonical sync and commit.
+                          Owner: repo-local / REASONBRAID-DOC-0308 after .3.1 clean.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.7`
                   Status: `pending`
@@ -13185,7 +13286,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3` | `pending` | Adjacent/full current reference from clean R0759 and DOC0306; caller repair and overdue cleanup qualified |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2` | `pending` | Complete current API/book refresh after qualified DOC0307 adjacent220 and clean commit/handoff |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -13229,6 +13330,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-25` DOC0307: native64183 consumes0/2d4ad9, all9 original scopes/220 exact names, no warnings/failures/ignores/filters; full146415B outer contains all9 raw logs once. Reader47a4080/close0f38d20/final99926f0 preserve521/22/88, prior222 files and complete old1971-file API/book. Eight protocol/eight completion faults refuse, focused94/seven records/strict/library294+4/fmt reconsume separately. Native573 sampled identities absent/52133 refuses61/fixture removed/visibility controls0. Ledger84th CH rotation984a060, independent009a0c0/5 faults reconstruct71141B, identical939B entries/14 statuses exact. Book701/0, pages/spelling/links/paths/runway0. Current complete reference .3.2 remains pending after clean commit/handoff. No Rust or public runner change.
 
 - `2026-10-24` DOC0301: actual metadata4473/list roots12+28/four faults0, eleven ordinary PG97620/260 exact names/zero skips or warnings; old nine220 plus added40 all pass. Eleven full raw logs once in156929B outer/SHA4775f423, runtime519/Git2fe5fa14/history20 exact, focused87 and library297/strict/fmt retained separately. V1 tuple/list boundary failure preserved; exact functions reproduce failure/same normalized values, V2 roundtrip and reader8 faults0; qualified observer bank changes only verifier/control pins. Final join0, metadata532+PG591 sampled identities absent/56805 refuses61/fixture removed. Required LIVE rotation42 retires10/keeps18, exact52229B reconstruction/permanent14 rows/source Git/blob/independent p902291 target22910/five faults0; frozen31979B, separate own-entry inverse exact, final runway0. Book/pages/renderer698+0/spelling42/links0; staged map/paths/hooks and clean per-leaf boundary follow. Range .4 before parent closure; no Rust or runner change/push.
 
@@ -13529,6 +13632,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-25` — REASONBRAID-DOC-0307 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.1): qualify nine adjacent suites220 with exact source/raw/controls/native closure, retained R0759 proof/old reference and lossless84th CH rotation; book/canonical/live/task synchronized. Exact commit through Git. Complete current reference .3.2 next only after clean commit/handoff.
 
 - `2026-10-25` — REASONBRAID-DOC-0306 (leaf PEER-COLLAB.4.3.2.2.2.3.35): public guarded daily sweep/independent residue0,303 kept/zero removals, legacy6/FIFO and2472 protected entries exact;10777 compiler .bin/63965457302 logical bytes and2608 logs retained. Eleven copied faults/public refusal controls pass. Latest record/book/live/task aligned, permanent14 statuses exact, no rotation. Exact commit through Git. Next adjudication adjacent/current reference .20.6.4.5.3 only after clean commit/handoff.
 

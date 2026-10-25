@@ -4,6 +4,7 @@ answers:
   - Which adjudication contracts does the caller repair preserve?
   - Which source and fixture controls qualify the adjudication implementation?
   - Is the adjudication caller repair natively verified?
+  - Which adjacent suites qualify the adjudication caller repair?
 ---
 # Adjudication caller coordination
 
@@ -186,3 +187,55 @@ snapshots cover empty collections for an otherwise unused fixture thread;
 they establish no real work reservation or global accounting. Malformed target
 IDs remain separately owned by P2 `.34`. No broader release gate is promoted.
 Commands: `docs/tasks/artifacts/peer-collab/adjudication-repair.md`.
+
+## Adjacent confirmation — DOC0307
+
+Child `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.1` activates from clean DOC0306,
+named source `a60772115f1afa0d672e908bb496a7d088175c52`. Its independent bank
+binds 521 runtime inputs, 22 historical archives, 88 provenance files, all 222
+files of the preceding adjudication custody and the complete old 1,971-file
+API/book artifact. All nine root test sources remain exact from R0757, and
+the original committed registry supplies all 220 expected names.
+
+The nine suites are node_enrollment (26), node_channel (60), node_replacement
+(2), retirement (34), authority (22), authority_transaction (16), command_api
+(46), command_ordering (7) and mcp_write (7). The focused administrative-effects
+94/seven records, strict lint, exact library 294+4 and formatting are checked
+from their retained raw and source evidence; they are not executed again.
+Checked-prune inbox/work retain their separately qualified R0758 scope.
+
+The new collector/closure have exact scope-only inverses to the preceding
+qualified instruments. The completion and corruption-control functions are
+byte-exact. Preparation0365f0 returns0 on prior real logs and rejects eight
+protocol/eight completion corruptions with synthetic framing. An absent actual
+result refuses2. This establishes no fresh native test outcome.
+
+Native session64183 starts at 2026-10-25T11:48:37.128136Z and returns0
+(`2d4ad9`) at 12:28:58.446356Z, with RB_DEMO0/jobs1/target override unset.
+All 220 exact names pass with no failures, ignores, measured/filtered tests or
+warnings. All nine complete raw logs occur once in the 146,415-byte outer log,
+SHA256 `69a5764d074006f4461b64b399de9f8c9832a47ed858a3085e6a5f86cb8810b3`.
+Qualification47a408 returns0 and repeats all16 corruption refusals on the
+actual logs. Source, prior custody and old reference remain exact.
+
+Native close0f38d2 returns0: all573 sampled identities absent, positive
+process/file visibility, port52133 refuses61 and successful fixture removal by
+the public runner. Actual native/reader/closure results are consumed before
+final join99926f returns0. The 169,382-byte bank has SHA256
+`2f0771e45b02bd53ecc828d6a77d35e6c9097695bf2015bfb1479f2e0b5f8f37`.
+This is a sampled-cohort closure, not exhaustive process history.
+
+Complete current reference confirmation remains child `.20.6.4.5.3.2`; the
+adjudication parent stays active until it closes. No Rust, runner, schema,
+feature, provider, node-journal or release/Internet qualification changes.
+Commands and limits: `docs/tasks/artifacts/peer-collab/adjudication-adjacent.md`.
+
+DOC0307's public eighty-fourth changelog rotation retires one complete record
+and keeps41 including its separate939-byte entry. Independent009a0c returns0:
+Git show/cat-file reconstruct all71141 predecessor bytes from67500 retained
+and3641 retired bytes; five copied faults refuse. Final69966 bytes leave26034
+headroom above the24770 target re-derived from60 non-rotation deltas (p902477,
+median1556). All three own entries and the complete permanent14-status section
+remain exact. The post-native ledger instrument is separately pinned and does
+not alter the native bank: `adjudication_adjacent_ledgers.py`,5917 bytes,
+SHA256 `0d15a26d7abd1ee5543fe721784306ba99b11789e62179647bb41df5eec26f31`.

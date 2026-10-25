@@ -32,6 +32,22 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-25 — Adjudication adjacent confirmation (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.1`)
+
+DOC0307: the unchanged public runner passes all nine original adjacent suites,
+220 exact named outcomes, zero failures/ignores/filters/warnings. All nine raw
+logs occur once in the full146415-byte output; actual native64183 consumes0.
+
+Frozen521 runtime inputs/22 archives/88 provenance pins, all222 prior
+adjudication files and complete1971-file old reference remain exact. Focused
+PG94/seven states, strict lint/library294+4/fmt reconsume separately without
+another execution. Eight protocol/eight completion faults refuse. Native
+closure573 sampled identities absent/port52133 refuses61/fixture removed.
+
+Book/canonical/task/live records align; all14 macro statuses unchanged. The
+complete current API/book refresh stays in sibling .20.6.4.5.3.2 after this
+clean commit. Evidence: docs/tasks/artifacts/peer-collab/adjudication-adjacent.md.
+
 ## 2026-10-25 — Guarded daily artifact cleanup (`PEER-COLLAB.4.3.2.2.2.3.35`)
 
 DOC0306: public controls/dry/guarded act/after and independent residue pass.

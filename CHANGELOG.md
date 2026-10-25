@@ -1,6 +1,22 @@
 # CHANGELOG.md
 
 
+## 2026-10-25 — Adjudication adjacent confirmation (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.1`)
+
+DOC0307: the unchanged public runner passes all nine original adjacent suites,
+220 exact named outcomes, zero failures/ignores/filters/warnings. All nine raw
+logs occur once in the full146415-byte output; actual native64183 consumes0.
+
+Frozen521 runtime inputs/22 archives/88 provenance pins, all222 prior
+adjudication files and complete1971-file old reference remain exact. Focused
+PG94/seven states, strict lint/library294+4/fmt reconsume separately without
+another execution. Eight protocol/eight completion faults refuse. Native
+closure573 sampled identities absent/port52133 refuses61/fixture removed.
+
+Book/canonical/task/live records align; all14 macro statuses unchanged. The
+complete current API/book refresh stays in sibling .20.6.4.5.3.2 after this
+clean commit. Evidence: docs/tasks/artifacts/peer-collab/adjudication-adjacent.md.
+
 ## 2026-10-25 — Guarded daily artifact cleanup (`PEER-COLLAB.4.3.2.2.2.3.35`)
 
 DOC0306: public controls/dry/guarded act/after and independent residue pass.
@@ -1045,55 +1061,23 @@ G6/G7/G8 are unchanged. Canonical:
 docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md.
 Custody: target/peer_plain_replay_r0753/.
 
-## 2026-10-22 — Scoped preparation qualification complete (`PEER-COLLAB.4.3.2.2.2.3.26.2.3`)
-
-`REASONBRAID-DOC-0287` completes R0752's bounded qualification. After successful
-full locked workspace-bin preparation, both named ordinary profiles worker
-controls pass with the prepared worker (exit 0), and both intentionally fail at
-the required-worker assertion with a configured absent path (exit 101). Each
-invocation runs one test and filters 187; this is not a full profiles run.
-The proof driver consumes exit 0. Existing worker bytes/mode remain exact after
-each case, as do all 506 source/control inputs, 505 native runtime inputs and
-three historical producers. Four complete raw logs match retained numbered logs
-and occur once in the 3609-byte outer output. No existing binary is moved/deleted.
-
-Native closure: all nine positively sampled identities absent, port56625
-refuses61, retained intentional-negative cluster target/pg-tests/run-hv3_d527
-stopped with postmaster.pid absent. Native handoff exits 0. The exact driver and
-consumed input projection are archived under docs/tasks/artifacts/peer-collab/;
-byte/AST equivalence qualifies their named-implementation replay contract.
-The earlier complete selected comparison remains 286 exact passing outcomes in
-ten unfiltered suites, with four bounded effects readbacks and sampled closure.
-No Rust/product or runner-entrypoint behavior changes in this qualification.
-The live-status ledger is losslessly rotated through Git; its permanent table
-is preserved byte-for-byte.
-The first hook attempt terminates with SIGTERM15 before a verdict;
-P2 PEER-COLLAB.4.3.2.2.2.3.27 owns unresolved signal attribution after P1 repairs.
-Focused stage reproduction passes; the installed hooks remain mandatory.
-
-Canonical: docs/decisions/2026-10-22_scope-pg-preparation-by-qualified-contract.md.
-Custody: target/peer_pg_preparation_r0752/. Parents .26.2/.26 close; plain replay
-.20.6.4.2 is next after the clean per-leaf commit. The permanent status snapshot
-and G6/G7/G8 are unchanged. No timing-saving or exhaustive executable-absence
-claim follows from this proof.
-
 The entries before those above were rotated into reachable Git history at the
-**eighty-third rotation** (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**eighty-fourth rotation** (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show aa553522c2413e92e2b1c84ea571fd132e52d2c9:CHANGELOG.md
+git show a60772115f1afa0d672e908bb496a7d088175c52:CHANGELOG.md
 ```
 
-That snapshot is 71005 bytes and 1096 lines, and contains 40 dated
-entries; its Git blob is `ed541881a6b7f0432f4bc0a379a7b748b20f5476` and its SHA-256 is
-`8ebfc8a40d27678713824273ad6984a3ddd3046e2fc75070beffdd521551404a`. It carries the eighty-second rotation's
+That snapshot is 71141 bytes and 1101 lines, and contains 41 dated
+entries; its Git blob is `5f8a412a7a9e58d65c742c5ccd125d8d74d83715` and its SHA-256 is
+`4efd4e27d02f00c236f0710d85e5ac1bbee47d117150134b8a5fa997e0b6480c`. It carries the eighty-third rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **1 record(s) rotated out, 40 kept, lossless** — every retired heading was retrieved from the
+⛔ **1 record(s) rotated out, 41 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

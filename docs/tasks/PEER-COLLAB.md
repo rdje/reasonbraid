@@ -4082,13 +4082,84 @@ silently promoted.
                                 exact current corpus re-adjudication as needed and
                                 normal clean commit; no broad verification now.
                           - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3.2`
-                            Status: `pending`
+                            Status: `active`
                             Goal: implement versioned strict failure report and
                               server settlement after binding implementation;
                               preserve frozen6 vocabulary and SDK1.
                             Feature-first sequencing: R0770 implements binding;
                               native .1.2 remains in the later batch. Keep parent
                               qualification open while adding the strict receipt.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.1`
+                              Status: `done`
+                              Goal: add explicit channel7 work-report core types:
+                                strict failed_known receipt, success/dead-letter
+                                variants, and shared measured/unknown usage. Keep
+                                WorkReport/WorkResult/WorkUsage for frozen6 and
+                                SDK1 unchanged. Channel7 result/usage omit the four
+                                legacy ignored fields as already decided by ADR036.
+                              Ownership before code: clean f9908bd7/R0770, all26
+                                hooks0, brief0/untracked (b00ae6/4de30a). Full PNT
+                                continues. f0f67c/8c11e8/8df986/6a1feb/e34ba8 rc0
+                                review ADR036/new vocabulary→new version, current6
+                                and previous5, published/frozen schemas, SDK1 reason-
+                                only failures, local conservative charge, separate
+                                proven pre-dispatch release and central retention.
+                                Introduce WorkReportV7/WorkResultV7/WorkUsageV7 and
+                                WorkFailure in a separate core module. Known failure
+                                requires physical command id, attempt id and reason;
+                                usage optional, unknown counts remain unknown. No
+                                client reservation/cost/confidence field is accepted.
+                                Reuse existing whole-count interpretation and budget
+                                arithmetic through conversion for server integration.
+                                Current server stays6/5 until next child; no active
+                                receipt/settlement/emission or zero-charge claim.
+                              Acceptance: small selected core contract tests, book/
+                                live/canonical sync, normal hooks and clean commit.
+                              - [x] ROOT CAUSE — f0f67c/8c11e8/8df986/6a1feb/
+                                e34ba8 rc0: a new authoritative failure message
+                                requires channel7; extending current WorkReport
+                                would violate the frozen6 vocabulary/SDK boundary.
+                                SDK1 reason-only failure cannot prove zero use.
+                              - [x] ADDRESSED — separate WorkReportV7/WorkResultV7/
+                                WorkUsageV7/WorkFailure module and explicit legacy
+                                conversions; current6 types and active server/node
+                                untouched. Required failed identity/reason, strict
+                                fields, no accounting identifiers or inferred use.
+                              - [x] NO REGRESSION — cargo test -p reasonbraid-core
+                                --lib work_v7::tests --locked4fb53f rc0:4passed/
+                                0failed/0ignored/86filtered, compile5m07s/tests0.00s.
+                                Includes legacy6 accept/new7 refusal controls,
+                                required fields/newkind6 refusal, unchanged success
+                                inputs and finite-hold unknown/zero/partial cases.
+                                No PG/protocol-window/delivery/provider qualification.
+                              - [x] LOCKSTEP — canonical/INDEX, prepared7 section
+                                and budget link, CHANGELOG.md, DEV_NOTES.md,
+                                LIVE_STATUS.md and pointer/tree index synchronized.
+                                Pages679ac8 rc0; make book2fc350 rc0; labelled API
+                                snapshot restored d2e65a rc0. README commands,
+                                existing schemas, SDK1 and current server6/5 stay.
+                                No generic knowledge rule; macro statuses unchanged.
+                              Completion: REASONBRAID-REPAIR-0771, core contract only.
+
+                            - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.2`
+                              Status: `pending`
+                              Goal: freeze current6 schemas, activate channel7/6
+                                server vocabulary with strict known-failure binding,
+                                server-owned conservative settlement/idempotency,
+                                preserve6 extensions/range/enrollment/report reads;
+                                update generated7 schemas/current examples and
+                                compatibility controls. Keep node upgrade separate.
+                              Acceptance: one small check plus generated contracts;
+                                actual PG/version/independent producer checks later.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.3`
+                              Status: `pending`
+                              Goal: later native failure-receipt settlement, strict
+                                malformed/legacy-field/version controls, tenant/
+                                physical replay/order/rollback cases and frozen6
+                                independent exchanges in batch38.3.
+                              Acceptance: actual outcomes and ledger effects with
+                                frozen vocabulary preserved; no source-only closure.
+
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4`
                         Status: `pending`
                         Goal: atomically journal terminal failure with its receipt,
@@ -14825,7 +14896,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2.3.2` | `pending` | Add versioned failed-attempt receipts with server-owned settlement; native binding checks remain a later batch |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.2` | `pending` | Activate server7/frozen6 receipt settlement with one small check; durable node emission follows |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

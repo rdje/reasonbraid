@@ -571,6 +571,38 @@ nothing and can be corrected. A redelivery of one physical result remains
 idempotent. Either receipt order has current authored controls; their native run
 is deferred. Pre-upgrade in-place retries still need historical reconciliation.
 
+### Prepared channel-7 failure reports
+
+The core library now defines a separate `WorkReportV7` vocabulary. Server
+activation and durable worker emission are the next slices; the running server
+still serves channels **6 and 5**, and neither treats this new type as a failure
+settlement. The existing `WorkReport` remains channel 6's compatibility type.
+SDK1's adapter failure stays reason-only.
+
+The prepared failure shape is:
+
+```json
+{ "kind": "work_failed", "command_id": "work_retry_B",
+  "attempt_id": "patt_B", "reason": "definitive provider rejection",
+  "usage": { "wall_clock_seconds": 3 } }
+```
+
+It describes a definitive failure after dispatch, including one proven by a
+status lookup. The physical command and durable attempt ids and the reason are
+required. It carries no answer and supplies no reservation id. An unknown outcome
+continues to use the unknown/dead-letter path; pre-dispatch release is a separate
+case. Missing input/output counts in this example are unknown and retain their
+reserved charges. A failure reason never supplies zero-charge adjudication.
+
+The channel-7 result/usage types also remove channel 6's four ignored legacy
+fields: `work_kind`, `reservation_id`, `cost`, and `confidence`. Unknown fields
+are refused in each report and its usage. Successful content, attempt linkage
+and replacement runs convert to the existing domain inputs. Counts retain the
+existing rule: absent, null or non-whole means unknown, rather than zero. These
+are core representation contracts, not a claim of active receipt delivery or
+central settlement. Their focused contract check is recorded in
+`docs/decisions/2026-10-26_channel-7-work-report-types.md`.
+
 ## Ambiguous attempts on the operator surface
 
 An attempt is **ambiguous** when the node crossed the dispatch boundary and never

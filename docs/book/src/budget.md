@@ -228,6 +228,13 @@ settlement remain next under `PEER-COLLAB.4.3.2.2.2.3.6.2.3`; atomic node
 receipt journaling/delivery follows under `.6.2.4`. Missing receipts retain the
 full allowance until an authoritative settlement or explicit adjudication.
 
+The core library's prepared channel-7 `work_failed` report now represents a
+known failure and optional measured usage, without changing SDK1 or active
+channel-6 settlement. It removes client accounting identifiers and preserves
+unknown-count charging. The [node-channel chapter](node-channel.md#prepared-channel-7-failure-reports)
+shows the shape and remaining activation/emission work. A type alone does not
+settle an active hold.
+
 ## Admission is serialized
 
 Each admission check sums what is already committed and then records its own

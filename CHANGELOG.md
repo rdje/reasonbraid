@@ -1,6 +1,16 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Prepared failure-report vocabulary (`PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.1`)
+
+R0771 adds separate channel7 work-report/result/usage and known-failure core
+types, with required physical/attempt identity and no client accounting fields.
+Unknown usage keeps reserved charging; existing channel6/SDK1 types stay intact.
+Active server/node and window5/6 remain until activation; central settlement and
+atomic failure delivery are still pending. Four selected core contract tests pass;
+macro statuses unchanged. Details:
+docs/decisions/2026-10-26_channel-7-work-report-types.md.
+
 ## 2026-10-26 — Immutable retry identities (`PEER-COLLAB.4.3.2.2.2.3.6.2.3.1.1`)
 
 R0770 issues a fresh command/reservation for an authorized risky retry, keeps the

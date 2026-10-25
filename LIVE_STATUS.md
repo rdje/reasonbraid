@@ -32,6 +32,16 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Prepared failure-report vocabulary (`PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.1`)
+
+R0771 adds separate channel7 work-report/result/usage and known-failure core
+types, with required physical/attempt identity and no client accounting fields.
+Unknown usage keeps reserved charging; existing channel6/SDK1 types stay intact.
+Active server/node and window5/6 remain until activation; central settlement and
+atomic failure delivery are still pending. Four selected core contract tests pass;
+macro statuses unchanged. Details:
+docs/decisions/2026-10-26_channel-7-work-report-types.md.
+
 ## 2026-10-26 — Immutable retry identities (`PEER-COLLAB.4.3.2.2.2.3.6.2.3.1.1`)
 
 R0770 issues a fresh command/reservation for an authorized risky retry, keeps the

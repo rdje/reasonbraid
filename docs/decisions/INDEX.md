@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Channel-7 work-report types](2026-10-26_channel-7-work-report-types.md) | prepared core contract | R0771 separates strict failed/success/usage types from frozen6/SDK1; active server and node unchanged; four selected core contract tests pass. |
 | [2026-10-26 Retry commands keep their own reservations](2026-10-26_retry-commands-keep-their-own-reservations.md) | implementation; focused check | R0770 issues fresh physical commands/holds and retains one logical outcome; current controls authored, native and historical reconciliation pending. |
 | [2026-10-26 Recruitment presence evaluation time](2026-10-26_recruitment-presence-evaluation-time.md) | implementation; focused check | R0769 compares lease expiry with the database evaluation time already used for claims/wake, preserving the view, states and offline allowance. Syntax/format smoke only; native12.2 remains in the later batch. |
 | [2026-10-25 Federation counterpart expiry at statement time](2026-10-25_federation-counterpart-expiry-statement-time.md) | implementation; focused check | R0768 judges counterpart expiry at the terms query after guard/admission waits, retaining the authority timestamp and existing digest/receipt/outcome rules. Syntax/format smoke only; native11.2 remains in the later batch. |

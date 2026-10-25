@@ -13855,7 +13855,7 @@ silently promoted.
                     local CI/push and then profile20.7. No runtime/release promotion.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.38`
-                Status: `pending`
+                Status: `active`
                 Priority: P1 immediately after clean .37.2, before the due full
                   local-CI/pre-push milestone and then profile20.7. No dirty pivot.
                 Goal: repair and qualify local checkpoint currency before using
@@ -13878,13 +13878,73 @@ silently promoted.
                   Keep the fast standalone book command and pre-Cargo launchers;
                   this is checkpoint parity, not an unrequested xtask migration.
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.38.1`
-                  Status: `pending`
+                  Status: `done`
+                  Activation: cleanb7709ada/DOC0311, all26 hooks0/4724 consumed0,
+                    brief0/untracked/current1971-book exact c03b91 rc=0. All owned
+                    jobs are finished. No exit/pause/session handoff occurs here.
+                    The conservative native checker remains1 due external DiskWatch
+                    45142, not an owned gate: native d9d41c rc=0 observes only root
+                    directory fd19/access r. External app is not signaled/modified.
+                    Continue lightweight PNT in the same tree from a clean Git unit;
+                    do not claim handoff OK. .39 owns observer/handoff qualification.
+                  Instrument ownership before implementation: a checkpoint-specific
+                    public-list/Make-dry-run/actual-CI wiring baseline producer under
+                    docs/tasks/artifacts/peer-collab/checkpoint_2026_10_25. Freeze
+                    relevant source and focused history; identify desired failures
+                    from actual published commands and independent workflow bodies.
+                    Use counterfactual copies only for classifier falsification;
+                    do not execute Cargo, a PostgreSQL suite or the full checkpoint.
+                  Publication ownership before edits: update only the book's
+                    checkpoint limitation note; compose unchanged prior API after
+                    standalone rendering with a new namespace-only derivative of
+                    DOC0311 publish_reference.py. Preserve both producers/banks,
+                    verify the exact namespace/owner inverse, current521 runtime
+                    source pins, complete graph, four faults and writer closure.
+                    This is cached reference composition, not fresh rustdoc or CI.
                   Goal: recover exact current CI/checkpoint contracts and focused
                     change history; cheap public/stand-in baseline reproduces
                     omitted reference and browser requirements without a new
                     compiler/PG job. Freeze inputs and concrete bounded parity plan.
                   Acceptance: current source/list evidence, real intended falsifiers,
                     preserved scope/old outcomes, book/live/canonical sync and commit.
+                  - [x] ROOT CAUSE — actual baseline1f613a rc=0/public/CI/Make
+                    captures identify complete_reference/required_pg_browser false,
+                    seven existing wiring checks true. Native focused history62168c
+                    rc=0 proves unchanged driver since7d5a3bb5/Oct2; actual CI then
+                    already wraps PG. Workflow03e12dfd/Oct24 adds complete docs.
+                    No historical skipped-test count or runtime failure is inferred.
+                  - [x] ADDRESSED — the twelve-input frozen original/public list,
+                    parsed CI, actual Make dry-runs and three focused histories are
+                    retained under target/checkpoint_currency_2026-10-25. All4
+                    inspection commands0; desired assertions fail as intended.
+                    Counterfactual complete plan passes all9 requirements but is
+                    explicitly not an implementation. Repair .38.2 stays pending.
+                  - [x] NO REGRESSION — d24bd1 rc=0 independently checks original
+                    twelve source/copy/Git pins, raw command digests and actual Step
+                    AST against public plan; gate/PG child names/identities unchanged.
+                    make book8dffaf rc=0 after pages0e156d rc=0; pages_check9a33bc
+                    rc=0/links b76338 rc=0/paths2e2742 rc=0/runway6b1098 rc=0;
+                    actual renderer93573a rc=0:701 headings/0 missing. No compiler,
+                    PostgreSQL collection, browser or full checkpoint executes.
+                  - [x] SCRIPT-CONTROLS — baseline1f613a rc=0 catches three
+                    copied plan faults and duplicate/missing/malformed list copies;
+                    future-plan positive is separately scoped. Fresh publication71098
+                    consumed0/11e2f5 catches4 API/source/navigation faults and both
+                    native local-target checks0. Exact owner/namespace inverse
+                    against qualified prior producer8ffa7c rc=0; no old main rerun.
+                  - [x] LOCKSTEP — d24bd1 rc=0 verifies identical1030B own entries
+                    SHA68eb1f9c7c058eef13c6b60f3639010ed01b12fe4af95cee6b0a363917880949,
+                    fourteen permanent status rows byte-identical; canonical/INDEX,
+                    book limitation and current/next ownership agree. Complete
+                    cached book1971/API1891/9 roots/29867 local targets, zero missing;
+                    runtime521/API bytes/archive exact and writer lock absent.
+                    New source work stays in this repository. .39 tracks the last
+                    external read-only directory-watch handoff refusal; no app is
+                    signaled and no green session-handoff verdict is claimed.
+                  Completion: REASONBRAID-DOC-0312; exact commit through Git.
+                    Bounded checkpoint repair .38.2 is next after the clean commit;
+                    full local CI/push/remote results remain separate .38.3/.38.4.
+
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.38.2`
                   Status: `pending`
                   Goal: bounded checkpoint command/docs/controls repair, preserving
@@ -13910,11 +13970,36 @@ silently promoted.
                     and honest platform/artifact limits, clean committed handoff;
                     then resume profile20.7.1. No public/release/G6/G7 promotion.
 
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.39`
+                Status: `pending`
+                Priority: P2 after the due checkpoint activity, or before an actual
+                  session handoff if an external directory watch still blocks it.
+                Goal: qualify the handoff check's treatment of an externally owned
+                  directory observer without hiding needed project jobs.
+                Reproduction: completed cleanb7709ada/all agent jobs consumed;
+                  three actual native handoff snapshots exit1, last a62799 identifies
+                  DiskWatch45142. Native d9d41c rc=0 observes only repository-root
+                  directory fd19/access r. The checker intentionally treats every
+                  non-cwd handle as project work, including directory watches.
+                  This is an ownership/continuity qualification question, not an
+                  implementation mismatch or a proven writer. No external process
+                  is killed, no app/other repo is edited and no green is fabricated.
+                Impact: a user app's persistent read-only root watch prevents the
+                  mechanical handoff verdict after our committed work finishes.
+                Acceptance: inspect native descriptor/event flags and launch
+                  ownership using public OS interfaces; distinguish required owned
+                  readers/writers from external observers with real positive and
+                  refusal controls. Do not add app-name allowlists or exempt all
+                  read-only handles. Preserve the current conservative verdict until
+                  a justified policy/implementation or explicit director authority
+                  qualifies the exact outcome. A necessary user-app action requires
+                  authority; source-only work in this repo remains authorized.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.38.1` | `pending` | Qualify checkpoint reference/browser parity baseline before bounded repair, full local CI and due push; disk review37 complete |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.38.2` | `pending` | Bounded checkpoint reference/browser parity repair after qualified DOC0312 baseline; full local CI/push follow separately |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

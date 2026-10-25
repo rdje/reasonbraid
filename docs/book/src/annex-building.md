@@ -381,6 +381,16 @@ Detailed contracts: `docs/decisions/2026-09-09_disposable-postgresql-runner.md` 
 
 ## Full checkpoint before pushing
 
+The October 25 command-wiring baseline finds two gaps in the current local
+driver: its PG step omits CI's required browser launcher, and its final book step
+uses standalone rendering instead of the complete reference. The driver is
+unchanged since October 2; the browser launcher was already in CI then, while
+the complete-reference CI migration arrived on October 24. Seven existing wiring
+checks pass and these two required conditions fail. This is source/public-command
+evidence, with no native test or historical skipped-result count. The bounded
+repair must precede full local CI and the next push; owners and exact evidence
+are in `docs/tasks/artifacts/peer-collab/checkpoint_2026_10_25/README.md`.
+
 Ordinary slices run focused checks and commit. Before a push, the scheduled
 checkpoint also runs workspace format/strict lint/tests, the full owned PostgreSQL
 collection with explicit `--demo`, Python runner/environment controls, doctrine

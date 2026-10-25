@@ -32,6 +32,23 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-25 — Checkpoint currency baseline (`PEER-COLLAB.4.3.2.2.2.3.38.1`)
+
+DOC0312 public checkpoint/actual CI/Make inspection consumes0: two required
+wiring conditions fail (PG browser launcher and complete API reference), seven
+existing requirements pass. Twelve inputs match namedb7709ada and stay exact;
+three plan/three public-list copied faults refuse. Only four inspection commands
+run: no compiler, PG suite, browser or full CI. Original gate/cluster identities
+are unchanged. Counterfactual repaired plan is not an implementation result.
+
+Focused history proves the driver unchanged sinceOct2, when CI already required
+the browser; reference CI changesOct24. Book/canonical/live records state the
+limit; .38.2 repair, .38.3 full local CI and .38.4 push/remote follow separately,
+then profile20.7. All14 macro statuses unchanged. External read-only directory
+watch remains a conservative handoff refusal owned by .39; no app is signaled.
+
+Evidence: docs/tasks/artifacts/peer-collab/checkpoint_2026_10_25/README.md.
+
 ## 2026-10-25 — Qualified compiler cache retired (`PEER-COLLAB.4.3.2.2.2.3.37.2`)
 
 DOC0311 consumes actual cleanup child/outer0:172669 single-link deps files and

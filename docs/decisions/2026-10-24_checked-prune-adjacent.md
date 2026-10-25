@@ -59,8 +59,11 @@ No Rust, public-runner source or native result changes, and no native rerun is
 inferred from these observer controls.
 
 Revalidation and scope: `docs/tasks/artifacts/peer-collab/checked-prune-adjacent.md`.
-The next child `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3.2` separately owns the
-current complete book/API reference. The prune parent remains open until both
-confirmations commit.
+At this record's commit, child `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3.2`
+separately owns the current complete book/API reference. DOC0304 subsequently
+qualifies it and repairs a discovered cross-crate link loss; details and limits
+are in `docs/decisions/2026-10-25_checked-prune-reference.md`. The prune parents
+close with that child's clean commit. This does not enlarge the runtime scope
+of the nine-suite adjacent proof recorded here.
 No Rust, public runner, schema, feature, provider or Internet qualification
 change is part of this verification slice.

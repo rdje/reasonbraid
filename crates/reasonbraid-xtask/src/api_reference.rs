@@ -382,6 +382,14 @@ fn generate(root: &Path, cache: &Path) -> Result<ExitCode, String> {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
         Err(error) => return Err(format!("inspect previous API documentation: {error}")),
     }
+    // Rustdoc discovers local cross-crate links from existing output roots.
+    // Prepare every selected library before Cargo chooses a rendering order.
+    create_directory(&doc)
+        .map_err(|error| format!("create API documentation directory: {error}"))?;
+    for library in &libraries {
+        create_directory(&doc.join(&library.target))
+            .map_err(|error| format!("create API library directory: {error}"))?;
+    }
     eprintln!(
         "Generating API reference for {} workspace libraries",
         libraries.len()

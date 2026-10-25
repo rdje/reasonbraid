@@ -202,11 +202,13 @@ elif args[0] == 'doc':
     assert 'CARGO_ENCODED_RUSTDOCFLAGS' not in os.environ
     assert 'CARGO_BUILD_RUSTDOCFLAGS' not in os.environ
     doc = root/'target/api-reference-build/doc'
-    assert not doc.exists(), 'old output must be removed before Cargo'
+    assert doc.is_dir(), 'selected library roots must exist before Cargo'
+    assert sorted(path.name for path in doc.iterdir()) == ['alpha_api', 'beta_api']
+    assert all(path.is_dir() and not any(path.iterdir()) for path in doc.iterdir())
     for target in ['alpha_api', 'beta_api']:
         if mode == 'missing_page' and target == 'beta_api':
             continue
-        (doc/target).mkdir(parents=True)
+        (doc/target).mkdir(parents=True, exist_ok=True)
         (doc/target/'index.html').write_text('<title>'+target+'</title>')
     for name, content in [('static.files/control.css', 'asset control'), ('src/alpha_api/lib.rs.html', 'source control')]:
         asset = doc/name

@@ -49,9 +49,13 @@ admission, and real transaction/storage errors retain their existing mapping.
 
 The HTTP handler, DTO field types and all caller routing, retained guards,
 admission, three tenant-bound deletion predicates, counts and effect writes
-remain unchanged. The public docs correct three stale class counts in the
+remain unchanged. The source docs correct three stale class counts in the
 request, response and PruneResult. Retention descriptions use acknowledgement
 state; `deleted_delivered` remains the existing wire field name.
+
+These DTOs and `PruneResult` are inside private modules and are not re-exported.
+The default library reference excludes their item pages; generated source pages
+retain the implementation comments. The book remains the HTTP contract's home.
 
 ## Verification method and current status
 

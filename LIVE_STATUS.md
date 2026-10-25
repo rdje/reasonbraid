@@ -32,6 +32,34 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-25 — Complete checked-prune reference (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3.2`)
+
+DOC0304 qualifies the complete current book/API artifact and fixes fresh
+cross-crate navigation. Rustdoc discovers local dependency documentation from
+existing output roots; preparing only validated selected-library directories
+under the existing writer lock preserves links regardless of rendering order.
+The public-command fixture follows that boundary. A native two-library control
+produces0 type links without roots and2 with them; both target pages exist.
+
+The first successful complete build is retained with its143 missing prior
+file-link occurrences. Exact source inverses limit the repair to two xtask
+code/test files; Annex example/derived index are the only two publication
+deltas. All520 source/49 publication and26 producer pins remain bound.
+Strict xtask lint/all11 exact test names/formatting pass. Fresh public make docs
+94102 consumes0/50d29f; final98950 consumes0/8787f6 joins the complete1890-source/
+1891-published-API/1971-book graph, nine libraries and29863 valid local references.
+All143 prior links recover. Ten graph/eight semantic/two link corruptions refuse.
+
+Native closure confirms docs409/Rust190 sampled identities absent, positive
+process/file visibility and released writer lock. Both complete artifacts,
+raw/source banks and original producers remain retained. Internal prune types
+have source comments and no public item pages; no SDK/private-feature promotion.
+Book/canonical/map/task/live records align, all14 macro statuses unchanged.
+Prune parents close; P1 adjudication caller lifetime is next from a clean commit.
+No provider, billing, Internet or release gate changes. Method and limits:
+docs/decisions/2026-10-25_checked-prune-reference.md; commands:
+docs/tasks/artifacts/peer-collab/checked-prune-reference.md.
+
 ## 2026-10-25 — Checked-prune adjacent confirmation (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3.1`)
 
 DOC0303 qualifies nine ordinary public PostgreSQL suites on committed R0758:

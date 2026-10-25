@@ -8402,7 +8402,7 @@ silently promoted.
                           Next: director-authorized tooling foundation before
                           owned P1 prune .4/adjudication .5. No push.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4`
-                      Status: `active`
+                      Status: `done`
                       R0747 qualification/priority P1 immediate: prune live/fresh pass;
                         queued A200 after B retirement200 and earlier B finishes/commits
                         during held A effect. Own both exact archived failures; preserve
@@ -8429,6 +8429,10 @@ silently promoted.
                         source and commit the checkpoint. Keep retention SQL,
                         target privacy and audits intact in the later repair.
 
+                      Closure: R0757 caller repair, DOC0301 adjacent, R0758 checked
+                        windows, DOC0303 adjacent220 and DOC0304 complete reference
+                        plus cross-crate link recovery qualify this parent.
+                        Exact commits derive from Git; .20.6.4.5 next.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.1`
                       Status: `done`
                       Work unit: REASONBRAID-DOC-0299.
@@ -8848,7 +8852,7 @@ silently promoted.
                         rc=0. Staged map/paths/normal hooks and native boundary follow.
                       Commit: REASONBRAID-DOC-0301; exact commit through Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4`
-                      Status: `active`
+                      Status: `done`
                       Startup: clean9adcbfa8/main ahead290/all26 hooks0,
                         empty untracked brief/native51183 rc=0. Current caller
                         and eleven-suite adjacent qualification are committed.
@@ -8863,7 +8867,7 @@ silently promoted.
                         supported-window contract after immutable .4.1 baseline.
                         Also describe acknowledgement state precisely, consistent
                         with the already qualified retention predicates/book.
-                        Scoped review finds public PruneResult::Pruned.deleted
+                        Scoped review finds internal PruneResult::Pruned.deleted
                         has the same stale two-class count: blame41d9f2fd6 versus
                         third class b01d3b9b4. Own its rustdoc correction in .4.2
                         with both DTOs; current-original source remains unchanged.
@@ -8885,9 +8889,13 @@ silently promoted.
                         constructors/subtraction without an arbitrary new retention
                         cap; preserve receipt and quarantine semantics, strict/
                         relevant PG/library/fmt/book/live sync and clean commit.
-                      Verification: pending.
-                      Commit: pending.
+                      Verification: qualified children and DOC0304 final8787f6; see closure.
+                      Commit: REASONBRAID-DOC-0304 closes this parent; exact commit through Git.
 
+                      Closure: R0757 caller repair, DOC0301 adjacent, R0758 checked
+                        windows, DOC0303 adjacent220 and DOC0304 complete reference
+                        plus cross-crate link recovery qualify this parent.
+                        Exact commits derive from Git; .20.6.4.5 next.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.1`
                       Status: `done`
                       Work unit: REASONBRAID-DOC-0302.
@@ -8977,7 +8985,7 @@ silently promoted.
                         an arbitrary business cap; controlled typed refusal for
                         unsupported nonnegative windows. Preserve caller lifetime,
                         target privacy, normal deletion/clocks/audits and existing
-                        negative-window behavior. Correct public DTO rustdoc's
+                        negative-window behavior. Correct HTTP DTO source comments:
                         two/both-class counts and publish supported-window semantics.
                       Acceptance: matched controls/recovery and source-fault proof,
                         strict server all-target lint/library/fmt, appropriate
@@ -9237,7 +9245,7 @@ silently promoted.
                         final COMMIT.md workflow; derive the commit through Git.
                       Commit: REASONBRAID-REPAIR-0758; exact commit through Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3`
-                      Status: `active`
+                      Status: `done`
                       Goal: reconsume checked repair and run warranted adjacent
                         retention/authority regressions; refresh the complete
                         combined book/API reference with corrected rustdoc and
@@ -9247,12 +9255,17 @@ silently promoted.
                         per-leaf commit before prune-parent closure/adjudication.
                       Verification: .4.2 qualified; this leaf starts only
                         after its clean commit boundary.
-                      Commit: pending.
+                      Commit: REASONBRAID-DOC-0304 closes this parent; exact commit through Git.
                       Coverage: adjacent runtime/source/raw/native confirmation
                         belongs to .3.1; current combined API/book generation,
                         full assets/navigation and rendered prune contracts
                         belong to .3.2. Both children commit before this parent
-                        and the prune parent close; no product/Rust change.
+                        and the prune parent close; no product-Rust change.
+                          DOC0304 also owns a bounded xtask output-root repair.
+                      Closure: R0757 caller repair, DOC0301 adjacent, R0758 checked
+                        windows, DOC0303 adjacent220 and DOC0304 complete reference
+                        plus cross-crate link recovery qualify this parent.
+                        Exact commits derive from Git; .20.6.4.5 next.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3.1`
                         Status: `done`
                         Work unit: REASONBRAID-DOC-0303.
@@ -9350,7 +9363,8 @@ silently promoted.
                           Normal hooks/native handoff complete the commit workflow.
                         Commit: REASONBRAID-DOC-0303; exact commit through Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3.2`
-                        Status: `pending`
+                        Status: `done`
+                        Work unit: REASONBRAID-DOC-0304.
                         Goal: refresh and independently qualify the complete
                           current book/API reference on the clean .3.1 source.
                           Public make docs/Cargo xtask uses default-feature
@@ -9372,8 +9386,241 @@ silently promoted.
                           no cross-run bitwise, browser/all-fragment or remote
                           availability/deployment claim. Preserve prior proven
                           native search variation rules without broad exclusions.
-                        Verification: pending .3.1 clean commit.
-                        Commit: pending.
+                        Startup: clean72eb5d98/main ahead293/all26 hooks0,
+                          brief0/untracked/native15647 consumes0. DOC0303
+                          adjacent220/raw/source/native closure and observer
+                          correction are committed; no job in flight.
+                        Execution: add one factual Annex usage note before
+                          freezing the final publication inputs; prove its exact
+                          inverse to Git72eb. Preserve existing API source and
+                          standalone book with full independent inventories
+                          before documented owned refresh. Check default nine
+                          library inventory from Cargo plus tracked lib sources,
+                          owned markers/volume/lock and cache preservation.
+                          Run public make docs once with all code/publication/
+                          observer inputs frozen. Independently verify full
+                          source/publication/book graph, every local file target
+                          and rendered request/response/PruneResult contracts;
+                          missing/corrupt/owner/exit/navigation/semantic copied
+                          faults must refuse. Retain artifact and source banks.
+                          No private-item, feature, binary-doc, browser/all-
+                          fragment, remote URL/deployment or cross-run bitwise
+                          reproducibility promotion. No simultaneous book writer.
+                          Scope correction before freeze: e36da6/eee86f show
+                          private mod api/authority and no prune-type exports in
+                          lib.rs; cached item pages are absent while generated
+                          api.rs/node_admin.rs source pages exist. Initial draft
+                          Annex instructions wrongly routed readers to item
+                          pages. Own/fix that draft here, clarify the canonical
+                          scope and verify corrected comments in generated source
+                          pages plus expected absence of private item pages.
+                          No visibility/private-item feature change is authorized.
+                        Verification: syntax/preflight1d1afd0: ten graph/local-
+                          target and eight rendered-source/privacy faults refuse
+                          on synthetic/current-source HTML fixtures, not native
+                          documentation. Prepare90190 consumes0/1ab3fe:520 code/
+                          schema and49 publication inputs, nine Cargo libraries
+                          agree with tracked lib roots; sole Annex note has exact
+                          Git72eb inverse. Preserved1890 prior API/82 book files
+                          byte-exact; old cached comments correctly refuse. Core/
+                          server schema trees are within the frozen crate inputs.
+                          Native-result qualifier2652ee returns expected pending2.
+                          Public make docs80835 starts22:24:53Z (25Oct local),
+                          driver74601/make74602, offline/one-worker profile.
+                          Code/publication/producer inputs frozen; no other book
+                          writer. Actual builder/artifact/closure still pending.
+                          Read-only focused checks while the builder runs:
+                          pages ce0ad6/links77692f/spelling8912c8 (42 pages),
+                          ledger runway70bbe5 and diff17077a all return0.
+                          These do not replace the actual combined builder or
+                          its final artifact/closure qualification.
+                          Native read-only progress c54bdb/40a420 consumes0:
+                          log advances through dependency checks to adapter/
+                          server compilation; current compiler14666 starts
+                          22:56:57Z and shows S/CPU0:08.54 at23:02:51Z.
+                          Full observations retained under reference custody.
+                          This names no blocked file or delay cause; existing
+                          P2 .3.16 retains the native-wait diagnostic follow-up.
+                          No repeated failed tracing, host/cache/security change
+                          or interruption of the required docs job.
+                        - [x] REPRODUCE / ISSUE: preserved1890-file cached API
+                          has the old two-class comments and fails the current
+                          semantic reader. Draft item-page instructions also
+                          disagree with the actual private-module/export scope.
+                          First native build additionally loses143 prior file
+                          links despite existing target pages; native0/2 control
+                          reproduces the output-root dependency.
+                        - [x] ROOT CAUSE: R0758 changed implementation comments
+                          after the prior reference build; internal DTOs/result
+                          remain unexported. Their generated source comments and
+                          the book HTTP contract are the appropriate surfaces.
+                          The generator removes documentation without preparing
+                          selected library roots; rustdoc's documented local
+                          lookup then omits links when dependents render first.
+                        - [x] FIX: bounded Annex scope note; four task-owned
+                          frozen-input builder/independent reader/closure
+                          instruments, preserving the full previous output
+                          before the supported public refresh. Prepare selected
+                          roots under the existing writer lock; update only the
+                          public-command fixture's corresponding precondition.
+                        - [x] ADDRESSED: actual fresh94102 consumes0/50d29f;
+                          candidate reader a9846d/final8787f6 return0. All143
+                          missing prior file-link occurrences recover; complete
+                          source1890/publication1891/book1971/nine-library graph
+                          has29863 local references and zero bad targets. Seven
+                          source contracts/three private item exclusions pass.
+                        - [x] NO REGRESSION: frozen520 source/49 publication/
+                          26 producer pins and exact two-code/two-publication
+                          inverses pass. Native3669 consumes0: strict xtask
+                          all-target Clippy0, exact11 tests/fmt0. Original ten
+                          graph/eight semantic plus two link faults refuse;
+                          missing-label/wrong-existing-target controls expose
+                          the old navigation-only oracle's scope. First complete
+                          artifact/bank/raw and all original producers retained.
+                        - [x] STRICT LINT: cargo clippy --locked -p reasonbraid-xtask --all-targets -- -D warnings returns0.
+                        - [x] LOCKSTEP: final Annex/derived index rendered by
+                          the fresh public builder; renderer a7a9f0 is699/0,
+                          spelling c399140 (42 pages)/source links9f5d3a0.
+                          Canonical/INDEX, live ledgers, map, task and pointer
+                          align before normal hooks/native handoff and commit.
+                          Native34ef350 closes docs409/Rust190 sampled identities
+                          with own ps/known file positive and writer lock absent.
+                          All fourteen macro status values remain unchanged.
+                        Owned discovery before closure2026-10-25: actual docs
+                          job80835 consumes0/b37fff; independent caec92/final
+                          4e67c6 pass1890/1891/1971 files,29719 local targets,
+                          ten graph/eight semantic faults; native d6c9690 closes
+                          656 sampled identities/lock. Renderer fd4bd30 is699/0.
+                          However comparison to preserved prior source reveals
+                          143 fewer local HTML references. Native MCP principal's
+                          GrantSubject and node LocalBudget's BudgetDimensions
+                          labels have lost their links although targets exist.
+                          The current target checker cannot detect missing
+                          anchors. This is a blocking API-navigation defect for
+                          this confirmation, not an allowed search permutation.
+                          Original artifact, manifest and four producers remain
+                          frozen and retained. Own bounded root/control/fix here
+                          before edits; no dirty task-tree pivot.
+                          Plan: add tracked same-volume two-library public Cargo
+                          reproduction, contrast absent/precreated local crate
+                          output roots, bind named upstream rustdoc local-link
+                          contract and exact current loss population. If proved,
+                          seed only validated selected-library directories before
+                          Cargo documentation under existing cache writer lock;
+                          keep default visibility/features and narrow fallback
+                          repairs unchanged. Preserve original bank; candidate
+                          source/proof bank is separate. Require old failing and
+                          repaired passing public controls, focused xtask strict/
+                          tests/fmt, full fresh make docs and explicit cross-crate
+                          link coverage before closing. Split only if diagnostic
+                          evidence makes this unsafe as one bounded slice.
+                          Root confirmed: tracked link_probe actual50982
+                          consumes0/3c245a. Same native two-library Cargo command
+                          yields0 Token signature links without output roots,
+                          two with selected roots prepared; both final target
+                          pages exist and commands return0. Rustdoc's official
+                          html_root_url contract documents local on-disk lookup.
+                          Original generator removes doc then calls Cargo without
+                          preparing library roots. Seed only fresh doc/validated
+                          selected roots through existing0700 directory helper,
+                          under the existing writer lock. Do not alter private
+                          visibility, features, fallback shapes or public API.
+                          New Annex example precedes candidate publication freeze.
+                          Interface follow-through before fixture edit: the
+                          published-command Cargo control currently asserts the
+                          entire doc root is absent. Replace that obsolete
+                          expectation with exactly the two selected, empty,
+                          regular library roots; its simulated renderer reuses
+                          those directories while missing-page refusal remains.
+                          Preserve all other public failure/ownership/lock tests
+                          through exact source inverses. Derive the book index
+                          after the new concrete MCP example before freezing.
+                          Candidate preparation884ee0 returns0: exact source
+                          inverse for generator/fixture only (two code files);
+                          Annex note plus public-derived book-index only (two
+                          publication files). All520 source/49 publication pins,
+                          six new reference instruments plus20 inherited
+                          producers, original native bank/artifact/reader
+                          controls and link probe are frozen separately under
+                          reference/candidate/. Original four producers remain
+                          byte-exact; adapter changes only their OUT selection
+                          and verifier argv, not predicates. Source outside-
+                          patch/missing-patch faults refuse. Complete prior
+                          file-target coverage (fragments collapsed per page)
+                          rejects original native output with143 missing links;
+                          fresh candidate must recover all, and missing-label/
+                          wrong-existing-target faults must also refuse while
+                          the ordinary navigation check still passes them.
+                          Focused native Rust driver3669 starts on the frozen
+                          candidate: strict xtask all-target lint, complete
+                          xtask tests and workspace formatting. Consume its
+                          actual tool exit before the fresh combined docs run.
+                          Strict phase actual3669 output d91c20: cargo clippy
+                          --locked -p reasonbraid-xtask --all-targets -- -D warnings
+                          returns0; full180B log/SHA
+                          c4947bb25656c9e1d16fd4930ff065ea205d557f70bda44bc96bca133097aa98.
+                          Tests/fmt and outer tool consumption remain pending.
+                          eafcff rederives26 producer pins (six new/twenty
+                          inherited) and143 normalized lost occurrences across
+                          76 pages; do not call raw253 removals253 defects.
+                          Rust driver3669 consumes0/0975c0: strict0, all11
+                          xtask tests pass (unit2/public API7/commands2), fmt0.
+                          Test log1716B/SHA
+                          11df20d81f264410a2884f58bfa5b72464ebb9655c287d645f7d3f64ea41ae71;
+                          fmt log0B. Candidate input verification before/after
+                          remains exact. Fresh combined public builder follows.
+                          Fresh public docs94102 starts23:48:06Z, driver35985/
+                          make36028, offline/one-worker. Candidate bank451242B
+                          SHA e4296658838d0e805180426a8233f072df6d3c6e2c5a1db77d813e5b35b024e7.
+                          Frozen code/publication/26 producer pins; no other
+                          book writer. Actual fresh exit/coverage/closure pending.
+                          Completed: actual94102 consumes0/50d29f at00:21:07Z;
+                          raw1814B/SHA751a48f3bbcbe500e3899df59afa3e3c9c4ceb4300ef42e69ef4d1fc9bd56f21.
+                          Source1890/publication1891/book1971/nine libraries,
+                          29863 valid local refs/zero bad. All143 prior file links
+                          recover;20 graph/source/link faults refuse. Verify66651
+                          consumes0/a9846d; native34ef350 closes docs409/Rust190
+                          sampled identities/positive ps/file/lock. Final98950
+                          consumes0/8787f6 joins all actual exits/raw/source/
+                          retained artifacts/coverage/closures. Renderer a7a9f00
+                          is699 headings/zero missing derived anchors. Prune
+                          confirmation/window/caller parents close with this
+                          commit; adjudication .20.6.4.5 is next from clean state.
+                          Commit containment owned here before mutation:
+                          runway4cadc8 returns1 after the new identical ledger
+                          entry (independent inverse/status proof7f8a820 passes).
+                          CHANGELOG headroom2143B is below measured p902477B.
+                          Preserve/remove only this own entry, prove Git72eb
+                          predecessor, use public derived plan/apply, independently
+                          reconstruct the rotated predecessor and chain notice,
+                          then restore the own entry separately. No threshold
+                          change, source/publication edit or generated cleanup.
+                          Reference bank/artifact remain frozen and qualified.
+                          Rotation plan correction before finalization: public
+                          plan2d829c/apply9754a5 return0 (82nd,14 retired/39 kept,
+                          frozen69958B). Reattaching1851B own entry would leave
+                          24191B, below the24770B ten-entry target. Preserve that
+                          complete attempt; restore exact Git predecessor plus
+                          the separately banked entry, then plan/apply on the
+                          actual final-content input. Public tool explicitly
+                          supports a kept own entry and binds the notice to Git.
+                          Independently subtract only that entry for predecessor
+                          reconstruction, and require final target headroom.
+                          Final public plan85a073/applydf4a78 return0:82nd
+                          rotation,15 retired/39 kept including own entry.
+                          Independent tracked reader15839e0 reconstructs all
+                          92006 predecessor bytes from66845 retained+25161
+                          retired; show/cat-file/blob agree. Final70226B leaves
+                          25774B over the independently rederived24770B target
+                          (60 deltas/p902477/median1556). Five copied faults
+                          refuse; all three own1851B entries/status14 stay exact.
+                          Initial14-record attempt and both public runs retained.
+                          Final runway fccc420/diff a3fcbf0 pass. Staged map
+                          0c585e0/diff a29e5c0 and frozen-bank/seven-AST check
+                          f64c240 pass.23 intended files/no unstaged source.
+                          Normal hooks, brief clearing and native handoff follow
+                          COMMIT.md before selecting the next P1 leaf.
+                        Commit: REASONBRAID-DOC-0304; exact commit through Git.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5`
                       Status: `pending`
@@ -12263,7 +12510,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3.2` | `pending` | Refresh and qualify the complete current book/API artifact after adjacent confirmation |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5` | `pending` | Prune lane complete; qualify and repair adjudication caller lifetime from a clean boundary |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -12607,6 +12854,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-25` — REASONBRAID-DOC-0304 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3.2): qualified complete current reference and bounded selected-output-root repair; native0/2 control, strict0/xtask11/fmt0, nine-library full graph/29863 valid local targets/all143 prior links recovered, twenty faults and docs409/Rust190 closure. Both complete attempts/source banks retained; prune parents close. Exact commit through Git; P1 adjudication .20.6.4.5 next.
 
 - `REASONBRAID-DOC-0303` (`.4.3.2.2.2.3.20.6.4.4.4.3.1`): nine adjacent suites220 on checked source, complete raw/source/native qualification, preserved metadata-only observer correction and synchronized records; exact commit through Git.
 

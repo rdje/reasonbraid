@@ -110,6 +110,23 @@ qualification and the retained failing baseline/repairs are described in
 `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`; CI details are in
 `docs/ci.md`.
 
+The Rust reference follows exported library visibility. Internal prune DTOs
+`PruneInboxRequest` and `PruneInboxResponse`, and the internal `PruneResult`,
+have no item pages in this default build. Their implementation comments remain
+readable in the generated source pages. For HTTP retention fields, use the
+book's [retention-window contract](authority.md#prunes-retention-window-limits):
+`min_age_seconds` covers the supported window, `deleted_delivered` is the
+legacy name for acknowledged rows removed, and `cutoff_at` can contain a signed
+BC year. For example, a supported `min_age_seconds: 100000000000` uses a BC
+cutoff rather than an arbitrary retention cap. The Rust library reference
+does not replace the HTTP wire contract or make these internal types a public SDK.
+
+The complete artifact keeps links between workspace libraries. For example,
+the MCP `principal` function links its `GrantSubject` result to the core
+authority reference. The generator prepares all selected library output roots
+before rendering so these local links are available when a dependent library
+is documented first.
+
 Keep files from a single build together. Rustdoc's shared search files and
 helper-page metadata can vary between equivalent builds; their resource
 references belong to that build.

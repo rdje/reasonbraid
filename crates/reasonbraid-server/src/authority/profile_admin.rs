@@ -30,6 +30,9 @@
 //! `docs/knowledge/proving-a-race-is-closed.md` records — no lock-holding fixture
 //! discriminates it in either mode. The properties that changed are atomicity and
 //! the lost update; those are what the controls assert.
+//!
+//! Self-declarations also retain Shared caller scopes to order with retirement;
+//! identity-only writes need no administrative grant or admission receipt.
 
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -70,7 +73,7 @@ impl From<sqlx::Error> for ProfileAdminError {
 }
 
 /// Principal routing and the final write share the existing operation ceiling.
-fn profile_admin_limits(deadline: Instant) -> Result<Limits, GuardError> {
+pub(crate) fn profile_admin_limits(deadline: Instant) -> Result<Limits, GuardError> {
     let millis = deadline
         .saturating_duration_since(Instant::now())
         .as_millis();
@@ -86,7 +89,7 @@ fn profile_admin_limits(deadline: Instant) -> Result<Limits, GuardError> {
 }
 
 /// Discover only coordination IDs; authorization remains in the final transaction.
-async fn profile_principal_route(
+pub(crate) async fn profile_principal_route(
     pool: &sqlx::PgPool,
     principal: &GrantSubject,
     tenant_id: TenantId,
@@ -116,7 +119,7 @@ async fn profile_principal_route(
 }
 
 /// Recheck the route and liveness under every retained coordination scope.
-async fn require_profile_principal(
+pub(crate) async fn require_profile_principal(
     conn: &mut sqlx::PgConnection,
     principal: &GrantSubject,
     tenant_id: TenantId,

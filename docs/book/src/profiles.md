@@ -78,11 +78,28 @@ the tenant's administrator — receives `403 unauthorized`; the owner's path is 
 attestation verb below.
 
 The HTTP retirement gate refuses an already retired writer before the handler.
-The handler's identity read precedes its profile-write waits; retained-guard
-retirement ordering on this path remains scheduled for actual qualification in
-`PEER-COLLAB.4.3.2.2.2.3.15`. No post-retirement profile-write effect has been
-established yet, and the guarded recruitment response repair does not qualify
-this separate path.
+The write core also retains the role's enrollment and retirement tenant scopes
+Shared through commit, before taking any lineage/profile-anchor locks. It
+reloads binding and retirement under those guards. A retired caller receives the
+existing `403 unauthorized`; a changed tenant binding receives
+`409 invalid_transition`, so inspect the role before retrying. An unknown role
+still receives `404 not_found`. This is identity admission: no administrative
+grant is required and no authorization receipt is created.
+
+For example, if retirement commits while a profile request waits for its tenant
+guard, the fresh check refuses before the profile version can be written. If
+the profile writer holds its Shared scopes first, retirement waits for that
+transaction to finish. Concurrent live profile writers can hold Shared scopes
+together; the existing per-role anchor serializes their version numbers.
+
+The routing and guarded write share one fifteen-second operation budget.
+Database time is sampled after the guard wait. Lineage validation, the new
+version and the current anchor remain in one atomic transaction; PostgreSQL
+`READ COMMITTED` gives each statement its own snapshot. The implementation has
+passed its small syntax/format check. Type checking and live retirement/version
+interleavings remain scheduled for the later batch under
+`PEER-COLLAB.4.3.2.2.2.3.15.2`; the earlier recruitment qualification does not
+establish this separate path.
 
 An unknown field anywhere in the body is rejected rather than silently dropped,
 and the answer is **`422`** — the body failed to deserialize into the typed
@@ -97,7 +114,7 @@ profile, so re-writing identical content produces a new version number with the
 identical hash, and the old versions stay readable. Nothing is overwritten and
 nothing is deleted.
 
-Two refusals are worth knowing:
+These bodies are refused:
 
 | Body | Answer |
 | --- | --- |

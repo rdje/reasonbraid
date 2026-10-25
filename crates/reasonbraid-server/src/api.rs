@@ -8249,39 +8249,62 @@ async fn put_profile(
         crate::wake::validate(availability)
             .map_err(|error| ControlApiError::invalid_command(error.to_string()))?;
     }
-    let writer = actor_handle_for_subject(&principal).to_string();
-    // ONE transaction (`SIGNOFF-REPAIR.3.3.4.11.1`): the role's existence, the
-    // lineage check and the version write share a single snapshot and a single
-    // commit, so a refusal cannot leave a version row or an advanced anchor
-    // behind and the check can no longer read a different snapshot from the
-    // write. It takes no tenant authority guard, and deliberately so: this route
-    // is gated on identity — only the role itself writes its own profile — and
-    // evaluates no grant, so there is no authority decision for a guard to order
-    // it against. `.11.2` and `.11.3` DO take one, because theirs are admitted.
-    let mut tx = crate::db::begin(&state.pool).await?;
-    let at = crate::authority::transaction::database_now_in_tx(&mut tx).await?;
-    if role_tenant_in_tx(&mut tx, &role_id).await?.is_none() {
+    // The tenant lookup discovers only the identity's routing hint. The guarded
+    // core rechecks it and retirement before lineage/profile locks, retaining the
+    // caller's lifetime through commit. READ COMMITTED gives each statement its
+    // own snapshot; the transaction makes the version and anchor write atomic.
+    let Some(tenant) = role_tenant(&state.pool, &role_id).await? else {
         return Err(ControlApiError::not_found(format!("no role `{role_id}`")));
+    };
+    let tenant_id = tenant.parse().map_err(|_| ControlApiError::internal())?;
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+    let initial_principal =
+        authority::profile_principal_route(&state.pool, &principal, tenant_id, deadline).await?;
+    if initial_principal.enrollment != Some(tenant_id) {
+        return Err(authority::ProfileAdminError::BindingChanged.into());
     }
-    // The lineage link, when present, must name a real incarnation of THIS role.
-    if let Some(incarnation_id) = &profile.incarnation_id {
-        let exists: Option<bool> = sqlx::query_scalar(
-            "SELECT EXISTS(SELECT 1 FROM incarnations WHERE incarnation_id = $1 AND role_id = $2)",
-        )
-        .bind(incarnation_id)
-        .bind(&role_id)
-        .fetch_optional(&mut *tx)
-        .await?;
-        if !exists.unwrap_or(false) {
-            return Err(ControlApiError::invalid_command(format!(
-                "incarnation `{incarnation_id}` is not an incarnation of `{role_id}`"
-            )));
-        }
-    }
-    let written = crate::profiles::write_profile_in_tx(&mut tx, &role_id, &writer, &profile, at)
-        .await
-        .map_err(|e| profile_error(e, &role_id))?;
-    tx.commit().await?;
+    let scopes = initial_principal.scopes(tenant_id);
+    let guards: Vec<_> = scopes
+        .iter()
+        .map(|scope| (*scope, GuardMode::Shared))
+        .collect();
+    let writer = actor_handle_for_subject(&principal).to_string();
+    let written = authority::transact_with_error(
+        &state.pool,
+        &guards,
+        authority::profile_admin_limits(deadline)?,
+        move |tx| {
+            Box::pin(async move {
+                let conn = tx.connection(tenant_id, GuardMode::Shared)?;
+                authority::require_profile_principal(
+                    conn, &principal, tenant_id, &initial_principal, &scopes,
+                )
+                .await
+                .map_err(ControlApiError::from)?;
+                let at = tx.database_now().await?;
+                let conn = tx.connection(tenant_id, GuardMode::Shared)?;
+                // The lineage must name a real incarnation of this same role.
+                if let Some(incarnation_id) = &profile.incarnation_id {
+                    let exists: bool = sqlx::query_scalar(
+                        "SELECT EXISTS(SELECT 1 FROM incarnations WHERE incarnation_id = $1 AND role_id = $2)",
+                    )
+                    .bind(incarnation_id)
+                    .bind(&role_id)
+                    .fetch_one(&mut *conn)
+                    .await?;
+                    if !exists {
+                        return Err(ControlApiError::invalid_command(format!(
+                            "incarnation `{incarnation_id}` is not an incarnation of `{role_id}`"
+                        )));
+                    }
+                }
+                crate::profiles::write_profile_in_tx(conn, &role_id, &writer, &profile, at)
+                    .await
+                    .map_err(|error| profile_error(error, &role_id))
+            })
+        },
+    )
+    .await?;
     Ok(Json(written))
 }
 

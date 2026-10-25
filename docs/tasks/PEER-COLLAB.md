@@ -10906,8 +10906,27 @@ silently promoted.
                   actual PG/strict lint/library/book/live docs and clean commit.
                   Current recruitment repair remains active; no dirty pivot.
 
+                Feature-first scheduling: implement the shared proposal core
+                  before the later native qualification, preserving the separately
+                  committed MCP admitted-attempt quota contract.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.17.1`
+                  Status: `pending`
+                  Goal: principal-aware, connection-bound proposal registration
+                    shared by HTTP and MCP, with retained retirement coordination
+                    before proposal locks/writes and fresh identity refusals.
+                  Acceptance: one small relevant check and book/live sync, normal
+                    hooks and clean implementation commit. Type/native checks17.2
+                    and broad adjacent verification38.3 follow in the later batch.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.17.2`
+                  Status: `pending`
+                  Goal: later native HTTP/MCP proposal caller qualification with
+                    admitted-attempt quota, malformed/tenant/policy/thread and live/
+                    retired/queued/writer-first controls; no grant-path widening.
+                  Acceptance: actual public waits/results and preserved quota/error
+                    contracts before closing parent runtime qualification.
+
               - ID: `PEER-COLLAB.4.3.2.2.2.3.15`
-                Status: `pending`
+                Status: `active`
                 Priority: P1, after .3.14 and before hidden .3.10/live peer use.
                 Goal: qualify and repair profile self-write retirement ordering.
                   Source-only, runtime unqualified: put_profile deliberately uses
@@ -10928,6 +10947,67 @@ silently promoted.
                   precedence. Actual adjacent PG/strict lint/library/book/live docs,
                   correct snapshot comment, clean per-leaf commit. Current complete
                   recruitment repair stays active; no dirty task-tree pivot.
+
+                Feature-first scope: implementation precedes the explicitly
+                  deferred native baseline/qualification under the director's
+                  2026-10-25 instruction. Preserve the old validation and profile
+                  version contracts, without claiming a race run from source.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.15.1`
+                  Status: `done`
+                  Goal: implement profile self-write retirement coordination.
+                  Activation: clean48819935/R0762, all26 hooks0, brief0/untracked;
+                    full PNT continues with small checks and later broad verification.
+                  Ownership before code: put_profile's db::begin block has no
+                    retained role guard and incorrectly claims one snapshot
+                    (read1e274d). Keep self/provenance/availability validation first;
+                    resolve only the target tenant, then use shared profile routing/
+                    freshness helpers and a target/caller Shared transaction before
+                    lineage/profile anchor locks. Add a crate-private self-write
+                    outcome error; preserve role404, lineage400, write-error mapping,
+                    hashes/versions/writer/time fields and no admin-grant admission.
+                    ROADMAP10.1/10.2 and book reviewed1e274d; connection-bound writer,
+                    existing profile controls and retirement Exclusive scopes
+                    reviewed7f8a06. No low-level writer/schema/public SDK change.
+                  Acceptance: cargo fmt -p reasonbraid-server -- --check, updated
+                    book/live/canonical records, normal hooks and clean commit.
+                    Type/runtime checks are pending15.2/38.3 in the later batch.
+                  - [x] ROOT CAUSE — read1e274d locates unguarded db::begin
+                    and the false single-snapshot comment in put_profile;
+                    read7f8a06 locates profile anchor/version waits and retirement's
+                    Exclusive guard. This is a source finding, not a native effect.
+                  - [x] ADDRESSED — final diff777caf shows the handler retaining
+                    complete Shared caller routing/freshness before domain locks;
+                    existing validation/error mapping and writer remain. Private
+                    profile helpers are shared; the low-level writer is unchanged.
+                  - [x] NO REGRESSION — cargo fmt -p reasonbraid-server -- --check
+                    267642 rc=0; syntax/format only. Source-shape correction passes
+                    the existing census self-test cdde8c:45/45, no tool/baseline edit.
+                    Type and public retirement/
+                    lineage/parallel-version qualification pending15.2/38.3.
+                  - [x] LOCKSTEP — source book and its generated index, canonical/
+                    INDEX, CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md, pointer/tree
+                    index updated. Pages f9b648 rc=0; final make book55f5a2 rc=0
+                    follows generated-page completion; c66490 rc=0 restores the
+                    labelled API snapshot. No fresh Rustdoc or broad audit.
+                  Commit retry ownership: normal hooks4abbdd refuse the self/
+                    project census after the opaque authority re-export hides the
+                    profile writer. Reproduction a9d5f8/21802a locates the lost
+                    agent_profiles/profile_versions reach (not changed tables).
+                    Keep the connection-bound write directly in the API handler,
+                    reuse the three crate-private profile guard helpers, and use
+                    existing ProfileAdminError conversion. Retain the same caller
+                    scopes and domain ordering; remove the unnecessary wrapper/error.
+                    Do not weaken the census/baseline. The existing bounded wider
+                    command/tool census20.9 owns service re-export reach follow-up.
+                  Completion: REASONBRAID-REPAIR-0763, implementation-only.
+                    Next feature17.1; native15.2 remains explicitly pending.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.15.2`
+                  Status: `pending`
+                  Goal: qualify self-write caller interleavings in the later batch,
+                    including live/writer-first, retired/queued, invalid/non-self,
+                    lineage and simultaneous version writes through public HTTP.
+                  Acceptance: actual database waits and outcomes with unchanged
+                    hash/version/error controls, then close the parent qualification.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.14`
                 Status: `active`
@@ -14261,7 +14341,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.15` | `pending` | Implement profile self-write retirement coordination next; MCP proposal follows, broad qualification and remaining command census in the later batch |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.17.1` | `pending` | Implement shared HTTP/MCP proposal caller coordination; broad qualification and remaining command census in the later batch |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

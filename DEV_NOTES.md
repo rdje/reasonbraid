@@ -1,6 +1,16 @@
 # DEV_NOTES.md
 
 
+## 2026-10-25 — Profile self-write retirement coordination (`PEER-COLLAB.4.3.2.2.2.3.15.1`)
+
+R0763 moves profile self-declarations onto retained Shared caller scopes before
+lineage/profile locks, with fresh binding/retirement checks. Existing validation,
+content hashes, versions and storage-error mapping remain; no admin-grant
+admission is added. The snapshot comment is corrected. Small syntax/format check
+passes; type/native retirement/version checks are deferred to15.2/38.3.
+Macro statuses unchanged. Details:
+docs/decisions/2026-10-25_profile-self-write-retirement-coordination.md.
+
 ## 2026-10-25 — Federation direction caller lifetime (`PEER-COLLAB.4.3.2.2.2.3.20.8.2.1`)
 
 R0762 implements retained caller enrollment/retirement scopes for propose,

@@ -443,8 +443,8 @@ const CALL_COLUMNS: &str = "call_id, tenant_id, thread_id, initiator, expression
 /// The lock a call TRANSITION takes on the call row (`SIGNOFF-REPAIR.5.2.4`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CallLock {
-    /// A respond: shared, so responses do not queue behind each other, while
-    /// a close in progress makes the respond wait and then read the row the
+    /// A response or inspection: shared, so readers and responses can run
+    /// together, while a close makes them wait and then read the row the
     /// close committed — a join never lands on a call whose close has begun.
     Shared,
     /// A close: exclusive, so a second close waits, reads `closed`, and

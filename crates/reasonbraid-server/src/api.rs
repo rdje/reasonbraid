@@ -7717,54 +7717,118 @@ async fn inspect_call(
     Path(call_id): Path<String>,
 ) -> Result<Json<Value>, ControlApiError> {
     let principal = resolve_principal(&headers)?;
-    let Some(call) = crate::recruitment::call(&state.pool, &call_id).await? else {
-        return Err(ControlApiError::not_found(format!("no call `{call_id}`")));
-    };
-    let is_initiator = call.initiator == actor_handle_for_subject(&principal).to_string();
-    let is_owner = if let Ok(tenant) = call.tenant_id.parse() {
-        authorize_tenant_admin(&state.pool, &principal, tenant)
-            .await
-            .is_ok()
-    } else {
-        false
-    };
-    if !is_initiator && !is_owner {
+    recruitment_transitions::preliminary_role_check(&state.pool, &principal).await?;
+    if reader_tenant(&state.pool, &principal).await?.is_none() {
         return Err(ControlApiError::unauthorized(
-            "only the initiator or the tenant owner inspects the call",
+            "an unenrolled principal inspects no call",
         ));
     }
-    let responses = crate::recruitment::responses(&state.pool, &call_id).await?;
-    let offers: Vec<String> = sqlx::query_scalar(
-        "SELECT role_id FROM recruitment_offers WHERE call_id = $1 ORDER BY role_id",
-    )
-    .bind(&call_id)
-    .fetch_all(&state.pool)
-    .await?;
-    let snapshot: Option<(Value, Value, chrono::DateTime<chrono::Utc>)> = sqlx::query_as(
-        "SELECT panel, explanation, snapshotted_at FROM recruitment_panels WHERE call_id = $1",
-    )
-    .bind(&call_id)
-    .fetch_optional(&state.pool)
-    .await?;
-    Ok(Json(json!({
-        "call_id": call.call_id,
-        "thread_id": call.thread_id,
-        "status": call.status,
-        "min_participants": call.min_participants,
-        "max_participants": call.max_participants,
-        "offers": offers,
-        "responses": responses
-            .into_iter()
-            .map(|(respondent, kind, payload, at)| json!({
-                "respondent": respondent,
-                "kind": kind,
-                "payload": payload,
-                "at": at.to_rfc3339(),
-            }))
-            .collect::<Vec<_>>(),
-        "panel": snapshot.as_ref().map(|(panel, _, _)| panel.clone()),
-        "explanation": snapshot.as_ref().map(|(_, explanation, _)| explanation.clone()),
-    })))
+    let Some(call_route) = recruitment_transitions::call_tenant(&state.pool, &call_id).await?
+    else {
+        return Err(ControlApiError::not_found(format!("no call `{call_id}`")));
+    };
+    let tenant = call_route
+        .parse()
+        .map_err(|_| ControlApiError::internal())?;
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+    let initial_principal =
+        authority::principal_write_route(&state.pool, &principal, tenant, deadline).await?;
+    let scopes = initial_principal.scopes(tenant);
+    let guards: Vec<_> = scopes
+        .iter()
+        .map(|scope| (*scope, GuardMode::Shared))
+        .collect();
+    let outcome: Result<Value, ControlApiError> = authority::transact_with_error(
+        &state.pool,
+        &guards,
+        authority::principal_write_limits(deadline)?,
+        move |tx| {
+            Box::pin(async move {
+                let conn = tx.connection(tenant, GuardMode::Shared)?;
+                let Some(call) = crate::recruitment::call_locked_in_tenant(
+                    conn, &call_id, &call_route, crate::recruitment::CallLock::Shared,
+                ).await? else {
+                    return Err(ControlApiError::not_found(format!("no call `{call_id}`")));
+                };
+                let actor = actor_handle_for_subject(&principal);
+                let is_initiator = call.initiator == actor.to_string();
+                match authority::require_live_principal(
+                    conn, &principal, tenant, &initial_principal, &scopes,
+                ).await {
+                    Ok(()) => {}
+                    Err(authority::ProfileAdminError::Retired(_) | authority::ProfileAdminError::BindingChanged)
+                        if !is_initiator => {
+                            return Err(ControlApiError::not_found(format!("no call `{call_id}`")));
+                        }
+                    Err(error) => return Err(error.into()),
+                }
+                let enrolled = match &principal {
+                    GrantSubject::Role(_) => initial_principal.enrollment.is_some(),
+                    GrantSubject::Human(human) => sqlx::query_scalar(
+                        "SELECT EXISTS (SELECT 1 FROM human_principals WHERE principal_id = $1)",
+                    ).bind(human.to_string()).fetch_one(&mut *conn).await?,
+                };
+                if !enrolled {
+                    return Err(if is_initiator {
+                        ControlApiError::unauthorized("an unenrolled principal inspects no call")
+                    } else {
+                        ControlApiError::not_found(format!("no call `{call_id}`"))
+                    });
+                }
+                let at = authority::transaction::database_now_in_tx(conn).await?;
+                let authz = CommandAuthz {
+                    actor,
+                    principal: principal.clone(),
+                    delegation: None,
+                    action: GrantAction::TenantAdmin,
+                    target: ResourceTarget::Tenant { tenant_id: tenant },
+                };
+                let is_owner = match authorize_in_tx(&mut *conn, &authz, at).await? {
+                    AuthorizationOutcome::Allowed { .. } => true,
+                    AuthorizationOutcome::Denied { .. } => {
+                        crate::telemetry::metrics().incr("authorization_denials");
+                        false
+                    }
+                };
+                if !is_initiator && !is_owner {
+                    return Ok(Err(ControlApiError::not_found(format!("no call `{call_id}`"))));
+                }
+                let responses = crate::recruitment::responses(&mut *conn, &call_id).await?;
+                let offers: Vec<String> = sqlx::query_scalar(
+                    "SELECT role_id FROM recruitment_offers WHERE call_id = $1 ORDER BY role_id",
+                )
+                .bind(&call_id)
+                .fetch_all(&mut *conn)
+                .await?;
+                let snapshot: Option<(Value, Value, chrono::DateTime<chrono::Utc>)> = sqlx::query_as(
+                    "SELECT panel, explanation, snapshotted_at FROM recruitment_panels WHERE call_id = $1",
+                )
+                .bind(&call_id)
+                .fetch_optional(&mut *conn)
+                .await?;
+                Ok(Ok(json!({
+                    "call_id": call.call_id,
+                    "thread_id": call.thread_id,
+                    "status": call.status,
+                    "min_participants": call.min_participants,
+                    "max_participants": call.max_participants,
+                    "offers": offers,
+                    "responses": responses
+                        .into_iter()
+                        .map(|(respondent, kind, payload, at)| json!({
+                            "respondent": respondent,
+                            "kind": kind,
+                            "payload": payload,
+                            "at": at.to_rfc3339(),
+                        }))
+                        .collect::<Vec<_>>(),
+                    "panel": snapshot.as_ref().map(|(panel, _, _)| panel.clone()),
+                    "explanation": snapshot.as_ref().map(|(_, explanation, _)| explanation.clone()),
+                })))
+            })
+        },
+    ).await?;
+    outcome.map(Json)
 }
 
 // ── The matching query surface (PHASE-3.3.3; backlog 28/29) ─────────────────────

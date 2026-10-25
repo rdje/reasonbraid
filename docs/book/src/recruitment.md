@@ -282,8 +282,8 @@ window, status and eligibility errors.
 This response implementation passes the fast Rust syntax/format check. Public
 hidden/absent join/decline and no-response regression assertions are authored but
 remain unexecuted until the later native batch
-(`PEER-COLLAB.4.3.2.2.2.3.10.2`). The close correction is also implemented below; inspection remains a pending
-implementation slice. No cross-surface or timing-based nondisclosure
+(`PEER-COLLAB.4.3.2.2.2.3.10.2`). The close and inspection corrections are also implemented below. Their native
+qualification remains pending; no cross-surface or timing-based nondisclosure
 qualification is claimed here.
 
 Responses now retain Shared tenant authority guards through the response write
@@ -311,6 +311,52 @@ and is then refused** — `409 invalid_transition`, *the call is closed* — wit
 nothing recorded. It is not written as a late response on the closed call: a
 response on a closed call is on no panel, and a row nothing consumes is not a
 record (`SIGNOFF-REPAIR.5.2.4`).
+
+## Inspecting a call
+
+```bash
+curl -s "localhost:4310/v1/calls/call_0192…" \
+  -H 'x-reasonbraid-principal: hpr_0192…'
+```
+
+Only the **named initiator or a current tenant administrator** receives the full
+inspection: call/thread ids, state, participant limits, offers, responses and the
+selected panel/explanation. A local member or offered role gains no full
+inspection permission merely from that relationship.
+
+| Caller or result | Answer |
+| --- | --- |
+| live named initiator or current tenant administrator | `200` with the existing inspection body |
+| unrelated enrolled caller, existing hidden call or absent id | `404 not_found` with `no call <submitted id>` |
+| unenrolled or already retired caller | `403 unauthorized` before target lookup, for either id |
+| storage or transaction failure | the server's error, without disguising it as a missing call |
+
+The implementation retains the target and distinct role enrollment/retirement
+scopes Shared through permission checks, dependent reads and commit. It binds and
+locks the call in its declared tenant before decoding it, reloads caller binding/
+liveness and enrollment, and uses the same borrowed connection for the owner
+check, offers, responses and panel. Principal routing and the guarded read share
+one fifteen-second budget; preliminary enrollment/call-ID lookups precede it. Concurrent responses can still run; a close or retirement needing the
+retained Exclusive scope waits for the inspection transaction to finish.
+`READ COMMITTED` still gives each statement its own snapshot.
+
+The ordinary owner check records its allowance or denial on that transaction;
+a named initiator remains a permitted identity branch even if it holds no tenant
+administration grant. A hidden owner denial can commit its probe without returning
+inspection data. A body-query/storage failure rolls the read transaction back;
+an unconfirmed commit remains an unconfirmed result. No frozen-boundary read
+exception is used for this ordinary call view.
+
+For example, an unrelated person's GET to an open call, closed call or absent id
+has the same error template. If a foreign initiating role retires while inspection
+waits, the fresh check refuses before the body reads. If inspection holds the
+role's Shared scope first, retirement waits for that transaction. Hidden callers'
+fresh identity refusals are concealed; real storage errors keep their server code.
+
+This implementation has a fast syntax/format check only. Public hidden/absent
+open/closed assertions are authored but unexecuted; actual HTTP, caller-lifetime,
+audit and store-fault controls remain in the later batch under10.2/20.9.1/38.3.
+No timing-based nondisclosure or live retirement qualification is promoted.
 
 ## Closing a call and the panel snapshot
 
@@ -357,7 +403,7 @@ evaluated once per request that reaches it.
 These are implementation semantics: fast syntax/format passes, while authored
 open/closed/absent and no-panel public assertions, plus native admission/lifetime
 controls, remain unexecuted in the later verification batch. Inspection's
-response contrast remains separately owned by10.4.
+implementation is described above; its native qualification remains pending.
 
 Closing **snapshots the selected panel**: the joiners, ranked, capped at
 `max_participants` — together with the **selection explanation**, which carries
@@ -439,6 +485,7 @@ closing-principal gap and the repair's qualification state are described below.
 | --- | --- | --- |
 | open | complete Shared guards for the target, principal and potential directory partners, then global-actor and target-tenant advisory locks, in that order | fresh authority, retirement and directory policy stay coordinated through atomic admission/call/offers or applicable refusal |
 | respond | Shared authority guards for the call, respondent and required execution scopes, then a shared call-row lock | responses may run together; authority writers and close wait for earlier responses to commit |
+| inspect (implementation-only) | Shared target and caller scopes, then a Shared call-row lock | owner permission and body reads keep caller lifetime through the transaction; native qualification remains pending |
 | close | Exclusive authority guard for the call tenant, Shared guards for the closing principal and required origin/node tenants, then an exclusive call-row lock | local responses, retirement and authority writers are ordered before panel evaluation; a second close reads `closed` and receives `409`; panel and call status commit together |
 
 Close performs its invitation and owner admission checks on the same guarded

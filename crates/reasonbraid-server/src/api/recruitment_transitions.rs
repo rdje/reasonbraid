@@ -79,7 +79,7 @@ fn tenant(value: &str) -> Result<TenantId, ControlApiError> {
     })
 }
 
-async fn call_tenant<'e>(
+pub(super) async fn call_tenant<'e>(
     executor: impl sqlx::PgExecutor<'e>,
     call_id: &str,
 ) -> Result<Option<String>, sqlx::Error> {
@@ -162,7 +162,7 @@ async fn locked_call(
 
 /// A preliminary caller refusal is independent of target existence. Writers
 /// still reload liveness after waits under their retained coordination scopes.
-async fn preliminary_role_check(
+pub(super) async fn preliminary_role_check(
     pool: &PgPool,
     principal: &GrantSubject,
 ) -> Result<(), ControlApiError> {

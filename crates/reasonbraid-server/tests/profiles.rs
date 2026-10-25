@@ -2099,6 +2099,20 @@ async fn the_call_artifact_rides_the_invitation_machinery() {
             json!(format!("no call `{target}`")),
             "{refused}"
         );
+        let (status, hidden_read) = get(
+            &client,
+            &base,
+            &format!("/v1/calls/{target}"),
+            hidden_principal,
+        )
+        .await;
+        assert_eq!(status, 404, "hidden/absent inspection: {hidden_read}");
+        assert_eq!(hidden_read["code"], json!("not_found"), "{hidden_read}");
+        assert_eq!(
+            hidden_read["message"],
+            json!(format!("no call `{target}`")),
+            "{hidden_read}"
+        );
     }
     let hidden_panels: i64 =
         sqlx::query_scalar("SELECT count(*) FROM recruitment_panels WHERE call_id = $1")
@@ -2211,8 +2225,24 @@ async fn the_call_artifact_rides_the_invitation_machinery() {
             json!(format!("no call `{target}`")),
             "{refused}"
         );
+        let (status, hidden_read) = get(
+            &client,
+            &base,
+            &format!("/v1/calls/{target}"),
+            hidden_principal,
+        )
+        .await;
+        assert_eq!(
+            status, 404,
+            "hidden closed/absent inspection: {hidden_read}"
+        );
+        assert_eq!(hidden_read["code"], json!("not_found"), "{hidden_read}");
+        assert_eq!(
+            hidden_read["message"],
+            json!(format!("no call `{target}`")),
+            "{hidden_read}"
+        );
     }
-
     let (status, refused) = post(
         &client,
         &base,

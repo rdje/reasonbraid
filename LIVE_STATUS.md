@@ -32,6 +32,16 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-25 — Guarded call inspection (`PEER-COLLAB.4.3.2.2.2.3.10.4`)
+
+R0767 combines hidden/absent inspection answers with retained caller lifetime,
+fresh identity and one borrowed permission/body transaction. Existing named/
+owner permission, owner-probe audit and successful body remain; store failures
+keep server codes. Public hidden open/closed/absent assertions are authored,
+unexecuted; fast syntax/format passes. Native10.2/20.9.1/38.3 remains the later
+batch. Macro statuses unchanged. Details:
+docs/decisions/2026-10-25_recruitment-hidden-target-answers.md.
+
 ## 2026-10-25 — Hidden close answers (`PEER-COLLAB.4.3.2.2.2.3.10.3`)
 
 R0766 checks call visibility before exposing close-state errors: hidden foreign/

@@ -10731,19 +10731,16 @@ silently promoted.
                     federation clock .11 and legacy open .14.5 remain their own owners.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.9.1`
                     Status: `pending`
-                    Priority: P1 after hidden-call/clock implementation, before
-                      live peer use and P2 diagnostics; no broad census prerequisite.
-                    Goal: retain caller lifetime and one borrowed connection for
-                      call inspection's permission and dependent reads.
-                    Source finding54271b rc=0: inspect_call uses pool queries after
-                      an earlier HTTP retirement gate and separately committed
-                      tenant-admin admission, without retained foreign caller scopes.
-                      A caller retiring after that gate is not fenced by this path;
-                      no native post-retirement disclosure is claimed from source.
-                    Acceptance: a bounded read implementation with a small relevant
-                      check and book/live sync; actual retired/queued/read-first,
-                      owner/named/foreign/absent and store-fault controls in the
-                      later10.2/38.3 batch before runtime qualification closes.
+                    Priority: later native verification batch, before live peer use.
+                    Goal: qualify call inspection's retained caller lifetime and
+                      borrowed permission/body reads, implemented together in10.4.
+                    Source finding54271b rc=0 locates the old independent pool
+                      reads/admission after middleware without retained foreign
+                      caller scopes. No native post-retirement disclosure is claimed.
+                    Acceptance: actual retired/queued/read-first, owner/named/foreign/
+                      absent and store-fault controls in later10.2/38.3, before
+                      runtime inspection qualification closes. Implementation is
+                      consolidated into10.4 using existing borrowed interfaces.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.10`
                   Status: `done`
@@ -12550,7 +12547,7 @@ silently promoted.
                   Completion: REASONBRAID-REPAIR-0766, implementation-only.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.10.4`
-                  Status: `pending`
+                  Status: `done`
                   Priority: P1 after10.3, before live peer use.
                   Goal: implement equivalent absent/hidden inspection answers,
                     preserving legitimate initiator/owner inspection and filtering.
@@ -12568,6 +12565,49 @@ silently promoted.
                     Its response reads also retain no foreign caller lifetime after
                     middleware; the broader connection-bound read repair is20.9.1,
                     separately scheduled before live peer use, not silently waived.
+                  Activation: clean125170a4/R0766, all26 hooks0, brief0/untracked;
+                    full PNT continues with fast implementation checks.
+                  Ownership before code: 54271b/649d5a/5e26f1 rc=0 review the
+                    handler, existing generic call/response reads and ordinary
+                    tenant-admin admission. Those borrowed interfaces make the
+                    scheduled20.9.1 lifetime implementation fit this same handler
+                    slice without an SDK/schema change. Convert GET inspection to
+                    minimal routing, complete Shared caller scopes, fresh liveness/
+                    binding checks and one connection for permission and body reads.
+                    Bind/lock the call in its declared tenant before decoding it.
+                    Keep named initiator or ordinary active tenant-admin authority,
+                    no frozen-read exception. Hidden/absent both get existing404;
+                    keep server errors explicit instead of is_ok masking. Preserve
+                    owner-probe audit/metrics and the successful JSON body. Commit
+                    normal denied owner probes with no returned body; body/storage
+                    errors roll back their transaction. One15s routing/final budget.
+                    Reuse the target-independent preliminary role check. Extend
+                    existing public inspection assertions for later10.2; no native
+                    run or new general read framework. Source book reviewed above.
+                    Implementation20.9.1 is consolidated here; that child becomes
+                    the later caller-lifetime/read-failure qualification owner.
+                  Acceptance: small syntax/format check, book/live/canonical sync,
+                    normal hooks and clean commit; type/native10.2/20.9.1/38.3 later.
+                  - [x] ROOT CAUSE — 54271b/649d5a/5e26f1 rc=0 locate
+                    hidden403/absent404, masked owner storage errors and independent
+                    pool permission/body queries after the retirement middleware.
+                  - [x] ADDRESSED — diff feee96 rc=0 shows target-independent
+                    caller checks, complete Shared scopes/fresh binding/liveness,
+                    tenant-bound call lock and one borrowed owner/body transaction.
+                    Owner allowance/denial metrics and successful body remain;
+                    denied hidden probes can commit, body faults roll back and
+                    real server errors propagate. Public GET assertions authored.
+                  - [x] NO REGRESSION — cargo fmt -p reasonbraid-server -- --check
+                    8f55f1 rc=0, syntax/format only. New native public assertions,
+                    audit/body-fault and read/retirement interleavings are unexecuted
+                    and owned by10.2/20.9.1/38.3 in the later batch.
+                  - [x] LOCKSTEP — shared canonical/INDEX, recruitment book and
+                    generated index, CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md,
+                    pointer/tree index synchronized. Pages ffc44a rc=0; make book
+                    999b94 rc=0; labelled API snapshot restore7393bc rc=0.
+                    No fresh Rustdoc or broader qualification. Counterpart clock11
+                    is next; inspection lifetime20.9.1 remains native qualification.
+                  Completion: REASONBRAID-REPAIR-0767, implementation-only.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.11`
                 Status: `pending`
@@ -12588,6 +12628,24 @@ silently promoted.
                   counterpart time if confirmed, affected actual federation/card/
                   profiles suites and strict server/library/fmt/book/live docs.
                   Own/close any confirmed consent-trail defect; no dirty pivot.
+                Feature-first scheduling: implement the bounded clock correction
+                  before later native qualification, retaining the existing consent
+                  state machine and without inferring effective agreement/disclosure.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.11.1`
+                  Status: `pending`
+                  Goal: judge counterpart expiry at the terms lookup statement,
+                    after guard/admission waits, using the established federation
+                    statement-time convention. Preserve accepted_at, digest pins,
+                    own-row precedence, receipts/effects and caller guard modes.
+                  Acceptance: one small relevant check, book/live/canonical sync,
+                    normal hooks and clean implementation commit; native11.2 later.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.11.2`
+                  Status: `pending`
+                  Goal: later native guard/admission-wait expiry qualification,
+                    with null/live/earlier-expired counterpart controls, own-row
+                    precedence and receipt/effect snapshots through public HTTP.
+                  Acceptance: actual BEGIN/wait/expiry/release and committed outcomes,
+                    plus affected federation/card controls in the later38.3 batch.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.12`
                 Status: `pending`
@@ -14555,7 +14613,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.10.4` | `pending` | Implement hidden inspection answers next, then counterpart clock11; broad qualification and remaining command census in the later batch |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.11.1` | `pending` | Correct counterpart expiry statement time; broad qualification and remaining command census in the later batch |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

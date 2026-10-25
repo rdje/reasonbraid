@@ -4,11 +4,13 @@ answers:
   - Do offered foreign declines still receive their original refusal?
   - Do caller identity errors depend on the target call's existence?
   - Are recruitment hidden-target answers natively qualified?
+  - Does call inspection retain its caller's lifetime?
+  - Are inspection storage failures disguised as hidden targets?
 ---
 # Recruitment hidden-target answers
 
-Response owner: PEER-COLLAB.4.3.2.2.2.3.10.1; REASONBRAID-REPAIR-0765.
-Close implementation: R0766/10.3; inspection implementation10.4 pending; native qualification10.2.
+Implementation owners: PEER-COLLAB.4.3.2.2.2.3.10.1/R0765,10.3/R0766,
+10.4/R0767. Native qualification10.2/20.9.1/38.3 remains pending.
 
 The response core previously returned absent404 before role enrollment/liveness,
 but known unoffered foreign calls reached unauthorized403 after candidate and
@@ -70,3 +72,33 @@ that call is already bound to the retained Exclusive target scope. The lookup
 selects403 versus hidden404 for a denied close; it grants neither close authority
 nor access to call state. The registry-read baseline records close_call_core as
 this additional bounded reader, with the table population unchanged.
+
+## Guarded inspection — R0767
+
+Owner: PEER-COLLAB.4.3.2.2.2.3.10.4; lifetime implementation consolidated from20.9.1.
+
+Inspection previously returned absent404 or known unauthorized403 and used
+is_ok on owner authorization, masking store faults. Permission committed on a
+separate transaction before independent pool body queries, retaining no foreign
+caller lifetime after the HTTP middleware.
+
+The handler now rejects unenrolled/early retired callers independently of target
+lookup, discovers minimal call/caller routing and retains all Shared scopes.
+The call is locked/read only in its declared tenant. Fresh binding, retirement
+and enrollment checks precede the ordinary owner probe and body queries, all on
+one borrowed connection. The existing named-initiator or actual tenant-admin
+permission and successful JSON body remain. Hidden/absent404 use the same
+submitted-id template; non-initiator fresh caller refusals are concealed, while
+real guard/store faults propagate. The owner probe retains its audit and denial
+metric; denied hidden probes can commit, but body/read failures roll back.
+No frozen-read exception, new grant, SDK signature or schema is introduced.
+Principal routing and the guarded read share one existing fifteen-second budget;
+preliminary enrollment/call-ID lookups precede it. READ COMMITTED does not become
+a transaction-wide snapshot.
+
+The existing public close/inspection scenario now asserts hidden/absent GETs
+for open and closed calls while retaining the legitimate inspection-body checks.
+Those native assertions are authored but unexecuted. Syntax/format smoke passes;
+type/native HTTP, caller-first/retirement-first, audit/body-failure and permission
+controls remain10.2/20.9.1/38.3 for the later batch. Rustdoc remains the labelled
+prior snapshot. No broad or timing-based nondisclosure qualification is claimed.

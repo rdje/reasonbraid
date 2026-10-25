@@ -23,8 +23,9 @@ instruments for routine changes. Maintenance serves delivery or a due obligation
 
 The Rust commit gate now accepts focused test/check/clippy evidence instead of
 requiring strict clippy on every Rust commit. Broad strict lint remains in the
-full checkpoint. Two default-policy controls exercise acceptance of a focused
-test and refusal of build-only evidence. No safety gate is silently bypassed.
+full checkpoint. The initial two default-policy controls exercised a focused
+test and refusal of build-only evidence; the follow-through below broadens the
+small-check choices. No safety gate is silently bypassed.
 Full local CI still precedes a push; the push/verification batch follows feature
 work rather than interrupting it merely because the approximate cadence is due.
 Remote CI is consumed after the eventual push.
@@ -58,3 +59,14 @@ had already created xcrun_db in scratch before the checker ran. The fixture now
 requires no new scratch entries relative to its pre-invocation baseline, while
 the checker logic stays unchanged. The affected module passes15 controls after
 that correction, including both new default-policy cases.
+
+Follow-through during the first feature: cold crate compilation also proved too
+costly as a per-feature gate. Fast Rust syntax/format checks may therefore gate
+local implementation-only commits, with type and runtime checks explicitly
+pending in the later batch. A running compiler can continue as background cache
+work while implementation proceeds; it is not claimed to qualify later edits.
+The rule accepts focused test/check/build/format evidence and rejects diff-only
+hygiene as the sole Rust check. Normal commit hooks remain enabled.
+The book's current behaviour descriptions are updated per feature; unchanged
+public Rustdoc/source views are labelled as the last generated snapshot until
+the later documentation refresh. No release or behaviour qualification is implied.

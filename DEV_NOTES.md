@@ -1,6 +1,14 @@
 # DEV_NOTES.md
 
 
+## 2026-10-25 — Profile administration caller lifetime (`PEER-COLLAB.4.3.2.2.2.3.20.7.2`)
+
+R0761 implements retained caller scopes and fresh binding/retirement checks for
+attestation and card import, preserving their admitted operations and import's
+origin/target modes. Rust syntax/format smoke passes; type and live database
+qualification remain with the later batch. Public API reference is labelled as
+the last generated snapshot. Details: docs/decisions/2026-10-25_profile-administration-caller-coordination.md.
+
 ## 2026-10-25 — Feature-first checks (`PEER-COLLAB.4.3.2.2.2.3.38.3.1`)
 
 DOC0313 records the director-approved small-check-per-feature workflow and later

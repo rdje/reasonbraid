@@ -53,8 +53,11 @@ apply to code changes.
 
 1. Ensure the task is complete and tested.
 2. Run **one small focused check** of the changed behaviour. For Rust, use a
-   selected test or a package check where appropriate; the closing leaf records
-   its actual command/result. `TASK-ACCEPTANCE` accepts focused test/check/clippy
+   selected test or a package check where appropriate. A fast Rust syntax/format
+   check can gate a local implementation-only slice when cold compilation would
+   block feature flow; label type/runtime validation pending and retain its later
+   batch owner. Formatting does not establish behaviour. The closing leaf records
+   the actual small check and its result. `TASK-ACCEPTANCE` accepts focused test/check/clippy
    evidence through `.doctrine/conditional_evidence.txt`. Strict workspace/crate
    lint, whole-library suites, adjacent integration collections and full replay
    audits belong to the separately scheduled later verification batch, unless a

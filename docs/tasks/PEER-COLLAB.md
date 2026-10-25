@@ -10535,7 +10535,7 @@ silently promoted.
                             Commit: REASONBRAID-DOC-0309; exact commit through Git.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.7`
-                  Status: `pending`
+                  Status: `active`
                   Priority: P1 after .20.6; distinct from self-profile .15.
                   Goal: qualify/repair administrative profile attestation and card
                     import foreign-caller liveness without changing origin consent.
@@ -10545,27 +10545,93 @@ silently promoted.
                       package to the later verification batch. It is not a separate
                       prerequisite commit before20.7.2/.3; source review and one
                       focused regression control belong to each implementation.
-                    Goal: immutable public live/fresh/queued/earlier caller baseline
-                      for both effect kinds, actual target/origin/caller tenants,
-                      profile versions/claim metadata/local role/grant/receipts.
-                    Acceptance: trusted foreign issuer, actual waits/coupled records,
-                      full source/raw/native/replay and exact falsifiers; card origin
-                      is not presumed to be the acting principal's own tenant.
+                    Goal: native attestation caller qualification in the later
+                      verification batch: live/fresh/queued/earlier cases, trusted
+                      foreign issuer, profile version/claim/evidence and receipts.
+                    Acceptance: focused public controls with actual waits and stored
+                      outcomes. Import's origin/caller/target cases belong to20.7.3;
+                      full source-bank/replay audits are not routine prerequisites.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.7.2`
-                    Status: `pending`
-                    Goal: bounded attestation repair if confirmed; retain target
-                      privacy, taxonomy/evidence/version/refusal/audit contracts.
+                    Status: `done`
+                    Goal: implement complete caller coordination for the two
+                      profile-administration operations as one coherent feature;
+                      retain privacy, taxonomy/evidence/version/consent/audit contracts.
                     Acceptance: one focused matched attestation check and relevant
                       book/live sync, normal hooks and clean commit. Broad strict
                       lint/library/adjacent collection is deferred to the later batch.
+                    Activation: clean93b36724/DOC0313, normal hooks pass,
+                      brief0/untracked/Git clean. User directs feature-first work
+                      with a small check; the old broad checkpoint is stopped and
+                      its owned group is absent. This is not a session handoff.
+                    Implementation ownership before edits: profile_admin attestation
+                      retains the target plus distinct acting-role enrollment/
+                      retirement Shared scopes using existing PrincipalRoute. Recheck
+                      binding and retirement before admission, one15s total budget.
+                      Reuse the already implemented node-adjudication pattern; add
+                      a crate-private profile error and existing HTTP403/409 mapping.
+                      Preserve admitted claim/version/evidence/audit/response logic
+                      and target Shared mode. The feature batching note below extends
+                      this same implementation unit to the paired card-import route.
+                    Fast-path ownership before edits: the director repeatedly directs
+                      small checks and later full verification. The cold selected
+                      compile check remains background batch/cache work, not a
+                      feature-commit prerequisite or a current-source qualification.
+                      Allow explicitly limited Rust syntax/format checks in the
+                      conditional evidence rule; update its small controls, COMMIT,
+                      the book's API snapshot label and qualification wording.
+                      Per-feature check: cargo fmt -p reasonbraid-server -- --check.
+                      Type/live qualification remains separately owned by the batch.
+                    Background check: cargo check -p reasonbraid-server --lib --locked.
+                      Actual PG interleavings and broad lint/library/adjacent suites
+                      remain the explicitly scheduled later batch20.7.1/38.3; no
+                      full source banks, replay instruments or API artifact audits.
+                    - [x] ROOT CAUSE — source review2b6181/91985b rc=0 shows
+                      target-only attestation and target/origin-only import guards;
+                      preliminary HTTP retirement checks do not retain caller lifetime.
+                    - [x] ADDRESSED — both use shared minimal routing/freshness
+                      helpers, retained caller scopes and one15s budget. Import
+                      preserves target Exclusive/origin Shared and strongest overlaps.
+                      Source review39a47e rc=0; API private403/409 conversion preserves
+                      transaction errors and pre-admission no-receipt refusals.
+                    - [x] NO REGRESSION — limited implementation smoke only:
+                      cargo fmt -p reasonbraid-server -- --check; tool3986d0 rc=0.
+                      Policy controls56722 consumed0/42e65b:15 pass/4.243s,
+                      accepting fast Rust checks and refusing diff-only evidence.
+                      Type/live behaviour is NOT qualified by this smoke; native
+                      attestation20.7.1 and import20.7.3 remain pending for the batch.
+                    - [x] LOCKSTEP — code, source-book behaviour, canonical/INDEX,
+                      concise live summaries and fast-check/snapshot guidance agree.
+                      Pages7127 consumed0/90101a; normal make book returns0 and
+                      prior API snapshot is reused with its explicit label, without
+                      fresh Rustdoc or an artifact audit. Compiler20242 remains background batch/cache
+                      work; its result must be consumed before actual session exit.
+                    Commit retry: normal hooks53b0ec refuse only LIVE_STATUS
+                      runway. Own the standard rotate_changelog --ledger live-status
+                      --apply operation here; keep the cap and standing snapshot.
+                      No extra rotation instrument/audit is added.
+                    Completion: REASONBRAID-REPAIR-0761, implementation-only.
+                      Next feature family20.8.2; broad validation remains deferred.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.7.3`
                     Status: `pending`
-                    Goal: bounded import repair if confirmed with complete canonical
-                      target/origin/principal scopes and existing validation precedence.
-                    Acceptance: one focused matched import check, relevant docs,
-                      normal hooks and clean commit. Broad federation/issuance/admin,
-                      strict lint and library verification wait for the later batch.
+                    Goal: native import qualification in the later verification
+                      batch: target/origin/caller identities, live/fresh/queued/earlier
+                      cases and preserved validation/provisioning/receipt contracts.
+                    Acceptance: matched import/federation/issuance controls with actual
+                      waits and outcomes. Implementation is consolidated into20.7.2
+                      under the director's feature-first instruction.
 
+                    Feature batching before import edits: the director-approved
+                      feature-first workflow groups attestation and import in this
+                      implementation unit. The existing selected library check is
+                      still compiling dependencies, before the server library starts;
+                      it will cover the final stable source for both operations.
+                      Factor the shared profile routing/freshness checks; import
+                      retains target Exclusive, origin Shared and distinct caller
+                      Shared scopes without treating card origin as caller identity.
+                      Reuse ProfileAdminError/one budget; preserve all admitted
+                      import validation/provisioning/receipt/effect logic. The old
+                      separate import implementation step20.7.3 becomes its deferred
+                      native qualification, with20.7.1 covering attestation.
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.8`
                   Status: `pending`
                   Priority: P1 after .20.7; counterpart clock .11 remains separate.
@@ -10573,6 +10639,8 @@ silently promoted.
                     for the three federation-direction administrative effect kinds.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.8.1`
                     Status: `pending`
+                    Scheduling: later verification batch under the director's
+                      feature-first policy; source review belongs to implementation.
                     Goal: immutable public foreign-caller live/fresh/queued/earlier
                       baseline, each side's issuer/guard/direction/digest/cross-domain
                       receipt/effect separately observed; no effective agreement or
@@ -10587,7 +10655,12 @@ silently promoted.
                     Acceptance: one matched ordinary PG/strict/library/fmt/docs
                       qualification and clean commit per demonstrated verb lane.
 
-                    - ID: `PEER-COLLAB.4.3.2.2.2.3.20.8.2.1`
+                        Feature-first execution: implement the related direction verbs
+                      as a coherent slice with a fast relevant check and normal
+                      commit. Broad source banks/replay/native/lint collections wait
+                      for20.8.1 and the later verification batch unless a concrete
+                      failure requires them. Review existing consent/clock contracts.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.20.8.2.1`
                       Status: `pending`
                       Goal: bounded direction-propose principal-lifetime repair only
                         where .20.8.1 public baseline confirms it, retaining the
@@ -14154,7 +14227,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.7.2` | `pending` | Implement the next profile collaboration slice with one focused check; broad baseline/full verification and push follow in a later batch |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.8.2.1` | `pending` | Profile administration implementation complete with a syntax smoke; next federation-direction caller implementation, broad qualification in a later batch |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

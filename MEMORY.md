@@ -3,7 +3,7 @@
 ## Current state (OVERWRITE this block each update — do not append)
 
 - latest_commit: derive on read with `git log -1 --oneline`.
-- active_work_unit: `PEER-COLLAB` → frontier `.4.3.2.2.2.3.20.7.2` (`pending`).
-- next_action: after clean DOC0313, implement the profile attestation collaboration slice: read its relevant contract/code/tests/book, apply the bounded change and run one focused check, then commit. Card import20.7.3 follows. Full baseline20.7.1 and broad verification38.3/push38.4 are a separately scheduled later batch; do not restart them automatically.
-- in_flight_uncommitted: DOC0313 accepted workflow/config/control/doc changes, normal commit workflow finishing. Current native checkpoint was deliberately interrupted at the director's request; actual receipt-2/outer1 and all owned group members absent090c0b. Cache/logs preserved in target/full_checkpoint_2026-10-25/; no full pass claimed.
-- blockers: none for feature work. Existing external directory watch remains .39's session-handoff qualification; no app signal or green exit claim. Rehearsal output safety38.5 is scheduled before its later native run. Latest cleanup2026-10-25T16:23:10Z. No other-repository writes.
+- active_work_unit: `PEER-COLLAB` → frontier `.4.3.2.2.2.3.20.8.2.1` (`pending`).
+- next_action: finish clean R0761 commit, then implement caller coordination for the federation direction verbs using their existing consent/clock contracts. One fast relevant check per local implementation slice; broad type/native/lint/replay and full CI38.3/push38.4 follow in a separately scheduled later batch.
+- in_flight_uncommitted: R0761 combined profile-administration implementation and fast-check/snapshot follow-through, normal commit workflow finishing. Cold cargo check exec20242/log target/profile_attestation_2026-10-25/check.log remains background batch/cache work, not a feature gate or qualification of later edits. Consume its actual outcome before any session handoff. Rust format/syntax smoke0; type/live profile qualifications20.7.1/20.7.3 remain pending.
+- blockers: none for feature work. External directory-watch handoff qualification remains39; no app signal/green exit claim. Rehearsal safety38.5 precedes its later native run. Latest cleanup2026-10-25T16:23:10Z. No other-repository writes.

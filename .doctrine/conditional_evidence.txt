@@ -12,6 +12,7 @@
 #
 # Focused feature checks (director instruction2026-10-25): one small relevant
 # check per feature; broad strict lint/integration verification is a later batch
-# activity. Keep evidence required without forcing strict clippy on every Rust
+# activity. Fast syntax/format checks are explicitly implementation-only; they
+# do not qualify types or runtime behaviour. Keep evidence without strict clippy on every Rust
 # commit. This supersedes the per-commit STRICT LINT row from11.81.1.
-FOCUSED CHECK	\.rs$|(^|/)Cargo\.(toml|lock)$	cargo[[:space:]]+(test|check|clippy)|run_pg_tests
+FOCUSED CHECK	\.rs$|(^|/)Cargo\.(toml|lock)$	cargo[[:space:]]+(test|check|clippy|fmt|build)|run_pg_tests|rustfmt

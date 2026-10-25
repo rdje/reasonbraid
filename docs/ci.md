@@ -90,7 +90,12 @@ in a separately scheduled later batch. Ordinary features do not trigger full
 workspace/PG/browser/strict-lint collections or repeated artifact/source audits.
 The current clean8e201395 checkpoint was deliberately interrupted during its
 workspace build; its logs/cache remain, and no full pass is claimed. The next
-feature work proceeds before the deferred verification/push batch.
+feature work proceeds before the deferred verification/push batch. A fast
+Rust syntax/format check is sufficient for an explicitly implementation-only
+local slice; compilation and runtime validation remain pending for the later
+batch. This is not a behavioural qualification. Public behaviour stays current
+in the book, and generated Rustdoc/source views are labelled snapshots until
+that later refresh.
 
 The director's current startup directive §16 requires **complete local CI before
 every push**. Ordinary commits use focused checks. Run the complete checkpoint

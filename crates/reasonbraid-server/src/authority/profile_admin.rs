@@ -31,6 +31,11 @@
 //! discriminates it in either mode. The properties that changed are atomicity and
 //! the lost update; those are what the controls assert.
 
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    time::{Duration as StdDuration, Instant},
+};
+
 use reasonbraid_core::{
     actor_handle_for_subject, AdministrativeEffectRecord, AdministrativeOperation,
     AdministrativeOutcome, AdministrativeRefusal, AdministrativeTargetId, AgentRoleId, GrantAction,
@@ -38,8 +43,97 @@ use reasonbraid_core::{
 };
 
 use super::effects::{bounded_detail, record_administrative_effect_in_tx};
-use super::transaction::{transact, GuardError, GuardMode};
-use super::{authorize_in_tx, AuthorityTransactionError, CommandAuthz};
+use super::principal::{principal_route, PrincipalRoute};
+use super::transaction::{
+    transact_with_error, transact_with_limits, GuardError, GuardMode, Limits,
+};
+use super::{authorize_in_tx, role_retired, AuthorityTransactionError, CommandAuthz};
+
+/// Calling-role refusals precede admission and carry no authorization receipt.
+#[derive(Debug)]
+pub(crate) enum ProfileAdminError {
+    Transaction(AuthorityTransactionError),
+    Retired(AgentRoleId),
+    BindingChanged,
+}
+
+impl From<GuardError> for ProfileAdminError {
+    fn from(error: GuardError) -> Self {
+        Self::Transaction(error)
+    }
+}
+
+impl From<sqlx::Error> for ProfileAdminError {
+    fn from(error: sqlx::Error) -> Self {
+        Self::Transaction(GuardError::Storage(error))
+    }
+}
+
+/// Principal routing and the final write share the existing operation ceiling.
+fn profile_admin_limits(deadline: Instant) -> Result<Limits, GuardError> {
+    let millis = deadline
+        .saturating_duration_since(Instant::now())
+        .as_millis();
+    if millis == 0 {
+        return Err(GuardError::Deadline);
+    }
+    let total = StdDuration::from_millis(millis.min(15_000) as u64);
+    Limits::shortened(
+        total.min(StdDuration::from_secs(5)),
+        total.min(StdDuration::from_secs(10)),
+        total,
+    )
+}
+
+/// Discover only coordination IDs; authorization remains in the final transaction.
+async fn profile_principal_route(
+    pool: &sqlx::PgPool,
+    principal: &GrantSubject,
+    tenant_id: TenantId,
+    deadline: Instant,
+) -> Result<PrincipalRoute, GuardError> {
+    match principal {
+        GrantSubject::Human(_) => Ok(PrincipalRoute::default()),
+        GrantSubject::Role(_) => {
+            let routing_principal = principal.clone();
+            transact_with_limits(
+                pool,
+                &[(tenant_id, GuardMode::Shared)],
+                profile_admin_limits(deadline)?,
+                move |tx| {
+                    Box::pin(async move {
+                        principal_route(
+                            tx.connection(tenant_id, GuardMode::Shared)?,
+                            &routing_principal,
+                        )
+                        .await
+                    })
+                },
+            )
+            .await
+        }
+    }
+}
+
+/// Recheck the route and liveness under every retained coordination scope.
+async fn require_profile_principal(
+    conn: &mut sqlx::PgConnection,
+    principal: &GrantSubject,
+    tenant_id: TenantId,
+    initial: &PrincipalRoute,
+    scopes: &BTreeSet<TenantId>,
+) -> Result<(), ProfileAdminError> {
+    let current = principal_route(conn, principal).await?;
+    if current.enrollment != initial.enrollment || !current.scopes(tenant_id).is_subset(scopes) {
+        return Err(ProfileAdminError::BindingChanged);
+    }
+    if let GrantSubject::Role(role) = principal {
+        if role_retired(conn, &role.to_string()).await? {
+            return Err(ProfileAdminError::Retired(*role));
+        }
+    }
+    Ok(())
+}
 
 /// What the one transaction decided. Every variant COMMITTED; the caller maps it
 /// to a status code and must not infer that a non-`Attested` result rolled the
@@ -71,6 +165,8 @@ pub struct Attestation {
 /// be declared before the transaction opens; it is re-read inside, under the
 /// guard, and a role that no longer resolves to it is the same `NoSuchClaim`
 /// answer as a missing profile.
+/// Distinct acting-role scopes stay Shared through commit; binding and retirement
+/// are rechecked after waits and before admission.
 pub(crate) async fn attest_capability_in_one_transaction(
     pool: &sqlx::PgPool,
     principal: &GrantSubject,
@@ -78,13 +174,23 @@ pub(crate) async fn attest_capability_in_one_transaction(
     role_id: &str,
     taxonomy_id: &str,
     evidence_ref: &str,
-) -> Result<Attestation, AuthorityTransactionError> {
+) -> Result<Attestation, ProfileAdminError> {
+    let deadline = Instant::now() + StdDuration::from_secs(15);
+    let initial_principal = profile_principal_route(pool, principal, tenant_id, deadline).await?;
+    let scopes = initial_principal.scopes(tenant_id);
+    let guards: Vec<_> = scopes
+        .iter()
+        .map(|scope| (*scope, GuardMode::Shared))
+        .collect();
     let principal = principal.clone();
     let role_id = role_id.to_owned();
     let taxonomy_id = taxonomy_id.to_owned();
     let evidence_ref = evidence_ref.to_owned();
-    transact(pool, &[(tenant_id, GuardMode::Shared)], move |tx| {
+    transact_with_error(pool, &guards, profile_admin_limits(deadline)?, move |tx| {
         Box::pin(async move {
+            let conn = tx.connection(tenant_id, GuardMode::Shared)?;
+            require_profile_principal(conn, &principal, tenant_id, &initial_principal, &scopes)
+                .await?;
             // Database time AFTER the guard wait: authority that ended while this
             // request queued must be evaluated as ended, and the version this
             // writes is stamped with the instant it was actually written rather
@@ -321,7 +427,9 @@ pub(crate) async fn import_card_in_one_transaction(
     presented_digest: &str,
     card_digest: &str,
     execution: crate::cards::CardExecution,
-) -> Result<CardImport, AuthorityTransactionError> {
+) -> Result<CardImport, ProfileAdminError> {
+    let deadline = Instant::now() + StdDuration::from_secs(15);
+    let initial_principal = profile_principal_route(pool, principal, tenant_id, deadline).await?;
     let principal = principal.clone();
     let card = card.clone();
     let presented_digest = presented_digest.to_owned();
@@ -342,12 +450,20 @@ pub(crate) async fn import_card_in_one_transaction(
     // allowlist rung refuses inside the transaction exactly as it always has.
     // Parsing happens here, before the transaction, so it must not become a
     // refusal of its own — that would move a card check ahead of the admission.
-    let mut guards = vec![(tenant_id, GuardMode::Exclusive)];
+    let mut modes = BTreeMap::from([(tenant_id, GuardMode::Exclusive)]);
     if let Ok(origin) = card.origin_tenant_id.parse::<TenantId>() {
-        guards.push((origin, GuardMode::Shared));
+        modes.entry(origin).or_insert(GuardMode::Shared);
     }
-    transact(pool, &guards, move |tx| {
+    for scope in initial_principal.scopes(tenant_id) {
+        modes.entry(scope).or_insert(GuardMode::Shared);
+    }
+    let scopes: BTreeSet<_> = modes.keys().copied().collect();
+    let guards: Vec<_> = modes.into_iter().collect();
+    transact_with_error(pool, &guards, profile_admin_limits(deadline)?, move |tx| {
         Box::pin(async move {
+            let conn = tx.connection(tenant_id, GuardMode::Exclusive)?;
+            require_profile_principal(conn, &principal, tenant_id, &initial_principal, &scopes)
+                .await?;
             let at = tx.database_now().await?;
             let authz = CommandAuthz {
                 actor: actor_handle_for_subject(&principal),

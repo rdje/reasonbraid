@@ -87,7 +87,7 @@ Design and qualification: `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.
 
 ### Rust API documentation
 
-The [Rust API reference landing page](api/index.html) provides the current
+The [Rust API reference snapshot](api/index.html) provides the current
 build instructions from a standalone book. For a complete linked artifact, run
 `make docs` (the environment-wrapped `cargo xtask docs` entry) and open
 `docs/book/book/index.html`. The API route is `api/index.html` beneath that book,
@@ -227,7 +227,7 @@ from elsewhere in the repository use inline paths relative to the repository
 root. For example:
 
 ```markdown
-[API reference](api/index.html)
+[API reference snapshot](api/index.html)
 Evidence record: `docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md`.
 ```
 
@@ -388,6 +388,14 @@ Keep normal lightweight safeguards and fix concrete failures; repeat a check
 when its inputs change or a real concern requires it. Repeated inventories,
 artifact-copying protocols and re-proving unchanged facts are not routine
 feature work. The director approved this tradeoff on October 25, 2026.
+
+A fast Rust syntax/format check may gate a local implementation-only feature;
+type checking and runtime qualification remain explicitly pending for the later
+batch. This does not claim behaviour was tested. The Rustdoc link is labelled as
+the last generated snapshot while private implementation changes accumulate;
+current behaviour is described in this book. Refresh the reference/source views
+with the later documentation batch. New public contracts must still be described
+in the book as they are implemented.
 
 The broad checkpoint started that day was deferred during its binary build at
 the director's request. Its partial build cache and full logs are preserved;

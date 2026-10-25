@@ -98,19 +98,21 @@ class TaskAcceptanceTests(unittest.TestCase):
         self.stage({"src/main.rs": "fn main() {}\n", "docs/tasks/VALID.md": leaf("PROJ.1")})
         self.check(0, "task-acceptance: OK")
 
-    def test_default_policy_accepts_a_focused_rust_test(self):
-        self.stage({
-            ".doctrine/conditional_evidence.txt": (ROOT / ".doctrine/conditional_evidence.txt").read_text(),
-            "src/main.rs": "fn main() {}\n",
-            "docs/tasks/VALID.md": leaf("PROJ.1"),
-        })
-        self.check(0, "task-acceptance: OK")
+    def test_default_policy_accepts_focused_rust_checks(self):
+        for command in ("cargo test", "cargo check", "cargo fmt -- --check", "cargo build"):
+            with self.subTest(command=command):
+                self.stage({
+                    ".doctrine/conditional_evidence.txt": (ROOT / ".doctrine/conditional_evidence.txt").read_text(),
+                    "src/main.rs": "fn main() {}\n",
+                    "docs/tasks/VALID.md": leaf("PROJ.1").replace("cargo test", command),
+                })
+                self.check(0, "task-acceptance: OK")
 
-    def test_default_policy_requires_more_than_build_only_evidence(self):
+    def test_default_policy_rejects_diff_only_evidence(self):
         self.stage({
             ".doctrine/conditional_evidence.txt": (ROOT / ".doctrine/conditional_evidence.txt").read_text(),
             "src/main.rs": "fn main() {}\n",
-            "docs/tasks/VALID.md": leaf("PROJ.1").replace("cargo test", "cargo build"),
+            "docs/tasks/VALID.md": leaf("PROJ.1").replace("cargo test", "git diff --check"),
         })
         self.check(1, "FOCUSED CHECK")
 

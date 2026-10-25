@@ -75,7 +75,7 @@ pub(crate) use node_admin::{
 };
 pub(crate) use profile_admin::{
     attest_capability_in_one_transaction, import_card_in_one_transaction, AttestResult,
-    CardImportResult,
+    CardImportResult, ProfileAdminError,
 };
 pub use records::load_authorization_record;
 pub(crate) use records::{load_tenant_authorization_record, load_thread_authorization_records};

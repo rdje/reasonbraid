@@ -1673,7 +1673,7 @@ administrative-effect vocabulary, not every privileged write in the server.
 | Grant/boundary revocation | 2 | R0745 complete principal guards/fresh eligibility qualified: ten new/26 existing effect controls, 168 required PG tests, strict lint and library regression. |
 | Breaker arm/reset | 2 | R0744 original gaps preserved; R0746 `.20.5.3` qualifies complete coordination/fresh eligibility, ten new controls and 192 focused PG tests. |
 | Node token, revocation, inbox and attempt administration | 7 | R0747 reproduces both original races in all seven kinds. [Per-verb current qualification](#node-administration-and-a-foreign-callers-retirement) records the subsequent repairs and remaining limits; each writer has its own verification under `.20.6`. |
-| Profile attestation/card import | 2 | Source-only gaps; card origin and acting principal are separate scopes, `.20.7`. |
+| Profile attestation/card import | 2 | Both implementations retain distinct caller scopes and recheck retirement before admission; syntax/format smoke check only. Native attestation/import interleavings are deferred to the later batch under `.20.7.1`/`.20.7.3`. Card origin and acting principal remain separate scopes. |
 | Federation direction propose/accept/revoke | 3 | Source-only gaps; caller lifetime `.20.8`, counterpart time separately `.11`. |
 | Role retirement | 1 | R0738 administrative commit qualified; R0743 proof-bound cleanup qualified by34 retirement controls/108 adjacent PG, strict lint and library regression. |
 
@@ -2190,9 +2190,22 @@ local grant is the only authority that acts, which is the ADR-026 invariant.
 It runs ONE transaction under the importing tenant's **exclusive** authority
 guard (`SIGNOFF-REPAIR.3.3.4.11.3`), and the mode is derived rather than chosen:
 the import **issues a grant**, and authority issuance takes the exclusive guard,
-so a shared acquisition could not create the grant at all.
+so a shared acquisition could not create the grant at all. The origin's Shared
+scope and each distinct acting-role enrollment/retirement scope are retained
+alongside it. A role's minimal routing read precedes the final transaction;
+binding and retirement are rechecked under the complete guard set before
+admission. The card's origin is not assumed to be the caller's tenant. Existing
+stronger target guards remain Exclusive when scopes overlap.
 
-Everything is now inside that transaction, in this order:
+Routing and import share the existing fifteen-second operation budget. Calling-
+role retirement and binding changes use the same pre-admission403/409 responses
+as attestation, without an authorization receipt. The digest ladder, consent,
+local grant-issuer limitation, provisioning, replay and final effect retain
+their existing behaviour. This implementation shares the fast syntax/format
+smoke check; type checking and native import interleavings are deferred to the
+later batch.
+
+Everything admitted remains inside the final transaction, in this order:
 
 | Step | What it does |
 | --- | --- |
@@ -2303,11 +2316,25 @@ for the **role's own** tenant — an administrator of another tenant is denied,
 because the admission is evaluated against the tenant the role belongs to, not
 the one the caller administers.
 
-It runs ONE transaction under that tenant's **shared** authority guard
-(`SIGNOFF-REPAIR.3.3.4.11.2`), holding database time sampled after the guard
-wait, the admission on that connection, the role's version anchor taken
-`FOR UPDATE`, the read of the current profile, the single claim's upgrade, the
-new version, and the final effect record.
+It admits and writes in one final transaction under the target tenant's
+**shared** authority guard. A calling role also retains its distinct enrollment
+and retirement tenant scopes in Shared mode through commit. A preliminary
+routing read discovers those IDs; the final transaction rechecks the binding
+and retirement after waits, before admission. Routing and the write share the
+existing fifteen-second operation budget. A human caller keeps direct target
+guard acquisition.
+
+The final transaction holds database time sampled after waits, the admission
+on that connection, the role's version anchor taken `FOR UPDATE`, the current
+profile read, the single claim's upgrade, the new version and the effect record.
+A calling role that retired while waiting receives the existing403 response;
+a changed binding receives409. Both refusals precede admission and carry no
+authorization receipt. The target's missing-profile/claim and admitted outcome
+contracts remain unchanged.
+
+This caller-retention implementation has a fast Rust syntax/format smoke check.
+Type checking and live PostgreSQL interleavings are scheduled for the later batch under
+the director's feature-first policy; this is not a new native race qualification.
 
 The mode is shared and the reason is measured rather than inherited: an
 attestation writes no authority and advances no revocation epoch, so it is not a

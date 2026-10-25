@@ -381,20 +381,32 @@ Detailed contracts: `docs/decisions/2026-09-09_disposable-postgresql-runner.md` 
 
 ## Full checkpoint before pushing
 
-The October 25 command-wiring baseline finds two gaps in the current local
-driver: its PG step omits CI's required browser launcher, and its final book step
-uses standalone rendering instead of the complete reference. The driver is
-unchanged since October 2; the browser launcher was already in CI then, while
-the complete-reference CI migration arrived on October 24. Seven existing wiring
-checks pass and these two required conditions fail. This is source/public-command
-evidence, with no native test or historical skipped-result count. The bounded
-repair must precede full local CI and the next push; owners and exact evidence
-are in `docs/tasks/artifacts/peer-collab/checkpoint_2026_10_25/README.md`.
+The October 25 checkpoint repair now requires the pinned browser before the
+full owned PG/demo collection and the complete linked reference at its final
+step. The public eight step identifiers stay unchanged, including `08-book`,
+so saved resume commands and receipts keep their names. The two repaired entries
+are:
+
+```text
+04-pg-demo: python3 -B scripts/project_env.py python3 -B scripts/ci_browser.py --timeout 5400 -- bash scripts/run_pg_tests.sh --demo
+08-book: make docs
+```
+
+Actual configured-command controls exercise both delegates against local tool
+spies, including browser/reference refusals stopping the checkpoint. All five
+pass; the unchanged original has four intended failures and its compatibility
+control passes. This is component qualification, with no fresh native browser,
+PG or complete-CI result. The due full local run and subsequent remote results
+remain separate work before the next push. Original inputs and source history
+are in `docs/tasks/artifacts/peer-collab/checkpoint_2026_10_25/README.md`; repair
+controls and scope are in
+`docs/tasks/artifacts/peer-collab/checkpoint_repair_2026_10_25/README.md`.
 
 Ordinary slices run focused checks and commit. Before a push, the scheduled
 checkpoint also runs workspace format/strict lint/tests, the full owned PostgreSQL
 collection with explicit `--demo`, Python runner/environment controls, doctrine
-checks, fresh dependency checks, redacted Git-history scanning and this book build.
+checks, fresh dependency checks, redacted Git-history scanning and the complete
+linked book/API reference.
 Build the worker binaries first and inspect test output: a missing browser or
 extraction worker can cause an early return, and offline database skips do not
 qualify live database behavior. Ignored Codex/Claude provider runs require separate

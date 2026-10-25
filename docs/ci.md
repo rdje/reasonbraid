@@ -82,24 +82,21 @@ refuses before fixture writes. See
 
 ## Scheduled pre-push checkpoint
 
-### Which gate is authoritative
+### Required local and remote evidence
 
-**The remote CI run is the authoritative pre-push gate.** Verified from the
-workflow files rather than from prose: every one of the checkpoint's eight
-commands runs remotely, and two run more strictly there — the check job asserts
-the worker executables exist, and the book job pins and asserts mdBook 0.5.4.
-The remote is also where the defects that escape actually live: all six repaired
-in the recent remote-CI sequence were invisible on the development machine.
+The director's current startup directive §16 requires **complete local CI before
+every push**. Ordinary commits use focused checks. Run the complete checkpoint
+below on a clean revision, with no skipped steps or dirty override, and consume
+its actual command receipts and full logs. Required browser admission and the
+complete linked API reference are part of that local collection.
 
-Before pushing, run the four cheap local gates (none links or executes a new
-binary, so all cost seconds): `make gate`, `make book`,
-`cargo fmt --all -- --check`, and the Python controls. Then push and **consume
-the remote result** — an unconsumed run is not a gate.
-
-The full local checkpoint below stays available for what it is good at:
-reproducing something without spending a push. It costs over two hours on this
-machine (`01`–`04` alone were 7,447 s at `165cb3a`), so invoke it deliberately.
-The reasoning is `docs/decisions/2026-09-12_checkpoint-gate-authority.md`.
+Remote CI must also pass and be consumed after the push. Local results do not
+qualify Linux bootstrap, remote upload or other platform/service-specific behavior.
+The historical reasoning in
+`docs/decisions/2026-09-12_checkpoint-gate-authority.md` remains relevant to that
+venue distinction. Its older cheap-local-only procedure is superseded by the
+current full-local-CI requirement; cheap focused checks are not a substitute.
+Full local CI is a push/milestone instrument, not an every-commit requirement.
 
 ### What the checkpoint costs, and why
 
@@ -164,7 +161,8 @@ Cargo targets; these are targets, not test functions. All 38 registered server
 suites exist. The three other server integration targets (mtls, publisher and
 reconciler) require no PostgreSQL. The full checkpoint requires workspace checks,
 the owned full PG collection with explicit `--demo`, all Python control
-modules, doctrines, fresh dependency checks, redacted history scanning and the book.
+modules, doctrines, fresh dependency checks, redacted history scanning and the
+complete linked book/API reference.
 Build workspace binaries before runtime checks so the extraction test cannot pass
 by skipping a missing worker. Browser availability and actual execution must be
 reported; an absent-browser early return is not browser qualification.
@@ -173,11 +171,11 @@ reported; an absent-browser early return is not browser qualification.
 python3 -B scripts/project_env.py cargo build --workspace --bins --locked
 env -u DATABASE_URL make check
 python3 -B scripts/project_env.py python3 -B -m unittest discover -s scripts/tests -p 'test_*.py' -v
-bash scripts/run_pg_tests.sh --demo
+python3 -B scripts/project_env.py python3 -B scripts/ci_browser.py --timeout 5400 -- bash scripts/run_pg_tests.sh --demo
 make gate
 make deny
 make secret-scan
-make book
+make docs
 ```
 
 Drive them with a script that records a receipt per command and STOPS at the

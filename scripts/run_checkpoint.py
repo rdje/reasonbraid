@@ -64,11 +64,13 @@ STEPS: tuple[Step, ...] = (
     Step("03-python", ("python3", "-B", "scripts/project_env.py", "python3", "-B", "-m",
                        "unittest", "discover", "-s", "scripts/tests", "-p", "test_*.py",
                        "-v")),
-    Step("04-pg-demo", ("bash", "scripts/run_pg_tests.sh", "--demo")),
+    Step("04-pg-demo", ("python3", "-B", "scripts/project_env.py", "python3", "-B",
+                       "scripts/ci_browser.py", "--timeout", "5400", "--",
+                       "bash", "scripts/run_pg_tests.sh", "--demo")),
     Step("05-gate", ("make", "gate")),
     Step("06-deny", ("make", "deny")),
     Step("07-secret-scan", ("make", "secret-scan")),
-    Step("08-book", ("make", "book")),
+    Step("08-book", ("make", "docs")),
 )
 
 

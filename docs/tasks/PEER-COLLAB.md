@@ -13946,13 +13946,98 @@ silently promoted.
                     full local CI/push/remote results remain separate .38.3/.38.4.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.38.2`
-                  Status: `pending`
+                  Status: `done`
+                  Activation: clean5f1ab812/DOC0312, all26 hooks0/actual81009
+                    consumed0/4add98, brief0/untracked/current1971 book exact38dbb3
+                    rc=0. No owned background result is pending. This is ongoing
+                    same-tree PNT, not a session handoff; last external read-only
+                    watch refusal stays recorded under .39 without an exclusion.
+                  Implementation ownership before edits: preserve the original
+                    public eight-step plan as a tracked fixture derived from the
+                    frozen baseline. Add ordinary test_run_checkpoint controls
+                    executing actual configured PG/docs steps and the actual Make
+                    recipe against local environment/browser/PG/Cargo/renderer spies;
+                    test required preflight failures stop before PG/later commands.
+                    Observe intended original-source failures before changing the
+                    two configured commands; preserve every other step/name/unset
+                    and runner function contract. Dynamic current-CI requirements
+                    must fail closed on unsupported extraction, not silently drift.
+                    Use explicit same-volume fixtures without another maintained
+                    repository. Run focused related wrapper controls and existing
+                    driver self-test; source/Rust/PG/browser processes remain unrun.
+                    Update full-local-CI instructions per director §16 and book,
+                    keep baseline code/bank immutable, qualify current publication
+                    under separate custody, then normal-hook commit before full CI.
+                  Current result: five new actual configured-command controls
+                    pass593388 rc=0, same test bytes as original failures; 26a9bc
+                    rc=0 proves all module AST outside STEPS unchanged and public
+                    identifiers preserved. Existing driver self-test7 c83b2f rc=0;
+                    related browser17 aaec02 rc=0, environment5 37539b rc=0 and
+                    reference7 97fcda rc=0 pass. These are component controls, not
+                    a native full checkpoint. Additional doc ownership before edits:
+                    align COMMIT.md push instructions and docs/ci.md with director
+                    startup §16 (full local CI before every push), keeping ordinary
+                    focused checks, ~300 cadence and consumed remote evidence.
+                    The remote-red cadence exception does not waive local CI.
+                  Publication ownership before implementation: create a namespace/owner
+                    derivative of qualified DOC0312 publish_reference.py under
+                    checkpoint_repair_2026_10_25, with separate ignored output.
+                    Verify the exact inverse, unchanged521 runtime pins/archive,
+                    writer lock/index-last publication, complete graph and four
+                    copied faults after current narrative rendering. Preserve all
+                    old producers/banks; no fresh rustdoc claim.
+                  Original controls:0470f8 consumed1/readback50a7ed rc=0,
+                    five tests/four exact desired assertion failures/one unchanged
+                    compatibility pass, zero errors. The real configured steps and
+                    actual Make recipes execute only local published-boundary spies.
+                    Old04 enters PG without environment/browser admission and
+                    ignores the controlled37; old08 runs standalone renderer and
+                    ignores complete-reference refusal43. Retained failed fixtures
+                    and exact test/source copies precede any production edit.
                   Goal: bounded checkpoint command/docs/controls repair, preserving
                     clean-revision binding, command logs, stop-first-failure,
                     native exit receipts and explicit resumed/dirty qualifications.
                   Acceptance: public argument/list and actual command-wiring controls,
                     original-source falsification, relevant ordinary script controls,
                     full-CI definition/documentation parity and clean commit.
+                  Final-reader correction/ownership: inline8d81aa rc=1 before
+                    output creation because its AST filter handled Assign but the
+                    producer declares annotated STEPS (AnnAssign). Production diff
+                    is still only two argv changes; original qualified identity is
+                    unchanged. Preserve this failed diagnostic and add tracked
+                    verify_repair.py, deriving the single STEPS node from actual AST,
+                    requiring every other node exact, with a copied non-step fault.
+                    Verify original fixture/Git/test pins, three live entries,
+                    permanent status and full current publication/lock identity.
+                  - [x] ROOT CAUSE — original public/CI/Make baseline DOC0312
+                    isolates omitted required browser admission and complete docs.
+                    Same five actual-command tests before production edits consume
+                    exit1/four intended failures/one compatibility pass/zero errors.
+                  - [x] ADDRESSED — only04/08 configured argv change; actual public
+                    list26a9bc rc=0 matches required browser/demo and make docs.
+                    Five unchanged controls593388 rc=0 include exact browser37 and
+                    reference43 refusal/stop behavior. All AST outside STEPS and
+                    eight identifiers/unsets/six other commands remain unchanged.
+                  - [x] NO REGRESSION — existing driver7 c83b2f rc=0; browser17
+                    aaec02/environment5 37539b/reference7 97fcda all0. Staged
+                    SCRIPT-CONTROLS45972 consumed0/89c7ee asks new module/pass.
+                    No compiler/PG/browser/full checkpoint executes in this slice.
+                  - [x] LOCKSTEP — COMMIT/docsCI honor full-local-before-each-push;
+                    book/canonical/INDEX/three live records and next ownership agree.
+                    Pages62195 consumed0/20d4a0, make book16705c rc=0, pages check
+                    48646 consumed0/585951, renderer183254 rc=0:701 headings/0 missing;
+                    links4054b8/paths95022e/spelling c8250f/runway25409 consumed0/
+                    57beb5 all0. Namespace/owner inverse ba5d09 rc=0 preserves
+                    prior publisher. Fresh cached composition85158 consumed0/
+                    3141d2 gives1971 book/API1891/9 roots/29867 valid local targets,
+                    four faults,521 runtime pins/API/archive exact and lock released.
+                    Final tracked reader010cd8 rc=0 checks original source/Git/fixture,
+                    same tests, AST/non-step fault, identical1093B live entry SHA
+                    e7edd12b9c6a1ef5d024465d8a6600392cad486441ebbf34584aac6b7cb817ed,
+                    unchanged14-status section and current complete book manifest.
+                    No fresh rustdoc/native CI/remote qualification follows.
+                  Completion: REASONBRAID-REPAIR-0760; normal-hook commit then
+                    full clean current local CI .38.3, push/remote .38.4, profile20.7.
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.38.3`
                   Status: `pending`
                   Goal: consume complete current local CI on the clean repaired
@@ -13999,7 +14084,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.38.2` | `pending` | Bounded checkpoint reference/browser parity repair after qualified DOC0312 baseline; full local CI/push follow separately |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.38.3` | `pending` | R0760 repairs checkpoint browser/reference parity; consume the full clean local CI before the due push/remote results, then profile20.7 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

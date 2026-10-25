@@ -55,8 +55,8 @@ apply to code changes.
 2. Run the Rust checks when Rust files changed — focused to what the slice touched
    (`cargo clippy -p <crate> --all-targets -- -D warnings`, the crate's tests, and
    `cargo fmt --all -- --check`). Strict lint must pass. A whole-workspace `make check`
-   is the pre-push instrument, not the per-commit one (§16, and the gate-authority
-   record above): it costs over two hours here and the remote run covers it.
+   belongs to the complete local pre-push checkpoint, not the per-commit check
+   (§16). Remote CI is consumed separately after the push.
    The leaf the commit closes cites the strict clippy run, command and result:
    `TASK-ACCEPTANCE` refuses a Rust-changing commit whose closing leaf names none
    (`.doctrine/conditional_evidence.txt`, `SIGNOFF-REPAIR.11.81.1`).
@@ -83,44 +83,39 @@ apply to code changes.
 Commit per completed leaf; **push in batches of about 300 commits**. A push is
 not a per-commit operation: the remote is public and each push spends a CI run.
 
-**The authoritative pre-push gate is the REMOTE run, not the local checkpoint**
-(`docs/decisions/2026-09-12_checkpoint-gate-authority.md`). Every one of the
-checkpoint's eight commands runs in CI, two of them more strictly, and the
-remote is where the environment-dependent defects actually surface. Before
-pushing, run the cheap local gates — none of them links or executes a new
-binary, so all four cost seconds:
+**Complete local CI is required before every push.** The director's current
+startup directive §16 requires the full local suite at this boundary, while
+ordinary commits use focused checks. Run the complete checkpoint on a clean
+revision, without `--from` or `--allow-dirty`, and consume every command's actual
+receipt and full log:
 
 ```bash
-make gate                      # the doctrine enforcer
-make book                      # the rendered book
-cargo fmt --all -- --check     # formatting (also a gate check since REPAIR-0256)
-
-# The script suite RETAINS its output (`SIGNOFF-REPAIR.11.26`). It failed once in
-# fifteen, and the run that caught it had been piped through `tail -4`, so the
-# summary survived and the three error texts did not. A gate's failure text is
-# the only thing that makes it actionable, and nothing here should let the way a
-# command is invoked throw it away. `RB_CHILD_TIMING_LOG` costs nothing on a
-# passing run and is what makes the NEXT rare failure localize itself: every
-# child records its elapsed time, and every phase stamps `started_at` before it
-# begins and `elapsed_ms` only on return, so the phase carrying the first and not
-# the second is the stall.
-RB_CHILD_TIMING_LOG=target/gate_child_timing.jsonl \
-  python3 -B scripts/project_env.py python3 -B -m unittest discover \
-  -s scripts/tests -p 'test_*.py' > target/gate_scripts.log 2>&1
-echo "scripts rc=$?"; tail -4 target/gate_scripts.log
+python3 -B scripts/project_env.py python3 -B scripts/run_checkpoint.py
 ```
 
-Then push and **consume the remote result** — an unconsumed CI run is not a
-gate. The full local checkpoint stays available for reproducing something
-without spending a push; it costs over two hours on this machine, for reasons
-measured in `docs/decisions/2026-09-12_checkpoint-cost-model.md`, so invoke it
-deliberately rather than by habit.
+The checkpoint builds the workspace binaries, runs format/strict lint/tests,
+Python controls, the full owned PG/demo collection through the required pinned
+browser, doctrines, dependency/history checks and the complete linked book/API
+reference. A stopped, resumed or dirty run is not a full clean checkpoint pass.
+See `docs/ci.md` for the commands and qualification limits.
+
+**Remote CI must also be consumed after pushing.** Local success does not qualify
+Linux setup, remote artifact upload or the other remote-only behavior. The
+historical `docs/decisions/2026-09-12_checkpoint-gate-authority.md` explains why
+remote evidence remains necessary; its older cheap-local-only pre-push procedure
+is superseded by the director's full-local-CI requirement. `make gate`, standalone
+`make book`, formatting and focused Python controls remain useful per-slice
+checks, not substitutes for the full pre-push run. Preserve full output and native
+statuses; the checkpoint retains one log and actual receipt per command rather
+than relying on the status of a trailing echo or tail.
 
 **The one standing exception is turning remote CI green.** While a remote gate is
 red, each push IS the measurement — the runner is the only instrument that can
 observe a Linux-only or environment-dependent failure, so pushing one repair at a
 time is correct and deliberate. Return to the 300-commit cadence as soon as the
 remote is green, and say so explicitly in the leaf that closes it.
+This exception changes push cadence; it does not waive the full local CI
+requirement before a push.
 
 Provenance: director instruction 2026-09-11, during the first remote-CI repair
 sequence.

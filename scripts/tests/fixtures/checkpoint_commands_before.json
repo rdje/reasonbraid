@@ -1,0 +1,85 @@
+{
+  "source_commit": "b7709ada7db55dbe2cfc2b7aa017c1772c056716",
+  "source": {
+    "bytes": 13488,
+    "sha256": "7f4122107da8366d6eb339e47d83278098d970060f7a25cb3321eb25fa3db005"
+  },
+  "commands": {
+    "01-build": {
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/project_env.py",
+        "cargo",
+        "build",
+        "--workspace",
+        "--bins",
+        "--locked"
+      ],
+      "unset": []
+    },
+    "02-check": {
+      "argv": [
+        "make",
+        "check"
+      ],
+      "unset": [
+        "DATABASE_URL"
+      ]
+    },
+    "03-python": {
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/project_env.py",
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/tests",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "unset": []
+    },
+    "04-pg-demo": {
+      "argv": [
+        "bash",
+        "scripts/run_pg_tests.sh",
+        "--demo"
+      ],
+      "unset": []
+    },
+    "05-gate": {
+      "argv": [
+        "make",
+        "gate"
+      ],
+      "unset": []
+    },
+    "06-deny": {
+      "argv": [
+        "make",
+        "deny"
+      ],
+      "unset": []
+    },
+    "07-secret-scan": {
+      "argv": [
+        "make",
+        "secret-scan"
+      ],
+      "unset": []
+    },
+    "08-book": {
+      "argv": [
+        "make",
+        "book"
+      ],
+      "unset": []
+    }
+  }
+}

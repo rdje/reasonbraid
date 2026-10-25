@@ -32,6 +32,24 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-25 — Checkpoint browser/reference repair (`PEER-COLLAB.4.3.2.2.2.3.38.2`)
+
+R0760 changes only04-pg-demo to the required environment/browser launcher and
+08-book to make docs. Eight names/unsets/six other commands and all AST outside
+STEPS stay exact. Five actual configured-command/Make-recipe controls pass;
+identical tests on the original give four intended failures/one compatibility
+pass/zero errors. Browser37/reference43 refusals stop before PG/later work.
+Driver7 and adjacent browser17/environment5/reference7 controls also pass.
+
+Full-local-before-every-push instructions now match director §16; ordinary
+commits stay focused and remote results must still be consumed. These are
+component results, not native PG/browser/full CI. Book/API composition reuses
+unchanged qualified API bytes under fresh custody; no fresh Rustdoc claim.
+Full clean local CI38.3 and due push/remote38.4 follow, then profile20.7.
+All14 macro statuses unchanged. No external app or other repository is changed.
+
+Evidence: docs/tasks/artifacts/peer-collab/checkpoint_repair_2026_10_25/README.md.
+
 ## 2026-10-25 — Checkpoint currency baseline (`PEER-COLLAB.4.3.2.2.2.3.38.1`)
 
 DOC0312 public checkpoint/actual CI/Make inspection consumes0: two required

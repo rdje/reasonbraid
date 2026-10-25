@@ -1,6 +1,23 @@
 # CHANGELOG.md
 
 
+## 2026-10-25 — Evidence-aware disk review prepared (`PEER-COLLAB.4.3.2.2.2.3.37.1`)
+
+DOC0310 reviews the authorized Desktop project notes and corrects blanket target
+cleanup. Fresh one-pass native allocation0 and a real cross-root hardlink pair
+qualify the scope: deps-only single-link cache files, with incremental/shared
+files, pinned worker, diagnostics, evidence and registered worktree retained.
+Fourteen same-volume controls pass; the fresh deps manifest/live validation
+qualify preparation separately from the guarded act. No retirement occurs here.
+
+Original unknown tool exits and the refused two-root freeze remain in custody.
+The exact historical mapped library is copied/verified before deletion. The
+book and canonical record state the preservation/measurement limits. Execution
+.37.2 follows a clean preparation commit; all14 statuses remain unchanged and
+full local CI still precedes push.
+
+Evidence: docs/tasks/artifacts/peer-collab/disk_review_2026_10_25/README.md.
+
 ## 2026-10-25 — Complete current reference confirmed (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.2`)
 
 DOC0309 fresh native65979 consumes0: all nine default libraries and complete

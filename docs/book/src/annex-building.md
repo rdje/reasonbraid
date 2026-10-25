@@ -1006,6 +1006,22 @@ before checking. Reproduction, the historical false-green and evidence limits:
 
 ## Periodic compiler artifact cleanup
 
+The director's October 25 disk-note review prepares a narrower cleanup than the
+note's suggested whole target removal. Target also holds retained native results,
+source banks, complete references and a registered Git worktree. Keep that evidence
+and worktree. The exact extraction worker remains pinned in debug; a historically
+mapped diagnostic library has an exact retained copy before any cache retirement.
+
+The current candidate is only single-link files under debug/deps, from a frozen
+identity manifest with live native checks and exact residue/protection required.
+Keep hardlinked deps files and the entire incremental tree: its first freeze
+correctly refused shared data. A native same-device/inode pair confirms that deps
+and incremental overlap, so independently measured subtree totals cannot be added
+as recoverable space. Fourteen real fixture controls qualify the bounded tool;
+execution and after-size qualification remain separate. No removal is claimed by
+this preparation. Detailed commands and limits are in
+`docs/tasks/artifacts/peer-collab/disk_review_2026_10_25/README.md`.
+
 Review generated artifacts about once per day. The latest sweep and its retained
 evidence are recorded in `docs/ARTIFACT_CLEANUP.md`. The October 25, 2026 sweep
 found no eligible PostgreSQL retirement: all 303 retained clusters were cited

@@ -13547,7 +13547,7 @@ silently promoted.
 
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.37`
-                Status: `pending`
+                Status: `active`
                 Priority: next clean checkpoint after DOC0309, before profile .20.7
                   or a new heavy CI/build; director disk-note instruction2026-10-25.
                 Goal: safely act on the director-authorized Desktop disk-notes
@@ -13581,12 +13581,146 @@ silently promoted.
                 Owner: repo-local / next bounded disk-review unit; activate only
                   after DOC0309 commits and the repository is handoff-ready.
 
+                Activation: clean59ce6ce0/DOC0309, all26 hooks/brief0/untracked,
+                  native handoff5676 consumed0/29e1e0. No build/gate/PG job remains.
+                Authorization recovered: SIGNOFF-REPAIR.11.4.3.1.8 records the
+                  director's accepted cold-build cost and scoped whole target/debug
+                  retirement, foreclosing a cost-only refusal. .11.4.3.1.11 repeats
+                  the authority with quiescence/citation/frozen-manifest/residue
+                  conditions; whole cargo clean stays prohibited. Re-verify all
+                  current conditions before any action, preserve evidence/worktree.
+                Dispatcher restart during read-only audit: original census31295
+                  has no complete saved output and original outer status is unknown.
+                  Freeze69832 session is unavailable, but native7acf12/ec9a99
+                  observes Python74079/parent74077 still alive/orphaned, writing
+                  only manifest evidence; original outer status stays unknown.
+                  No retire intent exists. Freeze now terminates with the intended
+                  incremental-hardlink assertion (6f2e4b readback); both native IDs
+                  absent7c44f6 rc=1/no rows. Complete partial gzip/source/raw retained
+                  in freeze_attempt1; outer exit remains unknown. Current sample
+                  9d0827 rc=0 finds deps .o link counts11–312, explaining why independent
+                  subtree sums cannot represent a disjoint space budget. Verify a
+                  cross-root same-inode pair before attributing the overlap.
+                  Narrow the real removal population to deps only. Keep the whole
+                  incremental root and all hardlinked deps files; do not weaken the
+                  incremental refusal or resurrect selective-session deletion here.
+                  A fresh explicit one-root freeze/validation replaces this attempt.
+                  Original sequential census report later appears complete; fresh
+                  readback0ca068 rc=0 matches raw JSON/all stored child exits0,
+                  original outer status still unknown. Its separate roots overlap
+                  and must not be summed. First new before replay a1ee94 rc=1
+                  correctly refuses overwriting that newly appeared report;
+                  source/raw retained, fresh before_confirm single-traversal census
+                  owns its own raw/launch/native child wait result. No deletion yet.
+                  Preserve all partial/raw custody; obtain
+                  a fresh complete census and fresh validating child result before
+                  selecting/performing deletion. Existing P2 .36 owns this repeated
+                  dispatcher-completion limitation; no fabricated zero or duplicate
+                  concurrent freeze. Controls v2 actual32a56e rc=0,14 pass.
+                Current citation finding: the R0752 worker proof still pins the exact
+                  target/debug/reasonbraid-extract (11636456 bytes, SHA256
+                  fb66d4901b21177d27d1d08ed784a9d56de4dfbb949ca05d4eb855e6c156fc1c),
+                  and current bytes match. Whole debug removal is therefore narrowed
+                  further: qualify only the complete deps/incremental cache roots;
+                  retain top-level binaries, build/fingerprint trees, all cited evidence,
+                  all other target roots and the managed worktree. Two historical
+                  exact deps executable citations are already absent; do not claim
+                  the older no-evidence census still applies unchanged today.
+                  Current tracked-citation census33b940 rc=0 also finds the exact
+                  mapped libasn1_rs_derive-5b39009ea2780f94.dylib still present in
+                  deps (historical native compiler diagnosis). Preserve its exact
+                  bytes/mode in this checkpoint's retained_diagnostic/ namespace,
+                  verify source/copy hashes and add the copy to protection before
+                  cache retirement. Record the historical-to-retained location map;
+                  the old diagnostic remains historical, with no new root-cause claim.
+                Instrument ownership before implementation: a checkpoint-specific
+                  disk_review_2026_10_25 observer/retirer under docs/tasks/artifacts/
+                  peer-collab owns frozen no-follow identity manifests, complete
+                  pre-unlink validation, immediate native inactivity/handle checks,
+                  conservative special/foreign/shared-link refusal, retained proof
+                  hashes, synchronized receipts and exact residue. Exercise real
+                  small same-volume fixtures and refusal controls before any real
+                  deletion. Preserve hardlinked deps files and all directory
+                  ancestors; refuse incremental retirement as a whole if any hardlink
+                  or special/link/foreign entry is present. Whole-cache authority
+                  permits cold rebuild of newest cache too; this is not the old
+                  selective obsolete-session algorithm and makes no lock claim.
+                  Initial native handle check4953d4 rc=1 correctly refuses
+                  three debug-directory handles owned by du/gdu39409, parent38897
+                  (this task's read-only census), native23b70e rc=0. Wait for the
+                  census to finish; do not loosen the in-use predicate.
+                  Retire only after the current size/citation/protection
+                  census qualifies; no automatic reusable cleanup API is introduced.
+
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.37.1`
+                  Status: `done`
+                  Goal: qualify the current disk-note audit, retained evidence and
+                    bounded deps-only retirement instruments before the guarded act.
+                  Owner: current .37 activity; all instrument changes were owned by
+                    that activity before implementation. No deletion in this child.
+                  Scope: authorized inputs, current allocation/citation/worktree audit,
+                    exact diagnostic-library copy, actual hardlink refusal/overlap,
+                    fixture controls and fresh deps identity snapshot/validation.
+                  Verification: independent allocation10485 consumed0/e0943f;
+                    one traversal313133160 KiB project/310068932 target/233731928
+                    debug/156637808 attributed deps/76375092 incremental. Do not
+                    sum the original separately measured roots. Native same-inode
+                    pair9ff27a rc=0 proves overlap; reader93c85c rc=0. Exact diagnostic
+                    copy2637c0 rc=0/reader cad485 rc=0. Managed worktree status0 clean;
+                    registered detached pin retained. Controls finalb27162 rc=0,
+                    fourteen pass/0.029s, readback46e1b9 rc=0; initial12 and v2
+                    fourteen/source/raw retained. Six sources parse5d89fd rc=0.
+                    Fresh deps snapshot66110 consumed0/130f50,
+                    3076204 regular rows/2903536 retained paths, gzip31682811B
+                    SHA4ef90d1950cce9d5e166ddb2e6599b7aaa86226642c9e0701b99a647f2d4ff68;
+                    producer SHA12fa94f4f6dba9bd24e4a7e54f0f0f689329bc88a45d9180cdf73d8e91c3ce3d.
+                    Fresh whole-manifest validation84658 consumed0/1a51ed,
+                    all3076205 entries exact; deletion is not run.
+                  - [x] ROOT CAUSE — native current citations33b940 rc=0/worker
+                    a9d443 rc=0 and real shared inode9ff27a rc=0 disprove blanket
+                    regenerability/disjoint-root premises. First freeze's intended
+                    hardlink refusal and lost outer statuses retained, not credited0.
+                  - [x] FIX — exact mapped library copy2637c0 rc=0/reader cad485
+                    rc=0, bounded deps-only manifest66110 consumed0/130f50 and
+                    current source pin; shared files retained, nonregular/foreign data refused.
+                  - [x] NO REGRESSION — cache.py validate84658 consumed0/1a51ed,
+                    all3076205 live entries exact. make book b69100 rc=0; pages97821
+                    consumed0/fbcc96, links334aee rc=0/docpaths d0ca9c rc=0;
+                    renderer67510 consumed0/ff2b09; runway85694 consumed0/1e047d.
+                    Complete API owner remains582fd7 rc=0. No retirement in this leaf.
+                  - [x] SCRIPT-CONTROLS — controls.py b27162 rc=0,14 real same-volume
+                    controls pass, including actual removal/native find residue and
+                    thirteen refusal/retention conditions; full raw46e1b9 rc=0.
+                    Six current Python ASTs5d89fd rc=0. Prior12/v2 proofs preserved.
+                  - [x] LOCKSTEP — db69d8 rc=0 independently consumes gzip hash,
+                    producer pin and all3076205 validation; all3 own ledger entries
+                    exact and permanent14-row snapshot byte-identical. Canonical,
+                    book, live docs and current/next ownership agree. No new Rust,
+                    application, full-CI or completed-retirement claim.
+                  Completion: REASONBRAID-DOC-0310; exact commit resolves through
+                    Git. Commit prep with normal hooks before activating .37.2.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.37.2`
+                  Status: `pending`
+                  Priority: immediately after clean .37.1; then profile20.7.
+                  Goal: perform only the qualified single-link deps retirement,
+                    preserve worker/shared incremental/evidence/worktree, verify
+                    exact residue and protection plus post-operation allocations,
+                    update latest cleanup/book/live records and commit.
+                  Acceptance: pre/post full named proof hashes, immediately fresh
+                    native visibility/compilers/handles, actual retirement/receipt
+                    and residue, observed allocated and volume deltas separately,
+                    full source/manifest custody, focused book/doctrine checks and
+                    clean native handoff. No blanket Cargo clean/worktree removal;
+                    no heavy build until the operation is closed. Full local CI
+                    still precedes push; .36's generic completion gap stays owned.
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.37` | `pending` | Director disk-note review after fully qualified current reference; activate only after clean DOC0309/native handoff, before new heavy build/CI |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.37.2` | `pending` | Guarded deps-only disk retirement after clean DOC0310; preserve evidence/shared cache and qualify residue/allocations |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

@@ -312,6 +312,28 @@ nothing recorded. It is not written as a late response on the closed call: a
 response on a closed call is on no panel, and a row nothing consumes is not a
 record (`SIGNOFF-REPAIR.5.2.4`).
 
+### Presence at the recruitment evaluation time
+
+Join/conditional-join eligibility and panel close compare the node lease's
+existing expiry column with their **database-sampled evaluation time**. This is
+the same instant passed to capability-expiry and wake-policy evaluation. They
+read it after the tenant/call waits; the candidate query no longer uses the
+presence view's transaction-BEGIN `online` value inside that longer transaction.
+The comparison remains in SQL on the database clock.
+
+For example, a lease ending while a response waits is `offline` at the later
+evaluation, so an available-only call refuses that join. A close likewise excludes
+that candidate when the expression requires availability, and can reach its
+existing minimum-panel refusal. An expression explicitly permitting `offline`
+keeps that choice; the other eligibility rules still apply. A missing or expired
+lease makes lease-live false; retirement/suspension keep their existing precedence.
+An unenrolled node still yields no candidate.
+
+The public presence view, lease writers and eight-state precedence stay the
+same. This bounded implementation passes syntax/format smoke only; actual
+wait/expiry, finite-live and offline-allowed controls remain in the later batch
+under12.2/38.3. It makes no new dispatch or runtime consistency claim.
+
 ## Inspecting a call
 
 ```bash

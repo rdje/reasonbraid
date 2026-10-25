@@ -7101,13 +7101,15 @@ async fn respondent_candidate<'e>(
     )>,
     sqlx::Error,
 > {
+    // Judge the lease at the caller's database evaluation time, like profile
+    // expiry and wake policy, rather than node_presence.online's BEGIN clock.
     // online, suspended, retired, declared concurrency, profile, in flight.
     // Retired is asked of the ROLE as well as of its node: an origin-bound
     // import runs on another tenant's node, where the view's own retirement
     // test does not see this tenant's act (`PARTICIPATION.3.2.2`).
     type CandidateRow = (bool, bool, bool, Option<i64>, Option<Value>, i64);
     let row: Option<CandidateRow> = sqlx::query_as(
-        "SELECT np.online, np.suspended, \
+        "SELECT (np.lease_expires_at IS NOT NULL AND np.lease_expires_at > $2) AS online, np.suspended, \
                 (np.retired OR EXISTS (SELECT 1 FROM role_retirements r \
                                        WHERE r.role_id = re.role_id)) AS retired, \
                 (SELECT (v.profile->'availability'->>'concurrency')::bigint \
@@ -7121,6 +7123,7 @@ async fn respondent_candidate<'e>(
          WHERE re.role_id = $1",
     )
     .bind(role_id)
+    .bind(at)
     .fetch_optional(executor)
     .await?;
     let Some((online, suspended, retired, concurrency, profile, in_flight)) = row else {

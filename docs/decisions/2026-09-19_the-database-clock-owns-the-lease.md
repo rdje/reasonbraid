@@ -131,3 +131,13 @@ database whose own clock is wrong is not addressed and cannot be by this change.
   would also leave the server's own five readers split across two clocks.
 - **`now()` at all five sites**, for one uniform spelling. Refused by the
   measurement above at `verify_fencing_in_tx`.
+
+## Recruitment evaluation inside a guarded transaction — 2026-10-26
+
+R0769 uses node_presence's existing lease_expires_at column in the recruitment
+candidate query, comparing it in SQL with the database-sampled evaluation instant
+already passed by respond/close. The view's transaction-BEGIN online value is
+not reused after their waits. The database still owns the clock/comparison;
+public view shape and writers stay unchanged. Native timing qualification remains
+scheduled separately. Details:
+docs/decisions/2026-10-26_recruitment-presence-evaluation-time.md.

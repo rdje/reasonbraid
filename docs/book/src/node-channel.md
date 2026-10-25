@@ -424,6 +424,13 @@ is observably `offline`. An unenrolled node is a typed
 never exposed by the presence surface (presence is an observability fact; the
 token is a credential).
 
+Recruitment evaluates a lease against its own database-sampled eligibility
+instant after guard/call waits, using the view's existing expiry column. This
+keeps lease expiry aligned with the claim/wake evaluation time inside a longer
+transaction; the public presence endpoint and view shape are unchanged. The
+implementation has syntax/format smoke evidence; native recruitment timing
+controls remain scheduled for the later verification batch.
+
 ## Reconnect and cursor resume
 
 The node is authoritative for what it **durably holds**. On reconnect it proves

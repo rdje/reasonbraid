@@ -12679,7 +12679,7 @@ silently promoted.
                     plus affected federation/card controls in the later38.3 batch.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.12`
-                Status: `pending`
+                Status: `active`
                 Priority: P2, after .3.8 native setup and before host .3.2.
                 Goal: qualify recruitment presence-time consistency after waits.
                   Source-only risk, runtime unqualified: respondent_candidate
@@ -12701,12 +12701,45 @@ silently promoted.
                   contract and implement the bounded clock correction before the
                   later native qualification, under the director's fast-check policy.
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.12.1`
-                  Status: `pending`
+                  Status: `done`
                   Goal: align recruitment presence expiry with its evaluation time
                     after waits, if confirmed against current declared lease/view
                     interfaces; preserve public presence shape and state semantics.
                   Acceptance: one small relevant check, book/live/canonical sync,
                     normal hooks and clean implementation commit; native12.2 later.
+                  Activation2026-10-26: clean08928dea/R0768, all26 hooks0,
+                    brief0/untracked. Full PNT and the fast-check policy continue.
+                  Ownership before code: 63718e/67abc8/caf01d/b5bd10/a0a82a rc=0
+                    review current presence view's lease_expires_at column/BEGIN
+                    online predicate, eight-state derivation and database-clock
+                    policy. Respond/close pass a database-sampled evaluation at;
+                    use that same value in the borrowed candidate SQL comparison.
+                    Replace only np.online with the existing null-safe expiry
+                    expression against $2 and bind at. Keep every other input,
+                    presence precedence and public shape, with no view/migration/
+                    lease-writer change. The latest0127 role_execution consent
+                    already uses statement time and is preserved. This is a small
+                    bounded correction at the current clean frontier; native wait/
+                    expiry and offline-allowed controls remain12.2 for later.
+                    Existing book lease/availability contracts reviewed; no process
+                    clock is introduced into the lease comparison.
+                  - [x] ROOT CAUSE — current view uses transaction-BEGIN now()
+                    for online, while callers pass a later database evaluation at.
+                    Source/contracts reviewed63718e/67abc8/caf01d/b5bd10/a0a82a rc0;
+                    latest0127 role_execution already uses statement time.
+                  - [x] ADDRESSED — SQL compares the existing nullable expiry
+                    against bound at ($2); public view, other inputs, eight-state
+                    precedence and offline allowance remain. Diff0aa39c rc0.
+                  - [x] NO REGRESSION — cargo fmt -p reasonbraid-server -- --check
+                    c22960 rc0, syntax/format only. Native wait/lease-expiry/live/
+                    offline-allowed/response/panel qualification remains12.2/38.3
+                    in the later batch; no runtime race closure is claimed.
+                  - [x] LOCKSTEP — recruitment/node-channel book, canonical/INDEX,
+                    database-clock follow-through, live ledgers and pointer/tree
+                    index synchronized. Pages b7d3e9 rc0; make book74bb54 rc0;
+                    labelled API snapshot restored, no fresh Rustdoc or full gate.
+                  Completion: REASONBRAID-REPAIR-0769, implementation-only.
+
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.12.2`
                   Status: `pending`
                   Goal: later native lease expiry during a witnessed call/tenant
@@ -14661,7 +14694,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.12.1` | `pending` | Implement presence-time consistency after reviewing lease contracts; broad qualification and command census remain a later batch |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2.3.1` | `pending` | Bind late receipts across possible-duplicate replay before adding failure receipts; native qualification remains a later batch |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

@@ -1,6 +1,15 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Recruitment presence evaluation time (`PEER-COLLAB.4.3.2.2.2.3.12.1`)
+
+R0769 compares candidate lease expiry with respond/close's database evaluation
+instant after waits, alongside claim/wake evaluation. The public presence view,
+lease writers, state precedence and offline allowance remain. Small syntax/
+format check passes; native wait/expiry/response/panel controls remain12.2/38.3
+in the later batch. Macro statuses unchanged. Details:
+docs/decisions/2026-10-26_recruitment-presence-evaluation-time.md.
+
 ## 2026-10-25 — Counterpart expiry statement time (`PEER-COLLAB.4.3.2.2.2.3.11.1`)
 
 R0768 changes acceptance's counterpart expiry predicate from transaction BEGIN

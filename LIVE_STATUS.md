@@ -32,6 +32,15 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Recruitment presence evaluation time (`PEER-COLLAB.4.3.2.2.2.3.12.1`)
+
+R0769 compares candidate lease expiry with respond/close's database evaluation
+instant after waits, alongside claim/wake evaluation. The public presence view,
+lease writers, state precedence and offline allowance remain. Small syntax/
+format check passes; native wait/expiry/response/panel controls remain12.2/38.3
+in the later batch. Macro statuses unchanged. Details:
+docs/decisions/2026-10-26_recruitment-presence-evaluation-time.md.
+
 ## 2026-10-25 — Counterpart expiry statement time (`PEER-COLLAB.4.3.2.2.2.3.11.1`)
 
 R0768 changes acceptance's counterpart expiry predicate from transaction BEGIN

@@ -1,6 +1,17 @@
 # DEV_NOTES.md
 
 
+## 2026-10-25 — Shared proposal caller coordination (`PEER-COLLAB.4.3.2.2.2.3.17.1`)
+
+R0764 gives HTTP/MCP proposal registration one principal-aware Shared-guard
+transaction, fresh enrollment/retirement checks and a connection-bound domain
+writer. The independent MCP admitted-call quota and proposal predicates remain;
+MCP storage/input errors now retain HTTP's proper codes. Fast syntax/format
+check passes; type/live quota/retirement/error qualification stays in17.2/38.3.
+The earlier cold library check consumed0 as background cache work, with no
+final-source promotion. Macro statuses unchanged. Details:
+docs/decisions/2026-10-25_policy-proposal-caller-coordination.md.
+
 ## 2026-10-25 — Profile self-write retirement coordination (`PEER-COLLAB.4.3.2.2.2.3.15.1`)
 
 R0763 moves profile self-declarations onto retained Shared caller scopes before

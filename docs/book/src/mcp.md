@@ -54,7 +54,7 @@ returns the same set to any enrolled caller.
 | --- | --- | --- |
 | `respond` | contribute to a thread | the full pipeline: idempotency, the `thread_contribute` grant, the audit record |
 | `join_call` | answer a recruitment call (`join`, `decline`, `observe`, …) | the enrolled role, the call's state, and — for the participation kinds only — eligibility. **No per-verb grant and no audit row** |
-| `propose_policy_change` | register a policy-change proposal | an enrollment check and the insert. **Neither a per-verb grant nor an audit row** |
+| `propose_policy_change` | register a policy-change proposal | current enrollment and retained role retirement scopes, then the insert on the same connection. **Neither a per-verb grant nor an audit row** |
 
 ⚠️ **The three are not uniform, and an earlier version of this documentation
 said they were.** `join_call` has no `GrantAction` for answering a call, and
@@ -77,10 +77,28 @@ thing the MCP seam adds:
 The separate write gate checks recorded tenant and quota, without a retirement
 check. A Rust MCP seam control confirms a retired `join_call` decline consumes
 one admitted attempt, then the shared response handler refuses retirement and
-writes no response. This does not qualify network transport or the proposal
-handler: principal-aware proposal admission and retirement after waits remain
-owned by `PEER-COLLAB.4.3.2.2.2.3.17`. No post-retirement proposal effect is
-claimed from the source-level gap alone.
+writes no response. Proposal registration now uses the same principal-aware
+core as HTTP: it retains Shared caller scopes, reloads binding/retirement and
+checks current tenant enrollment before policy/thread reads and the insert.
+No administrative grant is added. Routing and registration share one
+fifteen-second budget. Type and live HTTP/MCP proposal interleavings remain in
+the later batch under `PEER-COLLAB.4.3.2.2.2.3.17.2`; the earlier decline control
+does not qualify them or network transport.
+
+For example, a retired role can pass the separate enrollment/quota gate, spending
+one admitted call, and then receives `handler:unauthorized` from the fresh
+proposal check with no proposal inserted. A binding change is
+`handler:invalid_transition`; a principal no longer enrolled in the requested
+tenant is `handler:unauthorized`. If the proposal writer holds its Shared scopes
+first, retirement waits for that transaction to finish. Malformed proposal
+payloads are still parsed after the quota gate and before registration.
+
+Proposal domain errors now use HTTP's classification too: a store failure is
+`handler:dependency_unavailable`, input the store cannot represent is
+`handler:unrepresentable_input`, and ordinary invalid policy/thread/duplicate
+refusals remain `handler:invalid_command`. The earlier MCP conversion flattened
+all lifecycle errors into `invalid_command`. The wire still uses the existing
+`handler:<code>` family; the small syntax check is not a live error-path test.
 
 ## What a client sees when it is refused
 

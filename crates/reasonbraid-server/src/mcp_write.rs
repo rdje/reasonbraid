@@ -19,11 +19,10 @@
 //!   the call's state and, for the PARTICIPATION kinds only, eligibility.
 //!   `.6.1.2` added the tenant binding it was missing; there is still no
 //!   `GrantAction` for answering a call and no audit row.
-//! - `propose_policy_change` — NEITHER. `lifecycle::register_proposal`
-//!   inserts the row after an enrolment check and writes no audit record,
-//!   and the HTTP verb behind `POST /v1/policy-proposals` does exactly the
-//!   same. The tool is not weaker than the HTTP surface; the sentence was
-//!   simply describing a control neither of them has.
+//! - `propose_policy_change` — no per-verb grant or audit row. The shared
+//!   HTTP/MCP core retains caller scopes, reloads enrollment/retirement and
+//!   registers the proposal on that same guarded connection. The qualified
+//!   gate's admitted-attempt quota remains its own prior commit.
 //!
 //! ⭐ The tenant each handler receives is the gate's, not the caller's
 //! claim: `gate` refuses unless the argument EQUALS the principal's
@@ -261,8 +260,8 @@ pub async fn join_call(
 }
 
 /// `propose_policy_change` — the policy proposal: the gate → the SAME
-/// lifecycle registration (the enrolled-principal gate + the proposal
-/// record).
+/// principal-aware registration (retained caller lifetime + current enrollment
+/// + the proposal record). The admitted-attempt quota has already committed.
 pub async fn propose_policy_change(
     pool: &PgPool,
     tenant_id: &str,
@@ -275,11 +274,9 @@ pub async fn propose_policy_change(
             "the proposal input is malformed: {e}"
         )))
     })?;
-    let row = crate::lifecycle::register_proposal(pool, tenant_id, &input)
+    let row = crate::api::register_policy_proposal_core(pool, tenant_id, principal, &input)
         .await
-        .map_err(|e| {
-            WriteRefused::handler(crate::api::ControlApiError::invalid_command(e.to_string()))
-        })?;
+        .map_err(WriteRefused::handler)?;
     serde_json::to_value(&row).map_err(|e| WriteRefused {
         family: "enrollment".into(),
         message: format!("the stored proposal failed to serialize: {e}"),

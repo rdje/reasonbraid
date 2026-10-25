@@ -10880,7 +10880,7 @@ silently promoted.
                     ownership/provenance and clean per-leaf commit.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.17`
-                Status: `pending`
+                Status: `active`
                 Priority: P1, after profile .3.15 and before hidden .3.10/live use.
                 Goal: qualify and repair retired-role identity writes through MCP
                   and policy-proposal admission. Source-only, runtime unqualified:
@@ -10910,13 +10910,72 @@ silently promoted.
                   before the later native qualification, preserving the separately
                   committed MCP admitted-attempt quota contract.
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.17.1`
-                  Status: `pending`
+                  Status: `done`
                   Goal: principal-aware, connection-bound proposal registration
                     shared by HTTP and MCP, with retained retirement coordination
                     before proposal locks/writes and fresh identity refusals.
                   Acceptance: one small relevant check and book/live sync, normal
                     hooks and clean implementation commit. Type/native checks17.2
                     and broad adjacent verification38.3 follow in the later batch.
+                  Activation: clean016c2e06/R0763, all26 hooks0, brief0/untracked.
+                    Full PNT and one small per-feature check continue.
+                  Ownership before edits: ac7669/321be9/ed82c1/669215 show proposal
+                    registration's pool policy lookup, separate claimed thread read
+                    and pool INSERT, with no final principal/retirement lifetime.
+                    Factor connection-bound lifecycle registration, retaining its
+                    public tenant-only wrapper as a trusted low-level interface.
+                    HTTP and MCP use one principal-aware API core that retains
+                    complete Shared caller scopes before reads/writes, rechecks
+                    role retirement and role/human tenant enrollment, and uses the
+                    existing15s budget. Reuse the profile routing primitives under
+                    clear crate-private principal aliases; no broad framework or
+                    grant requirement. Preserve MCP gate/parse/quota commit order.
+                    Roadmap15.6, book lifecycle/MCP, RLS contract, existing policy/
+                    MCP controls reviewed ac7669/321be9/ed82c1/669215. Defer native
+                    interleavings and broad suites to17.2/38.3.
+                  Background completion: cold selected library check20242 consumed
+                    exit0/47cb68, retained check.log/check_result.json under
+                    target/profile_attestation_2026-10-25. Source edits continued
+                    during this cache/diagnostic work; no final-source qualification
+                    is promoted. No owned native verification job remains running.
+                  Owned adjacent defect: MCP maps every LifecycleError to
+                    invalid_command while HTTP lifecycle_refusal distinguishes
+                    Storage and UnrepresentableInput (321be9/669215). Shared core
+                    will preserve domain refusals and propagate the proper
+                    dependency_unavailable/unrepresentable_input code, still in
+                    handler:<code>. Qualify these paths in17.2, no success claim
+                    from the source review alone. Correct adjacent stale claim-only
+                    lifecycle comments as the connection-bound path is introduced.
+                  - [x] ROOT CAUSE — ac7669/321be9 rc=0 locate separate pool/claim/
+                    INSERT proposal work without retained caller lifetime; 669215
+                    shows the MCP/HTTP storage-error conversion difference.
+                  - [x] ADDRESSED — diff52d369 rc=0 shows the shared principal-aware
+                    core, complete Shared scopes/fresh role and human enrollment,
+                    one budget, borrowed lifecycle helper/claim/predicate and the
+                    unchanged separately committed gate/parse order. MCP uses the
+                    shared HTTP conversion. Only private helper aliases change in
+                    the prior self-profile path, with unchanged semantics.
+                  - [x] NO REGRESSION — cargo fmt -p reasonbraid-server -- --check
+                    fb719e rc=0; syntax/format only. Native HTTP/MCP retirement,
+                    quota, tenant/policy/thread/error paths pending17.2/38.3.
+                  - [x] LOCKSTEP — canonical/INDEX, MCP/lifecycle book and generated
+                    index, CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md and pointer/
+                    tree index synchronized. Pages e24cea rc=0, make book0498c3
+                    rc=0, labelled API snapshot restore ea100d rc=0. No fresh
+                    Rustdoc/source audit or full verification is claimed.
+                  Commit retry: fb5a71 refuses only a glued checklist newline and
+                    registry reader-name drift. Read2b6652 locates the missing
+                    newline; e12ffc/52d369 show policy_versions' unchanged global
+                    lookup moved from register_proposal to register_proposal_in_tx.
+                    Own the exact baseline-name update and reaffirm the existing
+                    shared-catalog adjudication; no table/reach/purpose/count or
+                    authority-policy change and no new audit instrument.
+                    Focused registry check27f151 rc=0 confirms the unchanged table
+                    population with the new helper name; normal commit retry follows.
+                  Completion: REASONBRAID-REPAIR-0764, implementation-only.
+                    Next feature10.1 covers hidden call answers;17.2 remains the
+                    later native qualification owner, alongside the other batch work.
+
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.17.2`
                   Status: `pending`
                   Goal: later native HTTP/MCP proposal caller qualification with
@@ -12354,6 +12413,47 @@ silently promoted.
                   controls, strict server/library, fmt/book/live docs and clean
                   per-leaf commit. No actual leak/effect asserted from source;
                   the separate clock/revocation repairs keep their own leaves.
+                Feature-first scheduling: implement the bounded response-order
+                  correction before the explicitly deferred native qualification.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.10.1`
+                  Status: `pending`
+                  Goal: implement equivalent hidden-target response answers,
+                    preserving local/offered legitimate errors, invitations/consent
+                    and existing caller/transaction ordering. Close follows10.3.
+                  Acceptance: one fast relevant check, book/live sync, normal hooks
+                    and clean implementation commit; native controls10.2/38.3 later.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.10.2`
+                  Status: `pending`
+                  Goal: later native HTTP/applicable MCP hidden-target answer
+                    qualification over absent/open/closed, offered/unoffered,
+                    local/foreign/unknown/retired callers and exact no-write states.
+                  Acceptance: actual public outcomes plus legitimate local/federated
+                    positives; no disclosure/closure qualification from source alone.
+
+                Owned adjacent source finding: read54271b rc=0 locates
+                  inspect_call returning absent404 before ownership but known
+                  unauthorized403 after reading the call. This is the same bounded
+                  response contrast, not a demonstrated runtime disclosure. Own it
+                  as10.4 after response/close; do not leave it as an unowned report.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.10.3`
+                  Status: `pending`
+                  Goal: implement close visibility before target-specific state
+                    errors, preserving eligible initiator/owner rules, retained
+                    caller guards and committed admission/refusal contracts.
+                  Acceptance: one small relevant check, docs and clean commit;
+                    actual absent/open/closed/caller controls10.2 in the later batch.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.10.4`
+                  Status: `pending`
+                  Priority: P1 after10.3, before live peer use.
+                  Goal: implement equivalent absent/hidden inspection answers,
+                    preserving legitimate initiator/owner inspection and filtering.
+                  Reproduce: same unenrolled or unrelated enrolled principal over
+                    a same-shaped absent id and an existing unowned call id; compare
+                    status/body. Source read54271b shows the difference; runtime
+                    outcomes remain unqualified and owned by10.2.
+                  Acceptance: one small relevant check, book/live sync and clean
+                    implementation commit; native HTTP/role/owner controls later.
+
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.11`
                 Status: `pending`
@@ -14341,7 +14441,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.17.1` | `pending` | Implement shared HTTP/MCP proposal caller coordination; broad qualification and remaining command census in the later batch |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.10.1` | `pending` | Implement hidden-target call answer equivalence; broad qualification and remaining command census in the later batch |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

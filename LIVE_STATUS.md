@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-25 — Shared proposal caller coordination (`PEER-COLLAB.4.3.2.2.2.3.17.1`)
+
+R0764 gives HTTP/MCP proposal registration one principal-aware Shared-guard
+transaction, fresh enrollment/retirement checks and a connection-bound domain
+writer. The independent MCP admitted-call quota and proposal predicates remain;
+MCP storage/input errors now retain HTTP's proper codes. Fast syntax/format
+check passes; type/live quota/retirement/error qualification stays in17.2/38.3.
+The earlier cold library check consumed0 as background cache work, with no
+final-source promotion. Macro statuses unchanged. Details:
+docs/decisions/2026-10-25_policy-proposal-caller-coordination.md.
+
 ## 2026-10-25 — Profile self-write retirement coordination (`PEER-COLLAB.4.3.2.2.2.3.15.1`)
 
 R0763 moves profile self-declarations onto retained Shared caller scopes before

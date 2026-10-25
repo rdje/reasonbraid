@@ -75,8 +75,10 @@ pub(crate) use node_admin::{
     TokenIssueResult,
 };
 pub(crate) use profile_admin::{
-    attest_capability_in_one_transaction, import_card_in_one_transaction, profile_admin_limits,
-    profile_principal_route, require_profile_principal, AttestResult, CardImportResult,
+    attest_capability_in_one_transaction, import_card_in_one_transaction,
+    profile_admin_limits as principal_write_limits,
+    profile_principal_route as principal_write_route,
+    require_profile_principal as require_live_principal, AttestResult, CardImportResult,
     ProfileAdminError,
 };
 pub use records::load_authorization_record;

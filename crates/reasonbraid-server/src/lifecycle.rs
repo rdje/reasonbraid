@@ -8,7 +8,7 @@
 use reasonbraid_core::GrantSubject;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 
 /// The proposal-status vocabulary (the §15.6 stages, typed).
 pub const PROPOSAL_STATUSES: [&str; 6] = [
@@ -180,20 +180,39 @@ impl std::fmt::Display for LifecycleError {
     }
 }
 
-/// Register one proposal (the draft stage). The thread reference is checked
-/// under the CALLER's tenant claim (`.1.3.1`): a proposal may only name a
-/// thread of the caller's tenant — the RLS layer enforces the read.
+/// Trusted tenant-scoped registration (the draft stage). This low-level
+/// interface does not authenticate a principal or check retirement. HTTP/MCP
+/// use the principal-aware guarded core; all domain checks/writes share one
+/// connection-bound transaction and an explicit tenant predicate plus RLS claim.
 pub async fn register_proposal(
     pool: &PgPool,
     tenant_id: &str,
     input: &ProposalInput,
 ) -> Result<StoredProposal, LifecycleError> {
+    let mut tx = crate::db::begin(pool)
+        .await
+        .map_err(LifecycleError::storage)?;
+    let row = register_proposal_in_tx(&mut tx, tenant_id, input).await?;
+    tx.commit().await.map_err(LifecycleError::storage)?;
+    Ok(row)
+}
+
+/// Register on the caller's transaction. Principal-aware callers retain their
+/// declared coordination scopes before entering this domain storage operation.
+pub(crate) async fn register_proposal_in_tx(
+    conn: &mut PgConnection,
+    tenant_id: &str,
+    input: &ProposalInput,
+) -> Result<StoredProposal, LifecycleError> {
+    crate::rls::set_tenant_claim(&mut *conn, tenant_id)
+        .await
+        .map_err(LifecycleError::storage)?;
     let policy: Option<bool> = sqlx::query_scalar(
         "SELECT EXISTS (SELECT 1 FROM policy_versions WHERE policy_id = $1 AND version = $2)",
     )
     .bind(&input.policy_id)
     .bind(&input.policy_version)
-    .fetch_one(pool)
+    .fetch_one(&mut *conn)
     .await
     .map_err(LifecycleError::storage)?;
     if !policy.unwrap_or(false) {
@@ -212,20 +231,13 @@ pub async fn register_proposal(
     // all three `with_tenant_claim` sites in `api.rs` already pair the claim with
     // an explicit `WHERE tenant_id = $1`. These two lifecycle verbs were the
     // outliers. The claim stays as the second belt where the app role is in force.
-    let thread_ref = input.thread_id.clone();
-    let tenant_ref = tenant_id.to_owned();
-    let thread: Option<bool> = crate::rls::with_tenant_claim(pool, tenant_id, |tx| {
-        Box::pin(async move {
-            sqlx::query_scalar(
-                "SELECT EXISTS (SELECT 1 FROM aggregate_state \
-                 WHERE aggregate_id = $1 AND aggregate_type = 'thread' AND tenant_id = $2)",
-            )
-            .bind(&thread_ref)
-            .bind(&tenant_ref)
-            .fetch_one(&mut *tx)
-            .await
-        })
-    })
+    let thread: Option<bool> = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM aggregate_state \
+         WHERE aggregate_id = $1 AND aggregate_type = 'thread' AND tenant_id = $2)",
+    )
+    .bind(&input.thread_id)
+    .bind(tenant_id)
+    .fetch_one(&mut *conn)
     .await
     .map_err(LifecycleError::storage)?;
     if !thread.unwrap_or(false) {
@@ -245,7 +257,7 @@ pub async fn register_proposal(
     .bind(&input.policy_version)
     .bind(&input.thread_id)
     .bind(tenant_id)
-    .execute(pool)
+    .execute(conn)
     .await;
     // ⛔ Only a TAKEN id is a duplicate (`SIGNOFF-REPAIR.11.64`, as `.11.55.1`
     // for the approval): every failed insert used to answer *"already exists"*.
@@ -734,8 +746,9 @@ pub async fn record_approval(
     // the predicate is both exact and indexed. It holds in EVERY profile, and
     // the RLS policy remains a second belt wherever the app role is in force.
     //
-    // 🔎 That `register_proposal` and `record_decision` are claim-only is a live
-    // gap in both, not a style difference — owned by `SIGNOFF-REPAIR.6.1.5.1.1`.
+    // Both siblings now pair their transaction-local claim with an explicit
+    // tenant predicate; the principal-aware proposal core also retains caller
+    // lifetime through its connection-bound registration.
     let owned: Option<bool> = sqlx::query_scalar(
         "SELECT EXISTS (SELECT 1 FROM aggregate_state \
          WHERE aggregate_id = $1 AND aggregate_type = 'thread' AND tenant_id = $2)",

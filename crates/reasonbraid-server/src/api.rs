@@ -5193,10 +5193,72 @@ async fn register_policy_proposal(
             "an unenrolled principal registers no proposal",
         ));
     };
-    match crate::lifecycle::register_proposal(&state.pool, &tenant_id, &input).await {
-        Ok(row) => Ok(Json(row)),
-        Err(error) => Err(lifecycle_refusal(error)),
-    }
+    register_policy_proposal_core(&state.pool, &tenant_id, &principal, &input)
+        .await
+        .map(Json)
+}
+
+/// Identity-only registration shared by HTTP and MCP. The MCP call-volume gate
+/// commits separately before reaching this core; it is not a domain-effect quota.
+pub(crate) async fn register_policy_proposal_core(
+    pool: &PgPool,
+    tenant_id: &str,
+    principal: &GrantSubject,
+    input: &crate::lifecycle::ProposalInput,
+) -> Result<crate::lifecycle::StoredProposal, ControlApiError> {
+    let tenant = tenant_id.parse().map_err(|_| ControlApiError::internal())?;
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+    let initial_principal =
+        authority::principal_write_route(pool, principal, tenant, deadline).await?;
+    let scopes = initial_principal.scopes(tenant);
+    let guards: Vec<_> = scopes
+        .iter()
+        .map(|scope| (*scope, GuardMode::Shared))
+        .collect();
+    let tenant_id = tenant_id.to_owned();
+    let principal = principal.clone();
+    let input = input.clone();
+    authority::transact_with_error(
+        pool,
+        &guards,
+        authority::principal_write_limits(deadline)?,
+        move |tx| {
+            Box::pin(async move {
+                let conn = tx.connection(tenant, GuardMode::Shared)?;
+                authority::require_live_principal(
+                    conn,
+                    &principal,
+                    tenant,
+                    &initial_principal,
+                    &scopes,
+                )
+                .await
+                .map_err(ControlApiError::from)?;
+                let enrolled_tenant: Option<String> = match &principal {
+                    GrantSubject::Human(human) => {
+                        sqlx::query_scalar(
+                            "SELECT tenant_id FROM human_principals WHERE principal_id = $1",
+                        )
+                        .bind(human.to_string())
+                        .fetch_optional(&mut *conn)
+                        .await?
+                    }
+                    // require_live_principal just reloaded this same enrollment
+                    // under all retained caller scopes and refused retirement.
+                    GrantSubject::Role(_) => initial_principal.enrollment.map(|id| id.to_string()),
+                };
+                if enrolled_tenant.as_deref() != Some(tenant_id.as_str()) {
+                    return Err(ControlApiError::unauthorized(
+                        "the principal is no longer enrolled in the proposal's tenant",
+                    ));
+                }
+                crate::lifecycle::register_proposal_in_tx(conn, &tenant_id, &input)
+                    .await
+                    .map_err(lifecycle_refusal)
+            })
+        },
+    )
+    .await
 }
 
 /// `GET /v1/policy-proposals` — the proposals, newest first.
@@ -8259,7 +8321,7 @@ async fn put_profile(
     let tenant_id = tenant.parse().map_err(|_| ControlApiError::internal())?;
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
     let initial_principal =
-        authority::profile_principal_route(&state.pool, &principal, tenant_id, deadline).await?;
+        authority::principal_write_route(&state.pool, &principal, tenant_id, deadline).await?;
     if initial_principal.enrollment != Some(tenant_id) {
         return Err(authority::ProfileAdminError::BindingChanged.into());
     }
@@ -8272,11 +8334,11 @@ async fn put_profile(
     let written = authority::transact_with_error(
         &state.pool,
         &guards,
-        authority::profile_admin_limits(deadline)?,
+        authority::principal_write_limits(deadline)?,
         move |tx| {
             Box::pin(async move {
                 let conn = tx.connection(tenant_id, GuardMode::Shared)?;
-                authority::require_profile_principal(
+                authority::require_live_principal(
                     conn, &principal, tenant_id, &initial_principal, &scopes,
                 )
                 .await

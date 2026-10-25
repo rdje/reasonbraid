@@ -153,6 +153,41 @@ curl -s localhost:4310/v1/policy-proposals \
   -H 'x-reasonbraid-principal: hpr_0192…'
 ```
 
+## Proposal registration and caller lifetime
+
+HTTP and MCP proposal submissions use one principal-aware registration core.
+The caller must still be enrolled in the proposal's tenant after guard waits.
+A role's target/enrollment/retirement scopes stay Shared through the policy
+lookup, thread ownership check, proposal insert and commit; overlap is deduplicated.
+Humans retain their target tenant and reload enrollment on the same connection.
+The core validates role binding and retirement before those domain reads/writes.
+Routing and final registration share one fifteen-second operation budget.
+
+A retired role receives `403 unauthorized`; changed role routing receives
+`409 invalid_transition`; a caller no longer enrolled in that tenant receives
+`403 unauthorized`. No administrative grant or authorization receipt is added.
+The thread check keeps both its explicit tenant predicate and transaction-local
+RLS claim. Missing policy/thread and duplicate refusals keep their existing
+`400` domain messages, and store failures remain `500 dependency_unavailable`.
+
+For example, a role submitting a draft after retirement commits is refused by
+the fresh core even if an earlier request gate accepted it. A writer that holds
+its Shared caller scopes first completes before retirement can take its Exclusive
+guard. MCP's admitted-attempt quota commits before this core, so a later refusal
+still consumes the admitted call. Both surfaces register only the draft reference;
+this adds no decision, vote, approval or publication authority.
+
+The lower-level Rust `lifecycle::register_proposal` function retains its existing
+tenant-only signature for trusted storage callers. It does not authenticate a
+principal or check retirement; it now delegates to the same connection-bound
+domain operation in its own transaction. HTTP and MCP use the principal-aware
+core. The API reference remains a labelled prior snapshot until the later refresh.
+
+The implementation passes the small Rust syntax/format check. Type checking and
+public HTTP/MCP retirement, quota, tenant/policy/thread and error-path controls
+remain in the later verification batch under
+`PEER-COLLAB.4.3.2.2.2.3.17.2`. No live proposal race closure is claimed here.
+
 ## Resolving a policy set
 
 `POST /v1/policies/resolve` answers which clauses bind one target, given the policy

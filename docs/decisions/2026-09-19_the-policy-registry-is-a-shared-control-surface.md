@@ -305,3 +305,13 @@ measured.
 | the nine-table policy lifecycle — the design decision | `SIGNOFF-REPAIR.6.1.5`, re-scoped by this record |
 | `evaluation_trial_results` — the seventh evaluation table's site-operator gate | `SIGNOFF-REPAIR.8.2`, by its existing attached clause |
 | the directory's field-level disclosure — now stated rather than implied | this record; `docs/book/src/site-authority.md` |
+
+## Proposal reader extraction — 2026-10-25
+
+R0764 moves the existing proposal lookup of policy_versions into the borrowed
+register_proposal_in_tx helper. Its policy/version predicate and shared-catalog
+purpose are unchanged; the public register_proposal wrapper delegates to it.
+HTTP/MCP retain caller scopes around registration, without changing policy-register
+write authority or adding a registry reader purpose. The reader-name baseline
+follows this extraction. Details:
+docs/decisions/2026-10-25_policy-proposal-caller-coordination.md.

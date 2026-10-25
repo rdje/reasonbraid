@@ -32,6 +32,23 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-25 — Current reference preparation (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.1`)
+
+DOC0308 qualifies reference preparation on unchanged runtime521/publication49
+and22 archives. The first public make docs exits0; its outer tool receipt is
+lost across daemon restart and stays unknown. All842 sampled identities and
+the writer lock close; complete artifacts/raw and failed preparations remain.
+
+Reader fe96ec0 checks1890/1891/1971 files and29867 valid local targets, rejecting
+29 graph/source/link corruptions. The distinct replay bank binds98 provenance
+files/8144 protected files/three prior artifacts; five inheritance and three
+raw-custody faults refuse. Missing fresh native metadata still refuses2.
+
+Book/canonical/task/live records align; all14 macro statuses unchanged. Commit
+this verified setup before DOC0309's fresh native confirmation; node-writer
+parents remain active. P2 .36 owns durable completion across dispatcher restart.
+Evidence: docs/tasks/artifacts/peer-collab/adjudication-reference.md.
+
 ## 2026-10-25 — Adjudication adjacent confirmation (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.1`)
 
 DOC0307: the unchanged public runner passes all nine original adjacent suites,

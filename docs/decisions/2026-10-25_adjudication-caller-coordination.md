@@ -5,6 +5,8 @@ answers:
   - Which source and fixture controls qualify the adjudication implementation?
   - Is the adjudication caller repair natively verified?
   - Which adjacent suites qualify the adjudication caller repair?
+  - How is the caller repair's current Rust reference prepared and checked?
+  - What happens when a reference attempt loses its outer tool-session receipt?
 ---
 # Adjudication caller coordination
 
@@ -239,3 +241,89 @@ median1556). All three own entries and the complete permanent14-status section
 remain exact. The post-native ledger instrument is separately pinned and does
 not alter the native bank: `adjudication_adjacent_ledgers.py`,5917 bytes,
 SHA256 `0d15a26d7abd1ee5543fe721784306ba99b11789e62179647bb41df5eec26f31`.
+
+## Reference preparation and recovery — DOC0308
+
+Parent `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2` is split into preparation child
+`.3.2.1` / DOC0308 and final native confirmation child `.3.2.2` / DOC0309.
+This checkpoint commits verified setup before another long build. It does not
+close the reference or node-writer parents.
+
+Named predecessor6d1ad924 supplies all521 code inputs and22 historical archives.
+The49 publication inputs have only three declared deltas: an Annex note about
+private caller-coordination source, authority reference-method wording and the
+derived book index. The first two have exact Git inverses; the public page
+generator derives the index. Cargo's nine libraries match tracked roots.
+There is no Rust, xtask interface, feature, visibility or public SDK change.
+
+The initial bank binds97 provenance files,290 prior evidence files and both
+complete old1971-file reference attempts. Existing API1890/standalone book82
+files are copied before public refresh. Old cached caller source fails the
+new freshness predicate. Ten graph/navigation, eight prune semantic/scope and
+nine caller-source/private-item corruptions refuse. Raw custody separately
+rejects symlinks, FIFOs and non-directory roots before reading. Two coverage
+faults remove a type link or choose another existing type: ordinary target
+navigation accepts them while per-page file-target coverage refuses.
+
+The first preparer returns1/a61af9 before output creation because the reused
+HTML manifest rejects checkout paths in raw logs. All four V1 sources/logs/
+actual results remain retained. Only raw sampling changes to a same-volume
+regular-file walk/rg census, with three refusal controls; exact inverse5739f0
+reconstructs V1. Retryf5d9fc returns0. An auxiliary link driver initially uses
+a published API root whose backlink needs the book context; its failed log
+and actual1 remain. Correcting only the supplied current input to source files
+returns0/f7dbbb, without changing the tracked predicate.
+
+Public make docs starts2026-10-25T12:56:16.727013Z and its real child exits0 at
+14:04:56.414714Z. The complete2286-byte raw has SHA256
+`ada7f7b0bb167f654c2c3f993528b9f19df1a974efdcb4760a63a2fe2fcdab38`.
+However, a daemon restart makes session35241 inaccessible while native driver
+54043, make54049 and shell54042 remain live. The original outer tool exit is
+unknown and no success receipt is invented. This is an observed transport/
+completion-evidence gap; it does not establish an implementation cause inside
+the daemon. P2 `PEER-COLLAB.4.3.2.2.2.3.36` owns a bounded durable-supervision
+repair after the P1 caller work and malformed-ID qualification, before optional
+xtask migrations. No other repository or daemon is amended.
+
+A separately pinned recovery observer waits for the original identities to
+leave, preserves actual public-child status/full artifact and checks native
+visibility and lock release. Observer21897 consumes0/7711b4: all842 sampled
+identities and the three original roots are absent; process/file controls pass
+and the writer lock is absent. Its receipt explicitly retains outer exit=null
+and does not qualify the lost original outer result. All11 preflight files are
+copied with matching source/copy manifests (44152e0).
+
+Replay preparation1 returns0/9d2214 but integrityec8cbc returns1: its output log
+was mistakenly redirected inside the frozen original corpus, pinned empty and
+then printed172 bytes. Independent6e3e4a finds precisely that one mismatch.
+Preserve the complete3864-file preparation by same-volume rename and retain
+its bank, before copies, controls, raw and actual receipts. Only the exact
+unused sentinel/two single-file probes are copied and retired, with identities
+and hashes rechecked; full source/book return to the first artifact (0a6ed90).
+Retry output goes outside the protected root. No predicate or source changes.
+
+Corrected preparation87816 consumes0/193aaa. Its3689118-byte bank has SHA256
+`f23bcb7a90e7516762e845bd2cc68d58ddf4489956b45732e5c459cd31585ef0`.
+All521 code/49 publication/22 archive identities remain exact. It binds98 native
+provenance files,8144 protected files and three complete prior artifacts. Five
+copied code/publication/archive/producer/original-outer-status faults refuse.
+The adapter changes only frozen readers' output directories and final-mode
+arguments. Original four producers and first bank remain immutable.
+
+Separate post-native preparation readerfe96ec returns0 on the actual preserved
+first artifact: source1890/publication1891/book1971 files, nine libraries,
+29867 valid local references, all29 copied graph/source/link faults and exact
+preflight custody. It verifies current caller route/error-conversion source
+and absence of private error/writer item pages. The unchanged main reader
+still refuses2 without fresh actual metadata in the replay namespace.
+This establishes preparation/readers and the retained child/artifact/closure;
+it is no original outer success or fresh native confirmation.
+
+That post-native reader is separately pinned, not retroactively inserted into
+either native bank: `adjudication_reference_preparation_checks.py`,5240 bytes,
+SHA256 `74596ad422db636d5b8df9b134d0ecd9995f271e6bfa9e8e49f549e5d5b6471c`.
+Current commands, preservation and scope limits are in
+`docs/tasks/artifacts/peer-collab/adjudication-reference.md`. The fresh native
+run/actual tool result/full graph/source/coverage/control/native closure join
+remains DOC0309. There is no all-fragment/browser/remote URL, deployment,
+provider, node-journal or release/Internet qualification change.

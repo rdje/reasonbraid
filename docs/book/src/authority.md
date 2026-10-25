@@ -1389,8 +1389,10 @@ transactions; command API, command ordering and MCP writes. There are no
 failures, ignored or filtered tests. The full raw outputs, unchanged 521
 runtime inputs and 22 historical archives qualify, and sampled native process,
 socket and fixture closure pass. The focused 94 and Rust checks above reconsume
-separately; this is no additional execution of those gates. The complete
-current API/book reference refresh remains a separate child.
+separately; this is no additional execution of those gates. The combined
+reference check separately covers the full book/API file graph, local file-link
+coverage and the caller route/error conversion in generated source. These
+checks retain their own source bank and native result.
 Current method and limits:
 `docs/decisions/2026-10-25_adjudication-caller-coordination.md`.
 

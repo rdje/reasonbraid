@@ -10289,7 +10289,7 @@ silently promoted.
                             corrected staged format before normal commit retry.
                           Commit: REASONBRAID-DOC-0307; exact commit through Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2`
-                          Status: `pending`
+                          Status: `active`
                           Goal: refresh and qualify the complete current book/API
                             reference on committed caller repair with all nine
                             public library roots, full artifacts/local link graph,
@@ -10297,7 +10297,178 @@ silently promoted.
                           Acceptance: actual complete native docs exit0, exact source/
                             target/link coverage, retained artifact/provenance, writer
                             lock/native closure, book/live/canonical sync and commit.
-                          Owner: repo-local / REASONBRAID-DOC-0308 after .3.1 clean.
+                          Owner: repo-local parent; preparation DOC0308/.3.2.1,
+                            final confirmation DOC0309/.3.2.2 after .3.1 clean.
+                          Activation: clean6d1ad924/DOC0307, brief0/untracked,
+                            all26 normal hooks and native handoff37634 consumed0/
+                            d1e49d. No project job remains before new ownership.
+                          Plan: own adjudication_reference_{prepare,run,verify,close}
+                            namespace at target/peer_adjud_reference_doc0308/;
+                            bind current521 runtime/history22 and all publication
+                            inputs to6d1ad924 plus exact bounded Annex note inverse.
+                            Preserve old R0759/DOC0307 custody and both complete
+                            old reference attempts before supported make docs.
+                            Reuse authenticated full graph/prune semantic predicates,
+                            add current adjudication rendered-source/private-scope
+                            falsifiers and per-page/file-target coverage oracle.
+                            No Rust/xtask interface/feature/visibility change intended.
+                          Publication dependency: Annex note changes derived
+                            book-index; public --check rc=1/2bd299 identifies it.
+                            Regenerate through build_book_pages.py; the additional
+                            authority reference-method wording has an exact inverse.
+                            Bind all3 publication deltas and verify derived output.
+                          Preparation1:35039 consumes rc=1/a61af9 before OUT exists
+                            at raw-custody census. The reused documentation manifest
+                            deliberately rejects checkout paths in HTML; raw native
+                            logs contain legitimate diagnostic paths. V1 four sources,
+                            full log and actual tool result retained in preflight/.
+                            Replace only raw-custody sampling with a separate
+                            same-volume regular-file census and explicit filesystem
+                            refusal controls; keep all HTML predicates unchanged.
+                          Retry60219 consumes rc=0/f5d9fc: code521/publication49/
+                            archives22/provenance97, protected290 prior files, both
+                            old1971-file complete artifacts, before/source1890 and
+                            standalone book82 preserved. Nine library roots exact;
+                            stale cached caller source refuses. Exact V1 inverse
+                            rc=0/5739f0 isolates raw-custody change; all4 ASTs pass.
+                          Controls: inherited graph10/prune8/new caller9 pass in
+                            bb7c49 rc=0; absent actual result refuses2. Raw census
+                            refuses symlink/FIFO/root-file before reading. First
+                            auxiliary link driver66ce85 rc=1 supplied a published
+                            API root whose book backlink escapes a source-root
+                            navigation check; preserve log/actual result. Correct
+                            only the supplied current root to the cached source:
+                            retry f7dbbb rc=0 rejects2 link-coverage faults and3 raw
+                            custody faults. No tracked predicate changes or native
+                            outcome inferred. Sealed producers/bank now immutable.
+                          Native in flight: session35241 launch7541a9, driver54043/
+                            child54049, public make docs at2026-10-25T12:56:16.727013Z,
+                            offline/jobs1/target override unset. Bank1202849B SHA256
+                            18e35677f0d874cfbd951d754434218d0fe4ccf489b1b4a45dcd97f5502932d3.
+                            Actual exit/full current graph/source/link/closure still
+                            pending; no other book-output writer runs concurrently.
+                          Daemon restart: pending tool wait2990 aborted; recovery
+                            poll returns Unknown process id35241. Native observation
+                            085b2b rc=0 at2026-10-25T13:08:15Z proves driver54043,
+                            make54049/xtask54051/Cargo54135/compiler63780 still live.
+                            Preserve original launch/source/bank/raw and explicit
+                            tool_session_unavailable.json with outer exit=null.
+                            Installed kqueue(2) manual, derived with man -w as a
+                            read-only OS input, restricts exit-status observation to
+                            children (5ca06a0); this new observer is not their parent.
+                            No process injection/reparenting or inferred outer0.
+                          Recovery scope: add a separately owned/pinned
+                            adjudication_reference_recovery.py to observe original
+                            completion/closure and prepare one distinct replay on
+                            the same sealed source. Keep all4 original producers and
+                            bank unchanged, preserve the entire first full artifact,
+                            bind replay-only producer/probe deltas, then collect an
+                            actual fresh native tool exit through the normal reader.
+                            No concurrent/repeated build while original remains live.
+                          Recovery observer: new producer AST/unchanged original
+                            bank rc=0/74135d; observer21897 launchc5a72b. It watches
+                            actual original driver/make/outer-shell identities,
+                            preserves public-child result/full artifact and checks
+                            native visibility/lock closure, while retaining outer
+                            exit=null. Replay adapter changes only output-directory
+                            selection/argv of the frozen readers; original521 code,
+                            49 publication/22 archive/97 provenance values stay exact.
+
+
+                          Split: original lost-session recovery extends this
+                            verification. Commit verified preparation before the
+                            distinct long confirmation; all frozen producers and
+                            original/replay banks remain intact across both commits.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.1`
+                            Status: `done`
+                            Work unit: REASONBRAID-DOC-0308.
+                            Goal: qualify and commit reference preparation,
+                              publication notes, source/graph/custody/link readers
+                              and bounded lost-session recovery. Preserve all
+                              original artifacts and prepare a distinct sealed
+                              replay without inventing original outer success.
+                            Acceptance: original native/process/lock closure with
+                              honest unknown outer exit, complete saved artifact,
+                              current source/control positives, replay five copied
+                              inheritance/status faults, all source/publication/
+                              custody pins and book/live/task/canonical commit.
+                              The fresh native replay remains owned by .3.2.2.
+                            Replay preparation1:15545 consumes rc=0/9d2214;
+                              post-prep integrity ec8cbc rc=1 identifies the only
+                              mismatch: replay_prepare.log was redirected inside
+                              protected ORIGINAL, pinned empty then printed172B.
+                              Independent6e3e4a0 finds exactly that one mismatch.
+                              Original code/predicates/banks stay unchanged. Preserve
+                              the complete failed bank/before copies/controls/raw and
+                              actual receipts under recovery/replay_prepare_attempt1.
+                              Freeze/copy exact new sentinel/two probe contents and
+                              retire only those unused owned fixtures with identities
+                              rechecked; source/book hashes return to first artifact.
+                              Retry logs outside protected ORIGINAL. No guard relaxed.
+                            Post-native preparation reader: own separately pinned
+                              adjudication_reference_preparation_checks.py. Reuse
+                              frozen graph/prune/caller/link predicates on the
+                              preserved first artifact and require honest null outer
+                              status, complete custody and five replay inheritance
+                              faults. This qualifies setup; actual fresh replay
+                              remains .3.2.2. No retrospective native-bank edit.
+                            - [x] **REPRODUCE / ISSUE** — first prepare rc=1/
+                              a61af9 identifies HTML-only path ban on raw logs;
+                              lost session35241 plus native085b2b rc=0 proves
+                              original job survives without an outer receipt.
+                            - [x] **ROOT CAUSE (WHY + WHERE)** — raw census
+                              exact-inverse5739f0 rc=0 isolates only the raw-log
+                              reader; corrected f5d9fc rc=0 binds521/49/22/97.
+                              Later ec8cbc rc=1 pins the sole self-captured172B
+                              log mismatch;6e3e4a rc=0 enumerates it exactly.
+                            - [x] **FIX** — unchanged HTML predicates plus
+                              raw regular-file census/refusals; bounded recovery
+                              observer7711b4 rc=0 retains public-child0/outer=null,
+                              complete first artifact and842 sampled closure.
+                              Preserve3864-file rejected prep/own exact probes
+                              (0a6ed9 rc=0), then external retry log193aaa rc=0.
+                            - [x] **ADDRESSED (verified)** — preparation reader
+                              fe96ec rc=0 checks actual first1890/1891/1971 files,
+                              all9 libraries/29867 valid local refs/current
+                              caller source/private exclusions and all29 faults.
+                              Replay521/49/22/98/protected8144/prior artifacts3
+                              bind unchanged original identities; fresh pending2.
+                            - [x] **NO REGRESSION** — fe96ec rc=0 rechecks all
+                              source/publication/custody and old complete artifacts;
+                              inherited five faults preserve null original outer,
+                              eleven preflight source/copy files exact. Original
+                              four producers/bank and R0759/DOC0307 proof unchanged.
+                              Fresh native confirmation remains .3.2.2; no gate
+                              or provider/SDK/Internet qualification is promoted.
+                            - [x] **SCRIPT CONTROLS** — bb7c49 rc=0 graph10/
+                              prune8/caller9; actual-artifact fe96ec rc=0 checks29
+                              with file-coverage2; raw three refusals f5d9fc rc=0;
+                              replay five inheritance/status faults193aaa rc=0.
+                              Missing fresh actual result refuses2 in fe96ec0.
+                            - [x] **LOCKSTEP** — first public make docs child
+                              rc=0 with outer unknown, renderer rc=0/e07dbe
+                              (701/0), spelling9e4bb10/links6d181c0/paths562d5a0.
+                              Book/canonical/INDEX/map/live/task/MEMORY align;
+                              all14 macro statuses unchanged; identical1020B
+                              entries preserve all three predecessor ledgers.
+                              README objective/layout/commands unchanged.
+                            Post-native reader source5240B SHA256
+                              74596ad422db636d5b8df9b134d0ecd9995f271e6bfa9e8e49f549e5d5b6471c
+                              remains separately pinned, outside both native banks.
+                            Commit: REASONBRAID-DOC-0308; verified preparation only,
+                              exact Git commit derived after normal workflow.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.2`
+                            Status: `pending`
+                            Work unit: REASONBRAID-DOC-0309.
+                            Goal: run the distinct complete current book/API replay
+                              on the committed preparation, consume actual native
+                              tool/reader/closure results and qualify full artifact/
+                              link/source/control joins before node-writer closure.
+                            Acceptance: actual full make docs exit0, nine libraries/
+                              complete source-publication-book graph and local-file
+                              coverage, all copied corruptions refused, native/lock
+                              closure and per-leaf committed docs. No new Rust,
+                              private-item visibility or release gate claim.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.7`
                   Status: `pending`
@@ -13282,11 +13453,39 @@ silently promoted.
                   bounded evidence. No new cross-cutting decision or map route.
                 Commit: REASONBRAID-DOC-0306; exact commit through Git.
 
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.36`
+                Status: `pending`
+                Priority: P2 after current P1 caller writers and malformed-ID .34,
+                  before optional xtask migrations; bounded workflow reliability.
+                Goal: retain durable native completion evidence when the dispatcher
+                  restarts and drops a live tool-session record; preserve actual
+                  gate exits without relabeling missing metadata as success.
+                Reproduction: DOC0308 launch7541a9/session35241 survives the daemon
+                  restart as driver54043/make54049, while write_stdin reports
+                  Unknown process id35241; native085b2b0 confirms the same starts.
+                  No original outer exit is available to the restarted consumer.
+                Impact: a valid long-running gate can finish with its transient
+                  outer receipt lost, requiring preserved custody and a fresh
+                  confirmation under the existing qualification contract.
+                Fix scope: repository-owned supervised native runner records its
+                  observed child's actual wait status/source/command/identity before
+                  consumer handoff; fresh consumer joins completed durable receipt
+                  to raw/artifacts and refuses incomplete, missing or mismatched
+                  evidence. No dependency on private harness implementation.
+                Acceptance: matched native zero/nonzero/termination positives,
+                  simulated consumer restart/fresh-process recovery, copied stale/
+                  malformed/wrong-command/wrong-identity/unconsumed faults, source
+                  and artifact pinning, native closure and full docs/commit sync.
+                  Do not amend the daemon or any other Git repository.
+                Owner: repo-local; scheduled, not fixed by the DOC0308 replay.
+
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2` | `pending` | Complete current API/book refresh after qualified DOC0307 adjacent220 and clean commit/handoff |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.2` | `pending` | DOC0309 actual fresh complete reference on committed preparation; preserve first outer-unknown attempt and all frozen banks |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -13330,6 +13529,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-25` DOC0308: preparation fe96ec rc=0, first artifact1890/1891/1971/nine libraries/29867 valid local refs and29 actual copied graph/source/link faults. Original make docs public child0/raw2286; daemon-lost outer exit stays null. Recovery7711b4 rc=0/842 sampled identities/three roots/known visibility/writer-lock closure. First HTML-on-raw error/V1, wrong-root auxiliary driver and self-captured replay-log integrity failure all preserved; corrected source inverse5739f00 and external-log replay prep193aaa0 bind521/49/22/98/protected8144/three prior artifacts/five inheritance faults. Eleven preflight files exact; only own unused sentinel/two text probes retired after preservation/identity checks. Book701/0, spelling/links/paths/runway0, three identical1020B entries/14 statuses exact. Preparation commits before fresh native DOC0309/.3.2.2; no original outer success or completed node-writer claim.
 
 - `2026-10-25` DOC0307: native64183 consumes0/2d4ad9, all9 original scopes/220 exact names, no warnings/failures/ignores/filters; full146415B outer contains all9 raw logs once. Reader47a4080/close0f38d20/final99926f0 preserve521/22/88, prior222 files and complete old1971-file API/book. Eight protocol/eight completion faults refuse, focused94/seven records/strict/library294+4/fmt reconsume separately. Native573 sampled identities absent/52133 refuses61/fixture removed/visibility controls0. Ledger84th CH rotation984a060, independent009a0c0/5 faults reconstruct71141B, identical939B entries/14 statuses exact. Book701/0, pages/spelling/links/paths/runway0. Current complete reference .3.2 remains pending after clean commit/handoff. No Rust or public runner change.
 
@@ -13632,6 +13833,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-25` — REASONBRAID-DOC-0308 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.1): commit qualified reference setup/readers and bounded lost-session recovery, retain full original/failed preparations and seal distinct replay with actual-artifact controls. Book/canonical/live/task aligned; exact commit through Git. DOC0309 fresh native confirmation remains pending from clean handoff.
 
 - `2026-10-25` — REASONBRAID-DOC-0307 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.1): qualify nine adjacent suites220 with exact source/raw/controls/native closure, retained R0759 proof/old reference and lossless84th CH rotation; book/canonical/live/task synchronized. Exact commit through Git. Complete current reference .3.2 next only after clean commit/handoff.
 

@@ -1,6 +1,23 @@
 # DEV_NOTES.md
 
 
+## 2026-10-25 — Current reference preparation (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.1`)
+
+DOC0308 qualifies reference preparation on unchanged runtime521/publication49
+and22 archives. The first public make docs exits0; its outer tool receipt is
+lost across daemon restart and stays unknown. All842 sampled identities and
+the writer lock close; complete artifacts/raw and failed preparations remain.
+
+Reader fe96ec0 checks1890/1891/1971 files and29867 valid local targets, rejecting
+29 graph/source/link corruptions. The distinct replay bank binds98 provenance
+files/8144 protected files/three prior artifacts; five inheritance and three
+raw-custody faults refuse. Missing fresh native metadata still refuses2.
+
+Book/canonical/task/live records align; all14 macro statuses unchanged. Commit
+this verified setup before DOC0309's fresh native confirmation; node-writer
+parents remain active. P2 .36 owns durable completion across dispatcher restart.
+Evidence: docs/tasks/artifacts/peer-collab/adjudication-reference.md.
+
 ## 2026-10-25 — Adjudication adjacent confirmation (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.1`)
 
 DOC0307: the unchanged public runner passes all nine original adjacent suites,

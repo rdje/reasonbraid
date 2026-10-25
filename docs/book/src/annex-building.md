@@ -121,6 +121,12 @@ BC year. For example, a supported `min_age_seconds: 100000000000` uses a BC
 cutoff rather than an arbitrary retention cap. The Rust library reference
 does not replace the HTTP wire contract or make these internal types a public SDK.
 
+Caller coordination also remains internal. For example, `AdjudicationError`
+has no item page in this default reference. Its enum, writer and HTTP error
+conversion can be read in generated source; the book's
+[adjudication contract](authority.md#adjudications-caller-coordination) explains
+the `403` retirement refusal, `409` binding refusal and receipt boundary.
+
 The complete artifact keeps links between workspace libraries. For example,
 the MCP `principal` function links its `GrantSubject` result to the core
 authority reference. The generator prepares all selected library output roots

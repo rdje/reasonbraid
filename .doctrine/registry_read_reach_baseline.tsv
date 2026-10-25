@@ -121,7 +121,7 @@ node_proof_nonces	-	consume_proof_nonce!
 policy_versions	-	register_proposal_in_tx!,list!,registered!,resolve!,impact!
 profile_versions	profile_versions→agent_roles	list_node_presence,create_thread_auto!,respondent_candidate!,inspect_call,replay_prefix_in_tx!,presence,current_profile!,version_at!,version_list!,current_profile_in_tx!,offer_to_scoped_subscribers
 quota_events	quota_events→usage_quotas	check_in_tx!
-recruitment_offers	recruitment_offers→recruitment_calls	list_offered_calls,inspect_call!,respond_to_call_core!,offers_pending!
+recruitment_offers	recruitment_offers→recruitment_calls	list_offered_calls,inspect_call!,respond_to_call_core!,close_call_core!,offers_pending!
 recruitment_panels	recruitment_panels→recruitment_calls	inspect_call!
 recruitment_responses	recruitment_responses→recruitment_calls	list_offered_calls,joiner_ids!,offers_pending!,responses!
 resolver_capabilities	-	resolve!,advertised_media_types!,sync_gated_entries!

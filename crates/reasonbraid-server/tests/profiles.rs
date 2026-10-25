@@ -2072,6 +2072,42 @@ async fn the_call_artifact_rides_the_invitation_machinery() {
     let recommended: Value = response.json().await.unwrap();
     assert_eq!(recommended["response"], json!("recommend"));
 
+    // A foreign caller without visibility gets the absent-call template while
+    // this call is open, then again after the legitimate close below.
+    let (status, hidden_human) = enroll(
+        &client,
+        &base,
+        json!({ "kind": "human", "name": "hidden-close-caller" }),
+    )
+    .await;
+    assert_eq!(status, 200, "{hidden_human}");
+    let hidden_principal = hidden_human["principal_id"].as_str().unwrap();
+    let absent_close_call = "call_00000000-0000-7000-8000-000000000000";
+    for target in [call_id.as_str(), absent_close_call] {
+        let (status, refused) = post(
+            &client,
+            &base,
+            &format!("/v1/calls/{target}/close"),
+            hidden_principal,
+            &json!({}),
+        )
+        .await;
+        assert_eq!(status, 404, "hidden/absent close: {refused}");
+        assert_eq!(refused["code"], json!("not_found"), "{refused}");
+        assert_eq!(
+            refused["message"],
+            json!(format!("no call `{target}`")),
+            "{refused}"
+        );
+    }
+    let hidden_panels: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM recruitment_panels WHERE call_id = $1")
+            .bind(&call_id)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(hidden_panels, 0, "a hidden close creates no panel");
+
     // A caller that is not the call's initiator or its tenant's owner does not
     // close it, whatever else it holds (`SIGNOFF-REPAIR.11.47`): the joiner is
     // given the very authority the open used, `thread_invite`, so only the NAME
@@ -2159,6 +2195,37 @@ async fn the_call_artifact_rides_the_invitation_machinery() {
         "the panel is the joiner"
     );
     assert_eq!(closed["status"], json!("closed"));
+    for target in [call_id.as_str(), absent_close_call] {
+        let (status, refused) = post(
+            &client,
+            &base,
+            &format!("/v1/calls/{target}/close"),
+            hidden_principal,
+            &json!({}),
+        )
+        .await;
+        assert_eq!(status, 404, "hidden closed/absent call: {refused}");
+        assert_eq!(refused["code"], json!("not_found"), "{refused}");
+        assert_eq!(
+            refused["message"],
+            json!(format!("no call `{target}`")),
+            "{refused}"
+        );
+    }
+
+    let (status, refused) = post(
+        &client,
+        &base,
+        &format!("/v1/calls/{call_id}/close"),
+        &role_a_id,
+        &json!({}),
+    )
+    .await;
+    assert_eq!(
+        status, 403,
+        "a visible noncloser gets an authority refusal: {refused}"
+    );
+    assert_eq!(refused["code"], json!("unauthorized"), "{refused}");
 
     // The inspection: the responses + the panel + the explanation.
     let (status, inspected) = get(&client, &base, &format!("/v1/calls/{call_id}"), &human_id).await;

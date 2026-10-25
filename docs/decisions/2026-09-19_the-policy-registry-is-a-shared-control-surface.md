@@ -315,3 +315,15 @@ HTTP/MCP retain caller scopes around registration, without changing policy-regis
 write authority or adding a registry reader purpose. The reader-name baseline
 follows this extraction. Details:
 docs/decisions/2026-10-25_policy-proposal-caller-coordination.md.
+
+## Call-offer visibility reader — 2026-10-25
+
+R0766 adds close_call_core's EXISTS lookup of recruitment_offers for the guarded
+call_id and acting role_id. Offers derive ownership through recruitment_calls;
+the call is bound to the retained target guard before this query. Its result
+chooses the denied-close response shape for a role that already has an offer.
+Actual close admission still precedes state disclosure and every panel effect.
+This is a recipient-pinned visibility read, with no new grant or shared-control
+write authority. The reader baseline records the added function; table ownership
+and the population remain unchanged. Details:
+docs/decisions/2026-10-25_recruitment-hidden-target-answers.md.

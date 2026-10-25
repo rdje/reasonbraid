@@ -160,6 +160,21 @@ async fn locked_call(
     Err(ControlApiError::not_found(format!("no call `{call_id}`")))
 }
 
+/// A preliminary caller refusal is independent of target existence. Writers
+/// still reload liveness after waits under their retained coordination scopes.
+async fn preliminary_role_check(
+    pool: &PgPool,
+    principal: &GrantSubject,
+) -> Result<(), ControlApiError> {
+    if let GrantSubject::Role(role) = principal {
+        let mut conn = pool.acquire().await?;
+        if crate::authority::role_retired(&mut conn, &role.to_string()).await? {
+            return Err(super::retired_principal_error(&role.to_string()));
+        }
+    }
+    Ok(())
+}
+
 pub(crate) async fn respond_to_call_core(
     pool: &PgPool,
     principal: &GrantSubject,
@@ -181,12 +196,7 @@ pub(crate) async fn respond_to_call_core(
             "only a principal enrolled in the call's tenant responds to it",
         ));
     }
-    {
-        let mut conn = pool.acquire().await?;
-        if crate::authority::role_retired(&mut conn, &respondent).await? {
-            return Err(super::retired_principal_error(&respondent));
-        }
-    }
+    preliminary_role_check(pool, principal).await?;
     let Some(call_route) = call_tenant(pool, call_id).await? else {
         return Err(ControlApiError::not_found(format!("no call `{call_id}`")));
     };
@@ -372,6 +382,7 @@ pub(super) async fn close_call_core(
     principal: &GrantSubject,
     call_id: &str,
 ) -> Result<Value, ControlApiError> {
+    preliminary_role_check(pool, principal).await?;
     let Some(call_route) = call_tenant(pool, call_id).await? else {
         return Err(ControlApiError::not_found(format!("no call `{call_id}`")));
     };
@@ -412,32 +423,70 @@ pub(super) async fn close_call_core(
             Box::pin(async move {
                 let conn = tx.connection(call_scope, GuardMode::Exclusive)?;
                 let call = locked_call(conn, &call_id, &call_route, CallLock::Exclusive).await?;
-                if call.status != "open" {
-                    return Err(ControlApiError::invalid_transition(format!("the call is {}", call.status)));
-                }
                 let current_principal = principal_route(conn, &principal).await?;
+                let caller_tenant: Option<String> = match &principal {
+                    GrantSubject::Role(_) => current_principal.enrollment.map(|id| id.to_string()),
+                    GrantSubject::Human(human) => sqlx::query_scalar(
+                        "SELECT tenant_id FROM human_principals WHERE principal_id = $1",
+                    )
+                    .bind(human.to_string())
+                    .fetch_optional(&mut *conn)
+                    .await?,
+                };
+                let mut visible = call.initiator == actor_handle_for_subject(&principal).to_string()
+                    || caller_tenant.as_deref() == Some(call.tenant_id.as_str());
+                if !visible {
+                    if let GrantSubject::Role(role) = &principal {
+                        visible = sqlx::query_scalar(
+                            "SELECT EXISTS (SELECT 1 FROM recruitment_offers WHERE call_id = $1 AND role_id = $2)",
+                        )
+                        .bind(&call_id)
+                        .bind(role.to_string())
+                        .fetch_one(&mut *conn)
+                        .await?;
+                    }
+                }
                 if current_principal.enrollment != initial_principal.enrollment
                     || !current_principal.scopes(call_scope).is_subset(&scopes)
                 {
-                    return Err(ControlApiError::invalid_transition(
-                        "the calling principal's tenant bindings changed; inspect the call before retrying",
-                    ));
+                    return Err(if visible {
+                        ControlApiError::invalid_transition(
+                            "the calling principal's tenant bindings changed; inspect the call before retrying",
+                        )
+                    } else {
+                        ControlApiError::not_found(format!("no call `{call_id}`"))
+                    });
                 }
                 if let GrantSubject::Role(role) = &principal {
                     if crate::authority::role_retired(conn, &role.to_string()).await? {
-                        return Err(super::retired_principal_error(&role.to_string()));
+                        return Err(if visible {
+                            super::retired_principal_error(&role.to_string())
+                        } else {
+                            ControlApiError::not_found(format!("no call `{call_id}`"))
+                        });
                     }
+                }
+                // Visibility selects the refusal shape; only actual close
+                // authority permits disclosure of the call's current state.
+                let at = database_now_in_tx(conn).await?;
+                if !admit_close(conn, &principal, &call, call_scope, at).await? {
+                    return Ok(Err(if visible {
+                        ControlApiError::unauthorized(
+                            "only the initiator or the tenant owner closes the call",
+                        )
+                    } else {
+                        ControlApiError::not_found(format!("no call `{call_id}`"))
+                    }));
+                }
+                if call.status != "open" {
+                    // Preserve the authorized closed-call no-admission outcome:
+                    // tentative admissions roll back with this outer error.
+                    return Err(ControlApiError::invalid_transition(format!("the call is {}", call.status)));
                 }
                 let joiners = joiner_ids(&mut *conn, &call_id).await?;
                 let routes = role_routes(&mut *conn, &joiners).await?;
                 let mut current_scopes = close_scopes(call_scope, &routes)?;
                 current_scopes.extend(current_principal.scopes(call_scope));
-                let at = database_now_in_tx(conn).await?;
-                if !admit_close(conn, &principal, &call, call_scope, at).await? {
-                    return Ok(Err(ControlApiError::unauthorized(
-                        "only the initiator or the tenant owner closes the call",
-                    )));
-                }
                 if current_scopes.len() > MAX_GUARDS {
                     return Ok(Err(ControlApiError::invalid_command(format!(
                         "the call requires {} tenant scopes; one close supports at most {MAX_GUARDS}",

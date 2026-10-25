@@ -8,7 +8,7 @@ answers:
 # Recruitment hidden-target answers
 
 Response owner: PEER-COLLAB.4.3.2.2.2.3.10.1; REASONBRAID-REPAIR-0765.
-Close/inspection implementation owners:10.3/10.4; later native qualification10.2.
+Close implementation: R0766/10.3; inspection implementation10.4 pending; native qualification10.2.
 
 The response core previously returned absent404 before role enrollment/liveness,
 but known unoffered foreign calls reached unauthorized403 after candidate and
@@ -34,3 +34,39 @@ visibility and no-write qualification remains10.2/38.3 for the later batch.
 Close and inspection still have separate source response contrasts, owned by
 10.3/10.4 before live peer use. No all-surface, timing-based, provider or Internet
 nondisclosure qualification follows. Rustdoc remains a labelled prior snapshot.
+
+## Close visibility — R0766
+
+Owner: PEER-COLLAB.4.3.2.2.2.3.10.3.
+
+Close previously returned a non-open call's state before authorizing the closer,
+while known open unauthorized callers got403 and absent calls404. It now checks
+visibility before exposing state: a named initiator, current local member or a
+role with a durable offer can see the call; a foreign tenant administrator can
+establish visibility through the actual close admission. Visibility selects the denial shape, not close permission. Actual admission
+precedes state for every caller. A local unprivileged joiner receives403 for
+open or closed calls; previously a closed call exposed409 before authorization.
+Eligible closers keep closed409; invitation/panel/minimum/guard semantics remain.
+
+Unknown/foreign callers without visibility or close authority receive the
+absent404 template for open and closed targets. Preliminary role retirement is
+independent of target routing; fresh hidden-caller binding/lifetime refusals are
+concealed. A hidden denial can commit its ordinary denied admission, without a
+panel/status effect. Authorized already-closed refusals retain no committed
+admissions: tentative admissions roll back with the outer refusal. An ordinary
+denial can commit its admission regardless of call state. Close authority is
+evaluated once.
+
+The existing public close scenario gains foreign open/closed/absent template
+and no-panel assertions, while retaining its local joiner403 and revoked
+initiator403 controls. These assertions are authored but unexecuted. The fast
+syntax/format check passes; type/native visibility/admission/lifetime controls
+remain10.2/38.3 for the later batch. Inspection10.4 is still pending; no wider
+nondisclosure qualification is promoted.
+
+The close reader of recruitment_offers checks only EXISTS for the guarded call
+and the acting role. Offers derive tenant ownership through recruitment_calls;
+that call is already bound to the retained Exclusive target scope. The lookup
+selects403 versus hidden404 for a denied close; it grants neither close authority
+nor access to call state. The registry-read baseline records close_call_core as
+this additional bounded reader, with the table population unchanged.

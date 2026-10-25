@@ -32,6 +32,16 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-25 — Hidden close answers (`PEER-COLLAB.4.3.2.2.2.3.10.3`)
+
+R0766 checks call visibility before exposing close-state errors: hidden foreign/
+unknown callers get the absent404 template, while local/offered/named/authorized
+callers keep visible errors and actual close authority remains unchanged. Retained
+guards and panel semantics remain; tentative authorized closed-call admissions roll
+back. Public hidden open/closed/absent/no-panel assertions are authored, unexecuted;
+fast syntax/format passes. Native10.2 and inspection10.4 remain owned. Macro
+statuses unchanged. Details: docs/decisions/2026-10-25_recruitment-hidden-target-answers.md.
+
 ## 2026-10-25 — Hidden recruitment responses (`PEER-COLLAB.4.3.2.2.2.3.10.1`)
 
 R0765 gives unoffered foreign call responses the absent-call404 template before

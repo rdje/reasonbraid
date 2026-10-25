@@ -282,9 +282,9 @@ window, status and eligibility errors.
 This response implementation passes the fast Rust syntax/format check. Public
 hidden/absent join/decline and no-response regression assertions are authored but
 remain unexecuted until the later native batch
-(`PEER-COLLAB.4.3.2.2.2.3.10.2`). Close and inspection response-order corrections
-are separate pending implementation slices; no cross-surface or timing-based
-nondisclosure qualification is claimed here.
+(`PEER-COLLAB.4.3.2.2.2.3.10.2`). The close correction is also implemented below; inspection remains a pending
+implementation slice. No cross-surface or timing-based nondisclosure
+qualification is claimed here.
 
 Responses now retain Shared tenant authority guards through the response write
 and commit. A foreign request covers the call tenant and respondent tenant;
@@ -330,6 +330,34 @@ closed its call and wrote its panel. Closing one that is not `open` is refused a
 an unknown call is `404`. Two closes at once are ordered: one snapshots the
 panel and the other is refused the same way, never answered with a database
 error.
+
+Close now establishes visibility before returning call-state errors. A named
+initiator, current local member or role with a durable offer already has a basis
+to see the call; a foreign administrator can establish that basis through its
+current `tenant_admin` admission. Visibility alone never grants close permission:
+a local joiner receives `403` unless it is the qualified initiator or owner,
+including when the call is already closed. Actual close admission precedes the
+state check; eligible closers keep their `409` for a closed call. Previously a
+closed call returned its state before checking permission.
+
+A foreign or unknown caller with no visibility and no close authority receives
+`404 not_found` with the absent-call message template for either an open or
+closed call. For example, the same unrelated enrolled person closing a live call,
+a closed call or an absent id receives `no call <submitted id>` in each case.
+Preliminary retirement refusal is independent of target lookup; fresh binding/
+retirement failures are also concealed from a hidden caller after guard waits.
+Visible callers retain the existing caller-refusal family.
+
+The authority guard set, row lock and panel transaction remain. An ordinary
+hidden close denial can commit its denied admission, but creates no panel or
+call-status effect. An authorized already-closed refusal commits no admission;
+its tentative admissions are rolled back with that refusal. An ordinary denied
+close can commit its denial regardless of call state. Close authority is
+evaluated once per request that reaches it.
+These are implementation semantics: fast syntax/format passes, while authored
+open/closed/absent and no-panel public assertions, plus native admission/lifetime
+controls, remain unexecuted in the later verification batch. Inspection's
+response contrast remains separately owned by10.4.
 
 Closing **snapshots the selected panel**: the joiners, ranked, capped at
 `max_participants` — together with the **selection explanation**, which carries

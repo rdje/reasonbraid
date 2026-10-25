@@ -10729,6 +10729,21 @@ silently promoted.
                     service/helper-name closure promoted to blanket authorization.
                     Existing profile self-write .15, MCP proposal .17, hidden .10,
                     federation clock .11 and legacy open .14.5 remain their own owners.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.20.9.1`
+                    Status: `pending`
+                    Priority: P1 after hidden-call/clock implementation, before
+                      live peer use and P2 diagnostics; no broad census prerequisite.
+                    Goal: retain caller lifetime and one borrowed connection for
+                      call inspection's permission and dependent reads.
+                    Source finding54271b rc=0: inspect_call uses pool queries after
+                      an earlier HTTP retirement gate and separately committed
+                      tenant-admin admission, without retained foreign caller scopes.
+                      A caller retiring after that gate is not fenced by this path;
+                      no native post-retirement disclosure is claimed from source.
+                    Acceptance: a bounded read implementation with a small relevant
+                      check and book/live sync; actual retired/queued/read-first,
+                      owner/named/foreign/absent and store-fault controls in the
+                      later10.2/38.3 batch before runtime qualification closes.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.10`
                   Status: `done`
@@ -12475,12 +12490,65 @@ silently promoted.
                   response contrast, not a demonstrated runtime disclosure. Own it
                   as10.4 after response/close; do not leave it as an unowned report.
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.10.3`
-                  Status: `pending`
+                  Status: `done`
                   Goal: implement close visibility before target-specific state
                     errors, preserving eligible initiator/owner rules, retained
                     caller guards and committed admission/refusal contracts.
                   Acceptance: one small relevant check, docs and clean commit;
                     actual absent/open/closed/caller controls10.2 in the later batch.
+                  Activation: clean9725358c/R0765, all26 hooks0, brief0/untracked;
+                    full PNT continues, no owned native verification jobs.
+                  Ownership before code: b88af0/dd0e29/4b2982 rc=0 show close's
+                    status409 before admission and visible joiner403/open initiator
+                    grant403 contracts. Establish identity visibility from named
+                    initiator, current local membership or a durable role offer;
+                    otherwise require current tenant-admin close admission before
+                    exposing status. Hide unauthorized foreign/unknown calls with
+                    the existing absent404 template. Preserve visible caller errors,
+                    fresh retained principal guards, open-call admission counts and
+                    rollback of tentative closed-call authorization records. Reuse
+                    one preliminary role check independent of target existence for
+                    respond/close; it does not replace final lifetime checks.
+                    The actual close authority remains invite-for-named or admin;
+                    visibility never grants permission to close. Existing public
+                    close control is extended with hidden open/closed/absent and
+                    no-panel assertions for later10.2; no PG run in this slice.
+                  Refinement before final code: actual close admission precedes
+                    state for every caller. Identity visibility selects403 versus
+                    hidden404 on denial; it grants no state-inspection right.
+                    Eligible closers keep closed409 with tentative admissions rolled
+                    back. Visible nonclosers now receive their authorization403 for
+                    closed calls too, rather than the old premature state409. This
+                    avoids treating a historical offer as current close authority.
+                  Acceptance: fast syntax/format check, book/canonical/live sync,
+                    normal hooks and clean commit. Native/type checks10.2/38.3 later.
+                  - [x] ROOT CAUSE — b88af0/dd0e29 rc=0 locate state409 before
+                    close authority, versus open403/absent404; 4b2982 rc=0 locates
+                    local joiner403 and revoked-initiator403 contracts.
+                  - [x] ADDRESSED — final read bab256 rc=0 shows visibility only
+                    choosing denied403/404, actual close admission before status,
+                    one admission evaluation and authorized closed-call rollback.
+                    Retained scopes/locks/panel logic remain; hidden open/closed/
+                    absent/no-panel and visible closed-noncloser403 assertions are
+                    authored alongside existing legitimate close controls.
+                  - [x] NO REGRESSION — cargo fmt -p reasonbraid-server -- --check
+                    ac4fbd rc=0, syntax/format only. The authored native public
+                    assertions and type/lifetime/admission controls remain10.2/38.3
+                    in the later batch, not executed in this implementation slice.
+                  - [x] LOCKSTEP — shared canonical/INDEX, recruitment book and
+                    generated index, CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md,
+                    pointer/tree index updated. Pages1f2f28 rc=0; book848eec rc=0;
+                    labelled API snapshot restore e5c10c rc=0. No fresh Rustdoc or
+                    broad qualification. Next inspection10.4, then clock11.
+                  Commit retry ownership: native76a712 refuses only the added
+                    close_call_core recruitment_offers reader. Its EXISTS predicate
+                    binds the guarded call_id and actual role_id; offers derive
+                    ownership through that call. It chooses denied403/404 only,
+                    with close/state permission still requiring actual admission.
+                    Own the exact reader-baseline update and canonical adjudication;
+                    no table population change, new authority or extra instrument.
+                  Completion: REASONBRAID-REPAIR-0766, implementation-only.
+
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.10.4`
                   Status: `pending`
                   Priority: P1 after10.3, before live peer use.
@@ -12492,7 +12560,14 @@ silently promoted.
                     outcomes remain unqualified and owned by10.2.
                   Acceptance: one small relevant check, book/live sync and clean
                     implementation commit; native HTTP/role/owner controls later.
-
+                  Adjacent source defects owned before repair: inspect_call's
+                    authorize_tenant_admin(...).await.is_ok() also hides store
+                    faults as permission denial (54271b rc=0). Preserve real server
+                    failures where owner authority is required while making healthy
+                    absent/hidden answers equivalent; runtime fault controls10.2.
+                    Its response reads also retain no foreign caller lifetime after
+                    middleware; the broader connection-bound read repair is20.9.1,
+                    separately scheduled before live peer use, not silently waived.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.11`
                 Status: `pending`
@@ -14480,7 +14555,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.10.3` | `pending` | Implement hidden close answers next, then inspection10.4; broad qualification and remaining command census in the later batch |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.10.4` | `pending` | Implement hidden inspection answers next, then counterpart clock11; broad qualification and remaining command census in the later batch |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

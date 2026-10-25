@@ -1,6 +1,15 @@
 # DEV_NOTES.md
 
 
+## 2026-10-25 — Counterpart expiry statement time (`PEER-COLLAB.4.3.2.2.2.3.11.1`)
+
+R0768 changes acceptance's counterpart expiry predicate from transaction BEGIN
+time to the terms statement's time, after guard/admission waits. Authority time,
+own-row precedence, digests, receipts/effects and HTTP families remain. Small
+syntax/format check passes; native wait/expiry qualification remains11.2/38.3
+in the later batch. Macro statuses unchanged. Details:
+docs/decisions/2026-10-25_federation-counterpart-expiry-statement-time.md.
+
 ## 2026-10-25 — Guarded call inspection (`PEER-COLLAB.4.3.2.2.2.3.10.4`)
 
 R0767 combines hidden/absent inspection answers with retained caller lifetime,

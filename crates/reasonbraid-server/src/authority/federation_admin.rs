@@ -482,10 +482,12 @@ pub(crate) async fn accept_direction_in_one_transaction(
             // and mutates nothing of the counterparty's; a revoked row is not a
             // direction. Until this read the acceptance wrote the counterparty's
             // tenant id into a receipt column declared to hold a digest.
+            // Expiry is judged at this lookup's statement start, after guard and
+            // admission waits. `at` remains the earlier authority evaluation time.
             let counterparty_terms: Option<String> = sqlx::query_scalar(
                 "SELECT terms_digest FROM federation_agreements \
                  WHERE tenant_id = $2 AND remote_tenant_id = $1 AND status <> 'revoked' \
-                   AND (expires_at IS NULL OR expires_at > now())",
+                   AND (expires_at IS NULL OR expires_at > statement_timestamp())",
             )
             .bind(tenant_id.to_string())
             .bind(remote_tenant_id.to_string())
@@ -494,9 +496,7 @@ pub(crate) async fn accept_direction_in_one_transaction(
 
             let (result, outcome) = match (own_status.as_deref(), counterparty_terms) {
                 (Some("proposed"), Some(against)) => {
-                    // Database time rather than `now()`: `now()` is BEGIN time,
-                    // which is before the guard and admission waits this
-                    // acceptance queued behind.
+                    // Keep the post-guard authority evaluation time for this row.
                     sqlx::query(
                         "UPDATE federation_agreements \
                          SET status = 'accepted', accepted_at = $3, accepted_against = $4 \

@@ -12610,7 +12610,7 @@ silently promoted.
                   Completion: REASONBRAID-REPAIR-0767, implementation-only.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.11`
-                Status: `pending`
+                Status: `active`
                 Priority: P1, after .3.10 and before late-receipt .6.2.3.1.
                 Goal: qualify/fix counterpart expiry during federation acceptance
                   guard waits. Source-only risk, runtime unqualified: guarded
@@ -12632,13 +12632,44 @@ silently promoted.
                   before later native qualification, retaining the existing consent
                   state machine and without inferring effective agreement/disclosure.
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.11.1`
-                  Status: `pending`
+                  Status: `done`
                   Goal: judge counterpart expiry at the terms lookup statement,
                     after guard/admission waits, using the established federation
                     statement-time convention. Preserve accepted_at, digest pins,
                     own-row precedence, receipts/effects and caller guard modes.
                   Acceptance: one small relevant check, book/live/canonical sync,
                     normal hooks and clean implementation commit; native11.2 later.
+                  Activation: clean c69361d9/R0767, all26 hooks0, brief0/untracked;
+                    full PNT continues, no owned verification job running.
+                  Ownership before code: source99d03d rc=0 locates counterpart
+                    expiry > now() after guard/admission waits, while the established
+                    borrowed federation helper uses statement_timestamp(). Change
+                    only that predicate and its explanatory comment to statement
+                    time. Retain accepted_at's post-guard authority evaluation time;
+                    reusing at would still be stale across an admission wait.
+                    Preserve matching precedence, bindings, digests, receipts,
+                    effects, errors and target/caller guards. Relevant authority
+                    book and existing expired/live federation controls reviewed;
+                    native guard/admission-wait discrimination remains11.2 later.
+                  - [x] ROOT CAUSE — source99d03d rc=0 locates BEGIN now()
+                    in counterpart_terms after waits and the existing borrowed
+                    agreement helper's statement_timestamp convention;32bf7e rc=0
+                    reviews outcome/time contracts and existing expiry controls.
+                  - [x] ADDRESSED — diff eb5760 rc=0 changes only the counterpart
+                    expiry predicate/comments, retaining accepted_at's authority
+                    time, all bind parameters, result precedence, digests/receipts,
+                    effects and guard modes. at is not reused across admission wait.
+                  - [x] NO REGRESSION — cargo fmt -p reasonbraid-server -- --check
+                    fd7dd7 rc=0, syntax/format only. Native guard/admission-wait,
+                    null/live/expired and receipt/precedence controls remain11.2/38.3
+                    in the later batch; no race closure is claimed from this smoke.
+                  - [x] LOCKSTEP — canonical/INDEX, authority book/generated index,
+                    CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md and pointer/tree
+                    index synchronized. Pages aefd5e rc=0; make book9d5971 rc=0;
+                    labelled API snapshot restore db3105 rc=0. No fresh Rustdoc,
+                    native batch or broader qualification. Next presence-time12.1.
+                  Completion: REASONBRAID-REPAIR-0768, implementation-only.
+
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.11.2`
                   Status: `pending`
                   Goal: later native guard/admission-wait expiry qualification,
@@ -12666,6 +12697,23 @@ silently promoted.
                   fresh evaluation contract is violated; preserve public view
                   shape and presence state semantics, actual adjacent controls,
                   strict lint/fmt/book/live docs and clean per-leaf commit.
+                Feature-first scheduling: review the declared lease/evaluation
+                  contract and implement the bounded clock correction before the
+                  later native qualification, under the director's fast-check policy.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.12.1`
+                  Status: `pending`
+                  Goal: align recruitment presence expiry with its evaluation time
+                    after waits, if confirmed against current declared lease/view
+                    interfaces; preserve public presence shape and state semantics.
+                  Acceptance: one small relevant check, book/live/canonical sync,
+                    normal hooks and clean implementation commit; native12.2 later.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.12.2`
+                  Status: `pending`
+                  Goal: later native lease expiry during a witnessed call/tenant
+                    wait, with live and offline-allowed controls and exact presence/
+                    eligibility/response snapshots; broader adjacent checks38.3.
+                  Acceptance: actual public wait/time/outcomes before claiming
+                    live presence-time consistency, no source-only dispatch claim.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.13`
                 Status: `done`
@@ -14613,7 +14661,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.11.1` | `pending` | Correct counterpart expiry statement time; broad qualification and remaining command census in the later batch |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.12.1` | `pending` | Implement presence-time consistency after reviewing lease contracts; broad qualification and command census remain a later batch |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

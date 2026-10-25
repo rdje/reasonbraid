@@ -2127,9 +2127,9 @@ checked before the direction can change.
 
 This caller-coordination implementation has passed the fast Rust syntax/format
 smoke check. Type checking and live propose/accept/revoke interleavings remain
-scheduled for the later verification batch. The existing counterparty expiry
-read and its separate time owner are unchanged; this implementation does not
-qualify that clock or make an acceptance alone an effective agreement.
+scheduled for the later verification batch. Counterparty expiry now uses the
+terms lookup's statement time as described below; native clock qualification
+remains separate. An acceptance alone does not establish an effective agreement.
 
 **Why exclusive.** Not because a direction is a revocation in the epoch sense —
 none of these advances the tenant's revocation epoch. It is the other reason: all
@@ -2163,9 +2163,21 @@ so distinguishing a real tenant from an absent one is intrinsic to the operation
 rather than an incidental disclosure; tenant ids are unguessable, so it is an
 existence check on an id the caller already holds.
 
-`accepted_at` is now the transaction's own database time rather than `now()`,
-which is `BEGIN` time — the instant *before* the guard and admission waits the
-acceptance queued behind.
+`accepted_at` keeps the post-guard database time used for this request's authority
+evaluation. The **counterparty expiry check uses the terms query's own
+`statement_timestamp()`**, after any guard or admission waits. PostgreSQL
+`now()` is transaction BEGIN time and could still consider a counterpart live
+after it expired during a wait; reusing the earlier authority time would also
+miss an expiry during an admission wait.
+
+For example, if the counterparty expires while acceptance waits for a guard or
+its admission record, the later terms lookup finds no live counterpart. A local
+`proposed` direction receives the existing `409 invalid_transition`, with its
+refusal effect, without becoming accepted or gaining a cross-domain receipt.
+Null expiry remains unbounded; expiry exactly at the lookup instant is already
+expired. Already-accepted/no-proposal precedence and successful digest/receipt
+shapes remain unchanged. The small syntax/format check passes; actual native
+guard/admission-wait expiry controls remain in the later batch under11.2.
 
 **What this fences, including the other side.** A card import declares BOTH
 tenants in one predeclared sorted set (`SIGNOFF-REPAIR.3.3.4.12.1`): the

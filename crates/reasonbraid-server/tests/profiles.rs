@@ -3751,8 +3751,8 @@ async fn a_federated_subscribers_join_is_a_recorded_request() {
         "{request}"
     );
 
-    // 3. A decline from a foreign role records nothing and answers as before;
-    //    a foreign role that was never offered learns nothing new.
+    // 3. An offered foreign decline keeps its refusal. An unoffered role's
+    //    join or decline gets the same answer shape as an absent call.
     let (status, refused) = post(
         &client,
         &base,
@@ -3789,16 +3789,51 @@ async fn a_federated_subscribers_join_is_a_recorded_request() {
     )
     .await;
     assert_eq!(status, 200);
-    let (status, refused) =
-        post(&client, &base, &respond, &aloof, &json!({ "kind": "join" })).await;
-    assert_eq!(status, 403, "{refused}");
-    assert!(
-        refused["message"]
-            .as_str()
-            .unwrap()
-            .contains("only a principal enrolled"),
-        "an un-offered foreign role hears the old words: {refused}"
-    );
+    let absent_call = "call_00000000-0000-7000-8000-000000000000";
+    for response in [
+        json!({ "kind": "join" }),
+        json!({ "kind": "decline", "reason": "busy" }),
+    ] {
+        let (status, refused) = post(&client, &base, &respond, &aloof, &response).await;
+        assert_eq!(
+            status, 404,
+            "an unoffered foreign call is hidden: {refused}"
+        );
+        assert_eq!(refused["code"], json!("not_found"), "{refused}");
+        assert_eq!(
+            refused["message"],
+            json!(format!("no call `{call_id}`")),
+            "{refused}"
+        );
+        let (absent_status, absent) = post(
+            &client,
+            &base,
+            &format!("/v1/calls/{absent_call}/respond"),
+            &aloof,
+            &response,
+        )
+        .await;
+        assert_eq!(
+            absent_status, status,
+            "hidden and absent share a status: {absent}"
+        );
+        assert_eq!(absent["code"], refused["code"], "{absent}");
+        assert_eq!(
+            absent["message"],
+            json!(format!("no call `{absent_call}`")),
+            "{absent}"
+        );
+    }
+
+    let hidden_responses: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM recruitment_responses WHERE call_id = $1 AND respondent = $2",
+    )
+    .bind(&call_id)
+    .bind(&aloof)
+    .fetch_one(&pool)
+    .await
+    .expect("hidden responses are readable to the fixture");
+    assert_eq!(hidden_responses, 0, "hidden targets record no response");
 
     // 4. The close seats the local joiner and never the request.
     let (status, joined) = post(

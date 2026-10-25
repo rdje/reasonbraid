@@ -260,12 +260,31 @@ operators' consent on both sides — without it the answer is `403` naming the
 missing agreement. Both directions use the database instant at the start of
 the allowlist statement, after the call-row wait. An agreement that expires
 while the response waits is refused even if it was live when the transaction
-began (`PEER-COLLAB.4.3.2.2.2.3.7`). A foreign role that was never offered a
-known call is refused with `403`. The core currently takes a different
-not-found path for an absent call. Equivalent hidden-target responses across
-HTTP and MCP remain to be qualified and repaired if needed
-(`PEER-COLLAB.4.3.2.2.2.3.10`); this chapter does not yet promise that probing
-cannot distinguish them.
+began (`PEER-COLLAB.4.3.2.2.2.3.7`).
+
+A foreign role that was **never offered** the call receives the absent-call
+shape for every response kind: `404 not_found`, with `no call <submitted id>`.
+The message echoes only the id the caller submitted. The core checks local
+membership or a durable offer before candidate, response-kind or other
+call-specific refusals. An offered foreign decline still receives its existing
+`403`; an offered join still requires consent, eligibility and the live window.
+Caller enrollment and a preliminary retirement refusal happen independently of
+the target lookup, and the fresh guarded lifetime check remains before any write.
+HTTP and MCP use that same response core; the MCP quota still counts admitted
+calls independently of response effects.
+
+For example, an unoffered role's `join` or `decline` to an existing foreign call
+has the same status/code/message template as the same request to an absent id,
+with no response recorded. An unenrolled or already retired caller is refused
+as a caller for either id. Local and offered callers retain their visible
+window, status and eligibility errors.
+
+This response implementation passes the fast Rust syntax/format check. Public
+hidden/absent join/decline and no-response regression assertions are authored but
+remain unexecuted until the later native batch
+(`PEER-COLLAB.4.3.2.2.2.3.10.2`). Close and inspection response-order corrections
+are separate pending implementation slices; no cross-surface or timing-based
+nondisclosure qualification is claimed here.
 
 Responses now retain Shared tenant authority guards through the response write
 and commit. A foreign request covers the call tenant and respondent tenant;

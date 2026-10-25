@@ -172,12 +172,25 @@ pub(crate) async fn respond_to_call_core(
         ));
     };
     let respondent = role.to_string();
+    // Caller identity refusals must not depend on whether the target exists.
+    // The guarded transaction still performs the fresh lifetime recheck below.
+    let ids = vec![respondent.clone()];
+    let initial_role = role_routes(pool, &ids).await?.pop();
+    if initial_role.is_none() {
+        return Err(ControlApiError::unauthorized(
+            "only a principal enrolled in the call's tenant responds to it",
+        ));
+    }
+    {
+        let mut conn = pool.acquire().await?;
+        if crate::authority::role_retired(&mut conn, &respondent).await? {
+            return Err(super::retired_principal_error(&respondent));
+        }
+    }
     let Some(call_route) = call_tenant(pool, call_id).await? else {
         return Err(ControlApiError::not_found(format!("no call `{call_id}`")));
     };
     let call_scope = tenant(&call_route)?;
-    let ids = vec![respondent.clone()];
-    let initial_role = role_routes(pool, &ids).await?.pop();
     let participation = matches!(response.kind(), "join" | "conditional_join");
     let mut scopes = BTreeSet::from([call_scope]);
     if let Some(route) = &initial_role {
@@ -197,6 +210,20 @@ pub(crate) async fn respond_to_call_core(
             let conn = tx.connection(call_scope, GuardMode::Shared)?;
             let call = locked_call(conn, &call_id, &call_route, CallLock::Shared).await?;
             let current_tenant = role_tenant_in_tx(conn, &respondent).await?;
+            // Establish visibility before candidate, retirement or response-kind
+            // errors. An unoffered foreign caller receives the absent-call shape.
+            if current_tenant.as_deref() != Some(call.tenant_id.as_str()) {
+                let offered: bool = sqlx::query_scalar(
+                    "SELECT EXISTS (SELECT 1 FROM recruitment_offers WHERE call_id = $1 AND role_id = $2)",
+                )
+                .bind(&call_id)
+                .bind(&respondent)
+                .fetch_one(&mut *conn)
+                .await?;
+                if !offered {
+                    return Err(ControlApiError::not_found(format!("no call `{call_id}`")));
+                }
+            }
             if current_tenant.as_deref() != initial_role.as_ref().map(|r| r.tenant_id.as_str()) {
                 return Err(binding_changed());
             }
@@ -223,16 +250,6 @@ pub(crate) async fn respond_to_call_core(
             if foreign {
                 let old_answer = "only a principal enrolled in the call's tenant responds to it";
                 if !matches!(response, RecruitmentResponse::Join) {
-                    return Err(ControlApiError::unauthorized(old_answer));
-                }
-                let offered: bool = sqlx::query_scalar(
-                    "SELECT EXISTS (SELECT 1 FROM recruitment_offers WHERE call_id = $1 AND role_id = $2)",
-                )
-                .bind(&call_id)
-                .bind(&respondent)
-                .fetch_one(&mut *conn)
-                .await?;
-                if !offered {
                     return Err(ControlApiError::unauthorized(old_answer));
                 }
                 if !crate::federation::has_effective_recruitment_agreement_in_tx(

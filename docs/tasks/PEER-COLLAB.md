@@ -12382,7 +12382,7 @@ silently promoted.
                     current complete-open leaf and frozen strict qualifier continue.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.10`
-                Status: `pending`
+                Status: `active`
                 Priority: P1, after revocation .3.9 and before late-receipt
                   .6.2.3.1/live peer use; never pivot while dirty.
                 Goal: qualify/fix call-existence response contrast for an
@@ -12416,12 +12416,51 @@ silently promoted.
                 Feature-first scheduling: implement the bounded response-order
                   correction before the explicitly deferred native qualification.
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.10.1`
-                  Status: `pending`
+                  Status: `done`
                   Goal: implement equivalent hidden-target response answers,
                     preserving local/offered legitimate errors, invitations/consent
                     and existing caller/transaction ordering. Close follows10.3.
                   Acceptance: one fast relevant check, book/live sync, normal hooks
                     and clean implementation commit; native controls10.2/38.3 later.
+                  Activation: clean3f4eb53d/R0764, all26 hooks0, brief0/untracked;
+                    full PNT continues. No native verification job is running.
+                  Ownership before code: source65c9c8/b88af0/54271b/dd0e29 shows
+                    absent-call404 before role enrollment/retirement, but existing
+                    unoffered foreign403 after call/candidate checks. Keep the
+                    borrowed/guarded response transaction, call-row lock and fresh
+                    caller/consent/time checks. Resolve caller enrollment and a
+                    preliminary retirement refusal independently of the target;
+                    then require local membership or a durable offer before any
+                    target-specific response/candidate refusal. Unoffered foreign
+                    calls answer the same no-call404 shape as absent ones. Offered
+                    foreign non-join403 and consent/window errors stay visible.
+                    Preserve the final live-role recheck; preflight is no substitute
+                    for retained lifetime through commit. No close/inspection edits
+                    in this slice. Update the existing public foreign-request
+                    control's changed expectation and add absent/non-join comparison
+                    assertions, authored for later native10.2, not claimed executed.
+                    Relevant book/roadmap10.5 and source/test contracts reviewed;
+                    syntax/format is the only per-feature code check.
+                  - [x] ROOT CAUSE — reads65c9c8/dd0e29 rc=0 show absent404
+                    before identity versus known unoffered403 after candidate/kind
+                    checks; 3f1453 rc=0 locates the old public foreign expectation.
+                  - [x] ADDRESSED — diff6d201f rc=0 shows target-independent
+                    preliminary caller refusal, visibility before specific errors,
+                    retained final liveness/guard/consent logic, and authored
+                    hidden/absent join/decline/no-row assertions. Offered foreign
+                    decline403 and local visible behavior remain.
+                  - [x] NO REGRESSION — cargo fmt -p reasonbraid-server -- --check
+                    10aa74 rc=0; syntax/format only. New public assertions are not
+                    executed here; native HTTP/MCP/lifetime/equality controls remain
+                    owned by10.2/38.3 for the later batch.
+                  - [x] LOCKSTEP — canonical/INDEX, recruitment/MCP book, generated
+                    index, CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md, pointer/tree
+                    index synchronized. Pages943c07 rc=0; make book da66a4 rc=0;
+                    labelled API snapshot restore77a38b rc=0. No fresh Rustdoc,
+                    wider source census or runtime nondisclosure claim.
+                  Completion: REASONBRAID-REPAIR-0765, implementation-only.
+                    Close10.3 follows at the clean commit boundary, then inspection10.4.
+
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.10.2`
                   Status: `pending`
                   Goal: later native HTTP/applicable MCP hidden-target answer
@@ -14441,7 +14480,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.10.1` | `pending` | Implement hidden-target call answer equivalence; broad qualification and remaining command census in the later batch |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.10.3` | `pending` | Implement hidden close answers next, then inspection10.4; broad qualification and remaining command census in the later batch |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

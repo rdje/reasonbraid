@@ -100,6 +100,14 @@ refusals remain `handler:invalid_command`. The earlier MCP conversion flattened
 all lifecycle errors into `invalid_command`. The wire still uses the existing
 `handler:<code>` family; the small syntax check is not a live error-path test.
 
+The shared `join_call` response core now returns `handler:not_found` for an
+unoffered foreign call using the absent-call message template, whether the
+response is `join` or `decline`. Local and offered callers keep their visible
+state/consent errors. Caller enrollment/early retirement is checked independently
+of target existence; the guarded lifetime recheck still precedes writing. This
+implementation has syntax/format smoke evidence only; native HTTP/MCP equality
+and no-write controls remain in the later verification batch.
+
 ## What a client sees when it is refused
 
 A refusal comes back as a tool error whose text is `family: message`.

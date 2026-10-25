@@ -1,6 +1,16 @@
 # CHANGELOG.md
 
 
+## 2026-10-25 — Hidden recruitment responses (`PEER-COLLAB.4.3.2.2.2.3.10.1`)
+
+R0765 gives unoffered foreign call responses the absent-call404 template before
+target-specific refusals. Caller enrollment/early retirement is target-independent;
+fresh guarded checks and local/offered consent/window behavior remain. Public
+join/decline/no-row assertions are authored for the later batch; only the small
+syntax/format check has run. Close/inspection implementation10.3/10.4 and native
+qualification10.2 remain owned. Macro statuses unchanged. Details:
+docs/decisions/2026-10-25_recruitment-hidden-target-answers.md.
+
 ## 2026-10-25 — Shared proposal caller coordination (`PEER-COLLAB.4.3.2.2.2.3.17.1`)
 
 R0764 gives HTTP/MCP proposal registration one principal-aware Shared-guard

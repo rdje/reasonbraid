@@ -1,6 +1,22 @@
 # CHANGELOG.md
 
 
+## 2026-10-25 — Complete current reference confirmed (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.2`)
+
+DOC0309 fresh native65979 consumes0: all nine default libraries and complete
+API/book render. Actual reader94fa970/close3dc3640/final9749990 qualify1890
+source/1891 publication/1971 book files,29867 valid local targets and29 copied
+graph/source/link faults. All70 sampled native identities absent; writer lock
+released. Private caller source is current without private-item/SDK promotion.
+
+Frozen521/49/22/98,8144 protected files and three prior artifacts remain exact.
+The first outer exit stays unknown; failed preparations and full raw persist.
+Node-writer parents close on their bounded child evidence; all14 macro statuses
+stay unchanged. The director's disk-note review .37 follows the clean commit,
+then profile .20.7; full local CI remains required before push.
+
+Evidence: docs/tasks/artifacts/peer-collab/adjudication-reference.md.
+
 ## 2026-10-25 — Current reference preparation (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.1`)
 
 DOC0308 qualifies reference preparation on unchanged runtime521/publication49
@@ -1048,53 +1064,23 @@ Canonical records: docs/decisions/2026-10-22_plain-replay-retains-its-callers-co
 and docs/decisions/2026-10-22_handoff-census-requires-process-visibility.md.
 The permanent live-status snapshot and G6/G7/G8 are unchanged. PNT continues.
 
-## 2026-10-22 — Plain replay baseline checkpoint and requested pause (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.1`)
-
-`REASONBRAID-DOC-0288` qualifies the narrower original plain replay baseline:
-68 pass/exactly two intended race failures, zero ignored/filtered; all66 prior
-tests pass. Queued replay still applies after its foreign caller retires, and
-an earlier admitted replay fails to hold that caller's retirement until commit.
-The live/fresh-retired orders pass. Four structured readbacks,12 declared
-copied-reader mutants, source507/history3 and complete raw-once checks qualify.
-The immutable25774B original producer is archived. All506 original inputs are
-restored byte-exact, including the ordinary test include; the temporary known-
-failing module is removed from the ordinary suite. Production is unchanged.
-
-Native runner69804 consumes101. All eight sampled native identities are absent,
-port57517 refuses61 and target/pg-tests/run-ggwv2h69 remains stopped with no
-postmaster.pid. No exhaustive process-history claim follows. The exact private
-fcntl reference producer is also archived: known9/9 call inputs yield raw
-stopped4/0, falsifying original-argument attribution from those registers.
-Driver99438 consumes1; debugger0/child-15 are reaped. Normal completion after
-unlock remains unqualified and owned by P2 .16.1. No blocked compiler file or
-host-policy fix is claimed.
-
-The director requested stopping at the next handoff-ready checkpoint. This
-baseline checkpoint closes before any production candidate is applied; PNT
-pauses until explicit resume. Pending .20.6.4.2.1.2 owns R0753's bounded repair
-and fresh focused qualification; .2.2 owns later adjacent confirmation.
-Book/canonical/live/pointer/frontier agree. The permanent status snapshot and
-G6/G7/G8 are unchanged. Canonical:
-docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md.
-Custody: target/peer_plain_replay_r0753/.
-
 The entries before those above were rotated into reachable Git history at the
-**eighty-fourth rotation** (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**eighty-fifth rotation** (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show a60772115f1afa0d672e908bb496a7d088175c52:CHANGELOG.md
+git show 6aabf3f33030611547f1f56a2f86a3f5aae683b1:CHANGELOG.md
 ```
 
-That snapshot is 71141 bytes and 1101 lines, and contains 41 dated
-entries; its Git blob is `5f8a412a7a9e58d65c742c5ccd125d8d74d83715` and its SHA-256 is
-`4efd4e27d02f00c236f0710d85e5ac1bbee47d117150134b8a5fa997e0b6480c`. It carries the eighty-third rotation's
+That snapshot is 70986 bytes and 1102 lines, and contains 42 dated
+entries; its Git blob is `9b8290fd3225a0e53aa1615de8514671f9ff6d90` and its SHA-256 is
+`79366faa51554c5698300f184d884194c53483795ab05eedc9cc7b82ee4cdb63`. It carries the eighty-fourth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **1 record(s) rotated out, 41 kept, lossless** — every retired heading was retrieved from the
+⛔ **1 record(s) rotated out, 42 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

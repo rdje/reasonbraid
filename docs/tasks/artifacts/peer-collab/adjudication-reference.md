@@ -128,3 +128,13 @@ binds521/49/22/98,8144 protected files and three prior artifacts. Post-native
 readerfe96ec0 checks1890/1891/1971 files,29867 local targets and29 faults; five
 inheritance/status and three raw-custody faults also refuse. Missing fresh
 metadata refuses2. The actual fresh native confirmation remains DOC0309.
+
+Final confirmation DOC0309: fresh native65979 consumes0/3a2aba, reader94fa970,
+close3dc3640 and final9749990. All nine libraries/source1890/publication1891/
+book1971 files and29867 local targets qualify, with all29 graph/source/link
+faults refused,70 sampled identities absent and writer lock released. Current
+caller source/private exclusions and prior file-target coverage pass. Full
+1813-byte raw and951488-byte manifests are retained; all521/49/22/98 inputs,
+8144 protected files and three complete prior artifacts remain exact. Original
+outer exit stays unknown. Node-writer parents close; runtime/release scope is
+unchanged. Complete book output is refreshed without another source edit.

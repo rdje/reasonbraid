@@ -327,3 +327,51 @@ Current commands, preservation and scope limits are in
 run/actual tool result/full graph/source/coverage/control/native closure join
 remains DOC0309. There is no all-fragment/browser/remote URL, deployment,
 provider, node-journal or release/Internet qualification change.
+
+## Complete current reference — DOC0309
+
+The final child runs from clean committed preparation6aabf3f3, through the
+unchanged public make docs adapter and the same sealed source/publication bank.
+Fresh native65979 starts2026-10-25T14:32:09.793518Z and consumes0/3a2aba,
+finishing14:36:42.306201Z. The nine-library Cargo stage reports4m19s; complete
+command elapsed272.518s includes publication. Its full1813-byte raw has SHA256
+`7c3e467695eaa59043fd84b8f9dfe59f519251c918d78eef7319002f8adc692f`.
+
+Actual reader94fa97 returns0: complete source1890/publication1891/book1971,
+nine libraries and29867 valid local file targets. All ten graph/navigation,
+eight prune semantic/scope, nine caller-source/private-item and two link
+coverage corruptions refuse. The prior per-page/file-target coverage remains
+intact. Adjudication's route/budget/Shared/fresh checks and error conversion
+appear in generated source, while the private error and writer have no item
+pages. This is no new SDK or HTTP execution.
+
+Native close3dc364 returns0: all70 sampled identities absent, process/file
+visibility positive and writer lock released. Actual native/reader/closure
+results are consumed separately. Final974999 returns0 and joins the same
+521 code/49 publication/22 archive/98 provenance identities,8144 protected
+files, three complete prior artifacts, raw/manifests and all controls/closure.
+The951488-byte full manifest has SHA256
+`e5f2bc84b008593ed425576c079b568e8547795a1138d32c6aa744a9e2652994`.
+Original outer status remains null; neither first nor failed preparation
+records are relabeled. Native bankf23bcb7a stays immutable.
+
+The complete combined artifact is refreshed; its already accurate narrative
+source was committed in DOC0308 and is unchanged during this confirmation.
+The node-writer branch20.6 closes on its individual bounded children, including
+DOC0307's separate adjacent220 and R0759's focused94/seven records/strict/
+library294+4/fmt. No aggregate new runtime execution, all-fragment/browser,
+remote URL, deployment, provider or release/Internet qualification follows.
+The director's disk-note review PEER-COLLAB.4.3.2.2.2.3.37 takes the next clean
+checkpoint before profile20.7 and any new heavy build/CI. The P2 durable-exit
+owner36 and compiler-delay owner16 remain separate. Commands and limits remain
+in `docs/tasks/artifacts/peer-collab/adjudication-reference.md`.
+
+DOC0309's eighty-fifth public changelog rotation retires one complete record
+and keeps42. Independente88141 returns0: Git show/cat-file reconstruct all70986
+predecessor bytes from67539 retained and3447 retired; five copied faults refuse.
+Final70009 bytes leave25991 headroom above24770, re-derived from60 non-rotation
+deltas (p902477/median1556). All three941-byte own entries and complete permanent
+14-status block remain exact. The separately pinned post-native producer is
+`adjudication_reference_confirmation_ledgers.py`,5917 bytes, SHA256
+`fe1c9b0cfcd5417fa43048a05ed92e63564a532ce0d8fe65bb182cca1212ec39`.
+It does not alter either native evidence bank.

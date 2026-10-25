@@ -1,6 +1,22 @@
 # DEV_NOTES.md
 
 
+## 2026-10-25 — Complete current reference confirmed (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.2`)
+
+DOC0309 fresh native65979 consumes0: all nine default libraries and complete
+API/book render. Actual reader94fa970/close3dc3640/final9749990 qualify1890
+source/1891 publication/1971 book files,29867 valid local targets and29 copied
+graph/source/link faults. All70 sampled native identities absent; writer lock
+released. Private caller source is current without private-item/SDK promotion.
+
+Frozen521/49/22/98,8144 protected files and three prior artifacts remain exact.
+The first outer exit stays unknown; failed preparations and full raw persist.
+Node-writer parents close on their bounded child evidence; all14 macro statuses
+stay unchanged. The director's disk-note review .37 follows the clean commit,
+then profile .20.7; full local CI remains required before push.
+
+Evidence: docs/tasks/artifacts/peer-collab/adjudication-reference.md.
+
 ## 2026-10-25 — Current reference preparation (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.1`)
 
 DOC0308 qualifies reference preparation on unchanged runtime521/publication49

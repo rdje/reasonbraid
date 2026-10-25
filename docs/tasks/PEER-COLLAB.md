@@ -6760,7 +6760,7 @@ silently promoted.
                     promotion: docs/decisions/2026-10-06_breaker-administration-retains-its-callers-coordination.md.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6`
-                  Status: `active`
+                  Status: `done`
                   Priority: P1 after .20.5, before remaining profile/federation callers.
                   Goal: qualify/repair seven node-admin effect kinds, preserving
                     node scope, credential, delivery and duplicate-risk semantics.
@@ -7321,7 +7321,7 @@ silently promoted.
                       closure on commit; next .20.6.4.1 stays pending until the
                       clean committed boundary and empty/untracked brief.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4`
-                    Status: `active`
+                    Status: `done`
                     Goal: repair confirmed inbox/attempt verbs one bounded verb per
                       child lane; create each detailed leaf before implementation,
                       preserve shared target guards, replay/adjudication/audit rules.
@@ -9623,7 +9623,7 @@ silently promoted.
                         Commit: REASONBRAID-DOC-0304; exact commit through Git.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5`
-                      Status: `active`
+                      Status: `done`
                       R0747 qualification/priority P1 immediate: adjudication live/fresh pass;
                         queued A200 after B retirement200 and earlier B finishes/commits
                         during held A effect. Own both exact archived failures; preserve
@@ -10188,7 +10188,7 @@ silently promoted.
                           now carries its own actual command/result evidence.
                         Commit: REASONBRAID-REPAIR-0759; exact commit through Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3`
-                        Status: `active`
+                        Status: `done`
                         Goal: confirm warranted adjacent authority/node/retention
                           suites on sealed repair and refresh current reference
                           with link-coverage controls; retain original named
@@ -10289,7 +10289,7 @@ silently promoted.
                             corrected staged format before normal commit retry.
                           Commit: REASONBRAID-DOC-0307; exact commit through Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2`
-                          Status: `active`
+                          Status: `done`
                           Goal: refresh and qualify the complete current book/API
                             reference on committed caller repair with all nine
                             public library roots, full artifacts/local link graph,
@@ -10458,7 +10458,7 @@ silently promoted.
                             Commit: REASONBRAID-DOC-0308; verified preparation only,
                               exact Git commit derived after normal workflow.
                           - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.2`
-                            Status: `pending`
+                            Status: `done`
                             Work unit: REASONBRAID-DOC-0309.
                             Goal: run the distinct complete current book/API replay
                               on the committed preparation, consume actual native
@@ -10469,6 +10469,70 @@ silently promoted.
                               coverage, all copied corruptions refused, native/lock
                               closure and per-leaf committed docs. No new Rust,
                               private-item visibility or release gate claim.
+                            Activation: clean6aabf3f3/DOC0308, all26 hooks,
+                              brief0/untracked and native handoff36659 consumed0/
+                              aa5e84. Exact source/publication/custody bank checked
+                              again before launch; no original job remains.
+                            Run: frozen adjudication_reference_recovery.py run,
+                              distinct target/peer_adjud_reference_doc0308_replay/,
+                              offline/jobs1/target override unset. No concurrent
+                              book writer, no original outer-success claim.
+                            In flight:65979 launcha7af99, driver50775/make50954,
+                              started2026-10-25T14:32:09.793518Z. The source bank
+                              remains3689118B/f23bcb7a on committed6aabf3f3.
+                            Ledger scope: after actual native qualification add
+                              the final own entry, re-derive runway and use public
+                              lossless rotation if required. Separate post-native
+                              adjudication_reference_confirmation_ledgers.py owns
+                              reconstruction/faults; never amend native banks.
+                            - [x] **REPRODUCE / ISSUE** — committed preparation
+                              fe96ec rc=0 refuses2 without fresh actual metadata;
+                              first original outer remains null after daemon loss.
+                              Current confirmation needs its own consumed result.
+                            - [x] **ROOT CAUSE (WHY + WHERE)** — clean6aabf3f3
+                              input/custody check eaaeaf rc=0 and exact source bank
+                              f23bcb7a isolate fresh execution from retained first
+                              artifact; source/producers/publication unchanged.
+                            - [x] **FIX** — public make docs via frozen adapter,
+                              fresh65979 rc=0/3a2aba; no new Rust/visibility/feature
+                              change. Its actual1813B raw is retained and consumed.
+                              Separate ledger source70e0e9 rc=0 matches declared
+                              scope/ordinal/leaf-only adaptation to qualified proof.
+                            - [x] **ADDRESSED (verified)** — fresh verifier rc=0/
+                              94fa97, close rc=0/3dc364, final rc=0/974999 join all
+                              1890/1891/1971 files/nine libraries/29867 local targets,
+                              caller source/private exclusions and prior coverage.
+                            - [x] **NO REGRESSION** — final rc=0/974999 verifies
+                              same521/49/22/98,8144 protected files/three complete
+                              prior artifacts; original outer stays unknown. All70
+                              sampled identities absent/known visibility positive/
+                              writer lock released. R0759 focused94/seven records/
+                              strict/library294+4/fmt and adjacent220 stay separate.
+                            - [x] **SCRIPT CONTROLS** — actual94fa97/974999 rc=0
+                              refuse graph10/prune8/caller9/file-coverage2 faults.
+                              New ledger e88141 rc=0 reconstructs70986B from67539
+                              retained+3447 retired, refuses5 copied faults and
+                              preserves three identical941B entries/14 statuses.
+                            - [x] **LOCKSTEP** — fresh complete book/API build
+                              rc=0/3a2aba; renderer75bca1 rc=0 (701/0), source pages
+                              check77459a rc=0/runway4cf6e1 rc=0. Narrative source
+                              already accurate/committed in DOC0308; generated
+                              complete book refreshed here, no source edit needed.
+                              MEMORY/CHANGELOG/DEV_NOTES/LIVE_STATUS, canonical/
+                              INDEX/map/task/guide align. All14 statuses unchanged;
+                              README objective/layout/commands unchanged.
+                            Closure: all descendants of20.6 now done/deferred;
+                              close20.6/.4/.5/.3/reference parents on their bounded
+                              child proofs only. No broader release/provider claim.
+                              Director disk-note leaf37 next from clean handoff;
+                              profile20.7 follows. No disk deletion in this leaf.
+                            Ledger85th rotation248d31 rc=0 retires1/keeps42;
+                              final70009B/headroom25991 exceeds derived24770 target
+                              (p902477/median1556/60 historical deltas). Separate
+                              post-native ledger producer5917B SHA256
+                              fe1c9b0cfcd5417fa43048a05ed92e63564a532ce0d8fe65bb182cca1212ec39.
+                              Original/replay native banks remain immutable.
+                            Commit: REASONBRAID-DOC-0309; exact commit through Git.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.7`
                   Status: `pending`
@@ -13481,11 +13545,48 @@ silently promoted.
                 Owner: repo-local; scheduled, not fixed by the DOC0308 replay.
 
 
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.37`
+                Status: `pending`
+                Priority: next clean checkpoint after DOC0309, before profile .20.7
+                  or a new heavy CI/build; director disk-note instruction2026-10-25.
+                Goal: safely act on the director-authorized Desktop disk-notes
+                  index/project inputs, dated2026-10-21, using current allocated
+                  measurements and repository-native evidence/worktree safeguards.
+                Inputs: 00-index.md and reasonbraid.md, read-only external inputs
+                  explicitly authorized by the director. Input byte identities:
+                  index4637B SHA256 bd277eea396fb35f593fa6073354d5eb2a4a66872e0af33eb03a34125b78d8e8;
+                  project3662B SHA256 b1aaaca0c54ccc1d210bba6f19a2cac027e4c76f3b1eec03a692c6ad47a3bf6a.
+                  Public Git worktree census6ecb0a rc=0 confirms target/mutants-wt
+                  is registered/detached at0720201972e0eecfbc96c62b97ec804e44143949;
+                  no removal/status qualification has yet occurred. Capture project-only input
+                  provenance/copies on the repo volume; project code never depends
+                  on their external location. Do not publish unrelated host projects.
+                Issue: the project note calls all target output regenerable and
+                  recommends cargo clean/rm mutants-wt. Actual target contains cited
+                  native raw, immutable source banks, complete artifacts and failed
+                  preparations. Ignored status alone is not deletion authority.
+                Plan: from clean native handoff, recover compiler-disposition/
+                  artifact-retirement contracts, current worktree metadata and source
+                  citations. Measure project/target candidate allocated sizes and
+                  volume free space. Qualify any exact obsolete owned units under
+                  published locking/census/identity/protection protocols before
+                  retirement. Preserve all retained/cited/unknown/live/shared data.
+                Acceptance: current per-item before/after allocated counts and
+                  observed volume totals, safe actions/reclaimed bytes or explicit
+                  retained classification, full residue/protection/native controls,
+                  updated latest cleanup record if a cleanup occurs, task/book/live
+                  sync and per-leaf commit. No other repository is amended, no
+                  blanket target cleanup or manual managed-worktree deletion.
+                Owner: repo-local / next bounded disk-review unit; activate only
+                  after DOC0309 commits and the repository is handoff-ready.
+
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.2` | `pending` | DOC0309 actual fresh complete reference on committed preparation; preserve first outer-unknown attempt and all frozen banks |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.37` | `pending` | Director disk-note review after fully qualified current reference; activate only after clean DOC0309/native handoff, before new heavy build/CI |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -13529,6 +13630,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-25` DOC0309: fresh native65979 consumes0/3a2aba, full nine-library make docs; actual reader94fa970/close3dc3640/final9749990 join1890/1891/1971 files/29867 valid local targets/all29 faults/current caller source/private scope/prior file-target coverage. Same521/49/22/98/protected8144/three prior artifacts exact; original outer stays null. All70 sampled identities absent/visibility positive/lock released. Ledger85th rotation248d310/independente881410 reconstruct70986B,1 retired/42 kept/5 faults, all941B entries/14 statuses exact; final70009B/25991 headroom above24770 derived target. Complete book refreshed, renderer701/0/pages/runway0. All node-writer20.6 descendants done/deferred; parent chain closes. User-authorized Desktop disk notes read/fingerprinted; managed mutants worktree confirmed, pending37 owns safe current audit after clean commit, no deletion here. Profile20.7 follows disk review/full local CI before push.
 
 - `2026-10-25` DOC0308: preparation fe96ec rc=0, first artifact1890/1891/1971/nine libraries/29867 valid local refs and29 actual copied graph/source/link faults. Original make docs public child0/raw2286; daemon-lost outer exit stays null. Recovery7711b4 rc=0/842 sampled identities/three roots/known visibility/writer-lock closure. First HTML-on-raw error/V1, wrong-root auxiliary driver and self-captured replay-log integrity failure all preserved; corrected source inverse5739f00 and external-log replay prep193aaa0 bind521/49/22/98/protected8144/three prior artifacts/five inheritance faults. Eleven preflight files exact; only own unused sentinel/two text probes retired after preservation/identity checks. Book701/0, spelling/links/paths/runway0, three identical1020B entries/14 statuses exact. Preparation commits before fresh native DOC0309/.3.2.2; no original outer success or completed node-writer claim.
 
@@ -13833,6 +13936,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-25` — REASONBRAID-DOC-0309 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.2): qualify fresh complete API/book actual native/source/graph/link/control/closure join and lossless85th CH rotation; close bounded node-writer parents and sync all records. Original unknown outer/failed proofs preserved. Exact commit through Git; director disk-note37 next from clean handoff.
 
 - `2026-10-25` — REASONBRAID-DOC-0308 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.1): commit qualified reference setup/readers and bounded lost-session recovery, retain full original/failed preparations and seal distinct replay with actual-artifact controls. Book/canonical/live/task aligned; exact commit through Git. DOC0309 fresh native confirmation remains pending from clean handoff.
 

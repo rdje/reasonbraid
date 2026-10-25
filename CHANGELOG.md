@@ -1,6 +1,25 @@
 # CHANGELOG.md
 
 
+## 2026-10-25 — Adjudication retains caller coordination (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.2`)
+
+REPAIR0759 holds target and distinct caller scopes Shared through adjudication
+commit. Fresh binding/liveness checks precede admission within one 15-second
+writer budget. Retired callers receive403 without a receipt; original admitted
+body, HTTP handler, verdict/open-row/effect/epoch contracts remain unchanged.
+
+Native PG51817 consumes0: all94 tests pass, four lifetime/three Shared records
+qualify with original unsafe controls. Strict server all-target lint, exact298
+library names (294 passes/four unchanged ignores) and formatting pass. The final
+join authenticates521 inputs/22 archives/79 provenance pins, source9/Shared19/
+framing10/Rust15 copied faults and both native closures (1056 PG/2087 Rust
+sampled identities absent). Failed preparations and complete raw remain retained.
+
+Book/canonical/task/map/live records align; all14 macro statuses stay unchanged.
+Scope remains stored administrative verdicts. Overdue cleanup follows this clean
+commit, then adjacent/full current reference .5.3. Method:
+docs/decisions/2026-10-25_adjudication-caller-coordination.md.
+
 ## 2026-10-25 — Adjudication caller baseline (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.1`)
 
 DOC0305 qualifies unchanged c77b0cd2: 91 exact tests, 89 passes and two original
@@ -1042,53 +1061,23 @@ Custody: target/peer_pg_preparation_r0752/. Parents .26.2/.26 close; plain repla
 and G6/G7/G8 are unchanged. No timing-saving or exhaustive executable-absence
 claim follows from this proof.
 
-## 2026-10-22 — Scoped preparation implementation in qualification (`PEER-COLLAB.4.3.2.2.2.3.26.2.2`)
-
-`REASONBRAID-REPAIR-0752` implements DOC-0286's bounded preparation decision.
-Explicit nonempty selections from the reviewed ten server targets use Cargo's
-package preparation. Defaults, demonstrations, unqualified or remapped targets,
-and selections containing them retain the full locked workspace-bin build.
-The wrapper and entire cluster/dispatch/cleanup suffix are unchanged.
-
-Verified component checks: 38 focused controls and five derived script modules
-pass. Real-wrapper controls cover 12 selected combinations and 46 fallback
-cases. The current isolated-wrapper producer still reproduces all 12 intended
-extra-build failures on exact original sources. Wrapper copies use local roots
-with quotes, keeping inventory assertions independent of other live gates.
-All 505 actual native runtime inputs remain frozen; the component fixture was
-refined and qualified separately, preserving its original launch snapshot.
-
-The complete native comparison and collector consume exit 0: all 286 named
-outcomes match R0750 across ten unfiltered suites. All ten complete command logs
-occur once in the 669771-byte outer log; the controlled worker path stays absent.
-The same independently falsified reader qualifies the four effects readbacks.
-Native closure: 12 sampled IDs/collector absent, port54501 refuses61, successful
-cluster/postmaster.pid absent; native handoff exit 0. Both protected profiles
-worker presence/absence cases remain required under DOC-0287/.26.2.3; the parent
-is not closed. Custody: target/peer_pg_preparation_r0752/.
-
-Canonical: docs/decisions/2026-10-22_scope-pg-preparation-by-qualified-contract.md.
-This follows the director's verified-commit-before-wait rule. No Rust/product
-change or timing improvement is claimed. The permanent status snapshot and
-G6/G7/G8 are unchanged. Continue qualification after the clean per-leaf commit.
-
 The entries before those above were rotated into reachable Git history at the
-**eighty-second rotation** (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**eighty-third rotation** (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 72eb5d988799833224bc2cee680a53617327d7aa:CHANGELOG.md
+git show aa553522c2413e92e2b1c84ea571fd132e52d2c9:CHANGELOG.md
 ```
 
-That snapshot is 92006 bytes and 1417 lines, and contains 53 dated
-entries; its Git blob is `8de7bc308ed59eff8c8acce7123d7a27a6add650` and its SHA-256 is
-`1206d8a02c7667bc361e103af6e01f9a9819a0653b5ad3a1bf5f82ee5b875845`. It carries the eighty-first rotation's
+That snapshot is 71005 bytes and 1096 lines, and contains 40 dated
+entries; its Git blob is `ed541881a6b7f0432f4bc0a379a7b748b20f5476` and its SHA-256 is
+`8ebfc8a40d27678713824273ad6984a3ddd3046e2fc75070beffdd521551404a`. It carries the eighty-second rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **15 record(s) rotated out, 39 kept, lossless** — every retired heading was retrieved from the
+⛔ **1 record(s) rotated out, 40 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

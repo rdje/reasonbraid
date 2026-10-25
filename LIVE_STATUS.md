@@ -32,6 +32,25 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-25 — Adjudication retains caller coordination (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.2`)
+
+REPAIR0759 holds target and distinct caller scopes Shared through adjudication
+commit. Fresh binding/liveness checks precede admission within one 15-second
+writer budget. Retired callers receive403 without a receipt; original admitted
+body, HTTP handler, verdict/open-row/effect/epoch contracts remain unchanged.
+
+Native PG51817 consumes0: all94 tests pass, four lifetime/three Shared records
+qualify with original unsafe controls. Strict server all-target lint, exact298
+library names (294 passes/four unchanged ignores) and formatting pass. The final
+join authenticates521 inputs/22 archives/79 provenance pins, source9/Shared19/
+framing10/Rust15 copied faults and both native closures (1056 PG/2087 Rust
+sampled identities absent). Failed preparations and complete raw remain retained.
+
+Book/canonical/task/map/live records align; all14 macro statuses stay unchanged.
+Scope remains stored administrative verdicts. Overdue cleanup follows this clean
+commit, then adjacent/full current reference .5.3. Method:
+docs/decisions/2026-10-25_adjudication-caller-coordination.md.
+
 ## 2026-10-25 — Adjudication caller baseline (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.1`)
 
 DOC0305 qualifies unchanged c77b0cd2: 91 exact tests, 89 passes and two original

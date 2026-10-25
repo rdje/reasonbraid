@@ -1357,6 +1357,35 @@ completion and replay faults refuse, including valid Git patches with the wrong
 payload. The P1 repair has a separate checkpoint. Method and limits:
 `docs/decisions/2026-10-25_adjudication-caller-baseline.md`.
 
+### Adjudication's caller coordination
+
+R0759 implements retained caller coordination using the same principal-route
+pattern as prune. The final decision holds Shared scopes for the target and
+each distinct acting-role identity/retirement tenant. After waiting, it reloads
+the route and checks binding and retirement before admission. Minimal routing
+and the final decision consume one 15-second writer budget. A Human keeps its
+direct Shared target acquisition.
+
+A queued caller that has retired receives `403` without an
+admission or authorization receipt. Changed caller binding receives `409` with
+inspection guidance and no receipt. An earlier admitted action retains its
+caller scope through commit, so retirement must wait. The original verdict,
+reason, target selection, receipt, effect and open-row behavior are preserved;
+the node still applies the recorded verdict at a later handshake.
+
+The source comparison confirms the admitted body, neighboring writers and HTTP
+handler are unchanged; copied source/state/framing controls pass. The permanent
+fixture retains the four qualified original cases and adds Human, same-tenant
+Role and foreign-caller Shared compatibility with explicit caller-tenant data.
+The focused native run passes all 94 tests. Four lifetime records and three
+Shared records qualify, including queued refusal and retirement waiting for an
+earlier admitted action. Native process, socket and fixture closure pass.
+Strict all-target lint, the exact 298 library results (294 passes and four
+unchanged ignored tests), formatting and both native closures pass. Adjacent
+suites and complete current API reference confirmation have a separate owner.
+Current method and limits:
+`docs/decisions/2026-10-25_adjudication-caller-coordination.md`.
+
 ### Retiring a role
 
 ```text

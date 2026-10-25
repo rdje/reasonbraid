@@ -68,7 +68,7 @@ pub(crate) use node_admin::{
     adjudicate_ambiguous_attempt_in_one_transaction, issue_enrollment_token_in_one_transaction,
     prune_node_inbox_in_one_transaction, quarantine_command_in_one_transaction,
     replay_command_in_one_transaction, replay_command_with_possible_duplicate_in_one_transaction,
-    revoke_node_in_one_transaction, AdjudicationResult, DuplicateReplayError,
+    revoke_node_in_one_transaction, AdjudicationError, AdjudicationResult, DuplicateReplayError,
     DuplicateReplayResult, NodeRevokeError, NodeRevokeResult, PlainReplayError, PruneError,
     PruneResult, QuarantineError, QuarantineResult, ReplayResult, TokenIssueError,
     TokenIssueResult,

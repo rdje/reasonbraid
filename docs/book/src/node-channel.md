@@ -677,6 +677,13 @@ qualifies two remaining caller-lifetime races on the unchanged writer. It uses
 stored open attempts, records the verdict without applying a node journal, and
 keeps the caller repair separately owned.
 
+The [caller-coordination implementation](authority.md#adjudications-caller-coordination)
+is undergoing focused qualification. It retains Shared caller scopes through
+the final decision and rechecks binding/retirement before admission. Caller
+retirement (`403`) or changed binding (`409`) carries no authorization receipt;
+admitted adjudication outcomes continue to carry their stored receipt. The
+recorded verdict and later node application remain the same workflow.
+
 ## Delivery state
 
 Every inbox row carries a **derived** delivery state, returned by

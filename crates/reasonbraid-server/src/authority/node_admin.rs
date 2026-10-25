@@ -52,7 +52,7 @@ use reasonbraid_core::{
 use super::effects::{bounded_detail, record_administrative_effect_in_tx};
 use super::principal::{principal_route, PrincipalRoute};
 use super::transaction::{
-    transact, transact_with_error, transact_with_limits, GuardError, GuardMode, Limits,
+    transact_with_error, transact_with_limits, GuardError, GuardMode, Limits,
 };
 use super::{authorize_in_tx, role_retired, AuthorityTransactionError, CommandAuthz};
 
@@ -978,6 +978,26 @@ pub enum AdjudicationResult {
 /// attempt on the verdict with the admission as its evidence.
 pub const ADJUDICATION_VERDICTS: [&str; 2] = ["completed", "failed_known"];
 
+/// Calling-role refusals precede admission and carry no receipt.
+#[derive(Debug)]
+pub(crate) enum AdjudicationError {
+    Transaction(AuthorityTransactionError),
+    Retired(AgentRoleId),
+    BindingChanged,
+}
+
+impl From<GuardError> for AdjudicationError {
+    fn from(error: GuardError) -> Self {
+        Self::Transaction(error)
+    }
+}
+
+impl From<sqlx::Error> for AdjudicationError {
+    fn from(error: sqlx::Error) -> Self {
+        Self::Transaction(GuardError::Storage(error))
+    }
+}
+
 /// Adjudicate one OPEN ambiguous attempt in ONE shared-guard transaction
 /// (`SIGNOFF-REPAIR.11.4.7.2.1.5.5`): the §11.3 fourth option, which had no
 /// path — `journal.reconcile` ran only on a server receipt.
@@ -988,6 +1008,8 @@ pub const ADJUDICATION_VERDICTS: [&str; 2] = ["completed", "failed_known"];
 /// closes `adjudicated`. Until then the row stays open and lists its verdict,
 /// so an operator can see a decision the node has not yet taken. The shared
 /// guard is enough: nothing here changes authority or the revocation epoch.
+/// Target and distinct caller scopes remain Shared through commit. Binding and
+/// retirement are rechecked after waits before admission, within one total budget.
 pub(crate) async fn adjudicate_ambiguous_attempt_in_one_transaction(
     pool: &sqlx::PgPool,
     principal: &GrantSubject,
@@ -996,14 +1018,54 @@ pub(crate) async fn adjudicate_ambiguous_attempt_in_one_transaction(
     attempt_id: &str,
     verdict: &str,
     submitted_reason: &str,
-) -> Result<InboxAdministration<AdjudicationResult>, AuthorityTransactionError> {
+) -> Result<InboxAdministration<AdjudicationResult>, AdjudicationError> {
+    let deadline = Instant::now() + StdDuration::from_secs(15);
+    let initial_principal = match principal {
+        // Preserve a Human's original direct Shared acquisition.
+        GrantSubject::Human(_) => PrincipalRoute::default(),
+        GrantSubject::Role(_) => {
+            let routing_principal = principal.clone();
+            transact_with_limits(
+                pool,
+                &[(tenant_id, GuardMode::Shared)],
+                node_admin_limits(deadline)?,
+                move |tx| {
+                    Box::pin(async move {
+                        principal_route(
+                            tx.connection(tenant_id, GuardMode::Shared)?,
+                            &routing_principal,
+                        )
+                        .await
+                    })
+                },
+            )
+            .await?
+        }
+    };
+    let scopes = initial_principal.scopes(tenant_id);
+    let guards: Vec<_> = scopes
+        .iter()
+        .map(|scope| (*scope, GuardMode::Shared))
+        .collect();
     let principal = principal.clone();
     let node_id = node_id.to_owned();
     let attempt_id = attempt_id.to_owned();
     let verdict = verdict.to_owned();
     let submitted_reason = submitted_reason.to_owned();
-    transact(pool, &[(tenant_id, GuardMode::Shared)], move |tx| {
+    transact_with_error(pool, &guards, node_admin_limits(deadline)?, move |tx| {
         Box::pin(async move {
+            let conn = tx.connection(tenant_id, GuardMode::Shared)?;
+            let current_principal = principal_route(conn, &principal).await?;
+            if current_principal.enrollment != initial_principal.enrollment
+                || !current_principal.scopes(tenant_id).is_subset(&scopes)
+            {
+                return Err(AdjudicationError::BindingChanged);
+            }
+            if let GrantSubject::Role(role) = &principal {
+                if role_retired(conn, &role.to_string()).await? {
+                    return Err(AdjudicationError::Retired(*role));
+                }
+            }
             let at = tx.database_now().await?;
             let conn = tx.connection(tenant_id, GuardMode::Shared)?;
             let record_id = admit_or_return!(conn, &principal, tenant_id, at, |reason| {

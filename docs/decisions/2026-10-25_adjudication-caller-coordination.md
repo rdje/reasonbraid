@@ -1,0 +1,188 @@
+---
+answers:
+  - How does ambiguous-attempt adjudication retain its caller's lifetime?
+  - Which adjudication contracts does the caller repair preserve?
+  - Which source and fixture controls qualify the adjudication implementation?
+  - Is the adjudication caller repair natively verified?
+---
+# Adjudication caller coordination
+
+- **Type:** implementation and qualification
+- **Owner:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.2 / REASONBRAID-REPAIR-0759
+- **Date:** 2026-10-25
+- **Named predecessor:** `aa553522c2413e92e2b1c84ea571fd132e52d2c9`
+- **Custody:** `target/peer_adjud_r0759/repair/`
+
+## Qualified original premise
+
+DOC0305 qualifies both original caller-retirement races on unchanged production
+source: all 87 prior tests pass, the live/fresh cases pass, and exactly the two
+queued/earlier assertions fail. The four complete state records bind actual
+waits, committed retirement, receipt/actor/grant/parent/clock and stored verdict
+changes. All 520 original inputs were restored before this repair activated.
+The immutable producer and exact scope remain in
+`docs/decisions/2026-10-25_adjudication-caller-baseline.md`.
+
+The API's `refuse_retired_principal` middleware checks before `next.run` enters
+the handler. That preliminary query cannot retain the foreign caller's lifetime
+across subsequent guard waits or through the final administrative commit.
+
+## Bounded implementation
+
+The writer follows the qualified prune principal-route pattern. A Role first
+reads minimal enrollment/retirement coordination IDs under the target's Shared
+guard. The final transaction retains the target and every distinct caller scope
+in Shared mode, ordered/deduplicated by the existing transaction layer. A Human
+keeps direct target acquisition. Routing and final decision share one 15-second
+writer budget. After waits, the final transaction reloads the route, checks
+binding/scope coverage, then checks retirement before admission.
+
+Private `AdjudicationError` preserves transaction errors and commit uncertainty.
+Retirement maps through the existing 403 retired-principal helper; changed
+binding maps to 409 with inspection guidance. These refusals precede admission
+and carry no authorization receipt. The HTTP handler remains byte-exact; only
+a separate conversion is added. The new error re-export is crate-private.
+
+The original clock/admission/verdict/reason/target selection/operator update/
+effect/result body and every following writer remain byte-exact. Their combined
+42,472-byte suffix has SHA256
+1b496ef8bcca4583216ff5c0a1efb3c0fbcf732dd9616ea7ff67a61ab2c08d54.
+Preceding writers remain exact apart from removing the now-unused `transact`
+import. No target mode, epoch, tenant selection, allowed verdict, terminal/open
+row, next-handshake, receipt or audit-body change belongs to this repair.
+
+## Source and control preparation
+
+Original capture independently derives all 520 inputs and 22 earlier archives
+from aa553522, and four copied public Git operations reconstruct the exact
+23,758-byte DOC0305 module, SHA256
+f02c832f57957be552c7a230dbf4d89b36836f0f99f0e5b209dd56aaf658055c.
+The permanent module preserves that entire prefix, including all four original
+assertions. Three appended controls specialize the existing prune Shared-holder
+fixture for Human, same-tenant Role and foreign-caller scopes. An explicit SQL
+lookup emits the caller's enrolled tenant for independent case validation.
+
+Source check `8b8a97` returns 0 and rejects nine copied source faults covering surrounding
+writers, admitted body, caller mode, HTTP handler, re-exports, ordinary test
+registration and both fixture portions. The formatted module is 33,790 bytes,
+SHA256 b88ad605f49711dbd3715a13bc9ba1a164fa6ae8defcac58ff990a390699c845.
+The expected registry derives 87 prior names plus four lifetime and three Shared
+cases: 94 total. Six instruments pass AST; prelaunch workspace formatting passes.
+
+Controls `c63a1a` return 0: the unchanged lifetime reader still accepts the four
+retained original states and refuses both unsafe states as desired behavior.
+Three synthetic Shared positives exercise Human/Role actor binding, scoped
+holders and exact verdict/open-row state. Nineteen copied Shared state faults
+and ten framing faults refuse. A 94-name synthetic framing pass deliberately
+retains the original unsafe lifetime rows; those two still fail the semantic
+predicate. None of these synthetic/copy results is a repaired native outcome.
+
+Preparation session 88128 returns 1 (`e78dec`) at shared-parent `mkdir`, before
+source mutation. Its V1 source, partial copy, full log and tool receipt remain in
+`repair_prepare_attempt1`. An independent 520-input/22-archive byte census passes
+before the one-flag correction. Retry 73719 returns 0 (`dc5d52`) and writes the
+complete original bank. The first source
+comparison stops on a nine-byte comment difference; its full candidate/checker/
+log/diff remain in `source_checks_attempt1`. Aligning the new comment permits the
+unchanged checker to pass. Successful pre-metadata fixture/source proof stays
+in `fixture_revision1` and `source_checks_before_scope_metadata`. First controls stop
+on a handwritten foreign-case name; `controls_attempt1` retains that witness, and
+the corrected driver derives mappings from actual Rust declarations without
+changing a predicate. All retained revisions are protected.
+
+## Native status and remaining signoff
+
+Seal `d39c62` binds 521 candidate inputs, 22 historical archives and 56 producer/
+provenance files in 110,474 bytes, SHA256
+b4ae4faff07d60aa9bd87954d58619398072c343a9a4eb22106b6510a0bada4a.
+The new PG module contains four byte-identical collector functions copied from
+the qualified DOC0305 source; its output namespace and bank belong to R0759.
+It does not invoke the original checkpoint producer over later source.
+
+Native PG session 51817 launches as `8a3316` at 2026-10-25T06:23:38.619380+00:00
+and returns 0 (`b57016`) at 07:50:05.270892Z. The unfiltered administrative-effects
+suite uses `RB_DEMO=0` and `CARGO_BUILD_JOBS=1` with the target override unset.
+Compilation finishes in 82 minutes 56 seconds; the 94 tests finish in 80.31
+seconds, all passing with zero ignored, measured or filtered tests.
+
+Qualification `682f1d` returns 0: four desired lifetime records, three actual
+Shared records, the same reader's original unsafe controls, 19 copied Shared
+faults and six completion faults all qualify. The full raw is 972,277 bytes,
+SHA256 `27ef07105146319d15566653f1fcc9015d6b1d57ebc4cb4bb69aa7c570398aa9`.
+It occurs exactly once in the 972,605-byte outer log, SHA256
+`20629f1355ae0d23bdd634a8e7d6a8839aea27d37e6c4d900f26f27b752eb873`.
+All source, archive and provenance pins remain unchanged. Native closure
+`1a8bc7` returns 0: all 1,056 sampled identities are absent, process/file
+visibility controls pass, port 61474 refuses with errno 61, and the public
+runner removes its successful fixture. Actual gate, reader and closure tool
+results are consumed and retained separately.
+
+The separate Rust controller copies the qualified prior `pin`, `verify` and
+`main` functions byte for byte, authenticating their source before sealing.
+It adds its own native observer, evidence join and 15 copied command/environment/
+completion/raw/semantic controls. Retained 298-name library logs provide the
+preparation positive; this establishes no current Rust outcome.
+
+Its first launch returns 1 (`2ab882`) before Cargo: the copied runner expects a
+local `source_identity.json`, while the first seal only binds the original
+source-check report. Every source, bank, control, raw and actual tool receipt
+is preserved in `target/peer_adjud_r0759/repair/rust_attempt1/` and
+`target/peer_adjud_r0759/repair/rust_controls_attempt1/`. Native failure closure
+and exact file/hash preservation pass. Only seal changes: it now copies and
+binds the exact source proof locally. The inverse matches the retained V1,
+the three copied functions remain exact, and all 15 controls pass again.
+
+Corrected seal `a11ab7` binds 521 inputs, 22 archives and 79 provenance pins in
+139,247 bytes, SHA256
+`79a8662e7d89f931ffd8577f5e21e79c3b0d2da7b9c21e871df754734e35de1d`.
+A preflight confirms the local prerequisite is exact and sealed. Native Rust
+session 64829 starts as `5bddd8` at 07:59:40.259081Z, driver 64415, initial Cargo
+64418. Strict server all-target lint returns 0 at 10:31:55.872396Z after
+9,135.616 seconds (`39a64f`/`63233c` progress records). Its exact command is
+`cargo clippy --locked -p reasonbraid-server --all-targets -- -D warnings`.
+The complete warning-free raw is 652 bytes, SHA256
+`9aff8b79dd1bec6fdad7a25b0f733bb9964c455302068e1015516499f536cb76`.
+Library Cargo 78902 starts at 10:31:55.889698Z and returns 0 at
+10:47:52.253259Z. Its 24,729-byte raw, SHA256
+`c6b4f27d0abd66d22dca292a968a2ac13b857ee1d2bf5dcfbac97205698c0b6b`,
+contains exactly 294 passes and the same four ignored tests: all 298 prior
+names, zero failures, measured or filtered tests. Compilation takes 13 minutes
+47 seconds; tests take 44.23 seconds. Formatting returns 0 with empty raw.
+
+The enclosing native session returns 0 (`63d52c`) at 10:47:53.327749Z, with no
+observer errors. The actual tool result is consumed before qualification.
+Reader `7e89aa` returns 0 on all 298 exact names and all 15 copied faults over
+the actual logs. Closure `271a3f` returns 0: all 2,087 sampled Rust identities
+are absent and process/file visibility controls pass. Actual reader and closure
+tool results are consumed. Final join `0b1110` returns 0, binding the same 521
+inputs, 22 archives and 79 provenance pins to PG's 94 tests/seven records,
+source preservation, controls, actual Rust results and both native closures.
+
+This qualifies the bounded caller repair. Adjacent suites and complete current
+API reference confirmation remain owned by separate child `.5.3`. The overdue
+daily cleanup follows this repair's clean commit before that child activates.
+
+## Live-document containment
+
+The same 1,174-byte completion entry is inserted once in each live ledger;
+removing it restores the predecessor's DEV_NOTES and LIVE_STATUS byte for byte.
+The public changelog tool performs its eighty-third rotation, retiring one
+whole record and keeping 40. The independent post-native instrument reconstructs
+the complete predecessor from retained prefix and retrieved suffix, authenticates
+Git show/cat-file identities, and rejects five copied custody faults.
+
+It independently derives p90 2,477 bytes and median 1,556 over 60 non-rotation
+commits. Final changelog size is 70,213 bytes, leaving 25,787 bytes of headroom
+against the derived 24,770-byte target. The complete permanent status section
+and all 14 macro statuses remain unchanged. Producer:
+`docs/tasks/artifacts/peer-collab/adjudication_repair_ledgers.py`, 5,899 bytes,
+SHA256 `c39a3fd7c9b7fe38ddc1bd4a46cff9549a22cc4d0ba98ec4c55ea2a73a75ce60`.
+This producer is pinned separately; neither native bank is rewritten.
+
+These are stored host/node/open-attempt fixtures. Successful adjudication
+records `failed_known` and a reason while leaving the row open for the node's
+later handshake. They invoke no provider and apply no node journal. Budget
+snapshots cover empty collections for an otherwise unused fixture thread;
+they establish no real work reservation or global accounting. Malformed target
+IDs remain separately owned by P2 `.34`. No broader release gate is promoted.
+Commands: `docs/tasks/artifacts/peer-collab/adjudication-repair.md`.

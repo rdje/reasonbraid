@@ -9848,7 +9848,284 @@ silently promoted.
                           the pending .5.2 activates; no production repair/push.
                         Commit: REASONBRAID-DOC-0305; exact commit through Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.2`
-                        Status: `pending`
+                        Status: `done`
+                        Work unit: REASONBRAID-REPAIR-0759.
+                        Startup: clean aa553522/main ahead295 relative to local
+                          origin; DOC0305 normal26 hooks0, brief0/untracked,
+                          handoff3492 consumed0/a4c19d. Current-original91/
+                          four records/two races and source restoration qualify;
+                          old producers/archive/native bank remain immutable.
+                          Cleanup next due2026-10-25T09:22:33Z; not due at05:05Z.
+                        Plan: inspect current principal routing/one-budget
+                          wrappers, API refusal mapping and existing prune
+                          fixture controls; preserve exact admitted adjudication
+                          body and all unrelated source through explicit inverses.
+                          Capture source/history/provenance before mutation,
+                          promote only qualified four cases plus Human/same-tenant/
+                          Shared controls, use matched RB_DEMO0/CARGO_BUILD_JOBS1
+                          native gates and independent state/source/raw closure.
+                          No malformed-id repair, provider or node-journal scope.
+                        Verification: prepare AST48b5b20; preparation88128
+                          consumes1/e78dec before production/test changes. Root:
+                          original_tree copies share src parents; mkdir without
+                          exist_ok refuses the second file. Retain V1 source,
+                          partial original_tree/full run.log/actual tool receipt
+                          under target/peer_adjud_r0759/repair_prepare_attempt1/.
+                          Full original bank was not yet written; do not claim it.
+                          Independent integrity97218 consumes0/194322, derives
+                          all520 inputs/22 archives from aa553522 and proves every
+                          current byte exact/no permanent or temporary module.
+                          Correct only the shared-parent exist_ok flag, with
+                          exact inverse to saved V1 source; AST passes. Retry
+                          retains a separate complete outer log and custody.
+                          Retry73719 consumes0/dc5d52: original520/history22,
+                          four copied public Git operations0, exact23758B four-
+                          case prefix SHA
+                          f02c832f57957be552c7a230dbf4d89b36836f0f99f0e5b209dd56aaf658055c.
+                          API refuse_retired_principal middleware precedes handler
+                          guards; source confirms the preliminary-query position.
+                          Implement bounded AdjudicationError/private conversion,
+                          role route and one-budget retained Shared/fresh checks;
+                          remove the now-unused transact import. Keep admitted
+                          clock-to-end body and HTTP handler exact. Add controlled
+                          fixture builder preserving original prefix, specializing
+                          only prune's Shared suffix with target.attempt IDs and
+                          exact four operator fields/typed clocks. Native pending.
+                          Fixturef5e4020 and fmt76462/e2c5340 preserve all23758B
+                          original prefix; first source check1a9ee31 stops on
+                          "no invented receipt" versus qualified prune's "no receipt"
+                          comment. Actual diff96f3f60 isolates nine bytes; API
+                          conversion6ff18f0 is already exact. Keep source_checks_
+                          attempt1 with checker/full log/candidate/diffs; align only
+                          new production comment. Unchanged checker1ae0ff0 then
+                          passes all source invariants/nine copied source faults.
+                          Before native freeze, preserve successful fixture V1/
+                          source proof under fixture_revision1 and source_checks_
+                          before_scope_metadata. Add explicit caller_role_tenant
+                          query/observation/assertions to distinguish actual Human/
+                          same-tenant/foreign identities in Shared controls; no
+                          production or original-four change. Generator9863580,
+                          fmt77772/3691ad0 and source8b8a970 pass; current fixture
+                          33790B/SHA
+                          b88ad605f49711dbd3715a13bc9ba1a164fa6ae8defcac58ff990a390699c845.
+                          Shared/control AST3f84470. Controls2f25b61 stop on an
+                          assumed foreign-case function name, before native work;
+                          preserve both sources/full log/tool receipt in controls_
+                          attempt1. Derive lifetime/Shared mappings from actual
+                          Rust declarations, changing no predicate. Retryc63a1a0
+                          accepts four retained original states, three synthetic
+                          Shared positives and94-name framing; rejects19 Shared
+                          state/ten framing faults. Framing alone still rejects
+                          retained queued/earlier desired lifetime checks. All
+                          controls are retained/synthetic/copied, not native repair
+                          outcomes. Seal/collector/qualification/native closure
+                          and strict/library/fmt remain required before signoff.
+                          New PG instrument copies four collector functions
+                          pin/save/verify/run byte-exact from the qualified DOC0305
+                          source into its own module/output namespace; no old
+                          producer rerun or proof path mutation. AST4debb80 and
+                          pending qualifier3f4b2d2 pass. AST6/registry94 6528110;
+                          seald39c620 binds521 source/history22/provenance56,
+                          bank110474B/SHA
+                          b4ae4faff07d60aa9bd87954d58619398072c343a9a4eb22106b6510a0bada4a.
+                          All producers/code/provenance now freeze for focused
+                          public PG; expect94 names/four desired lifetime/three
+                          actual Shared snapshots with matched demo0/jobs1/target
+                          unset. Actual consumed result, raw/state/source join
+                          and successful native fixture closure required. No
+                          repaired native, strict or library outcome claimed yet.
+                          Prelaunch fmt12670 consumes0/123af7. Public PG51817
+                          launched8a3316 with sealed521/history22/provenance56;
+                          all source/test/producers/provenance freeze until its
+                          actual result is consumed and qualified. Record actual
+                          tool metadata in repair/pg_tool_result.json; qualify
+                          and native close require separately consumed results.
+                          Book/canonical updates may state implementation with
+                          qualification pending; no native pass is inferred.
+                          Actual PG started06:23:38Z, driver19175/runner19176,
+                          owned run-htkkbpdh/port61474; native51817 still pending.
+                          Only unpinned Markdown changes while inputs freeze.
+                          Pending-status book/canonical/guide updated88ff430;
+                          pages0642ff0/spelling6d3b370/links39b9b50, build464b2f0,
+                          renderer177f7f0 confirms701 headings/zero missing anchors.
+                          These are documentation checks, no native repair outcome.
+                          While PG remains frozen, retained prior R0758 library
+                          parsing3b6bda0 confirms the unchanged registry's exact298
+                          names/294 passes/four ignores. Five copied missing-name,
+                          changed-name/ignore/summary/missing-summary faults refuse.
+                          This is a retained-log parser control, not a current
+                          candidate Rust result; no old producer or proof changed.
+                          Native point7e7c560 at06:53:50Z sees owned rustc55535
+                          compiling rb_site/bin, started07:52:05 local/06:52:05Z.
+                          This confirms phase progress, not a test verdict or
+                          compiler-delay cause. Documentation paths102fc70 and
+                          whitespaceec33350 pass after pending-record readability
+                          cleanup. All521/history22/provenance56 hashes remain
+                          exact under checkbae0b40; PG51817 continues unchanged.
+                          Read-only changelog plan0254980 derives p902477B over60
+                          non-rotation commits and24770B target runway. Its current
+                          one-record plan leaves26956B headroom; this is planning
+                          on the predecessor ledger, not final rotation evidence.
+                          Re-plan with the actual completion entry after native/
+                          Rust signoff, then use the public apply and independent
+                          source/retired/retained/retrieval/own-entry/status proof.
+                          Native pointa5a4f70 at07:11:44.974927Z sees rustc74617
+                          compiling rb_reconciler/bin, started08:05:50 local/
+                          07:05:50Z. Prior rb_site phase has advanced; no native
+                          test verdict or whole-delay cause is inferred.
+                          At07:30:46.438476Z native point2ad67f0 sees rustc3477
+                          compiling rb_server/bin, started08:23:03 local/07:23:03Z.
+                          Candidate verification0c04ad0 again authenticates all521
+                          inputs/22 archives/56 provenance pins after Markdown
+                          changes. This is phase/source custody, not test signoff.
+                          Identity join79e1720 authenticates all three reported
+                          phase PID/start tuples against the owned native cohort;
+                          at07:44:24.851319Z the matching rb_server3477 still exists
+                          (CPU10.87s). No whole-span or blocked-file cause follows.
+                          PG51817 consumes0/b57016 at07:50:05.270892Z; build
+                          finishes82m56s, then exact94 tests all pass. Actual tool
+                          metadata saved5b329b0; qualifier682f1d0 authenticates
+                          four desired lifetime/three Shared records,19 state/
+                          six completion faults and original unsafe controls.
+                          Full raw972277B/SHA
+                          27ef07105146319d15566653f1fcc9015d6b1d57ebc4cb4bb69aa7c570398aa9
+                          occurs once in outer972605B/SHA
+                          20629f1355ae0d23bdd634a8e7d6a8839aea27d37e6c4d900f26f27b752eb873.
+                          Native close1a8bc70 authenticates1056 sampled identities
+                          absent, own ps/known file positive, port61474 refusal61
+                          and public successful run-htkkbpdh removal. All521/
+                          history22/provenance56 pins remain exact. PG producer,
+                          bank, source, raw and qualification stay immutable.
+                          Next: own separate adjudication_repair_rust.py for
+                          sequential strict clippy/library298/fmt, with the prior
+                          gate's pin/verify/main copied byte-exact and authenticated;
+                          add native observer/controls/seal/qualification/closure
+                          in its own namespace. Seal includes actual PG receipts
+                          and unchanged source/producers before fresh Rust gates.
+                          No old checkpoint rerun or PG bank mutation is permitted.
+                          New Rust controller AST7bbb010; controlsf8062d0 accept
+                          retained298-name logs under synthetic path/environment
+                          framing and reject15 copied faults. Pending qualifier
+                          cc68cf2 correctly refuses absent native evidence.
+                          Seald719330 binds521/history22/provenance78,139072B/SHA
+                          9f701c08f262f7773f984f130e50e8cc3a2ea7d039503203fe75a8227b2bf1a5.
+                          Native launch2ab882 consumes1 immediately, before Cargo.
+                          Root from full rawa34e100: copied main requires local
+                          rust/source_identity.json, while seal only bound the
+                          original source-check path. No rust_gates.json or Cargo
+                          log exists. Own this prerequisite defect in this leaf:
+                          preserve V1 source/bank/controls/raw/actual tool metadata,
+                          verify frozen521/22/78 and native closure, archive the
+                          complete attempt, then correct only seal to copy/bind
+                          that exact qualified source proof before retrying.
+                          Failure custody854acc0 proves521/22/78 unchanged and
+                          no Cargo launch; native closebf91f20 has own process/file
+                          positives and every sampled identity absent. Same-volume
+                          archive5fb2fa0 preserves every file/byte/hash under
+                          rust_attempt1 and rust_controls_attempt1, with manifest
+                          rust_attempt1_preservation.json. Correction3207dd0
+                          changes only seal, exact inverse to retained V1; copied
+                          pin/verify/main and original PG pins remain unchanged.
+                          Retry controls549d700 pass all15 faults. Seala11ab70
+                          binds521/history22/provenance79, bank139247B/SHA
+                          79a8662e7d89f931ffd8577f5e21e79c3b0d2da7b9c21e871df754734e35de1d.
+                          Preflight7dbf470 proves local source_identity copy exact,
+                          sealed and returncode0 before native launch. Corrected
+                          native Rust64829 launches5bddd8 at07:59:40.259081Z,
+                          driver64415/Cargo64418; strict_clippy is running with
+                          demo0/jobs1/target unset. All code and79 provenance pins
+                          freeze through actual strict/library/fmt consumption.
+                          Capture actual final tool metadata under rust/tool_result,
+                          then qualify, consume reader, native close and final join.
+                          PG-qualified/Rust-pending canonical/guide/book sync
+                          passes paths0c62f90/whitespace4443b70. Source pages
+                          feb1360, spellingd15c020 and linksd808a10 pass. Retained
+                          complete DOC0304 artifact manifest8028fb0 and all1971
+                          archive paths/bytes/hashes aab4f00 authenticate before
+                          ordinary book buildcbf2150. Renderer5e66020 confirms701
+                          headings/zero missing anchors; fbba4d0 confirms updated
+                          PG94/Rust-active HTML and all1971 archived files exact.
+                          These documentation results promote no Rust outcome.
+                          Periodic source guard e8df1b0 authenticates every521/
+                          history22/provenance79 Rust pin and the original repaired
+                          PG bank after documentation updates. Failure-archive
+                          census04f7a90 proves all13 rust_attempt1 and three
+                          rust_controls_attempt1 files match their preservation
+                          manifest. Rust64829 remains active; these are custody
+                          controls, not a Rust gate verdict.
+                          Source guarde498470 again confirms521/22/79 exact.
+                          Native pointc74ff20 at08:59:26.452987Z matches the owned
+                          cohort's reasonbraid_server compiler27268, started
+                          09:44:27 local/08:44:27Z, CPU10.19s. Strict lint remains
+                          active; this gives a phase point, no whole-delay cause.
+                          Source guardd95a200 still authenticates521/22/79 at
+                          09:30Z. Native point2da1c60 at09:46:42.927718Z matches
+                          owned compiler94347 for operator_surfaces, started
+                          10:27:38 local/09:27:38Z, CPU11.14s. This proves later
+                          all-target phase progress, without a lint verdict or
+                          whole-delay cause. Cleanup is due since09:22:33Z;
+                          MEMORY schedules it after this verified repair commit
+                          and clean handoff, before adjacent/reference work.
+                          At09:59:56.544602Z source28b0080 authenticates521/22/79;
+                          native point96c5bf0 matches owned site_authority compiler
+                          99061, started10:59:32 local/09:59:32Z, CPU10.34s. This
+                          confirms advancement from operator_surfaces while strict
+                          lint remains active; no whole-delay cause is inferred.
+                          Guard3adb370 at10:28Z again confirms521/22/79 exact.
+                          Native point0352f70 matches no live compiler from the
+                          sampled cohort at that instant; it is not exhaustive
+                          process absence or gate completion. Native64829 remains
+                          pending, with strict_clippy running under b1215c0.
+                          Gate progression39a64f0 confirms strict_clippy completed
+                          with actual child returncode0; raw reports152m15s and
+                          library is now running. Command: cargo clippy --locked
+                          -p reasonbraid-server --all-targets -- -D warnings.
+                          This is a consumed progress record; actual enclosing
+                          native64829 result/library298/fmt/raw qualification and
+                          closure still remain required before repair signoff.
+                          Enclosing native64829 consumes0/63d52c; library294
+                          passes/four unchanged ignored tests, fmt0. Actual metadata
+                          e0b0a80; qualifier7e89aa0 checks exact298 names/all15
+                          faults on actual logs, reader receipt9ddae60. Native
+                          close271a3f0 confirms2087 sampled identities absent and
+                          process/file positives; close metadataada9ca0. Final
+                          join0b11100/consumed receipt0428a40 binds PG94/seven
+                          records/source9/controls/current521/22/79 and all Rust/
+                          native results. Strict raw652B/SHA
+                          9aff8b79dd1bec6fdad7a25b0f733bb9964c455302068e1015516499f536cb76;
+                          library raw24729B/SHA
+                          c6b4f27d0abd66d22dca292a968a2ac13b857ee1d2bf5dcfbac97205698c0b6b.
+                          Final docs/book pending tags now retire; all14 macro
+                          statuses stay unchanged. No native job remains. Own the
+                          final ledger proof as adjudication_repair_ledgers.py:
+                          retain predecessor/all three ledger inputs/identical own
+                          entry/public plan+apply receipts; independently derive
+                          runway/history/retrieval/prefix+suffix/status preservation
+                          and fire copied faults. This producer is post-native,
+                          separately pinned; never mutate either native bank.
+                          Ledger source27209f0 authenticates exact predecessor
+                          three-ledger bytes and1174B identical own entry. Public
+                          plan8160040/apply8d318e0 consumed; new independent
+                          producer1971c00 reconstructs show/cat-file predecessor,
+                          exact retained prefix/retrieved suffix,83rd rotation,
+                          one retired/40 kept, five copied faults and byte-exact
+                          complete LIVE status. P902477B/median1556 over60 gives
+                          target24770; CH70213B leaves25787. New producer5899B/SHA
+                          c39a3fd7c9b7fe38ddc1bd4a46cff9549a22cc4d0ba98ec4c55ea2a73a75ce60
+                          is post-native, separate from both unchanged banks.
+                          Strict command: `cargo clippy --locked -p reasonbraid-server --all-targets -- -D warnings` returns0.
+                          Final book0ef83d0/renderer29aa100 confirms701/zero;
+                          paths41ef810/containment27e0e20, source/archive custody
+                          e476c70 authenticate521/22/79 and complete old1971 files.
+                          Pagesb9da8f0/spellinge712450/links43a7c30 pass. All14
+                          macro statuses unchanged; README objective/layout/standard
+                          commands unchanged. Completed leaf ready for normal commit;
+                          no running job. Next .35 cleanup is scheduled/unstarted,
+                          and adjacent/reference .5.3 remains pending.
+                          Staged canonical/index deb2190; Knowledge Map50644
+                          consumes0/d20aae with exactly one new derived route.
+                          Whitespace10a9850/4656970 clean; normal commit workflow
+                          follows with all code/native/provenance unchanged.
                         Goal: retain complete adjudication calling-role Shared
                           coordination/fresh postwait liveness and binding, using
                           the existing one-budget transaction pattern; preserve
@@ -9859,6 +10136,57 @@ silently promoted.
                         Acceptance: exact source/fixture inverses, actual matched
                           state transitions and strict/library/named PG gates,
                           scoped user docs/live/map and one clean repair commit.
+                        Acceptance checklist:
+                        - [x] ROOT CAUSE: public original administrative_effects
+                          PG1708 returned rc=101 (89 pass/two exact caller races);
+                          adjudication_baseline.py qualify rc=0/3dbb6c authenticates
+                          four full records. Target-only Shared guards do not
+                          retain the foreign caller, and the API check precedes
+                          the waits. Original producer/raw/source remain retained.
+                        - [x] FIX: adjudication_repair_source.py rc=0/8b8a97
+                          authenticates bounded principal-route/Shared/fresh checks,
+                          private refusals and one15-second budget while preserving
+                          the42472B admitted/following suffix and HTTP handler;
+                          nine copied source faults refuse. Original23758B fixture
+                          prefix is exact; only three Shared controls append.
+                        - [x] ADDRESSED: adjudication_repair_pg.py qualify rc=0/682f1d
+                          authenticates94 exact passes/four desired lifetime/three
+                          actual Shared records plus original unsafe controls,
+                          19 state/six completion faults and complete raw. Native
+                          close rc=0/1a8bc7 proves1056 identities absent/refused
+                          port/public successful fixture removal.
+                        - [x] NO REGRESSION: cargo test --locked -p reasonbraid-server
+                          --lib rc=0 with294 passed/0 failed/four unchanged ignores,
+                          exact298 names under qualifier rc=0/7e89aa; all87 prior
+                          PG names pass. cargo fmt --all -- --check rc=0/empty raw.
+                          Rust native64829 consumed rc=0/63d52c, close rc=0/271a3f
+                          proves2087 identities absent, final rc=0/0b1110 binds
+                          current521/history22/provenance79 and both native banks.
+                        - [x] STRICT LINT: `cargo clippy --locked -p reasonbraid-server --all-targets -- -D warnings` rc=0,652B warning-free raw; actual gate/command/source/environment joined by7e89aa0.
+                        - [x] SCRIPT CONTROLS: adjudication_repair_controls.py
+                          rc=0/c63a1a rejects19 state/ten framing faults; Rust
+                          controller controls rc=0/549d70 and actual qualification
+                          rc=0/7e89aa reject15 faults. Post-native ledger instrument
+                          rc=0/1971c0 rejects five custody faults; all instrument
+                          ASTs pass under e476c70. V1 failures and exact inverses
+                          are retained; no predicate weakened or bank rewritten.
+                        - [x] LOCKSTEP: staged canonical/INDEX Knowledge Map
+                          gen_knowledge_map.sh rc=0/d20aae; final book rc=0/0ef83d,
+                          renderer rc=0/29aa10 has701 headings/zero missing anchors.
+                          Ledger rc=0/1971c0 preserves identical1174B entries and
+                          complete14-status snapshot; source/archive custody
+                          rc=0/e476c7 preserves native521/22/79 and old1971-file
+                          complete API/book. MEMORY/task/frontier/live records
+                          align; pending .35 cleanup activates only after clean
+                          commit and handoff, before adjacent/reference .5.3.
+                        Commit workflow: first2831 consumes rc=1/273f86 because
+                          the completed evidence lacked the required leaf-local
+                          ticked checklist. All other doctrine checks passed.
+                          Add these actual command/result boxes and rerun normal
+                          hooks; no production/test/producer/native evidence changes.
+                          Focused acceptance3e5b460 confirms every required box
+                          now carries its own actual command/result evidence.
+                        Commit: REASONBRAID-REPAIR-0759; exact commit through Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3`
                         Status: `pending`
                         Goal: confirm warranted adjacent authority/node/retention
@@ -12750,15 +13078,37 @@ silently promoted.
                 Verification: pending; source premise only, no native outcome.
                 Commit: pending.
 
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.35`
+                Status: `pending`
+                Work unit: REASONBRAID-DOC-0306.
+                Priority: next clean boundary after R0759, before adjudication
+                  adjacent/reference .20.6.4.5.3; timed maintenance, no dirty pivot.
+                Goal: perform the daily same-volume artifact cleanup due since
+                  2026-10-25T09:22:33Z under the published cleanup protocol
+                  SIGNOFF-REPAIR.11.4.3.1.10 and public cluster census/retirement
+                  interface. Inspect logs/.bin/strays and Rust release/incremental/
+                  deps conventions; remove only provably safe owned artifacts.
+                  Preserve every cited current/historical witness, including
+                  R0759 original/repair/Rust/failed preparation/ledger proof and
+                  the complete archived API/book. No cargo clean, manual cluster/
+                  cache deletion, off-volume writes or foreign-repository writes.
+                Acceptance: qualified inventories/controls, actual public tool
+                  outcomes and exact protected before/after identities; latest
+                  one-entry ARTIFACT_CLEANUP record/live/book/task sync and clean
+                  per-leaf commit before adjacent/reference activation.
+                Verification: pending; only scheduled, not started while dirty.
+                Commit: pending.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.2` | `pending` | P1 adjudication caller-lifetime repair from the clean DOC0305 baseline checkpoint |
-| 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
-| 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
-| 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
-| 5 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.35` | `pending` | DOC0306 daily cleanup due; activate only after verified R0759 commit and clean handoff |
+| 2 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3` | `pending` | Adjacent/full current reference follows cleanup; caller repair .5.2 qualified |
+| 3 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
+| 4 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
+| 5 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
+| 6 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
 
 ## Decisions
 
@@ -13098,6 +13448,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `2026-10-25` — REASONBRAID-REPAIR-0759 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.2): retained adjudication caller Shared/fresh coordination with exact admitted/HTTP preservation; PG94/seven states/source9/Shared19/framing10/Rust15, strict0/library294+4/fmt0 and native1056/2087 closure qualify. Both frozen banks/failed preparations preserved; source521/history22/provenance79 and post-native ledger proof0, lossless83rd CH rotation/14 statuses unchanged. Book701/0, canonical/map/live/task aligned. Exact commit via Git. Next .35 overdue cleanup from clean handoff, then adjacent/reference .5.3.
 
 - `2026-10-25` — REASONBRAID-DOC-0304 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3.2): qualified complete current reference and bounded selected-output-root repair; native0/2 control, strict0/xtask11/fmt0, nine-library full graph/29863 valid local targets/all143 prior links recovered, twenty faults and docs409/Rust190 closure. Both complete attempts/source banks retained; prune parents close. Exact commit through Git; P1 adjudication .20.6.4.5 next.
 

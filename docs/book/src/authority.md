@@ -1048,8 +1048,9 @@ Shared scopes too, qualified by four matched orders and three Shared controls.
 R0753's plain replay repair has [focused and adjacent qualification below](#plain-replays-caller-lifetime).
 R0756's possible-duplicate replay repair has [its own qualification below](#possible-duplicate-replays-caller-lifetime).
 R0757's prune caller repair has [focused qualification below](#prunes-caller-lifetime);
-adjacent confirmation and range validation remain owned. Adjudication retains
-its separate P1 caller-repair owner. R0747 restored
+its checked-window repair and adjacent confirmation follow in that section.
+[Adjudication's current-original baseline](#adjudications-caller-lifetime-baseline)
+qualifies its remaining P1 caller repair. R0747 restored
 its original sources and retains the immutable replay.
 
 Targets are bounded stored fixtures. Inbox enqueue has NULL work-admission
@@ -1314,12 +1315,47 @@ or warnings. They cover enrollment, the node channel and replacement, retirement
 authority and guarded transactions, command APIs and ordering, and MCP writes.
 These outcomes are separate from the focused 136. All recorded runtime inputs
 stay unchanged; complete output, sampled process/socket closure and successful
-fixture removal are verified. The complete current API-reference refresh remains
-a separate checkpoint. Method and limits:
+fixture removal are verified. The subsequent complete API-reference refresh
+and cross-crate link qualification are recorded in
+`docs/decisions/2026-10-25_checked-prune-reference.md`. Method and limits:
 `docs/decisions/2026-10-24_checked-prune-adjacent.md`.
 
 The separate original caller producer and its scope remain in
 `docs/decisions/2026-10-24_prune-caller-retirement-baseline.md`.
+
+### Adjudication's caller-lifetime baseline
+
+DOC0305 rechecks the unchanged operator-adjudication writer on named source
+c77b0cd2. A Role in B holds finite TenantAdmin authority issued by A. The request
+records a verdict for a stored open attempt belonging to A's node.
+
+| Caller order | Observed current-original outcome |
+| --- | --- |
+| Live caller | `200` with A's receipt; stores `failed_known` and the submitted reason. |
+| Retired before a fresh request | `403` without A admission, effect, receipt or target change. |
+| Retirement commits while A's request waits for its target guard | B retirement finishes; release lets A return `200` and store the verdict under the retired caller. |
+| A is admitted first and held at its effect INSERT | B retirement finishes while A remains held; release lets A commit the verdict with its receipt. |
+
+The suite has all 91 exact names: all 87 prior tests pass, the live/fresh cases
+pass, and the two desired race assertions fail. Independent checks qualify all
+four before/during/after records, actual waits and committed retirement,
+receipt/actor/grant/parent/clock bindings and exact operator-row changes.
+The source retains only A's Shared target scope; the caller repair follows in
+`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.2`.
+
+These fixtures record a stored administrative verdict. The attempt stays open;
+a node applies it at its next handshake as described in [the operator
+workflow](node-channel.md). No provider runs or node journal is applied by these
+cases. Their budget snapshots cover empty collections for an otherwise unused
+fixture thread and establish no real work reservation or global accounting.
+All other bounded target state stays unchanged.
+
+Full output and the immutable original/current-base replays remain retained.
+Native process/port/fixture closure and six public Git operations restore all
+520 original inputs and remove the temporary module. Copied state, protocol,
+completion and replay faults refuse, including valid Git patches with the wrong
+payload. The P1 repair has a separate checkpoint. Method and limits:
+`docs/decisions/2026-10-25_adjudication-caller-baseline.md`.
 
 ### Retiring a role
 

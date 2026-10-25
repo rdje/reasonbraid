@@ -1,0 +1,118 @@
+# Current-original adjudication caller-lifetime baseline
+
+Owner: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.1` / DOC0305.
+Named current-original source: `c77b0cd28e028791a6f1bf3bc00a092f09ca43c8`.
+Custody: `target/peer_adjud_r0759/original/`.
+
+The four cases are live, fresh-retired, queued retirement-first and earlier
+admitted action. They invoke the public operator-adjudication HTTP route with
+a real foreign Role caller and finite trusted Rust-issued TenantAdmin grant.
+Their node/host/open-attempt rows are stored fixtures: no provider execution,
+node journal application or charge is established. Successful adjudication
+records failed_known and leaves the attempt open for its node to apply later.
+The snapshot's budget collections are restricted to an otherwise unused
+fixture thread identifier and are empty. They qualify those bounded collections,
+not global accounting or a real work reservation for this stored attempt.
+
+The immutable original producer is
+`docs/tasks/artifacts/peer-collab/admin_node_retirement_baseline.patch`, bound
+to its R0747 named source. Public Git applies it only inside an owned local
+proof directory. Common helper blocks are byte-identical before Rustfmt.
+Selected request/setup/assertion fragments retain their original tokens and
+relative indentation; insertion shifts their outer indentation and removes the
+unselected branches. The four original wrappers select the same orders.
+Structured observations, serde derives and three inherited redundant path
+borrows are the additional adjustments. The current-base replay archive is
+`docs/tasks/artifacts/peer-collab/admin_adjudication_retirement_baseline.patch`.
+
+Commands from the repository root, executed sequentially:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_baseline.py prepare
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_seal.py
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_baseline.py run
+```
+
+Preparation requires the named c77b0cd2 source and retained prior source bank;
+it refuses existing custody, archive or temporary module. These are checkpoint
+instruments, not commands to overwrite a later source state. After this leaf
+commits, a new native replay must use its named original source and published
+patch, with separately owned output and source banks. Do not mistake a replay
+on repaired code for the original baseline. All data stays on the repo volume.
+
+The first preparation stops before installing any Rust source: its selector
+finds the Adjudicate label in two different matches. Complete original bank,
+legacy Git operations and four observer sources are retained under sibling
+`preparation_attempt1/`. The corrected selector scopes the mutation match.
+Preparation2's complete outer log and successful replay remain separate.
+
+The historical reader accepts two desired positives and the two exact unsafe
+R0747 states, and refuses15 state/three unsafe-state/six framing corruptions.
+Those are retained/copy/synthetic controls, not new PostgreSQL outcomes. The
+public current-source run has87 prior exact names plus four temporary cases:
+91 total, with89 passes/two desired failures expected on unchanged production
+source. Actual PG1708 consumes101/fdc1cf with that exact result; qualification3dbb6c
+consumes0 for all91 names/four full states, and six completion faults refuse.
+
+The sealer preserves the prepared input bank, re-derives the projection and
+binds all generated provenance plus its own source through the existing pin
+guard. The actual native run freezes521 source inputs,21 historical archives
+and25 observer/provenance pins, with RB_DEMO=0/CARGO_BUILD_JOBS=1. No producer,
+test source or existing proof file changes during the gate. Public runner logs
+are retained in full through held descriptors; its normal failure lifecycle
+retains its own stopped cluster. No manual cluster/cache deletion is used.
+
+After consuming the actual native tool exit into `tool_result.json` (real
+session/chunk/exit and consumed=true):
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_baseline.py qualify
+```
+
+Consume that actual reader tool result into `qualification_tool_result.json`,
+then continue:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_baseline.py close
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_baseline.py restore
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_baseline.py final
+```
+
+Qualification requires exact named verdicts and summary, four bounded state
+records, real waits/committed retirement, receipt/actor/grant/boundary/clock
+bindings, exact verdict/open-row changes and unchanged other state. Complete
+command raw must occur once in outer output. Wrong exits, an unconsumed tool,
+observer failure or damaged raw pins refuse. Closure requires sampled native
+identities absent, positive process/file visibility, the same stopped runner
+receipt and refused database port. Six actual public Git operations restore,
+replay and restore all520 original inputs; the temporary module must be absent.
+The final reader joins that restoration with the preserved native qualification.
+
+The completed native closurea497d9 verifies2565 sampled identities absent,
+positive process/file visibility, port55475 refusal61 and the retained stopped
+failure fixture. Public restorec7f81d/final58c864 consume0, restore every520
+original input and remove the temporary module. Full raw/outer, actual consumed
+tool receipts, source banks and both preparation attempts remain protected.
+
+After the native final join, the separately pinned post-native control runs:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_replay_controls.py
+```
+
+Actualec7f84 consumes0: seven public Git operations in isolated copies accept the
+positive and refuse three faults. A changed selected order and omitted module
+apply successfully in Git but fail exact payload authentication; a malformed
+hunk returns128 at check and leaves its seed unchanged. Full command outputs,
+copy trees, producer source and report live in OUT/replay_controls/. This sixth
+instrument checks original520/history21/native-provenance25 before and after;
+its own source pin is separate from the unchanged native bank. It refuses an
+existing output directory, so re-running must not overwrite the cited proof.
+These are replay/authentication controls, not additional PostgreSQL outcomes.
+
+The previous complete DOC0304 reference remains archived under
+`target/peer_prune_window_r0758/confirmation/reference/candidate/artifact/`.
+Read-only custodyeb2982 confirms1971 file pins match its saved native manifest
+and the current published tree before the DOC0305 book-only rebuild. Preserve
+that archive when refreshing the book. Full current reference confirmation
+after the caller repair remains owned by .5.3.

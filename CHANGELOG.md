@@ -1,6 +1,20 @@
 # CHANGELOG.md
 
 
+## 2026-10-25 — Adjudication caller baseline (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.1`)
+
+DOC0305 qualifies unchanged c77b0cd2: 91 exact tests, 89 passes and two original
+retirement races. Native1708/fdc1cf consumes101; four full state records qualify.
+
+All 520 original inputs are restored through six public Git operations. Native
+2565 sampled identities are absent; port55475 refuses61; stopped failure fixture
+retained. Copied state/protocol/completion/replay faults refuse. The sixth replay
+producer is pinned separately from the unchanged native25 bank.
+
+Book/canonical/task/map/live records align; all14 macro statuses stay unchanged.
+Scope is stored administrative verdicts. P1 caller repair .5.2 follows. Method:
+docs/decisions/2026-10-25_adjudication-caller-baseline.md.
+
 ## 2026-10-25 — Complete checked-prune reference (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3.2`)
 
 DOC0304 qualifies the complete current book/API artifact and fixes fresh

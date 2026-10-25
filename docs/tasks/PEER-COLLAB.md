@@ -9623,7 +9623,7 @@ silently promoted.
                         Commit: REASONBRAID-DOC-0304; exact commit through Git.
 
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5`
-                      Status: `pending`
+                      Status: `active`
                       R0747 qualification/priority P1 immediate: adjudication live/fresh pass;
                         queued A200 after B retirement200 and earlier B finishes/commits
                         during held A effect. Own both exact archived failures; preserve
@@ -9632,6 +9632,243 @@ silently promoted.
                         retain terminal verdict/quarantine/next-handshake contracts.
                       Acceptance: ordinary matched public/adjacent PG controls,
                         strict/library/fmt/book/live sync and one clean verb commit.
+                      Startup2026-10-25: clean c77b0cd2/main ahead294, all26
+                        normal hooks0, brief0/untracked/native57225 consumed0.
+                        DOC0304 complete reference/143-link repair and prune
+                        parents committed; no required job in flight. Cleanup
+                        last2026-10-24T09:22:33Z, not yet24h old.
+                      Scope understood: roadmap4.5/11.3/14.6/16.3/16.11,
+                        node_admin adjudication target Shared transaction,
+                        admission/verdict/reason/id validation/open-row selection,
+                        applied/no-op/refused effect and exact receipt clock;
+                        API mapping and book authority/operator-adjudication
+                        sections reviewed. No provider execution, journal close,
+                        quarantine/next-handshake change or target-id repair.
+                      Children: .5.1 current-original baseline/checkpoint,
+                        .5.2 bounded lifetime repair and focused signoff,
+                        .5.3 warranted adjacent/reference confirmation. Commit
+                        each before the next; retain all original producers.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.1`
+                        Status: `done`
+                        Work unit: REASONBRAID-DOC-0305.
+                        Goal: reproduce only adjudication's four original caller
+                          lifetime orders on committed c77b0cd2 before repair.
+                          Preserve immutable42614B R0747 producer; specialize
+                          only selected adjudication branches and four wrappers,
+                          keep common helper blocks unchanged before formatting;
+                          select original adjudication fragments with declared
+                          indentation, serde/observation and run-path borrow
+                          normalizations, adding bounded structured readbacks.
+                        Plan: preserve source/schema/build/runtime/history banks;
+                          use public Git replay in an owned same-volume proof
+                          directory, then temporary module on current unchanged
+                          production source. Derive all ordinary existing test
+                          names, add exactly four original cases; expect live/
+                          fresh positives and reproduce queued/earlier failures,
+                          never accept a generic error as proof. Run ordinary
+                          public administrative-effects PG suite unfiltered with
+                          RB_DEMO0; capture complete raw/source/readbacks/receipt/
+                          native waits and closure. Consume all tasks before
+                          assertions; restore every original and remove only the
+                          owned temporary module through verified patch reversal.
+                          Produce immutable current-base replay, independent
+                          state/name/result/source/control qualification, book/
+                          live/canonical/map lockstep and a clean per-leaf commit.
+                        Acceptance: actual public outcome, exact four stored-
+                          attempt/admission/effect/caller/authority/epoch states,
+                          all prior named outcomes unchanged, meaningful copied
+                          state/completion/replay faults, raw once in outer,
+                          Git/source restoration and native port/process/fixture
+                          closure. No current repair or provider/journal claim.
+                        Verification: startup context recovered; source premise
+                          uses target-only transact and macro admission, with
+                          no retained foreign principal scopes. Current native
+                          reproduction and selected projection initially pending.
+                          Before native preparation: four tracked adjudication
+                          instruments pass AST f7fa6c0; qualifier105118 returns
+                          expected pending2 without real results. Projection
+                          reuses only AST-selected pure lexer functions from the
+                          immutable prune instrument, never its top-level writes.
+                          Historical Adjudicate rows5dfaa80 rederive four cases,
+                          exact failed_known/open-row fields and unauthorized
+                          fresh-retired body; current execution remains pending.
+                          Native preparation19674 starts; freeze all four new
+                          producers until its actual result is consumed. It may
+                          install only its declared temporary module/main suffix
+                          after historical/public replay controls pass; production
+                          source remains unchanged throughout.
+                          Preparation19674 consumes1/3da4fc before formatting or
+                          source installation. Root: exact Adjudicate marker is
+                          present in both check_applied's mutation match and its
+                          unchanged-field match, so the pure selector correctly
+                          refuses ambiguity. Retain full OUT as preparation_attempt1
+                          with original bank/public legacy Git operations/four
+                          producer sources/tool receipt. All520 originals exact;
+                          module/archive absent. Fix only selector scope to the
+                          first standalone match verb block before choosing its
+                          Adjudicate arm. Retry with full outer log; no PG native
+                          execution or production source change is inferred.
+                          Preparation18927 consumes0/f05383; full log retained.
+                          Original520/candidate521/history21/observer sources9,
+                          prior87+selected4=91 names (expected89 pass/two desired
+                          failures), archive25267B/SHA
+                          b34388a7a4c991f07f1f70e0d346e99ca2e138217f6afaaf32b6b9b347d93ff0.
+                          Historical four frames and15 state/three unsafe/six
+                          protocol corruptions qualify; these are not new PG
+                          results. Before launch, own a small provenance sealer
+                          that preserves the prepared bank and additionally binds
+                          generated projection/format/replay/control data plus
+                          its own source through the existing producer-pin guard.
+                          Do not edit the four prepared instruments or Rust
+                          payload; actual PG bank includes all evidence inputs.
+                          Sealer50d267 returns0: prepared bank101876B/SHA
+                          52dbbbfb0356c936c410c8ea9cc6671d9915915e779dc5bd28f4b3a1b6ca39ec
+                          retained; sealed bank104645B/SHA
+                          d1f5eb5e1f0fd2bc5cfebf5cb6509e2fb33452abe824ac7c5f928f5973932a6d.
+                          Actual Rust payload unchanged.521 source/history21
+                          and25 observer/provenance pins freeze before public
+                          PG1708 launch, RB_DEMO0/CARGO_BUILD_JOBS1. No source,
+                          producer or existing evidence edits until actual exit.
+                          In-flight read-only check8581e3 passes all five source
+                          ASTs and rechecks every521/history21/provenance25 pin;
+                          native test outcomes remain pending.
+                          DOC0305 book-sync defect owned: authority.md still calls
+                          prune adjacent/full-reference confirmation pending after
+                          committed DOC0303/DOC0304. Reproduce by its R0757 and
+                          checked-window adjacent paragraphs; stale forward claims
+                          misstate current qualification. Correct those pointers
+                          in this leaf, without promoting adjudication outcomes.
+                          Native checkpointc29e2d0 at2026-10-25T02:10:09Z
+                          retains driver/runner/PG/Cargo ancestry and compiler
+                          31217 (native start03:03:38/S/CPU0:11.71); positive
+                          own-process visibility passes. Saved build_checkpoint
+                          JSON under OUT qualifies only that point, no wait
+                          location/cause or whole-span attribution. Existing P2
+                          .16 owns follow-up; required gate stays untouched.
+                          Second checkpoint66fcf80 at02:19:57Z preserves the
+                          same31217/native-start identity/S; CPU0:11.71→0:11.72
+                          across these two points. Both native JSONs retained;
+                          no whole-delay, blocked-file or causal inference.
+                          Before later book rebuild, read-only custodyeb29820
+                          independently hashes all1971 prior complete reference
+                          files: archived candidate/artifact and current published
+                          tree both exactly match its saved native book manifest.
+                          Separate previous_reference_custody.json under OUT pins
+                          that manifest/final report; archive remains protected.
+                          This reconsumes existing evidence, no new reference run.
+                          Native target checkpoint63e63e0 at03:21:21Z positively
+                          identifies owned compiler15921/start04:01:26/target
+                          administrative_effects (S/CPU0:10.82). The run has
+                          reached test-binary compilation, with no test verdict
+                          yet. Scope is current native identity/target only;
+                          source and existing observers remain frozen.
+                          Post-native acceptance still includes copied replay
+                          faults after restoration: valid changed selected order,
+                          omitted module and structurally corrupt patch. Exercise
+                          actual public Git in separate owned proof directories;
+                          require exact source/payload authentication even when
+                          Git accepts. Preserve current archive, all25 pins and
+                          original native bank; any additional post-run control
+                          producer has its own source pin, not retroactive native
+                          provenance. Do not add/edit producers during this gate.
+                          Native phase checkpoint6737e20 at04:15:53Z shows
+                          compiler32244/start04:57:44/target rb_server/S/CPU
+                          0:10.83, replacing the earlier administrative_effects
+                          target. This qualifies compilation-target progress,
+                          not a test outcome or whole-delay cause. Actual PG
+                          verdict remains pending; all existing pins stay frozen.
+                          Final native1708 consumes101/fdc1cf; collector errorNone,
+                          all91 exact names/89 passes/two selected desired failures,
+                          all87 prior tests pass/zero ignore-measure-filter-warning.
+                          Actual command958732B/SHA
+                          81a36a6ba982a5e132aeb13726d02b1bb1431259e4282aaafcf3b86547e8c72f
+                          once in959078B outer/SHA
+                          babb35c05c1a1153dc48ce6438d79acf40efae5d6e0244bd8a9af5b9e280eae8.
+                          Actual metadata buffered before interpretation, consumed
+                          tool_result.json recorded; qualification3dbb6c0 verifies
+                          four full states and refuses six copied completion faults.
+                          Live/fresh desired, queued/earlier exact original unsafe
+                          states qualify; no generic error accepted. Source521/
+                          history21/provenance25 stay exact throughout the gate.
+                          Native closurea497d90:2565 sampled identities absent,
+                          own process/known FD positive controls, port55475 refuses61,
+                          same stopped failed run-dn7oxh5n retained. Restorec7f81d0
+                          exercises six public Git operations and restores all520
+                          originals/removes only temporary module. Final58c8640
+                          joins actual qualified state/raw/source/native closure.
+                          After native closure, own sixth post-replay instrument
+                          separately. AST0d23020 passes all six; actualec7f840
+                          verifies original520/history21/native-provenance25 before
+                          and after seven copied Git operations. Positive archive
+                          authenticates; changed selected order and omitted module
+                          both apply0 but exact payload refuses, malformed hunk
+                          check128 leaves seed unchanged. Producer6537B/SHA
+                          96d30f2e5b8be96556d1e859616cf916098a0771636bf7ed065531fea3fe95b6
+                          pinned separately with full logs/source/copies under
+                          OUT/replay_controls; native bank/old producers unchanged.
+                          Book50bffc0/pages62cbe80/rendererce03ee0:700 headings,
+                          zero missing anchors; spelling1475760/42 pages,
+                          linksb465a60/diff34569f0 and containment99365 consumed0/
+                          d6b928. Identical779B entry in all three live ledgers;
+                          no rotation or macro-status change. Canonical/INDEX/
+                          guide/book/task/live records reflect original unsafe
+                          behavior and restored source; map/normal hooks/brief/
+                          native handoff finish COMMIT.md before repair activation.
+                        Acceptance checklist:
+                        - [x] REPRODUCE / ISSUE: public PG1708/fdc1cf101 and
+                          adjudication_baseline.py qualify3dbb6c0 bind all91 names
+                          and four full records, including both original races.
+                        - [x] ROOT CAUSE: target-only Shared transact/admission
+                          in crates/reasonbraid-server/src/authority/node_admin.rs
+                          retains no foreign caller scopes; API retirement query
+                          precedes the actual waits.
+                          Prep19674 ambiguity is separately rooted at two matches;
+                          scoped selector18927 preserves original predicates.
+                        - [x] FIX: specialize only original adjudication controls,
+                          add independent state/raw/custody qualification and
+                          immutable current-base replay; restore production bytes.
+                          Caller repair remains owned by pending .5.2.
+                        - [x] ADDRESSED: actual91/89+2/four states, six completion
+                          faults, native closure and final58c8640 establish this
+                          baseline. Postec7f840 qualifies three exact Git faults.
+                        - [x] NO REGRESSION: all87 prior names pass; original520/
+                          history21/native25 exact after six public Git operations
+                          and post controls; AST6/meaningful historical/state/
+                          framing/completion/replay controls pass. No retained
+                          Rust change or fresh broad Rust gate claimed.
+                        - [x] LOCKSTEP: staged canonical/INDEX-derived map23534
+                          consumes0/d9e287; book/live/task/MEMORY and identical
+                          ledger entries sync. Final custody46b2e20 rechecks all
+                          original520/history21/native25/post-producer pins,
+                          reconstructs each ledger exactly to c77b0cd2 after
+                          subtracting only779B own entry, preserves permanent14
+                          status rows byte-exact and rechecks all1971 archived
+                          reference files after the book rebuild. Normal hooks,
+                          brief clearing/native handoff complete COMMIT.md before
+                          the pending .5.2 activates; no production repair/push.
+                        Commit: REASONBRAID-DOC-0305; exact commit through Git.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.2`
+                        Status: `pending`
+                        Goal: retain complete adjudication calling-role Shared
+                          coordination/fresh postwait liveness and binding, using
+                          the existing one-budget transaction pattern; preserve
+                          the exact admitted body, target mode, result/receipt/
+                          terminal-verdict/open-row/epoch contracts. Promote only
+                          qualified .5.1 cases plus Human/same-tenant/Shared
+                          controls, and pass focused PG/strict/library/fmt/docs.
+                        Acceptance: exact source/fixture inverses, actual matched
+                          state transitions and strict/library/named PG gates,
+                          scoped user docs/live/map and one clean repair commit.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3`
+                        Status: `pending`
+                        Goal: confirm warranted adjacent authority/node/retention
+                          suites on sealed repair and refresh current reference
+                          with link-coverage controls; retain original named
+                          scopes and full source/raw/native custody before
+                          adjudication parent closure and profile .20.7.
+                        Acceptance: actual selected native/reference exits,
+                          exact named outcomes, complete artifact/target/source
+                          qualification, all closures and clean docs commit.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.20.7`
                   Status: `pending`
@@ -12503,6 +12740,13 @@ silently promoted.
                   refusal with explicit admission/effect policy, valid-target/
                   storage-fault regressions, strict/library/fmt/relevant native
                   checks, book/live/canonical sync and clean per-leaf commit.
+                Additional source premise2026-10-25 from adjudication startup:
+                  its String node_id/attempt_id constructors share this same
+                  Protocol/storage classification after eligible admission and
+                  valid verdict/reason checks (node_admin adjudication writer).
+                  Extend this existing census to both caller-supplied fields;
+                  actual HTTP/receipt/rollback outcomes remain unqualified.
+                  Priority remains after P1; no pivot or target-id fix in DOC0305.
                 Verification: pending; source premise only, no native outcome.
                 Commit: pending.
 
@@ -12510,7 +12754,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5` | `pending` | Prune lane complete; qualify and repair adjudication caller lifetime from a clean boundary |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.2` | `pending` | P1 adjudication caller-lifetime repair from the clean DOC0305 baseline checkpoint |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -13122,3 +13366,5 @@ silently promoted.
 
 - `2026-10-06` — `REASONBRAID-REPAIR-0739` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.3`): closed administrative writer census and scoped comment/book corrections, strict0/library293+4/fmt0, full frozen/raw/native closure and lossless changelog rotation; concrete P1 qualifications and reproduced classifier defect retained. Resolve exact commit in Git. Next .20.10.1 pending after clean commit.
 - `2026-10-06` — `REASONBRAID-REPAIR-0738` (leaf `PEER-COLLAB.4.3.2.2.2.3.20.2`): retain administrator retirement guards and fresh liveness with preserved Human writer contract; PG309/strict0/library293+4/fmt0, full frozen/raw/native closure and lossless dev-notes rotation. Book/live/canonical/task aligned; resolve exact commit in Git. Next .20.3 pending after clean commit.
+
+- `2026-10-25` — REASONBRAID-DOC-0305 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.1): current-original adjudication PG1708 consumes101/fdc1cf; all87 prior names pass plus two positives/two exact race failures, four state records/complete raw/native closure qualify. Restore/final0 returns all520 originals; post Git seven operations/three copied faults0, all native25 pins unchanged. Book700/0 and live/canonical/map/ledger custody0; all14 statuses unchanged. Exact commit through Git; P1 .5.2 next only from clean state.

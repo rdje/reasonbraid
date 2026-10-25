@@ -672,6 +672,11 @@ From the CLI: `rb inspect ambiguous --as alice` (add `--json` for the raw
 response). There is no CLI verb for the adjudication yet; the route is the
 surface.
 
+The [foreign-caller retirement baseline](authority.md#adjudications-caller-lifetime-baseline)
+qualifies two remaining caller-lifetime races on the unchanged writer. It uses
+stored open attempts, records the verdict without applying a node journal, and
+keeps the caller repair separately owned.
+
 ## Delivery state
 
 Every inbox row carries a **derived** delivery state, returned by

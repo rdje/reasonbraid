@@ -52,10 +52,11 @@ The node supervisor can pair a definitive failure with an outgoing receipt in
 one journal transaction through `execute_attempt_reporting`. A separate failure
 callback receives the original reason and measured elapsed time while unmeasured
 tokens stay unknown. The old completion-only API remains. This adds no SDK1
-fields and authorizes no retry of an unknown outcome. Worker7 wiring and native
-end-to-end qualification remain separate; the
-[node journal](node-journal.md#terminal-reports-in-one-transaction) explains the
-atomic boundary and the current confirmation limit.
+fields and authorizes no retry of an unknown outcome. The ordinary Rust worker
+uses this path for current counted version8 success and known-failure reports;
+SDK1 remains unchanged. The [node journal](node-journal.md#terminal-reports-in-one-transaction)
+explains the atomic boundary. Original host-turn fixture integration and its
+remaining native qualification limits are described later in this chapter.
 
 ## The conformance harness (`.6.1`)
 
@@ -2647,6 +2648,20 @@ It does not establish independent descendant reaping, process-tree accounting,
 real-provider/central-issuer/PG behavior, killed-process/restart recovery, the
 broader cap/permission fault matrix, full CI or live activation. Details:
 `docs/decisions/2026-10-26_original-post-grant-cancellation-keeps-unknown.md`.
+
+### Scope of the synthetic integration gate
+
+The positive and cancellation controls above meet the local synthetic transport/
+host accounting integration bar. They observe the original producer, protected
+completion, accounting/local settlement or retained unknown charge, and consumed
+direct-worker/helper/server cleanup. The saved final-source receipts close this
+scoped gate without repeating an unchanged native bank.
+
+Private guest-launcher foundation implementation proceeds from those contracts.
+Real-provider/model, actual central issuer/PG, independent process-tree and
+restart recovery, cap/input/permission/fault qualification, full CI and live opt-in
+retain their separate gates. No default route or macro qualification changes.
+Details: `docs/decisions/2026-10-26_scoped-synthetic-transport-accounting-gate.md`.
 
 ### One protected credential POST qualifies only the fixed TLS fixture
 

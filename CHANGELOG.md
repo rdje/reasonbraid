@@ -1,6 +1,17 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Scoped synthetic transport/accounting gate (`PEER-COLLAB.4.3.2.2.2.3.4`)
+
+DOC0311 accepts the local original synthetic integration gate from consumed
+positive0284fa and final positive/cancel878409 receipts. It repeats no native or
+broad bank. Actual fixture transport, original accounting, retained unknown
+charge and direct-worker/helper/server cleanup are observed; real issuer/PG,
+restart/caps/process-tree/live qualification remains separately owned. Correct
+the book's stale Worker7 paragraph to actual ordinary Rust Worker8 wiring.
+Private guest-launcher foundation follows. Macro/schema/SDK/commands unchanged.
+Details: docs/decisions/2026-10-26_scoped-synthetic-transport-accounting-gate.md.
+
 ## 2026-10-26 — Original post-grant cancellation retains unknown (`PEER-COLLAB.4.3.2.2.2.3.3.4.5`)
 
 R0822 observes an actual owned TLS POST before closing the original worker

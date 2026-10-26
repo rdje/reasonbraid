@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Scoped synthetic transport/accounting gate](2026-10-26_scoped-synthetic-transport-accounting-gate.md) | local fixture acceptance; launcher foundation next | DOC0311 accepts original positive/cancel integration from consumed receipts, corrects Worker8 book wording and retains native/live limits without repeating a bank. |
 | [2026-10-26 Original post-grant cancellation keeps unknown](2026-10-26_original-post-grant-cancellation-keeps-unknown.md) | actual held POST/cancel; root retained | R0822 observes actual POST before original cancellation, consumes fixture/direct-worker cleanup and preserves unknown/root/no event; positive and held native modes pass. |
 | [2026-10-26 Original fixed TLS completion through terminal](2026-10-26_original-fixed-tls-completion-through-terminal.md) | actual original fixture chain | R0821 passes fresh Node grant, TLS1.3 POST, post-cleanup original completion/reap/fact/terminal8/local once and stub delivery; real provider and broader faults remain. |
 | [2026-10-26 Original outer uncertainty and late proof](2026-10-26_original-outer-uncertainty-and-late-proof.md) | original custody; no guessed terminal | R0820 preserves unknown/root charge and original late known resolution; focused verification recorded in the owning leaf, native activation remains gated. |

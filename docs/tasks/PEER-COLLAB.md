@@ -8710,10 +8710,61 @@ silently promoted.
                     actual node issuer3.3.3; data structures confer no permission.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.4`
-                Status: `pending`
+                Status: `done`
                 Goal: qualify actual synthetic transport/host accounting integration
                   with consumed cleanup/charged failed or cancelled attempts before
                   private guest launcher and compiled SDK integration.
+                Activation: clean9cb5d742/R0822 hooksdb9824 exit0,
+                  brief0/untracked verified before selection. DOC0311 owns
+                  scoped acceptance from actual0284fa/878409 consumed receipts,
+                  with no repeated native/full bank. Native3.3.4 and38.3 retain
+                  central issuer/PG/caps/restart/profile/failure-retention gates;
+                  this local synthetic transport gate grants no live opt-in.
+                Book defect owned here before fix: d0412b lines50-59 still says
+                  Worker7 wiring remains separate; actual2feb58 Worker uses
+                  execute_attempt_reporting with WorkReportV8 success/failure
+                  and WorkUsageV8. Reproduce by reading these exact source/
+                  book paragraphs; impact is a stale current reviewer view.
+                  Correct that paragraph in this gate sync, no code/test change.
+                Acceptance: map positive/cancel requirements to saved actual
+                  final-source controls, state remaining qualification limits,
+                  update book/live/canonical/task and normal clean commit before
+                  private guest-launcher foundation4. Source d42775/327a82/
+                  3941a0/81e870/2feb58 and roadmap14/17.4 retained.
+
+                - [x] ROOT / ACCEPTANCE —0284fa actual original positive
+                  and878409 final-source positive/cancel controls, native receipts
+                  read backa7b4a4 actual returncode0 for both. Exact Node grant/
+                  protected TLS POST/original completion/reaping/fact/terminal8/
+                  local once/saved-stub path passes; actual POST before parent
+                  cancellation retains call/outer unknown and full root, no
+                  invented terminal/refund. Direct worker/helper/server cleanup
+                  consumed, response observed/released/not timed out. This is
+                  actual local synthetic transport/accounting integration.
+                - [x] LIMITS —no repeated native or full bank for a docs gate.
+                  R0822 tests are unchanged since878409 and committed9cb5d742.
+                  Do not promote fake/stub issuer to actual server/PG, fixture
+                  usage to real model, direct reaping to process-tree proof, or
+                  reopen inspection to restart reconstruction. Broader native
+                  3.3.4/38.3, cap/input policy, actual issuer/adjudication/restart,
+                  truthful other profiles and hook-first-result repair retain
+                  their priorities before relevant use/live activation. Launcher
+                  foundation may now proceed, no default/live opt-in created.
+                - [x] DOC DEFECT FIX —d0412b/2feb58 source confirms current
+                  ordinary Rust Worker already emits WorkReportV8 through
+                  execute_attempt_reporting, SDK1 unchanged. Replace stale
+                  Worker7 paragraph; no code or runtime retest justified.
+                - [x] LOCKSTEP —adapter-boundary/canonical/INDEX,
+                  CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/
+                  frontier/index agree; book receipts recorded below. README
+                  objective/layout/commands, protocol/schema/SDK and macro
+                  snapshot unchanged. No general lesson or extra authority.
+                Final pages62888d/booke81411/cached APIc33a4d exit=0
+                  sequentially; no runtime repetition/fresh Rustdoc/full CI.
+                Completion: REASONBRAID-DOC-0311 done at this scoped local
+                  fixture integration bar, not all native/production qualification.
+                  After clean normal commit, private guest-launcher4 context/
+                  contracts and safe implementation slice next. No owned job.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.5`
                 Status: `done`
@@ -19492,7 +19543,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.4` | `pending` | Close scoped synthetic integration gate from actual positive/cancel receipts, then launcher feature |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4` | `pending` | Private guest-launcher foundation; recover public contracts and choose safe feature slice |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -19536,6 +19587,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` DOC0311:scoped synthetic transport/accounting gate3.4 closes from actual0284fa/878409, receipts read a7b4a4 returncode0/current unchanged source. Current Worker8 paragraph corrected from d0412b/2feb58; no runtime retest/broad bank. Larger native/activation gates unchanged.
 
 - `2026-10-26` R0822:878409 exit=0/full2native selected modes/26filtered, actual POST before original channel cancellation/direct worker reap, missing completion and call/outer unknown/root held/no report/refund; held response observed/released/not timed out, helper/server consumed. Changed-helper positive also passes. No process-tree/restart/real-provider/activation proof.
 
@@ -19880,6 +19933,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0311` (`PEER-COLLAB.4.3.2.2.2.3.4`): scoped original synthetic transport/accounting gate accepted from consumed native controls; current Worker8 book paragraph corrected, launcher foundation next.
 
 - `REASONBRAID-REPAIR-0822` (`PEER-COLLAB.4.3.2.2.2.3.3.4.5`): actual original post-grant cancellation preserves unknown/root; two focused native modes pass with consumed owned fixture cleanup.
 

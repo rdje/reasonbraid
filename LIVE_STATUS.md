@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Scoped synthetic transport/accounting gate (`PEER-COLLAB.4.3.2.2.2.3.4`)
+
+DOC0311 accepts the local original synthetic integration gate from consumed
+positive0284fa and final positive/cancel878409 receipts. It repeats no native or
+broad bank. Actual fixture transport, original accounting, retained unknown
+charge and direct-worker/helper/server cleanup are observed; real issuer/PG,
+restart/caps/process-tree/live qualification remains separately owned. Correct
+the book's stale Worker7 paragraph to actual ordinary Rust Worker8 wiring.
+Private guest-launcher foundation follows. Macro/schema/SDK/commands unchanged.
+Details: docs/decisions/2026-10-26_scoped-synthetic-transport-accounting-gate.md.
+
 ## 2026-10-26 — Original post-grant cancellation retains unknown (`PEER-COLLAB.4.3.2.2.2.3.3.4.5`)
 
 R0822 observes an actual owned TLS POST before closing the original worker

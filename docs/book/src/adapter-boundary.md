@@ -1911,9 +1911,13 @@ physical-attempt scopes and conservative aggregate call holds in the existing
 node journal; [the journal chapter](node-journal.md#finite-host-scopes-and-call-holds)
 explains the limits and examples. R0783 adds conservative append-only usage
 facts and settlement behind those storage APIs. This producer is not wired to
-that ledger or to a real allowance issuer yet; guest facts cannot release a hold. Current SDK1/channel7 settlement counts one
-outer call; aggregate inner-call conservation is a required prerequisite before
-multi-call integration. Details:
+that ledger or to a real allowance issuer yet; guest facts cannot release a hold.
+Ordinary SDK1 execution still measures one outer dispatch. The current Rust8
+publisher and prepared host terminal8 API preserve independent inner-call totals;
+the selected [host-to-wire control](budget.md#host-to-wire-conservation) verifies
+two calls through SQLite/local/HTTP-stub composition. Actual central settlement,
+producer provenance and trusted issuer/cleanup integration remain native gates
+before live admission. Details:
 `docs/decisions/2026-10-26_fixed-producer-completion-path.md` and
 `docs/decisions/2026-10-26_finite-host-scope-and-call-holds.md`.
 

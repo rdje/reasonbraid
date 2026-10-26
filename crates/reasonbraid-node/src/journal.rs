@@ -54,6 +54,7 @@ use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, S
 use sqlx::SqlitePool;
 use uuid::Uuid;
 
+mod cached_admission;
 mod host_budget;
 mod transition;
 pub use host_budget::{
@@ -114,11 +115,6 @@ impl ClockCorrection {
         }
     }
 }
-
-/// The decision columns [`Journal::cached_decision`] reads. They are absent
-/// together on a row delivered without an admission decision (a pre-0003 row or
-/// plain channel traffic).
-type CachedDecisionRow = (Option<String>, Option<String>, Option<i64>);
 
 /// The journal's durability journal mode (`ROADMAP.md` §11.4).
 pub const DURABILITY_JOURNAL_MODE: &str = "wal";
@@ -1465,27 +1461,8 @@ impl Journal {
         &self,
         command_id: &str,
     ) -> Result<Option<reasonbraid_core::CachedDecision>, JournalError> {
-        let row: Option<CachedDecisionRow> = sqlx::query_as(
-            "SELECT policy_digest, decided_at, revocation_epoch FROM commands \
-             WHERE command_id = ?",
-        )
-        .bind(command_id)
-        .fetch_optional(&self.pool)
-        .await?;
-        let Some((Some(policy_digest), Some(decided_at), Some(revocation_epoch))) = row else {
-            return Ok(None);
-        };
-        let decided_at = chrono::DateTime::parse_from_rfc3339(&decided_at)
-            .map(|d| d.with_timezone(&chrono::Utc))
-            .map_err(|_| JournalError::CorruptState {
-                key: "commands.decided_at",
-                value: decided_at,
-            })?;
-        Ok(Some(reasonbraid_core::CachedDecision::allow(
-            decided_at,
-            revocation_epoch as u64,
-            policy_digest,
-        )))
+        let mut conn = self.pool.acquire().await?;
+        cached_admission::read(&mut conn, command_id).await
     }
 
     /// The local operations that have not reached a terminal state (no attempt yet, or

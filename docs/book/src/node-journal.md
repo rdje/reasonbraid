@@ -46,6 +46,29 @@ which durability the writer actually enforces (connection pragmas are otherwise
 invisible to other readers). `PRAGMA quick_check` is surfaced by the inspection
 CLI for integrity checks.
 
+## Checked cached-admission metadata
+
+The journal's `cached_decision(command_id)` decodes the original durable
+admission columns. Missing command/decision metadata yields `None`; it never
+creates an implied allow. A malformed or unsupported RFC3339 timestamp returns
+`JournalError::CorruptState` for `commands.decided_at`. A negative stored epoch
+now returns the same typed error for `commands.revocation_epoch`, before Worker
+creates an attempt, emits a refusal or contacts an adapter. It no longer wraps
+into a large unsigned epoch and enters ordinary decision evaluation.
+
+Valid nonnegative signed epochs preserve their exact value and the existing
+core TTL/evaluation rules. A shared private reader can use a caller's SQLite
+connection/transaction, avoiding reentry into the journal's one-connection pool
+when future host admission composes a scope. This reader does not itself check
+freshness, current tenant epoch, node schedulability, local budget or producer
+identity; those remain the issuer's independent gates.
+
+The selected control verifies valid/missing rows, an extreme timestamp already
+refused by the existing parser, and negative-epoch typed refusal through Worker
+with no provider calls or attempt/event writes. The initial timestamp-overflow
+hypothesis was not reproduced and no expiry-arithmetic repair is claimed.
+See `docs/decisions/2026-10-26_checked-cached-admission-decoding.md`.
+
 ## Event identity and delivery context
 
 Schema9 adds optional `outgoing_events.channel_version`. New generic emissions,

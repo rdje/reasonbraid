@@ -6248,12 +6248,136 @@ silently promoted.
                         P1/accounting qualification; native3.3.4 retains that bar.
                         Commit clean before trusted issuer.2 implementation.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2`
-                    Status: `pending`
+                    Status: `active`
                     Goal: actual issuer and trusted producer binding after .1,
                       with fresh admission and both central/local finite holds;
                       preserve existing adapters, no guest-minted authority.
                     Acceptance: focused actual positive/forged/stale/cap gates,
                       later native3.3.4/central/38.3 before live admission.
+                    Activation: cleanfe9f604a/R0796,9c5e20 hooks0;
+                      e9aadd/e3b18b brief0/untracked/clean. Reads16c3e4/991e9c/
+                      a54a55/e8885f/df07bb recover the synthetic fixed Python
+                      producer/lease contract, current Node schedulability and
+                      Worker cached-decision gate, original scope transaction,
+                      tenant epoch reads and relevant adapter-boundary book.
+                    Safe split before code: .1 shared checked cached-admission
+                      reader needed within a caller transaction; .2 fresh node
+                      admission/original-parent local hold ownership; .3 exact
+                      trusted producer boundary binding and per-call durable
+                      dispatch; .4 cleanup/finalization/local-settlement custody.
+                      SDK1 and ordinary worker stay intact. Actual host opt-in
+                      remains gated by native3.3.4/38.3; no dictionary/fixture
+                      identity or prepared token alone authorizes production.
+                    Children:
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.1`
+                      Status: `done`
+                      Priority: P2 before new host admission; negative stored
+                        epochs must produce typed corruption rather than wrap.
+                      Goal: reusable same-connection cached-admission reader
+                        with checked durable timestamp/epoch decoding. Current
+                        public Journal API retains semantics for valid rows;
+                        no SDK/core/channel/schema/provider permission change.
+                      Owned source finding: df07bb CachedDecision::allow uses
+                        unchecked decided_at+TTL; e8885f Journal.cached_decision
+                        parses durable RFC3339 then calls it and casts signed
+                        epoch to u64. Initial overflow hypothesis is falsified by
+                        the existing parser below; negative epoch decoding remains
+                        the reproduced issue. No live corruption, timestamp
+                        unwind or actual unauthorized dispatch is claimed.
+                      Plan before code: selected SQLite control seeds valid then
+                        extreme-time/negative-epoch admission rows, expects typed
+                        CorruptState rather than unwind. Consume failing baseline;
+                        extract private connection reader so future atomic scope
+                        admission does not reenter one-connection pool. Preserve
+                        existing RFC3339 refusal and use checked epoch conversion
+                        before unchanged core constructor; missing rows/metadata
+                        retain their current None semantics.
+                        Final one selected check, no full library/strict lint.
+                      Acceptance: actual before/after, book/live/canonical sync,
+                        normal hooks/clean commit before admission/hold.2.
+                      Owned doc drift: 86cccc/df07bb finds adapter-boundary
+                        producer paragraph still naming current channel7 after
+                        R0795. Repair the scoped paragraph to distinguish ordinary
+                        SDK1 dispatch from prepared8 aggregate conservation and
+                        its actual central/producer/issuer/native limits.
+                      Baseline2: 196e73 actual101/full,0pass/1fail/13filtered,
+                        45.43s compile/0.03s test. Corrected year9999/i64MAX
+                        valid row and extreme timestamp typed refusal pass;
+                        negative epoch reaches ordinary missing-epoch refusal
+                        (Worker Ok, failed-before-dispatch write), not expected
+                        commands.revocation_epoch corruption. No provider call
+                        or authorization bypass claimed. Production unchanged
+                        through native receipt, target/cached_admission_range_
+                        2026-10-26/baseline-2 retained. Repair only checked epoch
+                        decode and shared connection reader; no expiry change.
+                      Baseline1 correction before production code: 7de463
+                        actual101/full,0pass/1fail/13filtered,46.59s compile/
+                        0.01s runtime. The proposed last-safe Chrono-extreme
+                        golden row already returns CorruptState from RFC3339
+                        parsing; it never reaches the unchecked constructor.
+                        This is an invalid test expectation, not a reproduced
+                        Worker timestamp overflow. Preserve current timestamp
+                        refusal, replace golden with parsed year9999 and rerun
+                        unchanged production to isolate signed-epoch wrapping.
+                        Do not add a speculative expiry repair or claim a live
+                        timestamp panic. Original native receipt/fixture retained
+                        target/cached_admission_range_2026-10-26/baseline-1.
+
+                      - [x] REPRODUCE / ROOT CAUSE — e8885f/df07bb source;
+                        first7de463 invalid golden expectation exposes existing
+                        parser refusal, not a timestamp bug. Corrected196e73
+                        actual101/full reproduces negative epoch treated as
+                        ordinary decision/refusal with attempt write instead of
+                        typed corruption; no live unauthorized dispatch asserted.
+                      - [x] FIX — private same-connection cached_admission reader,
+                        checked signed epoch conversion, original RFC3339/core
+                        constructor/TTL/missing metadata preserved. Public getter
+                        acquires and delegates; no expiry or permission change.
+                      - [x] ADDRESSED / FOCUSED CHECK — cargo test -p
+                        reasonbraid-node --test worker_cached_decision
+                        cached_admission_range --locked: 789944 actual0/full,
+                        1pass/0fail/13filtered,1m03s compile/0.03s test. No Rust
+                        changed after launch; native logs/process/receipts under
+                        target/cached_admission_range_2026-10-26/final-1, both
+                        baselines retained with corrected expectation identified.
+                      - [x] NO REGRESSION — same selected control verifies exact
+                        valid signed-max epoch/year9999 TTL, missing command/
+                        metadata None, existing extreme-time CorruptState and
+                        negative epoch typed error through Worker without unwind,
+                        provider calls or attempt/event writes. Shared reader
+                        compiles on borrowed connection; actual atomic issuer
+                        transaction is next. No broad tests/lint/server/PG run;
+                        actual host/native3.3.4/full CI38.3 remain before live use.
+                      - [x] LOCKSTEP — node-journal and scoped adapter-boundary
+                        current8 book wording, canonical/INDEX,
+                        CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md,
+                        task frontier/index sync. Pages81fbc5/bookd753ab actual0
+                        after final prose; cached APIdac8750, no fresh Rustdoc.
+                        README commands/macros/Rust8/
+                        Python7/SDK1/server8/7/journal10 unchanged. No generic
+                        lesson promoted; initial hypothesis/falsification and
+                        actual epoch defect surfaced and durably owned/resolved.
+                      Completion: REASONBRAID-REPAIR-0797 done, no owned native
+                        job. Commit clean before fresh admission/hold ownership.2.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.2`
+                      Status: `pending`
+                      Goal: fresh node admission and original-parent finite
+                        local hold ownership, immutable scope in caller transaction.
+                      Acceptance: selected positive/stale/forged/cap controls;
+                        actual producer binding and live activation remain gated.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3`
+                      Status: `pending`
+                      Goal: bind the actual trusted producer and exact validated
+                        request/lease/runtime to freshly admitted durable per-call
+                        boundary; no guest-selected command or authority receipt.
+                      Acceptance: selected origin/refusal/one-dispatch controls;
+                        real native provenance/cleanup remains3.3.4 before live use.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4`
+                      Status: `pending`
+                      Goal: own cleanup, unknown/late proof and terminal/local
+                        settlement once across startup/dispatch/finish failure.
+                      Acceptance: selected original-parent/no-inferred-refund/
+                        replay controls, later actual native before activation.
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4`
                   Status: `pending`
                   Goal: later actual durable aggregate host failure/cancel/
@@ -17076,7 +17200,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2` | `pending` | Actual trusted issuer and producer binding after prepared conservation |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.2` | `pending` | Fresh node admission and original-parent local hold ownership |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

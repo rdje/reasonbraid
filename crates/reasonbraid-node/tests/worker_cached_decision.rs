@@ -731,6 +731,85 @@ async fn worker_clock_correction_refuses_corrupt_offsets_without_unwinding() {
     }
 }
 
+/// Durable admission metadata is untrusted storage, including representable
+/// timestamps the RFC3339 parser rejects and signed bad epochs.
+#[tokio::test]
+async fn cached_admission_range_refuses_corrupt_rows_without_unwinding_worker() {
+    let (_fixture, node) = dummy_node("cached-admission-valid-boundary").await;
+    let late = chrono::DateTime::parse_from_rfc3339("9999-12-31T23:59:59.999999999Z")
+        .unwrap()
+        .with_timezone(&Utc);
+    let command = seed_command(node.journal(), "late-cache", Some(late), Some(i64::MAX)).await;
+    let decision = node
+        .journal()
+        .cached_decision(&command)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(decision.decided_at, late);
+    assert_eq!(
+        decision.expires_at,
+        late + chrono::Duration::seconds(CACHED_ALLOW_TTL_SECONDS)
+    );
+    assert_eq!(decision.revocation_epoch, i64::MAX as u64);
+    assert!(node
+        .journal()
+        .cached_decision("missing")
+        .await
+        .unwrap()
+        .is_none());
+    let no_cache = seed_command(node.journal(), "no-cache", None, None).await;
+    assert!(node
+        .journal()
+        .cached_decision(&no_cache)
+        .await
+        .unwrap()
+        .is_none());
+
+    for (decided, epoch, key) in [
+        (chrono::DateTime::<Utc>::MAX_UTC, 7, "commands.decided_at"),
+        (Utc::now(), -1, "commands.revocation_epoch"),
+    ] {
+        let (_fixture, node) = dummy_node("cached-admission-corrupt").await;
+        seed_command(
+            node.journal(),
+            "corrupt-admission",
+            Some(decided),
+            Some(epoch),
+        )
+        .await;
+        let item = node.journal().work_items().await.unwrap().remove(0);
+        let adapter = completing_adapter();
+        let calls = adapter.invocation_counter();
+        let worker = Worker::new(
+            node.clone(),
+            adapter,
+            LocalBudget::new(BudgetDimensions {
+                calls: Some(10),
+                input_tokens: Some(1000),
+                output_tokens: Some(1000),
+                wall_clock_seconds: Some(1000),
+            }),
+            Duration::from_secs(1),
+        );
+        let result = tokio::spawn(async move { worker.process(&item).await })
+            .await
+            .expect("corrupt cached admission must not unwind the worker task");
+        assert!(
+            matches!(
+                result,
+                Err(reasonbraid_node::WorkerError::Journal(
+                    reasonbraid_node::JournalError::CorruptState { key: actual, .. }
+                )) if actual == key
+            ),
+            "expected typed {key} refusal, got {result:?}"
+        );
+        assert_eq!(calls.load(std::sync::atomic::Ordering::SeqCst), 0);
+        assert!(node.journal().pending_attempts().await.unwrap().is_empty());
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+    }
+}
+
 /// Journal one command of `tenant_id`, decided under `revocation_epoch`, now.
 async fn seed_tenant_command(
     journal: &Journal,

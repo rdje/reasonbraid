@@ -1,6 +1,19 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Checked cached-admission decoding (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.1`)
+
+R0797 rejects a negative durable cached-decision epoch as typed storage
+corruption before Worker writes attempts/refusals or calls an adapter. The
+reader now borrows a connection for later atomic host admission, preserving
+valid/missing-row behavior and the original TTL. The initial extreme-time
+hypothesis was falsified: existing RFC3339 parsing already refuses that value.
+Corrected baseline fails on the negative epoch; one selected final control
+passes, including valid signed-boundary/missing rows and zero provider calls.
+No expiry/policy/public authority/version/schema/SDK or macro-status change.
+Book current8 producer wording is synchronized; actual issuer/native follows.
+Details: docs/decisions/2026-10-26_checked-cached-admission-decoding.md.
+
 ## 2026-10-26 — Host-to-wire conservation (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.4`)
 
 R0796 closes the focused prepared-accounting composition: two dispatched host

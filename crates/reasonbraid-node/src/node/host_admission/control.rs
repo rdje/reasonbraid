@@ -12,6 +12,9 @@ use crate::HostCallHold;
 
 /// Maximum encoded readiness JSON, excluding its four-byte big-endian length.
 pub const HOST_CONTROL_FRAME_BYTES: usize = 4096;
+mod offer;
+pub use offer::HostFixtureConfig;
+
 const MAX_WAIT: Duration = Duration::from_secs(5);
 
 /// A worker's bounded declaration, not measured usage or authenticated origin.
@@ -54,6 +57,7 @@ pub struct HostCallControl<'turn> {
     controller: Option<UnixStream>,
     worker: Option<UnixStream>,
     received: bool,
+    offered: bool,
 }
 impl std::fmt::Debug for HostCallControl<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -94,6 +98,7 @@ impl<'turn> PendingHostCall<'turn> {
                 controller: Some(controller),
                 worker: Some(worker),
                 received: false,
+                offered: false,
             }),
             Err(error) => Err(HostControlCreateError {
                 error,
@@ -126,12 +131,16 @@ impl HostCallControl<'_> {
     pub fn receive_ready(&mut self, deadline: Instant) -> io::Result<HostControlReady> {
         let result = self.read_ready(deadline);
         if result.is_err() {
-            if let Some(stream) = self.controller.take() {
-                let _ = stream.shutdown(Shutdown::Both);
-            }
-            self.worker.take();
+            self.close_channel();
         }
         result
+    }
+
+    fn close_channel(&mut self) {
+        if let Some(stream) = self.controller.take() {
+            let _ = stream.shutdown(Shutdown::Both);
+        }
+        self.worker.take();
     }
 
     fn read_ready(&mut self, deadline: Instant) -> io::Result<HostControlReady> {

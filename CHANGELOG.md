@@ -1,6 +1,15 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Node original-call preparation offer (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.1`)
+
+R0810 sends one bounded private prepare frame with scope/call taken only from
+original Node pending custody. Immutable relative config, original wall cap and
+absolute deadline bound writes; failure/reuse poisons transport with no marker,
+refund or authority claim. One selected Node/SQLite/socketpair control passes.
+Actual fixed worker/child/source origin stays next. Macro/schema/SDK/commands
+unchanged. Details: docs/decisions/2026-10-26_original-call-private-preparation-offer.md.
+
 ## 2026-10-26 — Fixed private fixture bootstrap (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.2`)
 
 R0809 adds a fixed isolated stdin-socket preparation bootstrap with strict

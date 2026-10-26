@@ -52,5 +52,6 @@ pub use worker::{reconcile_backoff, Worker, WorkerError};
 
 #[cfg(unix)]
 pub use node::{
-    HostCallControl, HostControlCreateError, HostControlReady, HOST_CONTROL_FRAME_BYTES,
+    HostCallControl, HostControlCreateError, HostControlReady, HostFixtureConfig,
+    HOST_CONTROL_FRAME_BYTES,
 };

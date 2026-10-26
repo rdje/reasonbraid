@@ -11,7 +11,8 @@ use crate::{HostBudgetError, HostBudgetLimits, HostBudgetScope, LocalBudget};
 mod control;
 #[cfg(unix)]
 pub use control::{
-    HostCallControl, HostControlCreateError, HostControlReady, HOST_CONTROL_FRAME_BYTES,
+    HostCallControl, HostControlCreateError, HostControlReady, HostFixtureConfig,
+    HOST_CONTROL_FRAME_BYTES,
 };
 
 mod calls;

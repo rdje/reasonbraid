@@ -2200,6 +2200,41 @@ Those, fresh provider admission/grants, terminal settlement and native gates
 remain before activation. Details:
 `docs/decisions/2026-10-26_fixed-private-fixture-bootstrap.md`.
 
+### Node preparation offer
+
+On Unix, `HostFixtureConfig` supplies immutable host configuration for the
+private preparation protocol. It accepts only repository-relative profile/work,
+a nonzero fixture port and whole lifetime milliseconds1..30000:
+
+```rust,ignore
+let config = HostFixtureConfig::new(profile_relative, work_relative, port, 5000)?;
+let mut control = pending.prepare_control()?;
+let worker_endpoint = control.take_worker_fd()?; // future fixed launcher owns it
+control.send_prepare(&config, std::time::Instant::now()
+    + std::time::Duration::from_secs(1))?;
+```
+
+Scope and call identifiers come from the original pending owner. Configuration
+cannot replace those identities or select a command/program/key/model/endpoint.
+Paths are bounded canonical data here; protected worker file validation remains
+necessary. Cloning configuration copies no permission or process owner.
+
+The writer claims one attempt before checks/I/O. It requires prior endpoint
+transfer, no earlier offer/readiness, an absolute deadline at most five seconds
+away and lifetime within the original call's wall maximum. Exactly the fixed
+prepare fields are length-prefixed and bounded to4096 bytes; this control cap is
+separate from later provider-body byte limits. Blocking prefix/body writes share
+the original deadline. An async caller must use a blocking task.
+
+Failure or repeat sends poison/close the transport without retry, Dispatch,
+usage, cleanup evidence or root refund. A partial or fully written offer followed
+by timeout is still consumed. One selected Node/SQLite/socketpair control passes
+original-frame, refusal/cap/deadline/single-use and conservative custody checks.
+Its peer is synthetic; it establishes no Python process interoperability or
+worker origin. Fixed Node launch/child/source/original endpoint ownership and
+fresh provider admission remain before activation. Details:
+`docs/decisions/2026-10-26_original-call-private-preparation-offer.md`.
+
 ### One protected credential POST qualifies only the fixed TLS fixture
 
 The repeatable diagnostic now makes an actual credential-bearing POST. It creates

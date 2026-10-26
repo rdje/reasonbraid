@@ -7306,10 +7306,92 @@ silently promoted.
                                   Completion: REASONBRAID-REPAIR-0809 done; no owned job.
                                     Actual Node fixed launcher.3 next after clean commit.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3`
-                                  Status: `pending`
+                                  Status: `active`
                                   Goal: actual Node fixed worker/runtime/source launch,
                                     original endpoint inheritance and owned child;
                                     selected provenance/EOF controls before activation.
+                                  Activation:90a8e4d7/R0809 hooksee21c2 exit0;
+                                    989464 clean/brief0/untracked before selection.
+                                    Source3be551 recovers original pending/control
+                                    custody, anonymous endpoint and absolute deadlines;
+                                    R0809 fixes exact private prepare fields/units.
+                                  Safe split before code: .1 immutable host config/
+                                    original-call one-shot prepare writer; .2 fixed
+                                    Node process/source/runtime/descriptor and child
+                                    ownership. No data writer or copied receipt alone
+                                    authenticates the worker or issues provider grants.
+                                  Children:
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.1`
+                                    Status: `done`
+                                    Goal: send exactly one bounded private prepare
+                                      offer with scope/call taken only from original
+                                      Node pending custody, host-relative config only.
+                                    Plan before code: immutable private-field config
+                                      validates profile/work canonical relative path
+                                      components/depth/size, nonzero port and whole
+                                      milliseconds1..30000. No program/key/model/
+                                      endpoint/command/response/scope/call override.
+                                      Writer checks original hold wall cap and <=5s
+                                      absolute deadline, endpoint already transferred,
+                                      no prior readiness/offer; claim once before I/O.
+                                      Encode exact protocol1/prepare <=4096B JSON,
+                                      prefix and write under remaining absolute budget.
+                                      Any failure poisons/closes transport, retains
+                                      pending/journal/local root, no retry/refund/marker.
+                                    Boundary: config/wire is data, no real worker/
+                                      runtime/source origin or actual-boundary authority.
+                                      Existing raw readiness API stays data-only;
+                                      original call/turn/source grant/native checks later.
+                                    Focused plan: one selected Node/SQLite/socketpair
+                                      control exact original frame/config/bounds, one
+                                      write, invalid paths/port/time, before transfer/
+                                      after readiness/duplicate/expired/far/over-hold/
+                                      closed-peer refusal, no facts/event/local refund.
+                                      Synthetic peer, no Python worker/provider/VM/PG.
+                                      Backpressure/actual origin fault proof native later.
+                                    Acceptance: focused result/book/live/canonical,
+                                      normal hooks/clean before process ownership.2.
+                                    - [x] REPRODUCE / ROOT CAUSE —3be551 original
+                                      pending/pair/caps/absolute deadline and R0809
+                                      fixed protocol; Node must take labels from own
+                                      original custody, not configuration/receipts.
+                                    - [x] FIX — immutable private-field relative
+                                      HostFixtureConfig and original-call send_prepare,
+                                      <=4096B fixed JSON/prefix, <=5s absolute writes,
+                                      original wall cap. Claim before I/O, prior
+                                      transfer/no readiness/offer required; poison/
+                                      close on error/reuse, no marker/refund/grant.
+                                    - [x] ADDRESSED / FOCUSED CHECK — cargo test -p
+                                      reasonbraid-node --test worker_delivery
+                                      bound_host_prepare_offer --locked:6d6961 exit=0/full,
+                                      1pass/0fail/14filtered,1m18s compile/0.22s test;
+                                      no Rust changed after launch. Process/log/result
+                                      target/host_prepare_offer_2026-10-26/run-1.
+                                    - [x] NO REGRESSION —6d6961 selected exact original
+                                      eight fields/config/redaction, one send/duplicate
+                                      poison, invalid paths/port/time, before transfer/
+                                      after readiness/expired/far/over-hold/closed peer,
+                                      original custody/facts/events unchanged/no local
+                                      root refund. Synthetic peer only, no actual
+                                      Python parser/process/worker/provider/VM/PG.
+                                      Backpressure/origin/cancel faults/native3.3.4/
+                                      full CI38.3 remain later, no live qualification.
+                                    - [x] LOCKSTEP —adapter-boundary/canonical/INDEX,
+                                      CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md,
+                                      tree/frontier/index sync. Pages346384/booka4bd6d
+                                      exit0; cached API7821b9 exit0 after book, no fresh
+                                      Rustdoc. README objective/
+                                      layout/standard commands, Rust8/Python7/SDK1/
+                                      server8/7/journal10/macros unchanged. No generic
+                                      lesson promoted; data offer is no origin/grant.
+                                    Completion:REASONBRAID-REPAIR-0810 done; no owned job.
+                                      Fixed Node process/child ownership.2 next clean.
+                                  - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2`
+                                    Status: `pending`
+                                    Goal: actual fixed Node worker/source/runtime
+                                      spawn/original endpoint and owned child/EOF
+                                      closure, preserving call/turn/root custody;
+                                      no guessed cleanup/usage or live grant claim.
                               - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.4`
                                 Status: `done`
                                 Goal: P1 adopt explicit public-command pending
@@ -18222,7 +18304,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3` | `pending` | Node fixed worker launch, original private endpoint and child custody |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2` | `pending` | Node fixed worker process/source/endpoint and child ownership |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

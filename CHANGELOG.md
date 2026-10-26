@@ -1,6 +1,15 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Held isolated worker interpreter (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.2`)
+
+R0807 holds the current installed Python and checks its fixed isolated public
+CPython3.11+ query through cleanup-retaining private local work. Four focused
+controls pass, including one actual query with consumed child/pipes; no worker,
+provider or VM starts. Fixed worker/source/descriptor origin and grants remain
+next. Versions/schema/macros/README commands unchanged. Details:
+docs/decisions/2026-10-26_held-isolated-worker-interpreter.md.
+
 ## 2026-10-26 — Public diagnostic cleanup adoption (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.4`)
 
 R0806 keeps all seven direct probes and executable queries inside their work

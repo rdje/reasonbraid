@@ -2081,6 +2081,39 @@ launch remain separately owned before activation. Details:
 `docs/decisions/2026-10-26_public-command-pending-cleanup-custody.md` and
 `docs/decisions/2026-10-26_public-diagnostics-retain-cleanup-custody.md`.
 
+### Holding the worker interpreter
+
+`harness_worker_runtime.WorkerPythonRuntime` prepares the current installed
+interpreter for the fixed worker's later launch:
+
+```python
+with WorkerPythonRuntime(work, deadline=time.monotonic() + 5,
+                         cancel=cancel) as runtime:
+    observed_version = runtime.version
+    runtime.check()  # held/named executable identity, no renewed spend permission
+```
+
+The worker-python role uses only the running process's `sys.executable`. A guest
+cannot select a program, command, query result or another PATH interpreter.
+The installed executable and libraries are trusted read-only OS/toolchain inputs;
+this inspects their public interface and does not change the installation.
+
+One fixed `-I -B -S -c` query runs from private repository-local cwd/HOME/TMP,
+using the cleanup-retaining public diagnostic path. Its bounded strict JSON must
+report CPython3.11+ and true isolation, no-site, ignored-environment and no-bytecode
+flags. Wrong/old/malformed/duplicate/extra metadata refuses. Query admission and
+cancellation are checked before/after execution, and the held executable identity
+is checked again. Close makes later runtime checks refuse.
+
+Four focused controls pass, including one actual installed interpreter query
+whose child and pipes are consumed with no generated home files. Other runtime
+and refusal evidence is synthetic. The receipt states one public query and zero
+worker/provider starts, with false launch/authorization qualification. This checks
+interpreter compatibility; fixed script/modules, trusted worker origin, original
+private descriptor inheritance, actual admission and cleanup/terminal integration
+remain required before activation. Details:
+`docs/decisions/2026-10-26_held-isolated-worker-interpreter.md`.
+
 ### One protected credential POST qualifies only the fixed TLS fixture
 
 The repeatable diagnostic now makes an actual credential-bearing POST. It creates

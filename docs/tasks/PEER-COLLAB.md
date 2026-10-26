@@ -7077,12 +7077,68 @@ silently promoted.
                                 Completion: REASONBRAID-REPAIR-0805 helper slice done;
                                   no native job. P1 full caller adoption.4 next clean.
                               - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.2`
-                                Status: `pending`
+                                Status: `done`
                                 Precondition: R0805/0806 helper/caller custody repair
                                   implemented; actual native fault scope3.3.4/38.3.
                                 Goal: held installed read-only current Python runtime,
                                   isolated/no-site/no-bytecode bounded public query,
                                   no worker/model start or permanent origin grant.
+                                Activation:d20310ea/R0806 hooksdb12e4 exit0;
+                                  665ef2 clean/brief0/untracked before selection.
+                                  eb48c3/e8ae32 recover installed public executable
+                                  checks, fixed current Python3.11+ prerequisite and
+                                  cleanup-retaining public query/cancellation APIs.
+                                Plan before code: new worker-python public role uses
+                                  current sys.executable, never a guest/PATH-selected
+                                  interpreter. Hold installed read-only executable
+                                  metadata, query fixed -I/-B/-S flags plus bounded
+                                  public CPython version/flags from private local work.
+                                  Strict own query result and before/after held-name/
+                                  deadline/cancel checks. No caller receipt, command
+                                  override, import/source introspection or installation
+                                  write. OS/toolchain admins remain trusted external
+                                  read-only dependencies. This measures compatibility,
+                                  not fixed worker/Node origin or dispatch authority.
+                                Focused plan: one Python module with one actual
+                                  installed interpreter query/consumed child plus
+                                  malformed/old/foreign/flag/duplicate metadata,
+                                  cancellation/deadline/changed/closed runtime controls.
+                                  No worker/provider/VM/full bank starts. Caller work
+                                  survives unresolved cleanup via R0806 guard.
+                                Acceptance: selected native result and book/live/
+                                  canonical sync, normal hooks, clean before launcher.3.
+                                - [x] REPRODUCE / ROOT CAUSE — eb48c3/e8ae32
+                                  held public executable/cleanup query and project
+                                  Python3.11+ prerequisite; actual fixed worker needs
+                                  compatible current runtime, no arbitrary receipt.
+                                - [x] FIX — worker-python role uses sys.executable,
+                                  held installed metadata and fixed isolated public
+                                  query. Strict CPython/version/flag metadata and
+                                  <=5s admission/cancel before/after, no command/key/
+                                  endpoint/program override. Close invalidates checks.
+                                - [x] ADDRESSED / FOCUSED CHECK — python3 -B
+                                  scripts/project_env.py python3 -B -m unittest
+                                  discover -s scripts/tests -p
+                                  test_harness_worker_runtime.py:210fd5 exit=0/full,
+                                  4tests/0fail,0.034s. One actual public query;
+                                  explanatory comments only after check, code stable.
+                                - [x] NO REGRESSION — 210fd5 exact public argv/local
+                                  work/installed version/one reaped child/closed pipes/
+                                  no generated home files. Synthetic malformed/old/
+                                  foreign/duplicate/extra/type/flag, cancelled/expired/
+                                  far/nonfinite and mid-query cancel/runtime mutation
+                                  refuse/close/no retry. No worker/provider/VM/PG/full
+                                  suite; compatibility is no worker/Node origin or
+                                  dispatch grant. Actual inheritance/native stays later.
+                                - [x] LOCKSTEP — adapter-boundary/canonical/INDEX,
+                                  CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md,
+                                  tree/frontier/index sync. Pages56acdd/book34acb5
+                                  exit0; cached APIac6cdd exit0 after book, no fresh
+                                  Rustdoc. README objective/layout/
+                                  commands, Rust8/Python7/SDK1/server8/7/journal10/
+                                  macros unchanged; no generic lesson promoted.
+                                Completion: REASONBRAID-REPAIR-0807 done; no native job.
+                                  Fixed trusted worker launcher.3 next after clean commit.
                               - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3`
                                 Status: `pending`
                                 Goal: fixed worker launcher, original private endpoint
@@ -18000,7 +18056,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.2` | `pending` | Held isolated Python runtime before fixed worker launch |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3` | `pending` | Fixed worker launcher and original private endpoint inheritance |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

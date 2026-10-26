@@ -170,13 +170,16 @@ class Executable:
     """Held metadata snapshot of an operator-trusted installed public tool."""
 
     def __init__(self, name):
-        if name not in ("qemu-system-aarch64", "curl", "provider-curl"):
+        if name not in ("qemu-system-aarch64", "curl", "provider-curl", "worker-python"):
             raise store.Refused("fixed public runtime required")
         # The earlier OS query role remains fixed. Provider TLS uses a distinct
         # operator-trusted PATH curl role and measures its exact version/backend.
-        candidate = shutil.which("curl" if name == "provider-curl" else name,
-                                 path=os.defpath if name == "curl" else None)
-        if candidate is None:
+        # Worker compatibility queries use only the current interpreter, whose
+        # installed binary/libraries are read-only trusted toolchain inputs.
+        candidate = (sys.executable if name == "worker-python" else
+                     shutil.which("curl" if name == "provider-curl" else name,
+                                  path=os.defpath if name == "curl" else None))
+        if not candidate:
             raise store.Refused("required public runtime missing")
         self.path = Path(candidate).resolve(strict=True)
         # Public installed binaries may live beneath Homebrew's Git-backed

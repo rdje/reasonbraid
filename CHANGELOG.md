@@ -1,6 +1,17 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Guard unproved legacy failure bindings (`PEER-COLLAB.4.3.2.2.2.3.6.2.4.3.1`)
+
+R0775 adds private prospective binding provenance before historical receipt
+recovery. Existing rows remain unproved; a fresh failure cannot settle their
+latest reservation JSON, claim the physical result or quarantine them. Prior
+finalized receipts still use hash-checked replay. No wire/client authority or
+view columns change, and no historical backfill is inferred. Syntax/format smoke
+only; authored HTTP/migration qualification and retained-history reconciliation
+remain later. Macro statuses unchanged. Details:
+docs/decisions/2026-10-26_legacy-failure-binding-guard.md.
+
 ## 2026-10-26 — Rust worker7 failure receipts (`PEER-COLLAB.4.3.2.2.2.3.6.2.4.2`)
 
 R0774 wires strict channel7 failure/result callbacks through the paired journal

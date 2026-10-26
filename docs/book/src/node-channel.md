@@ -595,6 +595,17 @@ are preserved by the core conversion and server settlement path. The fenced
 node and its own node/tenant-bound physical inbox row select the reservation.
 The server claims that physical result slot, settles the hold conservatively,
 and quarantines the work; a correct failure receipt has no `refused` error.
+Before a fresh failure settles, the server requires its private immutable-binding
+provenance. Migration 0129 leaves pre-upgrade rows unproved; only newly inserted
+commands receive that prospective marker automatically. A node cannot supply it.
+An unproved legacy report receives `invalid_transition`, with no settlement,
+physical result claim or quarantine from that report. Previously finalized
+physical receipts still replay through the same request-hash check. Old in-place
+retry reconciliation must establish missing bindings independently; no backfill
+is guessed from the latest reservation JSON. Upgrade the server before recovering
+historical node journals. The migration and HTTP controls are authored and await
+the later native batch.
+
 It claims no logical-answer slot, so a delayed failure cannot preempt another
 already-authorized attempt's answer. Physical redelivery does not settle twice;
 a contradictory success for the same physical command conflicts.

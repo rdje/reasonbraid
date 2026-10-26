@@ -4235,6 +4235,68 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
     assert_eq!(forged["refused"]["code"], "invalid_command");
     assert_eq!(ledger().await, ("active".into(), None));
     failed.as_object_mut().unwrap().remove("reservation_id");
+    // Simulate pre-upgrade provenance. Even apparently usable JSON cannot
+    // prove that a different reservation was not overwritten while offline.
+    let immutable: bool = sqlx::query_scalar(
+        "SELECT work_binding_immutable FROM node_inbox WHERE node_id=$1 AND command_id=$2",
+    )
+    .bind(&role)
+    .bind(command)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert!(
+        immutable,
+        "newly dispatched commands have prospective provenance"
+    );
+    sqlx::query(
+        "UPDATE node_inbox SET work_binding_immutable=FALSE WHERE node_id=$1 AND command_id=$2",
+    )
+    .bind(&role)
+    .bind(command)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let (_, unproved) = submit_event(
+        &client,
+        &server.base(),
+        &role,
+        &token,
+        epoch,
+        "evt_failed_legacy_unproved",
+        "op_failed",
+        &failed,
+    )
+    .await;
+    assert_eq!(unproved["refused"]["code"], "invalid_transition");
+    assert_eq!(ledger().await, ("active".into(), None));
+    let untouched: (bool, bool) = sqlx::query_as(
+        "SELECT quarantined_at IS NULL, NOT EXISTS (SELECT 1 FROM idempotency \
+         WHERE tenant_id=$3 AND idempotency_key=$4) FROM node_inbox \
+         WHERE node_id=$1 AND command_id=$2",
+    )
+    .bind(&role)
+    .bind(command)
+    .bind(&tenant)
+    .bind(format!("{role}:{command}"))
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        untouched,
+        (true, true),
+        "no speculative quarantine or physical claim"
+    );
+    // Synthetic control only: a real old row needs retained independent
+    // evidence/adjudication, never a node-supplied marker or automatic backfill.
+    sqlx::query(
+        "UPDATE node_inbox SET work_binding_immutable=TRUE WHERE node_id=$1 AND command_id=$2",
+    )
+    .bind(&role)
+    .bind(command)
+    .execute(&pool)
+    .await
+    .unwrap();
     let (status, receipt) = submit_event(
         &client,
         &server.base(),
@@ -4267,6 +4329,16 @@ async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answe
     .await
     .unwrap();
     assert!(quarantined.is_some());
+    // Prior finalized physical outcomes remain replayable even when later
+    // provenance is unavailable; the claim still checks the same request hash.
+    sqlx::query(
+        "UPDATE node_inbox SET work_binding_immutable=FALSE WHERE node_id=$1 AND command_id=$2",
+    )
+    .bind(&role)
+    .bind(command)
+    .execute(&pool)
+    .await
+    .unwrap();
     let (_, again) = submit_event(
         &client,
         &server.base(),

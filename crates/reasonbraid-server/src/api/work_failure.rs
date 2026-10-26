@@ -37,6 +37,27 @@ pub(super) async fn apply_in_tx(
     let body = serde_json::to_value(failure).map_err(|_| ControlApiError::internal())?;
     let hash = request_hash("work.failed", &GrantSubject::Role(role), &body, None, None);
     let key = node_result_fold_key(node_id, &failure.command_id);
+    if !command.work_binding_immutable {
+        // Old in-place retries could replace the hold while a node was offline.
+        // A finalized receipt may replay its original hash/result, but a new
+        // failure must not settle whichever reservation the latest JSON names.
+        crate::rls::set_tenant_claim(&mut *tx, &tenant_id.to_string()).await?;
+        let finalized: bool = sqlx::query_scalar(
+            "SELECT EXISTS (SELECT 1 FROM idempotency \
+             WHERE tenant_id = $1 AND idempotency_key = $2 \
+               AND response_result IS NOT NULL)",
+        )
+        .bind(tenant_id.to_string())
+        .bind(&key)
+        .fetch_one(&mut *tx)
+        .await?;
+        if !finalized {
+            return Err(ControlApiError::invalid_transition(
+                "the historical work reservation binding is unproved; \
+                 retain its allowance pending historical reconciliation",
+            ));
+        }
+    }
     match tx::claim_idempotency_in_tx(&mut *tx, &tenant_id.to_string(), &key, &hash).await? {
         ClaimOutcome::Replay { .. } => return Ok(()),
         ClaimOutcome::Fresh => {}

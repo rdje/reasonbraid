@@ -4448,13 +4448,103 @@ silently promoted.
                             no owned native job remains. Continue recovery .3.
 
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4.3`
-                          Status: `pending`
+                          Status: `active`
+                          Activation: clean d77a6710/R0774, actual2dc70f all
+                            hooks0; c6ab5d brief0/untracked and clean tree.
+                          Ownership before code: bcfe00/cdcd46/826efe/40986b/
+                            675112/7a94a4 rc=0 source review (some optional
+                            guessed paths absent, corrected via rg --files).
+                            Review journal single-writer transaction/outgoing
+                            identity, failed evidence, Worker terminal/refusal,
+                            roadmap11.3/11.4 and budget/channel/journal books.
+                            Historical recovery must preserve attempt/history,
+                            journal one receipt before delivery, dedup on attempt
+                            even after refusal, and never reconstruct elapsed or
+                            provider token usage from timestamps/reason. Own
+                            restart/original-id/no-provider control and one small
+                            implementation check; full runtime batch remains .4.
+                          Dependency requiring diagnosis before implementation:
+                            existing6.2.3.1.3 risk applies to historical failures:
+                            record_command refreshes reservation on old same-id
+                            redelivery826efe/40986b; server failure settlement675112
+                            reads current physical payload. Old node may not yet
+                            have seen an administrator's in-place replacement.
+                            A local single-attempt/false-duplicate flag alone
+                            cannot prove central binding. Read retained historical
+                            administrative outcome/effect contracts and implement
+                            a safe boundary before auto-settlement. Keep uncertain
+                            holds conservative; no speculative remapping. Surface
+                            dependency, do not ask to own it or claim runtime proof.
                           Goal: recover pre-upgrade terminal failed journals with
                             a durable original-id report without provider contact;
                             keep unmeasured historical dimensions unknown and do
                             not fabricate elapsed usage or zero-charge proof.
                           Acceptance: focused restart/idempotency control, clean
                             commit and accurate remaining old-node limitations.
+                          Split before code: 289bc7/c6b989/eaa7e2/3977b2
+                            rc=0 reads actual current effects, private physical
+                            command type and prior final receipt contract. Applied
+                            replay effect records target/outcome, not overwritten
+                            reservation generations. No live history inferred.
+                            Add a private server-owned immutable-binding marker:
+                            pre-upgrade rows false, new rows true. No automatic
+                            historical backfill; prior finalized physical receipts
+                            replay unchanged, fresh unknown-binding failure is
+                            refused before hold/claim/quarantine changes. Then
+                            journal recovery may report facts even when central
+                            legacy settlement needs .6.2.3.1.3 adjudication.
+                          Children:
+                          - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4.3.1`
+                            Status: `done`
+                            Goal: guard fresh failure settlement with private
+                              server-owned immutable-binding provenance; retain
+                              old holds and prior final receipt replays. Migration
+                              leaves existing rows unproved and marks only newly
+                              inserted rows automatically. No inferred backfill,
+                              wire/schema vocabulary or client-selected hold.
+                            Acceptance: focused syntax/format smoke, authored
+                              HTTP legacy-refusal/new-positive/replay controls,
+                              migration/PG qualification .4.4/38.3; synchronized
+                              book/live/canonical, normal hooks, clean commit.
+                            - [x] ROOT CAUSE — 826efe/289bc7/c6b989/eaa7e2
+                              rc=0: old same-command replay could overwrite
+                              payload binding; reason-only receipt cannot choose
+                              which historical hold. Current effects do not carry
+                              missing reservation generations; no live data claim.
+                            - [x] ADDRESSED — f32716 rc=0 diff review:
+                              migration0129 leaves old bindings false and new
+                              insertion default true, private locked command read,
+                              guard before fresh settlement/claim/quarantine.
+                              Prior finalized receipt existence is tenant-scoped
+                              with explicit RLS; existing hash/claim verifies
+                              replay. No backfill or node accounting authority.
+                            - [x] NO REGRESSION — cargo fmt -p reasonbraid-server
+                              -- --checke91d10 rc=0, syntax/format only.
+                              Authored HTTP unknown-binding refusal/unchanged
+                              hold/no claim/quarantine, prospective positive and
+                              final receipt replay under unavailable provenance;
+                              existing malformed/forged/conflict controls remain.
+                              View columns unchanged. Native migration/HTTP/tenant/
+                              accounting/rollback .4.4/38.3 remain pending.
+                            - [x] LOCKSTEP — budget/node-channel book, canonical/
+                              INDEX, CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md,
+                              MEMORY.md and tree index synchronized. Book build
+                              pages/make book5395c0 rc=0; labelled API restored.
+                              README commands and macro statuses unchanged;
+                              no generic lesson or native qualification promoted.
+                            Completion: REASONBRAID-REPAIR-0775, guarded
+                              implementation-only; journal recovery .3.2 follows.
+
+                          - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4.3.2`
+                            Status: `pending`
+                            Goal: durable one-per-attempt historical failure
+                              receipt recovery, original-id delivery/restart,
+                              no provider contact or invented historical usage;
+                              clearly retain unproved legacy central holds.
+                            Acceptance: one small implementation check and
+                              authored restart/idempotency controls, book/live
+                              sync, normal hooks, clean commit. Native .4.4 later.
+
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4.4`
                           Status: `pending`
                           Goal: later actual worker/server7 and frozen6 controls
@@ -15192,7 +15282,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2.4.3` | `pending` | Recover historical terminal failure receipts without provider calls or invented usage |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2.4.3.2` | `pending` | Recover original-id terminal failure receipts with unmeasured usage unknown |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

@@ -331,6 +331,14 @@ channel6 nodes retain central holds. The operator adjudication path above remain
 a distinct explicit decision. Native worker/server qualification remains in the
 later batch; this implementation does not establish live billing accuracy.
 
+Fresh channel7 failure settlement also requires the server's private immutable
+command-binding provenance. Existing rows at migration0129 remain unproved,
+because old in-place retries could overwrite their reservation. Such a failure
+is refused without settling the latest JSON's hold. New commands acquire the
+marker automatically. Prior finalized receipts retain their hash-checked replay;
+historical binding reconstruction/adjudication remains separate. The node never
+chooses the reservation or supplies the provenance marker.
+
 ### A usage too large to count
 
 Settled usage is what a node *reported*, recorded in full, so the ledger can

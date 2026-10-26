@@ -2351,6 +2351,7 @@ pub(crate) struct TenantWorkCommand {
     pub thread_id: String,
     pub payload: Value,
     pub work_root_command_id: Option<String>,
+    pub work_binding_immutable: bool,
 }
 
 /// The same lookup, bound to the tenant whose authority guard the caller holds
@@ -2370,7 +2371,8 @@ where
     for<'c> &'c mut <E as std::ops::Deref>::Target: sqlx::Executor<'c, Database = Postgres>,
 {
     sqlx::query_as::<_, TenantWorkCommand>(
-        "SELECT tenant_id, thread_id, payload, work_root_command_id FROM node_inbox \
+        "SELECT tenant_id, thread_id, payload, work_root_command_id, work_binding_immutable \
+         FROM node_inbox \
          WHERE node_id = $1 AND command_id = $2 AND tenant_id = $3 FOR UPDATE",
     )
     .bind(node_id)

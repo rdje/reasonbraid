@@ -10501,6 +10501,7 @@ pub(crate) async fn apply_node_result_in_tx(
         thread_id: thread_raw,
         payload: work,
         work_root_command_id: root_command_id,
+        ..
     }) = node_channel::load_command_for_tenant_in_tx(
         &mut *tx,
         node_id,

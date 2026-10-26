@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Guard unproved legacy failure bindings (`PEER-COLLAB.4.3.2.2.2.3.6.2.4.3.1`)
+
+R0775 adds private prospective binding provenance before historical receipt
+recovery. Existing rows remain unproved; a fresh failure cannot settle their
+latest reservation JSON, claim the physical result or quarantine them. Prior
+finalized receipts still use hash-checked replay. No wire/client authority or
+view columns change, and no historical backfill is inferred. Syntax/format smoke
+only; authored HTTP/migration qualification and retained-history reconciliation
+remain later. Macro statuses unchanged. Details:
+docs/decisions/2026-10-26_legacy-failure-binding-guard.md.
+
 ## 2026-10-26 — Rust worker7 failure receipts (`PEER-COLLAB.4.3.2.2.2.3.6.2.4.2`)
 
 R0774 wires strict channel7 failure/result callbacks through the paired journal

@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Durable host scope closure](2026-10-26_durable-host-scope-closure.md) | additive storage gate; focused SQLite control | R0788 serializes closure against new holds/dispatch, guards older SQL writers and preserves late evidence/uncountable errors; real cleanup and final report binding remain separate. |
 | [2026-10-26 Measured host usage snapshots](2026-10-26_measured-host-usage-snapshots.md) | read-only API; focused SQLite control | R0787 separates independent observed totals from held charges, preserves unknowns/full-range values and checked subtotals; closure/reporting remain separately owned. |
 | [2026-10-26 Server8/7 window and publication](2026-10-26_server-8-window-and-publication.md) | implementation; focused core publication | R0786 freezes16 exact7 shapes, publishes8 optional calls and keeps node7/SDK1; native server/window qualification stays later, full writer runtime-root hazard source-fixed. |
 | [2026-10-26 Count-preserving server report decoder](2026-10-26_count-preserving-server-report-decoder.md) | implementation; syntax/format only | R0785 carries four reported dimensions through all settlement exits with full failure hash bodies; served7/6 stays, authored decoder/native accounting checks remain later. |

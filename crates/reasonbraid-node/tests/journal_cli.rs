@@ -126,8 +126,8 @@ async fn inspect_reports_profile_and_counts() {
         "{stdout}"
     );
     assert!(stdout.contains("quick_check: ok"), "{stdout}");
-    // 7 adds append-only host call facts; existing CLI counts remain unchanged.
-    assert!(stdout.contains("schema user_version: 7"), "{stdout}");
+    // 8 adds durable host scope closure; existing CLI counts remain unchanged.
+    assert!(stdout.contains("schema user_version: 8"), "{stdout}");
     assert!(
         stdout.contains("attempts: prepared=0 dispatched=1"),
         "{stdout}"

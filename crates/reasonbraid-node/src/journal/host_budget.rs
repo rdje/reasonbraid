@@ -10,8 +10,10 @@ use uuid::Uuid;
 
 use super::{ClockCorrection, Journal, JournalError};
 
+mod closure;
 mod facts;
 mod measured;
+pub use closure::HostBudgetClosure;
 pub use facts::{HostCallEvent, HostCallFact, HostCallUsage};
 pub use measured::HostMeasuredUsage;
 
@@ -221,6 +223,9 @@ async fn open_scope(
     now: DateTime<Utc>,
 ) -> Result<HostBudgetScope, HostBudgetError> {
     let scope = read_scope(conn, scope_id).await?;
+    if closure::read_closure(conn, scope_id).await?.is_some() {
+        return Err(HostBudgetError::Refused("host budget scope is closed"));
+    }
     let status: String = sqlx::query_scalar("SELECT status FROM attempts WHERE attempt_id=?")
         .bind(&scope.attempt_id)
         .fetch_one(&mut *conn)

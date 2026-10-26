@@ -1,6 +1,18 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Durable host scope closure (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.2`)
+
+R0788 persists idempotent scope closure against concurrent hold/dispatch writers.
+Rust admission and SQLite triggers stop new spending, including older SQL
+writers on expanded schema. Original charges/facts remain; late evidence may
+refine measurements, and usage overflow/expiry cannot prevent closure. A gate
+is not producer cleanup or a frozen final report. Journal schema8 and current
+CLI/book expectations align; stale durability-unit schema5 assertion repaired.
+One selected SQLite control passes; actual old binaries/CLI/unit collections,
+producer custody and full CI remain later. Macro statuses unchanged. Details:
+docs/decisions/2026-10-26_durable-host-scope-closure.md.
+
 ## 2026-10-26 — Measured host usage snapshots (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.1`)
 
 R0787 adds independent read-only measured totals over a consistent host-fact

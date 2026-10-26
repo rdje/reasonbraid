@@ -79,6 +79,273 @@ async fn spending_scope(journal: &Journal, tag: &str, now: DateTime<Utc>) -> Hos
 }
 
 #[tokio::test]
+async fn host_budget_scope_closure_blocks_spending_preserves_late_facts_and_survives_errors() {
+    let fixture = Fixture::create("host-budget-tests", "scope-closure").unwrap();
+    let path = fixture.join("node.db");
+    let journal = Journal::open(&path).await.unwrap();
+    let now = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
+    let maximum = limits([1, 10, 10, 10, 10, 10]);
+    assert_eq!(journal.health().await.unwrap().user_version, 8);
+    assert!(journal
+        .close_host_budget_scope("missing", now)
+        .await
+        .is_err());
+    assert!(journal.host_budget_closure("missing").await.is_err());
+    let scope = spending_scope(&journal, "closing", now).await;
+    assert_eq!(
+        journal.host_budget_closure(&scope.scope_id).await.unwrap(),
+        None
+    );
+    let pending = journal
+        .reserve_host_call(&scope.scope_id, maximum, now)
+        .await
+        .unwrap();
+    let active = journal
+        .reserve_host_call(&scope.scope_id, maximum, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(&active.call_id, &HostCallEvent::Dispatch, now)
+        .await
+        .unwrap();
+    let charged = journal.host_budget_charged(&scope.scope_id).await.unwrap();
+    let original = journal
+        .close_host_budget_scope(&scope.scope_id, now)
+        .await
+        .unwrap();
+    assert_eq!(original.closed_at, now);
+    assert_eq!(
+        journal
+            .close_host_budget_scope(&scope.scope_id, now + Duration::days(1))
+            .await
+            .unwrap(),
+        original
+    );
+    assert_eq!(
+        journal.host_budget_charged(&scope.scope_id).await.unwrap(),
+        charged
+    );
+    assert_eq!(
+        journal
+            .host_budget_measured(&scope.scope_id)
+            .await
+            .unwrap()
+            .calls,
+        None
+    );
+    assert!(matches!(
+        journal
+            .reserve_host_call(&scope.scope_id, maximum, now)
+            .await,
+        Err(HostBudgetError::Refused("host budget scope is closed"))
+    ));
+    assert!(matches!(
+        journal
+            .record_host_call_event(&pending.call_id, &HostCallEvent::Dispatch, now)
+            .await,
+        Err(HostBudgetError::Refused("host budget scope is closed"))
+    ));
+
+    // Emulate pre-closure INSERTs without the new Rust checks, on expanded schema.
+    let template_scope = spending_scope(&journal, "closure-old-writer-template", now).await;
+    let template = journal
+        .reserve_host_call(&template_scope.scope_id, maximum, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(&template.call_id, &HostCallEvent::Dispatch, now)
+        .await
+        .unwrap();
+    let pool =
+        sqlx::SqlitePool::connect_with(sqlx::sqlite::SqliteConnectOptions::new().filename(&path))
+            .await
+            .unwrap();
+    let error = sqlx::query("INSERT INTO host_call_holds(call_id,scope_id,calls,input_tokens,output_tokens,wall_clock_seconds,request_bytes,response_bytes,recorded_at) SELECT 'closed-old-writer',scope_id,calls,input_tokens,output_tokens,wall_clock_seconds,request_bytes,response_bytes,recorded_at FROM host_call_holds WHERE call_id=?")
+        .bind(&pending.call_id).execute(&pool).await.unwrap_err();
+    assert!(
+        error.to_string().contains("host budget scope is closed"),
+        "{error}"
+    );
+    let error = sqlx::query("INSERT INTO host_call_facts(call_id,seq,kind,event_json,calls,input_tokens,output_tokens,wall_clock_seconds,request_bytes,response_bytes,uncountable,recorded_at) SELECT ?,seq,kind,event_json,calls,input_tokens,output_tokens,wall_clock_seconds,request_bytes,response_bytes,uncountable,recorded_at FROM host_call_facts WHERE call_id=? AND kind='dispatch'")
+        .bind(&pending.call_id).bind(&template.call_id).execute(&pool).await.unwrap_err();
+    assert!(
+        error.to_string().contains("host budget scope is closed"),
+        "{error}"
+    );
+    pool.close().await;
+    assert!(journal
+        .host_call_facts(&pending.call_id)
+        .await
+        .unwrap()
+        .is_empty());
+    journal
+        .record_host_call_event(
+            &active.call_id,
+            &HostCallEvent::OutcomeUnknown {
+                reason: "still collecting the producer".into(),
+            },
+            now + Duration::seconds(1),
+        )
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(
+            &pending.call_id,
+            &HostCallEvent::Unused {
+                reason: "never started".into(),
+            },
+            now + Duration::seconds(1),
+        )
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(
+            &active.call_id,
+            &HostCallEvent::Completed {
+                usage: HostCallUsage {
+                    input_tokens: Some(2),
+                    ..HostCallUsage::default()
+                },
+            },
+            now + Duration::seconds(2),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        journal
+            .host_budget_measured(&scope.scope_id)
+            .await
+            .unwrap()
+            .calls,
+        Some(1)
+    );
+    assert_eq!(
+        journal
+            .host_budget_measured(&scope.scope_id)
+            .await
+            .unwrap()
+            .input_tokens,
+        Some(2)
+    );
+    assert_eq!(
+        journal.host_budget_charged(&scope.scope_id).await.unwrap(),
+        limits([1, 2, 10, 10, 10, 10])
+    );
+    assert_eq!(
+        journal.host_budget_held(&scope.scope_id).await.unwrap(),
+        limits([2, 20, 20, 20, 20, 20])
+    );
+
+    let race = spending_scope(&journal, "close-reserve-race", now).await;
+    let other = Journal::open(&path).await.unwrap();
+    let (closed, reserved) = tokio::join!(
+        journal.close_host_budget_scope(&race.scope_id, now),
+        other.reserve_host_call(&race.scope_id, maximum, now),
+    );
+    assert!(closed.is_ok());
+    match reserved {
+        Ok(hold) => {
+            assert!(other
+                .record_host_call_event(&hold.call_id, &HostCallEvent::Dispatch, now)
+                .await
+                .is_err());
+            assert_eq!(
+                other.host_budget_charged(&race.scope_id).await.unwrap(),
+                maximum
+            );
+        }
+        Err(HostBudgetError::Refused("host budget scope is closed")) => {
+            assert_eq!(
+                other.host_budget_charged(&race.scope_id).await.unwrap(),
+                limits([0; 6])
+            );
+        }
+        Err(error) => panic!("unexpected reserve/closure race result: {error}"),
+    }
+    assert!(other
+        .reserve_host_call(&race.scope_id, maximum, now)
+        .await
+        .is_err());
+    drop(other);
+
+    let overflow = spending_scope(&journal, "close-uncountable", now).await;
+    let mut calls = Vec::new();
+    for _ in 0..2 {
+        let call = journal
+            .reserve_host_call(&overflow.scope_id, maximum, now)
+            .await
+            .unwrap();
+        journal
+            .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now)
+            .await
+            .unwrap();
+        calls.push(call);
+    }
+    for (call, input) in calls.iter().zip([u64::MAX, 1]) {
+        journal
+            .record_host_call_event(
+                &call.call_id,
+                &HostCallEvent::Completed {
+                    usage: HostCallUsage {
+                        input_tokens: Some(input),
+                        ..HostCallUsage::default()
+                    },
+                },
+                now,
+            )
+            .await
+            .unwrap();
+    }
+    assert!(journal
+        .host_budget_measured(&overflow.scope_id)
+        .await
+        .is_err());
+    assert!(journal
+        .host_budget_charged(&overflow.scope_id)
+        .await
+        .is_err());
+    // Expiry and uncountable usage cannot roll back the stop gate.
+    let late = now + Duration::days(1);
+    let closed_error = journal
+        .close_host_budget_scope(&overflow.scope_id, late)
+        .await
+        .unwrap();
+    assert_eq!(closed_error.closed_at, late);
+    assert!(journal
+        .host_budget_measured(&overflow.scope_id)
+        .await
+        .is_err());
+    assert_eq!(
+        journal
+            .host_budget_closure(&overflow.scope_id)
+            .await
+            .unwrap(),
+        Some(closed_error.clone())
+    );
+    drop(journal);
+    let reopened = Journal::open(&path).await.unwrap();
+    assert_eq!(
+        reopened.host_budget_closure(&scope.scope_id).await.unwrap(),
+        Some(original)
+    );
+    assert_eq!(
+        reopened
+            .host_budget_closure(&overflow.scope_id)
+            .await
+            .unwrap(),
+        Some(closed_error)
+    );
+    assert!(reopened
+        .reserve_host_call(&scope.scope_id, maximum, now)
+        .await
+        .is_err());
+    assert!(reopened
+        .host_budget_measured(&overflow.scope_id)
+        .await
+        .is_err());
+}
+
+#[tokio::test]
 async fn host_budget_measured_keeps_partial_unknown_overflow_and_charges_separate() {
     let fixture = Fixture::create("host-budget-tests", "measured-usage").unwrap();
     let path = fixture.join("node.db");

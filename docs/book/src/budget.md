@@ -445,6 +445,10 @@ unknown rather than becoming held maxima, and known overruns remain visible.
 Its inner-call duration sum is distinct from whole-turn elapsed time. The
 snapshot does not close a scope or authorize final reporting; see
 [measured host usage](node-journal.md#measured-host-usage).
+R0788 adds a separate durable closure which stops new holds/dispatch markers,
+including older SQL writers on expanded schema. Outstanding charges and late
+evidence remain; real producer cleanup still precedes terminal reporting. See
+[closing host admission](node-journal.md#closing-host-admission).
 See [finite host scopes and call holds](node-journal.md#finite-host-scopes-and-call-holds)
 for examples, lifecycle gates and qualification limits.
 

@@ -5481,7 +5481,7 @@ silently promoted.
                         Completion: REASONBRAID-REPAIR-0787 measured snapshot
                           done; no owned job. Commit clean before close/freeze.2.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.2`
-                        Status: `pending`
+                        Status: `done`
                         Goal: durably stop new holds/dispatch markers before a
                           terminal measured snapshot; concurrent or unresolved calls
                           stay conservatively represented. Retain late proof/history
@@ -5490,6 +5490,79 @@ silently promoted.
                           and older-writer behavior explicit before schema changes.
                         Acceptance: selected close/race/error/reopen control and
                           later actual producer custody/old-version3.3.4 qualification.
+                        Activation: clean a3b0d57b/R0787;9c61b3 hooks0,
+                          186579/bd87cb clean/brief0/untracked. Read ba4f09,
+                          6feea5/cceed6/cd45b3 source and adb6ba book/frontier:
+                          reserve and Dispatch serialize via BEGIN IMMEDIATE and
+                          open_scope, but have no durable close gate. Existing
+                          rollback window tolerates additive newer journals, so
+                          table triggers must also refuse old-writer hold/dispatch
+                          INSERTs after closure, not only new Rust paths.
+                        Plan before code: additive migration8 closure marker and
+                          hold/dispatch INSERT guards, idempotent closure API with
+                          original timestamp, open_scope refusal. Commit closure
+                          independently of measured projection: overflow cannot
+                          undo it. Late terminal/unknown/unused facts remain legal;
+                          no automatic release, process-stop proof or reopen API.
+                          Measurements may refine afterward, while final outgoing
+                          report immutability belongs to local report wiring.3.
+                        Owned defect: cd45b3 finds durability-profile unit test
+                          still expects schema5 although current migrations set7;
+                          source-derived stale assertion, not an observed native
+                          failure. Repro selected open_applies_and_records_the_
+                          durability_profile. Update its expected version with8
+                          and CLI/book current version; selected close control
+                          verifies actual health8. Actual unit/CLI runtime remains
+                          in later native3.3.4; no full collection for this drift.
+                        Focused plan: one selected SQLite close control covers
+                          idempotence, concurrent reserve/close ordering, after-close
+                          reserve/Dispatch refusals, old-writer SQL guards, late
+                          facts, charge/measurement errors without reopening and
+                          restart. Old-binary execution/producer custody later.
+                        - [x] REPRODUCE / ROOT CAUSE — ba4f09/6feea5/cceed6/
+                          cd45b3 read reserve/dispatch/rollback and schema assertions:
+                          existing open_scope has no durable close gate; additive
+                          rollback makes application-only checks insufficient.
+                          Unit schema5 expectation is source-derived stale versus7,
+                          not an observed native failure; owner/repair above.
+                        - [x] FIX — migration8 durable closure and old-writer SQL
+                          hold/dispatch INSERT guards; idempotent original-time
+                          closure/getter; open_scope refuses closed admission.
+                          Stop gate needs scope existence, not measurable usage or
+                          active window. Existing holds/history remain unchanged;
+                          late facts still follow lifecycle, no process-stop proof.
+                        - [x] ADDRESSED / FOCUSED CHECK — cargo test -p
+                          reasonbraid-node --test host_budget host_budget_scope_closure
+                          --locked: 494a02 actual rc=0/full,1pass/0fail/3filtered,
+                          compile1m47s/test0.03s; native process/log/result retained
+                          target/host_scope_closure_2026-10-26/run-1. No Rust
+                          source changed after launch; no actual provider/channel.
+                        - [x] NO REGRESSION — same selected check confirms health8,
+                          original timestamp replay/charge retention, new Rust/old
+                          SQL refusal, late unknown/unused/terminal facts, concurrent
+                          reserve/close ordering, uncountable/expired closure and
+                          reopen. Unit/CLI expected8 repaired; their actual runtime,
+                          old binaries and custody stay native3.3.4/full CI38.3.
+                        - [x] LOCKSTEP — node-journal/budget/CLI example, canonical/
+                          INDEX, CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md,
+                          task frontier/index sync. Pagesa932ed/bookd82cd0 rc=0;
+                          cached APIc617ec0, no fresh Rustdoc. README commands,
+                          node7/SDK1/server source8/7/macros unchanged. No generic
+                          lesson promoted; closure is scoped implementation.
+                        Commit repair ownership before rotation: first normal
+                          hook dda8ed actual1; only LEDGER-RUNWAY failed8ec4be,
+                          1965B remaining versus2169B derived p90. R0788 owns
+                          existing public rotate_changelog.py --apply operation
+                          after qualified policy/tool read d91303/e0eeeb/4f22e4.
+                          Rotate only CHANGELOG; preserve latest feature entry and
+                          Git retrieval chain. No Rust change or test repetition.
+                        Rotation result: e7a1e2 actual0; existing qualified tool
+                          performs86th CHANGELOG rotation,10 old records retired/
+                          65 kept with predecessor Git route; current R0788 entry
+                          retained. Final74094B/21906B headroom, derived target
+                          21690B. No manual fault bank, Rust change or rerun.
+                        Completion: REASONBRAID-REPAIR-0788 done, no owned job.
+                          Commit clean before local reporting/stored versions.3.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3`
                         Status: `pending`
                         Goal: local supervisor charge and channel8 report wiring
@@ -16336,7 +16409,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.2` | `pending` | Stop new scope holds/dispatch before terminal measured snapshot |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3` | `pending` | Local counted accounting/reporting and stored receipt compatibility |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -16380,6 +16453,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0788: 494a02 actual0/full selected closure SQLite1pass/3filtered; scope gate/old SQL guards/race/late evidence/overflow/expiry/reopen. Health8 verified, stale unit and CLI expected8 source-aligned; their runtime/old binary/producer custody deferred. Bookd82cd0/cached APIc617ec0.
 
 - `2026-10-26` R0787: 676f12 actual0/full selected measured SQLite1pass/2filtered; independent partial/unknown/unused/full-range/overflow/reopen and unchanged original accounting. Bookee046f/cached API11ed8a0; closure/reporting/native remain separately owned.
 
@@ -16688,6 +16763,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0788` (`.4.3.2.2.2.3.3.3.1.3.2`): durable scope closure and expanded-schema old-writer guards, selected SQLite pass; late facts/errors retained and no cleanup/report authority inferred.
 
 - `REASONBRAID-REPAIR-0787` (`.4.3.2.2.2.3.3.3.1.3.1`): independent measured host snapshot and checked known subtotals; selected SQLite control passes, no terminal report/permission change.
 

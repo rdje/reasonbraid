@@ -1,6 +1,18 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Durable host scope closure (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.2`)
+
+R0788 persists idempotent scope closure against concurrent hold/dispatch writers.
+Rust admission and SQLite triggers stop new spending, including older SQL
+writers on expanded schema. Original charges/facts remain; late evidence may
+refine measurements, and usage overflow/expiry cannot prevent closure. A gate
+is not producer cleanup or a frozen final report. Journal schema8 and current
+CLI/book expectations align; stale durability-unit schema5 assertion repaired.
+One selected SQLite control passes; actual old binaries/CLI/unit collections,
+producer custody and full CI remain later. Macro statuses unchanged. Details:
+docs/decisions/2026-10-26_durable-host-scope-closure.md.
+
 ## 2026-10-26 — Measured host usage snapshots (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.1`)
 
 R0787 adds independent read-only measured totals over a consistent host-fact
@@ -1131,327 +1143,23 @@ book-surface judgement of the new binary; full dispatcher/Annex A re-read,
 covered witness recorded and public census0. Rust inputs unchanged. All14
 status values/G6G7G8 unchanged; no push.
 
-## 2026-10-23 — Possible-duplicate replay adjacent confirmation (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.3`)
-
-`REASONBRAID-DOC-0294` consumes native92767/public runner0: nine PostgreSQL
-suites pass26/60/2/34/22/16/46/7/7, all220 exact prior names/outcomes with zero
-failures/ignores/filters. All nine complete raw captures occur once in146414B
-outer log, SHA256 be95ba02fab64bba5d2cac48be4ec9772bfc5139e5c580bfdb07eab08a17815d.
-All508 recorded own source/build/runtime inputs and19 archived producers match
-focused eafff4e4. Its separate80/four bounded readbacks reconsume, and strict
-all-target lint/library293+4 exact297/fmt retain their actual successful exits.
-No combined native population or transitive-toolchain census is claimed.
-
-Final component verifier0 binds actual exits, raw/source/producer/evidence pins,
-one copied parser positive and six synthetic fault refusals. These controls are
-not new native test outcomes. Native683 sampled identities absent, port62694
-refuses61, cluster run-m4dblfc4 removed, known-present ps/descriptor visibility
-qualified and public handoff0; no exhaustive process history or retained final
-stopped receipt is claimed. Custody: target/peer_duplicate_replay_r0756/adjacent/.
-Canonical: docs/decisions/2026-10-23_possible-duplicate-replay-caller-coordination.md.
-Book/live/canonical/task agree. The R0756 parent closes; authorized rustdoc and
-gradual xtask adoption follow at a clean boundary, then owned P1 prune and
-adjudication. All14 qualification values/G6G7G8 stay unchanged. No code or push.
-
-## 2026-10-23 — Possible-duplicate replay caller coordination (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.2`)
-
-`REASONBRAID-REPAIR-0756` retains sorted, deduplicated Shared target/caller
-scopes through the possible-duplicate decision commit. Fresh route/retirement
-checks precede admission, using the existing minimal routing and transaction
-engine within one total15s budget. Human callers retain the direct Shared path;
-typed403/409 refusals carry no invented receipt. The8717B original decision/
-reservation body stays exact, with surrounding siblings/API handler/exports
-preserved except the private error bridge. The first run retains the27391B
-four-case prefix; final promotion elides only3 redundant borrow operators,
-yielding27388B with request type and every assertion unchanged.
-
-The first native47386/public runner0 passes all80, zero failures/ignores/filters/warnings:
-the exact prior73, original four lifetime cases and three compatible Shared
-controls. The unchanged reader qualifies all four full reservation/receipt/
-epoch/cursor/clock snapshots, reconsumes the actual original two unsafe orders
-as intended refusals, and qualifies prior four plain snapshots. Copied-output
-faults6 and source mutations8 refuse; these are not additional native tests.
-Public Git source reconstruction/reversal4 operations pass. Source508/history19
-remain exact; the original77 fixture, narrowed28981B patch and reader are kept.
-
-Raw751092B occurs once in751420B outer5e660a6c; full pins are in the canonical
-record and focused_verified.json. Native769 observed identities are absent,
-including observer children; port59432 refuses61, the successful cluster is
-removed and known-present ps/descriptor visibility qualifies. No exhaustive
-process history or retained final stopped receipt is claimed.
-
-Compilation took59m13s. The bounded sampler completed collection but timed out
-at35s symbol processing, then was reaped-15/group absent with the required
-compiler identity preserved. It gives no stack/file/whole-delay cause; P2 .16
-retains ownership. First strict98026 consumes101:3 needless_borrow errors
-inherited from the original fixture. An initial type-change explanation is
-refuted by source inspection; only the3 operators are removed. Fresh strict53048
-consumes0 in12m45s on final508 (only that test input differs by3B). Final
-native7793/public0 also passes80, with four readbacks and six copied-output
-fault refusals. Final raw751136B occurs once in751464B outerd17dd8d8. Native371
-observed identities are absent/61319 refuses61/cluster removed/known visibility0.
-Fresh library30734 consumes0:293 passes/four unchanged default ignores, all297
-prior names exact/zero failures/filters. Strict53048 and fmt56776 pass on the
-identical final source. Final component verifier0/public native handoff0 qualify
-all actual exits/raw/source/control/native evidence. The two80-case runs remain
-separate checkpoints. Broader adjacent .3.3 follows the clean commit; authorized
-rustdoc/gradual-xtask adoption starts only after the whole R0756 parent closes.
-
-Canonical promotion: docs/decisions/2026-10-23_possible-duplicate-replay-caller-coordination.md.
-Custody: target/peer_duplicate_replay_r0756/repair/. Book/live/task agree; all14
-qualification values/G6G7G8 stay unchanged. No provider/journal/billing claim.
-
-## 2026-10-23 — Possible-duplicate replay original baseline (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.1`)
-
-`REASONBRAID-DOC-0293` qualifies the current original before R0756 production
-edits. Native80692/public child101:77 outcomes,75 passes and exactly the queued-
-retired/earlier-action desired race failures; zero warnings/ignored/filtered.
-All73 prior controls and both new live/fresh-retired positives pass. Independent
-four-state readbacks verify actual admissions/effects, source/parent/epochs,
-complete original unknown hold, fresh finite hold/reference, payload/cursor and
-coupled decision clocks. Prior four plain snapshots also qualify.
-
-The queued retired caller still applies200 and obtains a fresh bounded hold.
-B retirement also commits while an earlier A effect INSERT remains held. These
-are the already owned principal-lifetime defects; no provider/journal/billing
-result is inferred. Reader qualification uses actual retained R0747 states plus
-13 copied state mutations and three synthetic protocol faults, not new native
-results. An unfinished hypothetical101 is refused before interpretation.
-
-Source508/history18/reader/archive pins qualify before restoration. Four initial
-producer replay operations and six final reverse/replay/reverse operations pass;
-all507 originals are restored and the temporary module is absent. Production
-source stays unchanged, including its8717B post-guard body. The narrowed28981B
-producer, expected77 population and reader are durable artifacts. Raw747687B
-occurs once in748033B outer; full pins are in baseline_verified.json.
-
-Native271 observed identities are absent, port58156 refuses61 and the failed
-fixture retains its actual stopped/command_exit101 receipt. Known-present
-ps/file visibility and public handoff pass; no exhaustive process-history claim.
-Canonical promotion: docs/decisions/2026-10-23_possible-duplicate-replay-caller-coordination.md.
-Custody: target/peer_duplicate_replay_r0756/. Book/live/task agree; all14 status
-values/G6G7G8 stay unchanged. Immediate next .3.2 R0756 only after clean commit.
-
-The required fortieth live-status rotation retires10 records/keeps17 at35390B,
-leaving19610B runway. Independent reconstruction recovers all53391 working
-bytes from the retained prefix and the exact18007B retired suffix/old notice in
-Git's51323B predecessor; show and blob retrieval agree. The permanent status
-section is byte-exact. No threshold changes. rotation_verified.json retains
-full identities and checks.
-
-## 2026-10-23 — Plain replay adjacent qualification completes (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.2`)
-
-`REASONBRAID-DOC-0292` consumes native driver2495 exit0 and the public
-nine-suite runner exit0. Node enrollment/channel/replacement, retirement,
-authority/transaction, command API/ordering and MCP write pass
-26/60/2/34/22/16/46/7/7:220 tests, zero failures/ignores/filters. Each per-suite
-name and outcome equals the prior population. All nine complete descriptor
-captures occur once in the146415B outer log, pinned in verified.json.
-
-All507 recorded own source/build/runtime inputs and three historical producers
-remain exact. Focused R0753's separate73 and four bounded readbacks reconsume;
-strict all-target lint, library293/four unchanged default ignores and formatting
-carry on unchanged inputs. These are separate native invocations, not one
-293-test command. The final parser accepts copied historical output and refuses
-six deliberate synthetic faults; these controls add no native test outcomes.
-
-Native closure verifies569 sampled identities absent, including observer
-children, known-present ps/file visibility, port56546 refusing61 and successful
-cluster removal. No exhaustive process history or retained final stopped receipt
-is claimed. Public handoff correctly reports1 while running and0 after closure.
-The bounded compiler sampler timed out during symbol processing and was reaped;
-its group is independently absent, with no wait-stack/root-cause qualification.
-Existing P2 .16 retains build-cost work. The initial tuple/list diagnostic caller
-normalization is corrected without changing the tracked readback reader.
-
-Canonical/INDEX, artifact methods, book and task/pointer agree; the original
-baseline stays immutable. No code change or broader provider/journal/billing/
-caller-lifetime promotion. All14 status values and G6/G7/G8 rows remain exact.
-Custody: target/peer_plain_replay_r0753/adjacent/. The plain replay parent closes;
-next P1 possible-duplicate replay .20.6.4.3 only after clean per-leaf commit.
-
-## 2026-10-23 — Retirement overview separates mechanisms from qualification (`PEER-COLLAB.4.3.2.2.2.3.31`)
-
-`REASONBRAID-DOC-0291` corrects the second participation row in the book's
-roadmap overview. Permanent agent retirement, fresh HTTP refusals, pending
-work quarantine, successful thread cleanup and sender-visible retired state
-are implemented. The row now places those mechanisms in What works today,
-while keeping remaining queued-write/caller-lifetime qualification and the
-retired-person deferral in What is missing. The introduction matches that
-split; a short paragraph explains separate commits, incomplete cleanup and
-eligible retry without promising atomic settlement or all-write safety.
-
-The source and controlling records were checked. Row blame is072020197, the
-very R0677 settlement commit; fresh refusals already landed at8be25869.
-DOC0258 at86553c77 updated detailed retirement/glossary/index while leaving
-that overview wording. R0743's restricted consequence and its historical
-qualification remain the source of the cleanup contract; DOC0291 runs no new
-PostgreSQL qualification. The answerable R0743 record gains this mapping.
-
-Independent checks preserve every other table row, all pinned production and
-retirement-control sources, the detailed authority chapter and all14 live
-status values/G6/G7/G8 rows. Focused book/build/pages/renderer/spelling/links
-checks pass. No production behavior, roadmap target or qualification status
-changes. Custody: target/retirement_overview_doc0291/. Next the separately owned
-adjacent replay confirmation .20.6.4.2.2 after clean per-leaf commit.
-
-## 2026-10-23 — Plan/status detection derives registered roots (`PEER-COLLAB.4.3.2.2.2.3.32`)
-
-`REASONBRAID-REPAIR-0755` replaces the detector's fixed prefix list with the
-staged Active Task Trees registry, read through the shared row parser. The
-exact original public CLI accepted the current peer frontier, refused an
-older-tree frontier and admitted a version control (0/1/0). Independent
-registry/file inventories agree on 18 roots; six were outside the original
-branches. The scoped current-document census found one historical leaf
-citation: the original census in the first status row.
-
-Prior SIGNOFF-REPAIR.11.44 kept that fact as standing and true, without a
-historical-root exemption. Its stable docs/tasks/RB-SEED.md pointer preserves
-the fact and original owner; numbered history remains legal in dated records.
-All 14 status values, complete G6/G7/G8 rows and prior dated entries remain
-exact. The book documents staged registry coverage and corrects its remaining
-obsolete pre-closure phrase. No roadmap target or product behavior changes.
-
-Nine public-CLI tests pass, including every registered root on each of the
-three surfaces, the original examples, staged-only new membership, registry
-refusals, history scope and staged precedence. The exact original source
-produces 27 intended assertion failures, no errors. Alternate indexes stay on
-the repository volume; no nested Git repository is created, and the real index
-is byte-checked. Canonical promotion:
-docs/decisions/2026-10-23_plan-status-detection-misses-the-current-tree.md.
-Custody: target/plan_status_r0755/. Next .31, then adjacent replay confirmation;
-per-leaf commit and clean native boundary precede selection. Qualification
-values and G6/G7/G8 limits remain unchanged.
-
-## 2026-10-23 — Status framing follows the recorded review closure (`PEER-COLLAB.4.3.2.2.2.3.30`)
-
-`REASONBRAID-DOC-0290` removes the status preamble's obsolete pre-closure
-explanation. The corrective review met its bug bar on2026-09-29; subsequent
-engine work and new findings retain their owners. Seven phase-row references
-to that review use past tense. All14 area/status pairs remain unchanged, as do
-the complete G6/G7/G8 rows. No phase or release qualification is promoted.
-The book explains the same historical-milestone/current-qualification distinction.
-The saved baseline equals the committed c898f6e8 source; dated entries remain
-unchanged apart from this new record.
-
-Two documentation checks create owned follow-ups. P2 .31 reconciles the
-retirement overview's Missing cell with completed refusal/settlement mechanisms
-while retaining genuine qualification gaps. The actual plan/status detector
-rejects an old moving-root sentence but misses an equivalent live PEER-COLLAB
-reference; P1 .32 owns the pure-detector gap, public staged-CLI reproduction and
-canonical-root/historical-citation adjudication. Its new answerable record is
-docs/decisions/2026-10-23_plan-status-detection-misses-the-current-tree.md.
-
-No tracked code change. The live qualification values and gate states are
-unchanged; only their temporal framing is corrected. Custody:
-target/status_framing_doc0290/. Next P1 .32, then .31 and adjacent replay
-.20.6.4.2.2. PNT continues after the per-leaf commit.
-
-## 2026-10-23 — Due guarded artifact cleanup (`PEER-COLLAB.4.3.2.2.2.3.29`)
-
-`REASONBRAID-DOC-0289` completes the standing daily cleanup. Public native
-censuses find299 retained clusters:256 reduced and43 whole cited; zero eligible
-for retirement and zero fixtures reducible. The guarded act consumes0 and
-removes0 paths/0 bytes. Independent frozen/residue device/inode/receipt/file-
-count/byte banks agree for every cluster; the main and owned-worktree reach
-contains no strays within its declared depth2. Five additional retained clusters
-since the prior sweep are cited evidence, not unowned leftovers.
-
-All six publisher/guest input hashes and FIFO0600 metadata remain exact; FIFO
-contents are never read. Independent rg/scandir cache inventories agree on
-10,510 .bin components/62,894,028,318 logical bytes, all kept; no .log appears
-in the checked cache roots. The2,607 top-level logs are kept without a qualified
-standalone-log disposition. No compiler-cache purge, manual cluster/log removal,
-foreign-repository write or physical-space-recovery claim is made.
-
-The latest-only cleanup record is overwritten; book/live/task/pointer agree.
-No tracked code or Rust change. The permanent status snapshot and G6/G7/G8 are unchanged.
-Custody: target/cleanup_2026-10-23/. Next .30 reconciles the stale status preamble,
-then adjacent replay .20.6.4.2.2 resumes. PNT continues.
-
-## 2026-10-23 — Handoff refuses unavailable inspection (`PEER-COLLAB.4.3.2.2.2.3.28`)
-
-`REASONBRAID-REPAIR-0754` makes failed or unusable process/open-file observations
-return3 UNVERIFIED instead of a false clean handoff. Successful command status,
-the checker's own process row and a known read-only repository descriptor are
-required before classification. The original classifier/helpers remain exact;
-the new descriptor cannot leak into idle self-test probes. Failed self-test
-inspection still reaps its owned children. Complete help now includes usage
-and the0/1/2/3 exit contract, which the old fixed-line excerpt omitted.
-
-Twelve focused Python methods pass/zero skips. The same final corpus on exact
-original source intentionally fails10, retaining two healthy positives. Native
-clear/self-test/known-holder/after-reap qualify0/0/1/0; actual process/file
-visibility is positive. Restricted execution returns3 while the same owned
-holder PID/start is independently present before and after. The holder exits0;
-the final native producer consumes0, with complete output and source pins.
-
-A prototype controller overcompared full ps command text; the Python command
-path changed while PID/start matched. That controller's45s window expired,
-driver1/holder0 were consumed and evidence retained. A fresh corrected pair
-qualifies on the final source; no host cause or exhaustive-history claim is made.
-Tracked controls/producer, canonical method, book and task records agree.
-Canonical: docs/decisions/2026-10-22_handoff-census-requires-process-visibility.md.
-Custody: target/handoff_visibility_r0754/. No Rust/product change; R0753's
-qualification remains on unchanged server code. The permanent status snapshot
-and G6/G7/G8 are unchanged. Next: due guarded cleanup .29, then status framing
-.30 and adjacent replay confirmation .20.6.4.2.2. PNT continues.
-
-## 2026-10-23 — Plain replay caller coordination qualified (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.2`)
-
-`REASONBRAID-REPAIR-0753` resumes full PNT after DOC-0288. Plain replay now
-retains Shared guards for the target and its calling role's distinct enrollment
-and retirement scopes. It rechecks bindings and retirement before admission,
-within one total15s budget. A retired caller receives typed403 without an
-invented receipt; changed bindings produce typed409. Human callers preserve
-their direct Shared path. The original4946B replay body, sibling writers and
-four original baseline cases remain byte-exact; three Shared compatibility
-controls are added.
-
-The unfiltered native effects run consumes0:73 pass, zero failed/ignored/
-filtered. All66 prior tests and seven plain-replay controls pass. Four complete
-independently checked readbacks qualify both caller-lifetime orders. The exact
-original baseline still yields its two intended reader refusals;12 copied-
-reader controls remain historical evidence. The tracked Git source checker
-reconstructs the original producer through public Git in repository-local
-scratch, verifies preservation and restoration, and refuses all eight declared
-copied-source mutants. Those are source controls, not extra native tests.
-
-Full616751B raw occurs once in617079B outer; all507 runtime source/control
-inputs and three historical producers remain exact. Collector14988 consumes0;
-all34 sampled PG identities are absent, port50848 refuses61 and the successful
-cluster is removed. Strict server all-target clippy with -D warnings consumes0;
-the library run consumes0/293pass/four unchanged ignores, matching all297 prior
-named outcomes. Formatting passes. Native process/open-file visibility controls
-and the final public handoff census pass. This closes the focused component;
-adjacent confirmation remains separate. Full custody:
-target/peer_plain_replay_r0753/repair/.
-
-A paired native/restricted census reproduces a handoff false-green when process
-inspection is denied. P1 .28 owns the explicit unavailable-census repair after
-this component commit, before adjacent confirmation; current closure requires
-native visibility with a known-present control. Due cleanup .29 follows it.
-Canonical records: docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md
-and docs/decisions/2026-10-22_handoff-census-requires-process-visibility.md.
-The permanent live-status snapshot and G6/G7/G8 are unchanged. PNT continues.
-
 The entries before those above were rotated into reachable Git history at the
-**eighty-fifth rotation** (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**eighty-sixth rotation** (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 6aabf3f33030611547f1f56a2f86a3f5aae683b1:CHANGELOG.md
+git show a3b0d57b5d033f22f7d3de0871af3fbe9ef86eed:CHANGELOG.md
 ```
 
-That snapshot is 70986 bytes and 1102 lines, and contains 42 dated
-entries; its Git blob is `9b8290fd3225a0e53aa1615de8514671f9ff6d90` and its SHA-256 is
-`79366faa51554c5698300f184d884194c53483795ab05eedc9cc7b82ee4cdb63`. It carries the eighty-fourth rotation's
+That snapshot is 93269 bytes and 1459 lines, and contains 74 dated
+entries; its Git blob is `df89c24892af17c7fd7025495489a0a57009d686` and its SHA-256 is
+`03c732078e6307527c2dcf6a0a2981d7ddff838d8ec5606b170f235e00dcae77`. It carries the eighty-fifth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **1 record(s) rotated out, 42 kept, lossless** — every retired heading was retrieved from the
+⛔ **10 record(s) rotated out, 65 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

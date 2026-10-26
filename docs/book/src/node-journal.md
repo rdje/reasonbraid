@@ -33,6 +33,7 @@ inspect it.
 | `host_budget_scopes` | Original physical-attempt, command, authorization and reservation binding with finite host limits and a frozen local deadline |
 | `host_call_holds` | One immutable original maximum per proposed inner provider call |
 | `host_call_facts` | Append-only dispatch, unknown, measured terminal or proven-unused facts; effective charges preserve every original hold |
+| `host_budget_closures` | Durable stop gate preventing new holds or dispatch markers, without erasing outstanding charges or late evidence |
 
 ## Durability
 
@@ -303,6 +304,49 @@ old-writer defaults, full-range values, overflow and reopen. Scope closure,
 counted node reports and actual issuer/producer integration remain separate
 work. See `docs/decisions/2026-10-26_measured-host-usage-snapshots.md`.
 
+## Closing host admission
+
+Local schema8 adds `close_host_budget_scope(scope_id, now)`. It saves a durable
+closure serialized against hold reservation and dispatch marking. Further
+`reserve_host_call` and new `Dispatch` facts refuse. Closing again returns the
+original `HostBudgetClosure`, including its first timestamp; no reopen API is
+provided. `host_budget_closure` inspects that record. Its absence means no
+explicit closure was saved; deadline, parent window and other gates still apply.
+
+```rust
+let closed = journal.close_host_budget_scope(scope_id, now).await?;
+assert_eq!(closed.scope_id, scope_id);
+let measured = journal.host_budget_measured(scope_id).await?;
+```
+
+Closure does not infer unused work or release an outstanding maximum. A hold
+which won a reservation race before closure remains charged, and its later
+dispatch marker refuses. A dispatch marker which committed before closure may
+already have admitted an irreversible boundary. **The caller must separately
+stop and collect actual producers before reporting.** This record is no proof
+of process cleanup, receipt origin or fresh issuer authority.
+
+Late unknown, completed, known-failed and proven-unused facts remain appendable
+under their existing lifecycle rules. They can refine measured usage and charges
+after closure without deleting history or opening new spending. The measured
+getter remains an as-of view; closure freezes admission, not a final report's
+payload. Persisting the final outgoing report once remains separate integration
+work. An untracked old hold still cannot gain an inferred unused fact.
+
+Closure does not inspect charges, measured totals or the admission deadline.
+Even expired scopes and unrepresentable usage can be closed. Later accounting
+inspection still returns its error, with the closure and raw facts retained
+after restart. An accounting error cannot roll back a previously saved closure.
+
+SQLite INSERT triggers also reject holds and dispatch facts for closed scopes
+when a writer lacks the new Rust checks. This matters because the existing
+rollback window tolerates additive newer journals. The selected SQLite control
+checks those older SQL shapes on expanded schema, concurrent reserve/close
+ordering, late evidence, idempotence, errors and reopen. Actual old-binary
+rollback, real producer custody and native channel integration remain in the
+later verification batch. See
+`docs/decisions/2026-10-26_durable-host-scope-closure.md`.
+
 ## Honest crash recovery
 
 The rule is **boundary-before-boundary**: a fact is persisted before the
@@ -338,7 +382,7 @@ journal_mode: wal (recorded profile)
 synchronous: FULL (recorded profile)
 foreign_keys: 1
 busy_timeout_ms: 5000
-schema user_version: 7
+schema user_version: 8
 quick_check: ok
 commands: 3 · operations: 3
 attempts: prepared=1 dispatched=0 completed=1 failed_before_dispatch=0 failed_known=0 outcome_unknown=1 reconciled=0

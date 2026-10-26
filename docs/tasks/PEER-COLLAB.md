@@ -7959,10 +7959,102 @@ silently promoted.
                           Node original decoder/reaping/durable resolution.2
                           next clean; terminal.3/native3.3.4/38.3 still pending.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2`
-                        Status: `pending`
+                        Status: `active`
                         Goal: exact original-channel completion read, direct
                           cleanup and durable completed/unknown/unused fact
                           resolution without external usage/receipt overrides.
+                        Activation:3d3afc3d/R0816 hooksd552c2 exit0;
+                         86b9c2 clean/brief0/untracked before selection.
+                          Original seven-field completed protocol, private Node
+                          grant/marker custody and read helper/source scopes
+                          recovered; native3.3.4/38.3 before activation remains.
+                        Safe split: .1 original-channel bounded completion decoder
+                          retaining original stopped custody; .2 durable known/
+                          unknown/unused fact resolution with frozen retry data.
+                        Children:
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.1`
+                          Status: `done`
+                          Goal: read one original worker completion only after
+                            own marker/grant, bound frame/deadline and retain
+                            data through direct cleanup; no fact/usage override.
+                          Plan before code: strict seven fields protocol1/
+                            completed/original scope/call/calls1 and required
+                            input/output counts accepting null or0..i64MAX.
+                            Unknown/duplicate/missing/type/foreign data refuses. No data constructor or
+                            setter replaces worker's private stored completion.
+                            Claim read once; <=4096B four-prefix and positive
+                            absolute<=5s, EOF/partial/timeout closes controller.
+                            Source/work/interpreter rechecked before/after.
+                            Collecting original receipts can outlive admission;
+                            reading never renews authority or starts more I/O.
+                          OS concern before code: R0803 public5c9a01 observed
+                            Darwin EINVAL configuring read timeout after peer
+                            closes. Probe buffered complete data plus closed
+                            peer before choosing completion read strategy; EOF
+                            after publication must not erase valid queued bytes.
+                          Native root before source: e0edfc exit0 shows Python
+                            settimeout uses a different mechanism, not proof of
+                            SO_RCVTIMEO. Correct public native b7d9fb exit=0
+                            uses16B timeval/setsockopt: errno22 after peer close
+                            both empty and queued; nonblocking reads recover
+                            queued-completion. Reuse of timeout helper would
+                            discard valid queued completion. New completion
+                            reader sets nonblocking locally and uses absolute
+                            <=5s deadline/<=5ms polling, never post-close socket
+                            timeout options. Existing readiness behavior stays.
+                          Focused plan: one library unit family actual Unix pairs
+                            and strict decoder controls; no worker/provider/model/
+                            VM/server/PG. Positive queued frame/closed peer and
+                            unknown/zero/max, malformed/duplicate/missing/foreign/
+                            count bounds, partial EOF/deadline refusal. Native
+                            original producer/channel/grant lifecycle remains
+                            separately3.3.4/38.3 before activation.
+                          Acceptance: focused result/book/live/canonical,
+                            normal hooks/clean before durable resolution.2.
+                          - [x] REPRODUCE / ROOT CAUSE —b7d9fb exit=0 native
+                            public16B timeval/SO_RCVTIMEO yields errno22 after
+                            peer close even queued, nonblocking read recovers
+                            bytes. Earlier e0edfc Python timeout is a different
+                            mechanism, not native-option evidence. New completion
+                            read must not discard valid buffered exit data.
+                          - [x] FIX —one original granted marker/channel read,
+                            held source/work/program checks, strict seven fields/
+                            required nullable exact counts and bounded nonblocking
+                            absolute deadline. Failure poisons; stopped custody
+                            retains data with no journal/event/refund/authority.
+                          - [x] ADDRESSED / FOCUSED CHECK —cargo test -p
+                            reasonbraid-node --lib fixture_completion --locked:
+                           7904ae exit=0/full,3pass/0fail/0ignored/53filtered,
+                           31.39s compile/0.02s tests, no warnings/no later edits.
+                            Native process/log/result retained run-1 under
+                            target/host_fixture_completion_2026-10-26.
+                          - [x] NO REGRESSION —7904ae actual Unix pairs with
+                            synthetic peers: valid queued/closed data, null/zero/
+                            max, strict missing/duplicate/type/count/identity/
+                            version/opaque refusal; framing zero/oversized/partial/
+                            EOF and expired/far/absolute deadlines. No child/
+                            provider/VM/PG; actual owner/grant/producer lifecycle
+                            and issuer/cancel/native3.3.4/38.3 remain later.
+                          - [x] LOCKSTEP —adapter-boundary/canonical/INDEX,
+                            CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/
+                            tree/frontier/index sync. Pagesada3c5/bookfb98cd/
+                            cached API4006c1 exit=0,
+                            no fresh Rustdoc; README objective/layout/commands,
+                            Rust8/Python7/SDK1/server8/7/journal10/macros unchanged.
+                            No generic lesson or live/accounting route promoted.
+                          Commit attemptca3ed5 exit1: staged secret scan.
+                            Redacted reportb75fc7/ee6b1a identifies only task
+                            prose at7982 (generic-api-key), confirmed4888af.
+                            Reworded the same count/refusal plan without changing
+                            policy/code or adding any allowlist; rescan follows.
+                          Completion: REASONBRAID-REPAIR-0817 done; no owned job.
+                            Daily cleanup.40 next clean boundary, then durable
+                            original fact resolution.2 before terminal/native.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.2`
+                          Status: `pending`
+                          Goal: freeze exact original completed/unknown/unused
+                            resolution through reaping and durable append/retry;
+                            no caller receipt/usage or inferred refund.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3`
                         Status: `pending`
                         Goal: original closed turn terminal/local settlement
@@ -18927,11 +19019,28 @@ silently promoted.
                   qualifies the exact outcome. A necessary user-app action requires
                   authority; source-only work in this repo remains authorized.
 
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.40`
+                Status: `pending`
+                Priority: next clean boundary after R0817, roughly24h after
+                 2026-10-25T16:23:10Z; then resume durable completion resolution.
+                Goal: daily safe same-volume artifact cleanup under published
+                  SIGNOFF-REPAIR.11.4.3.1.10/public cluster retirement interface.
+                  Inspect .log/.bin/strays and Rust release/incremental/deps;
+                  delete only fully proven safe owned material. Preserve cited
+                  native/code/publication evidence, active work, caches and
+                  every other repository. No cargo clean or manual PG/worktree
+                  deletion. A no-safe-candidate inspection may remove nothing.
+                Scope: focused public census and metadata dispositions, no broad
+                  feature/CI/evidence-copy audit. Any deletion needs its existing
+                  public guard and exact ownership/protection evidence first.
+                  Latest-only ARTIFACT_CLEANUP date/one-line summary, book/live/
+                  task/pointer align and normal clean commit before feature flow.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2` | `pending` | Original Node completion decoder/cleanup and durable fact resolution |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.40` | `pending` | Daily safe artifact sweep at clean boundary, then original fact resolution PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.2 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -18975,6 +19084,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0817: native buffered-close b7d9fb exit0 isolates SO_RCVTIMEO errno22 vs successful queued nonblocking read. Selected7904ae exit=0/full3library/socket units/53filtered, strict counts/binding/schema/framing/deadline. No actual worker/producer-origin or budget fact proof; cleanup .40 precedes durable resolution.
 
 - `2026-10-26` R0816:8f6c81 exit=0/full17focused bootstrap controls/3.055s, original completion/provenance, deterministic cleanup-before-publication, unknown/zero/large counts and bounded one-send/refusal/cancel/pending cleanup/join. Engine/transport/child synthetic; Node decoder/durable resolution remains.2.
 
@@ -19305,6 +19416,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0817` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.1`): one original bounded completion read, required nullable counts/queued EOF support/stopped custody; three focused controls pass, durable accounting pending.
 
 - `REASONBRAID-REPAIR-0816` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.1`): publish one sanitized original completion frame after protected cleanup;17controls pass, original Node decoder/fact settlement pending.
 

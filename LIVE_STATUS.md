@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Original Node completion decoder (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.1`)
+
+R0817 reads one original granted-worker completion with strict required nullable
+counts, binding/frame/deadline checks and retained stopped custody. Native macOS
+SO_RCVTIMEO rejects setup after peer closure even with queued bytes; bounded
+nonblocking read preserves them. Three selected library/socket controls pass.
+Data remains separate from durable facts, usage authority or refunds; actual
+producer/lifecycle/native qualification and durable resolution follow. Daily
+cleanup .40 runs at the next clean boundary. Macro/schema/commands unchanged.
+Details: docs/decisions/2026-10-26_original-node-completion-decoder.md.
+
 ## 2026-10-26 — Protected completion after session cleanup (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.1`)
 
 R0816 preserves original CompletedResponse/request identity and sends only one

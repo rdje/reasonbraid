@@ -758,4 +758,6 @@ pub use host_admission::{
 };
 
 #[cfg(unix)]
-pub use host_admission::{HostFixtureProcessError, HostFixtureWorker, StoppedHostFixture};
+pub use host_admission::{
+    HostFixtureCompletion, HostFixtureProcessError, HostFixtureWorker, StoppedHostFixture,
+};

@@ -1,6 +1,17 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Original Node completion decoder (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.1`)
+
+R0817 reads one original granted-worker completion with strict required nullable
+counts, binding/frame/deadline checks and retained stopped custody. Native macOS
+SO_RCVTIMEO rejects setup after peer closure even with queued bytes; bounded
+nonblocking read preserves them. Three selected library/socket controls pass.
+Data remains separate from durable facts, usage authority or refunds; actual
+producer/lifecycle/native qualification and durable resolution follow. Daily
+cleanup .40 runs at the next clean boundary. Macro/schema/commands unchanged.
+Details: docs/decisions/2026-10-26_original-node-completion-decoder.md.
+
 ## 2026-10-26 — Protected completion after session cleanup (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.1`)
 
 R0816 preserves original CompletedResponse/request identity and sends only one

@@ -2413,9 +2413,47 @@ confirms no bytes at the parent, releases cleanup, then reads the exact frame an
 checks all captured protected inputs closed. Other controls cover original
 provenance, unknown/zero/large counts, single-send/immutability, malformed grant,
 parent cancellation and pending cleanup. No actual TLS/model/provider completion
-is qualified. Node's original-channel decoder, reaping and durable fact/terminal
-resolution remain next; a copied frame alone supplies no accounting authority.
+is qualified. Node's decoder and retained stopped data are described below; durable fact/
+terminal resolution remains next. A copied frame supplies no accounting authority.
 Details: `docs/decisions/2026-10-26_protected-completion-after-session-cleanup.md`.
+
+### Reading original completion at Node
+
+After its own successful marker/grant, `HostFixtureWorker::receive_completion`
+collects one frame from the same original channel. It accepts no supplied
+channel, identity, result or usage object. Source/work/interpreter are checked
+before and after. A duplicate or failed read closes transport and preserves the
+original hold/child/marker custody; it permits no new dispatch or retry.
+
+```rust,ignore
+let completion = worker.receive_completion(std::time::Instant::now()
+    + std::time::Duration::from_secs(1))?;
+let observed_input = completion.input_tokens(); // nullable, independent data
+let stopped = worker.finish()?; // original direct-child cleanup still required
+let retained = stopped.completion();
+```
+
+The decoder requires every field, including explicit nullable token counts.
+Protocol1/kind completed, original scope/call and calls1 must match. Unknown/
+duplicate/missing fields, foreign binding, booleans, floats, negative/overflow/
+opaque counts refuse. Zero and null stay distinct. Frame JSON is1..4096 bytes;
+an absolute positive deadline is at most five seconds away. Collection can
+outlive admission because it reads already-produced data without renewing spend.
+
+On local macOS, native `SO_RCVTIMEO` setup fails after peer closure even with
+valid bytes queued. Completion reading therefore uses local nonblocking mode
+and at most5ms polling under the same absolute deadline. A full queued frame
+survives peer EOF; partial input still refuses. Polling has no hard realtime
+promise. Existing readiness timeout behavior remains unchanged.
+
+`HostFixtureCompletion` has read-only counts and no public constructor/serde/
+clone or worker setter. `StoppedHostFixture` retains those counts and attempted
+state through reaping. These are data, with no durable fact, local settlement,
+agent verdict or refund inferred. Three focused library controls pass actual
+Unix pairs/strict schema/framing/deadline cases with synthetic peers; they prove
+no actual producer/channel origin. Durable original fact resolution is next,
+then terminal/local accounting and final-source native qualification before use.
+Details: `docs/decisions/2026-10-26_original-node-completion-decoder.md`.
 
 ### One protected credential POST qualifies only the fixed TLS fixture
 

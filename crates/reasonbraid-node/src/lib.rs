@@ -57,4 +57,6 @@ pub use node::{
 };
 
 #[cfg(unix)]
-pub use node::{HostFixtureProcessError, HostFixtureWorker, StoppedHostFixture};
+pub use node::{
+    HostFixtureCompletion, HostFixtureProcessError, HostFixtureWorker, StoppedHostFixture,
+};

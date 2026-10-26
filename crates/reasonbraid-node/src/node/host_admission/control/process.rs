@@ -10,6 +10,7 @@ use super::{
 };
 use crate::{HostCallFact, HostCallHold};
 
+mod completion;
 mod grant;
 
 /// Original Node control/source/config and exact fixed child until reaped.
@@ -30,6 +31,8 @@ pub struct HostFixtureWorker<'turn> {
     ready_deadline: Instant,
     launched_at: Instant,
     grant_attempted: bool,
+    completion_attempted: bool,
+    completion: Option<super::HostFixtureCompletion>,
 }
 impl std::fmt::Debug for HostFixtureWorker<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -86,6 +89,13 @@ impl StoppedHostFixture<'_> {
     pub fn grant_attempted(&self) -> bool {
         self.owner.grant_attempted()
     }
+    /// Original received data, still requiring durable fact/settlement resolution.
+    pub fn completion(&self) -> Option<&super::HostFixtureCompletion> {
+        self.owner.completion.as_ref()
+    }
+    pub fn completion_attempted(&self) -> bool {
+        self.owner.completion_attempted
+    }
 }
 
 impl<'turn> PreparedHostFixture<'turn> {
@@ -114,6 +124,8 @@ impl<'turn> PreparedHostFixture<'turn> {
             ready_deadline: deadline,
             launched_at: Instant::now(),
             grant_attempted: false,
+            completion_attempted: false,
+            completion: None,
         };
         match owner.start() {
             Ok(()) => Ok(owner),

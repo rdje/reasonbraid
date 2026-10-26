@@ -1,0 +1,141 @@
+"""Original protected guest preparation; no execution or spending permission."""
+from contextlib import ExitStack
+import json
+import os
+import uuid
+
+import harness_guest_vm as vm
+import harness_private_store as store
+import harness_runtime_profile as policy
+from harness_runtime_dependencies import Executable
+
+
+class GuestSession:
+    """Own fixed operator inputs and a fresh private attempt until cleanup.
+
+    Preparation starts no command, VM, broker or provider. Configuration and
+    receipts are data, never Node admission or accounting authority. The trusted
+    host retains this original owner; it cannot be copied or reconstructed from
+    a receipt. No sandbox against adversarial code in this host process is claimed.
+    """
+
+    def __init__(self, profile_relative, artifact_relative, *, deadline, cancel):
+        if hasattr(self, '_stack'):
+            raise TypeError('guest session cannot be reinitialized')
+        self._stack, self._closed = ExitStack(), False
+        self._deadline, self._cancel = deadline, cancel
+        try:
+            if deadline is None or not callable(cancel):
+                raise store.Refused('original bounded preparation deadline/cancel required')
+            self._guard()
+            policy.relative_path(profile_relative)
+            policy.relative_path(artifact_relative)
+            self._profile = self._stack.enter_context(policy.QualifiedProfile(
+                profile_relative, deadline=deadline, cancel=cancel))
+            attempts = self._profile.attempts.relative
+            if (attempts == artifact_relative or attempts.startswith(artifact_relative+'/')
+                    or artifact_relative.startswith(attempts+'/')):
+                raise store.Refused('separate immutable artifacts and private attempts required')
+            self._artifacts = self._stack.enter_context(
+                self._profile.root.walk(artifact_relative, private=True))
+            self._profile.check()
+            self._work = self._stack.enter_context(self._fresh_attempt())
+            self._guard()
+            self._owner = {'version': 1, 'scope': 'reasonbraid-private-guest-preparation',
+                           'profile': profile_relative, 'artifacts': artifact_relative,
+                           'attempt': self._work.relative}
+            self._work.create_file('owner.json', json.dumps(self._owner, sort_keys=True).encode(), maximum=4096)
+            self._fifos = {}
+            for name in ('inference.in', 'inference.out'):
+                self._guard()
+                os.mkfifo(name, 0o600, dir_fd=self._work.fd)
+                fd = os.open(name, os.O_RDWR | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+                             dir_fd=self._work.fd)
+                self._stack.callback(os.close, fd)
+                self._fifos[name] = fd
+            vm.check_channel(self._work)
+            self._qemu = self._stack.enter_context(Executable('qemu-system-aarch64'))
+            self._guard()
+            # Enter last: pending cleanup is handled while qemu/channel/work/
+            # profile scopes are still held. No VM or public query starts here.
+            self._images = self._stack.enter_context(vm.Images(
+                self._artifacts, self._work, deadline=deadline, cancel=cancel))
+            self.check()
+            self._guard()
+        except BaseException:
+            self.close()
+            raise
+
+    def _guard(self):
+        policy._preparation_guard(self._deadline, self._cancel)
+
+    def _fresh_attempt(self):
+        for _ in range(8):
+            self._guard()
+            self._profile.check()
+            name = 'guest-'+uuid.uuid4().hex
+            policy.relative_path(self._profile.attempts.relative+'/'+name)
+            try:
+                os.mkdir(name, 0o700, dir_fd=self._profile.attempts.fd)
+            except FileExistsError:
+                continue  # Never adopt, chmod, delete or repair a collided name.
+            return self._profile.attempts.walk(name, private=True)
+        raise store.Refused('fresh exclusive private guest attempt unavailable')
+
+    def check(self):
+        """Metadata/ownership inspection, usable after work expiry for cleanup."""
+        if self._closed:
+            raise store.Refused('closed guest preparation')
+        self._profile.check()
+        for directory in (self._artifacts, self._work):
+            if not directory.still_named_by(self._profile.root):
+                raise store.Refused('original guest directory name changed')
+        vm.check_channel(self._work)
+        for name, fd in self._fifos.items():
+            held = os.fstat(fd)
+            named = os.stat(name, dir_fd=self._work.fd, follow_symlinks=False)
+            if (held.st_dev, held.st_ino) != (named.st_dev, named.st_ino):
+                raise store.Refused('original guest FIFO changed')
+        self._qemu.check()
+        self._images.check()
+
+    def receipt(self):
+        self.check()
+        return {**self._owner, 'state': 'protected-guest-prepared',
+                'launch_qualified': False, 'runtime_dependencies_qualified': False,
+                'vm_starts': 0, 'provider_requests': 0}
+
+    def close(self):
+        if not self._closed:
+            self._closed = True
+            self._stack.close()
+
+    def __enter__(self):
+        try:
+            self.check()
+            return self
+        except BaseException:
+            # A failed __enter__ never receives __exit__ from Python. No child
+            # exists during preparation, so release all original descriptors.
+            self.close()
+            raise
+
+    def __exit__(self, kind, error, traceback):
+        if not self._closed:
+            self._closed = True
+            # Preserve the active exception: stack.close() would erase pending
+            # child cleanup before Images could consume its original owner.
+            return self._stack.__exit__(kind, error, traceback)
+        return False
+
+    def __copy__(self):
+        raise TypeError('guest session cannot be copied')
+
+    def __deepcopy__(self, memo):
+        raise TypeError('guest session cannot be copied')
+
+    def __reduce_ex__(self, protocol):
+        raise TypeError('guest session cannot be serialized')
+
+    def __repr__(self):
+        return '<GuestSession private original preparation>'

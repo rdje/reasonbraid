@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Original protected guest-session preparation](2026-10-26_original-protected-guest-session-preparation.md) | original held scopes; fresh private attempt | R0825 composes bounded operator inputs/FIFOs/images/runtime into noncopyable preparation with exception-aware cleanup; six controls pass, no process starts or authority granted. |
 | [2026-10-26 Bounded cancellable operator preparation](2026-10-26_bounded-cancellable-operator-preparation.md) | additive original deadline/cancel | R0824 guards protected profile/asset preparation and closes partial descriptors while preserving defaults/late metadata checks; five focused controls pass, launcher session follows. |
 | [2026-10-26 Original VM images retained through pending cleanup](2026-10-26_original-vm-images-retained-through-pending-cleanup.md) | confirmed injected ordering defect; repaired | R0823 consumes original pending cleanup inside image scope before close, still refuses uncertainty; baseline red and four small actual-descriptor controls green, no native VM claim. |
 | [2026-10-26 Scoped synthetic transport/accounting gate](2026-10-26_scoped-synthetic-transport-accounting-gate.md) | local fixture acceptance; launcher foundation next | DOC0311 accepts original positive/cancel integration from consumed receipts, corrects Worker8 book wording and retains native/live limits without repeating a bank. |

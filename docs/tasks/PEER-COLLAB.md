@@ -18798,9 +18798,82 @@ silently promoted.
                     operator preparation foundation. Original protected session/
                     fresh attempt4.2.2 follows clean normal commit, not live opt-in.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.2.2`
-                  Status: `pending`
+                  Status: `done`
                   Goal: original protected session/config and fresh private
                     attempt ownership using bounded operator preparation.
+                  Activation: cleane948cae1/R0824 hooksdfe368 exit0,
+                    brief0/untracked verified before selection. Public protected
+                    Directory/root/no-nested-Git/exclusive creation, fixed
+                    Executable and profile APIs329ff9/f44c7b/ed6479, original VM
+                    Images and cleanup contracts31fcb6/e792da/3c6833 retained.
+                    Roadmap14/17.4/16.12 and current book prereqs reviewed.
+                  Plan before code: GuestSession preparation accepts only fixed
+                    operator profile/artifact relative paths plus original finite
+                    preparation deadline/cancel. No work/command/endpoint/process/
+                    receipt selector or VM launch. Hold original bounded profile,
+                    protected artifact directory, one exclusive random fresh
+                    attempt under that original profile, marker/fixed FIFO pair,
+                    fixed QEMU descriptor and Images. Reject attempts/artifact
+                    overlap and collision adoption; retain partial owned files,
+                    no deletion. Constructor failure closes all held descriptors.
+                    Metadata checks remain available after expiry; data receipt
+                    grants no execution/accounting permission. Noncopy/nonpickle/
+                    reinit refusal, private static repr. Forward context exception
+                    through ExitStack so Images consumes original pending cleanup
+                    before qemu/FIFO/work/profile close; no stack.close swallowing
+                    that active exception. Consuming execution remains4.2.3.
+                  Focused plan: small real profile/image/FIFO/attempt descriptors
+                    with synthetic pins/geometry/fixed runtime seam, no process.
+                    Prepare/unique ownership/close/default no launch, unsafe/
+                    expired/collision/refusal partial cleanup, replaced work path,
+                    forwarded original pending cleanup while all scopes held.
+                    One selected module, normal SCRIPT-CONTROLS/book/commit;
+                    actual large/native VM/runtime qualification remains later.
+                  - [x] ROOT CAUSE / REQUIREMENT —329ff9/f44c7b/ed6479
+                    private Directory/exclusive creation/fixed Executable and
+                    bounded profile contracts, original Images31fcb6 and safe
+                    pending cleanup3c6833. Launcher needs one original preparation
+                    owner rather than caller-selected working paths/FDs/receipts.
+                    Active exception must reach Images before other scopes close.
+                  - [x] FIX —GuestSession accepts only operator profile/artifact
+                    paths and original deadline/cancel, holds bounded profile/
+                    artifacts/fresh exclusive attempt/owner marker/fixed FIFO
+                    pair/QEMU descriptor/Images. Reject overlap/collision adoption,
+                    no deletion or process/query/VM/provider start. Metadata/
+                    receipt is data, not execution/admission/usage. Noncopy/
+                    nonpickle/reinit refusal; original context exception forwards
+                    through ExitStack before resource close. Failed __enter__
+                    closes descriptors because Python will not call __exit__.
+                  - [x] ADDRESSED / FOCUSED CHECK —python3 -B
+                    scripts/project_env.py python3 -B -m unittest discover -s
+                    scripts/tests -p test_harness_guest_session.py:finalccf85e
+                    exit=0/full,6tests/0fail/0error,0.160s. No source edits after
+                    run-2. Initial69db3e6pass0.146s retained; rerun follows concrete
+                    failed-entry cleanup hardening and its replaced-path control,
+                    not an unchanged repetition. Native actual logs/receipts
+                    target/guest_session_preparation_2026-10-26/run-1 and run-2.
+                  - [x] NO REGRESSION —ccf85e actual protected small profile/
+                    images/private4KiB disk/FIFO/attempt descriptors with synthetic
+                    pins/qualification/runtime seam, no process: unique original
+                    attempts, private/noninherit FIFO, retained marker/files,
+                    idempotent closure, copy/pickle/reinit refusal; expired/
+                    cancelled/overlap starts no attempt, collisions keep bytes,
+                    changed path refuses context entry/closes owner without
+                    deleting replacement. Pending original synthetic child
+                    cleanup sees image/FIFO/profile/work and runtime all held,
+                    then all descriptors close, result remains Refused. No actual
+                    runtime query/VM/image bank/provider/issuer or live authority.
+                  - [x] LOCKSTEP —adapter-boundary/canonical/INDEX,
+                    CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/
+                    frontier/index sync; book result recorded below. README
+                    objective/layout/commands, wire/schema/SDK/macros stable.
+                    No generic lesson or live route; consuming execution4.2.3
+                    and native3.3.4/38.3 remain before their claims.
+                  Final pages811ea5/bookae0d38/cached API1332f9 exit=0
+                    sequentially; no fresh Rustdoc or broader bank.
+                  Completion: REASONBRAID-REPAIR-0825 done; original protected
+                    session preparation only. Fixed consuming execution and
+                    structured-result data4.2.3 next after clean normal commit.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.2.3`
                   Status: `pending`
                   Goal: one consuming fixed execution and bounded host structured
@@ -19714,7 +19787,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.2.2` | `pending` | Original protected guest session/config and fresh private attempt ownership |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.2.3` | `pending` | One consuming fixed execution and bounded host structured-result data |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -19758,6 +19831,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0825:ccf85e exit=0/full6small real-descriptor/synthetic-runtime preparation controls, exclusive attempt/marker/FIFOs/held profile/images, collision/replacement/refusal/copy/close and original pending context forwarding. No process/query/VM/provider, native work/consuming execution remain.
 
 - `2026-10-26` R0824:2c8bcb exit=0/full5small protected profile/asset controls, original optional cancel/deadline around reads, pre-I/O refusal/partial FD closure/default and late metadata compatibility. Initialcfbb26 fixture bound errors retained; production unchanged after first launch, no native/VM/large bank.
 
@@ -20108,6 +20183,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0825` (`PEER-COLLAB.4.3.2.2.2.4.2.2`): original protected guest session preparation and fresh attempt ownership, six focused controls pass; consuming execution/structured data follows.
 
 - `REASONBRAID-REPAIR-0824` (`PEER-COLLAB.4.3.2.2.2.4.2.1`): optional bounded cancellable operator profile preparation, five focused controls pass; original protected session foundation next.
 

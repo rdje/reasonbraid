@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Original protected guest-session preparation (`PEER-COLLAB.4.3.2.2.2.4.2.2`)
+
+R0825 composes bounded operator profile, immutable artifact directory, exclusive
+fresh attempt/marker/fixed FIFOs, fixed QEMU descriptor and Images into one
+original noncopyable GuestSession. Collision/overlap/changed-path refusal keeps
+other bytes intact; constructor/failed-entry/normal closure releases descriptors,
+and active exception forwards original pending cleanup before outer scopes close.
+Six focused small-descriptor/synthetic-runtime controls pass; preparation starts
+no process/query/VM/provider and grants no spending/launch authority. Consuming
+execution/structured data follows, with native/live gates unchanged. Details:
+docs/decisions/2026-10-26_original-protected-guest-session-preparation.md.
+
 ## 2026-10-26 — Bounded cancellable operator preparation (`PEER-COLLAB.4.3.2.2.2.4.2.1`)
 
 R0824 adds optional original deadline/cancel to protected profile and asset

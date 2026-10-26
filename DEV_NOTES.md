@@ -1,6 +1,18 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Original protected guest-session preparation (`PEER-COLLAB.4.3.2.2.2.4.2.2`)
+
+R0825 composes bounded operator profile, immutable artifact directory, exclusive
+fresh attempt/marker/fixed FIFOs, fixed QEMU descriptor and Images into one
+original noncopyable GuestSession. Collision/overlap/changed-path refusal keeps
+other bytes intact; constructor/failed-entry/normal closure releases descriptors,
+and active exception forwards original pending cleanup before outer scopes close.
+Six focused small-descriptor/synthetic-runtime controls pass; preparation starts
+no process/query/VM/provider and grants no spending/launch authority. Consuming
+execution/structured data follows, with native/live gates unchanged. Details:
+docs/decisions/2026-10-26_original-protected-guest-session-preparation.md.
+
 ## 2026-10-26 — Bounded cancellable operator preparation (`PEER-COLLAB.4.3.2.2.2.4.2.1`)
 
 R0824 adds optional original deadline/cancel to protected profile and asset

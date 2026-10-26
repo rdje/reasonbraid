@@ -1513,6 +1513,42 @@ qualification and late metadata/cleanup compatibility. Large/native preparation
 and launcher execution remain separate. Details:
 `docs/decisions/2026-10-26_bounded-cancellable-operator-preparation.md`.
 
+### Original protected guest-session preparation
+
+`GuestSession` composes protected inputs and a fresh private attempt into one
+original preparation owner:
+
+```python
+with GuestSession(operator_profile, qualified_artifact_directory,
+                  deadline=original_preparation_deadline,
+                  cancel=original_cancelled.is_set) as session:
+    prepared_data = session.receipt()
+```
+
+There is no working-directory, command, endpoint, process or receipt selector.
+The session holds the original bounded operator profile and immutable artifact
+directory, creates one exclusive random attempt under that profile, and owns its
+relative marker, fixed FIFO pair, fixed QEMU descriptor and Images. Collided
+names are never adopted or repaired; artifacts and attempts cannot overlap.
+Checks verify original held names/FIFO inodes and resources. Copying, pickling or
+reinitializing cannot duplicate this live owner. Private representation reveals
+no configuration content.
+
+Preparation starts no process, runtime query, VM, broker or provider. Its receipt
+is prepared data with zero starts/requests and false launch/runtime qualification,
+not admission or accounting authority. Metadata checks and close stay available
+after work expiry. Partial files remain for inspection; closing deletes nothing.
+Constructor or failed context entry closes original descriptors, and context exit
+forwards an active exception so original pending cleanup finishes inside Images
+before qemu/FIFO/work/profile scopes close. It still returns uncertainty/refusal.
+
+Six focused small-descriptor controls cover fresh private ownership, collisions,
+replacement refusal/failed entry, noncopyable custody, closure and pending cleanup
+ordering. Publisher geometry/qualification and runtime are synthetic; no native
+VM/startup/large image/provider or live claim follows. The consuming execution and
+bounded host result surface come next. Details:
+`docs/decisions/2026-10-26_original-protected-guest-session-preparation.md`.
+
 ### Original VM images stay held through pending cleanup
 
 The fixed VM image scope now consumes pending original-child cleanup before

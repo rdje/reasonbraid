@@ -18721,10 +18721,90 @@ silently promoted.
                   Typed fixed launcher session/config4.2 next after normal
                   hooks/clean commit; actual VM/native qualification stays later.
               - ID: `PEER-COLLAB.4.3.2.2.2.4.2`
-                Status: `pending`
+                Status: `active`
                 Goal: typed fixed guest session/config and host structured-result
                   foundation after original cleanup boundary is safe; no console
                   data becomes authority and no unqualified live opt-in.
+
+                Activation: cleane0c47b0e/R0823 hooksa8c8ba exit0,
+                  brief0/untracked verified before selection. Shared profile/
+                  asset API f44c7b/ed6479 retains protected read-only pins but
+                  currently accepts no cooperative preparation deadline/cancel.
+                  Launcher session must bound this before composing large assets;
+                  retain old read-only qualification defaults/API behavior.
+                Safe split before code: .1 optional bounded/cancellable operator
+                  profile asset preparation; .2 original protected session/config/
+                  fresh attempt ownership; .3 single-use execution/host structured
+                  result surface, with actual VM/native before live activation.
+                Children:
+                - ID: `PEER-COLLAB.4.3.2.2.2.4.2.1`
+                  Status: `done`
+                  Goal: optional cooperative deadline/cancel at original profile/
+                    asset preparation, without moving metadata/cleanup checks
+                    behind an expired work clock or inventing admission authority.
+                  Plan before code: local cycle-free preparation guard in
+                    harness_runtime_profile, optional deadline/callable cancel
+                    kwargs on QualifiedProfile/PinnedAsset. Validate before I/O
+                    and around bounded profile/asset reads; close partial original
+                    descriptors/previous assets on refusal. Existing defaults,
+                    root/private/owner/ACL/pin/source checks unchanged. Completed
+                    metadata check/close remains available after expiry, no lease
+                    or VM/provider/Node spending permission from qualification.
+                  Focused plan: small real protected files, malformed/expired/
+                    pre-cancel refusal before root open, cancellation/expiry
+                    during actual asset read closes partial FD, valid bounded and
+                    default preparation plus late metadata checks. No large asset/
+                    native VM/provider/full bank. Normal affected SCRIPT-CONTROLS,
+                    book/live/canonical and per-leaf clean commit.
+                  First focusedcfbb26 exit1/full:5fixture setup errors;
+                    private create_file defaultsmaximum65536, but test asset
+                    spans two chunks+17. Public contract71ff6c confirms explicit
+                    maximum=len(body) needed. Correct test only, production
+                    unchanged; failed run-1 retained, no runtime claim from it.
+                  - [x] ROOT CAUSE / REQUIREMENT —f44c7b/ed6479 QualifiedProfile/
+                    PinnedAsset original private/owner/ACL/pin/read-only API has
+                    no optional preparation deadline/cancel; launcher must bound
+                    large input hashing before composing its owned session.
+                    Existing qualification default is preserved, not a lease.
+                  - [x] ADDRESSED / FOCUSED CHECK —python3 -B
+                    scripts/project_env.py python3 -B -m unittest discover -s
+                    scripts/tests -p test_harness_profile_preparation.py:
+                    2c8bcb exit=0/full,5tests/0fail/0error,0.020s. No source
+                    edits after run-2; production unchanged after first launch.
+                    Actual logs/receipts target/profile_preparation_2026-10-26/
+                    run-1 and run-2. No native/large image/OS child/provider/VM.
+                  - [x] NO REGRESSION —2c8bcb actual protected profile/asset
+                    files with small synthetic pins/supported-host seam: invalid/
+                    expired/pre-cancel refuses before root open; original cancel
+                    or expiry during first actual bounded asset read stops and
+                    closes partial FD; valid bounded/default full hash/check/
+                    snapshot close succeeds. Late cancellation does not strand
+                    original metadata check/receipt/close. Existing defaults/
+                    supported platform/source/root/ACL/pins unchanged; no work
+                    admission or hard real-time guarantee. SCRIPT-CONTROLS normal.
+                  - [x] LOCKSTEP —adapter-boundary/canonical/INDEX,
+                    CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/
+                    frontier/index sync; book result recorded below. README
+                    objective/layout/commands, wire/schema/SDK/macros stable.
+                    No generic lesson or live route; session4.2.2/native/full38.3
+                    remain before their claims.
+                  Final pages0ac512/bookb06662/cached API8b85e4 exit=0
+                    sequentially; no fresh Rustdoc or broader bank.
+                  First hook20f79d/bd8c4b exit1: checklist label ROOT /
+                    REQUIREMENT does not match CAUSE. Correct label to ROOT
+                    CAUSE / REQUIREMENT with the same source evidence; no code/
+                    gate change or unchanged test repetition.
+                  Completion: REASONBRAID-REPAIR-0824 done; bounded optional
+                    operator preparation foundation. Original protected session/
+                    fresh attempt4.2.2 follows clean normal commit, not live opt-in.
+                - ID: `PEER-COLLAB.4.3.2.2.2.4.2.2`
+                  Status: `pending`
+                  Goal: original protected session/config and fresh private
+                    attempt ownership using bounded operator preparation.
+                - ID: `PEER-COLLAB.4.3.2.2.2.4.2.3`
+                  Status: `pending`
+                  Goal: one consuming fixed execution and bounded host structured
+                    result data; no console/provider claim becomes authority.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.5`
               Status: `pending`
@@ -19634,7 +19714,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.2` | `pending` | Typed fixed guest session/config and host structured-result foundation |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.2.2` | `pending` | Original protected guest session/config and fresh private attempt ownership |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -19678,6 +19758,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0824:2c8bcb exit=0/full5small protected profile/asset controls, original optional cancel/deadline around reads, pre-I/O refusal/partial FD closure/default and late metadata compatibility. Initialcfbb26 fixture bound errors retained; production unchanged after first launch, no native/VM/large bank.
 
 - `2026-10-26` R0823:472363 baseline exit1/1pass3errors; final3c6833 exit=0/full4small actual-image/injected-cleanup controls. Original pending cleanup consumed before closing image/work descriptors; still refused/unknown, no live VM or native requalification claim.
 
@@ -20026,6 +20108,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0824` (`PEER-COLLAB.4.3.2.2.2.4.2.1`): optional bounded cancellable operator profile preparation, five focused controls pass; original protected session foundation next.
 
 - `REASONBRAID-REPAIR-0823` (`PEER-COLLAB.4.3.2.2.2.4.1`): keep original VM images through pending cleanup before unwind, four focused controls pass; typed session foundation follows.
 

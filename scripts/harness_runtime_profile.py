@@ -8,9 +8,11 @@ provider endpoint/credential or claim that the runtime is ready to launch.
 from contextlib import ExitStack
 import hashlib
 import json
+import math
 import os
 import platform
 import sys
+import time
 
 from harness_guest_assets import ASSETS, PROFILE_ID
 import harness_private_store as store
@@ -18,6 +20,16 @@ import harness_private_store as store
 MAX_PROFILE_BYTES = 4096
 MAX_ASSET_BYTES = 256 * 1024 * 1024
 CHUNK_BYTES = 65536
+
+
+def _preparation_guard(deadline, cancel):
+    """Optional cooperative work cut, never a lease on metadata/cleanup."""
+    if (deadline is not None and
+            (type(deadline) not in (int, float) or not math.isfinite(deadline)
+             or time.monotonic() >= deadline)):
+        raise store.Refused("profile preparation expired or invalid")
+    if cancel is not None and (not callable(cancel) or cancel()):
+        raise store.Refused("profile preparation cancelled or invalid")
 
 
 def supported_host():
@@ -70,7 +82,8 @@ def metadata_stamp(metadata):
 class PinnedAsset:
     """Read-only asset descriptor kept open from verification through its consumer."""
 
-    def __init__(self, directory, name, expected):
+    def __init__(self, directory, name, expected, *, deadline=None, cancel=None):
+        _preparation_guard(deadline, cancel)
         store.component(name)
         size, digest = expected
         if (type(size) is not int or not 0 < size <= MAX_ASSET_BYTES
@@ -88,11 +101,14 @@ class PinnedAsset:
                 raise store.Refused("publisher asset size refused")
             hasher, count = hashlib.sha256(), 0
             while count < size:
+                _preparation_guard(deadline, cancel)
                 data = os.read(self.fd, min(CHUNK_BYTES, size - count))
+                _preparation_guard(deadline, cancel)
                 if not data:
                     raise store.Refused("publisher asset truncated")
                 count += len(data)
                 hasher.update(data)
+            _preparation_guard(deadline, cancel)
             if os.read(self.fd, 1):
                 raise store.Refused("publisher asset grew")
             after = store.validate(self.fd, self.device, directory=False, private=False)
@@ -102,6 +118,7 @@ class PinnedAsset:
                 raise store.Refused("publisher asset digest refused")
             self.stamp = metadata_stamp(after)
             os.lseek(self.fd, 0, os.SEEK_SET)
+            _preparation_guard(deadline, cancel)
         except BaseException:
             self.close()
             raise
@@ -128,13 +145,14 @@ class PinnedAsset:
 class QualifiedProfile:
     """Immutable admitted profile snapshot and owned descriptors, not a VM lease."""
 
-    def __init__(self, profile_path):
+    def __init__(self, profile_path, *, deadline=None, cancel=None):
         self.stack = ExitStack()
         self.closed = False
         try:
             # Refuse unsupported hosts before reading even an operator profile.
             if not supported_host():
                 raise store.Refused("host profile unqualified")
+            _preparation_guard(deadline, cancel)
             relative_path(profile_path)
             parent, separator, filename = profile_path.rpartition("/")
             if not separator:
@@ -142,14 +160,17 @@ class QualifiedProfile:
             self.root = self.stack.enter_context(store.Directory.root())
             profile_directory = self.stack.enter_context(self.root.walk(parent, private=True))
             data = profile_directory.read_file(filename, maximum=MAX_PROFILE_BYTES)
+            _preparation_guard(deadline, cancel)
             value = strict_profile(data)
             self.assets_directory = self.stack.enter_context(
                 self.root.walk(value["assets"], private=True))
             self.attempts = self.stack.enter_context(self.root.walk(value["attempts"], private=True))
             self.profile_directory = profile_directory
-            self.assets = {name: self.stack.enter_context(PinnedAsset(self.assets_directory, name, pin))
+            self.assets = {name: self.stack.enter_context(PinnedAsset(
+                               self.assets_directory, name, pin, deadline=deadline, cancel=cancel))
                            for name, pin in ASSETS.items()}
             self.check()
+            _preparation_guard(deadline, cancel)
         except BaseException:
             self.close()
             raise

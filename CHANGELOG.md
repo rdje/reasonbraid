@@ -1,6 +1,18 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Bounded cancellable operator preparation (`PEER-COLLAB.4.3.2.2.2.4.2.1`)
+
+R0824 adds optional original deadline/cancel to protected profile and asset
+preparation, checked before I/O and around bounded reads. Refusal closes partial
+original descriptors and earlier resources; metadata/cleanup remains usable after
+work expiry. Existing defaults/pins/private checks persist, with no admission
+lease or hard real-time guarantee. Five small real-file controls pass; the first
+fixture-bound setup failure is retained and corrected without production changes.
+Protected session/fresh attempt follows; no VM/provider/large native bank/live
+opt-in. Macro/schema/SDK/commands unchanged. Details:
+docs/decisions/2026-10-26_bounded-cancellable-operator-preparation.md.
+
 ## 2026-10-26 — Original VM images retained through pending cleanup (`PEER-COLLAB.4.3.2.2.2.4.1`)
 
 R0823 reproduces image-scope exit propagating pending cleanup without consuming

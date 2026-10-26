@@ -1481,6 +1481,38 @@ production/launch remain unqualified.
 Public access-mode finding, exact native receipts and limits: QEMU disk fdsets need both access modes (`docs/decisions/2026-10-04_qemu-disk-fdsets-need-both-access-modes.md`).
 
 
+### Bounded operator profile and asset preparation
+
+Protected operator qualification now accepts an optional original preparation
+deadline and cancellation callback:
+
+```python
+with QualifiedProfile(operator_profile,
+                      deadline=original_preparation_deadline,
+                      cancel=original_cancelled.is_set) as profile:
+    profile.check()
+```
+
+`PinnedAsset` accepts the same optional keyword arguments. A supplied deadline
+must be finite and unexpired; a cancellation callback must be callable and unset.
+Checks run before profile I/O and around bounded profile/asset reads, including
+successful return. Cancellation or expiry closes partial original descriptors
+and previously held resources. Default arguments preserve existing read-only
+qualification, private/path/owner/ACL/pin checks and platform policy.
+
+These are cooperative work limits, with checks around filesystem calls. They do
+not preempt a blocked call or promise a hard real-time cut. Later metadata checks,
+receipts and close remain available after work expiry/cancellation, so original
+cleanup is never stranded. Qualification starts no VM or provider request and
+confers no Node spending or launch permission. A launcher must still own and
+check its original execution boundary.
+
+Five focused small protected-file controls pass pre-I/O refusal, cancellation/
+expiry during actual asset reads with partial FD closure, bounded/default
+qualification and late metadata/cleanup compatibility. Large/native preparation
+and launcher execution remain separate. Details:
+`docs/decisions/2026-10-26_bounded-cancellable-operator-preparation.md`.
+
 ### Original VM images stay held through pending cleanup
 
 The fixed VM image scope now consumes pending original-child cleanup before

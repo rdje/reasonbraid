@@ -2001,6 +2001,40 @@ fresh boundary admission/cancellation and native qualification follow before
 activation. The focused control uses a synthetic peer, not a real worker.
 Details: `docs/decisions/2026-10-26_bound-private-readiness-channel.md`.
 
+### Python fixture worker readiness
+
+`harness_worker_control.FixtureWorkerControl` sends the matching protocol1 frame
+from an exact `PreparedFixtureCall` over a transferred anonymous Unix stream:
+
+```python
+with FixtureWorkerControl(channel, call, scope_id, call_id,
+                          deadline=time.monotonic() + 1) as worker:
+    worker.announce()  # one readiness send; no provider invocation
+assert not call.used
+```
+
+The endpoint becomes nonblocking and noninheritable. Before sending and while
+waiting for writable space, it checks those actual descriptor flags, the current
+protected inputs, unused preparation, cancellation and one absolute deadline
+at most five seconds away. Backpressure cannot renew that deadline. It samples
+cancellation at most every50ms while waiting. Only original data labels and
+request/output/response extents appear in the bounded frame; no credential,
+request body, command or response is transmitted. Its representation is private.
+
+A duplicate send, refusal, changed inputs/flags, expiry or peer closure closes
+the endpoint without retry. The caller retains its original preparation and
+protected resources; readiness does not consume the provider call. Copying,
+pickling and reinitialization refuse. These guarantees assume trusted host
+Python code. A transferred socket and scope/call labels do not establish Node
+or worker identity and cannot grant spend.
+
+Six focused controls pass over actual Unix pairs with synthetic fixture runtime
+evidence. They start no child/provider/VM and do not qualify actual Rust/Python
+process interoperability. Fixed trusted launch, original descriptor inheritance,
+child/parent-death/EOF cleanup and fresh Node grant/producer coupling remain
+separately tracked before activation. Details:
+`docs/decisions/2026-10-26_fixture-worker-readiness-endpoint.md`.
+
 ### One protected credential POST qualifies only the fixed TLS fixture
 
 The repeatable diagnostic now makes an actual credential-bearing POST. It creates

@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Fixture worker readiness endpoint (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.1`)
+
+R0804 adds the matching Python sender bound to an exact unused prepared fixture.
+It emits one bounded data-only readiness frame and rechecks protected inputs,
+cancellation, descriptor flags and one absolute deadline under backpressure.
+Failure/EOF/duplicate sends close the endpoint without retry or consuming the
+provider call; caller resources stay owned. Six focused controls pass on actual
+Unix pairs with synthetic runtime evidence. Actual trusted launch/inheritance,
+Node grant/producer/native integration remain owned. No live route, version/
+schema/macro or README command change. Details:
+docs/decisions/2026-10-26_fixture-worker-readiness-endpoint.md.
+
 ## 2026-10-26 — Bound private readiness channel (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.1`)
 
 R0803 consumes exact pending-call custody into a Unix descriptor pair and

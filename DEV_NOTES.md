@@ -1,6 +1,18 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Fixture worker readiness endpoint (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.1`)
+
+R0804 adds the matching Python sender bound to an exact unused prepared fixture.
+It emits one bounded data-only readiness frame and rechecks protected inputs,
+cancellation, descriptor flags and one absolute deadline under backpressure.
+Failure/EOF/duplicate sends close the endpoint without retry or consuming the
+provider call; caller resources stay owned. Six focused controls pass on actual
+Unix pairs with synthetic runtime evidence. Actual trusted launch/inheritance,
+Node grant/producer/native integration remain owned. No live route, version/
+schema/macro or README command change. Details:
+docs/decisions/2026-10-26_fixture-worker-readiness-endpoint.md.
+
 ## 2026-10-26 — Bound private readiness channel (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.1`)
 
 R0803 consumes exact pending-call custody into a Unix descriptor pair and

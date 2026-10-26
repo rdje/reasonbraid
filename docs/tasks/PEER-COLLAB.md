@@ -6902,12 +6902,92 @@ silently promoted.
                             Completion: REASONBRAID-REPAIR-0803 done, no native job.
                               Trusted fixed worker launch/origin.2 follows clean commit.
                           - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2`
-                            Status: `pending`
+                            Status: `active`
                             Goal: trusted fixed worker launch/runtime origin and
                               matching Python endpoint, preserving descriptor and
                               owned-child/EOF/parent-death cleanup custody. Do not
                               call readiness or possession alone authenticated
                               origin. Native3.3.4/full CI38.3 precede live activation.
+                            Activation: c4cf8ad6/R0803 hooks1b4068 actual0;
+                              0bb056 clean/brief0/untracked before selection.
+                              Source296281 recovers protected stdin/storage and
+                              PreparedFixtureCall; Rust controller wire is fixed
+                              protocol1, <=4096B length-prefixed strict readiness.
+                            Safe split before code: .1 matching Python readiness
+                              sender retaining exact prepared invocation; .2 fixed
+                              trusted launcher/runtime/child custody and actual
+                              original descriptor inheritance. Grant coupling.3
+                              remains after this parent; no live authority claim.
+                            Children:
+                            - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.1`
+                              Status: `done`
+                              Goal: send one bounded readiness declaration from
+                                the exact protected prepared fixture over an owned
+                                anonymous Unix stream endpoint. No dispatch API.
+                              Plan before code: retain exact PreparedFixtureCall,
+                                validate unnamed connected Unix stream/CLOEXEC,
+                                original data scope/call strings and absolute <=5s
+                                monotonic deadline. One lock claim before checks/
+                                nonblocking bounded frame write; deadline/current
+                                protected-input/cancellation checks under pressure.
+                                Refusal/peer close/timeout closes channel, no retry;
+                                caller keeps prepared/resources unused and owned.
+                                No key/body/response/command/process in wire/repr.
+                              Scope: readiness is untrusted data; accepting a socket
+                                does not establish Node/worker origin or spending
+                                authority. No grant reader, provider/VM/worker spawn,
+                                new endpoint/model/key selector or local refund.
+                                Fixed launcher/actual inheritance/runtime origin.2,
+                                grant/actual freshness.3/native3.3.4/38.3 remain.
+                              Focused plan: one Python module with actual Unix
+                                pair and synthetic protected runtime/engine for
+                                exact wire/private fields/no child, duplicate use,
+                                wrong prepared/channel/ids/deadline, changed input/
+                                cancellation, EOF and backpressure timeout; resources
+                                stay caller-owned and prepared.used remains false.
+                              Acceptance: selected Python result and book/live/
+                                record sync, normal hooks, clean commit before.2.
+                              - [x] REPRODUCE / ROOT CAUSE — source296281 and
+                                Rust original-call wire contract recover protected
+                                preparation/caller resource custody; readiness must
+                                stay bounded declaration data, no serialized grant.
+                              - [x] FIX — exact prepared call/anonymous stream,
+                                noninheritable nonblocking descriptor, strict data
+                                labels/extent frame, lock claims one announcement.
+                                Current inputs/cancel/flags and absolute deadline
+                                checked during bounded writes; failure closes only
+                                control, no retry/provider consumption/refund.
+                              - [x] ADDRESSED / FOCUSED CHECK — python3 -B
+                                scripts/project_env.py python3 -B -m unittest discover
+                                -s scripts/tests -p test_harness_worker_control.py:
+                                final5c82de actual0/full,6tests/0fail,0.318s. Initial
+                                f54bf2 actual0/6tests; then descriptor mutation checks
+                                added and same module rerun. No Rust/full bank run.
+                              - [x] NO REGRESSION — 5c82de actual Unix pairs verify
+                                exact/private wire/no child, duplicate, wrong
+                                preparation/socket/ids/deadlines, changed inputs/
+                                cancel/descriptor flags, peer EOF/expiry, actual
+                                backpressure deadline, no copy/pickle/reset/retry,
+                                prepared unused/caller resources remain. Runtime
+                                synthetic; actual process interoperability/origin/
+                                inheritance/native3.3.4/full CI38.3 stays later.
+                              - [x] LOCKSTEP — adapter-boundary book, canonical/
+                                INDEX, CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                                MEMORY.md, task frontier/index synchronized. Pages
+                                9c7586/book5e0918 actual0; cached API596bf9 actual0
+                                after book, no fresh Rustdoc. README
+                                objective/layout/commands, Rust8/Python7/SDK1/
+                                server8/7/journal10/macros unchanged. No generic
+                                lesson promoted; readiness is no authenticated
+                                Node/worker origin, grant or provider receipt.
+                              Completion: REASONBRAID-REPAIR-0804 done, no native job.
+                                Fixed trusted launch/runtime/inheritance.2 next clean.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2`
+                              Status: `pending`
+                              Goal: fixed trusted worker launcher/runtime identity,
+                                exact private endpoint inheritance and original
+                                owned-child/parent-death/EOF cleanup custody. Real
+                                Node/Python wire/origin controls before activation.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3`
                           Status: `pending`
                           Goal: couple fresh Node allocation/marker to the exact
@@ -17744,7 +17824,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2` | `pending` | Trusted fixed worker launch/runtime origin and Python endpoint |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2` | `pending` | Fixed trusted worker launcher, runtime and descriptor inheritance |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

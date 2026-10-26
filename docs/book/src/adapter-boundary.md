@@ -2810,8 +2810,9 @@ and authenticates no worker. It renews no admission deadline. Drop closes the
 streams and retains conservative root charge; recovery remains unknown rather
 than safe to redeliver. The focused private-socket and actual Node/SQLite/local
 controls pass original binding, CLOEXEC/EOF, no extra debit/event, and retained
-root. Fixed source/config, bootstrap and actual broker/grant wiring follow;
-these controls qualify no live route or actual central issuer. Details:
+root. Fixed source/config and protected bootstrap readiness are described below;
+actual Node process/broker wiring remains separate. These controls qualify no
+live route or actual central issuer. Details:
 `docs/decisions/2026-10-26_original-guest-turn-control-custody.md`.
 
 ### Fixed operator guest configuration data
@@ -2838,8 +2839,9 @@ Construction opens no files and grants no original identity, source, worker,
 VM or budget permission. Protected source/session and fresh original admission
 must still bind this data. The data type passes format/syntax and package type checks. Runtime parser/
 binding qualification remains with bootstrap/source and native work.
-The real bootstrap library precedes source preparation; no placeholder worker
-or default route is added. Details:
+The strict library, held source and protected bootstrap readiness are described
+below. Actual Node process/broker/native qualification remains separate; no
+default route is added. Details:
 `docs/decisions/2026-10-26_fixed-operator-guest-configuration-data.md`.
 
 ### Strict private guest preparation frames
@@ -2865,8 +2867,8 @@ and the sole later lifecycle reader; bytes after this frame remain for it.
 
 Six focused data/actual-socket controls pass. Parsing starts no source/session,
 thread, process, VM or inference and creates no readiness or grant. Fixed source
-holding can now cover the real library file; protected preparation, executable
-bootstrap/readiness, Node broker binding and actual native qualification follow.
+holding, original preparation and protected bootstrap readiness are described
+below; actual Node process/broker binding and native qualification remain separate.
 Details: `docs/decisions/2026-10-26_strict-private-guest-prepare-parser.md`.
 
 ### Fixed held guest source preparation
@@ -2892,8 +2894,9 @@ replacement has identical bytes. This covers the entrypoint file only; imported
 modules and worker origin are not authenticated by this check.
 
 Source preparation creates no turn, interpreter, process, VM, dispatch or budget
-fact. Original Node custody and fixed interpreter preparation follow, then
-bootstrap readiness/process and actual native qualification. Details:
+fact. Original Node custody/fixed interpreter preparation and protected bootstrap
+readiness are described below. Actual Node process/broker/native qualification
+remains separate. Details:
 `docs/decisions/2026-10-26_fixed-held-guest-entrypoint-preparation.md`.
 
 ### Original guest-worker preparation custody
@@ -2922,9 +2925,39 @@ nor a worker origin.
 On refusal, `GuestWorkerPrepareError::into_parts()` returns the error and both
 original control/source owners. Dropping preparation retains conservative root
 charge and unknown recovery. No profile/artifact input opens, worker, VM, model,
-extra hold, dispatch fact, terminal or event is created. Bootstrap readiness/
-parent/session/process and actual native qualification remain separate work.
+extra hold, dispatch fact, terminal or event is created. Protected bootstrap
+readiness is described below; actual Node process/broker/native qualification
+remains separate work.
 Details: `docs/decisions/2026-10-26_original-guest-worker-preparation-custody.md`.
+
+### Protected guest bootstrap readiness
+
+The fixed guest bootstrap can prepare one protected `GuestSession` and send:
+
+```json
+{"protocol":1,"kind":"guest_ready","scope_id":"original-scope"}
+```
+
+This is a bounded lifecycle label. It carries no usage, task result, execution
+grant or authenticated Node/source proof. The private worker lifetime begins
+before reading the preparation frame, includes parsing and protected setup, and
+is never restarted after parsing. The readiness write has at most five seconds
+from that original entry, and checks the original session, cut and cancellation.
+Original Node admission and clock checks remain separate at actual boundaries.
+
+The sole parent watcher remains unarmed in this preparation-only phase. EOF or
+expiry stops preparation; any further input, including grant-like bytes, also
+cancels. The original session closes its held resources, then the watcher joins
+and the original channel closes. Cooperative preparation sees the same parent
+cancellation. No VM, broker or model is invoked.
+
+The real internal CLI requires isolated, no-site, ignore-environment and
+no-bytecode execution without arguments, using the original anonymous stdin
+socket and fixed source directory. Its coarse exit status describes preparation
+lifecycle only. Six small-resource/socket/thread/CLI controls pass with synthetic
+runtime qualification. Actual Node process custody, inference/broker binding and
+native VM qualification follow. Details:
+`docs/decisions/2026-10-26_protected-guest-bootstrap-readiness.md`.
 
 ### One protected credential POST qualifies only the fixed TLS fixture
 

@@ -1,6 +1,18 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Protected guest bootstrap readiness (`PEER-COLLAB.4.3.2.2.2.4.3.3.2`)
+
+R0832 composes real GuestSession/readiness with one private worker lifetime that
+starts before parsing. Original unarmed parent watcher cancels on EOF/deadline/
+any extra input, remains held through session cleanup, then joins/closes channel.
+Fixed isolated CLI exposes coarse refusals; no execution grant accepted. Six
+focused small-resource/socket/thread/CLI controls pass with synthetic runtime
+qualification; no actual VM/model or positive Node worker claim. Fixed Node
+process custody follows, broker/native gates stay separate. Macro/SDK/wire/schema/
+normal commands unchanged. Details:
+docs/decisions/2026-10-26_protected-guest-bootstrap-readiness.md.
+
 ## 2026-10-26 — Original guest-worker preparation custody (`PEER-COLLAB.4.3.2.2.2.4.3.2.2.2`)
 
 R0831 consumes exact guest control/held source with the fixed read-only interpreter

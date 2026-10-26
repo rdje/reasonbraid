@@ -19354,12 +19354,69 @@ silently promoted.
                       bar only; bootstrap parent remains active until readiness/
                       original parent/session/process wiring below is complete.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3.2`
-                    Status: `pending`
+                    Status: `done`
                     Goal: protected GuestSession/readiness with original parent
                       watcher and one absolute original preparation/execution cut,
                       no inference dispatch or forged receipt acceptance.
+                    Activation: clean0069a21e/R0831 hooks7ca6ea exit0,
+                      post80a373 brief0/untracked/clean before selection.
+                      ParentWatch/sourcef530f1 and original session/real small
+                      resource helperd01b04 reviewed with roadmap11/17.4/book.
+                      Own guest worker run_preparation/readiness/isolated CLI
+                      and one focused small-resource/socket/thread control file.
+                      Plan: one private worker cut starts before frame parsing,
+                      includes preparation, <=offered lifetime; no renewal after
+                      parse. Original ParentWatch stays unarmed, EOF/deadline/
+                      any extra byte cancels exact original GuestSession, join
+                      after session cleanup and close original channel always.
+                      Fixed bounded guest_ready/scope label only; no receipt/
+                      usage/VM execution or inferred worker/Node authentication.
+                      This real preparation-only bootstrap accepts no execution
+                      grant yet; Node process3.3 and broker4 remain pending.
                     Acceptance: original small session/socket refusal/cancel/
                       cleanup controls before actual runtime qualification4.4.
+                    - [x] ROOT CAUSE / REQUIREMENT —f530f1/d01b04 original
+                      ParentWatch/GuestSession and actual small-resource helpers
+                      compose readiness before Node process wiring. Parser and
+                      original source/preparation exist; no placeholder main.
+                    - [x] FIX —run_preparation owns original channel/session,
+                      starts one private worker lifetime before frame read (no
+                      post-parse renewal), holds unarmed original ParentWatch
+                      through session cleanup and joins before channel close.
+                      Fixed bounded guest_ready/scope data uses original ready
+                      cut/current session/cancel; EOF/expiry/any further input
+                      stops preparation, no grant accepted or VM/broker call.
+                      Real isolated fixed CLI/source-dir bootstrap handles coarse
+                      refusals; profile/artifacts remain exact GuestSession inputs.
+                    - [x] ADDRESSED —python3 -B -m unittest discover -s
+                      scripts/tests -p test_harness_guest_bootstrap.py:
+                      actual23b2e4 exit=0/full, six tests1.374s. Raw/result
+                      target/guest_bootstrap_readiness_2026-10-26/run-1. Actual
+                      small protected files/images/FIFOs with synthetic pins/
+                      qualifier/runtime, real channel/thread readiness then EOF/
+                      extra input, original FD/runtime close, deadline stop,
+                      blocked construction cancel/join, bad offer no session,
+                      controlled parse clock no renewal, actual two CLI refusal
+                      children consumed. No query/VM/provider process launched.
+                    - [x] NO REGRESSION —strict existing parser/borrowed frame
+                      unchanged; original shared ParentWatch/GuestSession not
+                      modified. Existing parser6 controls retained f1fe7e and
+                      normal SCRIPT-CONTROLS runs affected modules. Only CLI
+                      refusals are actual subprocesses here; no actual positive
+                      Node guest worker/VM/import-origin/usage/admission/full CI
+                      qualification. Raw labels never become execution authority.
+                    - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md/
+                      DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/index
+                      synchronized. README normal commands/macros/SDK/wire/
+                      schema unchanged; no general lesson promoted. Node fixed
+                      process3.3 next, broker4/runtime4.4 remain pending.
+                    Final pages7d51c3/booke35b90/cached API9ad074 exit=0,
+                      sequential; current book points earlier stages to now-built
+                      source/preparation/readiness below, no stale pending claim.
+                      No source edits after focused check, no fresh API/full bank.
+                    Completion: REASONBRAID-REPAIR-0832 at protected preparation/
+                      readiness function bar only, parent remains active for
+                      actual original Node fixed-process custody3.3.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3.3`
                     Status: `pending`
                     Goal: fixed Node guest-worker launch and exact original
@@ -20299,7 +20356,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.3.2` | `pending` | Protected guest bootstrap/session readiness and original parent lifetime before Node process wiring |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.3.3` | `pending` | Fixed Node guest-worker process and original lifecycle custody before broker wiring |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -20343,6 +20400,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0832: actual23b2e4 exit=0/full, six bootstrap controls1.374s. Real small protected session/FIFOs/images with synthetic runtime qualification and actual sockets/threads cover readiness/EOF/extra/deadline/blocked cancellation/cleanup and parse-clock nonrenewal; two actual isolated CLI refusals consumed. No VM/model/positive Node process qualification.
 
 - `2026-10-26` R0831: final3c60fa exit=0/full, two actual Node/SQLite/local/stub original preparation controls pass0.03s/no warnings. Original identity/elapsed/fresh call custody and over-wall refusal/retained owners/root/drop unknown covered. First two negative fixture mistakes retained with pinpoint67b643/readback8167bd; production unchanged after initial launch. No process/VM/admission claim.
 
@@ -20707,6 +20766,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0832` (`PEER-COLLAB.4.3.2.2.2.4.3.3.2`): compose protected original GuestSession/readiness/unarmed parent lifetime and isolated fixed CLI; six focused controls pass, exact commit via Git.
 
 - `REASONBRAID-REPAIR-0831` (`PEER-COLLAB.4.3.2.2.2.4.3.2.2.2`): consume original guest control/source/fixed interpreter into preparation with original remaining wall and error custody, two focused controls pass; exact commit via Git.
 

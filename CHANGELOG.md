@@ -1,6 +1,19 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Mixed SDK/host operation ownership (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.1`)
+
+R0799 fixes a reproduced P1: ordinary SDK1 Worker invoked the fake adapter and
+emitted a result after the same operation was host-prepared. Worker now defers
+host-scoped work, and the actual paid SDK transaction atomically checks ownership
+with attempt/Dispatch insertion. Host preparation or SDK dispatch wins, keeping
+one physical owner. Explicit ownership refusal creates no SDK attempt/event and
+returns only its own never-dispatched local reserve; original host holds remain.
+Selected baseline fails and final passes Worker/direct/SDK-first/concurrent legs.
+The new Rust supervision error is explicit; SDK1/channel/schema/macros unchanged.
+Actual producer/cleanup/native qualification stays owned. Details:
+docs/decisions/2026-10-26_mixed-sdk-host-operation-ownership.md.
+
 ## 2026-10-26 — Prepared host admission ownership (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.2`)
 
 R0798 adds Node preparation bound to original physical rows, fresh cached allow,

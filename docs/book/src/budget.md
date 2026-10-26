@@ -539,3 +539,13 @@ rather than renewing allowance. A refused preparation leaves no partial scope
 or local debit; dropping its owner does not infer a refund. This prepares no
 actual provider dispatch. The [journal chapter](node-journal.md#prepared-node-admission-and-local-ownership)
 explains the API, lifecycle limits and later producer/cleanup qualification.
+
+The SDK1 paid dispatch gate now shares the physical operation's ownership with
+host preparation. The worker quietly defers host-scoped operations; an atomic
+journal check also covers the direct supervisor and a late preparation race.
+An explicit host-ownership refusal creates no SDK attempt/event and releases
+only the SDK invocation's legitimately reserved, never-dispatched allowance.
+The original host parent stays held. A journal/commit error still retains
+conservative charge; a failed write is not an unused-work verdict. Ordinary
+unowned SDK execution is unchanged. See
+`docs/decisions/2026-10-26_mixed-sdk-host-operation-ownership.md`.

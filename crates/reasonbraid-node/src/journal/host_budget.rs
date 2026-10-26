@@ -249,6 +249,21 @@ async fn open_scope(
     Ok(scope)
 }
 
+/// A durable scope claims this physical operation for host handling. This
+/// predicate denies SDK fallback; a scope still grants no provider permission.
+pub(super) async fn operation_has_scope(
+    conn: &mut SqliteConnection,
+    operation_id: &str,
+) -> Result<bool, JournalError> {
+    Ok(sqlx::query_scalar(
+        "SELECT EXISTS(SELECT 1 FROM host_budget_scopes s JOIN attempts a \
+         ON a.attempt_id=s.attempt_id WHERE a.operation_id=?)",
+    )
+    .bind(operation_id)
+    .fetch_one(conn)
+    .await?)
+}
+
 impl Journal {
     /// Freeze a finite envelope against an existing prepared physical attempt.
     /// Parent reservation and authorization metadata come from the command row;

@@ -6455,12 +6455,125 @@ silently promoted.
                         ownership done, no native job. Commit clean before exact
                         trusted producer/per-call boundary.3 activation.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3`
-                      Status: `pending`
+                      Status: `active`
                       Goal: bind the actual trusted producer and exact validated
                         request/lease/runtime to freshly admitted durable per-call
                         boundary; no guest-selected command or authority receipt.
                       Acceptance: selected origin/refusal/one-dispatch controls;
                         real native provenance/cleanup remains3.3.4 before live use.
+                      Activation: clean4d6d1be0/R0798,45ea81 hooks0;
+                        702ff5/b57ad7 brief0/untracked/clean before selection.
+                        5ba413/16cc87 recover original scope/call dispatch gates,
+                        PreparedHostTurn, Worker prepared retry and SDK supervisor
+                        paid prepare/record_dispatch seam. Producer lease/input/
+                        completed-response contracts remain16c3e4/991e9c/R0778–79.
+                      Safe split: .1 close mixed SDK/host physical-operation
+                        ownership at actual paid dispatch, before any host route;
+                        .2 fresh bound host turn/call dispatch ownership; .3 exact
+                        fixed producer/lease/request/runtime/owned-channel binding.
+                        Native provenance/custody/live activation remain3.3.4.
+                      Children:
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.1`
+                        Status: `done`
+                        Priority: P1 before concurrent PreparedHostTurn/ordinary
+                          Worker use and before actual host producer opt-in.
+                        Goal: ordinary SDK1 execution cannot dispatch a physical
+                          operation already bound to a host scope, including races
+                          with host preparation. Preserve generic low-level journal
+                          APIs as data writers, ordinary unowned SDK1 behavior and
+                          original root holds; no guest data grants permission.
+                        Source finding:16cc87 core retry treats prepared as safe
+                          retry; Worker and Supervisor paid path prepare a new
+                          attempt then call generic record_dispatch without a
+                          host-scope ownership check. R0798 host preparation only
+                          excludes history present in its own write transaction.
+                          A later/racing SDK1 path may still dispatch. No observed
+                          native paid duplicate or live host route claimed yet.
+                        Plan before code: selected Node/host-prepared/FakeAdapter
+                          reproduction first, consume native result before fix.
+                          Then quiet Worker deferral for host-bound operations and
+                          an atomic SDK-specific ownership check with paid attempt/
+                          dispatch preparation on the same journal transaction;
+                          original host prep and SDK dispatch must select at most
+                          one owner. Use the existing canonical writer, do not
+                          globally forbid generic data record_dispatch. Restore
+                          known never-dispatched SDK local hold on ownership
+                          refusal; no invented failed/zero provider receipt.
+                        Focused final control: host-owned Worker and direct SDK
+                          supervisor cannot invoke; race chooses at most one paid
+                          path, ordinary SDK still executes, original host state/
+                          holds/events preserved. One selected native command;
+                          no provider/PG/full library/strict lint collection.
+                        Acceptance: measured baseline/final and book/live/canonical
+                          sync, normal hooks/clean commit before host boundary.2.
+                        Baseline:3dc2d8 actual101/full,0pass/1fail/10filtered,
+                          40.06s compile/0.04s test. FakeAdapter invocation1 versus
+                          required0; ordinary Worker emits a work_result for the
+                          already host-prepared physical command. Production
+                          unchanged through native receipt; failed journal and
+                          target/mixed_host_sdk_2026-10-26/baseline-1 retained.
+                          This is an actual local mixed-consumer defect, no real
+                          provider/central charge observed. Repair shared SDK paid
+                          boundary, not merely the precheck; known ownership
+                          refusal must create no extra attempt/event and refund
+                          only the SDK call's own never-dispatched local reserve.
+
+                        - [x] REPRODUCE / ROOT CAUSE —16cc87/55fa33/c68bab
+                          locate unconditional prepared retry and SDK's unguarded
+                          paid seam.3dc2d8 actual101/full reproduces Fake invocation1
+                          versus0 and emitted result after legitimate host owner;
+                          original source unchanged through native baseline.
+                        - [x] FIX — shared actual operation/scope predicate, quiet
+                          Worker deferral and atomic IMMEDIATE SDK ownership check/
+                          canonical prepare/Dispatch. Host admission serializes
+                          on same operation and excludes prior paid history. Known
+                          explicit SDK ownership refusal releases only its own
+                          never-dispatched reserve; typed HostOwnedOperation, no
+                          fake failure/zero result. Generic data APIs preserved.
+                        - [x] ADDRESSED / FOCUSED CHECK — cargo test -p
+                          reasonbraid-node --test worker_delivery
+                          mixed_host_sdk_ownership --locked:9341aa actual0/full,
+                          1pass/0fail/10filtered,1m09s compile/0.04s test.
+                          Executable Rust unchanged after launch; existing outcome/
+                          supervisor comments repositioned/aligned only afterward.
+                          Native process/log/result under
+                          target/mixed_host_sdk_2026-10-26/final-1, baseline-1
+                          and failed original journal retained independently.
+                        - [x] NO REGRESSION — same selected control verifies
+                          host-owned Worker/direct supervisor zero invocation/
+                          no new SDK attempt/event, original host state/history/
+                          root retained, SDK's known unused hold refunded only,
+                          SDK-first ordinary completion invokes once, concurrent
+                          admission/dispatch selects one owner. No real provider/
+                          PG/server/CLI/VM or all-interleavings/full suite claim;
+                          commit-fault/cancel/native3.3.4/full CI38.3 stay before
+                          live host activation. Public prepare/data Dispatch and
+                          SDK1/channel/schema contracts preserved; Rust error
+                          vocabulary grows explicitly, source callers5d862b read.
+                        - [x] LOCKSTEP — node-journal/budget paid-ownership book,
+                          canonical/INDEX, CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                          MEMORY.md, task frontier/index sync. Pagesf3a0cd/
+                          bookcb07bf actual0; cached API249b350 after book completion,
+                          no fresh Rustdoc. README commands/
+                          macros/Rust8/Python7/SDK1/server8/7/journal10 stay. No
+                          generic lesson promoted; reproduced P1 surfaced, owned
+                          and fixed before further producer/permission work.
+                        Completion: REASONBRAID-REPAIR-0799 done, no native job.
+                          Commit clean before fresh bound host boundary.2.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.2`
+                        Status: `pending`
+                        Goal: fresh bound host turn/call durable dispatch ownership
+                          with original admission, cancellation and finite holds
+                          rechecked at the actual irreversible boundary.
+                        Acceptance: selected positive/stale/replay/closure/cap
+                          controls; exact producer origin still.3 before live use.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3`
+                        Status: `pending`
+                        Goal: exact trusted fixed producer/lease/request/runtime
+                          association through an owned private control channel;
+                          no guest dictionary or interchangeable receipt origin.
+                        Acceptance: selected original-origin/forged/one-dispatch
+                          controls; native custody/provenance3.3.4 before activation.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4`
                       Status: `pending`
                       Goal: own cleanup, unknown/late proof and terminal/local
@@ -17289,7 +17402,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3` | `pending` | Exact trusted producer and fresh per-call dispatch boundary |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.2` | `pending` | Fresh bound host turn/call durable dispatch ownership |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

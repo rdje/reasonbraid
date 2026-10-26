@@ -56,6 +56,8 @@ use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, S
 use sqlx::SqlitePool;
 use uuid::Uuid;
 
+mod adapter_dispatch;
+mod attempt_prepare;
 mod cached_admission;
 mod host_budget;
 mod transition;
@@ -721,36 +723,8 @@ impl Journal {
         operation_id: &str,
         at: DateTime<Utc>,
     ) -> Result<(), JournalError> {
-        let exists: Option<String> =
-            sqlx::query_scalar("SELECT operation_id FROM operations WHERE operation_id = ?")
-                .bind(operation_id)
-                .fetch_optional(&self.pool)
-                .await?;
-        if exists.is_none() {
-            return Err(JournalError::NotFound {
-                what: "operation",
-                id: operation_id.to_string(),
-            });
-        }
-        let at_s = at.to_rfc3339();
-        let res = sqlx::query(
-            "INSERT OR IGNORE INTO attempts \
-             (attempt_id, operation_id, status, created_at, updated_at) \
-             VALUES (?, ?, 'prepared', ?, ?)",
-        )
-        .bind(attempt_id)
-        .bind(operation_id)
-        .bind(&at_s)
-        .bind(&at_s)
-        .execute(&self.pool)
-        .await?;
-        if res.rows_affected() == 0 {
-            return Err(JournalError::AlreadyExists {
-                what: "attempt",
-                id: attempt_id.to_string(),
-            });
-        }
-        Ok(())
+        let mut conn = self.pool.acquire().await?;
+        attempt_prepare::write(&mut conn, attempt_id, operation_id, at).await
     }
 
     /// THE dispatch boundary record: `prepared → dispatched`, committed BEFORE the

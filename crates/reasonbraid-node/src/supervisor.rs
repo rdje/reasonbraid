@@ -5,7 +5,8 @@
 //! [`execute_attempt`] is the boundary discipline made executable:
 //!
 //! 1. `prepared` — the attempt exists before anything touches the adapter.
-//! 2. `record_dispatch` — the dispatch boundary record COMMITS before `invoke` runs
+//! 2. commit SDK attempt + dispatch marker atomically with host-ownership checking,
+//!    before `invoke` runs
 //!    (the `.3.1` rule), so a crash after a possible dispatch is recoverable.
 //! 3. `invoke` — [`InvokeOutcome::FailedBeforeDispatch`] is a deterministic pre-boundary
 //!    failure (`failed_before_dispatch`, terminal); [`InvokeOutcome::Accepted`] is the
@@ -247,6 +248,11 @@ pub struct TerminalEventBuilders<'a> {
 #[derive(Debug)]
 pub enum SupervisorError {
     Journal(JournalError),
+    /// Another host scope owns this physical operation. No SDK adapter was
+    /// invoked, no SDK attempt/event was written, and its local reserve released.
+    HostOwnedOperation {
+        operation_id: String,
+    },
     /// The attempt's result is indeterminate: the dispatch was acknowledged but no
     /// result arrived AND the adapter cannot prove one by status lookup. The journal
     /// holds `outcome_unknown`. This is a fact, not a retry recommendation: what to do
@@ -261,6 +267,10 @@ impl std::fmt::Display for SupervisorError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             SupervisorError::Journal(e) => write!(f, "supervisor journal error: {e}"),
+            SupervisorError::HostOwnedOperation { operation_id } => write!(
+                f,
+                "physical operation `{operation_id}` is owned by host accounting"
+            ),
             SupervisorError::OutcomeUnknown { attempt_id, detail } => {
                 write!(
                     f,
@@ -473,10 +483,17 @@ async fn supervise(
 
     // 1 + 2. The attempt exists, and the dispatch boundary record is DURABLE before
     // the adapter is ever invoked (§17.4; the .3.1 boundary rule).
-    journal
-        .prepare_attempt(&attempt_id, operation_id, now)
-        .await?;
-    journal.record_dispatch(&attempt_id, None, now).await?;
+    if !journal
+        .prepare_adapter_dispatch(&attempt_id, operation_id, now)
+        .await?
+    {
+        // This explicit refusal committed no attempt or paid marker. Only this
+        // SDK invocation's legitimately reserved, never-dispatched hold releases.
+        local.release(&reservation.dimensions).await;
+        return Err(SupervisorError::HostOwnedOperation {
+            operation_id: operation_id.to_owned(),
+        });
+    }
     // The attempt's clock starts at its dispatch record (`SIGNOFF-REPAIR.4.4.6.1`).
     let dispatched_at = tokio::time::Instant::now();
 

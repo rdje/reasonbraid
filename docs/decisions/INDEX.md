@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Mixed SDK/host operation ownership](2026-10-26_mixed-sdk-host-operation-ownership.md) | reproduced P1; focused mixed-consumer control | R0799 defers host-owned SDK work and atomically selects host preparation or paid SDK dispatch; no fake reports, only known unused SDK hold refunds, actual producer/live gates stay. |
 | [2026-10-26 Prepared host admission ownership](2026-10-26_prepared-host-admission-ownership.md) | prepared node admission; focused control | R0798 binds fresh own-tenant admission and one finite original local parent to a private Node owner; duplicate/refused preparations do not debit, actual producer/cleanup/live gates remain. |
 | [2026-10-26 Checked cached-admission decoding](2026-10-26_checked-cached-admission-decoding.md) | reproduced epoch defect; focused Worker control | R0797 rejects negative durable epochs through a shared connection reader; extreme time already refuses in RFC3339 parsing, no expiry fix or host authority claimed. |
 | [2026-10-26 Host-to-wire conservation](2026-10-26_host-to-wire-conservation.md) | focused composition; actual server pending | R0796 preserves two host calls and original-parent unknown charge across SQLite/local/current8 HTTP; no inferred refund, issuer/provider/central native qualification stays gated. |

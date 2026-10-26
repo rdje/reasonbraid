@@ -14,6 +14,9 @@ mod host_conservation;
 #[path = "worker_delivery/host_admission.rs"]
 mod host_admission;
 
+#[path = "worker_delivery/host_ownership.rs"]
+mod host_ownership;
+
 use std::time::Duration;
 
 use chrono::Utc;

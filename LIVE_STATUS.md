@@ -32,6 +32,19 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Mixed SDK/host operation ownership (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.1`)
+
+R0799 fixes a reproduced P1: ordinary SDK1 Worker invoked the fake adapter and
+emitted a result after the same operation was host-prepared. Worker now defers
+host-scoped work, and the actual paid SDK transaction atomically checks ownership
+with attempt/Dispatch insertion. Host preparation or SDK dispatch wins, keeping
+one physical owner. Explicit ownership refusal creates no SDK attempt/event and
+returns only its own never-dispatched local reserve; original host holds remain.
+Selected baseline fails and final passes Worker/direct/SDK-first/concurrent legs.
+The new Rust supervision error is explicit; SDK1/channel/schema/macros unchanged.
+Actual producer/cleanup/native qualification stays owned. Details:
+docs/decisions/2026-10-26_mixed-sdk-host-operation-ownership.md.
+
 ## 2026-10-26 — Prepared host admission ownership (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.2`)
 
 R0798 adds Node preparation bound to original physical rows, fresh cached allow,

@@ -290,7 +290,20 @@ exact local ledger. Its read-only snapshots can be copied as data; a modified
 copy cannot create another owner.
 
 A physical operation with an existing host scope or any non-prepared attempt
-cannot obtain another prepared allowance. Concurrent exact preparations select
+cannot obtain another prepared allowance. The ordinary SDK1 worker also defers
+host-bound operations without an adapter invocation, new attempt or fallback
+report. Its precheck is backed by the actual SDK paid boundary: one IMMEDIATE
+transaction checks scope ownership, prepares the SDK attempt and commits its
+Dispatch marker. Host preparation and SDK dispatch cannot both claim that
+physical operation. If SDK dispatch wins first, later host preparation refuses;
+if host preparation wins, the paid SDK gate returns
+`SupervisorError::HostOwnedOperation` before inserting an SDK attempt and
+releases only that invocation's known never-dispatched local reserve. The
+original host hold/state/history remain. Generic low-level journal preparation/
+`record_dispatch` data APIs keep their original behavior and grant no provider
+permission. See `docs/decisions/2026-10-26_mixed-sdk-host-operation-ownership.md`.
+
+ Concurrent exact preparations select
 one first owner; the other refuses without a second debit. A low-level scope
 created through `Journal::record_host_budget_scope` cannot be adopted as fresh
 issuer proof: use the Node entrypoint directly for preparation. Refusals roll

@@ -3,7 +3,8 @@ use chrono::{DateTime, Utc};
 use reasonbraid_core::{CacheVerdict, ReservationReference};
 
 use super::{
-    correction, corrupt, scope, HostBudgetError, HostBudgetLimits, HostBudgetScope, Journal,
+    correction, corrupt, operation_has_scope, scope, HostBudgetError, HostBudgetLimits,
+    HostBudgetScope, Journal,
 };
 use crate::journal::cached_admission;
 use crate::supervisor::LocalBudget;
@@ -39,16 +40,14 @@ impl Journal {
                 "host admission requires prepared attempt",
             ));
         }
-        let used: bool = sqlx::query_scalar(
-            "SELECT EXISTS(SELECT 1 FROM host_budget_scopes s JOIN attempts a \
-             ON a.attempt_id=s.attempt_id WHERE a.operation_id=?) \
-             OR EXISTS(SELECT 1 FROM attempts WHERE operation_id=? AND status<>'prepared')",
+        let owned = operation_has_scope(&mut tx, &operation_id).await?;
+        let previous: bool = sqlx::query_scalar(
+            "SELECT EXISTS(SELECT 1 FROM attempts WHERE operation_id=? AND status<>'prepared')",
         )
-        .bind(&operation_id)
         .bind(&operation_id)
         .fetch_one(&mut *tx)
         .await?;
-        if used {
+        if owned || previous {
             return Err(HostBudgetError::Refused(
                 "physical operation already has host or attempt history",
             ));

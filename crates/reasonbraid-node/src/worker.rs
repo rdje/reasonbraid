@@ -270,6 +270,18 @@ impl<A: Adapter> Worker<A> {
 
     /// The execution/retry decision and one item's attempt→event pipeline.
     pub async fn process(&self, item: &WorkItem) -> Result<(), WorkerError> {
+        if let Some(operation_id) = &item.operation_id {
+            if self
+                .node
+                .journal()
+                .operation_has_host_scope(operation_id)
+                .await?
+            {
+                // Host lifecycle/recovery owns this operation. Scope data grants
+                // no provider permission and never authorizes SDK fallback.
+                return Ok(());
+            }
+        }
         // The payload facts the retry gate reads (parsed BEFORE the decision —
         // the gate's inputs are the delivery's own fields).
         let payload: Value = serde_json::from_str(&item.payload)
@@ -569,6 +581,11 @@ impl<A: Adapter> Worker<A> {
         .await
         {
             Ok(report) => report,
+            Err(SupervisorError::HostOwnedOperation { .. }) => {
+                // A concurrent host preparation won after our early precheck.
+                // The paid SDK gate refused and released only its own unused hold.
+                return Ok(());
+            }
             // An unknown outcome is a FACT about this attempt, and the supervisor
             // has already journaled it `outcome_unknown` (`SIGNOFF-REPAIR.4.4.5.2`).
             // Nothing about the node needs recovering: the retry gate owns the

@@ -2235,6 +2235,40 @@ worker origin. Fixed Node launch/child/source/original endpoint ownership and
 fresh provider admission remain before activation. Details:
 `docs/decisions/2026-10-26_original-call-private-preparation-offer.md`.
 
+### Holding Node launch sources
+
+`HostCallControl::prepare_fixture` consumes untouched original control and
+immutable host configuration into `PreparedHostFixture` before process launch:
+
+```rust,ignore
+let control = pending.prepare_control()?;
+let prepared = control.prepare_fixture(config)?;
+prepared.check()?; // original held source/work, no policy renewal or process
+```
+
+Read-only descriptor walks from the runtime repository root reject symlinks,
+volume escapes, writable/unowned ancestors and nested `.git` presence below the
+root. The existing work leaf must be private. The only code file is fixed
+`scripts/harness_fixture_worker.py`, held as bounded, regular, single-link,
+owned/non-writable source. Linux/macOS ACL policy is shared with protected
+identity storage; unsupported hosts refuse. This creates no files, reads no
+profile/key and starts no worker or runtime query.
+
+Preparation retains the original call/config/controller and descriptors in one
+non-clone/non-serialized owner. `check` reopens expected relative names and
+compares original root/work identities and held/named source stamps. Directory
+replacement and permission changes refuse. Failed setup returns the exact
+original controller; drop/refusal provides no refund or automatic startup/spend
+retry permission. Source/OS administrators remain trusted, and filesystem checks
+establish no complete module/runtime/worker origin or renewed policy admission.
+
+One selected Node/SQLite/filesystem control passes custody, source/work checking,
+replacement/symlink/permission/state/bound refusal and no-fact/event/refund legs.
+It changes neither the fixed script nor another repository. Actual nested-repo,
+mount/source/ACL fault proof and process/descriptor/runtime origin remain in the
+later qualification lane before activation. Details:
+`docs/decisions/2026-10-26_held-fixture-source-and-work-custody.md`.
+
 ### One protected credential POST qualifies only the fixed TLS fixture
 
 The repeatable diagnostic now makes an actual credential-bearing POST. It creates

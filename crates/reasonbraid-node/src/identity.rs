@@ -314,14 +314,14 @@ fn check_destination(dir: &std::fs::File, name: &str) -> io::Result<()> {
 }
 
 #[cfg(target_os = "linux")]
-fn check_no_extended_acl(_file: &std::fs::File) -> io::Result<()> {
+pub(crate) fn check_no_extended_acl(_file: &std::fs::File) -> io::Result<()> {
     // POSIX ACL named-user/group permissions are bounded by the group-class
     // mask reflected in mode bits. macOS extended ACLs are a separate layer.
     Ok(())
 }
 
 #[cfg(target_os = "macos")]
-fn check_no_extended_acl(file: &std::fs::File) -> io::Result<()> {
+pub(crate) fn check_no_extended_acl(file: &std::fs::File) -> io::Result<()> {
     use std::ffi::{c_int, c_void};
     use std::os::fd::AsRawFd;
 

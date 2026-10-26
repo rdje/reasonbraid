@@ -12,7 +12,7 @@ mod control;
 #[cfg(unix)]
 pub use control::{
     HostCallControl, HostControlCreateError, HostControlReady, HostFixtureConfig,
-    HOST_CONTROL_FRAME_BYTES,
+    HostFixturePrepareError, PreparedHostFixture, HOST_CONTROL_FRAME_BYTES,
 };
 
 mod calls;

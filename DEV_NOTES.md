@@ -1,6 +1,16 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Held fixture source and work custody (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2.1`)
+
+R0811 holds fixed source/private local work and original call/config/controller
+before child setup. Read-only descriptor guards enforce paths/permissions/volume/
+repository boundaries; recheck detects changed work/source identities. One
+selected Node/SQLite/filesystem control passes; failed setup retains custody
+without refund. No worker/key/profile read or write; actual launch/native faults
+remain next. Macro/schema/SDK/commands unchanged. Details:
+docs/decisions/2026-10-26_held-fixture-source-and-work-custody.md.
+
 ## 2026-10-26 — Node original-call preparation offer (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.1`)
 
 R0810 sends one bounded private prepare frame with scope/call taken only from

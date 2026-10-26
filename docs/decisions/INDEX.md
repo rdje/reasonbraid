@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Held fixture source and work custody](2026-10-26_held-fixture-source-and-work-custody.md) | descriptor-bound launch preparation; focused control | R0811 retains original control/config and fixed source/private same-volume work, returns refused custody with no refund; actual process/runtime origin and grants remain pending. |
 | [2026-10-26 Original-call private preparation offer](2026-10-26_original-call-private-preparation-offer.md) | Node-bound one-shot wire; focused control | R0810 sends fixed preparation data using original pending scope/call under bounds/deadline, poisons reuse/failure and retains holds; actual worker origin/grant remain pending. |
 | [2026-10-26 Fixed private fixture bootstrap](2026-10-26_fixed-private-fixture-bootstrap.md) | private prepare/EOF lifecycle; focused controls | R0809 reads one strict offer, announces protected readiness and joins cancellation watcher; extra data cannot grant or dispatch, actual Node launch/source origin remains pending. |
 | [2026-10-26 Protected fixture worker session](2026-10-26_protected-fixture-worker-session.md) | exact protected preparation; focused controls | R0808 owns original fixture profile/attempt/request/runtimes/key/stdin and consumes pending cleanup before closure; no provider launch or Node grant, fixed bootstrap follows. |

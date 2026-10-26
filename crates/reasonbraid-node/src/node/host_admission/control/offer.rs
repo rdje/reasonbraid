@@ -36,6 +36,16 @@ impl HostFixtureConfig {
             lifetime_ms,
         })
     }
+    pub(super) fn check_hold(&self, hold: &crate::HostCallHold) -> io::Result<()> {
+        if Duration::from_millis(self.lifetime_ms)
+            > Duration::from_secs(hold.maximum.dimensions().wall_clock_seconds.unwrap_or(0))
+        {
+            return Err(refused(
+                "preparation lifetime exceeds original call wall bound",
+            ));
+        }
+        Ok(())
+    }
     pub fn profile(&self) -> &str {
         &self.profile
     }
@@ -83,11 +93,10 @@ impl HostCallControl<'_> {
             || self.worker.is_some()
             || remaining.is_zero()
             || remaining > MAX_WAIT
-            || Duration::from_millis(config.lifetime_ms)
-                > Duration::from_secs(hold.maximum.dimensions().wall_clock_seconds.unwrap_or(0))
         {
             return Err(refused("invalid original-call preparation state or bound"));
         }
+        config.check_hold(hold)?;
         let bytes = serde_json::to_vec(&serde_json::json!({
             "protocol": 1, "kind": "prepare", "scope_id": hold.scope_id,
             "call_id": hold.call_id, "profile": config.profile,

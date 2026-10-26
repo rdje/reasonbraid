@@ -754,5 +754,5 @@ mod rotated_identity_survives_restart {
 #[cfg(unix)]
 pub use host_admission::{
     HostCallControl, HostControlCreateError, HostControlReady, HostFixtureConfig,
-    HOST_CONTROL_FRAME_BYTES,
+    HostFixturePrepareError, PreparedHostFixture, HOST_CONTROL_FRAME_BYTES,
 };

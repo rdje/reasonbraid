@@ -7387,11 +7387,99 @@ silently promoted.
                                     Completion:REASONBRAID-REPAIR-0810 done; no owned job.
                                       Fixed Node process/child ownership.2 next clean.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2`
-                                    Status: `pending`
+                                    Status: `active`
                                     Goal: actual fixed Node worker/source/runtime
                                       spawn/original endpoint and owned child/EOF
                                       closure, preserving call/turn/root custody;
                                       no guessed cleanup/usage or live grant claim.
+                                    Activation:f733c127/R0810 hooks5644bf exit0;
+                                      ff09de clean/brief0/untracked before selection.
+                                      a07759/76e302/a4e69d recover descriptor-held
+                                      directory semantics, ACL helper, root discovery
+                                      and fixed private source/profile contracts.
+                                    Safe split before code: .1 held source/work and
+                                      prepared Node launch custody; .2 actual fixed
+                                      process/original endpoint/child finish ownership.
+                                    Children:
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2.1`
+                                      Status: `done`
+                                      Goal: retain original pending controller/config
+                                        plus held fixed worker source/private local
+                                        work before any child/env/cwd can be created.
+                                      Plan before code: consume untouched controller
+                                        into non-clone/non-serde prepared owner;
+                                        refused preparation returns original control,
+                                        no refund/retry permission. Config wall cap
+                                        shares sender predicate. Runtime repository
+                                        root; descriptor-relative read-only nofollow/
+                                        CLOEXEC directory walk checks owner/mode/ACL,
+                                        same volume and nested .git presence below
+                                        root. Work leaf private; fixed scripts/
+                                        harness_fixture_worker.py regular/single-link/
+                                        bounded owned/non-writable source held read-only.
+                                        Recheck original directory identities and
+                                        source held/named stamp; no selector for code.
+                                      Boundary: host source/admins trusted, no sandbox
+                                        against privileged writers or complete import/
+                                        runtime/worker-origin/spend proof. Filesystem
+                                        checks renew no policy admission. No process,
+                                        profile/key read or file write. Actual fixed
+                                        spawn/custody.2, grants/native follow.
+                                      Focused plan: one selected Node/SQLite/filesystem
+                                        control original custody/config/source check,
+                                        private-work success, symlink/public/missing/
+                                        changed work and transferred/used controller/
+                                        over-wall refusal; no facts/events/root refund.
+                                        Never mutate source/other repos or create a
+                                        synthetic Git repo. Nested/mount/source-race
+                                        native fault checks retain3.3.4/38.3 owner.
+                                      Acceptance: focused result/book/live/record sync,
+                                        normal hooks/clean before actual process.2.
+                                      - [x] REPRODUCE / ROOT CAUSE —a07759/76e302/
+                                        a4e69d original descriptor walks/ACL/root and
+                                        fixed source/config; child setup needs held
+                                        local code/work before cwd/environment use.
+                                      - [x] FIX —PreparedHostFixture retains original
+                                        untouched controller/config plus descriptor-
+                                        held fixed source/private work. Root-relative
+                                        nofollow/CLOEXEC/owner/mode/ACL/same-volume/
+                                        nested-Git guards, original held/named recheck.
+                                        Shared original wall predicate; refusal returns
+                                        original control, no file/profile/key/process/
+                                        grant/refund. ACL visibility only changed.
+                                      - [x] ADDRESSED / FOCUSED CHECK —cargo test -p
+                                        reasonbraid-node --test worker_delivery
+                                        bound_host_fixture_sources --locked:9e802b
+                                        exit=0/full,1pass/0fail/15filtered,1m20s compile/
+                                        0.17s test. No Rust changed after launch;
+                                        process/log/result target/host_fixture_sources_2026-10-26/run-1.
+                                      - [x] NO REGRESSION —9e802b original custody/
+                                        config/check/redaction/private work, replacement/
+                                        symlink/public/missing/mode-change work, over-
+                                        hold/transferred/offered refusal and exact
+                                        returned control, no facts/events/root refund.
+                                        No real source/other repo/Git marker changed.
+                                        Nested/mount/source/ACL actual faults and
+                                        process/runtime/origin/native3.3.4/full CI38.3
+                                        stay later. No worker/public query/provider/VM/PG.
+                                      - [x] LOCKSTEP —adapter-boundary/canonical/INDEX,
+                                        CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md,
+                                        tree/frontier/index sync. Pages3d0a62/book2e6f9b
+                                        exit0; cached API33f4c7 exit0 after book, no fresh
+                                        Rustdoc. README objective/
+                                        layout/standard commands, Rust8/Python7/SDK1/
+                                        server8/7/journal10/macros unchanged. No generic
+                                        lesson or live route; source checks renew no
+                                        policy and trust host/OS administrators.
+                                      Completion:REASONBRAID-REPAIR-0811 done; no owned job.
+                                        Actual fixed child/endpoint ownership.2 next clean.
+                                    - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2.2`
+                                      Status: `pending`
+                                      Goal: fixed Node child spawn/original private
+                                        endpoint, held code/work/runtime and reaping/
+                                        EOF ownership, no guessed cleanup/usage or
+                                        reused PID signals. Actual origin controls
+                                        before live admission; fresh grant remains later.
                               - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.4`
                                 Status: `done`
                                 Goal: P1 adopt explicit public-command pending
@@ -18304,7 +18392,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2` | `pending` | Node fixed worker process/source/endpoint and child ownership |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2.2` | `pending` | Fixed Node process, original endpoint and child finish ownership |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

@@ -6822,7 +6822,7 @@ silently promoted.
                           Completion: REASONBRAID-REPAIR-0802 done, no native job.
                             Node-owned private channel/origin.2 follows clean commit.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2`
-                          Status: `active`
+                          Status: `done`
                           Goal: Node-owned bounded private controller channel and
                             exact trusted worker/runtime origin, private grants
                             never reconstructed from guest dictionaries/receipts.
@@ -6836,6 +6836,9 @@ silently promoted.
                             descriptor/handshake primitive; .2 trusted fixed worker
                             launch/origin and Python endpoint. No private-channel
                             data becomes authority without later actual admission.
+                          Completion: prepared implementation and selected actual Node
+                            readiness/EOF custody complete through R0813/a49ada exit=0.
+                            Fresh grants and broad3.3.4/38.3 precede live activation.
                           Children:
                           - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.1`
                             Status: `done`
@@ -6902,7 +6905,7 @@ silently promoted.
                             Completion: REASONBRAID-REPAIR-0803 done, no native job.
                               Trusted fixed worker launch/origin.2 follows clean commit.
                           - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2`
-                            Status: `active`
+                            Status: `done`
                             Goal: trusted fixed worker launch/runtime origin and
                               matching Python endpoint, preserving descriptor and
                               owned-child/EOF/parent-death cleanup custody. Do not
@@ -6918,6 +6921,9 @@ silently promoted.
                               trusted launcher/runtime/child custody and actual
                               original descriptor inheritance. Grant coupling.3
                               remains after this parent; no live authority claim.
+                            Completion: prepared implementation and selected actual Node
+                              readiness/EOF custody complete through R0813/a49ada exit=0.
+                              Fresh grants and broad3.3.4/38.3 precede live activation.
                             Children:
                             - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.1`
                               Status: `done`
@@ -6983,7 +6989,7 @@ silently promoted.
                               Completion: REASONBRAID-REPAIR-0804 done, no native job.
                                 Fixed trusted launch/runtime/inheritance.2 next clean.
                             - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2`
-                              Status: `active`
+                              Status: `done`
                               Goal: fixed trusted worker launcher/runtime identity,
                                 exact private endpoint inheritance and original
                                 owned-child/parent-death/EOF cleanup custody. Real
@@ -7002,6 +7008,9 @@ silently promoted.
                                 command pending cleanup handoff; .2 held isolated
                                 interpreter qualification; .3 fixed worker launch/
                                 original endpoint/child and parent-death custody.
+                              Completion: prepared implementation and selected actual Node
+                                readiness/EOF custody complete through R0813/a49ada exit=0.
+                                Fresh grants and broad3.3.4/38.3 precede live activation.
                               Children:
                               - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.1`
                                 Status: `done`
@@ -7140,7 +7149,7 @@ silently promoted.
                                 Completion: REASONBRAID-REPAIR-0807 done; no native job.
                                   Fixed trusted worker launcher.3 next after clean commit.
                               - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3`
-                                Status: `active`
+                                Status: `done`
                                 Goal: fixed worker launcher, original private endpoint
                                   inheritance, runtime/source and owned-child/parent-
                                   death/EOF custody. No grant until fresh Node coupling.
@@ -7153,6 +7162,9 @@ silently promoted.
                                   session/resource ownership; .2 fixed stdin-channel
                                   bootstrap/readiness/EOF lifecycle; .3 Node fixed
                                   launcher/original descriptor and child custody.
+                                Completion: prepared implementation and selected actual Node
+                                  readiness/EOF custody complete through R0813/a49ada exit=0.
+                                  Fresh grants and broad3.3.4/38.3 precede live activation.
                                 Children:
                                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.1`
                                   Status: `done`
@@ -7306,7 +7318,7 @@ silently promoted.
                                   Completion: REASONBRAID-REPAIR-0809 done; no owned job.
                                     Actual Node fixed launcher.3 next after clean commit.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3`
-                                  Status: `active`
+                                  Status: `done`
                                   Goal: actual Node fixed worker/runtime/source launch,
                                     original endpoint inheritance and owned child;
                                     selected provenance/EOF controls before activation.
@@ -7320,6 +7332,9 @@ silently promoted.
                                     Node process/source/runtime/descriptor and child
                                     ownership. No data writer or copied receipt alone
                                     authenticates the worker or issues provider grants.
+                                  Completion: prepared implementation and selected actual Node
+                                    readiness/EOF custody complete through R0813/a49ada exit=0.
+                                    Fresh grants and broad3.3.4/38.3 precede live activation.
                                   Children:
                                   - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.1`
                                     Status: `done`
@@ -7387,7 +7402,7 @@ silently promoted.
                                     Completion:REASONBRAID-REPAIR-0810 done; no owned job.
                                       Fixed Node process/child ownership.2 next clean.
                                   - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2`
-                                    Status: `active`
+                                    Status: `done`
                                     Goal: actual fixed Node worker/source/runtime
                                       spawn/original endpoint and owned child/EOF
                                       closure, preserving call/turn/root custody;
@@ -7400,6 +7415,28 @@ silently promoted.
                                     Safe split before code: .1 held source/work and
                                       prepared Node launch custody; .2 actual fixed
                                       process/original endpoint/child finish ownership.
+                                    Completion: prepared implementation and selected actual Node
+                                      readiness/EOF custody complete through R0813/a49ada exit=0.
+                                      Fresh grants and broad3.3.4/38.3 precede live activation.
+                                    - [x] REPRODUCE / ROOT CAUSE —R0811 held source
+                                      preparation precedes R0812 actual child custody;
+                                     8c1c68 configured failure diagnosed dd3597/d65e2a
+                                      exact host mismatch, not complete origin proof.
+                                    - [x] FIX —R0811/R0812 hold original source/work/
+                                      interpreter/channel/child through errors/EOF;
+                                      R0813 af6e8e/9a5f6e exit=0 native calibration
+                                      precedes exact27.0.1 support, no family widening.
+                                    - [x] NO REGRESSION / FOCUSED CHECK —cargo test -p
+                                      reasonbraid-node --test worker_delivery
+                                      bound_host_fixture_process --locked --
+                                      --include-ignored --nocapture:a49ada exit=0/full,
+                                     2pass/0fail/0ignored/16filtered. Actual configured
+                                      readiness/parent EOF/reap0 plus refusal/expiry,
+                                      original custody/no fact/event/root refund.
+                                      No POST/model/VM; broad native3.3.4/38.3 remains.
+                                    - [x] LOCKSTEP —R0813 book/live/canonical/tree
+                                      current scope,9f9a23/d10c37/07e11b exit=0
+                                      pages/book/cached API. No live grant activation.
                                     Children:
                                     - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2.1`
                                       Status: `done`
@@ -7678,7 +7715,7 @@ silently promoted.
 
                   Children:
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4.1`
-                    Status: `pending`
+                    Status: `done`
                     Goal: P1 qualify current macOS27.0.1/arm64 monitored metrics/
                       child lifecycle before any monitored workload/native success
                       claim/live activation. Pinned supported_host accepts27.0
@@ -7688,6 +7725,39 @@ silently promoted.
                       interpreter3.14.7/waitid true and host27.0.1, supported_host
                       false. Phase d65e2a accepts profile/request/Python, refuses
                       FixtureRuntime host guard before CredentialLease or dispatch.
+                    Activation:1be30824/R0812 hooks755901 exit0; c46759
+                      clean/brief0/untracked before selection. Process/readiness
+                      and native probe/public metric contracts read8fd333/7890bb/
+                      6eeefe; roadmap14/17.4 and book bounds retained.
+                    Plan before code: run existing actual public CPU/rusage/
+                      footprint calibration while production guard stays closed.
+                      Then candidate-only exact27.0.1 guard override for eight
+                      existing native monitored cases, with raw API/cleanup intact.
+                      Label any original hardcoded27.0 receipt as historical probe
+                      schema, record actual27.0.1 explicitly; no native launch
+                      qualification from a copied label. Only after success add
+                      exact27.0.1 support, truthful monitored receipt profile and
+                      focused old/new/unsupported host plus judge falsification.
+                      Run original configured Node readiness under actual guard;
+                      no model/TLS POST/provider/VM/PG/full CI or fresh Rustdoc.
+                    Scope discovery: other native diagnostics have hardcoded
+                     27.0 receipt labels. Own a child before broad native use;
+                      do not silently relabel unrun workloads as current proof.
+                    Before support edit:af6e8e exit=0/full public counter
+                      calibration current27.0.1,53samples,125/3 timebase,
+                      observed0.404743834s versus process0.404258/rusage0.404247,
+                      footprint delta67240008B versus67108864B touched,
+                      child0/reaped/no refusal. Work process-metrics/
+                     4fe03346b2914630821a72a9f017ee8e.
+                    Candidate9a5f6e exit=0/full eight actual monitored outcomes,
+                      all direct children reaped/group signals confirmed; exact
+                      candidate27.0.1-only admission patched in diagnostic scope,
+                      production guard unchanged before/after, all raw metrics/
+                      cleanup/limits intact. Work monitored-worker/
+                     31cfd5cf8fd64e23aaef7e9eaaa1b638 includes candidate-host.json
+                      distinguishing actual host from old probe schema label.
+                      CPUguard0.203807958/0.2s, footprint89768512/50331648B;
+                      sampled overshoot remains explicit, no hard/tree guarantee.
                     Priority: before next monitored workload/native verification
                       that depends on this profile,3.3.4 completion/38.3/live use.
                       Director feature-first batching still applies; ordinary
@@ -7699,6 +7769,90 @@ silently promoted.
                       records; no inferred date of OS update or invalidation of
                       historical evidence. No other-repository/OS installation
                       writes, no broadening guards without actual native proof.
+
+                    - [x] REPRODUCE / ROOT CAUSE —R0812 actual8c1c68
+                      exit101; dd3597/d65e2a identify exact27.0 host guard
+                      versus actual27.0.1, before credential/dispatch.
+                    - [x] FIX —af6e8e public counter calibration and9a5f6e
+                      eight native monitored cases exit=0 before support edit.
+                      Exact27.0/27.0.1 arm64 profile set only; truthful monitored
+                      probe publication/judge, no guessed patch-family support.
+                    - [x] ADDRESSED / FOCUSED CHECK —python3 -B -m unittest
+                      discover -s scripts/tests -p test_harness_monitored_worker.py:
+                      fb83bf exit=0/full,9tests/0fail,0.918s. Unsupported host/
+                      malformed or forged receipt controls and actual synthetic
+                      child cleanup pass; no native metric claim from mocks.
+                    - [x] NO REGRESSION —cargo test -p reasonbraid-node
+                      --test worker_delivery bound_host_fixture_process --locked
+                      -- --include-ignored --nocapture:a49ada exit=0/full,
+                     2pass/0fail/0ignored/16filtered,35.67s compile/0.29s test,
+                      no warnings/no later source edits. Actual fixed worker
+                      readiness/original channel/parent EOF/reap0, original
+                      root/hold/no facts/event/refund; refusal/expiry also pass.
+                      Native run-3 retains process/log/result. No provider POST/
+                      model/TLS/VM/PG/full CI; broad faults stay3.3.4/38.3.
+                    - [x] LOCKSTEP —book current qualification/canonical/INDEX,
+                      CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/index
+                      sync. Pages9f9a23/bookd10c37/cached API07e11b exit=0;
+                      no fresh Rustdoc.
+                      Other native hardcoded profile labels owned pending3.3.4.2
+                      before their use. README objective/layout/commands,
+                      Rust8/Python7/SDK1/server8/7/journal10/macros unchanged.
+                    Commit attempt1507d9 exit1: TASK-ACCEPTANCE requires
+                      deepest newly closing launcher parent to own its checklist.
+                      Added that parent's actual R0811/R0812/R0813 evidence;
+                      no code/gate/registry changes or repeated runtime checks.
+                    Second hookc0be70 exit1: SCRIPT-CONTROLS first execution
+                      failed, discarded; diagnostic rerun passes14modules.
+                      Root8a140f/fbfca8 proves first-result loss in project slot,
+                      sibling P1 native3.3.4.3 owns retention/fault reproduction.
+                      Captured direct6a5400 exit=0/full all14 requested modules
+                      pass, retained target/host_patch_controls_2026-10-26.
+                      First failure remains unknown, no guessed flaky module.
+                    Completion: REASONBRAID-REPAIR-0813 done, exact current-host
+                      prerequisite resolved for monitored/preparation scope only.
+                      Fresh Node grant/producer coupling.3.3.3 next after clean.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4.2`
+                    Status: `pending`
+                    Priority: P1 before running affected native diagnostics or
+                      claiming their current-host qualification, including38.3.
+                    Goal: replace historical hardcoded27.0 diagnostic receipt
+                      labels with truthful exact qualified host labels, preserving
+                      historical27.0 receipt validation and refusing unsupported
+                      profiles. No unrun workload becomes27.0.1-qualified.
+                    Root/reproduction:6eeefe rg finds fixed host_profile27.0
+                      creation/judges across guest VM/sources/composite, APK,
+                      tar/ISO/gzip/codex/initramfs diagnostics. Current actual
+                     27.0.1 dd3597; candidate monitor9a5f6e retains its original
+                     27.0 schema label with explicit actual-host provenance.
+                      R0813 fixes monitored probe only, other diagnostics stay
+                      unqualified on current patch until this owner and their
+                      later native runs. No source/body/fixture relabel census
+                      or broad native rerun interrupts ordinary feature flow.
+                    Acceptance: shared exact profile publication/readback,
+                      focused old/current/unsupported/malformed receipt controls,
+                      affected book claims scoped historically; actual affected
+                      workloads remain native3.3.4/38.3 before activation.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4.3`
+                    Status: `pending`
+                    Priority: P1 diagnostic reliability before full checkpoint,
+                      or immediately on another inconsistent hook result.
+                    Goal: retain first failing SCRIPT-CONTROLS output/status
+                      rather than silently rerunning after discard; identify
+                      and repair any captured nondeterministic control failure.
+                    Reproduction/root: R0813 hookc0be70 exit1 prints only14
+                      modules pass.8a140f/fbfca8 identify project slot calling
+                      check_script_controls.py with all output discarded, then
+                      invoking it again for diagnostics before unconditionally
+                      exiting1. First failing module/status is irrecoverably
+                      discarded; second pass cannot explain first failure.
+                      No particular flaky module or production defect inferred.
+                    Acceptance: one captured execution/status with first failure
+                      retained, success/failure polarity controls; separately
+                      own/fix any actual captured failure before broad use.
+                      Do not widen timeouts, suppress tests or weaken gates.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.5`
                   Status: `done`
@@ -18507,7 +18661,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.4.1` | `pending` | Current27.0.1 public-counter/monitored calibration before configured readiness; fresh grant coupling follows |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3` | `pending` | Fresh Node allocation/marker coupled once to exact protected producer |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -18551,6 +18705,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0813:af6e8e actual current27.0.1 counters53samples/125:3/CPU0.404743834s matches independent0.404258/0.404247;9a5f6e eight native monitored outcomes/reaping pass before exact support edit. fb83bf focused9tests exit0; actual guard Node retry a49ada exit0,2pass/0ignored/16filtered. Selected configured preparation/origin complete; fresh grant coupling next, other native labels3.3.4.2/broad faults remain.
 
 - `2026-10-26` R0812:2aece5 exit=0/full ordinary actual-child refusal/reap (1pass/1ignored/16filtered), zero warnings. Explicit configured8c1c68 exit101; dd3597/d65e2a diagnose correct host guard27.0 vs current27.0.1 before key/dispatch. P1 native3.3.4.1 owns calibration; no successful configured origin or live grant claim.
 
@@ -18873,6 +19029,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0813` (`PEER-COLLAB.4.3.2.2.2.3.3.4.1`): calibrate exact27.0.1 counters/monitored outcomes before support; actual configured Node preparation/readiness now passes. Other workloads remain separately gated.
 
 - `REASONBRAID-REPAIR-0812` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2.2`): fixed Node launch/original endpoint/direct-child EOF custody; ordinary focused refusal/reap passes, configured positive/current host calibration pending.
 

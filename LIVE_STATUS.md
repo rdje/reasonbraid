@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Exact current-host monitored calibration (`PEER-COLLAB.4.3.2.2.2.3.3.4.1`)
+
+R0813 measures current macOS27.0.1 counters and eight native monitored cases
+before adding exact patch support. CPU/rusage/footprint agree; all case outcomes
+and direct cleanup pass. Nine focused controls preserve unsupported-host and
+malformed-receipt refusal. Actual configured Node readiness/EOF now passes2/0ignored
+through the real guard; synthetic inputs only, no provider dispatch. Prepared
+implementation ancestors close; fresh grant coupling follows. Other diagnostic
+labels/unrun workloads remain owned3.3.4.2/native3.3.4. Macro/schema/commands stable.
+Details: docs/decisions/2026-10-26_exact-macos-patch-monitored-calibration.md.
+
 ## 2026-10-26 — Fixed Node fixture process custody (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2.2`)
 
 R0812 adds fixed isolated Python launch with original private endpoint, held

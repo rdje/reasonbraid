@@ -1,6 +1,17 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Exact current-host monitored calibration (`PEER-COLLAB.4.3.2.2.2.3.3.4.1`)
+
+R0813 measures current macOS27.0.1 counters and eight native monitored cases
+before adding exact patch support. CPU/rusage/footprint agree; all case outcomes
+and direct cleanup pass. Nine focused controls preserve unsupported-host and
+malformed-receipt refusal. Actual configured Node readiness/EOF now passes2/0ignored
+through the real guard; synthetic inputs only, no provider dispatch. Prepared
+implementation ancestors close; fresh grant coupling follows. Other diagnostic
+labels/unrun workloads remain owned3.3.4.2/native3.3.4. Macro/schema/commands stable.
+Details: docs/decisions/2026-10-26_exact-macos-patch-monitored-calibration.md.
+
 ## 2026-10-26 — Fixed Node fixture process custody (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2.2`)
 
 R0812 adds fixed isolated Python launch with original private endpoint, held

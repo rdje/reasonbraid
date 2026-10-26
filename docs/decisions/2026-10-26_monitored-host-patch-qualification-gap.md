@@ -29,3 +29,14 @@ native controls, not an unrelated full CI batch. No OS install or another-repo
 write is authorized. Ordinary preparation/refusal implementation can continue;
 this owner precedes the next monitored workload, configured-worker positive,
 3.3.4 completion/38.3 or live activation that relies on this profile.
+
+## Resolution of the exact host prerequisite
+
+R0813 measures current27.0.1 public counters (af6e8e exit0) and eight candidate
+native monitored cases (9a5f6e exit0) before adding exact27.0.1 support. Nine
+focused controls fb83bf exit0 preserve unsupported profiles; configured Node
+readiness a49ada exit0 passes2/0ignored under the real guard. The original gap
+is resolved within this counter/monitored/preparation scope; historical results
+retain their original scope. Other diagnostic labels and unrun workloads remain
+owned by3.3.4.2/native3.3.4/38.3. Details:
+2026-10-26_exact-macos-patch-monitored-calibration.md.

@@ -793,12 +793,16 @@ The monitored runner remains next; no real node or new launch claim follows.
 
 The recorded trusted-worker monitored runner qualification covers Darwin 27.0/arm64,
 with an explicit caller-selected `monitored` strength and `trusted-direct-process`
-scope. On 2026-10-26 the current host reports macOS27.0.1; the pinned
-exact27.0 predicate correctly refuses it before key acquisition or dispatch.
-Historical27.0 evidence does not qualify that patch version. Current monitored
-readiness awaits public-counter/runner calibration under
-`PEER-COLLAB.4.3.2.2.2.3.3.4.1`, before compatibility changes or live use. See
-`docs/decisions/2026-10-26_monitored-host-patch-qualification-gap.md`.
+scope. On 2026-10-26 the current macOS27.0.1 host initially refused the
+exact27.0 predicate. R0813 then measured53 public samples (CPU0.40474s versus
+independent clocks near0.40425s, footprint delta about64MiB) and all8 native
+monitored cases before adding exact27.0.1 support. CPU denial observed0.20381s
+against0.2s; footprint denial about85.61MiB against48MiB. Nine focused controls
+preserve unsupported-host refusal. Configured Node readiness/EOF passes under
+the real guard; fresh provider grants and unrun VM/model/TLS workloads remain
+separate. Other diagnostics' historical host labels stay owned3.3.4.2 before
+current-host use. Historical27.0 measurements below retain their original scope.
+See `docs/decisions/2026-10-26_exact-macos-patch-monitored-calibration.md`.
  Hard-cap, whole-tree, unsupported host/API and invalid/expired requirements
 refuse before creating a child. Eight native cases and twenty controls pass,
 including bounded combined output, CPU/footprint denial, TERM-ignore deadline/
@@ -2306,9 +2310,11 @@ owner on a blocking turn thread; cleanup can outlive the startup deadline.
 Those establish no descendant cleanup, unused work, measured usage, model
 completion or refund. No grant/dispatch API, fact/event or local debit/settlement
 is added. One ordinary actual-child missing-profile refusal/reap and prestart
-expiry control passes; the explicit configured positive remains ignored after
-current27.0.1 correctly refused the exact27.0 host guard. Native host/origin
-qualification and fresh Node grant/producer coupling remain before activation.
+expiry control passes. After exact current-host calibration, the explicitly
+selected configured native control also passes under the real guard: actual
+readiness, original channel and parent EOF/reap0, without provider dispatch or
+new facts/events/root refund. Broad native faults and fresh Node grant/producer
+coupling remain before activation.
 Details: `docs/decisions/2026-10-26_fixed-node-fixture-process-custody.md`.
 
 ### One protected credential POST qualifies only the fixed TLS fixture

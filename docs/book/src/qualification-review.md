@@ -29,16 +29,19 @@ commits. They do not establish current production qualification. Internet exposu
 remains gated by G6/G7; binding governance and quality-lift claims retain their
 existing restrictions. Current progress is in `LIVE_STATUS.md`.
 
-## Current local monitored-host prerequisite
+## Current local monitored-host scope
 
-The 2026-10-26 fixed-worker readiness attempt finds macOS27.0.1 on the current
-host. The monitored profile qualifies27.0 exactly and correctly refuses the new
-patch before key acquisition or provider dispatch. Historical27.0 counter/runner
-measurements retain their original scope. Current monitored readiness is pending
-public-counter and native runner calibration owned by
-`PEER-COLLAB.4.3.2.2.2.3.3.4.1`; the guard must stay closed until that evidence
-supports a compatibility change. Ordinary fixed-process refusal/reaping passes.
-Details: `docs/decisions/2026-10-26_monitored-host-patch-qualification-gap.md`.
+The 2026-10-26 fixed-worker attempt found macOS27.0.1 beyond the exact27.0
+profile. R0813 subsequently calibrated current public counters and eight native
+monitored outcomes before adding exact27.0.1 support. Nine focused controls keep
+unsupported hosts closed; actual configured Node readiness and parent EOF/reap
+now pass through the real guard. Historical27.0 results retain their scope.
+This qualifies monitored trusted-direct-process/preparation behavior, with sampled
+overshoot and unknown whole-tree/peak usage. Fresh grants/model execution and
+unrun VM/TLS/provider/server workloads remain gated. Other native diagnostics'
+historical profile labels are owned by `PEER-COLLAB.4.3.2.2.2.3.3.4.2` before
+current-host use or broader verification. Details:
+`docs/decisions/2026-10-26_exact-macos-patch-monitored-calibration.md`.
 
 ## Shared registry authority
 

@@ -39,9 +39,18 @@ class Limits:
     output_bytes: int = 16384
 
 
+# Exact native calibrations only; a new patch version still requires proof.
+SUPPORTED_HOST_PROFILES = frozenset({"darwin-27.0-arm64", "darwin-27.0.1-arm64"})
+
+
+def host_profile():
+    """Return the exact qualified local profile, never a version-family guess."""
+    profile = f"{sys.platform}-{platform.mac_ver()[0]}-{platform.machine()}"
+    return profile if profile in SUPPORTED_HOST_PROFILES else None
+
+
 def supported_host():
-    # Counters are calibrated only for this host profile; changed OS needs proof.
-    return sys.platform == "darwin" and platform.machine() == "arm64" and platform.mac_ver()[0] == "27.0"
+    return host_profile() is not None
 
 
 def finite(value, minimum, maximum):

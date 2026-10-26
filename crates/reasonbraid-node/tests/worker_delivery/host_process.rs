@@ -122,7 +122,7 @@ fn limits(calls: u64, request: u64, response: u64) -> HostBudgetLimits {
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 #[tokio::test]
-#[ignore = "native fixed macOS27.0 exact arm64 Python/provider-curl profile; requalify host before explicit run"]
+#[ignore = "native fixed exact macOS27.0/27.0.1 arm64 Python/provider-curl profile; requalify host before explicit run"]
 async fn bound_host_fixture_process_actual_private_readiness_and_eof_reap_without_dispatch() {
     let stub = StubControlPlane::start().await;
     let (fixture, node, local, turn) =

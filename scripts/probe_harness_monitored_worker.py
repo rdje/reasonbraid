@@ -50,7 +50,8 @@ def worker(case):
 
 def qualifies(result):
     if (not isinstance(result, dict) or result.get("scope") != "native-monitored-trusted-worker"
-            or result.get("host_profile") != "darwin-27.0-arm64"):
+            or type(result.get("host_profile")) is not str
+            or result["host_profile"] not in monitor.SUPPORTED_HOST_PROFILES):
         return False
     try:
         if (result["launch_qualified"] is not False or type(result["vm_children"]) is not int
@@ -120,7 +121,7 @@ def probe():
         raise store.Refused("native monitored host qualification required")
     relative = "target/harness-gateway-probes/monitored-worker/" + uuid.uuid4().hex
     with store.Directory.root() as root, root.walk(relative, create=True, private=True) as attempts:
-        result = {"scope": "native-monitored-trusted-worker", "host_profile": "darwin-27.0-arm64",
+        result = {"scope": "native-monitored-trusted-worker", "host_profile": monitor.host_profile(),
                   "cases": {}, "work": relative,
                   "vm_children": 0, "provider_calls": 0, "launch_qualified": False}
         for case in CASES:

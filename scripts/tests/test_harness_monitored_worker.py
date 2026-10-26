@@ -92,6 +92,27 @@ def qualified_report():
 
 
 class MonitoredWorkerControls(unittest.TestCase):
+    def test_exact_calibrated_host_profiles_and_receipt_labels(self):
+        for version, machine, system, expected in (
+                ("27.0", "arm64", "darwin", "darwin-27.0-arm64"),
+                ("27.0.1", "arm64", "darwin", "darwin-27.0.1-arm64"),
+                ("27.0.2", "arm64", "darwin", None),
+                ("27.1", "arm64", "darwin", None),
+                ("27.0.1", "x86_64", "darwin", None),
+                ("27.0.1", "arm64", "linux", None)):
+            with self.subTest(version=version, machine=machine, system=system), \
+                    mock.patch.object(monitor.platform, "mac_ver", return_value=(version, (), "")), \
+                    mock.patch.object(monitor.platform, "machine", return_value=machine), \
+                    mock.patch.object(monitor.sys, "platform", system):
+                self.assertEqual(monitor.host_profile(), expected)
+                self.assertIs(monitor.supported_host(), expected is not None)
+        for profile in ("darwin-27.0-arm64", "darwin-27.0.1-arm64"):
+            report = qualified_report(); report["host_profile"] = profile
+            self.assertTrue(probe.qualifies(report))
+        for profile in ("darwin-27.0.2-arm64", "darwin-27.0.1-x86_64", None, True, [], {}):
+            report = qualified_report(); report["host_profile"] = profile
+            self.assertFalse(probe.qualifies(report))
+
     def test_native_judge_requires_typed_actual_outcomes_not_forged_qualification(self):
         report = qualified_report(); self.assertTrue(probe.qualifies(report))
         for key, bad in (("vm_children", True), ("provider_calls", 1), ("launch_qualified", True),

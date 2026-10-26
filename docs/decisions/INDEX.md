@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Host-to-wire conservation](2026-10-26_host-to-wire-conservation.md) | focused composition; actual server pending | R0796 preserves two host calls and original-parent unknown charge across SQLite/local/current8 HTTP; no inferred refund, issuer/provider/central native qualification stays gated. |
 | [2026-10-26 Rust worker8 counted reports](2026-10-26_rust-worker-8-counted-reports.md) | current Rust8; two focused HTTP-stub controls | R0795 projects independent measurements, preserves saved7 and historical unknowns, retains retired6/unknown pending receipts; SDK1/Python7 and host issuer gates stay. |
 | [2026-10-26 Counted host terminal receipts](2026-10-26_counted-host-terminal-receipts.md) | prepared counted storage; focused SQLite | R0794 atomically freezes one bound core8 receipt, refuses unresolved call life and preserves exact replay; node7/SDK1 and issuer remain gated, schema10 adds the link. |
 | [2026-10-26 Shared journal transition transaction](2026-10-26_shared-journal-transition-transaction.md) | private composition foundation; focused units | R0793 preserves canonical transition/history/event behavior while letting a caller retain the transaction for later accounting writes; public7/SDK1 and schema stay. |

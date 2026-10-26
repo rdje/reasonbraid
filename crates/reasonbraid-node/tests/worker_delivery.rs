@@ -8,6 +8,9 @@
 
 mod support;
 
+#[path = "worker_delivery/host_conservation.rs"]
+mod host_conservation;
+
 use std::time::Duration;
 
 use chrono::Utc;
@@ -84,6 +87,15 @@ fn completing_adapter() -> FakeAdapter {
 /// Journal one contribute command with a fresh admission decision under epoch 7,
 /// and the tenant's epoch at 7, so the gate allows it.
 async fn seed_allowed_work(journal: &Journal, tag: &str) -> String {
+    seed_with_reservation(
+        journal,
+        tag,
+        json!({ "calls": 1, "wall_clock_seconds": 60 }),
+    )
+    .await
+}
+
+async fn seed_with_reservation(journal: &Journal, tag: &str, dimensions: Value) -> String {
     journal
         .set_revocation_epoch_for(TENANT, 7)
         .await
@@ -93,7 +105,7 @@ async fn seed_allowed_work(journal: &Journal, tag: &str) -> String {
         "kind": "contribute",
         "reservation": {
             "reservation_id": "res_00000000-0000-7000-8000-000000000001",
-            "dimensions": { "calls": 1, "wall_clock_seconds": 60 },
+            "dimensions": dimensions,
             "issued_at": Utc::now().to_rfc3339(),
             "expires_at": (Utc::now() + chrono::Duration::minutes(10)).to_rfc3339(),
         },

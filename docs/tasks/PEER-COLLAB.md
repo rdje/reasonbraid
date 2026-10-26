@@ -5176,7 +5176,7 @@ silently promoted.
                     so no live undercharge is claimed or permitted by this slice.
                   Children:
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1`
-                    Status: `active`
+                    Status: `done`
                     Priority: P1 before trusted host integration/live admission.
                     Goal: decide and implement compatible aggregate call/usage
                       conservation across host journal, local and central settlement;
@@ -6165,12 +6165,88 @@ silently promoted.
                             and actual host activation remain separately owned.
                             Commit clean before conservation.1.4 activation.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.4`
-                      Status: `pending`
+                      Status: `done`
                       Goal: focused conservation closure across host/local/central
                         before issuer, with exact contract compatibility and no
                         premature production opt-in. Broader native3.3.4/38.3 later.
                       Acceptance: actual selected counts/caps/no-inferred-refund
                         evidence and aligned retained historical qualifications.
+                      Activation: cleandbaf20c3/R0795,5336cc hooks0;
+                        ba6548/f06517 brief0/untracked/clean before selection.
+                        Reads877a8c/c228b0/cdc81a recover exact host terminal
+                        transaction and measured-vs-charge fields, central strict
+                        V8 decoder carrying reported separately, all result/failure
+                        settlement paths and own-row unknown_charged_at policy,
+                        actual LocalBudget reserve/settle and existing fixtures.
+                        R0782–R0795 scoped facts/book/roadmap14/17.4 retained.
+                      Remaining bounded gap: current selected host finalization
+                        and worker8 controls qualify their respective boundaries,
+                        not a two-inner-call receipt through current Node HTTP
+                        publication with a legitimately held local parent. Close
+                        that composition with one selected control, not full CI.
+                      Plan before code: reuse existing worker-delivery fixture
+                        with parameterized reservation helper, preserve its default
+                        ordinary work unchanged. For host success/known failure,
+                        reserve original local parent, persist three inner holds,
+                        reject a fourth at the aggregate cap, close admission and
+                        refuse finalization while one hold is unresolved. Proven
+                        never-dispatched Unused then permits final receipt; actual
+                        two dispatched calls and independent token unknowns remain.
+                        Settle held local parent once after durable commit, send
+                        original8 receipt through Node/HTTP stub, read strict typed
+                        usage and compare its shared central unknown-charge rule
+                        against the original parent. Replay must not trigger a
+                        second test-owner local settlement or provider dispatch.
+                      Owned doc drift: b5e6c1 finds the budget chapter still
+                        saying ordinary worker remains7 after R0795, contradicting
+                        its current8 paragraph. Repro that prepared-terminal clause;
+                        repair to state that ordinary worker does not activate host
+                        execution. Impact is stale operator-facing protocol text.
+                      Qualification boundary before code: selected composition
+                        qualifies SQLite/local/current8 transport/shared core
+                        charging arithmetic. Central decoder/types/HTTP/PG/own-row
+                        settlement and actual provider/issuer/old binary remain
+                        native3.3.4/38.3 before live activation; never infer those
+                        from the stub or rename source evidence as native proof.
+
+                      - [x] REPRODUCE / ROOT CAUSE — 877a8c/c228b0/cdc81a
+                        recover host terminal/measured/local APIs, strict server8
+                        projection and all own-row settlement paths. Independent
+                        prior boundary controls do not establish their composed
+                        two-call HTTP behavior; actual central native stays later.
+                      - [x] FIX — one meaningful public-API composition control
+                        in existing worker_delivery binary, parameterized finite
+                        reservation helper preserving ordinary default. No product
+                        policy/API/version/schema changes or inferred authority.
+                      - [x] ADDRESSED / FOCUSED CHECK — cargo test -p
+                        reasonbraid-node --test worker_delivery
+                        counted_host_conservation --locked: b6e011 actual0/full,
+                        1pass/0fail/8filtered,43.24s compile/0.03s test. No Rust
+                        source changed after launch. Native process/log/receipt
+                        target/host_conservation_2026-10-26/run-1.
+                      - [x] NO REGRESSION — same selected control verifies host
+                        success/failure, three finite holds/fourth refusal, pending
+                        third hold retaining full root/no terminal event, closure,
+                        explicit unused then measured2/7/unknown/5 versus root
+                        charge2/7/100/5, held local settlement once/exhausted room,
+                        original8 ids/body through HTTP, strict7 refusal and exact
+                        replay without send or second test-owner settlement. Shared
+                        central arithmetic matches; actual decoder/types/PG/HTTP/
+                        own-row settlement/producer/issuer/old binary stay3.3.4/
+                        38.3 before live activation. No full suite/lint/API rerun.
+                      - [x] LOCKSTEP — budget book with original-parent table,
+                        b5e6c1 stale ordinary-worker7 clause repaired, canonical/
+                        INDEX, CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md,
+                        task frontier/index sync. Pages4ba333/book14c437 actual0
+                        after final prose; cached APIc208180, no fresh Rustdoc.
+                        README commands/macros and Rust8/
+                        Python7/SDK1/server source8/7/journal10 stay. No generic
+                        lesson promoted; precise native/activation limits retained.
+                      Completion: REASONBRAID-REPAIR-0796 focused composition
+                        done, prepared conservation parent.1 complete. This is
+                        implementation/focused-boundary closure, not actual live
+                        P1/accounting qualification; native3.3.4 retains that bar.
+                        Commit clean before trusted issuer.2 implementation.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2`
                     Status: `pending`
                     Goal: actual issuer and trusted producer binding after .1,
@@ -17000,7 +17076,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.4` | `pending` | Focused host/local/central conservation before trusted issuer |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2` | `pending` | Actual trusted issuer and producer binding after prepared conservation |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

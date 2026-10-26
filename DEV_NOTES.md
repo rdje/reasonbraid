@@ -1,6 +1,19 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Host-to-wire conservation (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.4`)
+
+R0796 closes the focused prepared-accounting composition: two dispatched host
+calls remain2 through atomic terminal receipt, legitimately held local budget
+and current8 HTTP publication. A third unresolved hold blocks finalization
+without refund; explicit never-dispatched proof permits completion. Unknown
+output retains the original parent100 rather than inner30. One selected control
+passes for host success/failure, cap/closure/local refusals and exact replay.
+The shared central charge arithmetic agrees; actual server/PG/issuer/provider/
+old-binary qualification stays later before live use. Production APIs, versions,
+SDK1/schema and macro statuses unchanged. A stale worker7 book clause is fixed.
+Details: docs/decisions/2026-10-26_host-to-wire-conservation.md.
+
 ## 2026-10-26 — Rust worker8 counted reports (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.4`)
 
 R0795 advances the Rust worker to8, projects independent measured call/token/

@@ -32,6 +32,19 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Host-to-wire conservation (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.4`)
+
+R0796 closes the focused prepared-accounting composition: two dispatched host
+calls remain2 through atomic terminal receipt, legitimately held local budget
+and current8 HTTP publication. A third unresolved hold blocks finalization
+without refund; explicit never-dispatched proof permits completion. Unknown
+output retains the original parent100 rather than inner30. One selected control
+passes for host success/failure, cap/closure/local refusals and exact replay.
+The shared central charge arithmetic agrees; actual server/PG/issuer/provider/
+old-binary qualification stays later before live use. Production APIs, versions,
+SDK1/schema and macro statuses unchanged. A stale worker7 book clause is fixed.
+Details: docs/decisions/2026-10-26_host-to-wire-conservation.md.
+
 ## 2026-10-26 — Rust worker8 counted reports (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.4`)
 
 R0795 advances the Rust worker to8, projects independent measured call/token/

@@ -478,7 +478,7 @@ R0794 adds explicit counted8 terminal storage: a closed scope with known call
 lifecycles can freeze its original-parent receipt atomically with terminal state
 and an outgoing event. Unresolved calls retain their holds; no SDK1 one-call
 fallback is used. This storage API does not publish or settle a ledger, and the
-ordinary worker remains7. See [prepared counted terminal receipts](node-journal.md#prepared-counted-terminal-receipts).
+ordinary worker does not opt into host execution. See [prepared counted terminal receipts](node-journal.md#prepared-counted-terminal-receipts).
 See [finite host scopes and call holds](node-journal.md#finite-host-scopes-and-call-holds)
 for examples, lifecycle gates and qualification limits.
 
@@ -494,3 +494,36 @@ check passes; server type/runtime/native accounting stays in the later batch.
 SDK1 is unchanged. The current Rust worker speaks8; independent Python7 stays
 supported. The [channel chapter](node-channel.md#rust-worker8-and-saved-receipts)
 explains current reporting, saved7 replay and remaining conservation/issuer work.
+
+### Host-to-wire conservation
+
+A controlled two-call host turn now crosses the prepared SQLite, local ledger
+and current8 HTTP publication boundaries without becoming SDK1's one call.
+The example uses a root parent larger than the inner envelope:
+
+| Dimension | Original parent hold | Measured report | Conservative parent charge |
+| --- | --- | --- | --- |
+| Calls | 3 | 2 | 2 |
+| Input tokens | 100 | 7 | 7 |
+| Output tokens | 100 | unknown | 100 |
+| Whole-turn seconds | 60 | 5 | 5 |
+
+A third pending inner hold prevents finalization and retains the full local
+parent. Explicit unused proof for that never-dispatched hold makes the two
+known call lifecycles countable. The terminal success or known-failure receipt
+commits before the test's legitimately held local allowance settles once.
+The original8 event reaches the HTTP stub with the same physical command,
+attempt, operation and event id; its typed measured dimensions survive intact.
+A replay returns the first receipt without a send or another local settlement.
+Aggregate cap/closed-scope refusal and exhausted local output headroom remain
+in force; a partial token observation never refunds the parent's unknown100.
+
+`WorkUsageV8::dimensions().unknown_charged_at(original_parent)` is the shared
+arithmetic called by central own-row settlement and matches the local charge
+in this control. This is **not an actual central settlement run**: the stub
+has no real server/PG/authorization/accounting fold. The test supplies controlled
+host facts and elapsed time; it starts no producer and grants no host authority.
+Real server types/decoder/HTTP/PG, provider receipt provenance, issuer admission,
+startup/cleanup custody and historical rollout remain separate native gates
+before live activation. See
+`docs/decisions/2026-10-26_host-to-wire-conservation.md`.

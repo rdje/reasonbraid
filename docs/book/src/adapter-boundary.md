@@ -3158,6 +3158,36 @@ separate work. Four focused controls pass actual protected files without a key
 or runtime, strict negative cases and original before/after source/cancel guards.
 Details: `docs/decisions/2026-10-26_original-staged-guest-call-metadata.md`.
 
+### Host policy matching for staged-call data
+
+Rust host code can decode a bounded call payload against policy and expected
+labels:
+
+```rust,ignore
+let offer = policy.parse_call_offer(
+    expected_original_scope_label,
+    expected_sequence,
+    &frame_payload,
+)?;
+```
+
+The payload excludes the four-byte length prefix. The decoder requires the exact
+protocol2 schema and the same scope/path/digest/sequence and fixed input bounds
+as the Python codec. Declared request bytes and output tokens must also fit the
+host-selected per-call maxima. Larger policy maxima cannot enlarge the fixed
+producer input schema. Missing, unknown, duplicate, malformed or mismatched data
+refuses. Validated `GuestCallOffer` has private fields/read-only getters, a
+value-free Debug view and Clone for data; its wire decoder remains private.
+
+One selected Rust control passes the published wire example, expected-label and
+host-policy mismatches, strict malformed/selector/type/path/digest cases and
+positive/negative boundary cases. This is parsing and policy comparison. Expected
+labels do not authenticate their source or consume replay state; no work/body
+is opened, original channel received, hold reserved or producer granted. The
+original channel, staged file/producer association and fresh Node gates remain
+separate, as do actual VM/native qualification and later full API publication.
+Details: `docs/decisions/2026-10-26_host-policy-matched-guest-call-decoding.md`.
+
 ### Inspecting original guest inputs during execution
 
 Broker code can inspect original session inputs while the guest writes its

@@ -1,6 +1,17 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Host policy matched guest call decoding (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.2`)
+
+R0841 adds strict Rust protocol2 call decoding against expected labels and
+host-selected request/output maxima. Private wire serde denies malformed/extra/
+duplicate/missing/type/path/digest/range data; returned immutable labels have
+private Debug/readonly getters/Clone data. One selected Rust parser control passes
+with no warnings. No work/channel/hold/Dispatch/source authority or schema
+expansion from larger maxima. Original broker/channel binding follows; existing
+protocol1/public wire/SDK/macros stable. Details:
+docs/decisions/2026-10-26_host-policy-matched-guest-call-decoding.md.
+
 ## 2026-10-26 — Original staged guest call metadata (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.1`)
 
 R0840 adds strict bounded immutable protocol2 guest_call labels and original

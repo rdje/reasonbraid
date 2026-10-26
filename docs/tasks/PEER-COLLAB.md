@@ -20042,10 +20042,48 @@ silently promoted.
                           exit=0; historical cached API not fresh qualification.
                         Completion: REASONBRAID-REPAIR-0840; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.2`
-                        Status: `pending`
+                        Status: `done`
                         Goal: strict Rust staged-call decoder matched to host
-                          policy, then split original channel/once consumption
-                          before code; parser data creates no original authority.
+                          policy and expected scope/sequence labels; parser data
+                          creates no original authority. Original channel/once
+                          consumption remains separately owned2.3 before code.
+                        Acceptance: exact protocol2 data schema/JSON/path/digest/
+                          range checks, declared request/output within original
+                          host-selected maxima. Immutable data/private Debug,
+                          no serde constructor bypass or source/grant proof.
+                        Focused one selected Rust parser control; actual channel/
+                          Node/VM/native/full qualification remains2.3/3/4.4/38.3.
+                        - [x] ROOT CAUSE / REQUIREMENT —actualR0840/fca0744e
+                          andR0839/a00d7587 supply strict staged labels and host
+                          policy but original scope/sequence/cap comparison must
+                          remain before channel/Node binding. Current contract
+                          reviewed; data cannot stand in for original authority.
+                        - [x] FIX —private strict wire struct and policy parser,
+                          expected scope/sequence, fixed schema plus policy
+                          request/output caps, canonical path/lowercase digest.
+                          Public readonly GuestCallOffer/static Debug/Clone data,
+                          no serde construction bypass. Actualf5c447 exit=0.
+                        - [x] ADDRESSED —cargo test -p reasonbraid-node --lib
+                          guest_call_offer_matches_host_policy --locked actual
+                          f5c447 exit=0/full,1selectedtest/0failed,39.77s compile/
+                          no warnings. Raw/result retained
+                          target/guest_call_decoder_2026-10-26/run-1. Published
+                          wire literal, expected-label/policy mismatches, strict
+                          negative matrix and signed/input/output boundaries pass.
+                        - [x] NO REGRESSION —actualf5c447 exit=0; additive cfgunix
+                          exports, existing guest preparation/protocol1/Node gates/
+                          producer/accounting untouched. Parse opens no source,
+                          consumes no channel/replay/hold/Dispatch/grant/usage.
+                          No cross-process/VM/native claim; original channel2.3,
+                          Node3/producer4 and native4.4/full38.3 remain owners.
+                        - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md,
+                          DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/
+                          index/derived pages sync. README commands/SDK/public
+                          wire/schema/macros unchanged; scoped fact promoted,
+                          no general lesson. All selected check jobs consumed.
+                        Final pagesb3cbdd/bookf697aa/cache3f54be/diff3d0b17
+                          exit=0; historical API cache is not fresh qualification.
+                        Completion: REASONBRAID-REPAIR-0841; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3`
                         Status: `pending`
                         Goal: original guest broker policy/preparation/channel
@@ -21003,7 +21041,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.2` | `pending` | Rust staged-call data decoder matched to host policy |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3` | `pending` | Split original broker policy/preparation/channel ownership |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -21425,6 +21463,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0841` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.2`): host-policy-matched Rust guest-call decoder, one selected control passes; exact commit via Git.
 
 - `REASONBRAID-REPAIR-0840` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.1`): strict original staged-call metadata codec, four focused controls pass; exact commit via Git.
 

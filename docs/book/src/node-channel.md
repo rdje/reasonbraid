@@ -556,8 +556,9 @@ is deferred. Pre-upgrade in-place retries still need historical reconciliation.
 
 Channel7 reads the separate `WorkReportV7` vocabulary. The server accepts
 `work_failed` as an accounting receipt for a known failure after dispatch, not
-as a contribution. The Rust worker's atomic failure journaling/emission is still
-next; its channel6 failures continue to rely on the retained central hold.
+as a contribution. The journal/supervisor now provide atomic failure/event writing, while the
+Rust worker still needs its channel7 callback and delivery wiring. Its channel6
+failures continue to rely on the retained central hold.
 SDK1's failure remains reason-only. The receipt shape is:
 
 ```json

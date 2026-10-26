@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Atomic known-failure journal and reports](2026-10-26_atomic-known-failure-journal-and-reports.md) | implementation; confirmation pending | R0773 pairs known-failure state/event with separate callbacks, preserving legacy APIs; syntax passes, selected cold native run pending, worker7 wiring follows. |
 | [2026-10-26 Server7 known-failure settlement](2026-10-26_server-7-known-failure-settlement.md) | implementation; focused checks | R0772 activates7/frozen6, physical failure settlement and strict fields; Rust node emission and runtime qualification remain later. |
 | [2026-10-26 Channel-7 work-report types](2026-10-26_channel-7-work-report-types.md) | prepared core contract | R0771 separates strict failed/success/usage types from frozen6/SDK1; active server and node unchanged; four selected core contract tests pass. |
 | [2026-10-26 Retry commands keep their own reservations](2026-10-26_retry-commands-keep-their-own-reservations.md) | implementation; focused check | R0770 issues fresh physical commands/holds and retains one logical outcome; current controls authored, native and historical reconciliation pending. |

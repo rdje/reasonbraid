@@ -826,6 +826,29 @@ impl Journal {
         Ok(())
     }
 
+    /// A known failure and its outgoing receipt, committed together. Valid from
+    /// `dispatched` or `outcome_unknown`, with the same evidence/state checks as
+    /// [`Journal::record_failed_known`]. An event collision undoes the terminal
+    /// transition, so no failure can strand its receipt between two commits.
+    pub async fn record_failed_known_with_event(
+        &self,
+        attempt_id: &str,
+        failure: Option<&Value>,
+        event: &ResultEvent,
+        at: DateTime<Utc>,
+    ) -> Result<(), JournalError> {
+        self.apply_transition_emitting(
+            attempt_id,
+            ProviderAttemptTransition::FailKnown,
+            None,
+            failure,
+            Some(event),
+            at,
+        )
+        .await?;
+        Ok(())
+    }
+
     /// The result of the attempt is indeterminate (e.g. a timeout after dispatch):
     /// the journal records the honest `outcome_unknown` instead of guessing.
     pub async fn record_outcome_unknown(
@@ -1696,6 +1719,97 @@ mod tests {
             .await
             .expect("prepare attempt");
         (attempt_id, op.operation_id)
+    }
+
+    #[tokio::test]
+    async fn atomic_known_failure_rolls_back_state_and_history_on_event_collision() {
+        for unknown in [false, true] {
+            let fixture = test_fixture(if unknown {
+                "failed-proof-atomic"
+            } else {
+                "failed-direct-atomic"
+            });
+            let journal = Journal::open(fixture.join("node.db")).await.unwrap();
+            let (attempt, operation) = seed_attempt(&journal, "atomic-known-failure").await;
+            journal
+                .record_dispatch(&attempt, Some("provider-handle"), now())
+                .await
+                .unwrap();
+            if unknown {
+                journal
+                    .record_outcome_unknown(&attempt, Some("lost response"), now())
+                    .await
+                    .unwrap();
+            }
+            let before: (String, Option<String>, Option<String>) = sqlx::query_as(
+                "SELECT status, provider_request_id, evidence FROM attempts WHERE attempt_id = ?",
+            )
+            .bind(&attempt)
+            .fetch_one(&journal.pool)
+            .await
+            .unwrap();
+            let history = journal.attempt_history(&attempt).await.unwrap().len();
+            let original = serde_json::json!({"kind":"existing-event"});
+            journal
+                .record_outgoing_event("evt_collision", &operation, &original, now())
+                .await
+                .unwrap();
+            let failure = serde_json::json!({"reason":"definitive failure"});
+            let mut event = ResultEvent {
+                event_id: "evt_collision".into(),
+                payload: serde_json::json!({"kind":"work_failed", "attempt_id":attempt}),
+            };
+            assert!(journal
+                .record_failed_known_with_event(&attempt, Some(&failure), &event, now())
+                .await
+                .is_err());
+            let unchanged: (String, Option<String>, Option<String>) = sqlx::query_as(
+                "SELECT status, provider_request_id, evidence FROM attempts WHERE attempt_id = ?",
+            )
+            .bind(&attempt)
+            .fetch_one(&journal.pool)
+            .await
+            .unwrap();
+            assert_eq!(
+                unchanged, before,
+                "a receipt collision cannot leave a terminal failure behind"
+            );
+            assert_eq!(
+                journal.attempt_history(&attempt).await.unwrap().len(),
+                history
+            );
+            let pending = journal.pending_events().await.unwrap();
+            assert_eq!(pending.len(), 1);
+            assert_eq!(
+                serde_json::from_str::<Value>(&pending[0].payload).unwrap(),
+                original
+            );
+            event.event_id = "evt_failure".into();
+            journal
+                .record_failed_known_with_event(&attempt, Some(&failure), &event, now())
+                .await
+                .unwrap();
+            let after = journal.attempt_summary(&attempt).await.unwrap();
+            assert_eq!(after.status, "failed_known");
+            assert_eq!(
+                after.provider_request_id.as_deref(),
+                Some("provider-handle")
+            );
+            let pending = journal.pending_events().await.unwrap();
+            let receipt = pending
+                .iter()
+                .find(|e| e.event_id == event.event_id)
+                .unwrap();
+            assert_eq!(receipt.operation_id, operation);
+            assert_eq!(
+                serde_json::from_str::<Value>(&receipt.payload).unwrap(),
+                event.payload
+            );
+            assert_eq!(
+                journal.attempt_history(&attempt).await.unwrap().len(),
+                history + 1
+            );
+        }
     }
 
     /// The durability profile is applied AND recorded: pragmas verify on the live

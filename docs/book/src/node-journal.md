@@ -41,6 +41,42 @@ which durability the writer actually enforces (connection pragmas are otherwise
 invisible to other readers). `PRAGMA quick_check` is surfaced by the inspection
 CLI for integrity checks.
 
+## Terminal reports in one transaction
+
+The journal can now commit a known failure and its outgoing receipt together,
+using `record_failed_known_with_event`, just as completion already does. Both
+`dispatched → failed_known` and a proven `outcome_unknown → failed_known` use
+the same existing transition writer. The attempt's evidence, boundary history
+and outgoing event share one SQLite transaction. If the event id collides, the
+transition rolls back too; a failure is not left terminal without its receipt.
+
+The supervisor's new `execute_attempt_reporting` takes `TerminalEventBuilders`
+with separate optional callbacks for completion and known failure. The failure
+callback receives the report and definitive reason; it does not infer token
+counts from that reason. Elapsed time is measured before the atomic write, and
+unknown metered usage retains its reserved charge.
+
+| Caller choice | Terminal behavior |
+| --- | --- |
+| Completion callback supplied | A completion and its event commit together. |
+| Failure callback supplied | A definitive runtime or proven-lookup failure and its event commit together. |
+| Callback absent for a state | That state keeps its existing journal-only behavior. |
+| Outcome remains unknown | No terminal report is invented, and no provider retry is authorized. |
+| Refusal before dispatch | No known-failure receipt is invented for unused work. |
+
+For example, a failed attempt `patt_A` and pending receipt `evt_A` become visible
+in one commit. A restart can resend `evt_A`; it does not have to run the provider
+again to reconstruct a receipt. The older `execute_attempt` and completion-only
+`execute_attempt_emitting` APIs keep their previous behavior.
+
+R0773 adds the journal/supervisor API. The Rust worker still speaks channel6 and
+uses the completion-only entry point until the next wiring slice; historical
+terminal failures without receipts also need their own recovery path. Selected
+SQLite collision and direct/proven/legacy callback controls are authored. Their
+cold native run is pending confirmation; the implementation is gated by the small
+syntax/format check, with full worker/server qualification in the later batch.
+See `docs/decisions/2026-10-26_atomic-known-failure-journal-and-reports.md`.
+
 ## Honest crash recovery
 
 The rule is **boundary-before-boundary**: a fact is persisted before the

@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Atomic known-failure journal API (`PEER-COLLAB.4.3.2.2.2.3.6.2.4.1`)
+
+R0773 adds one-transaction failed-known/event writing and separate terminal
+callbacks for direct/proven failure, preserving completion-only/no-event APIs
+and SDK1. Elapsed measurement precedes the write; unknown token charges remain.
+Syntax/format smoke passes. Selected SQLite/supervisor controls are authored;
+the cold native run remains owned confirmation, not final-source qualification.
+Rust worker6 wiring and old-journal recovery follow; full integration remains
+later. Macro statuses unchanged. Details:
+docs/decisions/2026-10-26_atomic-known-failure-journal-and-reports.md.
+
 ## 2026-10-26 — Server7 failure receipts (`PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.2`)
 
 R0772 implements channel7/frozen6: strict known-failure receipts settle their

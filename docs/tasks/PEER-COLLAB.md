@@ -4278,7 +4278,7 @@ silently promoted.
                                   refusal controls; preserve receipt durability,
                                   replay and tenant fencing. Owner retains closure.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4`
-                        Status: `pending`
+                        Status: `active`
                         Goal: atomically journal terminal failure with its receipt,
                           deliver it without retrying the provider, and qualify
                           real worker/central replay and expiry end to end.
@@ -4287,7 +4287,7 @@ silently promoted.
                           unmeasured historical usage stays unknown, never zero.
                         Feature-first implementation sequence after R0772:
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4.1`
-                          Status: `pending`
+                          Status: `done`
                           Goal: add atomic known-failure terminal/event journaling
                             and reason propagation through direct/proven failure,
                             retaining existing completion/no-event API behavior.
@@ -4295,6 +4295,82 @@ silently promoted.
                             to the next writer/worker slice.
                           Acceptance: one selected SQLite/supervisor check, honest
                             docs and clean commit; central/native batch remains .4.
+                          Activation: clean6cad3ccf/R0772, all26 hooks0,
+                            brief0/untracked ba60fb/811d43. Full PNT continues.
+                          Ownership before code: c7810c/4864d4/8068d3/576cee/
+                            9f87ae/3b6e88 rc=0 review existing completion/event
+                            transaction, FailKnown transition from dispatched or
+                            outcome_unknown, direct/proven failure local charging,
+                            legacy completion-only callback, public exports and
+                            node-journal/budget book contracts. Reuse the existing
+                            apply_transition_emitting with FailKnown. Add optional
+                            completed/failed callback bundle and a new reporting
+                            API; preserve execute_attempt and completion-only
+                            execute_attempt_emitting behavior. Pass failure reason
+                            explicitly to its callback rather than changing SDK1
+                            or inventing measurements in ExecutionReport. Direct/
+                            proven failure share a terminal writer with elapsed
+                            measured before the atomic write; retain evidence,
+                            provider handle, conservative token charge and unknown/
+                            pre-dispatch behavior. Worker/wire remains6 here.
+                          Acceptance detail: one selected command over the library
+                            and supervisor_fake target, filtering atomic_known_
+                            failure. Actual SQLite collision rollback from both
+                            source states plus direct/proven/legacy callback cases;
+                            no PG/network/provider or whole-library suite. Own
+                            logs/receipt target/atomic_failure_2026-10-26 if needed.
+                            Update book/live/canonical, normal hooks and clean commit.
+                          Feature-first check refinement2026-10-26: selected
+                            native run86774 is rebuilding cold dependencies
+                            (0a4940 rc=0/current log, no result receipt yet).
+                            Apply the director-approved syntax/format gate for
+                            this implementation-only commit. Keep the two-test
+                            run as owned confirmation/warm-cache diagnostics and
+                            consume its actual result; later source changes mean
+                            it is not final-source qualification. Full .4.4/38.3
+                            remains pending. Do not block worker feature flow on
+                            cold compilation or start another broad check.
+
+                          Current-control correction before mutation: 8c444e
+                            rc=0 confirms EventSummary.payload is JSON text, not
+                            Value. Decode it in the new assertions; preserve event
+                            id, operation and body checks. The native job is still
+                            compiling dependencies and remains confirmation only.
+                          - [x] ROOT CAUSE — c7810c/4864d4/8068d3/3b6e88 rc=0:
+                            known failure is terminal without a receipt, whereas
+                            completion already uses the paired transaction. A
+                            completion-only builder would invent an answer if
+                            called for failure; the callback must be separate.
+                          - [x] ADDRESSED — diff802620 rc=0: existing FailKnown
+                            transaction + outgoing insert, optional terminal
+                            builders/new reporting API, explicit reason callback
+                            shared by direct/proven failure. Old no-event and
+                            completion-only APIs preserved; SDK1 unchanged. Time
+                            measured before journal write; conservative charge,
+                            evidence and provider handle retained. Worker stays6.
+                          - [x] NO REGRESSION — cargo fmt -p reasonbraid-node
+                            -- --check finalc3b7a8 rc=0, syntax/format only, after
+                            EventSummary JSON-text assertion correction. Authored
+                            actual SQLite collision rollback from both source
+                            states and direct/proven/legacy supervisor controls.
+                            Selected run86774 remains owned confirmation/warm
+                            diagnostics at target/atomic_failure_2026-10-26/run-1;
+                            no pass or final-source type/runtime claim. Actual
+                            result must be consumed; .4.4/38.3 retain broad closure.
+                          - [x] LOCKSTEP — node-journal/adapter-boundary/node-
+                            channel book, canonical/INDEX, CHANGELOG.md,
+                            DEV_NOTES.md, LIVE_STATUS.md and pointer/tree index
+                            synchronized. Pages4db1a2 rc=0; make bookcfc97b rc=0;
+                            labelled API restored. README commands unchanged;
+                            no new generic lesson or macro qualification promoted.
+                          Completion: REASONBRAID-REPAIR-0773, implementation-only;
+                            background confirmation pending, full PNT continues.
+                          Hook correction: actual78eb69 rc=1/no commit; generic
+                            evidence signatures require rc=0, while these boxes
+                            abbreviated the real zero exits as rc0. Spell the
+                            consumed results accurately in the recognized form;
+                            retain existing gate/signatures and pending native run.
+
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4.2`
                           Status: `pending`
                           Goal: move the Rust node to7, build/deliver strict failure
@@ -15048,7 +15124,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2.4.1` | `pending` | Add atomic terminal-failure journaling before moving the Rust worker to7; native integration remains later |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2.4.2` | `pending` | Wire Rust worker7 failure receipts without provider retries; selected journal confirmation remains in flight |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

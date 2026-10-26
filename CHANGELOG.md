@@ -1,6 +1,17 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Atomic known-failure journal API (`PEER-COLLAB.4.3.2.2.2.3.6.2.4.1`)
+
+R0773 adds one-transaction failed-known/event writing and separate terminal
+callbacks for direct/proven failure, preserving completion-only/no-event APIs
+and SDK1. Elapsed measurement precedes the write; unknown token charges remain.
+Syntax/format smoke passes. Selected SQLite/supervisor controls are authored;
+the cold native run remains owned confirmation, not final-source qualification.
+Rust worker6 wiring and old-journal recovery follow; full integration remains
+later. Macro statuses unchanged. Details:
+docs/decisions/2026-10-26_atomic-known-failure-journal-and-reports.md.
+
 ## 2026-10-26 — Server7 failure receipts (`PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.2`)
 
 R0772 implements channel7/frozen6: strict known-failure receipts settle their

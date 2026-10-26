@@ -43,7 +43,7 @@ use reasonbraid_core::{
 use serde_json::json;
 use tokio::sync::Mutex;
 
-use crate::journal::{Journal, JournalError, ProvenStatus, ResultEvent};
+use crate::journal::{Journal, JournalError, ResultEvent};
 
 /// The most output one attempt may produce, in bytes (`SIGNOFF-REPAIR.4.4.6`).
 ///
@@ -191,9 +191,9 @@ pub struct ExecutionReport {
     pub usage: Option<NormalizedUsage>,
     /// The reservation this dispatch ran under (the WP6 correlation key).
     pub reservation_id: String,
-    /// The result event journaled with the completion, when the caller asked for
-    /// one ([`execute_attempt_emitting`]): pending in the journal from the same
-    /// transaction that completed the attempt, and the caller's to deliver.
+    /// The event journaled with a completed or known-failed terminal state when
+    /// the caller supplied that state's builder. It is pending in the same
+    /// transaction as the terminal state, and the caller's to deliver.
     pub result_event: Option<ResultEvent>,
     /// The wall-clock seconds the attempt took from its dispatch record to its
     /// end, rounded up (`SIGNOFF-REPAIR.4.4.6.1`): charged to the local ledger and
@@ -212,6 +212,20 @@ fn seconds_since(dispatched_at: tokio::time::Instant) -> u64 {
 
 /// Builds the outgoing result event from a completed attempt's report.
 pub type ResultEventBuilder<'a> = &'a (dyn Fn(&ExecutionReport) -> ResultEvent + Send + Sync);
+
+/// Builds a known-failure receipt from its report and definitive reason. The
+/// reason carries no inferred usage or zero-charge adjudication.
+pub type FailureEventBuilder<'a> =
+    &'a (dyn Fn(&ExecutionReport, &str) -> ResultEvent + Send + Sync);
+
+/// Which terminal states should atomically journal an outgoing event. An absent
+/// builder keeps the existing no-event behavior for that state. Unknown and
+/// pre-dispatch outcomes invoke neither builder.
+#[derive(Clone, Copy, Default)]
+pub struct TerminalEventBuilders<'a> {
+    pub completed: Option<ResultEventBuilder<'a>>,
+    pub failed: Option<FailureEventBuilder<'a>>,
+}
 
 /// A typed supervision error.
 #[derive(Debug)]
@@ -274,7 +288,7 @@ pub async fn execute_attempt(
         request,
         reservation,
         local,
-        None,
+        TerminalEventBuilders::default(),
     )
     .await
 }
@@ -301,7 +315,34 @@ pub async fn execute_attempt_emitting(
         request,
         reservation,
         local,
-        Some(result_event),
+        TerminalEventBuilders {
+            completed: Some(result_event),
+            failed: None,
+        },
+    )
+    .await
+}
+
+/// Supervise with separate completion and known-failure event builders. Each
+/// selected event commits in the same transaction as its terminal state. A
+/// failure stays a failure; an unknown outcome emits neither terminal report.
+pub async fn execute_attempt_reporting(
+    journal: &Journal,
+    adapter: &impl Adapter,
+    operation_id: &str,
+    request: &RunRequest,
+    reservation: &ReservationReference,
+    local: &LocalBudget,
+    events: TerminalEventBuilders<'_>,
+) -> Result<ExecutionReport, SupervisorError> {
+    supervise(
+        journal,
+        adapter,
+        operation_id,
+        request,
+        reservation,
+        local,
+        events,
     )
     .await
 }
@@ -332,6 +373,31 @@ async fn land_completed(
     Ok(())
 }
 
+async fn land_failed_known(
+    journal: &Journal,
+    report: &mut ExecutionReport,
+    reason: &str,
+    failure_event: Option<FailureEventBuilder<'_>>,
+    now: chrono::DateTime<Utc>,
+) -> Result<(), JournalError> {
+    let evidence = json!({ "reason": reason });
+    match failure_event {
+        Some(build) => {
+            let event = build(report, reason);
+            journal
+                .record_failed_known_with_event(&report.attempt_id, Some(&evidence), &event, now)
+                .await?;
+            report.result_event = Some(event);
+        }
+        None => {
+            journal
+                .record_failed_known(&report.attempt_id, Some(&evidence), now)
+                .await?;
+        }
+    }
+    Ok(())
+}
+
 async fn supervise(
     journal: &Journal,
     adapter: &impl Adapter,
@@ -339,7 +405,7 @@ async fn supervise(
     request: &RunRequest,
     reservation: &ReservationReference,
     local: &LocalBudget,
-    result_event: Option<ResultEventBuilder<'_>>,
+    events: TerminalEventBuilders<'_>,
 ) -> Result<ExecutionReport, SupervisorError> {
     let now = Utc::now();
     let attempt_id = ProviderAttemptId::new().to_string();
@@ -414,7 +480,7 @@ async fn supervise(
                 operation_id,
                 reservation,
                 local,
-                result_event,
+                events,
                 now,
                 dispatched_at,
             },
@@ -516,18 +582,13 @@ async fn supervise(
                         result_event: None,
                         wall_clock_seconds: Some(wall_clock_seconds),
                     };
-                    land_completed(journal, &mut report, usage.as_ref(), result_event, now).await?;
+                    land_completed(journal, &mut report, usage.as_ref(), events.completed, now)
+                        .await?;
                     Ok(report)
                 }
                 Terminal::FailedKnown(reason) => {
-                    journal
-                        .record_failed_known(&attempt_id, Some(&json!({ "reason": reason })), now)
-                        .await?;
                     let wall_clock_seconds = seconds_since(dispatched_at);
-                    let actual =
-                        dispatched_charge(None, &reservation.dimensions, wall_clock_seconds);
-                    local.settle(&reservation.dimensions, &actual).await;
-                    Ok(ExecutionReport {
+                    let mut report = ExecutionReport {
                         attempt_id,
                         final_state: ProviderAttemptState::FailedKnown,
                         chunks,
@@ -535,7 +596,12 @@ async fn supervise(
                         reservation_id: reservation.reservation_id.clone(),
                         result_event: None,
                         wall_clock_seconds: Some(wall_clock_seconds),
-                    })
+                    };
+                    land_failed_known(journal, &mut report, &reason, events.failed, now).await?;
+                    let actual =
+                        dispatched_charge(None, &reservation.dimensions, wall_clock_seconds);
+                    local.settle(&reservation.dimensions, &actual).await;
+                    Ok(report)
                 }
                 Terminal::Lost(reason) => {
                     settle_unknown(
@@ -545,7 +611,7 @@ async fn supervise(
                             operation_id,
                             reservation,
                             local,
-                            result_event,
+                            events,
                             now,
                             dispatched_at,
                         },
@@ -575,7 +641,7 @@ struct UnknownOutcome<'a, A: Adapter> {
     operation_id: &'a str,
     reservation: &'a ReservationReference,
     local: &'a LocalBudget,
-    result_event: Option<ResultEventBuilder<'a>>,
+    events: TerminalEventBuilders<'a>,
     now: chrono::DateTime<Utc>,
     dispatched_at: tokio::time::Instant,
 }
@@ -596,7 +662,7 @@ async fn settle_unknown<A: Adapter>(
         operation_id,
         reservation,
         local,
-        result_event,
+        events,
         now,
         dispatched_at,
     } = at;
@@ -616,7 +682,7 @@ async fn settle_unknown<A: Adapter>(
                 result_event: None,
                 wall_clock_seconds: Some(wall_clock_seconds),
             };
-            land_completed(journal, &mut report, usage.as_ref(), result_event, now).await?;
+            land_completed(journal, &mut report, usage.as_ref(), events.completed, now).await?;
             let actual = dispatched_charge(
                 report.usage.as_ref(),
                 &reservation.dimensions,
@@ -626,19 +692,8 @@ async fn settle_unknown<A: Adapter>(
             Ok(report)
         }
         StatusLookupOutcome::Supported(AttemptResult::FailedKnown { reason }) => {
-            journal
-                .prove_result(
-                    &attempt_id,
-                    ProvenStatus::FailedKnown,
-                    None,
-                    Some(&json!({ "reason": reason })),
-                    now,
-                )
-                .await?;
             let wall_clock_seconds = seconds_since(dispatched_at);
-            let actual = dispatched_charge(None, &reservation.dimensions, wall_clock_seconds);
-            local.settle(&reservation.dimensions, &actual).await;
-            Ok(ExecutionReport {
+            let mut report = ExecutionReport {
                 attempt_id,
                 final_state: ProviderAttemptState::FailedKnown,
                 chunks,
@@ -646,7 +701,11 @@ async fn settle_unknown<A: Adapter>(
                 reservation_id: reservation.reservation_id.clone(),
                 result_event: None,
                 wall_clock_seconds: Some(wall_clock_seconds),
-            })
+            };
+            land_failed_known(journal, &mut report, &reason, events.failed, now).await?;
+            let actual = dispatched_charge(None, &reservation.dimensions, wall_clock_seconds);
+            local.settle(&reservation.dimensions, &actual).await;
+            Ok(report)
         }
         StatusLookupOutcome::Unsupported => {
             // The hold stays in place: an ambiguous attempt MAY have consumed

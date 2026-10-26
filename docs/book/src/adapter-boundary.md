@@ -48,6 +48,15 @@ Four properties make the boundary safe:
    idempotency, status lookup, tool support, and the policy-injection mode —
    callers branch on these, never on a provider name.
 
+The node supervisor can pair a definitive failure with an outgoing receipt in
+one journal transaction through `execute_attempt_reporting`. A separate failure
+callback receives the original reason and measured elapsed time while unmeasured
+tokens stay unknown. The old completion-only API remains. This adds no SDK1
+fields and authorizes no retry of an unknown outcome. Worker7 wiring and native
+end-to-end qualification remain separate; the
+[node journal](node-journal.md#terminal-reports-in-one-transaction) explains the
+atomic boundary and the current confirmation limit.
+
 ## The conformance harness (`.6.1`)
 
 §19.4: a "works once" demo does not qualify an adapter. One suite

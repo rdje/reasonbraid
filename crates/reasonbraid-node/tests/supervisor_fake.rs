@@ -101,6 +101,131 @@ fn fixture_adapter(name: &str) -> FakeAdapter {
     FakeAdapter::from_spec(spec)
 }
 
+#[tokio::test]
+async fn atomic_known_failure_reports_direct_and_proven_failure_without_changing_legacy_emission() {
+    use reasonbraid_adapter::{ScriptStep, StatusLookupSpec};
+    use reasonbraid_node::{
+        execute_attempt_emitting, execute_attempt_reporting, ExecutionReport, ResultEvent,
+        TerminalEventBuilders,
+    };
+    for (tag, script, lookup, emit, expected_reason) in [
+        (
+            "failure-direct-report",
+            vec![ScriptStep::FailKnown {
+                reason: "direct reason".into(),
+            }],
+            StatusLookupSpec::Unsupported,
+            true,
+            "direct reason",
+        ),
+        (
+            "failure-proven-report",
+            vec![ScriptStep::LoseResponse],
+            StatusLookupSpec::FailedKnown {
+                reason: "lookup reason".into(),
+            },
+            true,
+            "lookup reason",
+        ),
+        (
+            "failure-legacy-report",
+            vec![ScriptStep::FailKnown {
+                reason: "legacy reason".into(),
+            }],
+            StatusLookupSpec::Unsupported,
+            false,
+            "legacy reason",
+        ),
+    ] {
+        let fixture = journal_fixture(tag);
+        let journal = Journal::open(fixture.join("node.db")).await.unwrap();
+        let operation = seed_operation(&journal, tag).await;
+        let status_lookup = !matches!(lookup, StatusLookupSpec::Unsupported);
+        let adapter = FakeAdapter::new(
+            script,
+            lookup,
+            AdapterCapabilities {
+                streaming: true,
+                cancellation: CancellationStrength::BestEffort,
+                provider_idempotency: false,
+                status_lookup,
+                tool_support: false,
+                policy_injection: PolicyInjectionMode::None,
+            },
+        );
+        let invocations = adapter.invocation_counter();
+        let completed =
+            |_: &ExecutionReport| -> ResultEvent { panic!("a known failure is not a completion") };
+        let failed = |report: &ExecutionReport, reason: &str| {
+            assert_eq!(report.final_state.as_str(), "failed_known");
+            assert!(
+                report.usage.is_none(),
+                "SDK1 reports no token measurement for failure"
+            );
+            assert!(report.wall_clock_seconds.unwrap() >= 1);
+            ResultEvent {
+                event_id: format!("evt_{tag}"),
+                payload: json!({"kind":"work_failed","attempt_id":report.attempt_id,"reason":reason,"wall_clock_seconds":report.wall_clock_seconds}),
+            }
+        };
+        let request = run_request();
+        let hold = reservation(tag);
+        let local = generous_local();
+        let report = if emit {
+            execute_attempt_reporting(
+                &journal,
+                &adapter,
+                &operation,
+                &request,
+                &hold,
+                &local,
+                TerminalEventBuilders {
+                    completed: Some(&completed),
+                    failed: Some(&failed),
+                },
+            )
+            .await
+        } else {
+            execute_attempt_emitting(
+                &journal, &adapter, &operation, &request, &hold, &local, &completed,
+            )
+            .await
+        }
+        .unwrap();
+        assert_eq!(report.final_state.as_str(), "failed_known");
+        assert_eq!(invocations.load(std::sync::atomic::Ordering::SeqCst), 1);
+        assert_eq!(
+            journal
+                .attempt_summary(&report.attempt_id)
+                .await
+                .unwrap()
+                .status,
+            "failed_known"
+        );
+        let pending = journal.pending_events().await.unwrap();
+        if emit {
+            assert_eq!(pending.len(), 1);
+            assert_eq!(pending[0].operation_id, operation);
+            let payload: Value = serde_json::from_str(&pending[0].payload).unwrap();
+            assert_eq!(payload["reason"], expected_reason);
+            assert_eq!(
+                report.result_event.as_ref().unwrap().event_id,
+                pending[0].event_id
+            );
+            assert_eq!(
+                payload["wall_clock_seconds"],
+                report.wall_clock_seconds.unwrap()
+            );
+        } else {
+            assert!(pending.is_empty());
+            assert!(
+                report.result_event.is_none(),
+                "the legacy completion-only API emits no failed result"
+            );
+        }
+    }
+}
+
 /// THE corpus replay: every auto-drivable fixture lands its attempt on the expected
 /// journal terminal through the real supervisor.
 #[tokio::test]

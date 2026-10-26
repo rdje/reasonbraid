@@ -8466,7 +8466,7 @@ silently promoted.
                       Do not widen timeouts, suppress tests or weaken gates.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4.4`
-                    Status: `pending`
+                    Status: `done`
                     Goal: couple original Node allowance/fixture worker through
                       actual owned synthetic TLS completion, stopped resolution,
                       outer known terminal/local once and journaled8 delivery.
@@ -8478,9 +8478,89 @@ silently promoted.
                       Reuse calibrated actual monitored host guard. If an affected
                       existing native diagnostic is needed,3.3.4.2 must correct
                       its profile publication first; never relabel old receipts.
+                    Activation: cleand9ff668c/R0820 hooksaf821d exit0,
+                      brief0/untracked verified before this selection. Public
+                      fixed worker/session/source/completion/cleanup plus TLS
+                      material/server helpers read d42775/327a82/3941a0/a40e68/
+                      81e870. Existing fixture success guard1379bd removes only
+                      owned successful fixtures. Roadmap14/17.4 and book retained.
+                    Plan before code: one native ignored-by-default Rust selected
+                      integration and fixed Python test-support TLS process. Reuse
+                      public fixture certificate/server helpers, actual monitored
+                      guard (R0813) and fixed synthetic SSE input/output1 each.
+                      Helper creates no receipt host-profile label or new public
+                      producer route; do not invoke/relabel old native probe banks.
+                      Hold original helper child/stdin/stdout until EOF and reap;
+                      catch actual pending material child through its original
+                      cleanup owner before helper exits. Generated inputs local/
+                      private; synthetic key never in command/environment/log.
+                      Actual Node grants once, receives original completion,
+                      reaps/stopped resolves, then known outer finisher and saved8
+                      event delivery; assert one TLS1.3 exact body/auth request,
+                      consumed server threads, original parent/local once. No
+                      real credential/provider/VM/PG/full CI or live activation.
                     Acceptance: actual original producer/call/cleanup/fact/terminal
                       chain or honestly tracked concrete refusal, with full native
                       selected receipt, relevant book/live sync and normal commit.
+
+                    - [x] REPRODUCE / ROOT CAUSE —d42775/327a82/
+                      3941a0/a40e68/81e870 existing original Node/worker/TLS helper
+                      and fixed sanitized SSE contracts. Isolated frames and
+                      synthetic SQLite proof do not qualify actual original
+                      producer-to-root settlement; no live route inferred.
+                    - [x] ADDRESSED / FOCUSED CHECK —cargo test -p
+                      reasonbraid-node --test worker_delivery
+                      bound_host_turn_actual_fixed_tls_completion --locked --
+                      --include-ignored --nocapture:0284fa exit=0/full,
+                      1pass/0fail/0ignored/26filtered,46.18s compile/0.54s test,
+                      zero warnings/no source edits after e5d430 launch. Native
+                      process/full log/result under
+                      target/host_turn_original_tls_2026-10-26/run-1.
+                    - [x] NO REGRESSION —0284fa actual original Node fresh
+                      grant/marker once, fixed Python worker/public monitored
+                      installed TLS transport, exact synthetic request/Bearer
+                      credential only to owned TLS1.3 endpoint, original private
+                      completion input1/output1, direct child reaped/stopped
+                      Completed fact before known outer terminal8, root local
+                      once and original saved event delivered to owned stub.
+                      TLS helper EOF/reap and server threads consumed, one POST,
+                      no credential in body/handler fault/post-HTTP disconnect.
+                      Helper's exact child wait owner taken once, no PID signal/
+                      detached reaper; pending material child retains original
+                      cleanup owner. Existing native input helper retains original
+                      invalid-CA default; selected positive uses fresh fixture CA.
+                      Public helper functions reused, old diagnostic publishers/
+                      host labels unchanged/unrun; no old receipt relabelled.
+                      No real model/provider/key/VM/PG/central issuer/full CI or
+                      hard input-token/process-tree cap qualification.
+                    - [x] LOCKSTEP —adapter-boundary/canonical/INDEX,
+                      CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/
+                      frontier/index sync; book result recorded below. README
+                      objective/layout/commands, Rust8/Python7/SDK1/server8/7/
+                      journal10/macros stable. No generic lesson/live route.
+                    Final pagesf11ebf/book231e51/cached API2832dc exit=0
+                      sequentially; no fresh Rustdoc or broad check.
+                    Completion: REASONBRAID-REPAIR-0821 done; actual fixture
+                      positive only. Next original post-grant cancellation/
+                      unknown integration3.3.4.5, other native prerequisites and
+                      later38.3 remain before actual activation.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4.5`
+                    Status: `pending`
+                    Goal: qualify original post-grant cancellation/uncertain
+                      completion through actual owned TLS worker, stopped
+                      unknown fact and original outer uncertainty/root retention.
+                    Scope next: extend fixed owned TLS test-support with bounded
+                      held response and an independently observed actual POST;
+                      close original parent channel while response is outstanding,
+                      consume original worker/server/helper cleanup and prove no
+                      guessed completion/unused/refund/event or automatic retry.
+                      Reuse successful3.3.4.4 source and actual guard; one focused
+                      native control, no full bank/real provider/VM/PG/activation.
+                    Acceptance: actual original request/cancel/cleanup/unknown
+                      selected receipt, safe fixture failure cleanup and book/
+                      live/task sync. Broader first-result retention/profile/cap/
+                      issuer/restart faults and full CI remain owned separately.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.5`
                   Status: `done`
@@ -19356,7 +19436,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.4.4` | `pending` | Actual original fixed producer and whole-turn integration |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.4.5` | `pending` | Actual original post-grant cancellation and unknown-root integration |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -19400,6 +19480,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0821:0284fa exit=0/full one actual original Node/fixed-worker/owned TLS1.3/after-cleanup completion/stopped fact/terminal8/local once/saved-stub-delivery control,26filtered,0.54s. Synthetic credential/body/usage1each, consumed helper/server/direct child; no real provider or activation.
 
 - `2026-10-26` R0820:ceb28a exit=0/full3selected uncertainty controls/23filtered; bound rollback/retry, no invented report/refund, same-original late proof/nullable charge/local once, reopen preserves first unknown, invalid/snapshot/terminal refusal. Real producer/issuer/interruption remains native3.3.4/38.3.
 
@@ -19740,6 +19822,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0821` (`PEER-COLLAB.4.3.2.2.2.3.3.4.4`): actual original fixed TLS completion through terminal8/local once and owned stub, one focused native control passes; broader faults remain.
 
 - `REASONBRAID-REPAIR-0820` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3.2`): original outer uncertainty and late proof, three focused controls pass, actual producer/native qualification remains.
 

@@ -127,7 +127,7 @@ fn limits(calls: u64, request: u64, response: u64) -> HostBudgetLimits {
 }
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-fn native_config(fixture: &Fixture, port: u16) -> (HostFixtureConfig, usize) {
+pub(super) fn native_inputs(fixture: &Fixture, certificate: Option<&[u8]>) -> usize {
     for name in ["worker", "secrets", "attempts"] {
         private(&fixture.join(name));
     }
@@ -153,10 +153,19 @@ fn native_config(fixture: &Fixture, port: u16) -> (HostFixtureConfig, usize) {
     )
     .unwrap();
     write(&attempt.join("request.json"), &request);
-    write(
-        &attempt.join("certificate.pem"),
-        b"-----BEGIN CERTIFICATE-----\nsynthetic fixture only\n-----END CERTIFICATE-----\n",
+    if let Some(certificate) = certificate {
+        write(&attempt.join("certificate.pem"), certificate);
+    }
+    request.len()
+}
+
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+fn native_config(fixture: &Fixture, port: u16) -> (HostFixtureConfig, usize) {
+    let request_bytes = native_inputs(
+        fixture,
+        Some(b"-----BEGIN CERTIFICATE-----\nsynthetic fixture only\n-----END CERTIFICATE-----\n"),
     );
+    let attempt = fixture.join("attempts/worker");
     let cfg = HostFixtureConfig::new(
         &relative(&fixture.join("provider.json")),
         &relative(&attempt),
@@ -164,7 +173,7 @@ fn native_config(fixture: &Fixture, port: u16) -> (HostFixtureConfig, usize) {
         5000,
     )
     .unwrap();
-    (cfg, request.len())
+    (cfg, request_bytes)
 }
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]

@@ -2493,7 +2493,8 @@ committed record; another actor's later proof may supersede it in the journal.
 Three selected SQLite controls plus one actual fixed-worker control pass the
 atomic race, late/replay/strict-binding/raw-count and no-grant/unknown paths.
 Known completion input is synthetic in storage controls; native keys/CA/HTTP
-inputs are owned fixtures with no valid TLS/model completion. Original local
+inputs are owned fixtures with no valid TLS/model completion in those controls. The actual original TLS
+fixture chain below adds a separate positive. Original local
 root stays held until explicit turn finalization. The known finisher follows
 below; outer uncertainty/recovery and actual known producer/issuer/interruption
 qualification remain before live use. A standalone frame or stored record grants no authority.
@@ -2592,6 +2593,36 @@ proof, input/snapshot/terminal refusal, and independent journal reopen preservin
 first unknown evidence. They do not qualify actual model/worker cleanup, central
 issuer, a killed process or a restart ledger reconstruction. Details:
 `docs/decisions/2026-10-26_original-outer-uncertainty-and-late-proof.md`.
+
+### One original Node worker through fixture completion and settlement
+
+One explicitly selected native control now drives the whole original positive
+path on the calibrated macOS arm64 profile. An actual Node allowance and fresh
+durable marker precede the fixed worker's single TLS1.3 POST to an owned fixture.
+The server independently observes exact path/Host/body/Content-Type and the
+synthetic Bearer credential, with no credential in the body. The fixed synthetic
+SSE carries input1/output1; this is not usage from a real model.
+
+The original private channel delivers completion after protected input cleanup.
+The Node reaps its exact direct child and resolves the original stopped call to
+Completed before any outer settlement. Only a separately observed known outer
+outcome enters the original finisher. Terminal8 persists before the original
+local root settles once; duplicate finish keeps its charge. The exact saved event
+then reaches the owned control-plane stub as version8. Helper EOF/reaping and
+server/handler thread cleanup are consumed, with one POST and no handler errors.
+
+The selected test uses existing public TLS material/server helpers and installed
+public tool interfaces. It runs no old diagnostic publisher and relabels no old
+receipt. Private material remains in the repository fixture; its existing owner
+removes a successful fixture and retains a failed one. Synthetic credential data
+never enters command arguments, environment or reported request facts.
+
+This qualifies the original positive fixture chain. It does not qualify an
+external provider/model/key, VM, actual central issuer/PG, process restart,
+unknown cleanup/fault matrix, hard input-token or process-tree caps, or live
+activation. Original post-grant cancellation/unknown and other native work remain
+before those claims; full CI remains in the later batch. Details:
+`docs/decisions/2026-10-26_original-fixed-tls-completion-through-terminal.md`.
 
 ### One protected credential POST qualifies only the fixed TLS fixture
 

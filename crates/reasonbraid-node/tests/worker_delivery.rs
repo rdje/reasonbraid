@@ -45,6 +45,10 @@ mod host_finish;
 #[path = "worker_delivery/host_uncertainty.rs"]
 mod host_uncertainty;
 
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+#[path = "worker_delivery/host_complete.rs"]
+mod host_complete;
+
 use std::time::Duration;
 
 use chrono::Utc;

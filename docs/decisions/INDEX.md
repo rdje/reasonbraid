@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Original fixed TLS completion through terminal](2026-10-26_original-fixed-tls-completion-through-terminal.md) | actual original fixture chain | R0821 passes fresh Node grant, TLS1.3 POST, post-cleanup original completion/reap/fact/terminal8/local once and stub delivery; real provider and broader faults remain. |
 | [2026-10-26 Original outer uncertainty and late proof](2026-10-26_original-outer-uncertainty-and-late-proof.md) | original custody; no guessed terminal | R0820 preserves unknown/root charge and original late known resolution; focused verification recorded in the owning leaf, native activation remains gated. |
 | [2026-10-26 Original known-terminal finisher](2026-10-26_original-known-terminal-finisher.md) | frozen original owner; durable before local | R0819 closes/finalizes bound original8 before local once settlement, retains root on refusal and preserves retry;3focused controls pass, outer uncertainty/recovery remains. |
 | [2026-10-26 Explicit original stopped-call resolution](2026-10-26_explicit-original-stopped-call-resolution.md) | atomic original evidence; focused SQLite/worker controls | R0818 freezes stopped intent, atomically selects known/unknown/unused and preserves replay/root charge;3storage+1actual-worker controls pass, terminal/live qualification remains pending. |

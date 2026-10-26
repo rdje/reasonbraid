@@ -5238,13 +5238,90 @@ silently promoted.
                         next, then local reporting/actual conservation/issuer;
                         no host route may opt in before the owned prerequisites.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.2`
-                      Status: `pending`
+                      Status: `active`
                       Goal: server8/7 strict parser/window/frozen7 publications and
                         preserve explicit/unknown calls through success and failure
                         settlement using own physical reservation. No extension,
                         legacy upcast or missing count may silently turn into1/0.
                       Acceptance: focused parser/accounting controls, public schema/
                         operator/book sync; actual HTTP/window/billing3.3.4 later.
+                      Activation: cleanb8852ec0/R0784,1c370f all normal hooks0;
+                        3dcf34/bfd80b brief0/untracked/clean. Source201ad0/72e402/
+                        456e2d/dbc337 covers all result settlement exits, ordinary
+                        answer-only fold hash/logical retry slot, own reservation
+                        selection, failure raw typed hash and immutable legacy
+                        guard, DB unknown-at-hold JSON settlement, shared classifier/
+                        unbound validation and actual publication/window controls.
+                      Safe split before code: typed decoding/count-preserving
+                        settlement first while served7/6 remains, then8/7 window/
+                        frozen7 publication/operator examples. Current ordinary
+                        result hash and first-result idempotency stay unchanged;
+                        failure hash retains its exact typed report including8 calls.
+                      Children:
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.2.1`
+                        Status: `done`
+                        Goal: one version-aware strict report decoder and typed
+                          reported BudgetDimensions; preserve all4 counters through
+                          every success/refusal/failure settlement exit. Shared
+                          targetless validation/classifier recognize prepared8;
+                          actual channel gate remains7/6, SDK1 unchanged.
+                        Focused plan: fast Rust syntax/format implementation-only
+                          gate; author meaningful actual decoder legacy/8/unknown/
+                          failure-hash controls for later native3.3.4. Keep native
+                          compilation in the director-approved later batch.
+                          No type/runtime pass inferred
+                          from formatting. No public8/provider route activated.
+                        Acceptance: actual small check, precise pending native
+                          limits, book/live/canonical sync, normal hooks/clean commit.
+                        First patch verification rejected a repository-path typo
+                          before writes;64a98d rc=0 confirms only task/memory/index
+                          changed and decoder absent. Reapply using repo-relative
+                          paths; no other repository/source was changed by that call.
+                        - [x] ROOT CAUSE —201ad0/72e402/456e2d rc=0 source
+                          recovery: old result/failure projection routes accounting
+                          through legacy3-dimension WorkUsage and reconstructs
+                          calls1. Prepared8 requires an independent count through
+                          every settlement exit and its physical failure hash.
+                          Existing answer hash/own-reservation/guard contracts read.
+                        - [x] ADDRESSED —104f83 rc=0 source diff: shared strict
+                          version-aware decoder returns all4 reported dimensions
+                          alongside domain fields. All5 result/refusal sites plus
+                          known failure use typed reported values directly. Legacy
+                          calls1 remains7/6;8 retains unknown/zero/overrun. Full
+                          typed failure hash body preserved; immutable-binding,
+                          physical own hold and ordinary answer hash unchanged.
+                          Outer version gate remains7/6; no8/provider route enabled.
+                        - [x] NO REGRESSION — rustfmt --edition 2021 --check
+                          crates/reasonbraid-server/src/api.rs
+                          crates/reasonbraid-server/src/api/work_report.rs
+                          crates/reasonbraid-server/src/api/work_failure.rs
+                          dbfda0 actual rc=0. Implementation-only syntax/format
+                          check, not types or runtime. Three actual decoder
+                          controls authored for counted success/failure/hash body,
+                          strict old reads, legacy default, unknown/zero/overrun.
+                          They have NOT run; native type/parser/HTTP/PG/accounting
+                          3.3.4/full CI38.3 remains before live opt-in. No cold broad
+                          build/check/lint or manual repeated collections started.
+                        - [x] LOCKSTEP — prepared channel/budget book, canonical/
+                          INDEX and R0784 follow-through, CHANGELOG.md, DEV_NOTES.md,
+                          LIVE_STATUS.md, MEMORY.md, task frontier/index sync.
+                          Pagesc8fda2/make bookd8fbd4 rc=0; labelled API restored
+                          05e2a7 rc=0, no fresh Rustdoc. Served7/6/node7/SDK1/
+                          publications/README commands/macro statuses unchanged.
+                          No generic lesson promoted; pending qualification explicit.
+                        Completion: REASONBRAID-REPAIR-0785 implementation only,
+                          no owned job. Activate8/7/freeze7/publish8 .1.2.2 next;
+                          actual runtime conservation stays gated by owned batch.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.2.2`
+                        Status: `pending`
+                        Goal: activate server8/7 range, freeze exact current7
+                          envelopes/payloads, publish8 counted report and preserve7
+                          reader semantics. Update window fixtures/operator rollout/
+                          current examples, keeping unsupported versions refused
+                          before effects and node7 served during upgrade.
+                        Acceptance: one focused schema/control or implementation
+                          smoke, explicit native batch owner3.3.4 before live;
+                          no full suite/lint/cold server build per feature.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3`
                       Status: `pending`
                       Goal: local aggregate charge and channel8 reporting from real
@@ -16082,7 +16159,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.2` | `pending` | Server8/7 strict parsing and counted settlement with frozen7 compatibility |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.2.2` | `pending` | Activate8/7, freeze7 publications and update operator/current examples |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -16432,6 +16509,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0785` (`.4.3.2.2.2.3.3.3.1.2.1`): shared count-preserving server decoder/all settlement exits; syntax/format smoke only, native controls authored/deferred, current7/6 gate unchanged.
 
 - `REASONBRAID-REPAIR-0784` (`.4.3.2.2.2.3.3.3.1.1`): separate prepared counted channel8 core and two focused controls; current7/6/node7/SDK1 unchanged, actual server/local/issuer work remains gated.
 

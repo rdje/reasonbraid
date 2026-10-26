@@ -45,3 +45,9 @@ separate conservative held charge from measured usage, with unknown left unknown
 Focused conservation .1.4 and actual issuer/producer .3.3.3.2 follow; broader
 native3.3.4/38.3 qualification remains later before live admission. Historical
 G8/current macro statuses are unchanged. No generic lesson promoted.
+
+R0785 subsequently wires shared server decoding and typed count-preserving
+settlement while the served7/6 gate remains unchanged. Its fast syntax/format
+result and explicitly pending type/native controls are separate from the core
+runtime evidence above. See
+docs/decisions/2026-10-26_count-preserving-server-report-decoder.md.

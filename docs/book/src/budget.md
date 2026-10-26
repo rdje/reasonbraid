@@ -446,6 +446,11 @@ for examples, lifecycle gates and qualification limits.
 R0784 prepares counted channel8 usage with independent optional calls/tokens/time,
 so a future host turn can report multiple actual provider calls. Missing call
 measurement retains the parent hold; explicit zero and overrun remain independent
-of other dimensions. Server7/6, SDK1 and current settlement remain unchanged in
-this contract-only slice. The [channel chapter](node-channel.md#prepared-counted-usage)
-explains the planned8/7 window and the remaining integration work.
+of other dimensions. R0785 wires the shared server decoder and typed reported
+dimensions into every existing result/refusal and failure settlement exit, while
+retaining served7/6 and its legacy one-call semantics. The prepared8 decoder
+preserves unknown calls through the existing unknown-at-own-hold policy. Only a
+syntax/format check has run for this server wiring; native accounting remains
+in the later batch. SDK1 and current schema publications remain unchanged.
+The [channel chapter](node-channel.md#prepared-counted-usage) explains planned8/7
+activation and the remaining integration work.

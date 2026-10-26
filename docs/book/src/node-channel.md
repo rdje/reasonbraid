@@ -104,9 +104,20 @@ It does not authenticate where a measurement came from.
 Channel7/6 readers refuse the added call field. There is deliberately no implicit
 conversion into a legacy work-result/usage type that would discard it. Counted
 accounting therefore needs a new core version under ADR-036, with SDK1 unchanged.
-Server parsing and settlement, local aggregate reporting and the trusted issuer
-are subsequent slices; the old fixed-one outer-attempt path remains unchanged
-until its explicit versioned replacement is wired.
+R0785 now implements a shared version-aware server decoder and carries all four
+reported dimensions through success, domain refusal and known-failure settlement.
+The ordinary answer fold still receives its domain fields, while accounting
+travels alongside them without losing calls. Versions7/6 keep their existing
+one-call accounting semantics; the prepared8 branch keeps missing calls unknown.
+The failure idempotency hash keeps the full typed failure body, including8 calls.
+Own physical reservation selection and ordinary answer hashes remain unchanged.
+
+This server wiring has passed the fast syntax/format check only. Its three
+actual decoder controls are authored for the later native batch; type/runtime
+and HTTP/PG accounting qualification remain pending. The served window remains
+7/6, so8 is still refused at the network boundary. Version-window activation,
+local aggregate reporting and the actual trusted issuer follow. See
+`docs/decisions/2026-10-26_count-preserving-server-report-decoder.md`.
 
 Planned activation serves8/7 and retains channel7's exact shapes for its window.
 Before that rollout, remaining6 nodes need to advance within the existing7

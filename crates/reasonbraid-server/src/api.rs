@@ -31,6 +31,7 @@ mod bootstrap;
 mod recruitment_open;
 mod recruitment_transitions;
 mod work_failure;
+mod work_report;
 
 pub(crate) use recruitment_transitions::respond_to_call_core;
 
@@ -10374,7 +10375,7 @@ fn node_work_report_kind(payload: &Value, channel_version: u32) -> Option<&str> 
     let kind = payload.get("kind").and_then(|v| v.as_str())?;
     if kind != "work_result"
         && kind != "work_dead_lettered"
-        && !(channel_version == 7 && kind == "work_failed")
+        && !(matches!(channel_version, 7 | 8) && kind == "work_failed")
     {
         return None;
     }
@@ -10396,21 +10397,19 @@ pub(crate) fn node_result_command(payload: &Value, channel_version: u32) -> Opti
     Some((kind, command_id))
 }
 
-/// Channel7's recognized reports stay strict even without a bound target.
+/// Strict versioned reports are validated even without a bound target.
 /// Validation has no domain effects; channel6 retains its existing behavior.
 pub(crate) fn validate_unbound_node_report(
     payload: &Value,
     channel_version: u32,
 ) -> Result<(), ControlApiError> {
-    if channel_version == 7 {
+    if matches!(channel_version, 7 | 8) {
         if let Some(kind) = node_work_report_kind(payload, channel_version) {
-            serde_json::from_value::<reasonbraid_core::WorkReportV7>(payload.clone()).map_err(
-                |error| {
-                    ControlApiError::invalid_command(format!(
-                        "the `{kind}` report is not one the channel reads: {error}"
-                    ))
-                },
-            )?;
+            work_report::read(payload, channel_version).map_err(|error| {
+                ControlApiError::invalid_command(format!(
+                    "the `{kind}` report is not one the channel reads: {error}"
+                ))
+            })?;
         }
     }
     Ok(())
@@ -10468,27 +10467,15 @@ pub(crate) async fn apply_node_result_in_tx(
             "the `{kind}` report for `{command_id}` is not one the channel reads: {error}"
         ))
     };
-    let report: reasonbraid_core::WorkReport = if channel_version == 7 {
-        match serde_json::from_value::<reasonbraid_core::WorkReportV7>(payload.clone())
-            .map_err(unreadable)?
-        {
-            reasonbraid_core::WorkReportV7::WorkResult(result) => {
-                reasonbraid_core::WorkReport::WorkResult(Box::new((*result).into()))
-            }
-            reasonbraid_core::WorkReportV7::WorkDeadLettered(dead) => {
-                reasonbraid_core::WorkReport::WorkDeadLettered(dead)
-            }
-            reasonbraid_core::WorkReportV7::WorkFailed(failure) => {
-                return work_failure::apply_in_tx(tx, node_id, &failure, guarded_tenant).await;
-            }
+    let (result, reported) = match work_report::read(payload, channel_version)
+        .map_err(unreadable)?
+    {
+        work_report::Report::Result { result, reported } => (result, reported),
+        work_report::Report::Failed(failure) => {
+            return work_failure::apply_in_tx(tx, node_id, &failure, guarded_tenant).await;
         }
-    } else {
-        serde_json::from_value(payload.clone()).map_err(unreadable)?
-    };
-    let result = match &report {
-        reasonbraid_core::WorkReport::WorkResult(result) => result,
-        reasonbraid_core::WorkReport::WorkDeadLettered(dead) => {
-            return apply_dead_letter_in_tx(&mut *tx, node_id, command_id, dead, guarded_tenant)
+        work_report::Report::DeadLetter(dead) => {
+            return apply_dead_letter_in_tx(&mut *tx, node_id, command_id, &dead, guarded_tenant)
                 .await;
         }
     };
@@ -10615,7 +10602,7 @@ pub(crate) async fn apply_node_result_in_tx(
                 "another physical command already resolved this logical work",
             );
             store_rejection(&mut *tx, &tenant_id, &fold_key, &err.failure_result()).await?;
-            settle_work_item_reservation(&mut *tx, &work, result.usage.as_ref()).await?;
+            settle_work_item_reservation(&mut *tx, &work, &reported).await?;
             return Err(err);
         }
         ClaimOutcome::Fresh => {
@@ -10650,7 +10637,7 @@ pub(crate) async fn apply_node_result_in_tx(
             "the node `{node_id}` does not run role `{role_raw}`: its result is not the role's"
         ));
         store_rejection(&mut *tx, &tenant_id, &fold_key, &err.failure_result()).await?;
-        settle_work_item_reservation(&mut *tx, &work, result.usage.as_ref()).await?;
+        settle_work_item_reservation(&mut *tx, &work, &reported).await?;
         return Err(err);
     }
 
@@ -10666,7 +10653,7 @@ pub(crate) async fn apply_node_result_in_tx(
                 "authorization denied ({record_id}): {reason}"
             ));
             store_rejection(&mut *tx, &tenant_id, &fold_key, &err.failure_result()).await?;
-            settle_work_item_reservation(&mut *tx, &work, result.usage.as_ref()).await?;
+            settle_work_item_reservation(&mut *tx, &work, &reported).await?;
             return Err(err);
         }
         AuthorizationOutcome::Allowed { .. } => {}
@@ -10714,7 +10701,7 @@ pub(crate) async fn apply_node_result_in_tx(
         Err(e) => {
             let err: ControlApiError = e.into();
             store_rejection(&mut *tx, &tenant_id, &fold_key, &err.failure_result()).await?;
-            settle_work_item_reservation(&mut *tx, &work, result.usage.as_ref()).await?;
+            settle_work_item_reservation(&mut *tx, &work, &reported).await?;
             return Err(err);
         }
     };
@@ -10733,7 +10720,7 @@ pub(crate) async fn apply_node_result_in_tx(
     };
     tx::apply_fresh_in_tx(&mut *tx, &cmd).await?;
 
-    settle_work_item_reservation(&mut *tx, &work, result.usage.as_ref()).await?;
+    settle_work_item_reservation(&mut *tx, &work, &reported).await?;
 
     crate::telemetry::metrics().incr("results_folded");
     Ok(())
@@ -10835,7 +10822,7 @@ async fn apply_dead_letter_in_tx(
 async fn settle_work_item_reservation<'e, E>(
     mut tx: E,
     work: &Value,
-    usage: Option<&reasonbraid_core::WorkUsage>,
+    reported: &BudgetDimensions,
 ) -> Result<(), ControlApiError>
 where
     E: std::ops::DerefMut,
@@ -10849,23 +10836,12 @@ where
     else {
         return Ok(()); // a budget-denied dispatch carries no reservation
     };
-    // Read through the typed report (`PHASE-8.6.5.2`); a count that is not a
-    // whole number is still unknown here, as before.
-    let count = |field: fn(&reasonbraid_core::WorkUsage) -> &Option<Value>| {
-        usage.and_then(|usage| reasonbraid_core::WorkUsage::count(field(usage)))
-    };
-    // The node measures the attempt's wall-clock seconds and reports them with
-    // its tokens (`SIGNOFF-REPAIR.4.4.6.1`); settled, they are spent against the
-    // ceiling's clock like the tokens are against its token dimensions.
-    let usage = BudgetDimensions::attempt_usage(
-        count(|usage| &usage.input_tokens),
-        count(|usage| &usage.output_tokens),
-        count(|usage| &usage.wall_clock_seconds),
-    );
+    // The decoder preserves the version's call semantics with its token/time
+    // dimensions. Unknown stays unknown until charged against this own hold.
     // Completion and channel-7 known failure both settle potentially consumed
     // work. A missing/non-whole count is charged at the hold, never as zero.
     // Older nodes without failure receipts keep their exposed allowance held.
-    budget::settle_reported_in_tx(&mut *tx, reservation_id, &usage, Utc::now()).await?;
+    budget::settle_reported_in_tx(&mut *tx, reservation_id, reported, Utc::now()).await?;
     Ok(())
 }
 

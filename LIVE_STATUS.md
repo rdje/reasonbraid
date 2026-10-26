@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Count-preserving server decoder (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.2.1`)
+
+R0785 shares strict versioned report decoding between targetless validation and
+the guarded fold. Typed calls/tokens/time reach all success/refusal and known-
+failure settlement exits;8 missing calls remain unknown,7/6 keep legacy1.
+Failure hashes preserve the original typed body; own physical holds and ordinary
+answer idempotency remain. Fast syntax/format smoke passes; three decoder
+controls are authored, type/native validation pending in3.3.4. Served7/6/node7/
+SDK1/current schemas and macro statuses unchanged; no new live route.
+Details: docs/decisions/2026-10-26_count-preserving-server-report-decoder.md.
+
 ## 2026-10-26 — Prepared counted channel8 usage (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.1`)
 
 R0784 prepares strict channel8 success/failure usage with independent optional

@@ -7,7 +7,7 @@ use super::*;
 pub(super) async fn apply_in_tx(
     tx: &mut sqlx::PgConnection,
     node_id: &str,
-    failure: &reasonbraid_core::WorkFailure,
+    failure: &work_report::Failure,
     tenant_id: TenantId,
 ) -> Result<(), ControlApiError> {
     let Some(command) = node_channel::load_command_for_tenant_in_tx(
@@ -34,8 +34,13 @@ pub(super) async fn apply_in_tx(
     let Ok(role) = role.parse::<AgentRoleId>() else {
         return Ok(());
     };
-    let body = serde_json::to_value(failure).map_err(|_| ControlApiError::internal())?;
-    let hash = request_hash("work.failed", &GrantSubject::Role(role), &body, None, None);
+    let hash = request_hash(
+        "work.failed",
+        &GrantSubject::Role(role),
+        &failure.hash_body,
+        None,
+        None,
+    );
     let key = node_result_fold_key(node_id, &failure.command_id);
     if !command.work_binding_immutable {
         // Old in-place retries could replace the hold while a node was offline.
@@ -63,8 +68,7 @@ pub(super) async fn apply_in_tx(
         ClaimOutcome::Fresh => {}
     }
 
-    let usage: Option<reasonbraid_core::WorkUsage> = failure.usage.clone().map(Into::into);
-    settle_work_item_reservation(&mut *tx, &command.payload, usage.as_ref()).await?;
+    settle_work_item_reservation(&mut *tx, &command.payload, &failure.reported).await?;
     sqlx::query(
         "UPDATE node_inbox SET \
            quarantine_reason = CASE WHEN quarantined_at IS NULL THEN $4 ELSE quarantine_reason END, \

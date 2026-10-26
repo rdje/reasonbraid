@@ -1,6 +1,18 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Consuming fixed guest execution and host observations (`PEER-COLLAB.4.3.2.2.2.4.2.3`)
+
+R0826 consumes original GuestSession once, preserves its preparation cut through
+public query/VM work, and closes original resources after success/refusal with
+pending cleanup handled before outer close. Bounded immutable host observations
+bind original attempt/artifact and child/console data; provider usage and outer
+outcome remain unset, never agent/task or spending authority. Six focused small-
+resource/injected-producer controls pass; no actual query/VM/native bank. No broker
+or live route created. Original Node control/broker binding follows; macro/schema/
+SDK/commands unchanged. Details:
+docs/decisions/2026-10-26_consuming-original-guest-execution-and-host-data.md.
+
 ## 2026-10-26 — Original protected guest-session preparation (`PEER-COLLAB.4.3.2.2.2.4.2.2`)
 
 R0825 composes bounded operator profile, immutable artifact directory, exclusive

@@ -1,4 +1,4 @@
-"""Original protected guest preparation; no execution or spending permission."""
+"""Original guest custody and fixed candidate execution; no spending authority."""
 from contextlib import ExitStack
 import json
 import os
@@ -7,7 +7,16 @@ import uuid
 import harness_guest_vm as vm
 import harness_private_store as store
 import harness_runtime_profile as policy
+from harness_guest_result import GuestExecutionResult
 from harness_runtime_dependencies import Executable
+
+
+class _OriginalCancellation:
+    def __init__(self, callback):
+        self._callback = callback
+
+    def is_set(self):
+        return bool(self._callback())
 
 
 class GuestSession:
@@ -23,6 +32,7 @@ class GuestSession:
         if hasattr(self, '_stack'):
             raise TypeError('guest session cannot be reinitialized')
         self._stack, self._closed = ExitStack(), False
+        self._used = False
         self._deadline, self._cancel = deadline, cancel
         try:
             if deadline is None or not callable(cancel):
@@ -84,6 +94,9 @@ class GuestSession:
 
     def check(self):
         """Metadata/ownership inspection, usable after work expiry for cleanup."""
+        self._check(consumed=False)
+
+    def _check(self, *, consumed):
         if self._closed:
             raise store.Refused('closed guest preparation')
         self._profile.check()
@@ -97,7 +110,34 @@ class GuestSession:
             if (held.st_dev, held.st_ino) != (named.st_dev, named.st_ino):
                 raise store.Refused('original guest FIFO changed')
         self._qemu.check()
-        self._images.check()
+        self._images.check(consumed=consumed)
+
+    def execute(self, host_control_port):
+        """Consume this owner once for the fixed candidate VM, then close it.
+
+        No broker/provider route is created. The original time/cancel and fixed
+        producer remain mandatory; child/console observations grant no usage,
+        task completion or Node permission. Native qualification is separate.
+        """
+        if self._used or self._closed:
+            raise store.Refused('original guest execution already consumed or closed')
+        self._used = True
+        try:
+            self.check()
+            self._guard()
+            signal = _OriginalCancellation(self._cancel)
+            stdout, stderr, report = vm.run(
+                self._qemu, self._images, self._work, host_control_port,
+                cancel=signal, deadline=self._deadline)
+            self._check(consumed=True)
+            return GuestExecutionResult._observed(self, stdout, stderr, report)
+        except BaseException as error:
+            # Even a call made outside `with session` retains original pending
+            # cleanup before any held input/channel/runtime scope can close.
+            self.__exit__(type(error), error, error.__traceback__)
+            raise
+        finally:
+            self.close()
 
     def receipt(self):
         self.check()

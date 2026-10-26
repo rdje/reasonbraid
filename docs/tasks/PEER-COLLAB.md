@@ -18875,9 +18875,115 @@ silently promoted.
                     session preparation only. Fixed consuming execution and
                     structured-result data4.2.3 next after clean normal commit.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.2.3`
-                  Status: `pending`
+                  Status: `done`
                   Goal: one consuming fixed execution and bounded host structured
                     result data; no console/provider claim becomes authority.
+
+                  Activation: clean29f8cc08/R0825 hooks7c1301 exit0,
+                    brief0/untracked verified before selection. Original Session/
+                    Images/fixed VM argument/run and runtime deadline/cancel
+                    interfaces31fcb6/329ff9/82cd0b retained; QEMU_VERSION derives
+                    from public runtime dependency constant, no guessed version.
+                    Roadmap14/17.4/16.12 and current book limits reviewed.
+                  Plan before code: consume original prepared Session once before
+                    checks/I/O into fixed VM run; no command/image/process/receipt
+                    override. Original preparation cut constrains query and VM
+                    work via additive optional deadline on vm.run; old diagnostic
+                    default unchanged. Bridge original callable cancellation into
+                    existing is_set contract. Always close original resources
+                    after consumed success/refusal, forwarding pending exception
+                    through Images before outer close. Bounded immutable host
+                    result from that producer tuple only, original attempt/child
+                    observations/console bytes, no provider usage/outer outcome/
+                    task success or launch authority. Raw console stays untrusted.
+                    This fixed candidate execution primitive creates no broker/
+                    real provider/default Node route; native VM/caps/issuer and
+                    compiled adapter integration remain separate qualification.
+                  Focused plan: one small original-session module with injected
+                    fixed producer and actual small resource scopes, no process.
+                    Binding/once/bounds/schema/malformed refusal/expired-before-
+                    producer/original pending cleanup, canonical vm.run query/
+                    work deadline propagation through owned I/O with synthetic
+                    child result. Normal affected SCRIPT-CONTROLS/book/commit;
+                    actual VM blocked on its existing native prerequisites.
+                  - [x] ROOT CAUSE / REQUIREMENT —31fcb6/329ff9/82cd0b
+                    original Session/fixed VM run/query contracts; fixed45s VM
+                    work window previously independent of caller preparation cut.
+                    Consuming owner must retain original clock/cancel and return
+                    bounded original observations without treating console/exit
+                    as model usage or agent/task completion authority.
+                  - [x] FIX —GuestSession.execute consumes once before checks/
+                    I/O, fixed producer/original resources only, no command/
+                    process/receipt override. Original callback bridges is_set;
+                    additive vm.run deadline caps public version query and VM
+                    work without renewing original cut, legacy default unchanged.
+                    All resources close after success/refusal, including original
+                    pending cleanup outside a with block before outer close.
+                    Immutable privately produced GuestExecutionResult binds
+                    original artifact hash/attempt, exact bounded bytes/reaped
+                    child/output-completeness/input facts; provider_usage/outer_outcome stay None,
+                    launch qualification false, group uncertainty stays data.
+                  - [x] ADDRESSED / FOCUSED CHECK —python3 -B
+                    scripts/project_env.py python3 -B -m unittest discover -s
+                    scripts/tests -p test_harness_guest_execution.py:18d459
+                    exit=0/full,6tests/0fail/0error,0.198s. No source edits after
+                    run-2. Earlier4627316pass0.160s retained; final follows
+                    explicit output_complete preservation and its assertion,
+                    not an unchanged test repetition. Native actual log/receipt under
+                    target/guest_execution_2026-10-26/run-1 and run-2.
+                  - [x] NO REGRESSION —18d459 actual small protected Session/
+                    image/FIFO/work scopes, injected producer/runtime/no process:
+                    exact original argument/deadline binding and once/close,
+                    untrusted console cannot supply usage/outer outcome, copied
+                    data mutation cannot edit result; expired cut before producer
+                    closes/no retry, oversized/foreign/unreaped/bool-exit/renewed-
+                    clock data refuses/closes; reaped group/input uncertainty
+                    remains raw data with no success/usage authority. Original
+                    pending call outside context consumes cleanup with all held
+                    resources open. Canonical vm.run uses actual owned output/
+                    source readback with synthetic engine/query: default105/145
+                    and original103/103 under controlled clock100, preserves
+                    legacy timing and explicit original_deadline_applied flag.
+                    No actual public query/VM/large bank/provider/PG/issuer/live
+                    qualification; normal affected SCRIPT-CONTROLS still run.
+                  - [x] LOCKSTEP —adapter-boundary/canonical/INDEX,
+                    CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/
+                    frontier/index sync; book result recorded below. README
+                    objective/layout/commands, wire/schema/SDK/macros stable.
+                    No generic lesson or default/live route; original Node guest
+                    control/broker binding4.3, actual lifecycle4.4 and broader
+                    native3.3.4/38.3 remain before live/compiled adapter claims.
+                  Final pagesd0e1d5/bookc05d42/cached API57088e exit=0
+                    sequentially; no fresh Rustdoc or broader bank.
+                  Completion: REASONBRAID-REPAIR-0826 done at implementation/
+                    injected-control bar; fixed consuming candidate VM primitive
+                    creates no broker/provider. Original Node control/broker
+                    ownership4.3 next after clean normal commit.
+              - ID: `PEER-COLLAB.4.3.2.2.2.4.3`
+                Status: `pending`
+                Goal: bind original Node-owned guest control/broker/channel
+                  custody to original turn and existing fresh per-call allowance,
+                  before attaching inference to consuming guest session. Guest
+                  request/console data never supplies authority or usage proof.
+                Scope next: recover current Rust host admission/private channel/
+                  per-call worker and Python fixed broker/guest-session contracts,
+                  choose one safe binding-only slice before dispatch wiring.
+                  No dynamic program/provider selectors or live route. Current
+                  prototype Session creates no broker; metadata/result is data.
+                Acceptance: explicit original scope/identity/deadline/cancel and
+                  resource ownership, focused positive/refusal/once/cleanup;
+                  native3.3.4/4.4/38.3 and compiled SDK5 remain before opt-in.
+              - ID: `PEER-COLLAB.4.3.2.2.2.4.4`
+                Status: `pending`
+                Goal: later actual fixed guest-session startup/refusal/cancel/
+                  cleanup and source/permission/action qualification before
+                  completing trusted launcher or compiled adapter integration.
+                  Reconcile exact current native profile labels/calibration
+                  before affected VM probe use; never relabel historical receipts.
+                Acceptance: actual original runtime/VM/control/broker/host-only
+                  structured data path with consumed groups/threads/descriptors,
+                  no real provider or authority claim from untrusted console;
+                  broad central/PG/restart/cap gates retain their owners.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.5`
               Status: `pending`
@@ -19787,7 +19893,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.2.3` | `pending` | One consuming fixed execution and bounded host structured-result data |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3` | `pending` | Original Node guest control/broker/channel binding before inference wiring |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -19831,6 +19937,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0826:18d459 exit=0/full6small Session/owned-I/O/injected-producer controls. Original once/clock/cancel/fixed inputs, bounded immutable child/console data without usage/task authority, refusal/cleanup and canonical query/work cut/default compatibility. No process/VM/native bank, original broker/control binding4.3 follows.
 
 - `2026-10-26` R0825:ccf85e exit=0/full6small real-descriptor/synthetic-runtime preparation controls, exclusive attempt/marker/FIFOs/held profile/images, collision/replacement/refusal/copy/close and original pending context forwarding. No process/query/VM/provider, native work/consuming execution remain.
 
@@ -20183,6 +20291,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0826` (`PEER-COLLAB.4.3.2.2.2.4.2.3`): consuming fixed guest execution with original deadline and bounded host observations, six focused controls pass; no broker/live route.
 
 - `REASONBRAID-REPAIR-0825` (`PEER-COLLAB.4.3.2.2.2.4.2.2`): original protected guest session preparation and fresh attempt ownership, six focused controls pass; consuming execution/structured data follows.
 

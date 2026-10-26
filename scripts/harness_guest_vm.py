@@ -16,7 +16,7 @@ import harness_guest_sources as sources
 import harness_monitored_worker as monitor
 from harness_prepared_storage import PreparedFiles
 import harness_private_store as store
-from harness_runtime_dependencies import Executable, PublicCommandCleanupPending, QEMU_VERSION
+from harness_runtime_dependencies import Executable, PublicCommandCleanupPending, QEMU_VERSION, admitted
 from harness_runtime_profile import metadata_stamp
 from harness_tar_to_newc import guard
 import probe_harness_guest_composite as artifacts
@@ -210,16 +210,25 @@ def admission(arguments, limits, strength, accounting_scope, cancel):
     monitor.owned.available()
 
 
-def run(qemu, images, work, port, *, cancel=None, start_paused=False):
+def run(qemu, images, work, port, *, cancel=None, start_paused=False, deadline=None):
+    if deadline is not None:
+        admitted(deadline, cancel)
     args = arguments(qemu, images, work, port, start_paused=start_paused)
     # Query the public installed version from local private cwd/HOME/TMP. No
     # implementation inspection; master docs do not qualify this installed tool.
-    version = qemu.query(['-no-user-config', '--version'], work, deadline=time.monotonic()+5, cancel=cancel)
+    query_deadline = time.monotonic()+5
+    if deadline is not None:
+        query_deadline = min(query_deadline, deadline)
+    version = qemu.query(['-no-user-config', '--version'], work, deadline=query_deadline, cancel=cancel)
     if version.split(b'\n', 1)[0] != b'QEMU emulator version ' + QEMU_VERSION.encode():
         raise store.Refused('fixed qualified QEMU version required')
     images.check(); qemu.check(); check_channel(work)
+    work_deadline = time.monotonic()+WALL_SECONDS
+    if deadline is not None:
+        admitted(deadline, cancel)
+        work_deadline = min(work_deadline, deadline)
     stdout, stderr, child = monitor._run(args, work,
-        monitor.Limits(CPU_SECONDS, FOOTPRINT_BYTES, time.monotonic()+WALL_SECONDS, output_bytes=LOG_BYTES),
+        monitor.Limits(CPU_SECONDS, FOOTPRINT_BYTES, work_deadline, output_bytes=LOG_BYTES),
         strength='monitored', accounting_scope='trusted-direct-process', cancel=cancel,
         _admission=admission, _pass_fds=images.pass_fds)
     work.create_file('vm.stdout', stdout, maximum=LOG_BYTES); work.create_file('vm.stderr', stderr, maximum=LOG_BYTES)
@@ -233,7 +242,8 @@ def run(qemu, images, work, port, *, cancel=None, start_paused=False):
               'guest_nic_configured': False, 'host_share_configured': False,
               'monitor_configured': False, 'guest_agent_configured': False, 'semihosting_configured': False,
               'console_limit_bytes': LOG_BYTES, 'child': child, 'stdout_bytes': len(stdout), 'stderr_bytes': len(stderr),
-              'wall_guard_seconds': WALL_SECONDS, 'input_reverified': False, 'image_qualified': False, 'launch_qualified': False}
+              'wall_guard_seconds': WALL_SECONDS, 'original_deadline_applied': deadline is not None,
+              'input_reverified': False, 'image_qualified': False, 'launch_qualified': False}
     # Save lifecycle before readback; an independent source refusal cannot strand
     # knowledge of a consumed VM. Unknown cleanup propagates the actual handle.
     work.create_file('vm-producer-receipt.json', json.dumps(result, indent=2).encode(), maximum=65536)

@@ -1545,9 +1545,45 @@ before qemu/FIFO/work/profile scopes close. It still returns uncertainty/refusal
 Six focused small-descriptor controls cover fresh private ownership, collisions,
 replacement refusal/failed entry, noncopyable custody, closure and pending cleanup
 ordering. Publisher geometry/qualification and runtime are synthetic; no native
-VM/startup/large image/provider or live claim follows. The consuming execution and
-bounded host result surface come next. Details:
+VM/startup/large image/provider or live claim follows. The consuming execution and bounded host observations follow below. Details:
 `docs/decisions/2026-10-26_original-protected-guest-session-preparation.md`.
+
+### One consuming fixed execution with bounded host observations
+
+A prepared original session can now consume one fixed candidate execution:
+
+```python
+with GuestSession(operator_profile, qualified_artifact_directory,
+                  deadline=original_preparation_deadline,
+                  cancel=original_cancelled.is_set) as session:
+    observed = session.execute(operator_owned_host_control_port)
+child_data = observed.data()
+untrusted_console = observed.stdout
+```
+
+The owner is consumed before checks/I/O and closes original resources after
+success or refusal. It accepts no command, image, process or receipt override.
+Its original deadline bounds the public runtime query and VM work; the canonical
+VM diagnostic's legacy default remains unchanged. Cancellation reaches existing
+runtime consumers through the same original callback. An expired or refused
+attempt does not create a retry permit. Pending original cleanup is consumed
+inside Images before runtime/FIFO/work/profile close, even outside a with block.
+
+The result is immutable bounded host data, privately constructed from that
+original producer's tuple and artifact/attempt association. It retains raw
+untrusted stdout/stderr plus child exit/outcome, reaping/group confirmation, explicit output completeness and
+input readback facts. Provider usage and outer outcome stay unset; launch
+qualification stays false. Guest text, a successful child exit or a copied data
+dictionary cannot declare agent/task success or settle a budget. Reaped group or
+readback uncertainty remains visible data.
+
+Execution creates no inference broker/provider route or Node default. Original
+Node control/broker attachment comes next; actual VM startup/cancel/source/action,
+central issuer/cap/restart and compiled SDK qualification retain their gates.
+Six focused controls use small real resource scopes and injected producer/query/
+engine, including original deadline propagation, once/close, bounds/refusal and
+pending cleanup. They start no OS process/VM or real provider. Details:
+`docs/decisions/2026-10-26_consuming-original-guest-execution-and-host-data.md`.
 
 ### Original VM images stay held through pending cleanup
 

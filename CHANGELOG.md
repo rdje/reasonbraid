@@ -1,6 +1,17 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Checked node clock snapshots (`PEER-COLLAB.4.3.2.2.2.3.3.5`)
+
+R0781 replaces Worker panic-prone clock arithmetic with the same checked
+snapshot now used by Supervisor. Raw offset access, zero default, normal skew
+and local journal timestamps remain; duration/date overflow returns a typed
+journal error before provider contact. Skew fixtures now date reservations in
+the issuer's clock. Baseline reproduces the panic; the final selected command passes all six
+clock controls after a test-only UTC annotation repair. Broader host/central/full CI stays later;
+SDK1/channel7 and macro statuses unchanged. Details:
+docs/decisions/2026-10-26_checked-node-clock-snapshots.md.
+
 ## 2026-10-26 — Reservation dispatch uses issuer time (`PEER-COLLAB.4.3.2.2.2.3.3.1`)
 
 R0780 reproduces an expired server-clock reservation invoking the adapter when

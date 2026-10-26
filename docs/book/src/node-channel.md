@@ -1337,6 +1337,16 @@ the cached decision against the declared rules:
   the existing zero-offset default; an unrepresentable correction refuses as a
   journal error. Window closure does not prove that held allowance was released.
 
+  Worker and Supervisor share an immutable `ClockCorrection` read through
+  `Journal::clock_correction()` (R0781). `server_time_at(local_now)` shifts an
+  evaluation into server time; `local_time_at(decided_at)` shifts a server
+  decision into the local retry-history domain. Both conversions check the date
+  range and return `JournalError::CorruptState` for `clock_offset_ms` on
+  overflow. An extreme stored offset therefore refuses before dispatch rather
+  than unwinding the worker. The raw `clock_offset_ms()` accessor remains
+  available. The focused native scope and limits are recorded in
+  `docs/decisions/2026-10-26_checked-node-clock-snapshots.md`.
+
   A disagreement of 5 s or more is **reported** by the node, naming both clocks
   and the offset. Before this, nothing anywhere reported that a node's clock
   disagreed with the server's.

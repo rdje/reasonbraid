@@ -416,9 +416,10 @@ async fn supervise(
     // and the adapter is never invoked.
     //
     // ⛔ `applicable_at(now)` rather than a window-blind check
-    // (`SIGNOFF-REPAIR.11.24.1.1.2.2`): the issuing ledger stops holding the
-    // reservation at `expires_at`, so a work item delivered after that instant
-    // carries a proof of an allowance the ceiling has already re-lent. §14.4 —
+    // (`SIGNOFF-REPAIR.11.24.1.1.2.2`): the issuing ledger dates the window at
+    // `expires_at`, so work delivered after that instant carries a proof whose
+    // dispatch window has closed. Potentially consumed
+    // allowance may remain held; closure alone proves no release. §14.4 —
     // *surface partial result and missing work instead of consuming an
     // unauthorized overrun* — is why the answer is this refusal and not a
     // delivery-time re-reservation.
@@ -439,13 +440,7 @@ async fn supervise(
     };
     // The issuing ledger dates the dispatch window in SERVER time. Journal
     // timestamps remain local; only this applicability comparison is corrected.
-    let offset_ms = journal.clock_offset_ms().await?.unwrap_or(0);
-    let reservation_now = chrono::Duration::try_milliseconds(offset_ms)
-        .and_then(|offset| now.checked_add_signed(offset))
-        .ok_or_else(|| JournalError::CorruptState {
-            key: "clock_offset_ms",
-            value: offset_ms.to_string(),
-        })?;
+    let reservation_now = journal.clock_correction().await?.server_time_at(now)?;
     if let Err(e) = reservation.applicable_at(reservation_now) {
         journal
             .prepare_attempt(&attempt_id, operation_id, now)

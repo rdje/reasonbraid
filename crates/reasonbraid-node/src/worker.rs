@@ -340,8 +340,7 @@ impl<A: Adapter> Worker<A> {
         // How far the SERVER's clock is ahead of this one, measured on the poll
         // that just ran (`SIGNOFF-REPAIR.3.4.3.1.2`). `0` before any handshake,
         // which is the same answer this node gave before the offset existed.
-        let offset =
-            ChronoDuration::milliseconds(self.node.journal().clock_offset_ms().await?.unwrap_or(0));
+        let correction = self.node.journal().clock_correction().await?;
         // ⚠️ The filter below compares `decided_at` — the SERVER's database clock
         // — against `updated_at`, which this node wrote from its OWN clock. That
         // is a third cross-clock comparison, and `.3.4.3.1`'s census did not
@@ -351,7 +350,10 @@ impl<A: Adapter> Worker<A> {
         // post-decision attempts read as older than the decision, are filtered
         // out, and the retry bound never trips. So the decision time is brought
         // into LOCAL terms before it meets a local timestamp.
-        let decision_time = cached.as_ref().map(|d| d.decided_at - offset);
+        let decision_time = cached
+            .as_ref()
+            .map(|d| correction.local_time_at(d.decided_at))
+            .transpose()?;
         let attempt_count = match &item.operation_id {
             Some(op) => self
                 .node
@@ -426,7 +428,7 @@ impl<A: Adapter> Worker<A> {
         // age, which past `CACHED_ALLOW_TTL_SECONDS` of skew refused EVERY
         // dispatch — the outage this leaf closes.
         let now = Utc::now();
-        let server_now = now + offset;
+        let server_now = correction.server_time_at(now)?;
         match cached {
             None => {
                 self.refuse_dispatch(
@@ -474,7 +476,7 @@ impl<A: Adapter> Worker<A> {
                             decision.decided_at,
                             decision.expires_at,
                             server_now,
-                            offset.num_milliseconds(),
+                            correction.milliseconds(),
                             decision.revocation_epoch,
                             current_epoch
                         );

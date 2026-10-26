@@ -4924,11 +4924,10 @@ silently promoted.
                     journal writer time separate from corrected evaluation time.
                     Add invalid stored offset fail-closed cases to same selected
                     control; no public runtime/PG/billing claim from this probe.
-                  Final selected check6555 running after source fix,
-                    target/reservation_clock_2026-10-26/final-1; current.json
-                    names command/run, actual result.json follows. Consume full
-                    log/native exit before closing; no final pass inferred from
-                    formatting or elapsed compilation. No broad command started.
+                  Final selected check6555 launched after source fix; actual
+                    result693eed consumed below. Command/log/receipt retained
+                    under target/reservation_clock_2026-10-26/final-1. No final
+                    pass inferred from formatting or compilation; no broad run.
                   Acceptance: one selected supervisor-budget baseline/final
                     control for both skew directions and zero-offset behavior;
                     actual return/log custody, no broad suite/lint/PG. Book/live/
@@ -4990,7 +4989,48 @@ silently promoted.
                     structure or isolated-journal-only authority assertion.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.5`
-                  Status: `pending`
+                  Status: `done`
+                  Activation: cleanb45b3f6a/R0780,439faf all hooks0;
+                    5f68e9 brief0/untracked/clean. Ledger needs a checked
+                    correction snapshot usable with its existing journal data;
+                    resolve this recorded prerequisite before3.3.2 instead of
+                    duplicating unchecked conversion in new transactions.
+                  Ownership before code: 53afc5/855432/89b2f6 rc=0 reads
+                    Worker offset construction/server addition/decision subtraction,
+                    Journal raw offset getter and cached command decoding,
+                    dummy/schedulable clock fixtures, supervisor R0780 correction,
+                    node lib exports, budget/channel book and roadmap14/17.4.
+                    Add one selected worker baseline before production edits,
+                    then shared immutable checked ClockCorrection from Journal;
+                    reuse in Worker and Supervisor with one read/snapshot per gate.
+                    Keep raw clock_offset_ms API, local timestamps/retry logic,
+                    SDK1/channel7 and measured-estimate scope. Range errors are
+                    typed storage failures, not panic, implicit zero or permission.
+                  Focused plan: selected extreme-offset Worker baseline, then
+                    one clock-filtered command over worker_cached_decision and
+                    supervisor_budget including existing skew positives. Fix
+                    fixture reservation dates to issuer time where skew controls
+                    previously seeded local-clock expiries; no weakened expected
+                    outcomes. Normal hooks/book/live/canonical/clean commit.
+                  First final check51193 returned101/ba35f2, a test-only
+                    E0283: Chrono date constants require explicit Utc. No native
+                    tests executed; final-1 retains complete failure/receipt.
+                    Explicit Utc added to control bounds; retry26804 consumed
+                    as48d8df actual0/full output under final-2.
+                    Selected command: cargo test -p
+                    reasonbraid-node --test worker_cached_decision --test
+                    supervisor_budget clock --locked. All Rust edits complete
+                    before each launch; process/log/result custody under
+                    target/checked_clock_2026-10-26. No broad suite scheduled now.
+                  Baseline consumed:47965f actual101/full log and native receipt;
+                    selected Worker test0pass/1fail/11filtered,48.12s compile/
+                    0.01s runtime. Duration::milliseconds(i64::MIN) panics and
+                    unwinds the task before adapter contact. Failed fixture kept;
+                    target/checked_clock_2026-10-26/baseline-1 retained. Production
+                    unchanged before actual return. Source2ff766 also found an
+                    older Supervisor comment still claiming automatic re-lending;
+                    correct this residual comment in the same clock unit, matching
+                    R0780's actual diagnostic and retained-unknown-hold contract.
                   Priority: P2, before host allowance issuer3.3.3/live admission.
                   Goal: reproduce and replace older Worker unchecked clock
                     duration/date arithmetic for corrupt extreme stored offsets.
@@ -5005,6 +5045,39 @@ silently promoted.
                     with new host issuer, retaining normal skew/retry decisions.
                   Acceptance: one selected meaningful Worker positive/refusal
                     control, no broad suite, book/live and clean normal commit.
+
+                  - [x] ROOT CAUSE —47965f actual101/full baseline: stored
+                    i64::MIN panics in unchecked Worker duration construction,
+                    0pass/1fail/11filtered. Local/server date addition/subtraction
+                    was also unchecked. Failed fixture/log/native receipt kept;
+                    no production fix before this actual return.
+                  - [x] ADDRESSED —35025a source diff: immutable checked
+                    ClockCorrection shared by Journal/Worker/Supervisor; checked
+                    conversion in both clock directions, one read/snapshot per
+                    gate. Raw getter/zero default/local times/monotonic elapsed,
+                    retry/budget rules and SDK1/channel7 preserved. Range errors
+                    are typed CorruptState before adapter contact. Skew fixture
+                    reservation dates use issuer time; no success assertion relaxed.
+                    Residual false expiry-release comment/book text corrected.
+                  - [x] NO REGRESSION — cargo test -p reasonbraid-node
+                    --test worker_cached_decision --test supervisor_budget clock
+                    --locked —48d8df actual rc=0/full output consumed. Supervisor
+                    1pass/10filtered,0.05s; Worker5pass/8filtered,0.02s; compile
+                    1m28s. Existing skew decisions retained, zero/default and
+                    round-trip snapshots/date boundaries, both corrupt integer
+                    extrema refuse without Worker unwind/provider calls. No Rust
+                    changes after final-2 launch. First finalba35f2 actual101
+                    (test-only Utc type inference) kept separately; no runtime
+                    pass inferred from it. No broad suite/lint/native host/PG run;
+                    actual integration3.3.4/full CI38.3 remains later.
+                  - [x] LOCKSTEP — budget/node-channel book, canonical/INDEX,
+                    CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md, MEMORY.md and
+                    frontier/index sync. Pages1e6ef7/make booka277b5 rc=0;
+                    labelled cached API restored7b00aa, no fresh Rustdoc. README
+                    commands/macro statuses unchanged; no generic lesson promoted.
+                  Completion: REASONBRAID-REPAIR-0781. Full native result consumed,
+                    no owned job. Finite host scope/call ledger3.3.2 next, then
+                    actual node issuer3.3.3; data structures confer no permission.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.4`
                 Status: `pending`
@@ -15722,7 +15795,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.2` | `pending` | Add finite host scope/call records to existing node journal; trusted issuer follows |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.2` | `pending` | Finite host scope/call ledger in existing journal after shared checked clocks R0781 |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -16072,6 +16145,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0781` (`.4.3.2.2.2.3.3.5`): shared checked clock snapshots; reproduced Worker panic, selected six native controls pass; no broad verification, finite host ledger next.
 
 - `2026-10-25` — REASONBRAID-DOC-0309 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.2): qualify fresh complete API/book actual native/source/graph/link/control/closure join and lossless85th CH rotation; close bounded node-writer parents and sync all records. Original unknown outer/failed proofs preserved. Exact commit through Git; director disk-note37 next from clean handoff.
 

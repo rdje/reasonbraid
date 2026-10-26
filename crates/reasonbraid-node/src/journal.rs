@@ -60,6 +60,53 @@ use uuid::Uuid;
 /// the correction is always announced.
 const CLOCK_DISAGREEMENT_REPORT_MS: i64 = 5_000;
 
+/// One checked snapshot of the measured server-minus-local clock offset.
+///
+/// Obtain this through [`Journal::clock_correction`]. It converts evaluation
+/// instants only; persisted journal timestamps remain in the local clock domain.
+/// This measured estimate is not a secure time source or dispatch authority.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ClockCorrection {
+    offset: chrono::Duration,
+}
+
+impl ClockCorrection {
+    pub(crate) fn from_offset_ms(milliseconds: i64) -> Result<Self, JournalError> {
+        chrono::Duration::try_milliseconds(milliseconds)
+            .map(|offset| Self { offset })
+            .ok_or_else(|| JournalError::CorruptState {
+                key: "clock_offset_ms",
+                value: milliseconds.to_string(),
+            })
+    }
+
+    /// The measured server-minus-local offset, in milliseconds.
+    pub fn milliseconds(self) -> i64 {
+        self.offset.num_milliseconds()
+    }
+
+    /// Express a local evaluation instant in the server's clock domain.
+    pub fn server_time_at(self, local: DateTime<Utc>) -> Result<DateTime<Utc>, JournalError> {
+        local
+            .checked_add_signed(self.offset)
+            .ok_or_else(|| self.range_error())
+    }
+
+    /// Express a server instant in the local journal's clock domain.
+    pub fn local_time_at(self, server: DateTime<Utc>) -> Result<DateTime<Utc>, JournalError> {
+        server
+            .checked_sub_signed(self.offset)
+            .ok_or_else(|| self.range_error())
+    }
+
+    fn range_error(self) -> JournalError {
+        JournalError::CorruptState {
+            key: "clock_offset_ms",
+            value: self.milliseconds().to_string(),
+        }
+    }
+}
+
 /// The decision columns [`Journal::cached_decision`] reads. They are absent
 /// together on a row delivered without an admission decision (a pre-0003 row or
 /// plain channel traffic).
@@ -1340,8 +1387,8 @@ impl Journal {
     /// beside the revocation epoch, because both are facts the node learns from
     /// the server and evaluates local decisions against.
     ///
-    /// `None` before any handshake. The dispatch gate treats that the way it
-    /// treats a missing epoch: it has not heard from the server yet.
+    /// `None` before any handshake. Clock conversion defaults to zero in that
+    /// case; cached admission still independently requires a tenant epoch.
     pub async fn clock_offset_ms(&self) -> Result<Option<i64>, JournalError> {
         let value: Option<String> =
             sqlx::query_scalar("SELECT value FROM channel_state WHERE key = 'clock_offset_ms'")
@@ -1357,6 +1404,14 @@ impl Journal {
                     value: v,
                 }),
         }
+    }
+
+    /// Read one checked clock snapshot, defaulting a missing offset to zero.
+    ///
+    /// Unrepresentable durations or conversions refuse with
+    /// [`JournalError::CorruptState`] rather than unwinding or assuming zero.
+    pub async fn clock_correction(&self) -> Result<ClockCorrection, JournalError> {
+        ClockCorrection::from_offset_ms(self.clock_offset_ms().await?.unwrap_or(0))
     }
 
     /// Record the offset measured against `server_time`, and REPORT a large one.

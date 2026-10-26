@@ -60,3 +60,8 @@ supervisor control does not qualify that separate path. Actual reproduction and
 checked shared handling are scheduled P2 before host allowance issuance3.3.3
 and live admission; this finding is owned rather than silently broadened into a
 whole-node corruption-handling claim.
+
+R0781 subsequently reproduces and fixes that Worker path, sharing the checked
+clock snapshot with Supervisor. Six selected clock controls pass with their
+actual final-source receipt consumed; scope and retained first-final compile
+failure are in docs/decisions/2026-10-26_checked-node-clock-snapshots.md.

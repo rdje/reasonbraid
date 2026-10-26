@@ -67,12 +67,11 @@ beyond that window, as the next two sections explain. A work item's reservation
 is created with a ten-minute dispatch window.
 
 Delivery is not instant. A node that is offline, slow to poll, or replaying a
-backlog can receive a work item long after the hold lapsed — and until
-`SIGNOFF-REPAIR.11.24.1.1.2.2` the reference it was handed carried only
-`issued_at`, so the node ran the *verify an applicable reservation* check
-against a proof it could not date. The ledger had re-lent the allowance while
-the work item still claimed it, which is exactly what §14.3 says reservations
-exist to prevent.
+backlog can receive a work item after its dispatch window has closed. Until
+`SIGNOFF-REPAIR.11.24.1.1.2.2` the reference carried only `issued_at`, so the
+node could not date that boundary. Whether the issuing ledger can release the
+hold depends on its offered/unknown state; a late delivery grants no permission
+to dispatch in either case.
 
 The reference now carries **`expires_at`, the ledger's own instant** — read
 back out of the row with `RETURNING`, not computed a second time in the server,
@@ -84,10 +83,15 @@ overrun.*
 
 The supervisor now evaluates that server-clock expiry through the node's stored
 server-time correction, just as the worker evaluates cached admission freshness.
+Both use the same checked `Journal::clock_correction()` snapshot (R0781).
 A missing offset keeps the existing zero-offset behavior. The correction changes
 the applicability comparison only: attempt/history timestamps stay local and
 elapsed provider time stays monotonic. An unrepresentable stored correction is
-a journal corruption error before budget reservation or adapter contact.
+a journal corruption error before budget reservation or adapter contact. The
+worker also checks the reverse conversion used to compare a server decision
+with locally recorded retries. For example, an extreme stored integer or a
+conversion past the supported date range returns `JournalError::CorruptState`
+for `clock_offset_ms`; it does not unwind the worker or become a zero offset.
 
 For example, with server time two minutes ahead, a window closing one minute
 ahead of local time has already closed at the issuer. The node refuses it.

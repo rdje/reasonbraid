@@ -93,8 +93,8 @@ async fn seed_command(
 }
 
 /// Journal one command with an explicit RECEIPT instant (`.3.4.3`). The receipt
-/// is the node's own clock, and it anchors the freshness window; the tests that
-/// drive the two clocks apart need to set it independently of `decided_at`.
+/// is the node's own clock. Freshness and reservation dates use the issuer's
+/// clock, which skew controls set independently of the local receipt.
 async fn seed_command_at(
     journal: &Journal,
     tag: &str,
@@ -103,13 +103,19 @@ async fn seed_command_at(
     received_at: chrono::DateTime<Utc>,
 ) -> String {
     let command_id = format!("cmd_{tag}");
+    let server_now = journal
+        .clock_correction()
+        .await
+        .unwrap()
+        .server_time_at(Utc::now())
+        .unwrap();
     let payload = json!({
         "kind": "contribute",
         "reservation": {
             "reservation_id": "res_00000000-0000-7000-8000-000000000001",
             "dimensions": { "calls": 1, "wall_clock_seconds": 60 },
-            "issued_at": Utc::now().to_rfc3339(),
-            "expires_at": (Utc::now() + chrono::Duration::minutes(10)).to_rfc3339(),
+            "issued_at": server_now.to_rfc3339(),
+            "expires_at": (server_now + chrono::Duration::minutes(10)).to_rfc3339(),
         },
     });
     let decided_at_s = decided_at.map(|d| d.to_rfc3339());
@@ -617,6 +623,112 @@ async fn a_node_clock_behind_the_server_still_dispatches_a_fresh_decision() {
         Some("completed"),
     );
     delivered_result_for(&stub, node.journal(), &command_id).await;
+}
+
+/// The same snapshot converts both clock domains and refuses date overflow.
+#[tokio::test]
+async fn checked_clock_snapshot_round_trips_and_refuses_date_overflow() {
+    let (_fixture, node) = dummy_node("checked-clock-snapshot").await;
+    let journal = node.journal();
+    let local = Utc::now();
+    let default = journal.clock_correction().await.unwrap();
+    assert_eq!(default.milliseconds(), 0);
+    assert_eq!(default.server_time_at(local).unwrap(), local);
+    let pool = sqlx::SqlitePool::connect_with(
+        sqlx::sqlite::SqliteConnectOptions::new().filename(journal.path()),
+    )
+    .await
+    .unwrap();
+    for offset in [-120_000, 0, 120_000] {
+        sqlx::query(
+            "INSERT INTO channel_state(key,value) VALUES('clock_offset_ms',?) \
+             ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+        )
+        .bind(offset.to_string())
+        .execute(&pool)
+        .await
+        .unwrap();
+        let correction = journal.clock_correction().await.unwrap();
+        assert_eq!(correction.milliseconds(), offset);
+        let server = correction.server_time_at(local).unwrap();
+        assert_eq!(server, local + ChronoDuration::milliseconds(offset));
+        assert_eq!(correction.local_time_at(server).unwrap(), local);
+        assert_eq!(default.milliseconds(), 0, "a snapshot is immutable");
+        if offset != 0 {
+            let (server_bound, local_bound) = if offset > 0 {
+                (
+                    chrono::DateTime::<Utc>::MAX_UTC,
+                    chrono::DateTime::<Utc>::MIN_UTC,
+                )
+            } else {
+                (
+                    chrono::DateTime::<Utc>::MIN_UTC,
+                    chrono::DateTime::<Utc>::MAX_UTC,
+                )
+            };
+            for result in [
+                correction.server_time_at(server_bound),
+                correction.local_time_at(local_bound),
+            ] {
+                assert!(matches!(
+                    result,
+                    Err(reasonbraid_node::JournalError::CorruptState {
+                        key: "clock_offset_ms",
+                        ..
+                    })
+                ));
+            }
+        }
+    }
+    pool.close().await;
+}
+
+/// Corrupt offset storage must be a typed refusal before any adapter/channel,
+/// not a panic in duration construction or decision-time arithmetic.
+#[tokio::test]
+async fn worker_clock_correction_refuses_corrupt_offsets_without_unwinding() {
+    for offset in [i64::MIN, i64::MAX] {
+        let (_fixture, node) = dummy_node("corrupt-clock-offset").await;
+        seed_command(node.journal(), "corrupt-clock", Some(Utc::now()), Some(7)).await;
+        let item = node.journal().work_items().await.unwrap().remove(0);
+        let pool = sqlx::SqlitePool::connect_with(
+            sqlx::sqlite::SqliteConnectOptions::new().filename(node.journal().path()),
+        )
+        .await
+        .unwrap();
+        sqlx::query("INSERT INTO channel_state(key,value) VALUES('clock_offset_ms',?)")
+            .bind(offset.to_string())
+            .execute(&pool)
+            .await
+            .unwrap();
+        pool.close().await;
+        let adapter = completing_adapter();
+        let calls = adapter.invocation_counter();
+        let worker = Worker::new(
+            node,
+            adapter,
+            LocalBudget::new(BudgetDimensions {
+                calls: Some(10),
+                input_tokens: Some(1000),
+                output_tokens: Some(1000),
+                wall_clock_seconds: Some(1000),
+            }),
+            Duration::from_secs(1),
+        );
+        let result = tokio::spawn(async move { worker.process(&item).await })
+            .await
+            .expect("a corrupt stored clock must not unwind the worker task");
+        assert!(matches!(
+            result,
+            Err(reasonbraid_node::WorkerError::Journal(
+                reasonbraid_node::JournalError::CorruptState {
+                    key: "clock_offset_ms",
+                    ..
+                }
+            ))
+        ));
+        assert_eq!(calls.load(std::sync::atomic::Ordering::SeqCst), 0);
+    }
 }
 
 /// Journal one command of `tenant_id`, decided under `revocation_epoch`, now.

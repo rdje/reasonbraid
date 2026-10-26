@@ -583,8 +583,12 @@ The wire reason replaces U+0000 with U+FFFD and is bounded to 16 KiB of UTF-8,
 including a truncation marker when needed. The attempt's local evidence keeps
 the complete original reason. Measured elapsed seconds accompany the receipt;
 no token count is inferred from the failure text. Pre-upgrade journal failures
-without receipts still need recovery; that implementation follows separately.
-These worker controls are authored, with native qualification deferred.
+without receipts now recover one durable failure event per attempt. Historical
+usage is omitted entirely; no elapsed time is reconstructed from timestamps.
+Restart resends the original event id, including after a lost first delivery,
+and permanent refusal does not create another failure id. No provider is called.
+Central unproved-binding reconciliation remains separate, as described below.
+Final server/version/accounting qualification remains in the later batch.
 
 The channel-7 result/usage types also remove channel 6's four ignored legacy
 fields: `work_kind`, `reservation_id`, `cost`, and `confidence`. Unknown fields

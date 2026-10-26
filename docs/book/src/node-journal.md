@@ -71,11 +71,41 @@ again to reconstruct a receipt. The older `execute_attempt` and completion-only
 
 R0773 adds the journal/supervisor API; R0774 wires the Rust worker at channel7
 with both terminal callbacks and the existing acknowledged delivery path.
-Historical terminal failures without receipts still need their recovery path.
+R0776 also recovers historical terminal failures that have no receipt. Before
+retry/admission/dispatch decisions, the worker journals one `work_failed` event
+for that durable attempt. The insert checks the terminal state and deduplicates
+against all its failure events, including acknowledged or refused ones. It never
+rewrites the attempt, evidence, timestamps or transition history.
+
+For example, a three-day-old `patt_old` with a retained reason produces:
+
+```json
+{ "kind": "work_failed", "command_id": "work_old",
+  "attempt_id": "patt_old", "reason": "old provider rejection" }
+```
+
+There is no `usage` field. Old timestamps are not elapsed measurements and a
+reason is not a token receipt. If the explanation was not retained, the report
+says that explicitly; malformed JSON evidence is a storage error. The ordinary
+wire reason bound/NUL replacement still applies, with original evidence local.
+
+A failed send leaves this event pending. After reopening the journal,
+reconciliation sends its original id; re-processing after acknowledgement or
+permanent refusal creates no second failure id and contacts no provider. A
+permanent refusal retains the old dead-letter fallback. Upgrade the server first:
+R0775 refuses fresh central settlement for unproved pre-upgrade bindings, keeping
+those allowances conservative until independent historical reconciliation.
+A durable local failure fact does not prove which overwritten central hold it
+belonged to. See `docs/decisions/2026-10-26_historical-failure-receipt-recovery.md`.
+
 The selected SQLite collision and direct/proven/legacy callback controls passed.
 Source changed during their cold compilation, so this is bounded confirmation;
 worker7 implementation uses the small syntax/format check, with final native
-worker/server qualification in the later batch.
+worker/server qualification in the later batch. The selected historical restart
+control passes both retained/missing explanation cases, original-id replay,
+unchanged attempt/history and zero provider calls. It uses a synthetic control
+plane; central legacy binding/accounting and the real version window remain
+for the later native batch.
 See `docs/decisions/2026-10-26_atomic-known-failure-journal-and-reports.md`.
 
 ## Honest crash recovery

@@ -326,8 +326,9 @@ The local node ledger keeps that conservative rule. Channel7 now implements
 central failure settlement and Rust worker emission: a definitive failed attempt
 journals `work_failed` atomically and delivers its physical command, attempt,
 reason and measured elapsed seconds. Unknown token counts retain their reserved
-charges. Historical journal failures without receipts still need recovery; old
-channel6 nodes retain central holds. The operator adjudication path above remains
+charges. Historical journal failures without receipts now recover a durable
+failure report with all unmeasured usage omitted, including elapsed seconds;
+old channel6 nodes retain central holds. The operator adjudication path above remains
 a distinct explicit decision. Native worker/server qualification remains in the
 later batch; this implementation does not establish live billing accuracy.
 

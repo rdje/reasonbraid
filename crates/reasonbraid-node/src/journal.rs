@@ -1010,6 +1010,58 @@ impl Journal {
         })
     }
 
+    /// Recover one missing receipt for an already-known terminal failure.
+    /// Dedup includes acknowledged/refused receipts, so restart never invents
+    /// a new id after a terminal delivery. No attempt/history/time is rewritten.
+    pub(crate) async fn record_recovered_failure_event(
+        &self,
+        attempt_id: &str,
+        operation_id: &str,
+        event: &ResultEvent,
+        at: DateTime<Utc>,
+    ) -> Result<bool, JournalError> {
+        let mut tx = self.pool.begin().await?;
+        let status: Option<String> = sqlx::query_scalar(
+            "SELECT status FROM attempts WHERE attempt_id = ? AND operation_id = ?",
+        )
+        .bind(attempt_id)
+        .bind(operation_id)
+        .fetch_optional(&mut *tx)
+        .await?;
+        if status.as_deref() != Some("failed_known") {
+            return Err(JournalError::ConcurrentChange {
+                what: "failed_known attempt",
+                id: attempt_id.to_owned(),
+            });
+        }
+        let exists: bool = sqlx::query_scalar(
+            "SELECT EXISTS (SELECT 1 FROM outgoing_events \
+             WHERE operation_id = ? AND json_extract(payload, '$.kind') = 'work_failed' \
+               AND json_extract(payload, '$.attempt_id') = ?)",
+        )
+        .bind(operation_id)
+        .bind(attempt_id)
+        .fetch_one(&mut *tx)
+        .await?;
+        if exists {
+            tx.commit().await?;
+            return Ok(false);
+        }
+        // A fresh event collision must fail; never silently lose the receipt.
+        sqlx::query(
+            "INSERT INTO outgoing_events (event_id, operation_id, payload, emitted_at) \
+             VALUES (?, ?, ?, ?)",
+        )
+        .bind(&event.event_id)
+        .bind(operation_id)
+        .bind(&event.payload)
+        .bind(at.to_rfc3339())
+        .execute(&mut *tx)
+        .await?;
+        tx.commit().await?;
+        Ok(true)
+    }
+
     /// Record the server's refusal of an emitted work result (`SIGNOFF-REPAIR.4.4.2`),
     /// as its receipt reported it. Written once: a second report of the same
     /// event's refusal leaves the first.

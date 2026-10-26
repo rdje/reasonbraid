@@ -4448,7 +4448,7 @@ silently promoted.
                             no owned native job remains. Continue recovery .3.
 
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4.3`
-                          Status: `active`
+                          Status: `done`
                           Activation: clean d77a6710/R0774, actual2dc70f all
                             hooks0; c6ab5d brief0/untracked and clean tree.
                           Ownership before code: bcfe00/cdcd46/826efe/40986b/
@@ -4494,6 +4494,10 @@ silently promoted.
                             journal recovery may report facts even when central
                             legacy settlement needs .6.2.3.1.3 adjudication.
                           Children:
+                          Implementation completion: R0775 guard plus R0776
+                            recovery, selected restart e119ac actual0. Historical
+                            central reconstruction still6.2.3.1.3, broad .4.4/38.3;
+                            no central/provider qualification inferred.
                           - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4.3.1`
                             Status: `done`
                             Goal: guard fresh failure settlement with private
@@ -4536,7 +4540,31 @@ silently promoted.
                               implementation-only; journal recovery .3.2 follows.
 
                           - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4.3.2`
-                            Status: `pending`
+                            Status: `done`
+                            Activation: clean efa9e78f/R0775, all hooks0
+                              1dda1b; 544450 verifies brief0/untracked/clean.
+                            Ownership before code: bcfe00/cdcd46/33ee41/
+                              5d9a3f/9f3702 rc=0 read journal single-writer
+                              transaction, evidence, event identities/ack/refusal,
+                              work-item latest attempt ordering and worker retry
+                              boundary. Existing completed/no-event APIs remain.
+                              Add crate-private guarded one-per-attempt recovery
+                              insert under journal transaction, including refused
+                              events in dedup. Never update terminal attempt or
+                              its timestamps/history. Worker builds strict7
+                              historical receipt with usage omitted and original
+                              reason where retained; missing explanation explicit.
+                              Malformed evidence is storage error, not invented
+                              provider fact. Deliver only newly journaled event;
+                              pending original id belongs to ordinary reconcile.
+                              Preserve R0775 central unproved-binding refusal.
+                            Check plan: one selected worker restart/transport
+                              failure control if warm compilation is practical;
+                              otherwise approved syntax-only implementation gate
+                              with native .4.4 retained. No full suites/lint/PG.
+                              Native confirmation logs/receipt stay under target/
+                              historical_failure_2026-10-26. Normal hooks/book/
+                              live/canonical and clean commit before next leaf.
                             Goal: durable one-per-attempt historical failure
                               receipt recovery, original-id delivery/restart,
                               no provider contact or invented historical usage;
@@ -4544,6 +4572,44 @@ silently promoted.
                             Acceptance: one small implementation check and
                               authored restart/idempotency controls, book/live
                               sync, normal hooks, clean commit. Native .4.4 later.
+
+                            - [x] ROOT CAUSE — bcfe00/33ee41/5d9a3f rc=0:
+                              old known-failed attempts have no receipt, while
+                              only pending outgoing events can reconcile original
+                              ids. Re-dispatch would repeat a paid boundary and
+                              timestamp-derived elapsed would invent measurement.
+                            - [x] ADDRESSED — 9c34e6 rc=0 reviews guarded
+                              transactional one-per-attempt receipt insertion,
+                              all-event dedup including acknowledged/refused,
+                              missing-reason honesty/storage-error propagation,
+                              strict7 identity and omitted historical usage.
+                              Preserve original attempt/evidence/history/time,
+                              Node original-id delivery and R0775 central guard.
+                            - [x] NO REGRESSION — selected cargo test -p
+                              reasonbraid-node --test worker_failures
+                              historical_known_failure_receipt_recovers --locked
+                              e119ac actual rc=0/full output consumed:1 pass,
+                              0 fail,4 filtered,2m18s compile/0.03s test. Both
+                              retained/missing explanation, unknown usage despite
+                              old age, lost first send/reopen/original id,
+                              unchanged attempt/history, accepted/refused dedup
+                              and zero provider invocations. No Rust source
+                              changed after launch. Receipt target/historical_
+                              failure_2026-10-26/run-1/result.json. No owned job
+                              remains; real server/window/ledger .4.4/38.3 later.
+                            - [x] LOCKSTEP — journal/channel/budget book,
+                              canonical/INDEX, CHANGELOG.md, DEV_NOTES.md,
+                              LIVE_STATUS.md, MEMORY.md and tree index sync.
+                              Pages/make bookc63214 rc=0; final prose render and
+                              e1ec48 rc=0; labelled API restored. README commands and
+                              macro statuses unchanged; no generic lesson added.
+                            Hook repair: actuald47c75 rc=1/no commit, only
+                              BOOK-PAGES: final result prose changed book-index
+                              inputs after its earlier generation. Regenerate
+                              the existing derived pages, render and stage the
+                              final index de650f rc=0; no source/test/gate change.
+                            Completion: REASONBRAID-REPAIR-0776; full PNT next
+                              malformed-result consumed-state implementation.
 
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4.4`
                           Status: `pending`
@@ -15282,7 +15348,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2.4.3.2` | `pending` | Recover original-id terminal failure receipts with unmeasured usage unknown |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.3.1` | `pending` | Fix consumed state for refused malformed work results; broad protocol batch remains later |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

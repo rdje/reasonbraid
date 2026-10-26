@@ -339,3 +339,146 @@ async fn known_failure_delivers_one_strict_receipt_without_retrying_the_provider
         );
     }
 }
+
+/// Reopen a pre-upgrade failure journal after a lost delivery. The original
+/// receipt is replayed with unknown usage, without changing the attempt or
+/// contacting a provider, even after repeated processing and permanent refusal.
+#[tokio::test]
+async fn historical_known_failure_receipt_recovers_original_id_without_provider_contact() {
+    for retained_reason in [true, false] {
+        let stub = StubControlPlane::start().await;
+        let fixture = fixture("historical-failure-receipt");
+        let journal_path = fixture.join("node.db");
+        let node = reconciled_node(&stub, &journal_path).await;
+        let command_id = seed(node.journal(), "historical-failure", reservation()).await;
+        let past = Utc::now() - chrono::Duration::days(3);
+        let operation = node
+            .journal()
+            .ensure_operation(&command_id, past)
+            .await
+            .unwrap()
+            .operation_id;
+        let attempt_id = "patt_historical_failure";
+        node.journal()
+            .prepare_attempt(attempt_id, &operation, past)
+            .await
+            .unwrap();
+        node.journal()
+            .record_dispatch(attempt_id, Some("retained-provider-handle"), past)
+            .await
+            .unwrap();
+        let evidence = retained_reason.then(|| json!({"reason":"old provider rejection"}));
+        node.journal()
+            .record_failed_known(attempt_id, evidence.as_ref(), past)
+            .await
+            .unwrap();
+        let original = node.journal().attempt_summary(attempt_id).await.unwrap();
+        let history = node.journal().attempt_history(attempt_id).await.unwrap();
+        drop(stub); // recovery must first journal its receipt, then lose transport
+        let provider = completing();
+        let counter = provider.invocation_counter();
+        let first = worker(&node, provider);
+        let error = first
+            .process(&item(node.journal(), &command_id).await)
+            .await
+            .unwrap_err();
+        assert!(error.calls_for_reconcile());
+        let pending = node.journal().pending_events().await.unwrap();
+        assert_eq!(pending.len(), 1);
+        let event = pending[0].clone();
+        let body: Value = serde_json::from_str(&event.payload).unwrap();
+        assert_eq!(body["kind"], "work_failed");
+        assert_eq!(body["command_id"], command_id);
+        assert_eq!(body["attempt_id"], attempt_id);
+        assert!(
+            body.get("usage").is_none(),
+            "historical elapsed/tokens are unmeasured"
+        );
+        assert_eq!(
+            body["reason"],
+            if retained_reason {
+                "old provider rejection"
+            } else {
+                "known failure recorded without a retained textual explanation"
+            }
+        );
+        assert_eq!(
+            node.journal().attempt_summary(attempt_id).await.unwrap(),
+            original
+        );
+        assert_eq!(
+            node.journal().attempt_history(attempt_id).await.unwrap(),
+            history
+        );
+        assert_eq!(counter.load(std::sync::atomic::Ordering::SeqCst), 0);
+        drop(first);
+        drop(node);
+
+        let stub = StubControlPlane::start().await;
+        let reopened = reconciled_node(&stub, &journal_path).await;
+        assert_eq!(stub.events().len(), 1);
+        assert_eq!(stub.events()[0].event_id, event.event_id);
+        assert_eq!(stub.events()[0].payload, body);
+        assert!(reopened
+            .journal()
+            .pending_events()
+            .await
+            .unwrap()
+            .is_empty());
+        let provider = completing();
+        let counter = provider.invocation_counter();
+        let restarted = worker(&reopened, provider);
+        let work = item(reopened.journal(), &command_id).await;
+        restarted.process(&work).await.unwrap();
+        restarted.process(&work).await.unwrap();
+        assert_eq!(
+            stub.events().len(),
+            1,
+            "accepted receipt is never recreated"
+        );
+        reopened
+            .journal()
+            .record_event_refusal(
+                &event.event_id,
+                "invalid_transition",
+                "historical central binding is unproved",
+            )
+            .await
+            .unwrap();
+        restarted.process(&work).await.unwrap();
+        restarted.process(&work).await.unwrap();
+        let failures: Vec<_> = reopened
+            .journal()
+            .emitted_events()
+            .await
+            .unwrap()
+            .into_iter()
+            .filter(|event| {
+                serde_json::from_str::<Value>(&event.payload).unwrap()["kind"] == "work_failed"
+            })
+            .collect();
+        assert_eq!(
+            failures.len(),
+            1,
+            "refusal does not regenerate a new failure id"
+        );
+        assert_eq!(failures[0].event_id, event.event_id);
+        assert_eq!(
+            reopened
+                .journal()
+                .attempt_summary(attempt_id)
+                .await
+                .unwrap(),
+            original
+        );
+        assert_eq!(
+            reopened
+                .journal()
+                .attempt_history(attempt_id)
+                .await
+                .unwrap(),
+            history
+        );
+        assert_eq!(counter.load(std::sync::atomic::Ordering::SeqCst), 0);
+    }
+}

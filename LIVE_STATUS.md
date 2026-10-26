@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Recover historical failure receipts (`PEER-COLLAB.4.3.2.2.2.3.6.2.4.3.2`)
+
+R0776 recovers one durable receipt per terminal failed attempt without changing
+its evidence/history/timestamps or contacting a provider. Historical usage stays
+omitted, including elapsed time. Restart resends the original event id; accepted
+or refused receipts are never recreated. One selected synthetic restart control
+passes (retained/missing reason, lost send, reopen, unchanged facts, no provider
+calls and refusal dedup). Central unproved bindings retain their holds under
+R0775; accounting/window/full CI remain later. Macro statuses unchanged. Details:
+docs/decisions/2026-10-26_historical-failure-receipt-recovery.md.
+
 ## 2026-10-26 — Guard unproved legacy failure bindings (`PEER-COLLAB.4.3.2.2.2.3.6.2.4.3.1`)
 
 R0775 adds private prospective binding provenance before historical receipt

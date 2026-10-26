@@ -319,6 +319,9 @@ impl<A: Adapter> Worker<A> {
         // the gate's inputs are the delivery's own fields).
         let payload: Value = serde_json::from_str(&item.payload)
             .map_err(|e| WorkerError::MalformedPayload(e.to_string()))?;
+        if item.latest_attempt_status.as_deref() == Some("failed_known") {
+            self.recover_failure_receipt(item).await?;
+        }
         let reservation_present = payload.get("reservation").is_some_and(|v| !v.is_null());
         let duplicate_authorized = payload
             .get("allow_possible_duplicate")
@@ -663,6 +666,62 @@ impl<A: Adapter> Worker<A> {
                     report.final_state.as_str()
                 );
             }
+        }
+        Ok(())
+    }
+
+    /// Older terminal failures predate atomic receipt writing. Recover the fact
+    /// before the retry gate, without admission/dispatch or invented usage.
+    async fn recover_failure_receipt(&self, item: &WorkItem) -> Result<(), WorkerError> {
+        let (Some(attempt_id), Some(operation_id)) = (&item.latest_attempt_id, &item.operation_id)
+        else {
+            return Err(NodeError::MalformedJournal(
+                "failed_known work has no durable attempt/operation identity".into(),
+            )
+            .into());
+        };
+        let attempt = self.node.journal().attempt_summary(attempt_id).await?;
+        let evidence = attempt
+            .evidence
+            .as_deref()
+            .map(serde_json::from_str::<Value>)
+            .transpose()
+            .map_err(|error| JournalError::CorruptState {
+                key: "attempt evidence",
+                value: error.to_string(),
+            })?;
+        let reason = evidence
+            .as_ref()
+            .and_then(|evidence| {
+                evidence
+                    .get("reason")
+                    .and_then(Value::as_str)
+                    .or_else(|| evidence.as_str())
+            })
+            .unwrap_or("known failure recorded without a retained textual explanation");
+        let event = ResultEvent {
+            event_id: EventId::new().to_string(),
+            payload: serde_json::to_value(reasonbraid_core::WorkReportV7::WorkFailed(
+                reasonbraid_core::WorkFailure {
+                    command_id: item.command_id.clone(),
+                    attempt_id: attempt_id.clone(),
+                    reason: storable_failure_reason(reason),
+                    // Neither timestamps nor reason-only evidence measured these
+                    // old dimensions. Omit all usage, including elapsed seconds.
+                    usage: None,
+                },
+            ))
+            .expect("a recovered failure report serializes"),
+        };
+        if self
+            .node
+            .journal()
+            .record_recovered_failure_event(attempt_id, operation_id, &event, Utc::now())
+            .await?
+        {
+            self.node
+                .deliver_journaled_event(operation_id, &event.event_id, &event.payload)
+                .await?;
         }
         Ok(())
     }

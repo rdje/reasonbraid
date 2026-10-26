@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Historical failure receipt recovery](2026-10-26_historical-failure-receipt-recovery.md) | implementation; focused control | R0776 journals missing terminal failure receipts once, preserves original-id restart and unknown historical usage; unproved central holds remain conservative. |
 | [2026-10-26 Legacy failure binding guard](2026-10-26_legacy-failure-binding-guard.md) | implementation; syntax smoke | R0775 leaves pre-upgrade reservation provenance unproved and guards fresh failure settlement; finalized receipt replay preserved, historical/native resolution later. |
 | [2026-10-26 Rust worker7 failure receipts](2026-10-26_rust-worker-7-failure-receipts.md) | implementation; focused smoke | R0774 wires atomic typed failure delivery and removes the retired secret flag; old-journal recovery and native qualification remain later. |
 | [2026-10-26 Atomic known-failure journal and reports](2026-10-26_atomic-known-failure-journal-and-reports.md) | implementation; confirmation pending | R0773 pairs known-failure state/event with separate callbacks, preserving legacy APIs; syntax passes, selected cold native run pending, worker7 wiring follows. |

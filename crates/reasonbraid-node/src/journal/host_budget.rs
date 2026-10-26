@@ -11,7 +11,9 @@ use uuid::Uuid;
 use super::{ClockCorrection, Journal, JournalError};
 
 mod facts;
+mod measured;
 pub use facts::{HostCallEvent, HostCallFact, HostCallUsage};
+pub use measured::HostMeasuredUsage;
 
 /// Storage failure or a refused bounded accounting operation.
 #[derive(Debug)]

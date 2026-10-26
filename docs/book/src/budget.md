@@ -440,6 +440,11 @@ unknown, known-usage and proven-unused facts. Effective charges release only
 proven-unused work or the measured remainder; missing dimensions retain maxima,
 and overrun is recorded in full. Compatible multi-call conservation across
 local/central accounting and exact receipt attribution still precede live use.
+R0787 adds a separate read-only measured snapshot: partial measurements stay
+unknown rather than becoming held maxima, and known overruns remain visible.
+Its inner-call duration sum is distinct from whole-turn elapsed time. The
+snapshot does not close a scope or authorize final reporting; see
+[measured host usage](node-journal.md#measured-host-usage).
 See [finite host scopes and call holds](node-journal.md#finite-host-scopes-and-call-holds)
 for examples, lifecycle gates and qualification limits.
 

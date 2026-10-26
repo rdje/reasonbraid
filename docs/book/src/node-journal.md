@@ -259,6 +259,50 @@ fresh admission, both budget gates and aggregate local/central call conservation
 remain prerequisites before live use. See
 `docs/decisions/2026-10-26_host-call-facts-and-conservative-settlement.md`.
 
+## Measured host usage
+
+`host_budget_measured(scope_id)` reads the latest saved facts in one SQLite
+snapshot. Its `HostMeasuredUsage` keeps each measured dimension independent:
+calls, input tokens, output tokens, request bytes, response bytes and
+`call_wall_clock_seconds`. It never fills a missing measurement with a held
+maximum. Use `host_budget_charged` to inspect conservative accounting instead.
+
+For example, one completed call measures two input tokens, leaves output
+unknown and takes one second. Another known failed call measures five input
+tokens, zero output tokens and two seconds. A third hold is proven unused.
+The measured totals are:
+
+```rust
+let measured = journal.host_budget_measured(scope_id).await?;
+assert_eq!(measured.calls, Some(2));
+assert_eq!(measured.input_tokens, Some(7));
+assert_eq!(measured.output_tokens, None);
+assert_eq!(measured.call_wall_clock_seconds, Some(3));
+```
+
+The first call's unknown output keeps the aggregate output unknown even though
+the second measured zero. Proven-unused holds contribute zero to every
+dimension. A hold without a terminal fact, a dispatched/unknown call or an
+older untracked hold keeps every aggregate dimension unknown. No recorded
+holds total zero **as of that read**; this does not prove an active producer
+cannot register more work. This getter does not close a scope or authorize a
+terminal report, dispatch or provider receipt.
+
+Call-wall time sums measured inner call durations. Whole-turn elapsed time
+also includes startup, execution and cleanup and is measured separately by
+the supervisor; overlapping calls also make these totals different. Do not
+substitute the call-wall sum for whole-turn elapsed time.
+
+Measurements retain full `u64` values and overruns. A known subtotal exceeding
+`u64::MAX` returns an error even when another call is unknown; it cannot wrap,
+clamp or masquerade as an ordinary missing measurement. Original holds and
+fact history remain unchanged. Conservative charges have their own exact
+SQLite accounting range and can refuse a measurement this inspection can
+represent. The focused SQLite control exercises partial/unknown/unused data,
+old-writer defaults, full-range values, overflow and reopen. Scope closure,
+counted node reports and actual issuer/producer integration remain separate
+work. See `docs/decisions/2026-10-26_measured-host-usage-snapshots.md`.
+
 ## Honest crash recovery
 
 The rule is **boundary-before-boundary**: a fact is persisted before the

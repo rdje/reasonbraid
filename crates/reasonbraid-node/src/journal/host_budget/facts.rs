@@ -42,7 +42,7 @@ pub enum HostCallEvent {
 }
 
 impl HostCallEvent {
-    fn kind(&self) -> &'static str {
+    pub(super) fn kind(&self) -> &'static str {
         match self {
             Self::Dispatch => "dispatch",
             Self::OutcomeUnknown { .. } => "outcome_unknown",

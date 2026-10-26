@@ -5413,13 +5413,93 @@ silently promoted.
                           bounded publication done. No owned job; local measured
                           reporting .1.3 next, then actual conservation/issuer.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3`
-                      Status: `pending`
+                      Status: `active`
                       Goal: local aggregate charge and channel8 reporting from real
                         host journal facts, distinguish conservative charge from
                         measured receipt, unknown never guessed as1/0. Keep SDK1
                         compatibility and ordinary adapter behavior explicit.
                       Acceptance: focused multi-call success/failure/unknown proof;
                         issuer/producer and full native integration remain gated.
+                      Activation: clean6abd87cb/R0786,f30c5e normal hooks0;
+                        4d0b1c/cb8f48 brief0/untracked/clean. Recoveryff2f8b/a6046a
+                        reads current fact kinds/raw usage versus effective charge,
+                        tracked legacy holds, supervisor elapsed/SDK1/report APIs,
+                        current worker7 builders and node raw re-emission, journal/
+                        budget/channel book and roadmap14/17.4. Core counted8 exists;
+                        actual issuer remains independently gated3.3.3.2.
+                      Safe split: .1 read-only measured totals; .2 close/freeze
+                        new scope spending before terminal snapshot (including
+                        concurrent/late facts, no inference from timestamps);
+                        .3 local charge/report8 and stored receipt compatibility.
+                        Parent elapsed time includes startup/cleanup; distinguish
+                        sum of inner call wall time rather than substitute it.
+                      Children:
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.1`
+                        Status: `done`
+                        Goal: read one consistent SQLite snapshot of independently
+                          measured calls/tokens/request/response bytes and call-wall
+                          seconds from latest trusted-host facts. Pending/unknown/
+                          legacy untracked data remains unknown; valid unused is0,
+                          definitive terminal call count1, missing dimensions stay
+                          None. Sum known values checked even with other unknowns,
+                          retain overrun and refuse unrepresentable totals; never
+                          turn held maxima into measured usage. No schema/version/
+                          provider/permission change or terminal factory is created.
+                        Focused plan: one selected SQLite measured-usage control
+                          for empty/as-of data, mixed terminal/partial/unused,
+                          unknown/legacy, full u64 value/overflow and reopen with
+                          unchanged charges/facts. Full collections/native3.3.4 later.
+                        Acceptance: actual focused result, book/live/canonical sync,
+                          normal hooks and clean commit before finalization slice.
+                        - [x] REPRODUCE / ROOT CAUSE — e8d374/2efd76/14dde1
+                          actual0 read latest raw facts and conservative charge
+                          API: held maxima cannot serve as measured telemetry.
+                          No measured projection existed; roadmap14/17.4 require
+                          unknown observability and durable original facts.
+                        - [x] FIX — public HostMeasuredUsage/read-only getter,
+                          one consistent SQLite read, independent optional u64
+                          totals and checked known subtotals even with unknowns.
+                          Call-wall sum explicitly differs from whole-turn elapsed;
+                          no sealing/report/dispatch/receipt authority introduced.
+                        - [x] ADDRESSED / FOCUSED CHECK — cargo test -p
+                          reasonbraid-node --test host_budget host_budget_measured
+                          --locked: 676f12 actual rc=0/full,1pass/0fail/2filtered,
+                          compile3m22s/test0.03s. Native receipt/log/process retained
+                          target/host_measurement_2026-10-26/run-1. No Rust source
+                          changed after launch; no actual provider or channel.
+                        - [x] NO REGRESSION — same selected control covers
+                          mixed partial/known-failed/unused, pending/dispatch/
+                          unknown, unchanged charge/hold/fact reads, legacy writer,
+                          full u64 measurement, overflow despite unknown work and
+                          reopen. Whole collections/native3.3.4/full CI38.3 later.
+                        - [x] LOCKSTEP — node-journal/budget book, canonical record/
+                          INDEX, CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md,
+                          frontier/index sync. Pagesa5d061/bookee046f rc=0; first
+                          bookd1be98 preceded generator completion, final rebuild
+                          consumes its output. Cached API11ed8a0, no fresh Rustdoc.
+                          README commands/macros, node7/SDK1/schema7 unchanged.
+                        Completion: REASONBRAID-REPAIR-0787 measured snapshot
+                          done; no owned job. Commit clean before close/freeze.2.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.2`
+                        Status: `pending`
+                        Goal: durably stop new holds/dispatch markers before a
+                          terminal measured snapshot; concurrent or unresolved calls
+                          stay conservatively represented. Retain late proof/history
+                          and explicit error state; sealing data grants no actual
+                          process cleanup/producer/admission authority. Keep rollback
+                          and older-writer behavior explicit before schema changes.
+                        Acceptance: selected close/race/error/reopen control and
+                          later actual producer custody/old-version3.3.4 qualification.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3`
+                        Status: `pending`
+                        Goal: local supervisor charge and channel8 report wiring
+                          from proper host facts/whole-turn elapsed with SDK1 kept;
+                          ordinary adapters and stored receipt versions remain
+                          compatible, original payload/identity preserved or an
+                          explicit owned migration/refusal/adjudication path used.
+                          Never label old receipt facts as new measured authority.
+                        Acceptance: focused actual local/replay controls before
+                          conservation.4/issuer; full native3.3.4/38.3 before live.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.4`
                       Status: `pending`
                       Goal: focused conservation closure across host/local/central
@@ -16256,7 +16336,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3` | `pending` | Local aggregate charge and measured reporting before trusted host issuer |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.2` | `pending` | Stop new scope holds/dispatch before terminal measured snapshot |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -16300,6 +16380,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0787: 676f12 actual0/full selected measured SQLite1pass/2filtered; independent partial/unknown/unused/full-range/overflow/reopen and unchanged original accounting. Bookee046f/cached API11ed8a0; closure/reporting/native remain separately owned.
 
 - `2026-10-25` DOC0309: fresh native65979 consumes0/3a2aba, full nine-library make docs; actual reader94fa970/close3dc3640/final9749990 join1890/1891/1971 files/29867 valid local targets/all29 faults/current caller source/private scope/prior file-target coverage. Same521/49/22/98/protected8144/three prior artifacts exact; original outer stays null. All70 sampled identities absent/visibility positive/lock released. Ledger85th rotation248d310/independente881410 reconstruct70986B,1 retired/42 kept/5 faults, all941B entries/14 statuses exact; final70009B/25991 headroom above24770 derived target. Complete book refreshed, renderer701/0/pages/runway0. All node-writer20.6 descendants done/deferred; parent chain closes. User-authorized Desktop disk notes read/fingerprinted; managed mutants worktree confirmed, pending37 owns safe current audit after clean commit, no deletion here. Profile20.7 follows disk review/full local CI before push.
 
@@ -16606,6 +16688,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0787` (`.4.3.2.2.2.3.3.3.1.3.1`): independent measured host snapshot and checked known subtotals; selected SQLite control passes, no terminal report/permission change.
 
 - `REASONBRAID-REPAIR-0786` (`.4.3.2.2.2.3.3.3.1.2.2`): source8/7 window, frozen16 exact7 publications/current8 counted report; focused publication passes after retained serialization-order failure; full writer runtime root fixed, native server/relocation still pending.
 

@@ -57,7 +57,7 @@ use uuid::Uuid;
 mod host_budget;
 pub use host_budget::{
     HostBudgetError, HostBudgetLimits, HostBudgetScope, HostCallEvent, HostCallFact, HostCallHold,
-    HostCallUsage,
+    HostCallUsage, HostMeasuredUsage,
 };
 
 /// How far this node's clock may differ from the server's before the

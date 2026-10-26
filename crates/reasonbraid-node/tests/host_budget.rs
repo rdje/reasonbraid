@@ -3,7 +3,7 @@ use chrono::{DateTime, Duration, Utc};
 use reasonbraid_core::{fixture::Fixture, BudgetDimensions, ReservationReference};
 use reasonbraid_node::{
     CommandInput, HostBudgetError, HostBudgetLimits, HostBudgetScope, HostCallEvent, HostCallUsage,
-    Journal,
+    HostMeasuredUsage, Journal,
 };
 use serde_json::json;
 
@@ -76,6 +76,281 @@ async fn spending_scope(journal: &Journal, tag: &str, now: DateTime<Utc>) -> Hos
         .unwrap();
     journal.record_dispatch(tag, None, now).await.unwrap();
     scope
+}
+
+#[tokio::test]
+async fn host_budget_measured_keeps_partial_unknown_overflow_and_charges_separate() {
+    let fixture = Fixture::create("host-budget-tests", "measured-usage").unwrap();
+    let path = fixture.join("node.db");
+    let journal = Journal::open(&path).await.unwrap();
+    let now = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
+    let maximum = limits([1, 10, 10, 10, 10, 10]);
+    let scope = spending_scope(&journal, "measured", now).await;
+    let zero = HostMeasuredUsage {
+        calls: Some(0),
+        input_tokens: Some(0),
+        output_tokens: Some(0),
+        call_wall_clock_seconds: Some(0),
+        request_bytes: Some(0),
+        response_bytes: Some(0),
+    };
+    let unknown = HostMeasuredUsage {
+        calls: None,
+        input_tokens: None,
+        output_tokens: None,
+        call_wall_clock_seconds: None,
+        request_bytes: None,
+        response_bytes: None,
+    };
+    assert_eq!(
+        journal.host_budget_measured(&scope.scope_id).await.unwrap(),
+        zero
+    );
+    assert!(journal.host_budget_measured("missing").await.is_err());
+    let a = journal
+        .reserve_host_call(&scope.scope_id, maximum, now)
+        .await
+        .unwrap();
+    assert_eq!(
+        journal.host_budget_measured(&scope.scope_id).await.unwrap(),
+        unknown
+    );
+    journal
+        .record_host_call_event(&a.call_id, &HostCallEvent::Dispatch, now)
+        .await
+        .unwrap();
+    assert_eq!(
+        journal.host_budget_measured(&scope.scope_id).await.unwrap(),
+        unknown
+    );
+    let completed = HostCallEvent::Completed {
+        usage: HostCallUsage {
+            input_tokens: Some(2),
+            output_tokens: None,
+            wall_clock_seconds: Some(1),
+            request_bytes: Some(2),
+            response_bytes: Some(3),
+        },
+    };
+    journal
+        .record_host_call_event(&a.call_id, &completed, now)
+        .await
+        .unwrap();
+    let b = journal
+        .reserve_host_call(&scope.scope_id, maximum, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(&b.call_id, &HostCallEvent::Dispatch, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(
+            &b.call_id,
+            &HostCallEvent::FailedKnown {
+                usage: HostCallUsage {
+                    input_tokens: Some(5),
+                    output_tokens: Some(0),
+                    wall_clock_seconds: Some(2),
+                    request_bytes: Some(4),
+                    response_bytes: None,
+                },
+                reason: "known failure after consumption".into(),
+            },
+            now,
+        )
+        .await
+        .unwrap();
+    let unused = journal
+        .reserve_host_call(&scope.scope_id, maximum, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(
+            &unused.call_id,
+            &HostCallEvent::Unused {
+                reason: "producer never started".into(),
+            },
+            now,
+        )
+        .await
+        .unwrap();
+    let expected = HostMeasuredUsage {
+        calls: Some(2),
+        input_tokens: Some(7),
+        output_tokens: None,
+        call_wall_clock_seconds: Some(3),
+        request_bytes: Some(6),
+        response_bytes: None,
+    };
+    let charged = journal.host_budget_charged(&scope.scope_id).await.unwrap();
+    let facts = journal.host_call_facts(&a.call_id).await.unwrap();
+    assert_eq!(
+        journal.host_budget_measured(&scope.scope_id).await.unwrap(),
+        expected
+    );
+    assert_eq!(charged, limits([2, 7, 10, 3, 6, 13]));
+    assert_eq!(
+        journal.host_budget_charged(&scope.scope_id).await.unwrap(),
+        charged
+    );
+    assert_eq!(journal.host_call_facts(&a.call_id).await.unwrap(), facts);
+    assert_eq!(
+        journal.host_budget_held(&scope.scope_id).await.unwrap(),
+        limits([3, 30, 30, 30, 30, 30])
+    );
+
+    let ambiguous = spending_scope(&journal, "measured-unknown", now).await;
+    let call = journal
+        .reserve_host_call(&ambiguous.scope_id, maximum, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(
+            &call.call_id,
+            &HostCallEvent::OutcomeUnknown {
+                reason: "lost completion".into(),
+            },
+            now,
+        )
+        .await
+        .unwrap();
+
+    let legacy = spending_scope(&journal, "measured-legacy", now).await;
+    let template = journal
+        .reserve_host_call(&legacy.scope_id, maximum, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(
+            &template.call_id,
+            &HostCallEvent::Unused {
+                reason: "tracked call unused".into(),
+            },
+            now,
+        )
+        .await
+        .unwrap();
+    let pool =
+        sqlx::SqlitePool::connect_with(sqlx::sqlite::SqliteConnectOptions::new().filename(&path))
+            .await
+            .unwrap();
+    sqlx::query("INSERT INTO host_call_holds(call_id,scope_id,calls,input_tokens,output_tokens,wall_clock_seconds,request_bytes,response_bytes,recorded_at) SELECT 'measured-old-writer',scope_id,calls,input_tokens,output_tokens,wall_clock_seconds,request_bytes,response_bytes,recorded_at FROM host_call_holds WHERE call_id=?")
+        .bind(&template.call_id).execute(&pool).await.unwrap();
+    pool.close().await;
+    assert_eq!(
+        journal
+            .host_budget_measured(&legacy.scope_id)
+            .await
+            .unwrap(),
+        unknown
+    );
+
+    let huge = spending_scope(&journal, "measured-overflow", now).await;
+    let mut calls = Vec::new();
+    for _ in 0..3 {
+        let call = journal
+            .reserve_host_call(&huge.scope_id, maximum, now)
+            .await
+            .unwrap();
+        journal
+            .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now)
+            .await
+            .unwrap();
+        calls.push(call);
+    }
+    let oversized = HostCallEvent::Completed {
+        usage: HostCallUsage {
+            input_tokens: Some(u64::MAX),
+            ..HostCallUsage::default()
+        },
+    };
+    journal
+        .record_host_call_event(&calls[0].call_id, &oversized, now)
+        .await
+        .unwrap();
+    // Unknown calls do not hide a known subtotal's overflow.
+    journal
+        .record_host_call_event(
+            &calls[1].call_id,
+            &HostCallEvent::Completed {
+                usage: HostCallUsage {
+                    input_tokens: Some(1),
+                    ..HostCallUsage::default()
+                },
+            },
+            now,
+        )
+        .await
+        .unwrap();
+    assert!(matches!(
+        journal.host_budget_measured(&huge.scope_id).await,
+        Err(HostBudgetError::Refused(
+            "aggregate measured host usage exceeds u64 range"
+        ))
+    ));
+    assert_eq!(
+        journal.host_call_facts(&calls[0].call_id).await.unwrap()[1].event,
+        oversized
+    );
+
+    let full = spending_scope(&journal, "measured-full-u64", now).await;
+    let call = journal
+        .reserve_host_call(&full.scope_id, maximum, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(&call.call_id, &oversized, now)
+        .await
+        .unwrap();
+    assert_eq!(
+        journal
+            .host_budget_measured(&full.scope_id)
+            .await
+            .unwrap()
+            .input_tokens,
+        Some(u64::MAX)
+    );
+    assert!(journal.host_budget_charged(&full.scope_id).await.is_err());
+    drop(journal);
+    let reopened = Journal::open(&path).await.unwrap();
+    assert_eq!(
+        reopened
+            .host_budget_measured(&scope.scope_id)
+            .await
+            .unwrap(),
+        expected
+    );
+    assert_eq!(
+        reopened
+            .host_budget_measured(&ambiguous.scope_id)
+            .await
+            .unwrap(),
+        unknown
+    );
+    assert_eq!(
+        reopened
+            .host_budget_charged(&ambiguous.scope_id)
+            .await
+            .unwrap(),
+        maximum
+    );
+    assert_eq!(
+        reopened
+            .host_budget_measured(&legacy.scope_id)
+            .await
+            .unwrap(),
+        unknown
+    );
+    assert!(reopened.host_budget_measured(&huge.scope_id).await.is_err());
 }
 
 #[tokio::test]

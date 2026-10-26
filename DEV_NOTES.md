@@ -1,6 +1,18 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Measured host usage snapshots (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.1`)
+
+R0787 adds independent read-only measured totals over a consistent host-fact
+snapshot, separate from conservative held charges. Unknown dimensions stay
+unknown; unused work contributes zero, definitive terminal calls contribute1.
+Known values retain full u64 range, and subtotal overflow errors even alongside
+unknown work. Inner-call duration is distinct from supervisor whole-turn elapsed.
+One selected SQLite control passes; no schema/channel/SDK changes or new issuer
+permission. Closure/reporting and native integration stay separately owned.
+Macro statuses unchanged. Details:
+docs/decisions/2026-10-26_measured-host-usage-snapshots.md.
+
 ## 2026-10-26 — Server8/7 and frozen7 publication (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.2.2`)
 
 R0786 implements server8/7, freezes all16 exact7 schemas and publishes counted8.

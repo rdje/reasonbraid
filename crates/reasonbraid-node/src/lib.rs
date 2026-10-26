@@ -33,8 +33,8 @@ pub use identity::{decode_identity_hex, load_workload_identity, persist_workload
 pub use journal::{
     AttemptSummary, ClockCorrection, CommandInput, CommandRecorded, EventSummary, HostBudgetError,
     HostBudgetLimits, HostBudgetScope, HostCallEvent, HostCallFact, HostCallHold, HostCallUsage,
-    Journal, JournalCounts, JournalError, JournalHealth, OperationRecorded, ProvenStatus,
-    RecoveryReport, ResultEvent, TransitionRow, WorkItem, DURABILITY_JOURNAL_MODE,
+    HostMeasuredUsage, Journal, JournalCounts, JournalError, JournalHealth, OperationRecorded,
+    ProvenStatus, RecoveryReport, ResultEvent, TransitionRow, WorkItem, DURABILITY_JOURNAL_MODE,
     DURABILITY_SYNCHRONOUS,
 };
 pub use node::{EventDelivery, Node, NodeError, NodeState};

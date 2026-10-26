@@ -12,14 +12,14 @@ use super::{
     source::{acl, Stamp},
 };
 
-pub(super) struct WorkerProgram {
-    pub(super) path: PathBuf,
-    pub(super) path_environment: OsString,
+pub(in crate::node::host_admission) struct WorkerProgram {
+    pub(in crate::node::host_admission) path: PathBuf,
+    pub(in crate::node::host_admission) path_environment: OsString,
     file: File,
     stamp: Stamp,
 }
 impl WorkerProgram {
-    pub(super) fn find() -> io::Result<Self> {
+    pub(in crate::node::host_admission) fn find() -> io::Result<Self> {
         let path =
             std::env::var_os("PATH").ok_or_else(|| refused("host interpreter PATH missing"))?;
         let directories: Vec<_> = std::env::split_paths(&path)
@@ -58,7 +58,7 @@ impl WorkerProgram {
         program.check()?;
         Ok(program)
     }
-    pub(super) fn check(&self) -> io::Result<()> {
+    pub(in crate::node::host_admission) fn check(&self) -> io::Result<()> {
         let named = std::fs::symlink_metadata(&self.path)?;
         if !named.is_file()
             || Stamp::of(&named) != self.stamp

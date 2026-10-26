@@ -19051,7 +19051,7 @@ silently promoted.
                     control custody only. Fixed config/source preparation4.3.2
                     follows clean normal commit, no worker authentication inferred.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.2`
-                  Status: `active`
+                  Status: `done`
                   Goal: fixed operator guest config/source and original private
                     worker preparation, using one original guest controller.
                   Activation: cleanfb8f121f/R0827 hooksb33a5d exit0,
@@ -19143,7 +19143,7 @@ silently promoted.
                       4.4. Strict bootstrap library3.1 next after clean commit,
                       no worker/VM/source-authentication or runtime pass inferred.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.2.2`
-                    Status: `active`
+                    Status: `done`
                     Goal: retain original guest controller and real fixed source/
                       protected preparation after bootstrap library3.1 exists;
                       no generic source/FD/command/receipt override.
@@ -19210,12 +19210,86 @@ silently promoted.
                       Completion: REASONBRAID-REPAIR-0830 at fixed entrypoint
                         preflight bar, no active turn or actual process inferred.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.2.2.2`
-                      Status: `pending`
+                      Status: `done`
                       Goal: consume original GuestTurnControl into fixed config/
                         protected source/Python preparation, returning original
                         custody on refusal; no generic program/FD/receipt override.
+                      Activation: cleane4ecd7db/R0830 hooksbeb93f exit0,
+                        post96b338 brief0/untracked/clean before selection.
+                        Source/program/prepared contracts3390a4/a6225b/6f1af3,
+                        original Active/elapsed6f781a and limits/fixture796eea
+                        reviewed, roadmap11/17.4/book retained. Own new prepared
+                        owner/control export and private ancestor program reuse,
+                        Unix exports and two original Node preparation controls.
+                        Plan: consume exact GuestTurnControl+GuestWorkerSources
+                        into PreparedHostGuest with held fixed WorkerProgram,
+                        immutable views/check/static Debug/no Clone/serde. Error
+                        returns both exact originals. Require requested lifetime
+                        fit original root wall minus original elapsed, checked
+                        before/after read-only setup; never reset original clock.
+                        No fresh admission/grant or process/VM from preparation;
+                        actual launch boundary and per-call markers remain later.
+                      First focused result4c0c8c exit101/full: positive passes,
+                        negative fails inside active_with_limits helper at
+                        host_calls.rs scope setup, before new API. Helper fixes
+                        deadline at20s, incompatible with test's1s root wall;
+                        actual prepare refuses parent/time window as designed.
+                        Own fixture defect here: use25s root wall/30s request,
+                        both valid existing limits with unambiguous over-wall
+                        refusal. Preserve failed fixture/log; no production change.
+                      Correction readback8167bd finds multiline lifetime literal
+                        still2000 while expected value changed30000; run2 already
+                        launchedb61cc5, must consume actual result before final
+                        test-only correction/recheck. No production changes or
+                        assumed pass from this inconsistent test input.
+                      Run2 actual5ec7c1 exit101/full confirms expected mismatch:
+                        positive passes,2s request correctly prepares under25s
+                        root and unwrap_err fails. Complete test-only literal
+                        correction to30000 now, retain both original failures;
+                        production unchanged after initial launch.
                       Acceptance: original-owner/source refusal controls and
                         type check, no process launch or inferred admission.
+                      - [x] ROOT CAUSE / REQUIREMENT —original controller/
+                        source contracts and fixed interpreter finder6f781a/
+                        a6225b/6f1af3 need one consuming preparation before
+                        bootstrap/process. Root elapsed/limits796eea remain
+                        original, no new grant or renewed clock from metadata.
+                      - [x] FIX —PreparedHostGuest owns exact control/source/
+                        fixed installed WorkerProgram; immutable views/private
+                        Debug, no Clone/serde/FD/command/receipt reconstruction.
+                        Read-only setup/checks preserve original elapsed and
+                        require requested lifetime fit remaining original wall.
+                        GuestWorkerPrepareError returns both exact owners on
+                        any refusal; private program visibility only, unchanged
+                        finder/check algorithm. No profile/artifact open/process.
+                      - [x] ADDRESSED / FOCUSED CHECK —cargo test -p
+                        reasonbraid-node --test worker_delivery
+                        bound_guest_preparation --locked: final3c60fa exit=0/full,
+                        two tests0.03s, compile40.18s, zero warnings. Native raw/
+                        result target/guest_original_preparation_2026-10-26/run-3;
+                        run1/2 failures retained above, test-only corrections.
+                        Original scope/attempt/binding/deadline/parent/clock,
+                        exact fresh pending borrow, over-wall refusal returning
+                        source/control and retained root/no extra facts covered.
+                      - [x] NO REGRESSION —production unchanged after initial
+                        check launch; shared program algorithm and source guards
+                        unchanged (R0830 c3343f original refusal controls carry).
+                        Positive final drop/recovery unknown/no safe redelivery,
+                        no terminal/event/extra root mutation. Final formatting
+                        9ca1d2 exit=0. No actual worker/VM/new admission/import-
+                        authentication/provider/full CI qualification inferred.
+                      - [x] LOCKSTEP —adapter book/canonical/INDEX,
+                        CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md,
+                        tree/frontier/index synchronized. README commands/
+                        SDK/wire/schema/macros unchanged. No general lesson.
+                        Source/config parent closes at implementation bar only;
+                        readiness/parent/session/process and native gates remain.
+                      Final pages12faaa/bookd091bb exit=0, diffdfac4e exit=0;
+                        cached historical API follows, fresh reference later.
+                      Cached historical APIca3bc7 exit=0; fresh reference later.
+                      Completion: REASONBRAID-REPAIR-0831. Children2.1/2.2.1/
+                        2.2.2 complete config/source/preparation implementation;
+                        no actual runtime qualification from parent closure.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3`
                   Status: `active`
                   Goal: fixed guest bootstrap/readiness/original parent lifetime
@@ -20225,7 +20299,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.2.2.2` | `pending` | Original consuming guest control/source/interpreter preparation before fixed process wiring |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.3.2` | `pending` | Protected guest bootstrap/session readiness and original parent lifetime before Node process wiring |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -20269,6 +20343,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0831: final3c60fa exit=0/full, two actual Node/SQLite/local/stub original preparation controls pass0.03s/no warnings. Original identity/elapsed/fresh call custody and over-wall refusal/retained owners/root/drop unknown covered. First two negative fixture mistakes retained with pinpoint67b643/readback8167bd; production unchanged after initial launch. No process/VM/admission claim.
 
 - `2026-10-26` R0830: actualc3343f exit=0/full, two library/one existing Node source-custody tests pass, no warnings. Fixed real guest preflight, actual identical source replacement/mode/symlink refusal and unchanged fixture selection/private-work/hold covered. No import graph/process/VM permission claim.
 
@@ -20631,6 +20707,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0831` (`PEER-COLLAB.4.3.2.2.2.4.3.2.2.2`): consume original guest control/source/fixed interpreter into preparation with original remaining wall and error custody, two focused controls pass; exact commit via Git.
 
 - `REASONBRAID-REPAIR-0830` (`PEER-COLLAB.4.3.2.2.2.4.3.2.2.1`): held fixed guest source preflight sharing canonical fixture guard, three focused controls pass; exact commit via Git.
 

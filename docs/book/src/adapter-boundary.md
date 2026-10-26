@@ -2896,6 +2896,36 @@ fact. Original Node custody and fixed interpreter preparation follow, then
 bootstrap readiness/process and actual native qualification. Details:
 `docs/decisions/2026-10-26_fixed-held-guest-entrypoint-preparation.md`.
 
+### Original guest-worker preparation custody
+
+The original guest controller can consume fixed held-source preparation:
+
+```rust,ignore
+let prepared = control.prepare_guest_worker(sources)?;
+prepared.check()?;
+let pending = prepared.turn().reserve_call(per_call_limits).await?;
+```
+
+`PreparedHostGuest` retains the exact original active turn, anonymous endpoints,
+held entrypoint and fixed installed interpreter. It cannot be cloned, serialized
+or reconstructed from copied labels. Its read-only turn/scope/config views keep
+existing fresh per-call Node gates available. Interpreter selection reuses the
+protected fixed `python3` finder and opens it read-only without executing it.
+
+The requested lifetime must fit the original root wall allowance after original
+elapsed time, both before and after setup and during checks. The original clock
+keeps running; preparation renews no deadline. This is a preparation bound.
+Fresh journal/admission checks at launch and every spending boundary remain
+required. Source/interpreter metadata checks authenticate neither an import graph
+nor a worker origin.
+
+On refusal, `GuestWorkerPrepareError::into_parts()` returns the error and both
+original control/source owners. Dropping preparation retains conservative root
+charge and unknown recovery. No profile/artifact input opens, worker, VM, model,
+extra hold, dispatch fact, terminal or event is created. Bootstrap readiness/
+parent/session/process and actual native qualification remain separate work.
+Details: `docs/decisions/2026-10-26_original-guest-worker-preparation-custody.md`.
+
 ### One protected credential POST qualifies only the fixed TLS fixture
 
 The repeatable diagnostic now makes an actual credential-bearing POST. It creates

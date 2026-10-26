@@ -1,6 +1,18 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Original guest-worker preparation custody (`PEER-COLLAB.4.3.2.2.2.4.3.2.2.2`)
+
+R0831 consumes exact guest control/held source with the fixed read-only interpreter
+into nonclone preparation. Original elapsed time continues; requested lifetime
+must fit remaining root wall. Refusal returns both owners, drop retains root.
+Two focused Node/SQLite/local/stub controls pass original identity/parent/clock,
+fresh pending borrow, over-wall refusal and unknown recovery/no extra event or
+fact. Test-only fixture corrections retained; production unchanged after launch.
+No process/VM/admission granted. Source/config lane closes at implementation bar;
+bootstrap readiness follows, macros/SDK/wire/schema/commands stable. Details:
+docs/decisions/2026-10-26_original-guest-worker-preparation-custody.md.
+
 ## 2026-10-26 — Fixed held guest entrypoint preparation (`PEER-COLLAB.4.3.2.2.2.4.3.2.2.1`)
 
 R0830 consumes config into nonclone fixed guest source preflight, with private

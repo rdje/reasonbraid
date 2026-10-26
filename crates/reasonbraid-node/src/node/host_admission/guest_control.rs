@@ -9,6 +9,8 @@ mod config;
 pub use config::HostGuestConfig;
 mod source;
 pub use source::GuestWorkerSources;
+mod prepared;
+pub use prepared::{GuestWorkerPrepareError, PreparedHostGuest};
 
 fn guest_pair() -> io::Result<(UnixStream, UnixStream)> {
     UnixStream::pair()

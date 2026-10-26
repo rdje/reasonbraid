@@ -25,7 +25,8 @@ pub use uncertainty::{HostTurnResolutionError, HostTurnUncertaintyError, Uncerta
 mod guest_control;
 #[cfg(unix)]
 pub use guest_control::{
-    GuestControlCreateError, GuestTurnControl, GuestWorkerSources, HostGuestConfig,
+    GuestControlCreateError, GuestTurnControl, GuestWorkerPrepareError, GuestWorkerSources,
+    HostGuestConfig, PreparedHostGuest,
 };
 
 mod calls;

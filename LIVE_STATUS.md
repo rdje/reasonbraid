@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Original guest-worker preparation custody (`PEER-COLLAB.4.3.2.2.2.4.3.2.2.2`)
+
+R0831 consumes exact guest control/held source with the fixed read-only interpreter
+into nonclone preparation. Original elapsed time continues; requested lifetime
+must fit remaining root wall. Refusal returns both owners, drop retains root.
+Two focused Node/SQLite/local/stub controls pass original identity/parent/clock,
+fresh pending borrow, over-wall refusal and unknown recovery/no extra event or
+fact. Test-only fixture corrections retained; production unchanged after launch.
+No process/VM/admission granted. Source/config lane closes at implementation bar;
+bootstrap readiness follows, macros/SDK/wire/schema/commands stable. Details:
+docs/decisions/2026-10-26_original-guest-worker-preparation-custody.md.
+
 ## 2026-10-26 — Fixed held guest entrypoint preparation (`PEER-COLLAB.4.3.2.2.2.4.3.2.2.1`)
 
 R0830 consumes config into nonclone fixed guest source preflight, with private

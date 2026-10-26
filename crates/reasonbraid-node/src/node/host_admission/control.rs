@@ -20,6 +20,7 @@ pub(super) use offer::relative as relative_path;
 mod prepared;
 mod process;
 mod program;
+pub(super) use program::WorkerProgram;
 mod source;
 pub use offer::HostFixtureConfig;
 pub use prepared::{HostFixturePrepareError, PreparedHostFixture};

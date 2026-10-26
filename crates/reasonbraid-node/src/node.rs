@@ -109,7 +109,8 @@ pub use host_admission::{
 };
 #[cfg(unix)]
 pub use host_admission::{
-    GuestControlCreateError, GuestTurnControl, GuestWorkerSources, HostGuestConfig,
+    GuestControlCreateError, GuestTurnControl, GuestWorkerPrepareError, GuestWorkerSources,
+    HostGuestConfig, PreparedHostGuest,
 };
 
 /// What became of a journaled event handed to [`Node::deliver_journaled_event`].

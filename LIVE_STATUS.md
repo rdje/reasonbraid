@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Strict private guest preparation parser (`PEER-COLLAB.4.3.2.2.2.4.3.3.1`)
+
+R0829 adds frozen guest configuration labels and one bounded anonymous-channel
+frame reader matching HostGuestConfig. It reuses canonical JSON/path/identifier
+and receive rules, preserves the caller's absolute cut and channel custody,
+and rejects malformed/duplicate/unknown/type/range/path/partial/EOF/expired data.
+Six focused controls pass with real socket pairs; no source/session/worker/VM,
+Node authority or inference is created. Fixed held entrypoint source guard next;
+macro/schema/SDK/commands unchanged. Details:
+docs/decisions/2026-10-26_strict-private-guest-prepare-parser.md.
+
 ## 2026-10-26 — Fixed operator guest configuration data (`PEER-COLLAB.4.3.2.2.2.4.3.2.1`)
 
 R0828 adds immutable runtime-profile/artifact/port/lifetime data through the

@@ -19147,16 +19147,44 @@ silently promoted.
                     Goal: retain original guest controller and real fixed source/
                       protected preparation after bootstrap library3.1 exists;
                       no generic source/FD/command/receipt override.
+                    Safe split: fixed source guard first, consuming protected
+                      preparation owner next, before fixed process launch.
+                    Children:
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.2.2.1`
+                      Status: `pending`
+                      Goal: fixed guest entrypoint held-source guard reusing the
+                        existing protected source contract for the real parser
+                        file; no generic filename selector, import-graph
+                        authentication, worker process or spending permission.
+                      Acceptance: one focused actual-file guard check including
+                        original/replaced source refusal, unchanged fixture
+                        selection, book/live/canonical and clean normal commit.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.2.2.2`
+                      Status: `pending`
+                      Goal: consume original GuestTurnControl into fixed config/
+                        protected source/Python preparation, returning original
+                        custody on refusal; no generic program/FD/receipt override.
+                      Acceptance: original-owner/source refusal controls and
+                        type check, no process launch or inferred admission.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3`
-                  Status: `pending`
+                  Status: `active`
                   Goal: fixed guest bootstrap/readiness/original parent lifetime
                     with protected session and exact source/process custody.
                   Children:
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3.1`
-                    Status: `pending`
+                    Status: `done`
                     Goal: real strict private guest-prepare offer parser/frame
                       library, matching fixed config data; no placeholder main,
                       process/VM/broker or inferred Node authority.
+                    Activation: clean6b07738b/R0828 hooksc838f0 exit0,
+                      post8a0982 brief0/untracked/clean before selection.
+                      Own scripts/harness_guest_worker.py and focused parser/
+                      actual anonymous-socket tests before code. Reuse canonical
+                      strict_json/relative_path/IDENTIFIER and original fixture
+                      receive primitive, with unchanged existing callers.
+                      Offer is frozen data/static repr, exact numeric types and
+                      fixed fields; caller retains channel and absolute cut,
+                      no source open/child/session/VM or readiness here.
                     Scope next: protocol1 prepare_guest/original scope label,
                       runtime_profile/artifacts/port/lifetime fields only; reuse
                       canonical path/private anonymous-channel framing contracts,
@@ -19168,6 +19196,53 @@ silently promoted.
                     Acceptance: one focused Python parser/actual socket control,
                       book/live/canonical/clean commit; no current Rust changes
                       type confirmation9ba748 is already consumed, runtime later.
+                    - [x] ROOT CAUSE / REQUIREMENT —HostGuestConfig R0828
+                      data and existing fixed fixture parse/frame contracts
+                      4e836e/03b756; real guest library needed before source
+                      guard, no placeholder entrypoint or source-auth claim.
+                    - [x] FIX —frozen GuestPrepareOffer/static repr, exact
+                      protocol1/prepare_guest fields and original scope label,
+                      canonical distinct runtime/artifact paths, exact bounded
+                      port/lifetime. Reuse strict_json/relative_path/IDENTIFIER/
+                      MAX_FRAME_BYTES and original fixture _read; no old caller
+                      changes. Borrowed channel and absolute finite <=5s cut,
+                      post-parse expiry check, no command/main/launch/session.
+                    - [x] ADDRESSED —python3 -B -m unittest discover -s
+                      scripts/tests -p test_harness_guest_worker.py f1fe7e exit=0,
+                      six tests0.022s. Native output.log/result.json under
+                      target/guest_prepare_parser_2026-10-26/run-1. Actual
+                      anonymous pairs prove noninherit/nonblock/borrowed owner,
+                      next bytes left for lifecycle reader, partial/EOF/size/
+                      silent expiry refusals. Strict malformed/duplicate/type/
+                      path/selector/range/immutable/private data controls pass.
+                    - [x] NO REGRESSION —shared fixture receiver and existing
+                      JSON/path algorithms unchanged; no broad collection or
+                      Rust check needed for additive Python library. No actual
+                      worker/VM/source binding/Node grant/provider/full CI claim.
+                      Caller must close on refusal and retain sole later reader.
+                    - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md/
+                      DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md and tree/index
+                      synchronized. README commands/wire/schema/SDK/macros stable.
+                      No general lesson promoted; source2.2.1 next clean commit.
+                    Final pages8eff23/booke09b6d/cached API5bb00d exit=0,
+                      sequential. Diff336eb4 exit=0; fresh API/full bank later.
+                    Completion: REASONBRAID-REPAIR-0829 at parser/frame library
+                      bar only; bootstrap parent remains active until readiness/
+                      original parent/session/process wiring below is complete.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3.2`
+                    Status: `pending`
+                    Goal: protected GuestSession/readiness with original parent
+                      watcher and one absolute original preparation/execution cut,
+                      no inference dispatch or forged receipt acceptance.
+                    Acceptance: original small session/socket refusal/cancel/
+                      cleanup controls before actual runtime qualification4.4.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3.3`
+                    Status: `pending`
+                    Goal: fixed Node guest-worker launch and exact original
+                      child/control custody after protected source/preparation;
+                      no generic command/descriptor or live route.
+                    Acceptance: focused actual fixed-process lifecycle and
+                      original owner failure return; actual VM remains4.4.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4`
                   Status: `pending`
                   Goal: bind guest request data to fresh original Node per-call
@@ -20100,7 +20175,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.3.1` | `pending` | Strict private guest-prepare parser library before fixed source/runtime wiring |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.2.2.1` | `pending` | Fixed held guest entrypoint source guard before protected preparation/process wiring |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -20144,6 +20219,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0829: f1fe7e exit=0/full, six strict guest parser/actual anonymous-frame controls0.022s. Shared receiver/JSON/path unchanged, borrowed channel/original absolute cut; no process/VM/authority. Protected source2.2.1 next after normal clean commit.
 
 - `2026-10-26` R0828:format/syntax4a2193/668698 exit=0; cold cargo check9ba748 exit=0/full14m30s later consumed, zero warnings/no Rust change. Type confirmation complete, runtime/parser/binding/native remains4.4. Shared relative algorithm unchanged; no worker/VM/source authority from config data.
 
@@ -20502,6 +20579,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0829` (`PEER-COLLAB.4.3.2.2.2.4.3.3.1`): strict immutable guest preparation data and bounded original-cut frame library, six focused controls pass; exact commit via Git.
 
 - `REASONBRAID-REPAIR-0828` (`PEER-COLLAB.4.3.2.2.2.4.3.2.1`): immutable fixed guest config data, syntax gate and actual package type confirmation; runtime/parser/native qualification later.
 

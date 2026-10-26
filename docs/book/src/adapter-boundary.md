@@ -2842,6 +2842,33 @@ The real bootstrap library precedes source preparation; no placeholder worker
 or default route is added. Details:
 `docs/decisions/2026-10-26_fixed-operator-guest-configuration-data.md`.
 
+### Strict private guest preparation frames
+
+The internal guest bootstrap library accepts one fixed preparation object:
+
+```json
+{"protocol":1,"kind":"prepare_guest","scope_id":"original-scope","runtime_profile":"target/private/runtime.json","artifacts":"target/private/artifacts","port":12345,"lifetime_ms":15000}
+```
+
+It returns immutable configuration labels with a private representation. Fields
+must match exactly; duplicate, unknown, malformed, nonfinite, Boolean numeric,
+invalid range and noncanonical path inputs refuse. The runtime-profile/artifact
+paths must differ and follow the same canonical rules as `HostGuestConfig`.
+Scope is an original label, never proof of issuer or spending authority.
+
+`read_offer(channel, deadline=original_cut)` borrows an anonymous connected Unix
+stream and reads a four-byte big-endian length followed by 1–4096 JSON bytes. It
+sets noninherit/nonblocking flags and keeps the supplied finite monotonic cut,
+at most five seconds away, through header, payload and final parsing. Partial
+frames, EOF, bad lengths and expiry refuse. The caller owns closure on refusal
+and the sole later lifecycle reader; bytes after this frame remain for it.
+
+Six focused data/actual-socket controls pass. Parsing starts no source/session,
+thread, process, VM or inference and creates no readiness or grant. Fixed source
+holding can now cover the real library file; protected preparation, executable
+bootstrap/readiness, Node broker binding and actual native qualification follow.
+Details: `docs/decisions/2026-10-26_strict-private-guest-prepare-parser.md`.
+
 ### One protected credential POST qualifies only the fixed TLS fixture
 
 The repeatable diagnostic now makes an actual credential-bearing POST. It creates

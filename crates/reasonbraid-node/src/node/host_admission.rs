@@ -18,6 +18,9 @@ pub use control::{
 mod finish;
 pub use finish::{FinishingHostTurn, HostTurnFinishError};
 
+mod uncertainty;
+pub use uncertainty::{HostTurnResolutionError, HostTurnUncertaintyError, UncertainHostTurn};
+
 mod calls;
 pub use calls::{DispatchedHostCall, HostCallDispatchError, PendingHostCall};
 

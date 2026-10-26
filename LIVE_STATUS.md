@@ -32,6 +32,19 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Original outer uncertainty and late proof (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3.2`)
+
+R0820 retains the original turn through bound admission closure and canonical
+outcome_unknown, with no result event, invented final usage or local refund.
+Same-owner late known resolution uses the existing durable-before-local finisher;
+unknown inner calls still refuse and missing dimensions keep parent maxima.
+Three focused Node/SQLite/local controls pass rollback/retry, late proof/local
+once, invalid/snapshot/terminal refusal and separate journal reopen preserving
+first unknown evidence. No actual killed process/producer/issuer qualification.
+Native integration follows; full CI/fresh Rustdoc remain later. Macro/schema/
+SDK/commands unchanged. Details:
+docs/decisions/2026-10-26_original-outer-uncertainty-and-late-proof.md.
+
 ## 2026-10-26 — Original known-terminal finisher (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3.1`)
 
 R0819 consumes original active ownership into frozen bounded outcome/id/time and

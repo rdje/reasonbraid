@@ -2539,9 +2539,59 @@ Three focused Node/SQLite/local/HTTP-stub controls pass late write rollback befo
 release, exact retry, unrelated-hold protection, unresolved then synthetic late
 unused proof, input/snapshot refusal and original counted8/NUL publication. No
 actual model/provider/VM/PG/central issuer or restart qualification is claimed.
-Outer uncertainty, late-proof/recovery and final-source native work remain
-before aggregate host-turn/live completion. Details:
+The original uncertainty/late-proof path follows below. Actual process recovery
+and final-source native work remain before aggregate host-turn/live completion. Details:
 `docs/decisions/2026-10-26_original-known-terminal-finisher.md`.
+
+### Original outer uncertainty and late proof
+
+When outer work or cleanup cannot be vouched for, retain the original turn:
+
+```rust,ignore
+let mut uncertain = active.prepare_uncertainty(observed_uncertainty_reason)?;
+uncertain.record().await?;
+// Keep this original owner while trusted work/cleanup proof is outstanding.
+let mut finishing = uncertain.prepare_resolution(HostTurnOutcome::Completed {
+    content: independently_proven_outer_result,
+})?;
+finishing.finish().await?;
+```
+
+`UncertainHostTurn` consumes the exact active owner. Its private reason and time
+freeze once; empty reasons or more than256KiB return active custody before I/O.
+It exposes no new-call method, final elapsed measurement, usage selector or local
+ledger. Recording first persists original-bound admission closure, then records
+canonical `outcome_unknown` in a separate bound transaction. Failure leaves the
+same owner retryable and the original root held. A failed marker transaction
+rolls back state/history; admission remains closed. Repeating the marker retains
+first evidence/time/history, including uncertainty already recorded by recovery.
+An already known or reconciled terminal cannot regress to unknown.
+
+Uncertainty queues no result event and releases no charge. A timeout, lost
+completion or pending cleanup never becomes a `WorkFailed` report, zero usage or
+an estimated final wall measurement. Drop retains the full local root. Existing
+journal recovery classifies an unresolved dispatched attempt as ambiguous; it
+cannot reconstruct original process custody or a local-settlement owner. The
+ordinary SDK worker continues to leave host-scoped operations to their host
+lifecycle, without an automatic fallback dispatch. Actual process-restart and
+operator adjudication qualification remain separate from a journal reopen.
+
+Only the same recorded uncertain owner can prepare a later known resolution.
+The trusted host must first observe the outer result and finished cleanup;
+this API does not authenticate provider proof. Invalid resolution preserves
+uncertain custody. The original private clock keeps running until that known
+cut, and the existing finisher still requires canonical resolved inner calls.
+Independent unknown token dimensions stay null and use original parent maxima
+for conservative charge. The original root settles once only after its bound
+known terminal is durable. No new admission or duplicate-risk permission is
+created by a late proof.
+
+Focused controls use actual Node/SQLite/local custody with synthetic proof input:
+marker rollback/retry, no invented report/refund, unresolved then late known
+proof, input/snapshot/terminal refusal, and independent journal reopen preserving
+first unknown evidence. They do not qualify actual model/worker cleanup, central
+issuer, a killed process or a restart ledger reconstruction. Details:
+`docs/decisions/2026-10-26_original-outer-uncertainty-and-late-proof.md`.
 
 ### One protected credential POST qualifies only the fixed TLS fixture
 

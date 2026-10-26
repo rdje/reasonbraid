@@ -42,6 +42,9 @@ mod host_process;
 #[path = "worker_delivery/host_finish.rs"]
 mod host_finish;
 
+#[path = "worker_delivery/host_uncertainty.rs"]
+mod host_uncertainty;
+
 use std::time::Duration;
 
 use chrono::Utc;

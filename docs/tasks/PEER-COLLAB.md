@@ -8236,12 +8236,78 @@ silently promoted.
                             Honest outer uncertainty/late-proof/recovery.2 next
                             after clean commit; no model label finishes an agent.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3.2`
-                          Status: `pending`
+                          Status: `done`
                           Goal: honest outer uncertainty/late-proof and recovery
                             semantics; no model/cleanup unknown becomes a known
                             terminal or premature local/central release. Qualify
                             restart/replay and real issuer/producer in3.3.4/38.3
                             before aggregate host-turn/live completion claims.
+                          Activation: clean135a4fc1/R0819 hooks189ff4 exit0;
+                            brief0/untracked verified before selecting this leaf.
+                            Source507ebb/abbc52/7803f6/8969a3/2d5d2b confirms
+                            canonical MarkOutcomeUnknown, proof-only known exit,
+                            original bound closure, existing recover inspection
+                            and Worker host-scope exclusion. Roadmap14/17.4 and
+                            relevant adapter-boundary sections reviewed.
+                          Plan before code: consume original active into private
+                            UncertainHostTurn with bounded frozen reason/time;
+                            record bound admission closure before a bound canonical
+                            unknown transition, no event/terminal/time measurement
+                            or local settlement. Exact retries preserve original
+                            evidence; preexisting unknown stays unchanged. Refuse
+                            changed scope or terminal state, no current-window
+                            gate on stopping/accounting. Drop retains root.
+                            Only recorded original uncertain owner can prepare a
+                            later observed known resolution through existing
+                            finisher; constructor/refusal errors retain custody.
+                            Canonical unresolved calls still refuse settlement.
+                          Focused plan: one selected worker_delivery command for
+                            marker rollback/retry/no-report, original late known
+                            proof and root once, changed/invalid input, independent
+                            journal reopen/recovery preserving uncertainty and no
+                            manufactured original/local owner. Real producer/
+                            issuer/interruption/full CI remain3.3.4/38.3. No new
+                            wire/schema/SDK, provider call, fresh Rustdoc or gate.
+                          - [x] REPRODUCE / ROOT CAUSE —507ebb/abbc52/
+                            7803f6/8969a3/2d5d2b canonical unknown/proof/recovery,
+                            bound scope and Worker host exclusion. Unknown is no
+                            known failure or final wall measurement; original
+                            known finisher alone cannot retain explicit outer
+                            ambiguity and later transfer same original custody.
+                          - [x] ADDRESSED / FOCUSED CHECK —cargo test -p
+                            reasonbraid-node --test worker_delivery
+                            bound_host_turn_uncertainty --locked:ceb28a exit=0,
+                            full output consumed,3pass/0fail/0ignored/23filtered,
+                            compile1m15s/test0.03s, zero warnings. No Rust edits
+                            after60fc1f launch. Native process/log/result retained
+                            target/host_turn_uncertainty_2026-10-26/run-1.
+                          - [x] NO REGRESSION —ceb28a actual Node/SQLite/local:
+                            failed history write rolls back marker/state but
+                            retains closure/root; exact retry preserves first
+                            evidence/history with no terminal/event/refund;
+                            original late known resolution still refuses unknown
+                            inner call before independent synthetic proof, null
+                            output keeps original parent maximum, local settles
+                            once. Separate journal reopen/recover preserves prior
+                            unknown evidence/time/history and no safe redelivery;
+                            dropped original owner retains root. Invalid reason/
+                            resolution, changed snapshot and terminal regression
+                            refuse. Proof/cleanup inputs synthetic; no actual
+                            producer/issuer/killed-process/restart ledger claim.
+                          - [x] LOCKSTEP —adapter-boundary/canonical/INDEX,
+                            CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/
+                            frontier/index sync. Book commands recorded below.
+                            README objective/layout/commands, Rust8/Python7/SDK1/
+                            server8/7/journal10 and macro snapshot unchanged.
+                            No generic lesson or live route. Original runtime/
+                            issuer/interruption/adjudication native3.3.4/38.3
+                            remains before aggregate/live qualification.
+                          Final pages84fbfd/book9c16a3/cached API212eca exit=0,
+                            sequential; no fresh Rustdoc graph or full CI.
+                          Completion: REASONBRAID-REPAIR-0820 implementation
+                            done; no owned runtime job. Next narrow actual fixed
+                            producer/whole-turn integration3.3.4.4 after clean
+                            normal commit; full CI/fresh Rustdoc remain later.
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4`
                   Status: `pending`
                   Goal: later actual durable aggregate host failure/cancel/
@@ -8398,6 +8464,23 @@ silently promoted.
                       retained, success/failure polarity controls; separately
                       own/fix any actual captured failure before broad use.
                       Do not widen timeouts, suppress tests or weaken gates.
+
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4.4`
+                    Status: `pending`
+                    Goal: couple original Node allowance/fixture worker through
+                      actual owned synthetic TLS completion, stopped resolution,
+                      outer known terminal/local once and journaled8 delivery.
+                    Scope next: recover public fixed producer/fixture setup and
+                      existing original process tests; choose one focused owned
+                      integration control before adding more feature layers.
+                      Synthetic credentials/owned endpoint only; no real model,
+                      external provider, full bank/CI or activation inference.
+                      Reuse calibrated actual monitored host guard. If an affected
+                      existing native diagnostic is needed,3.3.4.2 must correct
+                      its profile publication first; never relabel old receipts.
+                    Acceptance: actual original producer/call/cleanup/fact/terminal
+                      chain or honestly tracked concrete refusal, with full native
+                      selected receipt, relevant book/live sync and normal commit.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.5`
                   Status: `done`
@@ -19273,7 +19356,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3.2` | `pending` | Honest outer uncertainty and late-proof/recovery semantics |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.4.4` | `pending` | Actual original fixed producer and whole-turn integration |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -19317,6 +19400,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0820:ceb28a exit=0/full3selected uncertainty controls/23filtered; bound rollback/retry, no invented report/refund, same-original late proof/nullable charge/local once, reopen preserves first unknown, invalid/snapshot/terminal refusal. Real producer/issuer/interruption remains native3.3.4/38.3.
 
 - `2026-10-26` R0819:e72067 exit=0/full3finisher controls/20filtered, original frozen clock/intent, late rollback before local release, exact retry/unrelated hold, unresolved/late synthetic unused, input/snapshot and counted8/NUL wire data. Initial test API/NUL failures retained, production unchanged after first launch. Outer uncertainty/recovery remains.2, real issuer/producer/native later.
 
@@ -19655,6 +19740,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0820` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3.2`): original outer uncertainty and late proof, three focused controls pass, actual producer/native qualification remains.
 
 - `REASONBRAID-REPAIR-0819` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3.1`): original known-terminal finisher, bound durable8 before local once; three focused controls pass, outer uncertainty/recovery remains.
 

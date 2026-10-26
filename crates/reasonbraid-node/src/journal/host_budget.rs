@@ -20,6 +20,7 @@ mod scope;
 mod start;
 mod terminal;
 mod turn;
+mod uncertainty;
 pub use closure::HostBudgetClosure;
 pub use facts::{HostCallEvent, HostCallFact, HostCallUsage};
 pub use measured::HostMeasuredUsage;

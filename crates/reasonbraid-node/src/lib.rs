@@ -41,8 +41,8 @@ pub use journal::{
 };
 pub use node::{
     ActiveHostTurn, DispatchedHostCall, EventDelivery, FinishingHostTurn, HostCallDispatchError,
-    HostTurnFinishError, HostTurnStartError, Node, NodeError, NodeState, PendingHostCall,
-    PreparedHostTurn,
+    HostTurnFinishError, HostTurnResolutionError, HostTurnStartError, HostTurnUncertaintyError,
+    Node, NodeError, NodeState, PendingHostCall, PreparedHostTurn, UncertainHostTurn,
 };
 pub use supervisor::{
     execute_attempt, execute_attempt_emitting, execute_attempt_reporting, ExecutionReport,

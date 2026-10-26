@@ -6739,12 +6739,103 @@ silently promoted.
                             Bound turn/call parent.3.2 complete as prepared boundary
                             implementation. Commit clean before exact producer.3.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3`
-                        Status: `pending`
+                        Status: `active`
                         Goal: exact trusted fixed producer/lease/request/runtime
                           association through an owned private control channel;
                           no guest dictionary or interchangeable receipt origin.
                         Acceptance: selected original-origin/forged/one-dispatch
                           controls; native custody/provenance3.3.4 before activation.
+                        Activation: clean835c9048/R0801,f7269b hooks0;
+                          f62e73/f11ef7 brief0/untracked/clean before selection.
+                          Source648e84/49f00d/17397a recovers fixed protected
+                          producer, installed read-only runtime identity, exact
+                          lease/request/stdin/body/CA/work checks and existing
+                          synthetic completion controls. R0778–79 private receipt/
+                          cleanup contracts and relevant adapter book retained.
+                        Implementation direction: Rust Node remains admission/
+                          ledger authority; a fixed trusted Python producer worker
+                          retains actual protected request/lease/runtime objects.
+                          Future private controller channel is Node-owned, not a
+                          guest JSON authorization flag. OS/toolchain administrators
+                          remain trusted read-only dependencies; no other-repo
+                          implementation/build inspection or writes permitted.
+                        Safe split: .1 preflight exact protected inputs and one-
+                          shot instance consumption without creating authority;
+                          .2 bounded owned controller-channel/runtime origin;
+                          .3 couple Node fresh marker and fixed worker dispatch,
+                          including cancellation/EOF/cleanup ownership. Full native
+                          provenance/central/old-binary remains3.3.4/38.3 before live.
+                        Children:
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.1`
+                          Status: `done`
+                          Goal: prepare one fixed synthetic producer invocation
+                            bound to exact protected lease/request/stdin/runtime/
+                            body/CA/work, then consume that instance once. Copied
+                            dictionaries/response/process overrides cannot replace
+                            origin. This is a fixture primitive, not Node authority.
+                          Plan before code: extract existing fixed input preflight
+                            to one shared no-child helper; original dispatch API/
+                            tuple and policies unchanged. Add frozen non-copyable/
+                            non-pickle prepared object holding exact original
+                            request identity and protected resources; data-only
+                            request size/output bound observations, redacted repr.
+                            Atomic single-use claim before delegated dispatch,
+                            including cancellation/refusal/cleanup uncertainty;
+                            no automatic retry or caller-supplied result/command.
+                          Scope: no new endpoint/model/credential source/runtime
+                            selector, Node grant or production route. Existing
+                            caller owns original resources and CleanupPending
+                            until consumed. Actual Node private-channel/real-boundary
+                            freshness/caps/cancellation remains.2/.3, terminal.4.
+                          Focused plan: one Python module for no-child preparation,
+                            exact returned facts/evidence, duplicate/concurrent
+                            consumption, copied/serialized/mutated/swapped inputs,
+                            cancellation and unchanged pending cleanup/no retry.
+                            Engine evidence synthetic; no real TLS/VM/provider run.
+                          Acceptance: actual selected Python result and book/live/
+                            canonical sync, normal hooks/clean commit before.2.
+                                                  - [x] REPRODUCE / ROOT CAUSE — source648e84/49f00d/
+                            17397a and diffbe9317 locate exact protected producer
+                            checks and lack of original-request single-use binding.
+                          - [x] FIX — shared no-child preflight and private frozen
+                            PreparedFixtureCall retain original tuple/request;
+                            lock claims once before checks/I/O, no overrides or
+                            retry/refund/automatic close. Existing dispatch stays.
+                          - [x] ADDRESSED / FOCUSED CHECK — python3 -B
+                            scripts/project_env.py python3 -B -m unittest discover
+                            -s scripts/tests -p test_harness_prepared_provider.py:
+                            85df76 actual0/full,7tests/0fail,0.143s. Synthetic only.
+                          - [x] NO REGRESSION — 85df76 verifies no-child preparation,
+                            original request/stdin/FD/evidence, concurrent one
+                            winner, copy/reset/deletion/reflection refusal, same-
+                            byte new request refusal, closed/changed/cancelled
+                            inputs, semantic refusal and unchanged CleanupPending
+                            custody. Every consumed instance refuses reuse;
+                            caller resources stay caller-owned. No real child/TLS/
+                            provider or Node authority claim; native3.3.4/38.3 later.
+                          - [x] LOCKSTEP — adapter-boundary book, canonical/INDEX,
+                            CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md,
+                            frontier/tree sync. Pages978e7f/book91a585 actual0;
+                            cached API a83206 actual0 after book, no fresh Rustdoc.
+                            README objective/layout/commands, macros/Rust8/Python7/
+                            SDK1/server8/7/journal10 unchanged. No generic lesson.
+                          Completion: REASONBRAID-REPAIR-0802 done, no native job.
+                            Node-owned private channel/origin.2 follows clean commit.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2`
+                          Status: `pending`
+                          Goal: Node-owned bounded private controller channel and
+                            exact trusted worker/runtime origin, private grants
+                            never reconstructed from guest dictionaries/receipts.
+                          Acceptance: selected original-channel/foreign/stale/
+                            malformed/bounded/EOF controls; no live authority claim.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3`
+                          Status: `pending`
+                          Goal: couple fresh Node allocation/marker to the exact
+                            fixed worker request/lease/runtime, once; validate
+                            caps/cancellation immediately before I/O and preserve
+                            parent-death/EOF/owned child cleanup until consumed.
+                          Acceptance: selected actual-origin/refusal/no-retry/
+                            cleanup controls; later native3.3.4/38.3 before live.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4`
                       Status: `pending`
                       Goal: own cleanup, unknown/late proof and terminal/local
@@ -17573,7 +17664,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3` | `pending` | Exact trusted fixed producer and private-channel origin binding |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2` | `pending` | Node-owned private controller channel and worker origin |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

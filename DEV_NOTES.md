@@ -1,6 +1,18 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Prepared fixed producer invocations (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.1`)
+
+R0802 binds the exact protected fixture inputs and original request object to one
+consuming instance. Shared no-child preflight preserves fixed dispatch checks;
+concurrent reuse, same-byte request replacement and ordinary copy/reset refuse.
+Cancellation, semantic refusal and pending cleanup keep it consumed without
+retry/refund or closing caller-owned resources. Seven focused Python controls
+pass with synthetic engine evidence; actual Node authority/private channel and
+native provenance remain owned before activation. No live route, SDK/version/
+schema/macro or README command change. Details:
+docs/decisions/2026-10-26_prepared-fixed-producer-invocations.md.
+
 ## 2026-10-26 — Bound host call ownership (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.2.2`)
 
 R0801 adds fresh original-bound call allocation and consuming Dispatch custody.

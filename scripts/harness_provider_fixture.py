@@ -112,12 +112,8 @@ def arguments(curl, port, body, ca):
             '--connect-to', HOST+':443:127.0.0.1:'+str(port), '--cacert', '/dev/fd/'+str(ca.fd), ENDPOINT]
 
 
-def dispatch(lease, source, curl, body, ca, port, work):
-    """One fixed fixture POST; ownership stays with caller on CleanupPending.
-
-    No raw output escapes a refusal. No retry occurs, including after an
-    ambiguous child outcome. This function never opens or chooses a key.
-    """
+def preflight(lease, source, curl, body, ca, port, work):
+    """Check exact fixed inputs without starting a child or granting spend."""
     try:
         if (type(lease) is not CredentialLease or type(source) is not CredentialStdin
                 or source.lease is not lease or type(curl) is not FixtureRuntime
@@ -128,7 +124,19 @@ def dispatch(lease, source, curl, body, ca, port, work):
                 or not ca.expected.startswith(b'-----BEGIN CERTIFICATE-----')):
             raise store.Refused('bound synthetic fixture inputs required')
         lease.check(); source.check(); curl.check(); body.rewind(); ca.rewind()
-        args = arguments(curl, port, body, ca)
+        return arguments(curl, port, body, ca)
+    except (store.Refused, OSError, TypeError, AttributeError):
+        raise store.Refused('fixed protected TLS fixture refused') from None
+
+
+def dispatch(lease, source, curl, body, ca, port, work):
+    """One fixed fixture POST; ownership stays with caller on CleanupPending.
+
+    No raw output escapes a refusal. No retry occurs, including after an
+    ambiguous child outcome. This function never opens or chooses a key.
+    """
+    try:
+        args = preflight(lease, source, curl, body, ca, port, work)
         limits = monitor.Limits(2, 128*1024*1024, min(lease.deadline, time.monotonic()+6), output_bytes=OUTPUT_BYTES)
         stdout, stderr, process = monitor._run(args, work, limits, strength='monitored',
             accounting_scope='trusted-direct-process', cancel=lease.cancel,

@@ -1924,6 +1924,41 @@ before live admission. Details:
 
 
 
+### Single-use protected fixture preparation
+
+R0802 adds `harness_prepared_provider.PreparedFixtureCall`. It holds the exact
+protected lease, original validated request, stdin, runtime, body, CA and work
+directory. Preparation reuses the fixed producer's preflight and starts no child:
+
+```python
+call = PreparedFixtureCall(lease, source, runtime, body, ca, port, work)
+input_bytes = call.request_bytes  # admitted bytes, not measured usage
+output_bound = call.output_limit
+facts, process = call.dispatch_completed()  # consumes this instance once
+assert facts.belongs_to(lease.request)
+```
+
+A concurrent second consumer refuses. Replacing the request with a distinct
+validated object, even with identical bytes, also refuses. Assignment, deletion,
+reinitialization, copying and pickling cannot transfer or reset this association;
+its representation exposes no input or credential. It assumes trusted host
+Python code and provides no sandbox against arbitrary code in that process.
+
+Consumption happens before rechecking inputs or starting I/O. Cancellation,
+refusal, semantic failure and pending cleanup leave the instance used, with no
+automatic retry or refund. `used` reports consumption of this instance; it does
+not prove that a provider received a request or that usage is known. The caller
+keeps the original resources and any unchanged `CleanupPending` handle until
+cleanup finishes. Separate instances and the older free dispatch APIs do not
+share a global single-use grant.
+
+Seven focused controls pass with synthetic engine/runtime evidence. They start
+no HTTP/TLS, VM or provider child. This preparation is a fixture primitive; the
+Node-owned private channel, worker origin, fresh admission/caps/cancellation at
+actual dispatch, terminal integration and native qualification remain tracked
+before activation. Details:
+`docs/decisions/2026-10-26_prepared-fixed-producer-invocations.md`.
+
 ### One protected credential POST qualifies only the fixed TLS fixture
 
 The repeatable diagnostic now makes an actual credential-bearing POST. It creates

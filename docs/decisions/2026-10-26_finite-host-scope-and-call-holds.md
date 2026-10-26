@@ -80,3 +80,9 @@ this exact legitimate precision use. The published reasoned-exception mechanism
 now names this journal module and its duration-only rationale. Scanner, rules
 and hooks remain active, with no filesystem storage exception or Rust change;
 the selected runtime result remains final-source evidence. Retry normal hooks.
+
+R0783 subsequently adds separate append-only call facts and conservative
+measured/unknown effective charges while retaining these original scope/hold
+records. Actual issuer/producer and aggregate call conservation remain gated.
+See docs/decisions/2026-10-26_host-call-facts-and-conservative-settlement.md
+for exact focused results, legacy tracking and replay/overrun limits.

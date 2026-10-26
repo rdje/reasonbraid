@@ -435,7 +435,10 @@ maximum per proposed inner call (R0782). Scope limits are subsets of the
 physical attempt's metered parent reservation; byte limits add host restrictions.
 Independent writers reserve atomically, and reopen/unknown outcomes retain the
 original maxima. Records grant no dispatch authority and are not yet connected
-to a trusted issuer or provider producer. Actual receipt settlement and compatible
-multi-call conservation across local/central accounting follow before live use.
+to a trusted issuer or provider producer. R0783 now appends per-call dispatch,
+unknown, known-usage and proven-unused facts. Effective charges release only
+proven-unused work or the measured remainder; missing dimensions retain maxima,
+and overrun is recorded in full. Compatible multi-call conservation across
+local/central accounting and exact receipt attribution still precede live use.
 See [finite host scopes and call holds](node-journal.md#finite-host-scopes-and-call-holds)
 for examples, lifecycle gates and qualification limits.

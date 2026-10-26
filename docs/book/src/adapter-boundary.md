@@ -1909,8 +1909,9 @@ no durable spend or production/live dispatch authority. Aggregate admitted
 budget/journal integration follows. R0782 now supplies finite, immutable
 physical-attempt scopes and conservative aggregate call holds in the existing
 node journal; [the journal chapter](node-journal.md#finite-host-scopes-and-call-holds)
-explains the limits and examples. This producer is not wired to that ledger or
-to a real allowance issuer yet. Current SDK1/channel7 settlement counts one
+explains the limits and examples. R0783 adds conservative append-only usage
+facts and settlement behind those storage APIs. This producer is not wired to
+that ledger or to a real allowance issuer yet; guest facts cannot release a hold. Current SDK1/channel7 settlement counts one
 outer call; aggregate inner-call conservation is a required prerequisite before
 multi-call integration. Details:
 `docs/decisions/2026-10-26_fixed-producer-completion-path.md` and

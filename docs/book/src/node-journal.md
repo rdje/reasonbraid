@@ -31,7 +31,8 @@ inspect it.
 | `attempt_transitions` | The before/after boundary ledger: one row per state change, in the same transaction |
 | `outgoing_events` | Events the node emitted, with acknowledgement state and the server cursor at acknowledgement |
 | `host_budget_scopes` | Original physical-attempt, command, authorization and reservation binding with finite host limits and a frozen local deadline |
-| `host_call_holds` | One append-only maximum per proposed inner provider call; retained conservatively until separate settlement evidence |
+| `host_call_holds` | One immutable original maximum per proposed inner provider call |
+| `host_call_facts` | Append-only dispatch, unknown, measured terminal or proven-unused facts; effective charges preserve every original hold |
 
 ## Durability
 
@@ -114,7 +115,7 @@ See `docs/decisions/2026-10-26_atomic-known-failure-journal-and-reports.md`.
 
 R0782 adds a storage foundation for a host that will later broker multiple
 provider calls during an admitted agent turn. It uses this same journal and
-its WAL/FULL durability, with additive local schema6. Existing journal records,
+its WAL/FULL durability, with additive local schema6; schema7 adds call facts. Existing journal records,
 SDK1 and channel7 keep their contracts. No scope is inferred for old attempts.
 
 `HostBudgetLimits::new` requires explicit finite calls, input tokens, output
@@ -169,8 +170,8 @@ Changing a returned snapshot does not change the stored envelope.
 Every original hold remains after reopen, expiry, cancellation or missing
 receipt. Recovery of a dispatched outer attempt to `outcome_unknown` closes
 new holds while retaining the old maxima. No successful response, zero usage,
-refund or retry permission is inferred. Measured/unknown receipts and
-compensating settlement are the next implementation slice.
+refund or retry permission is inferred. R0783 now adds separate lifecycle facts
+and conservative effective charges, described below; original holds stay intact.
 
 These are trusted-host storage APIs. They do not verify fresh caller admission
 or acquire the local budget hold, expose a network route, launch a provider or
@@ -186,6 +187,77 @@ enabled: current SDK1/channel7 outer-attempt settlement counts one call and
 cannot represent multiple inner model calls. Aggregate call conservation must
 be implemented before that path can run. Details and actual focused results:
 `docs/decisions/2026-10-26_finite-host-scope-and-call-holds.md`.
+
+## Host call facts and effective charges
+
+R0783 adds `host_call_facts` in local schema7. These are trusted-host storage
+facts; the exact producer and issuer are still separate integration work.
+`HostCallUsage` contains independent optional input/output tokens, active
+seconds, request bytes and response bytes. A missing measurement stays unknown.
+A dictionary or this Rust data type does not authenticate a receipt.
+
+The host must record `HostCallEvent::Dispatch` **before** starting the real
+irreversible child boundary. The journal rechecks the outer attempt, original
+parent window, deadline and effective scope charges at that point. Work already
+held can therefore be stopped if another call has since reported an overrun.
+A dispatch marker is not a permit and replaying it refuses: a lost return cannot
+silently authorize a second producer start.
+
+| Current fact | Allowed next fact | Accounting effect |
+| --- | --- | --- |
+| Hold only, tracking enabled | `Dispatch` | Retain all maxima; the boundary may now be crossed once. |
+| Hold only, tracking enabled | `Unused` with a bounded reason | Compensate the unused maximum to zero; no dispatch marker may exist. |
+| `Dispatch` | `OutcomeUnknown` | Retain all maxima, including the call. |
+| `Dispatch` or `OutcomeUnknown` | `Completed` or `FailedKnown` with usage facts | Charge one call, actual known dimensions in full and original maxima for missing dimensions. |
+| Terminal or unused | A different terminal claim | Refuse the conflict; preserve the original facts. |
+| An identical saved receipt | Same receipt again | Return the original sequence and time; no second charge or rewritten history. |
+
+For example, a call holds ten input and ten output tokens. A trusted completed
+receipt measures two input tokens and leaves output unknown:
+
+```rust
+let event = HostCallEvent::Completed {
+    usage: HostCallUsage {
+        input_tokens: Some(2),
+        ..HostCallUsage::default()
+    },
+};
+journal.record_host_call_event(call_id, &event, now).await?;
+```
+
+Its effective token charge becomes two input and ten output tokens. Other
+missing dimensions keep their maxima, and the call charge remains one. A
+known failure with no usage retains the same conservative maximum; failure or
+cancellation does not prove unused work. An unknown outcome can later receive
+known completion/failure facts without erasing the earlier uncertainty.
+
+`host_budget_charged(scope_id)` reports the current conservative charge used
+for new reservations and dispatch checks. `host_budget_held(scope_id)` remains
+an inspection of **all original maxima**, including compensated ones. Every
+new fact appends a sequence; `host_call_facts(call_id)` returns that immutable
+history. Exact stale receipt replay cannot change which fact is latest.
+
+Measured overrun is never clamped. If the envelope allows 30 input tokens and
+one call reports 40, all 40 remain charged and new work stops. A reported value
+beyond the exact accounting range also remains intact in the saved usage fact;
+charge inspection and new spending refuse rather than substitute a smaller
+hold or zero. An aggregate that cannot be counted exactly likewise errors.
+The original values remain available through fact history.
+
+An older writer's holds have no per-call dispatch tracking. Migration7 defaults
+the new marker to zero for existing/old-writer rows; only the current reserve
+writer sets it to one. Such old holds refuse new dispatch and unused facts,
+keeping their full maxima until independent reconciliation. Missing new-schema
+history cannot prove a pre-upgrade child never started. Actual historical
+reconciliation/rollback qualification remains in the later integration batch.
+
+The focused SQLite controls cover concurrent receipt replay, unknown/partial
+usage, unused release, forbidden retry/terminal changes, overrun and oversized
+facts, deadline-at-dispatch, old-writer marker defaults and retained state after
+reopen/recovery. They run no producer/channel/VM. Real receipt attribution,
+fresh admission, both budget gates and aggregate local/central call conservation
+remain prerequisites before live use. See
+`docs/decisions/2026-10-26_host-call-facts-and-conservative-settlement.md`.
 
 ## Honest crash recovery
 
@@ -222,7 +294,7 @@ journal_mode: wal (recorded profile)
 synchronous: FULL (recorded profile)
 foreign_keys: 1
 busy_timeout_ms: 5000
-schema user_version: 6
+schema user_version: 7
 quick_check: ok
 commands: 3 · operations: 3
 attempts: prepared=1 dispatched=0 completed=1 failed_before_dispatch=0 failed_known=0 outcome_unknown=1 reconciled=0

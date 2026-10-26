@@ -10,6 +10,9 @@ use uuid::Uuid;
 
 use super::{ClockCorrection, Journal, JournalError};
 
+mod facts;
+pub use facts::{HostCallEvent, HostCallFact, HostCallUsage};
+
 /// Storage failure or a refused bounded accounting operation.
 #[derive(Debug)]
 pub enum HostBudgetError {
@@ -210,6 +213,29 @@ async fn held(
     read_limits(&row)
 }
 
+async fn open_scope(
+    conn: &mut SqliteConnection,
+    scope_id: &str,
+    now: DateTime<Utc>,
+) -> Result<HostBudgetScope, HostBudgetError> {
+    let scope = read_scope(conn, scope_id).await?;
+    let status: String = sqlx::query_scalar("SELECT status FROM attempts WHERE attempt_id=?")
+        .bind(&scope.attempt_id)
+        .fetch_one(&mut *conn)
+        .await?;
+    if status != "dispatched" || now >= scope.deadline {
+        return Err(HostBudgetError::Refused(
+            "outer attempt or host deadline is closed",
+        ));
+    }
+    let reservation: ReservationReference =
+        serde_json::from_value(scope.binding["reservation"].clone()).map_err(corrupt)?;
+    reservation
+        .applicable_at(correction(conn).await?.server_time_at(now)?)
+        .map_err(|_| HostBudgetError::Refused("parent dispatch window is closed"))?;
+    Ok(scope)
+}
+
 impl Journal {
     /// Freeze a finite envelope against an existing prepared physical attempt.
     /// Parent reservation and authorization metadata come from the command row;
@@ -357,22 +383,8 @@ impl Journal {
             ));
         }
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
-        let scope = read_scope(&mut tx, scope_id).await?;
-        let status: String = sqlx::query_scalar("SELECT status FROM attempts WHERE attempt_id=?")
-            .bind(&scope.attempt_id)
-            .fetch_one(&mut *tx)
-            .await?;
-        if status != "dispatched" || now >= scope.deadline {
-            return Err(HostBudgetError::Refused(
-                "outer attempt or host deadline is closed",
-            ));
-        }
-        let reservation: ReservationReference =
-            serde_json::from_value(scope.binding["reservation"].clone()).map_err(corrupt)?;
-        reservation
-            .applicable_at(correction(&mut tx).await?.server_time_at(now)?)
-            .map_err(|_| HostBudgetError::Refused("parent dispatch window is closed"))?;
-        let used = held(&mut tx, scope_id).await?;
+        let scope = open_scope(&mut tx, scope_id, now).await?;
+        let used = facts::charged(&mut tx, scope_id).await?;
         for index in 0..6 {
             if scope.limits.amounts[index]
                 .checked_sub(used.amounts[index])
@@ -384,7 +396,7 @@ impl Journal {
         let call_id = format!("hcall_{}", Uuid::now_v7());
         let mut query = sqlx::query(
             "INSERT INTO host_call_holds(call_id,scope_id,calls,input_tokens,output_tokens, \
-             wall_clock_seconds,request_bytes,response_bytes,recorded_at) VALUES(?,?,?,?,?,?,?,?,?)",
+             wall_clock_seconds,request_bytes,response_bytes,recorded_at,boundary_tracked) VALUES(?,?,?,?,?,?,?,?,?,1)",
         ).bind(&call_id).bind(scope_id);
         for amount in maximum.amounts {
             query = query.bind(amount);

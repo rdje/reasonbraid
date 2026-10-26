@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Conservative host call facts (`PEER-COLLAB.4.3.2.2.2.3.3.2.2`)
+
+R0783 appends dispatch/unknown/terminal/unused host call facts without changing
+original holds. Effective charges use actual known dimensions and maxima for
+missing ones; overrun is retained in full, uncountable facts stop new spending.
+Only tracked never-dispatched holds can be compensated unused; dispatch replay
+refuses and exact receipt replay preserves sequence/time. Old-writer holds stay
+conservative. Both selected SQLite controls pass; actual trusted issuer/
+producer, P1 aggregate call conservation and broad verification remain later.
+SDK1/channel7 and macro statuses unchanged. Details: docs/decisions/2026-10-26_host-call-facts-and-conservative-settlement.md.
+
 ## 2026-10-26 — Finite host scopes and call holds (`PEER-COLLAB.4.3.2.2.2.3.3.2.1`)
 
 R0782 adds immutable physical-attempt/command/authz/reservation snapshots and

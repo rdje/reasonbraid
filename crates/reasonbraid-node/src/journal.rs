@@ -55,7 +55,10 @@ use sqlx::SqlitePool;
 use uuid::Uuid;
 
 mod host_budget;
-pub use host_budget::{HostBudgetError, HostBudgetLimits, HostBudgetScope, HostCallHold};
+pub use host_budget::{
+    HostBudgetError, HostBudgetLimits, HostBudgetScope, HostCallEvent, HostCallFact, HostCallHold,
+    HostCallUsage,
+};
 
 /// How far this node's clock may differ from the server's before the
 /// disagreement is reported (`SIGNOFF-REPAIR.3.4.3.1.2`). Well under

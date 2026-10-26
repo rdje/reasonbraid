@@ -1,6 +1,17 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Conservative host call facts (`PEER-COLLAB.4.3.2.2.2.3.3.2.2`)
+
+R0783 appends dispatch/unknown/terminal/unused host call facts without changing
+original holds. Effective charges use actual known dimensions and maxima for
+missing ones; overrun is retained in full, uncountable facts stop new spending.
+Only tracked never-dispatched holds can be compensated unused; dispatch replay
+refuses and exact receipt replay preserves sequence/time. Old-writer holds stay
+conservative. Both selected SQLite controls pass; actual trusted issuer/
+producer, P1 aggregate call conservation and broad verification remain later.
+SDK1/channel7 and macro statuses unchanged. Details: docs/decisions/2026-10-26_host-call-facts-and-conservative-settlement.md.
+
 ## 2026-10-26 — Finite host scopes and call holds (`PEER-COLLAB.4.3.2.2.2.3.3.2.1`)
 
 R0782 adds immutable physical-attempt/command/authz/reservation snapshots and

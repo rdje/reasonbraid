@@ -1,7 +1,10 @@
 //! Isolated SQLite accounting controls; no provider/channel/issuer is invoked.
 use chrono::{DateTime, Duration, Utc};
 use reasonbraid_core::{fixture::Fixture, BudgetDimensions, ReservationReference};
-use reasonbraid_node::{CommandInput, HostBudgetError, HostBudgetLimits, Journal};
+use reasonbraid_node::{
+    CommandInput, HostBudgetError, HostBudgetLimits, HostBudgetScope, HostCallEvent, HostCallUsage,
+    Journal,
+};
 use serde_json::json;
 
 fn limits(amounts: [u64; 6]) -> HostBudgetLimits {
@@ -58,6 +61,334 @@ async fn command(journal: &Journal, tag: &str, now: DateTime<Utc>) -> String {
 async fn prepared(journal: &Journal, tag: &str, now: DateTime<Utc>) {
     let operation = command(journal, tag, now).await;
     journal.prepare_attempt(tag, &operation, now).await.unwrap();
+}
+
+async fn spending_scope(journal: &Journal, tag: &str, now: DateTime<Utc>) -> HostBudgetScope {
+    prepared(journal, tag, now).await;
+    let scope = journal
+        .record_host_budget_scope(
+            tag,
+            limits([3, 30, 30, 30, 30, 30]),
+            now + Duration::seconds(5),
+            now,
+        )
+        .await
+        .unwrap();
+    journal.record_dispatch(tag, None, now).await.unwrap();
+    scope
+}
+
+#[tokio::test]
+async fn host_call_facts_keep_unknown_overrun_replay_and_unused_charges_honest() {
+    let fixture = Fixture::create("host-budget-tests", "call-facts").unwrap();
+    let path = fixture.join("node.db");
+    let journal = Journal::open(&path).await.unwrap();
+    let now = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
+    let maximum = limits([1, 10, 10, 10, 10, 10]);
+    let scope = spending_scope(&journal, "facts", now).await;
+    let unused = journal
+        .reserve_host_call(&scope.scope_id, maximum, now)
+        .await
+        .unwrap();
+    let empty = HostCallEvent::Completed {
+        usage: HostCallUsage::default(),
+    };
+    assert!(journal
+        .record_host_call_event(&unused.call_id, &empty, now)
+        .await
+        .is_err());
+    let release = HostCallEvent::Unused {
+        reason: "producer never started".into(),
+    };
+    let original = journal
+        .record_host_call_event(&unused.call_id, &release, now)
+        .await
+        .unwrap();
+    assert_eq!(
+        journal.host_budget_charged(&scope.scope_id).await.unwrap(),
+        limits([0; 6])
+    );
+    assert_eq!(
+        journal
+            .record_host_call_event(&unused.call_id, &release, now + Duration::seconds(1))
+            .await
+            .unwrap(),
+        original
+    );
+    assert!(journal
+        .record_host_call_event(&unused.call_id, &HostCallEvent::Dispatch, now)
+        .await
+        .is_err());
+    assert!(journal
+        .record_host_call_event(
+            &unused.call_id,
+            &HostCallEvent::Unused {
+                reason: "different".into()
+            },
+            now
+        )
+        .await
+        .is_err());
+
+    let used = journal
+        .reserve_host_call(&scope.scope_id, maximum, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(&used.call_id, &HostCallEvent::Dispatch, now)
+        .await
+        .unwrap();
+    assert!(
+        journal
+            .record_host_call_event(&used.call_id, &HostCallEvent::Dispatch, now)
+            .await
+            .is_err(),
+        "a replay cannot authorize another start"
+    );
+    let unknown = HostCallEvent::OutcomeUnknown {
+        reason: "cancelled after boundary".into(),
+    };
+    let unknown_fact = journal
+        .record_host_call_event(&used.call_id, &unknown, now + Duration::seconds(1))
+        .await
+        .unwrap();
+    assert!(journal
+        .record_host_call_event(&used.call_id, &release, now)
+        .await
+        .is_err());
+    assert_eq!(
+        journal.host_budget_charged(&scope.scope_id).await.unwrap(),
+        maximum
+    );
+    let completed = HostCallEvent::Completed {
+        usage: HostCallUsage {
+            input_tokens: Some(2),
+            wall_clock_seconds: Some(1),
+            request_bytes: Some(3),
+            ..HostCallUsage::default()
+        },
+    };
+    let other = Journal::open(&path).await.unwrap();
+    let (left, right) = tokio::join!(
+        journal.record_host_call_event(&used.call_id, &completed, now + Duration::seconds(2)),
+        other.record_host_call_event(&used.call_id, &completed, now + Duration::seconds(3)),
+    );
+    assert_eq!(
+        left.unwrap(),
+        right.unwrap(),
+        "one immutable fact wins both replays"
+    );
+    drop(other);
+    let partial = limits([1, 2, 10, 1, 3, 10]);
+    assert_eq!(
+        journal.host_budget_charged(&scope.scope_id).await.unwrap(),
+        partial
+    );
+    assert_eq!(
+        journal
+            .record_host_call_event(&used.call_id, &unknown, now + Duration::seconds(3))
+            .await
+            .unwrap(),
+        unknown_fact
+    );
+    assert_eq!(
+        journal.host_budget_charged(&scope.scope_id).await.unwrap(),
+        partial,
+        "replaying old unknown evidence cannot restore a larger/latest charge"
+    );
+    assert!(
+        journal
+            .record_host_call_event(&used.call_id, &empty, now)
+            .await
+            .is_err(),
+        "contradictory completion cannot overwrite"
+    );
+    assert_eq!(
+        journal.host_call_facts(&used.call_id).await.unwrap().len(),
+        3
+    );
+    let late = journal
+        .reserve_host_call(&scope.scope_id, maximum, now + Duration::seconds(3))
+        .await
+        .unwrap();
+    assert!(journal
+        .record_host_call_event(&late.call_id, &HostCallEvent::Dispatch, scope.deadline)
+        .await
+        .is_err());
+    journal
+        .record_host_call_event(&late.call_id, &release, scope.deadline)
+        .await
+        .unwrap();
+    assert_eq!(
+        journal.host_budget_charged(&scope.scope_id).await.unwrap(),
+        partial
+    );
+    assert_eq!(
+        journal.host_budget_held(&scope.scope_id).await.unwrap(),
+        limits([3, 30, 30, 30, 30, 30]),
+        "original maxima were not rewritten"
+    );
+
+    let overrun = spending_scope(&journal, "overrun", now).await;
+    let a = journal
+        .reserve_host_call(&overrun.scope_id, maximum, now)
+        .await
+        .unwrap();
+    let b = journal
+        .reserve_host_call(&overrun.scope_id, maximum, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(&a.call_id, &HostCallEvent::Dispatch, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(
+            &a.call_id,
+            &HostCallEvent::Completed {
+                usage: HostCallUsage {
+                    input_tokens: Some(40),
+                    output_tokens: Some(0),
+                    wall_clock_seconds: Some(0),
+                    request_bytes: Some(0),
+                    response_bytes: Some(0),
+                },
+            },
+            now,
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        journal
+            .host_budget_charged(&overrun.scope_id)
+            .await
+            .unwrap(),
+        limits([2, 50, 10, 10, 10, 10])
+    );
+    assert!(
+        journal
+            .record_host_call_event(&b.call_id, &HostCallEvent::Dispatch, now)
+            .await
+            .is_err(),
+        "already-held work must stop after a measured overrun"
+    );
+    assert!(journal
+        .reserve_host_call(&overrun.scope_id, maximum, now)
+        .await
+        .is_err());
+    journal
+        .record_host_call_event(&b.call_id, &release, now)
+        .await
+        .unwrap();
+    assert_eq!(
+        journal
+            .host_budget_charged(&overrun.scope_id)
+            .await
+            .unwrap()
+            .dimensions()
+            .input_tokens,
+        Some(40)
+    );
+
+    let huge = spending_scope(&journal, "uncountable", now).await;
+    let huge_call = journal
+        .reserve_host_call(&huge.scope_id, maximum, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(&huge_call.call_id, &HostCallEvent::Dispatch, now)
+        .await
+        .unwrap();
+    let huge_fact = HostCallEvent::FailedKnown {
+        usage: HostCallUsage {
+            input_tokens: Some(u64::MAX),
+            ..HostCallUsage::default()
+        },
+        reason: "measured beyond exact accounting range".into(),
+    };
+    journal
+        .record_host_call_event(&huge_call.call_id, &huge_fact, now)
+        .await
+        .unwrap();
+    assert!(journal.host_budget_charged(&huge.scope_id).await.is_err());
+    assert!(journal
+        .reserve_host_call(&huge.scope_id, maximum, now)
+        .await
+        .is_err());
+    assert_eq!(
+        journal.host_call_facts(&huge_call.call_id).await.unwrap()[1].event,
+        huge_fact
+    );
+
+    let ambiguous = spending_scope(&journal, "restart-unknown", now).await;
+    let ambiguous_call = journal
+        .reserve_host_call(&ambiguous.scope_id, maximum, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(&ambiguous_call.call_id, &HostCallEvent::Dispatch, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(&ambiguous_call.call_id, &unknown, now)
+        .await
+        .unwrap();
+
+    // The old INSERT omits the new marker, exactly as a migration6 writer does.
+    let legacy = spending_scope(&journal, "legacy", now).await;
+    let new_hold = journal
+        .reserve_host_call(&legacy.scope_id, maximum, now)
+        .await
+        .unwrap();
+    let pool =
+        sqlx::SqlitePool::connect_with(sqlx::sqlite::SqliteConnectOptions::new().filename(&path))
+            .await
+            .unwrap();
+    sqlx::query("INSERT INTO host_call_holds(call_id,scope_id,calls,input_tokens,output_tokens,wall_clock_seconds,request_bytes,response_bytes,recorded_at) SELECT 'old-untracked',scope_id,calls,input_tokens,output_tokens,wall_clock_seconds,request_bytes,response_bytes,recorded_at FROM host_call_holds WHERE call_id=?")
+        .bind(&new_hold.call_id).execute(&pool).await.unwrap();
+    pool.close().await;
+    for event in [&HostCallEvent::Dispatch, &release] {
+        assert!(journal
+            .record_host_call_event("old-untracked", event, now)
+            .await
+            .is_err());
+    }
+    assert_eq!(
+        journal.host_budget_charged(&legacy.scope_id).await.unwrap(),
+        limits([2, 20, 20, 20, 20, 20])
+    );
+    drop(journal);
+
+    let reopened = Journal::open(&path).await.unwrap();
+    reopened.recover(now + Duration::seconds(4)).await.unwrap();
+    assert_eq!(
+        reopened.host_budget_charged(&scope.scope_id).await.unwrap(),
+        partial
+    );
+    assert_eq!(
+        reopened
+            .host_budget_charged(&ambiguous.scope_id)
+            .await
+            .unwrap(),
+        maximum
+    );
+    assert!(reopened
+        .reserve_host_call(&ambiguous.scope_id, maximum, now + Duration::seconds(4))
+        .await
+        .is_err());
+    assert!(reopened
+        .record_host_call_event(
+            &ambiguous_call.call_id,
+            &HostCallEvent::Dispatch,
+            now + Duration::seconds(4)
+        )
+        .await
+        .is_err());
+    assert_eq!(
+        reopened.host_call_facts(&huge_call.call_id).await.unwrap()[1].event,
+        huge_fact
+    );
+    assert!(reopened.host_budget_charged(&huge.scope_id).await.is_err());
 }
 
 #[tokio::test]

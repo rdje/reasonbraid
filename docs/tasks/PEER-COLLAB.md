@@ -4964,7 +4964,7 @@ silently promoted.
                     no owned job; proceed durable finite host ledger3.3.2.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.2`
-                  Status: `active`
+                  Status: `done`
                   Goal: finite aggregate host limits plus durable scope/call
                     records in the existing node journal, rooted in physical
                     attempt/reservation rather than guest dictionaries. Keep
@@ -4978,6 +4978,10 @@ silently promoted.
                     command authz refresh, SQLite one-connection durability,
                     migration1–5/rollback contract, SQLx public begin_with,
                     CLI schema assertion and budget/adapter/journal book.
+                  Completion: R0782/R0783 implement bounded scopes/original holds/
+                    append-only facts and conservative effective charges, both
+                    selected SQLite controls pass. Actual issuer/producer and
+                    aggregate local/central conservation remain3.3.3/3.3.4.
                   Safe split before code: .1 implements immutable bounded scope
                     and conservative append-only holds; .2 owns measured usage/
                     compensating settlement without deleting original holds.
@@ -5062,7 +5066,39 @@ silently promoted.
                       no owned job. Measured/unknown settlement3.3.2.2 next;
                       actual issuer after P1 aggregate call conservation3.3.3.1.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.3.2.2`
-                    Status: `pending`
+                    Status: `done`
+                    Activation: clean61266ce0/R0782,225703 normal hooks0;
+                      8a333f/3bb088 brief0/untracked/clean. Scope existing migration6,
+                      reserve/held APIs, append-only original holds, actual host
+                      CompletedResponse independent known/unknown facts, core
+                      unknown_charged_at, SDK1 fixed1 conservation prerequisite,
+                      parent roadmap14/17.4 and journal/budget/adapter book.
+                    Ownership before code: additive migration7 and append-only
+                      per-call events, durable dispatch marker before child start,
+                      unknown facts retain maxima, known terminal usage replaces
+                      only measurable dimensions in effective charges. Original
+                      holds/facts remain. Unused compensation only before any
+                      recorded dispatch; dispatched/unknown can never claim unused.
+                      Known overrun recorded in full, unrepresentable charge raw
+                      facts persist and block further scope spending, not clamp.
+                      Exact fact replay returns original sequence/time; conflict
+                      or forbidden lifecycle refuses. Real host attribution/
+                      signatures/fresh admission/local gates remain3.3.3; storage
+                      APIs accept trusted-host facts and enable no producer route.
+                    Boundary refinement before qualification: older migration6
+                      holds lack per-call dispatch tracking; additive column defaults
+                      to0 and only the current reserve writer sets1. Such legacy
+                      holds refuse dispatch/unused facts and keep full maxima,
+                      never infer unused from missing new-schema evidence. Exact
+                      receipt replay is idempotent; Dispatch replay itself refuses
+                      rather than become a second producer-start authorization.
+                      Future legacy proof/adjudication stays a separately qualified
+                      integration concern3.3.4; no unsafe refund/import is enabled.
+                    Focused plan: one tiny host_budget integration binary covering
+                      existing reserve invariants plus dispatch/unused/unknown/
+                      known-partial/overrun/replay/reopen events and conservative
+                      effective charges. Update CLI schema7 expectation/book;
+                      full collections/real producer/central/CI remain later.
                     Goal: durable private measured/unknown usage facts and logical
                       compensating settlement entries; unknown retains maximum,
                       overrun never clamped or silently released. Proven-unused
@@ -5070,6 +5106,45 @@ silently promoted.
                       proof; no guest dictionary/evidence-only spending permission.
                     Acceptance: selected journal controls and later actual trusted
                       receipt/issuer/failure/cancel/crash qualification3.3.3/3.3.4.
+                    - [x] ROOT CAUSE —96ec3b rc=0 scoped recovery plus prior
+                      finalda095e0: original finite holds lack dispatch/usage facts
+                      and compensating charge state. Missing/failed/cancelled
+                      receipts cannot prove unused; newly added tracking cannot
+                      retroactively prove absence of a boundary for older holds.
+                      SDK1/channel7 fixed1 aggregation remains separate P1 owner.
+                    - [x] ADDRESSED —784747 actual rc=0 final focused control:
+                      additive migration7 and append-only lifecycle facts; unknown
+                      keeps maxima, known partial dimensions replace only measured
+                      amounts, unused compensation only with tracked/no-dispatch
+                      evidence. Fresh deadline/parent/outer/overrun checks precede
+                      dispatch marker; Dispatch replay refuses, exact receipt
+                      replay returns original sequence/time. Old-writer tracking0
+                      remains conservative; oversized raw facts persist and stop
+                      spending instead of clamp. Original holds/facts unchanged,
+                      no live producer/receipt-origin or admission authority claim.
+                    - [x] NO REGRESSION — cargo test -p reasonbraid-node
+                      --test host_budget --locked —784747 actual rc=0/full output
+                      consumed:2pass/0fail, compile2m03s/test0.04s. Existing finite/
+                      atomic/frozen/reopen control plus unused/partial/unknown,
+                      concurrent exact receipt and stale replay, conflicting
+                      terminal/Dispatch replay refusal, dispatch deadline equality,
+                      overrun stops already-held/new work, u64::MAX raw preservation,
+                      old-writer INSERT marker0 and reopen/recovery charges. Final
+                      log/process/native receipt target/host_settlement_2026-10-26/
+                      run-1. No Rust change after launch; no provider/channel/VM,
+                      full CLI/rollback/PG collections or broad lint. Actual
+                      producer/central/history3.3.4 and full CI38.3 remain later.
+                    - [x] LOCKSTEP — journal/budget/adapter/channel book, canonical/
+                      INDEX, CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md, MEMORY.md
+                      and task frontier/index sync. Pagesd5b0a0/make book3d1951
+                      rc=0; labelled API restored17fb40 rc=0, no fresh Rustdoc.
+                      CLI expected local schema7; SDK1/channel7/README commands/
+                      macro statuses unchanged. No generic lesson promoted.
+                    Completion: REASONBRAID-REPAIR-0783 storage settlement done;
+                      no owned job. P1 aggregate local/central call conservation
+                      3.3.3.1 next before actual trusted issuer3.3.3.2. Old untracked
+                      receipts require independent reconciliation; no release/import
+                      route enabled, later history/rollback qualification3.3.4.
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3`
                   Status: `pending`
                   Goal: issue host allowance from actual admitted node work and
@@ -15924,7 +15999,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.2.2` | `pending` | Measured/unknown usage and compensating settlement for original host holds |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1` | `pending` | P1 compatible aggregate call/usage conservation before actual host issuer |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -16274,6 +16349,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0783` (`.4.3.2.2.2.3.3.2.2`): append-only dispatch/unknown/known/unused facts and conservative effective host charges; both focused SQLite controls pass, actual issuer/producer and P1 call conservation remain gated.
 
 - `REASONBRAID-REPAIR-0782` (`.4.3.2.2.2.3.3.2.1`): additive finite host scopes/aggregate conservative call holds in node journal; selected native SQLite control passes, actual issuer/settlement and P1 multi-call conservation remain owned.
 

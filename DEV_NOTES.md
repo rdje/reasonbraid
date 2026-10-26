@@ -1,6 +1,18 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Fresh Node marker before private grant (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3.2`)
+
+R0815 claims one fixed-worker grant attempt, commits fresh original Node call
+admission/Dispatch before writing exact owned-readiness extents, then rechecks
+source/time. Private pending/in-flight/dispatched custody retains conservative
+holds across failure or cancellation; no retry/refund or completion is inferred.
+Three selected actual-worker controls pass, including duplicate/closure/expiry
+refusal and retained root/no terminal events. Synthetic inputs/owned HTTP target;
+no valid TLS/model/provider completion. Input tokens stay unknown; bytes do not
+prove tokenization. Completion/terminal/native work follows. Macro/versions/commands
+unchanged. Details: docs/decisions/2026-10-26_fresh-node-marker-before-private-grant.md.
+
 ## 2026-10-26 — Single private worker dispatch frame (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3.1`)
 
 R0814 accepts one strict original-call/prepared-extent dispatch frame. A sole

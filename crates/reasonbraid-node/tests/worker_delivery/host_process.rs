@@ -54,6 +54,12 @@ async fn bound_host_fixture_process_refusal_and_prestart_error_keep_original_cus
         .unwrap();
     assert_eq!(worker.hold().call_id, id);
     assert!(worker.receive_ready().is_err());
+    assert!(worker
+        .grant(Instant::now() + Duration::from_secs(1))
+        .await
+        .is_err());
+    assert!(worker.grant_attempted());
+    assert!(worker.dispatch_fact().is_none());
     let stopped = worker.finish().unwrap();
     assert!(stopped.was_started());
     assert_eq!(stopped.exit_status().unwrap().code(), Some(1));
@@ -121,12 +127,7 @@ fn limits(calls: u64, request: u64, response: u64) -> HostBudgetLimits {
 }
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-#[tokio::test]
-#[ignore = "native fixed exact macOS27.0/27.0.1 arm64 Python/provider-curl profile; requalify host before explicit run"]
-async fn bound_host_fixture_process_actual_private_readiness_and_eof_reap_without_dispatch() {
-    let stub = StubControlPlane::start().await;
-    let (fixture, node, local, turn) =
-        host_calls::active_with_limits(&stub, "fixed-process-native", limits(2, 8192, 32768)).await;
+fn native_config(fixture: &Fixture, port: u16) -> (HostFixtureConfig, usize) {
     for name in ["worker", "secrets", "attempts"] {
         private(&fixture.join(name));
     }
@@ -159,10 +160,21 @@ async fn bound_host_fixture_process_actual_private_readiness_and_eof_reap_withou
     let cfg = HostFixtureConfig::new(
         &relative(&fixture.join("provider.json")),
         &relative(&attempt),
-        12345,
+        port,
         5000,
     )
     .unwrap();
+    (cfg, request.len())
+}
+
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+#[tokio::test]
+#[ignore = "native fixed exact macOS27.0/27.0.1 arm64 Python/provider-curl profile; requalify host before explicit run"]
+async fn bound_host_fixture_process_actual_private_readiness_and_eof_reap_without_dispatch() {
+    let stub = StubControlPlane::start().await;
+    let (fixture, node, local, turn) =
+        host_calls::active_with_limits(&stub, "fixed-process-native", limits(2, 8192, 32768)).await;
+    let (cfg, request_bytes) = native_config(&fixture, 12345);
     let control = turn
         .reserve_call(limits(1, 4096, 16384))
         .await
@@ -178,7 +190,7 @@ async fn bound_host_fixture_process_actual_private_readiness_and_eof_reap_withou
     let ready = worker
         .receive_ready()
         .expect("actual qualified fixture must announce original readiness");
-    assert_eq!(ready.request_bytes(), request.len() as u64);
+    assert_eq!(ready.request_bytes(), request_bytes as u64);
     assert_eq!(ready.output_tokens(), 8);
     assert_eq!(ready.response_bytes(), 16384);
     let stopped = worker.finish().unwrap();
@@ -197,11 +209,95 @@ async fn bound_host_fixture_process_actual_private_readiness_and_eof_reap_withou
     assert!(stub.events().is_empty());
     assert_eq!(local.consumed().await, host_calls::parent());
     assert_eq!(
-        fs::read_dir(&attempt).unwrap().count(),
+        fs::read_dir(fixture.join("attempts/worker"))
+            .unwrap()
+            .count(),
         2,
         "session creates no extra files"
     );
     println!(
         "actual fixed worker readiness and parent EOF/reap consumed; no provider dispatch API used"
     );
+}
+
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+#[tokio::test]
+#[ignore = "native exact calibrated macOS arm64 fixed worker; synthetic inputs, owned HTTP target, no valid TLS/model"]
+async fn bound_host_fixture_process_grant_marker_once_and_fresh_refusal() {
+    for case in ["grant-ok", "grant-closed", "grant-expired"] {
+        let stub = StubControlPlane::start().await;
+        let (fixture, node, local, turn) =
+            host_calls::active_with_limits(&stub, case, limits(2, 8192, 32768)).await;
+        // Any attempted transport can reach only this owned plain HTTP stub.
+        // Its invalid synthetic CA cannot establish provider TLS or a model POST.
+        let port = stub.base_url().rsplit(':').next().unwrap().parse().unwrap();
+        let (cfg, _) = native_config(&fixture, port);
+        let control = turn
+            .reserve_call(limits(1, 4096, 16384))
+            .await
+            .unwrap()
+            .prepare_control()
+            .unwrap();
+        let id = control.hold().call_id.clone();
+        let mut worker = control
+            .prepare_fixture(cfg)
+            .unwrap()
+            .launch(Instant::now() + Duration::from_secs(5))
+            .unwrap();
+        worker.receive_ready().unwrap();
+        assert!(!worker.grant_attempted());
+        assert!(worker.dispatch_fact().is_none());
+        assert!(node
+            .journal()
+            .host_call_facts(&id)
+            .await
+            .unwrap()
+            .is_empty());
+        if case == "grant-closed" {
+            node.journal()
+                .close_host_budget_scope(&turn.scope().scope_id, Utc::now())
+                .await
+                .unwrap();
+        }
+        let deadline = Instant::now() + Duration::from_secs(1);
+        let result = worker
+            .grant(if case == "grant-expired" {
+                Instant::now()
+            } else {
+                deadline
+            })
+            .await;
+        assert!(worker.grant_attempted());
+        if case == "grant-ok" {
+            result.unwrap();
+            assert_eq!(
+                worker.dispatch_fact().unwrap().event,
+                reasonbraid_node::HostCallEvent::Dispatch
+            );
+            assert!(
+                worker.grant(deadline).await.is_err(),
+                "no second grant or marker"
+            );
+        } else {
+            assert!(result.is_err());
+            assert!(worker.dispatch_fact().is_none());
+        }
+        let stopped = worker.finish().unwrap();
+        assert!(stopped.exit_status().is_some());
+        assert!(stopped.grant_attempted());
+        assert_eq!(stopped.hold().call_id, id);
+        let facts = node.journal().host_call_facts(&id).await.unwrap();
+        assert_eq!(facts.len(), usize::from(case == "grant-ok"));
+        assert_eq!(stopped.dispatch_fact().is_some(), case == "grant-ok");
+        drop(stopped);
+        assert_eq!(local.consumed().await, host_calls::parent());
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        assert!(stub.events().is_empty());
+        assert_eq!(
+            fs::read_dir(fixture.join("attempts/worker"))
+                .unwrap()
+                .count(),
+            2
+        );
+    }
 }

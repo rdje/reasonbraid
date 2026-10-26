@@ -7769,11 +7769,100 @@ silently promoted.
                               Fresh Node marker/original grant writer.2 next clean;
                               actual final-source producer/native3.3.4/38.3 later.
                           - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3.2`
-                            Status: `pending`
+                            Status: `done`
                             Goal: commit fresh original Node call marker before
                               one private original-ready grant write, retain
                               dispatched/uncertain custody with no retry/refund;
                               selected writer/expiry/closure/no-fake-result checks.
+                            Activation:29b475cb/R0814 hooks44cc22 exit0;
+                             3e0b36 clean/brief0/untracked before selection.
+                              7b3d21/f9e647/87f0b4 recover all direct pending
+                              uses, owned process/error finish, absolute writer,
+                              call marker/closure and stub public port contracts.
+                            Plan before code: private control custody enum keeps
+                              original pending, marker-in-flight held snapshot or
+                              original dispatched owner. Hold access remains
+                              data only. Replace pending before async marker wait;
+                              canceled/uncertain marker cannot recreate permission.
+                              Existing raw control/preparation paths unchanged.
+                            Grant: only actual fixed HostFixtureWorker after own
+                              readiness/source/work/interpreter checks. Claim one
+                              attempt before checks/await, finite<=5s absolute grant
+                              deadline within original conservative launch lifetime.
+                              Fresh PendingHostCall.record_dispatch uses original
+                              Node/turn/admission/closure/caps atomically. Recheck
+                              held source/time then fixed seven-field dispatch
+                              frame from original held IDs and owned readiness.
+                              Marker precedes all grant bytes; partial/error/reuse
+                              closes controller, retains conservative original
+                              child/hold/marker uncertainty with no retry/refund.
+                            Async boundary: owner borrowed across wait; dropping
+                              grant future leaves attempt claimed/in-flight data,
+                              no later grant. Caller must finish retained child;
+                              direct Drop still EOF/wait. Actual async-cancel fault
+                              qualification remains native3.3.4/38.3 before live.
+                            Focused plan: one selected Node control family,
+                              ordinary pre-ready/refusal no marker plus explicit
+                              current exact-host actual fixed readiness, one marker/
+                              grant, duplicate/closed/expired refusal, original
+                              root and no terminal/event/refund. Synthetic key/CA;
+                              only owned loopback target, no valid TLS/model POST.
+                              Receiver cancellation/completion/terminal integration
+                              and broad native fault qualification remain separate.
+                            Input-bound contract recovery00e7a2/1fed91/f69281:
+                              roadmap14 distinguishes observable usage/unknown
+                              charges; R0803 explicitly forbids inferring input
+                              tokenization from request bytes. This writer checks
+                              original six finite held maxima and three prepared
+                              extents, not a proven provider input-token ceiling.
+                              Native3.3.4 cap/permission qualification must resolve
+                              actual input-token bound/unknown policy before live
+                              provider activation; no bytes-as-tokens shortcut.
+                            First selected7ca840 exit101/full: test-only E0425,
+                              helper extraction left old local attempt reference
+                              in existing native assertion. No tests executed.
+                              Use original fixture-relative attempts/worker path;
+                              production source unchanged, native run-1 retained.
+                            Acceptance: focused result/book/live/canonical,
+                              normal hooks and clean before terminal/local.2.4.
+                            - [x] REPRODUCE / ROOT CAUSE —7b3d21/fe1d91/fadd98
+                              original consuming marker/control paths; async wait
+                              must retain held data while pending moves into its
+                              future.7ca840 exit101 test-only E0425, native run-1
+                              retained; fixture-relative assertion correction only.
+                            - [x] FIX —private pending/in-flight/dispatched custody,
+                              one grant claim before checks/await; fresh original
+                              Node marker precedes fixed original-ready dispatch
+                              bytes; held source/time rechecked. Error/reuse closes
+                              channel, uncertainty retains holds/child/no retry.
+                            - [x] ADDRESSED / FOCUSED CHECK —cargo test -p
+                              reasonbraid-node --test worker_delivery
+                              bound_host_fixture_process --locked --
+                              --include-ignored --nocapture:e37961 exit=0/full,
+                             3pass/0fail/0ignored/16filtered,37.26s compile/
+                             0.72s tests, zero warnings/no later source edits.
+                              Native process/log/result retained run-2 under
+                              target/host_fixture_grant_2026-10-26.
+                            - [x] NO REGRESSION —e37961 actual fixed readiness/
+                              EOF/pre-ready/refusal/prestart and three grant cases:
+                              original marker once before write, duplicate refuses,
+                              closed/expired no marker, stopped retains exact
+                              original custody/local root/no terminal events or
+                              extra files. Synthetic key/invalid CA/owned HTTP
+                              target; no valid TLS/model/provider completion or
+                              consumed-grant proof. Async cancel/partial-write/
+                              final-source issuer/origin/cap faults3.3.4/38.3 later.
+                            - [x] LOCKSTEP —adapter-boundary/canonical/INDEX,
+                              CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/
+                              tree/frontier/index sync. Pagesf43e9d/book3db8eb/
+                              cached APId873f4 exit=0,
+                              no fresh Rustdoc. README objective/layout/commands,
+                              Rust8/Python7/SDK1/server8/7/journal10/macros unchanged;
+                              no generic lesson/live route or hard input-token
+                              ceiling claimed. Native3.3.4 owns input-bound policy.
+                            Completion: REASONBRAID-REPAIR-0815 implementation
+                              done; completion/unknown/cleanup/terminal/local.2.4
+                              next clean. Grant/marker data is no provider receipt.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4`
                       Status: `pending`
                       Goal: own cleanup, unknown/late proof and terminal/local
@@ -18744,7 +18833,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3.2` | `pending` | Fresh Node marker and original one-shot grant writer/custody |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4` | `pending` | Exact completion/unknown cleanup and terminal/local settlement once |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -18788,6 +18877,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0815:e37961 exit=0/full selected actual-worker family3pass/0ignored/16filtered; original readiness/EOF, marker/grant once, duplicate/closure/expiry/pre-ready refusal, stopped original custody/root/no terminal events. Initial7ca840 test-only E0425 retained. Synthetic invalid CA/owned HTTP target; actual provider completion/receiver consumption/async cancellation remain native3.3.4/38.3. Input tokens unknown; no bytes-derived ceiling.
 
 - `2026-10-26` R0814:734426 exit=0/full14bootstrap controls/2.835s; actual sockets/threads/protected inputs with synthetic runtime/transport/child, one exact invocation, strict refusal/cancel/pending cleanup/join, two actual CLI refusals. No provider POST or Node grant writer; sibling.2 follows.
 
@@ -19114,6 +19205,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0815` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3.2`): fresh original Dispatch before one bounded private grant; preserve in-flight/dispatched custody and holds; three focused controls pass, completion/terminal pending.
 
 - `REASONBRAID-REPAIR-0814` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3.1`): fixed one-frame original-preparation dispatch, sole parent reader/lease cancellation and retained cleanup;14focused controls pass, fresh Node writer pending.
 

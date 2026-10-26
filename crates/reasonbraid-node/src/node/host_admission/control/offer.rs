@@ -87,7 +87,7 @@ impl HostCallControl<'_> {
         prior: bool,
     ) -> io::Result<()> {
         let remaining = deadline.saturating_duration_since(Instant::now());
-        let hold = self.pending.hold();
+        let hold = self.hold();
         if prior
             || self.received
             || self.worker.is_some()
@@ -133,7 +133,11 @@ fn relative(value: &str) -> io::Result<()> {
     Ok(())
 }
 
-fn write_until(stream: &mut UnixStream, mut bytes: &[u8], deadline: Instant) -> io::Result<()> {
+pub(super) fn write_until(
+    stream: &mut UnixStream,
+    mut bytes: &[u8],
+    deadline: Instant,
+) -> io::Result<()> {
     while !bytes.is_empty() {
         let remaining = deadline.saturating_duration_since(Instant::now());
         if remaining.is_zero() {

@@ -12,6 +12,7 @@ use crate::HostCallHold;
 
 /// Maximum encoded readiness JSON, excluding its four-byte big-endian length.
 pub const HOST_CONTROL_FRAME_BYTES: usize = 4096;
+mod custody;
 mod offer;
 mod prepared;
 mod process;
@@ -59,7 +60,7 @@ impl HostControlReady {
 /// Drop closes owned descriptors and retains conservative journal/local holds.
 #[must_use = "retain control/call custody until its lifecycle is resolved"]
 pub struct HostCallControl<'turn> {
-    pending: PendingHostCall<'turn>,
+    custody: custody::ControlCustody<'turn>,
     controller: Option<UnixStream>,
     worker: Option<UnixStream>,
     received: bool,
@@ -100,7 +101,7 @@ impl<'turn> PendingHostCall<'turn> {
     pub fn prepare_control(self) -> Result<HostCallControl<'turn>, HostControlCreateError<'turn>> {
         match UnixStream::pair() {
             Ok((controller, worker)) => Ok(HostCallControl {
-                pending: self,
+                custody: custody::ControlCustody::Pending(self),
                 controller: Some(controller),
                 worker: Some(worker),
                 received: false,
@@ -115,7 +116,7 @@ impl<'turn> PendingHostCall<'turn> {
 }
 impl HostCallControl<'_> {
     pub fn hold(&self) -> &HostCallHold {
-        self.pending.hold()
+        self.custody.hold()
     }
 
     /// Transfer the original worker endpoint once, for a future trusted launcher.
@@ -169,7 +170,7 @@ impl HostCallControl<'_> {
         read_until(stream, &mut bytes, deadline)?;
         let ready: HostControlReady =
             serde_json::from_slice(&bytes).map_err(|_| refused("invalid readiness frame"))?;
-        let hold = self.pending.hold();
+        let hold = self.custody.hold();
         if ready.protocol != 1
             || ready.scope_id != hold.scope_id
             || ready.call_id != hold.call_id

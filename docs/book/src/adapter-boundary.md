@@ -799,8 +799,8 @@ independent clocks near0.40425s, footprint delta about64MiB) and all8 native
 monitored cases before adding exact27.0.1 support. CPU denial observed0.20381s
 against0.2s; footprint denial about85.61MiB against48MiB. Nine focused controls
 preserve unsupported-host refusal. Configured Node readiness/EOF passes under
-the real guard; fresh provider grants and unrun VM/model/TLS workloads remain
-separate. Other diagnostics' historical host labels stay owned3.3.4.2 before
+the real guard; the Node grant implementation described below does not qualify
+unrun VM/model/TLS workloads. Other diagnostics' historical host labels stay owned3.3.4.2 before
 current-host use. Historical27.0 measurements below retain their original scope.
 See `docs/decisions/2026-10-26_exact-macos-patch-monitored-calibration.md`.
  Hard-cap, whole-tree, unsupported host/API and invalid/expired requirements
@@ -2040,9 +2040,9 @@ or worker identity and cannot grant spend.
 
 Six focused controls pass over actual Unix pairs with synthetic fixture runtime
 evidence. They start no child/provider/VM and do not qualify actual Rust/Python
-process interoperability. Fixed trusted launch, original descriptor inheritance,
-child/parent-death/EOF cleanup and fresh Node grant/producer coupling remain
-separately tracked before activation. Details:
+process interoperability. The fixed launch/descriptor/custody and fresh Node
+grant implementations are described below; final-source native producer and
+terminal qualification remains before activation. Details:
 `docs/decisions/2026-10-26_fixture-worker-readiness-endpoint.md`.
 
 ### Pending public-command cleanup
@@ -2162,9 +2162,9 @@ retain exclusive child custody through this boundary.
 Six focused controls pass with actual protected files and synthetic runtimes/
 children. They verify exact ownership, refusal/cancellation and resource closure
 following pending cleanup. No actual public query, worker, provider or VM starts
-in this check. Fixed private bootstrap/parent EOF, actual Node launch/original
-endpoint inheritance, fresh grant/producer admission and native qualification
-remain separately tracked before activation. Details:
+in this check. Fixed bootstrap, Node launch/original endpoint and grant
+implementations follow below; exact completion/terminal and final-source native
+qualification remain before activation. Details:
 `docs/decisions/2026-10-26_protected-fixture-worker-session.md`.
 
 ### Fixed private preparation and dispatch bootstrap
@@ -2172,8 +2172,8 @@ remain separately tracked before activation. Details:
 The internal `harness_fixture_worker.py` entrypoint requires isolated, no-site,
 ignored-environment and no-bytecode Python flags, and an anonymous connected
 Unix stream on stdin. It accepts no CLI configuration or program selectors.
-Node's fixed preparation launch is implemented; its fresh dispatch marker/grant
-writer remains next. This is not a new standard operator command or enabled
+Node's fixed preparation launch and one-shot fresh dispatch marker/grant writer
+are implemented; completion/terminal settlement remains next. This is not a new standard operator command or enabled
 live worker route.
 
 The private protocol is separate from the node/server channel. One four-byte
@@ -2203,7 +2203,7 @@ prepared request and its original readiness exactly. Protocol, kind and field
 set are fixed. Foreign identities, altered caps, booleans, duplicate/unknown
 fields and program/key/body/model/endpoint/authority selectors refuse. Scope and
 call labels come from original Node custody; copying a dictionary grants no
-permission. The future Node writer must first commit a fresh original marker.
+permission. The Node writer commits a fresh original marker before writing grant bytes.
 
 The watcher remains the sole socket reader. It bounds prefix/body plus one
 overflow sentinel; partial input never grants. EOF, socket error, second/trailing
@@ -2325,14 +2325,56 @@ owner on a blocking turn thread; cleanup can outlive the startup deadline.
 
 `StoppedHostFixture` retains the original hold, readiness and direct exit status.
 Those establish no descendant cleanup, unused work, measured usage, model
-completion or refund. No grant/dispatch API, fact/event or local debit/settlement
-is added. One ordinary actual-child missing-profile refusal/reap and prestart
+completion or refund. Preparation/finish alone writes no fact/event or local
+settlement; the grant method below commits the original Dispatch marker. One ordinary actual-child missing-profile refusal/reap and prestart
 expiry control passes. After exact current-host calibration, the explicitly
 selected configured native control also passes under the real guard: actual
 readiness, original channel and parent EOF/reap0, without provider dispatch or
-new facts/events/root refund. Broad native faults and fresh Node grant/producer
-coupling remain before activation.
+new facts/events/root refund. Broad native faults and exact completion/terminal
+accounting remain before activation; the grant writer is described below.
 Details: `docs/decisions/2026-10-26_fixed-node-fixture-process-custody.md`.
+
+### Fresh Node marker before a private grant
+
+After actual owned readiness, `HostFixtureWorker::grant(deadline)` claims one
+attempt before checks or awaiting the journal. It accepts no replacement request,
+body, scope/call, extent, reservation, program, key, endpoint or result selector:
+
+```rust,ignore
+worker.receive_ready()?;
+worker.grant(std::time::Instant::now()
+    + std::time::Duration::from_secs(1)).await?;
+let marker = worker.dispatch_fact(); // original Dispatch data, not a receipt
+let stopped = worker.finish()?;       // close original parent channel, reap
+```
+
+Original readiness, held source/work/interpreter and child/channel must remain
+present. A positive absolute grant deadline is at most five seconds away and
+within the conservative remaining launch lifetime. Canonical Node admission,
+clock/window, closure, original binding and finite held maxima are rechecked
+with the original call's Dispatch transaction. Every grant byte follows that
+commit; source/time are checked again before the bounded write. The exact frame
+takes IDs from original custody and extents from its owned readiness.
+
+The private controller retains pending, marker-in-flight held data or the
+original dispatched owner. A canceled marker future leaves the attempt claimed
+and marker state uncertain; its retained owner still needs finish/Drop EOF and
+reaping. Refusal or duplicate closes transport. Partial write, cancellation or
+uncertain commit permits no retry/refund or replacement pending capability.
+`grant_attempted` and `dispatch_fact` remain lifecycle data; absence of a marker
+object cannot prove an uncertain marker did not commit. Stopped custody retains
+the same data without inferring provider completion, usage or unused work.
+
+A successful write does not prove the worker consumed its frame or that a model
+ran. Request bytes do not establish provider input-token bounds. The finite
+input hold remains conservatively charged while usage is unknown; actual
+input-bound/unknown-policy qualification precedes live provider activation.
+Three focused controls pass actual fixed-worker readiness/EOF and one marker/
+grant, duplicate/closure/expiry/pre-ready refusal, original root retention and
+no terminal event. Inputs use a synthetic key/invalid CA and owned plain HTTP
+target, with no valid TLS/model/provider completion qualification. Exact result/
+unknown/cleanup/terminal settlement and final-source native faults remain next.
+Details: `docs/decisions/2026-10-26_fresh-node-marker-before-private-grant.md`.
 
 ### One protected credential POST qualifies only the fixed TLS fixture
 

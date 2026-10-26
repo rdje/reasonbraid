@@ -71,3 +71,7 @@ input is observed. The invariant is at most one protected invocation with
 cooperative cancellation, never a claim of atomic packet-boundary refusal.
 
 Pages e26316/book41f00a/cached API7198ec exit=0, sequential; no fresh Rustdoc.
+
+Follow-up R0815 implements the separate fresh Node marker/grant writer; see
+2026-10-26_fresh-node-marker-before-private-grant.md. Its selected native checks
+qualify marker/write custody, with actual completion/terminal still pending.

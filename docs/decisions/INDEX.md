@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Fresh Node marker before private grant](2026-10-26_fresh-node-marker-before-private-grant.md) | original fresh marker/write; focused native controls | R0815 claims one grant, commits original fresh admission/Dispatch before bytes and retains uncertain custody; three selected controls pass, completion/terminal/live remain gated. |
 | [2026-10-26 Single private worker dispatch frame](2026-10-26_single-private-worker-dispatch-frame.md) | exact prepared invocation; focused controls | R0814 validates one original frame, invokes the protected call once and retains sole parent EOF/cancel reader through cleanup; fresh Node grant writer remains pending. |
 | [2026-10-26 Exact macOS patch monitored calibration](2026-10-26_exact-macos-patch-monitored-calibration.md) | actual counter/eight-case native proof | R0813 measures27.0.1 before exact support, preserves unsupported-host refusal and truthful monitored labels; unrun workloads and other native labels remain owned. |
 | [2026-10-26 Fixed Node fixture process custody](2026-10-26_fixed-node-fixture-process-custody.md) | owned direct child; focused refusal control | R0812 fixed launch/original endpoint/EOF reaping retains original hold; configured success remains pending current host requalification. |

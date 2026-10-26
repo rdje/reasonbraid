@@ -8,7 +8,9 @@ use super::{
     program::WorkerProgram, refused, source::WorkerFiles, HostCallControl, HostControlReady,
     HostFixtureConfig, PreparedHostFixture, MAX_WAIT,
 };
-use crate::HostCallHold;
+use crate::{HostCallFact, HostCallHold};
+
+mod grant;
 
 /// Original Node control/source/config and exact fixed child until reaped.
 /// This synchronous owner belongs on a blocking turn thread. No clone/serde or
@@ -26,6 +28,8 @@ pub struct HostFixtureWorker<'turn> {
     wait_lost: bool,
     ready: Option<HostControlReady>,
     ready_deadline: Instant,
+    launched_at: Instant,
+    grant_attempted: bool,
 }
 impl std::fmt::Debug for HostFixtureWorker<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -75,6 +79,13 @@ impl StoppedHostFixture<'_> {
     pub fn readiness(&self) -> Option<&HostControlReady> {
         self.owner.ready.as_ref()
     }
+    /// Original marker data only; None cannot prove no uncertain marker committed.
+    pub fn dispatch_fact(&self) -> Option<&HostCallFact> {
+        self.owner.dispatch_fact()
+    }
+    pub fn grant_attempted(&self) -> bool {
+        self.owner.grant_attempted()
+    }
 }
 
 impl<'turn> PreparedHostFixture<'turn> {
@@ -101,6 +112,8 @@ impl<'turn> PreparedHostFixture<'turn> {
             wait_lost: false,
             ready: None,
             ready_deadline: deadline,
+            launched_at: Instant::now(),
+            grant_attempted: false,
         };
         match owner.start() {
             Ok(()) => Ok(owner),

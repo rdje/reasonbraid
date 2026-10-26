@@ -1,6 +1,18 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Original VM images retained through pending cleanup (`PEER-COLLAB.4.3.2.2.2.4.1`)
+
+R0823 reproduces image-scope exit propagating pending cleanup without consuming
+its original owner, then fixes cleanup-before-close for monitored VM and public
+runtime query owners. Uncertainty remains a refusal, never success/unused/refund;
+already-reaped uncertainty never retries. Four focused small-image/descriptor
+controls with injected cleanup pass interrupted retry, exact original public
+owner, reaped refusal and ordinary closure. No actual VM/large bank/provider or
+native requalification. Typed launcher session/config foundation follows.
+Macro/schema/SDK/commands unchanged. Details:
+docs/decisions/2026-10-26_original-vm-images-retained-through-pending-cleanup.md.
+
 ## 2026-10-26 — Scoped synthetic transport/accounting gate (`PEER-COLLAB.4.3.2.2.2.3.4`)
 
 DOC0311 accepts the local original synthetic integration gate from consumed

@@ -1481,6 +1481,28 @@ production/launch remain unqualified.
 Public access-mode finding, exact native receipts and limits: QEMU disk fdsets need both access modes (`docs/decisions/2026-10-04_qemu-disk-fdsets-need-both-access-modes.md`).
 
 
+### Original VM images stay held through pending cleanup
+
+The fixed VM image scope now consumes pending original-child cleanup before
+closing source/disk/work descriptors. It handles the monitored VM's pending child
+through the existing original cleanup owner, and consumes a pending public
+runtime query through that same query owner. Interrupted cleanup keeps the
+original scopes alive; it never retries execution. Already-reaped uncertainty
+refuses without another signal or wait. Ordinary scope exits still close inputs.
+
+Finishing cleanup still refuses the uncertain execution or query. This refusal
+cannot prove that execution never started, so it grants no success, known-unused
+work, measured usage or refund. Guest console text and cleanup receipts remain
+data rather than host accounting authority.
+
+Four focused controls reproduce the previous unwind defect and validate the fix
+using real small image descriptors, a 4 KiB private disk and injected original
+cleanup. They cover interruption/retry, exact public-owner idempotency,
+already-reaped refusal and ordinary error/closure. No VM/native cleanup, large
+image bank, process-tree/restart or live qualification follows from those tests.
+Typed launcher session/config work continues separately. Details:
+`docs/decisions/2026-10-26_original-vm-images-retained-through-pending-cleanup.md`.
+
 ### Complete prepared artifacts now run the physical guest checks
 
 REPAIR-0704 runs the bounded unpaused guest from those exact prepared artifacts.

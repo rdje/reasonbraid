@@ -18627,13 +18627,104 @@ silently promoted.
                   not close the repair.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.4`
-              Status: `pending`
+              Status: `active`
               Goal: implement/qualify the trusted bounded private guest launcher
                 lifecycle and host-only structured result surface.
               Acceptance: fixed config/channel, bounded image preparation/logs/
                 console/output, actual startup/refusal/cancel/cleanup; host secrets
                 absent from emitted diagnostics. Complete groups/threads reaped;
                 no untrusted console receipt becomes host accounting authority.
+
+              Activation: cleanb2fe0540/DOC0311 hooksac9ef2 exit0,
+                brief0/untracked verified before selection. Public project
+                guest VM/program/composite/prepared diagnostic/profile/source
+                contracts read31fcb6/de9aa0/b2336d/175dd4/e792da/7b5a26;
+                no third-party/submodule implementation inspected. Roadmap14/
+                17.4/16.12 and book guest bounds/launcher prerequisites reviewed.
+              Safe split before code: .1 original VM image custody through
+                pending child cleanup; .2 typed fixed session/config and host
+                structured-result foundation, later actual qualified startup/
+                cancel/actions/native gates before node/live option.
+              Children:
+              - ID: `PEER-COLLAB.4.3.2.2.2.4.1`
+                Status: `done`
+                Priority: P1 before reusing/running affected VM scope or launcher.
+                Goal: keep original VM image descriptors through pending original
+                  process cleanup rather than unwind and close live resources.
+                Source finding31fcb6/175dd4/e792da: vm.Images.__exit__ always
+                  closes inputs; vm.run may propagate monitor.CleanupPending or
+                  public runtime-query cleanup owner with a still-live original
+                  child. Existing prepared guest caller exits Images before
+                  outer finally; source alone is not an observed native failure.
+                Reproduce before fix: selected injected cleanup control over
+                  actual Images with small owned files and 4KiB disk. Assert
+                  held inputs/disk/work stay open while exact original child
+                  cleanup runs, including interrupted retry and public query
+                  owner; no VM/native kill/real provider or large artifact bank.
+                  Use existing public cleanup contract, no PID/receipt selector.
+                Plan: consume original pending owner inside image context before
+                  close/propagation; preserve unknown/refusal, no success/usage/
+                  refund. Already-reaped uncertainty never retries a child.
+                  Ordinary exits retain existing close semantics. Focused module
+                  and normal SCRIPT-CONTROLS/book/live/canonical/commit, no broad
+                  bank or actual VM before native profile/qualification owners.
+                Baseline before production fix472363 exit=1/full:
+                  four small actual-image controls,1pass/3errors,0.017s.
+                  Original Images exit propagates monitored/public pending
+                  owners without consuming cleanup; ordinary close passes.
+                  Synthetic child/4KiB geometry, actual file/descriptor context,
+                  no actual VM/native cleanup failure claimed. Baseline log/
+                  native receipt target/guest_image_cleanup_2026-10-26/baseline-1.
+                - [x] REPRODUCE / ROOT CAUSE —472363 exit=1/full,
+                  baseline1pass/3errors, actual Images scope over small owned
+                  files/4KiB disk propagates monitored/public pending owners
+                  without consuming their cleanup. Source31fcb6/175dd4/e792da
+                  unconditional Images exit closes before outer recovery can act.
+                  Injected original child only; no actual VM failure claimed.
+                - [x] FIX —Images exit consumes actual monitored child through
+                  existing PublicCommandCleanupPending while its images/work
+                  remain held; uses original public-query pending owner directly.
+                  Only after consumption/refusal does finally close. Cleanup
+                  completion still raises Refused, never execution success,
+                  known-unused, usage authority or refund. Already-reaped
+                  uncertainty refuses without another signal/wait. No VM args/
+                  profile/cap/native guard or producer/SDK/schema change.
+                - [x] ADDRESSED / FOCUSED CHECK —python3 -B
+                  scripts/project_env.py python3 -B -m unittest discover -s
+                  scripts/tests -p test_harness_guest_cleanup.py:
+                  final3c6833 exit=0/full,4tests/0fail/0error,0.016s.
+                  Earlier c6a3da4pass0.015s retained; test-only improvement keeps
+                  synthetic reaper observations nonthrowing so a future regression
+                  cannot strand its retry loop. Production unchanged after first
+                  final launch; no source edits after final-2. Logs/native actual
+                  receipts target/guest_image_cleanup_2026-10-26/{baseline-1,
+                  final-1,final-2}; no large input/VM/provider/OS child started.
+                - [x] NO REGRESSION —3c6833 actual image open/hash/extent/
+                  fresh disk/descriptor context with small synthetic geometry,
+                  injected child only: all held source/disk/work descriptors stay
+                  open through interrupted retry, exact original public owner
+                  remains idempotent, pipes close then images close, reaped
+                  uncertainty cannot retry, ordinary exception stays original.
+                  Native VM/full image/host labels/descendants/central/PG/live
+                  activation remain separate; normal SCRIPT-CONTROLS still run.
+                - [x] LOCKSTEP —adapter-boundary/canonical/INDEX,
+                  CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/
+                  frontier/index sync; book result recorded below. README
+                  objective/layout/commands, versions/schema/SDK/macros stable.
+                  Concrete cleanup finding promoted to canonical record; no
+                  generic lesson or authority claim. Native3.3.4/38.3 retained.
+                Final pages777486/book8dc08e/cached APIc2c538 exit=0
+                  sequentially; paragraph spacing only after pages, no new
+                  headings/terms. No fresh Rustdoc or broad bank.
+                Completion: REASONBRAID-REPAIR-0823 done, original image-scope
+                  pending cleanup boundary repaired by focused injected controls.
+                  Typed fixed launcher session/config4.2 next after normal
+                  hooks/clean commit; actual VM/native qualification stays later.
+              - ID: `PEER-COLLAB.4.3.2.2.2.4.2`
+                Status: `pending`
+                Goal: typed fixed guest session/config and host structured-result
+                  foundation after original cleanup boundary is safe; no console
+                  data becomes authority and no unqualified live opt-in.
 
             - ID: `PEER-COLLAB.4.3.2.2.2.5`
               Status: `pending`
@@ -19543,7 +19634,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4` | `pending` | Private guest-launcher foundation; recover public contracts and choose safe feature slice |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.2` | `pending` | Typed fixed guest session/config and host structured-result foundation |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -19587,6 +19678,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0823:472363 baseline exit1/1pass3errors; final3c6833 exit=0/full4small actual-image/injected-cleanup controls. Original pending cleanup consumed before closing image/work descriptors; still refused/unknown, no live VM or native requalification claim.
 
 - `2026-10-26` DOC0311:scoped synthetic transport/accounting gate3.4 closes from actual0284fa/878409, receipts read a7b4a4 returncode0/current unchanged source. Current Worker8 paragraph corrected from d0412b/2feb58; no runtime retest/broad bank. Larger native/activation gates unchanged.
 
@@ -19933,6 +20026,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0823` (`PEER-COLLAB.4.3.2.2.2.4.1`): keep original VM images through pending cleanup before unwind, four focused controls pass; typed session foundation follows.
 
 - `REASONBRAID-DOC-0311` (`PEER-COLLAB.4.3.2.2.2.3.4`): scoped original synthetic transport/accounting gate accepted from consumed native controls; current Worker8 book paragraph corrected, launcher foundation next.
 

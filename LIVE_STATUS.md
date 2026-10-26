@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Original VM images retained through pending cleanup (`PEER-COLLAB.4.3.2.2.2.4.1`)
+
+R0823 reproduces image-scope exit propagating pending cleanup without consuming
+its original owner, then fixes cleanup-before-close for monitored VM and public
+runtime query owners. Uncertainty remains a refusal, never success/unused/refund;
+already-reaped uncertainty never retries. Four focused small-image/descriptor
+controls with injected cleanup pass interrupted retry, exact original public
+owner, reaped refusal and ordinary closure. No actual VM/large bank/provider or
+native requalification. Typed launcher session/config foundation follows.
+Macro/schema/SDK/commands unchanged. Details:
+docs/decisions/2026-10-26_original-vm-images-retained-through-pending-cleanup.md.
+
 ## 2026-10-26 — Scoped synthetic transport/accounting gate (`PEER-COLLAB.4.3.2.2.2.3.4`)
 
 DOC0311 accepts the local original synthetic integration gate from consumed

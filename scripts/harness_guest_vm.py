@@ -16,7 +16,7 @@ import harness_guest_sources as sources
 import harness_monitored_worker as monitor
 from harness_prepared_storage import PreparedFiles
 import harness_private_store as store
-from harness_runtime_dependencies import Executable, QEMU_VERSION
+from harness_runtime_dependencies import Executable, PublicCommandCleanupPending, QEMU_VERSION
 from harness_runtime_profile import metadata_stamp
 from harness_tar_to_newc import guard
 import probe_harness_guest_composite as artifacts
@@ -136,7 +136,19 @@ class Images:
             self.stack.close(); self.closed = True
 
     def __enter__(self): return self
-    def __exit__(self, *args): self.close()
+    def __exit__(self, kind, error, traceback):
+        try:
+            # The original child may still use these image/work scopes. Consume
+            # cleanup here, before an outer ExitStack can close any descriptor.
+            # This never retries execution or turns uncertainty into success.
+            if isinstance(error, monitor.CleanupPending):
+                PublicCommandCleanupPending(error.child, self.work).finish_before_unwind()
+                raise store.Refused('diagnostic VM execution had uncertain cleanup') from None
+            if isinstance(error, PublicCommandCleanupPending):
+                error.finish_before_unwind()
+                raise store.Refused('diagnostic VM runtime query had uncertain cleanup') from None
+        finally:
+            self.close()
 
 
 def check_channel(work):

@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Original VM images retained through pending cleanup](2026-10-26_original-vm-images-retained-through-pending-cleanup.md) | confirmed injected ordering defect; repaired | R0823 consumes original pending cleanup inside image scope before close, still refuses uncertainty; baseline red and four small actual-descriptor controls green, no native VM claim. |
 | [2026-10-26 Scoped synthetic transport/accounting gate](2026-10-26_scoped-synthetic-transport-accounting-gate.md) | local fixture acceptance; launcher foundation next | DOC0311 accepts original positive/cancel integration from consumed receipts, corrects Worker8 book wording and retains native/live limits without repeating a bank. |
 | [2026-10-26 Original post-grant cancellation keeps unknown](2026-10-26_original-post-grant-cancellation-keeps-unknown.md) | actual held POST/cancel; root retained | R0822 observes actual POST before original cancellation, consumes fixture/direct-worker cleanup and preserves unknown/root/no event; positive and held native modes pass. |
 | [2026-10-26 Original fixed TLS completion through terminal](2026-10-26_original-fixed-tls-completion-through-terminal.md) | actual original fixture chain | R0821 passes fresh Node grant, TLS1.3 POST, post-cleanup original completion/reap/fact/terminal8/local once and stub delivery; real provider and broader faults remain. |

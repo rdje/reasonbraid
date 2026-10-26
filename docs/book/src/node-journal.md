@@ -410,6 +410,54 @@ old-writer defaults, full-range values, overflow and reopen. Scope closure,
 counted node reports and actual issuer/producer integration remain separate
 work. See `docs/decisions/2026-10-26_measured-host-usage-snapshots.md`.
 
+## Accounting against the original parent
+
+`host_turn_accounting(scope_id, whole_turn_seconds)` requires a saved closure
+and reads the original scope/physical command/attempt/parent reservation and
+latest measurements in one SQLite snapshot. `HostTurnAccounting` exposes that
+binding, the measured four dimensions, a separate candidate parent charge and
+typed `WorkUsageV8` data. The whole-turn duration comes from the caller's own
+supervisor observation, including startup/cleanup; it is never replaced by the
+sum of inner call durations. Read-only accounting remains possible after expiry.
+
+Suppose the parent holds 100 output tokens. Two terminal calls measure seven
+input tokens in total, but one leaves output unknown. Their inner conservative
+output charge is ten tokens and their durations sum to three seconds. A
+five-second whole-turn observation produces:
+
+```rust
+let view = journal.host_turn_accounting(scope_id, 5).await?;
+assert_eq!(view.measured().calls, Some(2));
+assert_eq!(view.measured().input_tokens, Some(7));
+assert_eq!(view.measured().output_tokens, None);
+assert_eq!(view.measured().wall_clock_seconds, Some(5));
+assert_eq!(view.charge().output_tokens, Some(100));
+let usage = view.report_usage(); // counted contract data; no publication
+assert_eq!(usage.output_tokens, None);
+```
+
+Publishing the inner ten-token maximum as an observation would invent a
+measurement and understate the parent's conservative charge. This view uses
+the immutable original parent, not caller-supplied reservation selectors or a
+modified copy of a scope. Known overruns remain full; missing calls/tokens stay
+unknown in report data and retain the parent's own hold in the candidate charge.
+An aggregate beyond `u64` errors rather than wrapping or substituting a maximum.
+
+This API **does not settle a ledger, freeze a final report or publish an event**.
+Its private fields protect a consistent returned view, not issuer authority.
+Late facts can refine a subsequent read; the earlier view remains unchanged and
+no refund occurs automatically. Actual terminal integration must establish
+producer cleanup, record its final event once and handle late proof through the
+owned outcome/reconciliation path. Current node7 cannot publish counted8 merely
+because this data conversion exists; worker8 and the real trusted issuer remain
+gated separately.
+
+The selected SQLite control checks parent-versus-inner accounting, independent
+unknowns, contract8 serialization, real `LocalBudget` charges/overrun refusal,
+late views without implicit refunds, overflow and reopen. It does not exercise
+the real server or enable a provider route. See
+`docs/decisions/2026-10-26_bound-host-turn-accounting.md`.
+
 ## Closing host admission
 
 Local schema8 adds `close_host_budget_scope(scope_id, now)`. It saves a durable

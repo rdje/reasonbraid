@@ -33,9 +33,9 @@ pub use identity::{decode_identity_hex, load_workload_identity, persist_workload
 pub use journal::{
     AttemptSummary, ClockCorrection, CommandInput, CommandRecorded, EventSummary,
     HostBudgetClosure, HostBudgetError, HostBudgetLimits, HostBudgetScope, HostCallEvent,
-    HostCallFact, HostCallHold, HostCallUsage, HostMeasuredUsage, Journal, JournalCounts,
-    JournalError, JournalHealth, OperationRecorded, ProvenStatus, RecoveryReport, ResultEvent,
-    TransitionRow, WorkItem, DURABILITY_JOURNAL_MODE, DURABILITY_SYNCHRONOUS,
+    HostCallFact, HostCallHold, HostCallUsage, HostMeasuredUsage, HostTurnAccounting, Journal,
+    JournalCounts, JournalError, JournalHealth, OperationRecorded, ProvenStatus, RecoveryReport,
+    ResultEvent, TransitionRow, WorkItem, DURABILITY_JOURNAL_MODE, DURABILITY_SYNCHRONOUS,
 };
 pub use node::{EventDelivery, Node, NodeError, NodeState};
 pub use supervisor::{

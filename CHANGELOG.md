@@ -1,6 +1,18 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Bound host turn accounting (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.1`)
+
+R0792 adds a consistent closed-host view bound to the original physical command,
+attempt and parent. Independent measured contract8 data stays separate from the
+parent's conservative candidate charge; inner maxima and duration sums are not
+reported as observations. Unknowns/overruns and aggregate errors remain explicit.
+One selected SQLite control passes, including actual LocalBudget behavior and
+late reads without implicit refunds. No ledger mutation, final event, issuer
+permission or wire/schema/SDK change is introduced. Terminal integration and
+broader qualification remain separately owned; macro statuses unchanged.
+Details: docs/decisions/2026-10-26_bound-host-turn-accounting.md.
+
 ## 2026-10-26 — Saved-context event delivery (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.2.2`)
 
 R0791 fixes a reproduced P1 HTTP delivery mismatch: caller data must match the

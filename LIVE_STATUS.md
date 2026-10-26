@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Bound host turn accounting (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.1`)
+
+R0792 adds a consistent closed-host view bound to the original physical command,
+attempt and parent. Independent measured contract8 data stays separate from the
+parent's conservative candidate charge; inner maxima and duration sums are not
+reported as observations. Unknowns/overruns and aggregate errors remain explicit.
+One selected SQLite control passes, including actual LocalBudget behavior and
+late reads without implicit refunds. No ledger mutation, final event, issuer
+permission or wire/schema/SDK change is introduced. Terminal integration and
+broader qualification remain separately owned; macro statuses unchanged.
+Details: docs/decisions/2026-10-26_bound-host-turn-accounting.md.
+
 ## 2026-10-26 — Saved-context event delivery (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.2.2`)
 
 R0791 fixes a reproduced P1 HTTP delivery mismatch: caller data must match the

@@ -1,9 +1,9 @@
 //! Isolated SQLite accounting controls; no provider/channel/issuer is invoked.
 use chrono::{DateTime, Duration, Utc};
-use reasonbraid_core::{fixture::Fixture, BudgetDimensions, ReservationReference};
+use reasonbraid_core::{fixture::Fixture, BudgetDimensions, ReservationReference, WorkUsageV8};
 use reasonbraid_node::{
     CommandInput, HostBudgetError, HostBudgetLimits, HostBudgetScope, HostCallEvent, HostCallUsage,
-    HostMeasuredUsage, Journal,
+    HostMeasuredUsage, Journal, LocalBudget,
 };
 use serde_json::json;
 
@@ -76,6 +76,333 @@ async fn spending_scope(journal: &Journal, tag: &str, now: DateTime<Utc>) -> Hos
         .unwrap();
     journal.record_dispatch(tag, None, now).await.unwrap();
     scope
+}
+
+#[tokio::test]
+async fn host_turn_accounting_binds_original_parent_without_reporting_held_estimates() {
+    let fixture = Fixture::create("host-budget-tests", "turn-accounting").unwrap();
+    let path = fixture.join("node.db");
+    let journal = Journal::open(&path).await.unwrap();
+    let now = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
+    let maximum = limits([1, 10, 10, 10, 10, 10]);
+    assert!(journal.host_turn_accounting("missing", 5).await.is_err());
+    let scope = spending_scope(&journal, "turn-partial", now).await;
+    assert!(matches!(
+        journal.host_turn_accounting(&scope.scope_id, 5).await,
+        Err(HostBudgetError::Refused(
+            "host scope must be closed before turn accounting"
+        ))
+    ));
+    let mut calls = Vec::new();
+    for _ in 0..3 {
+        calls.push(
+            journal
+                .reserve_host_call(&scope.scope_id, maximum, now)
+                .await
+                .unwrap(),
+        );
+    }
+    for call in &calls[..2] {
+        journal
+            .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now)
+            .await
+            .unwrap();
+    }
+    journal
+        .record_host_call_event(
+            &calls[0].call_id,
+            &HostCallEvent::Completed {
+                usage: HostCallUsage {
+                    input_tokens: Some(2),
+                    wall_clock_seconds: Some(1),
+                    ..HostCallUsage::default()
+                },
+            },
+            now,
+        )
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(
+            &calls[1].call_id,
+            &HostCallEvent::FailedKnown {
+                usage: HostCallUsage {
+                    input_tokens: Some(5),
+                    output_tokens: Some(0),
+                    wall_clock_seconds: Some(2),
+                    ..HostCallUsage::default()
+                },
+                reason: "known failure".into(),
+            },
+            now,
+        )
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(
+            &calls[2].call_id,
+            &HostCallEvent::Unused {
+                reason: "never started".into(),
+            },
+            now,
+        )
+        .await
+        .unwrap();
+    let closure = journal
+        .close_host_budget_scope(&scope.scope_id, now + Duration::seconds(3))
+        .await
+        .unwrap();
+    let held = journal.host_budget_held(&scope.scope_id).await.unwrap();
+    let inner_charge = journal.host_budget_charged(&scope.scope_id).await.unwrap();
+    let facts = journal.host_call_facts(&calls[0].call_id).await.unwrap();
+    let original_parent = scope.binding["reservation"]["reservation_id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let mut altered_copy = scope.clone();
+    altered_copy.binding["reservation"]["reservation_id"] = json!("caller-cannot-rebind");
+    let view = journal
+        .host_turn_accounting(&altered_copy.scope_id, 5)
+        .await
+        .unwrap();
+    assert_eq!(view.command_id(), "turn-partial");
+    assert_eq!(view.scope().attempt_id, "turn-partial");
+    assert_eq!(view.parent().reservation_id, original_parent);
+    assert_eq!(view.closure(), &closure);
+    let expected_measured = BudgetDimensions {
+        calls: Some(2),
+        input_tokens: Some(7),
+        output_tokens: None,
+        wall_clock_seconds: Some(5),
+    };
+    let expected_charge = BudgetDimensions {
+        output_tokens: Some(100),
+        ..expected_measured
+    };
+    assert_eq!(view.measured(), expected_measured);
+    assert_eq!(view.charge(), expected_charge);
+    assert_eq!(
+        inner_charge.dimensions().output_tokens,
+        Some(10),
+        "inner held maximum is not a measured receipt or the parent hold"
+    );
+    assert_eq!(
+        inner_charge.dimensions().wall_clock_seconds,
+        Some(3),
+        "inner time sum is separate"
+    );
+    let encoded = serde_json::to_value(view.report_usage()).unwrap();
+    assert_eq!(
+        encoded,
+        json!({"calls":2,"input_tokens":7,"wall_clock_seconds":5})
+    );
+    let decoded: WorkUsageV8 = serde_json::from_value(encoded).unwrap();
+    assert_eq!(decoded.dimensions(), expected_measured);
+    let local = LocalBudget::new(view.parent().dimensions);
+    local.try_reserve(&view.parent().dimensions).await.unwrap();
+    local
+        .settle(&view.parent().dimensions, &view.charge())
+        .await;
+    assert_eq!(local.consumed().await, expected_charge);
+    assert_eq!(
+        journal.host_budget_held(&scope.scope_id).await.unwrap(),
+        held
+    );
+    assert_eq!(
+        journal.host_budget_charged(&scope.scope_id).await.unwrap(),
+        inner_charge
+    );
+    assert_eq!(
+        journal.host_call_facts(&calls[0].call_id).await.unwrap(),
+        facts
+    );
+
+    let unknown_scope = spending_scope(&journal, "turn-unknown", now).await;
+    let unknown_call = journal
+        .reserve_host_call(&unknown_scope.scope_id, maximum, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(&unknown_call.call_id, &HostCallEvent::Dispatch, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(
+            &unknown_call.call_id,
+            &HostCallEvent::OutcomeUnknown {
+                reason: "lost result".into(),
+            },
+            now,
+        )
+        .await
+        .unwrap();
+    journal
+        .close_host_budget_scope(&unknown_scope.scope_id, now)
+        .await
+        .unwrap();
+    let unknown = journal
+        .host_turn_accounting(&unknown_scope.scope_id, 5)
+        .await
+        .unwrap();
+    assert_eq!(
+        unknown.measured(),
+        BudgetDimensions {
+            wall_clock_seconds: Some(5),
+            ..BudgetDimensions::default()
+        }
+    );
+    assert_eq!(
+        serde_json::to_value(unknown.report_usage()).unwrap(),
+        json!({"wall_clock_seconds":5})
+    );
+    let conservative = LocalBudget::new(unknown.parent().dimensions);
+    conservative
+        .try_reserve(&unknown.parent().dimensions)
+        .await
+        .unwrap();
+    conservative
+        .settle(&unknown.parent().dimensions, &unknown.charge())
+        .await;
+    assert_eq!(
+        conservative.consumed().await.calls,
+        Some(100),
+        "unresolved calls never become one or zero"
+    );
+    assert!(conservative
+        .try_reserve(&BudgetDimensions {
+            calls: Some(1),
+            ..BudgetDimensions::default()
+        })
+        .await
+        .is_err());
+    journal
+        .record_host_call_event(
+            &unknown_call.call_id,
+            &HostCallEvent::Completed {
+                usage: HostCallUsage {
+                    input_tokens: Some(3),
+                    output_tokens: Some(0),
+                    ..HostCallUsage::default()
+                },
+            },
+            now + Duration::seconds(1),
+        )
+        .await
+        .unwrap();
+    let later = journal
+        .host_turn_accounting(&unknown_scope.scope_id, 5)
+        .await
+        .unwrap();
+    assert_eq!(later.measured().calls, Some(1));
+    assert_eq!(
+        unknown.measured().calls,
+        None,
+        "a prior data view does not mutate or become a final receipt"
+    );
+    assert_eq!(
+        conservative.consumed().await.calls,
+        Some(100),
+        "a later read cannot silently refund a ledger"
+    );
+
+    let overrun = spending_scope(&journal, "turn-overrun", now).await;
+    let used = journal
+        .reserve_host_call(&overrun.scope_id, maximum, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(&used.call_id, &HostCallEvent::Dispatch, now)
+        .await
+        .unwrap();
+    journal
+        .record_host_call_event(
+            &used.call_id,
+            &HostCallEvent::Completed {
+                usage: HostCallUsage {
+                    input_tokens: Some(150),
+                    output_tokens: Some(0),
+                    ..HostCallUsage::default()
+                },
+            },
+            now,
+        )
+        .await
+        .unwrap();
+    journal
+        .close_host_budget_scope(&overrun.scope_id, now)
+        .await
+        .unwrap();
+    let overrun = journal
+        .host_turn_accounting(&overrun.scope_id, 5)
+        .await
+        .unwrap();
+    assert_eq!(overrun.measured().input_tokens, Some(150));
+    assert_eq!(overrun.report_usage().input_tokens, Some(json!(150)));
+    let full = LocalBudget::new(overrun.parent().dimensions);
+    full.try_reserve(&overrun.parent().dimensions)
+        .await
+        .unwrap();
+    full.settle(&overrun.parent().dimensions, &overrun.charge())
+        .await;
+    assert_eq!(full.consumed().await.input_tokens, Some(150));
+    assert!(full
+        .try_reserve(&BudgetDimensions {
+            calls: Some(1),
+            ..BudgetDimensions::default()
+        })
+        .await
+        .is_err());
+
+    let overflow = spending_scope(&journal, "turn-overflow", now).await;
+    let mut oversized = Vec::new();
+    for _ in 0..2 {
+        let call = journal
+            .reserve_host_call(&overflow.scope_id, maximum, now)
+            .await
+            .unwrap();
+        journal
+            .record_host_call_event(&call.call_id, &HostCallEvent::Dispatch, now)
+            .await
+            .unwrap();
+        oversized.push(call);
+    }
+    for (call, input) in oversized.iter().zip([u64::MAX, 1]) {
+        journal
+            .record_host_call_event(
+                &call.call_id,
+                &HostCallEvent::Completed {
+                    usage: HostCallUsage {
+                        input_tokens: Some(input),
+                        ..HostCallUsage::default()
+                    },
+                },
+                now,
+            )
+            .await
+            .unwrap();
+    }
+    journal
+        .close_host_budget_scope(&overflow.scope_id, now)
+        .await
+        .unwrap();
+    assert!(journal
+        .host_turn_accounting(&overflow.scope_id, 5)
+        .await
+        .is_err());
+    assert!(journal
+        .host_budget_closure(&overflow.scope_id)
+        .await
+        .unwrap()
+        .is_some());
+    drop(journal);
+    let reopened = Journal::open(&path).await.unwrap();
+    let reopened_view = reopened
+        .host_turn_accounting(&scope.scope_id, 5)
+        .await
+        .unwrap();
+    assert_eq!(reopened_view.parent().reservation_id, original_parent);
+    assert_eq!(reopened_view.measured(), expected_measured);
+    assert_eq!(reopened_view.charge(), expected_charge);
 }
 
 #[tokio::test]

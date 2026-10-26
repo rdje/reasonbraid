@@ -468,6 +468,11 @@ R0788 adds a separate durable closure which stops new holds/dispatch markers,
 including older SQL writers on expanded schema. Outstanding charges and late
 evidence remain; real producer cleanup still precedes terminal reporting. See
 [closing host admission](node-journal.md#closing-host-admission).
+R0792 adds a read-only accounting view bound to the original parent. It keeps
+observed contract8 usage separate from the parent's conservative candidate
+charge; unknown inner maxima are never published as measurements. No budget
+mutation or terminal publication is performed by that view. See
+[accounting against the original parent](node-journal.md#accounting-against-the-original-parent).
 See [finite host scopes and call holds](node-journal.md#finite-host-scopes-and-call-holds)
 for examples, lifecycle gates and qualification limits.
 

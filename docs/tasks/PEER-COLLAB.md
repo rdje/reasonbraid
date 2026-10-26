@@ -5833,13 +5833,93 @@ silently promoted.
                             Completion: REASONBRAID-REPAIR-0791 done, no owned job.
                               Commit clean before closed-host local binding.3.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3`
-                          Status: `pending`
+                          Status: `active`
                           Goal: bind closed-host measured dimensions and original
                             parent accounting to prepared local report/settlement
                             API, whole-turn elapsed kept; no guest data authority or
                             actual producer opt-in, final event persists once.
                           Acceptance: focused measured/unknown/cap/failure controls
                             before conservation.4; issuer3.3.3.2 remains gated.
+                          Activation: cleane9cbf1f4/R0791,c00491 hooks0;
+                            de7d18/a241df brief0/untracked/clean. Reads7759c0/
+                            a97f27/2ab068 recover measured getter, scope binding,
+                            closure getter, original parent unknown-charge policy
+                            and four-dimensional V8 usage. Inner charged maxima
+                            cannot be published as measurements or substituted for
+                            the root parent's hold. Scope pool has one connection;
+                            no nested getter may reenter it mid-transaction.
+                          Safe split: .1 bound read-only closed-scope accounting
+                            view and typed usage projection; .2 terminal snapshot/
+                            late-proof integration before actual host reports.
+                            A closed scope blocks new admission but late facts can
+                            still refine data. An as-of view is neither a durable
+                            final receipt nor proof of cleanup/issuer authority.
+                          Children:
+                          - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.1`
+                            Status: `done`
+                            Goal: one consistent read binds closed host measured
+                              totals to original physical attempt/command/parent;
+                              separate observed four dimensions and conservative
+                              parent charge, whole-turn elapsed supplied separately.
+                              Unknowns/overruns remain independent; original parent
+                              comes only from durable binding, not caller selectors.
+                              Typed WorkUsageV8 projection is data only; no event,
+                              budget mutation, schema/version/provider activation.
+                            Plan before code: reusable private measured reader on
+                              same connection; private-field HostTurnAccounting
+                              accessors plus read-only scope closure gate/binding.
+                              Selected SQLite test checks mixed terminal/unknown,
+                              parent-vs-inner holds, original binding, typed usage,
+                              actual LocalBudget charge/overrun/error and reopen.
+                            Acceptance: focused actual result and book/live/canonical
+                              sync, normal hooks/clean commit before terminal.2.
+                            - [x] REPRODUCE / ROOT CAUSE — 7759c0/a97f27/
+                              2ab068 read independent measurements/inner charges,
+                              frozen original parent and unknown-charge semantics.
+                              Inner held estimates cannot serve as measured
+                              report data or the original parent's full hold.
+                            - [x] FIX — private-field HostTurnAccounting and one
+                              consistent read requiring closure/original binding;
+                              separate observed dimensions/candidate parent charge/
+                              typed8 projection, explicit whole-turn duration.
+                              Shared connection-level measured reader avoids nested
+                              single-connection acquisition, preserving arithmetic.
+                              No settlement/event/authority is created by data.
+                            - [x] ADDRESSED / FOCUSED CHECK — cargo test -p
+                              reasonbraid-node --test host_budget host_turn_accounting
+                              --locked: b366d8 actual rc=0/full,1pass/0fail/4filtered,
+                              compile1m51s/test0.03s; native process/log/receipt at
+                              target/host_turn_accounting_2026-10-26/run-1. No Rust
+                              source changes after launch, no network/provider.
+                            - [x] NO REGRESSION — same selected SQLite control
+                              verifies closure/missing gate, original parent versus
+                              altered returned-copy metadata, measured2/7/unknown/5
+                              versus root2/7/100/5 and inner output10/time3, typed8
+                              serialization, actual LocalBudget unknown/overrun
+                              behavior, late views without silent refund, overflow
+                              and reopen. Real terminal/late-proof integration.2,
+                              actual issuer/native3.3.4/full CI38.3 remain later.
+                            - [x] LOCKSTEP — node-journal/budget book, canonical/
+                              INDEX, CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md,
+                              task frontier/index sync. Pages2268c8/bookb5ff5b rc=0;
+                              cached APIa986f50, no fresh Rustdoc. README commands,
+                              node7/SDK1/server source8/7/schema9/macros unchanged.
+                              No generic lesson promoted; scoped accounting view
+                              is not terminal receipt or authority qualification.
+                            Completion: REASONBRAID-REPAIR-0792 done, no owned job.
+                              Commit clean before terminal/late-proof integration.2.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.2`
+                            Status: `pending`
+                            Goal: prepare outcome-aware terminal snapshot/event
+                              integration and late-proof handling before host
+                              activation. Final event persists once; unknown calls
+                              never fall back to SDK1's1/0, cleanup/producer custody
+                              stays independently required. No fake finality from
+                              read-only accounting data. V8 publication waits for
+                              node8.4; actual issuer3.3.3.2 remains gated.
+                            Acceptance: focused final/unknown/late-proof/idempotent
+                              journal evidence, then conservation.4 before issuer;
+                              full native3.3.4/38.3 stays later.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.4`
                           Status: `pending`
                           Goal: worker8 counted reports/current Rust node upgrade
@@ -16684,7 +16764,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3` | `pending` | Closed-host local measured charge/report binding |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.2` | `pending` | Outcome-aware host terminal snapshot and late-proof integration |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -16728,6 +16808,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0792: b366d8 actual0/full selected SQLite1pass/4filtered, original-parent binding/measured-vs-charge/typed8/local overrun/unknown/late-view/no implicit refund/overflow/reopen. Data only; terminal/late-proof/issuer integration remains separately owned. Bookb5ff5b/cached APIa986f50.
 
 - `2026-10-26` R0791: actual changed-body HTTP baseline7eb4b5 rc101/full; final12e17d rc0/full selected1pass/6filtered verifies saved version/data, both windows, unknown/no-range retention and known-receipt bypass. Stub is not server/PG/auth/actual8/7/old-binary proof. Operator drain path explicit, undrainable history P1 owner extended. Book86b80e/cached APIea70350.
 
@@ -17044,6 +17126,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0792` (`.4.3.2.2.2.3.3.3.1.3.3.3.1`): consistent original-parent accounting view with independent typed8 observations and conservative candidate charge; focused SQLite pass, no terminal/ledger/authority side effect.
 
 - `REASONBRAID-REPAIR-0791` (`.4.3.2.2.2.3.3.3.1.3.3.2.2`): saved-context HTTP delivery and identity guards, both window checks, explicit unknown refusal/drain path; actual baseline/final selected client control, native server/old binaries later.
 

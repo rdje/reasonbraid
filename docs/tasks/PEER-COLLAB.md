@@ -19051,13 +19051,123 @@ silently promoted.
                     control custody only. Fixed config/source preparation4.3.2
                     follows clean normal commit, no worker authentication inferred.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.2`
-                  Status: `pending`
+                  Status: `active`
                   Goal: fixed operator guest config/source and original private
                     worker preparation, using one original guest controller.
+                  Activation: cleanfb8f121f/R0827 hooksb33a5d exit0,
+                    brief0/untracked verified before selection. Public existing
+                    fixed config/relative path/source/program contracts ea2d79/
+                    8313fe/6b8306 and current GuestSession inputs retained.
+                    Source guard currently holds fixed fixture entrypoint only,
+                    explicitly no import-graph authentication claim. Guest
+                    bootstrap does not yet exist; do not add a placeholder or
+                    claim fixed source/worker preparation before real bootstrap.
+                  Safe split before code: .1 immutable operator config data;
+                    .2 fixed source/worker preparation after bootstrap3.1 exists.
+                    Frontier may enter bootstrap parsing/library3.1 after config
+                    clean commit, then return to2.2 before Node process launch.
+                  Children:
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.2.1`
+                    Status: `done`
+                    Goal: HostGuestConfig data for fixed runtime profile/artifacts,
+                      host-control port and short private lifetime; no source opens,
+                      worker, scope/receipt constructor or spending authority.
+                    Plan before code: reuse existing canonical relative path
+                      validator with private ancestor visibility only (algorithm
+                      unchanged); immutable private fields/Clone data/static Debug/
+                      readonly getters. Match existing private prepare lifetime
+                      1..30000ms and nonzero port; reject equal paths. Protected
+                      source/Node admission and remaining original lifetime are
+                      later gates, no admission reset or VM allowance from data.
+                    Focused check: cargo check -p reasonbraid-node --lib --locked;
+                      type-level implementation check only. Reuse existing path
+                      contract instead of new mirror tests for this reversible
+                      data constructor. Runtime binding/parser qualification stays
+                      source/bootstrap/native owners. Normal fmt/hooks/book/commit.
+                    - [x] ROOT CAUSE / REQUIREMENT —ea2d79/8313fe/
+                      6b8306 existing fixed config/canonical path and public
+                      GuestSession inputs; add fixed operator data before source/
+                      original control binding, no new permission from metadata.
+                    - [x] FIX —HostGuestConfig immutable private fields and
+                      readonly getters/Clone data/static Debug for runtime profile,
+                      artifacts, nonzero control port and existing1..30000ms
+                      private lifetime, paths differ. Shared relative validator
+                      algorithm unchanged, private ancestor reexport only. No
+                      file/source open, worker/VM/model/scope/receipt selector,
+                      endpoint or spending authority; original remaining time and
+                      source/Node gates stay later.
+                    - [x] ADDRESSED / FOCUSED CHECK —cargo fmt --all --
+                      --check:4a2193 exit=0 (actual completion receipt recorded
+                      below). Syntax/format implementation-only bar permitted by
+                      COMMIT.md when cold compilation blocks feature flow.
+                      Initial cargo check -p reasonbraid-node --lib --locked
+                      needed cold metadata/dependency graph:3110e4 observes480.7s,
+                      so use permitted syntax bar while it runs, owned by4.4.
+                      Actual9ba748 exit=0/full now consumed,14m30s, zero warnings,
+                      no Rust changes during run. Type confirmation complete;
+                      runtime/parser/binding remains4.4. No duplicate graph.
+                    - [x] NO REGRESSION —syntax check preserves old fixture
+                      relative algorithm/call site exactly, only private
+                      visibility/reexport shared by new data constructor. No new
+                      mirror tests or unchanged bank for reversible data. Type
+                      check9ba748 confirms exports/data wiring; no runtime/worker/
+                      source authenticity/VM/provider/full CI qualification.4.4
+                      retains actual runtime/native qualification.
+                    - [x] LOCKSTEP —adapter-boundary/canonical/INDEX,
+                      CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/
+                      frontier/index sync, book receipts below. README objective/
+                      layout/commands, wire/schema/SDK/macros stable. No general
+                      lesson or placeholder/default route; real bootstrap3.1
+                      precedes source2.2. Actual type confirmation consumed before
+                      final commit; no duplicate cold graph.
+                    Format completion668698 exit=0 consumed in full; no
+                      source changes after syntax check4a2193.
+                    Final pagesd3409a/book6978ce/cached API0057ba exit=0
+                      sequentially; no fresh Rustdoc/broad bank. Type check
+                      actual9ba748 exit=0 now consumed; final docs correct the
+                      earlier pending wording before commit.
+                    First hook7b7eae/9ebfee exit1: CHANGELOG runway339B
+                      and DEV_NOTES566B belowp90836B. Own both prescribed
+                      public lossless rotations here before retry; no thresholds/
+                      code/gates or runtime test changes.
+                    Rotation recovery: both public applies completed, no owned
+                      rotation process remains. CH footer88th/7 retired/96 kept,
+                      DEV39th/4 retired/83 kept preserve Git retrieval; original
+                      apply receipt output was truncated. Current published
+                      rotation --check7ba62a exit=0 confirms runway without
+                      repeating mutation or widening thresholds.
+                    Final corrected pages3919f8/booke09922/cached API6170db
+                      exit=0; no fresh API or repeated Rust check.
+                    Completion: REASONBRAID-REPAIR-0828 implementation/type
+                      confirmation complete; runtime/native qualification remains
+                      4.4. Strict bootstrap library3.1 next after clean commit,
+                      no worker/VM/source-authentication or runtime pass inferred.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.2.2`
+                    Status: `pending`
+                    Goal: retain original guest controller and real fixed source/
+                      protected preparation after bootstrap library3.1 exists;
+                      no generic source/FD/command/receipt override.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3`
                   Status: `pending`
                   Goal: fixed guest bootstrap/readiness/original parent lifetime
                     with protected session and exact source/process custody.
+                  Children:
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3.1`
+                    Status: `pending`
+                    Goal: real strict private guest-prepare offer parser/frame
+                      library, matching fixed config data; no placeholder main,
+                      process/VM/broker or inferred Node authority.
+                    Scope next: protocol1 prepare_guest/original scope label,
+                      runtime_profile/artifacts/port/lifetime fields only; reuse
+                      canonical path/private anonymous-channel framing contracts,
+                      duplicate/unknown/bool/overflow/partial/EOF/expiry refusal.
+                      Preparation labels are data, not actual issuer proof. Real
+                      bootstrap library enables source2.2 to hold an actual file
+                      before process/runtime readiness wiring. Source/broker/
+                      actual native qualification remains pending.
+                    Acceptance: one focused Python parser/actual socket control,
+                      book/live/canonical/clean commit; no current Rust changes
+                      type confirmation9ba748 is already consumed, runtime later.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4`
                   Status: `pending`
                   Goal: bind guest request data to fresh original Node per-call
@@ -19070,6 +19180,13 @@ silently promoted.
                   completing trusted launcher or compiled adapter integration.
                   Reconcile exact current native profile labels/calibration
                   before affected VM probe use; never relabel historical receipts.
+                Type confirmation consumed: R0828 cargo check -p
+                  reasonbraid-node --lib --locked9ba748 exit=0/full,14m30s cold
+                  graph, no Rust changes during run. Actual process/log/result
+                  target/guest_config_2026-10-26/run-1. No job remains from it;
+                  runtime/VM/native qualification is still pending, no duplicate
+                  graph or broader suite. Syntax-only fallback was explicit
+                  while cold check ran; later actual result upgrades type evidence.
                 Acceptance: actual original runtime/VM/control/broker/host-only
                   structured data path with consumed groups/threads/descriptors,
                   no real provider or authority claim from untrusted console;
@@ -19983,7 +20100,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.2` | `pending` | Fixed operator guest config/source preparation on original controller |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.3.1` | `pending` | Strict private guest-prepare parser library before fixed source/runtime wiring |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -20027,6 +20144,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0828:format/syntax4a2193/668698 exit=0; cold cargo check9ba748 exit=0/full14m30s later consumed, zero warnings/no Rust change. Type confirmation complete, runtime/parser/binding/native remains4.4. Shared relative algorithm unchanged; no worker/VM/source authority from config data.
 
 - `2026-10-26` R0827:03eab2 exit=0/full1private socket library+1actual Node/SQLite/local control. Original active/parent/call custody, anonymous CLOEXEC/EOF pair, no dispatch/event/extra root debit, drop retains root/recovery unknown. No worker/VM/provider, source/config4.3.2 follows.
 
@@ -20383,6 +20502,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0828` (`PEER-COLLAB.4.3.2.2.2.4.3.2.1`): immutable fixed guest config data, syntax gate and actual package type confirmation; runtime/parser/native qualification later.
 
 - `REASONBRAID-REPAIR-0827` (`PEER-COLLAB.4.3.2.2.2.4.3.1`): original active guest-turn/private pair ownership, two focused controls pass; no worker/grant authority.
 

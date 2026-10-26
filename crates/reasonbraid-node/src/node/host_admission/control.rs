@@ -16,6 +16,7 @@ mod completion;
 pub use completion::HostFixtureCompletion;
 mod custody;
 mod offer;
+pub(super) use offer::relative as relative_path;
 mod prepared;
 mod process;
 mod program;

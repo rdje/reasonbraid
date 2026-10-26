@@ -115,7 +115,7 @@ impl HostCallControl<'_> {
     }
 }
 
-fn relative(value: &str) -> io::Result<()> {
+pub(in crate::node::host_admission) fn relative(value: &str) -> io::Result<()> {
     if value.is_empty() || value.len() > 1024 || value.split('/').count() > 16 {
         return Err(refused("bounded relative preparation path required"));
     }

@@ -2814,6 +2814,34 @@ root. Fixed source/config, bootstrap and actual broker/grant wiring follow;
 these controls qualify no live route or actual central issuer. Details:
 `docs/decisions/2026-10-26_original-guest-turn-control-custody.md`.
 
+### Fixed operator guest configuration data
+
+`HostGuestConfig` represents fixed guest preparation data:
+
+```rust,ignore
+let config = HostGuestConfig::new(
+    operator_runtime_profile,
+    qualified_artifact_directory,
+    operator_owned_host_control_port,
+    15_000,
+)?;
+```
+
+It holds canonical bounded repository-relative runtime-profile/artifact paths,
+a nonzero host-control port and the existing private preparation lifetime of
+1–30,000 milliseconds. Paths must differ. The shared path validator keeps the
+same limits and component rules as fixed fixture preparation. Fields are private
+with read-only getters; configuration can be cloned as data, and its Debug
+representation exposes no values.
+
+Construction opens no files and grants no original identity, source, worker,
+VM or budget permission. Protected source/session and fresh original admission
+must still bind this data. The data type passes format/syntax and package type checks. Runtime parser/
+binding qualification remains with bootstrap/source and native work.
+The real bootstrap library precedes source preparation; no placeholder worker
+or default route is added. Details:
+`docs/decisions/2026-10-26_fixed-operator-guest-configuration-data.md`.
+
 ### One protected credential POST qualifies only the fixed TLS fixture
 
 The repeatable diagnostic now makes an actual credential-bearing POST. It creates

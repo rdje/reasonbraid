@@ -5,6 +5,9 @@ use std::os::unix::net::UnixStream;
 use super::ActiveHostTurn;
 use crate::HostBudgetScope;
 
+mod config;
+pub use config::HostGuestConfig;
+
 fn guest_pair() -> io::Result<(UnixStream, UnixStream)> {
     UnixStream::pair()
 }

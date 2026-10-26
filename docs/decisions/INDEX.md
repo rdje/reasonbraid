@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Fixed operator guest configuration data](2026-10-26_fixed-operator-guest-configuration-data.md) | fixed data; source/binding later | R0828 adds immutable runtime-profile/artifact/port/lifetime configuration through the shared canonical path validator; type check recorded in owning leaf, no source/worker/VM or budget authority. |
 | [2026-10-26 Original guest-turn control custody](2026-10-26_original-guest-turn-control-custody.md) | original active owner; anonymous pair | R0827 consumes original turn into nonclone guest control, preserves root/fresh call binding and exposes no endpoints or dispatch authority; two focused controls pass. |
 | [2026-10-26 Consuming original guest execution and host data](2026-10-26_consuming-original-guest-execution-and-host-data.md) | once/original cut; bounded data | R0826 consumes fixed Session once, preserves original query/work clock and closes with original cleanup; immutable child/console data supplies no usage/outer authority, six injected controls pass. |
 | [2026-10-26 Original protected guest-session preparation](2026-10-26_original-protected-guest-session-preparation.md) | original held scopes; fresh private attempt | R0825 composes bounded operator inputs/FIFOs/images/runtime into noncopyable preparation with exception-aware cleanup; six controls pass, no process starts or authority granted. |

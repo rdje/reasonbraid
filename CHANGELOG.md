@@ -1,6 +1,17 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Fixed operator guest configuration data (`PEER-COLLAB.4.3.2.2.2.4.3.2.1`)
+
+R0828 adds immutable runtime-profile/artifact/port/lifetime data through the
+existing canonical relative validator, with static Debug/read-only getters.
+Construction opens nothing and grants no source/worker/VM/budget authority.
+Format/syntax and the one cold package type check pass; actual9ba748 exit=0
+is consumed with no Rust changes. Runtime parser/source/native qualification
+stays later. Strict bootstrap library next,
+without a placeholder main or default route. Macro/schema/SDK/commands stable.
+Details: docs/decisions/2026-10-26_fixed-operator-guest-configuration-data.md.
+
 ## 2026-10-26 — Original guest-turn control custody (`PEER-COLLAB.4.3.2.2.2.4.3.1`)
 
 R0827 consumes original ActiveHostTurn into nonclone guest controller/private
@@ -1332,155 +1343,23 @@ have explicit next leaves before final signoff/CI, then PROGRAM and PEER P1.
 No Rust/schema change or new project-native test population. All14 macro values/
 G6G7G8 unchanged. Cleanup record remains within24h; no deletion/refresh or push.
 
-## 2026-10-23 — Combined documentation builder (`DEV-TOOLING.2.3.2.2.1`)
-
-`REASONBRAID-TOOLING-0009` adds make docs/cargo xtask docs: guarded owned API
-refresh inside the book, complete asset copy, API lock through publication and
-a relative book backlink/index published last. Direct make book remains.
-Corrected strict Clippy/native11 (2/7/2)/format pass; original fixture renderer
-selection failure is diagnosed, repaired and retained. Independent reader
-checks source-derived names/eight copied faults on359 frozen direct inputs.
-Real Cargo/rustdoc/mdBook0.5.4 builds two libraries/all63 API files; broken
-Rustdoc link101 preserves the published book. Five separate copied faults
-refuse. Compiler/renderer controls are not extra native tests.
-
-Custody: target/dev_tooling/combined_docs/. Book/README/live/canonical/task sync.
-Verified implementation commits before full-project confirmation .2.3.2.2.2;
-CI/artifact and PROGRAM follow, then PEER P1. All14 macro values/G6G7G8 unchanged.
-No product/schema change or push.
-
-## 2026-10-23 — Standalone API landing (`DEV-TOOLING.2.3.2.1`)
-
-`REASONBRAID-TOOLING-0008` links Annex A to a static API landing with the existing
-cargo xtask api command and output path. The pinned renderer copies1205B HTML
-and31B publication owner byte-exactly. Independent reader rc=0 checks same-volume
-regular files, Annex link, both relative target pages and the API-section anchor;
-no checkout-root bytes. Three copied command/link/anchor faults refuse through
-separate checks. The initial short-circuiting reader remains retained.
-
-Source/rendered/owner/qualifier identities: target/dev_tooling/api_landing/.
-No Rust/schema/CLI change. Book/live/canonical/task records align; the combined
-publisher is .2.3.2.2, followed by CI, PROGRAM routing and PEER P1.
-All14 macro values/G6G7G8 unchanged; no push.
-
-## 2026-10-23 — Curated map input obeys the index (`DEV-TOOLING.5.3`)
-
-`REASONBRAID-TOOLING-0007` reads curated subsystem inclusion/content from the
-Git index, preserving comment stripping and visible read failures. Staged data
-needs no physical file; unindexed working data stays out of the map.
-
-The paired ten-case public suite changes original three failures/seven passes
-to repaired ten passes on identical tests. Prior seven methods stay byte-exact.
-Owned alternate indexes/virtual worktree use this same Git directory, preserve
-the real index and retain failure receipts. Independent reader rc=0 binds all
-names/exits/source/raw identities and refuses four copied faults. Full1839B raw/
-be05d89c is retained under target/dev_tooling/curated_index/. Bash syntax and
-existing seven shell self-checks pass separately; no Rust/schema/wire change.
-Book/canonical/live/task records align; actual staged output and final gates
-precede commit. All14 macro values/G6G7G8 unchanged. Next: combined docs/artifact,
-CI integration, PROGRAM routing and PEER P1 prune/adjudication.
-
-## 2026-10-23 — Decision questions become searchable (`DEV-TOOLING.5.2`)
-
-`REASONBRAID-TOOLING-0006` renders staged decision answers beside their Map links,
-using a shared inline/list reader with continuation support. Prose-only records
-keep links; complete-source consumption avoids early-pipe failures. Seven public
-alternate-index controls move from original five failures/two passes to seven
-passes on identical tests; real index preserved, no foreign Git repository.
-Existing seven shell self-checks and Bash syntax pass separately. Independent
-reader joins actual exits/raw/source identities and refuses four copied faults.
-
-Baseline437 records includes260 decision metadata fields (230 lists/839 items,
-30 inline),27 prose sections/90 without metadata, and60 inline knowledge notes.
-Full baseline blob/hash bank and both raw runs retained under
-target/dev_tooling/decision_answers/. No Rust/schema/wire change. New canonical
-record and book explain the metadata contract; actual staged-map coverage and
-final documentation gates precede commit. All14 status values/G6G7G8 unchanged.
-Next: curated-source index repair, combined docs/CI, PROGRAM routing, PEER P1.
-
-## 2026-10-23 — Lossless live-status rotation (`DEV-TOOLING.5.1`)
-
-`REASONBRAID-DOC-0296` performs the forty-first LIVE_STATUS rotation before the
-next source slice. Public plan/apply rc=0 retires12 older records and keeps13;
-frozen33296B/headroom21704, p902122B/target21220. Source52706B is exact Git
-107ee896e0ee146d4a63e7ca7ceb8b292cf017a7, blob
-a7542d866d7457d63ba823d839e149886fead250, SHA256
-30831a85c5360624567202eb0bae01b4e9f5d63264afb4ecfdf64ee105dcc642.
-
-Independent reader rc=0 joins show/cat-file, unchanged31794B prefix and20912B
-Git suffix including the old notice, reconstructing all52706 source bytes.
-All14 permanent rows/full section remain byte-exact. Four copied source/prefix/
-truncation/object faults refuse. Freeze the rotation proof before adding this
-maintenance entry; recheck the final runway separately. No code, schema, gate
-threshold or qualification status changes. Book documents that ordering.
-Custody: target/dev_tooling/live_status_rotation/. Next: owned decision-question
-retrieval repair, combined docs/CI, PROGRAM routing and PEER P1.
-
-## 2026-10-23 — Standalone book bypasses the Cargo queue (`DEV-TOOLING.2.3.1`)
-
-`REASONBRAID-TOOLING-0005` restores make book to the direct local-environment
-mdbook command. Optional cargo xtask book stays available; API generation is
-unchanged. Only one Make recipe changes, with full-body inverse proof and a
-copied unrelated-change refusal. All357 recorded Rust/schema inputs stay exact.
-
-Native workflow50189/independent reader0: old actual make book waits10s for the
-public Cargo build-directory lock. Its own probe group is terminated/reaped-15;
-new make book0 renders during the same active controlled Cargo holder. All80
-artifact files match a direct renderer run; full snapshot/raw/producer/exit banks
-are retained. A renderer37 control keeps both diagnostic streams and Error37;
-Make returns2 and the artifact stays exact. The holder deliberately exits42 on
-release/Cargo101 as designed, then its group is absent. These are workflow/
-compiler-holder controls, not additional project Rust tests or a broad speed claim.
-Four copied workflow faults refuse and all snapshot identities reconsume.
-
-Book explains the standalone and optional Cargo routes; canonical answer/index,
-live/task/frontier/pointer records align. Custody:
-target/dev_tooling/book_standalone/. Next: owned question-retrieval repair, then
-combined artifact/navigation, CI, PROGRAM routing and PEER P1. All14 macro values/G6G7G8 unchanged; no push.
-
-## 2026-10-23 — Final-name API artifact verified (`DEV-TOOLING.2.2.2`)
-
-`REASONBRAID-TOOLING-0004` consumes final-name native driver55649 and the actual
-cargo xtask api alias at0 after1547.660s. All9 titled entry pages and nine relative
-index links join independent Cargo metadata/tracked library roots. Complete1406B
-raw SHA256 8c5ea1d2375b4d68f6a62d24bd8afbb101540e2d473ebbb37b242840a34e31ff;
-index1400B/a622ee15 is exact versus the earlier run. Stale probe absent, compiler
-sentinel/owner marker exact, lock removed, optional core fixture absent.
-
-All357 direct recorded inputs remain exact (310 source/build/environment and47
-schema files, including15 frozen versions); no transitive census is claimed.
-Reader0 binds actual exits/raw/page/index/producer identities; four copied
-artifact faults refuse. Independent walk/rg populations agree on1890 generated
-regular files with no current checkout-root bytes; injected copy refused by the
-same detector/gate and all output hashes reconsume. Final strict lint0/native8/
-fmt0 and real compiler valid0/broken101 stay scoped to TOOLING0003. Repeated
-invocations and copied/compiler controls are separate populations, never summed.
-
-The bounded read-only sample times out20s during symbol processing without a
-report; its own sampler is killed/reaped and required generation stays untouched.
-No delay cause is inferred. Existing PEER P2 host/build-cost ownership remains.
-Custody: target/dev_tooling/api_reference/final_names/. No Rust/schema change.
-Book clarifies reference generation versus executing examples; live/canonical/
-task records align. Next: combined navigation/standalone book queue repair, CI
-and PROGRAM routing, then PEER P1. All14 macro values/G6G7G8 unchanged; no push.
-
 The entries before those above were rotated into reachable Git history at the
-**eighty-seventh rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**eighty-eighth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 227f49e77daf74d723761b8e036918fe83c4593c:CHANGELOG.md
+git show fb8f121fedd3b16e890091e6c0b2e798a7cf2d9e:CHANGELOG.md
 ```
 
-That snapshot is 94515 bytes and 1482 lines, and contains 92 dated
-entries; its Git blob is `f843a22b7bd5e461dad601b5e403d83f3ca26c6b` and its SHA-256 is
-`fcc7942df5bbe60e40e742c1bc322f99780a4f047e5828673e1a428a543748d4`. It carries the eighty-sixth rotation's
+That snapshot is 94939 bytes and 1488 lines, and contains 102 dated
+entries; its Git blob is `a594e07cc6fa2c0da5df179d277320d378d6e140` and its SHA-256 is
+`b2ae948a8f96886311330508993999d94e307a08dbbdde07ea6f1d318130d0c6`. It carries the eighty-seventh rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **4 record(s) rotated out, 89 kept, lossless** — every retired heading was retrieved from the
+⛔ **7 record(s) rotated out, 96 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

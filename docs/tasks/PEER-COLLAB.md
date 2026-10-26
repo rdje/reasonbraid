@@ -4813,12 +4813,63 @@ silently promoted.
                     normal-hook commit then exact actual-producer wiring .2.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.2.2`
-                  Status: `pending`
+                  Status: `done`
+                  Activation: clean17ff36f4/R0778,27fd74 all hooks0;
+                    4ae941 brief0/untracked/clean. Full feature-first PNT.
+                  Ownership before code: dc02b7/ea5316/55b403 rc=0 read
+                    fixed actual dispatch and engine-result ownership, runtime/
+                    lease/stdin/body/CA identity checks, exact monitored output
+                    filtering, caller-owned CleanupPending and private completed
+                    facts; existing probe/predicate and book scope reviewed.
+                    Add opt-in dispatch_completed helper returning completion
+                    facts plus original actual engine evidence, calling existing
+                    fixed dispatch once and semantic admission internally. No
+                    caller/guest process dictionary input or new route/model/key/
+                    flag/runtime override. Preserve old dispatch return/API and
+                    old probe semantics. On refusal no second call; propagate
+                    CleanupPending untouched so caller retains owned cleanup.
+                  Check plan: one small producer-wiring Python module with
+                    synthetic engine evidence, no actual child/HTTP/TLS/VM;
+                    required normal script controls, no manual broad suite.
+                    Later native3.2.3/central6/trust8/38.3 before live admission;
+                    durable aggregate spend3.3 remains independent. Book/live/
+                    canonical sync, normal hooks, clean commit before next leaf.
                   Goal: integrate prepared receipt with the actual fixed trusted
                     TLS producer/host-owned attempt, never caller/guest process
                     dictionaries; retain exact request/lease/ID/usage provenance.
                   Acceptance: focused synthetic producer control before later
                     native transport integration; no real credentials/provider.
+                  - [x] ROOT CAUSE — dc02b7/ea5316/55b403 rc=0:
+                    fixed producer returns a private framing-filtered stream,
+                    while prepared completion facts need exact host-origin
+                    semantic admission before trusted code consumes id/usage.
+                  - [x] ADDRESSED — diff25d4fd rc=0: opt-in same-input
+                    dispatch_completed invokes existing fixed producer once,
+                    admits facts internally from returned stream/exact lease,
+                    returns original engine evidence, no caller process/response
+                    override. Preserve old dispatch/probes and pending cleanup;
+                    no retry/extra route or durable spend authority.
+                  - [x] NO REGRESSION — python3 -B scripts/project_env.py
+                    python3 -B -m unittest discover -s scripts/tests -p
+                    test_harness_provider_completion_producer.py573bb7 actual
+                    rc=0:5 controls/0 failures in0.083s. Exact origin/stdin/
+                    FDs/evidence identity, private counts not mutable engine
+                    metadata, dictionary/wrong-source refusal, semantic failure
+                    after one call, partial/unknown cleanup propagation and
+                    cancellation between transport/admission. Synthetic evidence,
+                    no actual child/HTTP/TLS/VM or broad native run. Required
+                    SCRIPT-CONTROLS unchanged;3.2.3/central6/trust8/38.3 later.
+                  - [x] LOCKSTEP — adapter-boundary example/limits, canonical/
+                    INDEX, CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md,
+                    MEMORY.md and tree index sync. Pages/make booke6ca3f
+                    rc=0, labelled API restored. README commands, SDK1/channel7,
+                    macro statuses unchanged; no generic lesson promoted.
+                  Completion: REASONBRAID-REPAIR-0779 wiring-only. Native
+                    producer attribution remains3.2.3. Feature-first PNT next
+                    actual authorization/aggregate durable ledger3.3, scoped
+                    against existing node admission/reservation contracts before
+                    any new authority or storage. No owned job or live admission.
+
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.2.3`
                   Status: `pending`
                   Goal: later native trusted-host receipt/forged-guest/refusal/
@@ -15549,7 +15600,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.2.2` | `pending` | Wire private completion facts to the actual fixed trusted producer; durable spend follows |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3` | `pending` | Scope and implement trusted aggregate allowance/durable host dispatch ledger; qualification later |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

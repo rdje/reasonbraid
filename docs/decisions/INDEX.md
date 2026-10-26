@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Fixed producer completion path](2026-10-26_fixed-producer-completion-path.md) | implementation; five wiring controls | R0779 returns private completion facts from the fixed dispatch once, preserving original engine evidence/cleanup custody; native attribution and durable spend follow. |
 | [2026-10-26 Prepared host completion facts](2026-10-26_prepared-host-completion-facts.md) | implementation; six pure controls | R0778 binds private completion/id/count facts to an exact stream/lease, preserving unknown usage and false authority; actual producer/durable spend follows. |
 | [2026-10-26 Consumed requires final physical result](2026-10-26_consumed-requires-final-physical-result.md) | native SQL boundary | R0777 repairs raw malformed consumption, unfinished JSON-null predicates and dead-letter protection;21 isolated SQL controls pass, public HTTP/RLS later. |
 | [2026-10-26 Historical failure receipt recovery](2026-10-26_historical-failure-receipt-recovery.md) | implementation; focused control | R0776 journals missing terminal failure receipts once, preserves original-id restart and unknown historical usage; unproved central holds remain conservative. |

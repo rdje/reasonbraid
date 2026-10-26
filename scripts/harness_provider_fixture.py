@@ -12,6 +12,7 @@ import harness_monitored_worker as monitor
 import harness_private_store as store
 from harness_provider_credentials import CredentialLease
 from harness_provider_response import AcceptedStream
+from harness_provider_receipt import CompletedResponse
 from harness_provider_stdin import CredentialStdin
 from harness_runtime_dependencies import Executable, PROVIDER_CURL_VERSION
 from harness_runtime_profile import metadata_stamp
@@ -138,3 +139,14 @@ def dispatch(lease, source, curl, body, ca, port, work):
         return accepted, process
     except (store.Refused, OSError, TypeError, AttributeError):
         raise store.Refused('fixed protected TLS fixture refused') from None
+
+
+def dispatch_completed(lease, source, curl, body, ca, port, work):
+    """Admit completion facts from the fixed host producer's own result.
+
+    There is no caller-supplied child receipt or response dictionary. Existing
+    dispatch owns filtering/cleanup and is invoked once; pending cleanup still
+    transfers to the caller unchanged. This is not a durable spending decision.
+    """
+    accepted, process = dispatch(lease, source, curl, body, ca, port, work)
+    return CompletedResponse(accepted, lease), process

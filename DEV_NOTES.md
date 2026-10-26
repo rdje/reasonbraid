@@ -1,6 +1,17 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Fixed producer completion path (`PEER-COLLAB.4.3.2.2.2.3.2.2`)
+
+R0779 adds opt-in completed facts to the fixed trusted fixture producer. It
+uses only the existing dispatch's actual returned stream/engine evidence,
+accepts no caller process/response dictionary, and preserves the old API.
+Semantic refusal/cancellation never retries; pending cleanup custody propagates
+unchanged. Five focused wiring controls pass with synthetic engine evidence,
+no transport child. Native attribution, durable aggregate spending and live
+admission remain later. SDK1/channel7/macro statuses unchanged. Details:
+docs/decisions/2026-10-26_fixed-producer-completion-path.md.
+
 ## 2026-10-26 — Prepared host completion facts (`PEER-COLLAB.4.3.2.2.2.3.2.1`)
 
 R0778 admits bounded private provider completion/id/token facts from an exact

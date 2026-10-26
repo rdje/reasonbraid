@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Fixed producer completion path (`PEER-COLLAB.4.3.2.2.2.3.2.2`)
+
+R0779 adds opt-in completed facts to the fixed trusted fixture producer. It
+uses only the existing dispatch's actual returned stream/engine evidence,
+accepts no caller process/response dictionary, and preserves the old API.
+Semantic refusal/cancellation never retries; pending cleanup custody propagates
+unchanged. Five focused wiring controls pass with synthetic engine evidence,
+no transport child. Native attribution, durable aggregate spending and live
+admission remain later. SDK1/channel7/macro statuses unchanged. Details:
+docs/decisions/2026-10-26_fixed-producer-completion-path.md.
+
 ## 2026-10-26 — Prepared host completion facts (`PEER-COLLAB.4.3.2.2.2.3.2.1`)
 
 R0778 admits bounded private provider completion/id/token facts from an exact

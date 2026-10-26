@@ -1829,8 +1829,9 @@ R0778 adds private `CompletedResponse` admission after the response filter. The
 caller supplies an exact host `AcceptedStream` and its originating held lease;
 a guest dictionary, a different lease with identical credential bytes, a closed
 lease or cancellation during admission refuses. This is an in-process binding,
-not an authentication or spending attestation. The fixed TLS producer still
-returns `AcceptedStream`; producer receipt wiring follows separately.
+not an authentication or spending attestation. The original fixed TLS dispatch
+still returns `AcceptedStream`; the opt-in completion wrapper below adds these
+facts to the producer path.
 
 The prepared contract requires one final `response.completed`, a nested
 `completed` status and a bounded ASCII provider identifier (at most256 bytes).
@@ -1871,6 +1872,43 @@ use synthetic child evidence and start no provider, HTTP/TLS, VM or runtime chil
 Actual producer attribution, durable aggregate spend and live admission remain
 separate task-tree owners. Rust SDK1, channel7 and their current failure accounting
 are unchanged. Details: `docs/decisions/2026-10-26_prepared-host-completion-facts.md`.
+
+### Fixed producer completion path
+
+R0779 adds `harness_provider_fixture.dispatch_completed`. Given the protected
+lease, stdin source, measured fixture runtime, held request/CA and private work
+directory already described, it calls the existing fixed dispatch once, admits
+`CompletedResponse` from its returned stream and originating lease, and returns
+the facts with the original host engine evidence:
+
+```python
+facts, process = dispatch_completed(lease, source, runtime, body, ca, port, work)
+assert facts.belongs_to(lease.request)
+provider_id = facts.provider_response_id  # private host data
+usage = facts.usage                       # independent known/unknown dimensions
+```
+
+This is the fixed synthetic loopback fixture path. No caller-supplied process
+receipt or response dictionary is an argument. Runtime, request, credential,
+stdin, CA, destination and lifecycle checks remain the existing dispatch's own.
+The older `dispatch` API and native probes retain their return shape.
+
+A complete HTTP/SSE transport can still fail completion semantics; that refusal
+starts no second dispatch. Partial/unknown cleanup never becomes completion.
+`CleanupPending` propagates unchanged, preserving the actual owned handle and
+the caller's duty to finish cleanup before closing its sources. Cancellation
+between transport and semantic admission also refuses without retry.
+
+Five focused wiring controls pass with synthetic engine output/evidence. They
+verify exact request/stdin/FD association, original evidence identity, private
+facts, no dictionary override or wrong host source, semantic refusal, partial
+output, pending cleanup and cancellation after transport. They start no actual
+HTTP/TLS/VM/runtime child. Fresh native receipt attribution remains in the later
+batch; prior fixture qualification keeps its original scope. This helper grants
+no durable spend or production/live dispatch authority. Aggregate admitted
+budget/journal integration is next. Details:
+`docs/decisions/2026-10-26_fixed-producer-completion-path.md`.
+
 
 
 

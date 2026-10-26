@@ -42,3 +42,22 @@ defines structured tool results and resource links. This supports the proposed
 transport shape; it is not a claim that ReasonBraid implements the design, or a
 decision to change its selected MCP protocol profile. The assessment must check
 that profile and its actual implementation before adding tools.
+
+## 2026-10-27 — DBIQNP reaffirmation, no pivot
+
+The director revisited the value of deep semantic introspection through a clean
+API/MCP. Recommendation remains favorable: typed Rust domain/server API first,
+MCP operations using the same authorization/visibility boundary; begin with
+read-only operation state/commit-delivery-ack tracing, authority/budget refusal
+explanations and decision evidence/assumptions/disputes/dependencies. This helps
+agent context recovery, coordination and diagnosis. Recorded facts, inferred
+explanations and missing evidence must remain distinct, with source references,
+observed versions and bounded work/output. Separately authorized repair remains
+later. Illustrative operation names are proposals, not shipped tools.
+
+The existing MCP chapter remains the current capability contract; the official
+2025-11-25 tools specification was checked again for structured results/schema
+support. No MCP protocol migration, new tool, implementation approval, scope
+change or activation of SIGNOFF-REPAIR.6.4 follows. Discussion capture is owned by
+active PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.1 while original broker lifetime
+investigation continues; it does not pivot to the assessment tree.

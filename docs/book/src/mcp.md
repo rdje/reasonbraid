@@ -140,6 +140,20 @@ error rather than a tool result.
   or a kind it lacks (`PHASE-8.3.6`).
 - **The listen stream** has its own chapter: [The MCP listen gateway](mcp-listen.md).
 
+## Proposed semantic introspection
+
+Deep semantic introspection remains a proposal under `SIGNOFF-REPAIR.6.4`,
+reaffirmed in the director's 2026-10-27 DBIQNP discussion. The suggested direction
+is a typed Rust domain/server API with MCP operations using the same authorization
+and visibility rules: operation tracing, authority/budget explanations, decision
+evidence/assumptions/disputes and bounded dependency inspection. Responses would
+distinguish recorded facts, hypotheses and missing evidence and identify their
+source records/observed versions. Start read-only; repairs would need separate
+authority and safeguards. These are candidate capabilities, not additional tools
+in the shipped vocabulary. The discussion changes neither the execution baseline
+nor current broker work. Proposal:
+`docs/tasks/artifacts/signoff_review/semantic-introspection-proposal.md`.
+
 ## Connecting a client: `rb-mcp` over stdio
 
 The tools are served by **`rb-mcp`**, a binary that speaks MCP over its own

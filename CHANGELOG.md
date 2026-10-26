@@ -1,6 +1,17 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Original session lock protects broker metadata (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.1`)
+
+R0845 reproduces original guest source/work/FIFO/image FD release during broker
+metadata inspection: outer broker lock cannot serialize independent Session
+close. Use original session state lock, separate broker/session acquisition and
+final outer closed check. Same gated actual-file/thread control fails before fix
+and passes after; threads/FDs consumed. No VM/provider/Node/native/full-bank claim.
+DBIQNP semantic introspection proposal reaffirmed/durably captured without pivot
+or implementation. Public wire/SDK/macros stable; staged-call owner follows.
+Details: docs/decisions/2026-10-27_original-session-lock-protects-broker-metadata.md.
+
 ## 2026-10-26 — Original broker readiness and parent cancellation (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.1`)
 
 R0844 adds internal protocol2 bounded offer/readiness under original cut starting

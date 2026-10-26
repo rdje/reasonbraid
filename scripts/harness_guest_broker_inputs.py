@@ -88,7 +88,15 @@ class GuestBrokerInputs:
                 raise store.Refused('closed guest broker inputs')
             self._profile.check()
             self._certificate.check()
-            self._guest.check_inference_inputs()
+            guest = self._guest
+        # Session execution can close independently of this outer owner. Hold
+        # its original state lock through metadata reads, without nesting the
+        # broker lock (a cancellation callback may reenter broker closure).
+        with guest._inference_lock:
+            guest.check_inference_inputs()
+        with self._lock:
+            if self._closed:
+                raise store.Refused('closed guest broker inputs')
 
     def check_preparation(self):
         self._guard()

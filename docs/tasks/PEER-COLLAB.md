@@ -20252,10 +20252,81 @@ silently promoted.
                               exit=0; historical API cache not fresh qualification.
                             Completion: REASONBRAID-REPAIR-0844; exact commit via Git.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2`
-                            Status: `pending`
+                            Status: `in_progress`
                             Goal: original FIFO→typed staged call/CA association
                               and bounded private publication, no Node grant from
                               bytes/labels. Split original call custody before code.
+                            Split2026-10-27: investigate original Session metadata
+                              lifetime1 before staged-call/CA owner2 and private
+                              publication3. No execution or feature-scope pivot.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.1`
+                              Status: `done`
+                              Priority: P1 before staged-call concurrency.
+                              Confirmed defect: broker input check holds its own
+                                lock but not original Session state lock; a guest
+                                execution/close can release input FDs during that
+                                metadata inspection. Controlled actual-file/thread baseline848a2f
+                                exit1 proves original FDs close mid-inspection. Own root cause and
+                                fix now if reproduced, no classification by guess.
+                              Acceptance: deterministic gated original profile
+                                inspection and concurrent original Session close,
+                                consumed native baseline before source change;
+                                exact source FD lifetime/control after fix, no
+                                nested broker/session lock-order cycle, one small
+                                selected Python control plus normal hooks.
+                              Ancillary DBIQNP capture owned here without pivot:
+                                reaffirm existing semantic introspection proposal
+                                SIGNOFF-REPAIR.6.4, no assessment activation or
+                                implementation. Record the October27 discussion
+                                in existing proposal; original broker work continues.
+                              - [x] ROOT CAUSE —corrected baseline848a2f exit1/
+                                full, retained[False] instead[True], actual small
+                                source/work/FIFO/image FDs close inside admitted
+                                Session metadata check. Broker lock is not Session
+                                state lock. Firsta6a8fc exit1 test setup had wrong
+                                QualifiedProfile.fd attribute; corrected to actual
+                                asset FD before production baseline/source fix.
+                              - [x] FIX —provider/CA under broker lock, original
+                                guest inspection under its state lock separately,
+                                final broker closed-state check; avoid nested
+                                lock-order cycle. Actual71afe9 exit=0; no copied
+                                identity, grant, time renewal or scope/policy change.
+                              - [x] ADDRESSED —python3 -B -m unittest discover -s
+                                scripts/tests -p test_harness_guest_broker_lifetime.py
+                                actual71afe9 exit=0/full,1test0.033s. Baseline848a2f
+                                exit1 is same control before production fix.
+                                Raw/results target/guest_broker_lifetime_2026-10-27/
+                                baseline-1,baseline-2,final-1. Real source/FIFO/
+                                image FDs held through gated metadata inspection,
+                                original independent Session close then completes,
+                                both threads joined/all original FDs released.
+                              - [x] NO REGRESSION —actual71afe9 exit=0, original
+                                producer/framing/cut/cancel/pending cleanup and
+                                Node accounting unchanged. Metadata remains a
+                                point-in-time check; no native/VM/provider/Node
+                                qualification. Normal SCRIPT-CONTROLS covers
+                                affected modules; native4.4/full38.3 retain gates.
+                              - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md,
+                                DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/
+                                index/derived pages sync; general FD/state-guard
+                                lesson promoted. README commands/SDK/public wire/
+                                schema/macros stable. Existing introspection
+                                proposal/MCP book capture DBIQNP only, no pivot or
+                                assessment activation. Next original staged call2.
+                              Final pages3c5369/bookae47a4/cachefccc41/difff1bd21
+                                exit=0; historical API cache not fresh qualification.
+                              Completion: REASONBRAID-REPAIR-0845; exact commit via Git.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.2`
+                              Status: `pending`
+                              Goal: original FIFO→typed staged canonical request/
+                                copied fixture CA owner with original parent Event,
+                                source/cut/canonical caps before publication; split
+                                before code, no Node authority or producer proof.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.3`
+                              Status: `pending`
+                              Goal: original bounded private call publication and
+                                original-source rechecks, caller sequence remains
+                                data until serial/controller ownership; split first.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3`
                             Status: `pending`
                             Goal: serial sole-parent typed call reply/lifetime/
@@ -21219,7 +21290,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2` | `pending` | Split original staged-call/CA custody and private publication |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.2` | `pending` | Original typed staged call and fixture CA custody |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -21641,6 +21712,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0845` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.1`): reproduced/fixed independent Session-close metadata FD race, same focused control RED→GREEN; DBIQNP introspection capture only, exact commit via Git.
 
 - `REASONBRAID-REPAIR-0844` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.1`): original protocol2 readiness and sole-parent cancellation, five focused socket/file/thread controls pass; exact commit via Git.
 

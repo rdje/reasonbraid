@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Original session lock protects broker metadata (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.1`)
+
+R0845 reproduces original guest source/work/FIFO/image FD release during broker
+metadata inspection: outer broker lock cannot serialize independent Session
+close. Use original session state lock, separate broker/session acquisition and
+final outer closed check. Same gated actual-file/thread control fails before fix
+and passes after; threads/FDs consumed. No VM/provider/Node/native/full-bank claim.
+DBIQNP semantic introspection proposal reaffirmed/durably captured without pivot
+or implementation. Public wire/SDK/macros stable; staged-call owner follows.
+Details: docs/decisions/2026-10-27_original-session-lock-protects-broker-metadata.md.
+
 ## 2026-10-26 — Original broker readiness and parent cancellation (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.1`)
 
 R0844 adds internal protocol2 bounded offer/readiness under original cut starting

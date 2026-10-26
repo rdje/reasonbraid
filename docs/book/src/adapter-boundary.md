@@ -2952,7 +2952,15 @@ representation. Returned profile/certificate/session/reader views borrow it;
 the owning turn must join any future broker threads before closure.
 
 `check()` inspects original metadata even after expiry/cancellation;
-`check_preparation()` also enforces the original work cut/cancel. The FIFO uses
+`check_preparation()` also enforces the original work cut/cancel. Guest metadata
+inspection holds the original session state lock, because session execution can
+close independently of the outer broker. Broker and session locks are acquired
+separately, and the outer closed state is checked again afterward. A controlled
+concurrent-close test reproduced premature FD release before this fix and now
+passes with original descriptors held until inspection finishes; both threads
+are joined. Details:
+`docs/decisions/2026-10-27_original-session-lock-protects-broker-metadata.md`.
+The FIFO uses
 the existing 2MiB raw frame cap. Host request-byte maxima apply to canonical POST
 bytes after staging: the routing envelope and canonical body have different
 lengths. Reading bytes alone creates no staged call, hold or spending authority.

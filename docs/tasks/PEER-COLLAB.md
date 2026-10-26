@@ -7140,10 +7140,104 @@ silently promoted.
                                 Completion: REASONBRAID-REPAIR-0807 done; no native job.
                                   Fixed trusted worker launcher.3 next after clean commit.
                               - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3`
-                                Status: `pending`
+                                Status: `active`
                                 Goal: fixed worker launcher, original private endpoint
                                   inheritance, runtime/source and owned-child/parent-
                                   death/EOF custody. No grant until fresh Node coupling.
+                                Activation:ed228fea/R0807 hooks624478 exit0;
+                                  d98612 clean/brief0/untracked before selection.
+                                  Source6429f0 recovers protected profile/attempts,
+                                  canonical request/credential/stdin and monitored
+                                  actual CleanupPending handoff; no new guest trust.
+                                Safe split before code: .1 protected worker input
+                                  session/resource ownership; .2 fixed stdin-channel
+                                  bootstrap/readiness/EOF lifecycle; .3 Node fixed
+                                  launcher/original descriptor and child custody.
+                                Children:
+                                - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.1`
+                                  Status: `done`
+                                  Goal: own exact protected fixture profile/private
+                                    attempt/request/CA/runtimes/key/stdin/prepared call
+                                    in one worker-side context without model dispatch.
+                                  Plan before code: operator-relative profile/work;
+                                    fixed synthetic endpoint and existing work below
+                                    original profile attempts, fixed request.json/
+                                    certificate.pem. Read-only canonical body/CA,
+                                    original ValidatedRequest, held current Python/
+                                    fixed provider runtime then key lease/stdin and
+                                    PreparedFixtureCall, no file writes or selectors.
+                                    Finite deadline/cancel follows runtime query.
+                                  Lifecycle: share existing pending owner's cleanup-
+                                    before-unwind method with diagnostics; monitored
+                                    pending child is consumed before session closes
+                                    work/credential/input scopes. Cleanup alone can
+                                    outlive work deadline, no retry/provider refund.
+                                    Session construction and context exit retain
+                                    original resources through uncertain cleanup.
+                                  Scope: no worker spawn/channel grant/Node origin,
+                                    real endpoint/model call/VM or default live route.
+                                    Fixed bootstrap/EOF and actual Node launch remain
+                                    .2/.3, fresh grants later. Own optional runtime
+                                    deadline/cancel threading without changing defaults.
+                                  Focused plan: one Python module with actual protected
+                                    files and synthetic runtimes/children; exact call/
+                                    resource closure, outside attempts/wrong endpoint/
+                                    malformed/reflected/missing inputs, cancellation,
+                                    pending runtime/transport cleanup keeps scopes
+                                    until original child consumed. No actual unknown
+                                    child/provider/VM/public query or full bank run.
+                                  Acceptance: selected result/book/live/record sync,
+                                    normal hooks/clean commit before bootstrap.2.
+                                  - [x] REPRODUCE / ROOT CAUSE — source6429f0/
+                                    f0e5d1 protected profile/attempt/canonical request/
+                                    key/stdin/actual monitored cleanup handoff; worker
+                                    needs original resource scopes before bootstrap.
+                                  - [x] FIX — one session owns exact fixed endpoint/
+                                    private attempt/canonical held files/runtimes/
+                                    lease/stdin/prepared call without file writes or
+                                    dispatch. Optional runtime deadline/cancel keeps
+                                    defaults. Shared finish_before_unwind consumes
+                                    original pending child before scope closure,
+                                    no receipt-based proof, retry/refund/Node grant.
+                                  - [x] ADDRESSED / FOCUSED CHECK — python3 -B
+                                    scripts/project_env.py python3 -B -m unittest
+                                    discover -s scripts/tests -p
+                                    test_harness_worker_session.py:a3ba2b exit=0/full,
+                                    6tests/0fail,0.130s. Blank-line formatting only
+                                    after check. First5eae41 stalled test mock ended
+                                    before outer cleanup;19e0ac owned interpreter
+                                    identity,9967b4 context probe exit0 confirms original
+                                    reaper restored. Earlier436880 probe import failed.
+                                    Exact owned test stopped;796b0d exit143 consumed.
+                                    All fixture children/runtimes synthetic; no actual
+                                    child bypass/group signal. Failure artifacts kept.
+                                  - [x] NO REGRESSION — a3ba2b original call/profile/
+                                    lease/request/stdin/FD closure, outside attempts/
+                                    wrong endpoint/bad or missing inputs/reflection/
+                                    cancellation, runtime/transport pending cleanup
+                                    with work/key/body/CA held until child consumed.
+                                    No new file/dispatch on reflection refusal. No
+                                    actual public query/provider/VM/worker/PG/full CI;
+                                    bootstrap/origin/grant/native remain owned later.
+                                  - [x] LOCKSTEP — adapter-boundary/canonical/INDEX,
+                                    CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md,
+                                    frontier/tree/index sync. Pagesed1024/book3a0b79
+                                    exit0; cached API978a33 exit0 after book, no fresh
+                                    Rustdoc. README objective/
+                                    layout/commands, SDK/versions/schema/macros stable.
+                                    No generic lesson promoted or live route enabled.
+                                  Completion: REASONBRAID-REPAIR-0808 done; no native job.
+                                    Fixed bootstrap/readiness/parent EOF.2 next clean.
+                                - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.2`
+                                  Status: `pending`
+                                  Goal: fixed private-stdin bootstrap, bounded offer/
+                                    readiness and parent EOF/cancellation lifecycle
+                                    retaining exact session. No grant before Node gate.
+                                - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3`
+                                  Status: `pending`
+                                  Goal: actual Node fixed worker/runtime/source launch,
+                                    original endpoint inheritance and owned child;
+                                    selected provenance/EOF controls before activation.
                               - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.4`
                                 Status: `done`
                                 Goal: P1 adopt explicit public-command pending
@@ -18056,7 +18150,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3` | `pending` | Fixed worker launcher and original private endpoint inheritance |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.2` | `pending` | Fixed worker bootstrap, private readiness and parent EOF |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

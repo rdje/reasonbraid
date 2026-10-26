@@ -1,6 +1,16 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Protected fixture worker session (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.1`)
+
+R0808 owns exact fixture profile/attempt/request/CA/runtimes/key/stdin and one
+unused prepared call. It threads runtime deadline/cancellation and retains all
+scopes until original pending cleanup is consumed. Six focused controls pass on
+protected files with synthetic runtimes/children; an initial mock-lifetime test
+stall was diagnosed and corrected. No provider/worker/VM launch or Node grant.
+Fixed bootstrap/launch/native qualification follow. Macro/status/commands unchanged.
+Details: docs/decisions/2026-10-26_protected-fixture-worker-session.md.
+
 ## 2026-10-26 — Held isolated worker interpreter (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.2`)
 
 R0807 holds the current installed Python and checks its fixed isolated public

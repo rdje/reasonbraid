@@ -79,6 +79,25 @@ class PublicCommandCleanupPending(RuntimeError):
         self._close_pipes()
         self._finished = True
 
+    def finish_before_unwind(self):
+        """Keep the caller's live scopes through cleanup failure/interruption.
+
+        Return only after confirmed cleanup; reaped uncertainty still refuses.
+        This synchronous operation never retries a command or infers a refund.
+        """
+        while True:
+            try:
+                self.finish_cleanup()
+            except BaseException:
+                if self.child.returncode is not None:
+                    raise
+                try:
+                    time.sleep(0.05)
+                except BaseException:
+                    pass
+            else:
+                return
+
 
 def bounded_command(arguments, work, *, deadline, cancel=None, maximum=MAX_OUTPUT):
     """Trusted public commands only; cap combined pipes before retaining bytes.
@@ -150,20 +169,8 @@ def diagnostic_command(arguments, work, *, deadline, cancel=None, maximum=MAX_OU
     try:
         return bounded_command(arguments, work, deadline=deadline, cancel=cancel, maximum=maximum)
     except PublicCommandCleanupPending as pending:
-        while True:
-            try:
-                pending.finish_cleanup()
-            except BaseException:
-                if pending.child.returncode is not None:
-                    raise
-                # Retain original custody through errors and interrupts. This
-                # retries cleanup only, never the command or its qualification.
-                try:
-                    time.sleep(0.05)
-                except BaseException:
-                    pass
-            else:
-                raise store.Refused("public diagnostic had uncertain cleanup") from None
+        pending.finish_before_unwind()
+        raise store.Refused("public diagnostic had uncertain cleanup") from None
 
 
 class Executable:

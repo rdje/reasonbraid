@@ -2114,6 +2114,49 @@ private descriptor inheritance, actual admission and cleanup/terminal integratio
 remain required before activation. Details:
 `docs/decisions/2026-10-26_held-isolated-worker-interpreter.md`.
 
+### Protected fixture worker session
+
+`harness_worker_session.FixtureWorkerSession` owns the inputs needed by the
+fixed worker bootstrap:
+
+```python
+with FixtureWorkerSession(profile_relative, work_relative, port,
+                          deadline=deadline, cancel=cancel) as session:
+    call = session.call       # original protected preparation, still unused
+    assert not call.used
+```
+
+The host operator supplies repository-relative configuration. The profile must
+name the fixed synthetic endpoint, and the existing private work directory must
+be below that profile's attempts directory. The only input filenames are
+`request.json` and `certificate.pem`. Request bytes must already match the typed
+canonical request. The session reads/holds these files; it creates no files.
+Existing protected profile, locality, permissions, identity and credential
+reflection checks apply.
+
+It holds current interpreter compatibility, fixed provider runtime, original
+key lease, anonymous stdin and exact prepared call. The provider runtime now
+accepts the session's optional deadline/cancellation; callers omitting them keep
+the six-second default query bound and existing version/backend/guard policy.
+Construction starts only fixed public runtime queries and performs no provider
+request. This remains synthetic-fixture preparation, without a Node spending grant.
+
+The context retains all original work/input/key sources when monitored cleanup
+is pending. Its shared `finish_before_unwind` method consumes only original child
+cleanup before closing those scopes. Pending receipt fields cannot substitute
+for actual reaping. Transport or preparation uncertainty still refuses after
+cleanup; no retry/refund or measured usage is inferred. Cleanup may outlive the
+work deadline and stays owned if the OS cannot resolve it. Use the context and
+retain exclusive child custody through this boundary.
+
+Six focused controls pass with actual protected files and synthetic runtimes/
+children. They verify exact ownership, refusal/cancellation and resource closure
+following pending cleanup. No actual public query, worker, provider or VM starts
+in this check. Fixed private bootstrap/parent EOF, actual Node launch/original
+endpoint inheritance, fresh grant/producer admission and native qualification
+remain separately tracked before activation. Details:
+`docs/decisions/2026-10-26_protected-fixture-worker-session.md`.
+
 ### One protected credential POST qualifies only the fixed TLS fixture
 
 The repeatable diagnostic now makes an actual credential-bearing POST. It creates

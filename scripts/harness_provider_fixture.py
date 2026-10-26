@@ -10,7 +10,7 @@ import time
 
 import harness_monitored_worker as monitor
 import harness_private_store as store
-from harness_provider_credentials import CredentialLease
+from harness_provider_credentials import CredentialLease, guard
 from harness_provider_response import AcceptedStream
 from harness_provider_receipt import CompletedResponse
 from harness_provider_stdin import CredentialStdin
@@ -66,12 +66,15 @@ class HeldBytes:
     def __repr__(self): return '<HeldBytes private redacted>'
 
 
-def qualify_runtime(curl, work):
+def qualify_runtime(curl, work, *, deadline=None, cancel=None):
     if type(curl) is not Executable: raise store.Refused('held provider runtime required')
     curl.check()
-    limits = monitor.Limits(2, 128*1024*1024, time.monotonic()+6, output_bytes=8192)
+    if deadline is None:
+        deadline = time.monotonic()+6
+    guard(deadline, cancel)
+    limits = monitor.Limits(2, 128*1024*1024, min(deadline, time.monotonic()+6), output_bytes=8192)
     stdout, stderr, process = monitor.monitored_command([str(curl.path), '-q', '--version'], work, limits,
-        strength='monitored', accounting_scope='trusted-direct-process')
+        strength='monitored', accounting_scope='trusted-direct-process', cancel=cancel)
     from harness_provider_response import child_complete
     child_complete(process, len(stdout)+len(stderr))
     curl.check()
@@ -84,10 +87,10 @@ def qualify_runtime(curl, work):
 class FixtureRuntime:
     """Held provider executable bound to its own consumed native version query."""
 
-    def __init__(self, work):
+    def __init__(self, work, *, deadline=None, cancel=None):
         self.curl = Executable('provider-curl')
         try:
-            self.query = qualify_runtime(self.curl, work)
+            self.query = qualify_runtime(self.curl, work, deadline=deadline, cancel=cancel)
             self.check()
         except BaseException:
             self.close()

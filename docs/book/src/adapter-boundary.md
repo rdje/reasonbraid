@@ -3051,6 +3051,39 @@ it does not settle accounting or infer an outcome. Positive actual protected-ses
 fault qualification and per-call broker wiring remain separate.
 Details: `docs/decisions/2026-10-26_fixed-guest-child-and-private-environment-custody.md`.
 
+### Protected canonical guest request staging
+
+Host code can stage typed guest input against its original protected operator
+provider profile before credential access:
+
+```python
+with GuestRequestInput(profile, guest_frame, deadline=original_cut,
+                       cancel=original_cancel) as staged:
+    staged.check()
+    request_bytes = staged.request_bytes
+    output_bound = staged.output_limit
+```
+
+The existing validator requires the operator's model, fixed request route and
+allowed typed input schema. Validation precedes a fresh exclusive private call
+directory under the original profile's attempts. Only canonical `request.json`
+is written; an original held read-only body descriptor keeps its name/content
+association. Guest bytes select no endpoint, credential, command or work base.
+Collisions preserve earlier directories and bytes. The owner has immutable
+private data views and cannot be copied, serialized or reinitialized.
+
+Keep the original profile alive through its consumer. Closing releases only the
+staged body's/work descriptors and retains private input files and the caller's
+profile. Metadata/byte inspection remains valid after preparation expiry; that
+supplies no renewed work allowance. Four focused file controls pass with no key
+opens or runtime calls, malformed/expired/cancelled no-attempt behavior, collision
+preservation and identical-byte source replacement refusal.
+
+Staging is data preparation: it proves no FIFO/guest origin, Node allowance,
+execution grant, provider usage or task result. Original FIFO/lifetime ownership,
+actual Node per-call producer binding and guest execution follow. Details:
+`docs/decisions/2026-10-26_protected-canonical-guest-request-staging.md`.
+
 ### One protected credential POST qualifies only the fixed TLS fixture
 
 The repeatable diagnostic now makes an actual credential-bearing POST. It creates

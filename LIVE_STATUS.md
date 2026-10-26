@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Protected canonical guest request staging (`PEER-COLLAB.4.3.2.2.2.4.3.4.1`)
+
+R0836 stages guest input through the existing exact protected profile/model/
+schema validator before fresh exclusive private call work/canonical request.json.
+Original held body/work remain checked; noncopy readonly owner closes only its
+own FDs and retains files/caller profile. Four actual-file controls pass with no
+credential file/key opens/runtime calls, plus no-attempt malformed/expired/cancel,
+collision preservation and same-byte replacement refusal. No FIFO-origin/Node
+permit/transport inferred; original FIFO lifetime and per-call broker follow.
+Public wire/schema/SDK/macros/commands unchanged. Details:
+docs/decisions/2026-10-26_protected-canonical-guest-request-staging.md.
+
 ## 2026-10-26 — Fixed guest child and private environment custody (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.2`)
 
 R0835 launches only original fixed guest preparation with fresh admission,

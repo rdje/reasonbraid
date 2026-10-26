@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Protected canonical guest request staging](2026-10-26_protected-canonical-guest-request-staging.md) | typed original input; no key/grant | R0836 binds canonical guest request data to original protected profile and fresh held private body; four file controls pass, no FIFO/Node/transport authority. |
 | [2026-10-26 Fixed guest child and private environment custody](2026-10-26_fixed-guest-child-and-private-environment-custody.md) | fixed child; original direct cleanup | R0835 launches only original fixed guest preparation in exclusive local environment, retains original child/control through EOF/wait and returns original turn after direct cleanup; no execution grant. |
 | [2026-10-26 Fresh original guest startup admission](2026-10-26_fresh-original-guest-startup-admission.md) | canonical fresh gate; no stored permit | R0834 reuses original scope/Schedulable/cached admission checks without a hold/marker/event; actual launch must call the gate at its own boundary. |
 | [2026-10-26 Bound guest lifecycle data codec](2026-10-26_bound-guest-lifecycle-data-codec.md) | original labels; strict bounded data | R0833 encodes original guest preparation and strictly parses readiness labels under original checks; actual channel/worker and execution permission remain separate. |

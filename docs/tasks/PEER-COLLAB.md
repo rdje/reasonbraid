@@ -19664,10 +19664,110 @@ silently promoted.
                     Acceptance: focused actual fixed-process lifecycle and
                       original owner failure return; actual VM remains4.4.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4`
-                  Status: `pending`
+                  Status: `active`
                   Goal: bind guest request data to fresh original Node per-call
                     allowance/grant/producer fact before broker inference; known
                     and unknown turn settlement remain original-owner flows.
+                  Safe split: protected canonical guest request input first,
+                    original FIFO/lifetime ownership next, then actual Node
+                    per-call hold/grant/producer/completion and guest execution
+                    bridge. Existing diagnostic Broker is synthetic, not a
+                    production admission/credential/receipt authority.
+                  Children:
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.1`
+                    Status: `done`
+                    Goal: original protected canonical guest request staging
+                      bound to the exact operator provider profile, before key
+                      access/runtime/query/Node grant or transport.
+                    Activation: clean6a097079/R0835 hooksf15e17 exit0,
+                      postc3d1e5 brief0/untracked/clean before selection.
+                      Public broker/body/VM882f3e, original profile/request/
+                      prepared contracts b38c16/ee2e84 and real helpers053ba9
+                      reviewed with roadmap11/17.4/book before code.
+                    Plan: new GuestRequestInput synchronous owner borrows exact
+                      QualifiedProviderProfile, reuses ValidatedRequest and
+                      HeldBytes; validate guest frame/model/schema before fresh
+                      exclusive700 call-UUID4 work under original attempts,
+                      canonical request.json only, original named/held identity.
+                      Own work/body descriptors, close only those, keep external
+                      original profile alive; no overwrite/adopt/delete/secret
+                      read/query/provider/Node permission. Retain files on close,
+                      immutable private views/noncopy/nonpickle/static Debug.
+                      Preserve original finite preparation deadline/cancel
+                      around work, metadata cleanup remains after expiry.
+                    Acceptance: one focused small actual-file Python control
+                      proves canonical/private/no-key staging, invalid/expired/
+                      cancelled no attempt, collision/no repair and same-byte
+                      source replacement refusal/owned close. Book/live/canonical/
+                      clean commit; no actual FIFO/VM/producer-origin claim.
+                    - [x] ROOT CAUSE / REQUIREMENT —current guest frame/
+                      typed profile/request and held input contracts882f3e/
+                      b38c16/ee2e84 require original canonical host input before
+                      broker/Node grants; diagnostic Broker is no substitute
+                      for protected source/credential/admission ownership.
+                    - [x] FIX —GuestRequestInput borrows exact protected
+                      provider profile, reuses ValidatedRequest/model/schema/
+                      canonical caps before fresh exclusive700 call-UUID4 work
+                      under original attempts. HeldBytes owns canonical fixed
+                      request.json/name/FD; immutable data views/static Debug,
+                      no copy/pickle/reinit/subclass or directory adoption/
+                      deletion. Original guard around creation; metadata check
+                      usable after expiry, close only owned body/work, retain
+                      files and caller profile. No key/query/runtime/transport/
+                      Node scope/permit, no FIFO/guest-origin proof from data.
+                    - [x] ADDRESSED —python3 -B -m unittest discover -s
+                      scripts/tests -p test_harness_guest_request.py:
+                      actual867cd9 exit=0/full, four tests0.074s. Raw/result
+                      target/guest_request_staging_2026-10-26/run-1. Actual
+                      private profile/files with credential absent and key-open
+                      tracker0/runtime spy0 prove canonical/private/unique/
+                      immutable original association and owned close. Invalid
+                      selector/model/tool/type/expired/cancel no attempt; same-
+                      byte named replacement refuses without deleting either
+                      file, collisions keep original bytes/no adoption/repair.
+                    - [x] NO REGRESSION —additive library only, existing
+                      profile/validator/HeldBytes/session/transport code unchanged.
+                      Original profile survives close and late metadata remains
+                      inspectable; no actual credential read/VM/provider/Node
+                      transport/grant/usage/full-CI qualification. No broad bank
+                      or Rust check needed, normal SCRIPT-CONTROLS applies.
+                    - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md/
+                      DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md and tree/frontier/
+                      index/derived book pages synchronized. README normal
+                      commands/public wire/schema/SDK/macros stable; no general
+                      lesson promoted. Original FIFO2 next after clean commit.
+                    Final pages27c688/bookf1b858/diff88060a exit=0; historical
+                      API cache restored separately, no fresh reference/full bank.
+                      Source unchanged after focused check; generated book pages
+                      stage with source, next original FIFO owner from clean Git.
+                    Completion: REASONBRAID-REPAIR-0836 at protected canonical
+                      input bar only; actual channel/Node broker/producer facts
+                      and guest execution/native qualification remain pending.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.2`
+                    Status: `pending`
+                    Goal: original GuestSession FIFO request ownership and
+                      cancellation/read/close coordination, preserve original
+                      descriptors and mutable live disk semantics before VM use.
+                    Acceptance: actual private FIFO frames/partial/cancel/expiry/
+                      closure with original session/profile identity, no FD reuse
+                      or reader after close; no inference authority from bytes.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3`
+                    Status: `pending`
+                    Goal: bind exact staged request to original Node per-call
+                      maxima, fresh hold/Dispatch before any original producer
+                      bytes, protected completion/facts and retained uncertainty.
+                    Acceptance: split protocol/hold/grant/producer/unknown slices
+                      before code; actual original scope/call/extent/typed body
+                      and marker ordering, no copied result or guest accounting.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4`
+                    Status: `pending`
+                    Goal: original guest execution grant/broker response and
+                      outer lifecycle join using host-only observations before
+                      trusted turn settlement; no raw console outcome/usage.
+                    Acceptance: split original execution/grant/reply/cleanup/
+                      accounting slices before code; actual original session/
+                      Node/broker completion/unknown and no premature settlement,
+                      positive native/process-tree/issuer gates remain4.4.
               - ID: `PEER-COLLAB.4.3.2.2.2.4.4`
                 Status: `pending`
                 Goal: later actual fixed guest-session startup/refusal/cancel/
@@ -20595,7 +20695,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4` | `pending` | Original per-call Node allowance/grant/producer-fact broker binding before guest inference |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.2` | `pending` | Original GuestSession FIFO request ownership/read-close coordination before actual per-call broker |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -20639,6 +20739,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0836: actual867cd9 exit=0/full, four protected guest request staging controls0.074s. Missing credentials/key-open tracker0/runtime spy0, canonical/private original association, no-attempt malformed/expired/cancel, collision preservation and same-byte source replacement refusal/owned close. No FIFO/VM/Node grant/producer proof from data.
 
 - `2026-10-26` R0835: actual9a2b0e exit=0/full, two selected actual Node process controls0.39s/compile1m23s/no warnings. Actual fixed Python missing-profile refusal/direct reap/private700 same-volume environment and exact Active return; expired/closed no-child refusal, retained root/unknown recovery/no extra terminal/event. No VM/provider, positive actual protected session/native/process-tree/cap/fault qualification later.
 
@@ -21011,6 +21113,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0836` (`PEER-COLLAB.4.3.2.2.2.4.3.4.1`): canonical original profile-bound guest request staging in fresh private work, four focused file controls pass; exact commit via Git.
 
 - `REASONBRAID-REPAIR-0835` (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.2`): private original environment/fixed child/channel custody and direct cleanup, two focused actual process controls pass; close scoped bootstrap/process implementation ancestors, exact commit via Git.
 

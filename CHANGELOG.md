@@ -1,6 +1,18 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Protected canonical guest request staging (`PEER-COLLAB.4.3.2.2.2.4.3.4.1`)
+
+R0836 stages guest input through the existing exact protected profile/model/
+schema validator before fresh exclusive private call work/canonical request.json.
+Original held body/work remain checked; noncopy readonly owner closes only its
+own FDs and retains files/caller profile. Four actual-file controls pass with no
+credential file/key opens/runtime calls, plus no-attempt malformed/expired/cancel,
+collision preservation and same-byte replacement refusal. No FIFO-origin/Node
+permit/transport inferred; original FIFO lifetime and per-call broker follow.
+Public wire/schema/SDK/macros/commands unchanged. Details:
+docs/decisions/2026-10-26_protected-canonical-guest-request-staging.md.
+
 ## 2026-10-26 — Fixed guest child and private environment custody (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.2`)
 
 R0835 launches only original fixed guest preparation with fresh admission,

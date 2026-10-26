@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Original broker readiness and parent cancellation (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.1`)
+
+R0844 adds internal protocol2 bounded offer/readiness under original cut starting
+before first read. Protected inputs retain sole unarmed parent cancellation;
+EOF/expiry/extra input closes scopes, joins watcher then closes channel. Five
+focused actual socket/small-file/thread controls pass including partial frames,
+blocked preparation and no clock renewal. No VM/provider/staged call/grant or
+new CLI/default route; protocol1 unchanged. Original staged-call custody follows.
+Public wire/SDK/macros stable. Details:
+docs/decisions/2026-10-26_original-broker-readiness-and-parent-cancellation.md.
+
 ## 2026-10-26 — Original protected guest broker inputs (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.2`)
 
 R0843 composes protected fixture provider profile/original private CA before

@@ -2965,6 +2965,36 @@ worker still accepts only preparation protocol1; protocol2 readiness/channel,
 explicit Node startup and original per-call binding remain separate work.
 Details: `docs/decisions/2026-10-26_original-protected-guest-broker-inputs.md`.
 
+### Original broker readiness and parent cancellation
+
+The internal protocol2 preparation library owns one anonymous control channel:
+
+```python
+reason = run_preparation(original_anonymous_channel)
+```
+
+It reads one bounded length-prefixed broker offer under an absolute cut no more
+than five seconds away. The configured worker lifetime starts before the first
+read, so waiting for a frame cannot renew preparation time. Protected
+`GuestBrokerInputs` receives that original cut and the sole parent's cancellation.
+After original source/work checks, the library sends exactly protocol2,
+`guest_broker_ready`, and its scope label, under the original readiness cut.
+Readiness labels grant no source authentication, VM execution or spending.
+
+The existing parent watcher remains unarmed: EOF, work expiry or any extra input
+cancels preparation. It stays alive through original input cleanup, then is
+joined before the channel closes. The library starts no VM, provider or staged
+call and exposes no CLI/default route. The current protocol1 entrypoint stays
+unchanged. Explicit Node startup, execution grant and serial call/reply exchange
+remain separately owned work.
+
+Five focused controls pass actual anonymous sockets, small protected inputs and
+joined caller/watcher threads with synthetic runtime/artifact pins: ready then
+EOF/extra input, expiry, parent loss during blocked preparation, malformed/
+partial/oversized frames before input creation and no lifetime renewal. No
+actual VM/provider/Node/native qualification follows. Details:
+`docs/decisions/2026-10-26_original-broker-readiness-and-parent-cancellation.md`.
+
 ### Strict private guest preparation frames
 
 The internal guest bootstrap library accepts one fixed preparation object:

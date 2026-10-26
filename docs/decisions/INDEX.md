@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Original broker readiness and parent cancellation](2026-10-26_original-broker-readiness-and-parent-cancellation.md) | original cut; sole parent through cleanup | R0844 owns protocol2 preparation/readiness/EOF/expiry with unarmed parent watcher joined after original inputs; five focused socket/file/thread controls pass, no grant. |
 | [2026-10-26 Original protected guest broker inputs](2026-10-26_original-protected-guest-broker-inputs.md) | original profile/CA/session; cleanup first | R0843 owns protected fixture profile/CA before original Session/reader, forwards pending cleanup while all inputs stay held; five focused controls pass, no VM/key/grant. |
 | [2026-10-26 Explicit versioned guest broker preparation data](2026-10-26_explicit-versioned-guest-broker-preparation-data.md) | protocol2 data; legacy stays closed | R0842 composes original guest config and host provider/fixture CA labels, strict nested Python parser and actual Rust-to-Python decode pass; no broker execution grant. |
 | [2026-10-26 Host policy matched guest call decoding](2026-10-26_host-policy-matched-guest-call-decoding.md) | strict labels; policy caps | R0841 matches protocol2 staged-call data to expected scope/sequence and host request/output maxima; one focused control passes, no channel or spending authority. |

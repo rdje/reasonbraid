@@ -1,6 +1,17 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Original broker readiness and parent cancellation (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.1`)
+
+R0844 adds internal protocol2 bounded offer/readiness under original cut starting
+before first read. Protected inputs retain sole unarmed parent cancellation;
+EOF/expiry/extra input closes scopes, joins watcher then closes channel. Five
+focused actual socket/small-file/thread controls pass including partial frames,
+blocked preparation and no clock renewal. No VM/provider/staged call/grant or
+new CLI/default route; protocol1 unchanged. Original staged-call custody follows.
+Public wire/SDK/macros stable. Details:
+docs/decisions/2026-10-26_original-broker-readiness-and-parent-cancellation.md.
+
 ## 2026-10-26 — Original protected guest broker inputs (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.2`)
 
 R0843 composes protected fixture provider profile/original private CA before

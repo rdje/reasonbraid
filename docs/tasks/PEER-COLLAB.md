@@ -20198,10 +20198,70 @@ silently promoted.
                             exit=0; historical cached API not fresh qualification.
                           Completion: REASONBRAID-REPAIR-0843; exact commit via Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3`
-                          Status: `pending`
+                          Status: `in_progress`
                           Goal: original protocol2 readiness/sole-parent-reader
                             cancellation and staged-call exchange under original
                             cut; split lifecycle and refusal controls before code.
+                          Split2026-10-26: preparation-only readiness/EOF/expiry1,
+                            original staged-call preparation/publication2, serial
+                            parent/reply exchange3. Actual execution grant stays4;
+                            v1/current Node entrypoint do not change implicitly.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.1`
+                            Status: `done`
+                            Goal: original bounded protocol2 prepare read,
+                              protected inputs/readiness and sole unarmed parent
+                              cancellation through cleanup under cut starting
+                              before first read; no execution grant or new CLI.
+                            Acceptance: actual sockets/protected small files/
+                              joined threads, readiness/EOF/extra/expiry/partial/
+                              blocked preparation controls and no time renewal;
+                              one focused Python bank, book/live/canonical sync.
+                            - [x] ROOT CAUSE / REQUIREMENT —actualdf8e3d8d
+                              original broker inputs and31e3de sole ParentWatch
+                              require original pre-read cut and watcher alive
+                              through cleanup before Node startup. Existingv1
+                              b4b8c2 remains separate; no implicit grant or CLI.
+                            - [x] FIX —bounded protocol2 borrowed offer reader,
+                              preparation-only readiness and owned channel/input/
+                              unarmed watcher lifecycle. Check original sources/
+                              cut through send, close original scopes then join
+                              watcher/channel. Actualfa7d71 exit=0; no VM/provider.
+                            - [x] ADDRESSED —python3 -B -m unittest discover -s
+                              scripts/tests -p test_harness_guest_broker_worker.py
+                              actualfa7d71 exit=0/full,5tests1.153s; raw/result
+                              target/guest_broker_readiness_2026-10-26/run-1.
+                              Actual sockets/protected small files/FIFOs/joined
+                              threads cover readiness/EOF/extra/expiry/blocked
+                              input cancellation/partial malformed frames and
+                              controlled pre-read clock no-renewal. All captured
+                              FDs, channels and caller/watcher threads consumed.
+                            - [x] NO REGRESSION —actualfa7d71 exit=0, no guest
+                              execute call/runtime query/provider/staged call or
+                              Node/usage/outer-outcome authority. Original input
+                              closure before watcher join, v1/Node/fixture parent
+                              implementation unchanged. Normal SCRIPT-CONTROLS
+                              covers affected modules; staged call2/serial3/Node4/
+                              execution4/native4.4/full38.3 retain owners.
+                            - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md,
+                              DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/
+                              index/derived pages sync. README commands/SDK/public
+                              wire/schema/macros stable; scoped fact promoted,
+                              no general lesson. All focused jobs consumed; next
+                              staged-call custody2 split from clean normal commit.
+                            Final pagesf034fa/bookda417a/cache8829e1/diff0c642a
+                              exit=0; historical API cache not fresh qualification.
+                            Completion: REASONBRAID-REPAIR-0844; exact commit via Git.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2`
+                            Status: `pending`
+                            Goal: original FIFO→typed staged call/CA association
+                              and bounded private publication, no Node grant from
+                              bytes/labels. Split original call custody before code.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3`
+                            Status: `pending`
+                            Goal: serial sole-parent typed call reply/lifetime/
+                              cancellation exchange, keeping original scopes and
+                              no reply/usage authority from copied data; split
+                              with execution/reply4 before code.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4`
                           Status: `pending`
                           Goal: Node explicit broker startup/policy/channel/once
@@ -21159,7 +21219,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3` | `pending` | Split original protocol2 readiness/parent/call exchange |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2` | `pending` | Split original staged-call/CA custody and private publication |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -21581,6 +21641,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0844` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.1`): original protocol2 readiness and sole-parent cancellation, five focused socket/file/thread controls pass; exact commit via Git.
 
 - `REASONBRAID-REPAIR-0843` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.2`): protected original broker provider/CA/session/reader inputs, five focused controls pass; exact commit via Git.
 

@@ -1,0 +1,102 @@
+//! Original active-turn custody before fixed guest worker/broker attachment.
+use std::io;
+use std::os::unix::net::UnixStream;
+
+use super::ActiveHostTurn;
+use crate::HostBudgetScope;
+
+fn guest_pair() -> io::Result<(UnixStream, UnixStream)> {
+    UnixStream::pair()
+}
+
+/// One original active turn and its anonymous guest-control endpoints.
+/// No clone, serialization or constructor from copied data/descriptors can
+/// create another owner. This starts no worker, VM, provider or dispatch.
+/// Drop closes the endpoints and retains conservative local/journal charge.
+#[must_use = "retain original guest-turn custody through its lifecycle"]
+pub struct GuestTurnControl {
+    active: ActiveHostTurn,
+    // Kept private until an original fixed source/worker owner can take them.
+    _controller: UnixStream,
+    _worker: UnixStream,
+}
+impl std::fmt::Debug for GuestTurnControl {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("GuestTurnControl { private original turn and endpoints }")
+    }
+}
+impl GuestTurnControl {
+    /// Read-only original active custody; existing fresh per-call gates remain
+    /// required. A borrowed view cannot consume or reconstruct this owner.
+    pub fn turn(&self) -> &ActiveHostTurn {
+        &self.active
+    }
+    pub fn scope(&self) -> &HostBudgetScope {
+        self.active.scope()
+    }
+    pub fn node_id(&self) -> &str {
+        self.active.node_id()
+    }
+}
+
+/// Pair creation failed without giving up the exact original active turn.
+/// Returning custody is no retry permit or automatic release of the root hold.
+#[derive(Debug)]
+pub struct GuestControlCreateError {
+    error: io::Error,
+    active: Box<ActiveHostTurn>,
+}
+impl GuestControlCreateError {
+    pub fn into_parts(self) -> (io::Error, ActiveHostTurn) {
+        (self.error, *self.active)
+    }
+}
+impl std::fmt::Display for GuestControlCreateError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "guest control creation failed: {}", self.error)
+    }
+}
+impl std::error::Error for GuestControlCreateError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(&self.error)
+    }
+}
+
+impl ActiveHostTurn {
+    /// Consume original turn custody into its private guest-control pair.
+    /// Pair allocation changes no durable state, creates no extra hold and
+    /// grants no source/worker authentication or fresh execution permission.
+    /// Endpoints are not exposed to callers before fixed-worker attachment.
+    pub fn prepare_guest_control(self) -> Result<GuestTurnControl, GuestControlCreateError> {
+        match guest_pair() {
+            Ok((controller, worker)) => Ok(GuestTurnControl {
+                active: self,
+                _controller: controller,
+                _worker: worker,
+            }),
+            Err(error) => Err(GuestControlCreateError {
+                error,
+                active: Box::new(self),
+            }),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rustix::io::{fcntl_getfd, FdFlags};
+    use std::io::Read;
+
+    #[test]
+    fn bound_guest_turn_control_pair_is_private_cloexec_and_closes() {
+        let (mut controller, worker) = guest_pair().unwrap();
+        for stream in [&controller, &worker] {
+            assert!(stream.local_addr().unwrap().as_pathname().is_none());
+            assert!(stream.peer_addr().unwrap().as_pathname().is_none());
+            assert!(fcntl_getfd(stream).unwrap().contains(FdFlags::CLOEXEC));
+        }
+        drop(worker);
+        assert_eq!(controller.read(&mut [0; 1]).unwrap(), 0);
+    }
+}

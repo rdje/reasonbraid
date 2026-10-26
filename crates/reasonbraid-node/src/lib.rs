@@ -61,3 +61,6 @@ pub use node::{
 pub use node::{
     HostFixtureCompletion, HostFixtureProcessError, HostFixtureWorker, StoppedHostFixture,
 };
+
+#[cfg(unix)]
+pub use node::{GuestControlCreateError, GuestTurnControl};

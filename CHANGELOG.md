@@ -1,6 +1,17 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Original guest-turn control custody (`PEER-COLLAB.4.3.2.2.2.4.3.1`)
+
+R0827 consumes original ActiveHostTurn into nonclone guest controller/private
+anonymous pair. Creation error retains original active; read-only views support
+existing fresh per-call gates. Two focused library/Node controls pass original
+scope/parent/call binding, private CLOEXEC/EOF, no extra debit/fact/event/terminal,
+and retained root/unknown recovery on drop. No worker/VM/authentication/dispatch
+or live route. Fixed config/source preparation follows; macro/schema/SDK/commands
+unchanged. Details:
+docs/decisions/2026-10-26_original-guest-turn-control-custody.md.
+
 ## 2026-10-26 — Consuming fixed guest execution and host observations (`PEER-COLLAB.4.3.2.2.2.4.2.3`)
 
 R0826 consumes original GuestSession once, preserves its preparation cut through

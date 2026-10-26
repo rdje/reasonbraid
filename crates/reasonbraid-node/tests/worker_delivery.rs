@@ -49,6 +49,10 @@ mod host_uncertainty;
 #[path = "worker_delivery/host_complete.rs"]
 mod host_complete;
 
+#[cfg(unix)]
+#[path = "worker_delivery/guest_control.rs"]
+mod guest_control;
+
 use std::time::Duration;
 
 use chrono::Utc;

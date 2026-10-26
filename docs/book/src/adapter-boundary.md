@@ -2789,6 +2789,31 @@ restart recovery, cap/input/permission/fault qualification, full CI and live opt
 retain their separate gates. No default route or macro qualification changes.
 Details: `docs/decisions/2026-10-26_scoped-synthetic-transport-accounting-gate.md`.
 
+### Original Node guest-turn control custody
+
+An active Node turn can consume its original owner into `GuestTurnControl`:
+
+```rust,ignore
+let control = active.prepare_guest_control()?;
+let pending = control.turn().reserve_call(per_call_limits).await?;
+```
+
+This binds the original active scope/parent/local clock to an anonymous endpoint
+pair. It is nonclone/nonserialized and has no constructor from copied scope data,
+receipt or arbitrary descriptors. Allocation failure returns original active
+custody. Read-only original views support existing fresh per-call checks; copied
+view data grants no authority. Endpoints remain private until fixed worker
+preparation can own them.
+
+Creating the pair starts no process/VM/provider, adds no hold or dispatch fact,
+and authenticates no worker. It renews no admission deadline. Drop closes the
+streams and retains conservative root charge; recovery remains unknown rather
+than safe to redeliver. The focused private-socket and actual Node/SQLite/local
+controls pass original binding, CLOEXEC/EOF, no extra debit/event, and retained
+root. Fixed source/config, bootstrap and actual broker/grant wiring follow;
+these controls qualify no live route or actual central issuer. Details:
+`docs/decisions/2026-10-26_original-guest-turn-control-custody.md`.
+
 ### One protected credential POST qualifies only the fixed TLS fixture
 
 The repeatable diagnostic now makes an actual credential-bearing POST. It creates

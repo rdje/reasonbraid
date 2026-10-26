@@ -21,6 +21,11 @@ pub use finish::{FinishingHostTurn, HostTurnFinishError};
 mod uncertainty;
 pub use uncertainty::{HostTurnResolutionError, HostTurnUncertaintyError, UncertainHostTurn};
 
+#[cfg(unix)]
+mod guest_control;
+#[cfg(unix)]
+pub use guest_control::{GuestControlCreateError, GuestTurnControl};
+
 mod calls;
 pub use calls::{DispatchedHostCall, HostCallDispatchError, PendingHostCall};
 

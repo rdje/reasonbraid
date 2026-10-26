@@ -18960,7 +18960,7 @@ silently promoted.
                     creates no broker/provider. Original Node control/broker
                     ownership4.3 next after clean normal commit.
               - ID: `PEER-COLLAB.4.3.2.2.2.4.3`
-                Status: `pending`
+                Status: `active`
                 Goal: bind original Node-owned guest control/broker/channel
                   custody to original turn and existing fresh per-call allowance,
                   before attaching inference to consuming guest session. Guest
@@ -18973,6 +18973,96 @@ silently promoted.
                 Acceptance: explicit original scope/identity/deadline/cancel and
                   resource ownership, focused positive/refusal/once/cleanup;
                   native3.3.4/4.4/38.3 and compiled SDK5 remain before opt-in.
+                Activation: clean4f3a32ff/R0826 hooks8c3f60 exit0,
+                  brief0/untracked verified before selection. cb94d4/f2a7a6
+                  original per-call/private pair and canonical checked_scope
+                  admission read; Python broker is explicitly synthetic, not
+                  actual Node allowance. GuestSession462731/18d459 controls and
+                  current roadmap14/17.4/book retained. No third-party internals.
+                Safe split before code: .1 original active-turn/control ownership;
+                  .2 fixed guest config/source/worker preparation; .3 original
+                  bootstrap/readiness/parent lifetime; .4 actual guest request to
+                  fresh Node per-call owner/grant and trusted producer fact.
+                  None promotes raw guest frames/console into authority.
+                Children:
+                - ID: `PEER-COLLAB.4.3.2.2.2.4.3.1`
+                  Status: `done`
+                  Goal: consume original ActiveHostTurn into one nonclone guest
+                    controller owning its anonymous endpoint pair; no public FD/
+                    receipt constructor, process, new hold or dispatch permission.
+                  Plan before code: unique GuestTurnControl owns original active
+                    and two private streams; creation failure returns same active
+                    owner, no implicit refund. Read-only original turn/scope/node
+                    access supports existing fresh per-call methods while the
+                    controller owns root. No way to reconstruct another owner
+                    from copied data, no raw endpoint transfer/worker attachment
+                    before fixed launcher. Drop closes streams and retains root.
+                  Focused plan: one selected cargo command over small private
+                    socket flags/EOF library control and actual Node/SQLite/local
+                    original scope/parent/call binding/drop/unknown recovery/no
+                    event or extra local debit. No worker/VM/provider/PG/full CI.
+                    Exports additive, SDK/wire/schema/macros unchanged, book/live/
+                    canonical and normal clean commit before preparation sibling.
+                  - [x] ROOT CAUSE / REQUIREMENT —cb94d4/f2a7a6 original
+                    ActiveHostTurn/per-call/private pair and canonical fresh
+                    scope gate. Guest worker/broker needs one original active
+                    owner and endpoints, not a copied scope/FD/receipt permission.
+                    Parent interface78b6c9/4b0d43 confirms snapshot comparison.
+                  - [x] FIX —ActiveHostTurn.prepare_guest_control consumes
+                    original into nonclone/nonserde GuestTurnControl with private
+                    anonymous pair. Pair failure returns original active; readonly
+                    original turn/scope/node views keep fresh per-call gates.
+                    No raw endpoint transfer before fixed worker, extra root
+                    debit/hold, process/authentication/dispatch/receipt authority.
+                    Drop closes streams, retains conservative original charge.
+                  - [x] ADDRESSED / FOCUSED CHECK —cargo test -p
+                    reasonbraid-node --lib --test worker_delivery
+                    bound_guest_turn_control --locked:03eab2 exit=0/full,
+                    library1pass/0fail/59filtered, integration1pass/0fail/
+                    28filtered, compile1m18s/test0.00s+0.02s, zero warnings.
+                    No source edits afterc1bd16 launch. Actual process/log/result
+                    target/guest_turn_control_2026-10-26/run-1.
+                  - [x] NO REGRESSION —03eab2 actual anonymous Unix pair has
+                    no named local/peer path, both endpoints CLOEXEC, exact peer
+                    drop gives EOF. Actual Node/SQLite/local/HTTP stub: original
+                    node/scope/attempt/binding/deadline/parent preserved, pending
+                    call borrows exact held turn under existing fresh checks,
+                    no dispatch fact/extra local debit/event/terminal. Drop keeps
+                    parent root; recovery ambiguous/no safe redelivery. No
+                    worker/VM/provider/actual issuer/PG/full CI/fresh Rustdoc.
+                  - [x] LOCKSTEP —adapter-boundary/canonical/INDEX,
+                    CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/
+                    frontier/index sync; book result recorded below. README
+                    objective/layout/commands, Rust8/Python7/SDK1/server8/7/
+                    journal10/macros unchanged. No general lesson or live route;
+                    fixed config/source4.3.2, bootstrap4.3.3 and real broker/
+                    fresh allowance4.3.4/native4.4/3.3.4/38.3 remain owned.
+                  Final pagesc93381/book02f26c/cached API45e4e0 exit=0
+                    sequentially; no fresh Rustdoc or broader bank.
+                  First hook08aa51/04e218 exit1: LIVE_STATUS runway346B
+                    below p90833B. Own prescribed public lossless rotation here
+                    before retry, preserving permanent Current status table and
+                    Git retrieval; no threshold/code/gate or test changes.
+                  Public431564 exit=0 performs46th live-status rotation:
+                    13retired/52kept,45987B/head9013B above8330B derived
+                    target. Permanent macro table verified identical to HEAD,
+                    Git retrieval retained; no threshold or runtime change.
+                  Completion: REASONBRAID-REPAIR-0827 done; original guest
+                    control custody only. Fixed config/source preparation4.3.2
+                    follows clean normal commit, no worker authentication inferred.
+                - ID: `PEER-COLLAB.4.3.2.2.2.4.3.2`
+                  Status: `pending`
+                  Goal: fixed operator guest config/source and original private
+                    worker preparation, using one original guest controller.
+                - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3`
+                  Status: `pending`
+                  Goal: fixed guest bootstrap/readiness/original parent lifetime
+                    with protected session and exact source/process custody.
+                - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4`
+                  Status: `pending`
+                  Goal: bind guest request data to fresh original Node per-call
+                    allowance/grant/producer fact before broker inference; known
+                    and unknown turn settlement remain original-owner flows.
               - ID: `PEER-COLLAB.4.3.2.2.2.4.4`
                 Status: `pending`
                 Goal: later actual fixed guest-session startup/refusal/cancel/
@@ -19893,7 +19983,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3` | `pending` | Original Node guest control/broker/channel binding before inference wiring |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.2` | `pending` | Fixed operator guest config/source preparation on original controller |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -19937,6 +20027,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0827:03eab2 exit=0/full1private socket library+1actual Node/SQLite/local control. Original active/parent/call custody, anonymous CLOEXEC/EOF pair, no dispatch/event/extra root debit, drop retains root/recovery unknown. No worker/VM/provider, source/config4.3.2 follows.
 
 - `2026-10-26` R0826:18d459 exit=0/full6small Session/owned-I/O/injected-producer controls. Original once/clock/cancel/fixed inputs, bounded immutable child/console data without usage/task authority, refusal/cleanup and canonical query/work cut/default compatibility. No process/VM/native bank, original broker/control binding4.3 follows.
 
@@ -20291,6 +20383,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0827` (`PEER-COLLAB.4.3.2.2.2.4.3.1`): original active guest-turn/private pair ownership, two focused controls pass; no worker/grant authority.
 
 - `REASONBRAID-REPAIR-0826` (`PEER-COLLAB.4.3.2.2.2.4.2.3`): consuming fixed guest execution with original deadline and bounded host observations, six focused controls pass; no broker/live route.
 

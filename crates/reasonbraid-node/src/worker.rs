@@ -45,16 +45,16 @@ use crate::supervisor::{
     execute_attempt_reporting, ExecutionReport, LocalBudget, SupervisorError, TerminalEventBuilders,
 };
 
-fn measured_usage(report: &ExecutionReport) -> Option<reasonbraid_core::WorkUsageV7> {
-    let tokens = report.usage.as_ref();
-    let usage = reasonbraid_core::WorkUsageV7 {
-        input_tokens: tokens.and_then(|usage| usage.input_tokens).map(Value::from),
-        output_tokens: tokens
-            .and_then(|usage| usage.output_tokens)
-            .map(Value::from),
-        wall_clock_seconds: report.wall_clock_seconds.map(Value::from),
+fn measured_usage(report: &ExecutionReport) -> Option<reasonbraid_core::WorkUsageV8> {
+    let measured = &report.measured_usage;
+    let usage = reasonbraid_core::WorkUsageV8 {
+        calls: measured.calls.map(Value::from),
+        input_tokens: measured.input_tokens.map(Value::from),
+        output_tokens: measured.output_tokens.map(Value::from),
+        wall_clock_seconds: measured.wall_clock_seconds.map(Value::from),
     };
-    (usage.input_tokens.is_some()
+    (usage.calls.is_some()
+        || usage.input_tokens.is_some()
         || usage.output_tokens.is_some()
         || usage.wall_clock_seconds.is_some())
     .then_some(usage)
@@ -522,12 +522,13 @@ impl<A: Adapter> Worker<A> {
             // node sends what the `work-report` schema says and nothing the server
             // ignores: no `work_kind` or `reservation_id` (the server settles the
             // reservation on its own work item, never one a node names), and no
-            // usage `cost` or `confidence`. The wall-clock seconds ride with the
-            // tokens (`SIGNOFF-REPAIR.4.4.6.1`): the control plane settles them
-            // against the reservation's clock. Nothing measured is no usage at
+            // usage `cost` or `confidence`. Calls remain independent of the
+            // tokens and elapsed seconds (`SIGNOFF-REPAIR.4.4.6.1`). Each
+            // dimension settles against its own reservation hold. No measured
+            // dimensions is no usage at
             // all, which the server charges at the hold, as it did `null`.
-            let payload = serde_json::to_value(reasonbraid_core::WorkReportV7::WorkResult(
-                Box::new(reasonbraid_core::WorkResultV7 {
+            let payload = serde_json::to_value(reasonbraid_core::WorkReportV8::WorkResult(
+                Box::new(reasonbraid_core::WorkResultV8 {
                     command_id: item.command_id.clone(),
                     content,
                     usage: measured_usage(report),
@@ -543,8 +544,8 @@ impl<A: Adapter> Worker<A> {
         };
         let build_failure = |report: &ExecutionReport, reason: &str| ResultEvent {
             event_id: event_id.clone(),
-            payload: serde_json::to_value(reasonbraid_core::WorkReportV7::WorkFailed(
-                reasonbraid_core::WorkFailure {
+            payload: serde_json::to_value(reasonbraid_core::WorkReportV8::WorkFailed(
+                reasonbraid_core::WorkFailureV8 {
                     command_id: item.command_id.clone(),
                     attempt_id: report.attempt_id.clone(),
                     reason: storable_failure_reason(reason),
@@ -658,13 +659,13 @@ impl<A: Adapter> Worker<A> {
             .unwrap_or("known failure recorded without a retained textual explanation");
         let event = ResultEvent {
             event_id: EventId::new().to_string(),
-            payload: serde_json::to_value(reasonbraid_core::WorkReportV7::WorkFailed(
-                reasonbraid_core::WorkFailure {
+            payload: serde_json::to_value(reasonbraid_core::WorkReportV8::WorkFailed(
+                reasonbraid_core::WorkFailureV8 {
                     command_id: item.command_id.clone(),
                     attempt_id: attempt_id.clone(),
                     reason: storable_failure_reason(reason),
                     // Neither timestamps nor reason-only evidence measured these
-                    // old dimensions. Omit all usage, including elapsed seconds.
+                    // old dimensions. Omit calls too: no inferred one-call receipt.
                     usage: None,
                 },
             ))
@@ -744,7 +745,7 @@ impl<A: Adapter> Worker<A> {
         // unknown outcome, the server keys the hold it keeps counted by it, and
         // an operator's verdict on that attempt settles exactly that hold. Built
         // through the published report type (`PHASE-8.6.5.2`).
-        let payload = serde_json::to_value(reasonbraid_core::WorkReportV7::WorkDeadLettered(
+        let payload = serde_json::to_value(reasonbraid_core::WorkReportV8::WorkDeadLettered(
             reasonbraid_core::WorkDeadLettered {
                 command_id: item.command_id.clone(),
                 reason: reason.to_string(),

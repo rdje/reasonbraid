@@ -241,8 +241,8 @@ impl Journal {
     /// or released holds; caller/recovery must preserve honest outer uncertainty.
     /// Exact replay returns the first receipt; changed id/outcome/duration refuses.
     /// Actual cleanup, fresh issuer admission and local settlement are separate.
-    /// This explicit storage API queues version8 even while ordinary node7 stays;
-    /// only a compatible publisher may deliver it. No worker opts in here.
+    /// This explicit storage API queues version8 for a compatible publisher.
+    /// The ordinary worker does not opt into host execution through this API.
     pub async fn record_host_terminal_v8(
         &self,
         scope_id: &str,

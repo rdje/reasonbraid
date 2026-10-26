@@ -51,8 +51,8 @@ CLI for integrity checks.
 Schema9 adds optional `outgoing_events.channel_version`. New generic emissions,
 atomic terminal receipts and recovered failure receipts record this writer's
 intended channel version with their original payload. It is delivery context,
-not proof the server received or consumed anything. Current writers record7;
-node7 and SDK1 remain unchanged. Older rows and older-writer INSERTs leave it
+not proof the server received or consumed anything. Current Rust writers record8;
+SDK1 is unchanged. Existing7 rows stay7. Older rows and older-writer INSERTs leave it
 unknown. No timestamp, payload subset or current binary is used to backfill it.
 
 `record_outgoing_event` is idempotent for the same event id, operation and JSON
@@ -66,7 +66,7 @@ one original emission succeeds.
 ```rust
 journal.record_outgoing_event(event_id, operation_id, &payload, now).await?;
 let saved = journal.outgoing_event(event_id).await?;
-assert_eq!(saved.channel_version, Some(7)); // current writer
+assert_eq!(saved.channel_version, Some(8)); // current writer
 let replay = journal.record_outgoing_event(event_id, operation_id, &payload, later).await?;
 assert!(replay.already_known);
 assert_eq!(journal.outgoing_event(event_id).await?, saved);
@@ -116,7 +116,7 @@ original version was never recorded. Prepare the upgrade while its original
 writer and peer still share a supported window:
 
 1. Preserve the original qualified writer and a recoverable journal backup.
-   Quiesce new work through the existing role drain control, and let that writer
+   Quiesce new work through the existing role drain control, and let the
    supported writer finish and deliver its already-started work.
 2. Inspect that journal with the read-only CLI:
 
@@ -140,8 +140,10 @@ the work as unused. Server-known receipts can
 still be acknowledged by reconciliation as described above. Retired-version
 receipts must drain before the server advances its compatibility window; a
 newer server cannot be assumed to serve them. Actual old-binary/rollback
-qualification remains required before live rollout. Current Rust node7 and
-SDK1 are unchanged by this implementation; counted node8 is a subsequent slice.
+qualification remains required before live rollout. The current Rust node speaks8
+and replays saved7 receipts. Any pending6 receipts must drain with their original
+compatible writer before moving that writer to8; they cannot be upgraded by
+editing their context. SDK1 is unchanged.
 
 ## Terminal reports in one transaction
 
@@ -186,6 +188,9 @@ again to reconstruct a receipt. The older `execute_attempt` and completion-only
 
 R0773 adds the journal/supervisor API; R0774 wires the Rust worker at channel7
 with both terminal callbacks and the existing acknowledged delivery path.
+R0795 advances the current Rust worker to8 with independent measured calls;
+saved7 receipts retain their original body/context and old failure recovery
+continues to omit every unmeasured dimension, including calls.
 R0776 also recovers historical terminal failures that have no receipt. Before
 retry/admission/dispatch decisions, the worker journals one `work_failed` event
 for that durable attempt. The insert checks the terminal state and deduplicates
@@ -295,9 +300,10 @@ The focused control uses isolated SQLite, independent concurrent handles and
 reopen/recovery; it launches no provider/channel/VM. Native CLI, migration
 rollback and integrated host/central qualification remain in the later batch.
 A source-derived integration requirement is also owned before the producer is
-enabled: current SDK1/channel7 outer-attempt settlement counts one call and
-cannot represent multiple inner model calls. Aggregate call conservation must
-be implemented before that path can run. Details and actual focused results:
+enabled: an ordinary SDK1 outer dispatch still counts one call and cannot stand
+in for multiple inner model calls. Channel8 can carry measured host totals, but
+aggregate call conservation and trusted issuer integration must be completed
+before that path can run. Details and actual focused results:
 `docs/decisions/2026-10-26_finite-host-scope-and-call-holds.md`.
 
 ## Host call facts and effective charges
@@ -462,9 +468,9 @@ Its private fields protect a consistent returned view, not issuer authority.
 Late facts can refine a subsequent read; the earlier view remains unchanged and
 no refund occurs automatically. Actual terminal integration must establish
 producer cleanup, record its final event once and handle late proof through the
-owned outcome/reconciliation path. Current node7 cannot publish counted8 merely
-because this data conversion exists; worker8 and the real trusted issuer remain
-gated separately.
+owned outcome/reconciliation path. The current Rust publisher supports8, but
+this data conversion does not create a final receipt or a new host dispatch
+permit. The real trusted issuer and conservation remain gated separately.
 
 The selected SQLite control checks parent-versus-inner accounting, independent
 unknowns, contract8 serialization, real `LocalBudget` charges/overrun refusal,
@@ -564,10 +570,10 @@ describes that deduplication; it is no local-settlement permit. The runtime must
 settle a legitimately held local allowance once **after** the durable commit.
 No ledger mutation or network send happens in this storage method.
 
-**A compatible counted8 publisher is required.** The ordinary worker/node still
-speaks7 and does not call this prepared API; it cannot send an explicit8 pending
-receipt within its current window. Worker8, actual issuer admission and real
-producer cleanup remain separate gates. Neither scope data nor a finalization
+**A compatible counted8 publisher is required.** The current Rust publisher
+speaks8 and can deliver an explicit8 pending receipt. The ordinary worker does
+not call this prepared API or activate host execution. Actual issuer admission,
+aggregate conservation and real producer cleanup remain separate gates. Neither scope data nor a finalization
 record authenticates a provider receipt or grants a fresh dispatch.
 
 The selected SQLite control exercises success/failure, concurrent exact replay,

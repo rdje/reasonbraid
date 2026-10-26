@@ -5425,7 +5425,7 @@ silently promoted.
                           bounded publication done. No owned job; local measured
                           reporting .1.3 next, then actual conservation/issuer.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3`
-                      Status: `active`
+                      Status: `done`
                       Goal: local aggregate charge and channel8 reporting from real
                         host journal facts, distinguish conservative charge from
                         measured receipt, unknown never guessed as1/0. Keep SDK1
@@ -5576,7 +5576,7 @@ silently promoted.
                         Completion: REASONBRAID-REPAIR-0788 done, no owned job.
                           Commit clean before local reporting/stored versions.3.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3`
-                        Status: `active`
+                        Status: `done`
                         Goal: local supervisor charge and channel8 report wiring
                           from proper host facts/whole-turn elapsed with SDK1 kept;
                           ordinary adapters and stored receipt versions remain
@@ -6088,13 +6088,82 @@ silently promoted.
                                 publisher/native qualification stays separately owned.
                                 Commit clean before counted worker8.4 activation.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.4`
-                          Status: `pending`
+                          Status: `done`
                           Goal: worker8 counted reports/current Rust node upgrade
                             after replay and local accounting prerequisites, SDK1
                             ordinary adapter behavior retained; current Python7
                             remains supported by server8/7.
                           Acceptance: selected actual report/rollout controls;
                             full native/old-binary/rollback remains3.3.4/38.3.
+                          Activation: clean4749530e/R0794,da0a40 hooks0;
+                            0fd89b/69af98 brief0/untracked/clean before selection.
+                            Source6c0284/8fd41a/0cc99d/87d663/13b2d1/0a0feb
+                            recovers current7 constant, all four report builders,
+                            independent supervisor dimensions, saved-context and
+                            historical-failure controls, strict V8/frozen7/public
+                            server8/7 contracts and relevant channel/journal/budget
+                            book. Prior14/17.4 roadmap requirements remain scoped.
+                          Plan before code: Rust current8, replay support7 only,
+                            preserve exact saved7 bodies/ids/context;6 stays pending
+                            unless server already knows receipt. Build current
+                            success/failure from independent measured dimensions
+                            including calls, no SDK1 fallback in projection. SDK1
+                            ordinary supervisor still measures one dispatched call;
+                            historical recovered failures omit unmeasured usage.
+                            Dead-letter payload shape unchanged, outer context8.
+                            Align current assertions/docs without rewriting frozen
+                            schemas or historical qualification. No host issuer or
+                            provider route activation, no admission fallback to7.
+                          Focused plan: selected counted_worker_v8 controls in
+                            existing worker_delivery binary: real ordinary success/
+                            failure reports, historical unknown receipt/replay and
+                            saved current8/previous7/version/unknown refusals. Loopback
+                            stub is no real server/RLS/provider/old-binary proof;
+                            full native/rollback remains separately owned.
+
+                          - [x] REPRODUCE / ROOT CAUSE — 6c0284/8fd41a/0cc99d/
+                            87d663/13b2d1/0a0feb recover global7, V7 projection,
+                            independent report dimensions and all saved/recovered
+                            paths. Counted data requires explicit8 vocabulary;
+                            historical reason/time proves no measured call count.
+                          - [x] FIX — Rust current8 and previous7 replay window;
+                            strict V8 builders project measured calls/tokens/time.
+                            SDK1 ordinary dispatch remains1, historical recovery
+                            omits usage, saved7 bodies/ids/context preserved.
+                            Retired6/future/unknown events remain pending or ack
+                            from server-known original identity, never relabeled.
+                          - [x] ADDRESSED / FOCUSED CHECK — cargo test -p
+                            reasonbraid-node --test worker_delivery counted_worker_v8
+                            --locked: first5c8fed actual101/full compiles1m05s,
+                            0pass/2fail/6filtered at loopback bind EPERM before
+                            product assertions. Exact local-socket-enabled command
+                            18f0a0 actual0/full,2pass/0fail/6filtered,cached0.42s/
+                            test0.07s. No Rust change after first launch. Receipts/
+                            logs/process target/worker_8_2026-10-26/run-1/run-2.
+                          - [x] NO REGRESSION — selected ordinary direct/proven
+                            success/failure measured1/7/0/time versus unknown tokens,
+                            text/physical correlation, strict7 rejects countedbody,
+                            current8 storage/send, historical no-usage/no-provider/
+                            unchanged history and saved8/7 delivery pass. Retired6/
+                            future/peer/no-range/unknown/refusal/offline conflict
+                            and known-event bypass pass. Other current assertions
+                            aligned8 only; no real server/PG/provider/old binary/full
+                            suite or unknown/deadletter collection is claimed.
+                            Actual native3.3.4/full CI38.3 before live use remains.
+                          - [x] LOCKSTEP — channel/journal/budget/protocol and
+                            qualification-review book, canonical/INDEX,
+                            CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md and
+                            task frontier/index sync. Pages3fb212/book4f60d1
+                            actual0 after final prose; cached API75eda40, no fresh
+                            Rustdoc. README commands/
+                            macro statuses unchanged. Rust8/Python7/server8/7/
+                            journal10/SDK1 explicit. No generic lesson promoted;
+                            actual conservation/trusted issuer/cleanup stay gated.
+                          Completion: REASONBRAID-REPAIR-0795 implementation done.
+                            Local reporting parent.3 and aggregate reporting.1.3
+                            close as prepared implementation; full native/rollout
+                            and actual host activation remain separately owned.
+                            Commit clean before conservation.1.4 activation.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.4`
                       Status: `pending`
                       Goal: focused conservation closure across host/local/central
@@ -16931,7 +17000,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.4` | `pending` | Counted worker8 reports and current Rust node upgrade |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.4` | `pending` | Focused host/local/central conservation before trusted issuer |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

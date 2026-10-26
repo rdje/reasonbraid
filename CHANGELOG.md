@@ -1,6 +1,19 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Rust worker8 counted reports (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.4`)
+
+R0795 advances the Rust worker to8, projects independent measured call/token/
+elapsed dimensions into strict current reports, and retains SDK1's ordinary
+one-dispatch behavior. Historical recovered failures omit unmeasured calls too.
+Saved7 receipts keep their original body/id/context; retired6/future/unknown
+contexts remain pending unless already known by the peer. Two selected HTTP-
+stub controls pass after the sandbox-only loopback restriction is lifted.
+Python7/server source8/7/journal10/SDK1 stay; real server/old-binary rollout,
+aggregate conservation and trusted host activation remain separately owned.
+Macro statuses unchanged. Details:
+docs/decisions/2026-10-26_rust-worker-8-counted-reports.md.
+
 ## 2026-10-26 — Counted host terminal receipts (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.2.2`)
 
 R0794 atomically freezes a closed host's original physical binding, measured

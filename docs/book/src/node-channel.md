@@ -69,10 +69,10 @@ historical publications outside the served window.
   A supported replacement removes the lost machine's stored legacy secret.
 
 Before moving an existing7 server to8, advance any remaining6 nodes to7 during
-that existing window. Then upgrade the server before8 nodes. The Rust worker
-and independent Python node currently speak7 and remain supported by8. An8
-node cannot talk to a7 server. The8 node/reporting update and real host issuer
-are subsequent slices; this window change does not enable a provider route.
+that existing window. Then upgrade the server before8 nodes. The Rust worker now speaks8; the
+independent Python node stays7 and is supported by8. An8 node cannot talk to
+a7 server. The Rust upgrade does not enable the real host issuer or a new
+provider route. Native rollout qualification remains required before live use.
 
 The context-aware Rust component also requires unversioned pending receipts to
 drain with their original compatible writer before upgrading that component.
@@ -593,11 +593,48 @@ nothing and can be corrected. A redelivery of one physical result remains
 idempotent. Either receipt order has current authored controls; their native run
 is deferred. Pre-upgrade in-place retries still need historical reconciliation.
 
+### Rust worker8 and saved receipts
+
+New Rust handshakes and reports use8. The worker serializes success and known
+failure through `WorkReportV8`, using the supervisor's independent measured
+calls/tokens/whole-turn seconds. Ordinary SDK1 execution still measures one
+adapter dispatch; SDK1 itself is unchanged. For example:
+
+```json
+{ "kind": "work_result", "command_id": "work_A", "content": "answer",
+  "attempt_id": "patt_A", "usage": { "calls": 1, "input_tokens": 7,
+  "output_tokens": 0, "wall_clock_seconds": 1 } }
+```
+
+Known failure has measured calls/time after dispatch even when tokens are
+unknown. A recovered old failure has no measured usage: the new8 receipt omits
+`usage` instead of inventing calls1 or0 from historical reason/timestamps.
+Unknown outcomes still create no success/failure receipt. Dead-letter reports
+keep their existing body and use8 delivery context; they do not settle consumption.
+
+Pending7 receipts are sent with their original saved7 body, operation, id and
+context. They are not converted to8. Both client and advertised peer windows
+must permit the saved version; no advertised range permits only current8.
+Pending6/unknown context cannot be relabeled or dropped. Drain them with the
+original compatible writer **before upgrading that writer/window**. Server-known
+receipts can still acknowledge without resend. See the journal's
+[upgrade procedure](node-journal.md#upgrade-with-unversioned-pending-events).
+
+The selected worker/HTTP-stub controls exercise direct/proven success/failure,
+measured zero and unknown tokens, recovered historical unknown usage, current8/
+saved7 sends and retired6/future/peer/unknown refusals. A stub does not qualify
+authentication, server/PG/accounting folds, an actual old binary or rollback.
+Those remain in the later native batch before live deployment. The prepared
+host receipt API can now use a compatible publisher, but trusted host admission,
+producer cleanup and conservation remain separate gates. See
+`docs/decisions/2026-10-26_rust-worker-8-counted-reports.md`.
+
 ### Channel-7 known-failure receipts
 
 Channel7 reads the separate `WorkReportV7` vocabulary during the window.
 Current8 uses `WorkReportV8` and its independent calls dimension above; the
-Rust/Python7 nodes retain the following compatible receipt shape. The server accepts
+Version7 nodes, including the independent Python node, retain this compatible
+receipt shape. The server accepts
 `work_failed` as an accounting receipt for a known failure after dispatch, not
 as a contribution. The Rust worker now uses the atomic journal/supervisor
 callbacks for both direct failure and failure proven by status lookup. SDK1's

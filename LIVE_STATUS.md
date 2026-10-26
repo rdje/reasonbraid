@@ -32,6 +32,19 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Rust worker8 counted reports (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.4`)
+
+R0795 advances the Rust worker to8, projects independent measured call/token/
+elapsed dimensions into strict current reports, and retains SDK1's ordinary
+one-dispatch behavior. Historical recovered failures omit unmeasured calls too.
+Saved7 receipts keep their original body/id/context; retired6/future/unknown
+contexts remain pending unless already known by the peer. Two selected HTTP-
+stub controls pass after the sandbox-only loopback restriction is lifted.
+Python7/server source8/7/journal10/SDK1 stay; real server/old-binary rollout,
+aggregate conservation and trusted host activation remain separately owned.
+Macro statuses unchanged. Details:
+docs/decisions/2026-10-26_rust-worker-8-counted-reports.md.
+
 ## 2026-10-26 — Counted host terminal receipts (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.2.2`)
 
 R0794 atomically freezes a closed host's original physical binding, measured

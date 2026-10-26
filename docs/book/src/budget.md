@@ -52,8 +52,9 @@ earlier direct-completion order, which reduced local usage before a failed
 write. The selected SQLite/fake-adapter control also checks direct and proven
 success/failure. This does not qualify a real provider or the central fold.
 
-Counted host reporting remains separate work: the current worker still emits
-channel7 usage and SDK1 is unchanged. See
+The current Rust worker emits measured channel8 usage, including ordinary
+SDK1 calls1; SDK1 is unchanged. Aggregate host conservation and the real trusted
+issuer remain separate work. See
 `docs/decisions/2026-10-26_metered-terminal-reports-and-durable-settlement.md`.
 
 Every dimension of a ceiling is cumulative: the server holds it against active
@@ -490,6 +491,6 @@ retaining the version's accounting semantics. R0786 moves the server window to
 8/7 and publishes counted8 with frozen7;7 retains its original one-call behavior,
 while8 preserves unknown calls at the own parent hold. The focused publication
 check passes; server type/runtime/native accounting stays in the later batch.
-SDK1 and current7 Rust/Python nodes remain unchanged and supported. The
-[channel chapter](node-channel.md#counted-usage) explains the8/7 rollout and
-remaining local reporting/issuer work.
+SDK1 is unchanged. The current Rust worker speaks8; independent Python7 stays
+supported. The [channel chapter](node-channel.md#rust-worker8-and-saved-receipts)
+explains current reporting, saved7 replay and remaining conservation/issuer work.

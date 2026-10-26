@@ -44,8 +44,9 @@ version it came in, so a server can be upgraded before its clients and nodes.
   `protocol_incompatible` before effects. Both enrollments carry a version and
   no `key_secret`; unversioned enrollment remains retired5. Advance remaining6
   nodes to7 before moving a7 server to8, then upgrade the server before8 nodes.
-  Rust/Python nodes currently speak7 and remain supported. The publication
-  control passes; server/native/window/accounting qualification remains pending
+  The Rust worker now speaks8 and replays saved7 receipts; the independent
+  Python node stays7 and remains supported. Publication and selected worker/HTTP-
+  stub controls pass; real server/window/accounting qualification remains pending
   before live use. See [the node channel](node-channel.md#versions-and-compatibility).
 
 **Every message is strict.** A field the server does not know is refused, not

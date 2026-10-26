@@ -280,8 +280,8 @@ async fn known_failure_delivers_one_strict_receipt_without_retrying_the_provider
         );
         let events = stub.events();
         assert_eq!(events.len(), 1);
-        assert_eq!(reasonbraid_node::CHANNEL_VERSION, 7);
-        let reasonbraid_core::WorkReportV7::WorkFailed(failure) =
+        assert_eq!(reasonbraid_node::CHANNEL_VERSION, 8);
+        let reasonbraid_core::WorkReportV8::WorkFailed(failure) =
             serde_json::from_value(events[0].payload.clone()).unwrap()
         else {
             panic!("failure is not an answer");
@@ -293,6 +293,7 @@ async fn known_failure_delivers_one_strict_receipt_without_retrying_the_provider
         );
         assert_eq!(failure.reason, "definitive failure\u{FFFD}é");
         let usage = failure.usage.unwrap();
+        assert_eq!(usage.calls, Some(json!(1)));
         assert!(usage.input_tokens.is_none());
         assert!(usage.output_tokens.is_none());
         assert!(

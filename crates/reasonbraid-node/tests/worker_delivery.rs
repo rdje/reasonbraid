@@ -144,7 +144,8 @@ async fn completed_attempt(journal: &Journal, command_id: &str) -> (String, Stri
 /// Saved identity/version reaches the HTTP boundary; missing provenance stays
 /// pending until the peer independently reports the original receipt known.
 #[tokio::test]
-async fn saved_context_delivery_validates_original_data_and_keeps_unknown_receipts_pending() {
+async fn counted_worker_v8_saved_context_delivery_keeps_original_data_and_unknown_receipts_pending()
+{
     let stub = StubControlPlane::start().await;
     let (fixture, node) = node_at(&stub, "saved-context").await;
     node.reconcile().await.unwrap();
@@ -155,7 +156,7 @@ async fn saved_context_delivery_validates_original_data_and_keeps_unknown_receip
         .await
         .unwrap()
         .operation_id;
-    let original = json!({"kind":"note","content":"original"});
+    let original = json!({"kind":"work_result","command_id":command,"content":"original"});
     node.journal()
         .record_outgoing_event("saved-context", &operation, &original, Utc::now())
         .await
@@ -195,7 +196,7 @@ async fn saved_context_delivery_validates_original_data_and_keeps_unknown_receip
             .unwrap(),
         EventDelivery::Delivered
     );
-    assert_eq!(stub.events()[0].channel_version, 7);
+    assert_eq!(stub.events()[0].channel_version, 8);
     assert_eq!(stub.events()[0].payload, original);
     let saved = node
         .journal()
@@ -209,7 +210,7 @@ async fn saved_context_delivery_validates_original_data_and_keeps_unknown_receip
     .unwrap();
 
     // Synthetic saved-context fixtures, not an old-binary migration claim.
-    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'previous-context',operation_id,payload,emitted_at,6 FROM outgoing_events WHERE event_id='saved-context'")
+    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'previous-context',operation_id,payload,emitted_at,7 FROM outgoing_events WHERE event_id='saved-context'")
         .execute(&pool).await.unwrap();
     assert_eq!(
         node.deliver_journaled_event(&operation, "previous-context", &original)
@@ -219,8 +220,8 @@ async fn saved_context_delivery_validates_original_data_and_keeps_unknown_receip
     );
     assert_eq!(
         stub.events()[1].channel_version,
-        6,
-        "saved version is not relabeled as current7"
+        7,
+        "saved version is not relabeled as current8"
     );
     assert_eq!(
         node.journal()
@@ -228,7 +229,35 @@ async fn saved_context_delivery_validates_original_data_and_keeps_unknown_receip
             .await
             .unwrap()
             .channel_version,
-        Some(6)
+        Some(7)
+    );
+
+    // Frozen7 parses and sends unchanged; retired6 cannot be silently relabeled.
+    let _: reasonbraid_core::WorkReportV7 =
+        serde_json::from_value(stub.events()[1].payload.clone()).unwrap();
+    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'retired-context',operation_id,payload,emitted_at,6 FROM outgoing_events WHERE event_id='saved-context'")
+        .execute(&pool).await.unwrap();
+    assert!(matches!(
+        node.deliver_journaled_event(&operation, "retired-context", &original)
+            .await,
+        Err(NodeError::Channel(
+            reasonbraid_node::ChannelError::EventVersionUnavailable { version: 6 }
+        ))
+    ));
+    assert_eq!(stub.events().len(), 2);
+    assert!(node
+        .journal()
+        .pending_events()
+        .await
+        .unwrap()
+        .iter()
+        .any(|event| event.event_id == "retired-context"));
+    stub.remember_event(&operation, "retired-context");
+    node.reconcile().await.unwrap();
+    assert_eq!(
+        stub.events().len(),
+        2,
+        "known6 acks without resend or context rewriting"
     );
 
     sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'future-context',operation_id,payload,emitted_at,99 FROM outgoing_events WHERE event_id='saved-context'")
@@ -257,15 +286,15 @@ async fn saved_context_delivery_validates_original_data_and_keeps_unknown_receip
     );
 
     stub.set_serves(Some(reasonbraid_node::ChannelVersionRange {
-        min: 7,
+        min: 8,
         max: 8,
     }));
-    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'peer-window-context',operation_id,payload,emitted_at,6 FROM outgoing_events WHERE event_id='saved-context'")
+    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'peer-window-context',operation_id,payload,emitted_at,7 FROM outgoing_events WHERE event_id='saved-context'")
         .execute(&pool).await.unwrap();
     assert!(matches!(
         node.reconcile().await,
         Err(NodeError::Channel(
-            reasonbraid_node::ChannelError::EventVersionUnavailable { version: 6 }
+            reasonbraid_node::ChannelError::EventVersionUnavailable { version: 7 }
         ))
     ));
     assert!(!node.is_schedulable().await);
@@ -278,12 +307,12 @@ async fn saved_context_delivery_validates_original_data_and_keeps_unknown_receip
     node.reconcile().await.unwrap();
 
     stub.set_serves(None);
-    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'no-range-context',operation_id,payload,emitted_at,6 FROM outgoing_events WHERE event_id='saved-context'")
+    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'no-range-context',operation_id,payload,emitted_at,7 FROM outgoing_events WHERE event_id='saved-context'")
         .execute(&pool).await.unwrap();
     assert!(matches!(
         node.reconcile().await,
         Err(NodeError::Channel(
-            reasonbraid_node::ChannelError::EventVersionUnavailable { version: 6 }
+            reasonbraid_node::ChannelError::EventVersionUnavailable { version: 7 }
         ))
     ));
     assert_eq!(
@@ -297,7 +326,7 @@ async fn saved_context_delivery_validates_original_data_and_keeps_unknown_receip
         .await
         .unwrap();
     assert_eq!(stub.events().len(), 3);
-    assert_eq!(stub.events()[2].channel_version, 7);
+    assert_eq!(stub.events()[2].channel_version, 8);
 
     // Exact older-writer INSERT shape leaves context unknown on expanded schema.
     sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at) SELECT 'unknown-context',operation_id,payload,emitted_at FROM outgoing_events WHERE event_id='saved-context'")
@@ -361,6 +390,207 @@ async fn saved_context_delivery_validates_original_data_and_keeps_unknown_receip
         .is_err());
     assert_eq!(stub.events().len(), 3);
     pool.close().await;
+}
+
+/// Exercise the current typed report at the real worker/HTTP boundary. These
+/// are SDK1 fixtures; host execution and a real control-plane fold stay separate.
+#[tokio::test]
+async fn counted_worker_v8_terminal_reports_preserve_measurements_and_historical_unknowns() {
+    use reasonbraid_core::WorkReportV8;
+    use std::sync::atomic::Ordering;
+
+    assert_eq!(reasonbraid_node::CHANNEL_VERSION, 8);
+    for proven in [false, true] {
+        for failed in [false, true] {
+            let stub = StubControlPlane::start().await;
+            let (_fixture, node) = node_at(&stub, "counted-terminal").await;
+            node.reconcile().await.unwrap();
+            let command = seed_allowed_work(node.journal(), "counted-terminal").await;
+            let reason = "known failure\0é";
+            let raw_usage = Some(json!({"input_tokens":7,"output_tokens":0}));
+            let lookup = if !proven {
+                StatusLookupSpec::Unsupported
+            } else if failed {
+                StatusLookupSpec::FailedKnown {
+                    reason: reason.into(),
+                }
+            } else {
+                StatusLookupSpec::Completed {
+                    usage: raw_usage.clone(),
+                }
+            };
+            let script = if proven {
+                vec![ScriptStep::LoseResponse]
+            } else if failed {
+                vec![ScriptStep::FailKnown {
+                    reason: reason.into(),
+                }]
+            } else {
+                vec![
+                    ScriptStep::EmitChunk {
+                        chunk: "answer\0é".into(),
+                    },
+                    ScriptStep::Complete { usage: raw_usage },
+                ]
+            };
+            let adapter = FakeAdapter::new(
+                script,
+                lookup,
+                AdapterCapabilities {
+                    streaming: false,
+                    cancellation: reasonbraid_adapter::CancellationStrength::BestEffort,
+                    provider_idempotency: false,
+                    status_lookup: proven,
+                    tool_support: false,
+                    policy_injection: reasonbraid_adapter::PolicyInjectionMode::None,
+                },
+            );
+            let counter = adapter.invocation_counter();
+            let worker = worker_with(&node, adapter);
+            worker
+                .process(&node.journal().work_items().await.unwrap()[0])
+                .await
+                .unwrap();
+            assert_eq!(counter.load(Ordering::SeqCst), 1);
+            let item = node.journal().work_items().await.unwrap().remove(0);
+            let events = stub.events();
+            assert_eq!(events.len(), 1);
+            let received = &events[0];
+            assert_eq!(received.channel_version, 8);
+            assert_eq!(Some(&received.operation_id), item.operation_id.as_ref());
+            let body: WorkReportV8 = serde_json::from_value(received.payload.clone()).unwrap();
+            let usage = match body {
+                WorkReportV8::WorkResult(result) if !failed => {
+                    assert_eq!(result.command_id, command);
+                    assert_eq!(result.attempt_id, item.latest_attempt_id);
+                    if !proven {
+                        assert_eq!(result.content, "answer\u{FFFD}é");
+                        assert_eq!(result.nul_positions, Some(json!([[6, 1]])));
+                    }
+                    result.usage.unwrap()
+                }
+                WorkReportV8::WorkFailed(failure) if failed => {
+                    assert_eq!(failure.command_id, command);
+                    assert_eq!(Some(failure.attempt_id), item.latest_attempt_id);
+                    assert_eq!(failure.reason, "known failure\u{FFFD}é");
+                    failure.usage.unwrap()
+                }
+                other => panic!("wrong terminal report: {other:?}"),
+            };
+            assert_eq!(usage.calls, Some(json!(1)));
+            assert_eq!(
+                usage.input_tokens,
+                if failed { None } else { Some(json!(7)) }
+            );
+            assert_eq!(
+                usage.output_tokens,
+                if failed { None } else { Some(json!(0)) }
+            );
+            assert!(
+                usage
+                    .wall_clock_seconds
+                    .as_ref()
+                    .and_then(Value::as_u64)
+                    .unwrap()
+                    >= 1
+            );
+            assert!(
+                serde_json::from_value::<reasonbraid_core::WorkReportV7>(received.payload.clone())
+                    .is_err(),
+                "counted reports are never sent with a frozen7 vocabulary"
+            );
+            let saved = node
+                .journal()
+                .outgoing_event(&received.event_id)
+                .await
+                .unwrap();
+            assert_eq!(saved.channel_version, Some(8));
+            assert_eq!(
+                serde_json::from_str::<Value>(&saved.payload).unwrap(),
+                received.payload
+            );
+            assert!(node.journal().pending_events().await.unwrap().is_empty());
+        }
+    }
+
+    // Historical reason/timestamps prove no measured calls/tokens/time. Recovery
+    // creates one new8 receipt while preserving old attempt evidence/history.
+    let stub = StubControlPlane::start().await;
+    let (_fixture, node) = node_at(&stub, "counted-historical").await;
+    node.reconcile().await.unwrap();
+    let command = seed_allowed_work(node.journal(), "counted-historical").await;
+    let past = Utc::now() - chrono::Duration::days(3);
+    let operation = node
+        .journal()
+        .ensure_operation(&command, past)
+        .await
+        .unwrap()
+        .operation_id;
+    node.journal()
+        .prepare_attempt("patt_historical8", &operation, past)
+        .await
+        .unwrap();
+    node.journal()
+        .record_dispatch("patt_historical8", None, past)
+        .await
+        .unwrap();
+    node.journal()
+        .record_failed_known(
+            "patt_historical8",
+            Some(&json!({"reason":"old known failure"})),
+            past,
+        )
+        .await
+        .unwrap();
+    let original = node
+        .journal()
+        .attempt_summary("patt_historical8")
+        .await
+        .unwrap();
+    let history = node
+        .journal()
+        .attempt_history("patt_historical8")
+        .await
+        .unwrap();
+    let adapter = completing_adapter();
+    let counter = adapter.invocation_counter();
+    let worker = worker_with(&node, adapter);
+    let item = node.journal().work_items().await.unwrap().remove(0);
+    worker.process(&item).await.unwrap();
+    worker.process(&item).await.unwrap();
+    assert_eq!(counter.load(Ordering::SeqCst), 0);
+    let events = stub.events();
+    let failures: Vec<_> = events
+        .iter()
+        .filter(|event| event.payload["kind"] == "work_failed")
+        .collect();
+    assert_eq!(failures.len(), 1);
+    assert_eq!(failures[0].channel_version, 8);
+    let WorkReportV8::WorkFailed(failure) =
+        serde_json::from_value(failures[0].payload.clone()).unwrap()
+    else {
+        panic!("historical failure")
+    };
+    assert_eq!(failure.command_id, command);
+    assert_eq!(failure.attempt_id, "patt_historical8");
+    assert!(
+        failure.usage.is_none(),
+        "no invented calls=1 or zero for old evidence"
+    );
+    assert_eq!(
+        node.journal()
+            .attempt_summary("patt_historical8")
+            .await
+            .unwrap(),
+        original
+    );
+    assert_eq!(
+        node.journal()
+            .attempt_history("patt_historical8")
+            .await
+            .unwrap(),
+        history
+    );
 }
 
 /// The harness itself: a node reconciles against the stub and becomes

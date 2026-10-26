@@ -19488,12 +19488,87 @@ silently promoted.
                       Completion: REASONBRAID-REPAIR-0833 at lifecycle data
                         codec bar only. Parent remains active for actual child.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3.3.2`
-                      Status: `pending`
+                      Status: `active`
                       Goal: launch only fixed isolated guest Python/source with
                         original endpoint/source/program/turn and project-local
                         private environment; own exact child through EOF/wait/
                         cleanup and return original custody on launch/finish
                         refusal, no PID signals or inference permission.
+                      Safe implementation split: original fresh startup admission
+                        before any child; private environment/exact child owner
+                        next. Do not mint a detached reusable admission permit.
+                      Children:
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.1`
+                        Status: `done`
+                        Goal: fresh read-only original guest startup admission
+                          reusing canonical checked_scope before process wiring.
+                        Activation: cleanc8db1cb8/R0833 hooksce785c exit0,
+                          postc744bc brief0/untracked/clean before selection.
+                          Canonical start/call admissionfd75d3/5ecbae and Node
+                          statec5126e reviewed with original preparation/book/
+                          roadmap11/17.4 before code. Own start.rs read-only
+                          journal wrapper, prepared check_startup_admission and
+                          selected original Node closure/revocation controls.
+                        Plan: original source/program/remaining wall before/after,
+                          exact Node Schedulable read guard and canonical fresh
+                          scope checked in short BEGIN IMMEDIATE/read-only
+                          transaction for Dispatched. No new row/marker/hold/
+                          event, child, copied permit or spending grant. Actual
+                          launch must call this itself at its own boundary.
+                        Acceptance: one focused original Node admission check
+                          covers positive/no extra events/root plus closed/
+                          revoked refusal while source metadata remains valid;
+                          book/live/canonical and clean normal commit.
+                        - [x] ROOT CAUSE / REQUIREMENT —original checked_scope
+                          fd75d3/5ecbae and exact Node statec5126e must gate
+                          startup before actual fixed child; copied source/
+                          readiness labels are no fresh admission proof.
+                        - [x] FIX —check_startup_admission preserves original
+                          source/program/remaining-wall before/after, holds exact
+                          Node Schedulable read guard across short journal
+                          BEGIN IMMEDIATE transaction calling unchanged canonical
+                          checked_scope at fresh time for Dispatched. Commit
+                          writes no logical row/hold/marker/event; no reusable
+                          permit, child, local settlement or late-evidence gate.
+                          Actual launch must call at its own boundary.
+                        - [x] ADDRESSED / FOCUSED CHECK —cargo test -p
+                          reasonbraid-node --test worker_delivery
+                          bound_guest_startup_admission --locked:
+                          actual9635c1 exit=0/full, one control/two fresh scopes
+                          pass0.03s, compile1m10s, zero warnings. Raw/result
+                          target/guest_startup_admission_2026-10-26/run-1.
+                          Actual Node/SQLite/local/stub positive then closure/
+                          epoch refusal with metadata still valid; original
+                          identity, retained root/no event/terminal preserved.
+                        - [x] NO REGRESSION —canonical scope/fresh admission
+                          algorithm unchanged; no new shared policy parser or
+                          wire/ledger state. Original source/interpreter/wall
+                          guards reused, formatting011761 exit=0/diff4afc1d0.
+                          No Rust edits after launch, no broad suite/actual
+                          process/VM/central issuer/provider/usage claim.
+                        - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md/
+                          DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/
+                          index synchronized. README commands/public wire/
+                          schema/SDK/macros unchanged; no general lesson.
+                          Private environment/exact child2.2 next clean commit.
+                        Final pages7eed35/book096883 exit=0; cached historical
+                          API follows, fresh reference/full bank later.
+                        Cached historical API6b15e2 exit=0; fresh reference later.
+                        Completion: REASONBRAID-REPAIR-0834 at fresh original
+                          startup preflight bar only; parent stays active for
+                          actual environment/child/channel/cleanup ownership.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.2`
+                        Status: `pending`
+                        Design context: existing OwnedDirectory is server-only
+                          (c0a266), not a Node dependency. Reuse Node source
+                          protected-directory guards and create an exclusive
+                          repository-local private environment before spawn.
+                        Goal: protected project-local private worker environment
+                          and original exact fixed child/channel/source/program
+                          custody, using fresh startup check at actual boundary.
+                        Acceptance: actual fixed-process refusal/cleanup and
+                          pre-start refusal return original turn/root; no PID
+                          signals/detached reaper, positive native4.4 separate.
                       Acceptance: selected actual fixed-process refusal/cleanup/
                         pre-start ownership controls; positive real session/VM
                         remains native4.4 unless actually qualified here.
@@ -20431,7 +20506,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.3.3.2` | `pending` | Actual fixed guest child/transport/cleanup custody before per-call broker wiring |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.2` | `pending` | Private guest environment and exact fixed child/channel/cleanup custody |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -20475,6 +20550,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0834: actual9635c1 exit=0/full, one selected Node control/two scopes0.03s, compile1m10s/no warnings. Fresh original startup succeeds then closed/revoked refuses despite valid metadata, no extra event/terminal/root mutation. Canonical gate unchanged/no reusable permit/process qualification.
 
 - `2026-10-26` R0833: actualc80861 exit=0/full, one selected original Node codec/custody test0.02s, compile1m13s/no warnings. Original prepare frame/schema and strict readiness malformed/duplicate/foreign/selector/type/size controls pass; source/root/fresh borrowing and unknown recovery preserved. No actual channel/worker/VM origin from serializable labels.
 
@@ -20843,6 +20920,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0834` (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.1`): fresh original guest startup admission through unchanged canonical scope gate, one focused closure/revocation control pass; exact commit via Git.
 
 - `REASONBRAID-REPAIR-0833` (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.1`): bounded original guest preparation/readiness data codec and one focused original Node control pass; exact commit via Git.
 

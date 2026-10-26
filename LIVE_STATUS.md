@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Fresh original guest startup admission (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.1`)
+
+R0834 checks exact original Node Schedulable/fresh canonical scope admission,
+with original source/program/remaining-wall before/after. The short transaction
+writes no logical row/hold/marker/event, and mints no reusable launch permit.
+One focused Node/SQLite/local/stub control passes initial success then closed/
+revoked refusal with metadata still valid, retained root/no terminal/event.
+No child/VM/usage granted; actual launcher calls at its own boundary. Protected
+private environment/exact child custody follows; public wire/schema/SDK/macros/
+commands unchanged. Details:
+docs/decisions/2026-10-26_fresh-original-guest-startup-admission.md.
+
 ## 2026-10-26 — Bound guest lifecycle data codec (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.1`)
 
 R0833 encodes original PreparedHostGuest scope/config into bounded prepare_guest

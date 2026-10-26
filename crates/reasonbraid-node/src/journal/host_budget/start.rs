@@ -10,6 +10,24 @@ use super::{
 use crate::journal::transition;
 
 impl Journal {
+    /// Fresh original startup check only. No marker/hold/event is written and
+    /// the successful return is not a reusable permit for a later boundary.
+    pub(crate) async fn check_admitted_host_startup(
+        &self,
+        expected: &HostBudgetScope,
+    ) -> Result<(), HostBudgetError> {
+        let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
+        checked_scope(
+            &mut tx,
+            expected,
+            ProviderAttemptState::Dispatched,
+            Utc::now(),
+        )
+        .await?;
+        tx.commit().await?;
+        Ok(())
+    }
+
     pub(crate) async fn start_admitted_host_turn(
         &self,
         expected: &HostBudgetScope,

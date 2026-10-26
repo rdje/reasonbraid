@@ -1,6 +1,18 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Fresh original guest startup admission (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.1`)
+
+R0834 checks exact original Node Schedulable/fresh canonical scope admission,
+with original source/program/remaining-wall before/after. The short transaction
+writes no logical row/hold/marker/event, and mints no reusable launch permit.
+One focused Node/SQLite/local/stub control passes initial success then closed/
+revoked refusal with metadata still valid, retained root/no terminal/event.
+No child/VM/usage granted; actual launcher calls at its own boundary. Protected
+private environment/exact child custody follows; public wire/schema/SDK/macros/
+commands unchanged. Details:
+docs/decisions/2026-10-26_fresh-original-guest-startup-admission.md.
+
 ## 2026-10-26 — Bound guest lifecycle data codec (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.1`)
 
 R0833 encodes original PreparedHostGuest scope/config into bounded prepare_guest

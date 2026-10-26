@@ -2985,6 +2985,29 @@ original receive, timing and lifecycle separately. No process, VM, model, extra
 hold or dispatch starts here. Details:
 `docs/decisions/2026-10-26_bound-guest-lifecycle-data-codec.md`.
 
+### Fresh original guest startup admission
+
+Original preparation provides a fresh startup preflight:
+
+```rust,ignore
+prepared.check_startup_admission().await?;
+```
+
+It rechecks held source/interpreter and original remaining wall, the exact
+original Node's schedulable state, and the canonical original journal gate.
+That gate checks immutable scope/binding, closure, absolute deadline, dispatched
+attempt state, fresh cached server-clock/admission/epoch and parent window.
+The short transaction writes no logical row, hold, marker, terminal or event;
+local root charge is unchanged.
+
+A successful return is a current observation, not a permit stored for later.
+The actual launcher must invoke this at its own startup boundary. Every inference
+still needs its fresh original per-call allowance and dispatch marker. This
+preflight starts no child, VM, model or broker and grants no settlement/refund.
+Original preparation remains with the caller on refusal. Protected private
+worker environment and exact child/transport/cleanup ownership follow. Details:
+`docs/decisions/2026-10-26_fresh-original-guest-startup-admission.md`.
+
 ### One protected credential POST qualifies only the fixed TLS fixture
 
 The repeatable diagnostic now makes an actual credential-bearing POST. It creates

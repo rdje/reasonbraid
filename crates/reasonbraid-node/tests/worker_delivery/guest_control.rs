@@ -3,6 +3,66 @@ use super::*;
 use reasonbraid_node::{HostBudgetLimits, HostGuestConfig};
 
 #[tokio::test]
+async fn bound_guest_startup_admission_rechecks_original_closure_and_revocation_without_new_facts()
+{
+    for case in ["closed", "revoked"] {
+        let stub = StubControlPlane::start().await;
+        let (_fixture, node, local, active) = host_calls::active(&stub, case).await;
+        let original = active.scope().clone();
+        let sources = HostGuestConfig::new(
+            "target/private/runtime.json",
+            "target/private/assets",
+            1,
+            1000,
+        )
+        .unwrap()
+        .prepare_sources()
+        .unwrap();
+        let prepared = active
+            .prepare_guest_control()
+            .unwrap()
+            .prepare_guest_worker(sources)
+            .unwrap();
+        prepared.check_startup_admission().await.unwrap();
+        assert_eq!(local.consumed().await, host_calls::parent());
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        assert!(node
+            .journal()
+            .host_turn_finalization(&original.scope_id)
+            .await
+            .unwrap()
+            .is_none());
+        if case == "closed" {
+            node.journal()
+                .close_host_budget_scope(&original.scope_id, Utc::now())
+                .await
+                .unwrap();
+        } else {
+            node.journal()
+                .set_revocation_epoch_for(TENANT, 8)
+                .await
+                .unwrap();
+        }
+        // Metadata remains valid: admission, rather than source churn, refuses.
+        prepared.check().unwrap();
+        assert!(prepared.check_startup_admission().await.is_err(), "{case}");
+        assert_eq!(prepared.scope().scope_id, original.scope_id);
+        assert_eq!(prepared.scope().attempt_id, original.attempt_id);
+        assert_eq!(local.consumed().await, host_calls::parent());
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        assert!(node
+            .journal()
+            .host_turn_finalization(&original.scope_id)
+            .await
+            .unwrap()
+            .is_none());
+        assert!(stub.events().is_empty());
+        drop(prepared);
+        assert_eq!(local.consumed().await, host_calls::parent());
+    }
+}
+
+#[tokio::test]
 async fn bound_guest_preparation_retains_original_turn_sources_and_fixed_program() {
     let stub = StubControlPlane::start().await;
     let (_fixture, node, local, active) =

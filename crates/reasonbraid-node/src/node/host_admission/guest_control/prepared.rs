@@ -3,7 +3,7 @@ use std::io;
 use std::time::Duration;
 
 use super::{GuestTurnControl, GuestWorkerSources, HostGuestConfig};
-use crate::node::host_admission::control::WorkerProgram;
+use crate::node::host_admission::{control::WorkerProgram, NodeState};
 use crate::{ActiveHostTurn, HostBudgetScope};
 
 /// One original guest control/source/interpreter preparation, never a grant.
@@ -38,6 +38,30 @@ impl PreparedHostGuest {
         self.sources.check()?;
         self.program.check()?;
         remaining_wall(&self.control, &self.sources)
+    }
+
+    /// Recheck the exact original Node's current startup admission, including
+    /// canonical scope/binding/closure/deadline/epoch/parent-window checks.
+    /// This writes no marker or hold and creates no permit for a later launch.
+    /// The actual launcher must invoke this again at its own startup boundary.
+    pub async fn check_startup_admission(&self) -> io::Result<()> {
+        self.check()?;
+        let turn = self.turn();
+        {
+            let state = turn.node.state.read().await;
+            if *state != NodeState::Schedulable {
+                return Err(io::Error::new(
+                    io::ErrorKind::PermissionDenied,
+                    "original guest node is not schedulable",
+                ));
+            }
+            turn.node
+                .journal
+                .check_admitted_host_startup(&turn.scope)
+                .await
+                .map_err(io::Error::other)?;
+        }
+        self.check()
     }
 }
 

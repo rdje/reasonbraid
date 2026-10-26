@@ -19744,10 +19744,94 @@ silently promoted.
                       input bar only; actual channel/Node broker/producer facts
                       and guest execution/native qualification remain pending.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.2`
-                    Status: `pending`
+                    Status: `active`
                     Goal: original GuestSession FIFO request ownership and
                       cancellation/read/close coordination, preserve original
                       descriptors and mutable live disk semantics before VM use.
+                    Safe split: live immutable input/disk identity inspection
+                      first, then original FIFO descriptor/read/close coordination.
+                      Existing Images.check is an initial/post-run guard, not a
+                      live mutable-disk predicate; do not silently loosen it.
+                    Children:
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.2.1`
+                      Status: `done`
+                      Goal: explicit original live-input inspection for broker
+                        use during VM writes, keeping initial/post-run guards.
+                      Activation: clean322e66a9/R0836 hooksc3b6d0 exit0,
+                        posted92a3 brief0/untracked/clean before selection.
+                        Tool8a4118 shows Images.check consumed=True still
+                        compares two full timestamp snapshots. This is correct
+                        after stop, but live writes can change metadata between
+                        reads. Own new check_live/shared immutable helper and
+                        GuestSession.check_inference_inputs plus focused actual
+                        small-file controls before code, roadmap11/17.4/book.
+                      Plan: preserve existing check algorithm/defaults, share
+                        immutable inputs/root/path/owner/ACL guards; live mode
+                        permits disk contents/mtime changes but requires two
+                        live original FD identities/sizes/private regular-file
+                        guards. Session uses it only once original execution is
+                        consumed; before execution initial disk pin remains.
+                        No runtime/VM launch, Node grant or receipt authority.
+                      Acceptance: one focused small-file Python control module
+                        covers controlled producer mutation/live success,
+                        strict initial/post-run timestamp guard preserved,
+                        real between-fstat mtime change/live identity success,
+                        equal-size foreign disk/resize/immutable replacement
+                        refusal; no actual VM/provider/native qualification.
+                      - [x] ROOT CAUSE / REQUIREMENT —8a4118 confirms
+                        existing two-full-metadata-snapshot comparison intended
+                        for initial/post-run check. Future live FIFO source
+                        inspection needs mutable disk semantics without changing
+                        those predicates; no prior live API defect claimed.
+                      - [x] FIX —extract unchanged immutable source helper,
+                        new Images.check_live retains same original private
+                        regular/owner/ACL/volume inputs plus two live disk FD
+                        identity/fixed-size checks, tolerates live contents/time
+                        changes. Existing Images.check unchanged algorithm.
+                        Session.check_inference_inputs selects live only after
+                        original _used consumption; before it keeps initial
+                        pin. No new producer/grant/origin/usage authority.
+                      - [x] ADDRESSED —python3 -B -m unittest discover -s
+                        scripts/tests -p test_harness_guest_live_inputs.py:
+                        actual2a80f8 exit=0/full, four tests0.062s. Raw/result
+                        target/guest_live_inputs_2026-10-26/run-1. Actual small
+                        protected files with synthetic pins/runtime and injected
+                        original producer qualify mutable disk inspection,
+                        same-file live check despite actual between-fstat utime,
+                        old post-run/initial snapshot refusals preserved, foreign
+                        equal-size FD/resize/identical immutable source replacement
+                        refusal. Returned host data usage/outcome remain None.
+                      - [x] NO REGRESSION —initial/post-run/check execution
+                        defaults and pending child cleanup unchanged; shared
+                        immutable algorithm extracted once, no copied policy.
+                        No actual VM/native runtime/host capacity/provider/
+                        FIFO/Node spending/full CI claim. Normal affected Python
+                        SCRIPT-CONTROLS runs; no extra broad bank or Rust check.
+                      - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md/
+                        DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/
+                        index/derived pages sync. README normal commands/public
+                        wire/schema/SDK/macros stable, no general lesson.
+                        Original FIFO owner2.2 next from clean commit.
+                      Final pages907132/book9a4cde/cached APId40f2b/diffa73c48
+                        exit=0 sequentially; no fresh API/full bank, source
+                        unchanged after focused check. Derived pages stage with
+                        source before next clean FIFO selection.
+                      Completion: REASONBRAID-REPAIR-0837 at explicit live input
+                        inspection bar only; actual FIFO/Node broker/VM native
+                        qualification remains pending, initial/post-run unchanged.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.2.2`
+                      Status: `pending`
+                      Goal: original FIFO request reader with held duplicate FD,
+                        one channel per original session, original deadline/
+                        cancellation and read/close serialization before FD reuse.
+                      Acceptance: exact original FIFO/frame direction from
+                        public own diagnostic, partial/size/cancel/expiry/
+                        replacement/close controls; no caller-selected FD,
+                        no request reader after close. Preserve original pending
+                        VM cleanup before input close, coordinate factory/read/
+                        close and initial execution claim under original state
+                        lock; stage callback-free close to avoid masking pending
+                        child cleanup. No VM grant/Node spending from bytes.
                     Acceptance: actual private FIFO frames/partial/cancel/expiry/
                       closure with original session/profile identity, no FD reuse
                       or reader after close; no inference authority from bytes.
@@ -20695,7 +20779,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.2` | `pending` | Original GuestSession FIFO request ownership/read-close coordination before actual per-call broker |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.2.2` | `pending` | Original guest FIFO descriptor/frame ownership and read-close coordination |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -20739,6 +20823,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0837: actual2a80f8 exit=0/full, four live input controls0.062s. Real small original files/injected producer and actual between-fstat utime qualify explicit live identity/size mode; initial/post-run strict predicates, immutable source/foreign disk/resize refusal and no usage/outcome promotion preserved. No actual VM/Node/FIFO/provider qualification.
 
 - `2026-10-26` R0836: actual867cd9 exit=0/full, four protected guest request staging controls0.074s. Missing credentials/key-open tracker0/runtime spy0, canonical/private original association, no-attempt malformed/expired/cancel, collision preservation and same-byte source replacement refusal/owned close. No FIFO/VM/Node grant/producer proof from data.
 
@@ -21113,6 +21199,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0837` (`PEER-COLLAB.4.3.2.2.2.4.3.4.2.1`): explicit original live disk/input inspection with unchanged initial/post-run guards, four focused small-file controls pass; exact commit via Git.
 
 - `REASONBRAID-REPAIR-0836` (`PEER-COLLAB.4.3.2.2.2.4.3.4.1`): canonical original profile-bound guest request staging in fresh private work, four focused file controls pass; exact commit via Git.
 

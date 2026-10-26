@@ -3084,6 +3084,29 @@ execution grant, provider usage or task result. Original FIFO/lifetime ownership
 actual Node per-call producer binding and guest execution follow. Details:
 `docs/decisions/2026-10-26_protected-canonical-guest-request-staging.md`.
 
+### Inspecting original guest inputs during execution
+
+Broker code can inspect original session inputs while the guest writes its
+private disk:
+
+```python
+session.check_inference_inputs()
+```
+
+Before execution consumption this retains the initial disk snapshot guard.
+During original execution it checks immutable boot sources, original protected
+paths and two held private disk handles at the fixed size and same live file
+identity. Contents and timestamps may change during legitimate guest writes;
+a timestamp difference between snapshots does not identify a different file.
+The existing initial and post-run checks keep their stronger snapshot rules.
+
+Four small-file controls with an injected producer pass live mutation, actual
+timestamp changes between snapshots, preserved initial/post-run refusals, and
+foreign-disk/resize/immutable-source replacement refusal. This is input metadata
+inspection, not actual VM, hard resource-cap, FIFO-origin, Node allowance or
+inference authority. Original FIFO lifetime and actual broker integration follow.
+Details: `docs/decisions/2026-10-26_explicit-original-live-guest-input-inspection.md`.
+
 ### One protected credential POST qualifies only the fixed TLS fixture
 
 The repeatable diagnostic now makes an actual credential-bearing POST. It creates

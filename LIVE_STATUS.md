@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Explicit original live guest input inspection (`PEER-COLLAB.4.3.2.2.2.4.3.4.2.1`)
+
+R0837 adds live input inspection for future FIFO use: original immutable sources
+stay protected; mutable disk contents/timestamps may change while two held live
+FD identities and fixed size/private-file guards must match. Initial/post-run
+snapshot checks remain unchanged; Session selects live only after original
+execution consumption. Four actual small-file/injected-producer controls pass,
+including between-fstat utime, preserved strict checks and foreign/resize/source
+replacement refusals. No actual VM/FIFO/Node grant/provider qualification.
+Original FIFO lifetime follows; macros/SDK/public wire/schema/commands stable.
+Details: docs/decisions/2026-10-26_explicit-original-live-guest-input-inspection.md.
+
 ## 2026-10-26 — Protected canonical guest request staging (`PEER-COLLAB.4.3.2.2.2.4.3.4.1`)
 
 R0836 stages guest input through the existing exact protected profile/model/

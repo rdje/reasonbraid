@@ -96,7 +96,15 @@ class GuestSession:
         """Metadata/ownership inspection, usable after work expiry for cleanup."""
         self._check(consumed=False)
 
-    def _check(self, *, consumed):
+    def check_inference_inputs(self):
+        """Inspect original live inputs without pinning mutable guest disk time.
+
+        Before original execution consumption the initial disk pin still applies.
+        This grants no VM execution, FIFO origin, Node admission or inference.
+        """
+        self._check(consumed=self._used, live_disk=self._used)
+
+    def _check(self, *, consumed, live_disk=False):
         if self._closed:
             raise store.Refused('closed guest preparation')
         self._profile.check()
@@ -110,7 +118,10 @@ class GuestSession:
             if (held.st_dev, held.st_ino) != (named.st_dev, named.st_ino):
                 raise store.Refused('original guest FIFO changed')
         self._qemu.check()
-        self._images.check(consumed=consumed)
+        if live_disk:
+            self._images.check_live()
+        else:
+            self._images.check(consumed=consumed)
 
     def execute(self, host_control_port):
         """Consume this owner once for the fixed candidate VM, then close it.

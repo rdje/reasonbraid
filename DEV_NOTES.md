@@ -1,6 +1,18 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Explicit original live guest input inspection (`PEER-COLLAB.4.3.2.2.2.4.3.4.2.1`)
+
+R0837 adds live input inspection for future FIFO use: original immutable sources
+stay protected; mutable disk contents/timestamps may change while two held live
+FD identities and fixed size/private-file guards must match. Initial/post-run
+snapshot checks remain unchanged; Session selects live only after original
+execution consumption. Four actual small-file/injected-producer controls pass,
+including between-fstat utime, preserved strict checks and foreign/resize/source
+replacement refusals. No actual VM/FIFO/Node grant/provider qualification.
+Original FIFO lifetime follows; macros/SDK/public wire/schema/commands stable.
+Details: docs/decisions/2026-10-26_explicit-original-live-guest-input-inspection.md.
+
 ## 2026-10-26 — Protected canonical guest request staging (`PEER-COLLAB.4.3.2.2.2.4.3.4.1`)
 
 R0836 stages guest input through the existing exact protected profile/model/

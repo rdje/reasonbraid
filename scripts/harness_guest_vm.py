@@ -102,7 +102,7 @@ class Images:
     def pass_fds(self):
         return self.held['drivers.squashfs'].fd, self.disk_fd, self.disk_read_fd
 
-    def check(self, *, consumed=False):
+    def _check_sources(self):
         if self.closed: raise store.Refused('closed diagnostic VM inputs')
         self.work.check(); self.artifact_work.check()
         with store.Directory.root() as root:
@@ -113,11 +113,29 @@ class Images:
             named = os.stat(name, dir_fd=self.artifact_work.fd, follow_symlinks=False)
             if metadata_stamp(metadata) != source.stamp or metadata_stamp(named) != source.stamp or not stat.S_ISREG(named.st_mode):
                 raise store.Refused('immutable VM input or bound regular pathname changed')
+
+    def check(self, *, consumed=False):
+        self._check_sources()
         metadata = store.validate(self.disk_fd, self.work.device, directory=False, private=True)
         if metadata.st_size != composite.DISK_BYTES or (not consumed and metadata_stamp(metadata) != self.disk_stamp):
             raise store.Refused('bounded private VM disk changed before launch or resized')
         if metadata_stamp(store.validate(self.disk_read_fd, self.work.device, directory=False, private=True)) != metadata_stamp(metadata):
             raise store.Refused('private VM disk descriptor identities differ')
+
+    def check_live(self):
+        """Original immutable inputs and bounded disk identity during writes.
+
+        Live disk timestamps can differ between fstat calls. Both held handles
+        must still name the same private regular file at the fixed size; this
+        makes no claim about guest-written contents or spending permission.
+        Initial and post-run check() retain their stronger snapshot predicates.
+        """
+        self._check_sources()
+        held = store.validate(self.disk_fd, self.work.device, directory=False, private=True)
+        read = store.validate(self.disk_read_fd, self.work.device, directory=False, private=True)
+        if ((held.st_dev, held.st_ino) != (read.st_dev, read.st_ino)
+                or held.st_size != composite.DISK_BYTES or read.st_size != composite.DISK_BYTES):
+            raise store.Refused('original live private VM disk identity or bound changed')
 
     def reverify(self, *, deadline, cancel):
         self.check(consumed=True)

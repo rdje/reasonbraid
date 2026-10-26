@@ -1,0 +1,201 @@
+//! Anonymous, bounded readiness transport retaining original pending custody.
+//! Readiness is data, never worker authentication or permission to dispatch.
+use std::io::{self, Read};
+use std::net::Shutdown;
+use std::os::{fd::OwnedFd, unix::net::UnixStream};
+use std::time::{Duration, Instant};
+
+use serde::Deserialize;
+
+use super::PendingHostCall;
+use crate::HostCallHold;
+
+/// Maximum encoded readiness JSON, excluding its four-byte big-endian length.
+pub const HOST_CONTROL_FRAME_BYTES: usize = 4096;
+const MAX_WAIT: Duration = Duration::from_secs(5);
+
+/// A worker's bounded declaration, not measured usage or authenticated origin.
+/// Unknown/duplicate fields, another protocol, kind, scope or call refuse.
+#[derive(Debug, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct HostControlReady {
+    protocol: u8,
+    kind: ReadyKind,
+    scope_id: String,
+    call_id: String,
+    request_bytes: u64,
+    output_tokens: u64,
+    response_bytes: u64,
+}
+#[derive(Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+enum ReadyKind {
+    Ready,
+}
+impl HostControlReady {
+    pub fn request_bytes(&self) -> u64 {
+        self.request_bytes
+    }
+    pub fn output_tokens(&self) -> u64 {
+        self.output_tokens
+    }
+    pub fn response_bytes(&self) -> u64 {
+        self.response_bytes
+    }
+}
+
+/// Node-side controller bound to one original pending call. Its anonymous pair
+/// creates no filesystem path/listener and starts no process. No Clone/serde or
+/// constructor accepting an arbitrary descriptor can replace this association.
+/// Drop closes owned descriptors and retains conservative journal/local holds.
+#[must_use = "retain control/call custody until its lifecycle is resolved"]
+pub struct HostCallControl<'turn> {
+    pending: PendingHostCall<'turn>,
+    controller: Option<UnixStream>,
+    worker: Option<UnixStream>,
+    received: bool,
+}
+impl std::fmt::Debug for HostCallControl<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("HostCallControl { private original-call channel }")
+    }
+}
+
+/// Pair creation failed before endpoint transfer; the error retains the exact
+/// pending call. It authorizes no retry, provider request or automatic refund.
+#[derive(Debug)]
+pub struct HostControlCreateError<'turn> {
+    error: io::Error,
+    pending: Box<PendingHostCall<'turn>>,
+}
+impl<'turn> HostControlCreateError<'turn> {
+    pub fn into_parts(self) -> (io::Error, PendingHostCall<'turn>) {
+        (self.error, *self.pending)
+    }
+}
+impl std::fmt::Display for HostControlCreateError<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "host control creation failed: {}", self.error)
+    }
+}
+impl std::error::Error for HostControlCreateError<'_> {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(&self.error)
+    }
+}
+
+impl<'turn> PendingHostCall<'turn> {
+    /// Create only the private transport. Fresh admission, a trusted launcher,
+    /// actual-boundary checks and a durable Dispatch are separate requirements.
+    pub fn prepare_control(self) -> Result<HostCallControl<'turn>, HostControlCreateError<'turn>> {
+        match UnixStream::pair() {
+            Ok((controller, worker)) => Ok(HostCallControl {
+                pending: self,
+                controller: Some(controller),
+                worker: Some(worker),
+                received: false,
+            }),
+            Err(error) => Err(HostControlCreateError {
+                error,
+                pending: Box::new(self),
+            }),
+        }
+    }
+}
+impl HostCallControl<'_> {
+    pub fn hold(&self) -> &HostCallHold {
+        self.pending.hold()
+    }
+
+    /// Transfer the original worker endpoint once, for a future trusted launcher.
+    /// It is close-on-exec by default; the launcher must explicitly pass only this
+    /// endpoint to its owned fixed worker, never to a guest/provider child. This
+    /// method neither starts nor authenticates that worker.
+    pub fn take_worker_fd(&mut self) -> io::Result<OwnedFd> {
+        self.worker
+            .take()
+            .map(OwnedFd::from)
+            .ok_or_else(|| refused("worker endpoint already transferred"))
+    }
+
+    /// Read one readiness frame under an absolute deadline no more than five
+    /// seconds away. This is blocking I/O: an async launcher must use a blocking
+    /// task. Any failure closes/poisons the controller; no second read/retry.
+    /// Receipt checks only declared extents against original hold byte/output
+    /// caps. It proves no token usage, worker origin, current admission or spend.
+    pub fn receive_ready(&mut self, deadline: Instant) -> io::Result<HostControlReady> {
+        let result = self.read_ready(deadline);
+        if result.is_err() {
+            if let Some(stream) = self.controller.take() {
+                let _ = stream.shutdown(Shutdown::Both);
+            }
+            self.worker.take();
+        }
+        result
+    }
+
+    fn read_ready(&mut self, deadline: Instant) -> io::Result<HostControlReady> {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if self.received || self.worker.is_some() || remaining.is_zero() || remaining > MAX_WAIT {
+            return Err(refused("invalid readiness state or deadline"));
+        }
+        self.received = true;
+        let stream = self
+            .controller
+            .as_mut()
+            .ok_or_else(|| refused("closed host controller"))?;
+        let mut prefix = [0; 4];
+        read_until(stream, &mut prefix, deadline)?;
+        let length = u32::from_be_bytes(prefix) as usize;
+        if length == 0 || length > HOST_CONTROL_FRAME_BYTES {
+            return Err(refused("invalid readiness extent"));
+        }
+        let mut bytes = vec![0; length];
+        read_until(stream, &mut bytes, deadline)?;
+        let ready: HostControlReady =
+            serde_json::from_slice(&bytes).map_err(|_| refused("invalid readiness frame"))?;
+        let hold = self.pending.hold();
+        if ready.protocol != 1
+            || ready.scope_id != hold.scope_id
+            || ready.call_id != hold.call_id
+            || ready.request_bytes == 0
+            || ready.request_bytes > hold.maximum.request_bytes()
+            || ready.output_tokens == 0
+            || Some(ready.output_tokens) > hold.maximum.dimensions().output_tokens
+            || ready.response_bytes == 0
+            || ready.response_bytes > hold.maximum.response_bytes()
+        {
+            return Err(refused("readiness does not match original call bounds"));
+        }
+        Ok(ready)
+    }
+}
+
+fn refused(reason: &'static str) -> io::Error {
+    io::Error::new(io::ErrorKind::InvalidData, reason)
+}
+fn read_until(stream: &mut UnixStream, mut bytes: &mut [u8], deadline: Instant) -> io::Result<()> {
+    while !bytes.is_empty() {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() {
+            return Err(io::Error::new(
+                io::ErrorKind::TimedOut,
+                "host control deadline",
+            ));
+        }
+        stream.set_read_timeout(Some(remaining))?;
+        match stream.read(bytes) {
+            Ok(0) => return Err(io::Error::from(io::ErrorKind::UnexpectedEof)),
+            Ok(count) => bytes = &mut bytes[count..],
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+            Err(error) => return Err(error),
+        }
+    }
+    if Instant::now() >= deadline {
+        return Err(io::Error::new(
+            io::ErrorKind::TimedOut,
+            "host control deadline",
+        ));
+    }
+    Ok(())
+}

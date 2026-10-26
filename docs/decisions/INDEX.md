@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Bound private readiness channel](2026-10-26_bound-private-readiness-channel.md) | original-call bounded transport; focused control | R0803 retains pending custody and one worker descriptor, bounds readiness/EOF/deadline; declarations confer no authenticated origin or dispatch grant. |
 | [2026-10-26 Prepared fixed producer invocations](2026-10-26_prepared-fixed-producer-invocations.md) | protected fixture association; focused controls | R0802 binds original protected inputs to one consuming instance; refusal/cleanup cannot retry, actual Node authority/private channel stays pending. |
 | [2026-10-26 Bound host call ownership](2026-10-26_bound-host-call-ownership.md) | fresh call allocation/marker; focused control | R0801 binds private pending/dispatched custody to an active original turn, preserving caps/root holds/late proof; actual producer and live qualification stay gated. |
 | [2026-10-26 Bound host turn start](2026-10-26_bound-host-turn-start.md) | fresh outer marker; focused custody control | R0800 consumes preparation after original binding/fresh admission/closure checks, retains original root and refused custody; no model/producer call or live qualification enabled. |

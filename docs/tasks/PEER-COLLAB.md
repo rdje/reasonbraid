@@ -6794,7 +6794,7 @@ silently promoted.
                             Engine evidence synthetic; no real TLS/VM/provider run.
                           Acceptance: actual selected Python result and book/live/
                             canonical sync, normal hooks/clean commit before.2.
-                                                  - [x] REPRODUCE / ROOT CAUSE — source648e84/49f00d/
+                          - [x] REPRODUCE / ROOT CAUSE — source648e84/49f00d/
                             17397a and diffbe9317 locate exact protected producer
                             checks and lack of original-request single-use binding.
                           - [x] FIX — shared no-child preflight and private frozen
@@ -6822,12 +6822,92 @@ silently promoted.
                           Completion: REASONBRAID-REPAIR-0802 done, no native job.
                             Node-owned private channel/origin.2 follows clean commit.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2`
-                          Status: `pending`
+                          Status: `active`
                           Goal: Node-owned bounded private controller channel and
                             exact trusted worker/runtime origin, private grants
                             never reconstructed from guest dictionaries/receipts.
                           Acceptance: selected original-channel/foreign/stale/
                             malformed/bounded/EOF controls; no live authority claim.
+                                                  Activation: c14079b9/R0802 hooks e875c6 actual0;
+                            7286ca clean/brief0/untracked before selection. Source
+                            1315d3/1650d0/d54299 recovers pending exact custody,
+                            six caps, original parent/Node and roadmap14/17.4.
+                          Safe split before code: .1 bounded original-call private
+                            descriptor/handshake primitive; .2 trusted fixed worker
+                            launch/origin and Python endpoint. No private-channel
+                            data becomes authority without later actual admission.
+                          Children:
+                          - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.1`
+                            Status: `done`
+                            Goal: consume exact pending call into an anonymous
+                              Node-side Unix descriptor pair, keeping original
+                              custody and one transferable worker endpoint.
+                            Plan before code: no path/listener/new dependency or
+                              process. Private non-clone controller retains pending;
+                              pair-creation errors return original custody. Endpoint
+                              can transfer once to future trusted launcher. One
+                              length-prefixed <=4096B strict version1 readiness
+                              declaration checks original scope/call and six-cap
+                              byte/output bounds. Absolute <=5s read deadline;
+                              EOF/partial/malformed/stale/foreign frames poison and
+                              close the controller, no transport retry or refund.
+                            Boundary: readiness is untrusted data; no Dispatch,
+                              grant, producer completion or authenticated worker
+                              origin. Worker launcher .2 and fresh boundary .3
+                              remain required. Caller/host is trusted, guests never
+                              receive this endpoint; actual inheritance proof later.
+                            Focused plan: one selected Node/SQLite/socketpair control
+                              original custody/CLOEXEC/one transfer, valid declaration,
+                              wrong origin/version/fields/oversize/EOF/deadline/caps,
+                              no marker/event/refund on success or failure/drop.
+                              Synthetic peer, no worker/provider/VM/PG/full CI.
+                            Acceptance: selected native result and book/live/record
+                              sync, normal hooks, clean commit before launcher.2.
+                            - [x] REPRODUCE / ROOT CAUSE — source1315d3/1650d0/
+                              d54299 recovers exact pending custody/six caps and
+                              roadmap14/17.4; private transport must not accept
+                              imported controller descriptors or grant by JSON.
+                            - [x] FIX — original pending owner creates anonymous
+                              pair/one-transfer CLOEXEC endpoint. Strict <=4096B
+                              protocol1 original-bound declaration, three declared
+                              extent caps and absolute <=5s deadline. Failure/EOF/
+                              partial/repeat poison/close, no marker/refund/retry.
+                              Pair-creation error returns original pending custody.
+                            - [x] ADDRESSED / FOCUSED CHECK — cargo test -p
+                              reasonbraid-node --test worker_delivery bound_host_control
+                              --locked:4082a4 actual0/full,1pass/0fail/13filtered,
+                              31.58s compile/0.78s test; no Rust changed after launch.
+                              Process/log/result target/bound_host_control_2026-10-26/
+                              run-3. First53cdea101 two test compile errors; public
+                              export51c348 fixes import, compare original fields.
+                              Second9785b9101 macOS timeout after peer close;
+                              independent socketpair5c9a01 errno22/EOF confirms,
+                              configure test timeout before close. Runs1/2 retained.
+                            - [x] NO REGRESSION — 4082a4 selected original custody/
+                              CLOEXEC/one transfer/valid declaration, foreign scope/
+                              call/version/kind/unknown/duplicate fields, zero/caps,
+                              oversize/empty/partial/EOF, expired/far/timeout deadline,
+                              before-transfer/repeated read and closure controls.
+                              Success/failure/drop create no marker/event/refund.
+                              Synthetic peer/stub, no actual worker/provider/VM/PG.
+                              Pair-creation fault injection and trusted origin/
+                              inheritance/native3.3.4/full CI38.3 remain pending.
+                            - [x] LOCKSTEP — adapter-boundary book, canonical/INDEX,
+                              CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md,
+                              task frontier/index synchronized. Pages011268/book960a59
+                              actual0; cached API e3b089 actual0 after book. README
+                              objective/layout/commands, Rust8/Python7/SDK1/server8/7/
+                              journal10/macros unchanged; no generic lesson promoted.
+                              Readiness data is no authenticated origin or grant.
+                            Completion: REASONBRAID-REPAIR-0803 done, no native job.
+                              Trusted fixed worker launch/origin.2 follows clean commit.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2`
+                            Status: `pending`
+                            Goal: trusted fixed worker launch/runtime origin and
+                              matching Python endpoint, preserving descriptor and
+                              owned-child/EOF/parent-death cleanup custody. Do not
+                              call readiness or possession alone authenticated
+                              origin. Native3.3.4/full CI38.3 precede live activation.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3`
                           Status: `pending`
                           Goal: couple fresh Node allocation/marker to the exact
@@ -17664,7 +17744,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2` | `pending` | Node-owned private controller channel and worker origin |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2` | `pending` | Trusted fixed worker launch/runtime origin and Python endpoint |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

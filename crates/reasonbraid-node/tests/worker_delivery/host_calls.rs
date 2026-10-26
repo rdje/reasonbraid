@@ -3,7 +3,7 @@ use super::*;
 use reasonbraid_node::{ActiveHostTurn, HostBudgetLimits, HostCallEvent, HostCallUsage};
 use std::sync::Arc;
 
-fn parent() -> BudgetDimensions {
+pub(super) fn parent() -> BudgetDimensions {
     BudgetDimensions {
         calls: Some(3),
         input_tokens: Some(100),
@@ -24,7 +24,7 @@ fn scope_limits() -> HostBudgetLimits {
     )
     .unwrap()
 }
-fn one() -> HostBudgetLimits {
+pub(super) fn one() -> HostBudgetLimits {
     HostBudgetLimits::new(
         BudgetDimensions {
             calls: Some(1),
@@ -37,7 +37,7 @@ fn one() -> HostBudgetLimits {
     )
     .unwrap()
 }
-async fn active(
+pub(super) async fn active(
     stub: &StubControlPlane,
     tag: &str,
 ) -> (Fixture, Node, Arc<LocalBudget>, ActiveHostTurn) {

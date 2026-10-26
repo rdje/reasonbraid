@@ -7,6 +7,13 @@ use reasonbraid_core::ReservationReference;
 use super::{Node, NodeState};
 use crate::{HostBudgetError, HostBudgetLimits, HostBudgetScope, LocalBudget};
 
+#[cfg(unix)]
+mod control;
+#[cfg(unix)]
+pub use control::{
+    HostCallControl, HostControlCreateError, HostControlReady, HOST_CONTROL_FRAME_BYTES,
+};
+
 mod calls;
 pub use calls::{DispatchedHostCall, HostCallDispatchError, PendingHostCall};
 

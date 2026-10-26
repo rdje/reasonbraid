@@ -1959,6 +1959,48 @@ actual dispatch, terminal integration and native qualification remain tracked
 before activation. Details:
 `docs/decisions/2026-10-26_prepared-fixed-producer-invocations.md`.
 
+### Private readiness channel
+
+On Unix, a pending Node host call can create its own anonymous descriptor pair:
+
+```rust,ignore
+let mut control = pending.prepare_control()?;
+let worker_fd = control.take_worker_fd()?; // transfer once to the trusted launcher
+// The launcher must retain child custody and explicitly pass only this endpoint.
+let ready = control.receive_ready(std::time::Instant::now()
+    + std::time::Duration::from_secs(1))?;
+```
+
+The controller retains the exact pending call and its original scope/maximum.
+Pair creation starts no process, listener or filesystem socket. Both endpoints
+are close-on-exec; transferring the worker endpoint once does not itself launch
+or authenticate a worker. A later fixed launcher must establish that origin
+and keep this endpoint away from guest/provider children.
+
+Readiness is a four-byte big-endian length followed by at most4096 bytes of
+strict JSON. For example, with the original scope and call identifiers:
+
+```json
+{"protocol":1,"kind":"ready","scope_id":"original-scope","call_id":"original-call","request_bytes":16,"output_tokens":8,"response_bytes":32}
+```
+
+Only protocol1/ready and the exact original identifiers are accepted. Unknown
+or duplicate fields refuse. Positive declared request bytes, output bound and
+response bytes must fit the original call's corresponding maxima. These are
+worker declarations, not observed usage, credential/request proof, authenticated
+origin or a spending grant. Tokenization and actual protected request binding
+remain separate checks.
+
+The blocking read uses one absolute deadline at most five seconds away. An
+async launcher must run it in a blocking task. EOF, partial frames, malformed or
+oversized input, wrong binding/bounds, expired/far deadlines or repeat reads
+close and poison the controller. Drop also closes its descriptors. Holds remain
+conservative: this transport writes no Dispatch, completion or outgoing event,
+and infers no retry/refund. Actual worker launch, parent-death/EOF cleanup,
+fresh boundary admission/cancellation and native qualification follow before
+activation. The focused control uses a synthetic peer, not a real worker.
+Details: `docs/decisions/2026-10-26_bound-private-readiness-channel.md`.
+
 ### One protected credential POST qualifies only the fixed TLS fixture
 
 The repeatable diagnostic now makes an actual credential-bearing POST. It creates

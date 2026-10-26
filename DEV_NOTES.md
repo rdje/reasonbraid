@@ -1,6 +1,19 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Bound private readiness channel (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.1`)
+
+R0803 consumes exact pending-call custody into a Unix descriptor pair and
+transfers its close-on-exec worker endpoint once. One bounded strict readiness
+frame checks original binding and declared byte/output caps under an absolute
+deadline; invalid/partial/EOF/repeated reads close and poison the controller.
+Selected Node/SQLite/socketpair control passes; two test compile mistakes and
+a reproduced macOS peer-timeout setup issue were corrected with failed runs
+retained. Readiness is data, with no Dispatch, grant, authenticated worker origin
+or root refund. Actual fixed worker/producer/native integration remains owned.
+Versions/schema/macros/README commands unchanged. Details:
+docs/decisions/2026-10-26_bound-private-readiness-channel.md.
+
 ## 2026-10-26 — Prepared fixed producer invocations (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.1`)
 
 R0802 binds the exact protected fixture inputs and original request object to one

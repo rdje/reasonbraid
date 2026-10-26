@@ -23,6 +23,10 @@ mod host_start;
 #[path = "worker_delivery/host_calls.rs"]
 mod host_calls;
 
+#[cfg(unix)]
+#[path = "worker_delivery/host_control.rs"]
+mod host_control;
+
 use std::time::Duration;
 
 use chrono::Utc;

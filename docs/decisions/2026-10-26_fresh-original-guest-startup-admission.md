@@ -44,3 +44,9 @@ Consequences: protected project-local private environment and exact child/
 transport/cleanup owner2.2 follows and must call this itself. No detached permit,
 default route/public wire/schema/SDK/README command or macro qualification change.
 Book/live/task/INDEX/pointer synchronized; no general lesson promoted.
+
+Documentation completion: R0834 commitbb7239b8 omitted the generated Epoch index
+link from staging. Post-check8c6cc0 detects dirty book-index; exactdiff8706b7 is
+that one generated link, already produced7eed35/built096883. DOC0312 owns the
+same-leaf correction before next feature; no runtime/code recheck or history
+rewrite. Generated-pages check/normal commit complete the lockstep omission.

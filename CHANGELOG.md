@@ -1,6 +1,13 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Complete generated startup index link (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.1`)
+
+DOC0312 commits the generated Epoch link to the new guest startup-admission
+section omitted from R0834 staging. It was already generated and in the built
+book. Same leaf closes the omission before next selection; no runtime/code
+change or repeated Rust check. Current qualification/macros remain unchanged.
+
 ## 2026-10-26 — Fresh original guest startup admission (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.1`)
 
 R0834 checks exact original Node Schedulable/fresh canonical scope admission,

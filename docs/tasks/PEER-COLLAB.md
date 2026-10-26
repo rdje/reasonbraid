@@ -19554,6 +19554,16 @@ silently promoted.
                         Final pages7eed35/book096883 exit=0; cached historical
                           API follows, fresh reference/full bank later.
                         Cached historical API6b15e2 exit=0; fresh reference later.
+                        Post-commit8c6cc0 fails clean assertion: one generated
+                          docs/book/src/book-index.md line was not staged. Exact
+                          diff8706b7 is only Epoch -> new startup section link,
+                          emitted by7eed35 and already in built book096883.
+                          Own documentation staging omission/fix under this same
+                          leaf before next selection. No Rust/runtime changes,
+                          no blanket add or history rewrite. Focused generated
+                          pages --check and normal DOC0312 completion commit.
+                        DOC0312 generated pages --check actual receipt below
+                          consumed0; normal docs-only commit before clean next.
                         Completion: REASONBRAID-REPAIR-0834 at fresh original
                           startup preflight bar only; parent stays active for
                           actual environment/child/channel/cleanup ownership.
@@ -20920,6 +20930,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0312` (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.1`): complete R0834 generated Epoch index-link staging omitted from bb7239b8; same leaf before next selection, no runtime/code change.
 
 - `REASONBRAID-REPAIR-0834` (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.1`): fresh original guest startup admission through unchanged canonical scope gate, one focused closure/revocation control pass; exact commit via Git.
 

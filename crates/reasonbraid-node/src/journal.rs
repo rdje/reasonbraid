@@ -144,6 +144,8 @@ pub enum JournalError {
     NotFound { what: &'static str, id: String },
     /// A record that must not exist yet already does.
     AlreadyExists { what: &'static str, id: String },
+    /// An event id was replayed with a different operation or JSON body.
+    EventConflict { event_id: String },
     /// A persisted attempt status is not a wire name this build's registry knows.
     UnknownStatus(String),
     /// A row changed between read and guarded write (should be unreachable under the
@@ -165,6 +167,10 @@ impl fmt::Display for JournalError {
             }
             JournalError::NotFound { what, id } => write!(f, "{what} `{id}` not found"),
             JournalError::AlreadyExists { what, id } => write!(f, "{what} `{id}` already exists"),
+            JournalError::EventConflict { event_id } => write!(
+                f,
+                "event `{event_id}` conflicts with its saved operation or payload"
+            ),
             JournalError::UnknownStatus(status) => {
                 write!(
                     f,
@@ -285,6 +291,34 @@ pub struct EventSummary {
     pub emitted_at: String,
     /// The event body (JSON text), carried verbatim for re-emission.
     pub payload: String,
+    /// The original writer's channel version. None for pre-migration/older-writer
+    /// rows; a payload subset or today's binary cannot establish that history.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub channel_version: Option<u32>,
+}
+
+type OutgoingEventRow = (String, String, String, String, Option<i64>);
+
+fn event_summary(row: OutgoingEventRow) -> Result<EventSummary, JournalError> {
+    let (event_id, operation_id, emitted_at, payload, version) = row;
+    let channel_version = version
+        .map(|version| {
+            u32::try_from(version)
+                .ok()
+                .filter(|version| *version != 0)
+                .ok_or_else(|| JournalError::CorruptState {
+                    key: "outgoing event channel version",
+                    value: version.to_string(),
+                })
+        })
+        .transpose()?;
+    Ok(EventSummary {
+        event_id,
+        operation_id,
+        emitted_at,
+        payload,
+        channel_version,
+    })
 }
 
 /// One inbox command that is thread work (`PHASE-0.6.2`): its payload carries a
@@ -597,12 +631,13 @@ impl Journal {
 
         if let Some(event) = event {
             sqlx::query(
-                "INSERT INTO outgoing_events (event_id, operation_id, payload, emitted_at) \
-                 SELECT ?, operation_id, ?, ? FROM attempts WHERE attempt_id = ?",
+                "INSERT INTO outgoing_events (event_id, operation_id, payload, emitted_at, channel_version) \
+                 SELECT ?, operation_id, ?, ?, ? FROM attempts WHERE attempt_id = ?",
             )
             .bind(&event.event_id)
             .bind(&event.payload)
             .bind(&at_s)
+            .bind(i64::from(crate::channel::CHANNEL_VERSION))
             .bind(attempt_id)
             .execute(&mut *tx)
             .await?;
@@ -1029,7 +1064,8 @@ impl Journal {
     }
 
     /// Record an event the node emitted toward the control plane (idempotent by
-    /// event id — a redelivery of the same emission records nothing new).
+    /// event id — an exact operation/body replay records nothing new and keeps
+    /// its original channel context/time. A conflicting replay is an error.
     pub async fn record_outgoing_event(
         &self,
         event_id: &str,
@@ -1037,10 +1073,11 @@ impl Journal {
         payload: &Value,
         at: DateTime<Utc>,
     ) -> Result<CommandRecorded, JournalError> {
+        let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         let exists: Option<String> =
             sqlx::query_scalar("SELECT operation_id FROM operations WHERE operation_id = ?")
                 .bind(operation_id)
-                .fetch_optional(&self.pool)
+                .fetch_optional(&mut *tx)
                 .await?;
         if exists.is_none() {
             return Err(JournalError::NotFound {
@@ -1049,15 +1086,35 @@ impl Journal {
             });
         }
         let res = sqlx::query(
-            "INSERT OR IGNORE INTO outgoing_events (event_id, operation_id, payload, emitted_at) \
-             VALUES (?, ?, ?, ?)",
+            "INSERT INTO outgoing_events (event_id, operation_id, payload, emitted_at, channel_version) \
+             VALUES (?, ?, ?, ?, ?) ON CONFLICT(event_id) DO NOTHING",
         )
         .bind(event_id)
         .bind(operation_id)
         .bind(payload)
         .bind(at.to_rfc3339())
-        .execute(&self.pool)
+        .bind(i64::from(crate::channel::CHANNEL_VERSION))
+        .execute(&mut *tx)
         .await?;
+        if res.rows_affected() == 0 {
+            let (saved_operation, saved_payload): (String, String) =
+                sqlx::query_as("SELECT operation_id,payload FROM outgoing_events WHERE event_id=?")
+                    .bind(event_id)
+                    .fetch_one(&mut *tx)
+                    .await?;
+            let saved_payload: Value = serde_json::from_str(&saved_payload).map_err(|error| {
+                JournalError::CorruptState {
+                    key: "outgoing event payload",
+                    value: error.to_string(),
+                }
+            })?;
+            if saved_operation != operation_id || saved_payload != *payload {
+                return Err(JournalError::EventConflict {
+                    event_id: event_id.to_owned(),
+                });
+            }
+        }
+        tx.commit().await?;
         Ok(CommandRecorded {
             already_known: res.rows_affected() == 0,
         })
@@ -1102,13 +1159,14 @@ impl Journal {
         }
         // A fresh event collision must fail; never silently lose the receipt.
         sqlx::query(
-            "INSERT INTO outgoing_events (event_id, operation_id, payload, emitted_at) \
-             VALUES (?, ?, ?, ?)",
+            "INSERT INTO outgoing_events (event_id, operation_id, payload, emitted_at, channel_version) \
+             VALUES (?, ?, ?, ?, ?)",
         )
         .bind(&event.event_id)
         .bind(operation_id)
         .bind(&event.payload)
         .bind(at.to_rfc3339())
+        .bind(i64::from(crate::channel::CHANNEL_VERSION))
         .execute(&mut *tx)
         .await?;
         tx.commit().await?;
@@ -1260,46 +1318,43 @@ impl Journal {
     /// Outgoing events the server has not acknowledged yet, with their bodies — the
     /// reconnect path re-emits these with their ORIGINAL ids (`ROADMAP.md` §17.4 step 5).
     pub async fn pending_events(&self) -> Result<Vec<EventSummary>, JournalError> {
-        let rows = sqlx::query_as::<_, (String, String, String, String)>(
-            "SELECT event_id, operation_id, emitted_at, payload FROM outgoing_events \
+        let rows = sqlx::query_as::<_, OutgoingEventRow>(
+            "SELECT event_id, operation_id, emitted_at, payload, channel_version FROM outgoing_events \
              WHERE acked_at IS NULL ORDER BY emitted_at",
         )
         .fetch_all(&self.pool)
         .await?;
-        Ok(rows
-            .into_iter()
-            .map(
-                |(event_id, operation_id, emitted_at, payload)| EventSummary {
-                    event_id,
-                    operation_id,
-                    emitted_at,
-                    payload,
-                },
-            )
-            .collect())
+        rows.into_iter().map(event_summary).collect()
     }
 
     /// ALL outgoing events, acknowledged or not, oldest first (`PHASE-0.6.2`) —
     /// the evidence surface a node's emissions are inspected from, and the source
     /// of the ORIGINAL ids a duplicate-transport demonstration re-sends.
     pub async fn emitted_events(&self) -> Result<Vec<EventSummary>, JournalError> {
-        let rows = sqlx::query_as::<_, (String, String, String, String)>(
-            "SELECT event_id, operation_id, emitted_at, payload FROM outgoing_events \
+        let rows = sqlx::query_as::<_, OutgoingEventRow>(
+            "SELECT event_id, operation_id, emitted_at, payload, channel_version FROM outgoing_events \
              ORDER BY emitted_at",
         )
         .fetch_all(&self.pool)
         .await?;
-        Ok(rows
-            .into_iter()
-            .map(
-                |(event_id, operation_id, emitted_at, payload)| EventSummary {
-                    event_id,
-                    operation_id,
-                    emitted_at,
-                    payload,
-                },
-            )
-            .collect())
+        rows.into_iter().map(event_summary).collect()
+    }
+
+    /// One original emission with its immutable body, operation, time and writer
+    /// channel context, whether pending or already acknowledged.
+    pub async fn outgoing_event(&self, event_id: &str) -> Result<EventSummary, JournalError> {
+        let row = sqlx::query_as::<_, OutgoingEventRow>(
+            "SELECT event_id,operation_id,emitted_at,payload,channel_version \
+             FROM outgoing_events WHERE event_id=?",
+        )
+        .bind(event_id)
+        .fetch_optional(&self.pool)
+        .await?
+        .ok_or_else(|| JournalError::NotFound {
+            what: "event",
+            id: event_id.to_owned(),
+        })?;
+        event_summary(row)
     }
 
     /// The node's acknowledgement cursor: the highest server command cursor the node has
@@ -1950,7 +2005,7 @@ mod tests {
         assert_eq!(health.journal_mode, "wal");
         assert_eq!(health.synchronous, "FULL");
         assert_eq!(health.foreign_keys, 1);
-        assert_eq!(health.user_version, 8, "migrations set the schema version");
+        assert_eq!(health.user_version, 9, "migrations set the schema version");
         assert_eq!(health.quick_check, "ok");
         assert!(health.busy_timeout_ms > 0);
     }

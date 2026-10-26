@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Immutable event channel context (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.2.1`)
+
+R0790 records intended channel context with new generic/terminal/recovered
+receipts; older rows/writers remain explicitly unknown. A reproduced P1 replay
+bug is fixed: the same event id requires its saved operation and JSON body,
+otherwise EventConflict. Exact replay preserves time/context/ack and original
+text; one-record/pending/emitted readers retain it across reopen. Selected
+baseline fails and final passes, including concurrent writers/atomic receipts.
+Schema9/current health/CLI/book align. Node7/SDK1/server source8/7/macros remain;
+version-aware delivery and old-context handling still precede node8.
+Details: docs/decisions/2026-10-26_immutable-event-channel-context.md.
+
 ## 2026-10-26 — Metered terminal reports and durable settlement (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.1`)
 
 R0789 adds independent measured dimensions to execution reports, keeping SDK1

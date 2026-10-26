@@ -29,7 +29,7 @@ inspect it.
 | `operations` | The local execution unit; keyed 1:1 on the command, so a duplicated command never creates a second local operation |
 | `attempts` | One supervised provider attempt and its state (`prepared` → `dispatched` → `completed`/`failed_known`/`outcome_unknown` → …) |
 | `attempt_transitions` | The before/after boundary ledger: one row per state change, in the same transaction |
-| `outgoing_events` | Events the node emitted, with acknowledgement state and the server cursor at acknowledgement |
+| `outgoing_events` | Original event body/operation and intended channel context, with acknowledgement state and the server cursor at acknowledgement |
 | `host_budget_scopes` | Original physical-attempt, command, authorization and reservation binding with finite host limits and a frozen local deadline |
 | `host_call_holds` | One immutable original maximum per proposed inner provider call |
 | `host_call_facts` | Append-only dispatch, unknown, measured terminal or proven-unused facts; effective charges preserve every original hold |
@@ -44,6 +44,49 @@ recorded in the journal's `journal_meta` table, so an operator can always see
 which durability the writer actually enforces (connection pragmas are otherwise
 invisible to other readers). `PRAGMA quick_check` is surfaced by the inspection
 CLI for integrity checks.
+
+## Event identity and delivery context
+
+Schema9 adds optional `outgoing_events.channel_version`. New generic emissions,
+atomic terminal receipts and recovered failure receipts record this writer's
+intended channel version with their original payload. It is delivery context,
+not proof the server received or consumed anything. Current writers record7;
+node7 and SDK1 remain unchanged. Older rows and older-writer INSERTs leave it
+unknown. No timestamp, payload subset or current binary is used to backfill it.
+
+`record_outgoing_event` is idempotent for the same event id, operation and JSON
+value. Replaying that value returns `already_known` without changing the first
+time, original text, context or acknowledgement. Reusing the id with a different
+operation or JSON value returns `JournalError::EventConflict`. R0790 fixes the
+earlier silent acceptance of a changed emission; `Node::emit_event` propagates
+this error before its send. Simultaneous conflicting writers serialize so only
+one original emission succeeds.
+
+```rust
+journal.record_outgoing_event(event_id, operation_id, &payload, now).await?;
+let saved = journal.outgoing_event(event_id).await?;
+assert_eq!(saved.channel_version, Some(7)); // current writer
+let replay = journal.record_outgoing_event(event_id, operation_id, &payload, later).await?;
+assert!(replay.already_known);
+assert_eq!(journal.outgoing_event(event_id).await?, saved);
+```
+
+`outgoing_event` reads the original record even after acknowledgement.
+`pending_events` and `emitted_events` expose the same optional context. An exact
+replay of an unversioned older record leaves that context unknown. The read
+surface cannot mint missing provenance, alter accounting or grant delivery
+authority. The CLI's serialized summary includes known context and omits an
+unknown version.
+
+This is the durable foundation for version-aware replay. The current transport
+still sends channel7; it has not yet switched to the saved context. Versioned
+delivery, direct journaled-event argument guards and explicit handling of
+unversioned history must precede node8 activation. The focused SQLite control
+covers conflict/replay, concurrent writers, generic/atomic completed/failed
+context, older SQL defaults, acknowledgement and reopen. The recovered-failure
+writer records context in source; its actual recovery path and old-binary/HTTP
+qualification remain in the later integration batch. See
+`docs/decisions/2026-10-26_immutable-event-channel-context.md`.
 
 ## Terminal reports in one transaction
 
@@ -391,7 +434,7 @@ journal_mode: wal (recorded profile)
 synchronous: FULL (recorded profile)
 foreign_keys: 1
 busy_timeout_ms: 5000
-schema user_version: 8
+schema user_version: 9
 quick_check: ok
 commands: 3 · operations: 3
 attempts: prepared=1 dispatched=0 completed=1 failed_before_dispatch=0 failed_known=0 outcome_unknown=1 reconciled=0

@@ -5651,13 +5651,93 @@ silently promoted.
                           Completion: REASONBRAID-REPAIR-0789 done, no owned job.
                             Commit clean before stored receipt compatibility.2.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.2`
-                          Status: `pending`
+                          Status: `active`
                           Goal: explicit stored receipt/channel compatibility with
                             original payload/event identity before node8 activation;
                             unsupported/unproved historical bodies stay retained
                             and conservatively owned, no guessed accounting rewrite.
                           Acceptance: selected actual replay/compatibility controls;
                             historical bindings owner6.2.3.1.3/native3.3.4 remain.
+                          Activation: clean289d6d25/R0789,4b3924 hooks0;
+                            42887b/1625ca brief0/untracked/clean. Reads87bde9/
+                            143d42/f94b46/6d7c2c/385c76 show three event writers,
+                            raw pending/emitted tuple readers and current send7;
+                            no stored version. Current node uses concrete channel,
+                            not an adapter trait. Original payloads must survive.
+                          Children:
+                          - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.2.1`
+                            Status: `done`
+                            Goal: additive event channel context for new generic,
+                              atomic terminal and recovered failure writes; legacy/
+                              older-writer context stays None, no backfill/guess.
+                              Expose immutable record lookup/pending/emitted data
+                              before version-aware transport. Keep node7/SDK1.
+                            Owned P1 defect: outgoing writer INSERT OR IGNORE accepts
+                              same event id with changed body/operation as replay;
+                              Node.emit_event then sends the supplied new body under
+                              that id (f94b46/6d7c2c). Require exact saved operation/
+                              JSON body on idempotent replay, typed conflict otherwise.
+                              Preserve first time/context/ack and original payload.
+                              deliver_journaled_event raw-argument guard belongs.2.
+                            Plan before code: selected SQLite collision baseline,
+                              then migration9 nullable version with old-writer NULL
+                              default, current writer binds actual channel7 on all
+                              three paths; one-record reader and checked u32 context.
+                              No wire bump or silent legacy receipt normalization.
+                            Baseline f3cc14 actual101/full,0pass/1fail/0filtered,
+                              compile25.91s/test0.01s confirms changed payload is
+                              accepted as replay. Native baseline-1 receipt/log and
+                              failed journal fixture retained; no production source
+                              change before baseline completes. Source emission
+                              path consequence is not an actual HTTP-send claim.
+                            Acceptance: selected before/after conflict/context,
+                              atomic writer and reopen control, docs/hooks/clean
+                              commit. Old binary/HTTP/whole collections later3.3.4.
+                            - [x] REPRODUCE / ROOT CAUSE — f94b46/6d7c2c/
+                              385c76 show missing original context and generic
+                              INSERT OR IGNORE accepting conflicting identity;
+                              source Node.emit_event sends supplied body. Baseline
+                              f3cc14 actual101/full confirms changed-body replay
+                              accepted, not an observed HTTP consequence.
+                            - [x] FIX — migration9 nullable checked channel context;
+                              current generic/atomic/recovered writers bind7 without
+                              backfill. Generic replay serializes exact saved
+                              operation/JSON equality, typed EventConflict otherwise;
+                              original time/context/text/ack retained. One-record
+                              getter and pending/emitted checked optional context.
+                            - [x] ADDRESSED / FOCUSED CHECK — cargo test -p
+                              reasonbraid-node --test event_context event_context
+                              --locked: 614f44 actual rc=0/full,1pass/0fail/0filtered,
+                              compile1m46s/test0.02s. Native baseline-1/final-1
+                              process/log/receipts at target/event_context_2026-10-26;
+                              failing baseline fixture retained. No Rust source
+                              changed after final launch; no network/provider.
+                            - [x] NO REGRESSION — same selected SQLite control
+                              covers operation/body conflicts, identical replay,
+                              competing writers, atomic completed/failed version,
+                              legacy SQL NULL/no inferred backfill, ack/original
+                              record/reopen. Actual health9 verified; current unit/
+                              CLI/host assertions source-aligned9. Recovered-path/
+                              old-binary/HTTP collections/native3.3.4/full CI38.3
+                              remain later, direct delivery guard owned sibling.2.
+                            - [x] LOCKSTEP — node-journal schema/CLI/context book,
+                              canonical/INDEX, CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                              MEMORY.md, task frontier/index sync. Pagese05f21/
+                              booke3a6e7 rc=0; cached API1abf2d0, no fresh Rustdoc.
+                              README commands/node7/SDK1/server8/7/macros unchanged.
+                              P1 finding surfaced/owned/resolved at journal seam;
+                              no generic lesson promoted beyond scoped fact record.
+                            Completion: REASONBRAID-REPAIR-0790 done, no owned job.
+                              Commit clean before version-aware transport.2.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.2.2`
+                            Status: `pending`
+                            Goal: version-aware transport/replay from saved context
+                              and original payload/operation, including direct
+                              journaled-event argument guards. Unknown older context
+                              needs explicit compatible migration/refusal ownership,
+                              never guessed accounting or changed original body.
+                            Acceptance: selected actual delivery/replay controls
+                              before worker8; server/native/old binaries later3.3.4.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3`
                           Status: `pending`
                           Goal: bind closed-host measured dimensions and original
@@ -16510,7 +16590,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.2` | `pending` | Stored receipt compatibility before counted node activation |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.2.2` | `pending` | Version-aware transport from original receipt context |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -16554,6 +16634,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0790: f3cc14 actual101/full changed-body acceptance baseline; final614f44 actual0/full selected1pass, concurrent/exact context/atomic writes/old SQL NULL/ack/reopen. Actual health9, other expected9 assertions source-aligned; recovered path/old binaries/HTTP deferred. Booke3a6e7/cached API1abf2d0; no node8 activation.
 
 - `2026-10-26` R0789: collision baselineccba90 actual101/full reproduces premature local settlement; final925756 actual0/full selected1pass/11filtered retains hold/dispatched state and four terminal paths/independent dimensions/conversion. Book9d5e45/cached API48b29c0. Receipt replay/host binding/node8 and native batch remain later.
 
@@ -16866,6 +16948,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0790` (`.4.3.2.2.2.3.3.3.1.3.3.2.1`): immutable intended event context and typed conflicting replay refusal, selected baseline/final; node7 and unknown legacy history retained, transport follows.
 
 - `REASONBRAID-REPAIR-0789` (`.4.3.2.2.2.3.3.3.1.3.3.1`): independent terminal measured dimensions and durable-first local settlement; real collision baseline/final focused control, no SDK/wire/schema change.
 

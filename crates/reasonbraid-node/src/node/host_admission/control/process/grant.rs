@@ -84,6 +84,7 @@ impl HostFixtureWorker<'_> {
             .controller
             .as_mut()
             .ok_or_else(|| refused("closed original control"))?;
+        self.grant_write_started = true;
         write_until(stream, &(encoded.len() as u32).to_be_bytes(), deadline)?;
         write_until(stream, &encoded, deadline)
     }

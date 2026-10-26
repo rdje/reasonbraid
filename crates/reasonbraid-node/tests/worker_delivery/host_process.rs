@@ -301,3 +301,69 @@ async fn bound_host_fixture_process_grant_marker_once_and_fresh_refusal() {
         );
     }
 }
+
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+#[tokio::test]
+#[ignore = "native calibrated macOS fixed worker; synthetic invalid CA and owned HTTP only"]
+async fn bound_host_fixture_resolution_original_stopped_unused_unknown_and_replay() {
+    for granted in [false, true] {
+        let stub = StubControlPlane::start().await;
+        let (fixture, node, local, turn) =
+            host_calls::active_with_limits(&stub, "stopped-resolution", limits(2, 8192, 32768))
+                .await;
+        let port = stub.base_url().rsplit(':').next().unwrap().parse().unwrap();
+        let (config, _) = native_config(&fixture, port);
+        let pending = turn.reserve_call(limits(1, 4096, 16384)).await.unwrap();
+        let id = pending.hold().call_id.clone();
+        let mut worker = pending
+            .prepare_control()
+            .unwrap()
+            .prepare_fixture(config)
+            .unwrap()
+            .launch(Instant::now() + Duration::from_secs(5))
+            .unwrap();
+        worker.receive_ready().unwrap();
+        if granted {
+            worker
+                .grant(Instant::now() + Duration::from_secs(1))
+                .await
+                .unwrap();
+        }
+        let mut stopped = worker.finish().unwrap();
+        assert!(stopped.resolved_fact().is_none());
+        let before = node.journal().host_call_facts(&id).await.unwrap();
+        assert_eq!(
+            before.len(),
+            usize::from(granted),
+            "cleanup alone never resolves accounting"
+        );
+        node.journal()
+            .close_host_budget_scope(&turn.scope().scope_id, Utc::now())
+            .await
+            .unwrap();
+        let first = stopped.resolve().await.unwrap().clone();
+        if granted {
+            assert!(matches!(
+                first.event,
+                reasonbraid_node::HostCallEvent::OutcomeUnknown { .. }
+            ));
+        } else {
+            assert!(matches!(
+                first.event,
+                reasonbraid_node::HostCallEvent::Unused { .. }
+            ));
+        }
+        let second = stopped.resolve().await.unwrap();
+        assert_eq!(second.sequence, first.sequence);
+        assert_eq!(second.recorded_at, first.recorded_at);
+        assert_eq!(second.event, first.event);
+        assert_eq!(
+            node.journal().host_call_facts(&id).await.unwrap().len(),
+            if granted { 2 } else { 1 }
+        );
+        drop(stopped);
+        assert_eq!(local.consumed().await, host_calls::parent());
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        assert!(stub.events().is_empty());
+    }
+}

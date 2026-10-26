@@ -62,6 +62,7 @@ impl HostControlReady {
 /// Drop closes owned descriptors and retains conservative journal/local holds.
 #[must_use = "retain control/call custody until its lifecycle is resolved"]
 pub struct HostCallControl<'turn> {
+    turn: &'turn super::ActiveHostTurn,
     custody: custody::ControlCustody<'turn>,
     controller: Option<UnixStream>,
     worker: Option<UnixStream>,
@@ -103,6 +104,7 @@ impl<'turn> PendingHostCall<'turn> {
     pub fn prepare_control(self) -> Result<HostCallControl<'turn>, HostControlCreateError<'turn>> {
         match UnixStream::pair() {
             Ok((controller, worker)) => Ok(HostCallControl {
+                turn: self.bound_turn(),
                 custody: custody::ControlCustody::Pending(self),
                 controller: Some(controller),
                 worker: Some(worker),

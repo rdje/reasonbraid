@@ -2448,12 +2448,56 @@ promise. Existing readiness timeout behavior remains unchanged.
 
 `HostFixtureCompletion` has read-only counts and no public constructor/serde/
 clone or worker setter. `StoppedHostFixture` retains those counts and attempted
-state through reaping. These are data, with no durable fact, local settlement,
-agent verdict or refund inferred. Three focused library controls pass actual
+state through reaping. These are data, with no automatic durable fact, local settlement,
+agent verdict or refund inferred. Explicit stopped resolution follows below. Three focused library controls pass actual
 Unix pairs/strict schema/framing/deadline cases with synthetic peers; they prove
-no actual producer/channel origin. Durable original fact resolution is next,
-then terminal/local accounting and final-source native qualification before use.
+no actual producer/channel origin. Explicit original resolution follows below;
+terminal/local accounting and final-source native qualification remain before use.
 Details: `docs/decisions/2026-10-26_original-node-completion-decoder.md`.
+
+### Explicit stopped-call resolution
+
+Direct worker cleanup alone writes no accounting fact. The original stopped
+owner now exposes `resolve`, with no supplied usage, receipt, reason, time,
+identity or child:
+
+```rust,ignore
+let mut stopped = worker.finish()?;
+let fact = stopped.resolve().await?; // explicit original evidence, root stays held
+let same = stopped.resolve().await?; // cached committed record, no second charge
+```
+
+Before awaiting storage, the owner freezes original decoded nullable counts,
+possible-grant state and timestamp. No-grant proof also checks held fixed code/
+work/interpreter for a started worker after direct cleanup. A write is marked
+potentially granted before its first byte attempt, even if that write fails.
+Exit status alone proves neither usage nor unused work. Failed or canceled
+resolution futures retain the owner and frozen intent for retry.
+
+One journal write transaction compares the original immutable scope/hold/maxima
+and tracked boundary, then selects and appends through canonical lifecycle rules:
+
+| Original evidence and durable state | Resolution |
+| --- | --- |
+| Protected completion and Dispatch | Completed; independent input/output counts, other dimensions unknown |
+| Dispatch without protected completion | Unknown; conservative hold remains |
+| No Dispatch and proven no possible grant | Unused |
+| Missing proof/marker, changed binding/maxima or legacy custody | Refuse; preserve the hold |
+
+Marker selection and append share `BEGIN IMMEDIATE`. A racing marker either
+precedes Unknown or follows Unused and is refused. Closed/expired late evidence
+renews no spending admission. Replays preserve original sequence/time and known
+raw overrun is retained rather than clamped. The cached result is the original
+committed record; another actor's later proof may supersede it in the journal.
+
+Three selected SQLite controls plus one actual fixed-worker control pass the
+atomic race, late/replay/strict-binding/raw-count and no-grant/unknown paths.
+Known completion input is synthetic in storage controls; native keys/CA/HTTP
+inputs are owned fixtures with no valid TLS/model completion. Original local
+root stays held and no terminal event is invented. Whole-turn terminal/local
+settlement and actual known producer/issuer/interruption qualification remain
+before live use. A standalone frame or stored record grants no authority.
+Details: `docs/decisions/2026-10-26_explicit-original-stopped-call-resolution.md`.
 
 ### One protected credential POST qualifies only the fixed TLS fixture
 

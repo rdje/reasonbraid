@@ -1,6 +1,18 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Explicit original stopped-call resolution (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.2.1`)
+
+R0818 freezes original stopped evidence/time and explicitly resolves through one
+atomic original-bound journal transaction. Known completion preserves independent
+counts; Dispatch without completion stays unknown; unused requires no possible
+grant and no durable Dispatch. Marker races cannot refund dispatched work.
+Three selected SQLite controls and one actual fixed-worker unused/unknown/replay
+control pass; local root remains held, no terminal event or automatic refund.
+Actual known producer/fault/native qualification and terminal/local follow.
+Macro/schema/SDK/commands unchanged. Details:
+docs/decisions/2026-10-26_explicit-original-stopped-call-resolution.md.
+
 ## 2026-10-26 — Daily guarded artifact sweep (`PEER-COLLAB.4.3.2.2.2.3.40`)
 
 DOC0310 runs the due public guarded sweep:0eligible/304kept,0clusters/bytes

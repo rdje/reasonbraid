@@ -12,6 +12,7 @@ use crate::{HostCallFact, HostCallHold};
 
 mod completion;
 mod grant;
+mod resolution;
 
 /// Original Node control/source/config and exact fixed child until reaped.
 /// This synchronous owner belongs on a blocking turn thread. No clone/serde or
@@ -31,6 +32,7 @@ pub struct HostFixtureWorker<'turn> {
     ready_deadline: Instant,
     launched_at: Instant,
     grant_attempted: bool,
+    grant_write_started: bool,
     completion_attempted: bool,
     completion: Option<super::HostFixtureCompletion>,
 }
@@ -65,9 +67,15 @@ impl std::error::Error for HostFixtureProcessError<'_> {
 /// Reaped/pre-start outcome retaining original call custody. Exit/ready data is
 /// not usage, descendant-cleanup proof, known unused work, refund or completion.
 #[must_use = "retain original stopped custody through accounting resolution"]
-#[derive(Debug)]
 pub struct StoppedHostFixture<'turn> {
     owner: HostFixtureWorker<'turn>,
+    resolution: Option<Box<resolution::FrozenResolution>>,
+    resolved: Option<HostCallFact>,
+}
+impl std::fmt::Debug for StoppedHostFixture<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("StoppedHostFixture { private original resolution custody }")
+    }
 }
 impl StoppedHostFixture<'_> {
     pub fn hold(&self) -> &HostCallHold {
@@ -124,6 +132,7 @@ impl<'turn> PreparedHostFixture<'turn> {
             ready_deadline: deadline,
             launched_at: Instant::now(),
             grant_attempted: false,
+            grant_write_started: false,
             completion_attempted: false,
             completion: None,
         };
@@ -220,7 +229,11 @@ impl<'turn> HostFixtureWorker<'turn> {
     /// retry; unrecoverable ownership loss is retained and never waited again.
     pub fn finish(mut self) -> Result<StoppedHostFixture<'turn>, HostFixtureProcessError<'turn>> {
         match self.stop_and_wait() {
-            Ok(()) => Ok(StoppedHostFixture { owner: self }),
+            Ok(()) => Ok(StoppedHostFixture {
+                owner: self,
+                resolution: None,
+                resolved: None,
+            }),
             Err(error) => Err(HostFixtureProcessError {
                 error,
                 owner: Box::new(self),

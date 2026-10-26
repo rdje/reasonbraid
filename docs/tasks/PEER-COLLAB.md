@@ -7959,7 +7959,7 @@ silently promoted.
                           Node original decoder/reaping/durable resolution.2
                           next clean; terminal.3/native3.3.4/38.3 still pending.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2`
-                        Status: `active`
+                        Status: `done`
                         Goal: exact original-channel completion read, direct
                           cleanup and durable completed/unknown/unused fact
                           resolution without external usage/receipt overrides.
@@ -8051,10 +8051,93 @@ silently promoted.
                             Daily cleanup.40 next clean boundary, then durable
                             original fact resolution.2 before terminal/native.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.2`
-                          Status: `pending`
+                          Status: `done`
                           Goal: freeze exact original completed/unknown/unused
                             resolution through reaping and durable append/retry;
                             no caller receipt/usage or inferred refund.
+                          Activation:965e9245/DOC0310 hooks531b93 exit0;
+                            c098d8 clean/brief0/untracked before selection.
+                            e9af31/f07e95/7ce026 recover canonical fact lifecycle,
+                            BEGIN IMMEDIATE binding checks, exact scope/hold,
+                            unknown charge/known overrun and isolated fixtures.
+                          Safe split: .1 atomic storage selection/append from
+                            prevalidated original evidence; .2 stopped-worker
+                            original evidence/frozen retry bridge. Storage alone
+                            grants no source origin, authority or local refund.
+                          Children:
+                          - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.2.1`
+                            Status: `done`
+                            Goal: stopped original evidence/frozen retry into
+                              atomic completed/unknown/unused resolution without
+                              racing a Dispatch or renewing expired admission.
+                            Plan before code: crate-private Journal facade,
+                              BEGIN IMMEDIATE, exact immutable scope/hold/maxima/
+                              boundary1 match. Read durable Dispatch in same tx;
+                              completion needs Dispatch; otherwise existing
+                              Dispatch becomes conservative unknown, absent
+                              Dispatch requires original no-grant proof for
+                              Unused. Canonical facts::write preserves sequence,
+                              timestamps/idempotence and known raw overrun.
+                              Closed/expired late proof allowed, no spend gate
+                              renewed. No public evidence/usage constructor,
+                              new table/event/outgoing/local settlement path.
+                            Focused plan: one selected filter over library and
+                              worker_delivery targets, isolated SQLite plus
+                              actual fixed-worker unknown/unused source cases: no-proof and
+                              foreign/maxima/legacy refusal, unused/unknown/known
+                              late data/replay, raw overrun, and concurrent
+                              Dispatch-versus-unused ordering across handles.
+                              Known completion input is synthetic in storage
+                              controls; actual complete TLS/producer remains
+                              native3.3.4. No model/provider/VM/PG/full CI.
+                            Acceptance: focused result/book/live/canonical,
+                              normal hooks/clean before terminal/local.4.3.
+                            Implementation: pre-codee2ed85 includes the stopped
+                              original caller in this coherent slice. Private
+                              original-turn reference, possible wire-write flag,
+                              frozen counts/no-grant proof/time and cached result
+                              bridge to crate-private atomic storage; no external
+                              receipt/usage/reason selector or root settlement.
+                            - [x] REPRODUCE / ROOT CAUSE —e9af31/f07e95/7ce026/
+                             19d362 canonical lifecycle, immutable scope/hold and
+                              original no-grant/marker boundaries. Separate read/
+                              append would race Dispatch; exit/data cannot prove
+                              unused or provider consumption.
+                            - [x] FIX —one original stopped resolve with frozen
+                              evidence/time across await, source proof before
+                              unused, exact shared immutable scope/hold/boundary1
+                              transaction, canonical known/unknown/unused append
+                              and replay. No possibly sent grant becomes unused;
+                              local root retained and no new-spend gate renewed.
+                            - [x] ADDRESSED / FOCUSED CHECK —cargo test -p
+                              reasonbraid-node --lib --test worker_delivery
+                              bound_host_fixture_resolution --locked --
+                              --include-ignored --nocapture:b5f71b exit=0/full,
+                              compile1m10s,library3pass/0fail/0ignored/56filtered
+                              (0.05s),integration1pass/0fail/0ignored/19filtered
+                              (0.53s), zero warnings/no later code edits. Native
+                              process/log/result retained run-1 under
+                              target/host_fixture_resolution_2026-10-26.
+                            - [x] NO REGRESSION —b5f71b isolated SQLite synthetic
+                              evidence tests no-proof/foreign/maxima/legacy refusal,
+                              late closed/expired known/unknown/unused replay,
+                              raw overrun and concurrent marker ordering. Actual
+                              fixed child no-grant/granted cases retain root,
+                              resolve only explicitly, no terminal events and
+                              exact repeated result. Synthetic key/invalid CA/
+                              owned HTTP target, no valid TLS/model completion.
+                              Known producer/async cancel/faults3.3.4/38.3 later.
+                            - [x] LOCKSTEP —adapter-boundary/canonical/INDEX,
+                              CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/
+                              tree/frontier/index sync. Pagesbdde60/bookf831e3/
+                              cached API6cb029 exit=0,
+                              no fresh Rustdoc; README objective/layout/commands,
+                              Rust8/Python7/SDK1/server8/7/journal10/macros unchanged.
+                              No generic lesson or live/accounting authority from
+                              standalone data, no hard input ceiling claimed.
+                            Completion: REASONBRAID-REPAIR-0818 done; no owned job.
+                              Whole-turn terminal/local.4.3 next clean; actual
+                              native3.3.4/38.3 before activation remains owned.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3`
                         Status: `pending`
                         Goal: original closed turn terminal/local settlement
@@ -19090,7 +19173,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.2` | `pending` | Original durable completed/unknown/unused resolution after guarded daily sweep |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3` | `pending` | Original whole-turn terminal/local settlement once |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -19134,6 +19217,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0818:b5f71b exit=0/full library3/56filtered plus actual-worker1/19filtered, no warnings. Atomic original resolution/race/replay/late/raw overrun plus real no-grant/granted unknown keeps root and no terminal events. Known provider completion is synthetic storage evidence; actual producer/interrupt/native remains3.3.4/38.3.
 
 - `2026-10-26` DOC0310: dryd80918/actd03f65 exit0,0eligible/304kept/0bytes removed; frozenbfeac1 and independent residued856b4 exit0 prove304directory identities intact. Scoped metadata7e01a7 preserves10044incremental bins/2610top-level candidates, no release/deps bins/logs. Latest-only cleanup record16:29:21Z; no feature/full verification repeated.
 
@@ -19468,6 +19553,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0818` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.2.1`): explicit original stopped resolution, frozen evidence and atomic canonical known/unknown/unused;3storage+1actual-worker controls pass, root/terminal integration remains.
 
 - `REASONBRAID-DOC-0310` (`PEER-COLLAB.4.3.2.2.2.3.40`): due daily public sweep removes0bytes/keeps304directory identities, preserves caches/evidence and records latest result; durable feature resolution resumes next.
 

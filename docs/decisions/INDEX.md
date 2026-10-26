@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Explicit original stopped-call resolution](2026-10-26_explicit-original-stopped-call-resolution.md) | atomic original evidence; focused SQLite/worker controls | R0818 freezes stopped intent, atomically selects known/unknown/unused and preserves replay/root charge;3storage+1actual-worker controls pass, terminal/live qualification remains pending. |
 | [2026-10-26 Original Node completion decoder](2026-10-26_original-node-completion-decoder.md) | bounded original stream; native EOF root | R0817 decodes one original granted completion and preserves stopped data; native macOS timeout-after-close fails even with queued bytes, nonblocking reader and three units pass. |
 | [2026-10-26 Protected completion after session cleanup](2026-10-26_protected-completion-after-session-cleanup.md) | original sanitized counts; focused order controls | R0816 publishes one original-bound nullable-token completion after protected cleanup with parent watch active;17 controls pass, Node decoder/fact settlement remains pending. |
 | [2026-10-26 Fresh Node marker before private grant](2026-10-26_fresh-node-marker-before-private-grant.md) | original fresh marker/write; focused native controls | R0815 claims one grant, commits original fresh admission/Dispatch before bytes and retains uncertain custody; three selected controls pass, completion/terminal/live remain gated. |

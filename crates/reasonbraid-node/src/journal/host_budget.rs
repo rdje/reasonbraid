@@ -15,6 +15,7 @@ mod closure;
 mod facts;
 mod hold;
 mod measured;
+mod resolution;
 mod scope;
 mod start;
 mod terminal;
@@ -156,6 +157,15 @@ pub struct HostBudgetScope {
     pub limits: HostBudgetLimits,
     /// Absolute deadline in the local journal's clock domain; never renewed.
     pub deadline: DateTime<Utc>,
+}
+
+/// Compare only immutable stored identity, never fresh spending admission.
+fn same_scope(actual: &HostBudgetScope, expected: &HostBudgetScope) -> bool {
+    actual.scope_id == expected.scope_id
+        && actual.attempt_id == expected.attempt_id
+        && actual.binding == expected.binding
+        && actual.limits == expected.limits
+        && actual.deadline == expected.deadline
 }
 
 /// One durable maximum, conservatively retained until separately proven usage.

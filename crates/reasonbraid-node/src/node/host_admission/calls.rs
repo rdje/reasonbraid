@@ -89,6 +89,9 @@ impl ActiveHostTurn {
     }
 }
 impl<'turn> PendingHostCall<'turn> {
+    pub(super) fn bound_turn(&self) -> &'turn ActiveHostTurn {
+        self.turn
+    }
     pub fn hold(&self) -> &HostCallHold {
         &self.hold
     }

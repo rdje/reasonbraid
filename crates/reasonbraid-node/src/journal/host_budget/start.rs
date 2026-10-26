@@ -43,11 +43,7 @@ pub(super) async fn checked_scope(
     now: DateTime<Utc>,
 ) -> Result<HostBudgetScope, HostBudgetError> {
     let scope = read_scope(&mut *conn, &expected.scope_id).await?;
-    if scope.attempt_id != expected.attempt_id
-        || scope.binding != expected.binding
-        || scope.limits != expected.limits
-        || scope.deadline != expected.deadline
-    {
+    if !super::same_scope(&scope, expected) {
         return Err(HostBudgetError::Refused(
             "bound host snapshot no longer matches",
         ));

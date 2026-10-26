@@ -768,7 +768,7 @@ requiring an unavailable hard cap must refuse before worker/VM launch. Streaming
 preparation and actual guest regression still follow; no real node is enabled.
 
 
-The follow-up public-counter calibration passes on local Darwin 27.0/arm64.
+The recorded follow-up public-counter calibration covers Darwin 27.0/arm64.
 Version-0 CPU uses Mach ticks: the public 125/3 timebase conversion yields
 0.4044 seconds against independent worker clocks near 0.4040 seconds. A living
 64 MiB touched allocation raises reported current footprint by about 64 MiB.
@@ -791,9 +791,15 @@ query/metric regressions pass. This retains group identity; it does not prove
 hostile descendants cannot escape or provide whole-tree resource accounting.
 The monitored runner remains next; no real node or new launch claim follows.
 
-The trusted-worker monitored runner now qualifies locally on Darwin 27.0/arm64,
+The recorded trusted-worker monitored runner qualification covers Darwin 27.0/arm64,
 with an explicit caller-selected `monitored` strength and `trusted-direct-process`
-scope. Hard-cap, whole-tree, unsupported host/API and invalid/expired requirements
+scope. On 2026-10-26 the current host reports macOS27.0.1; the pinned
+exact27.0 predicate correctly refuses it before key acquisition or dispatch.
+Historical27.0 evidence does not qualify that patch version. Current monitored
+readiness awaits public-counter/runner calibration under
+`PEER-COLLAB.4.3.2.2.2.3.3.4.1`, before compatibility changes or live use. See
+`docs/decisions/2026-10-26_monitored-host-patch-qualification-gap.md`.
+ Hard-cap, whole-tree, unsupported host/API and invalid/expired requirements
 refuse before creating a child. Eight native cases and twenty controls pass,
 including bounded combined output, CPU/footprint denial, TERM-ignore deadline/
 cancellation, missing observations and nonzero exit. All results are consumed.
@@ -2268,6 +2274,42 @@ It changes neither the fixed script nor another repository. Actual nested-repo,
 mount/source/ACL fault proof and process/descriptor/runtime origin remain in the
 later qualification lane before activation. Details:
 `docs/decisions/2026-10-26_held-fixture-source-and-work-custody.md`.
+
+### Owning the fixed Node worker process
+
+`PreparedHostFixture::launch(deadline)` consumes preparation into a
+`HostFixtureWorker`. Only installed `python3` from absolute trusted operator PATH
+entries is selected and held read-only. The launch uses fixed `-I -B -S`, fixed
+worker source and the original private endpoint as stdin. It clears environment,
+uses private work for HOME/TMPDIR/cwd and discards stdout/stderr. Installed
+interpreter/libraries and source administrators remain trusted read-only inputs.
+
+```rust,ignore
+let prepared = pending.prepare_control()?.prepare_fixture(config)?;
+let mut worker = prepared.launch(std::time::Instant::now()
+    + std::time::Duration::from_secs(2))?;
+let readiness = worker.receive_ready()?; // bounded data; no dispatch grant
+let request_bytes = readiness.request_bytes();
+let stopped = worker.finish()?; // original direct-child EOF/wait ownership
+```
+
+Readiness shares the original startup deadline (maximum five seconds); held
+source/work/interpreter are checked before and after reading the owned channel.
+Errors close control and retain original custody in `HostFixtureProcessError`.
+Its `into_parts` returns the error and original worker, including a started child.
+`finish` and Drop close control to request EOF and wait for that exact direct
+child, retrying interrupted waits only. Unrecoverable wait loss forbids another
+wait or PID action. No PID/group signals or hidden reaper job are used. Keep the
+owner on a blocking turn thread; cleanup can outlive the startup deadline.
+
+`StoppedHostFixture` retains the original hold, readiness and direct exit status.
+Those establish no descendant cleanup, unused work, measured usage, model
+completion or refund. No grant/dispatch API, fact/event or local debit/settlement
+is added. One ordinary actual-child missing-profile refusal/reap and prestart
+expiry control passes; the explicit configured positive remains ignored after
+current27.0.1 correctly refused the exact27.0 host guard. Native host/origin
+qualification and fresh Node grant/producer coupling remain before activation.
+Details: `docs/decisions/2026-10-26_fixed-node-fixture-process-custody.md`.
 
 ### One protected credential POST qualifies only the fixed TLS fixture
 

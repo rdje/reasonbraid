@@ -177,3 +177,6 @@ impl PreparedHostTurn {
         }
     }
 }
+
+#[cfg(unix)]
+pub use control::{HostFixtureProcessError, HostFixtureWorker, StoppedHostFixture};

@@ -55,3 +55,6 @@ pub use node::{
     HostCallControl, HostControlCreateError, HostControlReady, HostFixtureConfig,
     HostFixturePrepareError, PreparedHostFixture, HOST_CONTROL_FRAME_BYTES,
 };
+
+#[cfg(unix)]
+pub use node::{HostFixtureProcessError, HostFixtureWorker, StoppedHostFixture};

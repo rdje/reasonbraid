@@ -35,6 +35,10 @@ mod host_offer;
 #[path = "worker_delivery/host_source.rs"]
 mod host_source;
 
+#[cfg(unix)]
+#[path = "worker_delivery/host_process.rs"]
+mod host_process;
+
 use std::time::Duration;
 
 use chrono::Utc;

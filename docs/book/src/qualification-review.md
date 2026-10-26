@@ -29,6 +29,17 @@ commits. They do not establish current production qualification. Internet exposu
 remains gated by G6/G7; binding governance and quality-lift claims retain their
 existing restrictions. Current progress is in `LIVE_STATUS.md`.
 
+## Current local monitored-host prerequisite
+
+The 2026-10-26 fixed-worker readiness attempt finds macOS27.0.1 on the current
+host. The monitored profile qualifies27.0 exactly and correctly refuses the new
+patch before key acquisition or provider dispatch. Historical27.0 counter/runner
+measurements retain their original scope. Current monitored readiness is pending
+public-counter and native runner calibration owned by
+`PEER-COLLAB.4.3.2.2.2.3.3.4.1`; the guard must stay closed until that evidence
+supports a compatibility change. Ordinary fixed-process refusal/reaping passes.
+Details: `docs/decisions/2026-10-26_monitored-host-patch-qualification-gap.md`.
+
 ## Shared registry authority
 
 The former adapter and region handlers accepted a tenant-admin grant from any tenant

@@ -6,6 +6,8 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Fixed Node fixture process custody](2026-10-26_fixed-node-fixture-process-custody.md) | owned direct child; focused refusal control | R0812 fixed launch/original endpoint/EOF reaping retains original hold; configured success remains pending current host requalification. |
+| [2026-10-26 Monitored host patch qualification gap](2026-10-26_monitored-host-patch-qualification-gap.md) | P1 prerequisite; public native diagnosis | Current27.0.1 correctly refuses exact27.0 guard before key/dispatch; Native3.3.4.1 owns calibration before compatibility or activation. |
 | [2026-10-26 Held fixture source and work custody](2026-10-26_held-fixture-source-and-work-custody.md) | descriptor-bound launch preparation; focused control | R0811 retains original control/config and fixed source/private same-volume work, returns refused custody with no refund; actual process/runtime origin and grants remain pending. |
 | [2026-10-26 Original-call private preparation offer](2026-10-26_original-call-private-preparation-offer.md) | Node-bound one-shot wire; focused control | R0810 sends fixed preparation data using original pending scope/call under bounds/deadline, poisons reuse/failure and retains holds; actual worker origin/grant remain pending. |
 | [2026-10-26 Fixed private fixture bootstrap](2026-10-26_fixed-private-fixture-bootstrap.md) | private prepare/EOF lifecycle; focused controls | R0809 reads one strict offer, announces protected readiness and joins cancellation watcher; extra data cannot grant or dispatch, actual Node launch/source origin remains pending. |

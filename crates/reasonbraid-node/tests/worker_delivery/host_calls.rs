@@ -41,6 +41,14 @@ pub(super) async fn active(
     stub: &StubControlPlane,
     tag: &str,
 ) -> (Fixture, Node, Arc<LocalBudget>, ActiveHostTurn) {
+    active_with_limits(stub, tag, scope_limits()).await
+}
+
+pub(super) async fn active_with_limits(
+    stub: &StubControlPlane,
+    tag: &str,
+    limits: HostBudgetLimits,
+) -> (Fixture, Node, Arc<LocalBudget>, ActiveHostTurn) {
     let (fixture, node) = node_at(stub, tag).await;
     node.reconcile().await.unwrap();
     let command =
@@ -60,7 +68,7 @@ pub(super) async fn active(
     let prepared = node
         .prepare_host_turn(
             "patt_bound_calls",
-            scope_limits(),
+            limits,
             now + chrono::Duration::seconds(20),
             local.clone(),
         )

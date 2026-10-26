@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Fixed Node fixture process custody (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2.2`)
+
+R0812 adds fixed isolated Python launch with original private endpoint, held
+source/work/interpreter and direct-child EOF/reaping custody. Errors retain the
+original owner; status/readiness infer no usage, unused work or refund. One
+ordinary actual-child refusal/reap control passes (1ignored native positive).
+Attempted configured readiness exposed current27.0.1 versus pinned27.0 host
+qualification; Native3.3.4.1 owns calibration before changing the correct guard.
+No provider dispatch/live activation. Macro/schema/SDK/commands unchanged.
+Details: docs/decisions/2026-10-26_fixed-node-fixture-process-custody.md and
+host prerequisite: docs/decisions/2026-10-26_monitored-host-patch-qualification-gap.md.
+
 ## 2026-10-26 — Held fixture source and work custody (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2.1`)
 
 R0811 holds fixed source/private local work and original call/config/controller

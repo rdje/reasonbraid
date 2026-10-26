@@ -14,7 +14,7 @@ const DIRECTORY: OFlags = OFlags::RDONLY
     .union(OFlags::CLOEXEC);
 
 #[derive(PartialEq, Eq)]
-struct Stamp {
+pub(super) struct Stamp {
     device: u64,
     inode: u64,
     length: u64,
@@ -24,7 +24,7 @@ struct Stamp {
     owner: u32,
 }
 impl Stamp {
-    fn of(metadata: &Metadata) -> Self {
+    pub(super) fn of(metadata: &Metadata) -> Self {
         Self {
             device: metadata.dev(),
             inode: metadata.ino(),
@@ -125,7 +125,7 @@ fn walk(root: &File, relative: &str, device: u64, private: bool) -> io::Result<F
     }
     Ok(current)
 }
-fn acl(file: &File) -> io::Result<()> {
+pub(super) fn acl(file: &File) -> io::Result<()> {
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     {
         crate::identity::check_no_extended_acl(file)

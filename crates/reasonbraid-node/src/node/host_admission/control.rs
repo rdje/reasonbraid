@@ -14,9 +14,12 @@ use crate::HostCallHold;
 pub const HOST_CONTROL_FRAME_BYTES: usize = 4096;
 mod offer;
 mod prepared;
+mod process;
+mod program;
 mod source;
 pub use offer::HostFixtureConfig;
 pub use prepared::{HostFixturePrepareError, PreparedHostFixture};
+pub use process::{HostFixtureProcessError, HostFixtureWorker, StoppedHostFixture};
 
 const MAX_WAIT: Duration = Duration::from_secs(5);
 

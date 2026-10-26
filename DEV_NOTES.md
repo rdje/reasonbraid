@@ -1,6 +1,18 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Fixed Node fixture process custody (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2.2`)
+
+R0812 adds fixed isolated Python launch with original private endpoint, held
+source/work/interpreter and direct-child EOF/reaping custody. Errors retain the
+original owner; status/readiness infer no usage, unused work or refund. One
+ordinary actual-child refusal/reap control passes (1ignored native positive).
+Attempted configured readiness exposed current27.0.1 versus pinned27.0 host
+qualification; Native3.3.4.1 owns calibration before changing the correct guard.
+No provider dispatch/live activation. Macro/schema/SDK/commands unchanged.
+Details: docs/decisions/2026-10-26_fixed-node-fixture-process-custody.md and
+host prerequisite: docs/decisions/2026-10-26_monitored-host-patch-qualification-gap.md.
+
 ## 2026-10-26 — Held fixture source and work custody (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2.1`)
 
 R0811 holds fixed source/private local work and original call/config/controller

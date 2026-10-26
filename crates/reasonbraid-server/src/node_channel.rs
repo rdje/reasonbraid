@@ -69,7 +69,6 @@ use reasonbraid_core::Extensions;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 use sqlx::{PgPool, Postgres};
 
 /// The node channel's wire protocol version. History, as
@@ -79,13 +78,14 @@ use sqlx::{PgPool, Postgres};
 /// cached-decision fields (`PHASE-2.1.5.2`); 5 the lease epoch (`PHASE-2.2.2`),
 /// and the handshake's required `nonce` (`SIGNOFF-REPAIR.4.2.2`), which ADR-036
 /// rules part of version 5 as shipped; 6 the `extensions` slot and the served
-/// range (`PHASE-8.6.4.4`, ADR-036).
-pub const CHANNEL_VERSION: u32 = 6;
+/// range (`PHASE-8.6.4.4`, ADR-036); 7 adds known-failure reports and drops the
+/// four legacy ignored work-report fields.
+pub const CHANNEL_VERSION: u32 = 7;
 
 /// The previous channel version, which this server still serves (ADR-036's
-/// window): version 6's messages without `extensions`, and a handshake answer
-/// without `serves`. A request in any other version is `protocol_incompatible`.
-pub const PREVIOUS_CHANNEL_VERSION: u32 = 5;
+/// window): version 6 keeps its extension/range/enrolment vocabulary and legacy
+/// work-report reads. Other versions are `protocol_incompatible`.
+pub const PREVIOUS_CHANNEL_VERSION: u32 = 6;
 
 /// The dev-profile lease TTL: a heartbeat renews a LIVE lease by this much. 60 s
 /// gives the demo's 15 s heartbeat cadence a 4× margin; a process that stops
@@ -2394,8 +2394,9 @@ async fn result_tenant_in_tx(
     tx: &mut sqlx::Transaction<'_, Postgres>,
     node_id: &str,
     payload: &Value,
+    channel_version: u32,
 ) -> Result<Option<reasonbraid_core::TenantId>, ApiError> {
-    let Some((_, command_id)) = crate::api::node_result_command(payload) else {
+    let Some((_, command_id)) = crate::api::node_result_command(payload, channel_version) else {
         return Ok(None);
     };
     let stored: Option<String> = sqlx::query_scalar(
@@ -2446,19 +2447,13 @@ pub fn node_router_with_ca_set(pool: PgPool, cas: Arc<crate::ca::CaSet>) -> Rout
 
 /// ADR-036's window on the node channel (`PHASE-8.6.4.4`): the current version
 /// and the one before it, each request answered in its own. The `extensions`
-/// slot is the current version's alone, and is validated there; the server
-/// decides nothing on it.
+/// slot has existed since version 6, and is validated in both served versions;
+/// the server decides nothing on it.
 fn check_version(version: u32, extensions: Option<&Extensions>) -> Result<(), ApiError> {
     if version != CHANNEL_VERSION && version != PREVIOUS_CHANNEL_VERSION {
         return Err(ApiError::protocol_incompatible(version));
     }
     if let Some(extensions) = extensions {
-        if version == PREVIOUS_CHANNEL_VERSION {
-            return Err(ApiError::invalid_extensions(format!(
-                "`extensions` is not part of channel version {PREVIOUS_CHANNEL_VERSION}; \
-                 send version {CHANNEL_VERSION}"
-            )));
-        }
         extensions
             .validate()
             .map_err(|refusal| ApiError::invalid_extensions(refusal.to_string()))?;
@@ -2577,7 +2572,7 @@ async fn handshake(
         lease_epoch,
         server_time,
         offers_pending,
-        serves: (req.channel_version == CHANNEL_VERSION).then_some(ChannelVersionRange::SERVED),
+        serves: Some(ChannelVersionRange::SERVED),
         extensions: None,
     }))
 }
@@ -2695,7 +2690,8 @@ async fn events(
     //
     // Before this, the path took no guard at all, so a node-emitted result and a
     // revocation had no ordering between them to narrow.
-    let guarded_tenant = result_tenant_in_tx(&mut tx, &req.node_id, &req.payload).await?;
+    let guarded_tenant =
+        result_tenant_in_tx(&mut tx, &req.node_id, &req.payload, req.channel_version).await?;
     if let Some(tenant) = guarded_tenant {
         crate::authority::transaction::acquire_in_tx(
             &mut tx,
@@ -2722,22 +2718,31 @@ async fn events(
     .await?;
     let mut refused = None;
     if accepted {
-        if let Some(tenant) = guarded_tenant {
-            if let Err(e) =
-                crate::api::apply_node_result_in_tx(&mut tx, &req.node_id, &req.payload, tenant)
-                    .await
-            {
-                crate::telemetry::metrics().incr("results_rejected");
-                crate::log_event!("thread_result_rejected", "node_id" => &req.node_id, "reason" => e.to_string());
-                refused = Some(ResultRefusal {
-                    code: e.code.to_string(),
-                    message: e.message.clone(),
-                });
+        let applied = match guarded_tenant {
+            Some(tenant) => {
+                crate::api::apply_node_result_in_tx(
+                    &mut tx,
+                    &req.node_id,
+                    &req.payload,
+                    tenant,
+                    req.channel_version,
+                )
+                .await
             }
+            None => crate::api::validate_unbound_node_report(&req.payload, req.channel_version),
+        };
+        if let Err(e) = applied {
+            crate::telemetry::metrics().incr("results_rejected");
+            crate::log_event!("thread_result_rejected", "node_id" => &req.node_id, "reason" => e.to_string());
+            refused = Some(ResultRefusal {
+                code: e.code.to_string(),
+                message: e.message.clone(),
+            });
         }
     }
-    // A REJECTED application is a committed fact: the node did emit this event,
-    // and the refusal is stored as the work command's idempotent result. A SQL
+    // An application refusal is a committed receipt fact. Once a physical
+    // command was claimed, its semantic outcome is stored there too; a shape
+    // refusal before that claim permits a corrected report. A SQL
     // FAILURE is not — it aborts the transaction, so the COMMIT below would be
     // executed as a ROLLBACK and this handler would answer `accepted: true` for
     // a receipt that does not exist, which the node would never re-emit. Probe
@@ -2940,8 +2945,8 @@ async fn presence(
 pub struct NodeEnrollRequest {
     // Leaves: PHASE-8.6.4.5.1. Version 5's enrolment carried no version, so an
     // absent one is 5; `null` is refused rather than read as absent.
-    /// The channel version this enrolment speaks: `6`. An enrolment without one
-    /// is read as version 5, which carries a `key_secret` and no `extensions`.
+    /// The channel version this enrolment speaks. An absent version refers to
+    /// retired version 5 and is refused with the supported range.
     #[serde(default, deserialize_with = "present_version")]
     #[schemars(with = "u32")]
     pub channel_version: Option<u32>,
@@ -3082,37 +3087,23 @@ struct EnrollmentTokenRow {
 const UNVERSIONED_ENROLMENT: u32 = 5;
 
 /// ADR-036's window on enrolment (`PHASE-8.6.4.5.1`): `check_version` on the
-/// version an enrolment speaks, and its vocabulary. Version 5's vocabulary has `key_secret` and
-/// neither `channel_version` nor `extensions`; version 6's is the reverse. A
-/// field outside the version's vocabulary is refused as the strict boundary
-/// refuses an unknown or missing one, `422 invalid_command`.
+/// version an enrolment speaks and its vocabulary. Both served versions require
+/// an explicit version and refuse `key_secret`. Unversioned legacy enrolment
+/// refers to retired version 5 and gets the ordinary supported-range refusal.
 fn check_enrolment_version(req: &NodeEnrollRequest) -> Result<(), ApiError> {
-    let version = match req.channel_version {
-        None => UNVERSIONED_ENROLMENT,
-        Some(UNVERSIONED_ENROLMENT) => {
-            return Err(ApiError::outside_vocabulary(format!(
-                "a version-{UNVERSIONED_ENROLMENT} enrolment carries no `channel_version`; \
-                 send none, or send version {CHANNEL_VERSION}"
-            )))
-        }
-        Some(version) => version,
-    };
+    let version = req.channel_version.unwrap_or(UNVERSIONED_ENROLMENT);
     check_version(version, req.extensions.as_ref())?;
-    match (version == UNVERSIONED_ENROLMENT, req.key_secret.is_some()) {
-        (true, false) => Err(ApiError::outside_vocabulary(format!(
-            "missing field `key_secret`, which a version-{UNVERSIONED_ENROLMENT} enrolment \
-             requires"
-        ))),
-        (false, true) => Err(ApiError::outside_vocabulary(format!(
+    if req.key_secret.is_some() {
+        return Err(ApiError::outside_vocabulary(format!(
             "unknown field `key_secret`: channel version {version} has none, and the node \
              proves itself with the workload certificate its enrolment returns"
-        ))),
-        _ => Ok(()),
+        )));
     }
+    Ok(())
 }
 
 /// Consume a one-time enrollment token: validate it, get-or-create the host, land
-/// the node (and, at version 5, its dev key) in the 0007/0008 identity tables,
+/// the node in the 0007/0008 identity tables, removing any legacy dev key,
 /// and mark the token used — ONE transaction. A refused attempt commits only its
 /// audit row.
 async fn enroll(
@@ -3372,36 +3363,12 @@ async fn enroll(
         .await?;
     }
 
-    // The dev key, version 5's alone (`PHASE-8.6.4.5.1`; `check_enrolment_version`
-    // admits a secret in no other version). A version-5 enrolment writes it, and a replacement SWAPS it, since the old secret died with the
-    // machine (one dev secret per node). An upsert, because the node being
-    // replaced may have enrolled at version 6 and have no row. A version-6
-    // enrolment stores none, and a version-6 replacement removes the old secret
-    // rather than leave it beside a node that no longer holds it.
-    match req.key_secret.as_deref() {
-        Some(secret) => {
-            let fingerprint = Sha256::digest(secret.as_bytes())
-                .iter()
-                .map(|b| format!("{b:02x}"))
-                .collect::<String>();
-            sqlx::query(
-                "INSERT INTO node_keys (node_id, key_fingerprint, key_secret) VALUES ($1, $2, $3) \
-                 ON CONFLICT (node_id) DO UPDATE \
-                 SET key_fingerprint = EXCLUDED.key_fingerprint, key_secret = EXCLUDED.key_secret",
-            )
-            .bind(&req.node_id)
-            .bind(&fingerprint)
-            .bind(secret)
-            .execute(&mut *tx)
-            .await?;
-        }
-        None => {
-            sqlx::query("DELETE FROM node_keys WHERE node_id = $1")
-                .bind(&req.node_id)
-                .execute(&mut *tx)
-                .await?;
-        }
-    }
+    // Both served versions use workload certificates. A replacement removes
+    // any dev secret left by a version-5 machine; no new secret is stored.
+    sqlx::query("DELETE FROM node_keys WHERE node_id = $1")
+        .bind(&req.node_id)
+        .execute(&mut *tx)
+        .await?;
 
     // The workload certificate (`.1.2.1`, ADR-007): issue the short-lived leaf,
     // persist it, and return it (with the dev-escrowed key) to the node.
@@ -3682,7 +3649,8 @@ mod published_schemas {
     /// an event's payload. The envelopes still type `payload` as any JSON, since
     /// a command or an event may carry something else; these say what the work
     /// payloads are. They were published without a channel version change, so
-    /// version 5 has no frozen copy: the payloads are the same in both versions.
+    /// version 5 has no frozen copy. Version6's payloads are frozen separately;
+    /// current7 adds known failure and removes the four legacy ignored fields.
     fn payloads() -> Vec<(&'static str, &'static str, Schema)> {
         vec![
             (
@@ -3693,7 +3661,7 @@ mod published_schemas {
             (
                 "work-report",
                 include_str!("../schema/node-channel/work-report.schema.json"),
-                schema_for!(reasonbraid_core::WorkReport),
+                schema_for!(reasonbraid_core::WorkReportV7),
             ),
         ]
     }
@@ -3762,6 +3730,67 @@ mod published_schemas {
         ]
     }
 
+    fn frozen_version_6() -> Vec<(&'static str, &'static str)> {
+        vec![
+            (
+                "enroll-request",
+                include_str!("../schema/node-channel/6/enroll-request.schema.json"),
+            ),
+            (
+                "enroll-response",
+                include_str!("../schema/node-channel/6/enroll-response.schema.json"),
+            ),
+            (
+                "handshake-request",
+                include_str!("../schema/node-channel/6/handshake-request.schema.json"),
+            ),
+            (
+                "handshake-response",
+                include_str!("../schema/node-channel/6/handshake-response.schema.json"),
+            ),
+            (
+                "rotate-request",
+                include_str!("../schema/node-channel/6/rotate-request.schema.json"),
+            ),
+            (
+                "rotate-response",
+                include_str!("../schema/node-channel/6/rotate-response.schema.json"),
+            ),
+            (
+                "events-request",
+                include_str!("../schema/node-channel/6/events-request.schema.json"),
+            ),
+            (
+                "events-receipt",
+                include_str!("../schema/node-channel/6/events-receipt.schema.json"),
+            ),
+            (
+                "ack-request",
+                include_str!("../schema/node-channel/6/ack-request.schema.json"),
+            ),
+            (
+                "ack-response",
+                include_str!("../schema/node-channel/6/ack-response.schema.json"),
+            ),
+            (
+                "poll-request",
+                include_str!("../schema/node-channel/6/poll-request.schema.json"),
+            ),
+            (
+                "poll-response",
+                include_str!("../schema/node-channel/6/poll-response.schema.json"),
+            ),
+            (
+                "heartbeat-request",
+                include_str!("../schema/node-channel/6/heartbeat-request.schema.json"),
+            ),
+            (
+                "heartbeat-response",
+                include_str!("../schema/node-channel/6/heartbeat-response.schema.json"),
+            ),
+        ]
+    }
+
     /// What version 6 changed in one message (ADR-036): the fields it added, the
     /// fields version 5 had that it dropped, and whether the message's own
     /// description was rewritten to match.
@@ -3813,19 +3842,19 @@ mod published_schemas {
     #[test]
     fn version_6_is_version_5_with_exactly_adr_036s_changes() {
         let frozen = frozen_version_5();
-        let current = messages();
+        let current = frozen_version_6();
         assert_eq!(
             frozen.iter().map(|(name, _)| *name).collect::<Vec<_>>(),
             current.iter().map(|(name, ..)| *name).collect::<Vec<_>>(),
             "every published message has its frozen version-5 copy"
         );
-        for ((name, frozen), (_, _, generated)) in frozen.into_iter().zip(current) {
+        for ((name, frozen), (_, generated)) in frozen.into_iter().zip(current) {
             let Changes {
                 added,
                 dropped,
                 description_rewritten,
             } = version_6_changes(name);
-            let mut version_6 = serde_json::to_value(&generated).unwrap();
+            let mut version_6: Value = serde_json::from_str(generated).unwrap();
             let mut version_5: Value = serde_json::from_str(frozen)
                 .unwrap_or_else(|error| panic!("`5/{name}.schema.json` is not JSON: {error}"));
             for field in added {
@@ -3865,6 +3894,46 @@ mod published_schemas {
                 "`{name}`: version 6 changed more than ADR-036's changes"
             );
         }
+    }
+
+    #[test]
+    fn version_7_preserves_version_6_envelopes_and_frozen_payloads() {
+        for ((name, _, generated), (_, frozen)) in messages().into_iter().zip(frozen_version_6()) {
+            let mut current = serde_json::to_value(generated).unwrap();
+            let mut previous: Value = serde_json::from_str(frozen).unwrap();
+            if name == "enroll-request" {
+                current["properties"]["channel_version"]
+                    .as_object_mut()
+                    .unwrap()
+                    .remove("description");
+                previous["properties"]["channel_version"]
+                    .as_object_mut()
+                    .unwrap()
+                    .remove("description");
+            }
+            assert_eq!(current, previous, "{name}: envelope fields stay compatible");
+        }
+        let frozen_work: Value = serde_json::from_str(include_str!(
+            "../schema/node-channel/6/work-report.schema.json"
+        ))
+        .unwrap();
+        assert_eq!(
+            frozen_work,
+            serde_json::to_value(schema_for!(reasonbraid_core::WorkReport)).unwrap()
+        );
+        let mut frozen_item: Value = serde_json::from_str(include_str!(
+            "../schema/node-channel/6/work-item.schema.json"
+        ))
+        .unwrap();
+        let current_item = serde_json::to_value(schema_for!(reasonbraid_core::WorkItem)).unwrap();
+        // Correct the old false "always false" explanation, not the vocabulary.
+        assert_ne!(
+            frozen_item["properties"]["allow_possible_duplicate"]["description"],
+            current_item["properties"]["allow_possible_duplicate"]["description"]
+        );
+        frozen_item["properties"]["allow_possible_duplicate"]["description"] =
+            current_item["properties"]["allow_possible_duplicate"]["description"].clone();
+        assert_eq!(frozen_item, current_item);
     }
 
     #[test]
@@ -4049,28 +4118,17 @@ mod version_window {
     }
 
     #[test]
-    fn the_slot_is_refused_in_the_previous_version_and_outside_its_bounds() {
-        let refused = check_version(
-            PREVIOUS_CHANNEL_VERSION,
-            Some(&slot(json!({ "acme.trace": "t" }))),
-        )
-        .expect_err("version 5 has no slot");
-        assert_eq!(
-            (refused.status, refused.code),
-            (StatusCode::BAD_REQUEST, "invalid_extensions")
-        );
-        assert_eq!(
-            refused.message,
-            "`extensions` is not part of channel version 5; send version 6"
-        );
-
-        let refused = check_version(CHANNEL_VERSION, Some(&slot(json!({ "Trace": 1 }))))
-            .expect_err("a malformed key");
-        assert_eq!(
-            (refused.status, refused.code),
-            (StatusCode::BAD_REQUEST, "invalid_extensions")
-        );
-        assert!(refused.message.contains("`Trace`"), "{}", refused.message);
+    fn both_served_versions_keep_their_extension_slot_and_validate_it() {
+        for version in [PREVIOUS_CHANNEL_VERSION, CHANNEL_VERSION] {
+            assert!(check_version(version, Some(&slot(json!({"acme.trace":"t"})))).is_ok());
+            let refused =
+                check_version(version, Some(&slot(json!({"Trace":1})))).expect_err("malformed key");
+            assert_eq!(
+                (refused.status, refused.code),
+                (StatusCode::BAD_REQUEST, "invalid_extensions")
+            );
+            assert!(refused.message.contains("`Trace`"));
+        }
     }
 
     /// An enrolment body with `fields` over the four every version carries.
@@ -4091,68 +4149,39 @@ mod version_window {
     }
 
     #[test]
-    fn an_enrolment_speaks_version_5_without_a_version_and_6_with_one() {
-        let served = |fields: Value| check_enrolment_version(&enrolment(fields).unwrap()).is_ok();
-        assert!(
-            served(json!({ "key_secret": "s" })),
-            "version 5, as it always was"
-        );
-        assert!(served(json!({ "channel_version": 6 })), "version 6");
-        assert!(served(
-            json!({ "channel_version": 6, "extensions": { "acme.trace": "t" } })
-        ));
-        assert!(
-            enrolment(json!({ "channel_version": null })).is_err(),
-            "`null` is no version, and would otherwise read as version 5"
-        );
-    }
-
-    #[test]
-    fn key_secret_is_version_5s_vocabulary_alone() {
-        let outside = StatusCode::UNPROCESSABLE_ENTITY;
-        assert_eq!(
-            enrolment_refusal(json!({})),
-            (
-                outside,
-                "invalid_command",
-                "missing field `key_secret`, which a version-5 enrolment requires".into()
+    fn enrolment_serves_explicit_6_and_7_without_a_dev_secret() {
+        for version in [6, 7] {
+            assert!(check_enrolment_version(
+                &enrolment(json!({"channel_version":version})).unwrap()
             )
-        );
-        assert_eq!(
-            enrolment_refusal(json!({ "channel_version": 6, "key_secret": "s" })),
-            (
-                outside,
-                "invalid_command",
-                "unknown field `key_secret`: channel version 6 has none, and the node proves \
-                 itself with the workload certificate its enrolment returns"
-                    .into()
+            .is_ok());
+            assert!(check_enrolment_version(
+                &enrolment(json!({"channel_version":version,"extensions":{"acme.trace":"t"}}))
+                    .unwrap()
             )
-        );
-        assert_eq!(
-            enrolment_refusal(json!({ "channel_version": 5, "key_secret": "s" })),
-            (
-                outside,
-                "invalid_command",
-                "a version-5 enrolment carries no `channel_version`; send none, or send \
-                 version 6"
-                    .into()
-            )
-        );
-        let (status, code, _) =
-            enrolment_refusal(json!({ "key_secret": "s", "extensions": { "acme.trace": "t" } }));
-        assert_eq!(
-            (status, code),
-            (StatusCode::BAD_REQUEST, "invalid_extensions")
-        );
-        let (status, code, message) = enrolment_refusal(json!({ "channel_version": 7 }));
-        assert_eq!(
-            (status, code),
-            (StatusCode::BAD_REQUEST, "protocol_incompatible")
-        );
-        assert!(
-            message.ends_with("serves {\"min\": 5, \"max\": 6}"),
-            "{message}"
-        );
+            .is_ok());
+            let (status, code, message) =
+                enrolment_refusal(json!({"channel_version":version,"key_secret":"s"}));
+            assert_eq!(
+                (status, code),
+                (StatusCode::UNPROCESSABLE_ENTITY, "invalid_command")
+            );
+            assert!(message.contains("unknown field `key_secret`"));
+        }
+        assert!(enrolment(json!({"channel_version":null})).is_err());
+        for fields in [
+            json!({}),
+            json!({"key_secret":"s"}),
+            json!({"channel_version":5}),
+            json!({"channel_version":8}),
+        ] {
+            let (status, code, message) = enrolment_refusal(fields);
+            assert_eq!(
+                (status, code),
+                (StatusCode::BAD_REQUEST, "protocol_incompatible")
+            );
+            assert!(message.ends_with("serves {\"min\": 6, \"max\": 7}"));
+        }
     }
 
     #[test]
@@ -4167,7 +4196,7 @@ mod version_window {
                 refused.message,
                 format!(
                     "channel protocol version {outside} is not supported; this server \
-                     serves {{\"min\": 5, \"max\": 6}}"
+                     serves {{\"min\": 6, \"max\": 7}}"
                 )
             );
         }

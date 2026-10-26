@@ -113,6 +113,25 @@ mod tests {
     use crate::{BudgetDimensions, WorkReport};
     use serde_json::json;
 
+    /// Generate the work publications without compiling the server runtime.
+    #[test]
+    #[ignore]
+    fn write_channel_7_work_schemas() {
+        let dir = crate::repository_root()
+            .expect("repository root")
+            .join("crates/reasonbraid-server/schema/node-channel");
+        for (name, schema) in [
+            ("work-report", schemars::schema_for!(WorkReportV7)),
+            ("work-item", schemars::schema_for!(crate::WorkItem)),
+        ] {
+            std::fs::write(
+                dir.join(format!("{name}.schema.json")),
+                format!("{}\n", serde_json::to_string_pretty(&schema).unwrap()),
+            )
+            .unwrap();
+        }
+    }
+
     #[test]
     fn known_failure_requires_identity_and_reason_without_extending_version_6() {
         let payload = json!({"kind":"work_failed", "command_id":"work_retry_A",

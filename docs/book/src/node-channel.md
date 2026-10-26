@@ -33,9 +33,10 @@ GET  /v1/nodes/presence    observable online/offline state
 POST /v1/nodes/enroll      the one-time-token enrollment (`.1.2.1`)
 ```
 
-Every message carries a `channel_version` (currently **6**) and rejects unknown
+Every message carries a `channel_version` (currently **7**) and rejects unknown
 fields, so a forged authoritative field or a misspelling fails loudly, on both
-sides. The history: version 6 added the `extensions` slot and the served range
+sides. Version 7 adds known-failure receipts and removes the four legacy ignored
+work-report fields. The history: version 6 added the `extensions` slot and the served range
 (below, `PHASE-8.6.4.4`); version 5 the lease epoch (`PHASE-2.2.2`) and the
 handshake's `nonce`; version 4 the cached-decision fields (`PHASE-2.1.5.2`);
 version 3 the certificate-proofed handshake and rotation (`PHASE-2.1.2.2`);
@@ -44,59 +45,38 @@ version 2 the key-proof handshake, fencing-token leases and heartbeats
 
 ### Versions and compatibility
 
-A server serves **its own version and the one before it** (ADR-036,
-`docs/adr/036-protocol-compatibility-and-extension.md`), so it can be upgraded
-before its nodes: a server at version 6 serves version-6 and version-5 nodes.
+The server implementation now serves **7 and 6**, answering each request in
+its own version, as ADR-036 requires. Version 6 keeps its extension slot,
+handshake range, explicit enrollment and legacy report reads. Its sixteen
+published message/payload schemas are frozen in
+`crates/reasonbraid-server/schema/node-channel/6/`. Version-5 schemas remain as
+historical records, but version 5 is outside the active window.
 
-- **Each request is answered in its own version.** A version-5 request gets a
-  version-5 answer: `"channel_version": 5`, and only the fields version 5 has, so
-  a version-5 node, which refuses fields it does not know, reads exactly what it
-  always read. Version 5's schemas are kept, frozen as they were published, in
-  `crates/reasonbraid-server/schema/node-channel/5/`, and a test sends a
-  hand-built version-5 handshake, rotation, poll, result, ack and heartbeat to a
-  version-6 server and checks every answer against them.
-- **The version-6 handshake states the range** in its answer, so a node learns it
-  without guessing: `"serves": {"min": 5, "max": 6}`.
-- **Any other version is refused** `400 protocol_incompatible`, and the message
-  names the range:
+- Both served versions accept bounded `extensions`: at most 16 namespaced keys,
+  each at most 64 bytes, and 4,096 bytes of compact JSON. Invalid slots get
+  `400 invalid_extensions`. Extensions carry no authority and are outside the
+  proof's signed bytes.
+- Both handshakes return `"serves": {"min": 6, "max": 7}`. Other versions get
+  `400 protocol_incompatible`, with that range in the message:
 
   ```text
-  channel protocol version 4 is not supported; this server serves {"min": 5, "max": 6}
+  channel protocol version 5 is not supported; this server serves {"min": 6, "max": 7}
   ```
 
-- **Every versioned message may carry `extensions`** from version 6: optional
-  data a reader may ignore, keyed `<namespace>.<name>`, on which the server
-  decides nothing and, while no key is registered as preserved, stores nothing.
-  At most 16 keys, each at most 64 bytes, and 4,096 bytes of compact JSON in
-  all; anything else is refused `400 invalid_extensions`, and so is the slot on a
-  version-5 request, which has no such field:
+- Enrollment at 6 or 7 carries an explicit version and no `key_secret`. A secret
+  is refused `422 invalid_command`. Unversioned enrollment refers to retired
+  version 5 and receives the range refusal before its token is consumed. A
+  supported replacement removes any legacy secret left by the lost machine.
 
-  ```text
-  `extensions` is not part of channel version 5; send version 6
-  ```
-
-  The slot is not part of the handshake's or the rotation's signed bytes, which
-  are the same fields in both versions: an extension decides nothing, and data
-  that must be authenticated belongs in the core, as a new version.
-
-Upgrade the server first, then the nodes: a version-6 node against a version-5
-server is refused `protocol_incompatible`. ⚠️ The handshake's `nonce`
-([below](annex-channel.md#a-captured-proof-cannot-be-replayed)) became a required field without a
-version bump, so a node written before it is refused for the missing field
-rather than as `protocol_incompatible`; ADR-036 rules it part of version 5 as
-shipped, though under its rule (any change to a message's core fields is a new
-version) it would have needed a version of its own.
-
-**Enrollment is versioned from 6** (`PHASE-8.6.4.5.1`). Version 5's enrollment
-carried no `channel_version` and a `key_secret`, a secret the node chose, which
-the server stored and never read once the certificate proof replaced it (version
-3). So an enrollment **without** a version is version 5: it must carry a
-`key_secret`, which is stored as before, and may not carry `extensions`. A
-version-6 enrollment carries `"channel_version": 6` and **no** `key_secret`, and
-the server stores no secret for it; replacing a node at version 6 removes the
-old one. A field outside the version's vocabulary is refused `422
-invalid_command`, as an unknown field is: a secret in version 6, none in version
-5, or `"channel_version": 5`, which version 5's enrollment never carried.
+Upgrade the server first. The Rust node still speaks 6 while atomic failure
+emission is implemented; its successful/dead-letter reports keep their existing
+meaning. The independent Python node follows 7's published success vocabulary.
+A new-7 node cannot talk to an old-6 server. Server rollback also predates the
+new failure-settlement rule; protocol readability alone does not qualify an
+operational rollback. Native version-window and accounting controls are authored
+but deferred to the later batch, so the previous G8 runs do not qualify this
+changed implementation. See
+`docs/decisions/2026-10-26_server-7-known-failure-settlement.md`.
 
 ⚠️ Corrected 2026-10-01 (`SIGNOFF-REPAIR.11.78`): the handshake example below said
 `"channel_version": 4` and had no `nonce`, and the result receipt said
@@ -112,8 +92,8 @@ the message it shows.
 `heartbeat-response`. They are generated from the types the server reads and
 writes, and a test fails if one drifts from its type, so a node written without
 this repository's code can be built against them (`PHASE-8.6.3.1`, ADR-036).
-Version 5's are kept beside them, frozen, in `node-channel/5/`, enrollment's
-among them: without a version, and with the secret.
+Version 6's messages and work payloads are frozen in `node-channel/6/`.
+Version 5's older publication remains in `node-channel/5/` for historical evidence.
 
 ### Every request is bounded
 
@@ -141,19 +121,18 @@ shorten them with `NodeChannel::with_timeouts`.
 ## Authentication (`.1.2.2`, certificate-proofed)
 
 The channel is authenticated end to end with the workload certificate
-(ADR-007, `PHASE-2.1.2`). A version-5 enrollment still hands the server a
-secret, which it stores and never reads, and a version-6 one sends none: the
-CHANNEL identity is the certificate:
+(ADR-007, `PHASE-2.1.2`). Both served enrollment versions send no secret:
+the channel identity is the certificate.
 
 1. **Enrollment** registers the node with a one-time token
    (`rb node issue-token` + `rb-node --enroll-token … --enroll-nonce …`).
-   `rb-node` enrolls at version 6 and sends no secret; its `--node-secret` is
-   ignored with a warning and goes when version 5 leaves the server's window. A
-   version-6 enrollment body:
+   `rb-node` still enrolls at version 6 and sends no secret. Its legacy
+   `--node-secret` flag is still ignored with a warning; its removal belongs to
+   the node-upgrade slice. The current server-version enrollment body is:
 
    ```json
    {
-     "channel_version": 6,
+     "channel_version": 7,
      "token_id": "tok_…",
      "node_id": "rol_…",
      "host_claim": "host-a",
@@ -281,7 +260,7 @@ CHANNEL identity is the certificate:
 
    ```json
    {
-     "channel_version": 6,
+     "channel_version": 7,
      "node_id": "rol_…",
      "last_acked_cursor": 3,
      "pending_operations": ["op_…"],
@@ -543,12 +522,14 @@ And the work given up:
   `content` (a result) or `reason` (a dead letter), is answered in the receipt's
   `refused` with `invalid_command`, and changes nothing else: no fold, no
   settlement, no quarantine. A corrected report can follow under a new event id.
-  An event whose `kind` is neither of these two, or that names no `command_id`,
-  is not a report: the receipt records it, and nothing else happens. Four fields
-  are the exception, accepted and ignored, because ReasonBraid's own node sent
-  them before the report was published: `work_kind` and `reservation_id` beside
-  the result, and `cost` and `confidence` inside `usage`. The next channel
-  version drops them.
+  An event whose kind is outside its version's report vocabulary remains an
+  ordinary receipt. Channel6 also treats a missing command id that way; channel7
+  validates recognized report shapes even without a resolvable command, returning
+  `invalid_command` for missing required fields without changing a hold. Four fields
+  are exceptions only in channel6, accepted and ignored because ReasonBraid's
+  own node sent them before the report was published: `work_kind` and `reservation_id` beside
+  the result, and `cost` and `confidence` inside `usage`. Channel7 refuses
+  all four.
 - **A dead letter takes the command out of delivery**, recording the reason,
   unless this node already delivered its result. With
   `retry_requires_authorization`, the server keeps the reservation counted,
@@ -571,15 +552,13 @@ nothing and can be corrected. A redelivery of one physical result remains
 idempotent. Either receipt order has current authored controls; their native run
 is deferred. Pre-upgrade in-place retries still need historical reconciliation.
 
-### Prepared channel-7 failure reports
+### Channel-7 known-failure receipts
 
-The core library now defines a separate `WorkReportV7` vocabulary. Server
-activation and durable worker emission are the next slices; the running server
-still serves channels **6 and 5**, and neither treats this new type as a failure
-settlement. The existing `WorkReport` remains channel 6's compatibility type.
-SDK1's adapter failure stays reason-only.
-
-The prepared failure shape is:
+Channel7 reads the separate `WorkReportV7` vocabulary. The server accepts
+`work_failed` as an accounting receipt for a known failure after dispatch, not
+as a contribution. The Rust worker's atomic failure journaling/emission is still
+next; its channel6 failures continue to rely on the retained central hold.
+SDK1's failure remains reason-only. The receipt shape is:
 
 ```json
 { "kind": "work_failed", "command_id": "work_retry_B",
@@ -599,9 +578,21 @@ fields: `work_kind`, `reservation_id`, `cost`, and `confidence`. Unknown fields
 are refused in each report and its usage. Successful content, attempt linkage
 and replacement runs convert to the existing domain inputs. Counts retain the
 existing rule: absent, null or non-whole means unknown, rather than zero. These
-are core representation contracts, not a claim of active receipt delivery or
-central settlement. Their focused contract check is recorded in
-`docs/decisions/2026-10-26_channel-7-work-report-types.md`.
+are preserved by the core conversion and server settlement path. The fenced
+node and its own node/tenant-bound physical inbox row select the reservation.
+The server claims that physical result slot, settles the hold conservatively,
+and quarantines the work; a correct failure receipt has no `refused` error.
+It claims no logical-answer slot, so a delayed failure cannot preempt another
+already-authorized attempt's answer. Physical redelivery does not settle twice;
+a contradictory success for the same physical command conflicts.
+
+In channel6, this new kind is still an ordinary event with no failure-settlement
+effect. Its existing result/dead-letter reads are unchanged. Type/schema
+publication and syntax checks are small local checks; the new public HTTP,
+frozen-window and actual worker controls remain unexecuted in the later batch.
+No provider bill, live charge or completed migration is inferred. See
+`docs/decisions/2026-10-26_channel-7-work-report-types.md` and the server record
+linked above.
 
 ## Ambiguous attempts on the operator surface
 
@@ -1224,7 +1215,7 @@ charged nowhere. The reservation settled is the one the **server** put on the
 work item, never an id the node's payload names. And the receipt now says so:
 
 ```json
-{ "channel_version": 6, "accepted": true,
+{ "channel_version": 7, "accepted": true,
   "refused": { "code": "unauthorized", "message": "authorization denied (…): …" } }
 ```
 

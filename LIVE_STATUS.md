@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Server7 failure receipts (`PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.2`)
+
+R0772 implements channel7/frozen6: strict known-failure receipts settle their
+physical command's own hold conservatively, without a contribution or logical
+answer claim. Both versions keep extensions/range/enrolment;5 retires. Current
+work schemas generated, old flag description corrected, Python producer follows7;
+Rust node6 awaits atomic failure emission. Syntax/format, schema writer and Python self-controls pass; current HTTP/
+window/ledger controls authored, native/type/rollback qualification deferred.
+A malformed-result consumed-state risk is owned at6.2.3.2.3.1 before that batch.
+Macro statuses unchanged. Details:
+docs/decisions/2026-10-26_server-7-known-failure-settlement.md.
+
 ## 2026-10-26 — Prepared failure-report vocabulary (`PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.1`)
 
 R0771 adds separate channel7 work-report/result/usage and known-failure core

@@ -345,12 +345,10 @@ async fn submit_event(
 }
 
 /// A `work_result` payload as the node emits it (`.6.2` contract).
-fn work_result(command_id: &str, content: &str, reservation_id: &str, attempt_id: &str) -> Value {
+fn work_result(command_id: &str, content: &str, attempt_id: &str) -> Value {
     json!({
         "kind": "work_result",
-        "work_kind": "contribute",
         "command_id": command_id,
-        "reservation_id": reservation_id,
         "attempt_id": attempt_id,
         "content": content,
         "usage": { "input_tokens": 41, "output_tokens": 17 },
@@ -564,7 +562,7 @@ async fn a_node_result_waits_for_an_exclusive_tenant_guard() {
     let client = reqwest::Client::new();
     let base = server.base();
     let f = fixture(&client, &base).await;
-    let (command_id, reservation, token, epoch) = work_item(&client, &base, &f).await;
+    let (command_id, _reservation, token, epoch) = work_item(&client, &base, &f).await;
 
     let before_receipts = receipt_count(&pool, &f.role).await;
     let before_contributions = contribution_count(&pool, &f.tenant).await;
@@ -574,7 +572,6 @@ async fn a_node_result_waits_for_an_exclusive_tenant_guard() {
     let result = work_result(
         &command_id,
         "the agent's independent answer",
-        &reservation,
         "att_00000000-0000-7000-8000-000000000001",
     );
     let submission = {
@@ -665,7 +662,7 @@ async fn the_tenant_guard_is_taken_before_the_lease_lock() {
     let client = reqwest::Client::new();
     let base = server.base();
     let f = fixture(&client, &base).await;
-    let (command_id, reservation, token, epoch) = work_item(&client, &base, &f).await;
+    let (command_id, _reservation, token, epoch) = work_item(&client, &base, &f).await;
 
     // Hold the node's lease row, so the handler blocks at `verify_fencing_in_tx`.
     let mut lease_tx = pool.begin().await.expect("begin the lease holder");
@@ -680,7 +677,6 @@ async fn the_tenant_guard_is_taken_before_the_lease_lock() {
     let result = work_result(
         &command_id,
         "the answer that must wait",
-        &reservation,
         "att_00000000-0000-7000-8000-000000000002",
     );
     let submission = {
@@ -759,7 +755,7 @@ async fn a_shared_guard_and_an_unrelated_tenant_do_not_block_a_node_result() {
     let client = reqwest::Client::new();
     let base = server.base();
     let f = fixture(&client, &base).await;
-    let (command_id, reservation, token, epoch) = work_item(&client, &base, &f).await;
+    let (command_id, _reservation, token, epoch) = work_item(&client, &base, &f).await;
 
     let stranger = hold(&pool, TenantId::new(), GuardMode::Exclusive).await;
     let shared = hold(&pool, f.tenant_id, GuardMode::Shared).await;
@@ -767,7 +763,6 @@ async fn a_shared_guard_and_an_unrelated_tenant_do_not_block_a_node_result() {
     let result = work_result(
         &command_id,
         "compatible with a shared reader",
-        &reservation,
         "att_00000000-0000-7000-8000-000000000003",
     );
     let (status, receipt) = timeout(
@@ -811,14 +806,13 @@ async fn authority_changed_while_the_result_waits_is_evaluated_after_the_wait() 
     let client = reqwest::Client::new();
     let base = server.base();
     let f = fixture(&client, &base).await;
-    let (command_id, reservation, token, epoch) = work_item(&client, &base, &f).await;
+    let (command_id, _reservation, token, epoch) = work_item(&client, &base, &f).await;
 
     let holder = hold(&pool, f.tenant_id, GuardMode::Exclusive).await;
 
     let result = work_result(
         &command_id,
         "an answer whose authority expires first",
-        &reservation,
         "att_00000000-0000-7000-8000-000000000004",
     );
     let submission = {
@@ -908,7 +902,6 @@ async fn a_revoked_grant_refuses_a_later_node_result() {
     let result = work_result(
         &command_id,
         "an answer from revoked authority",
-        &reservation,
         "att_00000000-0000-7000-8000-000000000005",
     );
     let (status, receipt) = submit_event(
@@ -978,7 +971,7 @@ async fn a_storage_failure_in_the_fold_is_not_reported_as_an_accepted_receipt() 
     let client = reqwest::Client::new();
     let base = server.base();
     let f = fixture(&client, &base).await;
-    let (command_id, reservation, token, epoch) = work_item(&client, &base, &f).await;
+    let (command_id, _reservation, token, epoch) = work_item(&client, &base, &f).await;
 
     sqlx::query(
         "CREATE OR REPLACE FUNCTION rb_test_reject_marker() RETURNS trigger AS $$ \
@@ -1003,7 +996,6 @@ async fn a_storage_failure_in_the_fold_is_not_reported_as_an_accepted_receipt() 
     let result = work_result(
         &command_id,
         "RB-INJECTED-STORAGE-FAULT",
-        &reservation,
         "att_00000000-0000-7000-8000-000000000006",
     );
     let (status, receipt) = submit_event(
@@ -1119,8 +1111,8 @@ async fn two_nodes_holding_one_command_id_each_fold_their_own_result() {
         key_hex: key_b,
     };
 
-    let (cmd_a, res_a, token_a, epoch_a) = work_item(&client, &base, &a).await;
-    let (cmd_b, res_b, token_b, epoch_b) = work_item(&client, &base, &b).await;
+    let (cmd_a, _res_a, token_a, epoch_a) = work_item(&client, &base, &a).await;
+    let (cmd_b, _res_b, token_b, epoch_b) = work_item(&client, &base, &b).await;
     assert_ne!(cmd_a, cmd_b, "sanity: two trigger events, two ids");
     // The collision: B's work item carries A's command id.
     sqlx::query("UPDATE node_inbox SET command_id = $1 WHERE node_id = $2 AND command_id = $3")
@@ -1143,7 +1135,6 @@ async fn two_nodes_holding_one_command_id_each_fold_their_own_result() {
         &work_result(
             &cmd_a,
             "A's own answer",
-            &res_a,
             "att_00000000-0000-7000-8000-000000000031",
         ),
     )
@@ -1161,7 +1152,6 @@ async fn two_nodes_holding_one_command_id_each_fold_their_own_result() {
         &work_result(
             &cmd_a,
             "B's own answer",
-            &res_b,
             "att_00000000-0000-7000-8000-000000000032",
         ),
     )
@@ -1186,7 +1176,6 @@ async fn two_nodes_holding_one_command_id_each_fold_their_own_result() {
         &work_result(
             &cmd_a,
             "B's own answer",
-            &res_b,
             "att_00000000-0000-7000-8000-000000000032",
         ),
     )

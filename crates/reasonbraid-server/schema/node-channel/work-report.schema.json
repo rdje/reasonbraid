@@ -1,25 +1,22 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "WorkReport",
-  "description": "What a node reports about a work item: the `payload` of an event it submits.\n`kind` says which report it is. A report the server cannot read is answered\nin the event's receipt, under `refused`, and changes nothing else, so a\ncorrected report can follow.",
+  "title": "WorkReportV7",
+  "description": "A channel-7 report about one physical work command. A failed attempt reports\nits terminal fact and usage without contributing an answer. A failure alone\nis never proof of zero consumption.",
   "oneOf": [
     {
-      "description": "The work's answer, sent once an attempt completed. The server folds `content`\ninto the thread as the role's contribution or revision, and settles the\nreservation against `usage`.",
+      "description": "An answer produced by a channel-7 attempt. The physical command identifies\nthe server-owned reservation; no accounting identifier is supplied by a node.",
       "type": "object",
       "properties": {
         "attempt_id": {
-          "description": "The node's own id for the attempt, recorded with the result.",
           "type": [
             "string",
             "null"
           ]
         },
         "command_id": {
-          "description": "The `command_id` of the polled command whose work this is.",
           "type": "string"
         },
         "content": {
-          "description": "The answer.",
           "type": "string"
         },
         "kind": {
@@ -27,7 +24,7 @@
           "const": "work_result"
         },
         "nul_positions": {
-          "description": "Where the node replaced a U+0000 in `content`, which the server cannot\nstore, with U+FFFD: runs of `[start, length]` over the content's Unicode\nscalars, in order, none empty or touching the one before, covering only\nU+FFFD. The server checks the runs against `content` and refuses a result\nwhose runs do not hold. Absent when nothing was replaced.",
+          "description": "Runs of replaced U+0000 scalars, with the same validation as an ordinary\ncontribution: ordered, nonempty, separate and covering only U+FFFD.",
           "type": [
             "array",
             "null"
@@ -44,10 +41,9 @@
           }
         },
         "usage": {
-          "description": "What the attempt used. Absent or null means nothing was measured, and the\nserver then charges the whole reservation.",
           "anyOf": [
             {
-              "$ref": "#/$defs/WorkUsage"
+              "$ref": "#/$defs/WorkUsageV7"
             },
             {
               "type": "null"
@@ -92,15 +88,54 @@
         "command_id",
         "reason"
       ]
+    },
+    {
+      "description": "A definitive failed attempt after dispatch, including a failure proven by\nstatus lookup. An unknown outcome stays unknown and sends a dead letter;\nan unused pre-dispatch allowance is a separate case. The reason does not\nestablish a provider charge or an operator's zero-charge adjudication.",
+      "type": "object",
+      "properties": {
+        "attempt_id": {
+          "description": "The node's durable attempt identifier.",
+          "type": "string"
+        },
+        "command_id": {
+          "description": "The physical command the attempt ran.",
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "const": "work_failed"
+        },
+        "reason": {
+          "description": "The known failure's explanation, not an accounting decision.",
+          "type": "string"
+        },
+        "usage": {
+          "description": "Measured dimensions only. Missing counts remain unknown and are charged\nconservatively against the server's own reservation.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkUsageV7"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "command_id",
+        "attempt_id",
+        "reason"
+      ]
     }
   ],
   "$defs": {
-    "WorkUsage": {
-      "description": "What an attempt used. Each count is a whole number; a count that is absent,\nnull or anything but a whole number is charged at the reserved amount, never\nas nothing spent.",
+    "WorkUsageV7": {
+      "description": "Measured counts in a channel-7 report. Missing, null or non-whole counts\nremain unknown, never zero. Nodes publish whole counts. Cost and confidence\nfields are outside this vocabulary.",
       "type": "object",
       "properties": {
         "input_tokens": {
-          "description": "Tokens sent to the provider.",
           "type": [
             "integer",
             "null"
@@ -109,7 +144,6 @@
           "minimum": 0
         },
         "output_tokens": {
-          "description": "Tokens the provider returned.",
           "type": [
             "integer",
             "null"
@@ -118,7 +152,6 @@
           "minimum": 0
         },
         "wall_clock_seconds": {
-          "description": "Seconds the attempt took.",
           "type": [
             "integer",
             "null"

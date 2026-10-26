@@ -30,6 +30,7 @@ use std::sync::Arc;
 mod bootstrap;
 mod recruitment_open;
 mod recruitment_transitions;
+mod work_failure;
 
 pub(crate) use recruitment_transitions::respond_to_call_core;
 
@@ -10368,22 +10369,51 @@ impl From<sqlx::Error> for DispatchRefusal {
     }
 }
 
+// One version-aware kind predicate serves routing and targetless validation.
+fn node_work_report_kind(payload: &Value, channel_version: u32) -> Option<&str> {
+    let kind = payload.get("kind").and_then(|v| v.as_str())?;
+    if kind != "work_result"
+        && kind != "work_dead_lettered"
+        && !(channel_version == 7 && kind == "work_failed")
+    {
+        return None;
+    }
+    Some(kind)
+}
+
 /// The inbox command whose row binds a node event's effect to a tenant, when the
-/// payload has one at all. `None` is an ordinary channel receipt: it records the
-/// event and changes nothing else, so there is nothing to order and no guard to
-/// take.
+/// payload has one at all. `None` has no tenant-bound domain effect and takes
+/// no authority guard. Channel7 still validates recognized report shapes for
+/// the receipt; channel6 keeps its ordinary-event behavior.
 ///
 /// ONE classifier, used by `node_channel::events` to resolve the tenant BEFORE
 /// any lock is taken and by [`apply_node_result_in_tx`] to apply the effect under
 /// that guard — so the guard that is held and the effect that is applied can
 /// never disagree about which row binds them (`SIGNOFF-REPAIR.3.3.4.5`).
-pub(crate) fn node_result_command(payload: &Value) -> Option<(&str, &str)> {
-    let kind = payload.get("kind").and_then(|v| v.as_str())?;
-    if kind != "work_result" && kind != "work_dead_lettered" {
-        return None;
-    }
-    let command_id = payload.get("command_id").and_then(|v| v.as_str())?;
+pub(crate) fn node_result_command(payload: &Value, channel_version: u32) -> Option<(&str, &str)> {
+    let kind = node_work_report_kind(payload, channel_version)?;
+    let command_id = payload.get("command_id").and_then(Value::as_str)?;
     Some((kind, command_id))
+}
+
+/// Channel7's recognized reports stay strict even without a bound target.
+/// Validation has no domain effects; channel6 retains its existing behavior.
+pub(crate) fn validate_unbound_node_report(
+    payload: &Value,
+    channel_version: u32,
+) -> Result<(), ControlApiError> {
+    if channel_version == 7 {
+        if let Some(kind) = node_work_report_kind(payload, channel_version) {
+            serde_json::from_value::<reasonbraid_core::WorkReportV7>(payload.clone()).map_err(
+                |error| {
+                    ControlApiError::invalid_command(format!(
+                        "the `{kind}` report is not one the channel reads: {error}"
+                    ))
+                },
+            )?;
+        }
+    }
+    Ok(())
 }
 
 /// The fold's idempotency key (`SIGNOFF-REPAIR.4.3.3`): the WORK ITEM's identity,
@@ -10422,8 +10452,9 @@ pub(crate) async fn apply_node_result_in_tx(
     node_id: &str,
     payload: &Value,
     guarded_tenant: TenantId,
+    channel_version: u32,
 ) -> Result<(), ControlApiError> {
-    let Some((kind, command_id)) = node_result_command(payload) else {
+    let Some((kind, command_id)) = node_result_command(payload, channel_version) else {
         // Ordinary channel events (WP3) are receipts only — nothing to fold.
         return Ok(());
     };
@@ -10432,12 +10463,28 @@ pub(crate) async fn apply_node_result_in_tx(
     // refused in the receipt and changes NOTHING else — no claim, no stored
     // rejection, no settlement — so the node can send a corrected one. A dead
     // letter without a reason used to be dropped here in silence.
-    let report: reasonbraid_core::WorkReport =
-        serde_json::from_value(payload.clone()).map_err(|error| {
-            ControlApiError::invalid_command(format!(
-                "the `{kind}` report for `{command_id}` is not one the channel reads: {error}"
-            ))
-        })?;
+    let unreadable = |error: serde_json::Error| {
+        ControlApiError::invalid_command(format!(
+            "the `{kind}` report for `{command_id}` is not one the channel reads: {error}"
+        ))
+    };
+    let report: reasonbraid_core::WorkReport = if channel_version == 7 {
+        match serde_json::from_value::<reasonbraid_core::WorkReportV7>(payload.clone())
+            .map_err(unreadable)?
+        {
+            reasonbraid_core::WorkReportV7::WorkResult(result) => {
+                reasonbraid_core::WorkReport::WorkResult(Box::new((*result).into()))
+            }
+            reasonbraid_core::WorkReportV7::WorkDeadLettered(dead) => {
+                reasonbraid_core::WorkReport::WorkDeadLettered(dead)
+            }
+            reasonbraid_core::WorkReportV7::WorkFailed(failure) => {
+                return work_failure::apply_in_tx(tx, node_id, &failure, guarded_tenant).await;
+            }
+        }
+    } else {
+        serde_json::from_value(payload.clone()).map_err(unreadable)?
+    };
     let result = match &report {
         reasonbraid_core::WorkReport::WorkResult(result) => result,
         reasonbraid_core::WorkReport::WorkDeadLettered(dead) => {
@@ -10806,10 +10853,10 @@ where
         count(|usage| &usage.output_tokens),
         count(|usage| &usage.wall_clock_seconds),
     );
-    // `SIGNOFF-REPAIR.11.62`: a result is a COMPLETED attempt (a known failure
-    // sends none), so a count it leaves unknown, or reports as anything but a
-    // whole number, is charged at the hold rather than as nothing spent.
-    budget::settle_completed_in_tx(&mut *tx, reservation_id, &usage, Utc::now()).await?;
+    // Completion and channel-7 known failure both settle potentially consumed
+    // work. A missing/non-whole count is charged at the hold, never as zero.
+    // Older nodes without failure receipts keep their exposed allowance held.
+    budget::settle_reported_in_tx(&mut *tx, reservation_id, &usage, Utc::now()).await?;
     Ok(())
 }
 

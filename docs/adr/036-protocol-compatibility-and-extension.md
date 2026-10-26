@@ -185,3 +185,18 @@ Revisit if an extension key is found carrying a decision (the rule in §3 was
 bypassed), or if an operator cannot upgrade its nodes within one version bump.
 Rolling this back means returning to exact match, which a server at version N can
 do by refusing N−1 again; nothing stored depends on the window.
+
+## Channel7 follow-through (2026-10-26)
+
+R0772 activates7/6 after R0771's separate core types. Channel7 adds work_failed
+and removes the four ignored legacy work-report fields as the6 publication
+promised. Freeze6's sixteen schemas and preserve its extension/range/enrolment
+vocabulary and legacy reads; version5 now receives protocol_incompatible,
+including unversioned legacy enrolment. Both supported enrolments reject a dev
+secret and replacements remove a lost machine's stored secret. Upgrade the
+server first; the Rust node remains6 until atomic failure emission6.2.4. The
+independent Python node uses7's unchanged success fields. Older server binaries
+lack failure settlement/logical retry protection; protocol readability is not
+operational rollback qualification. Runtime/window/provider and release checks
+remain in the later batch, with no promotion of G8's historical6 evidence. Method
+and limits: docs/decisions/2026-10-26_server-7-known-failure-settlement.md.

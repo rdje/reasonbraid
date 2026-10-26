@@ -332,10 +332,36 @@ async fn submit_event(
     operation_id: &str,
     payload: &Value,
 ) -> (u16, Value) {
+    submit_event_at_version(
+        client,
+        base,
+        node_id,
+        fencing_token,
+        lease_epoch,
+        event_id,
+        operation_id,
+        payload,
+        CHANNEL_VERSION,
+    )
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn submit_event_at_version(
+    client: &reqwest::Client,
+    base: &str,
+    node_id: &str,
+    fencing_token: &str,
+    lease_epoch: i64,
+    event_id: &str,
+    operation_id: &str,
+    payload: &Value,
+    channel_version: u32,
+) -> (u16, Value) {
     let response = client
         .post(format!("{base}/v1/nodes/events"))
         .json(&json!({
-            "channel_version": CHANNEL_VERSION,
+            "channel_version": channel_version,
             "node_id": node_id,
             "event_id": event_id,
             "operation_id": operation_id,
@@ -447,18 +473,10 @@ async fn bootstrap(
 }
 
 /// A `work_result` payload as the node emits it (`.6.2` contract).
-fn work_result(
-    command_id: &str,
-    work_kind: &str,
-    content: &str,
-    reservation_id: &str,
-    attempt_id: &str,
-) -> Value {
+fn work_result(command_id: &str, content: &str, attempt_id: &str) -> Value {
     json!({
         "kind": "work_result",
-        "work_kind": work_kind,
         "command_id": command_id,
-        "reservation_id": reservation_id,
         "attempt_id": attempt_id,
         "content": content,
         "usage": { "input_tokens": 41, "output_tokens": 17 },
@@ -625,10 +643,6 @@ async fn a_run_names_the_incarnation_current_when_its_result_folds() {
         handshake(&client, &server.base(), &role, &cert_hex, &key_hex).await;
     let work = handshake["replay"][0].clone();
     let command_id = work["command_id"].as_str().unwrap().to_string();
-    let reservation_id = work["payload"]["reservation"]["reservation_id"]
-        .as_str()
-        .unwrap()
-        .to_string();
 
     // The incarnation the work was offered under…
     let offered_under: String = sqlx::query_scalar(
@@ -655,13 +669,7 @@ async fn a_run_names_the_incarnation_current_when_its_result_folds() {
     .expect("the next incarnation begins");
 
     let attempt = "att_00000000-0000-7000-8000-00000000004a";
-    let result = work_result(
-        &command_id,
-        "contribute",
-        "an answer",
-        &reservation_id,
-        attempt,
-    );
+    let result = work_result(&command_id, "an answer", attempt);
     let (status, receipt) = submit_event(
         &client,
         &server.base(),
@@ -730,9 +738,7 @@ async fn node_result_becomes_one_contribution_despite_duplicates() {
         .to_string();
     let result = work_result(
         &command_id,
-        "contribute",
         "the agent's independent answer",
-        &reservation_id,
         "att_00000000-0000-7000-8000-000000000001",
     );
 
@@ -947,9 +953,7 @@ async fn challenge_dispatches_revise_work_and_the_revision_lands() {
         "op_00000000-0000-7000-8000-000000000011",
         &work_result(
             &command_id,
-            "contribute",
             "answer one",
-            &reservation_id,
             "att_00000000-0000-7000-8000-000000000011",
         ),
     )
@@ -1033,11 +1037,7 @@ async fn challenge_dispatches_revise_work_and_the_revision_lands() {
         "op_00000000-0000-7000-8000-000000000012",
         &work_result(
             revise["command_id"].as_str().unwrap(),
-            "revise",
             "the revision",
-            revise["payload"]["reservation"]["reservation_id"]
-                .as_str()
-                .unwrap(),
             "att_00000000-0000-7000-8000-000000000012",
         ),
     )
@@ -1206,9 +1206,7 @@ async fn result_after_close_is_stored_as_a_rejection() {
 
     let result = work_result(
         &command_id,
-        "contribute",
         "too late",
-        "",
         "att_00000000-0000-7000-8000-000000000021",
     );
     let (status, receipt) = submit_event(
@@ -3045,13 +3043,8 @@ async fn retry_results_keep_their_own_holds(old_result_first: bool) {
 
     // A delayed old receipt even names the NEW reservation in the ignored
     // compatibility field. Only its physical command's server-owned hold counts.
-    let old_result = work_result(
-        &command_id,
-        "contribute",
-        "delayed original answer",
-        &fresh,
-        "old-attempt",
-    );
+    let mut old_result = work_result(&command_id, "delayed original answer", "old-attempt");
+    old_result["reservation_id"] = json!(fresh);
     let old_operation = node
         .journal()
         .ensure_operation(&command_id, Utc::now())
@@ -3345,13 +3338,25 @@ async fn a_node_cannot_settle_a_foreign_reservation_by_naming_it() {
         .to_string();
     let mut result = work_result(
         &command_id,
-        "contribute",
         "an answer whose result names someone else's hold",
-        &foreign,
         "att_00000000-0000-7000-8000-000000000454",
     );
+    result["reservation_id"] = json!(foreign);
     result["usage"] = json!({ "input_tokens": 1_000_000, "output_tokens": 1_000_000 });
-    let (status, receipt) = submit_event(
+    let (status, refused) = submit_event(
+        &client,
+        &server.base(),
+        &role_a,
+        &token,
+        epoch,
+        "evt_00000000-0000-7000-8000-000000000453",
+        "op_00000000-0000-7000-8000-000000000453",
+        &result,
+    )
+    .await;
+    assert_eq!(status, 200);
+    assert_eq!(refused["refused"]["code"], "invalid_command");
+    let (status, receipt) = submit_event_at_version(
         &client,
         &server.base(),
         &role_a,
@@ -3360,6 +3365,7 @@ async fn a_node_cannot_settle_a_foreign_reservation_by_naming_it() {
         "evt_00000000-0000-7000-8000-000000000454",
         "op_00000000-0000-7000-8000-000000000454",
         &result,
+        6,
     )
     .await;
     assert_eq!(status, 200, "the result is received: {receipt}");
@@ -3446,9 +3452,7 @@ async fn an_unknown_count_settles_at_the_hold_never_as_nothing_spent() {
             .to_string();
         let mut result = work_result(
             &command_id,
-            "contribute",
             "an answer whose receipt carries no usable token count",
-            &reservation,
             &format!("att_00000000-0000-7000-8000-000000000{n}"),
         );
         result["usage"] = usage.clone();
@@ -3787,14 +3791,14 @@ async fn an_unreadable_report_is_refused_in_its_receipt_and_changes_nothing() {
     // ride along and are accepted.
     let mut corrected = work_result(
         &command_id,
-        "contribute",
         "an answer",
-        &reservation_id,
         "att_00000000-0000-7000-8000-0000000000a3",
     );
+    corrected["work_kind"] = json!("contribute");
+    corrected["reservation_id"] = json!(reservation_id);
     corrected["usage"]["cost"] = json!(null);
     corrected["usage"]["confidence"] = json!("exact");
-    let (_, receipt) = submit_event(
+    let (_, receipt) = submit_event_at_version(
         &client,
         &server.base(),
         &role,
@@ -3803,6 +3807,7 @@ async fn an_unreadable_report_is_refused_in_its_receipt_and_changes_nothing() {
         "evt_00000000-0000-7000-8000-0000000000a3",
         "op_00000000-0000-7000-8000-0000000000a3",
         &corrected,
+        6,
     )
     .await;
     assert_eq!(receipt["accepted"], json!(true), "{receipt}");
@@ -4143,5 +4148,161 @@ async fn replay_refuses_misbound_authority_records_and_grants_before_offering_wo
         state.replay(&role, 0).await.unwrap().len(),
         1,
         "the original bound, active grant is the positive delivery control"
+    );
+}
+
+// R0772 authored HTTP controls; native execution belongs to the later batch.
+#[tokio::test]
+async fn channel_7_known_failure_settles_only_its_physical_work_without_an_answer() {
+    let _g = guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let (tenant, human, role, thread, cert, key) =
+        dispatch_one_work_item(&client, &server.base(), "failure-receipt-v7").await;
+    let (view, token, epoch) = handshake(&client, &server.base(), &role, &cert, &key).await;
+    let command = view["replay"][0]["command_id"].as_str().unwrap();
+    let reservation = view["replay"][0]["payload"]["reservation"]["reservation_id"]
+        .as_str()
+        .unwrap();
+    let dimensions = &view["replay"][0]["payload"]["reservation"]["dimensions"];
+    let ledger = || async {
+        sqlx::query_as::<_, (String, Option<Value>)>(
+            "SELECT status,usage FROM budget_reservations WHERE reservation_id=$1",
+        )
+        .bind(reservation)
+        .fetch_one(&pool)
+        .await
+        .unwrap()
+    };
+    let mut failed = json!({"kind":"work_failed","command_id":command,"reason":"definitive failure after output","usage":{"wall_clock_seconds":3}});
+    let (_, missing) = submit_event(
+        &client,
+        &server.base(),
+        &role,
+        &token,
+        epoch,
+        "evt_failed_missing",
+        "op_failed",
+        &failed,
+    )
+    .await;
+    assert_eq!(missing["refused"]["code"], "invalid_command");
+    assert_eq!(ledger().await, ("active".into(), None));
+    let mut no_command = failed.clone();
+    no_command.as_object_mut().unwrap().remove("command_id");
+    let (_, no_target) = submit_event(
+        &client,
+        &server.base(),
+        &role,
+        &token,
+        epoch,
+        "evt_failed_no_command",
+        "op_failed",
+        &no_command,
+    )
+    .await;
+    assert_eq!(no_target["refused"]["code"], "invalid_command");
+    assert_eq!(ledger().await, ("active".into(), None));
+    failed["attempt_id"] = json!("patt_failed");
+    // The new kind has no accounting meaning to a frozen6 event reader.
+    let (_, old) = submit_event_at_version(
+        &client,
+        &server.base(),
+        &role,
+        &token,
+        epoch,
+        "evt_failed_v6",
+        "op_failed",
+        &failed,
+        6,
+    )
+    .await;
+    assert!(old["refused"].is_null());
+    assert_eq!(ledger().await, ("active".into(), None));
+    failed["reservation_id"] = json!("a-client-cannot-choose-this");
+    let (_, forged) = submit_event(
+        &client,
+        &server.base(),
+        &role,
+        &token,
+        epoch,
+        "evt_failed_forged",
+        "op_failed",
+        &failed,
+    )
+    .await;
+    assert_eq!(forged["refused"]["code"], "invalid_command");
+    assert_eq!(ledger().await, ("active".into(), None));
+    failed.as_object_mut().unwrap().remove("reservation_id");
+    let (status, receipt) = submit_event(
+        &client,
+        &server.base(),
+        &role,
+        &token,
+        epoch,
+        "evt_failed_valid",
+        "op_failed",
+        &failed,
+    )
+    .await;
+    assert_eq!(status, 200, "{receipt}");
+    assert!(
+        receipt["refused"].is_null(),
+        "a failure is an accepted accounting fact: {receipt}"
+    );
+    let settled = ledger().await;
+    assert_eq!(settled.0, "settled");
+    let usage = settled.1.as_ref().unwrap();
+    assert_eq!(usage["calls"], 1);
+    assert_eq!(usage["input_tokens"], dimensions["input_tokens"]);
+    assert_eq!(usage["output_tokens"], dimensions["output_tokens"]);
+    assert_eq!(usage["wall_clock_seconds"], 3);
+    let quarantined: Option<DateTime<Utc>> = sqlx::query_scalar(
+        "SELECT quarantined_at FROM node_inbox WHERE node_id=$1 AND command_id=$2",
+    )
+    .bind(&role)
+    .bind(command)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert!(quarantined.is_some());
+    let (_, again) = submit_event(
+        &client,
+        &server.base(),
+        &role,
+        &token,
+        epoch,
+        "evt_failed_again",
+        "op_failed",
+        &failed,
+    )
+    .await;
+    assert!(again["refused"].is_null());
+    assert_eq!(
+        ledger().await,
+        settled,
+        "physical redelivery cannot change the charge"
+    );
+    let (_, contradiction) = submit_event(
+        &client,
+        &server.base(),
+        &role,
+        &token,
+        epoch,
+        "evt_failed_contradiction",
+        "op_failed",
+        &work_result(command, "a contradictory success", "patt_failed"),
+    )
+    .await;
+    assert_eq!(contradiction["refused"]["code"], "idempotency_mismatch");
+    assert_eq!(ledger().await, settled);
+    let events = thread_events(&client, &server.base(), &thread, &tenant, &human).await;
+    assert_eq!(
+        events
+            .iter()
+            .filter(|e| e["event_type"] == "thread.contribution_submitted")
+            .count(),
+        0
     );
 }

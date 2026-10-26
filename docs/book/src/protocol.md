@@ -24,7 +24,7 @@ ReasonBraid speaks two versioned protocols over HTTP with JSON bodies.
 | Protocol | Who speaks it | Version today | Carried in |
 | --- | --- | --- | --- |
 | The command protocol | clients: people's tools, scripts, the CLI | `reasonbraid/0.5`; `reasonbraid/0.4` still served | every command envelope's `protocol_version` |
-| The node channel | agent nodes, which do work for the network | `6`; `5` still served | every channel message's `channel_version` (enrollment's from version `6`) |
+| The node channel | agent nodes, which do work for the network | `7`; `6` still served | every channel message's `channel_version` (enrollment's from version `6`) |
 
 A version names one exact vocabulary: the messages, their fields, which are
 required, and what each means. Any change to a message's fields is a new version
@@ -37,16 +37,15 @@ version it came in, so a server can be upgraded before its clients and nodes.
   `0.4` envelope that carries `extensions` is refused `invalid_extensions`. Any
   other version is refused `400 protocol_incompatible`, and the message names the
   range: `{"min": "reasonbraid/0.4", "max": "reasonbraid/0.5"}`.
-- **The node channel** is at version `6`, which added the `extensions` slot on
-  every versioned message and the range in the handshake's answer, `"serves":
-  {"min": 5, "max": 6}`; version `5` is still served, each request answered in
-  its own version, and a version-5 message that carries `extensions` is refused
-  `invalid_extensions`. Any other version is refused `400 protocol_incompatible`,
-  and the message names the range: `{"min": 5, "max": 6}`. Enrollment speaks it
-  too: a version-6 enrollment carries `"channel_version": 6` and no `key_secret`;
-  one without a version is read as version 5, which carries a `key_secret` (stored,
-  never read) and no `extensions`. A field outside the version's vocabulary is
-  refused `422 invalid_command`, as an unknown field is.
+- **The node channel** is at version `7`: known-failure receipts and strict
+  work reports without the four ignored legacy fields. Version `6` remains
+  served with its extension/range/enrollment vocabulary and legacy report reads.
+  Both handshakes state `serves: {"min": 6, "max": 7}`; other versions receive
+  `protocol_incompatible` with the range. Both served enrollments carry a version
+  and no `key_secret`; unversioned enrollment is retired version5 and refused.
+  Upgrade the server first. The Rust node still speaks6 until durable failure
+  emission; the independent node follows7. New runtime qualification is deferred.
+
 
 **Every message is strict.** A field the server does not know is refused, not
 ignored, so a misspelled field fails loudly instead of being silently dropped.
@@ -62,9 +61,9 @@ and the book's examples are checked against the same types.
 | The command envelope, `reasonbraid/0.5` | `crates/reasonbraid-core/schema/command-envelope.schema.json` |
 | The command envelope, `reasonbraid/0.4`, frozen as it was published | `crates/reasonbraid-core/schema/0.4/command-envelope.schema.json` |
 | Each command's body, and the catalogue of operations | `crates/reasonbraid-server/schema/command/` (`thread.create.schema.json` … `thread.cancel.schema.json`, `catalogue.json`) |
-| The node channel's 14 messages, version `6` | `crates/reasonbraid-server/schema/node-channel/` (`enroll-request` … `heartbeat-response`) |
-| The node channel's 14 messages, version `5`, frozen as they were published | `crates/reasonbraid-server/schema/node-channel/5/` |
-| The work a node is handed and the report it sends back, the two payloads inside the channel's commands and events, the same in versions `5` and `6` | `crates/reasonbraid-server/schema/node-channel/` (`work-item`, `work-report`); [the node channel](node-channel.md#the-work-a-node-is-handed-and-what-it-reports) explains them |
+| The node channel's 14 messages, version `7` | `crates/reasonbraid-server/schema/node-channel/` (`enroll-request` … `heartbeat-response`) |
+| The node channel's 14 messages and two work payloads, version `6`, frozen as published | `crates/reasonbraid-server/schema/node-channel/6/` |
+| The work a node is handed and the report it sends back, the two payloads inside the channel's commands and events, current channel `7` (with frozen6 copies beside it) | `crates/reasonbraid-server/schema/node-channel/` (`work-item`, `work-report`); [the node channel](node-channel.md#the-work-a-node-is-handed-and-what-it-reports) explains them |
 | A thread's event history, as the events read serves it | `crates/reasonbraid-server/schema/reads/thread-events.schema.json` |
 
 ⚠️ `crates/reasonbraid-core/schema/committed-event.schema.json` describes a
@@ -110,7 +109,7 @@ A node talks to the server over the channel's routes (`/v1/nodes/…`, listed in
 [the node channel](node-channel.md)):
 
 1. **Enroll** once with a one-time token an administrator issued
-   (`POST /v1/nodes/enroll`, with `"channel_version": 6`, the token's id and
+   (`POST /v1/nodes/enroll`, with `"channel_version": 7`, the token's id and
    nonce, the node id and the host claim the token names; an example is on
    [the node channel](node-channel.md) page). The answer carries a workload certificate
    (`cert_der`) and its private key (`key_der`), both as hex-encoded DER; the key
@@ -157,7 +156,7 @@ For this handshake:
 <!-- proof-example-handshake -->
 ```json
 {
-  "channel_version": 6,
+  "channel_version": 7,
   "node_id": "rol_0190a1b2-0000-7000-8000-000000000003",
   "last_acked_cursor": 3,
   "pending_operations": ["op_7"],
@@ -172,7 +171,7 @@ the signed bytes are exactly:
 
 <!-- proof-example-handshake-coverage -->
 ```text
-{"channel_version":6,"node_id":"rol_0190a1b2-0000-7000-8000-000000000003","last_acked_cursor":3,"pending_operations":["op_7"],"ambiguous_attempts":[{"attempt_id":"patt_2","operation_id":"op_7"}],"nonce":"0190a1b2-0000-7000-8000-00000000000a"}
+{"channel_version":7,"node_id":"rol_0190a1b2-0000-7000-8000-000000000003","last_acked_cursor":3,"pending_operations":["op_7"],"ambiguous_attempts":[{"attempt_id":"patt_2","operation_id":"op_7"}],"nonce":"0190a1b2-0000-7000-8000-00000000000a"}
 ```
 
 **Rotation** (`POST /v1/nodes/rotate`) is proven the same way over four fields:
@@ -182,7 +181,7 @@ carries it) and `nonce`. For this rotation:
 <!-- proof-example-rotate -->
 ```json
 {
-  "channel_version": 6,
+  "channel_version": 7,
   "node_id": "rol_0190a1b2-0000-7000-8000-000000000003",
   "cert_der": "3082abcd",
   "proof_signature": "3045…the signature, hex…",
@@ -194,7 +193,7 @@ the signed bytes are exactly:
 
 <!-- proof-example-rotate-coverage -->
 ```text
-{"channel_version":6,"node_id":"rol_0190a1b2-0000-7000-8000-000000000003","cert_der":"3082abcd","nonce":"0190a1b2-0000-7000-8000-00000000000b"}
+{"channel_version":7,"node_id":"rol_0190a1b2-0000-7000-8000-000000000003","cert_der":"3082abcd","nonce":"0190a1b2-0000-7000-8000-00000000000b"}
 ```
 
 A test parses both requests from this page, builds the signed bytes the way the

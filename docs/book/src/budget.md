@@ -223,17 +223,16 @@ offer evidence is preserved: a pre-`0078` NULL is not proof of never having been
 offered. Backfill may reveal allowance already lent before upgrade;
 it retains the possible consumption rather than erasing it.
 
-Protection is durable, but ordinary failure receipts and authoritative failure
-settlement remain next under `PEER-COLLAB.4.3.2.2.2.3.6.2.3`; atomic node
-receipt journaling/delivery follows under `.6.2.4`. Missing receipts retain the
-full allowance until an authoritative settlement or explicit adjudication.
-
-The core library's prepared channel-7 `work_failed` report now represents a
-known failure and optional measured usage, without changing SDK1 or active
-channel-6 settlement. It removes client accounting identifiers and preserves
-unknown-count charging. The [node-channel chapter](node-channel.md#prepared-channel-7-failure-reports)
-shows the shape and remaining activation/emission work. A type alone does not
-settle an active hold.
+The server now implements channel7 known-failure receipts: each uses its own
+server-issued physical command/reservation, settles unknown dimensions at the
+held amount and emits no thread answer. Channel6's older Rust worker still
+retains its central hold without a failure receipt; atomic failure journaling
+and delivery are next under `.6.2.4`. Missing receipts keep the full allowance
+until authoritative settlement or explicit adjudication. The
+[node-channel chapter](node-channel.md#channel-7-known-failure-receipts) shows the
+shape and server-first upgrade. SDK1 and the operator's explicit zero-charge
+adjudication remain distinct. Native failure-settlement/version/worker controls
+remain in the later verification batch; no billing qualification is promoted.
 
 ## Admission is serialized
 
@@ -324,9 +323,9 @@ headroom. Three supervisor/journal controls reproduced that loss; the repair
 uses the existing unknown-count settlement rule for both failure paths.
 
 This repair covers the **local node ledger**. Ordinary failed attempts currently
-emit no contribution result to settle centrally; delivery now retains their
-central hold past expiry. Failure receipt delivery and settlement are owned next
-by `PEER-COLLAB.4.3.2.2.2.3.6.2.3`. The operator
+emit no contribution result to settle centrally; delivery retains their
+central hold past expiry. Channel7 server settlement is implemented, while the
+Rust worker's atomic failure emission remains next under `.6.2.4`. The operator
 adjudication path above remains a distinct explicit decision. This local change
 alone does not establish central failure settlement or live billing accuracy.
 

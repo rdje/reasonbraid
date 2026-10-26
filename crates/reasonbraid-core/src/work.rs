@@ -68,10 +68,9 @@ pub struct WorkItem {
     /// Why there is no reservation; null when there is one.
     pub reservation_reason: Option<String>,
     /// Whether the node may run an attempt again when the outcome of an earlier
-    /// one is unknown, at the risk of the provider running it twice. The server
-    /// sends `false`.
-    // The §14.6 retry authorization (`PHASE-0.2.3`): nothing authorizes a risky
-    // re-run yet, so the flag rides the wire and stays false.
+    /// one is unknown, at the risk of the provider running it twice. Ordinary
+    /// dispatch sends `false`; an administrator's explicit possible-duplicate
+    /// authorization sends `true` with a fresh command and reservation.
     pub allow_possible_duplicate: bool,
     /// For `revise`, the event id of the contribution to revise. Absent for
     /// `contribute`.

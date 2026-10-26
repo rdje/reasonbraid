@@ -407,12 +407,12 @@ where
     settle_charging_in_tx(tx, reservation_id, at, |_| *usage).await
 }
 
-/// Settle a COMPLETED attempt's reservation (`SIGNOFF-REPAIR.11.62`): each
+/// Settle a reported terminal attempt's reservation (`SIGNOFF-REPAIR.11.62`): each
 /// dimension the hold metered and the reported usage leaves unknown is charged
 /// at the held amount ([`BudgetDimensions::unknown_charged_at`]), read from the
 /// ledger's own row rather than from anything the node sent. A missing count,
 /// or one that is not a whole number, used to settle as nothing spent.
-pub(crate) async fn settle_completed_in_tx<'e, E>(
+pub(crate) async fn settle_reported_in_tx<'e, E>(
     tx: E,
     reservation_id: &str,
     reported: &BudgetDimensions,

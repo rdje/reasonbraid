@@ -41,3 +41,8 @@ compile5m07s, selected execution0.00s. These are in-process
 representation/arithmetic checks, not database, transport, version-window,
 provider, billing, schema-publication or failure-delivery qualification. Those
 remain6.2.3.2.2/.2.3/6.2.4/38.3. No macro qualification status is changed.
+
+R0772 follows this contract-only stage with server7/frozen6 activation and
+known-failure settlement. The Rust node's atomic failure emission remains next.
+See docs/decisions/2026-10-26_server-7-known-failure-settlement.md for current
+implementation and its pending runtime qualification.

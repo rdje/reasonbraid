@@ -5,7 +5,7 @@
   "type": "object",
   "properties": {
     "channel_version": {
-      "description": "The channel version this enrolment speaks: `6`. An enrolment without one\nis read as version 5, which carries a `key_secret` and no `extensions`.",
+      "description": "The channel version this enrolment speaks. An absent version refers to\nretired version 5 and is refused with the supported range.",
       "type": "integer",
       "format": "uint32",
       "minimum": 0

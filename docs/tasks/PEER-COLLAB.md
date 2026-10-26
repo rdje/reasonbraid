@@ -4142,7 +4142,7 @@ silently promoted.
                               Completion: REASONBRAID-REPAIR-0771, core contract only.
 
                             - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.2`
-                              Status: `pending`
+                              Status: `done`
                               Goal: freeze current6 schemas, activate channel7/6
                                 server vocabulary with strict known-failure binding,
                                 server-owned conservative settlement/idempotency,
@@ -4151,6 +4151,105 @@ silently promoted.
                                 compatibility controls. Keep node upgrade separate.
                               Acceptance: one small check plus generated contracts;
                                 actual PG/version/independent producer checks later.
+                              Activation: clean06961724/R0771, all26 hooks0,
+                                brief0/untracked32dd35/5e1f5d. Sources f0f67c/
+                                6a1feb/52ce99/a5c4d0/e21118/7ac7d3/e39db1 rc0
+                                review exact6 extension/range/enrolment behavior,
+                                report parser/classifier and current/previous
+                                producer controls. The shared fixtures already
+                                enroll6; only named legacy-window controls and
+                                one literal5 fencing probe need migration.
+                              Ownership before code: R0772 activates server7/6,
+                                freezes all current6 schema files before changing
+                                current publication, and keeps Rust node6 served
+                                until atomic failure emission6.2.4. Both versions
+                                retain extensions and handshake serves. Unversioned
+                                enrolment means retired5→protocol_incompatible;
+                                6/7 carry a version and reject legacy key_secret.
+                                Remove the now unreachable secret writer, keep
+                                replacement removal of the lost machine's key.
+                                Classifier/fold share the request version;7 reads
+                                WorkReportV7,6 keeps WorkReport. New known-failure
+                                handler locks physical command, claims the existing
+                                physical result slot, conservatively settles its
+                                own immutable hold and quarantines with its reason.
+                                No thread answer/admission or logical-outcome claim:
+                                a late failure must not preempt another physical
+                                attempt's valid answer. Authorize by authenticated
+                                fenced node plus server-owned node/tenant/work row;
+                                no caller accounting id selects a hold.
+                                Update current/frozen-schema comparisons, public
+                                version6/current7 exchanges and named failure controls
+                                as authored; native runs remain .2.3/38.3. Generate
+                                new report schema with a small core-only writer;
+                                update the changed enrolment description in place,
+                                retaining frozen6. Current Python independent node
+                                follows published7 (success wire is unchanged);
+                                run its relevant script controls. Book/protocol/ADR
+                                and live/canonical docs must state server-first
+                                migration and honest pending node failure emission.
+                              Publication correction owned before source mutation:
+                                core WorkItem.allow_possible_duplicate still says
+                                always false/nothing authorizes it (af5d72), while
+                                existing admin replay issues true (7e3ade). Correct
+                                this current field description with generated7
+                                work-item schema; keep frozen6 bytes and qualify
+                                only this named documentation difference in the
+                                frozen6/current structural comparison. No wire or
+                                retry permission is added by this correction.
+                              Strict7 refinement owned before mutation: validate
+                                recognized7 report shapes even when no tenant can
+                                be resolved (missing/unknown command id), returning
+                                receipt refusal without a domain/ledger effect.
+                                Reuse one kind classifier; frozen6 keeps its old
+                                ordinary-event/no-target behavior. Extend the
+                                authored failure control for a missing command id.
+                              Acceptance refinement: selected lightweight generation/
+                                script controls plus server syntax/format smoke;
+                                type/PG/frozen-producer/rollback/full checks later.
+                              - [x] ROOT CAUSE — f0f67c/6a1feb/8c11e8 rc0:
+                                ordinary known failure has no central receipt;
+                                ADR036 requires new7 with frozen6, and reason-only
+                                SDK1 failure does not establish zero consumption.
+                                ded57f freezes16 current6 schemas before mutation.
+                              - [x] ADDRESSED — source616636/90766f rc0: one version-
+                                aware classifier, strict7 including unbound shapes,
+                                immutable physical node/tenant selection, physical
+                                idempotency/terminal conservative settlement without
+                                logical-answer claim, both6/7 slots/range/enrolment,
+                                retired5 refusal and old-secret deletion. Current
+                                success fixtures omit7's removed fields; explicit6
+                                legacy controls remain. HTTP/window controls authored.
+                              - [x] NO REGRESSION — cargo fmt -p reasonbraid-core
+                                -p reasonbraid-server -- --check finalaa43e8 rc0,
+                                syntax/format only. Core-only schema writer cf609e
+                                rc0 generates both work schemas (38.17s,1 selected
+                                writer pass,90 filtered), after the earlier report-
+                                only writer b550a5 rc0. No full server compile,
+                                native PG/window/rollback/provider or billing pass;
+                                .2.3/.6.2.4.4/38.3 retain qualification.
+                              - [x] SCRIPT CONTROLS — scripts/independent_node/node.py
+                                --self-test2b3c57 rc0:9cases; independence checker
+                                --self-test same0:6cases. Python node follows7's
+                                published unchanged success shape; no native exchange
+                                promoted. Rust node6 stays served until next slice.
+                              - [x] LOCKSTEP — canonical/INDEX and R0771 follow-
+                                through, protocol/node-channel/budget book, ADR036,
+                                CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md,
+                                pointer/tree index synchronized. Pages1f7c8d rc0;
+                                make book38659f rc0; labelled API snapshot2409d5 rc0.
+                                Old flag documentation corrected, frozen6 bytes
+                                retained with only named description normalization
+                                in new structural test. README commands unchanged;
+                                no new generic knowledge rule or macro promotion.
+                              Hook correction: commit6fca88 rc1/no commit only on
+                                BOOK-SPELLING's eight new British enrollment forms.
+                                Use the public spelling fix, rebuild the book and
+                                preserve all source/check inputs; no gate bypass or
+                                broad verification. Spelling/book e3f3a8 rc0;
+                                labelled API restored. Normal hooks rerun on retry.
+                              Completion: REASONBRAID-REPAIR-0772, server implementation.
+
                             - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.3`
                               Status: `pending`
                               Goal: later native failure-receipt settlement, strict
@@ -4160,6 +4259,24 @@ silently promoted.
                               Acceptance: actual outcomes and ledger effects with
                                 frozen vocabulary preserved; no source-only closure.
 
+                              - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.3.1`
+                                Status: `pending`
+                                Priority: P1, before the later protocol milestone.
+                                Goal: qualify/fix consumed state for a refused
+                                  malformed work_result. Source-only risk:0105 view
+                                  accepts any stored node_events payload with kind
+                                  work_result plus matching node/command and inbox
+                                  ack; events stores the receipt before typed report
+                                  validation. An invalid body may therefore read
+                                  consumed after ack without a domain/physical result.
+                                Reproduction: ack a real offered command, submit a
+                                  malformed result, inspect refusal/idempotency/hold/
+                                  delivery_state/capacity; corrected report control.
+                                  No runtime capacity/dispatch effect inferred yet.
+                                Acceptance: actual baseline and bounded repair or
+                                  clarified public contract with focused positive/
+                                  refusal controls; preserve receipt durability,
+                                  replay and tenant fencing. Owner retains closure.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4`
                         Status: `pending`
                         Goal: atomically journal terminal failure with its receipt,
@@ -4168,6 +4285,41 @@ silently promoted.
                           Recover pre-upgrade terminal failures conservatively
                           when their old journals have no failure receipt;
                           unmeasured historical usage stays unknown, never zero.
+                        Feature-first implementation sequence after R0772:
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4.1`
+                          Status: `pending`
+                          Goal: add atomic known-failure terminal/event journaling
+                            and reason propagation through direct/proven failure,
+                            retaining existing completion/no-event API behavior.
+                            No SDK1 change or provider retry; leave wire/node bump
+                            to the next writer/worker slice.
+                          Acceptance: one selected SQLite/supervisor check, honest
+                            docs and clean commit; central/native batch remains .4.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4.2`
+                          Status: `pending`
+                          Goal: move the Rust node to7, build/deliver strict failure
+                            receipts through the atomic writer, preserve completion
+                            and unknown-outcome rules, and remove the retired dev-
+                            secret flag. No re-running a failed provider attempt.
+                          Acceptance: one small relevant check, public examples and
+                            generation as needed; actual end-to-end qualification .4.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4.3`
+                          Status: `pending`
+                          Goal: recover pre-upgrade terminal failed journals with
+                            a durable original-id report without provider contact;
+                            keep unmeasured historical dimensions unknown and do
+                            not fabricate elapsed usage or zero-charge proof.
+                          Acceptance: focused restart/idempotency control, clean
+                            commit and accurate remaining old-node limitations.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4.4`
+                          Status: `pending`
+                          Goal: later actual worker/server7 and frozen6 controls
+                            for direct/proven/output-bound failure, delivery loss,
+                            crash/restart/original-id replay, legacy recovery and
+                            central supplied-clock expiry; no live billing claim.
+                          Acceptance: actual journal/hold/receipt/effect snapshots
+                            on final sources in the later38.3 batch.
+
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.2`
                 Status: `pending`
@@ -14896,7 +15048,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.2` | `pending` | Activate server7/frozen6 receipt settlement with one small check; durable node emission follows |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2.4.1` | `pending` | Add atomic terminal-failure journaling before moving the Rust worker to7; native integration remains later |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

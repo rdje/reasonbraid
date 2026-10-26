@@ -306,134 +306,84 @@ async fn the_enrolment_serves_one_version_back() {
     let base = server.base();
     let client = reqwest::Client::new();
     let (tenant, alice) = bootstrap_admin(&client, &base).await;
-    let enrol = |token: &Value, node_id: &str, fields: Value| {
-        let mut body = json!({
-            "token_id": token["token_id"],
-            "node_id": node_id,
-            "host_claim": "host-window",
-            "nonce": token["nonce"],
-        });
-        body.as_object_mut()
-            .unwrap()
-            .extend(fields.as_object().unwrap().clone());
-        post_json(&client, format!("{base}/v1/nodes/enroll"), None, body)
-    };
-    let fingerprint = |secret: &str| {
-        use sha2::{Digest, Sha256};
-        Sha256::digest(secret.as_bytes())
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect::<String>()
-    };
     let frozen: Value = serde_json::from_str(include_str!(
-        "../schema/node-channel/5/enroll-response.schema.json"
+        "../schema/node-channel/6/enroll-response.schema.json"
     ))
     .unwrap();
-
-    // ── Version 5, by hand: no version, a secret, stored as before.
-    let five = "nod_00000000-0000-7000-8000-000000000651";
-    let token = issue_token(&client, &base, &alice, &tenant, five, "host-window", None).await;
-    let (status, enrolled) = enrol(&token, five, json!({ "key_secret": "secret-5" })).await;
-    assert_eq!(status, 200, "a version-5 enrolment is served: {enrolled}");
-    for field in enrolled.as_object().unwrap().keys() {
-        assert!(
-            frozen["properties"].get(field).is_some(),
-            "the answer carries `{field}`, which version 5 does not name: {enrolled}"
-        );
-    }
-    for required in frozen["required"].as_array().unwrap() {
-        assert!(
-            enrolled.get(required.as_str().unwrap()).is_some(),
-            "{enrolled}"
-        );
-    }
-    assert_eq!(
-        node_key(&pool, five).await,
-        Some((fingerprint("secret-5"), "secret-5".to_string()))
-    );
-
-    // ── Outside each version's vocabulary: refused before the token is touched.
-    let six = "nod_00000000-0000-7000-8000-000000000652";
-    let token = issue_token(&client, &base, &alice, &tenant, six, "host-window", None).await;
-    for (fields, status, code) in [
-        (
-            json!({ "channel_version": 6, "key_secret": "s" }),
-            422,
-            "invalid_command",
-        ),
-        (json!({}), 422, "invalid_command"),
-        (
-            json!({ "channel_version": 5, "key_secret": "s" }),
-            422,
-            "invalid_command",
-        ),
-        (
-            json!({ "key_secret": "s", "extensions": { "acme.trace": "t" } }),
-            400,
-            "invalid_extensions",
-        ),
-        (
-            json!({ "channel_version": 7 }),
-            400,
-            "protocol_incompatible",
-        ),
+    for (version, node_id) in [
+        (6, "nod_00000000-0000-7000-8000-000000000651"),
+        (7, "nod_00000000-0000-7000-8000-000000000652"),
     ] {
-        let (got, refused) = enrol(&token, six, fields.clone()).await;
+        let token = issue_token(
+            &client,
+            &base,
+            &alice,
+            &tenant,
+            node_id,
+            "host-window",
+            None,
+        )
+        .await;
+        let enrol = |fields: Value| {
+            let mut body = json!({"token_id":token["token_id"],"node_id":node_id,"host_claim":"host-window","nonce":token["nonce"]});
+            body.as_object_mut()
+                .unwrap()
+                .extend(fields.as_object().unwrap().clone());
+            post_json(&client, format!("{base}/v1/nodes/enroll"), None, body)
+        };
+        for (fields, status, code) in [
+            (
+                json!({"channel_version":version,"key_secret":"s"}),
+                422,
+                "invalid_command",
+            ),
+            (json!({}), 400, "protocol_incompatible"),
+            (json!({"key_secret":"s"}), 400, "protocol_incompatible"),
+            (json!({"channel_version":5}), 400, "protocol_incompatible"),
+            (json!({"channel_version":8}), 400, "protocol_incompatible"),
+        ] {
+            let (got, refused) = enrol(fields).await;
+            assert_eq!((got, refused["code"].as_str().unwrap()), (status, code));
+        }
+        let (status, enrolled) =
+            enrol(json!({"channel_version":version,"extensions":{"acme.trace":"t"}})).await;
+        assert_eq!(status, 200, "{enrolled}");
+        for field in enrolled.as_object().unwrap().keys() {
+            assert!(frozen["properties"].get(field).is_some(), "{field}");
+        }
+        for required in frozen["required"].as_array().unwrap() {
+            assert!(enrolled.get(required.as_str().unwrap()).is_some());
+        }
+        assert_eq!(node_key(&pool, node_id).await, None);
+        let (status, revoked) = post_json(
+            &client,
+            format!("{base}/v1/nodes/revoke"),
+            Some(&alice),
+            json!({"tenant_id":tenant,"node_id":node_id,"reason":"machine lost"}),
+        )
+        .await;
+        assert_eq!(status, 200, "{revoked}");
+        // A legacy stored secret must be removed by either supported replacement.
+        sqlx::query("INSERT INTO node_keys (node_id,key_fingerprint,key_secret) VALUES ($1,repeat('0',64),'legacy-secret')")
+            .bind(node_id).execute(&pool).await.unwrap();
+        let replacement = issue_token(
+            &client,
+            &base,
+            &alice,
+            &tenant,
+            node_id,
+            "host-window",
+            None,
+        )
+        .await;
+        let (status,replaced)=post_json(&client,format!("{base}/v1/nodes/enroll"),None,json!({"token_id":replacement["token_id"],"node_id":node_id,"host_claim":"host-window","nonce":replacement["nonce"],"channel_version":version})).await;
+        assert_eq!(status, 200, "{replaced}");
         assert_eq!(
-            (got, refused["code"].as_str().unwrap()),
-            (status, code),
-            "{fields}: {refused}"
+            node_key(&pool, node_id).await,
+            None,
+            "the lost secret is removed"
         );
     }
-
-    // ── Version 6, with the slot: served, the same token, nothing stored.
-    let (status, enrolled) = enrol(
-        &token,
-        six,
-        json!({ "channel_version": 6, "extensions": { "acme.trace": "t-6" } }),
-    )
-    .await;
-    assert_eq!(status, 200, "a version-6 enrolment is served: {enrolled}");
-    assert!(enrolled.get("extensions").is_none(), "{enrolled}");
-    assert_eq!(
-        node_key(&pool, six).await,
-        None,
-        "version 6 stores no secret"
-    );
-
-    // ── Replacements: each leaves its own version's row.
-    let revoke = |node_id: &'static str| {
-        let client = client.clone();
-        let (base, alice, tenant) = (base.clone(), alice.clone(), tenant.clone());
-        async move {
-            let (status, revoked) = post_json(
-                &client,
-                format!("{base}/v1/nodes/revoke"),
-                Some(alice.as_str()),
-                json!({ "tenant_id": tenant, "node_id": node_id, "reason": "machine lost" }),
-            )
-            .await;
-            assert_eq!(status, 200, "the loss is declared: {revoked}");
-        }
-    };
-    revoke(five).await;
-    let token = issue_token(&client, &base, &alice, &tenant, five, "host-window", None).await;
-    let (status, replaced) = enrol(&token, five, json!({ "channel_version": 6 })).await;
-    assert_eq!(status, 200, "a version-6 replacement: {replaced}");
-    assert_eq!(
-        node_key(&pool, five).await,
-        None,
-        "the lost machine's secret is not kept beside a version-6 node"
-    );
-    revoke(five).await;
-    let token = issue_token(&client, &base, &alice, &tenant, five, "host-window", None).await;
-    let (status, replaced) = enrol(&token, five, json!({ "key_secret": "secret-5b" })).await;
-    assert_eq!(status, 200, "a version-5 replacement: {replaced}");
-    assert_eq!(
-        node_key(&pool, five).await,
-        Some((fingerprint("secret-5b"), "secret-5b".to_string())),
-        "a version-5 replacement writes its secret although the node had none"
-    );
 }
 
 /// `PHASE-8.6.4.5.2`: the node's own client enrols at channel version 6. It sends
@@ -498,7 +448,7 @@ async fn a_token_enrolls_exactly_once_and_lands_identity_rows() {
 
     // Identity rows, from a SEPARATE connection: host, node, consumed token, audit
     // — all committed. No dev key: a version-6 enrolment carries no secret, and
-    // version 5's is held by `the_enrolment_serves_one_version_back`.
+    // legacy-key removal is held by `the_enrolment_serves_one_version_back`.
     let (n_hosts,): (i64,) = sqlx::query_as("SELECT count(*) FROM hosts WHERE host_id = $1")
         .bind(&host_id)
         .fetch_one(&pool)

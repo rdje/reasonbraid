@@ -47,8 +47,8 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
-# source: protocol.md, "The two protocols" — the node channel is at version 6.
-CHANNEL_VERSION = 6
+# source: protocol.md, "The two protocols" — the node channel is at version 7.
+CHANNEL_VERSION = 7
 # source: node-channel.md, "Authentication", step 5 — a node heartbeats every ~15 s.
 HEARTBEAT_SECONDS = 15
 # source: node-channel.md, "Cached decisions" — a cached allow stands for at most
@@ -162,7 +162,7 @@ class Node:
 
     def enroll(self) -> None:
         """source: protocol.md, "Running a node", step 1, and node-channel.md,
-        "Authentication", step 1 (the version-6 body); schemas
+        "Authentication", step 1 (the current versioned body); schemas
         `enroll-request.schema.json` and `enroll-response.schema.json`."""
         if self.state.get("cert_der"):
             return

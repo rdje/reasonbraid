@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Server7 known-failure settlement](2026-10-26_server-7-known-failure-settlement.md) | implementation; focused checks | R0772 activates7/frozen6, physical failure settlement and strict fields; Rust node emission and runtime qualification remain later. |
 | [2026-10-26 Channel-7 work-report types](2026-10-26_channel-7-work-report-types.md) | prepared core contract | R0771 separates strict failed/success/usage types from frozen6/SDK1; active server and node unchanged; four selected core contract tests pass. |
 | [2026-10-26 Retry commands keep their own reservations](2026-10-26_retry-commands-keep-their-own-reservations.md) | implementation; focused check | R0770 issues fresh physical commands/holds and retains one logical outcome; current controls authored, native and historical reconciliation pending. |
 | [2026-10-26 Recruitment presence evaluation time](2026-10-26_recruitment-presence-evaluation-time.md) | implementation; focused check | R0769 compares lease expiry with the database evaluation time already used for claims/wake, preserving the view, states and offline allowance. Syntax/format smoke only; native12.2 remains in the later batch. |

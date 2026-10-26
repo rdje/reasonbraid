@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HandshakeRequest",
+  "description": "The reconnect exchange (`§17.4` steps 2–3): the node reports its durable resume\nfacts and proves possession of its workload certificate's key; the server\nreplies with the replay, the reconciliation guidance, and a fresh lease (fencing\ntoken + expiry).",
+  "type": "object",
+  "properties": {
+    "ambiguous_attempts": {
+      "description": "Attempts the node's recovery classified `outcome_unknown`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AmbiguousAttempt"
+      }
+    },
+    "cert_der": {
+      "description": "The node's workload certificate (hex DER) — the leaf the enrollment issued\n(or rotation refreshed).",
+      "type": "string"
+    },
+    "channel_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "extensions": {
+      "description": "Optional data for readers that know it (ADR-036), new in channel version\n6 and refused in version 5. It is not part of the signed bytes; the\nserver decides nothing on it and, while no key is registered as\npreserved, stores none.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Extensions"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "last_acked_cursor": {
+      "description": "Highest command cursor the node has durably recorded.",
+      "type": "integer",
+      "format": "int64"
+    },
+    "node_id": {
+      "type": "string"
+    },
+    "nonce": {
+      "description": "A fresh value the node chooses for THIS request. It rides the signed\ncoverage and is consumed once, so a captured request is refused the second\ntime it is presented.",
+      "type": "string"
+    },
+    "pending_operations": {
+      "description": "Local operations that have not reached a terminal state.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "proof_signature": {
+      "description": "ECDSA P-256 signature, hex-encoded, over the coverage bytes the published\nprotocol page specifies (`docs/book/src/protocol.md`), made with the\ncertificate's private key. A handshake without a valid proof is refused\n`401 unauthorized` before any ledger fact is read.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "channel_version",
+    "node_id",
+    "last_acked_cursor",
+    "pending_operations",
+    "ambiguous_attempts",
+    "cert_der",
+    "proof_signature",
+    "nonce"
+  ],
+  "$defs": {
+    "AmbiguousAttempt": {
+      "description": "One ambiguous attempt the node reports for reconciliation.",
+      "type": "object",
+      "properties": {
+        "attempt_id": {
+          "type": "string"
+        },
+        "operation_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "attempt_id",
+        "operation_id"
+      ]
+    },
+    "Extensions": {
+      "description": "Optional data for readers that know it (ADR-036): keys `<namespace>.<name>`, `rb` being ReasonBraid's namespace; a reader may ignore any key, and nothing is decided on one. At most 16 keys of at most 64 bytes, and at most 4096 bytes of compact JSON in all; a slot outside these bounds is refused `invalid_extensions`.",
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "maxLength": 64,
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+      }
+    }
+  }
+}

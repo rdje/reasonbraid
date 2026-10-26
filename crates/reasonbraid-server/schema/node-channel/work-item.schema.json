@@ -9,7 +9,7 @@
       "type": "string"
     },
     "allow_possible_duplicate": {
-      "description": "Whether the node may run an attempt again when the outcome of an earlier\none is unknown, at the risk of the provider running it twice. The server\nsends `false`.",
+      "description": "Whether the node may run an attempt again when the outcome of an earlier\none is unknown, at the risk of the provider running it twice. Ordinary\ndispatch sends `false`; an administrator's explicit possible-duplicate\nauthorization sends `true` with a fresh command and reservation.",
       "type": "boolean"
     },
     "kind": {

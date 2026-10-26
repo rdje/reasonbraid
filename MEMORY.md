@@ -3,7 +3,7 @@
 ## Current state (OVERWRITE this block each update — do not append)
 
 - latest_commit: derive on read with `git log -1 --oneline`.
-- active_work_unit: `PEER-COLLAB` → frontier `.4.3.2.2.2.3.2` (`pending`).
-- next_action: scope/implement bounded trusted host response provider ID/usage/completion contract (.3.2); refuse guest accounting authority. Full PNT feature-first: one small check, broader central/public/38.3 runtime/lint/CI/push38.4 later. Trust-setup8 and central .6 qualification precede actual live host admission, not prepared contract implementation. Historical binding reconstruction6.2.3.1.3 remains conservative.
-- in_flight_uncommitted: none after R0777 commit; no owned job. Native SQL21 cases6e13bc passed, owned cluster stopped/removed, target/consumption_guard_2026-10-26/run-3 receipt/log/SQL. Prior unknown probe run1 has verified stopped diagnostics target/pg-tests/run-005vtg0a; retain, no manual removal. R0776 selected restart e119ac passed; earlier journal/supervisor7994dc confirmation retains source-change limits.
+- active_work_unit: `PEER-COLLAB` → frontier `.4.3.2.2.2.3.2.2` (`pending`).
+- next_action: wire prepared private CompletedResponse to actual fixed trusted producer, retaining exact origin and host-engine data, no guest dictionaries. Full PNT one small check; durable aggregate spending3.3 and later native3.2.3/central6/trust8/38.3 precede actual live admission. SDK1/channel7 unchanged by prototype facts. OpenAI Docs skill applied; canonical record cites fetched official streaming/count semantics, no model/key/provider invocation.
+- in_flight_uncommitted: none after R0778 commit; no owned job. Six selected pure host-receipt controls0fb7b9 passed. Native SQL21 cases6e13bc and historical restarte119ac passed within stated scopes. Prior unknown probe run1 is verified stopped/retained at target/pg-tests/run-005vtg0a; no manual deletion. Full CI/push deferred; fresh Rustdoc later, labelled cached API stays in book.
 - blockers: none for feature work. Before actual handoff, qualify external-watch guard39 without signalling the user app. Rehearsal safety38.5 precedes its deferred native run.

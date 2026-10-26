@@ -1823,6 +1823,56 @@ private unchanged-source/closed-FD readback pass. The actual TLS producer is
 qualified below; trusted provider-attempt accounting remains the next owner. Full limits/evidence:
 Provider response filter is private data admission (`docs/decisions/2026-10-04_provider-response-filter-is-private-data-admission.md`).
 
+### Prepared host completion facts
+
+R0778 adds private `CompletedResponse` admission after the response filter. The
+caller supplies an exact host `AcceptedStream` and its originating held lease;
+a guest dictionary, a different lease with identical credential bytes, a closed
+lease or cancellation during admission refuses. This is an in-process binding,
+not an authentication or spending attestation. The fixed TLS producer still
+returns `AcceptedStream`; producer receipt wiring follows separately.
+
+The prepared contract requires one final `response.completed`, a nested
+`completed` status and a bounded ASCII provider identifier (at most256 bytes).
+Earlier response lifecycle ids must agree. Duplicate/nonfinal completion,
+conflicting ids, failed/incomplete/cancelled/error events and contradictory
+error/incomplete details refuse with a fixed redacted error. This narrow policy
+follows the [official streaming event interface](https://developers.openai.com/api/reference/resources/responses/streaming-events);
+it is not a claim to implement every Responses event or SDK schema.
+
+For example, this terminal response supplies known input and unknown output:
+
+```json
+{ "type": "response.completed", "response": {
+  "id": "resp_example", "status": "completed",
+  "usage": { "input_tokens": 17 }
+} }
+```
+
+Input/output dimensions are independent exact integers from0 through signed64's
+maximum. Missing, null, Boolean, fractional, negative, string or oversized counts
+stay unknown. A measured0 remains0. Neither `total_tokens` nor cached/reasoning
+breakdowns fill a missing dimension. Responses `output_tokens` already covers
+generated output, so reasoning is not added again; see [official output-count
+semantics](https://developers.openai.com/api/docs/guides/token-counting#understand-output-token-counts).
+No cost, confidence or reservation field is admitted into these usage facts.
+
+The host snapshot is immutable and privately associated with its validated
+request object. Identifier and counts are available to trusted host code;
+`repr` and the observation receipt expose no identifier, body or credential.
+All dispatch/accounting/authorization/transport/launch authority flags remain
+false. A completed provider response does not establish that an agent turn or
+its goal is complete, and it executes no returned tool call.
+
+Six focused controls pass for valid/private/immutable facts, forged dictionary
+and swapped/closed origin, unknown/zero/boundary counts, conflicting/terminal
+semantics, bounded identifiers and cancellation during admission. These tests
+use synthetic child evidence and start no provider, HTTP/TLS, VM or runtime child.
+Actual producer attribution, durable aggregate spend and live admission remain
+separate task-tree owners. Rust SDK1, channel7 and their current failure accounting
+are unchanged. Details: `docs/decisions/2026-10-26_prepared-host-completion-facts.md`.
+
+
 
 ### One protected credential POST qualifies only the fixed TLS fixture
 

@@ -109,6 +109,7 @@ class AcceptedStream:
             lease.check()  # cancellation/identity/deadline during parsing still refuse
             self._body=body
             self._events=parsed
+            self._origin_lease=lease
         except (ValueError,OSError,UnicodeError,RecursionError,TypeError):
             raise store.Refused('protected provider response refused') from None
 
@@ -116,6 +117,15 @@ class AcceptedStream:
     def body(self): return self._body
     @property
     def events(self): return copy.deepcopy(self._events)
+
+    def check_origin(self,lease):
+        """Check exact trusted-host origin, not equivalence of credential bytes.
+
+        This is an in-process association, never a guest or spend attestation.
+        """
+        if type(lease) is not CredentialLease or self._origin_lease is not lease:
+            raise store.Refused('provider response origin refused')
+        lease.check()
 
     def receipt(self):
         return {'scope':'bounded-private-provider-response','response_bytes':len(self._body),

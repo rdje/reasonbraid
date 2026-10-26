@@ -1,6 +1,17 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Prepared host completion facts (`PEER-COLLAB.4.3.2.2.2.3.2.1`)
+
+R0778 admits bounded private provider completion/id/token facts from an exact
+host accepted stream and originating held lease. Dictionary/swap/closed/cancelled
+origin and contradictory completion refuse; missing/invalid dimensions remain
+unknown, with no reasoning double-addition. The host snapshot is immutable and
+redacted publicly, with all execution/spending authority false. Six focused pure
+controls pass; actual TLS producer attribution, durable spend/native and live
+admission remain later. Rust SDK1/channel7 and macro statuses unchanged. Details:
+docs/decisions/2026-10-26_prepared-host-completion-facts.md.
+
 ## 2026-10-26 — Finalized physical result controls consumption (`PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.3.1.1`)
 
 R0777 derives consumed/dead-letter protection from the finalized own physical

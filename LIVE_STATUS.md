@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Prepared host completion facts (`PEER-COLLAB.4.3.2.2.2.3.2.1`)
+
+R0778 admits bounded private provider completion/id/token facts from an exact
+host accepted stream and originating held lease. Dictionary/swap/closed/cancelled
+origin and contradictory completion refuse; missing/invalid dimensions remain
+unknown, with no reasoning double-addition. The host snapshot is immutable and
+redacted publicly, with all execution/spending authority false. Six focused pure
+controls pass; actual TLS producer attribution, durable spend/native and live
+admission remain later. Rust SDK1/channel7 and macro statuses unchanged. Details:
+docs/decisions/2026-10-26_prepared-host-completion-facts.md.
+
 ## 2026-10-26 — Finalized physical result controls consumption (`PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.3.1.1`)
 
 R0777 derives consumed/dead-letter protection from the finalized own physical

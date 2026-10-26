@@ -4746,9 +4746,86 @@ silently promoted.
 
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.2`
-                Status: `pending`
+                Status: `active`
                 Goal: admit bounded actual host response provider ID/usage and
                   completed semantics, refusing guest-forged accounting authority.
+                Activation: clean364d621c/R0777, b1e136 all hooks0;
+                  6e427e brief0/untracked/clean. Director feature-first proceeds
+                  with prepared contract implementation; live host integration
+                  still waits for central6/.8/38.3 qualification, not promoted.
+                Ownership before code: 9763fb/dc02b7/fe53e8/6d0052/1cf72f/
+                  55b4be rc=0 read actual private response framing, exact lease/
+                  request/profile, synthetic transport producer and six-event
+                  fixture, response controls and adapter-boundary book. Relevant
+                  canonical host broker charge and private-filter records read.
+                  SDK1/Rust adapter and channel7 contracts stay unchanged here.
+                  OpenAI Docs skill read fe53e8; official streaming-events and
+                  counting-tokens references fetched2026-10-26 after local
+                  contract review; exact URLs are in the canonical record. Completion event has response id/
+                  completed status; output_tokens already counts all generated
+                  tokens, so do not add reasoning/cached breakdowns. No model or
+                  price choice, API key/tool or external provider invocation.
+                Children:
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.2.1`
+                  Status: `done`
+                  Goal: prepared private completion/ID/token-dimension admission
+                    from exact host AcceptedStream and originating held lease.
+                    Bind streams to exact lease identity; reject a dictionary,
+                    swapped/closed/cancelled lease, conflicting/duplicate/nonfinal
+                    completion or contradictory terminal state. Keep bounded ID,
+                    independent valid nonnegative signed64 counts; absent/invalid
+                    dimensions unknown, never inferred from total or breakdown.
+                    Redacted immutable host snapshot carries no dispatch, budget,
+                    production/transport or guest-console authority. Provider
+                    response completion does not certify an agent turn is done.
+                  Acceptance: one focused Python module plus required normal
+                    SCRIPT-CONTROLS only; no actual VM/TLS child/full suite.
+                    Book/live/canonical links, normal hooks, clean commit.
+                  - [x] ROOT CAUSE — dc02b7/fe53e8/1cf72f rc=0:
+                    existing filter admits bounded private bytes, not completion/
+                    provider ID/usage. Stream lacked exact origin association;
+                    framing-only bare completed event cannot certify semantics.
+                  - [x] ADDRESSED — cbd93a rc=0 review and0fb7b9 source:
+                    exact originating lease checks before/after, immutable private
+                    completion/id/count snapshot, bounded consistent identity,
+                    final/contradictory-terminal guards and independent known/
+                    unknown dimensions. No total/breakdown reconstruction or
+                    cost/confidence authority; no SDK1/channel7 change or tool
+                    execution, producer/durable spending/agent verdict promotion.
+                  - [x] NO REGRESSION — python3 -B scripts/project_env.py
+                    python3 -B -m unittest discover -s scripts/tests -p
+                    test_harness_provider_receipt.py0fb7b9 actual rc=0:
+                   6 tests/0 failures in0.115s, exact private/request/copy/
+                    immutable facts, guest dictionary, same-byte swapped/closed
+                    lease, unknown/zero/i64-boundary counts, no reasoning add,
+                    terminal/ID conflict/extent and cancellation during parse.
+                    Synthetic child evidence only,0 HTTP/TLS/VM/runtime children;
+                    required normal SCRIPT-CONTROLS remains active. Broad
+                    actual producer/native/accounting .2/.3/.3.3/38.3 later.
+                  - [x] LOCKSTEP — adapter-boundary book, canonical/INDEX,
+                    CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md, MEMORY.md and
+                    tree index sync. Pages/make book40c47a rc=0; labelled API
+                    restored. Official streaming/counting links support only
+                    narrow API field meaning; local bounds/authority restrictions
+                    are explicit policy. README commands/macro status unchanged;
+                    no generic lesson added or qualification promoted.
+                  Completion: REASONBRAID-REPAIR-0778 prepared semantics;
+                    normal-hook commit then exact actual-producer wiring .2.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.2.2`
+                  Status: `pending`
+                  Goal: integrate prepared receipt with the actual fixed trusted
+                    TLS producer/host-owned attempt, never caller/guest process
+                    dictionaries; retain exact request/lease/ID/usage provenance.
+                  Acceptance: focused synthetic producer control before later
+                    native transport integration; no real credentials/provider.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.2.3`
+                  Status: `pending`
+                  Goal: later native trusted-host receipt/forged-guest/refusal/
+                    failed-cancelled unknown usage controls with consumed cleanup;
+                    central and native trust prerequisites before live admission.
+                  Acceptance: actual producer/attempt attribution and conservative
+                    accounting .3/.4/38.3; no semantic-parser-only authority claim.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.3`
                 Status: `pending`
@@ -15472,7 +15549,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.2` | `pending` | Implement bounded trusted host receipts; central/native qualification remains in the later batch |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.2.2` | `pending` | Wire private completion facts to the actual fixed trusted producer; durable spend follows |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

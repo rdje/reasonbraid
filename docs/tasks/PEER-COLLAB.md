@@ -19143,7 +19143,7 @@ silently promoted.
                       4.4. Strict bootstrap library3.1 next after clean commit,
                       no worker/VM/source-authentication or runtime pass inferred.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.2.2`
-                    Status: `pending`
+                    Status: `active`
                     Goal: retain original guest controller and real fixed source/
                       protected preparation after bootstrap library3.1 exists;
                       no generic source/FD/command/receipt override.
@@ -19151,14 +19151,64 @@ silently promoted.
                       preparation owner next, before fixed process launch.
                     Children:
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.2.2.1`
-                      Status: `pending`
+                      Status: `done`
                       Goal: fixed guest entrypoint held-source guard reusing the
                         existing protected source contract for the real parser
                         file; no generic filename selector, import-graph
                         authentication, worker process or spending permission.
+                      Activation: clean22b0f606/R0829 hooksdd3f09 exit0,
+                        postffb01e brief0/untracked/clean before selection.
+                        Source3390a4/programa6225b/old integrationc2118d and
+                        core Fixture3650f0 reviewed. Own shared protected source
+                        extraction/control reexport, guest source preparation and
+                        additive Unix exports plus focused actual-file controls.
+                        Plan: HostGuestConfig.prepare_sources consumes labels
+                        into nonclone GuestWorkerSources; fixed real guest source
+                        held/rechecked, static Debug/config getter/check only.
+                        Share root/file guard with existing fixture, fixed enum
+                        only/no arbitrary filename. Profile/artifacts stay data;
+                        no original turn/interpreter/process/admission here.
+                        Next2.2.2 binds this original preparation to control and
+                        fixed installed interpreter; no dead-code scaffold.
                       Acceptance: one focused actual-file guard check including
                         original/replaced source refusal, unchanged fixture
                         selection, book/live/canonical and clean normal commit.
+                      - [x] ROOT CAUSE / REQUIREMENT —real strict parser
+                        R0829 exists; source3390a4/fixturec2118d require original
+                        protected entrypoint holding before Node worker setup.
+                        No placeholder/import authentication claimed.
+                      - [x] FIX —HostGuestConfig.prepare_sources consumes
+                        labels into nonclone GuestWorkerSources with static
+                        Debug/read-only config/check. Private fixed Fixture/Guest
+                        enum shares original root/source validation and held
+                        metadata through WorkerSource; fixture retains private
+                        original work. No source/FD selector, profile/artifact
+                        open, active turn/interpreter/process/permission here.
+                      - [x] ADDRESSED / FOCUSED CHECK —cargo test -p
+                        reasonbraid-node --lib --test worker_delivery
+                        sources_keep_original --locked: actualc3343f exit=0/full,
+                        two library/one existing Node integration pass, zero
+                        warnings, compile1m32s/tests0.00/0.11s. Native output/
+                        result target/guest_source_preparation_2026-10-26/run-1.
+                        Actual real guest preflight/private labels, synthetic
+                        held-source identical replacement/mode/symlink refusal
+                        and unchanged fixed fixture selection covered.
+                      - [x] NO REGRESSION —same focused existing actual Node/
+                        SQLite/local/stub fixture source/private-work control
+                        passes original custody/refusal and retained root. No
+                        fresh broad bank/VM/worker/import-authentication claim.
+                        Source opens precede work opens; validator rules remain.
+                        Formattingb4211c exit=0; no Rust edits after check launch.
+                      - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md/
+                        DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md and tree/index
+                        synchronized; README commands/macros/SDK/wire/schema
+                        unchanged. No general lesson promoted. Original consuming
+                        control+source+interpreter2.2.2 next after clean commit.
+                      Final pages1a997a/bookf9eed0 exit=0; cached API restoration
+                        follows, fresh Rustdoc/full bank retains later owner.
+                      Cached historical API3d5ea3 exit=0; no fresh reference.
+                      Completion: REASONBRAID-REPAIR-0830 at fixed entrypoint
+                        preflight bar, no active turn or actual process inferred.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.2.2.2`
                       Status: `pending`
                       Goal: consume original GuestTurnControl into fixed config/
@@ -20175,7 +20225,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.2.2.1` | `pending` | Fixed held guest entrypoint source guard before protected preparation/process wiring |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.2.2.2` | `pending` | Original consuming guest control/source/interpreter preparation before fixed process wiring |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -20219,6 +20269,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0830: actualc3343f exit=0/full, two library/one existing Node source-custody tests pass, no warnings. Fixed real guest preflight, actual identical source replacement/mode/symlink refusal and unchanged fixture selection/private-work/hold covered. No import graph/process/VM permission claim.
 
 - `2026-10-26` R0829: f1fe7e exit=0/full, six strict guest parser/actual anonymous-frame controls0.022s. Shared receiver/JSON/path unchanged, borrowed channel/original absolute cut; no process/VM/authority. Protected source2.2.1 next after normal clean commit.
 
@@ -20579,6 +20631,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0830` (`PEER-COLLAB.4.3.2.2.2.4.3.2.2.1`): held fixed guest source preflight sharing canonical fixture guard, three focused controls pass; exact commit via Git.
 
 - `REASONBRAID-REPAIR-0829` (`PEER-COLLAB.4.3.2.2.2.4.3.3.1`): strict immutable guest preparation data and bounded original-cut frame library, six focused controls pass; exact commit via Git.
 

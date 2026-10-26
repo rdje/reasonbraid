@@ -2869,6 +2869,33 @@ holding can now cover the real library file; protected preparation, executable
 bootstrap/readiness, Node broker binding and actual native qualification follow.
 Details: `docs/decisions/2026-10-26_strict-private-guest-prepare-parser.md`.
 
+### Fixed held guest source preparation
+
+Operator configuration can be consumed into fixed source preparation:
+
+```rust,ignore
+let sources = config.prepare_sources()?;
+sources.check()?;
+```
+
+`GuestWorkerSources` holds the real fixed guest entrypoint and its repository
+root while retaining read-only configuration data. It has a private Debug view
+and cannot be cloned or reconstructed from copied labels. There is no alternate
+script or descriptor selector. Runtime-profile/artifact paths remain unopened
+data for later protected session construction.
+
+The shared fixture/guest guard checks original held source metadata against
+fresh protected names, including owner, volume, link, permission, ACL, no-follow
+and bounded regular-file rules. The existing fixture guard also retains its
+original private work directory. A changed entrypoint refuses even when its
+replacement has identical bytes. This covers the entrypoint file only; imported
+modules and worker origin are not authenticated by this check.
+
+Source preparation creates no turn, interpreter, process, VM, dispatch or budget
+fact. Original Node custody and fixed interpreter preparation follow, then
+bootstrap readiness/process and actual native qualification. Details:
+`docs/decisions/2026-10-26_fixed-held-guest-entrypoint-preparation.md`.
+
 ### One protected credential POST qualifies only the fixed TLS fixture
 
 The repeatable diagnostic now makes an actual credential-bearing POST. It creates

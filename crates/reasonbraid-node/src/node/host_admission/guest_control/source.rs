@@ -1,0 +1,63 @@
+//! Fixed entrypoint preparation only; imported code is not authenticated here.
+use std::io;
+
+use super::HostGuestConfig;
+use crate::node::host_admission::control::WorkerSource;
+
+/// Original held fixed guest entrypoint and its operator configuration data.
+/// No turn, interpreter, process, VM or spending authority is created. This
+/// validates only the entrypoint; it does not authenticate its import graph.
+#[must_use = "retain original source preparation until its consumer finishes"]
+pub struct GuestWorkerSources {
+    config: HostGuestConfig,
+    source: WorkerSource,
+}
+impl std::fmt::Debug for GuestWorkerSources {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("GuestWorkerSources { private original source preparation }")
+    }
+}
+impl GuestWorkerSources {
+    pub fn config(&self) -> &HostGuestConfig {
+        &self.config
+    }
+
+    /// Revalidate the held entrypoint and its current protected names.
+    /// Configuration paths remain data for later protected session preparation.
+    pub fn check(&self) -> io::Result<()> {
+        self.source.check()
+    }
+}
+impl HostGuestConfig {
+    /// Consume configuration into read-only fixed entrypoint preparation.
+    /// Opens only protected repository/source objects, never the profile or
+    /// artifacts, and accepts no alternative script or descriptor.
+    pub fn prepare_sources(self) -> io::Result<GuestWorkerSources> {
+        let source = WorkerSource::guest()?;
+        Ok(GuestWorkerSources {
+            config: self,
+            source,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bound_guest_sources_keep_original_fixed_entrypoint_and_private_labels() {
+        let source =
+            HostGuestConfig::new("target/private/runtime.json", "target/private/assets", 1, 1)
+                .unwrap()
+                .prepare_sources()
+                .unwrap();
+        source.check().unwrap();
+        assert_eq!(
+            source.config().runtime_profile(),
+            "target/private/runtime.json"
+        );
+        assert_eq!(source.config().host_control_port(), 1);
+        assert!(!format!("{source:?}").contains(source.config().runtime_profile()));
+    }
+}

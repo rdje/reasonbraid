@@ -1,4 +1,4 @@
-//! Read-only held source/work guards for the fixed internal fixture worker.
+//! Read-only held entrypoint/work guards for fixed internal workers.
 use std::fs::{File, Metadata};
 use std::io;
 use std::os::unix::fs::MetadataExt;
@@ -8,6 +8,7 @@ use rustix::fs::{open, openat, statat, AtFlags, Mode, OFlags};
 use super::refused;
 
 pub(super) const SCRIPT: &str = "harness_fixture_worker.py";
+const GUEST_SCRIPT: &str = "harness_guest_worker.py";
 const DIRECTORY: OFlags = OFlags::RDONLY
     .union(OFlags::DIRECTORY)
     .union(OFlags::NOFOLLOW)
@@ -37,24 +38,40 @@ impl Stamp {
     }
 }
 
-pub(super) struct WorkerFiles {
+#[derive(Clone, Copy)]
+enum FixedScript {
+    Fixture,
+    Guest,
+}
+impl FixedScript {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Fixture => SCRIPT,
+            Self::Guest => GUEST_SCRIPT,
+        }
+    }
+}
+
+pub(in crate::node::host_admission) struct WorkerSource {
     root: File,
-    work: File,
     script: File,
-    work_relative: String,
+    kind: FixedScript,
     script_stamp: Stamp,
 }
-impl WorkerFiles {
-    pub(super) fn open(work_relative: &str) -> io::Result<Self> {
+impl WorkerSource {
+    fn open(kind: FixedScript) -> io::Result<Self> {
         let root_path = reasonbraid_core::repository_root()?;
         let root = File::from(open(&root_path, DIRECTORY, Mode::empty())?);
+        Self::open_at(root, kind)
+    }
+
+    fn open_at(root: File, kind: FixedScript) -> io::Result<Self> {
         let device = root.metadata()?.dev();
         directory(&root, device, false)?;
-        let work = walk(&root, work_relative, device, true)?;
         let scripts = walk(&root, "scripts", device, false)?;
         let script = File::from(openat(
             &scripts,
-            SCRIPT,
+            kind.name(),
             OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::CLOEXEC | OFlags::NONBLOCK,
             Mode::empty(),
         )?);
@@ -72,22 +89,53 @@ impl WorkerFiles {
         acl(&script)?;
         Ok(Self {
             root,
-            work,
             script,
-            work_relative: work_relative.into(),
+            kind,
             script_stamp: Stamp::of(&metadata),
         })
     }
 
-    pub(super) fn check(&self) -> io::Result<()> {
-        // Discover the root again, retaining relative data rather than a build-
-        // checkout path. New opens validate every name/permission/volume/ACL.
-        let current = Self::open(&self.work_relative)?;
+    pub(in crate::node::host_admission) fn guest() -> io::Result<Self> {
+        Self::open(FixedScript::Guest)
+    }
+
+    pub(in crate::node::host_admission) fn check(&self) -> io::Result<()> {
+        // Rediscover the root; new opens validate names/permissions/volume/ACL.
+        self.check_against(&Self::open(self.kind)?)
+    }
+
+    fn check_against(&self, current: &Self) -> io::Result<()> {
         if !same_directory(&self.root.metadata()?, &current.root.metadata()?)
-            || !same_directory(&self.work.metadata()?, &current.work.metadata()?)
             || Stamp::of(&self.script.metadata()?) != self.script_stamp
             || current.script_stamp != self.script_stamp
         {
+            return Err(refused("original fixed worker source or work changed"));
+        }
+        Ok(())
+    }
+}
+
+pub(super) struct WorkerFiles {
+    source: WorkerSource,
+    work: File,
+    work_relative: String,
+}
+impl WorkerFiles {
+    pub(super) fn open(work_relative: &str) -> io::Result<Self> {
+        let source = WorkerSource::open(FixedScript::Fixture)?;
+        let device = source.root.metadata()?.dev();
+        let work = walk(&source.root, work_relative, device, true)?;
+        Ok(Self {
+            source,
+            work,
+            work_relative: work_relative.into(),
+        })
+    }
+
+    pub(super) fn check(&self) -> io::Result<()> {
+        let current = Self::open(&self.work_relative)?;
+        self.source.check_against(&current.source)?;
+        if !same_directory(&self.work.metadata()?, &current.work.metadata()?) {
             return Err(refused("original fixed worker source or work changed"));
         }
         Ok(())
@@ -138,5 +186,60 @@ pub(super) fn acl(file: &File) -> io::Result<()> {
             io::ErrorKind::Unsupported,
             "fixture storage host unqualified",
         ))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use reasonbraid_core::fixture::Fixture;
+    use std::fs;
+    use std::io::Read;
+    use std::os::unix::fs::{symlink, PermissionsExt};
+
+    #[test]
+    fn bound_guest_sources_keep_original_source_across_identical_replacement() {
+        let fixture = Fixture::create("guest-source-tests", "entrypoint").unwrap();
+        fs::create_dir(fixture.join("scripts")).unwrap();
+        let guest = fixture.join("scripts").join(GUEST_SCRIPT);
+        let original = fixture.join("scripts").join("original-guest.py");
+        fs::write(&guest, b"guest parser source").unwrap();
+        fs::write(fixture.join("scripts").join(SCRIPT), b"fixture source").unwrap();
+        let load = |kind| {
+            let root = File::from(open(fixture.path(), DIRECTORY, Mode::empty()).unwrap());
+            WorkerSource::open_at(root, kind)
+        };
+        let held = load(FixedScript::Guest).unwrap();
+        let fixture_held = load(FixedScript::Fixture).unwrap();
+        let mut bytes = Vec::new();
+        held.script
+            .try_clone()
+            .unwrap()
+            .read_to_end(&mut bytes)
+            .unwrap();
+        assert_eq!(bytes, b"guest parser source");
+        let mut bytes = Vec::new();
+        fixture_held
+            .script
+            .try_clone()
+            .unwrap()
+            .read_to_end(&mut bytes)
+            .unwrap();
+        assert_eq!(bytes, b"fixture source");
+        held.check_against(&load(FixedScript::Guest).unwrap())
+            .unwrap();
+        fs::rename(&guest, &original).unwrap();
+        fs::write(&guest, b"guest parser source").unwrap();
+        assert!(held
+            .check_against(&load(FixedScript::Guest).unwrap())
+            .is_err());
+        fixture_held
+            .check_against(&load(FixedScript::Fixture).unwrap())
+            .unwrap();
+        fs::set_permissions(&guest, fs::Permissions::from_mode(0o666)).unwrap();
+        assert!(load(FixedScript::Guest).is_err());
+        fs::remove_file(&guest).unwrap();
+        symlink("original-guest.py", &guest).unwrap();
+        assert!(load(FixedScript::Guest).is_err());
     }
 }

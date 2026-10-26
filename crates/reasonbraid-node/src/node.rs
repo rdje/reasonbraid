@@ -108,7 +108,9 @@ pub use host_admission::{
     PendingHostCall, PreparedHostTurn, UncertainHostTurn,
 };
 #[cfg(unix)]
-pub use host_admission::{GuestControlCreateError, GuestTurnControl, HostGuestConfig};
+pub use host_admission::{
+    GuestControlCreateError, GuestTurnControl, GuestWorkerSources, HostGuestConfig,
+};
 
 /// What became of a journaled event handed to [`Node::deliver_journaled_event`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

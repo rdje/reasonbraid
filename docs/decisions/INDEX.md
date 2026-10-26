@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Fixed held guest entrypoint preparation](2026-10-26_fixed-held-guest-entrypoint-preparation.md) | original source; fixed selection | R0830 consumes config into held guest entrypoint preflight through the shared protected source guard; original turn/interpreter/process/import authentication remain separate. |
 | [2026-10-26 Strict private guest preparation parser](2026-10-26_strict-private-guest-prepare-parser.md) | strict labels; borrowed original frame | R0829 adds immutable bounded guest config parsing under caller’s absolute cut; six actual socket/data controls pass, no worker or authority. |
 | [2026-10-26 Fixed operator guest configuration data](2026-10-26_fixed-operator-guest-configuration-data.md) | fixed data; source/binding later | R0828 adds immutable runtime-profile/artifact/port/lifetime configuration through the shared canonical path validator; type check recorded in owning leaf, no source/worker/VM or budget authority. |
 | [2026-10-26 Original guest-turn control custody](2026-10-26_original-guest-turn-control-custody.md) | original active owner; anonymous pair | R0827 consumes original turn into nonclone guest control, preserves root/fresh call binding and exposes no endpoints or dispatch authority; two focused controls pass. |

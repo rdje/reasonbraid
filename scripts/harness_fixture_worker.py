@@ -16,6 +16,7 @@ from harness_runtime_profile import relative_path
 from harness_worker_control import (FixtureWorkerControl, IDENTIFIER, MAX_FRAME_BYTES,
                                     prepare_channel, validate_dispatch)
 from harness_worker_parent import ParentWatch
+from harness_worker_completion import WorkerCompletion
 from harness_worker_session import FixtureWorkerSession
 
 FIELDS = {'protocol', 'kind', 'scope_id', 'call_id', 'profile', 'work', 'port', 'lifetime_ms'}
@@ -96,7 +97,7 @@ def run_worker(channel):
     measured usage, known unused work or refunds.
     The caller transfers this channel. All paths close it and join the watcher.
     """
-    watcher = control = None
+    watcher = control = completion = None
     try:
         offer = read_offer(channel, deadline=time.monotonic()+5)
         started = time.monotonic()
@@ -129,9 +130,17 @@ def run_worker(channel):
                     session.check()
                     # Exact protected instance consumes itself before real I/O.
                     # Response/key/body never enters stdout or lifecycle labels.
-                    original.dispatch_completed()
-                    return 'provider_completed'
-            return 'deadline'
+                    result = original.dispatch_completed()
+                    session.check()
+                    completion = WorkerCompletion(result, session.request, offer.scope_id, offer.call_id,
+                                                  lifetime=deadline, cancel=watcher.cancel)
+                    break
+            else:
+                return 'deadline'
+        # Publish only after the original input/key/work ExitStack has closed.
+        # The sole parent watcher stays alive through cleanup and this write.
+        completion.send(channel, deadline=min(deadline, time.monotonic()+5))
+        return 'provider_completed'
     finally:
         try:
             if control is not None:

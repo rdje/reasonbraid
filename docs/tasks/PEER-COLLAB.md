@@ -7864,11 +7864,109 @@ silently promoted.
                               done; completion/unknown/cleanup/terminal/local.2.4
                               next clean. Grant/marker data is no provider receipt.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4`
-                      Status: `pending`
+                      Status: `active`
                       Goal: own cleanup, unknown/late proof and terminal/local
                         settlement once across startup/dispatch/finish failure.
                       Acceptance: selected original-parent/no-inferred-refund/
                         replay controls, later actual native before activation.
+                      Activation:227f49e7/R0815 hooksc5c58e exit0;
+                       504369 clean/brief0/untracked before selection. Read
+                       545ac6/58e3b8 exact CompletedResponse/original transport
+                        tuple, private original request, usage and durable fact
+                        contracts; roadmap14/17.4/book scope retained.
+                      Safe split: .1 Python exact completion after protected
+                        cleanup; .2 Node original-channel decoder/cleanup and
+                        durable known/unknown/unused resolution; .3 closed-turn
+                        terminal/local settlement once. Broad native3.3.4/38.3
+                        final-source/cap/cancel/issuer proof precedes activation.
+                      Children:
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.1`
+                        Status: `done`
+                        Goal: send one bounded sanitized completion frame only
+                          from original protected CompletedResponse, after
+                          session cleanup while sole parent watch stays owned.
+                        Plan before code: exact CompletedResponse/request
+                          association and independent nullable input/output
+                          counts0..i64MAX; calls1 from one fixed completed
+                          invocation. Fixed protocol1/completed/original scope/
+                          call plus usage only; no response ID/body/key/text or
+                          caller process/receipt/usage override. Original fixed
+                          dispatch tuple is source; opaque/foreign facts refuse.
+                          Encode while original session valid, publish only
+                          after ExitStack cleanup, before watcher/channel close.
+                          <=4096B one-send frame under absolute<=5s within
+                          lifetime, checks same parent cancellation during I/O.
+                          Failure/partial/EOF/expiry cannot retry or infer refund.
+                        Boundary: serialized frame alone is data. Node original
+                          launcher/grant/decoder/reaping/fact resolution.2 remains
+                          required, no agent completion/standalone authority or
+                          hard input-token ceiling. Unknown dimensions stay null;
+                          no request/response-byte or wall measurements guessed.
+                        Focused plan: one bootstrap module actual protected
+                          files/sockets/threads, synthetic engine stream/child;
+                          original frame after closed inputs, independent unknown/
+                          zero/large counts, forged/swapped completion refusal,
+                          partial/EOF/deadline/duplicate send guard, existing
+                          cancellation/pending cleanup controls. No actual TLS/
+                          provider/model/VM/server/PG/full CI/fresh Rustdoc.
+                        First focusedc3a0fd exit=0/full17tests/3.030s.
+                          Tighten test-only publication-order proof: pause actual
+                          session close, verify no parent bytes until release,
+                          then confirm all original inputs closed before frame.
+                          Production source unchanged; final module rerun follows.
+                        Acceptance: actual focused result/book/live/canonical,
+                          normal hooks/clean before Node resolution.2.
+                        - [x] REPRODUCE / ROOT CAUSE —545ac6/58e3b8 recover
+                          exact original CompletedResponse/tuple and request
+                          identity; CLI/exit/data dictionaries cannot settle
+                          Node accounting. One source-known completion channel
+                          frame must follow actual protected cleanup.
+                        - [x] FIX —immutable sanitized original-bound completion
+                          frame, calls1/independent nullable tokens only; one
+                          bounded absolute-deadline send after ExitStack closes,
+                          sole parent watch/cancel retained. No usage/engine/
+                          response override, guessed dimension, retry or refund.
+                        - [x] ADDRESSED / FOCUSED CHECK —python3 -B
+                          scripts/project_env.py python3 -B -m unittest discover
+                          -s scripts/tests -p test_harness_fixture_worker.py:
+                         8f6c81 exit=0/full,17tests/0fail,3.055s. Firstc3a0fd
+                          pass preceded test-only deterministic ordering control;
+                          no production edits and no code edits after final.
+                        - [x] NO REGRESSION —8f6c81 actual protected files/
+                          sockets/threads with synthetic engine stream/child:
+                          blocked cleanup proves no early bytes; original frame
+                          and closed sources, unknown/zero/large counts, forged/
+                          foreign/opaque refusal, immutable/single-send/expiry/
+                          backpressure/cancel/EOF/flag guards and prior strict
+                          grant/parent-loss/pending cleanup/join/CLI refusals.
+                          No actual provider POST/TLS/model/VM/PG/full CI.
+                        - [x] LOCKSTEP —adapter-boundary/canonical/INDEX,
+                          CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/
+                          frontier/index sync. Pages29445f/bookf78ac2/
+                          cached APIe82004 exit=0, no fresh
+                          Rustdoc; README objective/layout/commands and Rust8/
+                          Python7/SDK1/server8/7/journal10/macros unchanged.
+                          No generic lesson/live route or standalone authority.
+                        Commit attempta9b811 exit1: LEDGER-RUNWAY only;
+                          public check4561ef exit1 derives CHANGELOG713B headroom
+                          versus963B next-entry p90. Own lossless public rotation
+                          under this leaf before retry; no threshold/gate/source
+                          changes and no repeat runtime verification needed.
+                          Public4157d5 exit=0 performs87th rotation:4retired/
+                         89kept,85166B/head10834B above9630B derived target;
+                          Git terminal preserves retired tooling/API history.
+                        Completion: REASONBRAID-REPAIR-0816 done; no owned job.
+                          Node original decoder/reaping/durable resolution.2
+                          next clean; terminal.3/native3.3.4/38.3 still pending.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2`
+                        Status: `pending`
+                        Goal: exact original-channel completion read, direct
+                          cleanup and durable completed/unknown/unused fact
+                          resolution without external usage/receipt overrides.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3`
+                        Status: `pending`
+                        Goal: original closed turn terminal/local settlement
+                          once, late-proof/replay and no inferred refunds.
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4`
                   Status: `pending`
                   Goal: later actual durable aggregate host failure/cancel/
@@ -18833,7 +18931,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4` | `pending` | Exact completion/unknown cleanup and terminal/local settlement once |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2` | `pending` | Original Node completion decoder/cleanup and durable fact resolution |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -18877,6 +18975,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0816:8f6c81 exit=0/full17focused bootstrap controls/3.055s, original completion/provenance, deterministic cleanup-before-publication, unknown/zero/large counts and bounded one-send/refusal/cancel/pending cleanup/join. Engine/transport/child synthetic; Node decoder/durable resolution remains.2.
 
 - `2026-10-26` R0815:e37961 exit=0/full selected actual-worker family3pass/0ignored/16filtered; original readiness/EOF, marker/grant once, duplicate/closure/expiry/pre-ready refusal, stopped original custody/root/no terminal events. Initial7ca840 test-only E0425 retained. Synthetic invalid CA/owned HTTP target; actual provider completion/receiver consumption/async cancellation remain native3.3.4/38.3. Input tokens unknown; no bytes-derived ceiling.
 
@@ -19205,6 +19305,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0816` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.1`): publish one sanitized original completion frame after protected cleanup;17controls pass, original Node decoder/fact settlement pending.
 
 - `REASONBRAID-REPAIR-0815` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3.2`): fresh original Dispatch before one bounded private grant; preserve in-flight/dispatched custody and holds; three focused controls pass, completion/terminal pending.
 

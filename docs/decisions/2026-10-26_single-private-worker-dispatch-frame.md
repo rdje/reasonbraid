@@ -75,3 +75,7 @@ Pages e26316/book41f00a/cached API7198ec exit=0, sequential; no fresh Rustdoc.
 Follow-up R0815 implements the separate fresh Node marker/grant writer; see
 2026-10-26_fresh-node-marker-before-private-grant.md. Its selected native checks
 qualify marker/write custody, with actual completion/terminal still pending.
+
+Follow-up R0816 publishes sanitized original completion counts after protected
+session cleanup; see 2026-10-26_protected-completion-after-session-cleanup.md.
+Original Node decoder/durable settlement remains separately owned.

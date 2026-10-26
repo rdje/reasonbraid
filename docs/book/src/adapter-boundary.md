@@ -2219,7 +2219,7 @@ is emitted. Exit0 on parent EOF or provider helper return is lifecycle data;
 Node must still establish terminal receipt/accounting. Exit/readiness/frame
 labels prove no measured usage, known unused work, refund or Node authority.
 
-Fourteen focused controls pass with actual protected files/sockets/threads and
+The original fourteen dispatch controls pass with actual protected files/sockets/threads and
 synthetic runtime/transport/child, plus two actual CLI refusal processes. They
 exercise original-call single use, strict frame refusal, EOF/extra data during
 blocked invocation, bounded waits and pending cleanup custody. Actual final-source
@@ -2375,6 +2375,47 @@ no terminal event. Inputs use a synthetic key/invalid CA and owned plain HTTP
 target, with no valid TLS/model/provider completion qualification. Exact result/
 unknown/cleanup/terminal settlement and final-source native faults remain next.
 Details: `docs/decisions/2026-10-26_fresh-node-marker-before-private-grant.md`.
+
+### Protected completion follows session cleanup
+
+After its one protected invocation, the fixed worker keeps the original
+`CompletedResponse` and exact originating request association. It constructs a
+private `WorkerCompletion` frame while the session is current, exits that
+session's cleanup scope, then sends once while the sole parent watcher is still
+owned. A blocked cleanup prevents every completion byte from being published.
+Pending original child cleanup retains its input/key/work scopes and emits no
+completion until the existing cleanup path resolves.
+
+The same bounded four-byte-prefix protocol carries only:
+
+```json
+{"protocol":1,"kind":"completed","scope_id":"original-scope","call_id":"original-call","calls":1,"input_tokens":null,"output_tokens":0}
+```
+
+Counts come only from exact protected completion associated with the original
+request; opaque/foreign facts and dictionary replacements refuse. Input/output
+counts are independent, nullable nonnegative integers through `i64::MAX`.
+Known zero stays zero, missing stays null; totals or token breakdowns never fill
+a missing dimension. No provider ID, response/body/key/text or guessed wall/
+request/response-byte measurement is sent. Call count1 describes the one original
+completed provider invocation, without declaring an agent turn or goal complete.
+
+The immutable frame cannot be copied or serialized as another transport owner.
+It consumes one send before checks/I/O, bounds JSON to4096 bytes and the absolute
+wait to five seconds within original lifetime. Actual anonymous stream flags
+and original parent cancellation are checked throughout. EOF, changed flags,
+backpressure, expiry, partial write or duplicate attempt closes transport without
+retry/refund. All paths join the watcher; CLI status alone remains lifecycle data.
+
+Seventeen focused controls pass with actual protected files/sockets/threads and
+synthetic engine output/child. A deterministic control pauses session close,
+confirms no bytes at the parent, releases cleanup, then reads the exact frame and
+checks all captured protected inputs closed. Other controls cover original
+provenance, unknown/zero/large counts, single-send/immutability, malformed grant,
+parent cancellation and pending cleanup. No actual TLS/model/provider completion
+is qualified. Node's original-channel decoder, reaping and durable fact/terminal
+resolution remain next; a copied frame alone supplies no accounting authority.
+Details: `docs/decisions/2026-10-26_protected-completion-after-session-cleanup.md`.
 
 ### One protected credential POST qualifies only the fixed TLS fixture
 

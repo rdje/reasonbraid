@@ -1,6 +1,18 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Protected completion after session cleanup (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.1`)
+
+R0816 preserves original CompletedResponse/request identity and sends only one
+bounded private call/token-count frame after protected session cleanup. Unknown
+counts stay null; no provider ID/body/key/text or invented byte/time totals.
+Parent watch/cancellation remains owned through cleanup/write; failure cannot
+retry. Seventeen focused controls pass, including blocked-cleanup/no-early-byte
+proof, unknown/zero/large counts and strict provenance/send refusal. Engine and
+transport are synthetic; Node decoder/fact/terminal integration remains next.
+Macro/schema/SDK/commands unchanged. Details:
+docs/decisions/2026-10-26_protected-completion-after-session-cleanup.md.
+
 ## 2026-10-26 — Fresh Node marker before private grant (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3.2`)
 
 R0815 claims one fixed-worker grant attempt, commits fresh original Node call

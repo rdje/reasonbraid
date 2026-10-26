@@ -1,5 +1,7 @@
 """Actual socket/thread lifecycle and CLI refusals; synthetic runtime queries."""
+import copy
 import json
+import pickle
 import os
 from pathlib import Path
 import socket
@@ -20,6 +22,22 @@ from test_harness_command_cleanup import child
 from test_harness_provider_credentials import KEY
 from test_harness_worker_control import read
 from test_harness_worker_session import sources
+from harness_provider_credentials import ValidatedRequest
+from harness_provider_receipt import CompletedResponse, MAX_COUNT
+from harness_provider_response import AcceptedStream
+from harness_worker_completion import WorkerCompletion
+from test_harness_provider_credentials import frame
+from test_harness_provider_response import event, output, process
+from test_harness_provider_receipt import decoded
+
+
+def completed_result(lease, usage=None):
+    values = decoded()
+    if usage is not None:
+        values[-1]['response']['usage'] = usage
+    raw = output(b''.join(event(value) for value in values))
+    engine = process(raw)
+    return CompletedResponse(AcceptedStream(lease, raw, b'', engine), lease), engine
 
 
 def offer(profile='target/private/provider.json', work='target/private/attempts/worker', lifetime=5000):
@@ -115,21 +133,42 @@ class FixtureBootstrapControls(unittest.TestCase):
 
     def test_one_exact_dispatch_invokes_original_protected_inputs_once(self):
         observed = []
+        cleanup_entered = threading.Event(); release_cleanup = threading.Event()
+        original_close = worker.FixtureWorkerSession.close
+        def delayed_close(session):
+            cleanup_entered.set()
+            self.assertTrue(release_cleanup.wait(2))
+            original_close(session)
         def completed(lease, source, runtime, body, ca, port, work):
             lease.check(); source.check(); runtime.check(); body.check(); ca.check(); work.check()
             self.assertIs(source.lease, lease)
             self.assertEqual(body.expected, lease.request.encoded)
             self.assertEqual(port, 12345)
             observed.append((lease, source, body, ca))
-            return object()  # synthetic transport, no provider completion claim
+            return completed_result(lease)  # synthetic engine stream, no actual provider
         with sources() as (profile, work, _), patch.object(transport, 'dispatch_completed',
-                side_effect=completed) as dispatch, patch.object(monitor, '_run') as run:
+                side_effect=completed) as dispatch, patch.object(monitor, '_run') as run, \
+                patch.object(worker.FixtureWorkerSession, 'close', delayed_close):
             channel, parent = socket.socketpair(); parent.settimeout(2)
             thread, results = launch(channel)
             try:
                 send(parent, offer(profile.relative, work.relative))
                 ready = json.loads(read(parent, int.from_bytes(read(parent, 4), 'big')))
                 send(parent, {**ready, 'kind': 'dispatch'})
+                self.assertTrue(cleanup_entered.wait(2))
+                parent.settimeout(0.02)
+                with self.assertRaises(socket.timeout): parent.recv(1)
+                release_cleanup.set(); parent.settimeout(2)
+                encoded = read(parent, int.from_bytes(read(parent, 4), 'big'))
+                self.assertEqual(json.loads(encoded), {
+                    'protocol': 1, 'kind': 'completed', 'scope_id': 'original-scope',
+                    'call_id': 'original-call', 'calls': 1, 'input_tokens': 1, 'output_tokens': 1})
+                self.assertNotIn(KEY.encode(), encoded)
+                self.assertNotIn(b'resp_probe', encoded)
+                self.assertNotIn(b'synthetic request', encoded)
+                # A received completion can only follow protected session exit.
+                for owned in observed[0]:
+                    with self.assertRaises(store.Refused): owned.check()
                 thread.join(timeout=2)
                 self.assertFalse(thread.is_alive())
                 self.assertEqual(results, ['provider_completed'])
@@ -139,7 +178,7 @@ class FixtureBootstrapControls(unittest.TestCase):
                     with self.assertRaises(store.Refused): owned.check()
                 profile.check(); work.check()
             finally:
-                parent.close(); thread.join()
+                release_cleanup.set(); parent.close(); thread.join()
         self.assertFalse(any(t.name == 'reasonbraid-fixture-parent' for t in threading.enumerate()))
 
     def test_dispatch_rejects_foreign_caps_types_selectors_and_duplicate_fields(self):
@@ -273,6 +312,91 @@ class FixtureBootstrapControls(unittest.TestCase):
                     parent.close(); thread.join()
         finally:
             actual.stdout.close(); actual.stderr.close()
+
+    def test_completion_keeps_independent_unknown_zero_and_large_counts(self):
+        for usage in ({'input_tokens': None, 'output_tokens': 0},
+                      {'input_tokens': MAX_COUNT, 'output_tokens': None}, {}):
+            cancel = threading.Event()
+            with self.subTest(usage=usage), sources() as (profile, work, _):
+                lifetime = time.monotonic()+5
+                with worker.FixtureWorkerSession(profile.relative, work.relative, 12345,
+                        deadline=lifetime, cancel=cancel) as owned:
+                    message = WorkerCompletion(completed_result(owned.lease, usage), owned.request,
+                        'original-scope', 'original-call', lifetime=lifetime, cancel=cancel)
+                channel, parent = socket.socketpair(); parent.settimeout(1)
+                with channel, parent:
+                    worker.prepare_channel(channel)
+                    message.send(channel, deadline=time.monotonic()+1)
+                    actual = json.loads(read(parent, int.from_bytes(read(parent, 4), 'big')))
+                    self.assertEqual(actual['calls'], 1)
+                    self.assertEqual(actual['input_tokens'], usage.get('input_tokens'))
+                    self.assertEqual(actual['output_tokens'], usage.get('output_tokens'))
+                    with self.assertRaises(store.Refused): message.send(channel, deadline=time.monotonic()+1)
+                    self.assertEqual(parent.recv(1), b'')
+                for action in (lambda: copy.copy(message), lambda: copy.deepcopy(message),
+                               lambda: pickle.dumps(message),
+                               lambda: setattr(message, '_encoded', b'forged')):
+                    with self.assertRaises((TypeError, AttributeError)): action()
+                self.assertNotIn(KEY, repr(message)); self.assertNotIn('resp_probe', repr(message))
+
+    def test_forged_or_foreign_completion_never_emits_a_result_frame(self):
+        for kind in ('opaque', 'dictionary', 'foreign'):
+            with self.subTest(kind=kind), sources() as (profile, work, _):
+                cancel = threading.Event(); lifetime = time.monotonic()+5
+                with worker.FixtureWorkerSession(profile.relative, work.relative, 12345,
+                        deadline=lifetime, cancel=cancel) as owned:
+                    result = completed_result(owned.lease)
+                    selected = owned.request
+                    if kind == 'opaque': result = object()
+                    elif kind == 'dictionary': result = ({'calls': 1, 'input_tokens': 0}, {})
+                    else: selected = ValidatedRequest(profile, frame(profile))
+                    with self.assertRaises(store.Refused):
+                        WorkerCompletion(result, selected, 'original-scope', 'original-call',
+                                         lifetime=lifetime, cancel=cancel)
+        with sources() as (profile, work, _), \
+                patch.object(transport, 'dispatch_completed', return_value=({'input_tokens': 0}, {})) as dispatch:
+            channel, parent = socket.socketpair(); parent.settimeout(2)
+            thread, results = launch(channel)
+            try:
+                send(parent, offer(profile.relative, work.relative))
+                ready = json.loads(read(parent, int.from_bytes(read(parent, 4), 'big')))
+                send(parent, {**ready, 'kind': 'dispatch'})
+                thread.join(timeout=2)
+                self.assertFalse(thread.is_alive())
+                self.assertIsInstance(results[0], store.Refused)
+                self.assertEqual(parent.recv(1), b'')
+                dispatch.assert_called_once()
+            finally:
+                parent.close(); thread.join()
+
+    def test_completion_sender_refuses_deadline_cancel_flags_and_parent_loss_without_retry(self):
+        for kind in ('expired', 'far', 'bool', 'cancel', 'blocking', 'inheritable', 'EOF', 'backpressure'):
+            with self.subTest(kind=kind), sources() as (profile, work, _):
+                cancel = threading.Event(); lifetime = time.monotonic()+5
+                with worker.FixtureWorkerSession(profile.relative, work.relative, 12345,
+                        deadline=lifetime, cancel=cancel) as owned:
+                    message = WorkerCompletion(completed_result(owned.lease), owned.request,
+                        'original-scope', 'original-call', lifetime=lifetime, cancel=cancel)
+                channel, parent = socket.socketpair()
+                with channel, parent:
+                    worker.prepare_channel(channel)
+                    deadline = time.monotonic()+1
+                    if kind == 'expired': deadline = time.monotonic()-1
+                    elif kind == 'far': deadline = time.monotonic()+10
+                    elif kind == 'bool': deadline = True
+                    elif kind == 'cancel': cancel.set()
+                    elif kind == 'blocking': channel.setblocking(True)
+                    elif kind == 'inheritable': os.set_inheritable(channel.fileno(), True)
+                    elif kind == 'EOF': parent.close()
+                    else:
+                        for _ in range(4096):
+                            try: channel.send(b'x'*4096)
+                            except BlockingIOError: break
+                        else: self.fail('finite socket buffer never applied backpressure')
+                        deadline = time.monotonic()+0.02
+                    with self.assertRaises(store.Refused): message.send(channel, deadline=deadline)
+                    self.assertEqual(channel.fileno(), -1)
+                    with self.assertRaises(store.Refused): message.send(channel, deadline=time.monotonic()+1)
 
     def test_strict_offer_rejects_opaque_selectors_bad_types_paths_and_duplicate_fields(self):
         cases = [b'{}', b'not JSON', b'\xff', b'{"protocol":1,"protocol":1}', b'x'*4097]

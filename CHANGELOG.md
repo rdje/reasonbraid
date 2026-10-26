@@ -1,6 +1,18 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Protected completion after session cleanup (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.1`)
+
+R0816 preserves original CompletedResponse/request identity and sends only one
+bounded private call/token-count frame after protected session cleanup. Unknown
+counts stay null; no provider ID/body/key/text or invented byte/time totals.
+Parent watch/cancellation remains owned through cleanup/write; failure cannot
+retry. Seventeen focused controls pass, including blocked-cleanup/no-early-byte
+proof, unknown/zero/large counts and strict provenance/send refusal. Engine and
+transport are synthetic; Node decoder/fact/terminal integration remains next.
+Macro/schema/SDK/commands unchanged. Details:
+docs/decisions/2026-10-26_protected-completion-after-session-cleanup.md.
+
 ## 2026-10-26 — Fresh Node marker before private grant (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3.2`)
 
 R0815 claims one fixed-worker grant attempt, commits fresh original Node call
@@ -1301,180 +1313,23 @@ Book clarifies reference generation versus executing examples; live/canonical/
 task records align. Next: combined navigation/standalone book queue repair, CI
 and PROGRAM routing, then PEER P1. All14 macro values/G6G7G8 unchanged; no push.
 
-## 2026-10-23 — Fresh Rust API reference through xtask (`DEV-TOOLING.2.2`)
-
-`REASONBRAID-TOOLING-0003` adds cargo xtask api. Versioned Cargo metadata
-selects workspace libraries across their declared crate kinds; binaries are
-excluded, and unsafe, incomplete or colliding inventories refuse. The derived
-index follows that inventory. Only xtask's existing serde_json dependency edge
-is added to Cargo.lock; no package versions or sources move.
-
-The marked target/api-reference-build cache owns fresh documentation. The task
-checks file types/devices/Git boundaries, takes an exclusive lock, refreshes
-only doc, forces -D warnings, checks every entry page and publishes the index
-atomically. Lock cleanup verifies its held inode and preserves a replacement.
-Compiler caches survive; no cargo clean or foreign-repository write occurs.
-This is a cooperative Unix/native workflow, with its limits stated in the book.
-
-Before the filename repair, supported alias and native driver consume0: nine titled library pages,
-nine relative index links, stale probe absent, compiler sentinel/owner marker
-exact and lock removed. Full1878B raw SHA256
-bf5436afeafd3605825a96dfd4ba7e772f5efaaac085222f3fb24268af6a4189;
-1400B index SHA256 a622ee15df76251cc5ea694dc089267132cf446eed865814d87de8f7224782c6.
-Independent metadata and tracked library roots agree. All357 direct recorded
-inputs (310 Rust/build/environment files and47 schemas, including15 frozen
-versions) stay exact; this is not a transitive input census.
-
-Strict all-target xtask Clippy0, eight tests (2 unit/4 API/2 legacy), formatting0;
-zero failures/ignores/filters. Named outcomes join full1450B raw/a6cd4409 and
-actual exits. Independent rg and Git input populations agree; eight copied
-result/input faults refuse. Public controls cover stale/missing pages, child37/
-streams, inherited flags, marker/namespace refusal and writer exclusion; native
-filesystem checks include a device positive and explicitly injected mismatch,
-not an off-volume write experiment.
-
-Real synthetic rlib/proc-macro control0 builds both pages; deliberate broken
-link101 proves strict flags override inherited allow settings. Its old probe
-is removed, no failed task index appears, sentinel/marker stay exact and lock
-clears. These are compiler-policy controls, not additional project native tests.
-Final readers bind raw/page/index/producer identities and refuse four copied
-index/page/exit faults. Independent walk/rg inventories agree on1890 generated
-files, with no current checkout-root bytes; an injected copy is refused by the
-same detector/gate. Native public handoff0 confirms closure.
-
-Book commands/output scope, derived index, live/canonical/task/pointer records
-align; renderer695/zero missing anchors, spelling42/links0. Custody:
-target/dev_tooling/api_reference/. Next: combined navigation/standalone-book
-Cargo queue repair, CI/artifact and PROGRAM routing, then PEER P1 work.
-Final-name repair: the first commit refuses ambiguous archival api.rs citations.
-Unique api_reference.rs/api_reference_commands.rs names restore resolution of all883
-references; both file bodies remain exact and only the private dispatcher binding
-changes. Final strict lint0/native8/fmt0; full1442B test raw/765c3f8a and all357
-inputs join actual exits, with copied faults refused. Real compiler valid0/broken101
-qualifies strict flags and output preservation again. Earlier raw/results remain
-immutable. TOOLING0003 commits implementation (.2.2.1) before waiting; renewed
-actual project driver55649/alias79950 is pending in .2.2.2, not a final success.
-All14 status values/G6G7G8 unchanged; no full CI claim or push.
-
-## 2026-10-23 — Rust library documentation and executable examples (`DEV-TOOLING.2.1.2`)
-
-`REASONBRAID-TOOLING-0002` fixes all21 original rustdoc warnings and refreshes
-five crate introductions. Fourteen Rust files change documentation only:
-leading introductions and12 declared inline link substitutions. The independent
-byte proof covers308 recorded source/build inputs, preserving all remaining
-bytes beyond those documentation edits, and all47 schema-tree JSON files,
-including15 frozen versions; no algorithm, visibility,
-validation field or schema is changed. These are direct recorded inputs, not a
-transitive input census.
-
-Strict nine-library rustdoc consumes0 with -D warnings and no diagnostics;
-all9 titled entry pages qualify. Complete1513B raw SHA256
-6d0b700d692c1f2c6e303cae777f51b68ed585b4aeb64d3b9f093979ef702307.
-Affected-crate all-target/all-feature strict Clippy0 and formatting0 pass.
-Core library85 passed/one intentional schema-writer ignore; server293 passed/
-four declared ignores; zero failures or filters in the qualified runs. Actual
-core/read/channel/command schema synchronization and version comparisons pass;
-no golden is regenerated. The ignored server Git probe is driven by its passing
-parent; three other ignores are explicit schema writers.
-
-All9 doctest groups consume0 with -D warnings:3 passed/one existing ignored
-fixture illustration/zero failures-filters. The new examples exercise typed-ID
-roundtrip/prefix rejection, compile-time brand rejection and two-chunk fake
-stream completion. Their source identities/locations join the actual outcomes.
-Full2824B doctest raw SHA256
-869a6c739b7ce224d8eaea2cdfcd8585259ca128429996765d575b97deb16312.
-
-The original restricted server invocation fails101 at19 denied loopback binds
-(274 pass/four ignores); this invocation mistake and full raw remain retained.
-Identical bind controls refuse1 in the restricted context and succeed0 natively,
-both closed. Native server recovery0 preserves all297 names and changes exactly
-those19 failures to ok. Native driver0 then completes doctests. All359 frozen
-source/schema/instrument pins match; copied reader/source fault controls pass,
-with initial reader mistakes retained and corrected. These controls are not
-additional native tests. Native public handoff0 confirms no required job remains.
-
-Book scope/examples and derived index, canonical record, live ledgers and task
-frontier align. Renderer695/zero missing anchors, spelling42 and links0.
-Custody: target/dev_tooling/rustdoc_repair/. Next: fresh generation/index, combined
-navigation/standalone-book queue repair, CI and PROGRAM routing. All14 status
-values/G6G7G8 unchanged; no full CI claim or push.
-
-## 2026-10-23 — Original Rust reference baseline (`DEV-TOOLING.2.1.1`)
-
-`REASONBRAID-DOC-0295` qualifies native68065/public cargo0 after4176.742s:
-all9 workspace library entry pages generated, source308 direct tracked Rust/
-build/environment inputs unchanged, schema-tree47/frozen15 byte-exact. Actual
-Cargo metadata independently joins all9 src/lib.rs targets. This is not a
-transitive input census or a strict-warning pass.
-
-The complete11688B raw log (SHA256 a8c2899288041f5d61d7599bc47b32583b405b270db3eadfb5dd9db01bcc0e1f)
-contains21 owned documentation warnings: core8/CLI1/server12, with every source
-location recorded. Native/public exits, all9 page identities and raw/source/
-schema pins qualify. The parser refuses four copied output/exit/page faults.
-Direct pinned rustdoc refuses a deliberate broken link1 and accepts a valid
-target0; its exclusive scratch is removed. Copied source classifiers refuse
-code/undeclared doc changes. These controls are not project doctests and do
-not by themselves prove Cargo flag propagation. No Rust source is edited.
-
-The build finishes before this checkpoint commits, superseding the in-flight
-observation. Native handoff0 confirms closure. Existing P2
-PEER-COLLAB.4.3.2.2.2.3.16 owns host/build cost; no whole-delay cause is inferred.
-DEV-TOOLING.2.1.2 owns all21 warning repairs, introductions and executable
-examples, then strict lint/rustdoc/doctests/schema checks. Fresh generation,
-book navigation/CI and stale PROGRAM routing remain owned next steps.
-Custody: target/dev_tooling/rustdoc_baseline/. Canonical/book/live/task agree.
-
-Required eightieth changelog rotation0:34 retired/46 kept, frozen74268B/
-headroom21732. Independent proof reconstructs all95152 working bytes from the
-retained prefix and22390B suffix/old notice once in Git80f99e4c93276B/blob6fa4f69c;
-show/cat-file agree and three copied byte/truncation faults refuse. Later owned
-entry edits are verified separately. All14 permanent status values/G6G7G8 exact;
-no threshold changes, lost history, publication or push.
-
-## 2026-10-23 — Minimal Cargo xtask and book delegation (`DEV-TOOLING.1`)
-
-`REASONBRAID-TOOLING-0001` introduces a dependency-free workspace development
-tool and locked Cargo alias. The existing pre-Cargo project_env launcher stays
-the entry point; make book now delegates through xtask to the same local mdBook
-command. The release ledger explicitly classifies xtask as a tool. Cargo.lock
-adds only this local package; no external dependency or product behavior changes.
-
-Final strict all-target clippy69693/fmt0, crate tests39551 pass2/zero failures,
-ignores or filters, actual make book0 and alias help0. The two public-command
-tests cover unknown/extra arguments, help, child37/streams, Unix signal143,
-nested-directory root and actual local Cargo/temp stores. Their owned fixture
-is removed. Ten direct source/build/environment pins remain exact. Rendered
-book694 headings/zero missing anchors; spelling42, links and README policy0.
-The initial README route refusal is resolved by keeping commands in Annex A.
-
-A bounded native sample0 captures86 observations at _dyld_start in the silent
-empty test harness; no binary images or whole-delay cause is established. The
-sampler is reaped and required target unchanged; the test command later passes.
-Existing P2 PEER-COLLAB.4.3.2.2.2.3.16 owns further host/build-cost diagnosis.
-Full evidence: target/dev_tooling/xtask/. Canonical decision:
-docs/decisions/2026-10-23_rustdoc-and-xtask-adoption.md. Rustdoc generation and
-CI remain owned next steps. First commit hook14856 refuses1 for the missing
-book-surface judgement of the new binary; full dispatcher/Annex A re-read,
-covered witness recorded and public census0. Rust inputs unchanged. All14
-status values/G6G7G8 unchanged; no push.
-
 The entries before those above were rotated into reachable Git history at the
-**eighty-sixth rotation** (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**eighty-seventh rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show a3b0d57b5d033f22f7d3de0871af3fbe9ef86eed:CHANGELOG.md
+git show 227f49e77daf74d723761b8e036918fe83c4593c:CHANGELOG.md
 ```
 
-That snapshot is 93269 bytes and 1459 lines, and contains 74 dated
-entries; its Git blob is `df89c24892af17c7fd7025495489a0a57009d686` and its SHA-256 is
-`03c732078e6307527c2dcf6a0a2981d7ddff838d8ec5606b170f235e00dcae77`. It carries the eighty-fifth rotation's
+That snapshot is 94515 bytes and 1482 lines, and contains 92 dated
+entries; its Git blob is `f843a22b7bd5e461dad601b5e403d83f3ca26c6b` and its SHA-256 is
+`fcc7942df5bbe60e40e742c1bc322f99780a4f047e5828673e1a428a543748d4`. It carries the eighty-sixth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **10 record(s) rotated out, 65 kept, lossless** — every retired heading was retrieved from the
+⛔ **4 record(s) rotated out, 89 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

@@ -8139,9 +8139,109 @@ silently promoted.
                               Whole-turn terminal/local.4.3 next clean; actual
                               native3.3.4/38.3 before activation remains owned.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3`
-                        Status: `pending`
+                        Status: `active`
                         Goal: original closed turn terminal/local settlement
                           once, late-proof/replay and no inferred refunds.
+                        Activation:f458bc13/R0818 hooks54b7d5 exit0;
+                         087151 clean/brief0/untracked before selection.
+                         760508/69070b/73bb2e recover canonical terminal8/charge/
+                          closure, original private clock/root and local atomic
+                          mutex settlement. Roadmap14/17.4 and book retained.
+                        Safe split: .1 original known-terminal owner/local once;
+                          .2 unresolved outer uncertainty, late-proof/recovery
+                          semantics before calling aggregate turn complete.
+                        Children:
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3.1`
+                          Status: `done`
+                          Goal: consume original active owner into frozen known
+                            terminal intent, persist exact bound terminal8 before
+                            one settlement of its original local root.
+                          Plan before code: private/nonclone FinishingHostTurn,
+                            original active scope/parent/local Arc, generated ID,
+                            bounded caller outcome only, ceil private whole-turn
+                            clock once (minimum1second/signed exact). Constructor
+                            error returns original active before any DB mutation.
+                            No caller usage/duration/identity/reservation selector.
+                          Storage: shared canonical closure/terminal paths gain
+                            crate-private original-snapshot checks inside their
+                            transactions; old public behavior stays. Persist
+                            admission closure even if unresolved calls refuse
+                            terminal. Known terminal needs canonical measurable
+                            calls; unknown/pending holds keep original root.
+                            Freeze intent across failures/cancel/retry. Settle
+                            original local root only after durable receipt; no
+                            await between local mutex mutation and once flag.
+                          Focused plan: selected worker_delivery tests, actual
+                            Node/SQLite/local ledger and HTTP stub; no model or
+                            worker required. Known0call turn, late transaction
+                            failure/rollback then exact retry, unrelated local
+                            hold survives duplicate finish, unresolved call
+                            refusal then synthetic independent unused proof,
+                            invalid outcome and changed snapshot refusal before
+                            closure. No server/PG/full CI/fresh Rustdoc.
+                          First selectedca3890 exit101/full: test-only E0599,
+                            delivery helper name should be existing public
+                            deliver_journaled_event with original physical
+                            operation/id/body. Correct test after reading API;
+                            no production changes, native run-1 retained.
+                          Second selected5ff958 exit101/full:2pass/1fail,
+                            canonical payload returns U+FFFD for NUL, not
+                            deletion. Verify existing report_text contract and
+                            correct test expectation/position presence only;
+                            production unchanged, native run-2 retained.
+                          Acceptance: focused result/book/live/canonical, normal
+                            hooks/clean before uncertainty/recovery sibling.2.
+                          - [x] REPRODUCE / ROOT CAUSE —760508/69070b/73bb2e
+                            canonical closure/terminal8/local mutex and original
+                            clock/root contracts. Unbound receipt data alone
+                            cannot own local settlement or freeze caller time.
+                            ca3890 test-only E0599 and5ff958 test NUL expectation
+                            failures retained;280300/361794 confirm existing APIs.
+                          - [x] FIX —private original FinishingHostTurn, bounded
+                            observed outcome and generated id/private ceil clock
+                            frozen once; constructor error returns active before
+                            I/O. Bound closure/terminal transactions, durable
+                            receipt before original local once mutation; unknown
+                            calls refuse with root held, retries preserve intent.
+                          - [x] ADDRESSED / FOCUSED CHECK —cargo test -p
+                            reasonbraid-node --test worker_delivery
+                            bound_host_turn_finish --locked:e72067 exit=0/full,
+                           3pass/0fail/0ignored/20filtered,36.51s compile/0.04s
+                            tests, zero warnings/no later code edits. Native
+                            process/log/result run-3 retained under
+                            target/host_turn_finish_2026-10-26.
+                          - [x] NO REGRESSION —e72067 actual Node/SQLite/local
+                            and HTTP stub: late link failure rolls terminal/event
+                            back before local release, scope stays closed, exact
+                            retry/time/id/body/NUL position data and no second
+                            subtraction of unrelated hold. Unresolved then late
+                            synthetic unused proof, invalid input/changed snapshot
+                            before closure, original counted8 wire body. No model/
+                            provider/VM/PG/real issuer/full CI/fresh Rustdoc.
+                          - [x] LOCKSTEP —adapter-boundary/canonical/INDEX,
+                            CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/
+                            frontier/index sync. Pagesd3a9d5/book9ab687/
+                            cached APId6ed69 exit=0; README
+                            objective/layout/commands, Rust8/Python7/SDK1/server8/7/
+                            journal10/macros unchanged. No generic lesson or live
+                            route; unresolved outer/recovery sibling.2 before
+                            aggregate completion claim and native3.3.4/38.3.
+                          Commit gate2c0985/0a7728 exit1: STORAGE-LOCALITY
+                            flags elapsed.subsec_nanos(), a duration measurement,
+                            not a storage name. Source492254 confirms line69;
+                            use existing declared duration-exception policy,
+                            scoped to finish.rs with exact reason. No Rust/test/
+                            gate algorithm change or test repetition warranted.
+                          Completion: REASONBRAID-REPAIR-0819 done; no owned job.
+                            Honest outer uncertainty/late-proof/recovery.2 next
+                            after clean commit; no model label finishes an agent.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3.2`
+                          Status: `pending`
+                          Goal: honest outer uncertainty/late-proof and recovery
+                            semantics; no model/cleanup unknown becomes a known
+                            terminal or premature local/central release. Qualify
+                            restart/replay and real issuer/producer in3.3.4/38.3
+                            before aggregate host-turn/live completion claims.
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4`
                   Status: `pending`
                   Goal: later actual durable aggregate host failure/cancel/
@@ -19173,7 +19273,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3` | `pending` | Original whole-turn terminal/local settlement once |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3.2` | `pending` | Honest outer uncertainty and late-proof/recovery semantics |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -19217,6 +19317,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0819:e72067 exit=0/full3finisher controls/20filtered, original frozen clock/intent, late rollback before local release, exact retry/unrelated hold, unresolved/late synthetic unused, input/snapshot and counted8/NUL wire data. Initial test API/NUL failures retained, production unchanged after first launch. Outer uncertainty/recovery remains.2, real issuer/producer/native later.
 
 - `2026-10-26` R0818:b5f71b exit=0/full library3/56filtered plus actual-worker1/19filtered, no warnings. Atomic original resolution/race/replay/late/raw overrun plus real no-grant/granted unknown keeps root and no terminal events. Known provider completion is synthetic storage evidence; actual producer/interrupt/native remains3.3.4/38.3.
 
@@ -19553,6 +19655,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0819` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3.1`): original known-terminal finisher, bound durable8 before local once; three focused controls pass, outer uncertainty/recovery remains.
 
 - `REASONBRAID-REPAIR-0818` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.2.1`): explicit original stopped resolution, frozen evidence and atomic canonical known/unknown/unused;3storage+1actual-worker controls pass, root/terminal integration remains.
 

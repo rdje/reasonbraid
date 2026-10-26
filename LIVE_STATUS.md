@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Original known-terminal finisher (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3.1`)
+
+R0819 consumes original active ownership into frozen bounded outcome/id/time and
+private elapsed seconds. Bound canonical closure/terminal8 persists before one
+settlement of the same original local root; unresolved calls retain the hold.
+Three focused Node/SQLite/local/HTTP-stub controls pass late rollback/exact retry,
+unrelated-hold protection, unresolved/late-unused and input/snapshot refusal,
+including NUL preservation and counted8 publication. No model/VM/PG/real issuer.
+Outer uncertainty/recovery and native qualification remain next. Macro/schema/
+SDK/commands unchanged. Details: docs/decisions/2026-10-26_original-known-terminal-finisher.md.
+
 ## 2026-10-26 — Explicit original stopped-call resolution (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.2.1`)
 
 R0818 freezes original stopped evidence/time and explicitly resolves through one

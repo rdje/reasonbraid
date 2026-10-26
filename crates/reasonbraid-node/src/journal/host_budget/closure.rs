@@ -56,8 +56,34 @@ impl Journal {
         scope_id: &str,
         now: DateTime<Utc>,
     ) -> Result<HostBudgetClosure, HostBudgetError> {
+        self.close_scope(scope_id, now, None).await
+    }
+
+    pub(crate) async fn close_bound_host_budget_scope(
+        &self,
+        expected: &super::HostBudgetScope,
+        now: DateTime<Utc>,
+    ) -> Result<HostBudgetClosure, HostBudgetError> {
+        self.close_scope(&expected.scope_id, now, Some(expected))
+            .await
+    }
+
+    async fn close_scope(
+        &self,
+        scope_id: &str,
+        now: DateTime<Utc>,
+        expected: Option<&super::HostBudgetScope>,
+    ) -> Result<HostBudgetClosure, HostBudgetError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         require_scope(&mut tx, scope_id).await?;
+        if let Some(expected) = expected {
+            let actual = super::read_scope(&mut tx, scope_id).await?;
+            if !super::same_scope(&actual, expected) {
+                return Err(HostBudgetError::Refused(
+                    "closing scope differs from original",
+                ));
+            }
+        }
         let closure = if let Some(original) = read_closure(&mut tx, scope_id).await? {
             original
         } else {

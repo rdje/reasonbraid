@@ -251,6 +251,38 @@ impl Journal {
         outcome: &HostTurnOutcome,
         at: DateTime<Utc>,
     ) -> Result<HostTurnFinalization, HostBudgetError> {
+        self.record_terminal(scope_id, event_id, whole_turn_seconds, outcome, at, None)
+            .await
+    }
+
+    pub(crate) async fn record_bound_host_terminal_v8(
+        &self,
+        expected: &HostBudgetScope,
+        event_id: &str,
+        whole_turn_seconds: u64,
+        outcome: &HostTurnOutcome,
+        at: DateTime<Utc>,
+    ) -> Result<HostTurnFinalization, HostBudgetError> {
+        self.record_terminal(
+            &expected.scope_id,
+            event_id,
+            whole_turn_seconds,
+            outcome,
+            at,
+            Some(expected),
+        )
+        .await
+    }
+
+    async fn record_terminal(
+        &self,
+        scope_id: &str,
+        event_id: &str,
+        whole_turn_seconds: u64,
+        outcome: &HostTurnOutcome,
+        at: DateTime<Utc>,
+        expected: Option<&HostBudgetScope>,
+    ) -> Result<HostTurnFinalization, HostBudgetError> {
         if event_id.is_empty() || whole_turn_seconds == 0 {
             return Err(HostBudgetError::Refused(
                 "host terminal event needs an id and positive exact elapsed seconds",
@@ -262,7 +294,12 @@ impl Journal {
             )
         })?;
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
-        read_scope(&mut tx, scope_id).await?;
+        let actual = read_scope(&mut tx, scope_id).await?;
+        if expected.is_some_and(|expected| !super::same_scope(&actual, expected)) {
+            return Err(HostBudgetError::Refused(
+                "terminal scope differs from original",
+            ));
+        }
         if let Some(first) = recorded(&mut tx, scope_id).await? {
             if first.event.event_id != event_id
                 || first.whole_turn_seconds != whole_turn_seconds

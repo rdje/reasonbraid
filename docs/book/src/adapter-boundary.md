@@ -2494,10 +2494,54 @@ Three selected SQLite controls plus one actual fixed-worker control pass the
 atomic race, late/replay/strict-binding/raw-count and no-grant/unknown paths.
 Known completion input is synthetic in storage controls; native keys/CA/HTTP
 inputs are owned fixtures with no valid TLS/model completion. Original local
-root stays held and no terminal event is invented. Whole-turn terminal/local
-settlement and actual known producer/issuer/interruption qualification remain
-before live use. A standalone frame or stored record grants no authority.
+root stays held until explicit turn finalization. The known finisher follows
+below; outer uncertainty/recovery and actual known producer/issuer/interruption
+qualification remain before live use. A standalone frame or stored record grants no authority.
 Details: `docs/decisions/2026-10-26_explicit-original-stopped-call-resolution.md`.
+
+### Original known-terminal finisher
+
+After calls borrowing an active turn have ended, consume that original owner
+into `FinishingHostTurn`. Only the observed outer outcome is supplied. A provider
+completion or worker exit never declares that an agent turn or goal succeeded.
+
+```rust,ignore
+let mut finishing = active.prepare_finish(HostTurnOutcome::Completed {
+    content: observed_outer_result,
+})?;
+finishing.finish().await?;
+assert!(finishing.locally_settled());
+```
+
+The private finisher retains original scope/parent/local ledger, generates its
+event ID and freezes the private elapsed clock, raw bounded outcome and time.
+Elapsed seconds round up with a minimum of one and checked exact range, covering
+startup, collection and cleanup up to preparation. There is no caller usage,
+duration, identity, reservation or copied-receipt selector. Empty failure reasons
+or outcome text over256KiB return original active custody before any DB write.
+Representations expose no outcome text.
+
+Original immutable scope checks run inside canonical closure and terminal
+transactions. Admission closure persists even when unresolved calls refuse the
+known terminal. That refusal keeps the full local root and queues no invented
+result. The existing terminal8 transaction freezes original state/history/body/
+link atomically; unknown measurements use the original parent's charge and raw
+known overrun stays unclamped. NUL encoding retains replacement positions.
+
+Only after the bound receipt is durable does this same owner settle its original
+local root once. Retry preserves clock/id/outcome/time. A canceled future keeps
+its intent or stored receipt; local mutation and the once flag have no suspension
+between them. Duplicate finish returns the committed record without subtracting
+another hold. A copied finalization object is no local-settlement permission;
+unfinished drop releases nothing. Delivery remains the existing journaled8 path.
+
+Three focused Node/SQLite/local/HTTP-stub controls pass late write rollback before
+release, exact retry, unrelated-hold protection, unresolved then synthetic late
+unused proof, input/snapshot refusal and original counted8/NUL publication. No
+actual model/provider/VM/PG/central issuer or restart qualification is claimed.
+Outer uncertainty, late-proof/recovery and final-source native work remain
+before aggregate host-turn/live completion. Details:
+`docs/decisions/2026-10-26_original-known-terminal-finisher.md`.
 
 ### One protected credential POST qualifies only the fixed TLS fixture
 

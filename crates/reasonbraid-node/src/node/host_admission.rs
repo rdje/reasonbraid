@@ -15,6 +15,9 @@ pub use control::{
     HostFixturePrepareError, PreparedHostFixture, HOST_CONTROL_FRAME_BYTES,
 };
 
+mod finish;
+pub use finish::{FinishingHostTurn, HostTurnFinishError};
+
 mod calls;
 pub use calls::{DispatchedHostCall, HostCallDispatchError, PendingHostCall};
 

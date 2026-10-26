@@ -40,8 +40,9 @@ pub use journal::{
     DURABILITY_JOURNAL_MODE, DURABILITY_SYNCHRONOUS,
 };
 pub use node::{
-    ActiveHostTurn, DispatchedHostCall, EventDelivery, HostCallDispatchError, HostTurnStartError,
-    Node, NodeError, NodeState, PendingHostCall, PreparedHostTurn,
+    ActiveHostTurn, DispatchedHostCall, EventDelivery, FinishingHostTurn, HostCallDispatchError,
+    HostTurnFinishError, HostTurnStartError, Node, NodeError, NodeState, PendingHostCall,
+    PreparedHostTurn,
 };
 pub use supervisor::{
     execute_attempt, execute_attempt_emitting, execute_attempt_reporting, ExecutionReport,

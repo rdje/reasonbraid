@@ -1,6 +1,17 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Original known-terminal finisher (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3.1`)
+
+R0819 consumes original active ownership into frozen bounded outcome/id/time and
+private elapsed seconds. Bound canonical closure/terminal8 persists before one
+settlement of the same original local root; unresolved calls retain the hold.
+Three focused Node/SQLite/local/HTTP-stub controls pass late rollback/exact retry,
+unrelated-hold protection, unresolved/late-unused and input/snapshot refusal,
+including NUL preservation and counted8 publication. No model/VM/PG/real issuer.
+Outer uncertainty/recovery and native qualification remain next. Macro/schema/
+SDK/commands unchanged. Details: docs/decisions/2026-10-26_original-known-terminal-finisher.md.
+
 ## 2026-10-26 — Explicit original stopped-call resolution (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.2.1`)
 
 R0818 freezes original stopped evidence/time and explicitly resolves through one

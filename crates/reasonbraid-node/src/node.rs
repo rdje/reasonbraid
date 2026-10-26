@@ -103,8 +103,8 @@ impl From<ChannelError> for NodeError {
 
 mod host_admission;
 pub use host_admission::{
-    ActiveHostTurn, DispatchedHostCall, HostCallDispatchError, HostTurnStartError, PendingHostCall,
-    PreparedHostTurn,
+    ActiveHostTurn, DispatchedHostCall, FinishingHostTurn, HostCallDispatchError,
+    HostTurnFinishError, HostTurnStartError, PendingHostCall, PreparedHostTurn,
 };
 
 /// What became of a journaled event handed to [`Node::deliver_journaled_event`].

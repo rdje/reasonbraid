@@ -39,6 +39,9 @@ mod host_source;
 #[path = "worker_delivery/host_process.rs"]
 mod host_process;
 
+#[path = "worker_delivery/host_finish.rs"]
+mod host_finish;
+
 use std::time::Duration;
 
 use chrono::Utc;

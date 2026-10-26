@@ -10748,9 +10748,10 @@ pub(crate) async fn apply_node_result_in_tx(
 /// after its success, and the quarantine outranks every other delivery state,
 /// so finished work read `dead_lettered`. The node no longer sends it; this
 /// guard keeps any report, of any origin, from undoing a delivered result.
-/// The result is found by the command it names (`payload->>'command_id'`,
-/// what the fold itself reads), never by its operation id, which is the
-/// node's own and never the command's.
+/// A matching node result event and finalized physical result protect the command,
+/// including domain refusals.
+/// A raw malformed event or unfinished JSON-null claim is not completion.
+/// The result key binds the guarded tenant, node and physical command.
 async fn apply_dead_letter_in_tx(
     tx: &mut sqlx::PgConnection,
     node_id: &str,
@@ -10759,14 +10760,21 @@ async fn apply_dead_letter_in_tx(
     guarded_tenant: TenantId,
 ) -> Result<(), ControlApiError> {
     crate::telemetry::metrics().incr("dead_letters");
+    // The terminal guard now reads the tenant's protected idempotency ledger,
+    // so establish its RLS claim on this same guarded transaction first.
+    crate::rls::set_tenant_claim(&mut *tx, &guarded_tenant.to_string()).await?;
     sqlx::query(
         "UPDATE node_inbox SET quarantined_at = $4, quarantine_reason = $5 \
          WHERE node_id = $1 AND command_id = $2 AND tenant_id = $3 \
            AND quarantined_at IS NULL \
-           AND NOT EXISTS (SELECT 1 FROM node_events e \
-                           WHERE e.node_id = node_inbox.node_id \
-                             AND e.payload->>'kind' = 'work_result' \
-                             AND e.payload->>'command_id' = node_inbox.command_id)",
+           AND NOT EXISTS (SELECT 1 FROM idempotency result \
+                           WHERE result.tenant_id = node_inbox.tenant_id \
+                             AND result.idempotency_key = node_inbox.node_id || ':' || node_inbox.command_id \
+                             AND result.response_result <> 'null'::jsonb \
+                             AND EXISTS (SELECT 1 FROM node_events e \
+                                         WHERE e.node_id = node_inbox.node_id \
+                                           AND e.payload->>'kind' = 'work_result' \
+                                           AND e.payload->>'command_id' = node_inbox.command_id))",
     )
     .bind(node_id)
     .bind(command_id)

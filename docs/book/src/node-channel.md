@@ -773,14 +773,14 @@ queued → offered → transport_received → consumed
 | `queued` | the row exists and the server has not yet handed it to a transport | no offer and no acknowledgement recorded |
 | `offered` | **a response carried the row** — the server put it on the wire and the node has not confirmed holding it | `offered_at` set |
 | `transport_received` | **the node process durably holds the command** — it has journaled it. The agent has not read it and has not acted | `acknowledged_at` set |
-| `consumed` | the agent acted: a work result came back for this command | `acknowledged_at` set **and** a `work_result` event **from this node** for the command id |
+| `consumed` | a valid work result reached a final physical outcome for this command | `acknowledged_at` set, an own-node result event and a finalized physical result for this tenant/node/command; an unfinished JSON-null claim does not count |
 | `revoked` | the command's authority was **withdrawn**: the grant that admitted it has been revoked | the admitting grant's `status` is no longer `active` |
 | `expired` | the command's authority **lapsed**: the grant that admitted it reached its own expiry | the admitting grant's `expires_at` has passed |
 | `dead_lettered` | the row was quarantined; the quarantine **is** the dead letter | `quarantined_at` set |
 
-**A refused result is `consumed`, and the inspection says it was refused**
+**A typed result refused by the domain is `consumed`, and inspection says it was refused**
 (`SIGNOFF-REPAIR.4.4.2.1`). The ladder records delivery: `consumed` means the
-agent's result came back. What the control plane then *did* with that result is
+valid result reached its final physical outcome. What the control plane then *did* with that result is
 a second fact, and each inspection row carries it as `result_refusal`. It is
 `null` when the result was applied, or when none has come back yet. When the
 fold refused the result, it holds the code and message the fold stored, for
@@ -792,6 +792,14 @@ example after the thread closed while the node held the work:
                       "message": "invalid Thread transition: `closed` -(contribute)-> rejected" } }
 ```
 
+A malformed report is different: it fails shape validation before a physical
+result claim or settlement. Its raw event is durably received, but an
+acknowledged command stays `transport_received` and still counts in flight.
+For example, a report with an unknown `colour` field gets `invalid_command`
+and leaves its hold unchanged. A corrected report under a new event id can
+then finalize that physical result and move the row to `consumed`. An
+unfinished idempotency claim contains JSON `null`; it is not a final result.
+
 Before this repair an applied result and a refused one read the same. The
 refusal was stored and reached the node (`SIGNOFF-REPAIR.4.4.2`), but an
 operator had no way to see it. `GET /v1/nodes/inbox` and the MCP `list_inbox`
@@ -802,17 +810,28 @@ reports a dead letter when its retry gate refuses an item: the retry budget is
 exhausted, the provider failed definitively, the outcome is unknown and
 unauthorized, or the payload cannot be read. A *completed* attempt is not a
 refusal. The gate calls it **settled**, and the node sends nothing more for it.
-The server holds the same line on its own: a dead-letter report for a row whose
-`work_result` this node already delivered (found by the command the result
-names) is a receipt with no effect, and the row is not quarantined. Before this
+The server holds the same line on its own: a dead-letter report for a row with
+a finalized own physical result is a receipt with no effect, and the row is not
+quarantined. A raw malformed event or unfinished JSON-null claim does not block
+a later dead letter. Before this
 repair every successful item was reported *the attempt is terminal* one poll
 after it succeeded. Because the quarantine outranks every other state, it
 then read `dead_lettered`.
 
-**`consumed` is found by the command the result names** (`SIGNOFF-REPAIR.4.4.9`,
-`migrations/0105`). The rung looks for a `work_result` from this node whose
-payload names the row's command, which is what the fold and the dead-letter
-guard read too. From `0021` until this repair it looked for a result whose
+**`consumed` follows the finalized physical result** (R0777,
+`migrations/0130`). It reads the existing idempotency outcome keyed by tenant
+and `<node_id>:<command_id>`, the same physical result inspected for a domain
+refusal. It also requires the matching own-node result event; an idempotency key
+alone cannot make an agent appear to have responded. It excludes the unfinished
+JSON-null placeholder. Successful and
+final domain-refused results both count; raw event presence alone does not.
+No second stored delivery state or column is introduced. The replacement view
+keeps its exact column order, including exclusion of private retry metadata.
+The dead-letter guard uses the same finalized-result rule on its guarded
+transaction with the tenant RLS claim set.
+
+Historically, `migrations/0105` switched the rung to a raw `work_result` naming
+the command and originating node. From `0021` until that repair it looked for a result whose
 *operation id* was the command id. A node's operation ids are its own (`op_…`),
 so no real node's result ever matched: a delivered row read
 `transport_received` for good. Because capacity counts the same rung (next

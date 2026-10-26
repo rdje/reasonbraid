@@ -1,6 +1,17 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Finalized physical result controls consumption (`PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.3.1.1`)
+
+R0777 derives consumed/dead-letter protection from the finalized own physical
+result plus own-node event, preserving typed domain refusal while malformed bytes stay
+held and correctable. JSON-null unfinished claims are excluded in both recent
+terminal readers. Existing view columns/precedence and raw receipt durability
+remain. One isolated native PostgreSQL probe reproduces the old classification
+and passes21 boundary controls, with verified cleanup; authored public HTTP,
+RLS/presence and affected collections remain later. Macro statuses unchanged.
+Details: docs/decisions/2026-10-26_consumed-requires-final-physical-result.md.
+
 ## 2026-10-26 — Recover historical failure receipts (`PEER-COLLAB.4.3.2.2.2.3.6.2.4.3.2`)
 
 R0776 recovers one durable receipt per terminal failed attempt without changing

@@ -45,7 +45,7 @@ pub(super) async fn apply_in_tx(
         let finalized: bool = sqlx::query_scalar(
             "SELECT EXISTS (SELECT 1 FROM idempotency \
              WHERE tenant_id = $1 AND idempotency_key = $2 \
-               AND response_result IS NOT NULL)",
+               AND response_result <> 'null'::jsonb)",
         )
         .bind(tenant_id.to_string())
         .bind(&key)

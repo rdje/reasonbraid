@@ -1342,7 +1342,7 @@ pub(crate) async fn replay_command_with_possible_duplicate_in_one_transaction(
                 sqlx::query_scalar::<_, bool>(
                     "SELECT EXISTS (SELECT 1 FROM idempotency \
                      WHERE tenant_id = $1 AND idempotency_key = ANY($2) \
-                       AND response_result IS NOT NULL)",
+                       AND response_result <> 'null'::jsonb)",
                 )
                 .bind(tenant_id.to_string())
                 .bind(vec![

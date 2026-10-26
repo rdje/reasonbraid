@@ -3734,6 +3734,26 @@ async fn an_unreadable_report_is_refused_in_its_receipt_and_changes_nothing() {
             .count()
     };
 
+    let ack = client
+        .post(format!("{}/v1/nodes/ack", server.base()))
+        .json(&json!({
+            "channel_version":7, "node_id":role, "fencing_token":token,
+            "lease_epoch":epoch, "ack_cursor":work["cursor"],
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(ack.status(), 200);
+    assert_eq!(delivery_state(&pool, &role).await, "transport_received");
+    let in_flight = || async {
+        sqlx::query_scalar::<_, i64>("SELECT in_flight FROM node_presence WHERE node_id=$1")
+            .bind(&role)
+            .fetch_one(&pool)
+            .await
+            .unwrap()
+    };
+    assert_eq!(in_flight().await, 1);
+
     let unreadable = json!({
         "kind": "work_result", "command_id": command_id, "content": "an answer",
         "usage": { "input_tokens": 41, "output_tokens": 17 }, "colour": "red",
@@ -3761,6 +3781,22 @@ async fn an_unreadable_report_is_refused_in_its_receipt_and_changes_nothing() {
     );
     assert_eq!(contributions().await, 0, "nothing folded");
     assert_eq!(reservation_status().await, "active", "nothing settled");
+
+    assert_eq!(
+        delivery_state(&pool, &role).await,
+        "transport_received",
+        "a durable malformed receipt is not validated completion"
+    );
+    assert_eq!(in_flight().await, 1, "malformed bytes do not free capacity");
+    let claimed: bool = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM idempotency WHERE tenant_id=$1 AND idempotency_key=$2)",
+    )
+    .bind(&tenant)
+    .bind(format!("{role}:{command_id}"))
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert!(!claimed);
 
     let (_, receipt) = submit_event(
         &client,
@@ -3820,6 +3856,12 @@ async fn an_unreadable_report_is_refused_in_its_receipt_and_changes_nothing() {
         reservation_status().await,
         "settled",
         "and settled the reservation"
+    );
+    assert_eq!(delivery_state(&pool, &role).await, "consumed");
+    assert_eq!(
+        in_flight().await,
+        0,
+        "a finalized corrected result frees capacity"
     );
 }
 

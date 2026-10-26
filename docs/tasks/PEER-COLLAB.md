@@ -4260,7 +4260,7 @@ silently promoted.
                                 frozen vocabulary preserved; no source-only closure.
 
                               - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.3.1`
-                                Status: `pending`
+                                Status: `active`
                                 Priority: P1, before the later protocol milestone.
                                 Goal: qualify/fix consumed state for a refused
                                   malformed work_result. Source-only risk:0105 view
@@ -4277,6 +4277,130 @@ silently promoted.
                                   clarified public contract with focused positive/
                                   refusal controls; preserve receipt durability,
                                   replay and tenant fencing. Owner retains closure.
+                                Activation: clean ce18cf04/R0776,943c4d
+                                  all hooks0; d40ecd brief0/untracked/clean.
+                                Dependency review before code: dd50bc/bb4250/
+                                  1a642d/3d65ac/4ab0e5 rc=0 read actual strict
+                                  report parse→physical claim→final success/domain
+                                  refusal, raw receipt transaction, idempotency
+                                  inspection,0105 view, node-channel book and
+                                  synthetic ladder/capacity/node-scope controls.
+                                  Preserve valid typed domain-refused consumption;
+                                  malformed shape before claim must not consume.
+                                  Derive from finalized physical result, not raw
+                                  event bytes; align dead-letter terminal guard.
+                                  Keep tenant/node/command binding and exact view
+                                  column order; private128/129 metadata stays out.
+                                  Use one isolated SQL baseline/fix control on
+                                  owned disposable PG via public Cluster API,
+                                  no Rust/full workspace build or native suite.
+                                  Own retained receipts/shutdown; broad public HTTP/
+                                  tenant/capacity qualification .1.2/38.3 later.
+                                Children:
+                                - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.3.1.1`
+                                  Status: `done`
+                                  Goal: qualify SQL root cause and derive consumed
+                                    plus dead-letter protection from a finalized
+                                    own physical result. Preserve malformed receipt
+                                    durability, correction, domain-refusal semantics,
+                                    view columns and valid current/frozen producers.
+                                  Additional defect owned before edits: d67462/
+                                    382317 rc=0 shows idempotency.response_result is
+                                    NOT NULL and claim_in_tx writes JSON null as
+                                    unfinished placeholder. Existing R0770 replay
+                                    and R0775 legacy guard used IS NOT NULL, which
+                                    counts that placeholder as final. Replace both
+                                    with JSON-null exclusion as part of the same
+                                    terminal-result boundary. Focused PG controls
+                                    must falsify placeholder consumption. No claim
+                                    of a live persisted unfinished slot; qualified
+                                    actual SQL predicate versus stored representation.
+                                  Probe harness failure owned: 48b95f outer1,
+                                    cluster run-005vtg0a stopped/retained. Caller
+                                    joined CompletedProcess.stderr None after
+                                    runner merged stderr into stdout; ab98e7 rc=0
+                                    confirms API and stopped receipt. Initial psql
+                                    return/output was not saved; no SQL result
+                                    claimed. Header was also overescaped. Retry
+                                    same exact fixture/production SQL with literal
+                                    psql control slashes, persist return/output
+                                    before printing, and preserve initial unknown
+                                    native status. No production change for this.
+                                  Final contract refinement before edits: retain
+                                    the existing own-node raw work_result receipt
+                                    condition as well as finalized physical outcome.
+                                    An idempotency key alone must not make an agent
+                                    appear to have responded. Add a no-event/final-
+                                    key negative SQL control and reuse exact product
+                                    SQL in the bounded rerun; prior20-case result
+                                    remains its earlier input scope. Align terminal
+                                    guard, synthetic positives and book wording.
+                                  Acceptance: isolated actual SQL baseline/fix
+                                    cases, authored HTTP/updated synthetic controls,
+                                    honest book/live sync and normal-hook commit.
+                                  - [x] ROOT CAUSE — 382317 rc=0 source shows
+                                    receipt precedes typed validation,0105 consumes
+                                    raw bytes, claim writes JSON null. Native
+                                    baseline6e13bc rc=0 actually reads consumed
+                                    for missing-content bytes and falsifies old
+                                    IS NOT NULL. No actual HTTP baseline claimed.
+                                  - [x] ADDRESSED — eebabe rc=0 reviews final
+                                    own-tenant/node/command outcome plus own event,
+                                    JSON-null exclusions in both recent readers,
+                                    same dead-letter rule with tenant RLS claim,
+                                    exact view columns/order. No parser, wire,
+                                    receipt/settlement or typed-domain-refusal loss.
+                                    Synthetic positives now seed valid content and
+                                    actual finalized fixture outcome explicitly.
+                                  - [x] NO REGRESSION — isolated native SQL
+                                    6e13bc actual rc=0/full output consumed:21
+                                    labelled cases over actual0105/0128/0129/0130
+                                    and extracted current dead-letter UPDATE.
+                                    Baseline/refused/corrected/malformed, JSON-null,
+                                    final-key-without-event, tenant/node/ack,
+                                    terminal precedence, columns/raw receipts,
+                                    binding defaults/dead-letter guards pass.
+                                    Public Cluster runner verifies stopped/removed
+                                    run-ti3dto62; result/log/SQL target/consumption_
+                                    guard_2026-10-26/run-3. Prior20-case run2/f92701
+                                    actual0 retains its earlier input scope.
+                                    cargo fmt --all -- --check via normal
+                                    RUST-FORMATTING hook353919 rc=0, syntax/
+                                    format only;3f831e also formats current crate.
+                                    No full Rust
+                                    build, RLS/public HTTP/presence/migration-history
+                                    or billing qualification; .1.2/38.3 remain.
+                                  - [x] LOCKSTEP — node-channel book, canonical/
+                                    INDEX, CHANGELOG.md, DEV_NOTES.md,
+                                    LIVE_STATUS.md, MEMORY.md and tree index sync.
+                                    Pages/make bookcefaf6 rc=0; labelled API
+                                    snapshot restored. README commands/macro
+                                    statuses unchanged; no generic lesson added.
+                                  Hook evidence repair: actual010307 rc=1/no
+                                    commit, TASK-ACCEPTANCE only: prose abbreviated
+                                    the fmt invocation, so conditional Rust check
+                                    regex could not recognize it. Cite the exact
+                                    already-consumed normal hook command/result
+                                    aab762/353919; preserve SQL21 case result and
+                                    type/runtime limits, no new suite or gate change.
+                                  Completion: REASONBRAID-REPAIR-0777 SQL/implementation
+                                    boundary. No owned job remains. Earlier unknown
+                                    run1 retained stopped, not a native pass. Full
+                                    feature-first PNT proceeds to bounded trusted
+                                    host receipt contract .3.2 implementation;
+                                    central/window/public .1.2/.4.4/38.3 and trust-
+                                    setup .8 qualification remain later, before
+                                    actual live host admission. No milestone exit.
+
+                                - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.3.1.2`
+                                  Status: `pending`
+                                  Goal: later actual public HTTP ack/malformed/
+                                    refusal/hold/idempotency/capacity/correction,
+                                    domain-refused and tenant/node cases on final
+                                    sources, with immutable physical binding intact.
+                                  Acceptance: one selected native case plus the
+                                    existing affected node-channel/work collections
+                                    in later batch38.3; no SQL-only HTTP proof.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4`
                         Status: `active`
                         Goal: atomically journal terminal failure with its receipt,
@@ -15348,7 +15472,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.3.1` | `pending` | Fix consumed state for refused malformed work results; broad protocol batch remains later |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.2` | `pending` | Implement bounded trusted host receipts; central/native qualification remains in the later batch |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

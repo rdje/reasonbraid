@@ -35,6 +35,20 @@ use reasonbraid_server::{
 use serde_json::{json, Value};
 use sqlx::PgPool;
 
+/// Synthetic ladder fixtures represent the finalized physical result as well as
+/// its raw event. An event alone can be a refused malformed report (R0777).
+async fn seed_final_work_result(pool: &PgPool, tenant: &str, node: &str, command: &str) {
+    sqlx::query(
+        "INSERT INTO idempotency (tenant_id,idempotency_key,request_hash,response_result) \
+         VALUES ($1,$2,'synthetic-ladder-fixture','{\"ok\":true}'::jsonb)",
+    )
+    .bind(tenant)
+    .bind(format!("{node}:{command}"))
+    .execute(pool)
+    .await
+    .expect("seed finalized physical result");
+}
+
 /// The dev secret every seeded node in this suite shares: the `node_keys` row a
 /// version-5 enrolment leaves (`PHASE-8.6.4.5.1`). Nothing reads it back; the
 /// channel identity is the seeded workload certificate.
@@ -3264,12 +3278,14 @@ async fn the_delivery_ladder_reads_through_the_inbox_state_view() {
     // result names its command in the payload (`SIGNOFF-REPAIR.4.4.9`).
     sqlx::query(
         "INSERT INTO node_events (event_id, node_id, operation_id, payload) \
-         VALUES ('evt_walk_1', $1, 'op_walk_1', '{\"kind\":\"work_result\",\"command_id\":\"cmd_consumed\"}')",
+         VALUES ('evt_walk_1', $1, 'op_walk_1', '{\"kind\":\"work_result\",\"command_id\":\"cmd_consumed\",\"content\":\"synthetic completion\"}')",
     )
     .bind(&node_id)
     .execute(&pool)
     .await
     .expect("the receipt");
+
+    seed_final_work_result(&pool, &tenant, &node_id, "cmd_consumed").await;
 
     // The dead-letter rung: the quarantine IS the dead letter.
     sqlx::query(
@@ -5990,13 +6006,14 @@ async fn a_node_holding_its_declared_capacity_reads_busy_and_leaves_it() {
     sqlx::query(
         "INSERT INTO node_events (event_id, node_id, operation_id, payload) \
          VALUES ('evt_busy_1', $1, 'op_busy_1', \
-                 jsonb_build_object('kind', 'work_result', 'command_id', $2::text))",
+                 jsonb_build_object('kind', 'work_result', 'command_id', $2::text, 'content', 'synthetic completion'))",
     )
     .bind(&role_id)
     .bind(&command_id)
     .execute(&pool)
     .await
     .expect("the work result lands");
+    seed_final_work_result(&pool, tenant, &role_id, &command_id).await;
     assert_eq!(
         presence(role_id.clone()).await,
         0,
@@ -6248,12 +6265,14 @@ async fn a_foreign_nodes_result_does_not_read_this_nodes_row_consumed() {
     sqlx::query(
         "INSERT INTO node_events (event_id, node_id, operation_id, payload) \
          VALUES ('evt_twin_b', $1, 'op_twin_b', \
-                 '{\"kind\":\"work_result\",\"command_id\":\"cmd_twin\"}')",
+                 '{\"kind\":\"work_result\",\"command_id\":\"cmd_twin\",\"content\":\"synthetic completion\"}')",
     )
     .bind(&node_b)
     .execute(&pool)
     .await
     .expect("B's receipt");
+
+    seed_final_work_result(&pool, &tenant, &node_b, "cmd_twin").await;
 
     let state_of = |node_id: String| {
         let client = client.clone();

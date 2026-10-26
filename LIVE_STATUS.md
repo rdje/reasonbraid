@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Original guest broker call input custody (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.2`)
+
+R0846 consumes original FIFO input into held typed canonical request/private CA
+copy under exact parent Event/cut, host canonical caps before call work and
+original source guards. Readonly/noncopy owner closes only its own descriptors,
+retaining parent/files; no nested broker/session locks. Five focused actual FIFO/
+file controls pass including early refusal, replacement and cancellation during
+copy. No key/query/provider/channel send/Node hold or producer proof. Original
+private publication follows; public wire/SDK/macros stable. Details:
+docs/decisions/2026-10-27_original-guest-broker-call-input-custody.md.
+
 ## 2026-10-27 — Original session lock protects broker metadata (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.1`)
 
 R0845 reproduces original guest source/work/FIFO/image FD release during broker

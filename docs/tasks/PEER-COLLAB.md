@@ -20317,11 +20317,66 @@ silently promoted.
                                 exit=0; historical API cache not fresh qualification.
                               Completion: REASONBRAID-REPAIR-0845; exact commit via Git.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.2`
-                              Status: `pending`
+                              Status: `done`
                               Goal: original FIFO→typed staged canonical request/
                                 copied fixture CA owner with original parent Event,
                                 source/cut/canonical caps before publication; split
                                 before code, no Node authority or producer proof.
+                              Scope2026-10-27 before code: exact GuestBrokerInputs,
+                                original Event from exact bound Event.is_set
+                                callback (legacy arbitrary preparation callback
+                                cannot stage), original reader/cut/profile/CA.
+                                Validate canonical typed body and host request/
+                                output caps before fresh call work; keep original
+                                held copied CA/body. Caller retains parent through
+                                provider cleanup; this owns no provider child.
+                              Lock contract: FIFO read outside broker lock;
+                                local provider/CA/staging under broker lock only,
+                                original Session checks outside it (R0845). Final
+                                source/cut/cancel rechecks before data return.
+                              Acceptance: one focused actual FIFO/file bank,
+                                exact canonical/body/CA/offer data, missing key/
+                                no query, early cap/schema/callback/sequence refusal,
+                                cancellation/copy replacement/owned close. No
+                                channel send/serial once or Node permit; publication3
+                                and original producer binding retain their owners.
+                              - [x] ROOT CAUSE / REQUIREMENT —actualR0845/
+                                9a186d90 and original reader/request/CA contracts
+                                require original FIFO/Event/cut/profile body/CA
+                                association, canonical caps before call work,
+                                no copied Node permit or shared-lock inversion.
+                              - [x] FIX —GuestBrokerCall consumes original FIFO,
+                                retains exact bound parent Event, typed canonical
+                                request/caps before work and held original CA copy.
+                                Readonly/noncopy own close and before/after source/
+                                cut/cancel offer guards. Actual84425f exit=0; no
+                                producer child/Node grant or private send here.
+                              - [x] ADDRESSED —python3 -B -m unittest discover -s
+                                scripts/tests -p test_harness_guest_broker_call.py
+                                actual84425f exit=0/full,5tests0.620s; raw/result
+                                target/guest_broker_call_2026-10-27/run-1. Actual
+                                FIFO/private files, missing key/open spy/no-process
+                                guard, exact canonical body/CA/offer/Event/cut,
+                                borrowed parent survives owned close, early bad
+                                callback/sequence/caps/schema refusal, copied CA
+                                replacement and cancellation-during-copy pass.
+                              - [x] NO REGRESSION —actual84425f exit=0 keeps
+                                existing parent/files, input/raw framing and
+                                typed schema; canonical host caps exclude raw
+                                envelope, no FD reconstruction/delete/clock renew/
+                                inferred usage/outcome. No Node/provider/VM/native
+                                claim; actual producer body/CA association remains
+                                protected4. Normal SCRIPT-CONTROLS affected
+                                modules, native4.4/full38.3 retain their gates.
+                              - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md,
+                                DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/
+                                index/derived pages sync. README commands/SDK/
+                                public wire/schema/macros stable; scoped fact
+                                promoted, no general lesson. No focused job left;
+                                next private publication3 after clean normal commit.
+                              Final pages264772/bookce007c/cache469005/diff5fb0df
+                                exit=0; historical API cache not fresh qualification.
+                              Completion: REASONBRAID-REPAIR-0846; exact commit via Git.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.3`
                               Status: `pending`
                               Goal: original bounded private call publication and
@@ -21290,7 +21345,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.2` | `pending` | Original typed staged call and fixture CA custody |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.3` | `pending` | Original bounded private staged-call publication |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -21712,6 +21767,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0846` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.2`): original FIFO/Event/canonical request/CA call custody, five focused controls pass; exact commit via Git.
 
 - `REASONBRAID-REPAIR-0845` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.1`): reproduced/fixed independent Session-close metadata FD race, same focused control RED→GREEN; DBIQNP introspection capture only, exact commit via Git.
 

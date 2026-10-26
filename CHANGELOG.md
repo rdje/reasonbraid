@@ -1,6 +1,17 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Original guest broker call input custody (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.2`)
+
+R0846 consumes original FIFO input into held typed canonical request/private CA
+copy under exact parent Event/cut, host canonical caps before call work and
+original source guards. Readonly/noncopy owner closes only its own descriptors,
+retaining parent/files; no nested broker/session locks. Five focused actual FIFO/
+file controls pass including early refusal, replacement and cancellation during
+copy. No key/query/provider/channel send/Node hold or producer proof. Original
+private publication follows; public wire/SDK/macros stable. Details:
+docs/decisions/2026-10-27_original-guest-broker-call-input-custody.md.
+
 ## 2026-10-27 — Original session lock protects broker metadata (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.1`)
 
 R0845 reproduces original guest source/work/FIFO/image FD release during broker

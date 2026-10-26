@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-27 Original guest broker call input custody](2026-10-27_original-guest-broker-call-input-custody.md) | original FIFO/Event/body/CA; data only | R0846 stages typed canonical request and original CA copy under original cut/cancel/caps; five FIFO/file controls pass, no Node/producer or dispatch authority. |
 | [2026-10-27 Original session lock protects broker metadata](2026-10-27_original-session-lock-protects-broker-metadata.md) | reproduced FD race; original state guard | R0845 reproduces independent guest-close FD release during broker inspection, fixes lifetime under original session lock without nested broker lock; focused control passes. |
 | [2026-10-26 Original broker readiness and parent cancellation](2026-10-26_original-broker-readiness-and-parent-cancellation.md) | original cut; sole parent through cleanup | R0844 owns protocol2 preparation/readiness/EOF/expiry with unarmed parent watcher joined after original inputs; five focused socket/file/thread controls pass, no grant. |
 | [2026-10-26 Original protected guest broker inputs](2026-10-26_original-protected-guest-broker-inputs.md) | original profile/CA/session; cleanup first | R0843 owns protected fixture profile/CA before original Session/reader, forwards pending cleanup while all inputs stay held; five focused controls pass, no VM/key/grant. |

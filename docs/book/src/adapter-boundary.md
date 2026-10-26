@@ -3003,6 +3003,43 @@ partial/oversized frames before input creation and no lifetime renewal. No
 actual VM/provider/Node/native qualification follows. Details:
 `docs/decisions/2026-10-26_original-broker-readiness-and-parent-cancellation.md`.
 
+### Original staged broker call inputs
+
+An original broker preparation can consume one FIFO request into held call input:
+
+```python
+with GuestBrokerCall(prepared, sequence=1) as call:
+    frame = call.offer_frame()
+```
+
+This requires exact original `GuestBrokerInputs` and its original parent
+`threading.Event.is_set` cancellation callback. The call retains that exact Event,
+original absolute deadline, profile and reader; an arbitrary legacy preparation
+callback cannot stage calls. A bounded sequence is a data label, not serial/once
+or replay authority. The constructor reads one original FIFO frame, applies the
+existing typed model/schema validator and host canonical request/output caps
+before creating fresh call work, then holds canonical `request.json` and a
+private `certificate.pem` copy from the original fixture CA.
+
+Hold the parent preparation through later producer completion/cleanup. The call
+owns only its staged body/work/copied-CA descriptors; closing releases those and
+retains files and borrowed parent inputs. It is read-only, noncopyable and
+nonserializable with a value-free representation. Metadata checks use original
+sources; work checks and offer encoding also retain original cut/cancellation.
+Provider/CA/local file operations use the broker lock; session metadata uses its
+own state guard outside that lock. Source replacement or cancellation refuses
+before returning an offer. No key, runtime query, provider child, channel send,
+Node hold or dispatch occurs.
+
+Five focused actual FIFO/file controls pass exact canonical body/CA/offer
+association, original Event/cut, missing key/no process, early callback/sequence/
+canonical-cap/schema refusal, identical-byte CA replacement and cancellation
+during copy with owned FD cleanup. The later Node producer must still bind its
+opened body/CA to this original call; copied labels or matching lengths/digests
+supply no producer or spending authority. Private publication, serial replies,
+Node hold/Dispatch and native qualification remain separate work. Details:
+`docs/decisions/2026-10-27_original-guest-broker-call-input-custody.md`.
+
 ### Strict private guest preparation frames
 
 The internal guest bootstrap library accepts one fixed preparation object:

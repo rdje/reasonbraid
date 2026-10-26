@@ -1,11 +1,10 @@
-"""Fixed private preparation bootstrap. No dispatch/grant command exists here."""
+"""Fixed private preparation and one protected dispatch; no guest selectors."""
 from dataclasses import dataclass
 import math
 from pathlib import Path
 import selectors
 import socket
 import sys
-import threading
 import time
 
 # Isolated execution omits ambient import paths. Only our fixed source directory
@@ -14,7 +13,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness_inference_broker import strict_json
 import harness_private_store as store
 from harness_runtime_profile import relative_path
-from harness_worker_control import FixtureWorkerControl, IDENTIFIER, MAX_FRAME_BYTES, prepare_channel
+from harness_worker_control import (FixtureWorkerControl, IDENTIFIER, MAX_FRAME_BYTES,
+                                    prepare_channel, validate_dispatch)
+from harness_worker_parent import ParentWatch
 from harness_worker_session import FixtureWorkerSession
 
 FIELDS = {'protocol', 'kind', 'scope_id', 'call_id', 'profile', 'work', 'port', 'lifetime_ms'}
@@ -87,48 +88,12 @@ def read_offer(channel, *, deadline):
     return parse_offer(_read(channel, size, deadline))
 
 
-class ParentWatch:
-    """One owned reader until fixed grant parsing is implemented separately.
-
-    EOF, errors or any extra byte cancel preparation. No byte authorizes work.
-    Caller joins the watcher after protected session cleanup, before returning.
-    """
-    def __init__(self, channel):
-        self.channel = channel
-        self.cancel = threading.Event()
-        self._stop = threading.Event()
-        self.reason = None
-        self._thread = threading.Thread(target=self._watch, name='reasonbraid-fixture-parent')
-        self._thread.start()
-
-    def _watch(self):
-        try:
-            with selectors.DefaultSelector() as selector:
-                selector.register(self.channel, selectors.EVENT_READ)
-                while not self._stop.is_set():
-                    if not selector.select(0.05):
-                        continue
-                    try:
-                        data = self.channel.recv(1)
-                    except BlockingIOError:
-                        continue
-                    self.reason = 'unexpected_input' if data else 'parent_closed'
-                    self.cancel.set()
-                    return
-        except BaseException:
-            self.reason = 'parent_channel_error'
-            self.cancel.set()
-
-    def close(self):
-        self._stop.set()
-        self._thread.join()
-
-
 def run_worker(channel):
-    """Prepare/announce once, then wait for parent loss or bounded lifetime.
+    """Prepare/announce, then accept one exact original private dispatch frame.
 
-    Return labels describe preparation lifecycle only, never agent completion,
-    provider consumption, known unused accounting, authorization or refunds.
+    The sole parent reader cancels the original lease on EOF/extra input, also
+    during transport. Labels are lifecycle data, never Node accounting proof,
+    measured usage, known unused work or refunds.
     The caller transfers this channel. All paths close it and join the watcher.
     """
     watcher = control = None
@@ -137,11 +102,14 @@ def run_worker(channel):
         started = time.monotonic()
         deadline = started + offer.lifetime_ms/1000
         ready_deadline = min(deadline, started+5)
-        watcher = ParentWatch(channel)
+        watcher = ParentWatch(channel, deadline=deadline)
         with FixtureWorkerSession(offer.profile, offer.work, offer.port,
                                   deadline=deadline, cancel=watcher.cancel) as session:
             control = FixtureWorkerControl(channel, session.call, offer.scope_id, offer.call_id,
                                            deadline=ready_deadline)
+            # Arm before bytes are announced: an immediate valid Node reply
+            # cannot race an unarmed reader. Invocation still waits for announce.
+            watcher.arm(deadline=min(deadline, time.monotonic()+5))
             try:
                 control.announce()
             except store.Refused:
@@ -152,8 +120,17 @@ def run_worker(channel):
                     return watcher.reason
                 raise
             while time.monotonic() < deadline:
-                if watcher.cancel.wait(min(0.05, max(0, deadline-time.monotonic()))):
+                if watcher.cancel.is_set():
                     return watcher.reason
+                if watcher.available.wait(min(0.05, max(0, deadline-time.monotonic()))):
+                    session.check()
+                    original = session.call
+                    validate_dispatch(watcher.frame, original, offer.scope_id, offer.call_id)
+                    session.check()
+                    # Exact protected instance consumes itself before real I/O.
+                    # Response/key/body never enters stdout or lifecycle labels.
+                    original.dispatch_completed()
+                    return 'provider_completed'
             return 'deadline'
     finally:
         try:
@@ -175,8 +152,8 @@ def main():
         return 2
     try:
         result = run_worker(socket.socket(fileno=0))
-        if result == 'parent_closed':
-            return 0  # cleanup of preparation, no dispatched work/completion receipt
+        if result in ('parent_closed', 'provider_completed'):
+            return 0  # lifecycle only, no Node usage/unused/refund/completion receipt
         print('fixed fixture preparation stopped before dispatch', file=sys.stderr)
         return 1
     except Exception:

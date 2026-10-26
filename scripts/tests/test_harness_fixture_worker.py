@@ -1,5 +1,6 @@
 """Actual socket/thread lifecycle and CLI refusals; synthetic runtime queries."""
 import json
+import os
 from pathlib import Path
 import socket
 import subprocess
@@ -13,6 +14,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import harness_fixture_worker as worker
 import harness_monitored_worker as monitor
 import harness_private_store as store
+import harness_provider_fixture as transport
+import harness_runtime_dependencies as dependencies
+from test_harness_command_cleanup import child
 from test_harness_provider_credentials import KEY
 from test_harness_worker_control import read
 from test_harness_worker_session import sources
@@ -108,6 +112,167 @@ class FixtureBootstrapControls(unittest.TestCase):
                 self.assertIsInstance(results[0], store.Refused)
             finally:
                 parent.close(); thread.join()
+
+    def test_one_exact_dispatch_invokes_original_protected_inputs_once(self):
+        observed = []
+        def completed(lease, source, runtime, body, ca, port, work):
+            lease.check(); source.check(); runtime.check(); body.check(); ca.check(); work.check()
+            self.assertIs(source.lease, lease)
+            self.assertEqual(body.expected, lease.request.encoded)
+            self.assertEqual(port, 12345)
+            observed.append((lease, source, body, ca))
+            return object()  # synthetic transport, no provider completion claim
+        with sources() as (profile, work, _), patch.object(transport, 'dispatch_completed',
+                side_effect=completed) as dispatch, patch.object(monitor, '_run') as run:
+            channel, parent = socket.socketpair(); parent.settimeout(2)
+            thread, results = launch(channel)
+            try:
+                send(parent, offer(profile.relative, work.relative))
+                ready = json.loads(read(parent, int.from_bytes(read(parent, 4), 'big')))
+                send(parent, {**ready, 'kind': 'dispatch'})
+                thread.join(timeout=2)
+                self.assertFalse(thread.is_alive())
+                self.assertEqual(results, ['provider_completed'])
+                dispatch.assert_called_once(); run.assert_not_called()
+                self.assertEqual(parent.recv(1), b'')
+                for owned in observed[0]:
+                    with self.assertRaises(store.Refused): owned.check()
+                profile.check(); work.check()
+            finally:
+                parent.close(); thread.join()
+        self.assertFalse(any(t.name == 'reasonbraid-fixture-parent' for t in threading.enumerate()))
+
+    def test_dispatch_rejects_foreign_caps_types_selectors_and_duplicate_fields(self):
+        cases = [('scope_id', 'foreign'), ('call_id', 'foreign'), ('request_bytes', 1),
+                 ('output_tokens', 1), ('response_bytes', 1), ('protocol', True),
+                 ('request_bytes', True), ('kind', 'ready'), ('authority', True),
+                 ('command', 'untrusted'), ('raw', b'{"protocol":1,"protocol":1}')]
+        with patch.object(transport, 'dispatch_completed') as dispatch:
+            for key, value in cases:
+                with self.subTest(field=key), sources() as (profile, work, _):
+                    channel, parent = socket.socketpair(); parent.settimeout(2)
+                    thread, results = launch(channel)
+                    try:
+                        send(parent, offer(profile.relative, work.relative))
+                        ready = json.loads(read(parent, int.from_bytes(read(parent, 4), 'big')))
+                        frame = {**ready, 'kind': 'dispatch', key: value}
+                        data = value if key == 'raw' else json.dumps(frame).encode()
+                        parent.sendall(len(data).to_bytes(4, 'big')+data)
+                        thread.join(timeout=2)
+                        self.assertFalse(thread.is_alive())
+                        self.assertIsInstance(results[0], store.Refused)
+                        profile.check(); work.check()
+                    finally:
+                        parent.close(); thread.join()
+            dispatch.assert_not_called()
+
+    def test_parent_EOF_or_second_frame_cancels_original_inflight_lease(self):
+        for reason in ('EOF', 'second-frame'):
+            entered = threading.Event(); observed = []
+            def blocked(lease, *args):
+                entered.set()
+                self.assertTrue(lease.cancel.wait(2))
+                with self.assertRaises(store.Refused): lease.check()
+                observed.append('cancelled-with-sources-held')
+                # Other protected sources still belong to the enclosing session.
+                args[2].check(); args[3].check(); args[-1].check()
+                raise store.Refused('synthetic transport cancellation')
+            with self.subTest(reason=reason), sources() as (profile, work, _), \
+                    patch.object(transport, 'dispatch_completed', side_effect=blocked) as dispatch:
+                channel, parent = socket.socketpair(); parent.settimeout(2)
+                thread, results = launch(channel)
+                try:
+                    send(parent, offer(profile.relative, work.relative))
+                    ready = json.loads(read(parent, int.from_bytes(read(parent, 4), 'big')))
+                    frame = {**ready, 'kind': 'dispatch'}; send(parent, frame)
+                    self.assertTrue(entered.wait(2))
+                    if reason == 'EOF': parent.close()
+                    else: send(parent, frame)
+                    thread.join(timeout=2)
+                    self.assertFalse(thread.is_alive())
+                    self.assertEqual(observed, ['cancelled-with-sources-held'])
+                    self.assertIsInstance(results[0], store.Refused)
+                    dispatch.assert_called_once(); profile.check(); work.check()
+                finally:
+                    parent.close(); thread.join()
+
+    def test_partial_bounded_or_repeated_dispatch_frames_never_retry(self):
+        for case in ('zero', 'oversized', 'partial', 'double'):
+            with self.subTest(case=case), sources() as (profile, work, _), \
+                    patch.object(transport, 'dispatch_completed') as dispatch:
+                channel, parent = socket.socketpair(); parent.settimeout(2)
+                thread, results = launch(channel)
+                try:
+                    send(parent, offer(profile.relative, work.relative))
+                    ready = json.loads(read(parent, int.from_bytes(read(parent, 4), 'big')))
+                    if case == 'zero': data = bytes(4)
+                    elif case == 'oversized': data = (4097).to_bytes(4, 'big')
+                    elif case == 'partial': data = (30).to_bytes(4, 'big')+b'{}'
+                    else:
+                        body = json.dumps({**ready, 'kind': 'dispatch'}).encode()
+                        data = (len(body).to_bytes(4, 'big')+body)*2
+                    parent.sendall(data)
+                    if case == 'partial': parent.shutdown(socket.SHUT_WR)
+                    thread.join(timeout=2)
+                    self.assertFalse(thread.is_alive())
+                    if case == 'double':
+                        # A stream may split adjacent frames. The first can start
+                        # before extra bytes are observed; it can never start twice.
+                        self.assertLessEqual(dispatch.call_count, 1)
+                        self.assertTrue(results[0] in ('unexpected_input', 'provider_completed')
+                                        or isinstance(results[0], store.Refused))
+                    else:
+                        self.assertEqual(results, ['parent_closed' if case == 'partial' else 'unexpected_input'])
+                        dispatch.assert_not_called()
+                finally:
+                    parent.close(); thread.join()
+
+    def test_original_grant_wait_has_absolute_deadline_and_single_arm(self):
+        channel, parent = socket.socketpair(); channel.setblocking(False)
+        with channel, parent:
+            watcher = worker.ParentWatch(channel, deadline=time.monotonic()+1)
+            try:
+                watcher.arm(deadline=time.monotonic()+0.02)
+                with self.assertRaises(store.Refused): watcher.arm(deadline=time.monotonic()+0.5)
+                self.assertTrue(watcher.cancel.wait(1))
+                self.assertEqual(watcher.reason, 'grant_deadline')
+                self.assertIsNone(watcher.frame)
+            finally:
+                watcher.close()
+
+    def test_dispatch_pending_cleanup_retains_original_sources_until_consumed(self):
+        actual = child(); captured = []
+        def pending(*values):
+            captured.append(values)
+            raise monitor.CleanupPending(actual, {'outcome': 'cleanup_unknown'})
+        def consumed(process):
+            self.assertIs(process, actual)
+            lease, source, runtime, body, ca, _, work = captured[0]
+            lease.check(); source.check(); runtime.check(); body.check(); ca.check(); work.check()
+            self.assertGreaterEqual(os.fstat(source.fd).st_size, 0)
+            process.returncode = -9
+        try:
+            with sources() as (profile, work, _), \
+                    patch.object(transport, 'dispatch_completed', side_effect=pending) as dispatch, \
+                    patch.object(dependencies, 'kill_and_reap', side_effect=consumed) as cleanup:
+                channel, parent = socket.socketpair(); parent.settimeout(2)
+                thread, results = launch(channel)
+                try:
+                    send(parent, offer(profile.relative, work.relative))
+                    ready = json.loads(read(parent, int.from_bytes(read(parent, 4), 'big')))
+                    send(parent, {**ready, 'kind': 'dispatch'})
+                    thread.join(timeout=2)
+                    self.assertFalse(thread.is_alive())
+                    self.assertIsInstance(results[0], store.Refused)
+                    self.assertIn('transport had uncertain cleanup', str(results[0]))
+                    dispatch.assert_called_once(); cleanup.assert_called_once_with(actual)
+                    self.assertEqual(actual.returncode, -9)
+                    self.assertTrue(actual.stdout.closed and actual.stderr.closed)
+                    profile.check(); work.check()
+                finally:
+                    parent.close(); thread.join()
+        finally:
+            actual.stdout.close(); actual.stderr.close()
 
     def test_strict_offer_rejects_opaque_selectors_bad_types_paths_and_duplicate_fields(self):
         cases = [b'{}', b'not JSON', b'\xff', b'{"protocol":1,"protocol":1}', b'x'*4097]

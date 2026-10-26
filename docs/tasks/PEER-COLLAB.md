@@ -7684,13 +7684,96 @@ silently promoted.
                                 Completion: REASONBRAID-REPAIR-0806 done; no native job.
                                   Held isolated interpreter.2 next after clean commit.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3`
-                          Status: `pending`
+                          Status: `active`
                           Goal: couple fresh Node allocation/marker to the exact
                             fixed worker request/lease/runtime, once; validate
                             caps/cancellation immediately before I/O and preserve
                             parent-death/EOF/owned child cleanup until consumed.
                           Acceptance: selected actual-origin/refusal/no-retry/
                             cleanup controls; later native3.3.4/38.3 before live.
+                          Activation:9bb926de/R0813 hooksdf18a2 exit0;
+                            e0b2de clean/brief0/untracked before selection.
+                            27d10f/e39780/c2e899/2f05ff recover exact protected
+                            invocation, original control/marker and owned parent
+                            reader/session/cancel/cleanup contracts; roadmap14/
+                           17.4 and adapter-boundary sections retained.
+                          Safe split: .1 fixed Python one-grant consumer and sole
+                            parent-reader cancellation; .2 fresh Node marker plus
+                            original grant writer/custody. Broad actual producer/
+                            final-source native3.3.4/38.3 precedes live activation.
+                          Children:
+                          - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3.1`
+                            Status: `done`
+                            Goal: consume one fixed original preparation-matching
+                              dispatch frame, invoke exact protected call once,
+                              retain sole EOF/cancel reader throughout cleanup.
+                            Plan before code: exact protocol1/kind dispatch plus
+                              original scope/call and all three ready extents;
+                              strict duplicate/unknown/type/cap/identity refusal,
+                              no body/key/program/model/endpoint selectors.
+                              Watcher remains sole reader, armed before readiness
+                              write; bound prefix/frame <=4096B and absolute<=5s
+                              grant wait within original lifetime. Before arm any
+                              input refuses; after one frame any extra data/EOF/
+                              socket error cancels exact lease, also during I/O.
+                              Recheck original session and PreparedFixtureCall at
+                              real boundary; consume once before provider helper.
+                              Existing cleanup-retaining session handles pending
+                              original child before closing scopes/joining reader.
+                            Boundary: dispatch dictionaries alone confer no
+                              authority; original fixed trusted launch/channel
+                              plus future Node fresh marker/writer.2 required.
+                              CLI exit/labels expose no body/usage/completion/
+                              unused/refund proof. No Node writer/live route yet.
+                            Focused plan: one bootstrap module actual protected
+                              files/sockets/threads, synthetic runtime/transport;
+                              exact call once, strict foreign/cap/opaque/duplicate/
+                              malformed/partial/EOF/no-grant/deadline refusals,
+                              parent loss/extra data during blocked invocation,
+                              pending cleanup retains resources, joined watcher.
+                              No actual model/TLS POST/VM/server/PG/full CI.
+                            Acceptance: selected result/book/live/canonical,
+                              normal hooks/clean commit before Node writer.2.
+                            - [x] REPRODUCE / ROOT CAUSE —27d10f/e39780/c2e899/
+                             2f05ff identify existing watcher as sole consuming
+                              reader and exact protected preparation; a competing
+                              parser would race parent EOF/cancel ownership.
+                            - [x] FIX —one bounded watcher frame/absolute grant
+                              wait, armed before readiness, continuous original
+                              lease cancellation during transport/cleanup. Strict
+                              original identity/all three extents, original call
+                              checks/consumption once; no selectors/retry/refund.
+                            - [x] ADDRESSED / FOCUSED CHECK —python3 -B
+                              scripts/project_env.py python3 -B -m unittest
+                              discover -s scripts/tests -p
+                              test_harness_fixture_worker.py:734426 exit=0/full,
+                             14tests/0fail,2.835s. Test-only back-to-back assertion
+                              tightened for stream timing;4f9912 exit=0/full,14tests/
+                             0fail,2.895s. No code changed afterward.
+                            - [x] NO REGRESSION —734426 actual protected files/
+                              sockets/threads with synthetic runtime/transport/
+                              child: exact call once, strict malformed/foreign/
+                              cap/selector/type/duplicate/bounded/partial/EOF/
+                              repeated refusal; original lease canceled during
+                              blocked dispatch and pending cleanup retains inputs;
+                              reader joined, two CLI refusals consumed. No actual
+                              POST/model/VM/PG/full CI/native-origin qualification.
+                            - [x] LOCKSTEP —adapter-boundary/canonical/INDEX,
+                              CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/
+                              tree/frontier/index sync. Pagese26316/book41f00a/
+                              cached API7198ec exit=0,
+                              no fresh Rustdoc; README objective/layout/commands,
+                              macro table/Rust8/Python7/SDK1/server8/7/journal10
+                              unchanged. No generic lesson or live route enabled.
+                            Completion: REASONBRAID-REPAIR-0814 done; no owned job.
+                              Fresh Node marker/original grant writer.2 next clean;
+                              actual final-source producer/native3.3.4/38.3 later.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3.2`
+                            Status: `pending`
+                            Goal: commit fresh original Node call marker before
+                              one private original-ready grant write, retain
+                              dispatched/uncertain custody with no retry/refund;
+                              selected writer/expiry/closure/no-fake-result checks.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4`
                       Status: `pending`
                       Goal: own cleanup, unknown/late proof and terminal/local
@@ -18661,7 +18744,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3` | `pending` | Fresh Node allocation/marker coupled once to exact protected producer |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3.2` | `pending` | Fresh Node marker and original one-shot grant writer/custody |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -18705,6 +18788,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0814:734426 exit=0/full14bootstrap controls/2.835s; actual sockets/threads/protected inputs with synthetic runtime/transport/child, one exact invocation, strict refusal/cancel/pending cleanup/join, two actual CLI refusals. No provider POST or Node grant writer; sibling.2 follows.
 
 - `2026-10-26` R0813:af6e8e actual current27.0.1 counters53samples/125:3/CPU0.404743834s matches independent0.404258/0.404247;9a5f6e eight native monitored outcomes/reaping pass before exact support edit. fb83bf focused9tests exit0; actual guard Node retry a49ada exit0,2pass/0ignored/16filtered. Selected configured preparation/origin complete; fresh grant coupling next, other native labels3.3.4.2/broad faults remain.
 
@@ -19029,6 +19114,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0814` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3.1`): fixed one-frame original-preparation dispatch, sole parent reader/lease cancellation and retained cleanup;14focused controls pass, fresh Node writer pending.
 
 - `REASONBRAID-REPAIR-0813` (`PEER-COLLAB.4.3.2.2.2.3.3.4.1`): calibrate exact27.0.1 counters/monitored outcomes before support; actual configured Node preparation/readiness now passes. Other workloads remain separately gated.
 

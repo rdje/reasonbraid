@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Single private worker dispatch frame](2026-10-26_single-private-worker-dispatch-frame.md) | exact prepared invocation; focused controls | R0814 validates one original frame, invokes the protected call once and retains sole parent EOF/cancel reader through cleanup; fresh Node grant writer remains pending. |
 | [2026-10-26 Exact macOS patch monitored calibration](2026-10-26_exact-macos-patch-monitored-calibration.md) | actual counter/eight-case native proof | R0813 measures27.0.1 before exact support, preserves unsupported-host refusal and truthful monitored labels; unrun workloads and other native labels remain owned. |
 | [2026-10-26 Fixed Node fixture process custody](2026-10-26_fixed-node-fixture-process-custody.md) | owned direct child; focused refusal control | R0812 fixed launch/original endpoint/EOF reaping retains original hold; configured success remains pending current host requalification. |
 | [2026-10-26 Monitored host patch qualification gap](2026-10-26_monitored-host-patch-qualification-gap.md) | P1 prerequisite; public native diagnosis | Current27.0.1 correctly refuses exact27.0 guard before key/dispatch; Native3.3.4.1 owns calibration before compatibility or activation. |

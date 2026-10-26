@@ -13,6 +13,7 @@ import socket
 import threading
 import time
 
+from harness_inference_broker import strict_json
 from harness_prepared_provider import PreparedFixtureCall
 import harness_private_store as store
 
@@ -29,6 +30,36 @@ def prepare_channel(channel):
         raise store.Refused('bound anonymous worker control required')
     os.set_inheritable(channel.fileno(), False)
     channel.setblocking(False)
+
+
+def validate_dispatch(data, prepared, scope_id, call_id):
+    """Match data to the original preparation; no standalone Node authority.
+
+    The fixed launch/channel and fresh Node marker are separate prerequisites.
+    The caller retains its sole parent reader and invokes this same protected
+    preparation once, without interpreting a dictionary as consumption proof.
+    """
+    try:
+        if (type(data) is not bytes or not 0 < len(data) <= MAX_FRAME_BYTES
+                or type(prepared) is not PreparedFixtureCall or prepared.used):
+            raise store.Refused('original unused bounded preparation required')
+        value = strict_json(data)
+        fields = {'protocol', 'kind', 'scope_id', 'call_id', 'request_bytes',
+                  'output_tokens', 'response_bytes'}
+        if (type(value) is not dict or set(value) != fields
+                or type(value['protocol']) is not int or value['protocol'] != 1
+                or type(value['kind']) is not str or value['kind'] != 'dispatch'
+                or type(value['scope_id']) is not str or value['scope_id'] != scope_id
+                or type(value['call_id']) is not str or value['call_id'] != call_id
+                or any(type(value[name]) is not int or value[name] <= 0
+                       for name in ('request_bytes', 'output_tokens', 'response_bytes'))
+                or value['request_bytes'] != prepared.request_bytes
+                or value['output_tokens'] != prepared.output_limit
+                or value['response_bytes'] != prepared.response_limit):
+            raise store.Refused('exact original dispatch data required')
+        prepared.check()
+    except (store.Refused, OSError, TypeError, ValueError):
+        raise store.Refused('private fixture dispatch refused') from None
 
 
 class FixtureWorkerControl:

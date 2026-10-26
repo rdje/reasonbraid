@@ -2167,48 +2167,65 @@ endpoint inheritance, fresh grant/producer admission and native qualification
 remain separately tracked before activation. Details:
 `docs/decisions/2026-10-26_protected-fixture-worker-session.md`.
 
-### Fixed private preparation bootstrap
+### Fixed private preparation and dispatch bootstrap
 
 The internal `harness_fixture_worker.py` entrypoint requires isolated, no-site,
 ignored-environment and no-bytecode Python flags, and an anonymous connected
 Unix stream on stdin. It accepts no CLI configuration or program selectors.
-Actual Node launch is the next tracked step; this is not a new standard operator
-command or an enabled live worker route.
+Node's fixed preparation launch is implemented; its fresh dispatch marker/grant
+writer remains next. This is not a new standard operator command or enabled
+live worker route.
 
-Its private protocol is separate from the node/server channel. One four-byte
+The private protocol is separate from the node/server channel. One four-byte
 big-endian length introduces at most4096 bytes of strict JSON within five seconds:
 
 ```json
 {"protocol":1,"kind":"prepare","scope_id":"original-scope","call_id":"original-call","profile":"target/private/provider.json","work":"target/private/attempts/worker","port":12345,"lifetime_ms":5000}
 ```
 
-Only those fields are accepted. Lifetime is a whole1..30000 milliseconds, port
-is1..65535, labels are bounded ASCII identifiers, and configuration paths are
+Only those preparation fields are accepted. Lifetime is a whole1..30000
+milliseconds, port1..65535, labels bounded ASCII identifiers and paths
 repository-relative. Unknown/duplicate fields, bad types/paths, oversized or
-partial frames, EOF and expired input refuse. These fields are preparation data;
-they confer no worker/Node identity or spending authority.
+partial frames, EOF and expired input refuse. Preparation data confers no
+worker/Node identity or spending authority.
 
-A joined parent watcher starts before protected session setup. EOF, errors or
-any extra byte set its cancellation Event, including while runtime/input
-preparation is blocked. The session announces once and waits for parent loss or
-lifetime expiry. Extra data resembling a grant cancels; this bootstrap has no
-grant parser or provider dispatch call. Session cleanup precedes channel/watcher
-closure. All normal/error paths join the watcher, and pending child cleanup keeps
-its original input/key/work scopes until resolved.
+One joined parent watcher starts before protected setup. Input observed before
+arming cancels. The worker arms one absolute grant wait of at most five seconds
+within the original lifetime before announcing readiness; a prompt Node reply
+therefore cannot race an unarmed reader. It accepts one bounded frame:
 
-Parent cancellation can race the sender's final check after bytes were written.
-The recorded parent-loss/extra-input label survives that stopping path without
-re-announcement or qualification. Exit0 on parent EOF describes cleaned-up
-preparation; it does not prove complete readiness, agent completion, provider
-usage, known unused accounting or a refund. Node must consume original frames
-and child custody through the later bound launch API.
+```json
+{"protocol":1,"kind":"dispatch","scope_id":"original-scope","call_id":"original-call","request_bytes":312,"output_tokens":8,"response_bytes":16384}
+```
 
-Eight focused controls pass over actual sockets/threads/protected files with
-synthetic runtimes, plus two actual CLI refusal processes. They establish no
-valid configured worker-process or Node launch/source/descriptor provenance.
-Those, fresh provider admission/grants, terminal settlement and native gates
-remain before activation. Details:
-`docs/decisions/2026-10-26_fixed-private-fixture-bootstrap.md`.
+The extents shown are illustrative: every value must match the same protected
+prepared request and its original readiness exactly. Protocol, kind and field
+set are fixed. Foreign identities, altered caps, booleans, duplicate/unknown
+fields and program/key/body/model/endpoint/authority selectors refuse. Scope and
+call labels come from original Node custody; copying a dictionary grants no
+permission. The future Node writer must first commit a fresh original marker.
+
+The watcher remains the sole socket reader. It bounds prefix/body plus one
+overflow sentinel; partial input never grants. EOF, socket error, second/trailing
+data or expiry sets the original lease's cancellation Event, including during
+provider I/O. Main thread rechecks the original session/preparation immediately
+before that exact call consumes itself and invokes the existing fixed transport
+once. Failure or uncertain cleanup cannot retry. Parent cancellation remains
+cooperative; it is no hard OS deadline.
+
+Protected session cleanup retains original source/key/work until any owned
+child cleanup resolves. All exits join the watcher. No private response/key/body
+is emitted. Exit0 on parent EOF or provider helper return is lifecycle data;
+Node must still establish terminal receipt/accounting. Exit/readiness/frame
+labels prove no measured usage, known unused work, refund or Node authority.
+
+Fourteen focused controls pass with actual protected files/sockets/threads and
+synthetic runtime/transport/child, plus two actual CLI refusal processes. They
+exercise original-call single use, strict frame refusal, EOF/extra data during
+blocked invocation, bounded waits and pending cleanup custody. Actual final-source
+Node/provider, broad fault and native qualification remain before activation;
+R0813's earlier configured readiness result retains that source scope. Details:
+`docs/decisions/2026-10-26_single-private-worker-dispatch-frame.md`.
 
 ### Node preparation offer
 

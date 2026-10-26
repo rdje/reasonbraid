@@ -2846,6 +2846,47 @@ qualification remains separate, and no
 default route is added. Details:
 `docs/decisions/2026-10-26_fixed-operator-guest-configuration-data.md`.
 
+### Host-selected guest call policy
+
+The host can describe one synthetic provider call separately from VM preparation:
+
+```rust,ignore
+let maximum = HostBudgetLimits::new(
+    BudgetDimensions {
+        calls: Some(1),
+        input_tokens: Some(4096),
+        output_tokens: Some(2048),
+        wall_clock_seconds: Some(15),
+    },
+    2 * 1024 * 1024,
+    16 * 1024,
+)?;
+let policy = HostGuestCallPolicy::new(
+    "target/private/provider.json",
+    operator_owned_fixture_port,
+    maximum,
+    15_000,
+)?;
+```
+
+The provider profile is distinct from the guest runtime profile. Its canonical
+repository-relative path selects protected operator configuration later. The
+port is for the existing local synthetic TLS fixture; no external provider route
+is enabled. One call and positive finite input/output token, wall, request-byte
+and response-byte maxima are required. The preparation lifetime is 1–30,000ms
+and cannot exceed the call wall maximum.
+
+The policy has private fields, read-only getters, a value-free Debug view and
+can be cloned as data. Construction opens no file/key, starts no process, and
+accepts no guest-selected endpoint/model/credential, scope/call identity, arbitrary
+FD or result. A policy neither reserves a hold nor proves that staged input fits
+its maxima. Original request custody, fresh Node reservation/Dispatch, protected
+producer completion and retained uncertainty still bind it at their respective
+boundaries. Existing preparation protocol1 remains unchanged. Package type
+validation is recorded with the owning leaf; runtime/native broker qualification
+remains separate. Details:
+`docs/decisions/2026-10-26_host-selected-guest-call-policy-data.md`.
+
 ### Strict private guest preparation frames
 
 The internal guest bootstrap library accepts one fixed preparation object:

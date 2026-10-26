@@ -19930,13 +19930,84 @@ silently promoted.
                         owner2 complete scoped request-channel foundation, not
                         actual guest/VM/provider/native broker qualification.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3`
-                    Status: `pending`
+                    Status: `in_progress`
                     Goal: bind exact staged request to original Node per-call
                       maxima, fresh hold/Dispatch before any original producer
                       bytes, protected completion/facts and retained uncertainty.
                     Acceptance: split protocol/hold/grant/producer/unknown slices
                       before code; actual original scope/call/extent/typed body
                       and marker ordering, no copied result or guest accounting.
+                    Split2026-10-26: preserve original guest/session and reuse
+                      existing fixed provider-worker custody; keep preparation
+                      protocol1 unchanged until explicitly versioned broker work.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.1`
+                      Status: `done`
+                      Goal: immutable host-selected provider profile, local fixture
+                        port, finite one-call maxima and preparation lifetime.
+                      Scope: configuration data only; reuse canonical relative
+                        validation and HostBudgetLimits. No file/key/process,
+                        request origin, original Node binding or reusable permit.
+                      Acceptance: focused package check; readonly data/static
+                        Debug, exact one call and positive finite dimensions,
+                        existing fixed lifetime1..30000ms within wall maximum;
+                        book example and canonical/live/task/pointer sync.
+                      Later runtime/native integration remains4.4/38.3;
+                        no broad bank or copy-of-implementation mirror tests.
+                      - [x] ROOT CAUSE / REQUIREMENT —actual68363e scoped
+                        broker requirement and59de8f fixed fixture configuration
+                        require host-selected provider policy distinct from VM
+                        preparation. Existing98497d finite HostBudgetLimits and
+                        unchanged canonical path validator reused; data only.
+                      - [x] FIX —HostGuestCallPolicy private profile/fixtureport/
+                        maximum/lifetime, static Debug/Clone/getters. One call,
+                        positive dimensions/bytes and lifetime1..30000ms within
+                        call wall. Source readback/apply and cargo check8f1f3d
+                        exit=0; no file/key/process/grant or arbitrary identity.
+                      - [x] ADDRESSED —cargo check -p reasonbraid-node --lib
+                        --locked actual8f1f3d exit=0/full,40.17s/no warnings;
+                        raw/result target/guest_call_policy_2026-10-26/run-1.
+                        Format5f0300/9ebd3f exit=0. Package type confirmation,
+                        no runtime qualification claimed or mirror tests added.
+                      - [x] NO REGRESSION —cargo check8f1f3d exit=0 with additive
+                        cfg-unix exports; existing guest config/protocol1/path/
+                        admission/accounting/fixture algorithms untouched. Data
+                        copies grant no authority. Runtime/native4.4 and full
+                        batch/fresh rustdoc38.3 retain their later gates.
+                      - [x] LOCKSTEP —book/canonical/INDEX and CHANGELOG.md,
+                        DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/index
+                        synchronized. README commands/public wire/SDK/schema/
+                        macros unchanged; scoped fact promoted, no general lesson.
+                      Final pagese54305/book3af1fb/cache1aced9/diff0c8691
+                        exit=0; cached historical API is not fresh qualification.
+                      First hookb18a84 exit1: DEV_NOTES head664B <p90839B;
+                        own prescribed public rotation before retry, no source/
+                        test/check changes. Public applycff44e exit=0,fortieth:
+                        seven retired/88 kept,66917B/head9083B >=8390 target;
+                        Git retrieval retained. No repeated runtime/type check.
+                      Completion: REASONBRAID-REPAIR-0839. Next3.2 split strict
+                        staged-call offer/channel codec before code, after clean
+                        normal commit and empty untracked brief.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2`
+                      Status: `pending`
+                      Goal: strict private staged-call offer and original worker
+                        request-channel custody; host policy supplies selectors,
+                        guest only typed input. Split codec/lifecycle before code.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3`
+                      Status: `pending`
+                      Goal: bind exact staged body/extent to original Node call
+                        maxima and fresh hold; copied labels grant no authority.
+                      Acceptance: actual original scope/request, admission denial
+                        before producer bytes and retained root; split before code.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4`
+                      Status: `pending`
+                      Goal: reuse original protected fixed provider worker with
+                        fresh Dispatch marker before exact transport, completion
+                        after cleanup and original facts only. Split before code.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5`
+                      Status: `pending`
+                      Goal: retain original uncertain per-call/root custody on
+                        interruption/refusal/partial transport; original late
+                        facts only, no refund/retry/redelivery. Split before code.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4`
                     Status: `pending`
                     Goal: original guest execution grant/broker response and
@@ -20873,7 +20944,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3` | `pending` | Split original Node per-call maxima/grant/producer-completion broker binding |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2` | `pending` | Split strict staged-call offer and original channel custody |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -21295,6 +21366,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0839` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.1`): immutable host-selected guest call policy, focused package check passes; exact commit via Git.
 
 - `REASONBRAID-REPAIR-0838` (`PEER-COLLAB.4.3.2.2.2.4.3.4.2.2`): original guest FIFO reader ownership and factory/execution/read-close coordination, eight focused controls pass including reproduced callback recursion fix; exact commit via Git.
 

@@ -7,6 +7,8 @@ use crate::HostBudgetScope;
 
 mod config;
 pub use config::HostGuestConfig;
+mod policy;
+pub use policy::HostGuestCallPolicy;
 mod source;
 pub use source::GuestWorkerSources;
 mod prepared;

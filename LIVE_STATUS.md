@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Host-selected guest call policy data (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.1`)
+
+R0839 adds immutable provider-profile/fixture-port/one-call maxima/lifetime data,
+separate from VM configuration. Existing canonical paths and finite budget type
+are reused; positive bounds and lifetime within call wall are required. No
+file/key/process/hold/Dispatch or copied policy authority. Focused Node library
+cargo check passes; runtime/native integration remains later. Split broker
+owners retain private request, original hold, protected producer/completion and
+uncertainty. Protocol1/SDK/public wire/schema/macros/commands unchanged. Details:
+docs/decisions/2026-10-26_host-selected-guest-call-policy-data.md.
+
 ## 2026-10-26 — Original guest FIFO reader ownership (`PEER-COLLAB.4.3.2.2.2.4.3.4.2.2`)
 
 R0838 binds one pre-execution FIFO reader to exact GuestSession/source/cut/cancel,

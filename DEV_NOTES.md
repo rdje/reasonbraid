@@ -1,6 +1,18 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Metered terminal reports and durable settlement (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.1`)
+
+R0789 adds independent measured dimensions to execution reports, keeping SDK1
+and ordinary one-dispatch accounting. Local charges use the same dimensions;
+unknown tokens retain their own holds. Host-data conversion keeps call counts
+and whole-turn elapsed independent. A reproduced P1 direct-completion bug is
+fixed: local settlement follows the durable write, retaining the full hold on
+event collision. Selected baseline fails and final passes; direct/proven success/
+failure and conversion stay covered. No wire/schema/SDK or macro-status change;
+receipt compatibility/host binding/report8 and broad verification remain later.
+Details: docs/decisions/2026-10-26_metered-terminal-reports-and-durable-settlement.md.
+
 ## 2026-10-26 — Durable host scope closure (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.2`)
 
 R0788 persists idempotent scope closure against concurrent hold/dispatch writers.

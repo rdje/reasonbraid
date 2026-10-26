@@ -294,6 +294,15 @@ also includes startup, execution and cleanup and is measured separately by
 the supervisor; overlapping calls also make these totals different. Do not
 substitute the call-wall sum for whole-turn elapsed time.
 
+`measured.turn_dimensions(whole_turn_seconds)` converts calls and token
+measurements to the four accounting dimensions, using the separately measured
+whole-turn duration. It preserves unknown calls/tokens and full-range counts;
+it does not authenticate a receipt or establish closure/producer cleanup. For
+example, three overlapping calls can sum to six measured call seconds while
+their whole turn measures two seconds; the parent's clock uses the latter.
+The caller must supply an honest whole-turn observation, including its overhead;
+this pure conversion is no permission to run those calls or issue a report.
+
 Measurements retain full `u64` values and overruns. A known subtotal exceeding
 `u64::MAX` returns an error even when another call is unknown; it cannot wrap,
 clamp or masquerade as an ordinary missing measurement. Original holds and

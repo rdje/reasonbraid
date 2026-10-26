@@ -101,6 +101,188 @@ async fn seed_operation(journal: &Journal, tag: &str) -> String {
         .operation_id
 }
 
+/// A terminal journal failure retains the hold; successful reports keep
+/// independent measured dimensions before conservative settlement.
+#[tokio::test]
+async fn metered_terminal_report_keeps_local_hold_when_journal_commit_fails() {
+    use reasonbraid_node::{execute_attempt_emitting, ExecutionReport, ResultEvent};
+    let fixture = journal_fixture("metered-terminal-collision");
+    let journal = Journal::open(fixture.join("node.db")).await.unwrap();
+    let operation = seed_operation(&journal, "metered-terminal-collision").await;
+    let original = json!({"original":"retain this event"});
+    journal
+        .record_outgoing_event("collision", &operation, &original, Utc::now())
+        .await
+        .unwrap();
+    let reference = reservation("metered-terminal-collision", Some(3), Some(20));
+    let budget = local(10, 100);
+    let adapter = scripted(vec![ScriptStep::Complete {
+        usage: Some(json!({"input_tokens":4,"output_tokens":0})),
+    }]);
+    let event = |_: &ExecutionReport| ResultEvent {
+        event_id: "collision".into(),
+        payload: json!({"replacement":"must roll back"}),
+    };
+    let result = execute_attempt_emitting(
+        &journal,
+        &adapter,
+        &operation,
+        &run_request(),
+        &reference,
+        &budget,
+        &event,
+    )
+    .await;
+    let error = result.unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("UNIQUE constraint failed: outgoing_events.event_id"),
+        "{error}"
+    );
+    let pending = journal.pending_events().await.unwrap();
+    assert_eq!(pending.len(), 1);
+    assert_eq!(
+        serde_json::from_str::<Value>(&pending[0].payload).unwrap(),
+        original
+    );
+    assert_eq!(
+        budget.consumed().await,
+        reference.dimensions,
+        "a failed durable completion must retain its full local hold"
+    );
+    let attempts = journal.attempts_for_operation(&operation).await.unwrap();
+    assert_eq!(attempts.len(), 1);
+    assert_eq!(attempts[0].status, "dispatched");
+
+    for (tag, steps, lookup, state, input, output) in [
+        (
+            "metered-completed",
+            vec![ScriptStep::Complete {
+                usage: Some(json!({"input_tokens":4,"output_tokens":0})),
+            }],
+            StatusLookupSpec::Unsupported,
+            "completed",
+            Some(4),
+            Some(0),
+        ),
+        (
+            "metered-failed",
+            vec![ScriptStep::FailKnown {
+                reason: "failed".into(),
+            }],
+            StatusLookupSpec::Unsupported,
+            "failed_known",
+            None,
+            None,
+        ),
+        (
+            "metered-proven-completed",
+            vec![ScriptStep::LoseResponse],
+            StatusLookupSpec::Completed {
+                usage: Some(json!({"input_tokens":-5,"output_tokens":7})),
+            },
+            "completed",
+            None,
+            Some(7),
+        ),
+        (
+            "metered-proven-failed",
+            vec![ScriptStep::LoseResponse],
+            StatusLookupSpec::FailedKnown {
+                reason: "proven failed".into(),
+            },
+            "failed_known",
+            None,
+            None,
+        ),
+    ] {
+        let fixture = journal_fixture(tag);
+        let journal = Journal::open(fixture.join("node.db")).await.unwrap();
+        let operation = seed_operation(&journal, tag).await;
+        let reference = reservation(tag, Some(3), Some(20));
+        let budget = local(10, 100);
+        let adapter = FakeAdapter::new(
+            steps,
+            lookup,
+            AdapterCapabilities {
+                streaming: true,
+                cancellation: CancellationStrength::BestEffort,
+                provider_idempotency: false,
+                status_lookup: true,
+                tool_support: false,
+                policy_injection: PolicyInjectionMode::None,
+            },
+        );
+        let report = execute_attempt(
+            &journal,
+            &adapter,
+            &operation,
+            &run_request(),
+            &reference,
+            &budget,
+        )
+        .await
+        .unwrap();
+        assert_eq!(report.final_state.as_str(), state, "{tag}");
+        assert_eq!(
+            report.measured_usage,
+            BudgetDimensions {
+                calls: Some(1),
+                input_tokens: input,
+                output_tokens: output,
+                wall_clock_seconds: report.wall_clock_seconds,
+            },
+            "{tag}"
+        );
+        assert!(report.wall_clock_seconds.unwrap() >= 1);
+        assert_eq!(
+            budget.consumed().await,
+            report
+                .measured_usage
+                .unknown_charged_at(&reference.dimensions),
+            "{tag}"
+        );
+    }
+
+    let host = reasonbraid_node::HostMeasuredUsage {
+        calls: Some(3),
+        input_tokens: Some(7),
+        output_tokens: None,
+        call_wall_clock_seconds: Some(999),
+        request_bytes: Some(100),
+        response_bytes: None,
+    };
+    assert_eq!(
+        host.turn_dimensions(2),
+        BudgetDimensions {
+            calls: Some(3),
+            input_tokens: Some(7),
+            output_tokens: None,
+            wall_clock_seconds: Some(2),
+        },
+        "inner duration is not whole-turn elapsed"
+    );
+    assert_eq!(
+        reasonbraid_node::HostMeasuredUsage {
+            calls: None,
+            ..host
+        }
+        .turn_dimensions(2)
+        .calls,
+        None
+    );
+    assert_eq!(
+        reasonbraid_node::HostMeasuredUsage {
+            calls: Some(u64::MAX),
+            ..host
+        }
+        .turn_dimensions(2)
+        .calls,
+        Some(u64::MAX)
+    );
+}
+
 /// The central dispatch window is evaluated in server time; local journal
 /// timestamps must not be rebased when either host is ahead of the other.
 #[tokio::test]

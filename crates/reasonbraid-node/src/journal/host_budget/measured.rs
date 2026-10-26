@@ -1,4 +1,5 @@
 //! Inspection of recorded measurements, separate from conservative charge.
+use reasonbraid_core::BudgetDimensions;
 use serde::Serialize;
 
 use super::{corrupt, read_scope, HostBudgetError, HostCallEvent, Journal};
@@ -16,6 +17,21 @@ pub struct HostMeasuredUsage {
     pub call_wall_clock_seconds: Option<u64>,
     pub request_bytes: Option<u64>,
     pub response_bytes: Option<u64>,
+}
+
+impl HostMeasuredUsage {
+    /// Convert observed host totals to the four turn-accounting dimensions,
+    /// using separately measured whole-turn elapsed time. Inner-call duration
+    /// and byte counts are not substituted for it. This pure data conversion
+    /// validates neither receipt origin, scope closure nor producer cleanup.
+    pub fn turn_dimensions(&self, whole_turn_seconds: u64) -> BudgetDimensions {
+        BudgetDimensions {
+            calls: self.calls,
+            input_tokens: self.input_tokens,
+            output_tokens: self.output_tokens,
+            wall_clock_seconds: Some(whole_turn_seconds),
+        }
+    }
 }
 
 impl Journal {

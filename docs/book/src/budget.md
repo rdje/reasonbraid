@@ -37,6 +37,25 @@ applicable reservation** — enforced at BOTH boundaries:
 
 ## Wall-clock time is spent, like tokens
 
+The supervisor's `ExecutionReport.measured_usage` now carries independent
+calls, input/output tokens and whole-turn elapsed seconds before conservative
+charging. Ordinary SDK1 adapters retain the existing one-dispatch call rule;
+missing or negative normalized token counts remain unknown, and a measured zero
+stays zero. The original SDK1 `usage` is also retained. Before dispatch all
+measured fields remain absent. Local settlement fills each unknown dimension
+from that attempt's own hold, using these same report dimensions.
+
+Local settlement happens **after the terminal journal write commits**. If a
+completion event collides with an existing event id, the terminal transaction
+fails and the full local hold remains charged. R0789 reproduces and fixes the
+earlier direct-completion order, which reduced local usage before a failed
+write. The selected SQLite/fake-adapter control also checks direct and proven
+success/failure. This does not qualify a real provider or the central fold.
+
+Counted host reporting remains separate work: the current worker still emits
+channel7 usage and SDK1 is unchanged. See
+`docs/decisions/2026-10-26_metered-terminal-reports-and-durable-settlement.md`.
+
 Every dimension of a ceiling is cumulative: the server holds it against active
 reservations **plus settled usage**. Wall-clock time is charged the same way
 (`SIGNOFF-REPAIR.4.4.6.1`). The node's supervisor times each attempt from its

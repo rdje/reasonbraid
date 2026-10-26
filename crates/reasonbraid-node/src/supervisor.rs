@@ -159,14 +159,13 @@ impl LocalBudget {
     }
 }
 
-/// What a terminal dispatched attempt costs the local ledger:
-/// the receipt's counts where they are whole numbers, and the hold wherever the
-/// receipt leaves a metered dimension unknown. A count cast `as u64` used to
+/// Independently measured dimensions for an ordinary SDK1 adapter dispatch.
+/// The receipt's missing counts remain unknown until the accounting boundary
+/// substitutes its own hold. A count cast `as u64` used to
 /// wrap a negative one to about 1.8 × 10¹⁹, and a missing one charged nothing.
 /// SDK1's known failure carries no receipt: failure does not prove zero usage.
-fn dispatched_charge(
+fn ordinary_measured_usage(
     usage: Option<&NormalizedUsage>,
-    held: &BudgetDimensions,
     wall_clock_seconds: u64,
 ) -> BudgetDimensions {
     let count = |v: Option<i64>| v.and_then(|v| u64::try_from(v).ok());
@@ -175,7 +174,6 @@ fn dispatched_charge(
         count(usage.and_then(|u| u.output_tokens)),
         Some(wall_clock_seconds),
     )
-    .unknown_charged_at(held)
 }
 
 /// What one supervised attempt produced.
@@ -189,6 +187,11 @@ pub struct ExecutionReport {
     pub chunks: Vec<String>,
     /// The normalized usage, when the adapter reported a receipt.
     pub usage: Option<NormalizedUsage>,
+    /// Independent measured calls/tokens/whole-turn elapsed, before conservative
+    /// charging. Ordinary SDK1 dispatch measures one call; missing/invalid token
+    /// dimensions stay unknown. All fields are None before dispatch. This data
+    /// carries neither provider-receipt authentication nor host issuer authority.
+    pub measured_usage: BudgetDimensions,
     /// The reservation this dispatch ran under (the WP6 correlation key).
     pub reservation_id: String,
     /// The event journaled with a completed or known-failed terminal state when
@@ -433,6 +436,7 @@ async fn supervise(
             final_state: ProviderAttemptState::FailedBeforeDispatch,
             chunks: Vec::new(),
             usage: None,
+            measured_usage: BudgetDimensions::default(),
             reservation_id: reservation.reservation_id.clone(),
             result_event: None,
             wall_clock_seconds: None,
@@ -509,6 +513,7 @@ async fn supervise(
                 final_state: ProviderAttemptState::FailedBeforeDispatch,
                 chunks: Vec::new(),
                 usage: None,
+                measured_usage: BudgetDimensions::default(),
                 reservation_id: reservation.reservation_id.clone(),
                 result_event: None,
                 wall_clock_seconds: None,
@@ -568,26 +573,31 @@ async fn supervise(
             match terminal {
                 Terminal::Completed(usage) => {
                     let normalized = usage.as_ref().map(|u| adapter.normalize_usage(u));
-                    // Settle ACTUAL usage against the hold (overruns land in the
-                    // local ledger as-is — recorded, never clamped).
                     let wall_clock_seconds = seconds_since(dispatched_at);
-                    let actual = dispatched_charge(
-                        normalized.as_ref(),
-                        &reservation.dimensions,
-                        wall_clock_seconds,
-                    );
-                    local.settle(&reservation.dimensions, &actual).await;
+                    let measured_usage =
+                        ordinary_measured_usage(normalized.as_ref(), wall_clock_seconds);
                     let mut report = ExecutionReport {
                         attempt_id,
                         final_state: ProviderAttemptState::Completed,
                         chunks,
                         usage: normalized,
+                        measured_usage,
                         reservation_id: reservation.reservation_id.clone(),
                         result_event: None,
                         wall_clock_seconds: Some(wall_clock_seconds),
                     };
                     land_completed(journal, &mut report, usage.as_ref(), events.completed, now)
                         .await?;
+                    // Retain the full local hold if the durable terminal write
+                    // fails. Never reopen headroom ahead of the journal boundary.
+                    local
+                        .settle(
+                            &reservation.dimensions,
+                            &report
+                                .measured_usage
+                                .unknown_charged_at(&reservation.dimensions),
+                        )
+                        .await;
                     Ok(report)
                 }
                 Terminal::FailedKnown(reason) => {
@@ -597,13 +607,15 @@ async fn supervise(
                         final_state: ProviderAttemptState::FailedKnown,
                         chunks,
                         usage: None,
+                        measured_usage: ordinary_measured_usage(None, wall_clock_seconds),
                         reservation_id: reservation.reservation_id.clone(),
                         result_event: None,
                         wall_clock_seconds: Some(wall_clock_seconds),
                     };
                     land_failed_known(journal, &mut report, &reason, events.failed, now).await?;
-                    let actual =
-                        dispatched_charge(None, &reservation.dimensions, wall_clock_seconds);
+                    let actual = report
+                        .measured_usage
+                        .unknown_charged_at(&reservation.dimensions);
                     local.settle(&reservation.dimensions, &actual).await;
                     Ok(report)
                 }
@@ -677,21 +689,21 @@ async fn settle_unknown<A: Adapter>(
         StatusLookupOutcome::Supported(AttemptResult::Completed { usage }) => {
             let normalized = usage.as_ref().map(|u| adapter.normalize_usage(u));
             let wall_clock_seconds = seconds_since(dispatched_at);
+            let measured_usage = ordinary_measured_usage(normalized.as_ref(), wall_clock_seconds);
             let mut report = ExecutionReport {
                 attempt_id,
                 final_state: ProviderAttemptState::Completed,
                 chunks,
                 usage: normalized,
+                measured_usage,
                 reservation_id: reservation.reservation_id.clone(),
                 result_event: None,
                 wall_clock_seconds: Some(wall_clock_seconds),
             };
             land_completed(journal, &mut report, usage.as_ref(), events.completed, now).await?;
-            let actual = dispatched_charge(
-                report.usage.as_ref(),
-                &reservation.dimensions,
-                wall_clock_seconds,
-            );
+            let actual = report
+                .measured_usage
+                .unknown_charged_at(&reservation.dimensions);
             local.settle(&reservation.dimensions, &actual).await;
             Ok(report)
         }
@@ -702,12 +714,15 @@ async fn settle_unknown<A: Adapter>(
                 final_state: ProviderAttemptState::FailedKnown,
                 chunks,
                 usage: None,
+                measured_usage: ordinary_measured_usage(None, wall_clock_seconds),
                 reservation_id: reservation.reservation_id.clone(),
                 result_event: None,
                 wall_clock_seconds: Some(wall_clock_seconds),
             };
             land_failed_known(journal, &mut report, &reason, events.failed, now).await?;
-            let actual = dispatched_charge(None, &reservation.dimensions, wall_clock_seconds);
+            let actual = report
+                .measured_usage
+                .unknown_charged_at(&reservation.dimensions);
             local.settle(&reservation.dimensions, &actual).await;
             Ok(report)
         }

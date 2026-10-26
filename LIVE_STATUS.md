@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Metered terminal reports and durable settlement (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.1`)
+
+R0789 adds independent measured dimensions to execution reports, keeping SDK1
+and ordinary one-dispatch accounting. Local charges use the same dimensions;
+unknown tokens retain their own holds. Host-data conversion keeps call counts
+and whole-turn elapsed independent. A reproduced P1 direct-completion bug is
+fixed: local settlement follows the durable write, retaining the full hold on
+event collision. Selected baseline fails and final passes; direct/proven success/
+failure and conversion stay covered. No wire/schema/SDK or macro-status change;
+receipt compatibility/host binding/report8 and broad verification remain later.
+Details: docs/decisions/2026-10-26_metered-terminal-reports-and-durable-settlement.md.
+
 ## 2026-10-26 — Durable host scope closure (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.2`)
 
 R0788 persists idempotent scope closure against concurrent hold/dispatch writers.

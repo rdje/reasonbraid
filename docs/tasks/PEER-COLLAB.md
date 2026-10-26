@@ -5564,7 +5564,7 @@ silently promoted.
                         Completion: REASONBRAID-REPAIR-0788 done, no owned job.
                           Commit clean before local reporting/stored versions.3.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3`
-                        Status: `pending`
+                        Status: `active`
                         Goal: local supervisor charge and channel8 report wiring
                           from proper host facts/whole-turn elapsed with SDK1 kept;
                           ordinary adapters and stored receipt versions remain
@@ -5573,6 +5573,107 @@ silently promoted.
                           Never label old receipt facts as new measured authority.
                         Acceptance: focused actual local/replay controls before
                           conservation.4/issuer; full native3.3.4/38.3 before live.
+                        Activation: clean03c60fd8/R0788,bf0b26 hooks0;
+                          000974/c39bf8 brief0/untracked/clean. Reads876b5b/
+                          ecc57f/2c97ad/99b244 and813a0b/4496c2: ExecutionReport
+                          carries SDK1 normalized tokens and elapsed but no calls;
+                          four local terminal settlements rebuild one-call usage.
+                          Worker7 reconstructs V7 usage; raw pending receipts carry
+                          no channel context and reuse the global channel version.
+                        Safe split: .1 independent metered terminal dimensions and
+                          durable-first local settlement; .2 stored receipt replay
+                          compatibility before node version change; .3 prepared
+                          closed-host local charge/report binding (without issuer
+                          opt-in); .4 worker8/current node activation after .2/.3.
+                        Children:
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.1`
+                          Status: `done`
+                          Goal: independent BudgetDimensions in terminal execution
+                            reports, ordinary SDK1 known1/unknown token semantics
+                            retained, local charge from same measurements, explicit
+                            host-data conversion with whole-turn elapsed. No wire
+                            version or actual host authority/producer integration.
+                          Owned P1 defect: direct completed path2c97ad settles
+                            LocalBudget before land_completed commits; if event
+                            insertion fails, journal remains dispatched but local
+                            hold has already been reduced. Other terminal paths
+                            settle after durable landing. Repro selected completion
+                            collision control; fix direct path to retain full hold
+                            on journal failure and prove baseline/final behavior.
+                          Plan before code: add selected SQLite/FakeAdapter
+                            collision reproduction first, consume native failure;
+                            then common measured dimensions/helper/report field,
+                            move settlement after durable landing and preserve all
+                            four direct/proven success/failure semantics. One
+                            selected final control, no whole collection/lint/CI.
+                          Baseline: ccba90 actual101/full,0pass/1fail/11filtered,
+                            compile31.84s/test0.01s. Unique terminal event collision
+                            preserves original pending payload but local consumed
+                            becomes1/4/0/1 versus held3/20/20/3600. Retained native
+                            baseline-1 log/receipt and failing journal fixture under
+                            target/metered_terminal_2026-10-26 and target/journal-tests.
+                            Production source unchanged through baseline completion.
+                          Acceptance: actual selected before/after; book/canonical/
+                            live docs sync, hooks/clean commit before replay.2.
+                          - [x] REPRODUCE / ROOT CAUSE — 2c97ad/813a0b source
+                            identifies direct completion settling before durable
+                            landing; ccba90 actual101/full selected collision
+                            reproduces local1/4/0/1 despite held3/20/20/3600 and
+                            retained original event. Other three paths land first.
+                          - [x] FIX — ExecutionReport.measured_usage independent
+                            four dimensions, existing SDK1 one-dispatch rule and
+                            unknown/negative tokens retained; all local terminal
+                            charges use report dimensions. Direct settlement now
+                            follows land_completed. Pure host turn_dimensions
+                            preserves calls/unknowns using separate whole elapsed,
+                            grants no producer/issuer/reporting authority.
+                          - [x] ADDRESSED / FOCUSED CHECK — cargo test -p
+                            reasonbraid-node --test supervisor_budget
+                            metered_terminal_report --locked: 925756 actual rc=0/
+                            full,1pass/0fail/11filtered, compile1m35s/test0.04s.
+                            Original baseline retained; final native process/log/
+                            receipt at target/metered_terminal_2026-10-26/final-1.
+                            No Rust source changed after launch.
+                          - [x] NO REGRESSION — same selected control proves exact
+                            event collision preserves original payload/dispatched
+                            state/full local hold, four direct/proven success/
+                            failure paths, independent missing/negative/zero tokens,
+                            host multi/unknown/u64MAX calls and elapsed conversion.
+                            No actual provider/HTTP/PG/full collection/lint; actual
+                            integration3.3.4/full CI38.3 later, before live opt-in.
+                          - [x] LOCKSTEP — budget/node-journal book, canonical/
+                            INDEX, CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md,
+                            task frontier/index sync. Pagesf7df4f/book9d5e45 rc=0;
+                            cached API48b29c0, no fresh Rustdoc. README commands,
+                            node7/SDK1/server source8/7/schema8/macros unchanged.
+                            P1 finding surfaced/owned/resolved, no generic lesson
+                            promoted beyond this scoped durable fact record.
+                          Completion: REASONBRAID-REPAIR-0789 done, no owned job.
+                            Commit clean before stored receipt compatibility.2.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.2`
+                          Status: `pending`
+                          Goal: explicit stored receipt/channel compatibility with
+                            original payload/event identity before node8 activation;
+                            unsupported/unproved historical bodies stay retained
+                            and conservatively owned, no guessed accounting rewrite.
+                          Acceptance: selected actual replay/compatibility controls;
+                            historical bindings owner6.2.3.1.3/native3.3.4 remain.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3`
+                          Status: `pending`
+                          Goal: bind closed-host measured dimensions and original
+                            parent accounting to prepared local report/settlement
+                            API, whole-turn elapsed kept; no guest data authority or
+                            actual producer opt-in, final event persists once.
+                          Acceptance: focused measured/unknown/cap/failure controls
+                            before conservation.4; issuer3.3.3.2 remains gated.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.4`
+                          Status: `pending`
+                          Goal: worker8 counted reports/current Rust node upgrade
+                            after replay and local accounting prerequisites, SDK1
+                            ordinary adapter behavior retained; current Python7
+                            remains supported by server8/7.
+                          Acceptance: selected actual report/rollout controls;
+                            full native/old-binary/rollback remains3.3.4/38.3.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.4`
                       Status: `pending`
                       Goal: focused conservation closure across host/local/central
@@ -16409,7 +16510,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3` | `pending` | Local counted accounting/reporting and stored receipt compatibility |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.2` | `pending` | Stored receipt compatibility before counted node activation |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -16453,6 +16554,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0789: collision baselineccba90 actual101/full reproduces premature local settlement; final925756 actual0/full selected1pass/11filtered retains hold/dispatched state and four terminal paths/independent dimensions/conversion. Book9d5e45/cached API48b29c0. Receipt replay/host binding/node8 and native batch remain later.
 
 - `2026-10-26` R0788: 494a02 actual0/full selected closure SQLite1pass/3filtered; scope gate/old SQL guards/race/late evidence/overflow/expiry/reopen. Health8 verified, stale unit and CLI expected8 source-aligned; their runtime/old binary/producer custody deferred. Bookd82cd0/cached APIc617ec0.
 
@@ -16763,6 +16866,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0789` (`.4.3.2.2.2.3.3.3.1.3.3.1`): independent terminal measured dimensions and durable-first local settlement; real collision baseline/final focused control, no SDK/wire/schema change.
 
 - `REASONBRAID-REPAIR-0788` (`.4.3.2.2.2.3.3.3.1.3.2`): durable scope closure and expanded-schema old-writer guards, selected SQLite pass; late facts/errors retained and no cleanup/report authority inferred.
 

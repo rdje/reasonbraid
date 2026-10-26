@@ -1573,6 +1573,21 @@ impl Journal {
             .collect())
     }
 
+    /// A pending or accepted known-failure report already owns this operation's
+    /// terminal delivery. A recorded permanent refusal permits the dead-letter
+    /// fallback, without ever dispatching the provider again.
+    pub async fn has_failure_report(&self, operation_id: &str) -> Result<bool, JournalError> {
+        let found: Option<String> = sqlx::query_scalar(
+            "SELECT event_id FROM outgoing_events \
+             WHERE operation_id = ? AND json_extract(payload, '$.kind') = 'work_failed' \
+             AND refusal IS NULL LIMIT 1",
+        )
+        .bind(operation_id)
+        .fetch_optional(&self.pool)
+        .await?;
+        Ok(found.is_some())
+    }
+
     /// Has the operation already reported a dead letter (`.2.4`)? The dedup
     /// rides the durable outgoing-event journal: the report is emitted ONCE
     /// per operation, and a transport failure re-emits with the original id.

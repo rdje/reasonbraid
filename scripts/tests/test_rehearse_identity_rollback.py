@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -55,6 +56,29 @@ class IdentityRollbackControls(unittest.TestCase):
             for name in ("key.pem", "cert.pem", "key.der", "cert.der"):
                 self.assertEqual((directory / name).stat().st_mode & 0o777, 0o600, name)
             self.assertTrue(pair.pair_verifies(directory))
+
+    def test_both_served_node_versions_are_probed_without_the_retired_secret(self):
+        parent = pair.ROOT / "target" / "identity-rollback-controls"
+        parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=parent) as workspace:
+            root = Path(workspace)
+            args = SimpleNamespace(new=Path("new-node"), old=Path("previous-node"))
+            done = subprocess.CompletedProcess([], 1,
+                "", "rb-node: reconcile failed: connection refused")
+            with patch.object(rollback, "prepare_node_identity", side_effect=lambda work:
+                    work.mkdir(parents=True)), patch.object(rollback.subprocess, "run",
+                    return_value=done) as run, patch("socket.socket") as socket:
+                socket.return_value.__enter__.return_value.getsockname.return_value = ("127.0.0.1", 12345)
+                code, report = rollback.node_path(args, root)
+            self.assertEqual(code, 0)
+            self.assertEqual(len(run.call_args_list), 2)
+            for call, binary in zip(run.call_args_list, ("new-node", "previous-node")):
+                argv = call.args[0]
+                self.assertEqual(argv[0], binary)
+                self.assertNotIn("--node-secret", argv)
+                self.assertIn("--fake-script", argv)
+                self.assertEqual(call.kwargs["timeout"], 60)
+            self.assertEqual(report["old"]["stage"], "past the journal")
 
     def test_identity_refusal_is_not_evidence_of_journal_migration(self):
         self.assertEqual(rollback.node_stage(

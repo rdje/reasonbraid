@@ -194,7 +194,8 @@ promised. Freeze6's sixteen schemas and preserve its extension/range/enrolment
 vocabulary and legacy reads; version5 now receives protocol_incompatible,
 including unversioned legacy enrolment. Both supported enrolments reject a dev
 secret and replacements remove a lost machine's stored secret. Upgrade the
-server first; the Rust node remains6 until atomic failure emission6.2.4. The
+server first. R0774 moves the Rust node to7 with atomic known-failure emission
+and removes the retired secret CLI flag; old journals still need recovery. The
 independent Python node uses7's unchanged success fields. Older server binaries
 lack failure settlement/logical retry protection; protocol readability is not
 operational rollback qualification. Runtime/window/provider and release checks

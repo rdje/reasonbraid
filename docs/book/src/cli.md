@@ -518,9 +518,9 @@ it). The expiry runs from the transaction's own database time. See
 
 The token is bound to the tenant, the expected node id, the host claim, and the
 nonce; it is consumed ONCE by the node (`rb-node --enroll-token … --enroll-nonce
-…`) before any channel traffic. `rb-node --node-secret` is ignored since channel
-version 6, which carries no secret: the node warns and goes on, and the flag goes
-when version 5 leaves the server's window. The node id may be a `nod_…`
+…`) before any channel traffic. Channel7 removes `rb-node --node-secret`;
+both served versions use certificates and carry no secret. Remove that argument
+from old scripts before upgrading. The node id may be a `nod_…`
 node id or the `rol_…` agent-role wire id the dev profile serves (one node, one
 role). Issuance is a `tenant_admin`-authorized, audited decision; a re-issue
 while an unused token is outstanding is a typed 409.

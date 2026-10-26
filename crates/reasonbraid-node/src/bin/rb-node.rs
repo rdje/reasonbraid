@@ -86,13 +86,6 @@ struct Args {
     #[arg(long, default_value = "dev-host")]
     host_claim: String,
 
-    /// Ignored since channel version 6 (`PHASE-8.6.4.5.2`): the node proves itself
-    /// with the workload certificate its enrolment returns, and a version-6
-    /// enrolment carries no secret. Accepted, with a warning, so existing scripts
-    /// keep working until channel version 5 leaves the server's window.
-    #[arg(long, value_name = "IGNORED")]
-    node_secret: Option<String>,
-
     /// §8.1 incarnation fact (`.1.6.1`): the provider backend the node starts
     /// with (e.g. `anthropic`, `openai`, `fake`).
     #[arg(long)]
@@ -129,14 +122,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let fake_script = args
         .fake_script
         .expect("clap requires a script outside recovery mode");
-    if args.node_secret.is_some() {
-        eprintln!(
-            "rb-node: --node-secret is ignored since channel version 6: the node proves itself \
-             with its workload certificate. Remove it; it goes when channel version 5 leaves \
-             the server's window."
-        );
-    }
-
     let script: Vec<ScriptStep> = serde_json::from_str(&fake_script)
         .map_err(|e| format!("--fake-script is not a ScriptStep array: {e}"))?;
     let lookup: StatusLookupSpec = serde_json::from_str(&args.status_lookup)

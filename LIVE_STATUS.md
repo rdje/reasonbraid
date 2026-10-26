@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Rust worker7 failure receipts (`PEER-COLLAB.4.3.2.2.2.3.6.2.4.2`)
+
+R0774 wires strict channel7 failure/result callbacks through the paired journal
+writer and existing acknowledged delivery. Failed work is never dispatched
+again; pending/accepted failure receipts suppress an extra dead letter, while
+permanent refusal preserves fallback. Full reasons stay local, wire reasons
+are storable/bounded, and absent tokens remain unknown. The retired secret CLI
+argument is removed and synthetic rollback argv updated. Syntax/format smoke
+and four focused Python controls pass; native worker/CLI/accounting and old-
+journal recovery remain later. Macro statuses unchanged. Details:
+docs/decisions/2026-10-26_rust-worker-7-failure-receipts.md.
+
 ## 2026-10-26 — Atomic known-failure journal API (`PEER-COLLAB.4.3.2.2.2.3.6.2.4.1`)
 
 R0773 adds one-transaction failed-known/event writing and separate terminal

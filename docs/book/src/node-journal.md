@@ -69,12 +69,13 @@ in one commit. A restart can resend `evt_A`; it does not have to run the provide
 again to reconstruct a receipt. The older `execute_attempt` and completion-only
 `execute_attempt_emitting` APIs keep their previous behavior.
 
-R0773 adds the journal/supervisor API. The Rust worker still speaks channel6 and
-uses the completion-only entry point until the next wiring slice; historical
-terminal failures without receipts also need their own recovery path. Selected
-SQLite collision and direct/proven/legacy callback controls are authored. Their
-cold native run is pending confirmation; the implementation is gated by the small
-syntax/format check, with full worker/server qualification in the later batch.
+R0773 adds the journal/supervisor API; R0774 wires the Rust worker at channel7
+with both terminal callbacks and the existing acknowledged delivery path.
+Historical terminal failures without receipts still need their recovery path.
+The selected SQLite collision and direct/proven/legacy callback controls passed.
+Source changed during their cold compilation, so this is bounded confirmation;
+worker7 implementation uses the small syntax/format check, with final native
+worker/server qualification in the later batch.
 See `docs/decisions/2026-10-26_atomic-known-failure-journal-and-reports.md`.
 
 ## Honest crash recovery

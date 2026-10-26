@@ -56,3 +56,10 @@ retired-secret-flag cleanup are next6.2.4.2; historical terminal recovery is
 No PG, transport, real provider, billing or operational release claim is promoted.
 The labelled prior API snapshot remains until the later reference refresh; source
 rustdoc and the book describe the new API. Macro statuses remain unchanged.
+
+Follow-through in R0774: selected run86774 completed actual0, full output consumed
+7994dc. Journal collision rollback and supervisor direct/proven/legacy controls
+each1 passed/0 failed,51/8 filtered; compile24m58s. Receipt:
+target/atomic_failure_2026-10-26/run-1/result.json. Source changed during the run,
+so this is bounded confirmation and warmed diagnostics, not final worker7/server
+qualification. R0774 wires worker7; old-journal recovery remains6.2.4.3.

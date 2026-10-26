@@ -228,3 +228,114 @@ async fn a_malformed_item_does_not_abandon_the_items_after_it() {
         kinds(&stub)
     );
 }
+
+/// Current worker7 receipts carry the actual terminal reason and elapsed usage,
+/// including lookup proof. Re-processing never dispatches or emits a dead letter.
+#[tokio::test]
+async fn known_failure_delivers_one_strict_receipt_without_retrying_the_provider() {
+    for proven in [false, true] {
+        let stub = StubControlPlane::start().await;
+        let fixture = fixture("known-failure-receipt");
+        let node = reconciled_node(&stub, &fixture.join("node.db")).await;
+        node.journal()
+            .set_revocation_epoch_for(TENANT, 7)
+            .await
+            .unwrap();
+        let command_id = seed(node.journal(), "known-failure", reservation()).await;
+        let reason = "definitive failure\0é";
+        let adapter = FakeAdapter::new(
+            if proven {
+                vec![ScriptStep::LoseResponse]
+            } else {
+                vec![ScriptStep::FailKnown {
+                    reason: reason.into(),
+                }]
+            },
+            if proven {
+                StatusLookupSpec::FailedKnown {
+                    reason: reason.into(),
+                }
+            } else {
+                StatusLookupSpec::Unsupported
+            },
+            AdapterCapabilities {
+                streaming: false,
+                cancellation: reasonbraid_adapter::CancellationStrength::BestEffort,
+                provider_idempotency: false,
+                status_lookup: proven,
+                tool_support: false,
+                policy_injection: reasonbraid_adapter::PolicyInjectionMode::None,
+            },
+        );
+        let counter = adapter.invocation_counter();
+        let worker = worker(&node, adapter);
+        worker
+            .process(&item(node.journal(), &command_id).await)
+            .await
+            .unwrap();
+        let terminal = item(node.journal(), &command_id).await;
+        assert_eq!(
+            terminal.latest_attempt_status.as_deref(),
+            Some("failed_known")
+        );
+        let events = stub.events();
+        assert_eq!(events.len(), 1);
+        assert_eq!(reasonbraid_node::CHANNEL_VERSION, 7);
+        let reasonbraid_core::WorkReportV7::WorkFailed(failure) =
+            serde_json::from_value(events[0].payload.clone()).unwrap()
+        else {
+            panic!("failure is not an answer");
+        };
+        assert_eq!(failure.command_id, command_id);
+        assert_eq!(
+            Some(failure.attempt_id.as_str()),
+            terminal.latest_attempt_id.as_deref()
+        );
+        assert_eq!(failure.reason, "definitive failure\u{FFFD}é");
+        let usage = failure.usage.unwrap();
+        assert!(usage.input_tokens.is_none());
+        assert!(usage.output_tokens.is_none());
+        assert!(
+            usage
+                .wall_clock_seconds
+                .as_ref()
+                .and_then(Value::as_u64)
+                .unwrap()
+                >= 1
+        );
+        let evidence = node
+            .journal()
+            .attempt_summary(terminal.latest_attempt_id.as_ref().unwrap())
+            .await
+            .unwrap()
+            .evidence
+            .unwrap();
+        assert_eq!(
+            serde_json::from_str::<Value>(&evidence).unwrap()["reason"],
+            reason
+        );
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        worker.process(&terminal).await.unwrap();
+        assert_eq!(counter.load(std::sync::atomic::Ordering::SeqCst), 1);
+        assert_eq!(stub.events().len(), 1, "no second report or dead letter");
+        let operation = terminal.operation_id.unwrap();
+        assert!(node.journal().has_failure_report(&operation).await.unwrap());
+        node.journal()
+            .record_event_refusal(&events[0].event_id, "invalid_command", "synthetic refusal")
+            .await
+            .unwrap();
+        assert!(
+            !node.journal().has_failure_report(&operation).await.unwrap(),
+            "permanent refusal preserves the dead-letter fallback"
+        );
+        worker
+            .process(&item(node.journal(), &command_id).await)
+            .await
+            .unwrap();
+        assert_eq!(counter.load(std::sync::atomic::Ordering::SeqCst), 1);
+        assert_eq!(
+            stub.events().last().unwrap().payload["kind"],
+            "work_dead_lettered"
+        );
+    }
+}

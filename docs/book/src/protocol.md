@@ -43,8 +43,9 @@ version it came in, so a server can be upgraded before its clients and nodes.
   Both handshakes state `serves: {"min": 6, "max": 7}`; other versions receive
   `protocol_incompatible` with the range. Both served enrollments carry a version
   and no `key_secret`; unversioned enrollment is retired version5 and refused.
-  Upgrade the server first. The Rust node still speaks6 until durable failure
-  emission; the independent node follows7. New runtime qualification is deferred.
+  Upgrade the server first. The Rust worker now speaks7 and atomically journals
+  failure receipts; the independent node also follows7. The retired secret CLI
+  argument is removed. New runtime qualification is deferred.
 
 
 **Every message is strict.** A field the server does not know is refused, not

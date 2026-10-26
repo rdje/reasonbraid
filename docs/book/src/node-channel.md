@@ -68,9 +68,9 @@ historical records, but version 5 is outside the active window.
   version 5 and receives the range refusal before its token is consumed. A
   supported replacement removes any legacy secret left by the lost machine.
 
-Upgrade the server first. The Rust node still speaks 6 while atomic failure
-emission is implemented; its successful/dead-letter reports keep their existing
-meaning. The independent Python node follows 7's published success vocabulary.
+Upgrade the server first. The Rust node now speaks 7 and uses typed success,
+known-failure and dead-letter reports. The independent Python node follows 7's
+published success vocabulary.
 A new-7 node cannot talk to an old-6 server. Server rollback also predates the
 new failure-settlement rule; protocol readability alone does not qualify an
 operational rollback. Native version-window and accounting controls are authored
@@ -126,9 +126,9 @@ the channel identity is the certificate.
 
 1. **Enrollment** registers the node with a one-time token
    (`rb node issue-token` + `rb-node --enroll-token … --enroll-nonce …`).
-   `rb-node` still enrolls at version 6 and sends no secret. Its legacy
-   `--node-secret` flag is still ignored with a warning; its removal belongs to
-   the node-upgrade slice. The current server-version enrollment body is:
+   `rb-node` enrolls at version 7 and sends no secret. The retired
+   `--node-secret` argument is removed; an old script must drop it before
+   upgrading. The enrollment body is:
 
    ```json
    {
@@ -556,10 +556,9 @@ is deferred. Pre-upgrade in-place retries still need historical reconciliation.
 
 Channel7 reads the separate `WorkReportV7` vocabulary. The server accepts
 `work_failed` as an accounting receipt for a known failure after dispatch, not
-as a contribution. The journal/supervisor now provide atomic failure/event writing, while the
-Rust worker still needs its channel7 callback and delivery wiring. Its channel6
-failures continue to rely on the retained central hold.
-SDK1's failure remains reason-only. The receipt shape is:
+as a contribution. The Rust worker now uses the atomic journal/supervisor
+callbacks for both direct failure and failure proven by status lookup. SDK1's
+failure remains reason-only. The receipt shape is:
 
 ```json
 { "kind": "work_failed", "command_id": "work_retry_B",
@@ -573,6 +572,19 @@ required. It carries no answer and supplies no reservation id. An unknown outcom
 continues to use the unknown/dead-letter path; pre-dispatch release is a separate
 case. Missing input/output counts in this example are unknown and retain their
 reserved charges. A failure reason never supplies zero-charge adjudication.
+
+The failure and its event enter the journal in one transaction. A transport loss
+leaves that event pending; reconciliation resends its original id, without
+running the provider again. Re-processing a failed item with a pending or
+accepted failure receipt emits no extra dead letter. A permanently refused
+receipt retains the existing dead-letter fallback, also without dispatch.
+
+The wire reason replaces U+0000 with U+FFFD and is bounded to 16 KiB of UTF-8,
+including a truncation marker when needed. The attempt's local evidence keeps
+the complete original reason. Measured elapsed seconds accompany the receipt;
+no token count is inferred from the failure text. Pre-upgrade journal failures
+without receipts still need recovery; that implementation follows separately.
+These worker controls are authored, with native qualification deferred.
 
 The channel-7 result/usage types also remove channel 6's four ignored legacy
 fields: `work_kind`, `reservation_id`, `cost`, and `confidence`. Unknown fields

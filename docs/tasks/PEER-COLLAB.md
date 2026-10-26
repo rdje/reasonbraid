@@ -4372,13 +4372,81 @@ silently promoted.
                             retain existing gate/signatures and pending native run.
 
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4.2`
-                          Status: `pending`
+                          Status: `done`
+                          Activation: clean b697f31e/R0773; 33d3ba confirms
+                            committed files, empty/untracked brief and clean tree.
+                            Full PNT continues, owned selected confirmation86774
+                            remains cold compilation, not a feature-flow gate.
+                          Ownership before code: 5ead4d/d377f3/51ca35 rc=0
+                            (51ca35 also reports absent optional controls path):
+                            review worker retry gate/result delivery, typed7
+                            report, Node journal acknowledgement/refusal path,
+                            journal outgoing API, CLI controls, rollback probe,
+                            node-channel/CLI book and canonical server7 contract.
+                            Upgrade worker/request version to7; use optional
+                            terminal callbacks. Persist strict failed receipt
+                            with measured elapsed and unknown absent tokens;
+                            preserve original reason locally, bound/sanitize wire
+                            reason. Suppress duplicate dead letter while failure
+                            receipt pending/accepted; after permanent refusal,
+                            retain the existing dead-letter fallback. Never retry
+                            known failure. Remove retired secret CLI and update
+                            synthetic rollback argv without invoking native
+                            rehearsal (safety38.5 remains). One format smoke plus
+                            focused Python argv controls; native worker/CLI and
+                            restart/server qualification retained by .4.4/38.3.
+                            Update book/live/canonical, normal hooks, clean commit.
                           Goal: move the Rust node to7, build/deliver strict failure
                             receipts through the atomic writer, preserve completion
                             and unknown-outcome rules, and remove the retired dev-
                             secret flag. No re-running a failed provider attempt.
                           Acceptance: one small relevant check, public examples and
                             generation as needed; actual end-to-end qualification .4.
+                          - [x] ROOT CAUSE — 5ead4d/d377f3/a223b3 rc=0:
+                            worker used completion-only emission and version6;
+                            known failures were journal facts followed by dead
+                            letters, so server7 could not settle their receipt.
+                          - [x] ADDRESSED — f410de rc=0 reviews strict7 terminal
+                            builders/delivery and durable receipt suppression;
+                            original reason local, wire bounded16KiB/NUL-safe,
+                            measured time/no invented tokens, no provider retry.
+                            Retired CLI removed, rollback argv updated for6/7.
+                          - [x] NO REGRESSION — cargo fmt -p reasonbraid-node
+                            -- --check9ea5b9/25b4c5+526d0c rc=0 syntax/format
+                            only. Authored direct/proven typed receipts, retry
+                            suppression/refusal fallback, local/wire reason,
+                            measured/unknown usage and CLI controls. Python
+                            unittest discover -s scripts/tests -p
+                            test_rehearse_identity_rollback.py097d67 rc=0,
+                            four controls. Initial fea5e2 rc=1 was a sandbox
+                            loopback-bind denial in the argv-only fixture;
+                            mock its socket along with subprocess/identity,
+                            retain actual argv/timeout checks. No native rehearsal.
+                            Native worker/CLI/server/restart/lint .4.4/38.3 pending.
+                          - [x] LOCKSTEP — node-channel/node-journal/CLI/protocol/
+                            budget book, ADR036, canonical/INDEX, live docs and
+                            pointer/tree index sync. Pages/make book526d0c rc=0;
+                            labelled cached API restored. README commands
+                            unchanged; macro status and generic lessons unchanged.
+                          Commit-hook repair ownership: actual107dd1 rc=1,
+                            LEDGER-RUNWAY only; 46023d reports DEV_NOTES headroom
+                            2220B below derived p902365B. Existing lossless
+                            rotate_changelog --ledger dev-notes --plan2e4c60
+                            rc=0 derives10 records/24861B headroom. Run its normal
+                            --apply under this slice, preserve current entry and
+                            exact Git predecessor retrieval; no cap/gate change.
+                          Rotation result: 2a4e6c rc=0; existing tool retires10
+                            old records, keeps45 and names exact predecessor;
+                            no threshold change. Current R0774 entry retained.
+                          Confirmation consumed: 7994dc actual0/full output and
+                            result.json409a50; selected journal collision and
+                            direct/proven/legacy supervisor tests each1 pass,
+                            0 fail (51/8 filtered), native compile24m58s. Source
+                            changed during run; this is bounded confirmation/
+                            warm diagnostics, not final worker7 qualification.
+                          Completion: REASONBRAID-REPAIR-0774 implementation-only;
+                            no owned native job remains. Continue recovery .3.
+
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.4.3`
                           Status: `pending`
                           Goal: recover pre-upgrade terminal failed journals with
@@ -15124,7 +15192,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2.4.2` | `pending` | Wire Rust worker7 failure receipts without provider retries; selected journal confirmation remains in flight |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.6.2.4.3` | `pending` | Recover historical terminal failure receipts without provider calls or invented usage |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

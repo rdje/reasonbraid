@@ -12,10 +12,11 @@
 //!    one — the dispatch boundary was never crossed) is safe to execute; anything
 //!    else is skipped. `outcome_unknown` is never silently retried — proof or
 //!    adjudication owns it (§14.6).
-//! 3. Execution rides the WP4 supervisor [`execute_attempt`] behind the WP5 budget
+//! 3. Execution rides the WP4 supervisor [`execute_attempt_reporting`] behind the WP5 budget
 //!    gate (the reservation from the inbox payload AND the node's local headroom —
-//!    both boundaries). Only a `completed` attempt emits a `work_result` event;
-//!    failures and ambiguities stay journal facts, bounded and visible.
+//!    both boundaries). Completion emits `work_result`; known failure emits
+//!    `work_failed`. Each terminal fact and its event commit atomically. Unknown
+//!    outcomes remain ambiguous journal facts, never invented failure reports.
 //! 4. A transport failure anywhere returns the worker to [`WorkerError::Channel`];
 //!    the caller re-runs [`Node::reconcile`], which re-emits pending events with
 //!    their ORIGINAL ids (§17.4 step 5) — so a crash between emission and
@@ -37,7 +38,42 @@ use serde_json::{json, Value};
 use crate::channel::ChannelError;
 use crate::journal::{CommandInput, JournalError, ResultEvent, WorkItem};
 use crate::node::{EventDelivery, Node, NodeError};
-use crate::supervisor::{execute_attempt_emitting, ExecutionReport, LocalBudget, SupervisorError};
+use crate::supervisor::{
+    execute_attempt_reporting, ExecutionReport, LocalBudget, SupervisorError, TerminalEventBuilders,
+};
+
+/// Bound the wire explanation independently of provider output. The complete
+/// reason stays in the attempt's local evidence, including any NUL scalars.
+const MAX_FAILURE_REASON_BYTES: usize = 16 * 1024;
+
+fn storable_failure_reason(reason: &str) -> String {
+    const TRUNCATED: &str = " [truncated; full reason in node journal]";
+    let mut bounded = String::new();
+    for ch in reason.chars() {
+        let ch = if ch == '\0' { '\u{FFFD}' } else { ch };
+        if bounded.len() + ch.len_utf8() > MAX_FAILURE_REASON_BYTES - TRUNCATED.len() {
+            bounded.push_str(TRUNCATED);
+            return bounded;
+        }
+        bounded.push(ch);
+    }
+    bounded
+}
+
+fn measured_usage(report: &ExecutionReport) -> Option<reasonbraid_core::WorkUsageV7> {
+    let tokens = report.usage.as_ref();
+    let usage = reasonbraid_core::WorkUsageV7 {
+        input_tokens: tokens.and_then(|usage| usage.input_tokens).map(Value::from),
+        output_tokens: tokens
+            .and_then(|usage| usage.output_tokens)
+            .map(Value::from),
+        wall_clock_seconds: report.wall_clock_seconds.map(Value::from),
+    };
+    (usage.input_tokens.is_some()
+        || usage.output_tokens.is_some()
+        || usage.wall_clock_seconds.is_some())
+    .then_some(usage)
+}
 
 /// The worker's typed error surface.
 #[derive(Debug)]
@@ -352,6 +388,14 @@ impl<A: Adapter> Worker<A> {
             // after a success passes through here.
             reasonbraid_core::RetryVerdict::Settled => return Ok(()),
             reasonbraid_core::RetryVerdict::Refuse { reason } => {
+                // A known failure already has a durable terminal receipt. Its
+                // pending/accepted event owns delivery, not another dead letter.
+                // A permanently refused receipt still needs the old fallback.
+                if let Some(operation_id) = &item.operation_id {
+                    if self.node.journal().has_failure_report(operation_id).await? {
+                        return Ok(());
+                    }
+                }
                 eprintln!(
                     "worker: {} REFUSED the re-dispatch of {} (retry gate): {reason}",
                     self.node.node_id(),
@@ -453,7 +497,7 @@ impl<A: Adapter> Worker<A> {
             return Err(WorkerError::Node(NodeError::NotSchedulable));
         }
 
-        let work_kind = payload
+        payload
             .get("kind")
             .and_then(|v| v.as_str())
             .ok_or_else(|| WorkerError::MalformedPayload("work item has no kind".to_string()))?;
@@ -507,8 +551,8 @@ impl<A: Adapter> Worker<A> {
             budget_hint: None,
         };
 
-        // The result event is built INSIDE the supervisor and journaled in the
-        // same transaction as the attempt's completion (`SIGNOFF-REPAIR.4.4.4.1`):
+        // The terminal event is built INSIDE the supervisor and journaled in the
+        // same transaction as completion or known failure (`SIGNOFF-REPAIR.4.4.4.1`):
         // there is no instant at which the attempt is complete and its result
         // is not pending, so neither a crash nor an unschedulable node can lose it.
         let event_id = EventId::new().to_string();
@@ -522,42 +566,44 @@ impl<A: Adapter> Worker<A> {
             // tokens (`SIGNOFF-REPAIR.4.4.6.1`): the control plane settles them
             // against the reservation's clock. Nothing measured is no usage at
             // all, which the server charges at the hold, as it did `null`.
-            let tokens = report.usage.as_ref();
-            let usage = reasonbraid_core::WorkUsage {
-                input_tokens: tokens.and_then(|usage| usage.input_tokens).map(Value::from),
-                output_tokens: tokens
-                    .and_then(|usage| usage.output_tokens)
-                    .map(Value::from),
-                wall_clock_seconds: report.wall_clock_seconds.map(Value::from),
-                ..Default::default()
-            };
-            let measured = usage.input_tokens.is_some()
-                || usage.output_tokens.is_some()
-                || usage.wall_clock_seconds.is_some();
-            let payload = serde_json::to_value(reasonbraid_core::WorkReport::WorkResult(Box::new(
-                reasonbraid_core::WorkResult {
+            let payload = serde_json::to_value(reasonbraid_core::WorkReportV7::WorkResult(
+                Box::new(reasonbraid_core::WorkResultV7 {
                     command_id: item.command_id.clone(),
                     content,
-                    usage: measured.then_some(usage),
+                    usage: measured_usage(report),
                     attempt_id: Some(report.attempt_id.clone()),
                     nul_positions: (!nul_positions.is_empty()).then(|| json!(nul_positions)),
-                    ..Default::default()
-                },
-            )))
+                }),
+            ))
             .expect("a work result serializes");
             ResultEvent {
                 event_id: event_id.clone(),
                 payload,
             }
         };
-        let report = match execute_attempt_emitting(
+        let build_failure = |report: &ExecutionReport, reason: &str| ResultEvent {
+            event_id: event_id.clone(),
+            payload: serde_json::to_value(reasonbraid_core::WorkReportV7::WorkFailed(
+                reasonbraid_core::WorkFailure {
+                    command_id: item.command_id.clone(),
+                    attempt_id: report.attempt_id.clone(),
+                    reason: storable_failure_reason(reason),
+                    usage: measured_usage(report),
+                },
+            ))
+            .expect("a known-failure report serializes"),
+        };
+        let report = match execute_attempt_reporting(
             self.node.journal(),
             &self.adapter,
             &operation_id,
             &request,
             &reservation,
             &self.local,
-            &build_result,
+            TerminalEventBuilders {
+                completed: Some(&build_result),
+                failed: Some(&build_failure),
+            },
         )
         .await
         {
@@ -578,6 +624,12 @@ impl<A: Adapter> Worker<A> {
             }
             Err(e) => return Err(e.into()),
         };
+        let report_kind =
+            if report.final_state == reasonbraid_core::ProviderAttemptState::FailedKnown {
+                "known-failure report"
+            } else {
+                "work result"
+            };
         match &report.result_event {
             Some(event) => {
                 match self
@@ -586,18 +638,18 @@ impl<A: Adapter> Worker<A> {
                     .await?
                 {
                     EventDelivery::Delivered => eprintln!(
-                        "worker: {} emitted a {work_kind} result for {}",
+                        "worker: {} emitted a {report_kind} for {}",
                         self.node.node_id(),
                         item.command_id
                     ),
                     EventDelivery::Refused => eprintln!(
-                        "worker: {} — the control plane refused the {work_kind} result for {} \
+                        "worker: {} — the control plane refused the {report_kind} for {} \
                          for good; journaled",
                         self.node.node_id(),
                         item.command_id
                     ),
                     EventDelivery::Deferred => eprintln!(
-                        "worker: {} journaled a {work_kind} result for {}; the node is not \
+                        "worker: {} journaled a {report_kind} for {}; the node is not \
                          schedulable, so the next reconcile delivers it",
                         self.node.node_id(),
                         item.command_id
@@ -676,7 +728,7 @@ impl<A: Adapter> Worker<A> {
         // unknown outcome, the server keys the hold it keeps counted by it, and
         // an operator's verdict on that attempt settles exactly that hold. Built
         // through the published report type (`PHASE-8.6.5.2`).
-        let payload = serde_json::to_value(reasonbraid_core::WorkReport::WorkDeadLettered(
+        let payload = serde_json::to_value(reasonbraid_core::WorkReportV7::WorkDeadLettered(
             reasonbraid_core::WorkDeadLettered {
                 command_id: item.command_id.clone(),
                 reason: reason.to_string(),
@@ -715,6 +767,17 @@ impl<A: Adapter> Worker<A> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn failure_reason_is_storable_bounded_and_keeps_utf8() {
+        assert_eq!(storable_failure_reason("bad\0é"), "bad\u{FFFD}é");
+        let huge = "€\0".repeat(MAX_FAILURE_REASON_BYTES);
+        let bounded = storable_failure_reason(&huge);
+        assert!(bounded.len() <= MAX_FAILURE_REASON_BYTES);
+        assert!(!bounded.contains('\0'));
+        assert!(bounded.ends_with(" [truncated; full reason in node journal]"));
+        assert_eq!(storable_failure_reason(""), "");
+    }
 
     /// Only U+0000 changes, each one to U+FFFD, and its place is exact
     /// (`SIGNOFF-REPAIR.4.4.10.3.1`): maximal runs over scalar indices, a run

@@ -35,7 +35,7 @@ use crate::identity::decode_identity_hex as from_hex;
 /// at this version or the next; the history is on `CHANNEL_VERSION` in
 /// `crates/reasonbraid-server/src/node_channel.rs` and in
 /// `docs/book/src/node-channel.md`.
-pub const CHANNEL_VERSION: u32 = 6;
+pub const CHANNEL_VERSION: u32 = 7;
 
 /// The exact fields the handshake proof covers, in canonical (serde field)
 /// order — the mirrored [`ProofCoverage`] shape the server verifies. Both sides

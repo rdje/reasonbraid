@@ -322,12 +322,14 @@ replaced the token hold with zero spent, letting later work borrow the same
 headroom. Three supervisor/journal controls reproduced that loss; the repair
 uses the existing unknown-count settlement rule for both failure paths.
 
-This repair covers the **local node ledger**. Ordinary failed attempts currently
-emit no contribution result to settle centrally; delivery retains their
-central hold past expiry. Channel7 server settlement is implemented, while the
-Rust worker's atomic failure emission remains next under `.6.2.4`. The operator
-adjudication path above remains a distinct explicit decision. This local change
-alone does not establish central failure settlement or live billing accuracy.
+The local node ledger keeps that conservative rule. Channel7 now implements
+central failure settlement and Rust worker emission: a definitive failed attempt
+journals `work_failed` atomically and delivers its physical command, attempt,
+reason and measured elapsed seconds. Unknown token counts retain their reserved
+charges. Historical journal failures without receipts still need recovery; old
+channel6 nodes retain central holds. The operator adjudication path above remains
+a distinct explicit decision. Native worker/server qualification remains in the
+later batch; this implementation does not establish live billing accuracy.
 
 ### A usage too large to count
 

@@ -291,10 +291,8 @@ def node_path(args, root: Path) -> tuple[int, dict]:
                 [str(getattr(args, which)), "--journal", str(work / "journal.db"),
                  "--server", f"http://127.0.0.1:{port}",
                  "--node-id", "rol_00000000-0000-7000-8000-000000000001",
-                 "--fake-script", '[{"step":"complete"}]',
-                 # An older node required its enrollment secret, unread since the
-                 # certificate became the identity; a newer one ignores it, warned.
-                 "--node-secret", "unused"],
+                 # Both served versions (6/7) enroll with certificates only.
+                 "--fake-script", '[{"step":"complete"}]'],
                 capture_output=True, text=True, timeout=60)
             output = (done.stdout + done.stderr).strip()
             runs[which] = {"exit": done.returncode, "stage": node_stage(output),

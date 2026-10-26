@@ -2924,6 +2924,47 @@ Protected input ownership, explicit channel/readiness/startup wiring, original
 Node per-call gates and native qualification follow under their own tasks.
 Details: `docs/decisions/2026-10-26_explicit-versioned-guest-broker-preparation-data.md`.
 
+### Original protected broker inputs
+
+The host can prepare original broker inputs from a validated protocol2 payload:
+
+```python
+with GuestBrokerInputs(payload, deadline=original_cut,
+                       cancel=original_parent_cancel) as prepared:
+    prepared.check_preparation()
+```
+
+This owns a protected operator provider profile, original private fixture
+certificate, original guest session and its single request reader. Configuration
+validation and the original finite cut/cancellation precede input opens. The cut
+cannot exceed the configured guest lifetime. This foundation accepts only the
+existing synthetic fixture endpoint. The certificate has a bounded PEM-header
+check and held original file/name/content identity; this is no TLS trust or
+certificate qualification by itself. No credential is read and no public runtime
+query, broker thread, VM or provider starts.
+
+Guest/session/reader cleanup occurs before outer provider/certificate closure.
+Context exit forwards the original exception so existing Images can consume a
+pending exact child while all scopes remain held. Constructor failure drains
+also scopes registered after a close callback; earlier close callbacks are not
+retried. The owner is read-only, noncopyable and nonserializable, with a private
+representation. Returned profile/certificate/session/reader views borrow it;
+the owning turn must join any future broker threads before closure.
+
+`check()` inspects original metadata even after expiry/cancellation;
+`check_preparation()` also enforces the original work cut/cancel. The FIFO uses
+the existing 2MiB raw frame cap. Host request-byte maxima apply to canonical POST
+bytes after staging: the routing envelope and canonical body have different
+lengths. Reading bytes alone creates no staged call, hold or spending authority.
+
+Five focused controls pass actual small protected files/FIFOs with synthetic
+runtime/artifact pins and an injected pending child/reaper: missing key/no query,
+source/expiry/cancel refusal, close ordering and constructor callback cleanup.
+No actual VM, provider, Node dispatch or native qualification follows. The current
+worker still accepts only preparation protocol1; protocol2 readiness/channel,
+explicit Node startup and original per-call binding remain separate work.
+Details: `docs/decisions/2026-10-26_original-protected-guest-broker-inputs.md`.
+
 ### Strict private guest preparation frames
 
 The internal guest bootstrap library accepts one fixed preparation object:

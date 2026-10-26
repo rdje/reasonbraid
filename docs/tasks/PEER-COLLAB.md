@@ -20143,10 +20143,60 @@ silently promoted.
                             exit=0; historical cached API not fresh qualification.
                           Completion: REASONBRAID-REPAIR-0842; exact commit via Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.2`
-                          Status: `pending`
+                          Status: `done`
                           Goal: protected original guest/provider/fixture CA/
                             request-reader preparation and retained cleanup;
                             split original scopes before code, no key or VM start.
+                          Scope split/recovered2026-10-26 before code: validate
+                            protocol2 payload and original finite configured cut/
+                            callable cancel, then own protected provider profile,
+                            original private bounded fixture CA, original guest
+                            Session last and its one pre-execution reader. Session
+                            cleanup first with original exception forwarded keeps
+                            provider/CA scopes held. No call/VM/provider thread.
+                          Acceptance: one focused Python actual-file/FIFO bank,
+                            no key/runtime spy, fixture-only endpoint, malformed/
+                            expiry/cancel/CA/source refusal before guest attempt,
+                            readonly/noncopy owner and original pending child
+                            cleanup sees all scopes held. Fixed wire read cap is
+                            input2MiB; host request maximum meters canonical body,
+                            compared later after staging, not raw envelope bytes.
+                          - [x] ROOT CAUSE / REQUIREMENT —actualR0842/757beb39
+                            and original Session851c04/HeldBytes038aaf/profile
+                            f0a175 cleanup contracts require original provider/CA
+                            scopes outside guest cleanup, exact cut/cancel and
+                            protected reader without any key/VM/Node grant.
+                          - [x] FIX —GuestBrokerInputs owns validated fixture
+                            profile/private held CA before Session/reader; source
+                            and work guards distinct, readonly owner fields,
+                            exception-aware stack order and constructor late-scope
+                            drain. Actual559cfe exit=0; raw/canonical cap units
+                            distinguished, no data-origin/spending authority.
+                          - [x] ADDRESSED —python3 -B -m unittest discover -s
+                            scripts/tests -p test_harness_guest_broker_inputs.py
+                            actual559cfe exit=0/full,5tests0.246s; raw/result
+                            target/guest_broker_inputs_2026-10-26/run-1. Actual
+                            small files/FIFOs/missing key+open spy/no-process guard,
+                            source/cut/cancel/nonfixture/badCA/failed-entry controls,
+                            noncopy/FD close and injected original pending-child
+                            all-scope retention plus late constructor registration
+                            cleanup pass. No actual VM/runtime/TLS/provider/Node.
+                          - [x] NO REGRESSION —actual559cfe exit=0 preserves
+                            original CA/files/profile and pending Session/Images
+                            exception flow, metadata usable after expiry, raw
+                            framing unchanged, no attempt delete/FD-close retry/
+                            inferred outcome/usage. Existing v1/bootstrap/Node
+                            untouched; normal SCRIPT-CONTROLS affected modules,
+                            readiness3/Node4/native4.4/full38.3 retain owners.
+                          - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md,
+                            DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/
+                            index/derived pages sync. README commands/SDK/public
+                            wire/schema/macros stable; scoped facts promoted,
+                            no general lesson. All small checks consumed; split
+                            readiness/sole parent/channel3 after clean commit.
+                          Final pages6ffd4f/bookd2b862/cache40054b/diff2324cd
+                            exit=0; historical cached API not fresh qualification.
+                          Completion: REASONBRAID-REPAIR-0843; exact commit via Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3`
                           Status: `pending`
                           Goal: original protocol2 readiness/sole-parent-reader
@@ -21109,7 +21159,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.2` | `pending` | Protected original broker provider/CA/session inputs |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3` | `pending` | Split original protocol2 readiness/parent/call exchange |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -21531,6 +21581,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0843` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.2`): protected original broker provider/CA/session/reader inputs, five focused controls pass; exact commit via Git.
 
 - `REASONBRAID-REPAIR-0842` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.1`): explicit versioned broker preparation data, three Python controls/one original Node cross-language control pass; exact commit via Git.
 

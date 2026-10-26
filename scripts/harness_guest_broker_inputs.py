@@ -1,0 +1,166 @@
+"""Original protected broker inputs; no VM, provider, key read or spend grant."""
+from contextlib import ExitStack
+import threading
+import time
+
+from harness_guest_broker import parse_offer
+from harness_guest_session import GuestSession
+import harness_private_store as store
+from harness_provider_credentials import InputLimits
+from harness_provider_fixture import ENDPOINT, HeldBytes
+from harness_provider_profile import QualifiedProviderProfile
+from harness_runtime_profile import _preparation_guard
+
+
+class GuestBrokerInputs:
+    """Own provider/CA before guest scopes and preserve exception-aware cleanup.
+
+    Use on the owning turn; callers own/join any later broker threads before
+    closure. Returned views borrow this owner. No adversarial host-Python
+    isolation, original Node authority or fixture TLS qualification is implied.
+    """
+    __slots__ = ('_stack', '_lock', '_closed', '_offer', '_deadline', '_cancel',
+                 '_profile', '_ca_directory', '_certificate', '_guest', '_reader')
+
+    def __init__(self, payload, *, deadline, cancel):
+        if hasattr(self, '_stack'):
+            raise TypeError('guest broker inputs cannot be reinitialized')
+        object.__setattr__(self, '_stack', ExitStack())
+        object.__setattr__(self, '_lock', threading.RLock())
+        object.__setattr__(self, '_closed', False)
+        object.__setattr__(self, '_deadline', deadline)
+        object.__setattr__(self, '_cancel', cancel)
+        try:
+            offer = parse_offer(payload)  # Data validation before input opens.
+            object.__setattr__(self, '_offer', offer)
+            if deadline is None or not callable(cancel):
+                raise store.Refused('original preparation cut/cancel required')
+            self._guard()
+            if deadline-time.monotonic() > offer.guest.lifetime_ms/1000:
+                raise store.Refused('preparation cut exceeds configured lifetime')
+            profile = self._stack.enter_context(QualifiedProviderProfile(offer.provider.profile))
+            object.__setattr__(self, '_profile', profile)
+            if profile.settings.endpoint != ENDPOINT:
+                raise store.Refused('fixed synthetic provider profile required')
+            self._guard()
+            parent, _, name = offer.provider.certificate.rpartition('/')
+            if not parent:
+                raise store.Refused('protected fixture certificate directory required')
+            directory = self._stack.enter_context(profile.root.walk(parent, private=True))
+            object.__setattr__(self, '_ca_directory', directory)
+            certificate = directory.read_file(name, maximum=4096)
+            if not certificate.startswith(b'-----BEGIN CERTIFICATE-----'):
+                raise store.Refused('fixed fixture certificate data required')
+            held = self._stack.enter_context(HeldBytes(directory, name, certificate, maximum=4096))
+            object.__setattr__(self, '_certificate', held)
+            self._guard()
+            # Last owned scope: its Images consumes pending VM cleanup before
+            # any outer provider/CA descriptor can close. Add no callback above it.
+            guest = self._stack.enter_context(GuestSession(
+                offer.guest.runtime_profile, offer.guest.artifacts,
+                deadline=deadline, cancel=cancel))
+            object.__setattr__(self, '_guest', guest)
+            # Raw RBINF1 bytes include the envelope; the host's request maximum
+            # meters canonical POST bytes and must be checked after staging.
+            reader = guest.prepare_inference_channel(InputLimits.max_request_bytes)
+            object.__setattr__(self, '_reader', reader)
+            self.check_preparation()
+        except BaseException:
+            # A callback can close while an inner constructor is still running.
+            # Drain any scopes registered after that close as well. ExitStack
+            # already removed earlier callbacks, so this retries no closed FD.
+            object.__setattr__(self, '_closed', True)
+            self._stack.close()
+            raise
+
+    def _guard(self):
+        with self._lock:
+            if self._closed:
+                raise store.Refused('closed guest broker inputs')
+            _preparation_guard(self._deadline, self._cancel)
+            if self._closed:
+                raise store.Refused('closed guest broker inputs')
+
+    def check(self):
+        """Original metadata inspection remains usable after work expiry."""
+        with self._lock:
+            if self._closed:
+                raise store.Refused('closed guest broker inputs')
+            self._profile.check()
+            self._certificate.check()
+            self._guest.check_inference_inputs()
+
+    def check_preparation(self):
+        self._guard()
+        self.check()
+        self._guard()
+
+    @property
+    def offer(self):
+        return self._offer  # Immutable labels are data, including after closure.
+
+    @property
+    def profile(self):
+        self.check()
+        return self._profile
+
+    @property
+    def certificate(self):
+        self.check()
+        return self._certificate
+
+    @property
+    def guest(self):
+        self.check()
+        return self._guest
+
+    @property
+    def reader(self):
+        self.check()
+        return self._reader
+
+    def _claim_close(self):
+        with self._lock:
+            if self._closed:
+                return False
+            object.__setattr__(self, '_closed', True)
+            return True
+
+    def close(self):
+        if self._claim_close():
+            self._stack.close()
+
+    def __enter__(self):
+        try:
+            self.check_preparation()
+            return self
+        except BaseException:
+            self.close()
+            raise
+
+    def __exit__(self, kind, error, traceback):
+        if not self._claim_close():
+            return False
+        # stack.close() would erase the original pending child exception.
+        return self._stack.__exit__(kind, error, traceback)
+
+    def __setattr__(self, name, value):
+        raise AttributeError('guest broker inputs are read-only')
+
+    def __delattr__(self, name):
+        raise AttributeError('guest broker inputs are read-only')
+
+    def __copy__(self):
+        raise TypeError('guest broker inputs cannot be copied')
+
+    def __deepcopy__(self, memo):
+        raise TypeError('guest broker inputs cannot be copied')
+
+    def __reduce_ex__(self, protocol):
+        raise TypeError('guest broker inputs cannot be serialized')
+
+    def __init_subclass__(cls, **kwargs):
+        raise TypeError('guest broker inputs cannot be extended')
+
+    def __repr__(self):
+        return '<GuestBrokerInputs private original preparation>'

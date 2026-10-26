@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Original post-grant cancellation retains unknown (`PEER-COLLAB.4.3.2.2.2.3.3.4.5`)
+
+R0822 observes an actual owned TLS POST before closing the original worker
+channel and reaping its direct child. Missing completion resolves unknown;
+original outer uncertainty retains the full root with no report/refund or safe
+redelivery. Fixture response is held until worker cleanup, released without
+timeout, and helper/server cleanup is consumed. Both native modes pass because
+the helper invocation changed; no real provider/issuer/process-tree/restart or
+live qualification. Scoped integration gate follows, then launcher feature;
+full CI remains later. Macro/schema/SDK/commands unchanged. Details:
+docs/decisions/2026-10-26_original-post-grant-cancellation-keeps-unknown.md.
+
 ## 2026-10-26 — Original fixed TLS completion through terminal (`PEER-COLLAB.4.3.2.2.2.3.3.4.4`)
 
 R0821 passes one actual original Node/fixed-worker/owned TLS1.3 completion chain:

@@ -12,7 +12,7 @@ struct TlsFixture {
     output: BufReader<ChildStdout>,
 }
 impl TlsFixture {
-    fn start(relative: &str) -> Self {
+    fn start(relative: &str, mode: &str) -> Self {
         let root = reasonbraid_core::repository_root().unwrap();
         let mut child = Command::new("python3")
             .args([
@@ -21,6 +21,7 @@ impl TlsFixture {
                 "-S",
                 "scripts/tests/host_turn_tls_fixture.py",
                 relative,
+                mode,
             ])
             .current_dir(root)
             .stdin(Stdio::piped())
@@ -98,7 +99,7 @@ async fn bound_host_turn_actual_fixed_tls_completion_through_original_terminal()
         .unwrap()
         .to_str()
         .unwrap();
-    let mut tls = TlsFixture::start(relative);
+    let mut tls = TlsFixture::start(relative, "positive");
     let ready = tls.read();
     assert_eq!(
         ready["phase"], "ready",
@@ -197,4 +198,113 @@ async fn bound_host_turn_actual_fixed_tls_completion_through_original_terminal()
     assert_eq!(stub.events()[0].payload, receipt.event().payload);
     assert_eq!(receipt.event().payload["usage"]["calls"], 1);
     println!("actual original Node/fixed-worker/TLS1.3/completion/reap/fact/terminal8/local-once/stub delivery consumed; synthetic endpoint only");
+}
+
+#[tokio::test]
+#[ignore = "native calibrated macOS arm64 fixed worker; cancellation after an owned TLS POST, no real provider"]
+async fn bound_host_turn_actual_post_grant_cancel_retains_unknown_root() {
+    let stub = StubControlPlane::start().await;
+    let (fixture, node, local, turn) =
+        host_calls::active_with_limits(&stub, "original-cancel", limits(2, 8192, 32768)).await;
+    host_process::native_inputs(&fixture, None);
+    let root = reasonbraid_core::repository_root().unwrap();
+    let relative = fixture
+        .path()
+        .strip_prefix(&root)
+        .unwrap()
+        .to_str()
+        .unwrap();
+    let mut tls = TlsFixture::start(relative, "held");
+    let ready = tls.read();
+    assert_eq!(
+        ready["phase"], "ready",
+        "sanitized fixture startup: {ready}"
+    );
+    let port = u16::try_from(ready["port"].as_u64().unwrap()).unwrap();
+    let config = HostFixtureConfig::new(
+        &format!("{relative}/provider.json"),
+        &format!("{relative}/attempts/worker"),
+        port,
+        5000,
+    )
+    .unwrap();
+    let scope = turn.scope().scope_id.clone();
+    let attempt = turn.scope().attempt_id.clone();
+    let pending = turn.reserve_call(limits(1, 4096, 16384)).await.unwrap();
+    let id = pending.hold().call_id.clone();
+    let mut worker = pending
+        .prepare_control()
+        .unwrap()
+        .prepare_fixture(config)
+        .unwrap()
+        .launch(Instant::now() + Duration::from_secs(5))
+        .unwrap();
+    worker.receive_ready().unwrap();
+    worker
+        .grant(Instant::now() + Duration::from_secs(1))
+        .await
+        .unwrap();
+    assert_eq!(tls.read()["phase"], "post_arrived");
+    // The independent fixture has received the actual request and is withholding
+    // its response. Close/reap this exact original parent before releasing it.
+    let mut stopped = worker.finish().unwrap();
+    assert!(stopped.exit_status().is_some());
+    assert!(stopped.completion().is_none());
+    let observed = tls.finish();
+    assert_eq!(observed["phase"], "stopped");
+    let state = &observed["state"];
+    assert_eq!(state["threads_consumed"], true);
+    assert_eq!(state["handler_errors"], 0);
+    assert_eq!(state["response_hold_observed"], true);
+    assert_eq!(state["response_hold_released"], true);
+    assert_eq!(state["response_hold_timed_out"], false);
+    let requests = state["requests"].as_array().unwrap();
+    assert_eq!(requests.len(), 1);
+    assert_eq!(requests[0]["tls"], "TLSv1.3");
+    assert_eq!(requests[0]["body_matches"], true);
+    assert_eq!(requests[0]["authorization_matches"], true);
+    assert_eq!(requests[0]["credential_in_body"], false);
+    let fact = stopped.resolve().await.unwrap().clone();
+    assert!(matches!(fact.event, HostCallEvent::OutcomeUnknown { .. }));
+    assert_eq!(stopped.resolve().await.unwrap().sequence, fact.sequence);
+    let facts = node.journal().host_call_facts(&id).await.unwrap();
+    assert_eq!(facts.len(), 2);
+    assert_eq!(facts[0].event, HostCallEvent::Dispatch);
+    drop(stopped);
+    let mut uncertain = turn
+        .prepare_uncertainty(
+            "original parent closed after actual POST with no known completion".into(),
+        )
+        .unwrap();
+    uncertain.record().await.unwrap();
+    uncertain.record().await.unwrap();
+    assert_eq!(
+        node.journal()
+            .attempt_summary(&attempt)
+            .await
+            .unwrap()
+            .status,
+        "outcome_unknown"
+    );
+    assert!(node
+        .journal()
+        .host_budget_closure(&scope)
+        .await
+        .unwrap()
+        .is_some());
+    assert!(node
+        .journal()
+        .host_turn_finalization(&scope)
+        .await
+        .unwrap()
+        .is_none());
+    assert_eq!(local.consumed().await, host_calls::parent());
+    assert!(node.journal().pending_events().await.unwrap().is_empty());
+    let recovery = node.journal().recover(Utc::now()).await.unwrap();
+    assert!(recovery.safe_to_redeliver.is_empty());
+    assert_eq!(recovery.now_ambiguous.len(), 1);
+    drop(uncertain);
+    assert_eq!(local.consumed().await, host_calls::parent());
+    assert!(stub.events().is_empty());
+    println!("actual original TLS POST observed before parent cancellation; direct worker/helper/server consumed, call/outer unknown and full root retained, no result or refund; process-tree/restart qualification separate");
 }

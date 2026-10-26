@@ -8546,7 +8546,7 @@ silently promoted.
                       later38.3 remain before actual activation.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4.5`
-                    Status: `pending`
+                    Status: `done`
                     Goal: qualify original post-grant cancellation/uncertain
                       completion through actual owned TLS worker, stopped
                       unknown fact and original outer uncertainty/root retention.
@@ -8557,10 +8557,66 @@ silently promoted.
                       guessed completion/unused/refund/event or automatic retry.
                       Reuse successful3.3.4.4 source and actual guard; one focused
                       native control, no full bank/real provider/VM/PG/activation.
+                    Activation: cleanc4b388f7/R0821 hooks18ea04 exit0,
+                      brief0/untracked verified before selection. 0284fa actual
+                      positive and public held-response/event/cleanup contracts
+                      bf6932/7dbec1 confirm paired fresh Event gates, release.wait1
+                      bound and explicit response_hold_* state. Preserve that
+                      existing bound; test must fail on timeout rather than infer
+                      an outstanding response after the fact. Roadmap14/17.4 and
+                      original uncertainty/book retained.
+                    Plan before code: fixed helper modes positive/held only;
+                      fresh paired events, sanitized post_arrived only after
+                      actual server observes POST. Original stdin EOF releases
+                      response in finally, including Rust test failure cleanup.
+                      Original Node worker closes/reaps before fixture release;
+                      stored completion absent, stopped fact OutcomeUnknown,
+                      original outer uncertainty retains root/no event. Consume
+                      helper/server threads; assert held observed/released and
+                      not timed out, exactly one POST, no inferred process-tree
+                      accounting/reaping from direct-child cleanup alone.
                     Acceptance: actual original request/cancel/cleanup/unknown
                       selected receipt, safe fixture failure cleanup and book/
                       live/task sync. Broader first-result retention/profile/cap/
                       issuer/restart faults and full CI remain owned separately.
+
+                    - [x] REPRODUCE / ROOT CAUSE —bf6932/7dbec1
+                      original held-response Event gates and existing one-second
+                      bound; actual POST observation must precede cancellation,
+                      with held/released/no-timeout facts before a positive claim.
+                      R0821 positive alone does not qualify actual unknown path.
+                    - [x] ADDRESSED / FOCUSED CHECK —cargo test -p
+                      reasonbraid-node --test worker_delivery
+                      bound_host_turn_actual --locked -- --include-ignored
+                      --nocapture:878409 exit=0/full,2pass/0fail/0ignored/
+                      26filtered,30.77s compile/0.50s tests, zero warnings.
+                      No source changes afterff82dd launch; native process/log/
+                      result under target/host_turn_cancel_tls_2026-10-26/run-1.
+                    - [x] NO REGRESSION —878409 actual owned TLS1.3 server
+                      observes exact synthetic POST/auth before original Node
+                      channel closes and direct worker reaps. Original completion
+                      absent, stopped resolution OutcomeUnknown/replay exact;
+                      outer unknown/closure/root held, no terminal/event/refund,
+                      recovery ambiguous/no safe redelivery, drop no release.
+                      Held response released only after worker finish, observed/
+                      released/not timed out; helper/direct child/server threads
+                      consumed, one POST/zero handler errors/no key in body.
+                      Positive mode also passes because helper invocation changed.
+                      No public producer/diagnostic changes, timeout widening,
+                      real key/provider/model/VM/PG/issuer/full CI. Direct-worker
+                      cleanup does not prove process-tree/restart qualification.
+                    - [x] LOCKSTEP —adapter-boundary/canonical/INDEX,
+                      CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/
+                      frontier/index sync; book result recorded below. README
+                      objective/layout/commands, Rust8/Python7/SDK1/server8/7/
+                      journal10/macros unchanged. No general lesson/live route.
+                    Final pages31e7e4/book694978/cached API5fddd7 exit=0
+                      sequentially; no fresh Rustdoc or broader bank.
+                    Completion: REASONBRAID-REPAIR-0822 done; native fixture
+                      positive and post-grant unknown now observed. Review gate
+                      3.4 against these exact receipts next, then private launcher
+                      implementation. Other native faults/activation/full38.3
+                      remain separately owned; no full bank requested now.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.5`
                   Status: `done`
@@ -19436,7 +19492,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.4.5` | `pending` | Actual original post-grant cancellation and unknown-root integration |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.4` | `pending` | Close scoped synthetic integration gate from actual positive/cancel receipts, then launcher feature |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -19480,6 +19536,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0822:878409 exit=0/full2native selected modes/26filtered, actual POST before original channel cancellation/direct worker reap, missing completion and call/outer unknown/root held/no report/refund; held response observed/released/not timed out, helper/server consumed. Changed-helper positive also passes. No process-tree/restart/real-provider/activation proof.
 
 - `2026-10-26` R0821:0284fa exit=0/full one actual original Node/fixed-worker/owned TLS1.3/after-cleanup completion/stopped fact/terminal8/local once/saved-stub-delivery control,26filtered,0.54s. Synthetic credential/body/usage1each, consumed helper/server/direct child; no real provider or activation.
 
@@ -19822,6 +19880,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0822` (`PEER-COLLAB.4.3.2.2.2.3.3.4.5`): actual original post-grant cancellation preserves unknown/root; two focused native modes pass with consumed owned fixture cleanup.
 
 - `REASONBRAID-REPAIR-0821` (`PEER-COLLAB.4.3.2.2.2.3.3.4.4`): actual original fixed TLS completion through terminal8/local once and owned stub, one focused native control passes; broader faults remain.
 

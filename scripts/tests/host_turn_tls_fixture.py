@@ -8,6 +8,7 @@ from pathlib import Path
 import json
 import os
 import sys
+import threading
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -22,7 +23,9 @@ from probe_harness_provider_fixture import server
 from probe_harness_provider_tls import material
 
 
-def run(relative):
+def run(relative, mode):
+    if mode not in ('positive', 'held'):
+        raise store.Refused('fixed TLS fixture mode required')
     relative_path(relative)
     with store.Directory.root() as root, root.walk(relative, private=True) as fixture:
         os.mkdir('tls', 0o700, dir_fd=fixture.fd)
@@ -49,18 +52,29 @@ def run(relative):
                 value = credential['value']
                 if type(value) is not str or not value.startswith('synthetic-node-'):
                     raise store.Refused('synthetic fixture credential required')
-                with server(work, request, value, tls_directory=tls) as (port, state):
+                arrival = threading.Event() if mode == 'held' else None
+                release = threading.Event() if mode == 'held' else None
+                with server(work, request, value, tls_directory=tls,
+                            arrival=arrival, release=release) as (port, state):
                     print(json.dumps({'phase': 'ready', 'port': port}), flush=True)
-                    if sys.stdin.buffer.read(1):
-                        raise store.Refused('fixture shutdown requires EOF')
+                    try:
+                        if arrival is not None:
+                            if not arrival.wait(3):
+                                raise store.Refused('bounded actual POST arrival required')
+                            print(json.dumps({'phase': 'post_arrived'}), flush=True)
+                        if sys.stdin.buffer.read(1):
+                            raise store.Refused('fixture shutdown requires EOF')
+                    finally:
+                        if release is not None:
+                            release.set()
                 print(json.dumps({'phase': 'stopped', 'state': state}), flush=True)
 
 
 if __name__ == '__main__':
     try:
-        if len(sys.argv) != 2 or not sys.flags.isolated or not sys.flags.no_site:
+        if len(sys.argv) != 3 or not sys.flags.isolated or not sys.flags.no_site:
             raise store.Refused('fixed isolated fixture invocation required')
-        run(sys.argv[1])
+        run(sys.argv[1], sys.argv[2])
     except Exception as error:
         # Static type only: credential/request/OS diagnostics never enter logs.
         print(json.dumps({'phase': 'refused', 'error_type': type(error).__name__}), flush=True)

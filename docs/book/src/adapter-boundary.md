@@ -2620,9 +2620,33 @@ never enters command arguments, environment or reported request facts.
 This qualifies the original positive fixture chain. It does not qualify an
 external provider/model/key, VM, actual central issuer/PG, process restart,
 unknown cleanup/fault matrix, hard input-token or process-tree caps, or live
-activation. Original post-grant cancellation/unknown and other native work remain
-before those claims; full CI remains in the later batch. Details:
+activation. Original post-grant cancellation/unknown is observed below; other
+native work remains before those claims, with full CI in the later batch. Details:
 `docs/decisions/2026-10-26_original-fixed-tls-completion-through-terminal.md`.
+
+### Original cancellation after an actual POST
+
+The native fixture also has a held-response mode. Its server independently
+observes the actual TLS1.3 POST before the test closes the original worker
+channel. The response stays withheld until that direct worker has been reaped;
+only then does helper EOF release it. The control requires held/released and no
+hold timeout, so a response timeout cannot stand in for the tested ordering.
+The existing one-second fixture bound is unchanged. Failure cleanup also releases
+the response and consumes the owned helper and server threads.
+
+With no original completion frame, the stopped call resolves OutcomeUnknown,
+never Unused or invented usage. The same original outer owner records admission
+closure and outcome_unknown, retains the full parent root, and queues no terminal
+or failure result. Recovery remains ambiguous with no safe redelivery; dropping
+uncertain custody refunds nothing. The actual server sees exactly one synthetic
+request and no credential in its body. Both this cancellation mode and the
+changed helper's positive mode pass in one focused native command.
+
+This observes original direct-worker cleanup and fixture/server consumption.
+It does not establish independent descendant reaping, process-tree accounting,
+real-provider/central-issuer/PG behavior, killed-process/restart recovery, the
+broader cap/permission fault matrix, full CI or live activation. Details:
+`docs/decisions/2026-10-26_original-post-grant-cancellation-keeps-unknown.md`.
 
 ### One protected credential POST qualifies only the fixed TLS fixture
 

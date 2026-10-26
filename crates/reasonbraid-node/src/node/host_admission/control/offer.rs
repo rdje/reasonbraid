@@ -133,7 +133,7 @@ pub(in crate::node::host_admission) fn relative(value: &str) -> io::Result<()> {
     Ok(())
 }
 
-pub(super) fn write_until(
+pub(in crate::node::host_admission) fn write_until(
     stream: &mut UnixStream,
     mut bytes: &[u8],
     deadline: Instant,

@@ -1,6 +1,19 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Fixed guest child and private environment custody (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.2`)
+
+R0835 launches only original fixed guest preparation with fresh admission,
+exclusive local700 HOME/TMP/cwd and held original source/program/control/work.
+Exact child stays owned through EOF/direct wait; failure retains owner, no PID
+signal/detached reaper/refund. Stopped custody returns exact ActiveHostTurn.
+Two actual Node controls pass fixed Python missing-profile refusal/reap/private
+mode/volume, expired/closed no-child, retained root/unknown recovery/no event or
+terminal. No VM/model; positive protected-session/native remains later. Scoped
+bootstrap/process implementation closes; original per-call broker follows.
+Public wire/schema/SDK/macros/commands unchanged. Details:
+docs/decisions/2026-10-26_fixed-guest-child-and-private-environment-custody.md.
+
 ## 2026-10-26 — Complete generated startup index link (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.1`)
 
 DOC0312 commits the generated Epoch link to the new guest startup-admission

@@ -11,9 +11,9 @@ use crate::{ActiveHostTurn, HostBudgetScope};
 /// Fresh Node admission and per-call dispatch checks remain required later.
 #[must_use = "retain original guest preparation through its consumer lifecycle"]
 pub struct PreparedHostGuest {
-    control: GuestTurnControl,
-    sources: GuestWorkerSources,
-    program: WorkerProgram,
+    pub(super) control: GuestTurnControl,
+    pub(super) sources: GuestWorkerSources,
+    pub(super) program: WorkerProgram,
 }
 impl std::fmt::Debug for PreparedHostGuest {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

@@ -13,6 +13,8 @@ mod prepared;
 pub use prepared::{GuestWorkerPrepareError, PreparedHostGuest};
 mod frame;
 pub use frame::GuestControlReady;
+mod process;
+pub use process::{HostGuestProcessError, HostGuestWorker, StoppedHostGuest};
 
 fn guest_pair() -> io::Result<(UnixStream, UnixStream)> {
     UnixStream::pair()
@@ -26,8 +28,8 @@ fn guest_pair() -> io::Result<(UnixStream, UnixStream)> {
 pub struct GuestTurnControl {
     active: ActiveHostTurn,
     // Kept private until an original fixed source/worker owner can take them.
-    _controller: UnixStream,
-    _worker: UnixStream,
+    controller: Option<UnixStream>,
+    worker: Option<UnixStream>,
 }
 impl std::fmt::Debug for GuestTurnControl {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -35,6 +37,19 @@ impl std::fmt::Debug for GuestTurnControl {
     }
 }
 impl GuestTurnControl {
+    /// Consume untouched or stopped original control back into its active turn.
+    /// Remaining endpoints close. This supplies no outcome/refund/retry proof.
+    pub fn into_turn(self) -> ActiveHostTurn {
+        self.active
+    }
+
+    fn close_channel(&mut self) {
+        if let Some(stream) = self.controller.take() {
+            let _ = stream.shutdown(std::net::Shutdown::Both);
+        }
+        self.worker.take();
+    }
+
     /// Read-only original active custody; existing fresh per-call gates remain
     /// required. A borrowed view cannot consume or reconstruct this owner.
     pub fn turn(&self) -> &ActiveHostTurn {
@@ -80,8 +95,8 @@ impl ActiveHostTurn {
         match guest_pair() {
             Ok((controller, worker)) => Ok(GuestTurnControl {
                 active: self,
-                _controller: controller,
-                _worker: worker,
+                controller: Some(controller),
+                worker: Some(worker),
             }),
             Err(error) => Err(GuestControlCreateError {
                 error,

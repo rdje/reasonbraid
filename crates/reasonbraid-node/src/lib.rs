@@ -65,5 +65,6 @@ pub use node::{
 #[cfg(unix)]
 pub use node::{
     GuestControlCreateError, GuestControlReady, GuestTurnControl, GuestWorkerPrepareError,
-    GuestWorkerSources, HostGuestConfig, PreparedHostGuest,
+    GuestWorkerSources, HostGuestConfig, HostGuestProcessError, HostGuestWorker, PreparedHostGuest,
+    StoppedHostGuest,
 };

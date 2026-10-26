@@ -1,6 +1,131 @@
 //! Actual original Node/local/journal custody, no worker or VM launch.
 use super::*;
 use reasonbraid_node::{HostBudgetLimits, HostGuestConfig};
+use std::os::unix::fs::{MetadataExt, PermissionsExt};
+
+fn missing_guest_config(fixture: &Fixture) -> HostGuestConfig {
+    let root = reasonbraid_core::repository_root().unwrap();
+    let profile = fixture.join("missing-runtime.json");
+    assert!(!profile.exists());
+    HostGuestConfig::new(
+        profile.strip_prefix(&root).unwrap().to_str().unwrap(),
+        fixture
+            .join("no-artifacts")
+            .strip_prefix(&root)
+            .unwrap()
+            .to_str()
+            .unwrap(),
+        1,
+        1000,
+    )
+    .unwrap()
+}
+
+#[tokio::test]
+async fn bound_guest_process_actual_fixed_refusal_reaps_and_returns_original_turn() {
+    let stub = StubControlPlane::start().await;
+    let (fixture, node, local, active) = host_calls::active(&stub, "guest-fixed-process").await;
+    let original = active.scope().clone();
+    let parent = active.parent().clone();
+    let sources = missing_guest_config(&fixture).prepare_sources().unwrap();
+    let prepared = active
+        .prepare_guest_control()
+        .unwrap()
+        .prepare_guest_worker(sources)
+        .unwrap();
+    let mut worker = prepared
+        .launch(std::time::Instant::now() + Duration::from_secs(5))
+        .await
+        .unwrap();
+    assert_eq!(worker.turn().scope().scope_id, original.scope_id);
+    let relative = worker.environment().unwrap().to_string();
+    assert!(relative.starts_with("target/guest-workers/worker-"));
+    let root = reasonbraid_core::repository_root().unwrap();
+    let environment = root.join(&relative);
+    let metadata = std::fs::metadata(&environment).unwrap();
+    assert_eq!(metadata.permissions().mode() & 0o777, 0o700);
+    assert_eq!(metadata.dev(), std::fs::metadata(&root).unwrap().dev());
+    // Actual isolated child refuses missing original profile before any VM/query.
+    assert!(worker.receive_ready().is_err());
+    assert!(worker.receive_ready().is_err());
+    let stopped = worker.finish().unwrap();
+    assert!(stopped.was_started());
+    assert!(!stopped.exit_status().unwrap().success());
+    assert!(stopped.readiness().is_none());
+    assert_eq!(stopped.environment(), Some(relative.as_str()));
+    assert_eq!(stopped.scope().scope_id, original.scope_id);
+    let turn = stopped.into_turn();
+    assert_eq!(turn.scope().scope_id, original.scope_id);
+    assert_eq!(turn.scope().attempt_id, original.attempt_id);
+    assert_eq!(turn.scope().binding, original.binding);
+    assert_eq!(turn.scope().deadline, original.deadline);
+    assert_eq!(turn.parent(), &parent);
+    assert_eq!(local.consumed().await, host_calls::parent());
+    assert!(node.journal().pending_events().await.unwrap().is_empty());
+    assert!(node
+        .journal()
+        .host_turn_finalization(&original.scope_id)
+        .await
+        .unwrap()
+        .is_none());
+    assert!(stub.events().is_empty());
+    drop(turn);
+    assert!(environment.is_dir()); // retained, never deleted/rebound by cleanup
+    assert_eq!(local.consumed().await, host_calls::parent());
+    let recovery = node.journal().recover(Utc::now()).await.unwrap();
+    assert!(recovery.safe_to_redeliver.is_empty());
+    assert_eq!(recovery.now_ambiguous.len(), 1);
+}
+
+#[tokio::test]
+async fn bound_guest_process_prestart_refusal_keeps_original_without_child_or_refund() {
+    for case in ["expired", "closed"] {
+        let stub = StubControlPlane::start().await;
+        let (fixture, node, local, active) = host_calls::active(&stub, case).await;
+        let original = active.scope().clone();
+        let sources = missing_guest_config(&fixture).prepare_sources().unwrap();
+        let prepared = active
+            .prepare_guest_control()
+            .unwrap()
+            .prepare_guest_worker(sources)
+            .unwrap();
+        if case == "closed" {
+            node.journal()
+                .close_host_budget_scope(&original.scope_id, Utc::now())
+                .await
+                .unwrap();
+        }
+        let deadline = if case == "expired" {
+            std::time::Instant::now() - Duration::from_secs(1)
+        } else {
+            std::time::Instant::now() + Duration::from_secs(5)
+        };
+        let (_error, owner) = prepared.launch(deadline).await.unwrap_err().into_parts();
+        assert_eq!(owner.turn().scope().scope_id, original.scope_id);
+        if case == "expired" {
+            assert!(owner.environment().is_none());
+        }
+        let stopped = owner.finish().unwrap();
+        assert!(!stopped.was_started());
+        assert!(stopped.exit_status().is_none());
+        assert!(stopped.readiness().is_none());
+        let turn = stopped.into_turn();
+        assert_eq!(turn.scope().scope_id, original.scope_id);
+        assert_eq!(turn.scope().attempt_id, original.attempt_id);
+        assert_eq!(turn.scope().binding, original.binding);
+        assert_eq!(turn.scope().deadline, original.deadline);
+        drop(turn);
+        assert_eq!(local.consumed().await, host_calls::parent());
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        assert!(node
+            .journal()
+            .host_turn_finalization(&original.scope_id)
+            .await
+            .unwrap()
+            .is_none());
+        assert!(stub.events().is_empty());
+    }
+}
 
 #[tokio::test]
 async fn bound_guest_startup_admission_rechecks_original_closure_and_revocation_without_new_facts()

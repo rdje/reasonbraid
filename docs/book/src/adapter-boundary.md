@@ -2811,7 +2811,8 @@ streams and retains conservative root charge; recovery remains unknown rather
 than safe to redeliver. The focused private-socket and actual Node/SQLite/local
 controls pass original binding, CLOEXEC/EOF, no extra debit/event, and retained
 root. Fixed source/config and protected bootstrap readiness are described below;
-actual Node process/broker wiring remains separate. These controls qualify no
+fixed Node child custody is described below; broker wiring remains separate.
+These controls qualify no
 live route or actual central issuer. Details:
 `docs/decisions/2026-10-26_original-guest-turn-control-custody.md`.
 
@@ -2840,7 +2841,8 @@ VM or budget permission. Protected source/session and fresh original admission
 must still bind this data. The data type passes format/syntax and package type checks. Runtime parser/
 binding qualification remains with bootstrap/source and native work.
 The strict library, held source and protected bootstrap readiness are described
-below. Actual Node process/broker/native qualification remains separate; no
+below. Fixed Node child custody is also described below; broker/native
+qualification remains separate, and no
 default route is added. Details:
 `docs/decisions/2026-10-26_fixed-operator-guest-configuration-data.md`.
 
@@ -2868,7 +2870,8 @@ and the sole later lifecycle reader; bytes after this frame remain for it.
 Six focused data/actual-socket controls pass. Parsing starts no source/session,
 thread, process, VM or inference and creates no readiness or grant. Fixed source
 holding, original preparation and protected bootstrap readiness are described
-below; actual Node process/broker binding and native qualification remain separate.
+below, including fixed Node child custody; actual broker/native qualification
+remains separate.
 Details: `docs/decisions/2026-10-26_strict-private-guest-prepare-parser.md`.
 
 ### Fixed held guest source preparation
@@ -2895,8 +2898,8 @@ modules and worker origin are not authenticated by this check.
 
 Source preparation creates no turn, interpreter, process, VM, dispatch or budget
 fact. Original Node custody/fixed interpreter preparation and protected bootstrap
-readiness are described below. Actual Node process/broker/native qualification
-remains separate. Details:
+readiness and fixed Node child custody are described below. Actual broker/native
+qualification remains separate. Details:
 `docs/decisions/2026-10-26_fixed-held-guest-entrypoint-preparation.md`.
 
 ### Original guest-worker preparation custody
@@ -2926,8 +2929,8 @@ On refusal, `GuestWorkerPrepareError::into_parts()` returns the error and both
 original control/source owners. Dropping preparation retains conservative root
 charge and unknown recovery. No profile/artifact input opens, worker, VM, model,
 extra hold, dispatch fact, terminal or event is created. Protected bootstrap
-readiness is described below; actual Node process/broker/native qualification
-remains separate work.
+readiness and fixed Node child custody are described below; actual broker/native
+qualification remains separate work.
 Details: `docs/decisions/2026-10-26_original-guest-worker-preparation-custody.md`.
 
 ### Protected guest bootstrap readiness
@@ -2955,8 +2958,8 @@ The real internal CLI requires isolated, no-site, ignore-environment and
 no-bytecode execution without arguments, using the original anonymous stdin
 socket and fixed source directory. Its coarse exit status describes preparation
 lifecycle only. Six small-resource/socket/thread/CLI controls pass with synthetic
-runtime qualification. Actual Node process custody, inference/broker binding and
-native VM qualification follow. Details:
+runtime qualification. Fixed Node process custody is described below; actual
+inference/broker binding and native VM qualification remain separate. Details:
 `docs/decisions/2026-10-26_protected-guest-bootstrap-readiness.md`.
 
 ### Bound Node guest lifecycle data
@@ -2980,7 +2983,7 @@ source, interpreter and remaining-wall checks.
 `GuestControlReady` exposes immutable lifecycle labels with a private Debug
 representation. These labels can be copied or deserialized as data; they do not
 prove which worker/channel produced them, consume readiness, or grant execution,
-usage or settlement authority. The actual fixed process owner must bind the
+usage or settlement authority. The fixed process owner described below binds the
 original receive, timing and lifecycle separately. No process, VM, model, extra
 hold or dispatch starts here. Details:
 `docs/decisions/2026-10-26_bound-guest-lifecycle-data-codec.md`.
@@ -3005,8 +3008,48 @@ The actual launcher must invoke this at its own startup boundary. Every inferenc
 still needs its fresh original per-call allowance and dispatch marker. This
 preflight starts no child, VM, model or broker and grants no settlement/refund.
 Original preparation remains with the caller on refusal. Protected private
-worker environment and exact child/transport/cleanup ownership follow. Details:
+worker environment and exact child/transport/cleanup ownership are described below. Details:
 `docs/decisions/2026-10-26_fresh-original-guest-startup-admission.md`.
+
+### Fixed guest child and private environment custody
+
+Original Node preparation can launch the fixed preparation-only guest child:
+
+```rust,ignore
+let mut worker = prepared.launch(startup_deadline).await?;
+let readiness = worker.receive_ready();
+let stopped = worker.finish()?;
+let original_turn = stopped.into_turn();
+```
+
+Launch invokes fresh original admission itself, retains original held source/
+interpreter and takes only the original worker endpoint. It starts fixed Python
+with isolated/no-site/no-bytecode flags and the fixed guest script. A fresh
+exclusive private directory under `target/guest-workers/` supplies cwd, HOME and
+TMPDIR; the environment contains only fixed PATH/LANG and those derived paths.
+Root/family/work remain held and same-volume/protected names are rechecked.
+Project environment paths retained by the owner are repository-relative.
+Standard output/error are
+null, and peer data cannot select a command, source, descriptor or credential.
+
+Readiness is received once on the actual original channel under the original
+startup cut, using the bounded codec and nonblocking reader with original
+source/interpreter/work checks. Failure closes the channel while retaining the
+child. Labels prove no task success, provider usage, outer outcome or refund.
+The current child accepts no execution grant and invokes no VM/model/broker.
+
+Launch/finish refusal returns the original process owner. Finish/drop requests
+EOF, then waits/reaps only its exact direct child, keeping preparation/work held.
+Interrupted waits retry; lost wait ownership remains unqualified and is never
+waited or signaled again. Cleanup can outlive startup expiry. There is no PID
+signal or detached reaper, and this is no descendant-cleanup or hard-cap claim.
+Private environments are retained; cleanup deletes no attempt or replacement.
+
+`StoppedHostGuest` can transfer the exact original active turn after successful
+direct cleanup. That transfer supplies custody for later explicit resolution;
+it does not settle accounting or infer an outcome. Positive actual protected-session readiness and VM startup, process-tree/cap/
+fault qualification and per-call broker wiring remain separate.
+Details: `docs/decisions/2026-10-26_fixed-guest-child-and-private-environment-custody.md`.
 
 ### One protected credential POST qualifies only the fixed TLS fixture
 

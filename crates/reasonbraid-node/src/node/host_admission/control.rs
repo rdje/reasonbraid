@@ -13,10 +13,12 @@ use crate::HostCallHold;
 /// Maximum encoded readiness JSON, excluding its four-byte big-endian length.
 pub const HOST_CONTROL_FRAME_BYTES: usize = 4096;
 mod completion;
+pub(super) use completion::read_piece as read_control_piece;
 pub use completion::HostFixtureCompletion;
 mod custody;
 mod offer;
 pub(super) use offer::relative as relative_path;
+pub(super) use offer::write_until;
 mod prepared;
 mod process;
 mod program;
@@ -25,9 +27,9 @@ mod source;
 pub use offer::HostFixtureConfig;
 pub use prepared::{HostFixturePrepareError, PreparedHostFixture};
 pub use process::{HostFixtureProcessError, HostFixtureWorker, StoppedHostFixture};
-pub(super) use source::WorkerSource;
+pub(super) use source::{GuestWork, WorkerSource, GUEST_SCRIPT};
 
-const MAX_WAIT: Duration = Duration::from_secs(5);
+pub(super) const MAX_WAIT: Duration = Duration::from_secs(5);
 
 /// A worker's bounded declaration, not measured usage or authenticated origin.
 /// Unknown/duplicate fields, another protocol, kind, scope or call refuse.

@@ -3,12 +3,12 @@ use std::fs::{File, Metadata};
 use std::io;
 use std::os::unix::fs::MetadataExt;
 
-use rustix::fs::{open, openat, statat, AtFlags, Mode, OFlags};
+use rustix::fs::{mkdirat, open, openat, statat, AtFlags, Mode, OFlags};
 
 use super::refused;
 
 pub(super) const SCRIPT: &str = "harness_fixture_worker.py";
-const GUEST_SCRIPT: &str = "harness_guest_worker.py";
+pub(in crate::node::host_admission) const GUEST_SCRIPT: &str = "harness_guest_worker.py";
 const DIRECTORY: OFlags = OFlags::RDONLY
     .union(OFlags::DIRECTORY)
     .union(OFlags::NOFOLLOW)
@@ -137,6 +137,74 @@ impl WorkerFiles {
         self.source.check_against(&current.source)?;
         if !same_directory(&self.work.metadata()?, &current.work.metadata()?) {
             return Err(refused("original fixed worker source or work changed"));
+        }
+        Ok(())
+    }
+}
+
+/// One exclusive fixed-family environment; retained after process cleanup.
+/// No arbitrary base, inherited cache, directory adoption or deletion API.
+pub(in crate::node::host_admission) struct GuestWork {
+    root: File,
+    family: File,
+    work: File,
+    name: String,
+    relative: String,
+}
+impl GuestWork {
+    pub(in crate::node::host_admission) fn create() -> io::Result<Self> {
+        let root_path = reasonbraid_core::repository_root()?;
+        let root = File::from(open(&root_path, DIRECTORY, Mode::empty())?);
+        let device = root.metadata()?.dev();
+        directory(&root, device, false)?;
+        let mode = Mode::from_raw_mode(0o700);
+        match mkdirat(&root, "target", mode) {
+            Ok(()) | Err(rustix::io::Errno::EXIST) => {}
+            Err(error) => return Err(error.into()),
+        }
+        let target = walk(&root, "target", device, false)?;
+        match mkdirat(&target, "guest-workers", mode) {
+            Ok(()) | Err(rustix::io::Errno::EXIST) => {}
+            Err(error) => return Err(error.into()),
+        }
+        let family = walk(&root, "target/guest-workers", device, true)?;
+        for _ in 0..8 {
+            let name = format!("worker-{}", uuid::Uuid::now_v7());
+            match mkdirat(&family, name.as_str(), mode) {
+                Ok(()) => {
+                    let work = walk(&family, &name, device, true)?;
+                    let relative = format!("target/guest-workers/{name}");
+                    return Ok(Self {
+                        root,
+                        family,
+                        work,
+                        name,
+                        relative,
+                    });
+                }
+                Err(rustix::io::Errno::EXIST) => continue,
+                Err(error) => return Err(error.into()),
+            }
+        }
+        Err(refused("exclusive private guest environment required"))
+    }
+
+    pub(in crate::node::host_admission) fn relative(&self) -> &str {
+        &self.relative
+    }
+
+    pub(in crate::node::host_admission) fn check(&self) -> io::Result<()> {
+        let root_path = reasonbraid_core::repository_root()?;
+        let root = File::from(open(&root_path, DIRECTORY, Mode::empty())?);
+        let device = root.metadata()?.dev();
+        directory(&root, device, false)?;
+        let family = walk(&root, "target/guest-workers", device, true)?;
+        let work = walk(&family, &self.name, device, true)?;
+        if !same_directory(&self.root.metadata()?, &root.metadata()?)
+            || !same_directory(&self.family.metadata()?, &family.metadata()?)
+            || !same_directory(&self.work.metadata()?, &work.metadata()?)
+        {
+            return Err(refused("original private guest environment changed"));
         }
         Ok(())
     }

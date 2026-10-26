@@ -19291,7 +19291,7 @@ silently promoted.
                         2.2.2 complete config/source/preparation implementation;
                         no actual runtime qualification from parent closure.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3`
-                  Status: `active`
+                  Status: `done`
                   Goal: fixed guest bootstrap/readiness/original parent lifetime
                     with protected session and exact source/process custody.
                   Children:
@@ -19418,7 +19418,7 @@ silently promoted.
                       readiness function bar only, parent remains active for
                       actual original Node fixed-process custody3.3.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3.3`
-                    Status: `active`
+                    Status: `done`
                     Goal: fixed Node guest-worker launch and exact original
                       child/control custody after protected source/preparation;
                       no generic command/descriptor or live route.
@@ -19488,7 +19488,7 @@ silently promoted.
                       Completion: REASONBRAID-REPAIR-0833 at lifecycle data
                         codec bar only. Parent remains active for actual child.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3.3.2`
-                      Status: `active`
+                      Status: `done`
                       Goal: launch only fixed isolated guest Python/source with
                         original endpoint/source/program/turn and project-local
                         private environment; own exact child through EOF/wait/
@@ -19568,7 +19568,7 @@ silently promoted.
                           startup preflight bar only; parent stays active for
                           actual environment/child/channel/cleanup ownership.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.2`
-                        Status: `pending`
+                        Status: `done`
                         Design context: existing OwnedDirectory is server-only
                           (c0a266), not a Node dependency. Reuse Node source
                           protected-directory guards and create an exclusive
@@ -19576,7 +19576,86 @@ silently promoted.
                         Goal: protected project-local private worker environment
                           and original exact fixed child/channel/source/program
                           custody, using fresh startup check at actual boundary.
-                        Acceptance: actual fixed-process refusal/cleanup and
+                        Activation: clean4fe86bf4/DOC0312 hooksc02c32 exit0,
+                          postf26e38 brief0/untracked/clean before selection.
+                          Current fixed child5a137a, shared directory/CLI mkdirat
+                          5dd50c, original codec/admission9635c1, bounded
+                          nonblocking reader234119 and UUIDv7 f967d7 reviewed
+                          with roadmap11/17.4/book before code.
+                        Plan before code: reuse source directory guards for
+                          fixed target/guest-workers family and exclusive700
+                          worker-UUIDv7 environment; hold root/family/work and
+                          recheck original names, no adoption/deletion of attempt
+                          or another repo. Retain relative data only, HOME/TMP/
+                          cwd derive runtime root, no cache off-volume.
+                          Async fixed launch calls exact original fresh gate,
+                          takes sole private worker endpoint, fixed -I -B -S/
+                          guest script/interpreter/PATH/no stdout/stderr, own
+                          exact Child plus original preparation/work through
+                          EOF/wait. Error keeps owner, Interrupted retries only,
+                          lost wait never repeated/PID signaled/detached.
+                          Bound once readiness uses canonical codec/nonblocking
+                          piece reader. Finish returns stopped original custody
+                          and can transfer exact ActiveHostTurn only after reap;
+                          no task/usage/refund/known-unused fact from exit/ready.
+                          Current worker accepts no execution grant, no VM/model.
+                          Add two selected actual Node process controls: missing
+                          profile child refusal/reap/private environment, and
+                          expired/closed prestart no-child/original return.
+                          - [x] ROOT CAUSE / REQUIREMENT —canonical original
+                          source/program/codec/admission and fixed-child pattern
+                          5a137a/234119/9635c1 need one original environment/
+                          child/channel owner before actual per-call broker.
+                          All work storage must derive current root/same volume.
+                        - [x] FIX —exclusive700 fixed-family GuestWork with
+                          held root/family/work and protected original-name
+                          checks, no attempt adoption/deletion. Actual async
+                          launch rechecks original fresh admission, takes sole
+                          private endpoint and fixed interpreter/script/-I-B-S/
+                          private HOME/TMP/cwd/PATH/no output. HostGuestWorker
+                          owns original preparation/exact Child; bound once
+                          readiness uses existing nonblocking reader/codec.
+                          Error retains owner, finish/drop EOF+original direct
+                          wait, Interrupted retries/lost wait never repeated,
+                          no PID signals/reaper. Stopped can transfer exact Active
+                          only after direct consumption; no usage/outcome/refund.
+                        - [x] ADDRESSED / FOCUSED CHECK —cargo test -p
+                          reasonbraid-node --test worker_delivery
+                          bound_guest_process --locked: actual9a2b0e exit=0/full,
+                          two tests0.39s, compile1m23s, zero warnings. Raw/result
+                          target/guest_fixed_process_2026-10-26/run-1. Actual
+                          fixed isolated Python missing original profile refuses
+                          before VM/query, readiness/second receive refuse, exact
+                          child reaped/failed exit, private700/same-volume env
+                          retained and exact original turn/parent/clock returned.
+                          Expired/closed prestart owns no child/status, root/no
+                          event/terminal preserved, dropped original recovers
+                          unknown/no safe redelivery. No VM/provider child.
+                        - [x] NO REGRESSION —shared read_piece/write_until
+                          visibility only, old source/program/canonical fresh
+                          algorithms unchanged; original guard evidence carries.
+                          Control endpoint Option/take/close retains original
+                          ownership and no extra call hold/fact/event/settlement.
+                          Format01a991/diff57d1e6 exit=0, no Rust edits after
+                          launch. Positive actual protected-session readiness/
+                          VM, process-tree/cap/fault/issuer/PG/restart/native
+                          qualification stays4.4/3.3.4, no live/default route.
+                        - [x] LOCKSTEP —book/canonical/INDEX,
+                          CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md,
+                          tree/frontier/index and generated book pages sync.
+                          README commands/public wire/schema/SDK/macros stable,
+                          no general lesson. Bootstrap/process ancestors close
+                          at scoped implementation/refusal bar; broker4 pending.
+                        Final pages2bd212/bookeee731 exit=0; historical cached
+                          API restored separately. Earlier book stage pointers
+                          now name implemented fixed child below; positive real
+                          session/native and broker limits remain. Stage derived
+                          index/contents with source to avoid prior omission.
+                        Completion: REASONBRAID-REPAIR-0835. Parser3.1,
+                          protected readiness3.2, codec/startup/private environment/
+                          exact child3.3 children done at their explicit bars,
+                          not actual positive guest/VM/native qualification.
+                      Acceptance: actual fixed-process refusal/cleanup and
                           pre-start refusal return original turn/root; no PID
                           signals/detached reaper, positive native4.4 separate.
                       Acceptance: selected actual fixed-process refusal/cleanup/
@@ -20516,7 +20595,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.2` | `pending` | Private guest environment and exact fixed child/channel/cleanup custody |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4` | `pending` | Original per-call Node allowance/grant/producer-fact broker binding before guest inference |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -20560,6 +20639,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0835: actual9a2b0e exit=0/full, two selected actual Node process controls0.39s/compile1m23s/no warnings. Actual fixed Python missing-profile refusal/direct reap/private700 same-volume environment and exact Active return; expired/closed no-child refusal, retained root/unknown recovery/no extra terminal/event. No VM/provider, positive actual protected session/native/process-tree/cap/fault qualification later.
 
 - `2026-10-26` R0834: actual9635c1 exit=0/full, one selected Node control/two scopes0.03s, compile1m10s/no warnings. Fresh original startup succeeds then closed/revoked refuses despite valid metadata, no extra event/terminal/root mutation. Canonical gate unchanged/no reusable permit/process qualification.
 
@@ -20930,6 +21011,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0835` (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.2`): private original environment/fixed child/channel custody and direct cleanup, two focused actual process controls pass; close scoped bootstrap/process implementation ancestors, exact commit via Git.
 
 - `REASONBRAID-DOC-0312` (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.2.1`): complete R0834 generated Epoch index-link staging omitted from bb7239b8; same leaf before next selection, no runtime/code change.
 

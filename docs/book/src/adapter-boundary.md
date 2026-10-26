@@ -2035,6 +2035,38 @@ child/parent-death/EOF cleanup and fresh Node grant/producer coupling remain
 separately tracked before activation. Details:
 `docs/decisions/2026-10-26_fixture-worker-readiness-endpoint.md`.
 
+### Pending public-command cleanup
+
+The bounded public-runtime query helper now distinguishes cleanup uncertainty
+before and after direct reaping. `PublicCommandCleanupPending` retains the
+original child, work scope and open pipes when the child remains unreaped.
+Catch it **inside the work scope** and finish owned cleanup before that scope
+closes. This operation retries cleanup, never the public command:
+
+```python
+try:
+    stdout, stderr = bounded_command(arguments, work, deadline=deadline)
+except PublicCommandCleanupPending as pending:
+    # Retain pending and work until exclusive cleanup can actually finish.
+    pending.finish_cleanup()
+    raise Refused("public query had uncertain cleanup")
+```
+
+If `finish_cleanup` is still unable to reap, it raises the same pending owner;
+the caller must keep custody and resolve it before handing off. Confirmed
+success closes pipes and subsequent finish calls are harmless. A child already
+reaped elsewhere, or group uncertainty after reaping, refuses and closes pipes;
+no later cleanup signals a potentially reused PID. No successful query or
+cleanup receipt is inferred from any failure.
+
+Four focused controls reproduce and repair the helper's missing explicit
+handoff using synthetic children and real anonymous pipes. They start no real
+child and establish no production orphan. The existing diagnostic callers'
+pending-owner adoption remains an immediate P1 follow-up before their next
+native run. The complete caller chain and actual worker launch are not yet
+qualified by this helper repair. Details:
+`docs/decisions/2026-10-26_public-command-pending-cleanup-custody.md`.
+
 ### One protected credential POST qualifies only the fixed TLS fixture
 
 The repeatable diagnostic now makes an actual credential-bearing POST. It creates

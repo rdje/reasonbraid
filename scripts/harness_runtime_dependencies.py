@@ -39,8 +39,53 @@ def admitted(deadline, cancel):
             raise store.Refused("public command cancelled")
 
 
+class PublicCommandCleanupPending(RuntimeError):
+    """Retain exact child/work/pipes until the caller consumes owned cleanup.
+
+    Catch inside the work scope. Retrying cleanup never retries the command.
+    This is no success receipt or guarantee against escaped descendants.
+    """
+
+    def __init__(self, child, work):
+        super().__init__("public command cleanup remains owned")
+        self.child, self.work = child, work
+        self._finished = False
+
+    def _close_pipes(self):
+        self.child.stdout.close()
+        self.child.stderr.close()
+
+    def finish_cleanup(self):
+        """Exclusive original-child cleanup, idempotent after confirmed success.
+
+        Never signal after reaping. Unreaped failure/interruption raises this
+        same owner again; reaped group uncertainty closes pipes and refuses.
+        The caller keeps work alive until this operation has resolved.
+        """
+        if self._finished:
+            return
+        if self.child.returncode is not None:
+            self._close_pipes()
+            raise store.Refused("public cleanup cannot retry after unconfirmed reaping")
+        try:
+            kill_and_reap(self.child)
+        except BaseException:
+            if self.child.returncode is None:
+                raise self from None
+            self._close_pipes()
+            raise
+        if self.child.returncode is None:
+            raise self
+        self._close_pipes()
+        self._finished = True
+
+
 def bounded_command(arguments, work, *, deadline, cancel=None, maximum=MAX_OUTPUT):
-    """Trusted public commands only; cap combined pipes before retaining bytes."""
+    """Trusted public commands only; cap combined pipes before retaining bytes.
+
+    PublicCommandCleanupPending retains an unreaped child and open pipes. Catch
+    it inside the work context and finish cleanup before closing that context.
+    """
     if (not isinstance(arguments, list) or not arguments
             or any(not isinstance(arg, str) or "\0" in arg for arg in arguments)
             or type(maximum) is not int or not 0 < maximum <= MAX_OUTPUT):
@@ -81,9 +126,14 @@ def bounded_command(arguments, work, *, deadline, cancel=None, maximum=MAX_OUTPU
     finally:
         try:
             kill_and_reap(child)
+        except BaseException:
+            if child.returncode is None:
+                raise PublicCommandCleanupPending(child, work) from None
+            raise
         finally:
-            child.stdout.close()
-            child.stderr.close()
+            if child.returncode is not None:
+                child.stdout.close()
+                child.stderr.close()
     if child.returncode != 0:
         raise store.Refused("public command failed")
     return bytes(output["stdout"]), bytes(output["stderr"])

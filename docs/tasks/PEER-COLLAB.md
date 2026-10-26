@@ -6983,11 +6983,124 @@ silently promoted.
                               Completion: REASONBRAID-REPAIR-0804 done, no native job.
                                 Fixed trusted launch/runtime/inheritance.2 next clean.
                             - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2`
-                              Status: `pending`
+                              Status: `active`
                               Goal: fixed trusted worker launcher/runtime identity,
                                 exact private endpoint inheritance and original
                                 owned-child/parent-death/EOF cleanup custody. Real
                                 Node/Python wire/origin controls before activation.
+                              Activation: clean92b39887/R0804 hooks34ba72 actual0;
+                                3ebbf6 clean/brief0/untracked before selection.
+                              Sourcebef82e/0a67a1/da3095/e8ae32/e14f0d/bdb19c
+                                recovers fixed runtime/provider/owned-child helpers,
+                                installed read-only Python3.11+ and call-site scope.
+                              Potential blocker: bounded_command finally always
+                                closes pipes and raises ordinary Refused if cleanup
+                                fails before direct reaping. No explicit owned-child
+                                handoff in that branch. Reproduce before classifying;
+                                no actual lost child or production orphan asserted.
+                              Safe split before code: .1 own/reproduce/repair public
+                                command pending cleanup handoff; .2 held isolated
+                                interpreter qualification; .3 fixed worker launch/
+                                original endpoint/child and parent-death custody.
+                              Children:
+                              - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.1`
+                                Status: `done`
+                                Goal: preserve explicit original child/work/pipe
+                                  custody when public-command cleanup fails before
+                                  direct reaping; no ordinary-error loss or false
+                                  cleanup success. Blocks new interpreter reuse.
+                                Reproduction plan: synthetic Popen child plus real
+                                  anonymous pipe readers; injected cleanup refusal
+                                  before reaping, assert original child/work attached
+                                  to pending exception and pipes kept open. No actual
+                                  child is bypassed or left running by fault injection.
+                                Fix plan: specific pending-cleanup exception retaining
+                                  original child/work, explicit cleanup retry only
+                                  (never command retry), close pipes after known
+                                  direct reaping. Already-reaped group uncertainty
+                                  stays refused with no reused-PID signals. No provider
+                                  authority/refund or automatically closed work scope.
+                                Focused plan: one Python module baseline/final for
+                                  unreaped failure, later cleanup consumption,
+                                  already-reaped refusal and interruption custody.
+                                  Existing caller keeps work alive until cleanup;
+                                  diagnostic-only callers remain refused on uncertainty.
+                                Acceptance: measured reproduction/root cause/fix,
+                                  scoped controls/book/live/record, normal hooks and
+                                  clean commit before runtime/launcher features.
+                                Defect classification after reproduction: P1
+                                  explicit lifecycle custody gap; no real orphan
+                                  observed. Helper handoff fix here; full caller
+                                  adoption immediate sibling.4 before native reuse.
+                                - [x] REPRODUCE / ROOT CAUSE — bdb19c/e14f0d
+                                  unconditional pipe close/ordinary error; baseline
+                                  15d7df actual1/full,0pass/1fail,0.003s, missing
+                                  explicit child attribute. Synthetic Popen/no PID,
+                                  real pipes: no actual child left by injection.
+                                - [x] FIX — PublicCommandCleanupPending retains
+                                  original child/work/open pipes while unreaped;
+                                  finish_cleanup retries only original cleanup,
+                                  idempotent after success. Reaped uncertainty
+                                  closes/refuses with no later PID signal. Catch
+                                  inside live work scope; caller adoption stays.4.
+                                - [x] ADDRESSED / FOCUSED CHECK — python3 -B
+                                  scripts/project_env.py python3 -B -m unittest
+                                  discover -s scripts/tests -p
+                                  test_harness_command_cleanup.py:90d9ac exit=0 actual/full,
+                                  Ran 4 tests in 0.006s — OK. No actual child/provider/VM.
+                                - [x] NO REGRESSION — 90d9ac original child/work/
+                                  open pipes, repeated unreaped refusal, later
+                                  consumption/idempotence, interruption, already-
+                                  reaped refusal and no signal after external/late
+                                  uncertain reap. No command retry/refund or false
+                                  cleanup qualification; whole-chain.4/native later.
+                                - [x] LOCKSTEP — adapter-boundary book/canonical/
+                                  INDEX, CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                                  MEMORY.md, frontier/index synchronized. Pages383c7d/
+                                  booke2f6d0 actual0; cached API7c0e77 actual0 after
+                                  book, no fresh Rustdoc.
+                                  README objective/layout/commands, versions/schema/
+                                  macros unchanged; no generic lesson promoted.
+                                Commit maintenance owned here: hook0c553c actual1,
+                                  only evidence signature and DEV_NOTES runway
+                                  failed. Add literal actual unittest output above;
+                                  rotate DEV_NOTES with existing public guarded
+                                  command, no source/check/threshold change.
+                                  2df925 actual0:38th DEV rotation,14 retired/62 kept,
+                                  57397B/headroom18603 >= derived target17230; history
+                                  route retained. Focused Python unchanged, no rerun.
+                                  Retryd8a535 actual1:only signature. 60fcfa/5021e1
+                                  shows matcher recognizes native exit=N, not unittest
+                                  Ran/OK. Record actual90d9ac exit=0 without changing
+                                  gate/registry/source or rerunning unchanged tests.
+                                  Focused task-acceptance d8ba37 actual0 before retry.
+                                Completion: REASONBRAID-REPAIR-0805 helper slice done;
+                                  no native job. P1 full caller adoption.4 next clean.
+                              - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.2`
+                                Status: `pending`
+                                Goal: held installed read-only current Python runtime,
+                                  isolated/no-site/no-bytecode bounded public query,
+                                  no worker/model start or permanent origin grant.
+                              - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3`
+                                Status: `pending`
+                                Goal: fixed worker launcher, original private endpoint
+                                  inheritance, runtime/source and owned-child/parent-
+                                  death/EOF custody. No grant until fresh Node coupling.
+                              - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.4`
+                                Status: `pending`
+                                Goal: P1 adopt explicit public-command pending
+                                  cleanup at existing diagnostic work-scope callers
+                                  before native reuse and interpreter/worker features.
+                                  Preserve original child/work/pipes through actual
+                                  cleanup, no traceback/unwinding substitution.
+                                Priority: immediate after helper slice.1, before.2/.3
+                                  or any actual native public-diagnostic/full CI run.
+                                Scope census: bdb19c direct bounded_command callers
+                                  in runtime Executable.query and probes tar_to_newc,
+                                  initramfs_contract, preparation_limits, apk_to_newc,
+                                  newc_stream, iso_stream, codex_to_newc; derive exact
+                                  interfaces/custody before code. Repeated unknown
+                                  cleanup is no permission to exit or close work.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3`
                           Status: `pending`
                           Goal: couple fresh Node allocation/marker to the exact
@@ -17824,7 +17937,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2` | `pending` | Fixed trusted worker launcher, runtime and descriptor inheritance |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.4` | `pending` | P1 public diagnostic caller cleanup adoption before native reuse |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

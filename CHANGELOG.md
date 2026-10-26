@@ -1,6 +1,18 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Public command pending cleanup custody (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.1`)
+
+R0805 reproduces the missing explicit child/work handoff when public-command
+cleanup fails before direct reaping. A typed pending owner now keeps original
+child/work/pipes; explicit cleanup-only retry preserves custody and closes pipes
+after reaping. Already-reaped uncertainty refuses without reused-PID signals.
+Baseline fails and four focused synthetic-child/real-pipe controls pass. P1
+existing diagnostic caller adoption remains immediate before native reuse;
+this is the helper slice, no whole-chain/live-worker qualification claim.
+Versions/schema/macros/README commands unchanged. Details:
+docs/decisions/2026-10-26_public-command-pending-cleanup-custody.md.
+
 ## 2026-10-26 — Fixture worker readiness endpoint (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.1`)
 
 R0804 adds the matching Python sender bound to an exact unused prepared fixture.

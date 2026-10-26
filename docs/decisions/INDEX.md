@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Explicit versioned guest broker preparation data](2026-10-26_explicit-versioned-guest-broker-preparation-data.md) | protocol2 data; legacy stays closed | R0842 composes original guest config and host provider/fixture CA labels, strict nested Python parser and actual Rust-to-Python decode pass; no broker execution grant. |
 | [2026-10-26 Host policy matched guest call decoding](2026-10-26_host-policy-matched-guest-call-decoding.md) | strict labels; policy caps | R0841 matches protocol2 staged-call data to expected scope/sequence and host request/output maxima; one focused control passes, no channel or spending authority. |
 | [2026-10-26 Original staged guest call metadata](2026-10-26_original-staged-guest-call-metadata.md) | original body metadata; data only | R0840 encodes strict protocol2 call labels under original held input/cut/cancel, four focused controls pass; copied labels/hash grant no Node authority. |
 | [2026-10-26 Host-selected guest call policy data](2026-10-26_host-selected-guest-call-policy-data.md) | operator selectors; finite one-call data | R0839 separates provider profile/fixture port/maxima/lifetime from VM config; original request/Node hold/Dispatch/producer binding remains required. |

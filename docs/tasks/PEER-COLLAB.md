@@ -20085,10 +20085,78 @@ silently promoted.
                           exit=0; historical API cache is not fresh qualification.
                         Completion: REASONBRAID-REPAIR-0841; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3`
-                        Status: `pending`
+                        Status: `in_progress`
                         Goal: original guest broker policy/preparation/channel
                           ownership and one staged-call exchange; explicitly
                           version startup, split lifecycle/receive before code.
+                        Split2026-10-26: protocol2 broker preparation data1,
+                          protected provider/CA/session input owner2, original
+                          readiness/channel lifecycle3, Node launch/once exchange4.
+                          Execution grants stay4; no silent protocol1 enablement.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.1`
+                          Status: `done`
+                          Goal: explicit bounded protocol2 prepare_guest_broker
+                            frame from original PreparedHostGuest plus host call
+                            policy/operator fixture CA path; strict Python data
+                            parser, no file/key/VM/channel or dispatch authority.
+                          Acceptance: reuse old guest config validation, exact
+                            nested finite one-call caps and contained lifetime,
+                            private immutable labels; focused Python controls and
+                            selected original Rust preparation/cross-language
+                            codec check. Protocol1 launcher unchanged.
+                          - [x] ROOT CAUSE / REQUIREMENT —actual08f835 original
+                            Session and2f2d34 Prepared custody plus existing
+                            c17a48a2 host policy need explicit versioned provider/
+                            fixture CA data before protected broker ownership.
+                            No current protocol1 grant; split lifecycle before code.
+                          - [x] FIX —original preparation frame2 and strict nested
+                            immutable Python broker data, shared old guest rules,
+                            positive finite one-call maxima, contained lifetime/
+                            canonical distinct CA path. Actual88c847/519a21 exit=0;
+                            no source/key/channel/hold or execution from data.
+                          - [x] ADDRESSED —python3 -B -m unittest discover -s
+                            scripts/tests -p test_harness_guest_broker.py actual
+                            88c847 exit=0/full,3tests0.002s; selected cargo test -p
+                            reasonbraid-node --test worker_delivery
+                            bound_guest_preparation_retains_original --locked
+                            actual519a21 exit=0/full,1test0.16s,compile1m09/no
+                            warnings. Raw/results target/guest_broker_codec_2026-10-26/
+                            python-1 and rust-1. Actual Rust frame→isolated Python
+                            stdin decode, exact decoder-child reaping/legacy refusal,
+                            strict malformed/nested negative/contained lifetime
+                            controls and old original-root assertions all pass.
+                          - [x] NO REGRESSION —actual519a21 exit=0: protocol1
+                            frame byte-identical/current parser refusesv2, original
+                            Node/root/clock/facts/unknown recovery preserved. New
+                            codec/library starts no VM/broker/provider/key read,
+                            creates no marker/hold/event or origin/accounting proof.
+                            Native4.4/full38.3 later; normal SCRIPT-CONTROLS covers
+                            affected modules. No source changes after focused checks.
+                          - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md,
+                            DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/
+                            index/derived pages sync. README commands/SDK/public
+                            wire/schema/macros stable; scoped fact promoted,
+                            no general lesson. All focused children consumed;
+                            next protected provider/CA/session owner2 after clean
+                            normal commit and empty untracked message brief.
+                          Final pages3eb5de/book9f10db/cache293307/diff185d41
+                            exit=0; historical cached API not fresh qualification.
+                          Completion: REASONBRAID-REPAIR-0842; exact commit via Git.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.2`
+                          Status: `pending`
+                          Goal: protected original guest/provider/fixture CA/
+                            request-reader preparation and retained cleanup;
+                            split original scopes before code, no key or VM start.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3`
+                          Status: `pending`
+                          Goal: original protocol2 readiness/sole-parent-reader
+                            cancellation and staged-call exchange under original
+                            cut; split lifecycle and refusal controls before code.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4`
+                          Status: `pending`
+                          Goal: Node explicit broker startup/policy/channel/once
+                            custody, fresh original startup check and actual direct
+                            cleanup; split launch/receive before code, VM grant4.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3`
                       Status: `pending`
                       Goal: bind exact staged body/extent to original Node call
@@ -21041,7 +21109,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3` | `pending` | Split original broker policy/preparation/channel ownership |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.2` | `pending` | Protected original broker provider/CA/session inputs |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -21463,6 +21531,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0842` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.1`): explicit versioned broker preparation data, three Python controls/one original Node cross-language control pass; exact commit via Git.
 
 - `REASONBRAID-REPAIR-0841` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.2`): host-policy-matched Rust guest-call decoder, one selected control passes; exact commit via Git.
 

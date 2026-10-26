@@ -1,6 +1,17 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Explicit versioned guest broker preparation data (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.1`)
+
+R0842 encodes bounded protocol2 broker preparation from original Rust guest
+scope/config and host provider policy/operator CA path. Strict Python nested
+immutable parser reuses old guest rules; one-call finite maxima/lifetimes/paths
+are bounded. Three Python controls and one original Node cross-language control
+pass: exact Rust→isolated Python decode/reap, legacy refusal and unchanged v1/
+root/no-event assertions. No profile/CA/key open, VM/provider/grant or current
+launcher change. Protected input owner follows; public wire/SDK/macros stable.
+Details: docs/decisions/2026-10-26_explicit-versioned-guest-broker-preparation-data.md.
+
 ## 2026-10-26 — Host policy matched guest call decoding (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.2`)
 
 R0841 adds strict Rust protocol2 call decoding against expected labels and

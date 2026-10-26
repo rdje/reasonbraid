@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Explicit versioned guest broker preparation data (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.1`)
+
+R0842 encodes bounded protocol2 broker preparation from original Rust guest
+scope/config and host provider policy/operator CA path. Strict Python nested
+immutable parser reuses old guest rules; one-call finite maxima/lifetimes/paths
+are bounded. Three Python controls and one original Node cross-language control
+pass: exact Rust→isolated Python decode/reap, legacy refusal and unchanged v1/
+root/no-event assertions. No profile/CA/key open, VM/provider/grant or current
+launcher change. Protected input owner follows; public wire/SDK/macros stable.
+Details: docs/decisions/2026-10-26_explicit-versioned-guest-broker-preparation-data.md.
+
 ## 2026-10-26 — Host policy matched guest call decoding (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.2`)
 
 R0841 adds strict Rust protocol2 call decoding against expected labels and

@@ -11,6 +11,7 @@ mod policy;
 pub use policy::HostGuestCallPolicy;
 mod call;
 pub use call::GuestCallOffer;
+mod broker;
 mod source;
 pub use source::GuestWorkerSources;
 mod prepared;

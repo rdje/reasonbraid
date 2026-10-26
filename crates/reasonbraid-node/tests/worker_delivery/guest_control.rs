@@ -1,7 +1,52 @@
 //! Actual original Node/local/journal custody, no worker or VM launch.
 use super::*;
-use reasonbraid_node::{HostBudgetLimits, HostGuestConfig};
+use reasonbraid_node::{HostBudgetLimits, HostGuestCallPolicy, HostGuestConfig};
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
+
+fn decode_broker_in_python(frame: &[u8]) -> Value {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let mut child = Command::new("python3")
+        .current_dir(reasonbraid_core::repository_root().unwrap())
+        .args([
+            "-I",
+            "-B",
+            "-S",
+            "-c",
+            r#"
+import dataclasses,json,sys
+from pathlib import Path
+sys.path.insert(0,str(Path.cwd()/'scripts'))
+import harness_guest_broker as broker
+import harness_guest_worker as legacy
+import harness_private_store as store
+frame=sys.stdin.buffer.read(4101)
+assert len(frame)>=4 and int.from_bytes(frame[:4],'big')==len(frame)-4
+offer=broker.parse_offer(frame[4:])
+try: legacy.parse_offer(frame[4:])
+except store.Refused: pass
+else: raise AssertionError('legacy worker accepted broker preparation')
+print(json.dumps({'scope':offer.guest.scope_id,'profile':offer.provider.profile,
+ 'certificate':offer.provider.certificate,'port':offer.provider.port,
+ 'lifetime_ms':offer.provider.lifetime_ms,'maximum':dataclasses.asdict(offer.provider.maximum)}))
+"#,
+        ])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let sent = child.stdin.take().unwrap().write_all(frame);
+    // Always consume the exact child before checking either result.
+    let output = child.wait_with_output().unwrap();
+    sent.unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    serde_json::from_slice(&output.stdout).unwrap()
+}
 
 fn missing_guest_config(fixture: &Fixture) -> HostGuestConfig {
     let root = reasonbraid_core::repository_root().unwrap();
@@ -222,6 +267,44 @@ async fn bound_guest_preparation_retains_original_turn_sources_and_fixed_program
             "port": 1, "lifetime_ms": 1000,
         })
     );
+    let policy = HostGuestCallPolicy::new(
+        "target/private/provider.json",
+        23456,
+        host_calls::one(),
+        1000,
+    )
+    .unwrap();
+    let broker_frame = prepared
+        .broker_preparation_frame(&policy, "target/private/certificate.pem")
+        .unwrap();
+    assert_eq!(
+        u32::from_be_bytes(broker_frame[..4].try_into().unwrap()) as usize,
+        broker_frame.len() - 4
+    );
+    assert_eq!(
+        decode_broker_in_python(&broker_frame),
+        serde_json::json!({
+            "scope": original.scope_id, "profile": policy.provider_profile(),
+            "certificate": "target/private/certificate.pem", "port": 23456, "lifetime_ms": 1000,
+            "maximum": {"calls":1,"input_tokens":10,"output_tokens":10,"wall_clock_seconds":10,"request_bytes":32,"response_bytes":32},
+        })
+    );
+    for certificate in ["/absolute", "../foreign", "target/private/provider.json"] {
+        assert!(prepared
+            .broker_preparation_frame(&policy, certificate)
+            .is_err());
+    }
+    let too_long = HostGuestCallPolicy::new(
+        "target/private/provider.json",
+        23456,
+        host_calls::one(),
+        2000,
+    )
+    .unwrap();
+    assert!(prepared
+        .broker_preparation_frame(&too_long, "target/private/certificate.pem")
+        .is_err());
+    assert_eq!(prepared.preparation_frame().unwrap(), frame);
     // Same fixed lifecycle payload qualified from the Python preparation sender.
     let ready =
         serde_json::json!({"protocol": 1, "kind": "guest_ready", "scope_id": original.scope_id});

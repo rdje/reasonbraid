@@ -2887,6 +2887,43 @@ validation is recorded with the owning leaf; runtime/native broker qualification
 remains separate. Details:
 `docs/decisions/2026-10-26_host-selected-guest-call-policy-data.md`.
 
+### Explicit broker preparation data
+
+The original Rust preparation can encode a separate broker configuration:
+
+```rust,ignore
+let frame = prepared.broker_preparation_frame(
+    &policy,
+    "target/private/certificate.pem",
+)?;
+```
+
+This is a four-byte length followed by 1–4096 bytes of protocol2 JSON, kind
+`prepare_guest_broker`. It carries the original scope and existing guest fields
+(`runtime_profile`, `artifacts`, `port`, `lifetime_ms`), plus an exact `provider`
+object with `profile`, `certificate`, `port`, `lifetime_ms` and `maximum`.
+The maximum has exactly `calls`, `input_tokens`, `output_tokens`,
+`wall_clock_seconds`, `request_bytes`, and `response_bytes`.
+
+Provider paths and caps come from host policy; the fixture certificate is a
+canonical operator path distinct from the provider profile. One call and positive
+finite dimensions through the exact signed 64-bit range are required. Provider
+preparation lifetime fits both the call wall maximum and guest preparation
+lifetime. These are configured durations, not a renewed clock. Rust checks its
+original preparation before and after encoding. The strict Python data parser
+reuses existing guest configuration validation and returns nested immutable
+labels with value-free representations.
+
+Three focused Python controls and one original Node preparation control pass,
+including an actual Rust-frame-to-isolated-Python decode, exact decoder-child
+reaping, legacy rejection, unchanged protocol1 frame and retained original root
+custody. Construction/decoding opens no provider profile, certificate or key and
+starts no VM/provider. The current launcher still sends protocol1, whose worker
+rejects this new message; there is no implicit broker opt-in or execution grant.
+Protected input ownership, explicit channel/readiness/startup wiring, original
+Node per-call gates and native qualification follow under their own tasks.
+Details: `docs/decisions/2026-10-26_explicit-versioned-guest-broker-preparation-data.md`.
+
 ### Strict private guest preparation frames
 
 The internal guest bootstrap library accepts one fixed preparation object:

@@ -549,3 +549,10 @@ The original host parent stays held. A journal/commit error still retains
 conservative charge; a failed write is not an unused-work verdict. Ordinary
 unowned SDK execution is unchanged. See
 `docs/decisions/2026-10-26_mixed-sdk-host-operation-ownership.md`.
+
+`PreparedHostTurn::begin` now preserves that same original local root while
+committing a freshly checked, immutable-bound outer Dispatch marker. Its active
+owner retains a monotonic turn start; its error retains original custody without
+refund or renewed allowance. It starts no provider and creates no inner call.
+The [bound start contract](node-journal.md#starting-the-original-bound-host-turn)
+keeps per-call producer admission, cleanup and final accounting separate.

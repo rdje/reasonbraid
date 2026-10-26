@@ -71,3 +71,98 @@ impl Node {
         })
     }
 }
+
+/// A committed outer host turn with original root custody. This starts no
+/// producer/model request. Fresh per-call and exact producer checks still apply.
+#[must_use = "retain active host custody until cleanup and terminal accounting finish"]
+pub struct ActiveHostTurn {
+    node: Node,
+    scope: HostBudgetScope,
+    parent: ReservationReference,
+    _local: Arc<LocalBudget>,
+    started: tokio::time::Instant,
+}
+
+impl std::fmt::Debug for ActiveHostTurn {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("ActiveHostTurn { private bound custody }")
+    }
+}
+
+impl ActiveHostTurn {
+    pub fn node_id(&self) -> &str {
+        self.node.node_id()
+    }
+    pub fn scope(&self) -> &HostBudgetScope {
+        &self.scope
+    }
+    pub fn parent(&self) -> &ReservationReference {
+        &self.parent
+    }
+    /// Whole active-turn elapsed data, including startup/cleanup once wired.
+    /// This read does not settle a ledger or establish provider consumption.
+    pub fn elapsed(&self) -> std::time::Duration {
+        self.started.elapsed()
+    }
+}
+
+/// Start refusal or commit uncertainty retains the original owner's custody.
+/// Returned custody is no retry permit; a later begin rechecks durable state.
+#[derive(Debug)]
+pub struct HostTurnStartError {
+    error: HostBudgetError,
+    prepared: Box<PreparedHostTurn>,
+}
+
+impl HostTurnStartError {
+    pub fn error(&self) -> &HostBudgetError {
+        &self.error
+    }
+    pub fn into_parts(self) -> (HostBudgetError, PreparedHostTurn) {
+        (self.error, *self.prepared)
+    }
+}
+
+impl std::fmt::Display for HostTurnStartError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(formatter, "host turn start refused: {}", self.error)
+    }
+}
+impl std::error::Error for HostTurnStartError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(&self.error)
+    }
+}
+
+impl PreparedHostTurn {
+    /// Consume preparation only after fresh bound admission and outer Dispatch
+    /// commit. No producer, call hold or outgoing event is started by this method.
+    /// On refusal or ambiguous commit, custody/local charge remain with the error.
+    pub async fn begin(self) -> Result<ActiveHostTurn, HostTurnStartError> {
+        let started = tokio::time::Instant::now();
+        let result = {
+            let state = self.node.state.read().await;
+            if *state != NodeState::Schedulable {
+                Err(HostBudgetError::Refused("host node is not schedulable"))
+            } else {
+                self.node
+                    .journal
+                    .start_admitted_host_turn(&self.scope)
+                    .await
+            }
+        };
+        match result {
+            Ok(()) => Ok(ActiveHostTurn {
+                node: self.node,
+                scope: self.scope,
+                parent: self.parent,
+                _local: self._local,
+                started,
+            }),
+            Err(error) => Err(HostTurnStartError {
+                error,
+                prepared: Box::new(self),
+            }),
+        }
+    }
+}

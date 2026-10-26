@@ -39,7 +39,9 @@ pub use journal::{
     OperationRecorded, ProvenStatus, RecoveryReport, ResultEvent, TransitionRow, WorkItem,
     DURABILITY_JOURNAL_MODE, DURABILITY_SYNCHRONOUS,
 };
-pub use node::{EventDelivery, Node, NodeError, NodeState, PreparedHostTurn};
+pub use node::{
+    ActiveHostTurn, EventDelivery, HostTurnStartError, Node, NodeError, NodeState, PreparedHostTurn,
+};
 pub use supervisor::{
     execute_attempt, execute_attempt_emitting, execute_attempt_reporting, ExecutionReport,
     FailureEventBuilder, LocalBudget, ResultEventBuilder, SupervisorError, TerminalEventBuilders,

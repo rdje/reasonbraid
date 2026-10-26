@@ -324,6 +324,55 @@ without partial scopes or attempt/event writes. It does not qualify real server
 admission, producer provenance, PG, old binaries or live execution. See
 `docs/decisions/2026-10-26_prepared-host-admission-ownership.md`.
 
+### Starting the original bound host turn
+
+`PreparedHostTurn::begin(self)` now consumes preparation and, on success,
+returns a private, non-clone `ActiveHostTurn`. The originating node must still
+be schedulable. An IMMEDIATE transaction re-reads the original frozen scope,
+checks its unchanged snapshot, closure/deadline and prepared outer state, and
+compares the current command's physical identity/parent/admission metadata to
+the frozen binding. Fresh own-tenant cache/epoch/server-time checks run again;
+a refreshed approval or replaced reservation cannot renew the old scope.
+The parent must still be applicable. The canonical Dispatch marker then commits
+without an outgoing event or another local debit.
+
+```rust
+match prepared.begin().await {
+    Ok(active) => {
+        let original_scope = active.scope();
+        let original_parent = active.parent();
+        let active_elapsed = active.elapsed(); // data, not settlement authority
+        // Retain active custody for the later trusted producer and cleanup path.
+    }
+    Err(failure) => {
+        let (cause, prepared_custody) = failure.into_parts();
+        // Retain custody while resolving cause and the durable state.
+        // No automatic refund, renewed scope or provider retry follows.
+    }
+}
+```
+
+The active owner retains the same Node, original scope/parent and exact local
+ledger. Its monotonic start precedes the marker operation so later producer
+startup/cleanup can be included in whole active-turn elapsed data. Starting
+creates no inner call hold and starts **no runtime, guest, adapter or provider
+request**. Fresh inner-call and exact producer/request/lease/runtime binding
+remain separate gates. The ordinary worker does not opt into host execution.
+
+A `HostTurnStartError` owns the original prepared custody and typed cause.
+Known refusal changes no attempt/history/event and retains the full local root.
+A commit error may leave the marker uncertain; returned custody is no retry
+permit, and another begin always checks actual durable state. Dropping active
+or error custody gives no automatic refund. A crash after the marker recovers
+to `outcome_unknown`, preserving charges until independent proof or adjudication.
+
+The selected Node/SQLite/HTTP-stub control verifies the committed original marker,
+no second debit/event, retained refusal custody, stale corrected clock/own epoch,
+changed decision/parent/snapshot, closure/state/readiness refusal and honest crash
+recovery. Commit faults, exact expiry edges, actual producer/central/PG and
+old-binary/live qualification remain in the later native batch. See
+`docs/decisions/2026-10-26_bound-host-turn-start.md`.
+
 ## Finite host scopes and call holds
 
 R0782 adds a storage foundation for a host that will later broker multiple

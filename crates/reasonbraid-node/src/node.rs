@@ -102,7 +102,7 @@ impl From<ChannelError> for NodeError {
 }
 
 mod host_admission;
-pub use host_admission::PreparedHostTurn;
+pub use host_admission::{ActiveHostTurn, HostTurnStartError, PreparedHostTurn};
 
 /// What became of a journaled event handed to [`Node::deliver_journaled_event`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -1,6 +1,7 @@
 //! Prepared node admission/hold composition; no producer is launched.
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{CacheVerdict, ReservationReference};
+use sqlx::SqliteConnection;
 
 use super::{
     correction, corrupt, operation_has_scope, scope, HostBudgetError, HostBudgetLimits,
@@ -52,29 +53,7 @@ impl Journal {
                 "physical operation already has host or attempt history",
             ));
         }
-        let decision =
-            cached_admission::read(&mut tx, &command_id)
-                .await?
-                .ok_or(HostBudgetError::Refused(
-                    "host admission requires cached allow",
-                ))?;
-        let epoch: Option<i64> =
-            sqlx::query_scalar("SELECT epoch FROM tenant_epochs WHERE tenant_id=?")
-                .bind(&tenant_id)
-                .fetch_optional(&mut *tx)
-                .await?;
-        let epoch = epoch.ok_or(HostBudgetError::Refused(
-            "host tenant has no epoch reference",
-        ))?;
-        let epoch = u64::try_from(epoch).map_err(|_| corrupt("host tenant epoch is negative"))?;
-        let server_now = correction(&mut tx).await?.server_time_at(now)?;
-        if decision.decided_at > server_now
-            || !matches!(decision.evaluate(server_now, epoch), CacheVerdict::Allow)
-        {
-            return Err(HostBudgetError::Refused(
-                "host cached allow is stale, future-dated or refused",
-            ));
-        }
+        fresh_server_time(&mut tx, &command_id, &tenant_id, now).await?;
         let scope = scope::write(&mut tx, attempt_id, limits, deadline, now).await?;
         let parent: ReservationReference =
             serde_json::from_value(scope.binding["reservation"].clone()).map_err(corrupt)?;
@@ -94,4 +73,35 @@ impl Journal {
         // not infer unused work or silently refund the local allowance.
         Ok((scope, parent))
     }
+}
+
+pub(super) async fn fresh_server_time(
+    conn: &mut SqliteConnection,
+    command_id: &str,
+    tenant_id: &str,
+    now: DateTime<Utc>,
+) -> Result<DateTime<Utc>, HostBudgetError> {
+    let decision = cached_admission::read(&mut *conn, command_id)
+        .await?
+        .ok_or(HostBudgetError::Refused(
+            "host admission requires cached allow",
+        ))?;
+    let epoch: Option<i64> =
+        sqlx::query_scalar("SELECT epoch FROM tenant_epochs WHERE tenant_id=?")
+            .bind(tenant_id)
+            .fetch_optional(&mut *conn)
+            .await?;
+    let epoch = epoch.ok_or(HostBudgetError::Refused(
+        "host tenant has no epoch reference",
+    ))?;
+    let epoch = u64::try_from(epoch).map_err(|_| corrupt("host tenant epoch is negative"))?;
+    let server_now = correction(&mut *conn).await?.server_time_at(now)?;
+    if decision.decided_at > server_now
+        || !matches!(decision.evaluate(server_now, epoch), CacheVerdict::Allow)
+    {
+        return Err(HostBudgetError::Refused(
+            "host cached allow is stale, future-dated or refused",
+        ));
+    }
+    Ok(server_now)
 }

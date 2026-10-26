@@ -6561,12 +6561,104 @@ silently promoted.
                         Completion: REASONBRAID-REPAIR-0799 done, no native job.
                           Commit clean before fresh bound host boundary.2.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.2`
-                        Status: `pending`
+                        Status: `active`
                         Goal: fresh bound host turn/call durable dispatch ownership
                           with original admission, cancellation and finite holds
                           rechecked at the actual irreversible boundary.
                         Acceptance: selected positive/stale/replay/closure/cap
                           controls; exact producer origin still.3 before live use.
+                        Activation: cleandf0398df/R0799,f83ed7 hooks0;
+                          aa56e0/1ed7ea brief0/untracked/clean before selection.
+                          Readse453ff/e2c5de recover exact prepared owner/scope,
+                          original binding query, fresh own-tenant/cache/clock
+                          checks, closure reader and canonical transition writer.
+                          Prior bound-parent, SDK exclusion and producer contracts
+                          remain scoped; relevant book/roadmap14/17.4 recovered.
+                        Safe split before code: .1 consume the prepared owner at
+                          a fresh bound outer-start marker, retain local custody
+                          on refusal/uncertainty; .2 fresh inner-call hold/dispatch
+                          ownership. Exact producer origin remains next.3 and
+                          cleanup/final report.4; no model route opt-in here.
+                        Children:
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.2.1`
+                          Status: `done`
+                          Goal: PreparedHostTurn can become a private non-clone
+                            ActiveHostTurn only after fresh original binding,
+                            own-tenant admission/readiness/window/closure checks
+                            and atomic outer Dispatch commit. Whole-turn monotonic
+                            start precedes startup; no producer/model call begins.
+                          Plan before code: share same-connection fresh admission
+                            policy with preparation. IMMEDIATE start reads original
+                            frozen scope/command/parent, refuses changed snapshots
+                            or refreshed/rebound metadata, closed/deadline/parent
+                            window, missing/stale/negative epoch/cache, wrong outer
+                            state. Canonical transition writer commits marker with
+                            no event; no second local debit/refund or scope renewal.
+                            Consume prepared owner on success, retain exact Node/
+                            scope/parent/ledger with monotonic start in Active type.
+                          Error contract before code: typed start error owns the
+                            original prepared custody and error; no clone/serialize
+                            or caller identity/parent/usage argument. On refusal/
+                            commit uncertainty retain root hold; returned custody
+                            is no retry permit, next call rechecks durable state.
+                            Actual per-call producer origin/cleanup remains gated.
+                          Focused plan: one selected existing Node/SQLite/HTTP-stub
+                            control for start marker/binding/hold, stale offset,
+                            own-epoch changes/missing, original-command rebound,
+                            closure/deadline/state/snapshot refusals preserving
+                            custody and no event, and honest crash recovery.
+                            No provider/PG/full suite/strict lint per feature.
+                          Acceptance: actual selected result, book/live/canonical
+                            sync and clean normal-hook commit before inner gate.2.
+                          - [x] REPRODUCE / ROOT CAUSE — e453ff/e2c5de read
+                            prepared custody/original scope/closure/cache/clock/
+                            canonical writer; as-of preparation cannot substitute
+                            for a fresh original-bound outer start. New feature,
+                            no pre-existing live producer failure asserted.
+                          - [x] FIX — private canonical command row/binding and
+                            borrowed fresh-policy helpers; IMMEDIATE original
+                            snapshot/current physical binding, own-tenant fresh
+                            allow/window/closure/prepared checks then canonical
+                            Dispatch commit with no event/debit/refund. Consumed
+                            prepared owner becomes private ActiveHostTurn with
+                            original Node/scope/parent/ledger and monotonic start;
+                            typed boxed-error custody preserved on failure. No
+                            producer or model call, clone/serde/identity selectors.
+                          - [x] ADDRESSED / FOCUSED CHECK — cargo test -p
+                            reasonbraid-node --test worker_delivery bound_host_start
+                            --locked:5247c6 actual0/full,1pass/0fail/11filtered,
+                            1m06s compile/0.13s test. No Rust changed after launch;
+                            process/log/result target/bound_host_start_2026-10-26/
+                            run-1. Source5c2641/cff411 authoring helper/test-field
+                            issues corrected before launch, no failed compile.
+                          - [x] NO REGRESSION — same selected control verifies
+                            original committed marker/root/binding/no extra event
+                            or debit, active elapsed data and post-marker recovery
+                            to unknown. Offline/stale corrected clock/changed or
+                            missing/negative epoch, decision/parent/snapshot change,
+                            closure and prior Dispatch refuse without new state/
+                            history/event while original custody/charge remains,
+                            including drop. Actual commit fault/cancel/exact expiry/
+                            producer/central/PG/old-binary/native3.3.4/full CI38.3
+                            stay later before live opt-in; no full suite/lint run.
+                          - [x] LOCKSTEP — node-journal/budget bound-start book,
+                            canonical/INDEX, CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                            MEMORY.md, task frontier/index sync. Pagesb76f05/
+                            book49df26 actual0; cached API f906f1 actual0 after
+                            book completion, no fresh Rustdoc. Scope precision
+                            expression/exception unchanged; README commands/
+                            macros/Rust8/Python7/SDK1/server8/7/journal10 stay. No
+                            generic lesson promoted. Actual per-call/exact producer/
+                            cleanup/live qualification stays separately owned.
+                          Completion: REASONBRAID-REPAIR-0800 done, no native job.
+                            Commit clean before inner-call gate.2 activation.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.2.2`
+                          Status: `pending`
+                          Goal: bind fresh per-call hold/dispatch ownership to the
+                            active original turn, checked caps/window/admission,
+                            no caller substitution or repeated dispatch permission.
+                          Acceptance: selected positive/stale/cap/closure/replay
+                            controls; exact trusted producer remains.3 before live.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3`
                         Status: `pending`
                         Goal: exact trusted fixed producer/lease/request/runtime
@@ -17402,7 +17494,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.2` | `pending` | Fresh bound host turn/call durable dispatch ownership |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.2.2` | `pending` | Fresh bound inner-call hold and dispatch ownership |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

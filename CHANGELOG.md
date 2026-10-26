@@ -1,6 +1,18 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Bound host turn start (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.2.1`)
+
+R0800 consumes prepared custody only after fresh original binding/admission,
+own-tenant epoch, readiness, closure/window and outer-state checks. The canonical
+Dispatch marker commits with no event or second local debit. A private active
+owner retains original Node/scope/parent/ledger and monotonic start; a typed error
+retains original custody with no refund or automatic retry. One selected control
+passes original-marker/refusal/recovery legs. No producer, guest or model call
+starts; per-call origin/cleanup/native/live qualification remains separately
+owned. SDK1/versions/schema/macros unchanged. Details:
+docs/decisions/2026-10-26_bound-host-turn-start.md.
+
 ## 2026-10-26 — Mixed SDK/host operation ownership (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.1`)
 
 R0799 fixes a reproduced P1: ordinary SDK1 Worker invoked the fake adapter and

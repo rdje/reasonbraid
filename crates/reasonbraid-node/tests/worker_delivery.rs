@@ -17,6 +17,9 @@ mod host_admission;
 #[path = "worker_delivery/host_ownership.rs"]
 mod host_ownership;
 
+#[path = "worker_delivery/host_start.rs"]
+mod host_start;
+
 use std::time::Duration;
 
 use chrono::Utc;

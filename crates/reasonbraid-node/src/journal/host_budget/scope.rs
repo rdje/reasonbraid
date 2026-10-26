@@ -2,7 +2,7 @@
 use chrono::{DateTime, Utc};
 use reasonbraid_core::ReservationReference;
 use serde_json::{json, Value};
-use sqlx::{Row, SqliteConnection};
+use sqlx::{sqlite::SqliteRow, Row, SqliteConnection};
 use uuid::Uuid;
 
 use super::{correction, corrupt, HostBudgetError, HostBudgetLimits, HostBudgetScope};
@@ -14,16 +14,7 @@ pub(super) async fn write(
     deadline: DateTime<Utc>,
     now: DateTime<Utc>,
 ) -> Result<HostBudgetScope, HostBudgetError> {
-    let row = sqlx::query(
-        "SELECT a.status, a.operation_id, c.command_id, c.tenant_id, c.thread_id, \
-         c.payload, c.authz_ref, c.policy_digest, c.decided_at, c.revocation_epoch \
-         FROM attempts a JOIN operations o ON o.operation_id=a.operation_id \
-         JOIN commands c ON c.command_id=o.command_id WHERE a.attempt_id=?",
-    )
-    .bind(attempt_id)
-    .fetch_optional(&mut *conn)
-    .await?
-    .ok_or(HostBudgetError::Refused("unknown outer attempt"))?;
+    let row = command_row(conn, attempt_id).await?;
     if row.try_get::<&str, _>("status")? != "prepared" {
         return Err(HostBudgetError::Refused(
             "scope requires a prepared outer attempt",
@@ -60,28 +51,7 @@ pub(super) async fn write(
             "host deadline exceeds the parent window or time limit",
         ));
     }
-    let authz_ref: Option<String> = row.try_get("authz_ref")?;
-    let digest: Option<String> = row.try_get("policy_digest")?;
-    let decided_at: Option<String> = row.try_get("decided_at")?;
-    let epoch: Option<i64> = row.try_get("revocation_epoch")?;
-    if authz_ref.as_ref().is_none_or(|s| s.is_empty())
-        || digest.as_ref().is_none_or(|s| s.is_empty())
-        || decided_at.as_ref().is_none_or(|s| s.is_empty())
-        || epoch.is_none_or(|epoch| epoch < 0)
-    {
-        return Err(HostBudgetError::Refused(
-            "outer command lacks authorization metadata",
-        ));
-    }
-    let binding = json!({
-        "operation_id": row.try_get::<String,_>("operation_id")?,
-        "command_id": row.try_get::<String,_>("command_id")?,
-        "tenant_id": row.try_get::<String,_>("tenant_id")?,
-        "thread_id": row.try_get::<String,_>("thread_id")?,
-        "authz_ref": authz_ref, "policy_digest": digest,
-        "decided_at": decided_at, "revocation_epoch": epoch,
-        "reservation": reservation,
-    });
+    let binding = command_binding(&row, &reservation)?;
     let scope_id = format!("hscope_{}", Uuid::now_v7());
     let mut query = sqlx::query(
         "INSERT INTO host_budget_scopes(scope_id,attempt_id,binding_json,calls, \
@@ -106,4 +76,49 @@ pub(super) async fn write(
         limits,
         deadline,
     })
+}
+
+pub(super) async fn command_row(
+    conn: &mut SqliteConnection,
+    attempt_id: &str,
+) -> Result<SqliteRow, HostBudgetError> {
+    sqlx::query(
+        "SELECT a.status, a.operation_id, c.command_id, c.tenant_id, c.thread_id, \
+         c.payload, c.authz_ref, c.policy_digest, c.decided_at, c.revocation_epoch \
+         FROM attempts a JOIN operations o ON o.operation_id=a.operation_id \
+         JOIN commands c ON c.command_id=o.command_id WHERE a.attempt_id=?",
+    )
+    .bind(attempt_id)
+    .fetch_optional(&mut *conn)
+    .await?
+    .ok_or(HostBudgetError::Refused("unknown outer attempt"))
+}
+
+pub(super) fn command_binding(
+    row: &SqliteRow,
+    reservation: &ReservationReference,
+) -> Result<Value, HostBudgetError> {
+    let authz_ref: Option<String> = row.try_get("authz_ref")?;
+    let digest: Option<String> = row.try_get("policy_digest")?;
+    let decided_at: Option<String> = row.try_get("decided_at")?;
+    let epoch: Option<i64> = row.try_get("revocation_epoch")?;
+    if authz_ref.as_ref().is_none_or(|s| s.is_empty())
+        || digest.as_ref().is_none_or(|s| s.is_empty())
+        || decided_at.as_ref().is_none_or(|s| s.is_empty())
+        || epoch.is_none_or(|epoch| epoch < 0)
+    {
+        return Err(HostBudgetError::Refused(
+            "outer command lacks authorization metadata",
+        ));
+    }
+    let binding = json!({
+        "operation_id": row.try_get::<String,_>("operation_id")?,
+        "command_id": row.try_get::<String,_>("command_id")?,
+        "tenant_id": row.try_get::<String,_>("tenant_id")?,
+        "thread_id": row.try_get::<String,_>("thread_id")?,
+        "authz_ref": authz_ref, "policy_digest": digest,
+        "decided_at": decided_at, "revocation_epoch": epoch,
+        "reservation": reservation,
+    });
+    Ok(binding)
 }

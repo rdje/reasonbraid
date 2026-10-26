@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Original staged guest call metadata (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.1`)
+
+R0840 adds strict bounded immutable protocol2 guest_call labels and original
+staged request frame encoding with before/after source/cut/cancel checks. Work,
+canonical extent/output cap/hash derive from held input; no body/key/selectors,
+channel send/once/hold/grant or authority from labels/digest. Four focused actual
+file/data controls pass with no key/runtime, including encoding-time cancel/
+replacement refusal. Protocol1 remains preparation-only; Rust decoder/original
+channel/Node producer binding follows. Public wire/SDK/schema/macros stable.
+Details: docs/decisions/2026-10-26_original-staged-guest-call-metadata.md.
+
 ## 2026-10-26 — Host-selected guest call policy data (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.1`)
 
 R0839 adds immutable provider-profile/fixture-port/one-call maxima/lifetime data,

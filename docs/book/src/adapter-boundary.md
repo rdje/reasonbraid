@@ -3125,6 +3125,39 @@ execution grant, provider usage or task result. Original FIFO/lifetime ownership
 actual Node per-call producer binding and guest execution follow. Details:
 `docs/decisions/2026-10-26_protected-canonical-guest-request-staging.md`.
 
+### Original staged-call metadata
+
+A still-current protected request can encode metadata for its future private
+Node exchange:
+
+```python
+frame = staged.offer_frame(original_scope_label, sequence=1)
+# A four-byte big-endian payload length followed by bounded JSON data.
+```
+
+The new internal message is protocol2, kind `guest_call`, with exactly
+`scope_id`, `sequence`, `work`, `request_bytes`, `output_tokens`, and
+`request_sha256`. The original staged owner derives its work path, canonical
+body length/output cap and SHA256 from held input, checking the original sources
+and original preparation deadline/cancellation before and after encoding. No
+body, model, endpoint or credential enters the message. Expired/cancelled input
+can still be inspected for cleanup but cannot create a new offer frame.
+
+The data parser requires 1–4096 bytes, strict JSON without duplicate/unknown
+fields, the existing bounded scope/path rules, a positive sequence through the
+exact signed 64-bit range, request bytes through the existing 2MiB input cap,
+output tokens through the existing 2048 cap and a lowercase 64-digit digest.
+Parsed labels are immutable and have a value-free representation.
+
+Encoding sends nothing, reserves nothing and consumes no once/replay state.
+Repeated encoding is permitted. Copied labels or a matching digest authenticate
+no original FIFO, worker, turn, request or spending authority. The existing
+protocol1 child remains preparation-only. Rust policy matching, original channel
+consumption, fresh Node hold/Dispatch and protected producer binding remain
+separate work. Four focused controls pass actual protected files without a key
+or runtime, strict negative cases and original before/after source/cancel guards.
+Details: `docs/decisions/2026-10-26_original-staged-guest-call-metadata.md`.
+
 ### Inspecting original guest inputs during execution
 
 Broker code can inspect original session inputs while the guest writes its

@@ -19988,10 +19988,69 @@ silently promoted.
                         staged-call offer/channel codec before code, after clean
                         normal commit and empty untracked brief.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2`
-                      Status: `pending`
+                      Status: `in_progress`
                       Goal: strict private staged-call offer and original worker
                         request-channel custody; host policy supplies selectors,
                         guest only typed input. Split codec/lifecycle before code.
+                      Split2026-10-26: explicit protocol2 guest_call data codec
+                        before receiver/channel consumption. Existing protocol1
+                        fixed worker remains preparation-only; no new grant.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.1`
+                        Status: `done`
+                        Goal: strict bounded immutable staged-call metadata and
+                          original GuestRequestInput frame encoding under its
+                          original cut/cancel and before/after source checks.
+                        Scope: protocol2 guest_call, scope/sequence/work/extent/
+                          output cap/canonical body SHA256; no body/key/selectors
+                          in frame, channel/Node authority from labels or hash.
+                        Acceptance: actual protected files with missing key,
+                          strict negative matrix, source replacement/closed/
+                          expiry/cancel and final-guard controls; one focused
+                          Python module, book/live/canonical/task synchronization.
+                        - [x] ROOT CAUSE / REQUIREMENT —actual8c35b7 original
+                          staged request andb74a42 preparation-only guest child,
+                          existingeced5c bounded private data contracts require
+                          a separately versioned call codec before channel/Node
+                          binding; no silent protocol1 grant or data authority.
+                        - [x] FIX —strict protocol2 guest_call codec and staged
+                          offer_frame original source/cut/cancel before/after;
+                          immutable labels/private repr, existing JSON/path/
+                          identifier/input bounds, positive i64 sequence/digest.
+                          Actual818f29 exit=0, no body/key/endpoint/sender proof.
+                        - [x] ADDRESSED —python3 -B -m unittest discover -s
+                          scripts/tests -p test_harness_guest_call.py final818f29
+                          exit=0/full,4tests0.138s; raw/result retained
+                          target/guest_call_codec_2026-10-26/final-1. Actual held
+                          files/missing key/open spy/no-runtime spy, strict
+                          malformed/duplicate/unknown/type/range/path negatives,
+                          equal-byte replacement/closed/expiry/cancel and final
+                          encoding-time source/cancel refusal all pass.
+                        - [x] NO REGRESSION —final818f29 exit=0 preserves staged
+                          request/profile/body files and after-expiry inspection;
+                          encoding sends nothing/consumes no once/replay state.
+                          No protocol1/bootstrap/framing/admission/producer change,
+                          no Node/VM/provider/runtime qualification. Rust decoder2,
+                          channel3 and native4.4/full batch38.3 retain owners;
+                          normal SCRIPT-CONTROLS covers affected shared modules.
+                        - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md,
+                          DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/
+                          index/derived pages sync. README objective/commands,
+                          SDK/public wire/schema/macros stable. Scoped fact
+                          promoted, no general lesson. Next decoder2 from clean
+                          normal commit; all focused check children consumed.
+                        Final pages46631c/book64187f/cachebfc99e/diff5ef32e
+                          exit=0; historical cached API not fresh qualification.
+                        Completion: REASONBRAID-REPAIR-0840; exact commit via Git.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.2`
+                        Status: `pending`
+                        Goal: strict Rust staged-call decoder matched to host
+                          policy, then split original channel/once consumption
+                          before code; parser data creates no original authority.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3`
+                        Status: `pending`
+                        Goal: original guest broker policy/preparation/channel
+                          ownership and one staged-call exchange; explicitly
+                          version startup, split lifecycle/receive before code.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3`
                       Status: `pending`
                       Goal: bind exact staged body/extent to original Node call
@@ -20944,7 +21003,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2` | `pending` | Split strict staged-call offer and original channel custody |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.2` | `pending` | Rust staged-call data decoder matched to host policy |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -21366,6 +21425,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0840` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.1`): strict original staged-call metadata codec, four focused controls pass; exact commit via Git.
 
 - `REASONBRAID-REPAIR-0839` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.1`): immutable host-selected guest call policy, focused package check passes; exact commit via Git.
 

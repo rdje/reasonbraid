@@ -1,6 +1,17 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Original staged guest call metadata (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.1`)
+
+R0840 adds strict bounded immutable protocol2 guest_call labels and original
+staged request frame encoding with before/after source/cut/cancel checks. Work,
+canonical extent/output cap/hash derive from held input; no body/key/selectors,
+channel send/once/hold/grant or authority from labels/digest. Four focused actual
+file/data controls pass with no key/runtime, including encoding-time cancel/
+replacement refusal. Protocol1 remains preparation-only; Rust decoder/original
+channel/Node producer binding follows. Public wire/SDK/schema/macros stable.
+Details: docs/decisions/2026-10-26_original-staged-guest-call-metadata.md.
+
 ## 2026-10-26 — Host-selected guest call policy data (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.1`)
 
 R0839 adds immutable provider-profile/fixture-port/one-call maxima/lifetime data,

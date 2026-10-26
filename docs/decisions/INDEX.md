@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Original staged guest call metadata](2026-10-26_original-staged-guest-call-metadata.md) | original body metadata; data only | R0840 encodes strict protocol2 call labels under original held input/cut/cancel, four focused controls pass; copied labels/hash grant no Node authority. |
 | [2026-10-26 Host-selected guest call policy data](2026-10-26_host-selected-guest-call-policy-data.md) | operator selectors; finite one-call data | R0839 separates provider profile/fixture port/maxima/lifetime from VM config; original request/Node hold/Dispatch/producer binding remains required. |
 | [2026-10-26 Original guest FIFO reader ownership](2026-10-26_original-guest-FIFO-reader-ownership.md) | original read FD/cut; coordinated close | R0838 owns original FIFO framing/read-close lifetime and state claims, eight controls pass including reproduced nested-read fix; bytes grant no Node/provider authority. |
 | [2026-10-26 Explicit original live guest input inspection](2026-10-26_explicit-original-live-guest-input-inspection.md) | mutable live disk; original identity | R0837 adds explicit live same-file/fixed-size mode for future FIFO source checks, preserving initial/post-run predicates; four small-file controls pass, no native authority. |

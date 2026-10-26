@@ -5,6 +5,7 @@ bytes cannot select endpoint, credential, command, work base or spending policy.
 This association authenticates no FIFO/guest origin and starts no transport.
 """
 from contextlib import ExitStack
+import hashlib
 import os
 import uuid
 
@@ -86,6 +87,21 @@ class GuestRequestInput:
                 or self._body.expected != self._request.encoded):
             raise store.Refused('original guest request association changed')
         self._body.check()
+
+    def offer_frame(self, scope_id, sequence):
+        """Derive private call labels under the original preparation cut/cancel.
+
+        This encodes data only: no send, once/replay claim, Node hold or grant.
+        The owning channel must later bind these labels to its original turn.
+        """
+        from harness_guest_call import encode_offer
+        guard(self._deadline, self._cancel)
+        self.check()
+        frame = encode_offer(scope_id, sequence, self.work_relative, self.request_bytes,
+                             self.output_limit, hashlib.sha256(self._request.encoded).hexdigest())
+        self.check()
+        guard(self._deadline, self._cancel)
+        return frame
 
     @property
     def request_bytes(self):

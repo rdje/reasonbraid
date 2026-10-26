@@ -1,6 +1,7 @@
 //! Original-parent accounting data; no terminal write or settlement authority.
 use reasonbraid_core::{BudgetDimensions, ReservationReference, WorkUsageV8};
 use serde_json::Value;
+use sqlx::SqliteConnection;
 
 use super::{
     closure, corrupt, measured, read_scope, HostBudgetClosure, HostBudgetError, HostBudgetScope,
@@ -72,35 +73,44 @@ impl Journal {
         whole_turn_seconds: u64,
     ) -> Result<HostTurnAccounting, HostBudgetError> {
         let mut tx = self.pool.begin().await?;
-        let scope = read_scope(&mut tx, scope_id).await?;
-        let closure =
-            closure::read_closure(&mut tx, scope_id)
-                .await?
-                .ok_or(HostBudgetError::Refused(
-                    "host scope must be closed before turn accounting",
-                ))?;
-        let parent: ReservationReference =
-            serde_json::from_value(scope.binding["reservation"].clone()).map_err(corrupt)?;
-        if !parent.dimensions.covers(&scope.limits.dimensions()) {
-            return Err(corrupt("original parent does not cover the frozen host limits").into());
-        }
-        let command_id = scope.binding["command_id"]
-            .as_str()
-            .filter(|id| !id.is_empty())
-            .ok_or_else(|| corrupt("host binding has no physical command"))?
-            .to_owned();
-        let measured = measured::totals(&mut tx, scope_id)
-            .await?
-            .turn_dimensions(whole_turn_seconds);
-        let charge = measured.unknown_charged_at(&parent.dimensions);
+        let accounting = read(&mut tx, scope_id, whole_turn_seconds).await?;
         tx.commit().await?;
-        Ok(HostTurnAccounting {
-            scope,
-            command_id,
-            parent,
-            closure,
-            measured,
-            charge,
-        })
+        Ok(accounting)
     }
+}
+
+pub(super) async fn read(
+    conn: &mut SqliteConnection,
+    scope_id: &str,
+    whole_turn_seconds: u64,
+) -> Result<HostTurnAccounting, HostBudgetError> {
+    let scope = read_scope(&mut *conn, scope_id).await?;
+    let closure =
+        closure::read_closure(&mut *conn, scope_id)
+            .await?
+            .ok_or(HostBudgetError::Refused(
+                "host scope must be closed before turn accounting",
+            ))?;
+    let parent: ReservationReference =
+        serde_json::from_value(scope.binding["reservation"].clone()).map_err(corrupt)?;
+    if !parent.dimensions.covers(&scope.limits.dimensions()) {
+        return Err(corrupt("original parent does not cover the frozen host limits").into());
+    }
+    let command_id = scope.binding["command_id"]
+        .as_str()
+        .filter(|id| !id.is_empty())
+        .ok_or_else(|| corrupt("host binding has no physical command"))?
+        .to_owned();
+    let measured = measured::totals(&mut *conn, scope_id)
+        .await?
+        .turn_dimensions(whole_turn_seconds);
+    let charge = measured.unknown_charged_at(&parent.dimensions);
+    Ok(HostTurnAccounting {
+        scope,
+        command_id,
+        parent,
+        closure,
+        measured,
+        charge,
+    })
 }

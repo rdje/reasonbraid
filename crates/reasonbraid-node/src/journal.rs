@@ -59,6 +59,7 @@ mod transition;
 pub use host_budget::{
     HostBudgetClosure, HostBudgetError, HostBudgetLimits, HostBudgetScope, HostCallEvent,
     HostCallFact, HostCallHold, HostCallUsage, HostMeasuredUsage, HostTurnAccounting,
+    HostTurnFinalization, HostTurnOutcome,
 };
 
 /// How far this node's clock may differ from the server's before the
@@ -2028,7 +2029,7 @@ mod tests {
         assert_eq!(health.journal_mode, "wal");
         assert_eq!(health.synchronous, "FULL");
         assert_eq!(health.foreign_keys, 1);
-        assert_eq!(health.user_version, 9, "migrations set the schema version");
+        assert_eq!(health.user_version, 10, "migrations set the schema version");
         assert_eq!(health.quick_check, "ok");
         assert!(health.busy_timeout_ms > 0);
     }

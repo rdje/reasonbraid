@@ -1,6 +1,20 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Counted host terminal receipts (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.2.2`)
+
+R0794 atomically freezes a closed host's original physical binding, measured
+contract8 report, raw outcome and first receipt with state/history/event. Known
+call lifecycles are required; unresolved work retains its holds and may finalize
+only after late proof. Exact replay returns the original payload/time; conflicting
+outcome/id/duration and invalid ranges refuse without terminal writes. Parent
+unknown-charge policy stays separate from measured telemetry and local credit.
+One selected SQLite control passes, including concurrent replay, rollback,
+late proof and reopen. Journal10 is current; SDK1/node7/server source8/7 remain.
+This prepared storage API is unused by the current worker; worker8, trusted
+issuer/cleanup and broader native qualification remain owned. Macro statuses
+unchanged. Details: docs/decisions/2026-10-26_counted-host-terminal-receipts.md.
+
 ## 2026-10-26 — Shared journal transition transaction (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.2.1`)
 
 R0793 preserves the canonical state/evidence/history/event write while allowing

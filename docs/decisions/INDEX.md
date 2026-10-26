@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Counted host terminal receipts](2026-10-26_counted-host-terminal-receipts.md) | prepared counted storage; focused SQLite | R0794 atomically freezes one bound core8 receipt, refuses unresolved call life and preserves exact replay; node7/SDK1 and issuer remain gated, schema10 adds the link. |
 | [2026-10-26 Shared journal transition transaction](2026-10-26_shared-journal-transition-transaction.md) | private composition foundation; focused units | R0793 preserves canonical transition/history/event behavior while letting a caller retain the transaction for later accounting writes; public7/SDK1 and schema stay. |
 | [2026-10-26 Bound host turn accounting](2026-10-26_bound-host-turn-accounting.md) | read-only bound accounting; focused SQLite | R0792 separates observed counted usage from original-parent conservative charge without substituting inner maxima; terminal event/late-proof handling and issuer authority remain separate. |
 | [2026-10-26 Saved-context event delivery](2026-10-26_saved-context-event-delivery.md) | reproduced P1; versioned delivery/refusal | R0791 validates saved identity before HTTP, preserves known versions within both windows and retains unknown context; drain-before-upgrade operator path is explicit, actual old binaries remain later. |

@@ -34,6 +34,7 @@ inspect it.
 | `host_call_holds` | One immutable original maximum per proposed inner provider call |
 | `host_call_facts` | Append-only dispatch, unknown, measured terminal or proven-unused facts; effective charges preserve every original hold |
 | `host_budget_closures` | Durable stop gate preventing new holds or dispatch markers, without erasing outstanding charges or late evidence |
+| `host_turn_finalizations` | First counted terminal receipt linked atomically to its closed scope and outgoing event, with original outcome/duration/time |
 
 ## Durability
 
@@ -160,7 +161,7 @@ inner writer does not begin or commit; its caller must propagate a later failure
 or explicitly roll back the whole operation. A focused SQLite control verifies
 that even a successful transition/event write disappears after a later caller
 constraint failure and rollback. The existing receipt-collision control also
-passes. Public SDK1 behavior, current channel7 and schema9 remain unchanged;
+passes. This foundation preserves public SDK1 behavior and the current channel;
 this foundation does not enable counted host publication or issuer authority.
 See `docs/decisions/2026-10-26_shared-journal-transition-transaction.md`.
 
@@ -514,6 +515,68 @@ rollback, real producer custody and native channel integration remain in the
 later verification batch. See
 `docs/decisions/2026-10-26_durable-host-scope-closure.md`.
 
+## Prepared counted terminal receipts
+
+Schema10 adds `record_host_terminal_v8` and `host_turn_finalization`. This explicit
+storage API binds a counted8 success or known-failure receipt to the original
+physical scope/command/attempt. In one write transaction it reads the accounting,
+checks the call lifecycles, writes terminal state/history and the version8 event,
+then links the first receipt to that closed scope. A collision or later failure
+rolls the whole transaction back.
+
+```rust
+let first = journal.record_host_terminal_v8(
+    scope_id, event_id, 5,
+    &HostTurnOutcome::Completed { content: "answer".into() }, now,
+).await?;
+let recovered = journal.host_turn_finalization(scope_id).await?.unwrap();
+assert_eq!(first.event(), recovered.event());
+assert_eq!(first.recorded_at(), recovered.recorded_at());
+```
+
+Admission must already be closed. Every tracked call must be completed,
+known-failed or proven unused; a pending, dispatched, unknown or untracked hold
+refuses finalization. No terminal event or released hold is invented. The caller
+must keep the outer uncertainty visible, or let the existing crash recovery
+classify the still-dispatched attempt. Later call proof can make the same scope
+eligible without another provider dispatch. Missing **token measurements** in a
+known terminal call are different: they stay absent from report usage and charge
+the original parent's hold. No reason text implies zero consumption.
+
+The caller supplies an honest, rounded-up whole-turn duration including cleanup;
+zero or a value outside the signed exact range refuses. Original parent charges
+and the inner ledger must also be representable. Known overruns within that
+range remain full. Uncountable observations stay in raw facts and cannot be
+replaced with a smaller hold or zero to finalize.
+
+`HostTurnOutcome::FailedKnown { reason }` uses the same bounded, UTF-8-safe wire
+reason projection as the ordinary worker. The full reason stays in the local
+outcome/evidence. Completed content uses the existing lossless NUL replacement
+and scalar-position runs; content beyond the existing output byte bound refuses.
+Text is still untrusted and receives the server's normal domain validation.
+Physical ids and measured usage come from the journal, not caller selectors.
+
+Exact replay requires the original event id, outcome and duration and returns
+the first payload/time. A different id, outcome or duration refuses. Concurrent
+identical finalizers select one first write. Recovery reads the saved report,
+not later facts or a newly normalized version of its text. `already_known()`
+describes that deduplication; it is no local-settlement permit. The runtime must
+settle a legitimately held local allowance once **after** the durable commit.
+No ledger mutation or network send happens in this storage method.
+
+**A compatible counted8 publisher is required.** The ordinary worker/node still
+speaks7 and does not call this prepared API; it cannot send an explicit8 pending
+receipt within its current window. Worker8, actual issuer admission and real
+producer cleanup remain separate gates. Neither scope data nor a finalization
+record authenticates a provider receipt or grants a fresh dispatch.
+
+The selected SQLite control exercises success/failure, concurrent exact replay,
+conflicts, collision rollback, unknown then late proof, missing measurements,
+text/range refusals and reopen. It runs no real server/HTTP/PG/provider. Actual
+8/7 publication, old-binary/rollback and issuer/custody qualification remain in
+the later integration batch. See
+`docs/decisions/2026-10-26_counted-host-terminal-receipts.md`.
+
 ## Honest crash recovery
 
 The rule is **boundary-before-boundary**: a fact is persisted before the
@@ -549,7 +612,7 @@ journal_mode: wal (recorded profile)
 synchronous: FULL (recorded profile)
 foreign_keys: 1
 busy_timeout_ms: 5000
-schema user_version: 9
+schema user_version: 10
 quick_check: ok
 commands: 3 · operations: 3
 attempts: prepared=1 dispatched=0 completed=1 failed_before_dispatch=0 failed_known=0 outcome_unknown=1 reconciled=0

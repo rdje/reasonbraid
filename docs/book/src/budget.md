@@ -473,6 +473,11 @@ observed contract8 usage separate from the parent's conservative candidate
 charge; unknown inner maxima are never published as measurements. No budget
 mutation or terminal publication is performed by that view. See
 [accounting against the original parent](node-journal.md#accounting-against-the-original-parent).
+R0794 adds explicit counted8 terminal storage: a closed scope with known call
+lifecycles can freeze its original-parent receipt atomically with terminal state
+and an outgoing event. Unresolved calls retain their holds; no SDK1 one-call
+fallback is used. This storage API does not publish or settle a ledger, and the
+ordinary worker remains7. See [prepared counted terminal receipts](node-journal.md#prepared-counted-terminal-receipts).
 See [finite host scopes and call holds](node-journal.md#finite-host-scopes-and-call-holds)
 for examples, lifecycle gates and qualification limits.
 

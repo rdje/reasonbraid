@@ -5833,7 +5833,7 @@ silently promoted.
                             Completion: REASONBRAID-REPAIR-0791 done, no owned job.
                               Commit clean before closed-host local binding.3.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3`
-                          Status: `active`
+                          Status: `done`
                           Goal: bind closed-host measured dimensions and original
                             parent accounting to prepared local report/settlement
                             API, whole-turn elapsed kept; no guest data authority or
@@ -5909,7 +5909,7 @@ silently promoted.
                             Completion: REASONBRAID-REPAIR-0792 done, no owned job.
                               Commit clean before terminal/late-proof integration.2.
                           - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.2`
-                            Status: `active`
+                            Status: `done`
                             Goal: prepare outcome-aware terminal snapshot/event
                               integration and late-proof handling before host
                               activation. Final event persists once; unknown calls
@@ -5983,7 +5983,7 @@ silently promoted.
                               Completion: REASONBRAID-REPAIR-0793 done, no job.
                                 Commit clean before counted terminal receipt.2.
                             - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.2.2`
-                              Status: `pending`
+                              Status: `done`
                               Goal: counted closed-host terminal accounting/receipt
                                 commits with state/history/event once. Derive physical
                                 binding/usage from original scope; unknown call life
@@ -5997,6 +5997,96 @@ silently promoted.
                               Acceptance: focused terminal/unknown/late-proof/replay/
                                 collision/range proof, actual actor integration and
                                 broader native3.3.4/full CI38.3 remain separate.
+                              Activation: clean6d80e206/R0793,9b4b4b hooks0;
+                                72f75e/f8df4d brief0/untracked/clean. Reads7447fb/
+                                d1725f recover current text normalization/bounded
+                                failure reason and private module exports; prior
+                                5b19dc/turn/source and selected c7de6b provide the
+                                borrowed transition boundary and original-parent
+                                accounting contract. Scope/hold/fact lifecycle and
+                                channel8/7/metadata9 contracts already recovered.
+                              Plan before code: additive schema10 finalization link
+                                to closed scope and outgoing event; record original
+                                outcome/whole duration/time once. Begin IMMEDIATE,
+                                read accounting on same transaction, require every
+                                call lifecycle known (tokens may stay unknown),
+                                signed exact charge/clock range and positive elapsed.
+                                Build typed V8 from original command/attempt and
+                                measured facts, normalize content/reason with shared
+                                existing text code. Write state/history/event8/link
+                                atomically via R0793. Exact replay returns first id/
+                                payload/time; conflicting outcome/id/duration refuses.
+                                Getter recovers stored receipt, not latest facts.
+                              Unknown policy before code: pending/dispatch/unknown/
+                                untracked calls refuse terminal finalization without
+                                writes or released holds; caller/recovery records
+                                honest outer uncertainty, never SDK1 fallback1/0.
+                                Late call proof can make finalization eligible; after
+                                known terminal facts, existing immutable lifecycle
+                                rejects contradictory new facts. No automatic ledger
+                                settlement, producer cleanup or fresh admission.
+                              Publication boundary: explicit storage API writes8
+                                intent; ordinary SDK1/node7 stays. Node7 cannot send
+                                that pending8 receipt until worker8.4. No current
+                                worker/issuer opts into this method. Actual issuer/
+                                custody remains3.3.3.2 after conservation/native gates.
+                              Focused plan: selected SQLite control for completed/
+                                failed known, missing measurements, parent/local
+                                charge, unresolved then late proof, exact concurrent
+                                replay/conflicts, collision rollback, range/content
+                                refusals, normalized text and reopen. No provider/PG/
+                                HTTP/full collection or strict lint per feature.
+                              - [x] REPRODUCE / ROOT CAUSE — 7447fb/d1725f
+                                recover text/export contracts; 5b19dc/c7de6b and
+                                prior scope/fact/core8 records establish atomic
+                                composition and immutable original binding. Read
+                                views cannot establish finality or cleanup authority.
+                              - [x] FIX — schema10 links one closed scope to its
+                                first event/raw outcome/duration/time. IMMEDIATE
+                                same-transaction accounting, known call lifecycle,
+                                exact signed ranges, typed8 measured report and
+                                borrowed canonical writer commit state/history/event/
+                                link once. Shared unchanged text normalization;
+                                getter reads frozen stored report, not fresh facts.
+                              - [x] ADDRESSED / FOCUSED CHECK — cargo test -p
+                                reasonbraid-node --test host_budget host_terminal_v8
+                                --locked: 4fa68a actual rc=0/full,1pass/0fail/5filtered,
+                                compile1m58s/test0.04s. Process/log/receipt retained
+                                target/host_terminal_2026-10-26/run-1. No Rust
+                                source changed after launch; no provider/network.
+                              - [x] NO REGRESSION — same selected SQLite control
+                                verifies both outcomes, original root-vs-inner
+                                charges/unknown tokens, actual local settlement
+                                after commit, concurrent exact replay/conflicts,
+                                event-collision rollback, unresolved/outer-unknown
+                                refusal then late proof, range/content errors,
+                                normalized/full raw evidence and reopen. Current
+                                health10 checked; other health/CLI assertions aligned
+                                but unrun. No real PG/server/provider/old binary/full
+                                suite; actor/native3.3.4/full CI38.3 stay later.
+                              - [x] LOCKSTEP — node-journal/budget book, canonical/
+                                INDEX, CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md
+                                and task frontier/index sync. Pages17ce00/book729333
+                                rc=0 after final prose; cached APIe1c4a00, no fresh
+                                Rustdoc. README commands/macros unchanged. Schema10,
+                                SDK1/node7/server source8/7 explicit. No worker/issuer
+                                opt-in; publication/cleanup limits surfaced and owned.
+                              Commit-hook finding: 288ad4 LEDGER-RUNWAY reports
+                                LIVE_STATUS.md headroom874B < p90 entry1723B.
+                                Own lossless public live-status rotation in this
+                                leaf before retry; permanent snapshot must remain
+                                byte-identical. No raised threshold or manual
+                                fault-bank/native repetition.
+                              Rotation result: 1a21b8 actual rc=0; forty-fourth
+                                LIVE_STATUS rotation retires11/keeps40,36890B,
+                                headroom18110B >= target17230B; original Git route
+                                and permanent snapshot preserved by public tool.
+
+                              Completion: REASONBRAID-REPAIR-0794 done, no owned job.
+                                Terminal parent.2 and closed-host binding parent.3
+                                complete as prepared implementation; actual issuer/
+                                publisher/native qualification stays separately owned.
+                                Commit clean before counted worker8.4 activation.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.4`
                           Status: `pending`
                           Goal: worker8 counted reports/current Rust node upgrade
@@ -16841,7 +16931,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.2.2` | `pending` | Counted host terminal snapshot and idempotent receipt |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.4` | `pending` | Counted worker8 reports and current Rust node upgrade |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

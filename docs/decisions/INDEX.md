@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Fixed private fixture bootstrap](2026-10-26_fixed-private-fixture-bootstrap.md) | private prepare/EOF lifecycle; focused controls | R0809 reads one strict offer, announces protected readiness and joins cancellation watcher; extra data cannot grant or dispatch, actual Node launch/source origin remains pending. |
 | [2026-10-26 Protected fixture worker session](2026-10-26_protected-fixture-worker-session.md) | exact protected preparation; focused controls | R0808 owns original fixture profile/attempt/request/runtimes/key/stdin and consumes pending cleanup before closure; no provider launch or Node grant, fixed bootstrap follows. |
 | [2026-10-26 Held isolated worker interpreter](2026-10-26_held-isolated-worker-interpreter.md) | current Python public query; focused controls | R0807 holds the current installed interpreter, validates its isolated CPython3.11+ query and consumes the actual query child; fixed worker origin and grants remain gated. |
 | [2026-10-26 Public diagnostics retain cleanup custody](2026-10-26_public-diagnostics-retain-cleanup-custody.md) | P1 caller adoption; focused controls | R0806 routes7 probe imports and executable queries through cleanup-only retention, refuses uncertain qualification and absorbs interruption until reaped; actual native fault proof stays gated. |

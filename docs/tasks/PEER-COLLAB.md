@@ -7229,10 +7229,82 @@ silently promoted.
                                   Completion: REASONBRAID-REPAIR-0808 done; no native job.
                                     Fixed bootstrap/readiness/parent EOF.2 next clean.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.2`
-                                  Status: `pending`
+                                  Status: `done`
                                   Goal: fixed private-stdin bootstrap, bounded offer/
                                     readiness and parent EOF/cancellation lifecycle
                                     retaining exact session. No grant before Node gate.
+                                  Activation:efb0bbd2/R0808 hooks276dd5 exit0;
+                                    6a6422 clean/brief0/untracked before selection.
+                                    ac0502 recovers exact readiness sender, anonymous
+                                    channel validation and protected session lifetime.
+                                  Plan before code: fixed isolated/no-site/no-bytecode
+                                    script with no CLI selectors; stdin must be an
+                                    unnamed connected Unix stream. One <=4096B strict
+                                    length-prefixed prepare offer within absolute<=5s:
+                                    protocol1/kind prepare, scope_id/call_id labels,
+                                    operator-relative profile/work, loopback port and
+                                    whole lifetime_ms1..30000. No key/body/command/
+                                    response/grant field. Reuse canonical channel
+                                    preparation with CLOEXEC/nonblocking flags.
+                                  Lifecycle: owned parent watcher starts before session
+                                    setup; EOF/error/any unexpected byte sets exact
+                                    cancellation Event, also during runtime preparation.
+                                    Construct protected session, announce once, retain
+                                    scopes until parent EOF or lifetime deadline, then
+                                    close/join watcher and channel after session cleanup.
+                                    Never invoke dispatch; extra data cannot grant.
+                                    CLI success only prepared lifecycle cleanup, not
+                                    agent/model completion, usage, unused or refund.
+                                  Focused plan: one module actual Unix/thread/protected
+                                    sources with synthetic runtimes, malformed/bounded/
+                                    partial/EOF/duplicate/selector/deadline input,
+                                    readiness then parent EOF/unexpected byte/deadline,
+                                    cancellation during initialization and joined
+                                    watcher/caller sources intact. Actual CLI refusal
+                                    for pipe stdin/missing isolation only; no actual
+                                    valid worker/Node-origin/provider/VM/native batch.
+                                  Acceptance: focused result/book/live/record sync,
+                                    normal hooks/clean before actual Node launcher.3.
+                                  - [x] REPRODUCE / ROOT CAUSE — ac0502 original
+                                    readiness/session/source boundaries. f14bc8 exit1,
+                                    5pass/2fail,1.420s EOF/extra-data post-send race;
+                                    trace86aa67 exit1 shows cancel set/lease open/
+                                    provider call unused. No actual spend occurred.
+                                  - [x] FIX — fixed isolated stdin anonymous socket,
+                                    strict <=4096B prepare data, <=5s input and whole
+                                    lifetime_ms1..30000. Shared private channel flags,
+                                    parent watcher/cancel before session, announce once
+                                    and no dispatch/grant parser. Recorded EOF/extra-
+                                    input labels survive final-check race without
+                                    qualification/retry. Close/join after session cleanup.
+                                  - [x] ADDRESSED / FOCUSED CHECK — python3 -B
+                                    scripts/project_env.py python3 -B -m unittest
+                                    discover -s scripts/tests -p
+                                    test_harness_fixture_worker.py:30903b exit=0/full,
+                                    8tests/0fail,1.322s. Prior f12729 exit0/7tests,
+                                    then fail-closed watcher-error control added and
+                                    same module rerun. No code changed after final.
+                                  - [x] NO REGRESSION — 30903b actual Unix/thread/
+                                    protected sources plus synthetic runtimes verify
+                                    readiness/EOF/extra byte/lifetime/blocked setup
+                                    cancel/join/error, strict malformed/duplicate/
+                                    selector/type/path/bound/partial/EOF/deadline input
+                                    refusal and no provider dispatch. Two actual CLI
+                                    refusals (pipe/missing flags), coarse stderr/no
+                                    private value or traceback; processes consumed.
+                                    No valid configured worker/Node origin/provider/
+                                    VM/PG/full CI or fresh Rustdoc qualification.
+                                  - [x] LOCKSTEP — adapter-boundary/canonical/INDEX,
+                                    CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md,
+                                    tree/frontier/index sync. Pages4193d7/book9f1b6b
+                                    exit0; cached APIc5a15a exit0 after book, no fresh
+                                    Rustdoc. README objective/layout/
+                                    standard commands, SDK/versions/schema/macros
+                                    unchanged; no generic lesson or live grant route.
+                                    Exit0 is no complete readiness/work/unused/refund
+                                    proof. Actual Node launch/origin.3/native later.
+                                  Completion: REASONBRAID-REPAIR-0809 done; no owned job.
+                                    Actual Node fixed launcher.3 next after clean commit.
                                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3`
                                   Status: `pending`
                                   Goal: actual Node fixed worker/runtime/source launch,
@@ -18150,7 +18222,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.2` | `pending` | Fixed worker bootstrap, private readiness and parent EOF |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3` | `pending` | Node fixed worker launch, original private endpoint and child custody |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

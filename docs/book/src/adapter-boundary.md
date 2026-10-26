@@ -2157,6 +2157,49 @@ endpoint inheritance, fresh grant/producer admission and native qualification
 remain separately tracked before activation. Details:
 `docs/decisions/2026-10-26_protected-fixture-worker-session.md`.
 
+### Fixed private preparation bootstrap
+
+The internal `harness_fixture_worker.py` entrypoint requires isolated, no-site,
+ignored-environment and no-bytecode Python flags, and an anonymous connected
+Unix stream on stdin. It accepts no CLI configuration or program selectors.
+Actual Node launch is the next tracked step; this is not a new standard operator
+command or an enabled live worker route.
+
+Its private protocol is separate from the node/server channel. One four-byte
+big-endian length introduces at most4096 bytes of strict JSON within five seconds:
+
+```json
+{"protocol":1,"kind":"prepare","scope_id":"original-scope","call_id":"original-call","profile":"target/private/provider.json","work":"target/private/attempts/worker","port":12345,"lifetime_ms":5000}
+```
+
+Only those fields are accepted. Lifetime is a whole1..30000 milliseconds, port
+is1..65535, labels are bounded ASCII identifiers, and configuration paths are
+repository-relative. Unknown/duplicate fields, bad types/paths, oversized or
+partial frames, EOF and expired input refuse. These fields are preparation data;
+they confer no worker/Node identity or spending authority.
+
+A joined parent watcher starts before protected session setup. EOF, errors or
+any extra byte set its cancellation Event, including while runtime/input
+preparation is blocked. The session announces once and waits for parent loss or
+lifetime expiry. Extra data resembling a grant cancels; this bootstrap has no
+grant parser or provider dispatch call. Session cleanup precedes channel/watcher
+closure. All normal/error paths join the watcher, and pending child cleanup keeps
+its original input/key/work scopes until resolved.
+
+Parent cancellation can race the sender's final check after bytes were written.
+The recorded parent-loss/extra-input label survives that stopping path without
+re-announcement or qualification. Exit0 on parent EOF describes cleaned-up
+preparation; it does not prove complete readiness, agent completion, provider
+usage, known unused accounting or a refund. Node must consume original frames
+and child custody through the later bound launch API.
+
+Eight focused controls pass over actual sockets/threads/protected files with
+synthetic runtimes, plus two actual CLI refusal processes. They establish no
+valid configured worker-process or Node launch/source/descriptor provenance.
+Those, fresh provider admission/grants, terminal settlement and native gates
+remain before activation. Details:
+`docs/decisions/2026-10-26_fixed-private-fixture-bootstrap.md`.
+
 ### One protected credential POST qualifies only the fixed TLS fixture
 
 The repeatable diagnostic now makes an actual credential-bearing POST. It creates

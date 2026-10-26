@@ -21,6 +21,16 @@ MAX_WAIT_SECONDS = 5
 IDENTIFIER = re.compile(r'[A-Za-z0-9_-]{1,256}')
 
 
+def prepare_channel(channel):
+    """Check/make one anonymous connected stream private; confer no origin."""
+    if (type(channel) is not socket.socket or channel.family != socket.AF_UNIX
+            or channel.type != socket.SOCK_STREAM or channel.getsockname() not in ('', b'')
+            or channel.getpeername() not in ('', b'')):
+        raise store.Refused('bound anonymous worker control required')
+    os.set_inheritable(channel.fileno(), False)
+    channel.setblocking(False)
+
+
 class FixtureWorkerControl:
     """Own one channel and exact preparation, assuming trusted host Python code.
 
@@ -39,18 +49,15 @@ class FixtureWorkerControl:
         try:
             if (type(prepared) is not PreparedFixtureCall
                     or any(type(value) is not str or not IDENTIFIER.fullmatch(value)
-                           for value in (scope_id, call_id))
-                    or channel.family != socket.AF_UNIX or channel.type != socket.SOCK_STREAM
-                    or channel.getsockname() not in ('', b'') or channel.getpeername() not in ('', b'')):
+                           for value in (scope_id, call_id))):
                 raise store.Refused('bound anonymous worker control required')
+            prepare_channel(channel)
             self._prepared = prepared
             self._scope = scope_id
             self._call = call_id
             self._deadline = deadline
             self._used = False
             self._lock = threading.Lock()
-            os.set_inheritable(channel.fileno(), False)
-            channel.setblocking(False)
             self._check()
         except (store.Refused, OSError, TypeError, ValueError):
             self.close()

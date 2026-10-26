@@ -1,6 +1,16 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Fixed private fixture bootstrap (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.2`)
+
+R0809 adds a fixed isolated stdin-socket preparation bootstrap with strict
+bounded offer, one readiness send, lifetime and joined parent-loss cancellation.
+Extra bytes cannot grant/dispatch. Eight focused controls pass, including two
+actual CLI refusals; a measured EOF/post-send race preserves only cancellation
+labels and no qualification. Actual Node launch/source/descriptor origin remains
+next. Versions/schema/macros/standard commands unchanged. Details:
+docs/decisions/2026-10-26_fixed-private-fixture-bootstrap.md.
+
 ## 2026-10-26 — Protected fixture worker session (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.1`)
 
 R0808 owns exact fixture profile/attempt/request/CA/runtimes/key/stdin and one

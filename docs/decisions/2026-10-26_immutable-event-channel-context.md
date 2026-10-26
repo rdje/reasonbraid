@@ -54,3 +54,9 @@ recovered-failure writer is source-aligned, compiled but not exercised through
 recovery in this slice. Actual old-binary/HTTP/recovery and full collections stay
 native3.3.4/full CI38.3; no fresh Rustdoc. Version-aware transport and unversioned
 history handling are owned by .1.3.3.2.2 before worker8. Macro statuses unchanged.
+
+Follow-through: R0791 implements actual saved-context delivery and mismatch
+refusal with a selected HTTP-stub control. Unknown unsent provenance stays
+pending, with an explicit drain-before-upgrade operator path. See
+`2026-10-26_saved-context-event-delivery.md`; real server/old-binary qualification
+remains later, and this does not promote R0790's earlier source-only transport.

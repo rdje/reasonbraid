@@ -78,15 +78,69 @@ surface cannot mint missing provenance, alter accounting or grant delivery
 authority. The CLI's serialized summary includes known context and omits an
 unknown version.
 
-This is the durable foundation for version-aware replay. The current transport
-still sends channel7; it has not yet switched to the saved context. Versioned
-delivery, direct journaled-event argument guards and explicit handling of
-unversioned history must precede node8 activation. The focused SQLite control
+R0791 now uses saved context for actual delivery. Before sending or deferring a
+journaled event, the supplied operation and JSON value must match its saved
+record; otherwise it returns `EventConflict` without sending. Supported delivery
+uses the original payload/id/operation and saved version. Both the node's current/
+previous window and the peer's latest advertised window must permit that version.
+The peer window travels with its handshake lease in one snapshot. If an older
+peer advertises no range, only the current version accepted by the handshake is
+permitted. A receipt with a different version is an error, not an acknowledgement.
+
+An unsupported version remains pending, without a permanent payload refusal or
+local acknowledgement. An unversioned unsent event returns
+`NodeError::UnversionedEvent`; reconciliation stays offline and schedules no new
+work. No version is guessed, payload rewritten or accounting relabeled. A valid
+matching event offered while already offline can still be deferred without a
+send. If the server independently reports the original operation/event pair in
+`known_events`, reconciliation acknowledges it before looking for delivery
+context. This records the existing server receipt; it does not prove domain
+acceptance or provider consumption, and missing context stays missing.
+
+The focused SQLite control
 covers conflict/replay, concurrent writers, generic/atomic completed/failed
 context, older SQL defaults, acknowledgement and reopen. The recovered-failure
-writer records context in source; its actual recovery path and old-binary/HTTP
-qualification remain in the later integration batch. See
-`docs/decisions/2026-10-26_immutable-event-channel-context.md`.
+writer records context in source; its actual recovery path and old-binary/real-server HTTP
+qualification remain in the later integration batch. The selected R0791 HTTP-
+stub control checks actual saved-version transmission, mismatch rejection,
+window/unknown refusals and the known-receipt bypass. It runs no real server
+fold, authorization/PG or provider. See
+`docs/decisions/2026-10-26_immutable-event-channel-context.md` and
+`docs/decisions/2026-10-26_saved-context-event-delivery.md`.
+
+### Upgrade with unversioned pending events
+
+The context-aware component intentionally stops on an unsent receipt whose
+original version was never recorded. Prepare the upgrade while its original
+writer and peer still share a supported window:
+
+1. Preserve the original qualified writer and a recoverable journal backup.
+   Quiesce new work through the existing role drain control, and let that writer
+   supported writer finish and deliver its already-started work.
+2. Inspect that journal with the read-only CLI:
+
+   ```bash
+   rb-journal pending .project-data/node/journal.db --json
+   ```
+
+   Substitute the journal's actual repository-relative path. Pending event
+   summaries omit `channel_version` when it is unknown. Resolve/deliver those
+   receipts with the original compatible writer before upgrading; do not edit
+   their stored payloads or metadata.
+3. Stop the old writer, recheck the pending view so no late old write is missed,
+   then start the upgraded component. Preserve the journal and original event ids.
+
+If this prerequisite was missed, retain the journal for historical binding
+reconciliation (`PEER-COLLAB.4.3.2.2.2.3.6.2.3.1.3`); that repair path remains
+owned work, not an already-qualified migration tool. If the original compatible
+writer cannot deliver the receipts, the upgrade stays blocked until a verified
+reconciliation path exists. Do not delete the queue, invent a version or treat
+the work as unused. Server-known receipts can
+still be acknowledged by reconciliation as described above. Retired-version
+receipts must drain before the server advances its compatibility window; a
+newer server cannot be assumed to serve them. Actual old-binary/rollback
+qualification remains required before live rollout. Current Rust node7 and
+SDK1 are unchanged by this implementation; counted node8 is a subsequent slice.
 
 ## Terminal reports in one transaction
 

@@ -141,6 +141,228 @@ async fn completed_attempt(journal: &Journal, command_id: &str) -> (String, Stri
     (operation_id, completed[0].clone())
 }
 
+/// Saved identity/version reaches the HTTP boundary; missing provenance stays
+/// pending until the peer independently reports the original receipt known.
+#[tokio::test]
+async fn saved_context_delivery_validates_original_data_and_keeps_unknown_receipts_pending() {
+    let stub = StubControlPlane::start().await;
+    let (fixture, node) = node_at(&stub, "saved-context").await;
+    node.reconcile().await.unwrap();
+    let command = seed_allowed_work(node.journal(), "saved-context").await;
+    let operation = node
+        .journal()
+        .ensure_operation(&command, Utc::now())
+        .await
+        .unwrap()
+        .operation_id;
+    let original = json!({"kind":"note","content":"original"});
+    node.journal()
+        .record_outgoing_event("saved-context", &operation, &original, Utc::now())
+        .await
+        .unwrap();
+    let changed = json!({"kind":"note","content":"changed"});
+    let result = node
+        .deliver_journaled_event(&operation, "saved-context", &changed)
+        .await;
+    assert!(
+        matches!(
+            result,
+            Err(NodeError::Journal(
+                reasonbraid_node::JournalError::EventConflict { .. }
+            ))
+        ),
+        "changed journaled-event data must refuse before send: {result:?}; observed {:?}",
+        stub.events()
+    );
+    assert!(stub.events().is_empty());
+    assert!(matches!(
+        node.deliver_journaled_event("wrong-operation", "saved-context", &original)
+            .await,
+        Err(NodeError::Journal(
+            reasonbraid_node::JournalError::EventConflict { .. }
+        ))
+    ));
+    assert!(matches!(
+        node.deliver_journaled_event(&operation, "missing", &original)
+            .await,
+        Err(NodeError::Journal(
+            reasonbraid_node::JournalError::NotFound { .. }
+        ))
+    ));
+    assert_eq!(
+        node.deliver_journaled_event(&operation, "saved-context", &original)
+            .await
+            .unwrap(),
+        EventDelivery::Delivered
+    );
+    assert_eq!(stub.events()[0].channel_version, 7);
+    assert_eq!(stub.events()[0].payload, original);
+    let saved = node
+        .journal()
+        .outgoing_event("saved-context")
+        .await
+        .unwrap();
+    let pool = sqlx::SqlitePool::connect_with(
+        sqlx::sqlite::SqliteConnectOptions::new().filename(fixture.join("node.db")),
+    )
+    .await
+    .unwrap();
+
+    // Synthetic saved-context fixtures, not an old-binary migration claim.
+    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'previous-context',operation_id,payload,emitted_at,6 FROM outgoing_events WHERE event_id='saved-context'")
+        .execute(&pool).await.unwrap();
+    assert_eq!(
+        node.deliver_journaled_event(&operation, "previous-context", &original)
+            .await
+            .unwrap(),
+        EventDelivery::Delivered
+    );
+    assert_eq!(
+        stub.events()[1].channel_version,
+        6,
+        "saved version is not relabeled as current7"
+    );
+    assert_eq!(
+        node.journal()
+            .outgoing_event("previous-context")
+            .await
+            .unwrap()
+            .channel_version,
+        Some(6)
+    );
+
+    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'future-context',operation_id,payload,emitted_at,99 FROM outgoing_events WHERE event_id='saved-context'")
+        .execute(&pool).await.unwrap();
+    assert!(matches!(
+        node.deliver_journaled_event(&operation, "future-context", &original)
+            .await,
+        Err(NodeError::Channel(
+            reasonbraid_node::ChannelError::EventVersionUnavailable { version: 99 }
+        ))
+    ));
+    assert_eq!(stub.events().len(), 2);
+    assert!(node
+        .journal()
+        .pending_events()
+        .await
+        .unwrap()
+        .iter()
+        .any(|event| event.event_id == "future-context"));
+    stub.remember_event(&operation, "future-context");
+    node.reconcile().await.unwrap();
+    assert_eq!(
+        stub.events().len(),
+        2,
+        "a known receipt acks without resending unsupported context"
+    );
+
+    stub.set_serves(Some(reasonbraid_node::ChannelVersionRange {
+        min: 7,
+        max: 8,
+    }));
+    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'peer-window-context',operation_id,payload,emitted_at,6 FROM outgoing_events WHERE event_id='saved-context'")
+        .execute(&pool).await.unwrap();
+    assert!(matches!(
+        node.reconcile().await,
+        Err(NodeError::Channel(
+            reasonbraid_node::ChannelError::EventVersionUnavailable { version: 6 }
+        ))
+    ));
+    assert!(!node.is_schedulable().await);
+    assert_eq!(
+        stub.events().len(),
+        2,
+        "peer window refuses before HTTP delivery"
+    );
+    stub.remember_event(&operation, "peer-window-context");
+    node.reconcile().await.unwrap();
+
+    stub.set_serves(None);
+    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'no-range-context',operation_id,payload,emitted_at,6 FROM outgoing_events WHERE event_id='saved-context'")
+        .execute(&pool).await.unwrap();
+    assert!(matches!(
+        node.reconcile().await,
+        Err(NodeError::Channel(
+            reasonbraid_node::ChannelError::EventVersionUnavailable { version: 6 }
+        ))
+    ));
+    assert_eq!(
+        stub.events().len(),
+        2,
+        "an unadvertised range does not prove previous-version support"
+    );
+    stub.remember_event(&operation, "no-range-context");
+    node.reconcile().await.unwrap();
+    node.emit_event(&operation, "current-no-range", &original)
+        .await
+        .unwrap();
+    assert_eq!(stub.events().len(), 3);
+    assert_eq!(stub.events()[2].channel_version, 7);
+
+    // Exact older-writer INSERT shape leaves context unknown on expanded schema.
+    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at) SELECT 'unknown-context',operation_id,payload,emitted_at FROM outgoing_events WHERE event_id='saved-context'")
+        .execute(&pool).await.unwrap();
+    let unknown = node
+        .journal()
+        .outgoing_event("unknown-context")
+        .await
+        .unwrap();
+    assert!(
+        matches!(node.reconcile().await, Err(NodeError::UnversionedEvent { event_id }) if event_id == "unknown-context")
+    );
+    assert!(!node.is_schedulable().await);
+    assert_eq!(stub.events().len(), 3);
+    assert_eq!(node.journal().pending_events().await.unwrap().len(), 1);
+    assert_eq!(
+        node.journal()
+            .outgoing_event("unknown-context")
+            .await
+            .unwrap(),
+        unknown
+    );
+    assert!(
+        matches!(
+            node.deliver_journaled_event(&operation, "saved-context", &changed)
+                .await,
+            Err(NodeError::Journal(
+                reasonbraid_node::JournalError::EventConflict { .. }
+            ))
+        ),
+        "identity checks also apply while offline"
+    );
+    assert_eq!(
+        node.deliver_journaled_event(&operation, "unknown-context", &original)
+            .await
+            .unwrap(),
+        EventDelivery::Deferred
+    );
+    stub.remember_event(&operation, "unknown-context");
+    node.reconcile().await.unwrap();
+    assert!(node.is_schedulable().await);
+    assert!(node.journal().pending_events().await.unwrap().is_empty());
+    assert_eq!(
+        node.journal()
+            .outgoing_event("unknown-context")
+            .await
+            .unwrap(),
+        unknown,
+        "known-server receipt does not manufacture missing context"
+    );
+    assert_eq!(
+        node.journal()
+            .outgoing_event("saved-context")
+            .await
+            .unwrap(),
+        saved
+    );
+    assert!(node
+        .emit_event(&operation, "saved-context", &changed)
+        .await
+        .is_err());
+    assert_eq!(stub.events().len(), 3);
+    pool.close().await;
+}
+
 /// The harness itself: a node reconciles against the stub and becomes
 /// schedulable — the state no other node-crate control can reach.
 #[tokio::test]

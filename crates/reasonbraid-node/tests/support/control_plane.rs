@@ -25,8 +25,8 @@ use axum::http::StatusCode;
 use axum::routing::post;
 use axum::{Json, Router};
 use reasonbraid_node::{
-    AckResponse, ChannelVersionRange, EventReceipt, HandshakeResponse, Node, PollResponse,
-    CHANNEL_VERSION,
+    AckResponse, ChannelVersionRange, EventReceipt, HandshakeResponse, KnownEvent, Node,
+    PollResponse, CHANNEL_VERSION,
 };
 use serde_json::Value;
 
@@ -36,12 +36,12 @@ const STUB_TOKEN: &str = "stub-fencing-token";
 /// One event the stub received, as the node sent it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ReceivedEvent {
+    pub channel_version: u32,
     pub event_id: String,
     pub operation_id: String,
     pub payload: Value,
 }
 
-#[derive(Default)]
 struct Recorded {
     /// The epoch map every handshake and poll answers with. A response's map is
     /// the COMPLETE set of tenants the node may act for, and the node replaces
@@ -53,6 +53,24 @@ struct Recorded {
     refuse_marker: Option<String>,
     handshakes: u32,
     events: Vec<ReceivedEvent>,
+    serves: Option<ChannelVersionRange>,
+    known_events: Vec<KnownEvent>,
+}
+
+impl Default for Recorded {
+    fn default() -> Self {
+        Self {
+            revocation_epochs: BTreeMap::new(),
+            refuse_marker: None,
+            handshakes: 0,
+            events: Vec::new(),
+            known_events: Vec::new(),
+            serves: Some(ChannelVersionRange {
+                min: CHANNEL_VERSION - 1,
+                max: CHANNEL_VERSION,
+            }),
+        }
+    }
 }
 
 /// A running stub; it stops when dropped.
@@ -124,6 +142,24 @@ impl StubControlPlane {
     pub fn events(&self) -> Vec<ReceivedEvent> {
         self.recorded.lock().expect("not poisoned").events.clone()
     }
+
+    /// Advertise compatibility on subsequent handshakes; changes no current lease.
+    pub fn set_serves(&self, serves: Option<ChannelVersionRange>) {
+        self.recorded.lock().expect("not poisoned").serves = serves;
+    }
+
+    /// A client-branch fixture for a receipt the peer already holds. This is not
+    /// qualification of the real server's receipt/known-events query.
+    pub fn remember_event(&self, operation_id: &str, event_id: &str) {
+        self.recorded
+            .lock()
+            .expect("not poisoned")
+            .known_events
+            .push(KnownEvent {
+                operation_id: operation_id.to_owned(),
+                event_id: event_id.to_owned(),
+            });
+    }
 }
 
 /// A node journaling at `journal`, pointed at `stub` and RECONCILED against it,
@@ -157,10 +193,14 @@ impl Drop for StubControlPlane {
 /// control that never ticks sets its epochs on the journal AFTER reconciling,
 /// which is when the gate reads them).
 async fn handshake(State(recorded): State<Arc<Mutex<Recorded>>>) -> Json<HandshakeResponse> {
-    let revocation_epochs = {
+    let (revocation_epochs, serves, known_events) = {
         let mut recorded = recorded.lock().expect("not poisoned");
         recorded.handshakes += 1;
-        recorded.revocation_epochs.clone()
+        (
+            recorded.revocation_epochs.clone(),
+            recorded.serves,
+            recorded.known_events.clone(),
+        )
     };
     let now = chrono::Utc::now();
     Json(HandshakeResponse {
@@ -168,17 +208,14 @@ async fn handshake(State(recorded): State<Arc<Mutex<Recorded>>>) -> Json<Handsha
         current_cursor: 0,
         replay: Vec::new(),
         directives: Vec::new(),
-        known_events: Vec::new(),
+        known_events,
         fencing_token: STUB_TOKEN.to_string(),
         lease_expires_at: now + chrono::Duration::hours(1),
         lease_epoch: 1,
         revocation_epochs,
         server_time: now,
         offers_pending: 0,
-        serves: Some(ChannelVersionRange {
-            min: CHANNEL_VERSION - 1,
-            max: CHANNEL_VERSION,
-        }),
+        serves,
         extensions: None,
     })
 }
@@ -237,6 +274,10 @@ async fn events(
         }
     }
     let event = ReceivedEvent {
+        channel_version: body["channel_version"]
+            .as_u64()
+            .and_then(|value| u32::try_from(value).ok())
+            .unwrap_or_default(),
         event_id: body["event_id"].as_str().unwrap_or_default().to_string(),
         operation_id: body["operation_id"]
             .as_str()
@@ -246,9 +287,10 @@ async fn events(
     };
     let mut recorded = recorded.lock().expect("not poisoned");
     let accepted = !recorded.events.iter().any(|e| e.event_id == event.event_id);
+    let version = event.channel_version;
     recorded.events.push(event);
     Ok(Json(EventReceipt {
-        channel_version: CHANNEL_VERSION,
+        channel_version: version,
         accepted,
         refused: None,
         extensions: None,

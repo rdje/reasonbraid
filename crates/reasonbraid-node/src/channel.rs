@@ -369,6 +369,9 @@ pub enum ChannelError {
     /// The channel has no workload identity: enroll first (the one-time token
     /// is the credential) and install the issued certificate.
     NotEnrolled,
+    /// A saved emission cannot be sent within both the local and peer windows.
+    /// Retain it pending; this is not a permanent refusal of its payload.
+    EventVersionUnavailable { version: u32 },
 }
 
 impl fmt::Display for ChannelError {
@@ -389,6 +392,10 @@ impl fmt::Display for ChannelError {
             ChannelError::NotEnrolled => {
                 write!(f, "the node has no workload certificate — enroll first")
             }
+            ChannelError::EventVersionUnavailable { version } => write!(
+                f,
+                "saved event channel version {version} is outside the current node/peer window"
+            ),
         }
     }
 }
@@ -543,6 +550,8 @@ impl fmt::Debug for NodeChannel {
 struct Lease {
     token: String,
     epoch: i64,
+    /// Compatibility information from this same handshake. It is not authority.
+    serves: Option<ChannelVersionRange>,
 }
 
 /// A workload leaf stays valid 10 minutes (ADR-007); rotate when less than
@@ -690,7 +699,11 @@ impl NodeChannel {
     /// in the HTTP path, so its control drives the state rather than a server.
     #[cfg(test)]
     fn install_lease_for_test(&self, token: String, epoch: i64) {
-        *self.lease.lock().expect("the lease lock is not poisoned") = Some(Lease { token, epoch });
+        *self.lease.lock().expect("the lease lock is not poisoned") = Some(Lease {
+            token,
+            epoch,
+            serves: None,
+        });
     }
 
     /// The token and epoch of the latest successful handshake, read in ONE
@@ -703,6 +716,23 @@ impl NodeChannel {
             .expect("the lease lock is not poisoned")
             .clone()
             .ok_or(ChannelError::NotAuthenticated)?;
+        Ok((lease.token, lease.epoch))
+    }
+
+    fn event_lease(&self, version: u32) -> Result<(String, i64), ChannelError> {
+        let lease = self
+            .lease
+            .lock()
+            .expect("the lease lock is not poisoned")
+            .clone()
+            .ok_or(ChannelError::NotAuthenticated)?;
+        let local = version == CHANNEL_VERSION || CHANNEL_VERSION.checked_sub(1) == Some(version);
+        let peer = lease.serves.map_or(version == CHANNEL_VERSION, |range| {
+            range.min <= version && version <= range.max
+        });
+        if !local || !peer {
+            return Err(ChannelError::EventVersionUnavailable { version });
+        }
         Ok((lease.token, lease.epoch))
     }
 
@@ -792,6 +822,7 @@ impl NodeChannel {
             *lease = Some(Lease {
                 token: parsed.fencing_token.clone(),
                 epoch: parsed.lease_epoch,
+                serves: parsed.serves,
             });
         }
         // The server stated its clock (`SIGNOFF-REPAIR.3.4.3.1.2`); the channel
@@ -868,12 +899,27 @@ impl NodeChannel {
         operation_id: &str,
         payload: &Value,
     ) -> Result<EventReceipt, ChannelError> {
-        let (lease_token, lease_epoch) = self.current_lease()?;
+        self.send_event_at_version(CHANNEL_VERSION, event_id, operation_id, payload)
+            .await
+    }
+
+    /// Send an original emission at its saved version, unchanged. Both the
+    /// node's current/previous window and the latest peer window must permit
+    /// it; an older peer with no advertised range permits only the current
+    /// version accepted at handshake. Missing history must not be guessed here.
+    pub async fn send_event_at_version(
+        &self,
+        channel_version: u32,
+        event_id: &str,
+        operation_id: &str,
+        payload: &Value,
+    ) -> Result<EventReceipt, ChannelError> {
+        let (lease_token, lease_epoch) = self.event_lease(channel_version)?;
         let response = self
             .client
             .post(format!("{}/v1/nodes/events", self.base_url))
             .json(&serde_json::json!({
-                "channel_version": CHANNEL_VERSION,
+                "channel_version": channel_version,
                 "node_id": self.node_id,
                 "event_id": event_id,
                 "operation_id": operation_id,
@@ -883,7 +929,14 @@ impl NodeChannel {
             }))
             .send()
             .await?;
-        self.parse(response).await
+        let receipt: EventReceipt = self.parse(response).await?;
+        if receipt.channel_version != channel_version {
+            return Err(ChannelError::Malformed(format!(
+                "event receipt version {} differs from submitted version {channel_version}",
+                receipt.channel_version
+            )));
+        }
+        Ok(receipt)
     }
 
     /// Acknowledge that the node durably holds commands up to `ack_cursor`,

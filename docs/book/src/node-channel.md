@@ -74,6 +74,14 @@ and independent Python node currently speak7 and remain supported by8. An8
 node cannot talk to a7 server. The8 node/reporting update and real host issuer
 are subsequent slices; this window change does not enable a provider route.
 
+The context-aware Rust component also requires unversioned pending receipts to
+drain with their original compatible writer before upgrading that component.
+New receipts save their version; supported replay uses it unchanged. Unknown
+provenance stops delivery and stays pending, while server-known identities can
+still be acknowledged. See [event identity and delivery context](node-journal.md#event-identity-and-delivery-context)
+for the operator sequence and refusal behavior. This is an implementation
+prerequisite; actual old-binary rollout remains in the later qualification batch.
+
 The focused publication check passes. Server type/runtime, HTTP/PG accounting,
 old-journal upgrade, rollback and actual8/7 controls remain in the later native
 batch before live use. Historical G8 evidence does not qualify this change.

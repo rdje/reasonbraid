@@ -31,7 +31,7 @@ use crate::channel::{
     AmbiguousAttempt, ChannelError, Directive, EventReceipt, HandshakeRequest, NodeChannel,
     CHANNEL_VERSION,
 };
-use crate::journal::{CommandInput, Journal, JournalError, ProvenStatus};
+use crate::journal::{CommandInput, EventSummary, Journal, JournalError, ProvenStatus};
 
 /// Where the node stands with respect to the control plane.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -54,6 +54,11 @@ pub enum NodeError {
     MalformedJournal(String),
     /// An operation that requires a schedulable node was attempted earlier.
     NotSchedulable,
+    /// Original delivery context is absent. No version or accounting meaning
+    /// can be invented; retain the emission for compatible-writer reconciliation.
+    UnversionedEvent {
+        event_id: String,
+    },
 }
 
 impl fmt::Display for NodeError {
@@ -67,6 +72,9 @@ impl fmt::Display for NodeError {
             NodeError::NotSchedulable => {
                 write!(f, "the node is not schedulable yet — reconcile first")
             }
+            NodeError::UnversionedEvent { event_id } => write!(
+                f, "event `{event_id}` has no saved channel version; retain it and reconcile with its original supported writer before upgrading"
+            ),
         }
     }
 }
@@ -410,23 +418,25 @@ impl Node {
 
     /// Deliver an event the journal ALREADY holds as pending — a work result
     /// journaled in the same transaction as its attempt's completion
-    /// (`SIGNOFF-REPAIR.4.4.4.1`). A node that is not schedulable does not send and
-    /// does not fail: the event stays pending and the next reconcile re-emits it
-    /// with its original id. Refusing here with an error, as [`Node::emit_event`]
-    /// does for an event it has not yet written, would strand a result that is
-    /// already paid for.
+    /// (`SIGNOFF-REPAIR.4.4.4.1`). The supplied operation and JSON must match the
+    /// saved record even while offline. For a valid matching event, an
+    /// unschedulable node defers rather than sends: the next reconcile can
+    /// re-emit it with its original id and saved channel context. Missing context
+    /// refuses at delivery, retaining the event for compatible-writer recovery.
     pub async fn deliver_journaled_event(
         &self,
         operation_id: &str,
         event_id: &str,
         payload: &Value,
     ) -> Result<EventDelivery, NodeError> {
+        let (saved, original) = self
+            .delivery_record(operation_id, event_id, payload)
+            .await?;
         if !self.is_schedulable().await {
             return Ok(EventDelivery::Deferred);
         }
         let cursor = self.journal.last_acked_cursor().await?;
-        self.deliver_at(operation_id, event_id, payload, cursor)
-            .await
+        self.deliver_saved(&saved, &original, cursor).await
     }
 
     /// Send one journaled event and settle it in the journal, acknowledged under
@@ -447,9 +457,45 @@ impl Node {
         payload: &Value,
         cursor: i64,
     ) -> Result<EventDelivery, NodeError> {
+        let (saved, original) = self
+            .delivery_record(operation_id, event_id, payload)
+            .await?;
+        self.deliver_saved(&saved, &original, cursor).await
+    }
+
+    async fn delivery_record(
+        &self,
+        operation_id: &str,
+        event_id: &str,
+        payload: &Value,
+    ) -> Result<(EventSummary, Value), NodeError> {
+        let saved = self.journal.outgoing_event(event_id).await?;
+        let original: Value = serde_json::from_str(&saved.payload)
+            .map_err(|error| NodeError::MalformedJournal(error.to_string()))?;
+        if saved.operation_id != operation_id || original != *payload {
+            return Err(JournalError::EventConflict {
+                event_id: event_id.to_owned(),
+            }
+            .into());
+        }
+        Ok((saved, original))
+    }
+
+    async fn deliver_saved(
+        &self,
+        saved: &EventSummary,
+        payload: &Value,
+        cursor: i64,
+    ) -> Result<EventDelivery, NodeError> {
+        let event_id = &saved.event_id;
+        let version = saved
+            .channel_version
+            .ok_or_else(|| NodeError::UnversionedEvent {
+                event_id: event_id.clone(),
+            })?;
         let delivery = match self
             .channel
-            .send_event(event_id, operation_id, payload)
+            .send_event_at_version(version, event_id, &saved.operation_id, payload)
             .await
         {
             Ok(receipt) => {

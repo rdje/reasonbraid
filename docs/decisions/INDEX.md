@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Saved-context event delivery](2026-10-26_saved-context-event-delivery.md) | reproduced P1; versioned delivery/refusal | R0791 validates saved identity before HTTP, preserves known versions within both windows and retains unknown context; drain-before-upgrade operator path is explicit, actual old binaries remain later. |
 | [2026-10-26 Immutable event channel context](2026-10-26_immutable-event-channel-context.md) | reproduced P1; additive metadata | R0790 preserves original event context and refuses conflicting replay, keeps older provenance unknown; version-aware transport and node8 remain separately gated. |
 | [2026-10-26 Metered terminal reports and durable settlement](2026-10-26_metered-terminal-reports-and-durable-settlement.md) | reproduced P1; independent measurements | R0789 retains the full local hold on journal failure and exposes independent report dimensions without changing SDK1; host/report8 integration stays separately owned. |
 | [2026-10-26 Durable host scope closure](2026-10-26_durable-host-scope-closure.md) | additive storage gate; focused SQLite control | R0788 serializes closure against new holds/dispatch, guards older SQL writers and preserves late evidence/uncountable errors; real cleanup and final report binding remain separate. |

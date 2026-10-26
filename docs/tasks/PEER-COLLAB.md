@@ -4053,10 +4053,22 @@ silently promoted.
                                 snapshots; no runtime closure from source smoke.
                             - ID: `PEER-COLLAB.4.3.2.2.2.3.6.2.3.1.3`
                               Status: `pending`
+                              Priority: P1 before an undrainable historical-journal
+                                upgrade or live use which depends on its receipts.
                               Goal: reconcile pre-upgrade in-place retries through
                                 retained effects/events/reservations. Do not infer
                                 missing historical generations or silently remap
                                 old receipts when immutable evidence is absent.
+                                R0791 also attaches unsent unversioned receipts
+                                whose original supported writer cannot drain them:
+                                classify real retained receipt/version evidence or
+                                obtain scoped authorized adjudication, preserving
+                                original ids/body and conservative charges. Old SQL
+                                defaults reproduce missing context, not a recoverable
+                                original version. Refusal is implemented in R0791;
+                                this evidence/adjudication path is not yet a tool.
+                                Trigger: an actual such journal requires upgrade;
+                                synthetic HTTP fixtures do not qualify its history.
                               Acceptance: classify actual retained history and own
                                 repairs; keep ambiguous holds conservative until
                                 sufficient evidence or authorized adjudication.
@@ -5651,7 +5663,7 @@ silently promoted.
                           Completion: REASONBRAID-REPAIR-0789 done, no owned job.
                             Commit clean before stored receipt compatibility.2.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.2`
-                          Status: `active`
+                          Status: `done`
                           Goal: explicit stored receipt/channel compatibility with
                             original payload/event identity before node8 activation;
                             unsupported/unproved historical bodies stay retained
@@ -5665,6 +5677,12 @@ silently promoted.
                             no stored version. Current node uses concrete channel,
                             not an adapter trait. Original payloads must survive.
                           Children:
+                          Completion R0791: known-context transport and explicit
+                            unknown-context refusal/operator drain path done within
+                            focused client evidence. Actual8/7/server/old binary/
+                            rollback remains3.3.4/38.3. Undrainable real history has
+                            explicit P1 evidence/adjudication owner6.2.3.1.3 before
+                            that actual upgrade; not a completed migration tool.
                           - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.2.1`
                             Status: `done`
                             Goal: additive event channel context for new generic,
@@ -5730,7 +5748,7 @@ silently promoted.
                             Completion: REASONBRAID-REPAIR-0790 done, no owned job.
                               Commit clean before version-aware transport.2.
                           - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.2.2`
-                            Status: `pending`
+                            Status: `done`
                             Goal: version-aware transport/replay from saved context
                               and original payload/operation, including direct
                               journaled-event argument guards. Unknown older context
@@ -5738,6 +5756,82 @@ silently promoted.
                               never guessed accounting or changed original body.
                             Acceptance: selected actual delivery/replay controls
                               before worker8; server/native/old binaries later3.3.4.
+                            Activation: cleancef7089c/R0790,f7fc28 hooks0;
+                              2ac0fe/bfd126 brief0/untracked/clean. Reads72a9aa/
+                              75bc4d/7cdb11 andf5bdca/9926e6 recover delivery seam,
+                              server version/fencing/receipt ordering, stub/CLI,
+                              peer serves range and lease atomicity. Peer window
+                              already exists in handshake; never guess it from a
+                              global version or infer missing historical context.
+                            Plan before code: selected stub-HTTP baseline shows
+                              direct journaled-event caller can supply changed
+                              body under saved id. Then validate saved operation/
+                              JSON data before sending or deferring; known saved
+                              version uses explicit versioned channel transport,
+                              client current/previous and peer-advertised windows.
+                              Keep window with lease in one snapshot, no split
+                              credential state. No-range legacy peer permits only
+                              current request version already accepted at handshake.
+                            Decision before code: unversioned unsent receipts get
+                              specific NodeError, stay pending/offline with original
+                              body/context and no guessed send/ack. Already-known
+                              server receipts still ack before any context lookup.
+                              Upgrade path: quiesce/drain using original supported
+                              writer before upgrading context-aware component;
+                              if missed, retain data and use owned historical
+                              reconciliation6.2.3.1.3, never manually edit/delete or
+                              relabel receipt. Document this operator prerequisite.
+                            Baseline7eb4b5 actual101/full,0pass/1fail/6filtered,
+                              compile41.42s/test0.02s. Actual HTTP stub receives
+                              changed body under original saved id/operation and
+                              caller gets Delivered. P1 delivery identity defect
+                              confirmed beyond prior source-only consequence.
+                              Native baseline-1 log/process/receipt and failed
+                              fixture retained; no production change through it.
+                            Scope: source still node7; actual8/7/old binaries/full
+                              server qualification remains3.3.4/38.3. Single final
+                              selected HTTP-stub control, no PG/provider/whole suite.
+                            - [x] REPRODUCE / ROOT CAUSE — f94b46/72a9aa show
+                              direct facade accepts caller body and global version;
+                              7eb4b5 actual101/full proves changed body reaches HTTP
+                              stub under saved id and returns Delivered. Baseline
+                              journal/log/receipt retained; no production edits then.
+                            - [x] FIX — saved operation/JSON check before send or
+                              deferral; send original record at saved version within
+                              client/peer windows. Peer range shares lease snapshot,
+                              absent range permits current only; receipt echo check.
+                              Specific unknown error retains pending/offline state;
+                              server-known ack precedes version lookup. No relabel,
+                              payload rewrite or new dispatch/accounting authority.
+                            - [x] ADDRESSED / FOCUSED CHECK — cargo test -p
+                              reasonbraid-node --test worker_delivery
+                              saved_context_delivery --locked: 12e17d actual rc=0/
+                              full,1pass/0fail/6filtered, compile1m41s/test0.03s;
+                              native baseline-1/final-1 process/log/receipt retained
+                              target/saved_context_delivery_2026-10-26. No Rust
+                              source changed after final launch; only loopback stub.
+                            - [x] NO REGRESSION — same selected control verifies
+                              actual current7/fixture previous6 version/body sends,
+                              local future/peer/no-range refusals before HTTP,
+                              matching offline deferral, mismatches even offline,
+                              unknown pending retention and server-known ack without
+                              manufactured metadata. Real server/PG/fencing store/
+                              provider/actual8/7/old binaries/full suites stay later
+                              3.3.4/38.3; synthetic contexts are not historical proof.
+                            - [x] LOCKSTEP — node-journal/node-channel book and
+                              explicit drain/retention operator path; canonical/
+                              INDEX/R0790 follow-through; CHANGELOG.md/DEV_NOTES.md/
+                              LIVE_STATUS.md/MEMORY.md and task frontier/index sync.
+                              Pages143aac/book86b80e rc=0 after final operator
+                              prerequisite text; cached APIea70350, no fresh Rustdoc.
+                              Historical ownerd395ed/fbbaca recovered, P1 priority
+                              and undrainable context scope attached before live
+                              upgrade; it is not a claimed finished repair tool.
+                              README commands/node7/SDK1/server8/7/schema9/macros
+                              unchanged. P1 finding and upgrade requirement surfaced/
+                              owned, no generic lesson beyond scoped record.
+                            Completion: REASONBRAID-REPAIR-0791 done, no owned job.
+                              Commit clean before closed-host local binding.3.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3`
                           Status: `pending`
                           Goal: bind closed-host measured dimensions and original
@@ -16590,7 +16684,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.2.2` | `pending` | Version-aware transport from original receipt context |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3` | `pending` | Closed-host local measured charge/report binding |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -16634,6 +16728,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0791: actual changed-body HTTP baseline7eb4b5 rc101/full; final12e17d rc0/full selected1pass/6filtered verifies saved version/data, both windows, unknown/no-range retention and known-receipt bypass. Stub is not server/PG/auth/actual8/7/old-binary proof. Operator drain path explicit, undrainable history P1 owner extended. Book86b80e/cached APIea70350.
 
 - `2026-10-26` R0790: f3cc14 actual101/full changed-body acceptance baseline; final614f44 actual0/full selected1pass, concurrent/exact context/atomic writes/old SQL NULL/ack/reopen. Actual health9, other expected9 assertions source-aligned; recovered path/old binaries/HTTP deferred. Booke3a6e7/cached API1abf2d0; no node8 activation.
 
@@ -16948,6 +17044,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0791` (`.4.3.2.2.2.3.3.3.1.3.3.2.2`): saved-context HTTP delivery and identity guards, both window checks, explicit unknown refusal/drain path; actual baseline/final selected client control, native server/old binaries later.
 
 - `REASONBRAID-REPAIR-0790` (`.4.3.2.2.2.3.3.3.1.3.3.2.1`): immutable intended event context and typed conflicting replay refusal, selected baseline/final; node7 and unknown legacy history retained, transport follows.
 

@@ -3107,6 +3107,39 @@ inspection, not actual VM, hard resource-cap, FIFO-origin, Node allowance or
 inference authority. Original FIFO lifetime and actual broker integration follow.
 Details: `docs/decisions/2026-10-26_explicit-original-live-guest-input-inspection.md`.
 
+### Original guest request FIFO ownership
+
+Before original execution, claim one bounded request-channel owner:
+
+```python
+reader = session.prepare_inference_channel(max_request_bytes)
+guest_frame = reader.read_request()
+```
+
+It duplicates only the original `inference.out` read FIFO as private nonblocking
+CLOEXEC input, retaining the original session/profile/work, absolute deadline
+and cancellation. It accepts no arbitrary descriptor or renewed clock. Existing
+`RBINF1` framing is reused. Successive reads serialize; malformed, oversized,
+partial, expired, cancelled or replaced-source input poisons and closes rather
+than resynchronizing. Recursive reads from a callback refuse before consuming
+another frame. Raw bytes and frame counts authorize no Node/provider spending.
+
+Close cancels first and waits for read I/O to relinquish its held descriptor.
+A close from inside the active reader defers physical close until that scope
+unwinds. The owner starts no thread; the caller owns and joins its broker thread.
+Original session state coordinates factory, one execution claim and closure.
+Session closure keeps existing exception-aware VM cleanup before reader close,
+so original pending child cleanup retains its input scopes. No new callback can
+mask that pending exception before Images consumes it.
+
+Eight focused actual FIFO/thread/small-file controls pass, with controlled clock
+and injected VM producer/reaper. They cover original flags/identity, partial
+cancellation/expiry, close ordering, named replacement, concurrent execution
+refusal and the reproduced recursive-read correction. No actual VM, Node grant,
+provider usage or task outcome is established. Actual per-call producer binding,
+response/guest execution and native qualification follow. Details:
+`docs/decisions/2026-10-26_original-guest-FIFO-reader-ownership.md`.
+
 ### One protected credential POST qualifies only the fixed TLS fixture
 
 The repeatable diagnostic now makes an actual credential-bearing POST. It creates

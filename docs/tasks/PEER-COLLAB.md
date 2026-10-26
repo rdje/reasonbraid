@@ -19744,7 +19744,7 @@ silently promoted.
                       input bar only; actual channel/Node broker/producer facts
                       and guest execution/native qualification remain pending.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.2`
-                    Status: `active`
+                    Status: `done`
                     Goal: original GuestSession FIFO request ownership and
                       cancellation/read/close coordination, preserve original
                       descriptors and mutable live disk semantics before VM use.
@@ -19820,10 +19820,42 @@ silently promoted.
                         inspection bar only; actual FIFO/Node broker/VM native
                         qualification remains pending, initial/post-run unchanged.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.2.2`
-                      Status: `pending`
+                      Status: `done`
                       Goal: original FIFO request reader with held duplicate FD,
                         one channel per original session, original deadline/
                         cancellation and read/close serialization before FD reuse.
+                      Activation: cleand98ea901/R0837 hooks84dfe0 exit0,
+                        post30847f brief0/untracked/clean before selection.
+                        Direction proofb55fc9: host reads inference.out, writes
+                        inference.in in owned public diagnostic; broker framing
+                        882f3e reuses RBINF1 and bounded original cut/cancel.
+                        Original session/Images cleanup d01b04/8a4118 reviewed
+                        with roadmap11/17.4/book before code.
+                      Plan before code: exact GuestSession-only channel factory,
+                        one claim before VM execution under original RLock;
+                        duplicate original read FIFO into own CLOEXEC/nonblocking
+                        FD, keep original profile/work/cut/cancel and live identity
+                        guards. Reuse read_frame, serialized successive reads,
+                        poison/close on partial/refusal; no arbitrary FD/model/
+                        endpoint. Close cancels first then waits I/O scope,
+                        same-reader close defers FD close until read unwinds,
+                        lost close never retries a reused FD. No own thread.
+                        Session factory/execution/closed state use same lock;
+                        mark closed before source cleanup, close reader after
+                        existing exception-aware stack so a new callback cannot
+                        mask original pending VM cleanup. Metadata checks hold
+                        original state lock before touching session descriptors.
+                        Caller joins its own broker threads, no reader I/O after
+                        close returns. No actual grant/VM/provider/accounting.
+                      Authoring defect reproduction: first seven controls
+                        ee68ee exit=0/full0.378s. Added recursive cancellation-
+                        callback read control; actual28e84c exit=1/full gives
+                        seven pass/one failure, frames_read2 instead of0. RLock
+                        admits same-thread nested read and overwrites active
+                        reader identity. Own/fix here before commit: explicit
+                        active-reader refusal/poison before setting identity,
+                        keeping original FD until outer read unwinds. No old
+                        committed behavior/VM/provider/Node authority affected.
                       Acceptance: exact original FIFO/frame direction from
                         public own diagnostic, partial/size/cancel/expiry/
                         replacement/close controls; no caller-selected FD,
@@ -19835,6 +19867,68 @@ silently promoted.
                     Acceptance: actual private FIFO frames/partial/cancel/expiry/
                       closure with original session/profile identity, no FD reuse
                       or reader after close; no inference authority from bytes.
+                      - [x] ROOT CAUSE / REQUIREMENT —original public own
+                        diagnostic b55fc9 establishes host reads inference.out;
+                        canonical broker framing882f3e and exact session/live
+                        input/pending cleanup contracts require one original
+                        protected read owner, no raw FD/clock reconstruction.
+                      - [x] FIX —one channel factory before original execution
+                        under original state RLock, held CLOEXEC/nonblocking dup
+                        of original read FIFO, exact profile/work/cut/cancel and
+                        live metadata identity. Reuse read_frame/finite cap,
+                        serialize reads, explicit active-reader recursion refusal,
+                        poison on partial/refusal and no resync. Close cancels
+                        first/waits read I/O, same-reader close defers physical
+                        FD close; ambiguous close never retries reused number.
+                        Session factory/execution/closed claim share lock; mark
+                        closed before old exception-aware stack, close channel
+                        afterward so original pending child cleanup sees inputs
+                        held. No own thread/model/Node grant from request bytes.
+                      - [x] ADDRESSED —python3 -B -m unittest discover -s
+                        scripts/tests -p test_harness_guest_channel.py:
+                        final656bd8 exit=0/full, eight tests0.407s. Raw/result
+                        target/guest_fifo_owner_2026-10-26/final-1. First7 pass
+                        ee68ee retained; new recursive callback baseline28e84c
+                        seven pass/one desired failure frames2vs0, fixed by prior
+                        active-reader refusal. Actual small profile/FIFOs/files,
+                        real caller threads/partial reads, controlled clock and
+                        injected producer/reaper prove framing/poison/deadline/
+                        cancellation/close/no FD reuse, one factory/live mutable
+                        inputs/original concurrent execution claim, immutable
+                        FIFO replacement refusal and pending VM input retention.
+                      - [x] NO REGRESSION —original broker framing/parser
+                        unchanged; default initial/post-run images and original
+                        context exception forwarding preserved. Eight controls
+                        consume/join all caller threads and held duplicate/original
+                        FDs in their proper lifetimes. Fixed repro before final;
+                        no actual VM/provider/Node call/usage/origin authority/
+                        full CI claim. Caller owns its broker thread/Node gates,
+                        normal SCRIPT-CONTROLS runs affected shared modules.
+                      - [x] LOCKSTEP —book/canonical/INDEX,
+                        CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md,
+                        tree/frontier/index/derived book pages sync. README
+                        normal commands/public wire/schema/SDK/macros stable,
+                        no general lesson. Original per-call Node broker3 next
+                        with safe split before code; reply/execution4 still pending.
+                      Final pagesf58c06/book3c9d45/cached API36d5c4/diff4bbddf
+                        exit=0 sequentially; no source edits after final focused
+                        check, no fresh API/full bank. Derived pages stage with
+                        source before next clean per-call broker selection.
+                      First commit hookf78d0b exit1: changelog head648B below
+                        p90839B, live-status head269B belowp90836B. Own both
+                        prescribed public lossless rotations here before apply/
+                        retry, preserve permanent snapshot/Git retrieval; no
+                        thresholds/source/tests changed or runtime rerun.
+                      Public changelog rotation322410 exit=0:89th,7 retired/
+                        100 kept,86760B/head9240B >=8390 target; Git retrieval
+                        retained. Public live rotation
+                        fe3297 exit=0:47th,12 retired/52 kept,45918B/head9082B
+                        >=8360 target. Permanent current snapshot and Git
+                        retrieval preserved by the public lossless operation.
+                        No source/test changes; normal commit retry next.
+                      Completion: REASONBRAID-REPAIR-0838. Live input1 and FIFO
+                        owner2 complete scoped request-channel foundation, not
+                        actual guest/VM/provider/native broker qualification.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3`
                     Status: `pending`
                     Goal: bind exact staged request to original Node per-call
@@ -20779,7 +20873,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.2.2` | `pending` | Original guest FIFO descriptor/frame ownership and read-close coordination |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3` | `pending` | Split original Node per-call maxima/grant/producer-completion broker binding |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -20823,6 +20917,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0838: final656bd8 exit=0/full, eight FIFO/read-close controls0.407s with real small files/FIFOs/threads, injected producer/reaper and controlled deadline. Baseline28e84c frames2vs0 under recursive callback reproduced/fixed before commit. Original cut/source/duplicate/execution claim, partial poisoning/cancel/close, deferred same-reader FD close, named replacement and original pending VM retention covered. No actual VM/Node/provider/broker authority.
 
 - `2026-10-26` R0837: actual2a80f8 exit=0/full, four live input controls0.062s. Real small original files/injected producer and actual between-fstat utime qualify explicit live identity/size mode; initial/post-run strict predicates, immutable source/foreign disk/resize refusal and no usage/outcome promotion preserved. No actual VM/Node/FIFO/provider qualification.
 
@@ -21199,6 +21295,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0838` (`PEER-COLLAB.4.3.2.2.2.4.3.4.2.2`): original guest FIFO reader ownership and factory/execution/read-close coordination, eight focused controls pass including reproduced callback recursion fix; exact commit via Git.
 
 - `REASONBRAID-REPAIR-0837` (`PEER-COLLAB.4.3.2.2.2.4.3.4.2.1`): explicit original live disk/input inspection with unchanged initial/post-run guards, four focused small-file controls pass; exact commit via Git.
 

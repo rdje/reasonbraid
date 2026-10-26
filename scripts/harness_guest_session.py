@@ -2,6 +2,7 @@
 from contextlib import ExitStack
 import json
 import os
+import threading
 import uuid
 
 import harness_guest_vm as vm
@@ -32,6 +33,9 @@ class GuestSession:
         if hasattr(self, '_stack'):
             raise TypeError('guest session cannot be reinitialized')
         self._stack, self._closed = ExitStack(), False
+        self._inference_lock = threading.RLock()
+        self._inference_claimed = False
+        self._inference_channel = None
         self._used = False
         self._deadline, self._cancel = deadline, cancel
         try:
@@ -130,9 +134,10 @@ class GuestSession:
         producer remain mandatory; child/console observations grant no usage,
         task completion or Node permission. Native qualification is separate.
         """
-        if self._used or self._closed:
-            raise store.Refused('original guest execution already consumed or closed')
-        self._used = True
+        with self._inference_lock:
+            if self._used or self._closed:
+                raise store.Refused('original guest execution already consumed or closed')
+            self._used = True
         try:
             self.check()
             self._guard()
@@ -156,10 +161,22 @@ class GuestSession:
                 'launch_qualified': False, 'runtime_dependencies_qualified': False,
                 'vm_starts': 0, 'provider_requests': 0}
 
+    def prepare_inference_channel(self, max_request_bytes):
+        """Claim one original read-channel owner before execution; no grant."""
+        from harness_guest_channel import GuestInferenceChannel
+        return GuestInferenceChannel(self, max_request_bytes)
+
     def close(self):
-        if not self._closed:
+        with self._inference_lock:
+            if self._closed:
+                return
             self._closed = True
+            channel = self._inference_channel
+        try:
             self._stack.close()
+        finally:
+            if channel is not None:
+                channel.close()
 
     def __enter__(self):
         try:
@@ -172,12 +189,20 @@ class GuestSession:
             raise
 
     def __exit__(self, kind, error, traceback):
-        if not self._closed:
+        with self._inference_lock:
+            if self._closed:
+                return False
             self._closed = True
+            channel = self._inference_channel
+        try:
             # Preserve the active exception: stack.close() would erase pending
             # child cleanup before Images could consume its original owner.
             return self._stack.__exit__(kind, error, traceback)
-        return False
+        finally:
+            # Do not put a new close callback above Images on the stack: an
+            # interruption there could mask the original pending VM exception.
+            if channel is not None:
+                channel.close()
 
     def __copy__(self):
         raise TypeError('guest session cannot be copied')

@@ -1,6 +1,18 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Original guest FIFO reader ownership (`PEER-COLLAB.4.3.2.2.2.4.3.4.2.2`)
+
+R0838 binds one pre-execution FIFO reader to exact GuestSession/source/cut/cancel,
+owns a private nonblocking duplicate and serializes framed reads/close. Partial/
+refusal poisons; recursion refuses before consuming another frame. Session state
+claims coordinate factory/execution/close; original pending VM cleanup keeps
+inputs before reader close, no callback masks it. Eight focused actual FIFO/
+thread/small-file controls pass after reproduced recursive callback fix. No VM/
+provider/Node grant or usage from bytes. Per-call Node broker binding follows;
+public wire/schema/SDK/macros/commands unchanged. Details:
+docs/decisions/2026-10-26_original-guest-FIFO-reader-ownership.md.
+
 ## 2026-10-26 — Explicit original live guest input inspection (`PEER-COLLAB.4.3.2.2.2.4.3.4.2.1`)
 
 R0837 adds live input inspection for future FIFO use: original immutable sources

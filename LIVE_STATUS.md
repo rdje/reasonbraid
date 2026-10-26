@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Original guest FIFO reader ownership (`PEER-COLLAB.4.3.2.2.2.4.3.4.2.2`)
+
+R0838 binds one pre-execution FIFO reader to exact GuestSession/source/cut/cancel,
+owns a private nonblocking duplicate and serializes framed reads/close. Partial/
+refusal poisons; recursion refuses before consuming another frame. Session state
+claims coordinate factory/execution/close; original pending VM cleanup keeps
+inputs before reader close, no callback masks it. Eight focused actual FIFO/
+thread/small-file controls pass after reproduced recursive callback fix. No VM/
+provider/Node grant or usage from bytes. Per-call Node broker binding follows;
+public wire/schema/SDK/macros/commands unchanged. Details:
+docs/decisions/2026-10-26_original-guest-FIFO-reader-ownership.md.
+
 ## 2026-10-26 — Explicit original live guest input inspection (`PEER-COLLAB.4.3.2.2.2.4.3.4.2.1`)
 
 R0837 adds live input inspection for future FIFO use: original immutable sources
@@ -622,159 +634,23 @@ Schema9/current health/CLI/book align. Node7/SDK1/server source8/7/macros remain
 version-aware delivery and old-context handling still precede node8.
 Details: docs/decisions/2026-10-26_immutable-event-channel-context.md.
 
-## 2026-10-26 — Metered terminal reports and durable settlement (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.1`)
-
-R0789 adds independent measured dimensions to execution reports, keeping SDK1
-and ordinary one-dispatch accounting. Local charges use the same dimensions;
-unknown tokens retain their own holds. Host-data conversion keeps call counts
-and whole-turn elapsed independent. A reproduced P1 direct-completion bug is
-fixed: local settlement follows the durable write, retaining the full hold on
-event collision. Selected baseline fails and final passes; direct/proven success/
-failure and conversion stay covered. No wire/schema/SDK or macro-status change;
-receipt compatibility/host binding/report8 and broad verification remain later.
-Details: docs/decisions/2026-10-26_metered-terminal-reports-and-durable-settlement.md.
-
-## 2026-10-26 — Durable host scope closure (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.2`)
-
-R0788 persists idempotent scope closure against concurrent hold/dispatch writers.
-Rust admission and SQLite triggers stop new spending, including older SQL
-writers on expanded schema. Original charges/facts remain; late evidence may
-refine measurements, and usage overflow/expiry cannot prevent closure. A gate
-is not producer cleanup or a frozen final report. Journal schema8 and current
-CLI/book expectations align; stale durability-unit schema5 assertion repaired.
-One selected SQLite control passes; actual old binaries/CLI/unit collections,
-producer custody and full CI remain later. Macro statuses unchanged. Details:
-docs/decisions/2026-10-26_durable-host-scope-closure.md.
-
-## 2026-10-26 — Measured host usage snapshots (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.1`)
-
-R0787 adds independent read-only measured totals over a consistent host-fact
-snapshot, separate from conservative held charges. Unknown dimensions stay
-unknown; unused work contributes zero, definitive terminal calls contribute1.
-Known values retain full u64 range, and subtotal overflow errors even alongside
-unknown work. Inner-call duration is distinct from supervisor whole-turn elapsed.
-One selected SQLite control passes; no schema/channel/SDK changes or new issuer
-permission. Closure/reporting and native integration stay separately owned.
-Macro statuses unchanged. Details:
-docs/decisions/2026-10-26_measured-host-usage-snapshots.md.
-
-## 2026-10-26 — Server8/7 and frozen7 publication (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.2.2`)
-
-R0786 implements server8/7, freezes all16 exact7 schemas and publishes counted8.
-The focused core publication check passes: only optional calls changes report
-vocabulary;14 envelopes and work item remain byte-identical. Initial serialization-
-order failure is retained and fixed without relaxing the predicate. Current7
-Rust/Python nodes remain supported; SDK1 stays. Full writer uses runtime root,
-fixing a source-derived relocation destination hazard. Server type/runtime,
-HTTP/PG/upgrade/rollback and full-writer relocation qualification remain later.
-Book/proof/operator/review parity updated; macro statuses unchanged, no provider
-opt-in. Details: docs/decisions/2026-10-26_server-8-window-and-publication.md.
-
-## 2026-10-26 — Count-preserving server decoder (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.2.1`)
-
-R0785 shares strict versioned report decoding between targetless validation and
-the guarded fold. Typed calls/tokens/time reach all success/refusal and known-
-failure settlement exits;8 missing calls remain unknown,7/6 keep legacy1.
-Failure hashes preserve the original typed body; own physical holds and ordinary
-answer idempotency remain. Fast syntax/format smoke passes; three decoder
-controls are authored, type/native validation pending in3.3.4. Served7/6/node7/
-SDK1/current schemas and macro statuses unchanged; no new live route.
-Details: docs/decisions/2026-10-26_count-preserving-server-report-decoder.md.
-
-## 2026-10-26 — Prepared counted channel8 usage (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.1`)
-
-R0784 prepares strict channel8 success/failure usage with independent optional
-calls and a count-preserving dimensions conversion. Missing/invalid calls remain
-unknown at the parent hold; zero/overrun stay observable. Old7/6 readers/types,
-served7/6, node7, SDK1 and current schemas/settlement remain unchanged. Two focused
-core controls pass. Server8/7, local counted reporting and actual trusted issuer
-follow under ADR036; broader integration/CI remains later. Macro statuses unchanged.
-Details: docs/decisions/2026-10-26_prepared-counted-channel-8-usage.md.
-
-## 2026-10-26 — Conservative host call facts (`PEER-COLLAB.4.3.2.2.2.3.3.2.2`)
-
-R0783 appends dispatch/unknown/terminal/unused host call facts without changing
-original holds. Effective charges use actual known dimensions and maxima for
-missing ones; overrun is retained in full, uncountable facts stop new spending.
-Only tracked never-dispatched holds can be compensated unused; dispatch replay
-refuses and exact receipt replay preserves sequence/time. Old-writer holds stay
-conservative. Both selected SQLite controls pass; actual trusted issuer/
-producer, P1 aggregate call conservation and broad verification remain later.
-SDK1/channel7 and macro statuses unchanged. Details: docs/decisions/2026-10-26_host-call-facts-and-conservative-settlement.md.
-
-## 2026-10-26 — Finite host scopes and call holds (`PEER-COLLAB.4.3.2.2.2.3.3.2.1`)
-
-R0782 adds immutable physical-attempt/command/authz/reservation snapshots and
-finite aggregate call/token/time/byte holds to the existing node SQLite journal.
-Concurrent writers serialize cap checks/inserts; restart and unknown outcomes
-retain maxima. Scope records grant no dispatch authority. Final selected native
-SQLite control passes, including exact deadline and independent cap boundaries. SDK1/channel7 remain;
-P1 aggregate call conservation is owned before the actual issuer because current
-outer settlement counts1. Measured settlement follows, broad verification later.
-Macro statuses unchanged. Details: docs/decisions/2026-10-26_finite-host-scope-and-call-holds.md.
-
-## 2026-10-26 — Checked node clock snapshots (`PEER-COLLAB.4.3.2.2.2.3.3.5`)
-
-R0781 replaces Worker panic-prone clock arithmetic with the same checked
-snapshot now used by Supervisor. Raw offset access, zero default, normal skew
-and local journal timestamps remain; duration/date overflow returns a typed
-journal error before provider contact. Skew fixtures now date reservations in
-the issuer's clock. Baseline reproduces the panic; the final selected command passes all six
-clock controls after a test-only UTC annotation repair. Broader host/central/full CI stays later;
-SDK1/channel7 and macro statuses unchanged. Details:
-docs/decisions/2026-10-26_checked-node-clock-snapshots.md.
-
-## 2026-10-26 — Reservation dispatch uses issuer time (`PEER-COLLAB.4.3.2.2.2.3.3.1`)
-
-R0780 reproduces an expired server-clock reservation invoking the adapter when
-local time lags, then corrects supervisor applicability through the stored
-server offset. Journal timestamps stay local; elapsed time stays monotonic.
-Missing offset preserves the default, corrupt unrepresentable correction refuses
-before reservation/contact. Expiry wording states window closure, not released
-allowance. One selected final control passes six skew/default and two corrupt
-cases after the failing baseline. Macro statuses unchanged; broader/native host
-integration remains later. Details:
-docs/decisions/2026-10-26_reservation-window-uses-server-clock.md.
-
-## 2026-10-26 — Fixed producer completion path (`PEER-COLLAB.4.3.2.2.2.3.2.2`)
-
-R0779 adds opt-in completed facts to the fixed trusted fixture producer. It
-uses only the existing dispatch's actual returned stream/engine evidence,
-accepts no caller process/response dictionary, and preserves the old API.
-Semantic refusal/cancellation never retries; pending cleanup custody propagates
-unchanged. Five focused wiring controls pass with synthetic engine evidence,
-no transport child. Native attribution, durable aggregate spending and live
-admission remain later. SDK1/channel7/macro statuses unchanged. Details:
-docs/decisions/2026-10-26_fixed-producer-completion-path.md.
-
-## 2026-10-26 — Prepared host completion facts (`PEER-COLLAB.4.3.2.2.2.3.2.1`)
-
-R0778 admits bounded private provider completion/id/token facts from an exact
-host accepted stream and originating held lease. Dictionary/swap/closed/cancelled
-origin and contradictory completion refuse; missing/invalid dimensions remain
-unknown, with no reasoning double-addition. The host snapshot is immutable and
-redacted publicly, with all execution/spending authority false. Six focused pure
-controls pass; actual TLS producer attribution, durable spend/native and live
-admission remain later. Rust SDK1/channel7 and macro statuses unchanged. Details:
-docs/decisions/2026-10-26_prepared-host-completion-facts.md.
-
 The entries before those above were rotated into reachable Git history at the
-**forty-sixth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**forty-seventh rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 4f3a32ff2d5918c9853f3985a0d78af9c38e3796:LIVE_STATUS.md
+git show d98ea901c9e9a565a4b0a688f6673d0cb2219de6:LIVE_STATUS.md
 ```
 
-That snapshot is 53996 bytes and 786 lines, and contains 64 dated
-entries; its Git blob is `e4a91b6ace91b00a7cc2ce5146e5faf8c5053ed8` and its SHA-256 is
-`18097c8b9e431791c3c9e3b88d407e5f0f1fac4cb6f8bd17a4bef5cb080244df`. It carries the forty-fifth rotation's
+That snapshot is 53954 bytes and 782 lines, and contains 63 dated
+entries; its Git blob is `3ed0ea5261747b78363463d43d90f09c95b12fc1` and its SHA-256 is
+`5eea8b81434b65818eec5eebd69a761a0f934409adad3fc3e3003212722500b1`. It carries the forty-sixth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **13 record(s) rotated out, 52 kept, lossless** — every retired heading was retrieved from the
+⛔ **12 record(s) rotated out, 52 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

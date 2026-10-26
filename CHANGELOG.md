@@ -1,6 +1,18 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Original guest FIFO reader ownership (`PEER-COLLAB.4.3.2.2.2.4.3.4.2.2`)
+
+R0838 binds one pre-execution FIFO reader to exact GuestSession/source/cut/cancel,
+owns a private nonblocking duplicate and serializes framed reads/close. Partial/
+refusal poisons; recursion refuses before consuming another frame. Session state
+claims coordinate factory/execution/close; original pending VM cleanup keeps
+inputs before reader close, no callback masks it. Eight focused actual FIFO/
+thread/small-file controls pass after reproduced recursive callback fix. No VM/
+provider/Node grant or usage from bytes. Per-call Node broker binding follows;
+public wire/schema/SDK/macros/commands unchanged. Details:
+docs/decisions/2026-10-26_original-guest-FIFO-reader-ownership.md.
+
 ## 2026-10-26 — Explicit original live guest input inspection (`PEER-COLLAB.4.3.2.2.2.4.3.4.2.1`)
 
 R0837 adds live input inspection for future FIFO use: original immutable sources
@@ -1323,156 +1335,23 @@ Custody: target/peer_prune_r0757/; tracked instruments and canonical record
 preserve method/scope. No product code/pin/schema or macro qualification change.
 Daily cleanup is overdue and runs at the clean boundary before caller repair.
 
-## 2026-10-24 — Canonical programme routing (`DEV-TOOLING.4`)
-
-`REASONBRAID-DOC-0298` removes PROGRAM's copied execution tree/frontier and
-historical pause condition from current routing. PROGRAM and its index row now
-send execution through MEMORY.md and the owning task-tree frontier; current
-qualification routes to LIVE_STATUS.md. Annex A explains those same authorities.
-The phase table, gates, backlog/ADR/demo maps and previous synchronization
-history stay byte-exact. Git97fe885c (2026-09-11) and b58c646f (2026-09-09)
-establish the old pause/index origins; no past authorization is rewritten.
-
-Book/pages/renderer697/zero missing anchors/spelling42/source links and frontier
-check pass. Existing pointer and map authorities are unchanged; this routine
-routing repair adds no new policy, product behavior or macro qualification.
-After the per-leaf commit/clean native boundary, resume owned PEER P1 prune and
-adjudication. Later xtask migrations remain scheduled after that work.
-Evidence: target/dev_tooling/program_routing/; comparison scope and Git sources
-are recorded in DEV-TOOLING.4. All14 permanent status rows remain exact.
-
-## 2026-10-24 — Documentation CI and gradual migration ownership (`DEV-TOOLING.3`)
-
-`REASONBRAID-TOOLING-0014` changes the existing book CI job to run the
-qualified combined cargo xtask docs command, retaining ci_env --rust and pinned
-local mdBook0.5.4. Local Cargo/bin is added to PATH; a90-minute job budget covers
-the expanded cold-build work. Only docs/book/book/ is uploaded after success as
-reasonbraid-documentation, hidden files included/missing output an error.
-Other jobs stay byte-exact; no action-version or deployment change.
-
-Parsed actual YAML/Bash and instrumented extracted-body controls pass: positive0,
-installer37/version1/docs101, with correct renderer lookup/first-failure behavior.
-These are local controls, not a Linux/upload result. Existing native ci_env8 and
-reference-helper7 controls pass; actual book/pages/renderer697/zero anchors/
-spelling42/source links pass. Initial derived-index check1 is resolved by the
-normal page generator. Make help now states its actual all-feature lint flags;
-docs/ci.md refers to the registry instead of a stale13-doctrine count.
-
-DEV-TOOLING.7.1/.7.2 own opt-in check delegation and later single Rust orchestration,
-activated after PEER P1 prune/adjudication. Existing Make/Python contracts and
-fast book rendering stay supported. Remote job qualification is pending next
-push/full local CI; all14 macro values and product qualification stay unchanged.
-Evidence: target/dev_tooling/documentation_ci/ and its tracked producer.
-
-## 2026-10-24 — Fresh complete reference qualification (`DEV-TOOLING.2.3.2.2.2.4`)
-
-`REASONBRAID-TOOLING-0013` qualifies the fresh actual `make docs` run on
-Git2fd68ad0: exit0 after2184.309s, nine libraries,1890 source/1891 published
-API files/1971 complete book files. All410 recorded direct/publication inputs
-match that revision; this is not an exhaustive transitive-input census.
-Independent graph/navigation checks find29859 local references and zero missing
-or invalid file targets; ten copied faults refuse. Whole original output stays
-retained under target/dev_tooling/docs_confirmation/project_run/.
-
-The initial strict prior-byte oracle refuses native shared search differences.
-Native order/private-type controls reproduce them. Complete decoded columns
-(12503 IDs) match under an explicit15-ID bijection and three exact empty/absent
-signature forms; inverted memberships remain checked. All31 recorded engine
-query tables match, seven semantic/four shared-resource faults refuse. Official
-unmodified search-test CLI expected cases pass for both corpora and a wrong
-expectation refuses. Tracked evidence producers preserve the diagnostic path;
-Node is diagnostic only, with no normal-build dependency or browser claim.
-
-After frozen qualification, the book note is rendered separately and composed
-with1891 unchanged API files. Its full1971-file reconstruction uses49 changed
-files plus the retained original; five copied faults refuse. Book697 headings/
-zero missing anchors, spelling42 and source links pass. CI is next; no remote,
-all-fragment, cross-run bitwise, public SDK or macro qualification claim.
-
-## 2026-10-24 — Rendered API target checks (`DEV-TOOLING.2.3.2.2.2.3`)
-
-`REASONBRAID-TOOLING-0012` preserves known borrowed tracing0.1.44 labels as
-plain text, omits only missing empty-list implementation loaders, and rejects
-other broken local href/src targets before API/combined index publication.
-Parent lock/owner/typed same-volume guards and index-last semantics remain.
-
-Final strict Clippy/native11 (2/7/2)/fmt pass on361 direct inputs. Independent
-source-name/raw/exit reader refuses eight copied faults. Python7 pass; identical
-root-directory positive refuses prior helper. Real compiler/mdBook control70
-API files passes; broken book1 preserves fallback, Rustdoc101 preserves book.
-Copied retained native output:1442 broken occurrences→0,1440 labels/two loaders,
-290 changed HTML/all other bytes exact;27256 remaining local references and five
-copied faults. Mixed1971-file book check is read-only before/after final index.
-
-Initial parser collision, root404 fallback, incomplete tiny fixture and root
-normalization failures/corrections remain retained; superseded native runs do
-not qualify final source. Custody: target/dev_tooling/rustdoc_links/. Book/live/
-canonical/task sync. Fresh full-project confirmation remains next before CI;
-no fragment/remote-host, product/schema/API/pin or macro qualification change.
-
-## 2026-10-24 — Changelog runway (`DEV-TOOLING.6`)
-
-`REASONBRAID-DOC-0297` rotates16 older records/keeps41 via exact Gitdbb94b2d.
-Independent show/cat-file/prefix+suffix proof reconstructs all91425 source bytes;
-five copied faults refuse. Independent60-commit metric confirms p902286B and
-22860B target. Frozen71886B/headroom24114; the maintenance entry follows that
-proof. Original planning estimate differs5B because it retains the old footer.
-Evidence: target/dev_tooling/changelog_rotation_2026-10-24/.
-No code, threshold, policy, macro status or artifact deletion. Book/gate repair
-is committed; inherited API links/scripts remain next before artifact/CI signoff.
-
-## 2026-10-24 — Book links stay within the publication (`DEV-TOOLING.2.3.2.2.2.2`)
-
-`REASONBRAID-TOOLING-0011` resolves source targets and rejects escapes even when
-the target exists, including symlinks. Unchanged seven public controls change
-original three intended failures/four passes to seven passes; virtual worktrees
-read the same project Git metadata and preserve its index. Copied real book:
-original0/repaired1 with36 diagnostics. Legacy extraction8/syntax pass separately.
-
-Exact36 citation replacements preserve two source files inversely and35 records;
-actual rendered escapes72→0. Independent reader checks2593 narrative relative
-occurrences/zero missing, refuses six copied faults and binds raw/source/exits.
-Book697 headings/zero missing anchors/spelling42 pass;359 direct pins and archived
-1971-file failing artifact exact. Standalone82-file snapshot/delta retained in
-target/dev_tooling/book_link_boundary/. No Rust/schema/API change or Rust rerun.
-Book/live/canonical/task sync; all14 macro values/G6G7G8 unchanged. Inherited API
-links/two scripts remain next, then final artifact/CI/PROGRAM/PEER P1. No push.
-
-## 2026-10-24 — Actual documentation navigation baseline (`DEV-TOOLING.2.3.2.2.2.1`)
-
-`REASONBRAID-TOOLING-0010` retains the actual make docs0/all9-library artifact:
-source1890/published1891/book1971 files match, owners/cache/stale/lock checks pass.
-Full navigation is NOT qualified. Independent baseline reader0 re-derives72
-escaping book references,288 dispatcher URLs,1152 Rust-scheme URLs and two
-unclassified implementation scripts. Occurrences include print/repeated summaries;
-these are not1514 distinct defects. Original source gate0 false-pass reproduced;
-original reader's skipped schemes/root normalization are recorded and corrected.
-Four copied faults refuse; all408 input identities match Gitc9698dd3, and the
-whole failing artifact/raw/index/manifests/reader versions are retained.
-
-Custody: target/dev_tooling/combined_docs/project_run/navigation_baseline/.
-Annex/live/canonical/task records state the limit. Book/gate and Rustdoc repairs
-have explicit next leaves before final signoff/CI, then PROGRAM and PEER P1.
-No Rust/schema change or new project-native test population. All14 macro values/
-G6G7G8 unchanged. Cleanup record remains within24h; no deletion/refresh or push.
-
 The entries before those above were rotated into reachable Git history at the
-**eighty-eighth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**eighty-ninth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show fb8f121fedd3b16e890091e6c0b2e798a7cf2d9e:CHANGELOG.md
+git show d98ea901c9e9a565a4b0a688f6673d0cb2219de6:CHANGELOG.md
 ```
 
-That snapshot is 94939 bytes and 1488 lines, and contains 102 dated
-entries; its Git blob is `a594e07cc6fa2c0da5df179d277320d378d6e140` and its SHA-256 is
-`b2ae948a8f96886311330508993999d94e307a08dbbdde07ea6f1d318130d0c6`. It carries the eighty-seventh rotation's
+That snapshot is 94575 bytes and 1480 lines, and contains 106 dated
+entries; its Git blob is `d48fd44a45843b0d3e19597050500ea106fab3bc` and its SHA-256 is
+`9e16d94253d4da04b100b22c4fe58c3abb56b7f73214e0416170235c807843a8`. It carries the eighty-eighth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **7 record(s) rotated out, 96 kept, lossless** — every retired heading was retrieved from the
+⛔ **7 record(s) rotated out, 100 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

@@ -126,8 +126,8 @@ async fn inspect_reports_profile_and_counts() {
         "{stdout}"
     );
     assert!(stdout.contains("quick_check: ok"), "{stdout}");
-    // 5 since `SIGNOFF-REPAIR.4.4.2` (`migrations/0005_event_refusals.sql`).
-    assert!(stdout.contains("schema user_version: 5"), "{stdout}");
+    // 6 adds host accounting records; existing CLI counts remain unchanged.
+    assert!(stdout.contains("schema user_version: 6"), "{stdout}");
     assert!(
         stdout.contains("attempts: prepared=0 dispatched=1"),
         "{stdout}"

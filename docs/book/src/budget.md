@@ -427,3 +427,15 @@ dimensions (`BudgetDimensions::restricted_to`). A threshold that names
   counterpart.
 - `.5.1`'s grant evaluation precedes this engine: a reservation requires an
   applicable grant, and a dispatch requires both.
+
+## Prepared aggregate host ledger
+
+The node journal now records finite aggregate host scopes and one durable
+maximum per proposed inner call (R0782). Scope limits are subsets of the
+physical attempt's metered parent reservation; byte limits add host restrictions.
+Independent writers reserve atomically, and reopen/unknown outcomes retain the
+original maxima. Records grant no dispatch authority and are not yet connected
+to a trusted issuer or provider producer. Actual receipt settlement and compatible
+multi-call conservation across local/central accounting follow before live use.
+See [finite host scopes and call holds](node-journal.md#finite-host-scopes-and-call-holds)
+for examples, lifecycle gates and qualification limits.

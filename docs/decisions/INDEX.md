@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Finite host scopes and call holds](2026-10-26_finite-host-scope-and-call-holds.md) | implementation; focused SQLite control | R0782 freezes physical-attempt scopes and finite aggregate holds, conservatively retaining unknown work; actual issuer/settlement and P1 multi-call conservation remain separate prerequisites. |
 | [2026-10-26 Checked node clock snapshots](2026-10-26_checked-node-clock-snapshots.md) | reproduced defect; focused repair | R0781 shares checked local/server conversions across Worker/Supervisor, preserving timestamps and refusing corrupt range values; final focused qualification in leaf. |
 | [2026-10-26 Reservation window uses server clock](2026-10-26_reservation-window-uses-server-clock.md) | reproduced defect; focused repair | R0780 corrects supervisor expiry evaluation through measured offset, preserves local timestamps/unknown holds, and removes false re-lending diagnostic; exact native results in leaf. |
 | [2026-10-26 Fixed producer completion path](2026-10-26_fixed-producer-completion-path.md) | implementation; five wiring controls | R0779 returns private completion facts from the fixed dispatch once, preserving original engine evidence/cleanup custody; native attribution and durable spend follow. |

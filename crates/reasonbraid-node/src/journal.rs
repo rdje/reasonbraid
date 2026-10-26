@@ -54,6 +54,9 @@ use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, S
 use sqlx::SqlitePool;
 use uuid::Uuid;
 
+mod host_budget;
+pub use host_budget::{HostBudgetError, HostBudgetLimits, HostBudgetScope, HostCallHold};
+
 /// How far this node's clock may differ from the server's before the
 /// disagreement is reported (`SIGNOFF-REPAIR.3.4.3.1.2`). Well under
 /// `CACHED_ALLOW_TTL_SECONDS`, so a skew large enough to have mattered before

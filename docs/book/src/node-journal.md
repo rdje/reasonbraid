@@ -30,6 +30,8 @@ inspect it.
 | `attempts` | One supervised provider attempt and its state (`prepared` → `dispatched` → `completed`/`failed_known`/`outcome_unknown` → …) |
 | `attempt_transitions` | The before/after boundary ledger: one row per state change, in the same transaction |
 | `outgoing_events` | Events the node emitted, with acknowledgement state and the server cursor at acknowledgement |
+| `host_budget_scopes` | Original physical-attempt, command, authorization and reservation binding with finite host limits and a frozen local deadline |
+| `host_call_holds` | One append-only maximum per proposed inner provider call; retained conservatively until separate settlement evidence |
 
 ## Durability
 
@@ -108,6 +110,83 @@ plane; central legacy binding/accounting and the real version window remain
 for the later native batch.
 See `docs/decisions/2026-10-26_atomic-known-failure-journal-and-reports.md`.
 
+## Finite host scopes and call holds
+
+R0782 adds a storage foundation for a host that will later broker multiple
+provider calls during an admitted agent turn. It uses this same journal and
+its WAL/FULL durability, with additive local schema6. Existing journal records,
+SDK1 and channel7 keep their contracts. No scope is inferred for old attempts.
+
+`HostBudgetLimits::new` requires explicit finite calls, input tokens, output
+tokens, active seconds, request bytes and response bytes. Missing metered
+values refuse; they do not become zero or unlimited. Each value must fit the
+exact nonnegative SQLite integer range, at most `i64::MAX`. A known zero limit
+can disable spending in a dimension.
+
+For example, a trusted host can describe the following envelope:
+
+```rust
+let limits = HostBudgetLimits::new(
+    BudgetDimensions {
+        calls: Some(2), input_tokens: Some(8_000),
+        output_tokens: Some(2_000), wall_clock_seconds: Some(60),
+    },
+    64_000,   // aggregate request bytes
+    128_000,  // aggregate response bytes
+)?;
+```
+
+`record_host_budget_scope(attempt_id, limits, deadline, now)` derives the
+operation, command, tenant, thread, authorization metadata and reservation from
+that existing **prepared** attempt. The caller supplies no alternate command,
+tenant or reservation selector. All four metered parent dimensions must cover
+the envelope; a missing parent token dimension cannot authorize a finite child
+token limit. Byte limits are additional host restrictions, not newly inferred
+central permission.
+
+The parent dispatch window is checked in server time through the stored clock
+correction. The deadline is local, positive, within that window and no longer
+than the envelope's active-seconds limit, including fractional seconds. A
+one-second limit accepts an exactly one-second deadline and refuses one
+nanosecond later. Only one scope can be recorded per physical attempt; another
+registration cannot enlarge it, replace its binding or renew its deadline.
+Later command authorization refresh leaves the original snapshot intact.
+
+`reserve_host_call(scope_id, maximum, now)` holds exactly one call and all its
+finite maxima, only while the outer attempt is `dispatched` and the frozen
+deadline and parent window remain open. It obtains a SQLite `BEGIN IMMEDIATE`
+transaction, sums existing holds, checks each dimension's remaining room and
+commits the new hold before returning its generated call id. Concurrent journal
+handles therefore cannot both consume the same last call or byte allowance.
+A refusal inserts no partial debit.
+
+For a two-call scope with 8,000 input tokens, a first 5,000-token hold leaves
+3,000 tokens for the next hold even if there is still one call available.
+A next 4,000-token maximum refuses. `host_budget_scope` reads the original
+snapshot; `host_budget_held` reports held maxima, **not measured usage**.
+Changing a returned snapshot does not change the stored envelope.
+
+Every original hold remains after reopen, expiry, cancellation or missing
+receipt. Recovery of a dispatched outer attempt to `outcome_unknown` closes
+new holds while retaining the old maxima. No successful response, zero usage,
+refund or retry permission is inferred. Measured/unknown receipts and
+compensating settlement are the next implementation slice.
+
+These are trusted-host storage APIs. They do not verify fresh caller admission
+or acquire the local budget hold, expose a network route, launch a provider or
+create a dispatch permit. The actual issuer must still complete those gates
+and authenticate the exact producer. `budget_hint`, a Python credential lease,
+a profile or a guest dictionary supplies none of that authority.
+
+The focused control uses isolated SQLite, independent concurrent handles and
+reopen/recovery; it launches no provider/channel/VM. Native CLI, migration
+rollback and integrated host/central qualification remain in the later batch.
+A source-derived integration requirement is also owned before the producer is
+enabled: current SDK1/channel7 outer-attempt settlement counts one call and
+cannot represent multiple inner model calls. Aggregate call conservation must
+be implemented before that path can run. Details and actual focused results:
+`docs/decisions/2026-10-26_finite-host-scope-and-call-holds.md`.
+
 ## Honest crash recovery
 
 The rule is **boundary-before-boundary**: a fact is persisted before the
@@ -143,7 +222,7 @@ journal_mode: wal (recorded profile)
 synchronous: FULL (recorded profile)
 foreign_keys: 1
 busy_timeout_ms: 5000
-schema user_version: 5
+schema user_version: 6
 quick_check: ok
 commands: 3 · operations: 3
 attempts: prepared=1 dispatched=0 completed=1 failed_before_dispatch=0 failed_known=0 outcome_unknown=1 reconciled=0

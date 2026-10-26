@@ -4964,13 +4964,112 @@ silently promoted.
                     no owned job; proceed durable finite host ledger3.3.2.
 
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.2`
-                  Status: `pending`
+                  Status: `active`
                   Goal: finite aggregate host limits plus durable scope/call
                     records in the existing node journal, rooted in physical
                     attempt/reservation rather than guest dictionaries. Keep
                     unmeasured/ambiguous consumption conservative across restart.
                   Acceptance: bounded meaningful SQLite control; no new execution
                     route or parallel authority/storage, later batch qualification.
+                  Activation: clean9e81cc8b/R0781,33527a all normal hooks0;
+                    2489b4/cb8019 brief0/untracked/clean. Reads1ab566/ece67c/
+                    9b7d50/aab631/37e325 cover roadmap14/17.4/17.6, current
+                    prepared/dispatched attempts and immutable scope needs,
+                    command authz refresh, SQLite one-connection durability,
+                    migration1–5/rollback contract, SQLx public begin_with,
+                    CLI schema assertion and budget/adapter/journal book.
+                  Safe split before code: .1 implements immutable bounded scope
+                    and conservative append-only holds; .2 owns measured usage/
+                    compensating settlement without deleting original holds.
+                    Actual issuer/both budget gates/trusted bridge remains3.3.3.
+                  Children:
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.3.2.1`
+                    Status: `done`
+                    Goal: additive migration6 and node Journal APIs for finite
+                      calls/input/output tokens/active seconds/request/response
+                      bytes, immutable prepared-attempt/command/authz/reservation
+                      snapshot, local deadline and aggregate durable child holds.
+                      Derive binding from existing rows; caller supplies no tenant,
+                      command or reservation selector. Check parent dimensions and
+                      server-clock window, preserve local timestamps. Reserve only
+                      for a dispatched outer attempt with open frozen/current
+                      window; BEGIN IMMEDIATE makes aggregate cap/insert atomic
+                      across handles. Per-call maxima remain held after restart,
+                      failure/cancel/unknown; no refund or retry inferred.
+                    Boundary: storage records and snapshots grant no dispatch or
+                      authority; trusted issuer/local admission/receipt transport
+                      integration is separately owned3.3.3. SDK1/channel7 unchanged,
+                      no Python side store, guest-minted permit or live route.
+                    Focused plan: one selected SQLite integration control with
+                      finite/unknown/overflow refusal, immutable binding/no renewal,
+                      independent caps, concurrent handles and reopen/recovery
+                      retaining holds. Update affected CLI expected schema6 and
+                      book; broader collections/native integration remain later.
+                    Acceptance: actual focused result, book/live/canonical sync,
+                      normal hooks and clean commit before settlement child.
+                    Initial selected native8a2d46 actual rc=0/full output:
+                      1pass/0fail, compile1m47s/test0.03s. Source review then
+                      tightened sub-millisecond deadline comparison to exact
+                      seconds/remainder and added +1ns refusal/exact-bound control;
+                      repeat only this selected command on final source. Original
+                      run-1 retained, not promoted to final-source qualification.
+                    - [x] ROOT CAUSE —1ab566/37e325/8608d3 rc=0 source
+                      recovery: existing attempts/commands/local budget lack finite
+                      aggregate inner-call scope/holds; prototype lease/profile/
+                      semantic receipt grants no spending authority. Roadmap14/
+                      17.4 requires durable bounded responsibility, not a guest-
+                      controlled parallel Python store. Scope this storage-only
+                      foundation separately from actual issuer/settlement.
+                    - [x] ADDRESSED —da095e actual rc=0 selected native control;
+                      migration0006 and private journal child module expose finite exact-range limits, frozen original
+                      binding/deadline per prepared physical attempt, parent subset/
+                      server-window checks and atomic BEGIN IMMEDIATE child holds.
+                      All six dimensions bound independently; original maxima
+                      survive restart/unknown with no refunds/retries inferred.
+                      No dispatch route, signature/fresh authorization assertion,
+                      local hold acquisition or SDK1/channel7 change is introduced.
+                      CLI expected local schema6/book examples aligned.
+                    - [x] NO REGRESSION — cargo test -p reasonbraid-node
+                      --test host_budget host_budget_holds --locked —da095e
+                      actual rc=0/full output consumed:1pass/0fail, compile1m42s/
+                      test0.04s on final source. Finite/overflow/parent/deadline
+                      (+1ns/exact), six independent caps, exact i64 byte boundary
+                      without allocation, no pre-dispatch debit, no binding renewal,
+                      two competing pools (one success/one typed cap refusal),
+                      reopen/recovery preserve holds and refuse unknown outer work
+                      despite free room. Logs/receipt target/host_budget_2026-10-26/
+                      run-2; initial8a2d46 actual0/run-1 kept with narrower source.
+                      No provider/channel/VM, native CLI/rollback/whole collections
+                      or broad lint; actual host/central3.3.4/38.3 stays later.
+                    - [x] LOCKSTEP — node-journal/budget/adapter/channel book,
+                      canonical/INDEX, CHANGELOG.md, DEV_NOTES.md, LIVE_STATUS.md,
+                      MEMORY.md and task frontier/index sync. Pages40cd9d/make
+                      book7350df rc=0; labelled API restored1d00c0 rc=0, no fresh Rustdoc.
+                      README commands/macro statuses unchanged; no generic lesson
+                      promoted. P1 fixed1 aggregate-call integration hazard rooted
+                      in source and owned3.3.3.1 before issuer, with visible callout.
+                    Commit hooke117c5 actual1: only STORAGE-LOCALITY flags
+                      subsec_nanos in exact duration comparison as a clock-named
+                      path. Rootc19904/ecf6a9 actual0: regex matches every such
+                      duration call; no path/name is derived here. Existing
+                      authority/transaction exception covers this same fractional-
+                      duration use. Adopt the documented reasoned path exception
+                      for this module, retaining scanner and normal hooks; no Rust
+                      change or runtime rerun needed. This resolves the recorded
+                      classifier case through its published mechanism, not a
+                      filesystem-policy waiver or gate bypass.
+                    Completion: REASONBRAID-REPAIR-0782 storage foundation,
+                      no owned job. Measured/unknown settlement3.3.2.2 next;
+                      actual issuer after P1 aggregate call conservation3.3.3.1.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.3.2.2`
+                    Status: `pending`
+                    Goal: durable private measured/unknown usage facts and logical
+                      compensating settlement entries; unknown retains maximum,
+                      overrun never clamped or silently released. Proven-unused
+                      pre-dispatch cancellation may release only with real custody
+                      proof; no guest dictionary/evidence-only spending permission.
+                    Acceptance: selected journal controls and later actual trusted
+                      receipt/issuer/failure/cancel/crash qualification3.3.3/3.3.4.
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3`
                   Status: `pending`
                   Goal: issue host allowance from actual admitted node work and
@@ -4980,6 +5079,36 @@ silently promoted.
                   Acceptance: focused positive/forged/stale/limit controls and
                     source/API/SDK compatibility decision before integration;
                     no live dispatch until central/native/38.3 qualification.
+                  Integration finding9e6754/b1bdfc/c66272/d73195 rc=0:
+                    SDK1 NormalizedUsage and channel7 WorkUsageV7 carry no call
+                    count; core attempt_usage hardcodes calls1, used by both local
+                    Supervisor and central work settlement. Multiple inner model
+                    calls folded through that unchanged outer path would release
+                    held calls as if only one occurred. This is a source-derived
+                    integration hazard; the new ledger enables no producer route,
+                    so no live undercharge is claimed or permitted by this slice.
+                  Children:
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1`
+                    Status: `pending`
+                    Priority: P1 before trusted host integration/live admission.
+                    Goal: decide and implement compatible aggregate call/usage
+                      conservation across host journal, local and central settlement;
+                      do not fold multiple real model calls through hardcoded1.
+                      Preserve existing SDK/wire readers explicitly, or introduce
+                      a documented compatible versioned contract. No hint, synthetic
+                      receipt or silent frozen-schema extension grants authority.
+                    Reproduction: a future two-inner-call completed host turn fed
+                      to current attempt_usage would settle calls1 in both ledgers;
+                      confirm actual integrated behavior before enabling that path.
+                    Acceptance: selected multi-call conservation/refusal control,
+                      roadmap/book/contract sync and normal commit before .2.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2`
+                    Status: `pending`
+                    Goal: actual issuer and trusted producer binding after .1,
+                      with fresh admission and both central/local finite holds;
+                      preserve existing adapters, no guest-minted authority.
+                    Acceptance: focused actual positive/forged/stale/cap gates,
+                      later native3.3.4/central/38.3 before live admission.
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4`
                   Status: `pending`
                   Goal: later actual durable aggregate host failure/cancel/
@@ -15795,7 +15924,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.2` | `pending` | Finite host scope/call ledger in existing journal after shared checked clocks R0781 |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.2.2` | `pending` | Measured/unknown usage and compensating settlement for original host holds |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -16145,6 +16274,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0782` (`.4.3.2.2.2.3.3.2.1`): additive finite host scopes/aggregate conservative call holds in node journal; selected native SQLite control passes, actual issuer/settlement and P1 multi-call conservation remain owned.
 
 - `REASONBRAID-REPAIR-0781` (`.4.3.2.2.2.3.3.5`): shared checked clock snapshots; reproduced Worker panic, selected six native controls pass; no broad verification, finite host ledger next.
 

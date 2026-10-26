@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Finite host scopes and call holds (`PEER-COLLAB.4.3.2.2.2.3.3.2.1`)
+
+R0782 adds immutable physical-attempt/command/authz/reservation snapshots and
+finite aggregate call/token/time/byte holds to the existing node SQLite journal.
+Concurrent writers serialize cap checks/inserts; restart and unknown outcomes
+retain maxima. Scope records grant no dispatch authority. Final selected native
+SQLite control passes, including exact deadline and independent cap boundaries. SDK1/channel7 remain;
+P1 aggregate call conservation is owned before the actual issuer because current
+outer settlement counts1. Measured settlement follows, broad verification later.
+Macro statuses unchanged. Details: docs/decisions/2026-10-26_finite-host-scope-and-call-holds.md.
+
 ## 2026-10-26 — Checked node clock snapshots (`PEER-COLLAB.4.3.2.2.2.3.3.5`)
 
 R0781 replaces Worker panic-prone clock arithmetic with the same checked

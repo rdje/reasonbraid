@@ -1268,7 +1268,7 @@ work item, never an id the node's payload names. And the receipt now says so:
 
 `refused` is present only when the event was a work result the server declined
 to fold; it is absent on a plain receipt, an applied result and a redelivery.
-The node journals it on the event (`rb-journal` shows the schema at version 5)
+The node journals it on the event (added in local schema5; the current journal schema is6)
 and says so on its log. ⚠️ A redelivered event (`accepted: false`) carries no
 `refused`, so a node that died between sending a result and recording the
 refusal does not learn it on the re-emission; the refusal stays durable on the

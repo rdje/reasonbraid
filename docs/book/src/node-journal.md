@@ -151,6 +151,19 @@ the same existing transition writer. The attempt's evidence, boundary history
 and outgoing event share one SQLite transaction. If the event id collides, the
 transition rolls back too; a failure is not left terminal without its receipt.
 
+R0793 extracts that same guarded state/evidence/history/event write into a
+private function which borrows the caller's SQLite transaction. Existing public
+methods still begin and commit their own transaction at the same boundary.
+A future composite host finalization can therefore add its accounting record
+before committing, using the canonical state machine and write predicates. The
+inner writer does not begin or commit; its caller must propagate a later failure
+or explicitly roll back the whole operation. A focused SQLite control verifies
+that even a successful transition/event write disappears after a later caller
+constraint failure and rollback. The existing receipt-collision control also
+passes. Public SDK1 behavior, current channel7 and schema9 remain unchanged;
+this foundation does not enable counted host publication or issuer authority.
+See `docs/decisions/2026-10-26_shared-journal-transition-transaction.md`.
+
 The supervisor's new `execute_attempt_reporting` takes `TerminalEventBuilders`
 with separate optional callbacks for completion and known failure. The failure
 callback receives the report and definitive reason; it does not infer token

@@ -5909,7 +5909,7 @@ silently promoted.
                             Completion: REASONBRAID-REPAIR-0792 done, no owned job.
                               Commit clean before terminal/late-proof integration.2.
                           - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.2`
-                            Status: `pending`
+                            Status: `active`
                             Goal: prepare outcome-aware terminal snapshot/event
                               integration and late-proof handling before host
                               activation. Final event persists once; unknown calls
@@ -5920,6 +5920,83 @@ silently promoted.
                             Acceptance: focused final/unknown/late-proof/idempotent
                               journal evidence, then conservation.4 before issuer;
                               full native3.3.4/38.3 stays later.
+                            Activation: cleanda25d24f/R0792,8efd73 hooks0;
+                              d28eab/efd7f9 brief0/untracked/clean. Reads5b19dc/
+                              ce3bee/52343b recover canonical transition machine/
+                              guarded state/evidence/history/event writer and its
+                              actual collision control. Current wrapper owns its
+                              transaction; future composite host terminal snapshot
+                              must share one transaction instead of pool reentry or
+                              separate commits. Backend can borrow a transaction,
+                              making caller ownership explicit without a public API.
+                            Safe split: .1 private transaction-borrowing writer,
+                              SDK1/public wrappers unchanged; .2 counted host
+                              terminal snapshot/idempotent receipt/late-proof gate.
+                            Children:
+                            - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.2.1`
+                              Status: `done`
+                              Goal: canonical state/evidence/history/event writer
+                                accepts a borrowed caller-owned SQLite transaction
+                                and private explicit event version. Existing public
+                                wrappers still begin/commit and use current7; no
+                                new public writer, schema or wire/SDK change.
+                              Plan before code: extract exact guarded SQL to private
+                                transition module, grouped change data, no state-
+                                machine or locking predicate change. Focused existing
+                                atomic known-failure control plus new successful
+                                transition followed by later caller failure/rollback,
+                                including private version8 data and current7 wrapper.
+                              Acceptance: one small selected native unit command,
+                                book/live/canonical sync and clean commit before.2.
+                              - [x] REPRODUCE / ROOT CAUSE — 5b19dc/ce3bee/
+                                52343b recover monolithic wrapper and atomic
+                                control: composite host snapshot cannot share a
+                                transaction without pool reentry or duplicated
+                                state SQL. Enhancement, no existing defect claim.
+                              - [x] FIX — private transition module borrows a
+                                SQLite Transaction with grouped change data and
+                                private explicit event context. Core validation,
+                                guarded UPDATE/evidence/provider handle, history
+                                sequence and plain event INSERT preserved. Caller
+                                owns begin/commit/rollback; public wrappers keep7.
+                              - [x] ADDRESSED / FOCUSED CHECK — cargo test -p
+                                reasonbraid-node --lib atomic_known_failure --locked:
+                                c7de6b actual rc=0/full,2pass/0fail/51filtered,
+                                compile35.50s/test0.03s. Native process/log/receipt
+                                target/journal_transaction_2026-10-26/run-1. No
+                                Rust source changed after launch; no network.
+                              - [x] NO REGRESSION — existing direct/proven failure
+                                collision rollback and success pass. New control
+                                writes state/history/event8, hits later real FK
+                                failure, explicitly rolls back all original state/
+                                evidence/handle/time/history/event; ordinary public
+                                retry then commits7. Synthetic8 row never commits,
+                                no current-node8/real-provider/server/PG/full suite
+                                claim; native3.3.4/full CI38.3 remains later.
+                              - [x] LOCKSTEP — atomic journal book, canonical/
+                                INDEX, CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md,
+                                task frontier/index sync. Pagesc5619f/book61d363
+                                rc=0; cached APIbf4acd0, no fresh Rustdoc. README
+                                commands/node7/SDK1/server8/7/schema9/macros stay.
+                                No generic lesson promoted; private composition
+                                foundation, not terminal/issuer authority proof.
+                              Completion: REASONBRAID-REPAIR-0793 done, no job.
+                                Commit clean before counted terminal receipt.2.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.2.2`
+                              Status: `pending`
+                              Goal: counted closed-host terminal accounting/receipt
+                                commits with state/history/event once. Derive physical
+                                binding/usage from original scope; unknown call life
+                                cannot be guessed as1/0 or silently finalized. Retain
+                                full holds and reconcile unresolved calls; late proof
+                                may enable finalization, exact replay returns first
+                                receipt and conflicts refuse. Missing terminal token
+                                measurements still charge original parent conservatively.
+                                Counted8 storage/context is explicit; actual publishing
+                                waits for node8.4 and trusted issuer/custody gates.
+                              Acceptance: focused terminal/unknown/late-proof/replay/
+                                collision/range proof, actual actor integration and
+                                broader native3.3.4/full CI38.3 remain separate.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.4`
                           Status: `pending`
                           Goal: worker8 counted reports/current Rust node upgrade
@@ -16764,7 +16841,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.2` | `pending` | Outcome-aware host terminal snapshot and late-proof integration |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.2.2` | `pending` | Counted host terminal snapshot and idempotent receipt |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -16808,6 +16885,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0793: c7de6b actual0/full two atomic-known-failure units/51filtered, existing collision plus later outer FK rollback and current7 wrapper. Private transaction foundation only, synthetic8 row rolled back. Book61d363/cached APIbf4acd0. Host terminal/late-proof implementation follows; broad native remains later.
 
 - `2026-10-26` R0792: b366d8 actual0/full selected SQLite1pass/4filtered, original-parent binding/measured-vs-charge/typed8/local overrun/unknown/late-view/no implicit refund/overflow/reopen. Data only; terminal/late-proof/issuer integration remains separately owned. Bookb5ff5b/cached APIa986f50.
 
@@ -17126,6 +17205,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0793` (`.4.3.2.2.2.3.3.3.1.3.3.3.2.1`): private borrowed-transaction transition writer preserves public7/SDK1 boundaries; focused existing collision and later caller rollback controls pass.
 
 - `REASONBRAID-REPAIR-0792` (`.4.3.2.2.2.3.3.3.1.3.3.3.1`): consistent original-parent accounting view with independent typed8 observations and conservative candidate charge; focused SQLite pass, no terminal/ledger/authority side effect.
 

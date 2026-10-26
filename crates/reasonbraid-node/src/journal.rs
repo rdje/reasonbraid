@@ -55,6 +55,7 @@ use sqlx::SqlitePool;
 use uuid::Uuid;
 
 mod host_budget;
+mod transition;
 pub use host_budget::{
     HostBudgetClosure, HostBudgetError, HostBudgetLimits, HostBudgetScope, HostCallEvent,
     HostCallFact, HostCallHold, HostCallUsage, HostMeasuredUsage, HostTurnAccounting,
@@ -571,77 +572,18 @@ impl Journal {
     ) -> Result<ProviderAttemptState, JournalError> {
         let mut tx = self.pool.begin().await?;
 
-        let current_s: Option<String> =
-            sqlx::query_scalar("SELECT status FROM attempts WHERE attempt_id = ?")
-                .bind(attempt_id)
-                .fetch_optional(&mut *tx)
-                .await?;
-        let current_s = current_s.ok_or_else(|| JournalError::NotFound {
-            what: "attempt",
-            id: attempt_id.to_string(),
-        })?;
-        let current = current_s.parse::<ProviderAttemptState>().map_err(
-            |e: reasonbraid_core::UnknownProviderAttemptState| JournalError::UnknownStatus(e.0),
-        )?;
-        let next = current
-            .apply(transition)
-            .map_err(JournalError::InvalidTransition)?;
-
-        let at_s = at.to_rfc3339();
-        let res = sqlx::query(
-            "UPDATE attempts \
-             SET status = ?, \
-                 provider_request_id = COALESCE(?, provider_request_id), \
-                 evidence = COALESCE(?, evidence), \
-                 updated_at = ? \
-             WHERE attempt_id = ? AND status = ?",
+        let next = transition::write(
+            &mut tx,
+            transition::Change {
+                attempt_id,
+                transition,
+                provider_request_id,
+                evidence,
+                event: event.map(|event| (event, crate::channel::CHANNEL_VERSION)),
+                at,
+            },
         )
-        .bind(next.as_str())
-        .bind(provider_request_id)
-        .bind(evidence)
-        .bind(&at_s)
-        .bind(attempt_id)
-        .bind(current.as_str())
-        .execute(&mut *tx)
         .await?;
-        if res.rows_affected() != 1 {
-            return Err(JournalError::ConcurrentChange {
-                what: "attempt",
-                id: attempt_id.to_string(),
-            });
-        }
-
-        let seq: i64 = sqlx::query_scalar(
-            "SELECT COALESCE(MAX(seq), 0) + 1 FROM attempt_transitions WHERE attempt_id = ?",
-        )
-        .bind(attempt_id)
-        .fetch_one(&mut *tx)
-        .await?;
-        sqlx::query(
-            "INSERT INTO attempt_transitions (attempt_id, seq, from_status, to_status, at) \
-             VALUES (?, ?, ?, ?, ?)",
-        )
-        .bind(attempt_id)
-        .bind(seq)
-        .bind(current.as_str())
-        .bind(next.as_str())
-        .bind(&at_s)
-        .execute(&mut *tx)
-        .await?;
-
-        if let Some(event) = event {
-            sqlx::query(
-                "INSERT INTO outgoing_events (event_id, operation_id, payload, emitted_at, channel_version) \
-                 SELECT ?, operation_id, ?, ?, ? FROM attempts WHERE attempt_id = ?",
-            )
-            .bind(&event.event_id)
-            .bind(&event.payload)
-            .bind(&at_s)
-            .bind(i64::from(crate::channel::CHANNEL_VERSION))
-            .bind(attempt_id)
-            .execute(&mut *tx)
-            .await?;
-        }
 
         tx.commit().await?;
         Ok(next)
@@ -1902,6 +1844,87 @@ mod tests {
             .await
             .expect("prepare attempt");
         (attempt_id, op.operation_id)
+    }
+
+    #[tokio::test]
+    async fn atomic_known_failure_outer_transaction_preserves_later_rollback_and_context() {
+        let fixture = test_fixture("terminal-outer-transaction");
+        let journal = Journal::open(fixture.join("node.db")).await.unwrap();
+        let (attempt, operation) = seed_attempt(&journal, "terminal-outer-transaction").await;
+        journal
+            .record_dispatch(&attempt, Some("original-handle"), now())
+            .await
+            .unwrap();
+        let before = journal.attempt_summary(&attempt).await.unwrap();
+        let history = journal.attempt_history(&attempt).await.unwrap();
+        let evidence = serde_json::json!({"reason":"definitive failure"});
+        let event = ResultEvent {
+            event_id: "outer-transaction-event".into(),
+            payload: serde_json::json!({"kind":"work_failed","command_id":"cmd_terminal-outer-transaction","attempt_id":attempt,"reason":"definitive failure"}),
+        };
+        let mut tx = journal.pool.begin().await.unwrap();
+        let state = transition::write(
+            &mut tx,
+            transition::Change {
+                attempt_id: &attempt,
+                transition: ProviderAttemptTransition::FailKnown,
+                provider_request_id: None,
+                evidence: Some(&evidence),
+                event: Some((&event, 8)),
+                at: now(),
+            },
+        )
+        .await
+        .unwrap();
+        assert_eq!(state, ProviderAttemptState::FailedKnown);
+        let version: i64 =
+            sqlx::query_scalar("SELECT channel_version FROM outgoing_events WHERE event_id=?")
+                .bind(&event.event_id)
+                .fetch_one(&mut *tx)
+                .await
+                .unwrap();
+        assert_eq!(
+            version, 8,
+            "the private writer preserves explicit event context"
+        );
+        // Model a later component write failing after transition/history/event
+        // succeeded. Only the outer owner may decide the final commit boundary.
+        let error = sqlx::query(
+            "INSERT INTO host_budget_closures(scope_id,closed_at) VALUES('missing-scope','unused')",
+        )
+        .execute(&mut *tx)
+        .await
+        .unwrap_err();
+        assert!(
+            error.to_string().contains("FOREIGN KEY constraint failed"),
+            "{error}"
+        );
+        tx.rollback().await.unwrap();
+        assert_eq!(journal.attempt_summary(&attempt).await.unwrap(), before);
+        assert_eq!(journal.attempt_history(&attempt).await.unwrap(), history);
+        assert!(matches!(
+            journal.outgoing_event(&event.event_id).await,
+            Err(JournalError::NotFound { what: "event", .. })
+        ));
+        assert!(journal.pending_events().await.unwrap().is_empty());
+        journal
+            .record_failed_known_with_event(&attempt, Some(&evidence), &event, now())
+            .await
+            .unwrap();
+        let recorded = journal.outgoing_event(&event.event_id).await.unwrap();
+        assert_eq!(
+            recorded.channel_version,
+            Some(crate::channel::CHANNEL_VERSION)
+        );
+        assert_eq!(recorded.operation_id, operation);
+        assert_eq!(
+            serde_json::from_str::<Value>(&recorded.payload).unwrap(),
+            event.payload
+        );
+        assert_eq!(
+            journal.attempt_summary(&attempt).await.unwrap().status,
+            "failed_known"
+        );
     }
 
     #[tokio::test]

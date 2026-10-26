@@ -1,6 +1,18 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Shared journal transition transaction (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.2.1`)
+
+R0793 preserves the canonical state/evidence/history/event write while allowing
+an internal caller to retain its transaction for later accounting records.
+Public wrappers still begin/commit and record current7 context. Two focused
+SQLite unit controls pass: existing direct/proven collision behavior and a
+later outer-write failure rolling back prior state/history/event together.
+The private8 test row is rolled back; no publisher, public API, SDK1, schema or
+wire change is enabled. Counted host finalization and broader integration remain
+separate; macro statuses unchanged. Details:
+docs/decisions/2026-10-26_shared-journal-transition-transaction.md.
+
 ## 2026-10-26 — Bound host turn accounting (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.1`)
 
 R0792 adds a consistent closed-host view bound to the original physical command,

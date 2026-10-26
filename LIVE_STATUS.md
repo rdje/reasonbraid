@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Shared journal transition transaction (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.2.1`)
+
+R0793 preserves the canonical state/evidence/history/event write while allowing
+an internal caller to retain its transaction for later accounting records.
+Public wrappers still begin/commit and record current7 context. Two focused
+SQLite unit controls pass: existing direct/proven collision behavior and a
+later outer-write failure rolling back prior state/history/event together.
+The private8 test row is rolled back; no publisher, public API, SDK1, schema or
+wire change is enabled. Counted host finalization and broader integration remain
+separate; macro statuses unchanged. Details:
+docs/decisions/2026-10-26_shared-journal-transition-transaction.md.
+
 ## 2026-10-26 — Bound host turn accounting (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.1`)
 
 R0792 adds a consistent closed-host view bound to the original physical command,

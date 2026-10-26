@@ -373,6 +373,58 @@ recovery. Commit faults, exact expiry edges, actual producer/central/PG and
 old-binary/live qualification remain in the later native batch. See
 `docs/decisions/2026-10-26_bound-host-turn-start.md`.
 
+### Fresh bound inner calls
+
+`ActiveHostTurn::reserve_call(maximum)` now allocates one finite call hold under
+that exact active turn. It checks Node readiness and, in one IMMEDIATE transaction,
+the unchanged original scope/physical binding, current own-tenant admission,
+closure/window and dispatched outer state. The canonical six-dimension allocator
+requires exactly one call and enforces aggregate remaining room. The original
+local parent stays held once; an inner allocation neither debits nor refunds it.
+
+```rust
+let maximum = HostBudgetLimits::new(BudgetDimensions {
+    calls: Some(1), input_tokens: Some(10), output_tokens: Some(10),
+    wall_clock_seconds: Some(10),
+}, 32, 32)?;
+let pending = active.reserve_call(maximum).await?;
+match pending.record_dispatch().await {
+    Ok(marked) => {
+        let original_hold = marked.hold();
+        let original_marker = marked.dispatch_fact();
+        // Retain custody for exact trusted producer origin and cleanup.
+    }
+    Err(failure) => {
+        let (cause, pending_custody) = failure.into_parts();
+        // Retain custody; a commit error is no retry or unused-work proof.
+    }
+}
+```
+
+`PendingHostCall` borrows its exact active owner. Its consuming marker method
+runs the fresh gate again, verifies the original hold's scope/maxima/tracked
+state, and appends the canonical Dispatch fact. A copied/edited hold cannot
+construct custody. `DispatchedHostCall` retains the original hold/fact and active
+borrow; the typed error returns original pending custody. These types have no
+public constructor, Clone or serialization. Repeated Dispatch is refused even
+when low-level marker data already exists. Dropping any custody retains holds.
+
+**The marker starts no producer and is no permanent provider permit.** The
+actual producer must still bind/check its exact request, lease, runtime,
+cancellation and current boundary conditions before I/O. Those steps remain
+separate; the ordinary worker does not opt into host execution. No provider
+receipt, transport completion or measured usage follows from a marker alone.
+
+Freshness gates apply to new allocation/Dispatch, not late evidence. The original
+public fact API can still record unknown then known proof after closure or
+revocation, without silently settling the root. The selected control verifies
+caps, bound markers, duplicate/changed/legacy/foreign-hold refusals, stale/epoch/
+binding/closure/unknown-state refusal at both new-spend boundaries, retained
+custody and late data proof. It runs isolated SQLite and a Node HTTP stub, no
+producer/PG/VM. Commit faults, exact expiry, real origin and live integration
+remain in the later native batch. See
+`docs/decisions/2026-10-26_bound-host-call-ownership.md`.
+
 ## Finite host scopes and call holds
 
 R0782 adds a storage foundation for a host that will later broker multiple

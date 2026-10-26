@@ -42,7 +42,7 @@
 //!
 //! Generic writers take the caller's `now` (`chrono::DateTime<Utc>`), stored as
 //! RFC 3339 TEXT, so their tests advance time deterministically. The private
-//! node admission/start composition samples local time after acquiring its write
+//! node admission/start/call composition samples local time after acquiring its write
 //! transaction; its public Node entrypoint accepts no caller-selected instant.
 
 use std::fmt;

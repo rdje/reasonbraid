@@ -1,8 +1,8 @@
 //! Fresh bound outer-start marker, before any trusted producer startup.
-use chrono::Utc;
-use reasonbraid_core::{ProviderAttemptTransition, ReservationReference};
+use chrono::{DateTime, Utc};
+use reasonbraid_core::{ProviderAttemptState, ProviderAttemptTransition, ReservationReference};
 use serde_json::Value;
-use sqlx::Row;
+use sqlx::{Row, SqliteConnection};
 
 use super::{
     admission, closure, corrupt, read_scope, scope, HostBudgetError, HostBudgetScope, Journal,
@@ -16,47 +16,7 @@ impl Journal {
     ) -> Result<(), HostBudgetError> {
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
         let now = Utc::now();
-        let scope = read_scope(&mut tx, &expected.scope_id).await?;
-        if scope.attempt_id != expected.attempt_id
-            || scope.binding != expected.binding
-            || scope.limits != expected.limits
-            || scope.deadline != expected.deadline
-        {
-            return Err(HostBudgetError::Refused(
-                "prepared host snapshot no longer matches",
-            ));
-        }
-        if closure::read_closure(&mut tx, &scope.scope_id)
-            .await?
-            .is_some()
-        {
-            return Err(HostBudgetError::Refused("host budget scope is closed"));
-        }
-        if now >= scope.deadline {
-            return Err(HostBudgetError::Refused("host start deadline is closed"));
-        }
-        let row = scope::command_row(&mut tx, &scope.attempt_id).await?;
-        if row.try_get::<&str, _>("status")? != "prepared" {
-            return Err(HostBudgetError::Refused(
-                "host start requires prepared outer attempt",
-            ));
-        }
-        let payload: Value = serde_json::from_str(row.try_get("payload")?).map_err(corrupt)?;
-        let parent: ReservationReference =
-            serde_json::from_value(payload["reservation"].clone()).map_err(corrupt)?;
-        let current = scope::command_binding(&row, &parent)?;
-        if current != scope.binding {
-            return Err(HostBudgetError::Refused(
-                "host original physical binding changed",
-            ));
-        }
-        let command_id: String = row.try_get("command_id")?;
-        let tenant_id: String = row.try_get("tenant_id")?;
-        let server_now =
-            admission::fresh_server_time(&mut tx, &command_id, &tenant_id, now).await?;
-        parent
-            .applicable_at(server_now)
-            .map_err(|_| HostBudgetError::Refused("host parent dispatch window is closed"))?;
+        let scope = checked_scope(&mut tx, expected, ProviderAttemptState::Prepared, now).await?;
         transition::write(
             &mut tx,
             transition::Change {
@@ -72,4 +32,55 @@ impl Journal {
         tx.commit().await?;
         Ok(())
     }
+}
+
+/// Recheck the immutable original turn at each new-spend boundary. Late evidence
+/// appends deliberately do not use this freshness/admission gate.
+pub(super) async fn checked_scope(
+    conn: &mut SqliteConnection,
+    expected: &HostBudgetScope,
+    required: ProviderAttemptState,
+    now: DateTime<Utc>,
+) -> Result<HostBudgetScope, HostBudgetError> {
+    let scope = read_scope(&mut *conn, &expected.scope_id).await?;
+    if scope.attempt_id != expected.attempt_id
+        || scope.binding != expected.binding
+        || scope.limits != expected.limits
+        || scope.deadline != expected.deadline
+    {
+        return Err(HostBudgetError::Refused(
+            "bound host snapshot no longer matches",
+        ));
+    }
+    if closure::read_closure(&mut *conn, &scope.scope_id)
+        .await?
+        .is_some()
+    {
+        return Err(HostBudgetError::Refused("host budget scope is closed"));
+    }
+    if now >= scope.deadline {
+        return Err(HostBudgetError::Refused("host turn deadline is closed"));
+    }
+    let row = scope::command_row(&mut *conn, &scope.attempt_id).await?;
+    if row.try_get::<&str, _>("status")? != required.as_str() {
+        return Err(HostBudgetError::Refused(
+            "host outer attempt is not in required state",
+        ));
+    }
+    let payload: Value = serde_json::from_str(row.try_get("payload")?).map_err(corrupt)?;
+    let parent: ReservationReference =
+        serde_json::from_value(payload["reservation"].clone()).map_err(corrupt)?;
+    let current = scope::command_binding(&row, &parent)?;
+    if current != scope.binding {
+        return Err(HostBudgetError::Refused(
+            "host original physical binding changed",
+        ));
+    }
+    let command_id: String = row.try_get("command_id")?;
+    let tenant_id: String = row.try_get("tenant_id")?;
+    let server_now = admission::fresh_server_time(&mut *conn, &command_id, &tenant_id, now).await?;
+    parent
+        .applicable_at(server_now)
+        .map_err(|_| HostBudgetError::Refused("host parent dispatch window is closed"))?;
+    Ok(scope)
 }

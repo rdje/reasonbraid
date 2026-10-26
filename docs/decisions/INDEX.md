@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Bound host call ownership](2026-10-26_bound-host-call-ownership.md) | fresh call allocation/marker; focused control | R0801 binds private pending/dispatched custody to an active original turn, preserving caps/root holds/late proof; actual producer and live qualification stay gated. |
 | [2026-10-26 Bound host turn start](2026-10-26_bound-host-turn-start.md) | fresh outer marker; focused custody control | R0800 consumes preparation after original binding/fresh admission/closure checks, retains original root and refused custody; no model/producer call or live qualification enabled. |
 | [2026-10-26 Mixed SDK/host operation ownership](2026-10-26_mixed-sdk-host-operation-ownership.md) | reproduced P1; focused mixed-consumer control | R0799 defers host-owned SDK work and atomically selects host preparation or paid SDK dispatch; no fake reports, only known unused SDK hold refunds, actual producer/live gates stay. |
 | [2026-10-26 Prepared host admission ownership](2026-10-26_prepared-host-admission-ownership.md) | prepared node admission; focused control | R0798 binds fresh own-tenant admission and one finite original local parent to a private Node owner; duplicate/refused preparations do not debit, actual producer/cleanup/live gates remain. |

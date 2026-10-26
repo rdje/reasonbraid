@@ -1,6 +1,18 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Bound host call ownership (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.2.2`)
+
+R0801 adds fresh original-bound call allocation and consuming Dispatch custody.
+Private pending/dispatched owners borrow the exact active turn; copied hold data
+cannot construct them. Caps, scope/maxima/tracking, current admission and closure
+are checked without another local root debit. Refusal/drop/uncertain commit gives
+no refund or retry; late data proof remains accepted after closure/revocation.
+One selected control passes. These markers start no producer and grant no
+permanent provider permit; exact origin/cleanup/native qualification stays owned.
+SDK1/versions/schema/macros unchanged. Details:
+docs/decisions/2026-10-26_bound-host-call-ownership.md.
+
 ## 2026-10-26 — Bound host turn start (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.2.1`)
 
 R0800 consumes prepared custody only after fresh original binding/admission,

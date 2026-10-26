@@ -6,13 +6,14 @@ use chrono::{DateTime, Utc};
 use reasonbraid_core::{BudgetDimensions, ReservationReference};
 use serde_json::Value;
 use sqlx::{sqlite::SqliteRow, Row, SqliteConnection};
-use uuid::Uuid;
 
 use super::{ClockCorrection, Journal, JournalError};
 
 mod admission;
+mod call_admission;
 mod closure;
 mod facts;
+mod hold;
 mod measured;
 mod scope;
 mod start;
@@ -318,30 +319,8 @@ impl Journal {
             ));
         }
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
-        let scope = open_scope(&mut tx, scope_id, now).await?;
-        let used = facts::charged(&mut tx, scope_id).await?;
-        for index in 0..6 {
-            if scope.limits.amounts[index]
-                .checked_sub(used.amounts[index])
-                .is_none_or(|remaining| maximum.amounts[index] > remaining)
-            {
-                return Err(HostBudgetError::Refused("aggregate host limit exhausted"));
-            }
-        }
-        let call_id = format!("hcall_{}", Uuid::now_v7());
-        let mut query = sqlx::query(
-            "INSERT INTO host_call_holds(call_id,scope_id,calls,input_tokens,output_tokens, \
-             wall_clock_seconds,request_bytes,response_bytes,recorded_at,boundary_tracked) VALUES(?,?,?,?,?,?,?,?,?,1)",
-        ).bind(&call_id).bind(scope_id);
-        for amount in maximum.amounts {
-            query = query.bind(amount);
-        }
-        query.bind(now.to_rfc3339()).execute(&mut *tx).await?;
+        let held = hold::write(&mut tx, scope_id, maximum, now).await?;
         tx.commit().await?;
-        Ok(HostCallHold {
-            call_id,
-            scope_id: scope_id.to_owned(),
-            maximum,
-        })
+        Ok(held)
     }
 }

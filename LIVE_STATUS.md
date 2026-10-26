@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Bound host call ownership (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.2.2`)
+
+R0801 adds fresh original-bound call allocation and consuming Dispatch custody.
+Private pending/dispatched owners borrow the exact active turn; copied hold data
+cannot construct them. Caps, scope/maxima/tracking, current admission and closure
+are checked without another local root debit. Refusal/drop/uncertain commit gives
+no refund or retry; late data proof remains accepted after closure/revocation.
+One selected control passes. These markers start no producer and grant no
+permanent provider permit; exact origin/cleanup/native qualification stays owned.
+SDK1/versions/schema/macros unchanged. Details:
+docs/decisions/2026-10-26_bound-host-call-ownership.md.
+
 ## 2026-10-26 — Bound host turn start (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.2.1`)
 
 R0800 consumes prepared custody only after fresh original binding/admission,

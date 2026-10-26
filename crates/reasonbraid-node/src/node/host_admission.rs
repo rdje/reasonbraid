@@ -7,6 +7,9 @@ use reasonbraid_core::ReservationReference;
 use super::{Node, NodeState};
 use crate::{HostBudgetError, HostBudgetLimits, HostBudgetScope, LocalBudget};
 
+mod calls;
+pub use calls::{DispatchedHostCall, HostCallDispatchError, PendingHostCall};
+
 /// A freshly prepared host scope with its original root held locally.
 /// No public constructor, clone or serialization can fabricate another owner.
 /// This is not a provider permit: exact producer/per-call admission and cleanup

@@ -189,97 +189,109 @@ impl Journal {
     ) -> Result<HostCallFact, HostBudgetError> {
         event.validate()?;
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
-        let hold = sqlx::query("SELECT * FROM host_call_holds WHERE call_id=?")
-            .bind(call_id)
-            .fetch_optional(&mut *tx)
-            .await?
-            .ok_or(HostBudgetError::Refused("unknown host call"))?;
-        if hold.try_get::<i64, _>("boundary_tracked")? != 1 {
-            return Err(HostBudgetError::Refused(
-                "legacy host hold requires independent reconciliation",
-            ));
-        }
-        if let Some(row) = sqlx::query(
-            "SELECT seq,event_json,recorded_at FROM host_call_facts WHERE call_id=? AND kind=?",
-        )
-        .bind(call_id)
-        .bind(event.kind())
-        .fetch_optional(&mut *tx)
-        .await?
-        {
-            if matches!(event, HostCallEvent::Dispatch) {
-                return Err(HostBudgetError::Refused(
-                    "host dispatch is already recorded; no retry is authorized",
-                ));
-            }
-            let original = fact(&row)?;
-            if original.event != *event {
-                return Err(HostBudgetError::Refused(
-                    "host fact conflicts with its original",
-                ));
-            }
-            tx.commit().await?;
-            return Ok(original);
-        }
-        let latest: Option<(i64, String)> = sqlx::query_as(
-            "SELECT seq,kind FROM host_call_facts WHERE call_id=? ORDER BY seq DESC LIMIT 1",
-        )
-        .bind(call_id)
-        .fetch_optional(&mut *tx)
-        .await?;
-        let allowed = match latest.as_ref().map(|(_, kind)| kind.as_str()) {
-            None => matches!(
-                event,
-                HostCallEvent::Dispatch | HostCallEvent::Unused { .. }
-            ),
-            Some("dispatch") => matches!(
-                event,
-                HostCallEvent::OutcomeUnknown { .. }
-                    | HostCallEvent::Completed { .. }
-                    | HostCallEvent::FailedKnown { .. }
-            ),
-            Some("outcome_unknown") => matches!(
-                event,
-                HostCallEvent::Completed { .. } | HostCallEvent::FailedKnown { .. }
-            ),
-            _ => false,
-        };
-        if !allowed {
-            return Err(HostBudgetError::Refused(
-                "host call lifecycle refuses this fact",
-            ));
-        }
-        if matches!(event, HostCallEvent::Dispatch) {
-            let scope_id: &str = hold.try_get("scope_id")?;
-            let scope = open_scope(&mut tx, scope_id, now).await?;
-            let charge = charged(&mut tx, scope_id).await?;
-            if (0..6).any(|index| charge.amounts[index] > scope.limits.amounts[index]) {
-                return Err(HostBudgetError::Refused(
-                    "host overrun prevents further dispatch",
-                ));
-            }
-        }
-        let sequence = latest
-            .map_or(Some(0), |(seq, _)| seq.checked_add(1))
-            .ok_or_else(|| corrupt("host fact sequence overflow"))?;
-        let charge = event.charge(read_limits(&hold)?);
-        let mut query = sqlx::query(
-            "INSERT INTO host_call_facts(call_id,seq,kind,event_json,calls,input_tokens,output_tokens, \
-             wall_clock_seconds,request_bytes,response_bytes,uncountable,recorded_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-        ).bind(call_id).bind(sequence).bind(event.kind()).bind(serde_json::to_string(event).map_err(corrupt)?);
-        for amount in charge {
-            query = query.bind(amount);
-        }
-        query
-            .bind(i64::from(charge.iter().any(Option::is_none)))
-            .bind(now.to_rfc3339())
-            .execute(&mut *tx)
-            .await?;
+        let recorded = write(&mut tx, call_id, event, now).await?;
         tx.commit().await?;
-        Ok(HostCallFact {
-            sequence,
-            event: event.clone(),
-            recorded_at: now,
-        })
+        Ok(recorded)
     }
+}
+
+/// Canonical lifecycle/data append; caller retains transaction ownership.
+/// New-spend origin/admission is checked separately by the bound node facade.
+pub(super) async fn write(
+    conn: &mut SqliteConnection,
+    call_id: &str,
+    event: &HostCallEvent,
+    now: DateTime<Utc>,
+) -> Result<HostCallFact, HostBudgetError> {
+    event.validate()?;
+    let hold = sqlx::query("SELECT * FROM host_call_holds WHERE call_id=?")
+        .bind(call_id)
+        .fetch_optional(&mut *conn)
+        .await?
+        .ok_or(HostBudgetError::Refused("unknown host call"))?;
+    if hold.try_get::<i64, _>("boundary_tracked")? != 1 {
+        return Err(HostBudgetError::Refused(
+            "legacy host hold requires independent reconciliation",
+        ));
+    }
+    if let Some(row) = sqlx::query(
+        "SELECT seq,event_json,recorded_at FROM host_call_facts WHERE call_id=? AND kind=?",
+    )
+    .bind(call_id)
+    .bind(event.kind())
+    .fetch_optional(&mut *conn)
+    .await?
+    {
+        if matches!(event, HostCallEvent::Dispatch) {
+            return Err(HostBudgetError::Refused(
+                "host dispatch is already recorded; no retry is authorized",
+            ));
+        }
+        let original = fact(&row)?;
+        if original.event != *event {
+            return Err(HostBudgetError::Refused(
+                "host fact conflicts with its original",
+            ));
+        }
+        return Ok(original);
+    }
+    let latest: Option<(i64, String)> = sqlx::query_as(
+        "SELECT seq,kind FROM host_call_facts WHERE call_id=? ORDER BY seq DESC LIMIT 1",
+    )
+    .bind(call_id)
+    .fetch_optional(&mut *conn)
+    .await?;
+    let allowed = match latest.as_ref().map(|(_, kind)| kind.as_str()) {
+        None => matches!(
+            event,
+            HostCallEvent::Dispatch | HostCallEvent::Unused { .. }
+        ),
+        Some("dispatch") => matches!(
+            event,
+            HostCallEvent::OutcomeUnknown { .. }
+                | HostCallEvent::Completed { .. }
+                | HostCallEvent::FailedKnown { .. }
+        ),
+        Some("outcome_unknown") => matches!(
+            event,
+            HostCallEvent::Completed { .. } | HostCallEvent::FailedKnown { .. }
+        ),
+        _ => false,
+    };
+    if !allowed {
+        return Err(HostBudgetError::Refused(
+            "host call lifecycle refuses this fact",
+        ));
+    }
+    if matches!(event, HostCallEvent::Dispatch) {
+        let scope_id: &str = hold.try_get("scope_id")?;
+        let scope = open_scope(&mut *conn, scope_id, now).await?;
+        let charge = charged(&mut *conn, scope_id).await?;
+        if (0..6).any(|index| charge.amounts[index] > scope.limits.amounts[index]) {
+            return Err(HostBudgetError::Refused(
+                "host overrun prevents further dispatch",
+            ));
+        }
+    }
+    let sequence = latest
+        .map_or(Some(0), |(seq, _)| seq.checked_add(1))
+        .ok_or_else(|| corrupt("host fact sequence overflow"))?;
+    let charge = event.charge(read_limits(&hold)?);
+    let mut query = sqlx::query(
+        "INSERT INTO host_call_facts(call_id,seq,kind,event_json,calls,input_tokens,output_tokens, \
+         wall_clock_seconds,request_bytes,response_bytes,uncountable,recorded_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+    ).bind(call_id).bind(sequence).bind(event.kind()).bind(serde_json::to_string(event).map_err(corrupt)?);
+    for amount in charge {
+        query = query.bind(amount);
+    }
+    query
+        .bind(i64::from(charge.iter().any(Option::is_none)))
+        .bind(now.to_rfc3339())
+        .execute(&mut *conn)
+        .await?;
+    Ok(HostCallFact {
+        sequence,
+        event: event.clone(),
+        recorded_at: now,
+    })
 }

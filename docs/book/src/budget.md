@@ -556,3 +556,10 @@ owner retains a monotonic turn start; its error retains original custody without
 refund or renewed allowance. It starts no provider and creates no inner call.
 The [bound start contract](node-journal.md#starting-the-original-bound-host-turn)
 keeps per-call producer admission, cleanup and final accounting separate.
+
+The active turn now reserves typed pending calls and commits their original
+Dispatch markers under fresh admission again. Inner holds use the existing six
+caps; they do not debit the original local parent a second time. Marker refusal,
+custody drop and raw data proof give no automatic root refund. Late known facts
+remain recordable after closure/revocation. The [bound call contract](node-journal.md#fresh-bound-inner-calls)
+separates this accounting boundary from exact producer origin and actual I/O.

@@ -6561,7 +6561,7 @@ silently promoted.
                         Completion: REASONBRAID-REPAIR-0799 done, no native job.
                           Commit clean before fresh bound host boundary.2.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.2`
-                        Status: `active`
+                        Status: `done`
                         Goal: fresh bound host turn/call durable dispatch ownership
                           with original admission, cancellation and finite holds
                           rechecked at the actual irreversible boundary.
@@ -6653,12 +6653,91 @@ silently promoted.
                           Completion: REASONBRAID-REPAIR-0800 done, no native job.
                             Commit clean before inner-call gate.2 activation.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.2.2`
-                          Status: `pending`
+                          Status: `done`
                           Goal: bind fresh per-call hold/dispatch ownership to the
                             active original turn, checked caps/window/admission,
                             no caller substitution or repeated dispatch permission.
                           Acceptance: selected positive/stale/cap/closure/replay
                             controls; exact trusted producer remains.3 before live.
+                          Activation: clean2d9a23c3/R0800,74fbf2 hooks0;
+                            10d11f/6a96cf brief0/untracked/clean before selection.
+                            b5934a/1d9a20 recover canonical call hold/fact SQL,
+                            dispatch replay refusal/legacy tracking/late proof,
+                            fresh bound outer gate and active private ownership.
+                            Prior fact/measurement/budget/report and scoped book/
+                            roadmap14/17.4 requirements remain recovered.
+                          Plan before code: private same-connection canonical hold
+                            and fact writers, existing public IMMEDIATE wrappers/
+                            lifecycle/late-proof behavior preserved. Share R0800
+                            original snapshot/current binding/closure/window/fresh
+                            cache/epoch gate for required Prepared versus Dispatched
+                            state. New bound journal reserve/Dispatch wrappers read
+                            clock after locking and revalidate active original turn
+                            on each boundary; enforce exact original hold scope/
+                            maxima/tracked state before append-only Dispatch fact.
+                          Typed ownership plan: ActiveHostTurn::reserve_call takes
+                            only finite per-call maxima, returns non-clone/private
+                            PendingHostCall borrowing that exact active owner.
+                            record_dispatch consumes pending custody and returns
+                            DispatchedHostCall with original hold/fact; typed error
+                            returns original pending custody, no retry permission
+                            on uncertain commit. No caller scope/call/parent/usage
+                            selector or guest authority flag. Drop gives no unused
+                            proof/refund; root remains held once, caps/unknowns
+                            retain existing conservative math. No producer starts.
+                          Qualification boundary: fresh allocation/marker is not
+                            exact request/lease/runtime origin or transport proof;
+                            actual cancellation/producer binding remains.3 and
+                            cleanup/late receipts/final settlement.4. Freshness
+                            applies only to new spending, never to suppress late
+                            facts. Token-loss/commit uncertainty recovery and actual
+                            native3.3.4/38.3 remain before live activation.
+                          Focused plan: one selected existing Node/SQLite/stub
+                            control for two bound holds/cap refusal, one original
+                            marker, duplicate/foreign-hold data refusal, stale/
+                            changed-epoch/binding/closed/unknown outer refusal at
+                            reserve and marker, pending custody/no refunds, late
+                            data proof preserved. No provider/full suite/strict lint.
+
+                          - [x] REPRODUCE / ROOT CAUSE — b5934a/1d9a20
+                            recover original canonical hold/fact lifecycle and
+                            active custody; each new allocation/marker needs fresh
+                            bound admission, not copied data or permanent permit.
+                          - [x] FIX — borrowed canonical hold/fact writers and
+                            shared checked_scope for Prepared/Dispatched state;
+                            fresh IMMEDIATE bound reserve/marker with original
+                            hold scope/maxima/tracked checks. Private non-clone/
+                            non-serde pending/dispatched owners borrow active
+                            custody; error returns pending, no extra root debit/
+                            refund/retry. Public data/late-proof semantics stay.
+                          - [x] ADDRESSED / FOCUSED CHECK — cargo test -p
+                            reasonbraid-node --test worker_delivery bound_host_calls
+                            --locked:a01fd9 actual0/full,1pass/0fail/12filtered,
+                            1m11s compile/0.13s test. No Rust changed after launch;
+                            process/log/result target/bound_host_calls_2026-10-26/
+                            run-1. No producer/real server/PG/VM launch.
+                          - [x] NO REGRESSION — selected control verifies two
+                            holds/third cap, original marker/borrow/root held,
+                            duplicate raw marker refusing fresh custody, late data
+                            unknown/known after closure/revocation, no false unused,
+                            offline/stale/epoch/binding/closed/unknown-state reserve/
+                            marker refusals and changed/legacy/foreign-hold refusal.
+                            No new event/outer mutation/refund on refusal/drop.
+                            Synthetic legacy/tamper data is no real old binary or
+                            adversarial-host proof. Commit fault/token-loss/expiry/
+                            actual origin/cancel/native3.3.4/full CI38.3 stay later.
+                          - [x] LOCKSTEP — node-journal/budget call-ownership book,
+                            canonical/INDEX, CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                            MEMORY.md, task frontier/index sync. Pagesc32297/
+                            book89fc30 actual0; cached API e2f278 actual0 after
+                            book completion, no fresh Rustdoc. README commands/
+                            macros/Rust8/Python7/SDK1/server8/7/journal10 unchanged.
+                            No generic lesson promoted; markers are no permanent
+                            provider permits. Actual origin/cancel/current boundary
+                            checks remain.3.3, cleanup/final settlement.4 before live.
+                          Completion: REASONBRAID-REPAIR-0801 done, no native job.
+                            Bound turn/call parent.3.2 complete as prepared boundary
+                            implementation. Commit clean before exact producer.3.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3`
                         Status: `pending`
                         Goal: exact trusted fixed producer/lease/request/runtime
@@ -17494,7 +17573,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.2.2` | `pending` | Fresh bound inner-call hold and dispatch ownership |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3` | `pending` | Exact trusted fixed producer and private-channel origin binding |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

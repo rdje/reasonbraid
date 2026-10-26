@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Prepared counted channel8 usage](2026-10-26_prepared-counted-channel-8-usage.md) | prepared contract; two focused core controls | R0784 preserves independent call counts/unknowns without extending7/6 or losing data through legacy conversion; server/node activation and actual issuer remain separate. |
 | [2026-10-26 Host call facts and conservative settlement](2026-10-26_host-call-facts-and-conservative-settlement.md) | implementation; focused SQLite control | R0783 retains original holds while appending dispatch/unknown/known/unused facts, exact replay and unclamped charges; legacy holds stay conservative, real issuer/producer remain gated. |
 | [2026-10-26 Finite host scopes and call holds](2026-10-26_finite-host-scope-and-call-holds.md) | implementation; focused SQLite control | R0782 freezes physical-attempt scopes and finite aggregate holds, conservatively retaining unknown work; R0783 adds settlement; actual issuer and P1 multi-call conservation remain separate prerequisites. |
 | [2026-10-26 Checked node clock snapshots](2026-10-26_checked-node-clock-snapshots.md) | reproduced defect; focused repair | R0781 shares checked local/server conversions across Worker/Supervisor, preserving timestamps and refusing corrupt range values; final focused qualification in leaf. |

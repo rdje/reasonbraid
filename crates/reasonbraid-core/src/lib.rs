@@ -73,6 +73,7 @@ pub mod schema_window;
 mod state;
 mod work;
 mod work_v7;
+mod work_v8;
 mod workload;
 
 pub use authority::{
@@ -113,4 +114,5 @@ pub use state::{
 };
 pub use work::{WorkDeadLettered, WorkItem, WorkKind, WorkReport, WorkResult, WorkUsage};
 pub use work_v7::{WorkFailure, WorkReportV7, WorkResultV7, WorkUsageV7};
+pub use work_v8::{WorkFailureV8, WorkReportV8, WorkResultV8, WorkUsageV8};
 pub use workload::LEAF_ROTATE_REMAINING_SECS;

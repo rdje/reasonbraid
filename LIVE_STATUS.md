@@ -32,6 +32,16 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Prepared counted channel8 usage (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.1`)
+
+R0784 prepares strict channel8 success/failure usage with independent optional
+calls and a count-preserving dimensions conversion. Missing/invalid calls remain
+unknown at the parent hold; zero/overrun stay observable. Old7/6 readers/types,
+served7/6, node7, SDK1 and current schemas/settlement remain unchanged. Two focused
+core controls pass. Server8/7, local counted reporting and actual trusted issuer
+follow under ADR036; broader integration/CI remains later. Macro statuses unchanged.
+Details: docs/decisions/2026-10-26_prepared-counted-channel-8-usage.md.
+
 ## 2026-10-26 — Conservative host call facts (`PEER-COLLAB.4.3.2.2.2.3.3.2.2`)
 
 R0783 appends dispatch/unknown/terminal/unused host call facts without changing

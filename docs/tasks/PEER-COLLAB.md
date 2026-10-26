@@ -5146,7 +5146,7 @@ silently promoted.
                       receipts require independent reconciliation; no release/import
                       route enabled, later history/rollback qualification3.3.4.
                 - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3`
-                  Status: `pending`
+                  Status: `active`
                   Goal: issue host allowance from actual admitted node work and
                     both budget gates, then bind exact trusted bridge producer
                     before child dispatch. Hint/profile/data validity grants no
@@ -5164,7 +5164,7 @@ silently promoted.
                     so no live undercharge is claimed or permitted by this slice.
                   Children:
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1`
-                    Status: `pending`
+                    Status: `active`
                     Priority: P1 before trusted host integration/live admission.
                     Goal: decide and implement compatible aggregate call/usage
                       conservation across host journal, local and central settlement;
@@ -5177,6 +5177,89 @@ silently promoted.
                       confirm actual integrated behavior before enabling that path.
                     Acceptance: selected multi-call conservation/refusal control,
                       roadmap/book/contract sync and normal commit before .2.
+                    Activation: clean778b1bef/R0783,da3e7b all normal hooks0;
+                      4cf0f7/73fce0 brief0/untracked/clean. ADR036 fullf4fa8c0,
+                      6c220d/92ea0a/030a70 reads current7/6 window, WorkReportV7/
+                      usage parser/count semantics, core exports, API typed fold/
+                      unbound validator, fixed1 local/central settlement and book.
+                    Decision before code: calls is authoritative accounting core,
+                      never an extension or SDK budget_hint. Prepare separate
+                      channel8 report types with explicit optional measured calls;
+                      missing/invalid stays unknown at parent hold. Do not convert
+                      silently into legacy WorkUsage (which loses calls), alter
+                      SDK1, activate server/node version or rewrite frozen7 types.
+                      Later8/7 activation follows ADR036/server-first window and
+                      exact publication/operator notes; current7/6 remains now.
+                    Children:
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.1`
+                      Status: `done`
+                      Goal: prepare strict WorkReportV8/WorkResultV8/WorkFailureV8/
+                        WorkUsageV8 types and measured BudgetDimensions conversion
+                        preserving calls/unknowns/overrun; no lossy legacy From.
+                        Existing7/6 parser/types/server publications unchanged.
+                      Focused plan: one selected core work_v8 test filter covering
+                        counted success/failure, missing/null/malformed calls,
+                        zero/overrun and strict old-reader refusal; no runtime
+                        activation, provider/PG/full suite or fresh Rustdoc.
+                      Acceptance: actual focused result; ADR036/book/live/canonical
+                        sync, normal hooks and clean commit before server activation.
+                      - [x] ROOT CAUSE —f4fa8c rc=0 full ADR036;6c220d/
+                        92ea0a source current7/6 vocabulary,030a70 whole-count
+                        semantics and prior fixed1 integration finding. Accounting
+                        cannot ride an ignorable extension; legacy result/usage
+                        conversion would drop a new call dimension. Preserve the
+                        existing protocol while preparing a separately versioned core.
+                      - [x] ADDRESSED —77d810 actual rc=0 focused contract control:
+                        separate strict V8 success/failure/usage/report types with
+                        optional calls and dimensions() preserving all four known/
+                        unknown dimensions. No lossy legacy From, call default or
+                        overrun clamp; physical command identity retained. Existing
+                        V7/V6 definitions/server7/6/node7/SDK1/publications unchanged.
+                      - [x] NO REGRESSION — cargo test -p reasonbraid-core --lib
+                        work_v8 --locked —77d810 actual rc=0/full output consumed:
+                        2pass/0fail/91filtered,57.14s compile/0.00s test. Success/
+                        known failure retain3 calls, old7/6 readers refuse added
+                        calls, forged authority fields refuse; absent/null/negative/
+                        float/string/bool/object remain unknown at full parent hold,
+                        zero/ordinary/overrun/u64::MAX remain independent of token/
+                        time measurements. Native receipt/log under target/
+                        counted_usage_contract_2026-10-26/run-1. No Rust change
+                        after launch; no server/PG/provider/VM/full suite/lint.
+                        Actual integrated conservation3.3.3.1.4/3.3.4 remains later.
+                      - [x] LOCKSTEP — ADR036 planned follow-through, node-channel/
+                        budget book, canonical/INDEX, CHANGELOG.md, DEV_NOTES.md,
+                        LIVE_STATUS.md, MEMORY.md and frontier/index sync. Pages
+                        b23fae/make book433277 rc=0; cached API restored9bd73b0,
+                        no fresh Rustdoc. Current served7/6/schema7/6/node7/SDK1/
+                        README commands and macro statuses unchanged. No generic
+                        lesson promoted. Compatibility decision surfaced explicitly.
+                      Completion: REASONBRAID-REPAIR-0784 prepared contract only,
+                        no owned job. Server8/7 parser/publication/settlement .1.2
+                        next, then local reporting/actual conservation/issuer;
+                        no host route may opt in before the owned prerequisites.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.2`
+                      Status: `pending`
+                      Goal: server8/7 strict parser/window/frozen7 publications and
+                        preserve explicit/unknown calls through success and failure
+                        settlement using own physical reservation. No extension,
+                        legacy upcast or missing count may silently turn into1/0.
+                      Acceptance: focused parser/accounting controls, public schema/
+                        operator/book sync; actual HTTP/window/billing3.3.4 later.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3`
+                      Status: `pending`
+                      Goal: local aggregate charge and channel8 reporting from real
+                        host journal facts, distinguish conservative charge from
+                        measured receipt, unknown never guessed as1/0. Keep SDK1
+                        compatibility and ordinary adapter behavior explicit.
+                      Acceptance: focused multi-call success/failure/unknown proof;
+                        issuer/producer and full native integration remain gated.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.4`
+                      Status: `pending`
+                      Goal: focused conservation closure across host/local/central
+                        before issuer, with exact contract compatibility and no
+                        premature production opt-in. Broader native3.3.4/38.3 later.
+                      Acceptance: actual selected counts/caps/no-inferred-refund
+                        evidence and aligned retained historical qualifications.
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2`
                     Status: `pending`
                     Goal: actual issuer and trusted producer binding after .1,
@@ -15999,7 +16082,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1` | `pending` | P1 compatible aggregate call/usage conservation before actual host issuer |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.2` | `pending` | Server8/7 strict parsing and counted settlement with frozen7 compatibility |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -16349,6 +16432,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0784` (`.4.3.2.2.2.3.3.3.1.1`): separate prepared counted channel8 core and two focused controls; current7/6/node7/SDK1 unchanged, actual server/local/issuer work remains gated.
 
 - `REASONBRAID-REPAIR-0783` (`.4.3.2.2.2.3.3.2.2`): append-only dispatch/unknown/known/unused facts and conservative effective host charges; both focused SQLite controls pass, actual issuer/producer and P1 call conservation remain gated.
 

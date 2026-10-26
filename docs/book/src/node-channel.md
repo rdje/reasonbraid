@@ -78,6 +78,43 @@ but deferred to the later batch, so the previous G8 runs do not qualify this
 changed implementation. See
 `docs/decisions/2026-10-26_server-7-known-failure-settlement.md`.
 
+### Prepared counted usage
+
+R0784 prepares separate channel8 work-report types in `reasonbraid-core`.
+**The server still serves7/6 and the Rust node still speaks7.** These prepared
+types are not a protocol activation or permission to use a new live route.
+
+The prepared success and known-failure vocabularies add an independent optional
+`usage.calls` count. For example, a future channel8 payload can represent three
+provider calls, two input tokens, zero output tokens and two active seconds:
+
+```json
+{ "kind": "work_result", "command_id": "physical_A", "content": "answer",
+  "usage": { "calls": 3, "input_tokens": 2, "output_tokens": 0,
+             "wall_clock_seconds": 2 } }
+```
+
+`WorkUsageV8::dimensions()` preserves those dimensions. A missing/null/non-whole
+call count stays unknown and charges at the actual parent hold. A known zero
+call count does not erase independently measured time or token usage; a known
+count above the reservation remains visible in full. The prepared type carries
+no reservation selector, cost/confidence override or accounting authority flag.
+It does not authenticate where a measurement came from.
+
+Channel7/6 readers refuse the added call field. There is deliberately no implicit
+conversion into a legacy work-result/usage type that would discard it. Counted
+accounting therefore needs a new core version under ADR-036, with SDK1 unchanged.
+Server parsing and settlement, local aggregate reporting and the trusted issuer
+are subsequent slices; the old fixed-one outer-attempt path remains unchanged
+until its explicit versioned replacement is wired.
+
+Planned activation serves8/7 and retains channel7's exact shapes for its window.
+Before that rollout, remaining6 nodes need to advance within the existing7
+server window. Then upgrade the server before8 nodes. This paragraph describes
+planned compatibility work; current published message schemas remain7/6.
+The focused contract controls and implementation limits are recorded in
+`docs/decisions/2026-10-26_prepared-counted-channel-8-usage.md`.
+
 ⚠️ Corrected 2026-10-01 (`SIGNOFF-REPAIR.11.78`): the handshake example below said
 `"channel_version": 4` and had no `nonce`, and the result receipt said
 `"channel_version": 1`; a node built from them was refused. Both are current now,

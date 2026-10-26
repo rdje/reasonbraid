@@ -201,3 +201,19 @@ lack failure settlement/logical retry protection; protocol readability is not
 operational rollback qualification. Runtime/window/provider and release checks
 remain in the later batch, with no promotion of G8's historical6 evidence. Method
 and limits: docs/decisions/2026-10-26_server-7-known-failure-settlement.md.
+
+## Prepared counted usage follow-through (2026-10-26)
+
+R0784 adds separate prepared channel8 work-report types with optional measured
+usage.calls. A host turn can contain multiple inner provider calls, so folding
+that known count through the old one-call path would lose accounting data.
+The field affects accounting and belongs in the core, with a new version; no
+extension key carries it. Missing/invalid counts retain unknown semantics and
+parent holds. No implicit legacy conversion discards calls, and SDK1 stays
+unchanged. Current server7/6/node7 and publications remain active in this slice.
+Server8/7 parsing/settlement, frozen7 publication, local counted reporting and
+actual issuer integration follow before any producer opt-in. Remaining6 nodes
+must advance during the existing7 window before server8 activation, then the
+server precedes8 nodes. No old G8 evidence qualifies that future rollout.
+Decision, focused evidence and limits:
+docs/decisions/2026-10-26_prepared-counted-channel-8-usage.md.

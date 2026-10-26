@@ -442,3 +442,10 @@ and overrun is recorded in full. Compatible multi-call conservation across
 local/central accounting and exact receipt attribution still precede live use.
 See [finite host scopes and call holds](node-journal.md#finite-host-scopes-and-call-holds)
 for examples, lifecycle gates and qualification limits.
+
+R0784 prepares counted channel8 usage with independent optional calls/tokens/time,
+so a future host turn can report multiple actual provider calls. Missing call
+measurement retains the parent hold; explicit zero and overrun remain independent
+of other dimensions. Server7/6, SDK1 and current settlement remain unchanged in
+this contract-only slice. The [channel chapter](node-channel.md#prepared-counted-usage)
+explains the planned8/7 window and the remaining integration work.

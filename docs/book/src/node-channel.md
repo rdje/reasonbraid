@@ -1329,6 +1329,14 @@ the cached decision against the declared rules:
   | ahead of the server by > 60 s | **every** dispatch refused — the node did no work at all | dispatches normally |
   | behind the server | decisions looked newer than they were, so a stale one could still dispatch | refused once it is genuinely older than 60 s |
 
+  The supervisor also applies this correction when checking a reservation's
+  server-issued `expires_at` before contacting the adapter (R0780). A local
+  clock behind the issuer must not dispatch past its window; a local clock ahead
+  must not refuse a window still open at the issuer. Journal timestamps remain
+  local, while elapsed execution uses the monotonic clock. Missing offset means
+  the existing zero-offset default; an unrepresentable correction refuses as a
+  journal error. Window closure does not prove that held allowance was released.
+
   A disagreement of 5 s or more is **reported** by the node, naming both clocks
   and the offset. Before this, nothing anywhere reported that a node's clock
   disagreed with the server's.

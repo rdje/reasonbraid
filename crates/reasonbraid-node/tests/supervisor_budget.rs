@@ -43,9 +43,8 @@ fn reservation(tag: &str, calls: Option<u64>, tokens: Option<u64>) -> Reservatio
     held_for(tag, calls, tokens, chrono::Duration::minutes(10))
 }
 
-/// The same reservation with an explicit hold window, so a control can place the
-/// dispatch on either side of the instant the ISSUING LEDGER stops counting it
-/// (`SIGNOFF-REPAIR.11.24.1.1.2.2`). A negative duration is an already-lapsed hold.
+/// The same reservation with an explicit dispatch window. A negative duration
+/// closes it; this says nothing about release of potentially consumed allowance.
 fn held_for(
     tag: &str,
     calls: Option<u64>,
@@ -100,6 +99,114 @@ async fn seed_operation(journal: &Journal, tag: &str) -> String {
         .await
         .expect("ensure operation")
         .operation_id
+}
+
+/// The central dispatch window is evaluated in server time; local journal
+/// timestamps must not be rebased when either host is ahead of the other.
+#[tokio::test]
+async fn reservation_clock_domain_follows_measured_server_time_without_rebasing_journal() {
+    for (tag, offset_seconds, expires_after_local_seconds, allowed) in [
+        ("server-ahead-expired", Some(120), 60, false),
+        ("server-behind-live", Some(-120), -60, true),
+        ("server-ahead-live", Some(120), 180, true),
+        ("server-behind-expired", Some(-120), -180, false),
+        ("no-offset-live", None, 60, true),
+        ("no-offset-expired", None, -60, false),
+    ] {
+        let fixture = journal_fixture(tag);
+        let journal = Journal::open(fixture.join("node.db")).await.unwrap();
+        let operation = seed_operation(&journal, tag).await;
+        let anchor = Utc::now();
+        if let Some(offset) = offset_seconds {
+            journal
+                .record_server_time(anchor + chrono::Duration::seconds(offset), anchor, anchor)
+                .await
+                .unwrap();
+        }
+        let mut reference = reservation(tag, Some(1), Some(20));
+        reference.issued_at = anchor - chrono::Duration::minutes(10);
+        reference.expires_at = anchor + chrono::Duration::seconds(expires_after_local_seconds);
+        let (adapter, invocations) = CountingAdapter::new();
+        let budget = local(10, 1000);
+        let report = execute_attempt(
+            &journal,
+            &adapter,
+            &operation,
+            &run_request(),
+            &reference,
+            &budget,
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            invocations.load(Ordering::SeqCst),
+            u32::from(allowed),
+            "{tag}"
+        );
+        assert_eq!(
+            report.final_state.as_str(),
+            if allowed {
+                "completed"
+            } else {
+                "failed_before_dispatch"
+            },
+            "{tag}"
+        );
+        assert_eq!(
+            budget.consumed().await.calls.unwrap_or(0),
+            u64::from(allowed),
+            "{tag}"
+        );
+        let stored = journal.attempt_summary(&report.attempt_id).await.unwrap();
+        let timestamp = chrono::DateTime::parse_from_rfc3339(&stored.updated_at)
+            .unwrap()
+            .with_timezone(&Utc);
+        assert!(
+            (timestamp - anchor).num_seconds().abs() < 5,
+            "local journal time stays local: {tag}"
+        );
+    }
+    // Corrupt offsets cannot turn correction into overflow/panic or permission.
+    for offset in [i64::MIN, i64::MAX] {
+        let fixture = journal_fixture("unrepresentable-reservation-clock");
+        let path = fixture.join("node.db");
+        let journal = Journal::open(&path).await.unwrap();
+        let operation = seed_operation(&journal, "invalid-offset").await;
+        let pool = sqlx::SqlitePool::connect_with(
+            sqlx::sqlite::SqliteConnectOptions::new().filename(&path),
+        )
+        .await
+        .unwrap();
+        sqlx::query("INSERT INTO channel_state(key,value) VALUES('clock_offset_ms',?)")
+            .bind(offset.to_string())
+            .execute(&pool)
+            .await
+            .unwrap();
+        pool.close().await;
+        let (adapter, invocations) = CountingAdapter::new();
+        let budget = local(10, 1000);
+        let failure = execute_attempt(
+            &journal,
+            &adapter,
+            &operation,
+            &run_request(),
+            &reservation("invalid-offset", Some(1), Some(20)),
+            &budget,
+        )
+        .await
+        .unwrap_err();
+        assert!(matches!(
+            failure,
+            reasonbraid_node::SupervisorError::Journal(
+                reasonbraid_node::JournalError::CorruptState {
+                    key: "clock_offset_ms",
+                    ..
+                }
+            )
+        ));
+        assert_eq!(invocations.load(Ordering::SeqCst), 0);
+        assert_eq!(budget.consumed().await.calls.unwrap_or(0), 0);
+    }
 }
 
 /// An adapter that COUNTS invocations and completes instantly (the "was the adapter
@@ -204,27 +311,15 @@ async fn a_reservation_covering_no_dispatch_is_refused_before_the_boundary() {
 }
 
 /// `SIGNOFF-REPAIR.11.24.1.1.2.2` — THE window denial: a work item delivered
-/// after its reservation's hold lapsed is refused before the boundary.
+/// after its dispatch window lapsed is refused before the boundary.
 ///
-/// 🔴 **The defect this drives.** The server creates a work item's reservation
-/// with a ten-minute hold and the ledger stops counting it the instant
-/// `expires_at` passes — deliberately, and the server suite's
-/// `expired_reservations_stop_holding` is that decision's control. Nothing bound
-/// DELIVERY to the same window: a node polling at minute eleven received a work
-/// item whose allowance the ceiling had already re-lent to other work, and §14.3's
-/// *reservations prevent two concurrent threads from each assuming the same
-/// remaining budget* was defeated by the one thread that assumed it twice.
-///
-/// ⛔ The refusal is §14.4's answer — *surface partial result and missing work
-/// instead of consuming an unauthorized overrun* — and not a delivery-time
-/// re-reservation, which would make the node's poll a budget authority minting a
-/// hold outside the transaction that admitted the dispatch.
-///
-/// ⭐ Both sides of the boundary are driven, because a check that refuses
-/// everything is not a window: the same reservation one minute INSIDE its hold
-/// dispatches and completes.
+/// The historical missing-window defect let delivery authorize a new dispatch
+/// after unused allowance could be re-lent. Offered/unknown allowance is now
+/// retained conservatively, but it still cannot authorize a new dispatch outside
+/// its window. Delivery never mints a replacement reservation. Drive both sides
+/// so a refusal of all work cannot masquerade as an expiry check.
 #[tokio::test]
-async fn a_reservation_whose_hold_has_lapsed_is_refused_before_the_boundary() {
+async fn a_reservation_whose_dispatch_window_has_lapsed_is_refused_before_the_boundary() {
     let fixture = journal_fixture("budget-lapsed");
     let journal = Journal::open(fixture.join("node.db")).await.unwrap();
     let (adapter, invocations) = CountingAdapter::new();
@@ -235,8 +330,7 @@ async fn a_reservation_whose_hold_has_lapsed_is_refused_before_the_boundary() {
         &adapter,
         &lapsed,
         &run_request(),
-        // Issued eleven minutes ago for ten: the ledger stopped holding it a
-        // minute before this delivery.
+        // Its dispatch window closed a minute before this delivery.
         &held_for("lapsed", Some(1), Some(100), chrono::Duration::minutes(-1)),
         &local(10, 10_000),
     )
@@ -247,13 +341,13 @@ async fn a_reservation_whose_hold_has_lapsed_is_refused_before_the_boundary() {
     assert_eq!(
         invocations.load(Ordering::SeqCst),
         0,
-        "the adapter was NEVER invoked under a lapsed hold"
+        "the adapter was NEVER invoked outside its dispatch window"
     );
     let summary = journal.attempt_summary(&report.attempt_id).await.unwrap();
     let evidence = summary.evidence.clone().unwrap_or_default();
     assert!(
         evidence.contains("lapsed"),
-        "the journal must say the hold lapsed, not merely that something refused: {evidence}"
+        "the journal must say the dispatch window lapsed, not merely that something refused: {evidence}"
     );
     let history = journal.attempt_history(&report.attempt_id).await.unwrap();
     assert_eq!(history.len(), 1, "no dispatch boundary was recorded");

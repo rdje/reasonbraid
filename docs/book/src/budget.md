@@ -76,12 +76,30 @@ exist to prevent.
 
 The reference now carries **`expires_at`, the ledger's own instant** — read
 back out of the row with `RETURNING`, not computed a second time in the server,
-so the proof and the ledger cannot disagree. A node handed a work item whose
-hold has lapsed refuses it before the
-adapter is contacted and journals `failed_before_dispatch` with the reason — the
+so the proof names the stored dispatch boundary. A node handed a work item
+whose dispatch window has lapsed refuses it before the adapter is contacted and journals `failed_before_dispatch` with the reason — the
 same shape a budget denial at dispatch already takes. That is §14.4's rule:
 *surface partial result and missing work instead of consuming an unauthorized
 overrun.*
+
+The supervisor now evaluates that server-clock expiry through the node's stored
+server-time correction, just as the worker evaluates cached admission freshness.
+A missing offset keeps the existing zero-offset behavior. The correction changes
+the applicability comparison only: attempt/history timestamps stay local and
+elapsed provider time stays monotonic. An unrepresentable stored correction is
+a journal corruption error before budget reservation or adapter contact.
+
+For example, with server time two minutes ahead, a window closing one minute
+ahead of local time has already closed at the issuer. The node refuses it.
+With the server two minutes behind, a window one minute behind local time is
+still open at the issuer and can dispatch if the other gates allow it. The
+expiry diagnostic says the **dispatch window lapsed**; it does not claim that
+a potentially consumed hold was released or re-lent.
+
+This uses the same measured offset estimate as the channel, not a secure time
+source. The focused fake-adapter/SQLite control drives both skew directions;
+current native result and limits are recorded in
+`docs/decisions/2026-10-26_reservation-window-uses-server-clock.md`.
 
 The refusal is deliberately **not** a re-reservation at delivery. Minting a
 fresh hold on a poll would make the delivery path a budget authority, creating

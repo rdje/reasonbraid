@@ -437,7 +437,16 @@ async fn supervise(
             wall_clock_seconds: None,
         })
     };
-    if let Err(e) = reservation.applicable_at(now) {
+    // The issuing ledger dates the dispatch window in SERVER time. Journal
+    // timestamps remain local; only this applicability comparison is corrected.
+    let offset_ms = journal.clock_offset_ms().await?.unwrap_or(0);
+    let reservation_now = chrono::Duration::try_milliseconds(offset_ms)
+        .and_then(|offset| now.checked_add_signed(offset))
+        .ok_or_else(|| JournalError::CorruptState {
+            key: "clock_offset_ms",
+            value: offset_ms.to_string(),
+        })?;
+    if let Err(e) = reservation.applicable_at(reservation_now) {
         journal
             .prepare_attempt(&attempt_id, operation_id, now)
             .await?;

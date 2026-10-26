@@ -239,14 +239,11 @@ impl std::error::Error for BudgetError {}
 /// step 4). Development profile: unsigned (workload identity signs these in WP7);
 /// the reference is still load-bearing — without it the supervisor refuses dispatch.
 ///
-/// ⛔ **`expires_at` is the ledger's own instant, not a second clock**
-/// (`SIGNOFF-REPAIR.11.24.1.1.2.2`). The server stops counting an active
-/// reservation's hold the moment `budget_reservations.expires_at` passes, and it
-/// does so deliberately (`expired_reservations_stop_holding`). Until this field
-/// existed the reference carried `issued_at` and no window, so the node ran §14.3
-/// step 4 — *verify an applicable reservation before dispatch* — against a proof
-/// it could not date, and the two halves of the same rule read different clocks:
-/// the allowance was re-lent while the work item still claimed it.
+/// `expires_at` is the issuing ledger's own server-clock instant. A caller must
+/// evaluate applicability in that clock domain, using its measured correction
+/// when needed. The reference limits a new dispatch; it does not prove that an
+/// offered or unknown-outcome allowance was released after the window closed.
+/// Potentially consumed holds can remain counted until terminal accounting.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 #[schemars(
@@ -283,12 +280,12 @@ impl ReservationReference {
                 detail: "the reservation covers no dispatch".to_string(),
             });
         }
-        // The boundary is the ledger's: `expires_at > $2` holds, so an instant
-        // EQUAL to `expires_at` is already past the window on both sides.
+        // A new dispatch requires expires_at > now: equality is outside the
+        // window even when the ledger still retains potentially consumed usage.
         if now >= self.expires_at {
             return Err(BudgetError::NotApplicable {
                 detail: format!(
-                    "the reservation's hold lapsed at {} and the ceiling has re-lent it",
+                    "the reservation's dispatch window lapsed at {}",
                     self.expires_at.to_rfc3339()
                 ),
             });
@@ -507,7 +504,7 @@ mod tests {
     /// `SIGNOFF-REPAIR.11.24.1.1.2.2` — the window is the LEDGER's, so the check
     /// must agree with `expires_at > $2` at the boundary itself, not near it.
     #[test]
-    fn a_reservation_is_not_applicable_once_its_hold_has_lapsed() {
+    fn a_reservation_is_not_applicable_once_its_dispatch_window_has_lapsed() {
         let issued = chrono::Utc::now();
         let expires_at = issued + Duration::minutes(10);
         let reference = ReservationReference {
@@ -520,9 +517,10 @@ mod tests {
             reference
                 .applicable_at(expires_at - Duration::milliseconds(1))
                 .is_ok(),
-            "a reservation one millisecond inside its window still holds"
+            "a reservation one millisecond inside its window is applicable"
         );
-        // The ledger's predicate is `expires_at > now`, so equality is OUTSIDE.
+        // New dispatch requires expires_at > now; equality is outside even
+        // when the issuing ledger still retains a potentially consumed hold.
         for (label, at) in [
             ("at the boundary", expires_at),
             ("past the boundary", expires_at + Duration::minutes(1)),
@@ -530,14 +528,14 @@ mod tests {
             let refusal = reference.applicable_at(at);
             assert!(
                 matches!(refusal, Err(BudgetError::NotApplicable { .. })),
-                "{label}: a lapsed hold must refuse the dispatch, got {refusal:?}"
+                "{label}: a lapsed dispatch window must refuse the dispatch, got {refusal:?}"
             );
             let BudgetError::NotApplicable { detail } = refusal.unwrap_err() else {
                 unreachable!("matched above")
             };
             assert!(
                 detail.contains("lapsed"),
-                "{label}: the refusal must say the hold lapsed, got {detail}"
+                "{label}: the refusal must say the dispatch window lapsed, got {detail}"
             );
         }
     }

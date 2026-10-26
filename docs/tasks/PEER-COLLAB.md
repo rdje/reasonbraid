@@ -4879,10 +4879,132 @@ silently promoted.
                     accounting .3/.4/38.3; no semantic-parser-only authority claim.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.3`
-                Status: `pending`
+                Status: `active`
                 Goal: bind finite aggregate calls/tokens/bytes/deadline to actual
                   trusted authorization and durable conservative dispatch ledger,
                   preserving supervisor/journal no-ambiguity-retry invariants.
+                Activation: clean19296bda/R0779,c35839 all hooks0;
+                  5be4f7 brief0/untracked/clean. Full feature-first PNT.
+                Scoped recovery before code: b3d87b/5972e9/f803ed/72c52a/
+                  b25834 rc=0 review currentSDK1 RunRequest/Adapter, Worker
+                  actual admission/reservation and supervisor both budget gates,
+                  node Journal server offset/attempts, core reservation and
+                  roadmap14/17.4, budget/adapter books. SDK budget_hint is carried
+                  data, never authority; Python profile/lease owns no budget.
+                  Reuse existing node Journal for durable local responsibility,
+                  avoid a second Python accounting store or guest-minted permit.
+                  Future issuer must derive limits from actual node-admitted
+                  work/reservation/local hold and authenticate host bridge before
+                  opt-in; existing SDK1/other adapters need no speculative change.
+                Concrete prerequisite defect owned: Supervisor::supervise uses
+                  plain local Utc::now for reservation.applicable_at, while the
+                  reference's expiry is server-clock and Worker already corrects
+                  cached admission with authenticated measured offset. No rebase
+                  occurs when Worker decodes the reference. Source implies
+                  invalid late dispatch with server ahead or false refusal with
+                  server behind; actual selected baseline required before fix.
+                  Core expiry error also claims the ceiling has re-lent a hold,
+                  which cannot follow from dispatch-window closure after offered
+                  allowance retention. Correct that diagnostic in the same unit.
+                Children:
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.3.1`
+                  Status: `done`
+                  Goal: qualify/fix reservation dispatch-window clock domain
+                    using journal's server offset, retaining local timestamps,
+                    monotonic elapsed, current budget/retry and SDK1 behavior.
+                    Fail closed on unrepresentable clock correction; expiry
+                    diagnostic states window closure, not unproved re-lending.
+                  Actual baseline consumed before fix: ba188a native101/full
+                    output; one selected test0pass/1fail/10filtered, compile44.24s,
+                    runtime0.01s. Server-ahead-expired records+120000ms offset
+                    but adapter invocation1 versus desired0. Failed fixture and
+                    log/receipt target/reservation_clock_2026-10-26/baseline-1
+                    retained; no source fix before this return. Root is server
+                    expiry compared with local now in supervise. Keep local
+                    journal writer time separate from corrected evaluation time.
+                    Add invalid stored offset fail-closed cases to same selected
+                    control; no public runtime/PG/billing claim from this probe.
+                  Final selected check6555 running after source fix,
+                    target/reservation_clock_2026-10-26/final-1; current.json
+                    names command/run, actual result.json follows. Consume full
+                    log/native exit before closing; no final pass inferred from
+                    formatting or elapsed compilation. No broad command started.
+                  Acceptance: one selected supervisor-budget baseline/final
+                    control for both skew directions and zero-offset behavior;
+                    actual return/log custody, no broad suite/lint/PG. Book/live/
+                    canonical sync, normal hooks, clean commit before ledger.
+                  - [x] ROOT CAUSE — ba188a actual101/full baseline:
+                    server-ahead-expired with journal+120000ms calls adapter1
+                    versus desired0. b25834/72c52a source no reference rebase;
+                    supervise compares issuer expiry with local now. Failed
+                    fixture/log/receipt retained; no actual network/billing claim.
+                  - [x] ADDRESSED — 1aab7f rc=0 source diff: checked stored
+                    offset for reservation evaluation only; keep local writer
+                    and monotonic elapsed clocks, existing local/central gates,
+                    retry/charge and SDK1 types. Missing offset0 preserved;
+                    unrepresentable correction is CorruptState before reserve/
+                    contact. Core error/comments now distinguish dispatch-window
+                    closure from unknown retained/re-lent allowance; no schema
+                    field or issuing server timestamp change.
+                  - [x] NO REGRESSION — cargo test -p reasonbraid-node
+                    --test supervisor_budget reservation_clock_domain --locked
+                    693eed actual rc=0/full output consumed:1 pass/0fail/
+                    10filtered,3m38s compile/0.05s test. Six ahead/behind/default
+                    expired/live cases prove invocation/local call charge/local
+                    timestamps; both stored i64 extrema refuse with zero adapter
+                    contact/local charge. Final log/receipt under target/
+                    reservation_clock_2026-10-26/final-1; no Rust source changed
+                    after launch. No broad suite/lint/PG/live provider run; later
+                    central/native3.2.3/38.3 qualification remains.
+                  - [x] LOCKSTEP — budget/node-channel book, core/server/test
+                    documentation, canonical/INDEX, CHANGELOG.md, DEV_NOTES.md,
+                    LIVE_STATUS.md, MEMORY.md and tree index sync. Pages/make
+                    bookce36f3 rc=0; labelled API restored. README commands,
+                    SDK1/channel7/macro statuses unchanged; no generic lesson.
+                  Completion: REASONBRAID-REPAIR-0780. Native result consumed,
+                    no owned job; proceed durable finite host ledger3.3.2.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.3.2`
+                  Status: `pending`
+                  Goal: finite aggregate host limits plus durable scope/call
+                    records in the existing node journal, rooted in physical
+                    attempt/reservation rather than guest dictionaries. Keep
+                    unmeasured/ambiguous consumption conservative across restart.
+                  Acceptance: bounded meaningful SQLite control; no new execution
+                    route or parallel authority/storage, later batch qualification.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3`
+                  Status: `pending`
+                  Goal: issue host allowance from actual admitted node work and
+                    both budget gates, then bind exact trusted bridge producer
+                    before child dispatch. Hint/profile/data validity grants no
+                    authority, child caps never enlarge parent permission.
+                  Acceptance: focused positive/forged/stale/limit controls and
+                    source/API/SDK compatibility decision before integration;
+                    no live dispatch until central/native/38.3 qualification.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4`
+                  Status: `pending`
+                  Goal: later actual durable aggregate host failure/cancel/
+                    crash/replay/cap/permission qualification through node and
+                    trusted producer, including startup/cleanup custody.
+                  Acceptance: actual final-source .3.4/38.3 results, not a data-
+                    structure or isolated-journal-only authority assertion.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.3.5`
+                  Status: `pending`
+                  Priority: P2, before host allowance issuer3.3.3/live admission.
+                  Goal: reproduce and replace older Worker unchecked clock
+                    duration/date arithmetic for corrupt extreme stored offsets.
+                    Source89b2f6 rc=0: Duration::milliseconds(offset), local-now
+                    addition and decision-time subtraction precede supervisor;
+                    they can panic instead of typed storage refusal. No actual
+                    Worker panic observation claimed by R0780 supervisor cases.
+                  Reproduction: seed valid cached work and channel_state offset
+                    i64 extrema, call Worker::process without provider/network;
+                    compare structured journal failure versus unwind and zero
+                    adapter calls. Then share checked correction where useful
+                    with new host issuer, retaining normal skew/retry decisions.
+                  Acceptance: one selected meaningful Worker positive/refusal
+                    control, no broad suite, book/live and clean normal commit.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.4`
                 Status: `pending`
@@ -15600,7 +15722,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3` | `pending` | Scope and implement trusted aggregate allowance/durable host dispatch ledger; qualification later |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.2` | `pending` | Add finite host scope/call records to existing node journal; trusted issuer follows |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

@@ -1,6 +1,18 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Reservation dispatch uses issuer time (`PEER-COLLAB.4.3.2.2.2.3.3.1`)
+
+R0780 reproduces an expired server-clock reservation invoking the adapter when
+local time lags, then corrects supervisor applicability through the stored
+server offset. Journal timestamps stay local; elapsed time stays monotonic.
+Missing offset preserves the default, corrupt unrepresentable correction refuses
+before reservation/contact. Expiry wording states window closure, not released
+allowance. One selected final control passes six skew/default and two corrupt
+cases after the failing baseline. Macro statuses unchanged; broader/native host
+integration remains later. Details:
+docs/decisions/2026-10-26_reservation-window-uses-server-clock.md.
+
 ## 2026-10-26 — Fixed producer completion path (`PEER-COLLAB.4.3.2.2.2.3.2.2`)
 
 R0779 adds opt-in completed facts to the fixed trusted fixture producer. It

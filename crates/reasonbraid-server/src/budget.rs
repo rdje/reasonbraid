@@ -269,10 +269,9 @@ where
             // below: a proof that dates itself from a second clock is a second
             // derivation of a value the row already holds.
             issued_at,
-            // The SAME instant the held-amount query stops counting this row
-            // at (`SIGNOFF-REPAIR.11.24.1.1.2.2`) — now literally the stored
-            // one (`.11.30`), so the proof the node verifies and the ledger
-            // that lends cannot disagree, not even by a truncated nanosecond.
+            // The stored server-clock dispatch boundary, not a second
+            // derivation. Offered/unknown potentially consumed allowance may
+            // remain counted beyond it; window closure is not release proof.
             expires_at,
         },
         ceiling_id: ceiling_id.to_string(),

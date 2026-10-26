@@ -1,6 +1,16 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Public diagnostic cleanup adoption (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.4`)
+
+R0806 keeps all seven direct probes and executable queries inside their work
+scopes until pending cleanup resolves. Cleanup alone retries; late success still
+refuses diagnostic qualification. Interruption cannot abandon an unreaped child.
+Baseline fails; four focused synthetic-child/real-pipe controls and import scope
+check pass. P1 helper/caller implementation complete, actual native fault proof
+still gated. Versions/schema/macros/README commands unchanged. Details:
+docs/decisions/2026-10-26_public-diagnostics-retain-cleanup-custody.md.
+
 ## 2026-10-26 — Public command pending cleanup custody (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.1`)
 
 R0805 reproduces the missing explicit child/work handoff when public-command

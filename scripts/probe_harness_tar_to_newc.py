@@ -13,7 +13,7 @@ from harness_guest_assets import ASSETS, CODEX_PACKAGE
 import harness_monitored_worker as monitor
 import harness_private_store as store
 from harness_prepared_storage import PreparedFiles
-from harness_runtime_dependencies import bounded_command
+from harness_runtime_dependencies import diagnostic_command as bounded_command
 from harness_runtime_profile import PinnedAsset, metadata_stamp
 import harness_tar_to_newc as codec
 import harness_tar_stream as tar

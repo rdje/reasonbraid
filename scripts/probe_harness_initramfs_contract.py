@@ -17,7 +17,7 @@ from harness_prepared_storage import PreparedFiles
 import harness_private_store as store
 from harness_runtime_profile import PinnedAsset, relative_path
 from harness_tar_to_newc import PinnedSource, guard
-from harness_runtime_dependencies import bounded_command
+from harness_runtime_dependencies import diagnostic_command as bounded_command
 import probe_harness_iso_stream as iso
 import probe_harness_tar_to_newc as public
 

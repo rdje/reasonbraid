@@ -2059,13 +2059,27 @@ reaped elsewhere, or group uncertainty after reaping, refuses and closes pipes;
 no later cleanup signals a potentially reused PID. No successful query or
 cleanup receipt is inferred from any failure.
 
-Four focused controls reproduce and repair the helper's missing explicit
-handoff using synthetic children and real anonymous pipes. They start no real
-child and establish no production orphan. The existing diagnostic callers'
-pending-owner adoption remains an immediate P1 follow-up before their next
-native run. The complete caller chain and actual worker launch are not yet
-qualified by this helper repair. Details:
-`docs/decisions/2026-10-26_public-command-pending-cleanup-custody.md`.
+R0806 completes adoption by the seven direct public probes and executable
+queries. Their `diagnostic_command` wrapper passes the original bounds and work
+once, then retains that live scope while consuming only pending cleanup. Even
+interruption during cleanup or its wait cannot unwind while the child remains
+unreaped. After late cleanup succeeds, the diagnostic still refuses qualification;
+no command is retried and no uncertain result becomes a successful receipt.
+
+This synchronous cleanup may outlive the public command deadline. The deadline
+stops command work; it does not authorize abandoning cleanup or promise a hard
+realtime exit. If cleanup cannot resolve, the diagnostic remains running and
+owned until the OS blocker is resolved. Responsive workers can retain the raw
+API's pending owner explicitly.
+
+Four helper controls and four caller controls pass using synthetic children and
+real pipes; the caller baseline fails before adoption. A scoped AST check finds
+seven migrated probe imports and one executable-query delegation. No actual
+unknown child was bypassed and no production orphan was observed. P1 helper/
+caller repair is implemented; actual native fault qualification and fixed worker
+launch remain separately owned before activation. Details:
+`docs/decisions/2026-10-26_public-command-pending-cleanup-custody.md` and
+`docs/decisions/2026-10-26_public-diagnostics-retain-cleanup-custody.md`.
 
 ### One protected credential POST qualifies only the fixed TLS fixture
 

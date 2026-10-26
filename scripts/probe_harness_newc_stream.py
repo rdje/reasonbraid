@@ -12,7 +12,7 @@ import uuid
 import harness_newc_stream as newc
 from harness_prepared_storage import PreparedFiles
 import harness_private_store as store
-from harness_runtime_dependencies import bounded_command
+from harness_runtime_dependencies import diagnostic_command as bounded_command
 from harness_tar_stream import Entry
 
 BODY = b"bounded newc fixture\n"

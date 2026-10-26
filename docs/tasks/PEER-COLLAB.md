@@ -7078,6 +7078,8 @@ silently promoted.
                                   no native job. P1 full caller adoption.4 next clean.
                               - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.2`
                                 Status: `pending`
+                                Precondition: R0805/0806 helper/caller custody repair
+                                  implemented; actual native fault scope3.3.4/38.3.
                                 Goal: held installed read-only current Python runtime,
                                   isolated/no-site/no-bytecode bounded public query,
                                   no worker/model start or permanent origin grant.
@@ -7087,7 +7089,7 @@ silently promoted.
                                   inheritance, runtime/source and owned-child/parent-
                                   death/EOF custody. No grant until fresh Node coupling.
                               - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.4`
-                                Status: `pending`
+                                Status: `done`
                                 Goal: P1 adopt explicit public-command pending
                                   cleanup at existing diagnostic work-scope callers
                                   before native reuse and interpreter/worker features.
@@ -7101,6 +7103,66 @@ silently promoted.
                                   newc_stream, iso_stream, codex_to_newc; derive exact
                                   interfaces/custody before code. Repeated unknown
                                   cleanup is no permission to exit or close work.
+                                Activation:6bce79cb/R0805 hooksb2b865 actual0;
+                                  764184 clean/brief0/untracked before selection.
+                                  ec7054 recovers seven diagnostic import/call scopes
+                                  plus Executable.query, all same live work guards.
+                                Plan before code: diagnostic_command wrapper keeps
+                                  original bounded arguments/work and one invocation.
+                                  On pending cleanup, retain work scope and finish
+                                  only owned cleanup until reaped; pauses/interrupts
+                                  cannot unwind while unreaped. Even after successful
+                                  late cleanup, refuse original query qualification.
+                                  Reaped group uncertainty stays refused/no signals.
+                                  Migrate seven direct probe imports and query method
+                                  to wrapper; raw bounded API still offers explicit
+                                  pending ownership for future responsive workers.
+                                Focused plan: one Python module actual query baseline
+                                  and final synthetic original-child/real-pipe controls
+                                  for unchanged success, cleanup-only retries, wait
+                                  interruption, live work until consumption, no
+                                  success qualification after uncertainty/no command
+                                  retry and no reaped-PID signals. No actual unknown
+                                  child or provider/VM/full CI starts.
+                                Acceptance: concrete root/selected result, migrated
+                                  import scope and book/live/canonical sync; normal
+                                  hooks/clean commit before interpreter.2/launcher.3.
+                                - [x] REPRODUCE / ROOT CAUSE — d8da42 exit=1,
+                                  actual query propagates pending before consuming
+                                  cleanup,0pass/1error,0.003s. ec7054 scopes7 probes
+                                  plus query; synthetic child/real pipes, no actual
+                                  process bypass or observed production orphan.
+                                - [x] FIX — diagnostic_command preserves one original
+                                  invocation/bounds/work. Pending cleanup stays in
+                                  live scope, retries cleanup only and absorbs wait/
+                                  cleanup interruption while unreaped. Late cleanup
+                                  success still refuses qualification. Migrate7 probe
+                                  imports plus Executable.query; raw API stays owned.
+                                - [x] ADDRESSED / FOCUSED CHECK — python3 -B
+                                  scripts/project_env.py python3 -B -m unittest
+                                  discover -s scripts/tests -p
+                                  test_harness_diagnostic_cleanup.py:ef5cb3 exit=0/full,
+                                  Ran4tests/0fail,0.004s. Scoped AST6069f5 exit=0:
+                                  7 migrated probe imports/1 query delegation/zero
+                                  direct raw probe imports. No full/native fault run.
+                                - [x] NO REGRESSION — ef5cb3 original actual query
+                                  work/child/pipes until consumed, exact normal tuple/
+                                  bounds, repeated unreaped cleanup/wait interruption,
+                                  no command retry, no qualification after late cleanup,
+                                  reaped group refusal/no second signal, pipe closure
+                                  and work still valid. Synchronous cleanup can outlive
+                                  command deadline; unresolved OS custody stays live.
+                                  P1 helper/caller implementation complete, actual
+                                  native fault qualification3.3.4/38.3 stays later.
+                                - [x] LOCKSTEP — adapter-boundary/canonical/INDEX,
+                                  CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md,
+                                  tree/frontier/index sync. Pages4ca3b8/bookc9b0c4
+                                  exit0; cached APIedbf11 exit0 after book, no fresh
+                                  Rustdoc. README objective/
+                                  layout/commands, SDK/versions/schema/macros unchanged.
+                                  No generic lesson promoted or live route enabled.
+                                Completion: REASONBRAID-REPAIR-0806 done; no native job.
+                                  Held isolated interpreter.2 next after clean commit.
                         - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3`
                           Status: `pending`
                           Goal: couple fresh Node allocation/marker to the exact
@@ -7121,6 +7183,7 @@ silently promoted.
                     crash/replay/cap/permission qualification through node and
                     trusted producer, including startup/cleanup custody.
                     Include current8/7 server type/decoder/window/HTTP/PG counts,
+                    actual public-command unknown-cleanup/diagnostic custody faults,
                     old journal receipt-version replay and operational rollback,
                     actual full schema writer runtime-root/relocation proof. Use
                     owned same-volume non-Git marker fixtures for relocated writer
@@ -17937,7 +18000,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.4` | `pending` | P1 public diagnostic caller cleanup adoption before native reuse |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.2` | `pending` | Held isolated Python runtime before fixed worker launch |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

@@ -13,7 +13,7 @@ import harness_guest_placement as placement
 import harness_monitored_worker as monitor
 from harness_prepared_storage import PreparedFiles
 import harness_private_store as store
-from harness_runtime_dependencies import bounded_command
+from harness_runtime_dependencies import diagnostic_command as bounded_command
 from harness_runtime_profile import PinnedAsset, relative_path
 import harness_tar_to_newc as codec
 import probe_harness_apk_to_newc as readers

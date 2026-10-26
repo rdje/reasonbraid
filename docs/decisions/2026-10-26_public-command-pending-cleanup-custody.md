@@ -61,3 +61,8 @@ source or focused-check change. History stays linked through the ledger notice.
 Second hookd8a535 actual1 only evidence signature. Matcher5021e1 recognizes
 native exit=N, not unittest Ran/OK. Recorded actual90d9ac exit=0; targeted
 task-acceptance d8ba37 actual0. No gate, registry, source or focused test change.
+
+Caller-adoption implementation is now completed by R0806; see
+docs/decisions/2026-10-26_public-diagnostics-retain-cleanup-custody.md. The above
+pending status records the R0805 boundary. Actual native fault qualification
+remains3.3.4/38.3; no production orphan or full-chain live qualification claimed.

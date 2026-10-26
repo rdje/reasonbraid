@@ -11,7 +11,7 @@ import time
 import uuid
 
 import harness_private_store as store
-from harness_runtime_dependencies import bounded_command
+from harness_runtime_dependencies import diagnostic_command as bounded_command
 from harness_runtime_profile import relative_path
 
 MEMORY_LIMIT = 48 * 1024 * 1024

@@ -139,6 +139,33 @@ def bounded_command(arguments, work, *, deadline, cancel=None, maximum=MAX_OUTPU
     return bytes(output["stdout"]), bytes(output["stderr"])
 
 
+def diagnostic_command(arguments, work, *, deadline, cancel=None, maximum=MAX_OUTPUT):
+    """Keep diagnostic work alive through cleanup, without retrying a command.
+
+    Cleanup uncertainty always refuses qualification, even after late cleanup
+    succeeds. While unreaped, interruption cannot unwind the caller's work scope.
+    Responsive workers can use bounded_command and retain its explicit pending
+    owner themselves; this wrapper is for synchronous public diagnostics.
+    """
+    try:
+        return bounded_command(arguments, work, deadline=deadline, cancel=cancel, maximum=maximum)
+    except PublicCommandCleanupPending as pending:
+        while True:
+            try:
+                pending.finish_cleanup()
+            except BaseException:
+                if pending.child.returncode is not None:
+                    raise
+                # Retain original custody through errors and interrupts. This
+                # retries cleanup only, never the command or its qualification.
+                try:
+                    time.sleep(0.05)
+                except BaseException:
+                    pass
+            else:
+                raise store.Refused("public diagnostic had uncertain cleanup") from None
+
+
 class Executable:
     """Held metadata snapshot of an operator-trusted installed public tool."""
 
@@ -180,7 +207,7 @@ class Executable:
 
     def query(self, arguments, work, *, deadline, cancel=None):
         self.check()
-        stdout, stderr = bounded_command([str(self.path), *arguments], work,
+        stdout, stderr = diagnostic_command([str(self.path), *arguments], work,
                                          deadline=deadline, cancel=cancel)
         self.check()
         # Raw public output stays bounded in memory and is never emitted as a

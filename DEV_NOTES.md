@@ -1,6 +1,17 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Daily guarded artifact sweep (`PEER-COLLAB.4.3.2.2.2.3.40`)
+
+DOC0310 runs the due public guarded sweep:0eligible/304kept,0clusters/bytes
+removed, independent retained directory identities unchanged. Scoped Rust scan
+keeps10,044 incremental cache bins and finds no release/deps bins/logs;2,610
+top-level candidates stay without qualified individual deletion. No cache,
+cited evidence or other-repository deletion. Latest-only cleanup record and
+book/live/task/pointer align; ordinary feature flow resumes at original durable
+completion resolution. No product/version/macro change. Native evidence:
+`target/cleanup_2026-10-26/`; protocol SIGNOFF-REPAIR.11.4.3.1.10.
+
 ## 2026-10-26 — Original Node completion decoder (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.1`)
 
 R0817 reads one original granted-worker completion with strict required nullable

@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Daily guarded artifact sweep (`PEER-COLLAB.4.3.2.2.2.3.40`)
+
+DOC0310 runs the due public guarded sweep:0eligible/304kept,0clusters/bytes
+removed, independent retained directory identities unchanged. Scoped Rust scan
+keeps10,044 incremental cache bins and finds no release/deps bins/logs;2,610
+top-level candidates stay without qualified individual deletion. No cache,
+cited evidence or other-repository deletion. Latest-only cleanup record and
+book/live/task/pointer align; ordinary feature flow resumes at original durable
+completion resolution. No product/version/macro change. Native evidence:
+`target/cleanup_2026-10-26/`; protocol SIGNOFF-REPAIR.11.4.3.1.10.
+
 ## 2026-10-26 — Original Node completion decoder (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.1`)
 
 R0817 reads one original granted-worker completion with strict required nullable
@@ -633,159 +644,23 @@ syntax/format check has run. Close/inspection implementation10.3/10.4 and native
 qualification10.2 remain owned. Macro statuses unchanged. Details:
 docs/decisions/2026-10-25_recruitment-hidden-target-answers.md.
 
-## 2026-10-25 — Shared proposal caller coordination (`PEER-COLLAB.4.3.2.2.2.3.17.1`)
-
-R0764 gives HTTP/MCP proposal registration one principal-aware Shared-guard
-transaction, fresh enrollment/retirement checks and a connection-bound domain
-writer. The independent MCP admitted-call quota and proposal predicates remain;
-MCP storage/input errors now retain HTTP's proper codes. Fast syntax/format
-check passes; type/live quota/retirement/error qualification stays in17.2/38.3.
-The earlier cold library check consumed0 as background cache work, with no
-final-source promotion. Macro statuses unchanged. Details:
-docs/decisions/2026-10-25_policy-proposal-caller-coordination.md.
-
-## 2026-10-25 — Profile self-write retirement coordination (`PEER-COLLAB.4.3.2.2.2.3.15.1`)
-
-R0763 moves profile self-declarations onto retained Shared caller scopes before
-lineage/profile locks, with fresh binding/retirement checks. Existing validation,
-content hashes, versions and storage-error mapping remain; no admin-grant
-admission is added. The snapshot comment is corrected. Small syntax/format check
-passes; type/native retirement/version checks are deferred to15.2/38.3.
-Macro statuses unchanged. Details:
-docs/decisions/2026-10-25_profile-self-write-retirement-coordination.md.
-
-## 2026-10-25 — Federation direction caller lifetime (`PEER-COLLAB.4.3.2.2.2.3.20.8.2.1`)
-
-R0762 implements retained caller enrollment/retirement scopes for propose,
-accept and revoke, with fresh pre-admission checks and one operation budget.
-The local target stays Exclusive, distinct caller scopes Shared. Admitted consent
-state machines, digest pins, receipts and responses retain their logic. Fast
-Rust syntax/format check passes; type/native qualification remains in the later
-batch and the API remains a labelled snapshot. Macro statuses unchanged.
-Details: docs/decisions/2026-10-25_federation-direction-caller-coordination.md.
-
-## 2026-10-25 — Profile administration caller lifetime (`PEER-COLLAB.4.3.2.2.2.3.20.7.2`)
-
-R0761 implements retained caller scopes and fresh binding/retirement checks for
-attestation and card import, preserving their admitted operations and import's
-origin/target modes. Rust syntax/format smoke passes; type and live database
-qualification remain with the later batch. Public API reference is labelled as
-the last generated snapshot. Details: docs/decisions/2026-10-25_profile-administration-caller-coordination.md.
-
-## 2026-10-25 — Feature-first checks (`PEER-COLLAB.4.3.2.2.2.3.38.3.1`)
-
-DOC0313 records the director-approved small-check-per-feature workflow and later
-full verification batch. Rust commit evidence allows a focused check; ordinary
-work avoids duplicate audits. The native broad run was deliberately interrupted
-at01-build; logs/cache remain and no full pass is claimed. Feature20.7 resumes;
-rehearsal output preservation is owned before its deferred batch run. Macro
-statuses unchanged. Policy: docs/decisions/2026-10-25_focused-feature-checks-and-later-batch-verification.md.
-
-## 2026-10-25 — Checkpoint browser/reference repair (`PEER-COLLAB.4.3.2.2.2.3.38.2`)
-
-R0760 changes only04-pg-demo to the required environment/browser launcher and
-08-book to make docs. Eight names/unsets/six other commands and all AST outside
-STEPS stay exact. Five actual configured-command/Make-recipe controls pass;
-identical tests on the original give four intended failures/one compatibility
-pass/zero errors. Browser37/reference43 refusals stop before PG/later work.
-Driver7 and adjacent browser17/environment5/reference7 controls also pass.
-
-Full-local-before-every-push instructions now match director §16; ordinary
-commits stay focused and remote results must still be consumed. These are
-component results, not native PG/browser/full CI. Book/API composition reuses
-unchanged qualified API bytes under fresh custody; no fresh Rustdoc claim.
-Full clean local CI38.3 and due push/remote38.4 follow, then profile20.7.
-All14 macro statuses unchanged. No external app or other repository is changed.
-
-Evidence: docs/tasks/artifacts/peer-collab/checkpoint_repair_2026_10_25/README.md.
-
-## 2026-10-25 — Checkpoint currency baseline (`PEER-COLLAB.4.3.2.2.2.3.38.1`)
-
-DOC0312 public checkpoint/actual CI/Make inspection consumes0: two required
-wiring conditions fail (PG browser launcher and complete API reference), seven
-existing requirements pass. Twelve inputs match namedb7709ada and stay exact;
-three plan/three public-list copied faults refuse. Only four inspection commands
-run: no compiler, PG suite, browser or full CI. Original gate/cluster identities
-are unchanged. Counterfactual repaired plan is not an implementation result.
-
-Focused history proves the driver unchanged sinceOct2, when CI already required
-the browser; reference CI changesOct24. Book/canonical/live records state the
-limit; .38.2 repair, .38.3 full local CI and .38.4 push/remote follow separately,
-then profile20.7. All14 macro statuses unchanged. External read-only directory
-watch remains a conservative handoff refusal owned by .39; no app is signaled.
-
-Evidence: docs/tasks/artifacts/peer-collab/checkpoint_2026_10_25/README.md.
-
-## 2026-10-25 — Qualified compiler cache retired (`PEER-COLLAB.4.3.2.2.2.3.37.2`)
-
-DOC0311 consumes actual cleanup child/outer0:172669 single-link deps files and
-124117564844 logical bytes removed after full3076205-entry validation/native
-inactivity. Exact2903536 retained entries,128407 identities/119588 hashes and
-clean registered worktree agree. Worker, diagnostics, shared cache, incremental,
-PG/native/reference evidence and all seven retained allocation roots stay exact.
-
-Debug allocation233731928→112177540 KiB decreases121554388 KiB (115.9 GiB);
-volume observations are separate from exclusive physical recovery. Final reader0
-rejects13 actual receipt faults. Driver5/filesystem14 controls and CLI help0
-qualify the scope; failed attempts and original unknown exits remain preserved.
-Current book1971/API1891 recompose unchanged Rustdoc bytes with29867 valid local
-targets/four faults; runtime521 exact, no fresh rustdoc claim. Latest cleanup,
-book/canonical/live records align; all14 macro statuses unchanged.
-New P1 .38 owns checkpoint reference/browser parity, full local CI and due push
-before profile20.7. No new Rust/runtime/full-CI/release claim.
-
-Evidence: docs/tasks/artifacts/peer-collab/disk_review_2026_10_25/README.md.
-
-## 2026-10-25 — Evidence-aware disk review prepared (`PEER-COLLAB.4.3.2.2.2.3.37.1`)
-
-DOC0310 reviews the authorized Desktop project notes and corrects blanket target
-cleanup. Fresh one-pass native allocation0 and a real cross-root hardlink pair
-qualify the scope: deps-only single-link cache files, with incremental/shared
-files, pinned worker, diagnostics, evidence and registered worktree retained.
-Fourteen same-volume controls pass; the fresh deps manifest/live validation
-qualify preparation separately from the guarded act. No retirement occurs here.
-
-Original unknown tool exits and the refused two-root freeze remain in custody.
-The exact historical mapped library is copied/verified before deletion. The
-book and canonical record state the preservation/measurement limits. Execution
-.37.2 follows a clean preparation commit; all14 statuses remain unchanged and
-full local CI still precedes push.
-
-Evidence: docs/tasks/artifacts/peer-collab/disk_review_2026_10_25/README.md.
-
-## 2026-10-25 — Complete current reference confirmed (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.3.2.2`)
-
-DOC0309 fresh native65979 consumes0: all nine default libraries and complete
-API/book render. Actual reader94fa970/close3dc3640/final9749990 qualify1890
-source/1891 publication/1971 book files,29867 valid local targets and29 copied
-graph/source/link faults. All70 sampled native identities absent; writer lock
-released. Private caller source is current without private-item/SDK promotion.
-
-Frozen521/49/22/98,8144 protected files and three prior artifacts remain exact.
-The first outer exit stays unknown; failed preparations and full raw persist.
-Node-writer parents close on their bounded child evidence; all14 macro statuses
-stay unchanged. The director's disk-note review .37 follows the clean commit,
-then profile .20.7; full local CI remains required before push.
-
-Evidence: docs/tasks/artifacts/peer-collab/adjudication-reference.md.
-
 The entries before those above were rotated into reachable Git history at the
-**forty-fourth rotation** (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.3.3.3.2.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**forty-fifth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 6d80e2068467b335616905a83792201062b42e05:LIVE_STATUS.md
+git show bb54f1c98256fa6bc90d3bb8257fa14d7eea5ce6:LIVE_STATUS.md
 ```
 
-That snapshot is 53163 bytes and 786 lines, and contains 50 dated
-entries; its Git blob is `bea2ccca662d1b3310bca61d72e7b9e1d64291fb` and its SHA-256 is
-`0cfc5defe61cd94bc88a8540db5e194668816b30214c04fee6afed1f7d23689e`. It carries the forty-third rotation's
+That snapshot is 53922 bytes and 793 lines, and contains 63 dated
+entries; its Git blob is `0aecef123eaf73fd02b313b99b242b386fc695aa` and its SHA-256 is
+`3c588a02f2cb59cbb744b36d57ed7f1daf981b735c9c61474eaca58db74d06a5`. It carries the forty-fourth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **11 record(s) rotated out, 40 kept, lossless** — every retired heading was retrieved from the
+⛔ **10 record(s) rotated out, 54 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

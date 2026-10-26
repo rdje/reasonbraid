@@ -19020,7 +19020,7 @@ silently promoted.
                   authority; source-only work in this repo remains authorized.
 
               - ID: `PEER-COLLAB.4.3.2.2.2.3.40`
-                Status: `pending`
+                Status: `done`
                 Priority: next clean boundary after R0817, roughly24h after
                  2026-10-25T16:23:10Z; then resume durable completion resolution.
                 Goal: daily safe same-volume artifact cleanup under published
@@ -19030,17 +19030,67 @@ silently promoted.
                   native/code/publication evidence, active work, caches and
                   every other repository. No cargo clean or manual PG/worktree
                   deletion. A no-safe-candidate inspection may remove nothing.
+                Activation:bb54f1c9/R0817 hooksb84ad7 exit0;00a29d
+                  clean/brief0/untracked before selection.7062f3 last cleanup
+                 2026-10-25T16:23:10Z; published guard helpd75bf1 and full
+                  protocola8ca80 reviewed, no deletion without guarded proof.
+                Plan before operations: public PG --retire dry report captured,
+                  and rg one-filesystem .bin/.log inventory in named Rust roots
+                  plus top-level target strays. Only metadata/census reads;
+                  preserve caches/cited logs. If candidates eligible, freeze and
+                  independently audit exact safe set before guarded act. If
+                  none, run documented guarded no-op and retain native outcome.
+                  No blind extension-based deletion, new broad verification,
+                  source-copy manifest or other-repository write.
                 Scope: focused public census and metadata dispositions, no broad
                   feature/CI/evidence-copy audit. Any deletion needs its existing
                   public guard and exact ownership/protection evidence first.
                   Latest-only ARTIFACT_CLEANUP date/one-line summary, book/live/
                   task/pointer align and normal clean commit before feature flow.
 
+                - [x] REPRODUCE / ROOT CAUSE —7062f3 last cleanup
+                 2026-10-25T16:23:10Z, current daily window due. Protocol
+                  a8ca80/public helpd75bf1 read, cleanbb54f1c9/00a29d
+                  precedes selection; no initial cleanup mutation.
+                - [x] ADDRESSED / FOCUSED CHECK —public documented
+                  python3 -B scripts/project_env.py python3 -B
+                  scripts/census_pg_test_clusters.py --retire --confirm:
+                  d03f65 exit=0/full retained log,304remain/0bytes removed.
+                  Dryd80918 exit=0,0eligible/304kept; no strata outside
+                  modelled populations within declared depth2/main+worktree.
+                - [x] NO REGRESSION —bfeac1 exit=0 freezes empty set/
+                 304directory identities,0age-related keeps. Independent
+                  d856b4 exit=0 verifies all304same device/inode directories
+                  after act. No byte-content hash claim. Metadata7e01a7
+                  exit=0 via rg --one-file-system names roots only:10044
+                  incremental .bin/56526097233 logical bytes,0logs; release/
+                  deps0bin/0log;2610top-level candidates kept. No source,
+                  cache/evidence/foreign-repo deletion or cargo clean.
+                - [x] FIX / LOCKSTEP —docs/ARTIFACT_CLEANUP.md overwritten
+                  latest-only2026-10-26T16:29:21.913841Z/one-line result;
+                  book/about, CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                  MEMORY.md/tree/frontier/index sync. No product behavior,
+                  API/schema/macros/README objective/layout/commands change.
+                  Pagesc51991/bookb98f85/cached API562e6e exit=0;
+                  no feature tests or fresh Rustdoc.
+                promotion: declined; routine guarded maintenance uses existing
+                  published protocol and latest-only record, no new lesson.
+                Commit attempt4205cc exit1: LIVE_STATUS runway395B below
+                  next-entry p90 852B. Own public lossless live-status rotation
+                  under this leaf, preserving permanent macro snapshot exactly;
+                  no threshold/code/gate or cleanup result changes.
+                  Public f41680 exit=0 performs45th rotation:10retired/
+                 54kept,46278B/head8722B above8520B derived target;
+                  permanent Current status snapshot preserved exactly.
+                Completion: REASONBRAID-DOC-0310 done; evidence under
+                  target/cleanup_2026-10-26. Original durable completion
+                  resolution.3.3.3.2.4.2.2 next after clean normal commit.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.40` | `pending` | Daily safe artifact sweep at clean boundary, then original fact resolution PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.2 |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.2` | `pending` | Original durable completed/unknown/unused resolution after guarded daily sweep |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -19084,6 +19134,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` DOC0310: dryd80918/actd03f65 exit0,0eligible/304kept/0bytes removed; frozenbfeac1 and independent residued856b4 exit0 prove304directory identities intact. Scoped metadata7e01a7 preserves10044incremental bins/2610top-level candidates, no release/deps bins/logs. Latest-only cleanup record16:29:21Z; no feature/full verification repeated.
 
 - `2026-10-26` R0817: native buffered-close b7d9fb exit0 isolates SO_RCVTIMEO errno22 vs successful queued nonblocking read. Selected7904ae exit=0/full3library/socket units/53filtered, strict counts/binding/schema/framing/deadline. No actual worker/producer-origin or budget fact proof; cleanup .40 precedes durable resolution.
 
@@ -19416,6 +19468,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-DOC-0310` (`PEER-COLLAB.4.3.2.2.2.3.40`): due daily public sweep removes0bytes/keeps304directory identities, preserves caches/evidence and records latest result; durable feature resolution resumes next.
 
 - `REASONBRAID-REPAIR-0817` (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.1`): one original bounded completion read, required nullable counts/queued EOF support/stopped custody; three focused controls pass, durable accounting pending.
 

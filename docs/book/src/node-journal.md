@@ -251,6 +251,66 @@ plane; central legacy binding/accounting and the real version window remain
 for the later native batch.
 See `docs/decisions/2026-10-26_atomic-known-failure-journal-and-reports.md`.
 
+## Prepared node admission and local ownership
+
+`Node::prepare_host_turn` now prepares one host scope against an existing
+**prepared** physical attempt. The node must already be schedulable. While
+holding that state read guard, an IMMEDIATE SQLite transaction reads the original
+command and its own tenant's current epoch, checks the cached allow using the
+checked server-clock estimate, and refuses stale or future-dated decisions.
+The original parent must still be applicable and all four parent amounts and
+local ceiling dimensions must be finite. The scope retains its existing six
+finite caps and bounded deadline. The local ledger reserves the **original
+parent**, even when the inner scope has smaller maxima.
+
+For example, with an admitted prepared attempt whose original parent covers
+these host limits:
+
+```rust
+let local = std::sync::Arc::new(LocalBudget::new(BudgetDimensions {
+    calls: Some(6), input_tokens: Some(200), output_tokens: Some(200),
+    wall_clock_seconds: Some(120),
+}));
+let limits = HostBudgetLimits::new(BudgetDimensions {
+    calls: Some(2), input_tokens: Some(20), output_tokens: Some(20),
+    wall_clock_seconds: Some(30),
+}, 64, 64)?;
+let prepared = node.prepare_host_turn(
+    attempt_id, limits, Utc::now() + chrono::Duration::seconds(20), local.clone(),
+).await?;
+assert_eq!(prepared.node_id(), node.node_id());
+let original_parent = prepared.parent();
+let frozen_scope = prepared.scope();
+```
+
+There is no caller-selected command, reservation, usage, tenant or authorization
+argument. The private-field `PreparedHostTurn` has no public constructor, Clone
+or serialization. It retains its originating Node, original scope/parent and
+exact local ledger. Its read-only snapshots can be copied as data; a modified
+copy cannot create another owner.
+
+A physical operation with an existing host scope or any non-prepared attempt
+cannot obtain another prepared allowance. Concurrent exact preparations select
+one first owner; the other refuses without a second debit. A low-level scope
+created through `Journal::record_host_budget_scope` cannot be adopted as fresh
+issuer proof: use the Node entrypoint directly for preparation. Refusals roll
+back new scope insertion and create no attempt transition or outgoing event.
+Dropping the owner or cancelling its future infers no unused work and gives no
+automatic local refund. An explicit commit error on this no-dispatch path
+releases that known never-dispatched local hold; commit-fault/cancellation
+qualification remains in the later native batch.
+
+**Preparation starts no producer, guest, adapter or dispatch boundary.** It is
+an as-of admission/ownership step, not a permanent provider permit. Actual
+per-call dispatch must recheck freshness/cancellation and bind the exact trusted
+producer, request, lease and runtime. Startup/cleanup custody and terminal/local
+settlement once remain separate work; the ordinary worker does not opt in.
+The selected Node/SQLite/HTTP-stub control checks one original root hold,
+concurrency/duplicate-operation refusal and fourteen invalid preparation cases
+without partial scopes or attempt/event writes. It does not qualify real server
+admission, producer provenance, PG, old binaries or live execution. See
+`docs/decisions/2026-10-26_prepared-host-admission-ownership.md`.
+
 ## Finite host scopes and call holds
 
 R0782 adds a storage foundation for a host that will later broker multiple

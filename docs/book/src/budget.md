@@ -454,8 +454,9 @@ The node journal now records finite aggregate host scopes and one durable
 maximum per proposed inner call (R0782). Scope limits are subsets of the
 physical attempt's metered parent reservation; byte limits add host restrictions.
 Independent writers reserve atomically, and reopen/unknown outcomes retain the
-original maxima. Records grant no dispatch authority and are not yet connected
-to a trusted issuer or provider producer. R0783 now appends per-call dispatch,
+original maxima. Records grant no dispatch authority. Node preparation now
+checks admission and local root ownership as described below; the actual
+producer/dispatch issuer remains separate. R0783 now appends per-call dispatch,
 unknown, known-usage and proven-unused facts. Effective charges release only
 proven-unused work or the measured remainder; missing dimensions retain maxima,
 and overrun is recorded in full. Compatible multi-call conservation across
@@ -527,3 +528,14 @@ Real server types/decoder/HTTP/PG, provider receipt provenance, issuer admission
 startup/cleanup custody and historical rollout remain separate native gates
 before live activation. See
 `docs/decisions/2026-10-26_host-to-wire-conservation.md`.
+
+### Preparing the node's local host hold
+
+`Node::prepare_host_turn` checks fresh cached admission/current own-tenant epoch,
+schedulability, finite original parent/local ceiling and the scope's caps/window
+before returning a private `PreparedHostTurn`. It holds the original root,
+not the smaller host envelope, and refuses duplicate physical-operation scopes
+rather than renewing allowance. A refused preparation leaves no partial scope
+or local debit; dropping its owner does not infer a refund. This prepares no
+actual provider dispatch. The [journal chapter](node-journal.md#prepared-node-admission-and-local-ownership)
+explains the API, lifecycle limits and later producer/cleanup qualification.

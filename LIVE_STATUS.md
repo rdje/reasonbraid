@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Prepared host admission ownership (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.2`)
+
+R0798 adds Node preparation bound to original physical rows, fresh cached allow,
+current own-tenant epoch, readiness and finite parent/local limits. It holds the
+original parent locally and returns one private non-clone owner; duplicate
+operations/refused preparations create no second debit or partial scope. Drop
+infers no refund. One selected Node/SQLite/HTTP-stub control passes, including
+concurrent preparation and fourteen refusal cases. It starts no producer or
+outer dispatch; exact producer/per-call authority, cleanup and live native
+qualification remain separate. SDK1/versions/schema/macros unchanged. Details:
+docs/decisions/2026-10-26_prepared-host-admission-ownership.md.
+
 ## 2026-10-26 — Checked cached-admission decoding (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.1`)
 
 R0797 rejects a negative durable cached-decision epoch as typed storage

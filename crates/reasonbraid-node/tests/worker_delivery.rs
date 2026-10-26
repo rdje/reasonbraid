@@ -11,6 +11,9 @@ mod support;
 #[path = "worker_delivery/host_conservation.rs"]
 mod host_conservation;
 
+#[path = "worker_delivery/host_admission.rs"]
+mod host_admission;
+
 use std::time::Duration;
 
 use chrono::Utc;

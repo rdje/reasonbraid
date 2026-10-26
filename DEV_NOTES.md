@@ -1,6 +1,18 @@
 # DEV_NOTES.md
 
 
+## 2026-10-26 — Prepared host admission ownership (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.2`)
+
+R0798 adds Node preparation bound to original physical rows, fresh cached allow,
+current own-tenant epoch, readiness and finite parent/local limits. It holds the
+original parent locally and returns one private non-clone owner; duplicate
+operations/refused preparations create no second debit or partial scope. Drop
+infers no refund. One selected Node/SQLite/HTTP-stub control passes, including
+concurrent preparation and fourteen refusal cases. It starts no producer or
+outer dispatch; exact producer/per-call authority, cleanup and live native
+qualification remain separate. SDK1/versions/schema/macros unchanged. Details:
+docs/decisions/2026-10-26_prepared-host-admission-ownership.md.
+
 ## 2026-10-26 — Checked cached-admission decoding (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.1`)
 
 R0797 rejects a negative durable cached-decision epoch as typed storage

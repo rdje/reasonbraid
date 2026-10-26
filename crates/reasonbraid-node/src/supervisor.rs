@@ -110,6 +110,19 @@ impl LocalBudget {
         }
     }
 
+    /// The prepared host issuer requires finite node headroom independently of
+    /// its finite parent hold. Ordinary SDK1 callers retain their existing policy.
+    pub(crate) fn has_finite_ceiling(&self) -> bool {
+        [
+            self.ceiling.calls,
+            self.ceiling.input_tokens,
+            self.ceiling.output_tokens,
+            self.ceiling.wall_clock_seconds,
+        ]
+        .iter()
+        .all(Option::is_some)
+    }
+
     /// Reserve against local headroom; fails closed when the ceiling does not cover
     /// (consumed + dims) — the second boundary of the WP5 acceptance.
     pub async fn try_reserve(&self, dims: &BudgetDimensions) -> Result<(), BudgetError> {

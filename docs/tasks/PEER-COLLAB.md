@@ -6360,11 +6360,100 @@ silently promoted.
                       Completion: REASONBRAID-REPAIR-0797 done, no owned native
                         job. Commit clean before fresh admission/hold ownership.2.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.2`
-                      Status: `pending`
+                      Status: `done`
                       Goal: fresh node admission and original-parent finite
                         local hold ownership, immutable scope in caller transaction.
                       Acceptance: selected positive/stale/forged/cap controls;
                         actual producer binding and live activation remain gated.
+                      Activation: clean47bd2991/R0797,6dfef5 hooks0;
+                        474cc5/441788 brief0/untracked/clean before selection.
+                        Sourcee8885f/df07bb/cdc81a/a54a55 and R0797 private
+                        cached reader recover original scope SQL, current Node
+                        schedulability/Worker freshness gate, tenant epochs,
+                        original-parent reserve/settle and checked clock. Relevant
+                        journal/budget/adapter/channel book and roadmap14/17.4 read.
+                      Plan before code: extract original scope insert into private
+                        same-connection writer with unchanged public transaction
+                        wrapper. Add Node prepare_host_turn on an existing prepared
+                        physical attempt, holding schedulability read guard while
+                        journal IMMEDIATE transaction checks original cached allow/
+                        checked server clock/current own-tenant epoch and requires
+                        no existing host scope for that physical operation. Frozen
+                        binding comes from original rows; require all four parent
+                        dimensions finite/exact before acquiring original parent
+                        against caller's trusted node-local ledger. Roll back scope
+                        on refusal; release known never-dispatched local hold on
+                        explicit commit error. Async cancellation/drop retains
+                        conservative local charge; no automatic refund/renewal.
+                      Precision/policy lockstep: 010460 locates the existing
+                        duration-only STORAGE-LOCALITY exception at old
+                        host_budget.rs. Move that same reasoned exception with
+                        canonical scope::write to host_budget/scope.rs, no scan
+                        weakening or broader filesystem exception. Journal clock
+                        doc must distinguish caller-supplied generic timestamps
+                        from this private node-admission snapshot after lock.
+                        Preparation also requires a finite local ceiling; ordinary
+                        SDK1 LocalBudget behavior remains unchanged.
+                      Ownership contract before code: return private-field,
+                        non-Clone/non-serializable PreparedHostTurn bound to its
+                        Node, original scope/parent and Arc local ledger. Read-only
+                        access does not grant provider permission; no public
+                        constructor, caller reservation selector or producer data.
+                        This slice prepares admission/hold ownership only. Actual
+                        per-call fresh producer boundary and cleanup/settlement
+                        remain.3/.4 and native3.3.4/38.3 before live activation.
+                      Focused plan: one selected existing Node HTTP-stub binary
+                        control for valid binding/full parent hold, competing exact
+                        prepares/duplicate operation refusal, missing/offline/stale/
+                        epoch/finite/local-cap/deadline refusals with no partial
+                        scope/attempt/event mutation. Ordinary SDK1 entrypoints and
+                        scope API unchanged; no provider or full suite.
+
+                      - [x] REPRODUCE / ROOT CAUSE — e8885f/df07bb/cdc81a/
+                        a54a55 and R0797 reader recover original data-only scope,
+                        Node readiness/own-tenant cache gate and local root holds.
+                        The composed prepared owner is a new feature, not an
+                        assertion that current scope data granted authority.
+                      - [x] FIX — Node prepare_host_turn holds readiness read
+                        guard; IMMEDIATE original-row/cache/checked epoch/clock
+                        transaction requires fresh non-future allow, no reused
+                        physical operation, finite original root/local ceiling
+                        and canonical scope limits/window. Reserve full original
+                        parent, commit then return private Node/scope/parent/Arc
+                        local owner. Refusals rollback scope; known no-dispatch
+                        commit error releases hold, cancellation/drop retain it.
+                        Shared scope writer preserves generic public behavior;
+                        no provider/adapter/guest/outer Dispatch or worker opt-in.
+                      - [x] ADDRESSED / FOCUSED CHECK — cargo test -p
+                        reasonbraid-node --test worker_delivery
+                        prepared_host_admission --locked:4a227e actual0/full,
+                        1pass/0fail/9filtered,1m15s compile/0.20s test. No Rust
+                        source changed after launch. Native process/log/receipt
+                        target/prepared_host_admission_2026-10-26/run-1.
+                      - [x] NO REGRESSION — same selected control verifies one
+                        concurrent owner/root hold, original physical binding,
+                        duplicate-operation refusal/drop charge retention,14
+                        offline/decision/time/epoch/finite/headroom/window/scope/
+                        prior-history refusals without new partial scope, local
+                        debit, attempt transition or event. Existing low-level
+                        scope cannot be adopted as fresh owner. No real central/
+                        provider/PG/VM/old binary; actual commit-fault/cancellation/
+                        producer/cleanup/native3.3.4/full CI38.3 stay before live
+                        activation. Ordinary SDK1 entrypoints remain unchanged.
+                      - [x] LOCKSTEP — node-journal/budget book, canonical/INDEX,
+                        CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md,
+                        task frontier/index sync. Pages0e0fa4/bookae2e5c actual0;
+                        cached API3e9c1c0 after consumed book completion, no fresh
+                        Rustdoc. Earlier dadd46 copy preceded consumed build result
+                        and is not final publication evidence. Duration-only exception
+                        follows unchanged scope expression to scope.rs; private
+                        admission-clock docs explicit, no scanner/policy weakening.
+                        README commands/macros/Rust8/Python7/SDK1/server8/7/
+                        journal10 unchanged. No generic lesson promoted; actual
+                        per-call producer permission/custody remains next.3/.4.
+                      Completion: REASONBRAID-REPAIR-0798 prepared admission/
+                        ownership done, no native job. Commit clean before exact
+                        trusted producer/per-call boundary.3 activation.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3`
                       Status: `pending`
                       Goal: bind the actual trusted producer and exact validated
@@ -17200,7 +17289,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.2` | `pending` | Fresh node admission and original-parent local hold ownership |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3` | `pending` | Exact trusted producer and fresh per-call dispatch boundary |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

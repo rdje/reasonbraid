@@ -1,0 +1,98 @@
+//! Prepared node admission/hold composition; no producer is launched.
+use chrono::{DateTime, Utc};
+use reasonbraid_core::{CacheVerdict, ReservationReference};
+
+use super::{
+    correction, corrupt, scope, HostBudgetError, HostBudgetLimits, HostBudgetScope, Journal,
+};
+use crate::journal::cached_admission;
+use crate::supervisor::LocalBudget;
+
+impl Journal {
+    pub(crate) async fn prepare_admitted_host_scope(
+        &self,
+        attempt_id: &str,
+        limits: HostBudgetLimits,
+        deadline: DateTime<Utc>,
+        local: &LocalBudget,
+    ) -> Result<(HostBudgetScope, ReservationReference), HostBudgetError> {
+        if !local.has_finite_ceiling() {
+            return Err(HostBudgetError::Refused(
+                "host local ceiling must be finite",
+            ));
+        }
+        let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
+        let now = Utc::now();
+        let row: Option<(String, String, String, String)> = sqlx::query_as(
+            "SELECT a.status,a.operation_id,c.command_id,c.tenant_id FROM attempts a \
+             JOIN operations o ON o.operation_id=a.operation_id \
+             JOIN commands c ON c.command_id=o.command_id WHERE a.attempt_id=?",
+        )
+        .bind(attempt_id)
+        .fetch_optional(&mut *tx)
+        .await?;
+        let Some((status, operation_id, command_id, tenant_id)) = row else {
+            return Err(HostBudgetError::Refused("unknown prepared host attempt"));
+        };
+        if status != "prepared" {
+            return Err(HostBudgetError::Refused(
+                "host admission requires prepared attempt",
+            ));
+        }
+        let used: bool = sqlx::query_scalar(
+            "SELECT EXISTS(SELECT 1 FROM host_budget_scopes s JOIN attempts a \
+             ON a.attempt_id=s.attempt_id WHERE a.operation_id=?) \
+             OR EXISTS(SELECT 1 FROM attempts WHERE operation_id=? AND status<>'prepared')",
+        )
+        .bind(&operation_id)
+        .bind(&operation_id)
+        .fetch_one(&mut *tx)
+        .await?;
+        if used {
+            return Err(HostBudgetError::Refused(
+                "physical operation already has host or attempt history",
+            ));
+        }
+        let decision =
+            cached_admission::read(&mut tx, &command_id)
+                .await?
+                .ok_or(HostBudgetError::Refused(
+                    "host admission requires cached allow",
+                ))?;
+        let epoch: Option<i64> =
+            sqlx::query_scalar("SELECT epoch FROM tenant_epochs WHERE tenant_id=?")
+                .bind(&tenant_id)
+                .fetch_optional(&mut *tx)
+                .await?;
+        let epoch = epoch.ok_or(HostBudgetError::Refused(
+            "host tenant has no epoch reference",
+        ))?;
+        let epoch = u64::try_from(epoch).map_err(|_| corrupt("host tenant epoch is negative"))?;
+        let server_now = correction(&mut tx).await?.server_time_at(now)?;
+        if decision.decided_at > server_now
+            || !matches!(decision.evaluate(server_now, epoch), CacheVerdict::Allow)
+        {
+            return Err(HostBudgetError::Refused(
+                "host cached allow is stale, future-dated or refused",
+            ));
+        }
+        let scope = scope::write(&mut tx, attempt_id, limits, deadline, now).await?;
+        let parent: ReservationReference =
+            serde_json::from_value(scope.binding["reservation"].clone()).map_err(corrupt)?;
+        // The prepared issuer needs finite original root amounts, independently
+        // of the smaller six-dimensional envelope validated by scope::write.
+        HostBudgetLimits::new(parent.dimensions, 0, 0)?;
+        local.try_reserve(&parent.dimensions).await.map_err(|_| {
+            HostBudgetError::Refused("local headroom does not cover original host parent")
+        })?;
+        if let Err(error) = tx.commit().await {
+            // No producer or dispatch boundary exists on this path. An explicit
+            // commit error cannot leave the caller a launchable prepared token.
+            local.release(&parent.dimensions).await;
+            return Err(error.into());
+        }
+        // Cancellation after reservation, or dropping the returned owner, does
+        // not infer unused work or silently refund the local allowance.
+        Ok((scope, parent))
+    }
+}

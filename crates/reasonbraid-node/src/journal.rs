@@ -40,8 +40,10 @@
 //!
 //! # Clock
 //!
-//! Every writer takes the caller's `now` (`chrono::DateTime<Utc>`), stored as RFC 3339
-//! TEXT. Tests advance time deterministically; the journal never reads a clock itself.
+//! Generic writers take the caller's `now` (`chrono::DateTime<Utc>`), stored as
+//! RFC 3339 TEXT, so their tests advance time deterministically. The private
+//! node-admission composition samples local time after acquiring its write
+//! transaction; its public Node entrypoint accepts no caller-selected instant.
 
 use std::fmt;
 use std::path::{Path, PathBuf};

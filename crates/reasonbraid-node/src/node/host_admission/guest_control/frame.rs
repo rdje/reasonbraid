@@ -1,0 +1,81 @@
+//! Bounded lifecycle data from original preparation, never a dispatch grant.
+use std::io;
+
+use serde::Deserialize;
+
+use super::PreparedHostGuest;
+use crate::node::host_admission::control::HOST_CONTROL_FRAME_BYTES;
+
+/// Fixed guest preparation readiness data. Labels authenticate neither worker
+/// origin nor admission; the actual original launch/channel remains mandatory.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GuestControlReady {
+    protocol: u8,
+    kind: ReadyKind,
+    scope_id: String,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum ReadyKind {
+    GuestReady,
+}
+impl std::fmt::Debug for GuestControlReady {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("GuestControlReady { private lifecycle data }")
+    }
+}
+impl GuestControlReady {
+    pub fn scope_id(&self) -> &str {
+        &self.scope_id
+    }
+}
+
+fn refused() -> io::Error {
+    io::Error::new(
+        io::ErrorKind::InvalidData,
+        "fixed guest lifecycle data refused",
+    )
+}
+
+impl PreparedHostGuest {
+    /// Encode one bounded length-prefixed preparation object from original
+    /// scope/config. This copies data, writes nothing and consumes no grant.
+    pub fn preparation_frame(&self) -> io::Result<Vec<u8>> {
+        self.check()?;
+        let config = self.config();
+        let payload = serde_json::to_vec(&serde_json::json!({
+            "protocol": 1, "kind": "prepare_guest", "scope_id": self.scope().scope_id,
+            "runtime_profile": config.runtime_profile(), "artifacts": config.artifacts(),
+            "port": config.host_control_port(), "lifetime_ms": config.lifetime_ms(),
+        }))
+        .map_err(|_| refused())?;
+        if payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES {
+            return Err(refused());
+        }
+        let mut frame = Vec::with_capacity(4 + payload.len());
+        frame.extend_from_slice(&(payload.len() as u32).to_be_bytes());
+        frame.extend_from_slice(&payload);
+        self.check()?;
+        Ok(frame)
+    }
+
+    /// Decode only a bounded JSON payload matching this original scope.
+    /// No channel receive, source-origin authentication, readiness consumption,
+    /// execution grant, usage or task outcome is established by parsing data.
+    pub fn parse_readiness(&self, payload: &[u8]) -> io::Result<GuestControlReady> {
+        self.check()?;
+        if payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES {
+            return Err(refused());
+        }
+        let ready: GuestControlReady = serde_json::from_slice(payload).map_err(|_| refused())?;
+        if ready.protocol != 1
+            || !matches!(ready.kind, ReadyKind::GuestReady)
+            || ready.scope_id != self.scope().scope_id
+        {
+            return Err(refused());
+        }
+        self.check()?;
+        Ok(ready)
+    }
+}

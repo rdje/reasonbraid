@@ -11,6 +11,8 @@ mod source;
 pub use source::GuestWorkerSources;
 mod prepared;
 pub use prepared::{GuestWorkerPrepareError, PreparedHostGuest};
+mod frame;
+pub use frame::GuestControlReady;
 
 fn guest_pair() -> io::Result<(UnixStream, UnixStream)> {
     UnixStream::pair()

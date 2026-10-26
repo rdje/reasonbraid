@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-26 — Bound guest lifecycle data codec (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.1`)
+
+R0833 encodes original PreparedHostGuest scope/config into bounded prepare_guest
+frames and strictly decodes guest_ready payloads matching original scope. Private
+immutable ready labels/source/program/wall checks grant no channel-origin,
+consumption or execution authority. One selected original Node control passes
+exact frame/schema and malformed/duplicate/foreign/type/selector/size refusals,
+retained custody/root/unknown recovery, no warnings. Actual fixed child/transport/
+cleanup custody follows; public wire/schema/SDK/macros/commands unchanged.
+Details: docs/decisions/2026-10-26_bound-guest-lifecycle-data-codec.md.
+
 ## 2026-10-26 — Protected guest bootstrap readiness (`PEER-COLLAB.4.3.2.2.2.4.3.3.2`)
 
 R0832 composes real GuestSession/readiness with one private worker lifetime that

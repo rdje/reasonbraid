@@ -19418,10 +19418,85 @@ silently promoted.
                       readiness function bar only, parent remains active for
                       actual original Node fixed-process custody3.3.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3.3`
-                    Status: `pending`
+                    Status: `active`
                     Goal: fixed Node guest-worker launch and exact original
                       child/control custody after protected source/preparation;
                       no generic command/descriptor or live route.
+                    Safe split: bound lifecycle data codec first, actual fixed
+                      child/transport/cleanup owner second; never leave a started
+                      process without its matching finish/drop owner.
+                    Children:
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3.3.1`
+                      Status: `done`
+                      Goal: original PreparedHostGuest preparation-frame encoder
+                        and strict guest_ready payload decoder, no process or
+                        grant from serializable lifecycle labels.
+                      Activation: cleanfd23b6bf/R0832 hooks5652d3 exit0,
+                        postb2da37 brief0/untracked/clean before selection.
+                        Current Python producer23b2e4 and Rust prepared/old
+                        private lifecycle contracts5a137a/6f781a reviewed with
+                        roadmap11/17.4/book. Own guest_control frame module,
+                        bounded ready-data Unix exports and one selected
+                        original Node preparation codec control before code.
+                      Plan: encode exact seven prepare_guest fields with
+                        original scope/config, fixed 4-byte length and existing
+                        4096-byte cap; immutable GuestControlReady exact protocol/
+                        kind/scope/deny unknown/duplicate/type/size. Both methods
+                        retain original preparation source/program/wall checks,
+                        no actual I/O or received-origin/consumption proof.
+                      Acceptance: one focused original Node codec control with
+                        valid Python-contract labels and malformed/foreign/
+                        duplicate/selector/range/size refusals, book/live/canonical
+                        and clean normal commit. Actual process2 remains later.
+                      - [x] ROOT CAUSE / REQUIREMENT —actual Python protocol
+                        producer23b2e4 and original Rust preparation5a137a/
+                        6f781a need bounded matching data before actual original
+                        process/transport. No copied lifecycle label is a grant.
+                      - [x] FIX —PreparedHostGuest.preparation_frame encodes
+                        exact original scope/config seven-field prepare_guest
+                        JSON with4-byte length/4096 cap. parse_readiness checks
+                        bounded protocol1/guest_ready/original scope with strict
+                        deny-unknown/missing/duplicate/type/foreign refusals;
+                        GuestControlReady immutable private fields/static Debug.
+                        Original preparation checks surround both operations,
+                        no I/O/one-use/origin/usage/permission claim from data.
+                      - [x] ADDRESSED / FOCUSED CHECK —cargo test -p
+                        reasonbraid-node --test worker_delivery
+                        bound_guest_preparation_retains_original --locked:
+                        actualc80861 exit=0/full, one selected control0.02s,
+                        compile1m13s, zero warnings. Raw/result under
+                        target/guest_lifecycle_codec_2026-10-26/run-1. Original
+                        Node/SQLite/local/stub test covers exact frame/schema/
+                        original label, fixed producer payload, private Debug,
+                        missing/duplicate/unknown/foreign/type/overflow/invalid
+                        UTF8/extra JSON/oversize/selector refusals.
+                      - [x] NO REGRESSION —same control retains original
+                        scope/parent/clock/fresh pending borrow, no call fact/
+                        extra root/event/terminal, drop unknown/no safe retry.
+                        Existing source/interpreter/remaining-wall algorithms
+                        unchanged, format1c44ff exit=0, no source edits after
+                        check launch. Existing parser/producer controls carry;
+                        no actual cross-process/worker/VM/full-CI qualification.
+                      - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md/
+                        DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/index
+                        synchronized. README commands/public wire/schema/SDK/
+                        macro qualification unchanged, no general lesson.
+                        Actual fixed child/transport/finish custody2 next clean.
+                      Final pagesc3ceee/book62d831/diff25174f exit=0; cached
+                        historical API follows, fresh API/full bank later.
+                      Cached historical API71d88e exit=0; fresh reference later.
+                      Completion: REASONBRAID-REPAIR-0833 at lifecycle data
+                        codec bar only. Parent remains active for actual child.
+                    - ID: `PEER-COLLAB.4.3.2.2.2.4.3.3.3.2`
+                      Status: `pending`
+                      Goal: launch only fixed isolated guest Python/source with
+                        original endpoint/source/program/turn and project-local
+                        private environment; own exact child through EOF/wait/
+                        cleanup and return original custody on launch/finish
+                        refusal, no PID signals or inference permission.
+                      Acceptance: selected actual fixed-process refusal/cleanup/
+                        pre-start ownership controls; positive real session/VM
+                        remains native4.4 unless actually qualified here.
                     Acceptance: focused actual fixed-process lifecycle and
                       original owner failure return; actual VM remains4.4.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4`
@@ -20356,7 +20431,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.3.3` | `pending` | Fixed Node guest-worker process and original lifecycle custody before broker wiring |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.3.3.2` | `pending` | Actual fixed guest child/transport/cleanup custody before per-call broker wiring |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -20400,6 +20475,8 @@ silently promoted.
 - [ ] **FIX / LOCKSTEP** — pending.
 
 ## Verification Log
+
+- `2026-10-26` R0833: actualc80861 exit=0/full, one selected original Node codec/custody test0.02s, compile1m13s/no warnings. Original prepare frame/schema and strict readiness malformed/duplicate/foreign/selector/type/size controls pass; source/root/fresh borrowing and unknown recovery preserved. No actual channel/worker/VM origin from serializable labels.
 
 - `2026-10-26` R0832: actual23b2e4 exit=0/full, six bootstrap controls1.374s. Real small protected session/FIFOs/images with synthetic runtime qualification and actual sockets/threads cover readiness/EOF/extra/deadline/blocked cancellation/cleanup and parse-clock nonrenewal; two actual isolated CLI refusals consumed. No VM/model/positive Node process qualification.
 
@@ -20766,6 +20843,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0833` (`PEER-COLLAB.4.3.2.2.2.4.3.3.3.1`): bounded original guest preparation/readiness data codec and one focused original Node control pass; exact commit via Git.
 
 - `REASONBRAID-REPAIR-0832` (`PEER-COLLAB.4.3.2.2.2.4.3.3.2`): compose protected original GuestSession/readiness/unarmed parent lifetime and isolated fixed CLI; six focused controls pass, exact commit via Git.
 

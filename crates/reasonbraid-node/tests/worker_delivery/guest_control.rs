@@ -25,6 +25,65 @@ async fn bound_guest_preparation_retains_original_turn_sources_and_fixed_program
         .prepare_guest_worker(sources)
         .unwrap();
     prepared.check().unwrap();
+    let frame = prepared.preparation_frame().unwrap();
+    let size = u32::from_be_bytes(frame[..4].try_into().unwrap()) as usize;
+    assert_eq!(size, frame.len() - 4);
+    assert!(size <= 4096);
+    assert_eq!(
+        serde_json::from_slice::<Value>(&frame[4..]).unwrap(),
+        serde_json::json!({
+            "protocol": 1, "kind": "prepare_guest", "scope_id": original.scope_id,
+            "runtime_profile": "target/private/runtime.json", "artifacts": "target/private/assets",
+            "port": 1, "lifetime_ms": 1000,
+        })
+    );
+    // Same fixed lifecycle payload qualified from the Python preparation sender.
+    let ready =
+        serde_json::json!({"protocol": 1, "kind": "guest_ready", "scope_id": original.scope_id});
+    let encoded = serde_json::to_vec(&ready).unwrap();
+    let parsed = prepared.parse_readiness(&encoded).unwrap();
+    assert_eq!(parsed.scope_id(), original.scope_id);
+    assert!(!format!("{parsed:?}").contains(&original.scope_id));
+    for (key, value) in [
+        ("protocol", serde_json::json!(true)),
+        ("protocol", serde_json::json!(1.0)),
+        ("protocol", serde_json::json!(2)),
+        ("protocol", serde_json::json!(256)),
+        ("kind", serde_json::json!("ready")),
+        ("kind", serde_json::json!(false)),
+        ("scope_id", serde_json::json!("foreign")),
+        ("scope_id", serde_json::json!(true)),
+        ("scope_id", serde_json::json!(null)),
+        ("command", serde_json::json!("untrusted")),
+        ("calls", serde_json::json!(0)),
+        ("authorized", serde_json::json!(true)),
+    ] {
+        let mut invalid = ready.clone();
+        invalid[key] = value;
+        assert!(prepared
+            .parse_readiness(&serde_json::to_vec(&invalid).unwrap())
+            .is_err());
+    }
+    for key in ["protocol", "kind", "scope_id"] {
+        let mut invalid = ready.clone();
+        invalid.as_object_mut().unwrap().remove(key);
+        assert!(prepared
+            .parse_readiness(&serde_json::to_vec(&invalid).unwrap())
+            .is_err());
+    }
+    let mut duplicate = encoded[..encoded.len() - 1].to_vec();
+    duplicate.extend_from_slice(b",\"protocol\":1}");
+    for invalid in [
+        Vec::new(),
+        b"{}".to_vec(),
+        b"null".to_vec(),
+        b"\xff".to_vec(),
+        vec![b' '; 4097],
+        duplicate,
+        [encoded.clone(), b"{}".to_vec()].concat(),
+    ] {
+        assert!(prepared.parse_readiness(&invalid).is_err());
+    }
     assert_eq!(prepared.turn().node_id(), node.node_id());
     assert_eq!(prepared.scope().scope_id, original.scope_id);
     assert_eq!(prepared.scope().attempt_id, original.attempt_id);

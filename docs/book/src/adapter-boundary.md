@@ -2959,6 +2959,32 @@ runtime qualification. Actual Node process custody, inference/broker binding and
 native VM qualification follow. Details:
 `docs/decisions/2026-10-26_protected-guest-bootstrap-readiness.md`.
 
+### Bound Node guest lifecycle data
+
+The original Node preparation supplies the matching bounded data codec:
+
+```rust,ignore
+let framed_offer = prepared.preparation_frame()?;
+let readiness = prepared.parse_readiness(json_payload)?;
+assert_eq!(readiness.scope_id(), prepared.scope().scope_id);
+```
+
+The offer contains only the fixed `prepare_guest` fields above, using this
+original scope and configuration, with a four-byte big-endian length and
+1–4096 JSON bytes. Encoding writes no channel. The readiness parser accepts the
+JSON payload without a prefix and requires exactly protocol 1, `guest_ready`
+and the original scope label. Missing, duplicate, unknown, malformed, foreign,
+invalid-type and oversized inputs refuse. Both operations preserve original
+source, interpreter and remaining-wall checks.
+
+`GuestControlReady` exposes immutable lifecycle labels with a private Debug
+representation. These labels can be copied or deserialized as data; they do not
+prove which worker/channel produced them, consume readiness, or grant execution,
+usage or settlement authority. The actual fixed process owner must bind the
+original receive, timing and lifecycle separately. No process, VM, model, extra
+hold or dispatch starts here. Details:
+`docs/decisions/2026-10-26_bound-guest-lifecycle-data-codec.md`.
+
 ### One protected credential POST qualifies only the fixed TLS fixture
 
 The repeatable diagnostic now makes an actual credential-bearing POST. It creates

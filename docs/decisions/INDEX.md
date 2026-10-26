@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Bound guest lifecycle data codec](2026-10-26_bound-guest-lifecycle-data-codec.md) | original labels; strict bounded data | R0833 encodes original guest preparation and strictly parses readiness labels under original checks; actual channel/worker and execution permission remain separate. |
 | [2026-10-26 Protected guest bootstrap readiness](2026-10-26_protected-guest-bootstrap-readiness.md) | original preparation/parent lifetime | R0832 composes protected session/readiness and unarmed parent cancellation under a cut starting before parsing; six focused controls pass, no VM/model/grant accepted. |
 | [2026-10-26 Original guest-worker preparation custody](2026-10-26_original-guest-worker-preparation-custody.md) | original owner; fixed interpreter | R0831 consumes original guest turn/source into read-only preparation with original remaining-wall bound; refusal returns both owners, no process or spending grant. |
 | [2026-10-26 Fixed held guest entrypoint preparation](2026-10-26_fixed-held-guest-entrypoint-preparation.md) | original source; fixed selection | R0830 consumes config into held guest entrypoint preflight through the shared protected source guard; original turn/interpreter/process/import authentication remain separate. |

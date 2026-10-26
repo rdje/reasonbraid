@@ -51,3 +51,9 @@ settlement while the served7/6 gate remains unchanged. Its fast syntax/format
 result and explicitly pending type/native controls are separate from the core
 runtime evidence above. See
 docs/decisions/2026-10-26_count-preserving-server-report-decoder.md.
+
+R0786 subsequently implements8/7 and freezes exact7/publishes8. The focused
+core publication check passes, while server type/runtime/HTTP/PG and operational
+upgrade qualification remain pending. Current7 nodes and SDK1 stay compatible;
+actual local counted reporting/issuer is still gated. See
+docs/decisions/2026-10-26_server-8-window-and-publication.md.

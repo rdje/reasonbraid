@@ -217,3 +217,21 @@ must advance during the existing7 window before server8 activation, then the
 server precedes8 nodes. No old G8 evidence qualifies that future rollout.
 Decision, focused evidence and limits:
 docs/decisions/2026-10-26_prepared-counted-channel-8-usage.md.
+
+## Channel8 follow-through (2026-10-26)
+
+R0786 implements8/7 after R0784's counted types and R0785's decoder/settlement
+wiring. Sixteen exact7 publications remain frozen;8 adds only optional measured
+usage.calls to the strict work report. The fourteen envelopes and work item
+remain byte-identical. Version6 is outside the window, with its publications
+retained as history. Enrollment still refuses unversioned5 before effects.
+Advance any remaining6 nodes within an existing7 server window before the8
+server transition, then upgrade the server before8 nodes. Current Rust/Python7
+nodes remain supported; SDK1 is unchanged. The focused core publication check
+passes after restoring direct Schema serialization to retain unchanged bytes.
+Full server type/runtime/window/HTTP/PG and old-journal/rollback qualification
+remain in the later batch; no historical G8 promotion or provider opt-in follows.
+The full schema writer now derives its write root at runtime, replacing its
+compile-time checkout destination; actual full-writer relocation proof remains
+separately pending. Method, first failed publication and exact limits:
+docs/decisions/2026-10-26_server-8-window-and-publication.md.

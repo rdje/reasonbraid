@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "WorkReportV7",
-  "description": "A channel-7 report about one physical work command. A failed attempt reports\nits terminal fact and usage without contributing an answer. A failure alone\nis never proof of zero consumption.",
+  "title": "WorkReportV8",
+  "description": "A channel-8 report for one physical work command issued by the server.",
   "oneOf": [
     {
-      "description": "An answer produced by a channel-7 attempt. The physical command identifies\nthe server-owned reservation; no accounting identifier is supplied by a node.",
+      "description": "An answer and measured usage with an independent call count. The physical\ncommand identifies the server-owned reservation; the node supplies no\naccounting identifier.",
       "type": "object",
       "properties": {
         "attempt_id": {
@@ -24,7 +24,7 @@
           "const": "work_result"
         },
         "nul_positions": {
-          "description": "Runs of replaced U+0000 scalars, with the same validation as an ordinary\ncontribution: ordered, nonempty, separate and covering only U+FFFD.",
+          "description": "Runs of replaced U+0000 scalars: ordered, nonempty, separate and covering\nonly U+FFFD, with the same validation as an ordinary contribution.",
           "type": [
             "array",
             "null"
@@ -43,7 +43,7 @@
         "usage": {
           "anyOf": [
             {
-              "$ref": "#/$defs/WorkUsageV7"
+              "$ref": "#/$defs/WorkUsageV8"
             },
             {
               "type": "null"
@@ -90,15 +90,13 @@
       ]
     },
     {
-      "description": "A definitive failed attempt after dispatch, including a failure proven by\nstatus lookup. An unknown outcome stays unknown and sends a dead letter;\nan unused pre-dispatch allowance is a separate case. The reason does not\nestablish a provider charge or an operator's zero-charge adjudication.",
+      "description": "A known failed attempt reports measured usage without contributing an answer.\nFailure itself neither establishes zero consumption nor enlarges authority.",
       "type": "object",
       "properties": {
         "attempt_id": {
-          "description": "The node's durable attempt identifier.",
           "type": "string"
         },
         "command_id": {
-          "description": "The physical command the attempt ran.",
           "type": "string"
         },
         "kind": {
@@ -106,14 +104,12 @@
           "const": "work_failed"
         },
         "reason": {
-          "description": "The known failure's explanation, not an accounting decision.",
           "type": "string"
         },
         "usage": {
-          "description": "Measured dimensions only. Missing counts remain unknown and are charged\nconservatively against the server's own reservation.",
           "anyOf": [
             {
-              "$ref": "#/$defs/WorkUsageV7"
+              "$ref": "#/$defs/WorkUsageV8"
             },
             {
               "type": "null"
@@ -131,10 +127,18 @@
     }
   ],
   "$defs": {
-    "WorkUsageV7": {
-      "description": "Measured counts in a channel-7 report. Missing, null or non-whole counts\nremain unknown, never zero. Nodes publish whole counts. Cost and confidence\nfields are outside this vocabulary.",
+    "WorkUsageV8": {
+      "description": "Independent measured counts. Producers publish whole nonnegative counts;\nmissing/null/non-whole input remains unknown for conservative settlement.\nAn estimate charged locally is not thereby a measured provider receipt.",
       "type": "object",
       "properties": {
+        "calls": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
         "input_tokens": {
           "type": [
             "integer",

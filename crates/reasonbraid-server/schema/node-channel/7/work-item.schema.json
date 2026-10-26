@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorkItem",
+  "description": "One unit of thread work the server hands a node: the `payload` of a command a\npoll returns. The node acts as `agent_role`, and reports with a `work_result`\n(or gives the work up with a `work_dead_lettered`) naming the command's\n`command_id`.",
+  "type": "object",
+  "properties": {
+    "agent_role": {
+      "description": "The agent role the work is for. The node acts as this role, and the\nresult is that role's.",
+      "type": "string"
+    },
+    "allow_possible_duplicate": {
+      "description": "Whether the node may run an attempt again when the outcome of an earlier\none is unknown, at the risk of the provider running it twice. Ordinary\ndispatch sends `false`; an administrator's explicit possible-duplicate\nauthorization sends `true` with a fresh command and reservation.",
+      "type": "boolean"
+    },
+    "kind": {
+      "$ref": "#/$defs/WorkKind"
+    },
+    "objective": {
+      "description": "The thread's objective: what an answer is for.",
+      "type": "string"
+    },
+    "reservation": {
+      "description": "The budget the server holds for this work. A node contacts no provider\nwithout one that is still held: null means the server refused to reserve,\nand `reservation_reason` says why.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReservationReference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reservation_reason": {
+      "description": "Why there is no reservation; null when there is one.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "subject": {
+      "description": "The thread's subject.",
+      "type": "string"
+    },
+    "target_event_id": {
+      "description": "For `revise`, the event id of the contribution to revise. Absent for\n`contribute`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "agent_role",
+    "subject",
+    "objective",
+    "allow_possible_duplicate"
+  ],
+  "$defs": {
+    "BudgetDimensions": {
+      "description": "An amount in each budget dimension. A dimension that is null or absent is not tracked.",
+      "type": "object",
+      "properties": {
+        "calls": {
+          "description": "Provider calls.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "default": null,
+          "minimum": 0
+        },
+        "input_tokens": {
+          "description": "Tokens sent to the provider.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "default": null,
+          "minimum": 0
+        },
+        "output_tokens": {
+          "description": "Tokens the provider returns.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "default": null,
+          "minimum": 0
+        },
+        "wall_clock_seconds": {
+          "description": "Seconds of wall-clock time.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "default": null,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "ReservationReference": {
+      "description": "A reservation the server holds for a work item. A node checks that it covers a call and is still held before contacting a provider; the server settles it against the usage the node reports.",
+      "type": "object",
+      "properties": {
+        "dimensions": {
+          "description": "What it holds.",
+          "$ref": "#/$defs/BudgetDimensions"
+        },
+        "expires_at": {
+          "description": "The dispatch window's end. The issuing ledger may retain potentially\nconsumed or unknown-outcome allowance beyond it until settlement or release.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "issued_at": {
+          "description": "When the server issued it.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "reservation_id": {
+          "description": "The reservation's id.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "reservation_id",
+        "dimensions",
+        "issued_at",
+        "expires_at"
+      ]
+    },
+    "WorkKind": {
+      "description": "What a work item asks for.",
+      "oneOf": [
+        {
+          "description": "Answer the thread: the result becomes the role's contribution.",
+          "type": "string",
+          "const": "contribute"
+        },
+        {
+          "description": "Revise the role's contribution that a participant challenged, named by\n`target_event_id`: the result becomes the revision.",
+          "type": "string",
+          "const": "revise"
+        }
+      ]
+    }
+  }
+}

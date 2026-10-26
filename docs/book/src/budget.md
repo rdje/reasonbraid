@@ -448,9 +448,10 @@ so a future host turn can report multiple actual provider calls. Missing call
 measurement retains the parent hold; explicit zero and overrun remain independent
 of other dimensions. R0785 wires the shared server decoder and typed reported
 dimensions into every existing result/refusal and failure settlement exit, while
-retaining served7/6 and its legacy one-call semantics. The prepared8 decoder
-preserves unknown calls through the existing unknown-at-own-hold policy. Only a
-syntax/format check has run for this server wiring; native accounting remains
-in the later batch. SDK1 and current schema publications remain unchanged.
-The [channel chapter](node-channel.md#prepared-counted-usage) explains planned8/7
-activation and the remaining integration work.
+retaining the version's accounting semantics. R0786 moves the server window to
+8/7 and publishes counted8 with frozen7;7 retains its original one-call behavior,
+while8 preserves unknown calls at the own parent hold. The focused publication
+check passes; server type/runtime/native accounting stays in the later batch.
+SDK1 and current7 Rust/Python nodes remain unchanged and supported. The
+[channel chapter](node-channel.md#counted-usage) explains the8/7 rollout and
+remaining local reporting/issuer work.

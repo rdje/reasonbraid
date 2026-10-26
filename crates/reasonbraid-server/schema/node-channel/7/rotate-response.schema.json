@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RotateResponse",
+  "type": "object",
+  "properties": {
+    "cert_der": {
+      "type": "string"
+    },
+    "cert_expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cert_fingerprint": {
+      "type": "string"
+    },
+    "extensions": {
+      "description": "Optional data for readers that know it (ADR-036), new in channel version\n6: never sent in an answer to version 5, and a reader may ignore any key.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Extensions"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "key_der": {
+      "type": "string"
+    },
+    "node_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "node_id",
+    "cert_der",
+    "key_der",
+    "cert_fingerprint",
+    "cert_expires_at"
+  ],
+  "$defs": {
+    "Extensions": {
+      "description": "Optional data for readers that know it (ADR-036): keys `<namespace>.<name>`, `rb` being ReasonBraid's namespace; a reader may ignore any key, and nothing is decided on one. At most 16 keys of at most 64 bytes, and at most 4096 bytes of compact JSON in all; a slot outside these bounds is refused `invalid_extensions`.",
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "maxLength": 64,
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+      }
+    }
+  }
+}

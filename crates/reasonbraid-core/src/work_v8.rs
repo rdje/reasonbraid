@@ -1,5 +1,5 @@
-//! Prepared channel-8 counted usage, separate from frozen channel-7/6 readers.
-//! Defining these types does not activate a server/node or authenticate usage.
+//! Channel-8 counted usage, separate from frozen legacy readers.
+//! Versioned data shapes do not authenticate usage or grant dispatch authority.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -7,7 +7,7 @@ use serde_json::Value;
 
 use crate::{BudgetDimensions, WorkDeadLettered, WorkUsage};
 
-/// A prepared channel-8 report for one physical server-owned work command.
+/// A channel-8 report for one physical work command issued by the server.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum WorkReportV8 {
@@ -27,8 +27,10 @@ impl WorkReportV8 {
     }
 }
 
-/// Answer and measured usage with an explicit independent call dimension.
-/// No conversion into legacy WorkResult is provided: it would discard calls.
+/// An answer and measured usage with an independent call count. The physical
+/// command identifies the server-owned reservation; the node supplies no
+/// accounting identifier.
+// No implicit conversion into legacy WorkResult: it would discard calls.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct WorkResultV8 {
@@ -38,6 +40,8 @@ pub struct WorkResultV8 {
     pub usage: Option<WorkUsageV8>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attempt_id: Option<String>,
+    /// Runs of replaced U+0000 scalars: ordered, nonempty, separate and covering
+    /// only U+FFFD, with the same validation as an ordinary contribution.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(with = "Option<Vec<[u64; 2]>>")]
     pub nul_positions: Option<Value>,
@@ -94,6 +98,84 @@ mod tests {
     use super::*;
     use crate::{WorkReport, WorkReportV7};
     use serde_json::json;
+
+    /// Publish the current work pair and check the frozen boundary without
+    /// compiling the server. The fourteen envelopes have no vocabulary change.
+    #[test]
+    #[ignore = "writes current work schemas and verifies the frozen7 boundary"]
+    fn write_channel_8_work_schemas() {
+        let dir = crate::repository_root()
+            .unwrap()
+            .join("crates/reasonbraid-server/schema/node-channel");
+        let previous: Value =
+            serde_json::from_slice(&std::fs::read(dir.join("7/work-report.schema.json")).unwrap())
+                .unwrap();
+        assert_eq!(
+            previous,
+            serde_json::to_value(schemars::schema_for!(WorkReportV7)).unwrap()
+        );
+        let current = serde_json::to_value(schemars::schema_for!(WorkReportV8)).unwrap();
+        let calls = &current["$defs"]["WorkUsageV8"]["properties"]["calls"];
+        assert_eq!(calls["type"], json!(["integer", "null"]));
+        assert_eq!(calls["minimum"], json!(0));
+        assert!(!current["$defs"]["WorkUsageV8"]["required"]
+            .as_array()
+            .is_some_and(|fields| fields.contains(&json!("calls"))));
+
+        fn wire(value: &Value) -> Value {
+            match value {
+                Value::Object(map) => Value::Object(
+                    map.iter()
+                        .filter(|(key, _)| key.as_str() != "description" && key.as_str() != "title")
+                        .map(|(key, value)| {
+                            (key.replace("WorkUsageV8", "WorkUsageV7"), wire(value))
+                        })
+                        .collect(),
+                ),
+                Value::Array(values) => Value::Array(values.iter().map(wire).collect()),
+                Value::String(value) => {
+                    Value::String(value.replace("#/$defs/WorkUsageV8", "#/$defs/WorkUsageV7"))
+                }
+                _ => value.clone(),
+            }
+        }
+        let mut without_calls = current.clone();
+        without_calls["$defs"]["WorkUsageV8"]["properties"]
+            .as_object_mut()
+            .unwrap()
+            .remove("calls");
+        assert_eq!(
+            wire(&without_calls),
+            wire(&previous),
+            "only optional calls changes the wire vocabulary"
+        );
+        for (name, schema) in [
+            ("work-report", schemars::schema_for!(WorkReportV8)),
+            ("work-item", schemars::schema_for!(crate::WorkItem)),
+        ] {
+            std::fs::write(
+                dir.join(format!("{name}.schema.json")),
+                format!("{}\n", serde_json::to_string_pretty(&schema).unwrap()),
+            )
+            .unwrap();
+        }
+        let mut count = 0;
+        for entry in std::fs::read_dir(dir.join("7")).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().is_some_and(|ext| ext == "json") {
+                count += 1;
+                if path.file_name().unwrap() != "work-report.schema.json" {
+                    assert!(
+                        std::fs::read(&path).unwrap()
+                            == std::fs::read(dir.join(path.file_name().unwrap())).unwrap(),
+                        "unchanged publication {} differs",
+                        path.file_name().unwrap().to_string_lossy()
+                    );
+                }
+            }
+        }
+        assert_eq!(count, 16, "the whole published7 vocabulary stays frozen");
+    }
 
     #[test]
     fn counted_success_and_failure_preserve_calls_without_extending_old_readers() {

@@ -79,13 +79,14 @@ use sqlx::{PgPool, Postgres};
 /// and the handshake's required `nonce` (`SIGNOFF-REPAIR.4.2.2`), which ADR-036
 /// rules part of version 5 as shipped; 6 the `extensions` slot and the served
 /// range (`PHASE-8.6.4.4`, ADR-036); 7 adds known-failure reports and drops the
-/// four legacy ignored work-report fields.
-pub const CHANNEL_VERSION: u32 = 7;
+/// four legacy ignored work-report fields;8 adds independent measured calls.
+pub const CHANNEL_VERSION: u32 = 8;
 
 /// The previous channel version, which this server still serves (ADR-036's
-/// window): version 6 keeps its extension/range/enrolment vocabulary and legacy
-/// work-report reads. Other versions are `protocol_incompatible`.
-pub const PREVIOUS_CHANNEL_VERSION: u32 = 6;
+/// window): version7 keeps its strict known-failure and success vocabulary,
+/// extension/range/enrollment fields and legacy one-call accounting semantics.
+/// Other versions are `protocol_incompatible`.
+pub const PREVIOUS_CHANNEL_VERSION: u32 = 7;
 
 /// The dev-profile lease TTL: a heartbeat renews a LIVE lease by this much. 60 s
 /// gives the demo's 15 s heartbeat cadence a 4× margin; a process that stops
@@ -3651,8 +3652,8 @@ mod published_schemas {
     /// an event's payload. The envelopes still type `payload` as any JSON, since
     /// a command or an event may carry something else; these say what the work
     /// payloads are. They were published without a channel version change, so
-    /// version 5 has no frozen copy. Version6's payloads are frozen separately;
-    /// current7 adds known failure and removes the four legacy ignored fields.
+    /// version 5 has no frozen copy. Previous publications stay frozen;
+    /// current8 adds independently measured calls to the strict7 vocabulary.
     fn payloads() -> Vec<(&'static str, &'static str, Schema)> {
         vec![
             (
@@ -3663,7 +3664,7 @@ mod published_schemas {
             (
                 "work-report",
                 include_str!("../schema/node-channel/work-report.schema.json"),
-                schema_for!(reasonbraid_core::WorkReportV7),
+                schema_for!(reasonbraid_core::WorkReportV8),
             ),
         ]
     }
@@ -3793,6 +3794,68 @@ mod published_schemas {
         ]
     }
 
+    /// Version7's exact published envelope shapes, retained for the window.
+    fn frozen_version_7() -> Vec<(&'static str, &'static str)> {
+        vec![
+            (
+                "enroll-request",
+                include_str!("../schema/node-channel/7/enroll-request.schema.json"),
+            ),
+            (
+                "enroll-response",
+                include_str!("../schema/node-channel/7/enroll-response.schema.json"),
+            ),
+            (
+                "handshake-request",
+                include_str!("../schema/node-channel/7/handshake-request.schema.json"),
+            ),
+            (
+                "handshake-response",
+                include_str!("../schema/node-channel/7/handshake-response.schema.json"),
+            ),
+            (
+                "rotate-request",
+                include_str!("../schema/node-channel/7/rotate-request.schema.json"),
+            ),
+            (
+                "rotate-response",
+                include_str!("../schema/node-channel/7/rotate-response.schema.json"),
+            ),
+            (
+                "events-request",
+                include_str!("../schema/node-channel/7/events-request.schema.json"),
+            ),
+            (
+                "events-receipt",
+                include_str!("../schema/node-channel/7/events-receipt.schema.json"),
+            ),
+            (
+                "ack-request",
+                include_str!("../schema/node-channel/7/ack-request.schema.json"),
+            ),
+            (
+                "ack-response",
+                include_str!("../schema/node-channel/7/ack-response.schema.json"),
+            ),
+            (
+                "poll-request",
+                include_str!("../schema/node-channel/7/poll-request.schema.json"),
+            ),
+            (
+                "poll-response",
+                include_str!("../schema/node-channel/7/poll-response.schema.json"),
+            ),
+            (
+                "heartbeat-request",
+                include_str!("../schema/node-channel/7/heartbeat-request.schema.json"),
+            ),
+            (
+                "heartbeat-response",
+                include_str!("../schema/node-channel/7/heartbeat-response.schema.json"),
+            ),
+        ]
+    }
+
     /// What version 6 changed in one message (ADR-036): the fields it added, the
     /// fields version 5 had that it dropped, and whether the message's own
     /// description was rewritten to match.
@@ -3900,8 +3963,10 @@ mod published_schemas {
 
     #[test]
     fn version_7_preserves_version_6_envelopes_and_frozen_payloads() {
-        for ((name, _, generated), (_, frozen)) in messages().into_iter().zip(frozen_version_6()) {
-            let mut current = serde_json::to_value(generated).unwrap();
+        for ((name, generated), (_, frozen)) in
+            frozen_version_7().into_iter().zip(frozen_version_6())
+        {
+            let mut current: Value = serde_json::from_str(generated).unwrap();
             let mut previous: Value = serde_json::from_str(frozen).unwrap();
             if name == "enroll-request" {
                 current["properties"]["channel_version"]
@@ -3936,6 +4001,31 @@ mod published_schemas {
         frozen_item["properties"]["allow_possible_duplicate"]["description"] =
             current_item["properties"]["allow_possible_duplicate"]["description"].clone();
         assert_eq!(frozen_item, current_item);
+    }
+
+    #[test]
+    fn version_8_preserves_version_7_envelopes_and_frozen_payloads() {
+        for ((name, _, generated), (_, frozen)) in messages().into_iter().zip(frozen_version_7()) {
+            assert_eq!(
+                serde_json::to_value(generated).unwrap(),
+                serde_json::from_str::<Value>(frozen).unwrap(),
+                "{name}: envelope vocabulary unchanged"
+            );
+        }
+        assert_eq!(
+            serde_json::from_str::<Value>(include_str!(
+                "../schema/node-channel/7/work-report.schema.json"
+            ))
+            .unwrap(),
+            serde_json::to_value(schema_for!(reasonbraid_core::WorkReportV7)).unwrap()
+        );
+        assert_eq!(
+            serde_json::from_str::<Value>(include_str!(
+                "../schema/node-channel/7/work-item.schema.json"
+            ))
+            .unwrap(),
+            serde_json::to_value(schema_for!(reasonbraid_core::WorkItem)).unwrap()
+        );
     }
 
     #[test]
@@ -3977,8 +4067,9 @@ mod published_schemas {
     #[test]
     #[ignore = "writes the published schemas; run after changing a channel message"]
     fn write_node_channel_schemas() {
-        let directory =
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("schema/node-channel");
+        let directory = reasonbraid_core::repository_root()
+            .expect("run the schema writer within the repository")
+            .join("crates/reasonbraid-server/schema/node-channel");
         std::fs::create_dir_all(&directory).unwrap();
         for (name, _, generated) in messages().into_iter().chain(payloads()) {
             let text = serde_json::to_string_pretty(&generated).unwrap() + "\n";
@@ -3992,7 +4083,7 @@ mod published_schemas {
 /// refused, so the examples are checked by a type that can say no.
 #[cfg(test)]
 mod book_work_examples {
-    use reasonbraid_core::{WorkItem, WorkKind, WorkReport};
+    use reasonbraid_core::{WorkItem, WorkKind, WorkReportV8};
 
     const PAGE: &str = include_str!("../../../docs/book/src/node-channel.md");
 
@@ -4015,14 +4106,14 @@ mod book_work_examples {
             item.reservation.is_some(),
             "the example carries a reservation"
         );
-        let result: WorkReport =
+        let result: WorkReportV8 =
             serde_json::from_str(block("work-result-example")).expect("the result example");
-        assert!(matches!(result, WorkReport::WorkResult(ref r) if r.usage.is_some()));
-        let dead: WorkReport = serde_json::from_str(block("work-dead-lettered-example"))
+        assert!(matches!(result, WorkReportV8::WorkResult(ref r) if r.usage.is_some()));
+        let dead: WorkReportV8 = serde_json::from_str(block("work-dead-lettered-example"))
             .expect("the dead-letter example");
         assert!(matches!(
             dead,
-            WorkReport::WorkDeadLettered(ref d) if d.reason == reasonbraid_core::RETRY_REQUIRES_AUTHORIZATION
+            WorkReportV8::WorkDeadLettered(ref d) if d.reason == reasonbraid_core::RETRY_REQUIRES_AUTHORIZATION
         ));
         let planted =
             block("work-item-example").replacen("\"subject\"", "\"colour\": 1, \"subject\"", 1);
@@ -4151,8 +4242,8 @@ mod version_window {
     }
 
     #[test]
-    fn enrolment_serves_explicit_6_and_7_without_a_dev_secret() {
-        for version in [6, 7] {
+    fn enrolment_serves_explicit_7_and_8_without_a_dev_secret() {
+        for version in [7, 8] {
             assert!(check_enrolment_version(
                 &enrolment(json!({"channel_version":version})).unwrap()
             )
@@ -4175,14 +4266,15 @@ mod version_window {
             json!({}),
             json!({"key_secret":"s"}),
             json!({"channel_version":5}),
-            json!({"channel_version":8}),
+            json!({"channel_version":6}),
+            json!({"channel_version":9}),
         ] {
             let (status, code, message) = enrolment_refusal(fields);
             assert_eq!(
                 (status, code),
                 (StatusCode::BAD_REQUEST, "protocol_incompatible")
             );
-            assert!(message.ends_with("serves {\"min\": 6, \"max\": 7}"));
+            assert!(message.ends_with("serves {\"min\": 7, \"max\": 8}"));
         }
     }
 
@@ -4198,7 +4290,7 @@ mod version_window {
                 refused.message,
                 format!(
                     "channel protocol version {outside} is not supported; this server \
-                     serves {{\"min\": 6, \"max\": 7}}"
+                     serves {{\"min\": 7, \"max\": 8}}"
                 )
             );
         }

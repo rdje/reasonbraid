@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorkReportV7",
+  "description": "A channel-7 report about one physical work command. A failed attempt reports\nits terminal fact and usage without contributing an answer. A failure alone\nis never proof of zero consumption.",
+  "oneOf": [
+    {
+      "description": "An answer produced by a channel-7 attempt. The physical command identifies\nthe server-owned reservation; no accounting identifier is supplied by a node.",
+      "type": "object",
+      "properties": {
+        "attempt_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "command_id": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "const": "work_result"
+        },
+        "nul_positions": {
+          "description": "Runs of replaced U+0000 scalars, with the same validation as an ordinary\ncontribution: ordered, nonempty, separate and covering only U+FFFD.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "maxItems": 2,
+            "minItems": 2
+          }
+        },
+        "usage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkUsageV7"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "command_id",
+        "content"
+      ]
+    },
+    {
+      "description": "The node gave the work up and will not run it again. The server takes the\ncommand out of delivery, recording `reason`; it never does so for a command\nwhose result it already received.",
+      "type": "object",
+      "properties": {
+        "attempt_id": {
+          "description": "The attempt the report is about, when there was one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "command_id": {
+          "description": "The `command_id` of the polled command whose work this is.",
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "const": "work_dead_lettered"
+        },
+        "reason": {
+          "description": "Why the node gave it up. `retry_requires_authorization` says an attempt's\noutcome is unknown, so the provider may have run it: the server then keeps\nthe reservation counted.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "command_id",
+        "reason"
+      ]
+    },
+    {
+      "description": "A definitive failed attempt after dispatch, including a failure proven by\nstatus lookup. An unknown outcome stays unknown and sends a dead letter;\nan unused pre-dispatch allowance is a separate case. The reason does not\nestablish a provider charge or an operator's zero-charge adjudication.",
+      "type": "object",
+      "properties": {
+        "attempt_id": {
+          "description": "The node's durable attempt identifier.",
+          "type": "string"
+        },
+        "command_id": {
+          "description": "The physical command the attempt ran.",
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "const": "work_failed"
+        },
+        "reason": {
+          "description": "The known failure's explanation, not an accounting decision.",
+          "type": "string"
+        },
+        "usage": {
+          "description": "Measured dimensions only. Missing counts remain unknown and are charged\nconservatively against the server's own reservation.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkUsageV7"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "command_id",
+        "attempt_id",
+        "reason"
+      ]
+    }
+  ],
+  "$defs": {
+    "WorkUsageV7": {
+      "description": "Measured counts in a channel-7 report. Missing, null or non-whole counts\nremain unknown, never zero. Nodes publish whole counts. Cost and confidence\nfields are outside this vocabulary.",
+      "type": "object",
+      "properties": {
+        "input_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "output_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "wall_clock_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

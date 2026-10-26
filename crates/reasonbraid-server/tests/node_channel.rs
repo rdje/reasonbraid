@@ -1649,30 +1649,30 @@ async fn handshake_rejects_version_mismatch_and_unknown_fields() {
     server.crash();
 }
 
-/// Version 6's published schema for `message`, frozen as it was published.
-fn frozen_version_6(message: &str) -> Value {
+/// Version 7's published schema for `message`, frozen as it was published.
+fn frozen_version_7(message: &str) -> Value {
     let text = match message {
         "handshake-response" => {
-            include_str!("../schema/node-channel/6/handshake-response.schema.json")
+            include_str!("../schema/node-channel/7/handshake-response.schema.json")
         }
-        "rotate-response" => include_str!("../schema/node-channel/6/rotate-response.schema.json"),
-        "poll-response" => include_str!("../schema/node-channel/6/poll-response.schema.json"),
-        "events-receipt" => include_str!("../schema/node-channel/6/events-receipt.schema.json"),
-        "ack-response" => include_str!("../schema/node-channel/6/ack-response.schema.json"),
+        "rotate-response" => include_str!("../schema/node-channel/7/rotate-response.schema.json"),
+        "poll-response" => include_str!("../schema/node-channel/7/poll-response.schema.json"),
+        "events-receipt" => include_str!("../schema/node-channel/7/events-receipt.schema.json"),
+        "ack-response" => include_str!("../schema/node-channel/7/ack-response.schema.json"),
         "heartbeat-response" => {
-            include_str!("../schema/node-channel/6/heartbeat-response.schema.json")
+            include_str!("../schema/node-channel/7/heartbeat-response.schema.json")
         }
-        other => panic!("no frozen version-6 schema is read for `{other}`"),
+        other => panic!("no frozen version-7 schema is read for `{other}`"),
     };
     serde_json::from_str(text).expect("a frozen schema is JSON")
 }
 
-/// `answer` holds exactly the vocabulary of `message`'s frozen version-6 schema:
+/// `answer` holds exactly the vocabulary of `message`'s frozen version-7 schema:
 /// every field it carries is one the schema names, every field the schema
-/// requires is there, and a versioned answer says version 6. A version-6 node
+/// requires is there, and a versioned answer says version 7. A version-7 node
 /// refuses an unknown field, so the first is what keeps it served.
-fn assert_answered_in_version_6(message: &str, answer: &Value) {
-    let schema = frozen_version_6(message);
+fn assert_answered_in_version_7(message: &str, answer: &Value) {
+    let schema = frozen_version_7(message);
     let named: Vec<&str> = schema["properties"]
         .as_object()
         .expect("the schema names its fields")
@@ -1683,14 +1683,14 @@ fn assert_answered_in_version_6(message: &str, answer: &Value) {
     for field in carried.keys() {
         assert!(
             named.contains(&field.as_str()),
-            "`{message}` carries `{field}`, which version 6 does not name: {answer}"
+            "`{message}` carries `{field}`, which version 7 does not name: {answer}"
         );
     }
     for required in schema["required"].as_array().into_iter().flatten() {
         let required = required.as_str().unwrap();
         assert!(
             carried.contains_key(required),
-            "`{message}` lacks version 6's required `{required}`: {answer}"
+            "`{message}` lacks version 7's required `{required}`: {answer}"
         );
     }
     if named.contains(&"channel_version") {
@@ -1698,12 +1698,12 @@ fn assert_answered_in_version_6(message: &str, answer: &Value) {
     }
 }
 
-/// `PHASE-8.6.4.4` (ADR-036 §4): a server at channel version 7 serves a version-6
+/// `PHASE-8.6.4.4` (ADR-036 §4): a server at channel version 8 serves a version-7
 /// node unchanged. Every exchange is built by hand, as a node written from the
-/// version-6 schemas builds it — handshake, rotation, poll, a result, an ack and a
-/// heartbeat — and each answer holds only the fields version 6's frozen schema
+/// version-7 schemas builds it — handshake, rotation, poll, a result, an ack and a
+/// heartbeat — and each answer holds only the fields version 7's frozen schema
 /// names. Both served versions keep `extensions`, validated and stored
-/// nowhere; version 6's handshake states the range, and a version outside it is
+/// nowhere; version 7's handshake states the range, and a version outside it is
 /// refused with the range named.
 #[tokio::test]
 async fn the_channel_serves_one_version_back() {
@@ -1756,10 +1756,10 @@ async fn the_channel_serves_one_version_back() {
         body
     };
 
-    // ── Version 6, by hand.
+    // ── Version 7, by hand.
     let (status, shook) = post("handshake", handshake(PREVIOUS_CHANNEL_VERSION, None)).await;
-    assert_eq!(status, 200, "a version-6 handshake is served: {shook}");
-    assert_answered_in_version_6("handshake-response", &shook);
+    assert_eq!(status, 200, "a version-7 handshake is served: {shook}");
+    assert_answered_in_version_7("handshake-response", &shook);
     assert_eq!(shook["replay"].as_array().map(Vec::len), Some(1), "{shook}");
     let token = shook["fencing_token"].clone();
     let epoch = shook["lease_epoch"].clone();
@@ -1777,8 +1777,8 @@ async fn the_channel_serves_one_version_back() {
     };
 
     let (status, polled) = post("poll", fenced(json!({ "after_cursor": 0 }))).await;
-    assert_eq!(status, 200, "a version-6 poll is served: {polled}");
-    assert_answered_in_version_6("poll-response", &polled);
+    assert_eq!(status, 200, "a version-7 poll is served: {polled}");
+    assert_answered_in_version_7("poll-response", &polled);
 
     let (status, receipt) = post(
         "events",
@@ -1789,17 +1789,17 @@ async fn the_channel_serves_one_version_back() {
         })),
     )
     .await;
-    assert_eq!(status, 200, "a version-6 result is served: {receipt}");
-    assert_answered_in_version_6("events-receipt", &receipt);
+    assert_eq!(status, 200, "a version-7 result is served: {receipt}");
+    assert_answered_in_version_7("events-receipt", &receipt);
     assert_eq!(receipt["accepted"], json!(true));
 
     let (status, acked) = post("ack", fenced(json!({ "ack_cursor": 1 }))).await;
-    assert_eq!(status, 200, "a version-6 ack is served: {acked}");
-    assert_answered_in_version_6("ack-response", &acked);
+    assert_eq!(status, 200, "a version-7 ack is served: {acked}");
+    assert_answered_in_version_7("ack-response", &acked);
 
     let (status, beat) = post("heartbeat", fenced(json!({}))).await;
-    assert_eq!(status, 200, "a version-6 heartbeat is served: {beat}");
-    assert_answered_in_version_6("heartbeat-response", &beat);
+    assert_eq!(status, 200, "a version-7 heartbeat is served: {beat}");
+    assert_answered_in_version_7("heartbeat-response", &beat);
 
     let rotate_nonce = reasonbraid_node::fresh_proof_nonce();
     let (status, rotated) = post(
@@ -1819,8 +1819,8 @@ async fn the_channel_serves_one_version_back() {
         }),
     )
     .await;
-    assert_eq!(status, 200, "a version-6 rotation is served: {rotated}");
-    assert_answered_in_version_6("rotate-response", &rotated);
+    assert_eq!(status, 200, "a version-7 rotation is served: {rotated}");
+    assert_answered_in_version_7("rotate-response", &rotated);
 
     // Both served versions keep the extension slot introduced in6.
     let (status, with_slot) = post(
@@ -1829,23 +1829,26 @@ async fn the_channel_serves_one_version_back() {
     )
     .await;
     assert_eq!(status, 200, "{with_slot}");
-    assert_answered_in_version_6("heartbeat-response", &with_slot);
+    assert_answered_in_version_7("heartbeat-response", &with_slot);
     let (status, with_slot) = post(
         "handshake",
         handshake(PREVIOUS_CHANNEL_VERSION, Some(json!({"acme.trace":"t-6"}))),
     )
     .await;
     assert_eq!(status, 200, "{with_slot}");
-    assert_answered_in_version_6("handshake-response", &with_slot);
-    assert_eq!(with_slot["serves"], json!({"min":6,"max":7}));
+    assert_answered_in_version_7("handshake-response", &with_slot);
+    assert_eq!(
+        with_slot["serves"],
+        json!({"min":PREVIOUS_CHANNEL_VERSION,"max":CHANNEL_VERSION})
+    );
 
-    // ── Version 7: the range stated, a valid slot served and stored nowhere.
+    // ── Version 8: the range stated, a valid slot served and stored nowhere.
     let (status, shook) = post(
         "handshake",
         handshake(CHANNEL_VERSION, Some(json!({ "acme.trace": "t-6" }))),
     )
     .await;
-    assert_eq!(status, 200, "a version-7 handshake with a slot: {shook}");
+    assert_eq!(status, 200, "a version-8 handshake with a slot: {shook}");
     assert_eq!(shook["channel_version"], json!(CHANNEL_VERSION));
     assert_eq!(
         shook["serves"],
@@ -1865,7 +1868,7 @@ async fn the_channel_serves_one_version_back() {
         }),
     )
     .await;
-    assert_eq!(status, 200, "a version-7 result with a slot: {receipt}");
+    assert_eq!(status, 200, "a version-8 result with a slot: {receipt}");
     assert_eq!(receipt["channel_version"], json!(CHANNEL_VERSION));
     let stored: String =
         sqlx::query_scalar("SELECT payload::text FROM node_events WHERE event_id = 'evt_window_6'")

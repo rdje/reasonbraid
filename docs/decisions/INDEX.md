@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-26 Server8/7 window and publication](2026-10-26_server-8-window-and-publication.md) | implementation; focused core publication | R0786 freezes16 exact7 shapes, publishes8 optional calls and keeps node7/SDK1; native server/window qualification stays later, full writer runtime-root hazard source-fixed. |
 | [2026-10-26 Count-preserving server report decoder](2026-10-26_count-preserving-server-report-decoder.md) | implementation; syntax/format only | R0785 carries four reported dimensions through all settlement exits with full failure hash bodies; served7/6 stays, authored decoder/native accounting checks remain later. |
 | [2026-10-26 Prepared counted channel8 usage](2026-10-26_prepared-counted-channel-8-usage.md) | prepared contract; two focused core controls | R0784 preserves independent call counts/unknowns without extending7/6 or losing data through legacy conversion; server/node activation and actual issuer remain separate. |
 | [2026-10-26 Host call facts and conservative settlement](2026-10-26_host-call-facts-and-conservative-settlement.md) | implementation; focused SQLite control | R0783 retains original holds while appending dispatch/unknown/known/unused facts, exact replay and unclamped charges; legacy holds stay conservative, real issuer/producer remain gated. |

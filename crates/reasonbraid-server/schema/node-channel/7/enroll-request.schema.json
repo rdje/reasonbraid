@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NodeEnrollRequest",
+  "description": "The `POST /v1/nodes/enroll` body: the channel version, the one-time token an\nadministrator of the tenant issued (`POST /v1/nodes/enroll-tokens`), the\nnode's id, the host claim the token was bound to and the token's nonce. The\nnode proves itself afterwards with the workload certificate this enrolment\nreturns. The provider, model, harness and configuration the node starts with\nride the same body and are recorded as its incarnation when the node id is the\nrole id it serves (a plain `nod_…` node serves no role and records none).",
+  "type": "object",
+  "properties": {
+    "channel_version": {
+      "description": "The channel version this enrolment speaks. An absent version refers to\nretired version 5 and is refused with the supported range.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "config": {
+      "description": "§8.1: free-form configuration facts (stored verbatim, never interpreted).",
+      "default": null
+    },
+    "extensions": {
+      "description": "Optional data for readers that know it (ADR-036), new in channel version\n6 and refused in version 5. The server decides nothing on it and, while\nno key is registered as preserved, stores none.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Extensions"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "harness": {
+      "description": "§8.1: the harness (the adapter family — `claude`, `codex`, `fake`, …).",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "host_claim": {
+      "type": "string"
+    },
+    "model": {
+      "description": "§8.1: the model/harness version the node starts with.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "node_id": {
+      "type": "string"
+    },
+    "nonce": {
+      "type": "string"
+    },
+    "provider": {
+      "description": "§8.1: the provider backend (e.g. `anthropic`, `openai`, `fake`).",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "token_id": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "channel_version",
+    "token_id",
+    "node_id",
+    "host_claim",
+    "nonce"
+  ],
+  "$defs": {
+    "Extensions": {
+      "description": "Optional data for readers that know it (ADR-036): keys `<namespace>.<name>`, `rb` being ReasonBraid's namespace; a reader may ignore any key, and nothing is decided on one. At most 16 keys of at most 64 bytes, and at most 4096 bytes of compact JSON in all; a slot outside these bounds is refused `invalid_extensions`.",
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "maxLength": 64,
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+      }
+    }
+  }
+}

@@ -5238,7 +5238,7 @@ silently promoted.
                         next, then local reporting/actual conservation/issuer;
                         no host route may opt in before the owned prerequisites.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.2`
-                      Status: `active`
+                      Status: `done`
                       Goal: server8/7 strict parser/window/frozen7 publications and
                         preserve explicit/unknown calls through success and failure
                         settlement using own physical reservation. No extension,
@@ -5252,6 +5252,10 @@ silently promoted.
                         selection, failure raw typed hash and immutable legacy
                         guard, DB unknown-at-hold JSON settlement, shared classifier/
                         unbound validation and actual publication/window controls.
+                      Completion: R0785/R0786 implement count-preserving server
+                        settlement and8/7/publication. Core publication passes;
+                        server type/runtime/window/HTTP/PG and operational upgrade
+                        qualification remain3.3.4/38.3. Current node7/SDK1 supported.
                       Safe split before code: typed decoding/count-preserving
                         settlement first while served7/6 remains, then8/7 window/
                         frozen7 publication/operator examples. Current ordinary
@@ -5313,7 +5317,7 @@ silently promoted.
                           no owned job. Activate8/7/freeze7/publish8 .1.2.2 next;
                           actual runtime conservation stays gated by owned batch.
                       - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.2.2`
-                        Status: `pending`
+                        Status: `done`
                         Goal: activate server8/7 range, freeze exact current7
                           envelopes/payloads, publish8 counted report and preserve7
                           reader semantics. Update window fixtures/operator rollout/
@@ -5322,6 +5326,92 @@ silently promoted.
                         Acceptance: one focused schema/control or implementation
                           smoke, explicit native batch owner3.3.4 before live;
                           no full suite/lint/cold server build per feature.
+                        Activation: clean5dd96989/R0785,66962e all normal hooks0;
+                          7265ad/3fb1b5 brief0/untracked/clean. Reads58804c/e91c4f/
+                          fa3815/ee08fb rc=0: current16 root publications, schema
+                          writer/description rule,6/7 enrollment and range controls,
+                          raw previous-version/publication fixtures, old lightweight
+                          core writer and V8 types; ADR036/server decoder already
+                          recovered. No schema or version change before this owner.
+                        Plan before writes: copy exact current16 schemas into7
+                          once, preserve6/history. Change server window8/7 only;
+                          node7/SDK1 stay. Point current report schema at V8, retire
+                          old7 root writer and add one lightweight8 publication test
+                          that writes current work pair and proves frozen7/current
+                          envelope bytes and only optional calls wire addition.
+                          Keep protocol descriptions client-facing, preserve NUL
+                          positions semantics. Update actual window/enrollment and
+                          previous-version fixtures plus book/operator examples.
+                          Do not run cold server compilation/HTTP/PG/whole suites;
+                          only focused core publication command, normal hooks.
+                          Server types/runtime, actual8/7/native accounting remain
+                          explicitly pending3.3.4/38.3 before live opt-in.
+                        Initial publication346aef actual101, decoded full failure
+                          3a396d rc=0:1fail/0pass/92filtered, compile34.66s. Frozen
+                          and new work-item JSON values identical, byte order differs:
+                          new writer serialized serde_json::Value (sorted keys),
+                          existing writer serialized Schema directly. Keep exact
+                          unchanged-byte predicate; restore direct Schema output,
+                          retain log/receipt/decoded vectors under run-1 and retry
+                          the same selected publication command on final source.
+                        Relevant book parity2cb466/470633: live compatibility row
+                          still said6/5 and recovery row still said known failure
+                          charges no tokens, despite newer implementation. Update
+                          these source-related clauses/limits within this window
+                          slice, preserving dated review/G8 history and pending
+                          runtime qualification; do not run a whole-book/history audit.
+                        Source-derived relocation finding:58804c/fa3815 show the
+                          existing full server schema writer derives its write
+                          destination from compile-time CARGO_MANIFEST_DIR. A built
+                          writer run after moving the checkout could target the old
+                          location, conflicting with root-relative/locality and
+                          repo-boundary rules. No old writer or outside write ran.
+                          da4435 rc=0 confirms the existing core repository_root API
+                          walks current working-directory ancestors and refuses
+                          outside a checkout. Fix this affected publisher to use
+                          that runtime root in this unit; new lightweight writer
+                          already does so. Full-writer relocation runtime proof
+                          remains owned3.3.4/38.3, not inferred from core generation.
+                        - [x] ROOT CAUSE —58804c/e91c4f/fa3815/ee08fb rc=0
+                          source: prepared8 requires a new served8/7 window and
+                          exact frozen7 vocabulary under ADR036. Old helpers/tests
+                          still target7/6. da4435 confirms full writer's compile-time
+                          write destination is a relocation risk; existing runtime
+                          root API is suitable. First native346aef101 fully decoded
+                          3a396d0 proves only new Value serialization changed key
+                          order in an unchanged WorkItem, not wire content.
+                        - [x] ADDRESSED —4f79b3 rc=0 copies16 exact7 schemas
+                          before edits; current8/previous7, strict report8 publication,
+                          frozen7 parity/range/enrollment/previous-node fixtures and
+                          current book/proof examples. Retire old7 root writer;
+                          direct Schema output preserves unchanged bytes. Full
+                          writer now uses runtime root, no old/outside writer ran.
+                          Node7/SDK1 remain; no producer route/G8 promotion. Native
+                          server type/window/relocation proof remains3.3.4/38.3.
+                        - [x] NO REGRESSION — cargo test -p reasonbraid-core
+                          --lib write_channel_8_work_schemas --locked -- --ignored
+                          92e2eb actual rc=0/full output consumed:1pass/0fail/
+                          92filtered,33.02s compile/0.01s test. Frozen7 equals its
+                          unchanged typed report; only optional nonnegative calls
+                          changes8 wire vocabulary, all14 envelopes/work-item bytes
+                          identical,16 frozen publications retained. Final core/
+                          publication inputs unchanged after launch. Full log/native
+                          receipt target/channel_8_publication_2026-10-26/run-2;
+                          earlier101/full decoded vectors kept separately inrun-1.
+                          No server compilation/HTTP/PG/provider/VM/whole suite/lint;
+                          authored server controls and actual full-writer relocation
+                          remain pending3.3.4/38.3 before live opt-in.
+                        - [x] LOCKSTEP — current node-channel/protocol/budget/
+                          qualification review, ADR036 follow-through, canonical/
+                          INDEX and prior record links, CHANGELOG.md, DEV_NOTES.md,
+                          LIVE_STATUS.md, MEMORY.md and task frontier/index sync.
+                          Pages599286/make bookb21af7 rc=0 after final historical
+                          evidence qualifier; labelled API restored86cc87 rc=0, no fresh Rustdoc. SDK1/node7/README commands/
+                          macro statuses unchanged. Source relocation finding
+                          surfaced/owned; no generic lesson promoted.
+                        Completion: REASONBRAID-REPAIR-0786 server8/7 source and
+                          bounded publication done. No owned job; local measured
+                          reporting .1.3 next, then actual conservation/issuer.
                     - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3`
                       Status: `pending`
                       Goal: local aggregate charge and channel8 reporting from real
@@ -5349,6 +5439,13 @@ silently promoted.
                   Goal: later actual durable aggregate host failure/cancel/
                     crash/replay/cap/permission qualification through node and
                     trusted producer, including startup/cleanup custody.
+                    Include current8/7 server type/decoder/window/HTTP/PG counts,
+                    old journal receipt-version replay and operational rollback,
+                    actual full schema writer runtime-root/relocation proof. Use
+                    owned same-volume non-Git marker fixtures for relocated writer
+                    execution; never amend another Git repository or infer this
+                    result from the small core publication check. Historical6/7
+                    evidence retains its original scope rather than becoming8 proof.
                   Acceptance: actual final-source .3.4/38.3 results, not a data-
                     structure or isolated-journal-only authority assertion.
 
@@ -16159,7 +16256,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.2.2` | `pending` | Activate8/7, freeze7 publications and update operator/current examples |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.3.1.3` | `pending` | Local aggregate charge and measured reporting before trusted host issuer |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -16509,6 +16606,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0786` (`.4.3.2.2.2.3.3.3.1.2.2`): source8/7 window, frozen16 exact7 publications/current8 counted report; focused publication passes after retained serialization-order failure; full writer runtime root fixed, native server/relocation still pending.
 
 - `REASONBRAID-REPAIR-0785` (`.4.3.2.2.2.3.3.3.1.2.1`): shared count-preserving server decoder/all settlement exits; syntax/format smoke only, native controls authored/deferred, current7/6 gate unchanged.
 

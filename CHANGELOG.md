@@ -1,6 +1,18 @@
 # CHANGELOG.md
 
 
+## 2026-10-26 — Server8/7 and frozen7 publication (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.2.2`)
+
+R0786 implements server8/7, freezes all16 exact7 schemas and publishes counted8.
+The focused core publication check passes: only optional calls changes report
+vocabulary;14 envelopes and work item remain byte-identical. Initial serialization-
+order failure is retained and fixed without relaxing the predicate. Current7
+Rust/Python nodes remain supported; SDK1 stays. Full writer uses runtime root,
+fixing a source-derived relocation destination hazard. Server type/runtime,
+HTTP/PG/upgrade/rollback and full-writer relocation qualification remain later.
+Book/proof/operator/review parity updated; macro statuses unchanged, no provider
+opt-in. Details: docs/decisions/2026-10-26_server-8-window-and-publication.md.
+
 ## 2026-10-26 — Count-preserving server decoder (`PEER-COLLAB.4.3.2.2.2.3.3.3.1.2.1`)
 
 R0785 shares strict versioned report decoding between targetless validation and

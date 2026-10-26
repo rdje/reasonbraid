@@ -33,10 +33,10 @@ GET  /v1/nodes/presence    observable online/offline state
 POST /v1/nodes/enroll      the one-time-token enrollment (`.1.2.1`)
 ```
 
-Every message carries a `channel_version` (currently **7**) and rejects unknown
-fields, so a forged authoritative field or a misspelling fails loudly, on both
-sides. Version 7 adds known-failure receipts and removes the four legacy ignored
-work-report fields. The history: version 6 added the `extensions` slot and the served range
+Every message carries a `channel_version` (current protocol **8**) and rejects
+unknown fields, so a forged authoritative field or a misspelling fails loudly.
+Version8 adds independently measured `usage.calls`. Version7 added known-failure
+receipts and removed the four legacy ignored work-report fields. The history: version 6 added the `extensions` slot and the served range
 (below, `PHASE-8.6.4.4`); version 5 the lease epoch (`PHASE-2.2.2`) and the
 handshake's `nonce`; version 4 the cached-decision fields (`PHASE-2.1.5.2`);
 version 3 the certificate-proofed handshake and rotation (`PHASE-2.1.2.2`);
@@ -45,48 +45,44 @@ version 2 the key-proof handshake, fencing-token leases and heartbeats
 
 ### Versions and compatibility
 
-The server implementation now serves **7 and 6**, answering each request in
-its own version, as ADR-036 requires. Version 6 keeps its extension slot,
-handshake range, explicit enrollment and legacy report reads. Its sixteen
-published message/payload schemas are frozen in
-`crates/reasonbraid-server/schema/node-channel/6/`. Version-5 schemas remain as
-historical records, but version 5 is outside the active window.
+The server implementation serves **8 and 7**, answering each request in its
+own version, as ADR-036 requires. Version7 keeps its strict success/failure
+reports, one-call legacy accounting, extension slot, range and enrollment
+vocabulary. Its sixteen exact message/payload schemas are frozen in
+`crates/reasonbraid-server/schema/node-channel/7/`. Versions6 and5 remain as
+historical publications outside the served window.
 
-- Both served versions accept bounded `extensions`: at most 16 namespaced keys,
-  each at most 64 bytes, and 4,096 bytes of compact JSON. Invalid slots get
+- Both versions accept bounded `extensions`: at most16 namespaced keys, each at
+  most64 bytes, and4,096 bytes of compact JSON. Invalid slots get
   `400 invalid_extensions`. Extensions carry no authority and are outside the
   proof's signed bytes.
-- Both handshakes return `"serves": {"min": 6, "max": 7}`. Other versions get
+- Both handshakes return `"serves": {"min": 7, "max": 8}`. Other versions get
   `400 protocol_incompatible`, with that range in the message:
 
   ```text
-  channel protocol version 5 is not supported; this server serves {"min": 6, "max": 7}
+  channel protocol version 6 is not supported; this server serves {"min": 7, "max": 8}
   ```
 
-- Enrollment at 6 or 7 carries an explicit version and no `key_secret`. A secret
-  is refused `422 invalid_command`. Unversioned enrollment refers to retired
-  version 5 and receives the range refusal before its token is consumed. A
-  supported replacement removes any legacy secret left by the lost machine.
+- Enrollment at7 or8 carries an explicit version and no `key_secret`. A secret
+  is refused `422 invalid_command`. Unversioned enrollment still refers to
+  retired5 and receives the range refusal before its token is consumed.
+  A supported replacement removes the lost machine's stored legacy secret.
 
-Upgrade the server first. The Rust node now speaks 7 and uses typed success,
-known-failure and dead-letter reports. The independent Python node follows 7's
-published success vocabulary.
-A new-7 node cannot talk to an old-6 server. Server rollback also predates the
-new failure-settlement rule; protocol readability alone does not qualify an
-operational rollback. Native version-window and accounting controls are authored
-but deferred to the later batch, so the previous G8 runs do not qualify this
-changed implementation. See
-`docs/decisions/2026-10-26_server-7-known-failure-settlement.md`.
+Before moving an existing7 server to8, advance any remaining6 nodes to7 during
+that existing window. Then upgrade the server before8 nodes. The Rust worker
+and independent Python node currently speak7 and remain supported by8. An8
+node cannot talk to a7 server. The8 node/reporting update and real host issuer
+are subsequent slices; this window change does not enable a provider route.
 
-### Prepared counted usage
+The focused publication check passes. Server type/runtime, HTTP/PG accounting,
+old-journal upgrade, rollback and actual8/7 controls remain in the later native
+batch before live use. Historical G8 evidence does not qualify this change.
+See `docs/decisions/2026-10-26_server-8-window-and-publication.md`.
 
-R0784 prepares separate channel8 work-report types in `reasonbraid-core`.
-**The server still serves7/6 and the Rust node still speaks7.** These prepared
-types are not a protocol activation or permission to use a new live route.
+### Counted usage
 
-The prepared success and known-failure vocabularies add an independent optional
-`usage.calls` count. For example, a future channel8 payload can represent three
-provider calls, two input tokens, zero output tokens and two active seconds:
+Channel8 reads `WorkReportV8` with an independent optional `usage.calls` on
+success and known failure. For example:
 
 ```json
 { "kind": "work_result", "command_id": "physical_A", "content": "answer",
@@ -94,37 +90,24 @@ provider calls, two input tokens, zero output tokens and two active seconds:
              "wall_clock_seconds": 2 } }
 ```
 
-`WorkUsageV8::dimensions()` preserves those dimensions. A missing/null/non-whole
-call count stays unknown and charges at the actual parent hold. A known zero
-call count does not erase independently measured time or token usage; a known
-count above the reservation remains visible in full. The prepared type carries
-no reservation selector, cost/confidence override or accounting authority flag.
-It does not authenticate where a measurement came from.
+`WorkUsageV8::dimensions()` preserves these dimensions. Missing/null/non-whole
+calls stay unknown and charge at the actual parent hold. Known zero calls do
+not erase independently measured tokens/time; known overrun remains in full.
+The report supplies no reservation selector, cost/confidence override or
+accounting authority flag. The type does not authenticate receipt origin.
 
-Channel7/6 readers refuse the added call field. There is deliberately no implicit
-conversion into a legacy work-result/usage type that would discard it. Counted
-accounting therefore needs a new core version under ADR-036, with SDK1 unchanged.
-R0785 now implements a shared version-aware server decoder and carries all four
-reported dimensions through success, domain refusal and known-failure settlement.
-The ordinary answer fold still receives its domain fields, while accounting
-travels alongside them without losing calls. Versions7/6 keep their existing
-one-call accounting semantics; the prepared8 branch keeps missing calls unknown.
-The failure idempotency hash keeps the full typed failure body, including8 calls.
-Own physical reservation selection and ordinary answer hashes remain unchanged.
+A version-aware decoder carries all four dimensions through success, domain
+refusal and known-failure settlement. Domain projection does not discard the
+accounting count. Version7 retains its original one-call semantics and refuses
+the added field. Failure idempotency hashes retain the full typed body,
+including8 calls; own physical reservation selection and ordinary answer hashes
+remain unchanged. SDK1 is unchanged.
 
-This server wiring has passed the fast syntax/format check only. Its three
-actual decoder controls are authored for the later native batch; type/runtime
-and HTTP/PG accounting qualification remain pending. The served window remains
-7/6, so8 is still refused at the network boundary. Version-window activation,
-local aggregate reporting and the actual trusted issuer follow. See
-`docs/decisions/2026-10-26_count-preserving-server-report-decoder.md`.
-
-Planned activation serves8/7 and retains channel7's exact shapes for its window.
-Before that rollout, remaining6 nodes need to advance within the existing7
-server window. Then upgrade the server before8 nodes. This paragraph describes
-planned compatibility work; current published message schemas remain7/6.
-The focused contract controls and implementation limits are recorded in
-`docs/decisions/2026-10-26_prepared-counted-channel-8-usage.md`.
+Only core type/publication controls and the server syntax/format gate have run
+for these slices. The actual server decoder, window and billing controls remain
+pending; local counted reporting and the trusted issuer are still gated.
+Method and limits: `docs/decisions/2026-10-26_count-preserving-server-report-decoder.md`
+and `docs/decisions/2026-10-26_server-8-window-and-publication.md`.
 
 ⚠️ Corrected 2026-10-01 (`SIGNOFF-REPAIR.11.78`): the handshake example below said
 `"channel_version": 4` and had no `nonce`, and the result receipt said
@@ -140,8 +123,8 @@ the message it shows.
 `heartbeat-response`. They are generated from the types the server reads and
 writes, and a test fails if one drifts from its type, so a node written without
 this repository's code can be built against them (`PHASE-8.6.3.1`, ADR-036).
-Version 6's messages and work payloads are frozen in `node-channel/6/`.
-Version 5's older publication remains in `node-channel/5/` for historical evidence.
+Version7's messages and work payloads are frozen in `node-channel/7/`.
+The older6/5 publications remain in their directories for historical evidence.
 
 ### Every request is bounded
 
@@ -180,7 +163,7 @@ the channel identity is the certificate.
 
    ```json
    {
-     "channel_version": 7,
+     "channel_version": 8,
      "token_id": "tok_…",
      "node_id": "rol_…",
      "host_claim": "host-a",
@@ -308,7 +291,7 @@ the channel identity is the certificate.
 
    ```json
    {
-     "channel_version": 7,
+     "channel_version": 8,
      "node_id": "rol_…",
      "last_acked_cursor": 3,
      "pending_operations": ["op_…"],
@@ -506,7 +489,8 @@ A polled command's `payload` is a **work item** when the server hands the node
 thread work: an accepted invitation hands the invited role a `contribute`, and a
 challenge of a role's contribution hands that role a `revise`. The node answers
 with an event whose `payload` is a **work report**: a `work_result` carrying the
-answer, or a `work_dead_lettered` when it gives the work up. The channel's
+answer, a `work_failed` for a definitive dispatched failure, or a
+`work_dead_lettered` when it gives the work up. The channel's
 messages type `payload` as any JSON, since a command or an event may carry
 something else. These two payloads have schemas of their own,
 `work-item.schema.json` and `work-report.schema.json`, beside the channel's
@@ -546,7 +530,8 @@ A result, sent in an event once the attempt completed:
 { "kind": "work_result",
   "command_id": "work_evt_0192…",
   "content": "Accept it: the grammar already allows one in arrays.",
-  "usage": { "input_tokens": 812, "output_tokens": 240, "wall_clock_seconds": 9 },
+  "usage": { "calls": 1, "input_tokens": 812, "output_tokens": 240,
+             "wall_clock_seconds": 9 },
   "attempt_id": "patt_0192…" }
 ```
 
@@ -602,7 +587,9 @@ is deferred. Pre-upgrade in-place retries still need historical reconciliation.
 
 ### Channel-7 known-failure receipts
 
-Channel7 reads the separate `WorkReportV7` vocabulary. The server accepts
+Channel7 reads the separate `WorkReportV7` vocabulary during the window.
+Current8 uses `WorkReportV8` and its independent calls dimension above; the
+Rust/Python7 nodes retain the following compatible receipt shape. The server accepts
 `work_failed` as an accounting receipt for a known failure after dispatch, not
 as a contribution. The Rust worker now uses the atomic journal/supervisor
 callbacks for both direct failure and failure proven by status lookup. SDK1's
@@ -1310,7 +1297,7 @@ charged nowhere. The reservation settled is the one the **server** put on the
 work item, never an id the node's payload names. And the receipt now says so:
 
 ```json
-{ "channel_version": 7, "accepted": true,
+{ "channel_version": 8, "accepted": true,
   "refused": { "code": "unauthorized", "message": "authorization denied (…): …" } }
 ```
 

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HeartbeatRequest",
+  "description": "The lease renewal: a heartbeat extends a LIVE lease — the fencing token must be the\none the latest handshake issued. An expired or fenced lease is refused; only a fresh\nhandshake (a new certificate proof) restores it.",
+  "type": "object",
+  "properties": {
+    "channel_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "extensions": {
+      "description": "Optional data for readers that know it (ADR-036), new in channel version\n6 and refused in version 5. The server decides nothing on it and, while\nno key is registered as preserved, stores none.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Extensions"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fencing_token": {
+      "type": "string"
+    },
+    "lease_epoch": {
+      "description": "The lease epoch the fencing token was issued under: the renewal only lands\nif the row STILL carries that epoch — a heartbeat racing a newer handshake\nloses instead of extending the new session.",
+      "type": "integer",
+      "format": "int64"
+    },
+    "node_id": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "channel_version",
+    "node_id",
+    "fencing_token",
+    "lease_epoch"
+  ],
+  "$defs": {
+    "Extensions": {
+      "description": "Optional data for readers that know it (ADR-036): keys `<namespace>.<name>`, `rb` being ReasonBraid's namespace; a reader may ignore any key, and nothing is decided on one. At most 16 keys of at most 64 bytes, and at most 4096 bytes of compact JSON in all; a slot outside these bounds is refused `invalid_extensions`.",
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "maxLength": 64,
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+      }
+    }
+  }
+}

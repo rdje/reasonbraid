@@ -51,3 +51,9 @@ The corrected patch uses repository-relative paths. No other repository changed.
 No generic lesson or macro/G6/G7/G8 qualification promotion is claimed. Next
 .3.3.3.1.2.2 activates8/7 with frozen7 publications/operator examples; local
 counted reporting and actual issuer still follow their separate prerequisites.
+
+R0786 subsequently implements8/7 and freezes exact7/publishes8. The focused
+core publication check passes, while server type/runtime/HTTP/PG and operational
+upgrade qualification remain pending. Current7 nodes and SDK1 stay compatible;
+actual local counted reporting/issuer is still gated. See
+docs/decisions/2026-10-26_server-8-window-and-publication.md.

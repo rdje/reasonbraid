@@ -2,15 +2,38 @@
 
 import errno
 import os
+import selectors
 import signal
 import socket
 import threading
+import time
 
 from harness_guest_broker_inputs import GuestBrokerInputs
 from harness_guest_exchange import GuestCallExchange
 from harness_guest_notice_parent import GuestNoticeParent
 from harness_guest_reply_pipe import GuestReplyReader
 import harness_private_store as store
+import harness_inference_broker as broker
+
+
+MAX_REFUSAL_FRAMES = 16
+EXHAUSTED_BODY = b'{"error":"call budget exhausted"}'
+EXHAUSTED_RESPONSE = broker.response_frame(403, EXHAUSTED_BODY)
+
+
+class _RefusalsJoined(Exception):
+    """The original join stops only post-call denial I/O, never the first reply."""
+
+
+class _RefusalCancellation:
+    def __init__(self, turn):
+        self.turn = turn
+
+    def is_set(self):
+        if self.turn._refusals_stop.is_set():
+            raise _RefusalsJoined
+        self.turn._inputs._reader._guard()
+        return False
 
 
 class GuestBrokerTurn:
@@ -22,7 +45,8 @@ class GuestBrokerTurn:
     Node creator/admission, usage or goal outcome evidence.
     """
     __slots__ = ('_lock', '_inputs', '_parent', '_bridge', '_thread', '_attempted',
-                 '_closed', '_exchange', '_error', '_native_start_attempted')
+                 '_closed', '_exchange', '_error', '_native_start_attempted',
+                 '_refusals_stop')
 
     def __init__(self, inputs, parent, *, source_bridge):
         if hasattr(self, '_lock'):
@@ -44,6 +68,7 @@ class GuestBrokerTurn:
         object.__setattr__(self, '_exchange', None)
         object.__setattr__(self, '_error', None)
         object.__setattr__(self, '_native_start_attempted', False)
+        object.__setattr__(self, '_refusals_stop', threading.Event())
         # Tracked before start: interruption after native thread creation cannot
         # lose the handle or a later exchange's cleanup obligation.
         object.__setattr__(self, '_thread', threading.Thread(
@@ -130,6 +155,7 @@ class GuestBrokerTurn:
             exchange.receive_response()
             if exchange.reply is not None:
                 self._inputs._reader.write_response(exchange.reply)
+                self._refuse_remaining()
         except BaseException as error:
             self._record(error)
             # Keep the actual exchange/Call/input scopes; joining is not cleanup.
@@ -137,6 +163,70 @@ class GuestBrokerTurn:
                 self.stop()
             except BaseException as cleanup:
                 self._record(cleanup)
+
+    def _refuse_remaining(self):
+        # The single original Call is already consumed. Later bounded frames
+        # receive only a fixed denial: no JSON validation, staging, publication,
+        # source rights, Node hold, key access or provider execution is repeated.
+        # join() can stop this service after the actual VM returns, including in
+        # the middle of a frame; it cannot interrupt the first reply's final guard.
+        channel = self._inputs._reader
+        call = self._exchange.call
+        if (not call._response_delivered or call._inputs is not self._inputs
+                or threading.current_thread() is not self._thread):
+            raise store.Refused('original delivered broker reply required')
+        if len(EXHAUSTED_BODY) > self._inputs.offer.provider.maximum.response_bytes:
+            raise store.Refused('bounded fixed guest refusal required')
+        cancellation = _RefusalCancellation(self)
+
+        def check(*, writing=False):
+            cancellation.is_set()
+            self._inputs.check_preparation()
+            channel._check_source(writing=writing)
+
+        try:
+            for _ in range(MAX_REFUSAL_FRAMES):
+                with channel._lock:
+                    if channel._reader_thread is not None:
+                        raise store.Refused('one original refusal read scope required')
+                    channel._reader_thread = threading.get_ident()
+                    try:
+                        check()
+                        broker.read_frame(channel._fd, channel._maximum,
+                                          channel._deadline, cancellation)
+                        check()
+                        channel._frames += 1
+                    finally:
+                        channel._reader_thread = None
+                with channel._write_lock:
+                    if channel._writer_thread is not None:
+                        raise store.Refused('one original refusal write scope required')
+                    channel._writer_thread = threading.get_ident()
+                    try:
+                        check(writing=True)
+                        with selectors.DefaultSelector() as selector:
+                            selector.register(channel._write_fd, selectors.EVENT_WRITE)
+                            offset = 0
+                            while offset < len(EXHAUSTED_RESPONSE):
+                                check(writing=True)
+                                if not selector.select(min(0.05, max(
+                                        0, channel._deadline-time.monotonic()))):
+                                    continue
+                                check(writing=True)
+                                try:
+                                    size = os.write(channel._write_fd, EXHAUSTED_RESPONSE[offset:])
+                                except (BlockingIOError, InterruptedError):
+                                    continue
+                                if not 0 < size <= len(EXHAUSTED_RESPONSE)-offset:
+                                    raise store.Refused('fixed refusal write made no progress')
+                                offset += size
+                                check(writing=True)
+                        channel._responses += 1
+                    finally:
+                        channel._writer_thread = None
+            raise store.Refused('fixed post-call refusal frame limit')
+        except _RefusalsJoined:
+            return  # local service stop only; original Call/VM/source custody remains
 
     def stop(self):
         """Cancel work and wake I/O; preserve Call and outer physical owners."""
@@ -162,9 +252,14 @@ class GuestBrokerTurn:
             raise BaseExceptionGroup('guest broker stop failures', failures)
 
     def join(self):
-        """Join the actual thread without closing its retained Call or inputs."""
+        """Stop post-call denials and join, retaining original reply/Call/inputs.
+
+        The VM coordinator calls this after its producer returns. The denial stop
+        cannot cancel a first response still completing its final delivery guard.
+        """
         if threading.current_thread() is self._thread:
             raise store.Refused('broker thread cannot join itself')
+        self._refusals_stop.set()
         with self._lock:
             started = self._thread.ident is not None
             if self._native_start_attempted and not started:

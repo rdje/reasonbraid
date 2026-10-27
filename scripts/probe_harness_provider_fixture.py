@@ -3,6 +3,7 @@
 
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import hashlib
 import json
 import os
 import ssl
@@ -79,6 +80,7 @@ def server(work, request, value, case='positive', *, tls_version='1.3', tls_dire
             state['requests'].append({'method':'POST', 'path_matches':self.path=='/v1/responses',
                 'host_matches':self.headers.get('Host')==transport.HOST, 'tls':self.connection.version(),
                 'body_matches':body==request.encoded, 'content_type_matches':self.headers.get('Content-Type')=='application/json',
+                'body_sha256':hashlib.sha256(body).hexdigest(),
                 'authorization_matches':auth==['Bearer '+value], 'credential_in_body':value.encode() in body})
             if arrival is not None:
                 state['response_hold_observed']=True;arrival.set()

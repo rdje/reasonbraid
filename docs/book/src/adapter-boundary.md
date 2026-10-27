@@ -3589,8 +3589,20 @@ errors remain inspectable through `turn.exchange` and `turn.error`, including
 after thread completion. Construction/publication/response failure cancels the
 original Event and wakes I/O without closing Call or outer inputs.
 
+After its one successful reply, the broker returns a fixed
+`{"error":"call budget exhausted"}` with status403 for at most16 further bounded
+FIFO frames. These denials create no additional Call, staged input, Node hold,
+key access, source handoff or provider request. Their bodies are not interpreted
+or echoed; malformed framing, excessive length/count, changed inputs and the
+original cancellation/deadline stop work. Denial writes use the existing
+response-byte cap, fixed FIFO pair and original work cut.
+
 `stop()` requests cancellation and stops the borrowed source direction and FIFO
-copies. `join()` consumes the actual thread without releasing its exchange.
+copies. `join()` stops this post-call denial service and consumes the actual
+thread without releasing its exchange. The VM coordinator invokes it after the
+original producer returns; this service stop cannot interrupt the original
+reply's final delivery guard. Partial denial reads/writes can stop at join
+because the VM has finished, while all original physical owners remain held.
 Only explicit `close()` after local I/O/VM cleanup closes the local
 exchange; it first stops and confirms the join. An unconfirmed join retains the
 Call even if the thread currently appears dead. Unknown native startup likewise
@@ -3865,9 +3877,51 @@ add no command, descriptor or execution selector to that entrypoint.
 This qualifies original native preparation/readiness and pre-grant direct stop.
 It issues no VM/provider grant and uses synthetic CA data rather than testing
 TLS. Historical artifact receipts remain protected input data, with no relabeling
-as a current VM run. Actual VM/Call/source execution, provider-boundary clocks,
-unexpected rights/inheritance, descendant cleanup and outer proof still precede
-trusted opt-in. Evidence: `docs/tasks/PEER-COLLAB.md`, R0896.
+as a current VM run. The coupled execution control below adds actual VM/Call/
+source evidence. Provider-boundary clocks, unexpected rights/inheritance,
+descendant cleanup and outer proof still precede trusted opt-in. Evidence:
+`docs/tasks/PEER-COLLAB.md`, R0896.
+
+### Native original guest and source exchange
+
+A second explicitly selected native control composes the original Node/SQLite
+turn, execution grant, real VM and pinned guest CLI, original received Call,
+eight opened source rights and fixed source controller. An owned loopback TLS1.3
+fixture supplies a synthetic response. The guest receives that response, further
+guest frames receive fixed no-spend denials, and the VM exits before its original
+cut. The source completion, exact source-process finish and original Completed
+fact precede ending the source loans and consuming the guest observation/direct
+wait. The control requires completed/zero exit, confirmed group signals,
+complete output and protected input readback. Console text supplies no authority.
+
+```bash
+python3 -B scripts/project_env.py env \
+  REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/QUALIFIED_ID \
+  cargo test -p reasonbraid-node --test worker_delivery \
+  bound_guest_native_original_vm_source_exchange_and_stopped_fact -- --ignored --nocapture
+```
+
+Asset/path requirements match the preparation control above. Only the test's own
+fresh synthetic credential and CA are used. Its operator model matches the
+existing pinned guest program. That SDK omits `max_output_tokens`, so the existing
+validator inserts2048; the synthetic reservation and call ceiling explicitly
+cover that default. A smaller operator ceiling correctly refuses that request;
+the test changes no production normalization or limit.
+
+The exact SDK request body is not assumed in advance. The independent TLS
+server hashes the actual received HTTP body, and the test compares that digest
+with the original Node-received Call digest. This data comparison accompanies
+the fixed route/host/type/Authorization assertions and exactly one TLS POST.
+The original source journal has Dispatch then Completed with synthetic1/1 usage.
+The same root turn and full outer charge remain held, with no result event,
+terminal or outer settlement.
+
+This is native synthetic integration on macOS27.0.1/arm64, not a real-provider or
+trusted-adapter qualification. Historical artifact receipts retain their original
+labels. Source/provider clock-origin delays, unexpected rights/inheritance,
+remaining process-tree/issuer/cap/permission/restart faults and outer outcome proof
+remain owned before opt-in; full CI and API publication follow in the later
+verification batch. Evidence: `docs/tasks/PEER-COLLAB.md`, R0897.
 
 ### Original-call opened-input publication
 

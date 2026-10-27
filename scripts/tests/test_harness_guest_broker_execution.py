@@ -21,7 +21,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts'))
 from harness_guest_broker_execution import GuestBrokerExecution
-from harness_guest_broker_turn import GuestBrokerTurn
+from harness_guest_broker_turn import GuestBrokerTurn, MAX_REFUSAL_FRAMES
 from harness_guest_reply_pipe import GuestReplyReader
 from harness_inference_broker import response_frame
 import harness_guest_session as guest_session
@@ -105,8 +105,11 @@ def child(mode, write_fd):
             peer_errors, observations, reaped = [], [], []
             join_finished = threading.Event()
             release_final_guard = threading.Event()
+            partial_frame_read = threading.Event()
+            refusal_wait_entered = threading.Event()
             native_join = GuestBrokerTurn.join
-            native_write = os.write
+            native_write, native_read = os.write, os.read
+            native_select = response.selectors.DefaultSelector.select
 
             def joined(turn):
                 release_final_guard.set()
@@ -118,6 +121,19 @@ def child(mode, write_fd):
                 if mode == 'final-guard' and fd == inputs._reader._write_fd:
                     assert release_final_guard.wait(2), 'successful VM cancelled before reply guard joined'
                 return size
+
+            def observed_read(fd, maximum):
+                data = native_read(fd, maximum)
+                if mode == 'exhausted-partial' and fd == inputs._reader._fd and data == b'ab':
+                    partial_frame_read.set()
+                return data
+
+            def selected(selector, timeout=None):
+                if (mode == 'exhausted-cancel' and inputs._reader.frames_read == 2
+                        and any(key.fd == inputs._reader._write_fd
+                                for key in selector.get_map().values())):
+                    refusal_wait_entered.set()
+                return native_select(selector, timeout)
 
             def node_peer():
                 try:
@@ -174,6 +190,52 @@ def child(mode, write_fd):
                     else:
                         body.extend(part)
                 assert body == expected, 'VM peer did not receive original reply'
+                if mode in ('exhausted', 'exhausted-limit'):
+                    expected = response_frame(403, b'{"error":"call budget exhausted"}')
+                    frames = ((frame(inputs._profile), b'{}') if mode == 'exhausted'
+                              else (b'{}',)*MAX_REFUSAL_FRAMES)
+                    for data in frames:
+                        send(inputs, data)
+                        refused, cut = bytearray(), min(parent.deadline, time.monotonic()+0.5)
+                        while len(refused) < len(expected) and time.monotonic() < cut:
+                            try:
+                                refused.extend(os.read(original_guest._fifos['inference.in'],
+                                                       len(expected)-len(refused)))
+                            except BlockingIOError:
+                                time.sleep(0.005)
+                        assert refused == expected, 'post-call guest frame never received fixed refusal'
+                    assert inputs._reader.frames_read == 1+len(frames)
+                    assert inputs._reader.responses_written == 1+len(frames)
+                    assert execution.turn.exchange.call._sequence == 1
+                if mode == 'exhausted-partial':
+                    os.write(original_guest._fifos['inference.out'], b'RBINF1 6\nab')
+                    assert partial_frame_read.wait(2), 'partial denial frame never consumed'
+                if mode == 'exhausted-cancel':
+                    output_fd = original_guest._fifos['inference.in']
+                    filled = 0
+                    while True:
+                        try:
+                            filled += native_write(output_fd, b'x'*65536)
+                        except BlockingIOError:
+                            break
+                    assert filled > 0
+                    send(inputs, b'{}')
+                    # The fixed denial waits on a real full FIFO, then original
+                    # cancellation must wake it without publishing another Call.
+                    assert refusal_wait_entered.wait(2), 'fixed denial never reached full FIFO wait'
+                    parent.cancel.set()
+                    assert execution.turn._thread is not threading.current_thread()
+                    execution.turn._thread.join(timeout=2)
+                    assert not execution.turn._thread.is_alive()
+                    assert inputs._reader.responses_written == 1
+                    observations.append(True)
+                    raise producer_error
+                if mode in ('exhausted-malformed', 'exhausted-limit'):
+                    if mode == 'exhausted-malformed':
+                        os.write(original_guest._fifos['inference.out'], b'RBINF1 0\n')
+                    assert parent.cancel.wait(2), 'invalid or excess denial input did not stop work'
+                    observations.append(True)
+                    raise producer_error
                 assert not original_guest._closed
                 assert all(os.fstat(fd).st_ino > 0 for fd in guest_fds+outer_fds)
                 observations.append(True)
@@ -208,6 +270,8 @@ def child(mode, write_fd):
                 sys.settrace(trace)
             with patch.object(guest_session.vm, 'run', side_effect=producer) as run, \
                     patch.object(runtime, 'kill_and_reap', side_effect=reap), \
+                    patch.object(os, 'read', side_effect=observed_read), \
+                    patch.object(response.selectors.DefaultSelector, 'select', new=selected), \
                     patch.object(response.os, 'write', side_effect=written), \
                     patch.object(GuestBrokerTurn, 'join', new=joined):
                 try:
@@ -231,7 +295,7 @@ def child(mode, write_fd):
             exchange = execution.turn.exchange
             if exchange is not None:
                 assert not exchange.call._closed  # retained until actual source wait
-            if mode in ('normal', 'final-guard', 'live-source'):
+            if mode in ('normal', 'final-guard', 'live-source', 'exhausted', 'exhausted-partial'):
                 assert raised is None and result is execution.result, (execution.errors, peer_errors)
                 assert result.data()['provider_usage'] is None
                 assert result.data()['outer_outcome'] is None
@@ -317,6 +381,20 @@ class GuestBrokerExecutionControls(unittest.TestCase):
 
     def test_no_original_grant_executes_no_vm(self):
         self.assertEqual(self.run_child('no-grant')['ran'], 0)
+
+    def test_further_actual_fifo_frames_receive_fixed_denials_without_another_call(self):
+        self.assertFalse(self.run_child('exhausted')['raised'])
+
+    def test_actual_vm_return_joins_a_partially_read_denial_frame_without_cancelling_reply(self):
+        self.assertFalse(self.run_child('exhausted-partial')['raised'])
+
+    def test_malformed_framing_and_refusal_count_limit_stop_original_work(self):
+        for mode in ('exhausted-malformed', 'exhausted-limit'):
+            with self.subTest(mode=mode):
+                self.assertTrue(self.run_child(mode)['raised'])
+
+    def test_original_cancellation_stops_post_call_io_on_a_full_actual_fifo(self):
+        self.assertTrue(self.run_child('exhausted-cancel')['raised'])
 
     def test_reaped_vm_may_consume_body_before_reply_final_guard_without_false_cancel(self):
         self.assertFalse(self.run_child('final-guard')['raised'])

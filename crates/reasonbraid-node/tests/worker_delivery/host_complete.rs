@@ -6,13 +6,13 @@ use std::time::Instant;
 
 use reasonbraid_node::{HostBudgetLimits, HostCallEvent, HostFixtureConfig, HostTurnOutcome};
 
-struct TlsFixture {
+pub(super) struct TlsFixture {
     child: Option<Child>,
     input: Option<ChildStdin>,
     output: BufReader<ChildStdout>,
 }
 impl TlsFixture {
-    fn start(relative: &str, mode: &str) -> Self {
+    pub(super) fn start(relative: &str, mode: &str) -> Self {
         let root = reasonbraid_core::repository_root().unwrap();
         let mut child = Command::new("python3")
             .args([
@@ -37,7 +37,7 @@ impl TlsFixture {
             output,
         }
     }
-    fn read(&mut self) -> Value {
+    pub(super) fn read(&mut self) -> Value {
         let mut line = String::new();
         assert!(
             self.output.read_line(&mut line).unwrap() > 0,
@@ -45,7 +45,7 @@ impl TlsFixture {
         );
         serde_json::from_str(&line).unwrap()
     }
-    fn finish(&mut self) -> Value {
+    pub(super) fn finish(&mut self) -> Value {
         drop(self.input.take());
         let result = self.read();
         assert!(self.wait().unwrap().unwrap().success());

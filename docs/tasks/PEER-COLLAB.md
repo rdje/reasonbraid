@@ -23025,10 +23025,16 @@ silently promoted.
                     to discriminate the unhandled guard/cancel window; preserve
                     all actual cleanup/expiry/refusal and post-grant behavior.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.4.2`
-                  Status: `pending`
+                  Status: `done`
                   Goal: actual original Node/VM/Call/source positive and owned
                     synthetic TLS exchange; exact source facts/local cleanup and
                     bounded observations, no external model or root settlement.
+                  Verification: R0897 attached change record below; selected actual
+                    native path passes with completed/zero exit, group/output/
+                    input-readback observations and original source fact/charge.
+                    Fixed post-call denials repair the captured native shutdown
+                    hang; all failed attempts and original limits are retained.
+                  Commit: REASONBRAID-REPAIR-0897; exact hash through Git.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.4.3`
                   Status: `pending`
                   Goal: qualify the tracked original clock-origin/startup/grant
@@ -23973,7 +23979,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.2` | `pending` | Actual original Node/VM/Call/source exchange with owned synthetic TLS; preparation and pre-grant stop now have native evidence |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.3` | `pending` | Original source/provider clock-origin and delayed grant qualification after the native coupled positive |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -25439,3 +25445,74 @@ silently promoted.
   actual preparation from the still-pending full VM/source gates. Generated review
   derives from this record. No new decision/live ledger, schema/SDK/default change
   or broad qualification snapshot upgrade; Native4.4 remains active.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.2
+
+- Change record: 2026-10-27 | REASONBRAID-REPAIR-0897 | Complete original native guest/source exchange and bounded post-call refusals
+- Behavior: The selected native Rust control composes original Node/SQLite and
+  active-turn custody, execution grant, actual VM/pinned CLI, original Call and
+  eight source rights, fixed source controller and owned synthetic TLS1.3 POST.
+  An independent wire-body SHA256 matches the original received Call digest;
+  route/host/type/Authorization remain checked. Original source completion,
+  direct finish and Completed fact precede loan release, guest observation and
+  exact direct wait. The fixed broker now denies at most16 subsequent bounded
+  FIFO frames with a fixed403 exhaustion body under the unchanged original cut.
+  No additional Call/staging/rights/key/hold/provider operation occurs. Actual
+  VM completion/join stops only this denial service, including a partial frame,
+  preserving the first reply's final guard and original physical input custody.
+  Malformed framing, excessive length/count and cancellation still stop work.
+- Limits: Native synthetic integration on macOS27.0.1/arm64 only. The original
+  root/outer charge stays held with no result event, terminal or settlement.
+  Console data authenticates no authority/goal/usage; source synthetic1/1 usage
+  comes through the actual source fact path. Historical artifact labels remain
+  input data. Clock-origin/delayed-grant4.4.3, rights/inheritance4.4.4, remaining
+  process-tree/issuer/cap/permission/restart4.4.5 and outer3.5.3.2 precede trusted
+  opt-in. Full CI/fresh API38.3/remote38.4 remain later; no real model/provider
+  key, default SDK activation or production limit change. Sixteen denials are a
+  fixed service bound, not sixteen additional calls; work stops at that bound.
+- Documentation: current
+- [x] **ROOT CAUSE** — native run-1 rc=101 (4.08s), UnexpectedEof before Call;
+  diagnostic-1 rc=0 captures an actual29,208B SDK frame without max_output_tokens
+  and the broker's canonical-request maximum refusal. Existing validation supplies
+  2048; synthetic cap50 was incompatible. Corrected only the test reservation/
+  explicit limits through an additive helper preserving old defaults. Native
+  run-2 rc=101 (4.12s) receives Call then ReservationFailed; read-only original
+  SQLite census rc=0 shows outcome_unknown with crash-recovery evidence. The
+  test's extra reconcile() calls recover(now) on its live dispatched attempt;
+  removed that incorrect reconnect. Native run-3 rc=101 (18.51s) records original
+  Dispatch+Completed then times out awaiting observation. Actual retained VM
+  console shows Codex completion and later denial probes blocked until original
+  cancellation. Source inspection locates the thread ending after its first
+  reply; original diagnostic channel served later refusals. Actual FIFO control
+  rc=1, seven tests (8.746s), failure-821bwtj_, reproduces missing fixed denial.
+  Raw native/diagnostic logs remain in target/native_guest_source_2026-10-27/.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_guest_native_original_vm_source_exchange_and_stopped_fact -- --ignored
+  --nocapture rc=0 with REASONBRAID_NATIVE_GUEST_ARTIFACTS=
+  target/harness-gateway-probes/guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae:
+  one passed/42 filtered, 6.02s (30.33s build), run-5/output.log. Requires original
+  observed completed/exit0, direct reap, group signals, complete output, input
+  readback, original-deadline flag and delivered reply; exact guest/source waits
+  are consumed. Independent TLS state has one exact-auth POST, matching original
+  body digest and no credential in body; source journal has Dispatch/Completed,
+  same active root/full outer charge and no events/terminal. Earlier run-4 rc=0
+  (6.10s) passed before these stronger cleanup-data assertions; no widened cut.
+- [x] **NO REGRESSION** — check_script_controls.py --run
+  test_harness_guest_broker_execution.py rc=0: ten tests (13.672s),12 consumed
+  child cases. Actual FIFO denials for valid/opaque bodies,16-frame stop,
+  malformed framing, actual partial-frame join and confirmed full-FIFO write
+  cancellation preserve one original Call, joined scopes and no console authority.
+  Prior final-guard, no-grant, live-source, producer error/pending child/SIGINT
+  controls remain. An intermediate test interceptor shadowed the socket reader
+  (failure-l34hd6bi, rc=1); renamed it, preserving the separate original socket
+  helper. test_harness_provider_fixture.py rc=0,11 tests (0.175s). cargo fmt --all
+  rc=0; git diff --check rc=0. Normal hooks run affected Python controls fresh;
+  no manual broad unchanged suite, full CI or new qualification snapshot.
+- [x] **LOCKSTEP** — one attached record, task frontier/index, MEMORY.md and book
+  explain the exact native command, unchanged2048 normalization/default ceiling,
+  independent wire-body comparison, bounded no-spend denials and remaining gates.
+  Generated review derives from this record; no duplicate routine decision/live
+  ledger. Same-root ownership, once claims, original admission/cut, fixed source
+  entrypoint, protected artifacts and physical cleanup boundaries remain intact.
+  build_book_pages.py rc=0; make book rc=0 (target/native_guest_source_2026-10-27/book.log).

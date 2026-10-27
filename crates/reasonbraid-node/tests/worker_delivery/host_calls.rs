@@ -49,10 +49,23 @@ pub(super) async fn active_with_limits(
     tag: &str,
     limits: HostBudgetLimits,
 ) -> (Fixture, Node, Arc<LocalBudget>, ActiveHostTurn) {
+    active_with_budgets(stub, tag, parent(), limits).await
+}
+
+pub(super) async fn active_with_budgets(
+    stub: &StubControlPlane,
+    tag: &str,
+    reservation: BudgetDimensions,
+    limits: HostBudgetLimits,
+) -> (Fixture, Node, Arc<LocalBudget>, ActiveHostTurn) {
     let (fixture, node) = node_at(stub, tag).await;
     node.reconcile().await.unwrap();
-    let command =
-        seed_with_reservation(node.journal(), tag, serde_json::to_value(parent()).unwrap()).await;
+    let command = seed_with_reservation(
+        node.journal(),
+        tag,
+        serde_json::to_value(&reservation).unwrap(),
+    )
+    .await;
     let now = Utc::now();
     let operation = node
         .journal()
@@ -64,7 +77,7 @@ pub(super) async fn active_with_limits(
         .prepare_attempt("patt_bound_calls", &operation, now)
         .await
         .unwrap();
-    let local = Arc::new(LocalBudget::new(parent()));
+    let local = Arc::new(LocalBudget::new(reservation));
     let prepared = node
         .prepare_host_turn(
             "patt_bound_calls",

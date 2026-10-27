@@ -524,6 +524,7 @@
 - [`2026-10-27_original-terminal-node-broker-notice-publication.md`](docs/decisions/2026-10-27_original-terminal-node-broker-notice-publication.md) — How does Node send one terminal notice from the original received guest call?; Does a locally published notice prove peer receipt or producer cleanup?; How is nonblocking guest notice backpressure bounded without renewing time?
 - [`2026-10-27_retained-original-guest-call-exchange.md`](docs/decisions/2026-10-27_retained-original-guest-call-exchange.md) — Who retains original guest call resources when publication or notice waiting fails?; How does the original exchange handle a notice racing the final send guard?
 - [`2026-10-27_retained-original-node-broker-call-reception.md`](docs/decisions/2026-10-27_retained-original-node-broker-call-reception.md) — Who retains Node broker-call labels after original channel consumption?; Does receiving a matched call offer authenticate its body or reserve a hold?; Which clock bounds original Node call waiting and partial-frame reads?
+- [`2026-10-27_startup-only-opened-input-capsule-receiver.md`](docs/decisions/2026-10-27_startup-only-opened-input-capsule-receiver.md) — How does the opened-input receiver safely adopt native descriptor rights?; What source handles and version pins does the capsule carry?; Does receiving a capsule authorize provider work or establish its sender's origin?
 
 ## Promoted lessons
 

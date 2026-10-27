@@ -3116,6 +3116,51 @@ keeps descriptor receipt outside the multithreaded Node process; no bridge or
 provider integration is claimed yet. Plan and qualification limits:
 `docs/decisions/2026-10-27_original-opened-input-capsule-plan.md`.
 
+### Startup-only opened-input capsule receipt
+
+The host-side library now receives eight fixed source handles over a dedicated
+anonymous bridge: call work directory, canonical request body, copied CA,
+provider profile, profile folder, credential folder, attempts folder and repository
+root. It transfers no credential key. The frame contains bounded scope/sequence
+and source-version metadata; material bytes and native descriptor numbers stay
+out of it. Guarded publication from the original call and actual protected
+producer-input comparison remain separate implementation steps.
+
+The receiver must run in the main Python thread before watcher threads, runtime
+queries or exec. It claims one receive attempt, with all reads sharing one cut
+contained by the caller's deadline and five seconds. Received handles become
+noninheritable before leaving adoption. Actual source type, owner, permissions,
+ACL, read-only state, same volume and file-version pins must match; mutable
+directory timestamps are allowed. Missing, extra, truncated, misplaced or foreign
+rights and malformed frames refuse while draining every received handle.
+
+For a trusted fixed startup caller that already holds its dedicated bridge:
+
+```python
+receiver = GuestInputReceiver(bridge, deadline=original_deadline)
+capsule = receiver.receive()
+try:
+    capsule.check()  # source metadata only; producer binding is still required
+    # Retain capsule through the actual consumer's cleanup.
+finally:
+    capsule.close()
+```
+
+The bridge is borrowed and shut down after the attempt; its caller owns physical
+close and must detach a socket wrapper borrowed from stdio. The capsule owns the
+received source leases and claims every descriptor before draining close errors.
+One failure propagates unchanged; multiple failures retain their original objects
+in a group. Repeated close cannot close an unrelated handle reusing a released
+number. Neither a received capsule nor matching labels establish sender origin,
+Node admission, Dispatch, provider permission, usage or cleanup.
+
+Six focused real socket/file controls pass on the selected macOS runtime,
+including initially inheritable received rights, refusal cleanup, source-version
+change, short expiry and injected close/interruption failures. The current fixed
+worker does not invoke this library. Node bridge, actual sender/producer binding
+and positive VM/provider integration remain pending. Details and limits:
+`docs/decisions/2026-10-27_startup-only-opened-input-capsule-receiver.md`.
+
 ### Retained original Node call reception
 
 `worker.receive_broker_call()` attempts one first-call receive on that original

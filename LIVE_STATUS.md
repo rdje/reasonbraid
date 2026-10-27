@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Startup-only opened-input capsule receiver (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.1`)
+
+R0858 adds bounded protocol2 source-lease receipt before Python watcher threads
+or exec. Eight fixed roles, original file-version pins, root/volume/private/ACL/
+read-only checks and immediate noninheritability; all refusal paths drain rights,
+including unexpected later ancillary handles. Single attempt and one contained
+cut; close claims every fd before draining/preserving errors. Six actual socket/
+file controls pass after normalizing malformed JSON refusal types. No key/query/
+VM/provider/Node integration; guarded original sender and actual producer match
+follow. Product wire/SDK/macros stable. Details:
+docs/decisions/2026-10-27_startup-only-opened-input-capsule-receiver.md.
+
 ## 2026-10-27 — Dependent source close custody (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.1`)
 
 R0857 reproduces the same released-fd retry in six named dependent owners and

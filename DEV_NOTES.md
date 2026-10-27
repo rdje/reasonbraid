@@ -1,6 +1,18 @@
 # DEV_NOTES.md
 
 
+## 2026-10-27 — Startup-only opened-input capsule receiver (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.1`)
+
+R0858 adds bounded protocol2 source-lease receipt before Python watcher threads
+or exec. Eight fixed roles, original file-version pins, root/volume/private/ACL/
+read-only checks and immediate noninheritability; all refusal paths drain rights,
+including unexpected later ancillary handles. Single attempt and one contained
+cut; close claims every fd before draining/preserving errors. Six actual socket/
+file controls pass after normalizing malformed JSON refusal types. No key/query/
+VM/provider/Node integration; guarded original sender and actual producer match
+follow. Product wire/SDK/macros stable. Details:
+docs/decisions/2026-10-27_startup-only-opened-input-capsule-receiver.md.
+
 ## 2026-10-27 — Dependent source close custody (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.1`)
 
 R0857 reproduces the same released-fd retry in six named dependent owners and

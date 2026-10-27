@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-27 Startup-only opened-input capsule receiver](2026-10-27_startup-only-opened-input-capsule-receiver.md) | bounded source leases; startup only | R0858 adopts actual fixed-role rights with noninheritability/refusal cleanup and original cut; six native controls pass, guarded sender/producer match remain separate. |
 | [2026-10-27 Dependent source close custody and error draining](2026-10-27_dependent-source-close-custody-and-error-draining.md) | P1 named source owners; preserve failures | R0857 reproduces six owner/ctor writer retry hazards, claims before close and drains image siblings/all errors; focused fd and existing pending-lifetime controls pass, no native VM claim. |
 | [2026-10-27 Claim source descriptors before ambiguous close](2026-10-27_claim-source-descriptors-before-ambiguous-close.md) | P1 source fd reuse; verified fix | R0856 reproduces file/directory cleanup closing a reused unrelated fd after native close error; claim-before-close fixes the unchanged actual-fd control, capsule implementation stays separate. |
 | [2026-10-27 Original opened-input capsule plan](2026-10-27_original-opened-input-capsule-plan.md) | in progress; native rights adoption constraint | R0856 owns actual source-handle transfer/comparison before code; selected runtime receives inheritable rights, so adoption precedes threads/exec and Node bridge remains separate. |

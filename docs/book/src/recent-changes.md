@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-10-27 — Write exact original replies to the held guest FIFO
+
+`REASONBRAID-REPAIR-0889` · `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.3` · source: `docs/tasks/PEER-COLLAB.md`
+
+The original GuestInferenceChannel owns tracked nonblocking, noninheritable copies of both held FIFO roles. write_response(reply) accepts only the protected GuestCallReply for a Call borrowing that exact channel and Session. It claims delivery once and writes the existing RBOUT1 status200 frame under the original Event/root and the same first-byte reply cut, without caller FD/body/status or a renewed window. Separate role locks permit a waiting request read during delivery. Failure poisons before unlocking, cancels the original Event and drains both copies after active I/O; ambiguous close never retries its number, and both role errors remain visible. Call/Session/outer inputs remain caller-owned through actual producer cleanup.
+
+**Limits:** Complete local writes and status200 are transport observations, not guest consumption, Node admission, usage, cleanup/reaping, VM outcome or goal completion. Fixed broker main remains preparation-only. Controlled pipe peers and simulated runtime/images establish no actual Node/provider/VM qualification. Fixed coordinator follows at PEER-COLLAB.4.3.2.2.2.4.3.4.4.4; native4.4 and full CI/fresh API38.3/remote38.4 stay separately owned before opt-in/push.
+
+**Documentation:** current
+
+- [x] **ROOT CAUSE** — original channel owned only inference.out; the original Call/exchange now retains bounded pipe data but no writer. Actual opcode-boundary SIGINT reproduced an inherited constructor leak: os.dup returned fd22 before STORE_ATTR tracked it, so cleanup could not drain it. Reproduction/native1: target/guest_fifo_reply_2026-10-27/signal-before. Both role acquisitions now mask blockable signals until tracking/checking and restore the original mask.
+- [x] **ADDRESSED** — focused check_script_controls.py --run test_harness_guest_channel_response.py passes native0, five tests (8.272s): ten isolated fixed-stdio children use actual exported source rights, original Calls/replies and real guest FIFOs. Exact frame/once/foreign refusal, transient and partial writes, cancellation after five actual bytes, full-FIFO original expiry, earlier frozen-cut expiry, replaced FIFO and concurrent pending read pass. The initial fixture incorrectly used GuestReplyReader as a context manager; actual TypeError retained at target/script-controls-failures/failure-_pgqt0jz, corrected with contextlib.closing. No product API was weakened.
+- [x] **NO REGRESSION** — focused original test_harness_guest_channel.py passes native0, nine tests (0.546s), including existing read/close/recursive callback behavior, original pending-VM cleanup with both copies held, and actual pair close errors plus descriptor reuse without numeric retry. The signal control passes native0, one test/two actual SIGINT assignments (0.101s), draining both copies; earlier read-only fix receipt signal-after remains under the same guest_fifo_reply directory. Normal hooks run affected controls afresh on the final staged inputs. Full manual unchanged suites are deferred.
+- [x] **LOCKSTEP** — this single record, task index/frontier, MEMORY.md and affected book reflect the same library writer and remaining fixed-main/native limits. Generated review derives from this record; no repeated live-ledger entry, schema/SDK/contract-token change or qualification claim.
+
 ## 2026-10-27 — Retain original replies and terminal notices through exchange races
 
 `REASONBRAID-REPAIR-0888` · `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.4` · source: `docs/tasks/PEER-COLLAB.md`

@@ -21,7 +21,8 @@ class GuestBrokerCall:
     """
     __slots__ = ('_stack', '_lock', '_closed', '_inputs', '_cancel', '_sequence',
                  '_staged', '_certificate', '_publication_attempted', '_input_export_attempted',
-                 '_input_export_published', '_response_attempted', '_response_cut')
+                 '_input_export_published', '_response_attempted', '_response_cut',
+                 '_response_delivery_attempted', '_response_delivered')
 
     def __init__(self, inputs, sequence):
         if hasattr(self, '_stack'):
@@ -34,6 +35,8 @@ class GuestBrokerCall:
         object.__setattr__(self, '_input_export_published', False)
         object.__setattr__(self, '_response_attempted', False)
         object.__setattr__(self, '_response_cut', None)
+        object.__setattr__(self, '_response_delivery_attempted', False)
+        object.__setattr__(self, '_response_delivered', False)
         try:
             if (type(inputs) is not GuestBrokerInputs or type(sequence) is not int
                     or not 1 <= sequence <= 2**63-1):

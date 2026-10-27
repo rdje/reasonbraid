@@ -3452,7 +3452,8 @@ separate. Native paired-transfer and selected actual Node controls pass; fixed C
 alias/family/missing-profile controls use the real pipe roles. Issuer/runtime/
 engine evidence in source success remains simulated. No original positive Node/
 VM, inherited-descriptor or full lifecycle qualification follows. The broker
-still prepares only; inference response writing and VM coordination remain next.
+still prepares only; the library FIFO writer is described below and VM
+coordination remains next.
 Details: `docs/decisions/2026-10-27_original-fixed-reply-pipe-role-transfer.md`.
 
 ### Bounded reply for the original Call
@@ -3483,18 +3484,64 @@ original stdio2, Call and outer input custody remain with their owners. Cleanup
 errors preserve the original cause. A successful reply is immutable transport
 data, with no public constructor, copy or serializer. Exact-Call data inspection
 after closure renews no work permission; the later guest writer must check its
-actual Session, Event and deadline again.
+actual Session, Event and the same frozen response deadline again.
 
 The source-publication flag means local full send, not peer adoption or Node
 acceptance. A body plus EOF proves no token usage, producer cleanup, child reap,
 VM outcome or completed goal. The fixed broker main still prepares only; the
 retained exchange now integrates this operation as described below; the fixed
-coordinator and guest response writer remain separate work.
+coordinator remains separate work. The original FIFO writer follows below.
 Six focused controls use actual fixed-slot pipes, source-rights transfers and
 original FIFO-derived Calls with controlled reply peers. Runtime/image inputs
 are simulated; there is no actual Node admission, provider query/key, or VM
 qualification. Evidence and ownership: `docs/tasks/PEER-COLLAB.md`, change record
 for `REASONBRAID-REPAIR-0887`.
+
+### Deliver an original reply to its guest FIFO
+
+```python
+result = exchange.receive_response()  # reply data or a matching terminal notice
+if exchange.reply is not None:
+    inputs.reader.write_response(exchange.reply)
+```
+
+The inference channel's `write_response(reply)` accepts only a protected
+`GuestCallReply` belonging to a Call that borrowed this exact channel and guest
+Session. There are no caller descriptor, body, status or deadline arguments.
+Foreign objects refuse before changing their Call or cancellation Event.
+The example shows library composition; it does not activate the fixed broker.
+Cancellation from a racing terminal notice still refuses the write.
+The original Call and inputs must remain held through actual producer cleanup.
+
+Before execution the channel duplicates both held original FIFOs: request
+`inference.out` and response `inference.in`. Both copies are nonblocking and
+noninheritable, with original file identity and protected paths rechecked during
+I/O. Blockable signals remain masked across duplicate acquisition and tracking;
+the prior mask is restored before construction returns. No FIFO is reopened by
+pathname. Separate read/write locks allow a request reader to wait while the
+reply is written.
+
+One delivery attempt is claimed before work. It writes the existing
+`RBOUT1 200 <body-length>\n<body>` frame using only the exact reply's bounded body.
+The original Event, root deadline and first-byte response deadline are checked
+throughout: delivery cannot restart the five-second partial-message window.
+Partial writes advance only by the bytes actually written. Backpressure is
+bounded; cancellation, expiry, replaced inputs or any uncertain write poisons
+the channel and forbids replay. Failure cancels the original Event and drains
+both owned FIFO copies after active I/O unwinds, preserving operation and cleanup
+causes. An ambiguous close never retries its numeric descriptor, and an error
+closing one role still drains the other. Original Session, Call and outer input
+cleanup remain caller-owned.
+
+`responses_written` counts complete local frame writes only. Status200, a full
+write and body data prove neither guest consumption nor provider usage, cleanup,
+reaping, Node acceptance, VM outcome or goal completion. Actual FIFO/pipe controls
+cover exact framing, foreign refusal, partial/transient writes, cancellation,
+backpressure, original deadlines, replacement, concurrent reading and close.
+Native SIGINT at each duplicate assignment and actual descriptor reuse exercise
+custody. Runtime/image inputs remain simulated; no actual Node/provider/VM
+qualification is claimed. Evidence and ownership: `docs/tasks/PEER-COLLAB.md`,
+change record for `REASONBRAID-REPAIR-0889`.
 
 ### Original-call opened-input publication
 
@@ -4691,20 +4738,20 @@ reader = session.prepare_inference_channel(max_request_bytes)
 guest_frame = reader.read_request()
 ```
 
-It duplicates only the original `inference.out` read FIFO as private nonblocking
-CLOEXEC input, retaining the original session/profile/work, absolute deadline
+It duplicates the original `inference.out` read FIFO and `inference.in` response
+FIFO as private nonblocking CLOEXEC handles, retaining the original session/profile/work, absolute deadline
 and cancellation. It accepts no arbitrary descriptor or renewed clock. Existing
 `RBINF1` framing is reused. Successive reads serialize; malformed, oversized,
 partial, expired, cancelled or replaced-source input poisons and closes rather
 than resynchronizing. Recursive reads from a callback refuse before consuming
 another frame. Raw bytes and frame counts authorize no Node/provider spending.
 
-Close cancels first and waits for read I/O to relinquish its held descriptor.
-A close from inside the active reader defers physical close until that scope
-unwinds. The owner starts no thread; the caller owns and joins its broker thread.
+Close cancels first and waits for active I/O to relinquish both held descriptors.
+A close from inside an active reader/writer defers physical close until that scope
+unwinds. The owner starts no thread; the caller owns and joins its broker threads.
 Original session state coordinates factory, one execution claim and closure.
 Session closure keeps existing exception-aware VM cleanup before reader close,
-so original pending child cleanup retains its input scopes. No new callback can
+so original pending child cleanup retains its input scopes and both FIFO copies. No new callback can
 mask that pending exception before Images consumes it.
 
 Eight focused actual FIFO/thread/small-file controls pass, with controlled clock

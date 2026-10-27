@@ -38,6 +38,45 @@ def launch(reader):
 
 
 class GuestChannelControls(unittest.TestCase):
+    def test_ambiguous_pair_close_drains_both_and_never_retries_reused_number(self):
+        with inputs() as (profile, artifacts, _):
+            owner = prepare(profile, artifacts)
+            reader = owner.prepare_inference_channel(4096)
+            read_fd, write_fd = reader._fd, reader._write_fd
+            owner._work.create_file('close-marker', b'x', maximum=1)
+            marker = os.open('close-marker', os.O_RDONLY | os.O_CLOEXEC,
+                             dir_fd=owner._work.fd)
+            native_close = os.close
+            read_error, write_error = OSError('read close uncertain'), OSError('write close uncertain')
+            closed = []
+
+            def ambiguous(fd):
+                native_close(fd)
+                closed.append(fd)
+                if fd == read_fd:
+                    raise read_error
+                if fd == write_fd:
+                    os.dup2(marker, fd)
+                    raise write_error
+
+            try:
+                with patch.object(os, 'close', side_effect=ambiguous):
+                    with self.assertRaises(BaseExceptionGroup) as first:
+                        reader.close()
+                self.assertEqual(first.exception.exceptions, (read_error, write_error))
+                self.assertEqual(closed, [read_fd, write_fd])
+                self.assertEqual((reader._fd, reader._write_fd), (-1, -1))
+                with patch.object(os, 'close', side_effect=AssertionError('numeric close retried')):
+                    with self.assertRaises(BaseExceptionGroup):
+                        reader.close()
+                self.assertTrue(os.path.samestat(os.fstat(write_fd), os.fstat(marker)))
+                self.assertEqual(os.pread(write_fd, 1, 0), b'x')
+            finally:
+                native_close(write_fd)  # explicitly owned marker copy, not a retry
+                native_close(marker)
+                with self.assertRaises(BaseExceptionGroup):
+                    owner.close()  # original outer custody still drains
+
     def test_recursive_read_from_cancel_callback_cannot_consume_another_frame(self):
         with inputs() as (profile, artifacts, _):
             state = {'reading': False, 'armed': False}
@@ -67,6 +106,10 @@ class GuestChannelControls(unittest.TestCase):
             fd = reader._fd
             self.assertFalse(os.get_inheritable(fd))
             self.assertFalse(os.get_blocking(fd))
+            self.assertFalse(os.get_inheritable(reader._write_fd))
+            self.assertFalse(os.get_blocking(reader._write_fd))
+            self.assertTrue(os.path.samestat(os.fstat(reader._write_fd),
+                                            os.fstat(owner._fifos['inference.in'])))
             self.assertTrue(stat.S_ISFIFO(os.fstat(fd).st_mode))
             with self.assertRaises(store.Refused):
                 owner.prepare_inference_channel(4096)
@@ -162,7 +205,8 @@ class GuestChannelControls(unittest.TestCase):
         with inputs() as (profile, artifacts, _):
             owner = prepare(profile, artifacts)
             reader = owner.prepare_inference_channel(4096)
-            fds = [reader._fd, owner._work.fd, *owner._fifos.values(), *owner._images.pass_fds]
+            fds = [reader._fd, reader._write_fd, owner._work.fd,
+                   *owner._fifos.values(), *owner._images.pass_fds]
             class Child:
                 returncode = None
                 stdout, stderr = io.BytesIO(), io.BytesIO()

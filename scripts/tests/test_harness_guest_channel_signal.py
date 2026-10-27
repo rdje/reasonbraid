@@ -1,0 +1,82 @@
+"""Actual SIGINT at the duplicate/assignment boundary must not strand a FIFO FD."""
+
+import dis
+import os
+from pathlib import Path
+import signal
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import harness_guest_channel as channel
+from test_harness_guest_session import inputs, prepare
+
+
+def fifo_duplicates(owner, before):
+    held = [os.fstat(fd) for fd in owner._fifos.values()]
+    found = []
+    for fd in range(512):
+        if fd in before:
+            continue
+        try:
+            current = os.fstat(fd)
+        except OSError:
+            continue
+        if any(os.path.samestat(current, original) for original in held):
+            found.append(fd)
+    return found
+
+
+class ChannelSignalControls(unittest.TestCase):
+    def test_actual_interrupt_before_duplicate_assignment_drains_original_fifo_copy(self):
+        for role in ('_fd', '_write_fd'):
+            with self.subTest(role=role):
+                self.interrupt_at_assignment(role)
+
+    def interrupt_at_assignment(self, role):
+        code = channel.GuestInferenceChannel.__init__.__code__
+        stores = [instruction.offset for instruction in dis.get_instructions(code)
+                  if instruction.opname == 'STORE_ATTR' and instruction.argval == role]
+        self.assertTrue(stores)
+        target = stores[-1]  # actual FIFO duplicate, after initial -1 assignment
+        with inputs() as (profile, artifacts, _), prepare(profile, artifacts) as owner:
+            before = set()
+            for fd in range(512):
+                try:
+                    os.fstat(fd)
+                except OSError:
+                    continue
+                before.add(fd)
+            reached = []
+            saved_trace = sys.gettrace()
+            saved_handler = signal.signal(signal.SIGINT, signal.default_int_handler)
+
+            def trace(frame, event, _):
+                if frame.f_code is not code:
+                    return None
+                frame.f_trace_opcodes = True
+                if event == 'opcode' and frame.f_lasti == target:
+                    reached.append(True)
+                    sys.settrace(None)
+                    os.kill(os.getpid(), signal.SIGINT)
+                return trace
+
+            leaked = []
+            try:
+                sys.settrace(trace)
+                with self.assertRaises(KeyboardInterrupt):
+                    owner.prepare_inference_channel(4096)
+                leaked = fifo_duplicates(owner, before)
+                self.assertEqual(reached, [True])
+                self.assertEqual(leaked, [], 'untracked original FIFO duplicate after SIGINT')
+            finally:
+                sys.settrace(saved_trace)
+                signal.signal(signal.SIGINT, saved_handler)
+                # Drain only new descriptors matching this still-held original
+                # FIFO pair, even on the failing baseline. No foreign FD is closed.
+                for fd in fifo_duplicates(owner, before):
+                    os.close(fd)
+
+
+if __name__ == '__main__':
+    unittest.main()

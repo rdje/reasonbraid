@@ -58,13 +58,24 @@ def only_exited_leader(child):
         return False
 
 
-def signal_group(child, sig):
+def signal_group(child, sig, *, reap_deadline=None):
     try:
         os.killpg(child.pid, sig)
     except ProcessLookupError:
         return True  # nonexistent group, PID still held by our unreaped child
     except OSError as error:
-        return error.errno == errno.EPERM and only_exited_leader(child)
+        if error.errno != errno.EPERM:
+            return False
+        # Darwin can remove signalability before WNOWAIT exposes the exit.
+        # For the final KILL only, spend the existing reap wait while keeping
+        # this exact PID reserved. Exit alone never replaces the group census.
+        if sys.platform == "darwin" and reap_deadline is not None:
+            while not exited_unreaped(child):
+                remaining = reap_deadline-time.monotonic()
+                if remaining <= 0:
+                    return False
+                time.sleep(min(0.01, remaining))
+        return only_exited_leader(child)
     return True
 
 
@@ -85,8 +96,15 @@ def kill_and_reap(child, *, grace=0.2):
     except BaseException as error:
         # TERM/grace interruption must not enter a reaping finally before KILL.
         failed, interruption = True, error
+    reap_deadline = None
     try:
-        failed = not signal_group(child, signal.SIGKILL) or failed
+        reap_deadline = time.monotonic() + 1
+    except BaseException as error:
+        failed = True
+        if interruption is None:
+            interruption = error
+    try:
+        failed = not signal_group(child, signal.SIGKILL, reap_deadline=reap_deadline) or failed
     except BaseException as error:
         failed = True
         if interruption is None:
@@ -95,7 +113,8 @@ def kill_and_reap(child, *, grace=0.2):
     # after TERM/grace interruption. Failed confirmation still refuses; there
     # is no signal after consuming the direct PID.
     try:
-        child.wait(timeout=1)
+        child.wait(timeout=1 if reap_deadline is None else
+                   max(0, reap_deadline-time.monotonic()))
     except subprocess.TimeoutExpired as error:
         raise Refused("owned child cleanup unconfirmed") from error
     if interruption is not None:

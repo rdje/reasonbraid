@@ -15,7 +15,8 @@ Question to qualify: can startup or delayed grant consumption shift the consumer
 local timeout beyond original Node time? Relative remaining data and a later
 receiver origin can differ by transport/startup delay. This is a concrete timing
 qualification risk, not evidence that a current actual Node provider violated a
-budget or permission. Current fixed broker is still preparation-only.
+budget or permission. R0893/R0894 now wire fixed broker execution and bounded
+observations; their controlled VM checks do not establish this clock contract.
 
 Before end-to-end deadline claims/opt-in, run an actual owned source fixture with
 controlled startup and post-readiness grant-consumption delays. Observe original
@@ -23,7 +24,8 @@ Node cut, frame publication, consumer entry/grant redemption and provider bounda
 including cancellation and cleanup. Require no renewed spending permission from
 queue/startup delay; keep late immutable receipt collection distinct from work.
 Use actual original Node/call/producer, no forged readiness or copied permit.
-Reconcile native profile labels before affected VM probes as already owned.
+R0895 repairs exact native-profile label publication/readback. Affected workloads
+still need actual current-host receipts; labels alone do not qualify a run.
 
 If the actual contract/control fails, own and repair its root cause before opt-in
 (for example a fixed authenticated clock/cancellation mechanism, selected only

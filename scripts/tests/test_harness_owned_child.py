@@ -106,6 +106,80 @@ class OwnedChildControls(unittest.TestCase):
                 mock.patch.object(owned.ctypes, "CDLL", side_effect=OSError):
             self.assertFalse(owned.only_exited_leader(child))
 
+    def test_final_eperm_waits_for_exit_visibility_then_exact_census_within_reap_budget(self):
+        child, operations, clock = fake_child(), [], [100.0]
+        def sent(_pid, number):
+            operations.append(number)
+            if number == signal.SIGKILL:
+                raise PermissionError(errno.EPERM, "exiting owned group")
+        def sleep(seconds):
+            self.assertIsNone(child.returncode)
+            clock[0] += seconds
+        def query(pid, values, _size):
+            self.assertIsNone(child.returncode)
+            self.assertEqual(pid, child.pid)
+            operations.append("exact-census")
+            values[0], values[1] = pid, 0
+            ctypes.set_errno(0)
+            return 1
+        def wait(*, timeout):
+            self.assertGreater(timeout, 0)
+            self.assertLess(timeout, 1)
+            self.assertAlmostEqual(timeout, 101.0-clock[0])
+            operations.append("reap")
+            child.returncode = -signal.SIGTERM
+        child.wait.side_effect = wait
+        library = mock.Mock(); library.proc_listpgrppids.side_effect = query
+        with mock.patch.object(owned.sys, "platform", "darwin"), \
+                mock.patch.object(owned, "exited_unreaped", side_effect=[False, False, False, True, True]), \
+                mock.patch.object(owned.os, "killpg", side_effect=sent), \
+                mock.patch.object(owned.ctypes, "CDLL", return_value=library), \
+                mock.patch.object(owned.time, "monotonic", side_effect=lambda: clock[0]), \
+                mock.patch.object(owned.time, "sleep", side_effect=sleep):
+            owned.kill_and_reap(child, grace=0)
+        self.assertEqual(operations, [signal.SIGTERM, signal.SIGKILL, "exact-census", "reap"])
+        self.assertEqual(child.wait.call_count, 1)
+
+    def test_final_eperm_never_accepts_unseen_exit_or_extra_group_member(self):
+        for exits in (False, True):
+            child, clock, signals = fake_child(), [100.0], []
+            def sent(_pid, number):
+                signals.append(number)
+                if number == signal.SIGKILL:
+                    raise PermissionError(errno.EPERM, "synthetic")
+            def wait(*, timeout):
+                self.assertGreaterEqual(timeout, 0)
+                self.assertLessEqual(timeout, 1)
+                if not exits:
+                    self.assertEqual(timeout, 0)
+                    raise subprocess.TimeoutExpired("owned", timeout)
+                child.returncode = -signal.SIGTERM
+            child.wait.side_effect = wait
+            with self.subTest(exits=exits), \
+                    mock.patch.object(owned.sys, "platform", "darwin"), \
+                    mock.patch.object(owned, "exited_unreaped", return_value=exits), \
+                    mock.patch.object(owned, "only_exited_leader", return_value=False) as census, \
+                    mock.patch.object(owned.os, "killpg", side_effect=sent), \
+                    mock.patch.object(owned.time, "monotonic", side_effect=lambda: clock[0]), \
+                    mock.patch.object(owned.time, "sleep", side_effect=lambda seconds: clock.__setitem__(0, clock[0]+seconds)):
+                with self.assertRaisesRegex(store.Refused, "cleanup unconfirmed" if not exits else "signals unconfirmed"):
+                    owned.kill_and_reap(child, grace=0)
+                self.assertEqual(census.call_count, 1 if exits else 0)
+            self.assertEqual(signals, [signal.SIGTERM, signal.SIGKILL])
+            self.assertEqual(child.wait.call_count, 1)
+
+    def test_interrupted_reap_cut_capture_still_signals_kill_before_wait(self):
+        child, operations = fake_child(), []
+        child.wait.side_effect = lambda **_kwargs: operations.append("reap")
+        def sent(_pid, number):
+            operations.append(number)
+        with mock.patch.object(owned, "exited_unreaped", return_value=False), \
+                mock.patch.object(owned.os, "killpg", side_effect=sent), \
+                mock.patch.object(owned.time, "monotonic", side_effect=[100.0, 100.0, KeyboardInterrupt()]):
+            with self.assertRaises(KeyboardInterrupt):
+                owned.kill_and_reap(child, grace=0)
+        self.assertEqual(operations, [signal.SIGTERM, signal.SIGKILL, "reap"])
+
     def test_actual_extra_group_member_prevents_zombie_only_exception(self):
         parent = local_directory(store.ROOT, "target/harness-gateway-probes/test-tmp")
         with tempfile.TemporaryDirectory(dir=parent) as temporary:

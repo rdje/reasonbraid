@@ -50,8 +50,7 @@ def worker(case):
 
 def qualifies(result):
     if (not isinstance(result, dict) or result.get("scope") != "native-monitored-trusted-worker"
-            or type(result.get("host_profile")) is not str
-            or result["host_profile"] not in monitor.SUPPORTED_HOST_PROFILES):
+            or not monitor.supported_host_profile(result.get("host_profile"))):
         return False
     try:
         if (result["launch_qualified"] is not False or type(result["vm_children"]) is not int

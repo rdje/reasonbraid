@@ -118,7 +118,7 @@ def qualifies(result):
             expected_extents.append({'layer': label, 'offset': offset, 'bytes': length, 'sha256': digest}); offset += length
         maximum = composite.COMPRESSED_MAX + composite.DISK_BYTES + sum(lengths[x][0] for x in lengths) + composite.PINS['kernel'][0] + composite.PINS['drivers'][0]
         length, digest = gzip['encoded_bytes_known_written'], gzip['encoded_sha256_complete_chunks']
-        if (result['scope'] != 'native-private-fixed-composite-artifacts' or result['host_profile'] != 'darwin-27.0-arm64'
+        if (result['scope'] != 'native-private-fixed-composite-artifacts' or not monitor.supported_host_profile(result["host_profile"])
                 or result['stderr_empty'] is not True or result['parent_outputs_reverified'] is not True or not child_ok(result['child'])
                 or any(type(result[key]) is not int or result[key] != 0 for key in ('vm_children', 'provider_calls'))
                 or any(result[key] is not False for key in ('image_qualified', 'launch_qualified'))
@@ -215,7 +215,7 @@ def probe(arguments):
     layers, retained = load_layers(*arguments[:3])
     composite.geometry(layers, program.Program(INPUT, arguments[-1], profile=program.PROFILE_ID))
     relative = 'target/harness-gateway-probes/guest-composite/' + uuid.uuid4().hex
-    result = {'scope': 'native-private-fixed-composite-artifacts', 'host_profile': 'darwin-27.0-arm64', 'work': relative,
+    result = {'scope': 'native-private-fixed-composite-artifacts', "host_profile": monitor.host_profile(), 'work': relative,
               'input_paths': arguments[:-1], 'private_relative': arguments[-1], 'retained_metadata': retained,
               'vm_children': 0, 'provider_calls': 0, 'parent_outputs_reverified': False,
               'image_qualified': False, 'launch_qualified': False}

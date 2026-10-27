@@ -114,7 +114,7 @@ def public_samples(program, work, name):
 
 def qualifies(result):
     try:
-        if (result["scope"] != "native-pinned-tar-to-newc" or result["host_profile"] != "darwin-27.0-arm64"
+        if (result["scope"] != "native-pinned-tar-to-newc" or not monitor.supported_host_profile(result["host_profile"])
                 or result["public_reader"] != PUBLIC_VERSION or result["image_qualified"] is not False
                 or result["launch_qualified"] is not False or type(result["vm_children"]) is not int or result["vm_children"] != 0
                 or type(result["provider_calls"]) is not int or result["provider_calls"] != 0
@@ -194,7 +194,7 @@ def probe():
     if not monitor.supported_host() or shutil.which("tar", path=os.defpath) != "/usr/bin/tar":
         raise store.Refused("qualified native host and fixed public OS reader required")
     relative = "target/harness-gateway-probes/tar-to-newc/" + uuid.uuid4().hex
-    result = {"scope": "native-pinned-tar-to-newc", "host_profile": "darwin-27.0-arm64", "work": relative,
+    result = {"scope": "native-pinned-tar-to-newc", "host_profile": monitor.host_profile(), "work": relative,
               "assets": {}, "vm_children": 0, "provider_calls": 0, "image_qualified": False, "launch_qualified": False,
               "public_commands_consumed": 0}
     with store.Directory.root() as root, root.walk(relative, create=True, private=True) as attempts:

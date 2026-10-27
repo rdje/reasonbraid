@@ -258,7 +258,7 @@ def qualifies(result):
         value, child = result["measurement"], result["child"]
         observed, framing, reference = value["census"], value["gzip"], value["public_gzip"]
         return (result["scope"] == "native-pinned-base-initramfs-contract"
-                and result["host_profile"] == "darwin-27.0-arm64" and result["public_reader"] == public.PUBLIC_VERSION
+                and monitor.supported_host_profile(result["host_profile"]) and result["public_reader"] == public.PUBLIC_VERSION
                 and all(result[k] is False for k in ("image_qualified", "launch_qualified"))
                 and type(result["vm_children"]) is int and result["vm_children"] == 0
                 and type(result["provider_calls"]) is int and result["provider_calls"] == 0
@@ -307,7 +307,7 @@ def probe(source_work):
     if not monitor.supported_host(): raise store.Refused("qualified native monitored host required")
     relative_path(source_work)
     relative = "target/harness-gateway-probes/initramfs-contract/" + uuid.uuid4().hex
-    result = {"scope": "native-pinned-base-initramfs-contract", "host_profile": "darwin-27.0-arm64", "work": relative,
+    result = {"scope": "native-pinned-base-initramfs-contract", "host_profile": monitor.host_profile(), "work": relative,
               "image_qualified": False, "launch_qualified": False, "vm_children": 0, "provider_calls": 0, "samples": []}
     with store.Directory.root() as root, root.walk(relative, create=True, private=True) as work:
         version, errors = bounded_command(["/usr/bin/tar", "--version"], work, deadline=time.monotonic() + 5)

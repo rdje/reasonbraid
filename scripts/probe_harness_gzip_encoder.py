@@ -68,7 +68,7 @@ def qualifies(result):
     try:
         value, encoded = result["conversion"], result["conversion"]["encoding"]
         length = encoded["encoded_bytes_known_written"]
-        if (result["scope"] != "native-pinned-base-private-gzip-encoding" or result["host_profile"] != "darwin-27.0-arm64"
+        if (result["scope"] != "native-pinned-base-private-gzip-encoding" or not monitor.supported_host_profile(result["host_profile"])
                 or result["stderr_empty"] is not True or result["private_output_reverified"] is not True
                 or not base.child_ok(result["child"]) or result["image_qualified"] is not False or result["launch_qualified"] is not False
                 or type(result["vm_children"]) is not int or result["vm_children"] != 0
@@ -118,7 +118,7 @@ def probe(source_work):
     if not monitor.supported_host(): raise store.Refused("qualified native monitored host required")
     relative_path(source_work)
     relative = "target/harness-gateway-probes/gzip-encoding/" + uuid.uuid4().hex
-    result = {"scope": "native-pinned-base-private-gzip-encoding", "host_profile": "darwin-27.0-arm64", "work": relative,
+    result = {"scope": "native-pinned-base-private-gzip-encoding", "host_profile": monitor.host_profile(), "work": relative,
               "image_qualified": False, "launch_qualified": False, "vm_children": 0, "provider_calls": 0,
               "private_output_reverified": False}
     with store.Directory.root() as root, root.walk(relative, create=True, private=True) as work:

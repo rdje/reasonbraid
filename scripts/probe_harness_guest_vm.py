@@ -33,7 +33,7 @@ def qualifies(result):
             if (type(row['bytes']) is not int or row['bytes']!=pin[0] or row['sha256']!=pin[1]
                     or row['full_held_fd_pin_verified'] is not True):return False
         return (result['scope']=='native-paused-fixed-vm-descriptor-startup'
-                and result['host_profile']=='darwin-27.0-arm64' and result['provider_calls']==0
+                and monitor.supported_host_profile(result["host_profile"]) and result['provider_calls']==0
                 and type(result['provider_calls']) is int and type(result['vm_children']) is int and result['vm_children']==1
                 and result['full_guest_qualified'] is False and result['launch_qualified'] is False
                 and result['stderr_expected_termination_only'] is True and value['start_paused'] is True
@@ -70,7 +70,7 @@ def probe(artifact_relative):
     relative_path(artifact_relative)
     if not monitor.supported_host():raise store.Refused('qualified native diagnostic metric host required')
     relative='target/harness-gateway-probes/guest-vm-startup/'+uuid.uuid4().hex
-    result={'scope':'native-paused-fixed-vm-descriptor-startup','host_profile':'darwin-27.0-arm64','work':relative,
+    result={'scope':'native-paused-fixed-vm-descriptor-startup',"host_profile": monitor.host_profile(),'work':relative,
             'artifact_work':artifact_relative,'vm_children':1,'provider_calls':0,'full_guest_qualified':False,'launch_qualified':False}
     with store.Directory.root() as root,root.walk(artifact_relative,private=True) as source, \
          root.walk(relative,create=True,private=True) as work:

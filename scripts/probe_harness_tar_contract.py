@@ -226,7 +226,7 @@ def histogram(value, allowed, total):
 def qualifies(result):
     try:
         if (result["scope"] != "native-pinned-tar-contract-census" or result["launch_qualified"] is not False
-                or result["strict_parser_qualified"] is not False or result["host_profile"] != "darwin-27.0-arm64"
+                or result["strict_parser_qualified"] is not False or not monitor.supported_host_profile(result["host_profile"])
                 or type(result["vm_children"]) is not int or result["vm_children"] != 0
                 or type(result["provider_calls"]) is not int or result["provider_calls"] != 0
                 or set(result["assets"]) != set(NAMES)):
@@ -304,7 +304,7 @@ def probe():
     if not monitor.supported_host():
         raise store.Refused("native monitored tar census host required")
     relative = "target/harness-gateway-probes/tar-contract/" + uuid.uuid4().hex
-    result = {"scope": "native-pinned-tar-contract-census", "host_profile": "darwin-27.0-arm64",
+    result = {"scope": "native-pinned-tar-contract-census", "host_profile": monitor.host_profile(),
               "work": relative, "assets": {}, "vm_children": 0, "provider_calls": 0,
               "launch_qualified": False, "strict_parser_qualified": False}
     with store.Directory.root() as root, root.walk(relative, create=True, private=True) as attempts:

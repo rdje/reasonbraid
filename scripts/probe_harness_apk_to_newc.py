@@ -108,7 +108,7 @@ def public_metadata(work, snapshot):
 
 def qualifies(result):
     try:
-        if (result["scope"] != "native-pinned-apk-to-private-newc" or result["host_profile"] != "darwin-27.0-arm64"
+        if (result["scope"] != "native-pinned-apk-to-private-newc" or not monitor.supported_host_profile(result["host_profile"])
                 or result["public_reader"] != public.PUBLIC_VERSION or result["reference_qualified"] is not True
                 or any(result[k] is not False for k in ("signature_verified", "image_qualified", "launch_qualified"))
                 or type(result["vm_children"]) is not int or result["vm_children"] != 0
@@ -199,7 +199,7 @@ def probe(source_work, reference_work):
         raise store.Refused("qualified native host/public OS reader required")
     relative_path(source_work); relative_path(reference_work)
     relative = "target/harness-gateway-probes/apk-to-newc/" + uuid.uuid4().hex
-    result = {"scope": "native-pinned-apk-to-private-newc", "host_profile": "darwin-27.0-arm64", "work": relative,
+    result = {"scope": "native-pinned-apk-to-private-newc", "host_profile": monitor.host_profile(), "work": relative,
               "source_work": source_work, "reference_work": reference_work, "packages": {}, "vm_children": 0,
               "provider_calls": 0, "signature_verified": False, "image_qualified": False, "launch_qualified": False,
               "public_commands_consumed": 0}

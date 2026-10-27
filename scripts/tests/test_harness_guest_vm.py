@@ -51,6 +51,12 @@ class GuestVMControls(unittest.TestCase):
         report={'scope':'native-paused-fixed-vm-descriptor-startup','host_profile':'darwin-27.0-arm64','vm':value,
                 'provider_calls':0,'vm_children':1,'full_guest_qualified':False,'launch_qualified':False,'stderr_expected_termination_only':True}
         self.assertTrue(diagnostic.qualifies(report))
+        for label in ('darwin-27.0-arm64', 'darwin-27.0.1-arm64'):
+            changed=copy.deepcopy(report);changed['host_profile']=label
+            self.assertTrue(diagnostic.qualifies(changed))
+        for label in ('darwin-27.0.2-arm64', 'darwin-27.0.1-x86_64', 'linux-27.0.1-arm64', None, True, [], {}):
+            changed=copy.deepcopy(report);changed['host_profile']=label
+            self.assertFalse(diagnostic.qualifies(changed))
         for path,bad in ((('vm','child','child_exit'),1),(('vm','child','child_exit'),True),
                          (('vm','child','outcome'),'completed'),(('vm','child','direct_child_reaped'),False),
                          (('vm','child','group_signals_confirmed'),False),(('vm','inherited_file_descriptors'),4),

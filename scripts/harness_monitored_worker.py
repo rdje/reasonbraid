@@ -43,10 +43,15 @@ class Limits:
 SUPPORTED_HOST_PROFILES = frozenset({"darwin-27.0-arm64", "darwin-27.0.1-arm64"})
 
 
+def supported_host_profile(value):
+    """Recognize an exact calibrated label as data, never workload provenance."""
+    return type(value) is str and value in SUPPORTED_HOST_PROFILES
+
+
 def host_profile():
     """Return the exact qualified local profile, never a version-family guess."""
     profile = f"{sys.platform}-{platform.mac_ver()[0]}-{platform.machine()}"
-    return profile if profile in SUPPORTED_HOST_PROFILES else None
+    return profile if supported_host_profile(profile) else None
 
 
 def supported_host():

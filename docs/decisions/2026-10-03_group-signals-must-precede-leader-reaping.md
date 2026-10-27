@@ -11,6 +11,14 @@ answers:
 - **Owner:** `PEER-COLLAB.4.3.2.2.2.1.3.1.2.2.1`, REPAIR-0685.
 - **Status:** identified diagnostic consumers repaired; monitored runner still due.
 
+Implementation update, 2026-10-27 (R0895): a native cancellation discriminator
+observes successful TERM followed by KILL/EPERM before WNOWAIT exposes the exit.
+Final-signal confirmation now waits for that visibility inside the existing
+one-second cleanup budget, then applies the same exact zombie-only census while
+the original PID is still held. Direct wait receives only the remaining budget.
+Unavailable/extra-member census and unresolved exit still refuse; no signal is
+sent after reaping. Evidence and limits: `docs/tasks/PEER-COLLAB.md`, R0895.
+
 ## Before, impact and ownership
 
 The shared public-query cleanup helper sent TERM, waited/reaped the direct child,

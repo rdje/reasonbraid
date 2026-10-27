@@ -85,7 +85,7 @@ def worker(name, source_work, relative):
 
 def qualifies(result):
     try:
-        if (result["scope"] != "native-pinned-strict-apk-selected-data" or result["host_profile"] != "darwin-27.0-arm64"
+        if (result["scope"] != "native-pinned-strict-apk-selected-data" or not monitor.supported_host_profile(result["host_profile"])
                 or any(result[key] is not False for key in ("image_qualified", "launch_qualified"))
                 or type(result["vm_children"]) is not int or result["vm_children"] != 0
                 or type(result["provider_calls"]) is not int or result["provider_calls"] != 0
@@ -175,7 +175,7 @@ def probe(source_work, reference_work):
         raise store.Refused("qualified native APK stream host required")
     relative_path(source_work); relative_path(reference_work)
     relative = "target/harness-gateway-probes/apk-stream/" + uuid.uuid4().hex
-    result = {"scope": "native-pinned-strict-apk-selected-data", "host_profile": "darwin-27.0-arm64", "work": relative,
+    result = {"scope": "native-pinned-strict-apk-selected-data", "host_profile": monitor.host_profile(), "work": relative,
               "source_work": source_work, "reference_work": reference_work, "packages": {}, "vm_children": 0,
               "provider_calls": 0, "image_qualified": False, "launch_qualified": False}
     with store.Directory.root() as root, root.walk(reference_work, private=True) as references:

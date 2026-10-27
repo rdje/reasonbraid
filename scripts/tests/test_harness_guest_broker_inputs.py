@@ -125,13 +125,15 @@ class GuestBrokerInputControls(unittest.TestCase):
                 owner.check()  # original metadata can be inspected after cancel
                 with self.assertRaises(store.Refused):
                     owner.check_preparation()
-            cut = time.monotonic()+0.05
-            owner = prepare(value, deadline=cut)
-            time.sleep(max(0, cut-time.monotonic())+0.005)
-            owner.check()
-            with self.assertRaises(store.Refused):
-                with owner:
-                    self.fail('expired preparation entered')
+            now = time.monotonic()
+            with patch.object(broker.time, 'monotonic', return_value=now) as clock:
+                cut = now+0.05
+                owner = prepare(value, deadline=cut)
+                clock.return_value = cut+0.005
+                owner.check()
+                with self.assertRaises(store.Refused):
+                    with owner:
+                        self.fail('expired preparation entered')
             self.assertTrue(owner._closed)
 
     def test_original_pending_child_cleanup_sees_all_outer_inputs_and_reader_held(self):

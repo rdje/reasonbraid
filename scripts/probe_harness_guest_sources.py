@@ -53,7 +53,7 @@ def source_ok(receipt,expected):
 def qualifies(result):
     try:
         value=result['sources'];preserved=value['base'];framing=preserved['gzip'];storage=preserved['storage']
-        if (result['scope']!='native-private-prepared-composition-sources' or result['host_profile']!='darwin-27.0-arm64'
+        if (result['scope']!='native-private-prepared-composition-sources' or not monitor.supported_host_profile(result["host_profile"])
                 or result['codex_producer_qualified'] is not True or result['parent_raw_reverified'] is not True
                 or result['stderr_empty'] is not True or not base.child_ok(result['child'])
                 or not sources.gzip.integer(result['child']['footprint_max_observed_bytes'],1,128*1024*1024-1)
@@ -94,7 +94,7 @@ def probe(iso_work,codex_work):
     if not monitor.supported_host():raise store.Refused('qualified native monitored host required')
     for path in (iso_work,codex_work):relative_path(path)
     relative='target/harness-gateway-probes/guest-sources/'+uuid.uuid4().hex
-    result={'scope':'native-private-prepared-composition-sources','host_profile':'darwin-27.0-arm64','work':relative,
+    result={'scope':'native-private-prepared-composition-sources',"host_profile": monitor.host_profile(),'work':relative,
             'iso_work':iso_work,'codex_work':codex_work,'vm_children':0,'provider_calls':0,'public_commands_consumed':0,
             'parent_raw_reverified':False,'image_qualified':False,'launch_qualified':False}
     with store.Directory.root() as root,root.walk(codex_work,private=True) as prior:

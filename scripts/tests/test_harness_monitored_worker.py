@@ -107,9 +107,11 @@ class MonitoredWorkerControls(unittest.TestCase):
                 self.assertEqual(monitor.host_profile(), expected)
                 self.assertIs(monitor.supported_host(), expected is not None)
         for profile in ("darwin-27.0-arm64", "darwin-27.0.1-arm64"):
+            self.assertTrue(monitor.supported_host_profile(profile))
             report = qualified_report(); report["host_profile"] = profile
             self.assertTrue(probe.qualifies(report))
         for profile in ("darwin-27.0.2-arm64", "darwin-27.0.1-x86_64", None, True, [], {}):
+            self.assertFalse(monitor.supported_host_profile(profile))
             report = qualified_report(); report["host_profile"] = profile
             self.assertFalse(probe.qualifies(report))
 

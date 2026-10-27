@@ -44,6 +44,12 @@ def receipt():
 class GuestSourceProbeControls(unittest.TestCase):
     def test_judge_requires_current_producer_full_pins_framing_and_complete_storage(self):
         original=receipt();self.assertTrue(probe.qualifies(original))
+        for label in ('darwin-27.0-arm64', 'darwin-27.0.1-arm64'):
+            changed=copy.deepcopy(original);changed['host_profile']=label
+            self.assertTrue(probe.qualifies(changed))
+        for label in ('darwin-27.0.2-arm64', 'darwin-27.0.1-x86_64', 'linux-27.0.1-arm64', None, True, [], {}):
+            changed=copy.deepcopy(original);changed['host_profile']=label
+            self.assertFalse(probe.qualifies(changed))
         for path,bad in (('codex_producer_qualified',False),('parent_raw_reverified',False),('stderr_empty',False),
                          ('sources.codex.source_bytes',True),('sources.codex.source_sha256','a'*64),
                          ('sources.codex.initial_pin_verified',False),('sources.codex.consumed_pin_verified',False),

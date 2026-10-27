@@ -115,7 +115,7 @@ def digest(value):
 
 def qualifies(result):
     try:
-        if (result["scope"] != "native-pinned-apk-member-framing" or result["host_profile"] != "darwin-27.0-arm64"
+        if (result["scope"] != "native-pinned-apk-member-framing" or not monitor.supported_host_profile(result["host_profile"])
                 or any(result[key] is not False for key in ("signature_verified", "image_qualified", "launch_qualified"))
                 or type(result["vm_children"]) is not int or result["vm_children"] != 0
                 or type(result["provider_calls"]) is not int or result["provider_calls"] != 0
@@ -184,7 +184,7 @@ def probe(source_work):
     if not monitor.supported_host(): raise store.Refused("qualified native APK framing host required")
     relative_path(source_work)
     relative = "target/harness-gateway-probes/apk-framing/" + uuid.uuid4().hex
-    result = {"scope": "native-pinned-apk-member-framing", "host_profile": "darwin-27.0-arm64", "work": relative,
+    result = {"scope": "native-pinned-apk-member-framing", "host_profile": monitor.host_profile(), "work": relative,
               "source_work": source_work, "packages": {}, "vm_children": 0, "provider_calls": 0,
               "signature_verified": False, "image_qualified": False, "launch_qualified": False}
     with store.Directory.root() as root, root.walk(relative, create=True, private=True) as attempts:

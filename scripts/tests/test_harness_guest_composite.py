@@ -216,6 +216,12 @@ class GuestCompositeControls(unittest.TestCase):
                   'image_qualified': False, 'launch_qualified': False}
         result.update(diagnostic.reverify(self.work, encoding, result['private_relative']))
         self.assertTrue(diagnostic.qualifies(result))
+        for label in ('darwin-27.0-arm64', 'darwin-27.0.1-arm64'):
+            changed=copy.deepcopy(result);changed['host_profile']=label
+            self.assertTrue(diagnostic.qualifies(changed))
+        for label in ('darwin-27.0.2-arm64', 'darwin-27.0.1-x86_64', 'linux-27.0.1-arm64', None, True, [], {}):
+            changed=copy.deepcopy(result);changed['host_profile']=label
+            self.assertFalse(diagnostic.qualifies(changed))
         return result
 
     def test_diagnostic_requires_complete_private_readback_and_consumed_pins(self):

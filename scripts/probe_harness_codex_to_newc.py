@@ -82,7 +82,7 @@ def qualifies(result):
     try:
         value = result['conversion']; encoding = value['representation']; readback = value['readback']
         if (result['scope'] != 'native-pinned-prefixed-codex-to-private-newc'
-                or result['host_profile'] != 'darwin-27.0-arm64' or result['public_reader'] != public.PUBLIC_VERSION
+                or not monitor.supported_host_profile(result["host_profile"]) or result['public_reader'] != public.PUBLIC_VERSION
                 or result['reference_qualified'] is not True or result['private_output_reverified'] is not True
                 or result['stderr_empty'] is not True or not child_ok(result['child'])
                 or not equal_ints(result, {'vm_children':0, 'provider_calls':0, 'public_commands_consumed':4})
@@ -150,7 +150,7 @@ def probe(reference_work):
     if not monitor.supported_host(): raise store.Refused('qualified native monitored host required')
     relative_path(reference_work)
     relative = 'target/harness-gateway-probes/codex-prefix/' + uuid.uuid4().hex
-    result = {'scope':'native-pinned-prefixed-codex-to-private-newc','host_profile':'darwin-27.0-arm64','work':relative,
+    result = {'scope':'native-pinned-prefixed-codex-to-private-newc',"host_profile": monitor.host_profile(),'work':relative,
               'reference_work':reference_work,'image_qualified':False,'launch_qualified':False,'vm_children':0,'provider_calls':0,
               'private_output_reverified':False,'public_commands_consumed':0}
     with store.Directory.root() as root, root.walk(reference_work,private=True) as ref:

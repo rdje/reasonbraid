@@ -192,7 +192,7 @@ def worker(name, source_work, relative):
 
 def qualifies(result):
     try:
-        if (result["scope"] != "native-pinned-apk-public-contract-census" or result["host_profile"] != "darwin-27.0-arm64"
+        if (result["scope"] != "native-pinned-apk-public-contract-census" or not monitor.supported_host_profile(result["host_profile"])
                 or any(result[key] is not False for key in ("strict_parser_qualified", "signature_verified", "image_qualified", "launch_qualified"))
                 or type(result["vm_children"]) is not int or result["vm_children"] != 0
                 or type(result["provider_calls"]) is not int or result["provider_calls"] != 0
@@ -290,7 +290,7 @@ def probe(source_work):
     if not monitor.supported_host(): raise store.Refused("qualified native APK census host required")
     relative_path(source_work)
     relative = "target/harness-gateway-probes/apk-contract/" + uuid.uuid4().hex
-    result = {"scope": "native-pinned-apk-public-contract-census", "host_profile": "darwin-27.0-arm64",
+    result = {"scope": "native-pinned-apk-public-contract-census", "host_profile": monitor.host_profile(),
               "work": relative, "source_work": source_work, "packages": {}, "vm_children": 0, "provider_calls": 0,
               "strict_parser_qualified": False, "signature_verified": False, "image_qualified": False, "launch_qualified": False}
     with store.Directory.root() as root, root.walk(relative, create=True, private=True) as attempts:

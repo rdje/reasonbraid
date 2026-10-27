@@ -57,7 +57,7 @@ def worker(kind, name):
 def qualifies(result):
     try:
         if (not isinstance(result, dict) or result["scope"] != "native-pinned-gzip-streams"
-                or result["host_profile"] != "darwin-27.0-arm64" or result["launch_qualified"] is not False
+                or not monitor.supported_host_profile(result["host_profile"]) or result["launch_qualified"] is not False
                 or type(result["vm_children"]) is not int or result["vm_children"] != 0
                 or type(result["provider_calls"]) is not int or result["provider_calls"] != 0
                 or set(result["assets"]) != set(NAMES)):
@@ -126,7 +126,7 @@ def probe():
     if not monitor.supported_host():
         raise store.Refused("native monitored gzip host required")
     relative = "target/harness-gateway-probes/gzip-stream/" + uuid.uuid4().hex
-    result = {"scope": "native-pinned-gzip-streams", "host_profile": "darwin-27.0-arm64", "work": relative,
+    result = {"scope": "native-pinned-gzip-streams", "host_profile": monitor.host_profile(), "work": relative,
               "assets": {}, "vm_children": 0, "provider_calls": 0, "launch_qualified": False}
     with store.Directory.root() as root, root.walk(relative, create=True, private=True) as attempts:
         for index, name in enumerate(NAMES):

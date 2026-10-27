@@ -196,9 +196,9 @@ class MonitoredFileControls(unittest.TestCase):
     def test_term_interruption_still_attempts_final_group_signal_before_reaping(self):
         child = monitor.subprocess.Popen(arguments("import time;time.sleep(3)"), start_new_session=True)
         events, real_signal, real_wait = [], monitor.owned.signal_group, child.wait
-        def interrupted(process, sig):
+        def interrupted(process, sig, **options):
             events.append("kill" if sig == signal.SIGKILL else "term")
-            result = real_signal(process, sig)
+            result = real_signal(process, sig, **options)
             if sig == signal.SIGTERM:
                 raise KeyboardInterrupt()
             return result

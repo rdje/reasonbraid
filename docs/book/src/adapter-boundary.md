@@ -801,9 +801,33 @@ monitored cases before adding exact27.0.1 support. CPU denial observed0.20381s
 against0.2s; footprint denial about85.61MiB against48MiB. Nine focused controls
 preserve unsupported-host refusal. Configured Node readiness/EOF passes under
 the real guard; the Node grant implementation described below does not qualify
-unrun VM/model/TLS workloads. Other diagnostics' historical host labels stay owned3.3.4.2 before
-current-host use. Historical27.0 measurements below retain their original scope.
+unrun VM/model/TLS workloads. R0895 routes the fifteen affected archive/newc and
+guest source/composite/paused-VM diagnostics through that same exact-profile
+publisher and typed label reader. New receipt headers name the actual supported
+macOS product version; these labels do not use the Darwin kernel release. On
+2026-10-27 this host reports macOS27.0.1, kernel27.0.0 and arm64, so its selected
+label is `darwin-27.0.1-arm64`. Unknown patch versions, systems, architectures and
+malformed labels still refuse. Historical `darwin-27.0-arm64` receipts remain
+readable under their original scope; no stored receipt is relabeled.
+
+The focused controls check header construction before file/child work on both
+supported product versions, unsupported-patch refusal, and guest receipt judges'
+old/current/malformed labels. They do not run the affected native workloads.
+Those workloads still need their actual current-host receipts under native4.4
+and the later full checkpoint38.3. A recognized label alone proves neither
+receipt provenance nor workload execution. Historical27.0 measurements below
+retain their original scope. Evidence: `docs/tasks/PEER-COLLAB.md`, R0895.
 See `docs/decisions/2026-10-26_exact-macos-patch-monitored-calibration.md`.
+
+The shared owned-child cleanup also handles a measured Darwin exit transition:
+TERM can succeed, then KILL return `EPERM` before unreaped exit is visible.
+Final-signal confirmation waits for that visibility within the existing
+one-second cleanup budget and still requires the exact zombie-only group census.
+The same original PID stays reserved; direct wait uses the remaining budget.
+Unknown/extra-member census still refuses, and no signal follows reaping.
+This adds no descendant-escape, whole-tree or hard realtime guarantee. Native
+discriminator and focused repair evidence: `docs/tasks/PEER-COLLAB.md`, R0895.
+
  Hard-cap, whole-tree, unsupported host/API and invalid/expired requirements
 refuse before creating a child. Eight native cases and twenty controls pass,
 including bounded combined output, CPU/footprint denial, TERM-ignore deadline/

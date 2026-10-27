@@ -1,10 +1,14 @@
-"""Original protocol2 preparation/readiness library; no VM/provider grant or CLI."""
+"""Fixed protocol2 preparation/readiness; no VM or provider grant."""
 import json
 import math
+from pathlib import Path
 import selectors
 import socket
+import sys
 import time
 
+# The isolated fixed entrypoint admits only its own source directory.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness_fixture_worker import _read
 from harness_guest_broker import parse_offer
 from harness_guest_broker_inputs import GuestBrokerInputs
@@ -73,7 +77,7 @@ def run_preparation(channel):
 
     The absolute lifetime starts before the first read. EOF/expiry/extra input
     cancels; no grant is accepted, no call/VM/provider runs. The current fixed
-    protocol1 CLI does not select this library; explicit Node startup is later.
+    protocol1 CLI remains separate; the explicit broker entrypoint selects this flow.
     """
     watcher = None
     try:
@@ -102,3 +106,23 @@ def run_preparation(channel):
         finally:
             if type(channel) is socket.socket:
                 channel.close()
+
+
+def main():
+    if (len(sys.argv) != 1 or not sys.flags.isolated or not sys.flags.no_site
+            or not sys.flags.ignore_environment or not sys.dont_write_bytecode):
+        print('fixed isolated private guest broker required', file=sys.stderr)
+        return 2
+    try:
+        result = run_preparation(socket.socket(fileno=0))
+        if result == 'parent_closed':
+            return 0  # preparation lifecycle only, no usage/task receipt
+        print('fixed guest broker stopped before execution', file=sys.stderr)
+        return 1
+    except Exception:
+        print('fixed private guest broker refused', file=sys.stderr)
+        return 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

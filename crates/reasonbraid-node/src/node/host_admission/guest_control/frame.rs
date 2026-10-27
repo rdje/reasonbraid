@@ -19,6 +19,7 @@ pub struct GuestControlReady {
 #[serde(rename_all = "snake_case")]
 enum ReadyKind {
     GuestReady,
+    GuestBrokerReady,
 }
 impl std::fmt::Debug for GuestControlReady {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -64,15 +65,31 @@ impl PreparedHostGuest {
     /// No channel receive, source-origin authentication, readiness consumption,
     /// execution grant, usage or task outcome is established by parsing data.
     pub fn parse_readiness(&self, payload: &[u8]) -> io::Result<GuestControlReady> {
+        self.parse_selected_readiness(payload, false)
+    }
+
+    /// Decode protocol2 broker readiness labels for this original scope only.
+    /// Parsing is not a receive, source authentication or execution grant.
+    pub fn parse_broker_readiness(&self, payload: &[u8]) -> io::Result<GuestControlReady> {
+        self.parse_selected_readiness(payload, true)
+    }
+
+    fn parse_selected_readiness(
+        &self,
+        payload: &[u8],
+        broker: bool,
+    ) -> io::Result<GuestControlReady> {
         self.check()?;
         if payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES {
             return Err(refused());
         }
         let ready: GuestControlReady = serde_json::from_slice(payload).map_err(|_| refused())?;
-        if ready.protocol != 1
-            || !matches!(ready.kind, ReadyKind::GuestReady)
-            || ready.scope_id != self.scope().scope_id
-        {
+        let family = if broker {
+            ready.protocol == 2 && matches!(ready.kind, ReadyKind::GuestBrokerReady)
+        } else {
+            ready.protocol == 1 && matches!(ready.kind, ReadyKind::GuestReady)
+        };
+        if !family || ready.scope_id != self.scope().scope_id {
             return Err(refused());
         }
         self.check()?;

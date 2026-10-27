@@ -5,9 +5,10 @@ use std::os::unix::process::CommandExt;
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::time::Instant;
 
-use super::{GuestControlReady, PreparedHostGuest};
+use super::{GuestControlReady, HostGuestCallPolicy, PreparedHostGuest};
 use crate::node::host_admission::control::{
-    read_control_piece, write_until, GuestWork, GUEST_SCRIPT, HOST_CONTROL_FRAME_BYTES, MAX_WAIT,
+    read_control_piece, write_until, GuestWork, GUEST_BROKER_SCRIPT, GUEST_SCRIPT,
+    HOST_CONTROL_FRAME_BYTES, MAX_WAIT,
 };
 use crate::{ActiveHostTurn, HostBudgetScope};
 
@@ -18,12 +19,29 @@ fn refused() -> io::Error {
     )
 }
 
+enum GuestLaunch {
+    Preparation,
+    Broker {
+        policy: HostGuestCallPolicy,
+        certificate: String,
+    },
+}
+impl GuestLaunch {
+    fn script(&self) -> &'static str {
+        match self {
+            Self::Preparation => GUEST_SCRIPT,
+            Self::Broker { .. } => GUEST_BROKER_SCRIPT,
+        }
+    }
+}
+
 /// Original preparation/environment and exact fixed child until reaped.
 /// Blocking readiness/finish/drop belong on the owning blocking turn thread.
 /// No supplied child/program/FD, Clone or serde can construct this owner.
 #[must_use = "finish exact guest child ownership before handoff"]
 pub struct HostGuestWorker {
     prepared: Option<PreparedHostGuest>,
+    mode: GuestLaunch,
     work: Option<GuestWork>,
     child: Option<Child>,
     status: Option<ExitStatus>,
@@ -106,8 +124,37 @@ impl PreparedHostGuest {
     /// Storage/cwd/HOME/TMP remain protected and repository-local. No VM/inference
     /// grant is sent, and errors retain any started child until finish/drop.
     pub async fn launch(self, deadline: Instant) -> Result<HostGuestWorker, HostGuestProcessError> {
+        self.launch_selected(GuestLaunch::Preparation, deadline)
+            .await
+    }
+
+    /// Launch only the explicitly held fixed protocol2 broker source, retaining
+    /// host policy and original channel/child custody. No VM/exchange/provider
+    /// grant is sent. A source-family mismatch refuses before any child starts.
+    pub async fn launch_broker(
+        self,
+        policy: HostGuestCallPolicy,
+        fixture_certificate: String,
+        deadline: Instant,
+    ) -> Result<HostGuestWorker, HostGuestProcessError> {
+        self.launch_selected(
+            GuestLaunch::Broker {
+                policy,
+                certificate: fixture_certificate,
+            },
+            deadline,
+        )
+        .await
+    }
+
+    async fn launch_selected(
+        self,
+        mode: GuestLaunch,
+        deadline: Instant,
+    ) -> Result<HostGuestWorker, HostGuestProcessError> {
         let mut owner = HostGuestWorker {
             prepared: Some(self),
+            mode,
             work: None,
             child: None,
             status: None,
@@ -160,14 +207,26 @@ impl HostGuestWorker {
         }
     }
     async fn start(&mut self) -> io::Result<()> {
+        if self.prepared().sources.script() != self.mode.script() {
+            return Err(refused());
+        }
         self.check_deadline()?;
+        let frame = match &self.mode {
+            GuestLaunch::Preparation => self.prepared().preparation_frame()?,
+            GuestLaunch::Broker {
+                policy,
+                certificate,
+            } => self
+                .prepared()
+                .broker_preparation_frame(policy, certificate)?,
+        };
         self.work = Some(GuestWork::create()?);
         self.prepared().check_startup_admission().await?;
         self.check_deadline()?;
         self.check_work()?;
         let root = reasonbraid_core::repository_root()?;
         let work = root.join(self.environment().ok_or_else(refused)?);
-        let script = root.join("scripts").join(GUEST_SCRIPT);
+        let script = root.join("scripts").join(self.prepared().sources.script());
         let program = &self.prepared().program;
         program.check()?;
         let path = program.path.clone();
@@ -197,7 +256,7 @@ impl HostGuestWorker {
         self.child = Some(child);
         self.started = true;
         self.check_work()?;
-        let frame = self.prepared().preparation_frame()?;
+        self.prepared().check()?;
         let stream = self
             .prepared
             .as_mut()
@@ -241,7 +300,10 @@ impl HostGuestWorker {
                 read_control_piece(stream, &mut data, self.ready_deadline)?;
                 data
             };
-            let ready = self.prepared().parse_readiness(&data)?;
+            let ready = match &self.mode {
+                GuestLaunch::Preparation => self.prepared().parse_readiness(&data)?,
+                GuestLaunch::Broker { .. } => self.prepared().parse_broker_readiness(&data)?,
+            };
             self.check_work()?;
             self.check_deadline()?;
             Ok(ready)

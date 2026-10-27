@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -37,6 +38,39 @@ def launch(channel):
 
 
 class GuestBrokerWorkerControls(unittest.TestCase):
+    def test_actual_fixed_broker_CLI_refuses_flags_pipe_and_legacy_family(self):
+        script = Path(worker.__file__).resolve()
+        for flags, extra, code in ((['-I','-B','-S'], [], 1),
+                                  (['-B'], [], 2),
+                                  (['-I','-B','-S'], ['untrusted'], 2)):
+            result = subprocess.run([sys.executable,*flags,str(script),*extra],
+                                    input=b'not a private socket',stdout=subprocess.PIPE,
+                                    stderr=subprocess.PIPE,timeout=3)
+            self.assertEqual(result.returncode,code)
+            self.assertEqual(result.stdout,b'')
+            self.assertNotIn(b'Traceback',result.stderr)
+        with sources() as (value,work,_,_):
+            value['provider']['profile'] = work.relative+'/missing-provider.json'
+            self.assertFalse((store.ROOT/value['provider']['profile']).exists())
+            legacy = {key:item for key,item in value.items() if key != 'provider'}
+            legacy.update(protocol=1,kind='prepare_guest')
+            for payload in (value,legacy):
+                channel,parent = socket.socketpair(); parent.settimeout(3)
+                child = subprocess.Popen([sys.executable,'-I','-B','-S',str(script)],
+                                         stdin=channel,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+                channel.close()
+                try:
+                    send(parent,payload)
+                    output,diagnostic = child.communicate(timeout=3)
+                    self.assertEqual(child.returncode,1)
+                    self.assertEqual(output,b'')
+                    self.assertEqual(diagnostic,b'fixed private guest broker refused\n')
+                    self.assertEqual(parent.recv(1),b'')
+                finally:
+                    parent.close()
+                    if child.poll() is None:
+                        child.kill(); child.communicate()
+
     def test_original_protected_ready_then_parent_EOF_or_extra_input_consumes_every_scope(self):
         original = worker.GuestBrokerInputs
         for ending in ('EOF', 'extra'):

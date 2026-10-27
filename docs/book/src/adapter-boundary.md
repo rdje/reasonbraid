@@ -1578,7 +1578,7 @@ dictionary cannot declare agent/task success or settle a budget. Reaped group or
 readback uncertainty remains visible data.
 
 Execution creates no inference broker/provider route or Node default. Original
-Node control/broker attachment comes next; actual VM startup/cancel/source/action,
+Node execution/broker-call attachment remains separate; actual VM startup/cancel/source/action,
 central issuer/cap/restart and compiled SDK qualification retain their gates.
 Six focused controls use small real resource scopes and injected producer/query/
 engine, including original deadline propagation, once/close, bounds/refusal and
@@ -2918,10 +2918,10 @@ Three focused Python controls and one original Node preparation control pass,
 including an actual Rust-frame-to-isolated-Python decode, exact decoder-child
 reaping, legacy rejection, unchanged protocol1 frame and retained original root
 custody. Construction/decoding opens no provider profile, certificate or key and
-starts no VM/provider. The current launcher still sends protocol1, whose worker
-rejects this new message; there is no implicit broker opt-in or execution grant.
-Protected input ownership, explicit channel/readiness/startup wiring, original
-Node per-call gates and native qualification follow under their own tasks.
+starts no VM/provider. The default launcher still sends protocol1, whose worker
+rejects this new message; the separately selected broker launch below uses the
+fixed protocol2 entrypoint. There is no implicit opt-in or execution grant.
+Original Node per-call gates and native qualification remain separate.
 Details: `docs/decisions/2026-10-26_explicit-versioned-guest-broker-preparation-data.md`.
 
 ### Original protected broker inputs
@@ -2968,9 +2968,9 @@ lengths. Reading bytes alone creates no staged call, hold or spending authority.
 Five focused controls pass actual small protected files/FIFOs with synthetic
 runtime/artifact pins and an injected pending child/reaper: missing key/no query,
 source/expiry/cancel refusal, close ordering and constructor callback cleanup.
-No actual VM, provider, Node dispatch or native qualification follows. The current
-worker still accepts only preparation protocol1; protocol2 readiness/channel,
-explicit Node startup and original per-call binding remain separate work.
+No actual VM, provider, Node dispatch or native qualification follows. The default
+worker still accepts only preparation protocol1; explicit broker startup is
+described below, while original per-call binding remains separate work.
 Details: `docs/decisions/2026-10-26_original-protected-guest-broker-inputs.md`.
 
 ### Original broker readiness and parent cancellation
@@ -2991,10 +2991,10 @@ Readiness labels grant no source authentication, VM execution or spending.
 
 The existing parent watcher remains unarmed: EOF, work expiry or any extra input
 cancels preparation. It stays alive through original input cleanup, then is
-joined before the channel closes. The library starts no VM, provider or staged
-call and exposes no CLI/default route. The current protocol1 entrypoint stays
-unchanged. Explicit Node startup, execution grant and serial call/reply exchange
-remain separately owned work.
+joined before the channel closes. The preparation flow starts no VM, provider or staged
+call. Its explicit fixed isolated broker entrypoint is described below; the
+protocol1 default remains separate. Execution grant and actual serial call/reply
+integration remain separately owned work.
 
 Five focused controls pass actual anonymous sockets, small protected inputs and
 joined caller/watcher threads with synthetic runtime/artifact pins: ready then
@@ -3002,6 +3002,55 @@ EOF/extra input, expiry, parent loss during blocked preparation, malformed/
 partial/oversized frames before input creation and no lifetime renewal. No
 actual VM/provider/Node/native qualification follows. Details:
 `docs/decisions/2026-10-26_original-broker-readiness-and-parent-cancellation.md`.
+
+### Explicit fixed Node broker startup
+
+Broker startup requires an explicit fixed-source selection and host policy:
+
+```rust,ignore
+let sources = guest_config.prepare_broker_sources()?;
+let prepared = active.prepare_guest_control()?.prepare_guest_worker(sources)?;
+let mut worker = prepared.launch_broker(
+    policy,
+    "target/private/certificate.pem".to_string(),
+    original_startup_cut,
+).await?;
+let ready = worker.receive_ready()?;
+let stopped = worker.finish()?;
+let original_turn = stopped.into_turn();
+```
+
+`prepare_sources()` and `launch()` retain the protocol1 default. Selecting the
+broker source requires `launch_broker`; either cross-family combination refuses
+before starting a child. Sources hold and recheck the fixed entrypoint, with no
+arbitrary script or imported-code authentication. Policy/certificate labels are
+validated before spawn. Fresh original Node startup admission is checked at
+launch; earlier preflight creates no stored permission.
+
+The broker child uses the existing isolated Python flags, anonymous original
+stdin endpoint, protected repository-local environment and direct-child custody.
+It receives one protocol2 preparation frame. Readiness is received once under
+the original startup cut and must contain exactly protocol2,
+`kind: guest_broker_ready`, and the original scope. The separately callable
+`parse_broker_readiness` inspects those labels only; it receives no channel and
+proves no sender origin. No readiness label grants execution or budget.
+
+A startup/read failure closes the original channel and retains the original
+owner, including any started child. `finish()` requests EOF and consumes that
+exact direct child before returning the original turn. Direct cleanup supplies
+no descendant-cleanup, usage, task-outcome or refund proof. The fixed broker
+entrypoint still runs preparation only: its sole parent starts unarmed, and it
+never starts a Call exchange, provider or VM automatically. Actual protected
+positive readiness/native qualification, original call receiving, body/hold/
+producer binding and execution/reply remain separately owned.
+
+One selected original Node control passes six cases, including actual broker and
+legacy missing-input child refusal, both source-family mismatches, fresh scope
+closure and invalid certificate path. Six Python controls pass actual CLI
+flags/socket/family refusal and original preparation lifetimes. Every child and
+reader is consumed; root custody remains conservative. These controls qualify
+the startup refusal boundary, not positive protected readiness or VM execution.
+Validation and scope: `docs/decisions/2026-10-27_explicit-fixed-node-broker-startup.md`.
 
 ### Original staged broker call inputs
 
@@ -3069,7 +3118,8 @@ attempt/unbound refusal, source/flag refusal before bytes, actual partial-send
 cancellation with retained FDs and backpressure expiry without root-time renewal.
 Success means metadata bytes sent, not Node acceptance, hold, Dispatch, producer
 proof or usage. The current preparation-only loop never invokes publication;
-serial parent/reply ownership, explicit Node startup and execution remain later.
+Original non-success exchange custody is described below; actual Node call
+receiving, successful response and execution remain later.
 Details: `docs/decisions/2026-10-27_original-bounded-guest-call-publication.md`.
 
 ### Bounded non-success call notices

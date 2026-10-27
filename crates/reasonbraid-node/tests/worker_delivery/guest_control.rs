@@ -67,6 +67,150 @@ fn missing_guest_config(fixture: &Fixture) -> HostGuestConfig {
 }
 
 #[tokio::test]
+async fn bound_guest_broker_startup_retains_original_custody_and_refuses_foreign_modes() {
+    for case in [
+        "broker",
+        "legacy",
+        "wrong-broker",
+        "wrong-legacy",
+        "closed",
+        "bad-certificate",
+    ] {
+        let stub = StubControlPlane::start().await;
+        let (fixture, node, local, active) = host_calls::active(&stub, case).await;
+        let original = active.scope().clone();
+        let parent = active.parent().clone();
+        let config = missing_guest_config(&fixture);
+        let sources = if matches!(case, "legacy" | "wrong-broker") {
+            config.prepare_sources().unwrap()
+        } else {
+            config.prepare_broker_sources().unwrap()
+        };
+        sources.check().unwrap();
+        let prepared = active
+            .prepare_guest_control()
+            .unwrap()
+            .prepare_guest_worker(sources)
+            .unwrap();
+        if case == "broker" {
+            let ready = serde_json::json!({
+                "protocol":2,"kind":"guest_broker_ready","scope_id":original.scope_id,
+            });
+            let encoded = serde_json::to_vec(&ready).unwrap();
+            assert_eq!(
+                prepared
+                    .parse_broker_readiness(&encoded)
+                    .unwrap()
+                    .scope_id(),
+                original.scope_id
+            );
+            assert!(prepared.parse_readiness(&encoded).is_err());
+            for (field, value) in [
+                ("protocol", serde_json::json!(1)),
+                ("protocol", serde_json::json!(2.0)),
+                ("protocol", serde_json::json!(true)),
+                ("kind", serde_json::json!("guest_ready")),
+                ("scope_id", serde_json::json!("foreign")),
+                ("grant", serde_json::json!(true)),
+            ] {
+                let mut invalid = ready.clone();
+                invalid[field] = value;
+                assert!(prepared
+                    .parse_broker_readiness(&serde_json::to_vec(&invalid).unwrap())
+                    .is_err());
+            }
+            for field in ["protocol", "kind", "scope_id"] {
+                let mut invalid = ready.clone();
+                invalid.as_object_mut().unwrap().remove(field);
+                assert!(prepared
+                    .parse_broker_readiness(&serde_json::to_vec(&invalid).unwrap())
+                    .is_err());
+            }
+            let mut duplicate = encoded[..encoded.len() - 1].to_vec();
+            duplicate.extend_from_slice(b",\"protocol\":2}");
+            for invalid in [Vec::new(), vec![b' '; 4097], duplicate] {
+                assert!(prepared.parse_broker_readiness(&invalid).is_err());
+            }
+        }
+        if case == "closed" {
+            node.journal()
+                .close_host_budget_scope(&original.scope_id, Utc::now())
+                .await
+                .unwrap();
+        }
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        let result = if matches!(case, "legacy" | "wrong-legacy") {
+            prepared.launch(deadline).await
+        } else {
+            let root = reasonbraid_core::repository_root().unwrap();
+            let profile = fixture.join("missing-provider.json");
+            let policy = HostGuestCallPolicy::new(
+                profile.strip_prefix(&root).unwrap().to_str().unwrap(),
+                23456,
+                host_calls::one(),
+                1000,
+            )
+            .unwrap();
+            let certificate = if case == "bad-certificate" {
+                "../foreign".to_string()
+            } else {
+                fixture
+                    .join("certificate.pem")
+                    .strip_prefix(&root)
+                    .unwrap()
+                    .to_str()
+                    .unwrap()
+                    .to_string()
+            };
+            prepared.launch_broker(policy, certificate, deadline).await
+        };
+        let expected_start = matches!(case, "broker" | "legacy");
+        let (launched, mut owner) = match result {
+            Ok(owner) => (true, owner),
+            Err(error) => (false, error.into_parts().1),
+        };
+        let original_scope = owner.turn().scope().clone();
+        let original_parent = owner.turn().parent().clone();
+        if launched {
+            // Actual fixed isolated child refuses absent protected inputs;
+            // neither readiness attempt grants work or changes root custody.
+            assert!(owner.receive_ready().is_err());
+            assert!(owner.receive_ready().is_err());
+        }
+        let stopped = owner.finish().unwrap();
+        assert_eq!(launched, expected_start, "{case}");
+        assert_eq!(stopped.was_started(), expected_start, "{case}");
+        assert_eq!(original_scope.scope_id, original.scope_id);
+        assert_eq!(original_scope.attempt_id, original.attempt_id);
+        assert_eq!(original_scope.binding, original.binding);
+        assert_eq!(original_scope.deadline, original.deadline);
+        assert_eq!(original_parent, parent);
+        assert!(stopped.readiness().is_none());
+        if expected_start {
+            assert!(!stopped.exit_status().unwrap().success());
+        } else {
+            assert!(stopped.exit_status().is_none());
+        }
+        let turn = stopped.into_turn();
+        assert_eq!(turn.scope().scope_id, original.scope_id);
+        assert_eq!(turn.scope().attempt_id, original.attempt_id);
+        assert_eq!(turn.scope().binding, original.binding);
+        assert_eq!(turn.scope().deadline, original.deadline);
+        assert_eq!(turn.parent(), &parent);
+        drop(turn);
+        assert_eq!(local.consumed().await, host_calls::parent());
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        assert!(node
+            .journal()
+            .host_turn_finalization(&original.scope_id)
+            .await
+            .unwrap()
+            .is_none());
+        assert!(stub.events().is_empty());
+    }
+}
+
+#[tokio::test]
 async fn bound_guest_process_actual_fixed_refusal_reaps_and_returns_original_turn() {
     let stub = StubControlPlane::start().await;
     let (fixture, node, local, active) = host_calls::active(&stub, "guest-fixed-process").await;

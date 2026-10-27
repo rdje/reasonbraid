@@ -27,6 +27,10 @@ impl GuestWorkerSources {
     pub fn check(&self) -> io::Result<()> {
         self.source.check()
     }
+
+    pub(super) fn script(&self) -> &'static str {
+        self.source.script()
+    }
 }
 impl HostGuestConfig {
     /// Consume configuration into read-only fixed entrypoint preparation.
@@ -34,6 +38,17 @@ impl HostGuestConfig {
     /// artifacts, and accepts no alternative script or descriptor.
     pub fn prepare_sources(self) -> io::Result<GuestWorkerSources> {
         let source = WorkerSource::guest()?;
+        Ok(GuestWorkerSources {
+            config: self,
+            source,
+        })
+    }
+
+    /// Explicitly select the fixed protocol2 broker preparation entrypoint.
+    /// Its imported code and runtime inputs are not authenticated by this hold;
+    /// no process, VM, provider or spending authority is created.
+    pub fn prepare_broker_sources(self) -> io::Result<GuestWorkerSources> {
+        let source = WorkerSource::guest_broker()?;
         Ok(GuestWorkerSources {
             config: self,
             source,

@@ -20707,10 +20707,74 @@ silently promoted.
                                   VM reply integration under4 before successful
                                   serial advancement; split when prerequisites met.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4`
-                          Status: `pending`
+                          Status: `in_progress`
                           Goal: Node explicit broker startup/policy/channel/once
                             custody, fresh original startup check and actual direct
                             cleanup; split launch/receive before code, VM grant4.
+                          Split2026-10-27: explicit fixed-source preparation-only
+                            launch/readiness1; actual broker-call receiving2 uses
+                            original launched cut and waits for body/hold3 and
+                            producer4. No automatic VM/exchange/grant.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.1`
+                            Status: `done`
+                            Goal: explicit fixed protocol2 broker entrypoint and
+                              held source selection, original Node launch policy/
+                              channel/direct child custody, strict selected-family
+                              once readiness under original startup cut. Existing
+                              protocol1 default remains preparation-only.
+                            Acceptance: one selected actual Node/isolated-child
+                              control for fixed missing-profile refusal, mode/
+                              fresh-state/preflight denial and original root/
+                              cleanup retention; strict readiness schema/family.
+                              No actual positive VM/source/issuer qualification;
+                              retain4.4 and actual producer/body binding3/4.
+                            Scope: fixed broker Python main, fixed held source
+                              variant and explicit launch method; no arbitrary
+                              script/FD/environment, no execution or spending.
+                            - [x] ROOT CAUSE / REQUIREMENT —clean11fae41e
+                              protocol2 preparation lacks explicit fixed Node
+                              launch. Original source family/policy/control/
+                              direct child and readiness must bind without grant.
+                            - [x] FIX —fixed isolated broker main/held source
+                              variant, launch_broker retains policy/turn/child,
+                              source-family guard before spawn, strict selected
+                              once readiness and original finish/error ownership.
+                            - [x] ADDRESSED —cargo test -p reasonbraid-node
+                              --test worker_delivery
+                              bound_guest_broker_startup_retains_original_custody_and_refuses_foreign_modes
+                              --locked eda472 exit=0/full,1test0.43s/six cases.
+                              python3 -B -m unittest discover -s scripts/tests -p
+                              test_harness_guest_broker_worker.py17a21a exit=0/full,
+                              6tests1.817s. Raw/results target/
+                              guest_broker_startup_2026-10-27/final-2 and python-1.
+                            - [x] NO REGRESSION —same focused Node/Python banks
+                              native0; broker/legacy actual missing-input children
+                              reaped before assertions/turn return, original root
+                              retained, both mismatches/closed scope/bad CA path
+                              refuse before spawn; strict readiness and original
+                              parent lifetime pass. No VM/provider/positive native
+                              or full-bank claim; no timeout/gate weakening.
+                            - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md,
+                              DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/
+                              index/derived pages synchronize. README commands/
+                              product wire/SDK/schema/macros unchanged. Scoped
+                              original family/custody fact promoted; no general
+                              lesson. Full CI/fresh API38.3/native4.4 remain later.
+                            Initialrun-1 native101 compile-only test assertion:
+                              non-PartialEq scope snapshot, replaced with actual
+                              original fields. Final-1 native101 after49.04s
+                              compile: sandbox denied loopback before test body;
+                              same test final-2 allowedlocalnetwork native0.
+                              Actual failed logs retained, no relabeled passes.
+                            Pagesbd58c7/b70a4c and book6b1efb exit=0. Cached API
+                              remains historical, not current additive-API
+                              qualification; scheduled fresh38.3 remains later.
+                            Completion: REASONBRAID-REPAIR-0851; exact commit via Git.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2`
+                            Status: `pending`
+                            Goal: original broker-call receive/notice send under
+                              original launched root cut; split before code and
+                              compose body/hold3, producer4 and uncertain5 custody.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3`
                       Status: `pending`
                       Goal: bind exact staged body/extent to original Node call
@@ -21663,7 +21727,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4` | `pending` | Split explicit original Node broker startup |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2` | `pending` | Split original broker-call receive and terminal notice send |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -22086,6 +22150,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-0851` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.1`): explicit fixed protocol2 Node startup, selected six-case Node control and six Python controls pass; exact commit via Git.
 - `REASONBRAID-REPAIR-0850` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3.1`): retained original non-success exchange, five focused controls pass; exact commit via Git.
 - `REASONBRAID-REPAIR-0849` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.1`): original parent/terminal notice slot, seven focused controls pass after reproduced reader-stop correction; exact commit via Git.
 

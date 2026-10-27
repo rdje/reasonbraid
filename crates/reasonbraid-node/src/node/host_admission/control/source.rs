@@ -9,6 +9,8 @@ use super::refused;
 
 pub(super) const SCRIPT: &str = "harness_fixture_worker.py";
 pub(in crate::node::host_admission) const GUEST_SCRIPT: &str = "harness_guest_worker.py";
+pub(in crate::node::host_admission) const GUEST_BROKER_SCRIPT: &str =
+    "harness_guest_broker_worker.py";
 const DIRECTORY: OFlags = OFlags::RDONLY
     .union(OFlags::DIRECTORY)
     .union(OFlags::NOFOLLOW)
@@ -42,12 +44,14 @@ impl Stamp {
 enum FixedScript {
     Fixture,
     Guest,
+    GuestBroker,
 }
 impl FixedScript {
     fn name(self) -> &'static str {
         match self {
             Self::Fixture => SCRIPT,
             Self::Guest => GUEST_SCRIPT,
+            Self::GuestBroker => GUEST_BROKER_SCRIPT,
         }
     }
 }
@@ -97,6 +101,14 @@ impl WorkerSource {
 
     pub(in crate::node::host_admission) fn guest() -> io::Result<Self> {
         Self::open(FixedScript::Guest)
+    }
+
+    pub(in crate::node::host_admission) fn guest_broker() -> io::Result<Self> {
+        Self::open(FixedScript::GuestBroker)
+    }
+
+    pub(in crate::node::host_admission) fn script(&self) -> &'static str {
+        self.kind.name()
     }
 
     pub(in crate::node::host_admission) fn check(&self) -> io::Result<()> {

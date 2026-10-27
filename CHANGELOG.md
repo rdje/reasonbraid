@@ -1,6 +1,18 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Explicit fixed Node broker startup (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.1`)
+
+R0851 adds explicit held protocol2 source/host-policy startup with original Node,
+channel, private environment and direct-child custody. Cross-family launch refuses
+before spawn; once readiness requires the exact selected family/original scope.
+The fixed isolated broker main still performs preparation only. One selected Node
+control passes six cases; six Python controls pass including actual CLI refusal.
+Original root remains held after errors/cleanup, with no hold/Dispatch/refund or
+VM/provider/default execution. Actual call receiving/body/producer binding follows;
+public product wire/SDK/macros stable. Details:
+docs/decisions/2026-10-27_explicit-fixed-node-broker-startup.md.
+
 ## 2026-10-27 — Retained original guest call exchange (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3.1`)
 
 R0850 composes the exact original inputs/parent into a prepared owner returned

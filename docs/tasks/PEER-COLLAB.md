@@ -22871,7 +22871,7 @@ silently promoted.
                               copied labels or reply becoming usage/cleanup.
 
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.4`
-                          Status: `pending`
+                          Status: `done`
                           Goal: compose original response receipt with retained
                             Call exchange, terminal notice/cancel races and source
                             cleanup; preserve original owners and every cause.
@@ -23834,7 +23834,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.4` | `pending` | Integrate original reply with retained exchange, terminal races and source cleanup |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.3` | `pending` | Original inference FIFO response writer with exact reply/Call/Session and inherited cut/Event |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -24705,3 +24705,54 @@ silently promoted.
   affected book describe the same library-only behavior and limits. The task
   index's old repeated history is replaced by its current frontier; the owning
   tree and Git retain that history. No duplicate slice entries in live ledgers.
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.4
+
+- Change record: 2026-10-27 | REASONBRAID-REPAIR-0888 | Retain original replies and terminal notices through exchange races
+- Behavior: `GuestCallExchange.receive_response()` shares the original attempt
+  slot with `run()`, requires the source/typed-reader route before publication,
+  and composes original metadata, source leases and the bounded Call receiver.
+  Replies return while the original parent watcher remains armed. Matching
+  terminal non-success may win before/after the body; actual reply, notice and
+  operation/cleanup causes stay on the owner. No Call/input/bridge custody is
+  released on return, cancellation or failure; local close remains caller-owned
+  after actual producer cleanup. A later stop error explicitly preserves the
+  earlier operation error in an ordered group.
+- Limits: Transport data/EOF are neither guest-write permission nor producer
+  cleanup, usage, Node admission or VM outcome. Tests use original protected
+  objects and actual pipe/source-child lifecycle with controlled peers and
+  simulated runtime/images. Fixed broker main still prepares only. Original
+  FIFO response writing is next at PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.3; fixed VM
+  coordination and native4.4 source/rights/clock/profile qualification remain.
+- Documentation: current
+- [x] **ROOT CAUSE** — inspected `harness_guest_exchange.py`: the retained owner
+  previously composed publication and terminal notice only, while R0887 added
+  the original Call's pipe receiver. `harness_guest_notice_parent.py` confirms
+  the sole watcher cancels the same Event on matching non-success. Composition
+  must retain observations across that race without treating EOF as cleanup.
+- [x] **ADDRESSED** — `python3 -B -m unittest discover -s scripts/tests -p
+  test_harness_guest_exchange_reply.py -v`: final rc=0, eight tests in 4.887s.
+  Actual stdio2 reader/writer adoption, pre-thread source-rights adoption and
+  source-child waits cover reply-first, notice-first, notice after full body,
+  post-body cancellation, malformed reply and ordered operation/stop errors.
+  A controlled source closes its writers and stays alive: original descriptors
+  remain held until its actual process is reaped. Receipt/output:
+  `target/guest_exchange_reply_2026-10-27/reply-final-1/`. A focused review also
+  reproduced an accepted notice lost from the new operation during its final
+  input guard: `guard-race-before/` rc=1, one failure (1.101s). The guard now
+  shares the notice-aware error path and the final state read holds the original
+  parent lock. Same discriminator `guard-race-after/`: rc=0, one test (0.952s),
+  retaining the actual reply, accepted notice and guard error together. This was
+  the initial uncommitted implementation, corrected within this same slice.
+- [x] **NO REGRESSION** — final `test_harness_guest_exchange.py`: rc=0, eleven
+  tests in 2.671s (`legacy-final-1/`), preserving metadata-only behavior, source export,
+  original parent binding, terminal/publication races and explicit cleanup.
+  The added route-refusal control covers two source configurations:
+  no metadata/source publication without the
+  original typed reader, with original Call/input custody retained. All paths
+  are under `target/guest_exchange_reply_2026-10-27/`. The fixture also drains
+  the actual source process before outer input cleanup on error unwinding.
+- [x] **LOCKSTEP** — the single record, `MEMORY.md`, task index/frontier and
+  affected book reflect the new library operation and remaining fixed-main/
+  VM limits. No schema/contract-token or roadmap qualification changes and no
+  repeated slice entries in the live ledgers.

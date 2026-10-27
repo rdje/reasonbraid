@@ -8,6 +8,7 @@ from harness_guest_broker_call import GuestBrokerCall
 from harness_guest_broker_inputs import GuestBrokerInputs
 from harness_guest_notice_parent import GuestNoticeParent
 from harness_guest_input_sender import GuestInputSender
+from harness_guest_reply_pipe import GuestReplyReader
 import harness_private_store as store
 
 
@@ -15,12 +16,12 @@ class GuestCallExchange:
     """Prepare original call custody before a caller starts one exchange.
 
     Retain this owner and its parent inputs through actual producer cleanup.
-    run() never closes call/input resources on notice or error. There is no
+    Both operations keep call/input resources on reply, notice or error. There is no
     context auto-close; the owning caller explicitly closes local resources.
     No Node allowance, actual provider child or execution permit is owned here.
     """
     __slots__ = ('_lock', '_closed', '_attempted', '_inputs', '_parent', '_call',
-                 '_source', '_notice', '_error')
+                 '_source', '_notice', '_reply', '_error')
 
     def __init__(self, inputs, parent, *, source_bridge=None):
         if hasattr(self, '_lock'):
@@ -45,6 +46,7 @@ class GuestCallExchange:
         object.__setattr__(self, '_inputs', inputs)
         object.__setattr__(self, '_parent', parent)
         object.__setattr__(self, '_notice', None)
+        object.__setattr__(self, '_reply', None)
         object.__setattr__(self, '_error', None)
         object.__setattr__(self, '_source', None)
         object.__setattr__(self, '_call', None)
@@ -71,16 +73,42 @@ class GuestCallExchange:
 
     def run(self):
         """Arm/send/wait/take once; keep original custody on every failure."""
+        return self._run(False)
+
+    def receive_response(self):
+        """Return original reply data or a matching non-success notice once.
+
+        The same attempt slot covers both operations. Reply, notice and error
+        remain on this owner; none permits releasing producer/Call/input custody.
+        The original parent watcher stays active after a reply. Any later guest
+        write must check its original Session/Event/cut again.
+        """
+        return self._run(True)
+
+    def _run(self, receive):
         with self._lock:
             if self._closed or self._attempted:
                 raise store.Refused('one original exchange attempt required')
             object.__setattr__(self, '_attempted', True)
             try:
+                if receive and (self._source is None
+                                or type(self._inputs._reply_reader) is not GuestReplyReader):
+                    raise store.Refused('original source and typed reply route required')
                 self._parent.arm_notice(self._call)
                 try:
                     self._call.publish()
                     if self._source is not None:
                         self._source.publish()
+                    if receive:
+                        reply = self._call.receive_response()
+                        # Retain actual data before any subsequent work guard:
+                        # a terminal/cancellation race must not erase it.
+                        object.__setattr__(self, '_reply', reply)
+                        if not (self._parent.available.is_set()
+                                or self._parent.reason == 'call_notice'):
+                            # Keep this guard in the same notice-aware error
+                            # path as publication and receipt.
+                            self._inputs.check_preparation()
                 except (store.Refused,OSError) as error:
                     object.__setattr__(self, '_error', error)
                     # The exact parent may have accepted a terminal notice as
@@ -89,16 +117,25 @@ class GuestCallExchange:
                         return self._take_notice()
                     raise
                 while True:
-                    if self._parent.available.is_set() or self._parent.reason == 'call_notice':
-                        return self._take_notice()
-                    if self._parent.cancel.is_set():
-                        raise store.Refused('original exchange cancelled before notice')
+                    # The watcher sets notice/cancellation under this lock.
+                    # Observe one state, rather than missing a notice between
+                    # a flag check and its matching cancellation check.
+                    with self._parent._lock:
+                        if self._parent.available.is_set() or self._parent.reason == 'call_notice':
+                            return self._take_notice()
+                        if self._parent.cancel.is_set():
+                            raise store.Refused('original exchange cancelled before notice')
+                        if receive:
+                            return self._reply
                     remaining = self._parent.deadline-time.monotonic()
                     if remaining <= 0:
                         self._parent._cancel('deadline')
                         raise store.Refused('original exchange deadline')
                     self._parent.available.wait(min(remaining,0.05))
-            except BaseException as error:
+            except BaseException as caught:
+                prior = self._error
+                error = (caught if prior is None or prior is caught else
+                         BaseExceptionGroup('guest exchange operation failures', [prior, caught]))
                 object.__setattr__(self, '_error', error)
                 failures = [error]
                 actions = [lambda:self._parent._cancel('exchange_failed'),
@@ -114,6 +151,8 @@ class GuestCallExchange:
                     grouped = BaseExceptionGroup('guest exchange stop failed',failures)
                     object.__setattr__(self, '_error', grouped)
                     raise grouped from None
+                if error is not caught:
+                    raise error from None
                 raise
 
     @property
@@ -123,6 +162,10 @@ class GuestCallExchange:
     @property
     def notice(self):
         return self._notice
+
+    @property
+    def reply(self):
+        return self._reply
 
     @property
     def error(self):

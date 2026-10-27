@@ -3452,7 +3452,7 @@ separate. Native paired-transfer and selected actual Node controls pass; fixed C
 alias/family/missing-profile controls use the real pipe roles. Issuer/runtime/
 engine evidence in source success remains simulated. No original positive Node/
 VM, inherited-descriptor or full lifecycle qualification follows. The broker
-still prepares only; Call-exchange coordination and VM execution remain next.
+still prepares only; inference response writing and VM coordination remain next.
 Details: `docs/decisions/2026-10-27_original-fixed-reply-pipe-role-transfer.md`.
 
 ### Bounded reply for the original Call
@@ -3488,7 +3488,8 @@ actual Session, Event and deadline again.
 The source-publication flag means local full send, not peer adoption or Node
 acceptance. A body plus EOF proves no token usage, producer cleanup, child reap,
 VM outcome or completed goal. The fixed broker main still prepares only; the
-retained exchange and VM coordinator must integrate this operation separately.
+retained exchange now integrates this operation as described below; the fixed
+coordinator and guest response writer remain separate work.
 Six focused controls use actual fixed-slot pipes, source-rights transfers and
 original FIFO-derived Calls with controlled reply peers. Runtime/image inputs
 are simulated; there is no actual Node admission, provider query/key, or VM
@@ -4289,8 +4290,9 @@ finally:
     exchange.close()
 ```
 
-The owner has no context auto-close. `run()` never closes Call/input descriptors
-on a notice or error. Its read-only `call`, `notice` and `error` views retain the
+The owner has no context auto-close. Neither operation closes Call/input
+descriptors on a reply, notice or error. Its read-only `call`, `reply`, `notice`
+and `error` views retain the
 original objects; the owner cannot be copied, serialized or reinitialized. A
 matching notice that races the sender's final cancellation guard is taken once,
 with the original publication error retained for diagnosis. Other errors cancel
@@ -4307,7 +4309,7 @@ The caller retains parent inputs through actual producer/VM cleanup and joins
 the original reader afterward.
 Neither a notice nor a local close proves cleanup or releases Node budget.
 
-Ten focused exchange controls pass the original metadata cases plus source
+The earlier ten-control exchange bank passes the original metadata cases plus source
 publication, actual eight-handle receipt/identity/noninheritability, bridge loss,
 constructor cleanup, terminal race and grouped close errors. Three isolated
 receiver probes adopt before threads and are reaped; they simulate the consumer
@@ -4318,6 +4320,43 @@ retry or success advance. The fixed broker remains preparation-only; successful
 provider response and VM reply still require their original protected path.
 Details: `docs/decisions/2026-10-27_retained-original-guest-call-exchange.md` and
 `docs/decisions/2026-10-27_original-exchange-source-publication.md`.
+
+For a bound original source and typed reply reader, the same owner now supports:
+
+```python
+result = exchange.receive_response()
+reply = exchange.reply    # exact original Call's immutable transport data, if received
+notice = exchange.notice # matching non-success data, if observed
+error = exchange.error   # original operation/cleanup causes, if any
+```
+
+This shares the sole attempt slot with `run()`. A missing source/reader route
+refuses before publication. The operation arms the original notice slot, publishes
+Call metadata and source leases, then uses that Call's bounded pipe receiver.
+A reply returns without waiting for a terminal notice, while the original parent
+watcher stays active. A matching non-success notice may win before or just after
+the body; a complete reply remains retained even when the method returns that
+notice or a later cancellation raises. A later stop error is grouped with the
+original operation error rather than replacing it. The final work guard uses
+the same matching-notice error path, and the last notice/cancellation decision
+observes one state under the original parent lock. No new reader, Event or
+deadline is created, and neither operation can retry or switch modes afterward.
+
+Returning data supplies no current guest-write permission: the later writer must
+recheck its exact original Session, Event and deadline. EOF is also not producer
+cleanup. The caller keeps exchange, Call, outer inputs and bridge custody until
+actual producer cleanup, then closes local resources explicitly. Eight focused
+reply-exchange controls use original protected objects, actual stdio2 pipe roles,
+pre-thread source-rights adoption and actual source-child waits. They include
+both notice/body orders, a notice during the final guard, post-body cancellation,
+malformed data, two preserved
+causes and a source that closes its writers but remains alive: its inputs stay
+held until the actual child is reaped. The prior ten controls and a new
+pre-publication route-refusal control also pass. These are controlled peers with
+simulated runtime/images; actual Node admission, provider key/query and VM
+qualification remain separate. The fixed broker main still prepares only.
+Evidence and limits: `docs/tasks/PEER-COLLAB.md`, record
+`REASONBRAID-REPAIR-0888`.
 
 ### Strict private guest preparation frames
 

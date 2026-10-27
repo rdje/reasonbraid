@@ -26,14 +26,14 @@ from test_harness_worker_control import read
 
 
 @contextmanager
-def original():
+def original(**options):
     with sources() as (value,_,_,_):
         configure(value)
         channel,peer = socket.socketpair(); peer.settimeout(2)
         parent = GuestNoticeParent(channel,deadline=time.monotonic()+3)
         try:
             with prepare(value,cancel=parent.cancel.is_set,control_channel=channel,
-                         deadline=parent.deadline) as inputs:
+                         deadline=parent.deadline,**options) as inputs:
                 yield inputs,parent,peer
         finally:
             parent.close(); channel.close(); peer.close()
@@ -120,6 +120,32 @@ def drain_source_probe(probe,thread,peer):
 
 
 class GuestExchangeControls(unittest.TestCase):
+    def test_reply_route_requires_original_reader_before_any_publication(self):
+        for source in (False, True):
+            with self.subTest(source=source), original() as (inputs, parent, peer):
+                bridge, receiver = socket.socketpair()
+                owner = None
+                try:
+                    send(inputs, frame(inputs.profile))
+                    owner = GuestCallExchange(inputs, parent, source_bridge=bridge if source else None)
+                    with self.assertRaises(store.Refused) as caught:
+                        owner.receive_response()
+                    self.assertIs(owner.error, caught.exception)
+                    self.assertFalse(owner.call._publication_attempted)
+                    self.assertFalse(owner.call._input_export_attempted)
+                    self.assertFalse(owner.call._closed)
+                    self.assertIsNone(parent._call)
+                    self.assertEqual(peer.recv(1), b'')
+                    if source:
+                        self.assertFalse(owner._source._attempted)
+                        self.assertEqual(receiver.recvmsg(1, socket.CMSG_SPACE(64))[:2], (b'', []))
+                    inputs.check()
+                finally:
+                    if owner is not None:
+                        owner.close()
+                    bridge.close()
+                    receiver.close()
+
     def test_original_source_export_precedes_notice_and_retains_inputs_after_real_adoption(self):
         for disposition in ('refused','unknown'):
             with original() as (inputs,parent,peer):

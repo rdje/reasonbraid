@@ -20707,7 +20707,10 @@ silently promoted.
                                   VM reply integration under4 before successful
                                   serial advancement; split when prerequisites met.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4`
-                          Status: `in_progress`
+                          Status: `done`
+                          Scoped completion R0851–R0854: fixed preparation/control
+                            API/type/direct-cleanup bar only. Actual positive original
+                            Node/VM exchange remains execution4/native4.4, not closed.
                           Goal: Node explicit broker startup/policy/channel/once
                             custody, fresh original startup check and actual direct
                             cleanup; split launch/receive before code, VM grant4.
@@ -20771,7 +20774,10 @@ silently promoted.
                               qualification; scheduled fresh38.3 remains later.
                             Completion: REASONBRAID-REPAIR-0851; exact commit via Git.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2`
-                            Status: `in_progress`
+                            Status: `done`
+                            Scoped completion R0851–R0854: fixed preparation/control
+                              API/type/direct-cleanup bar only. Actual positive original
+                              Node/VM exchange remains execution4/native4.4, not closed.
                             Goal: original broker-call receive/notice send under
                               original launched root cut; split before code and
                               compose body/hold3, producer4 and uncertain5 custody.
@@ -20874,10 +20880,56 @@ silently promoted.
                                 cache restored without fresh API qualification.
                               Completion: REASONBRAID-REPAIR-0853; exact commit via Git.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.3`
-                              Status: `pending`
+                              Status: `done`
                               Goal: original terminal notice send/once state and
                                 conservative retained custody, no notice-derived
                                 cleanup or accounting; split before code.
+                              Scope: one notice attempt before state/encoding/
+                                send from retained received Call only, original
+                                selected ready worker/source/channel/work cut;
+                                fixed bounded frame, retained delivery diagnostic.
+                                Error closes control retaining child/root, no
+                                resource/accounting facts or automatic finish.
+                              Acceptance: focused actual anonymous-stream exact
+                                frame/expired-before-bytes/backpressure/root-cut
+                                control and production types. Positive original
+                                Node/Python/VM round trip stays execution4/4.4;
+                                no notice-derived cleanup/unused/known usage.
+                              - [x] ROOT CAUSE / REQUIREMENT —clean3c69c78a
+                                original received Call needs one exact terminal
+                                data publication; no copied labels or local send
+                                may release custody or infer producer/accounting.
+                              - [x] FIX —send_broker_notice claims once before
+                                state/encode/I/O from retained Call, original
+                                guards and fixed contained nonblocking send cut;
+                                failure closes control retaining child/root,
+                                local diagnostic has no delivery/usage meaning.
+                              - [x] ADDRESSED —cargo test -p reasonbraid-node
+                                --lib
+                                guest_broker_notice_publication_keeps_exact_bytes_and_original_cut
+                                --locked ea15df/894b7f exit=0/full,1test0.03s,
+                                library compiles30.41s/no warnings. Raw/result
+                                target/guest_broker_notice_publish_2026-10-27/
+                                final-1. Exact/expired-before-bytes/backpressure
+                                original-cut and retained endpoint controls.
+                              - [x] NO REGRESSION —same unchanged focused bank
+                                native0 after first native101 WouldBlock exposed
+                                new blocking-helper misuse.10a2aa pins blocking
+                                SO_SNDTIMEO helper; replace new path only with
+                                fixed nonblocking loop, not timeout/assertions.
+                                No actual child/Node/Python/VM/provider or full5s
+                                timing proof; execution4/native4.4 retains actual
+                                positive integration. Shared writer unchanged.
+                              - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md,
+                                DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/
+                                index/derived pages synchronize. README commands/
+                                product wire/SDK/schema/macros unchanged. Scoped
+                                custody/data fact promoted, no general lesson.
+                                Original body/hold3 follows; producer4/uncertainty5/
+                                VM4/native4.4/full CI/fresh API38.3 remain owned.
+                              Pages178932/63ac56/book8f8ed4 exit=0; historical
+                                cached API retained, no fresh API qualification.
+                              Completion: REASONBRAID-REPAIR-0854; exact commit via Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3`
                       Status: `pending`
                       Goal: bind exact staged body/extent to original Node call
@@ -21830,7 +21882,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.3` | `pending` | Split original terminal call-notice publication |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3` | `pending` | Split original opened-input custody and fresh call hold |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -22253,6 +22305,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-0854` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.3`): original terminal notice publication, unchanged focused backpressure control passes after bounded-writer correction; exact commit via Git.
 - `REASONBRAID-REPAIR-0853` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.2`): retained original Node broker-call reception, focused actual-stream control passes; exact commit via Git.
 - `REASONBRAID-REPAIR-0852` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.1`): original contained guest control clock, one focused invariant control passes; exact commit via Git.
 - `REASONBRAID-REPAIR-0851` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.1`): explicit fixed protocol2 Node startup, selected six-case Node control and six Python controls pass; exact commit via Git.

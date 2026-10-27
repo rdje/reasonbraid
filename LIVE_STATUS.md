@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Original terminal Node broker notice (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.3`)
+
+R0854 sends one refused/unknown frame from retained original call/worker custody,
+under unchanged work/source checks and contained nonblocking send cut. Errors
+close control retaining child/root; local send diagnostics prove no peer receipt,
+cleanup, usage or release. Focused actual-stream control passes exact bytes,
+expired-before-bytes and real backpressure after correcting blocking-helper reuse;
+no timeout weakening. Original body/hold binding follows. No automatic VM/provider
+or positive Node/VM exchange claim; product wire/SDK/macros stable. Details:
+docs/decisions/2026-10-27_original-terminal-node-broker-notice-publication.md.
+
 ## 2026-10-27 — Retained original Node broker-call reception (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.2`)
 
 R0853 adds one original selected/ready worker receive under retained launched

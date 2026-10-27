@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-27 Original terminal Node broker notice publication](2026-10-27_original-terminal-node-broker-notice-publication.md) | one original data send; no cleanup facts | R0854 retains original call/worker while one bounded nonblocking refused/unknown frame publishes; same actual-stream control passes after blocking-helper correction, no peer/accounting proof. |
 | [2026-10-27 Retained original Node broker-call reception](2026-10-27_retained-original-node-broker-call-reception.md) | original once receive; labels remain data | R0853 retains selected worker/policy/source/cut through one bounded call receive, stores matching labels and closes control on refusal; focused stream control passes, no spending authority. |
 | [2026-10-27 Original contained guest control clock](2026-10-27_original-contained-guest-control-clock.md) | original startup/work cuts; no renewal | R0852 claims configured/root-contained time before spawn and bounds startup I/O by the original earlier cut; focused clock invariants pass, no runtime or spending proof. |
 | [2026-10-27 Explicit fixed Node broker startup](2026-10-27_explicit-fixed-node-broker-startup.md) | explicit source family; original direct child | R0851 selects fixed protocol2 preparation, retains original launch policy/turn/channel and once strict readiness; no default execution or budget grant. |

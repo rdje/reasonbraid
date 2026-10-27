@@ -3085,6 +3085,28 @@ Positive original Node/VM call integration remains under execution/native tasks.
 The focused real anonymous-stream control and qualification limit are recorded
 in `docs/decisions/2026-10-27_retained-original-node-broker-call-reception.md`.
 
+### Original terminal notice publication
+
+After that original receive, `worker.send_broker_notice(disposition)` sends one
+`GuestCallNoticeKind::Refused` or `Unknown` frame from its retained call. Callers
+supply no call snapshot, scope, sequence, channel or replacement work deadline.
+The attempt is claimed before state checks or encoding; selected broker mode,
+original readiness/child and retained source/environment/work time must hold.
+
+The bounded frame uses one nonblocking send cut: the earlier of original work
+time and five seconds from this send. Partial writes, interruptions and socket
+backpressure stay under that same cut; they cannot renew time or repeat a notice.
+A refusal closes original control and retains child/root/call custody. Successful
+local sending leaves those resources open for the owning controller's cleanup.
+`published_broker_notice()` records a locally completed send only. Its absence
+after an error does not prove that no bytes reached the peer; its presence proves
+no peer consumption, producer cleanup, unused/known usage, task outcome or refund.
+The original Python terminal notice remains conservative cancellation/data only.
+
+Current preparation still starts no automatic call/provider/VM. Actual original
+Node-to-Python/VM notice integration and body/hold/producer binding remain owned
+separately. Validation: `docs/decisions/2026-10-27_original-terminal-node-broker-notice-publication.md`.
+
 ### Original staged broker call inputs
 
 An original broker preparation can consume one FIFO request into held call input:

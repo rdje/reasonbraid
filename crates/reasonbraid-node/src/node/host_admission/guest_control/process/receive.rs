@@ -21,7 +21,7 @@ fn read_frame(stream: &mut UnixStream, work_cut: Instant) -> io::Result<Vec<u8>>
 }
 
 impl HostGuestWorker {
-    fn check_call_time(&self) -> io::Result<Instant> {
+    pub(super) fn check_call_time(&self) -> io::Result<Instant> {
         let cut = self.clock.work_deadline()?;
         let maximum = Duration::from_secs(
             self.turn()
@@ -37,7 +37,7 @@ impl HostGuestWorker {
         Ok(cut)
     }
 
-    fn check_call_sources(&self) -> io::Result<()> {
+    pub(super) fn check_call_sources(&self) -> io::Result<()> {
         self.check_call_time()?;
         // The full requested preparation duration is a pre-launch predicate;
         // live inspection uses original remaining time, never another lifetime.

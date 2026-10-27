@@ -6,13 +6,16 @@ use std::process::{Child, Command, ExitStatus, Stdio};
 use std::time::{Duration, Instant};
 
 use super::clock::GuestControlClock;
-use super::{GuestCallOffer, GuestControlReady, HostGuestCallPolicy, PreparedHostGuest};
+use super::{
+    GuestCallNoticeKind, GuestCallOffer, GuestControlReady, HostGuestCallPolicy, PreparedHostGuest,
+};
 use crate::node::host_admission::control::{
     read_control_piece, write_until, GuestWork, GUEST_BROKER_SCRIPT, GUEST_SCRIPT,
     HOST_CONTROL_FRAME_BYTES,
 };
 use crate::{ActiveHostTurn, HostBudgetScope};
 
+mod publish;
 mod receive;
 
 fn refused() -> io::Error {
@@ -54,6 +57,8 @@ pub struct HostGuestWorker {
     ready: Option<GuestControlReady>,
     call_attempted: bool,
     call: Option<GuestCallOffer>,
+    notice_attempted: bool,
+    notice: Option<GuestCallNoticeKind>,
     clock: GuestControlClock,
 }
 impl std::fmt::Debug for HostGuestWorker {
@@ -169,6 +174,8 @@ impl PreparedHostGuest {
             ready: None,
             call_attempted: false,
             call: None,
+            notice_attempted: false,
+            notice: None,
             clock: GuestControlClock::new(deadline),
         };
         match owner.start().await {

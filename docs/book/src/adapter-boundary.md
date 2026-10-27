@@ -3835,7 +3835,10 @@ uncertainty intent remain explicit, separately owned operations; `into_turn()`
 transfers the same active turn after direct cleanup.
 
 Focused fixed-main controls cover real stdio/FIFO/rights transport, publication
-after local cleanup, once refusal and expiry without a renewed cut. The Rust
+after local cleanup, once refusal and expiry without a renewed cut. These
+execution fixtures pre-open owners and use a private status channel, so their
+entry inventory is controlled; the native Node controls below qualify initial
+exec inheritance. The Rust
 codec checks uncertainty and authority-shaped input refusal; actual Node
 missing-input/wrong-family cases retain empty observations and the original
 charge. VM/runtime/images and positive Node/body peers remain controlled.
@@ -3961,6 +3964,59 @@ Missing or incorrect prefaces refuse under the original cut. No test scheduling
 selector or PID API is added to the production worker. This remains native
 synthetic qualification, with the remaining rights/process/outer gates above.
 Evidence: `docs/tasks/PEER-COLLAB.md`, R0898.
+
+### Refuse unexpected descriptors at fixed source entry
+
+Both fixed source entrypoints now inspect the initial descriptor table before
+wrapping or duplicating their stdio roles. Only descriptors0,1 and2 may be live:
+control, source bridge and private reply pipe. An extra inherited file, socket
+or directory causes startup refusal before that entrypoint opens protected
+inputs, starts a watcher, queries a runtime or dispatches work. The check does
+not read or close the unknown descriptor. The entrypoint returns its existing refusal status; Node retains and consumes
+its original child owner.
+
+The check requires the main Python thread with no other Python thread and a
+readable kernel `/dev/fd` inventory. This is read-only OS metadata access, with
+no project data stored there. The listing's own transient descriptor has closed
+before the returned names are inspected; only `EBADF` entries are ignored.
+An unreadable table or unsupported host refuses. This check runs before the
+entrypoint makes its reply-pipe duplicate or receives the eight authorized
+source handles. It is not a concurrent descriptor-closing sweep.
+
+Native baselines reproduced inherited-canary acceptance in both the original
+Node-launched broker and its original source producer. `lsof` saw the held
+parent canary and exactly one direct unreaped child holding the same file;
+parent-ID inspection confirmed the child. After correction, the broker refuses
+before readiness and the producer refuses before its clock preface. Both direct
+waits are consumed. The broker case has no execution grant and no key file; the
+producer case has the already-running outer VM and original Call, but no source
+grant or TLS POST. Its original Unused fact is explicit, and the full outer
+charge remains held. The unchanged positive original Node/VM/source/TLS exchange
+also passes.
+
+Run either explicitly selected native control with the protected artifact input:
+
+```bash
+python3 -B scripts/project_env.py env \
+  REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/QUALIFIED_ID \
+  cargo test -p reasonbraid-node --test worker_delivery -- --exact \
+  guest_native::bound_guest_native_original_inherited_descriptor_refusal --ignored --nocapture
+```
+
+For the producer boundary, use
+`guest_native::bound_guest_native_original_source_inherited_descriptor_refusal`
+as the exact test name. Each canary control re-executes only itself in an
+isolated test process before clearing close-on-exec on its own held file, so
+parallel tests cannot inherit that temporary canary. The parent's flag is
+restored after the original spawn; the original file bytes remain unchanged.
+
+This qualifies initial inheritance for these fixed source families on the
+selected macOS/arm64 profile. Other internal worker families are unchanged and
+not qualified by this result. Unexpected ancillary rights during source
+adoption and data-only control reads remain separately owned before trusted
+opt-in. The reply uses its separate original anonymous pipe; neither stdio
+inspection nor a plain socket read proves that later descriptor transfer is
+safe. Evidence: `docs/tasks/PEER-COLLAB.md`, R0899.
 
 ### Original-call opened-input publication
 

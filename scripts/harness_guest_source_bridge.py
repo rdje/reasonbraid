@@ -1,10 +1,42 @@
 """Dedicated source publication bridge shape; no Node/peer origin authority."""
+import errno
+import fcntl
 import os
 import socket
+import sys
 import threading
 
 import harness_private_store as store
 from harness_worker_control import prepare_channel
+
+
+def require_fixed_stdio():
+    """Refuse ambient inherited FDs at fixed entry, before resources or threads.
+
+    This is read-only inspection, never a closing table sweep. The kernel's FD
+    directory is an OS dependency, not project storage. Its own transient listing
+    descriptor has closed on return; only EBADF entries may be ignored. The fixed
+    mains call this before duplicating their three original stdio roles.
+    """
+    if (threading.current_thread() is not threading.main_thread()
+            or threading.active_count() != 1 or sys.platform not in ('darwin', 'linux')):
+        raise store.Refused('single-threaded fixed stdio startup required')
+    try:
+        for name in os.listdir('/dev/fd'):
+            if not name.isascii() or not name.isdecimal():
+                raise store.Refused('kernel descriptor inventory required')
+            fd = int(name)
+            if fd <= 2:
+                continue
+            try:
+                fcntl.fcntl(fd, fcntl.F_GETFD)
+            except OSError as error:
+                if error.errno == errno.EBADF:
+                    continue
+                raise
+            raise store.Refused('unexpected inherited descriptor at fixed startup')
+    except OSError:
+        raise store.Refused('fixed startup descriptor inventory unavailable') from None
 
 
 def prepare_bridge(control, bridge):

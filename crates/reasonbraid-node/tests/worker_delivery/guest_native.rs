@@ -27,6 +27,64 @@ fn private_file(path: &Path, value: &Value) {
     file.write_all(&serde_json::to_vec(value).unwrap()).unwrap();
 }
 
+fn ambient_canary(fixture: &Fixture) -> (std::fs::File, rustix::io::FdFlags) {
+    let mut file = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(fixture.join("inherited-canary"))
+        .unwrap();
+    file.write_all(b"owned native descriptor canary\n").unwrap();
+    let flags = rustix::io::fcntl_getfd(&file).unwrap();
+    assert!(flags.contains(rustix::io::FdFlags::CLOEXEC));
+    rustix::io::fcntl_setfd(&file, flags & !rustix::io::FdFlags::CLOEXEC).unwrap();
+    (file, flags)
+}
+
+fn observe_inherited_canary(fixture: &Fixture) {
+    let observed = std::process::Command::new("lsof")
+        .args(["-n", "-P", "-t", "--"])
+        .arg(fixture.join("inherited-canary"))
+        .output()
+        .unwrap();
+    assert!(observed.status.success(), "owned-file observer must run");
+    let holders: std::collections::BTreeSet<u32> = String::from_utf8(observed.stdout)
+        .unwrap()
+        .split_whitespace()
+        .map(|pid| pid.parse().unwrap())
+        .collect();
+    assert!(
+        holders.contains(&std::process::id()),
+        "observer must see original held canary"
+    );
+    let children: Vec<_> = holders
+        .iter()
+        .filter(|pid| **pid != std::process::id())
+        .collect();
+    assert_eq!(
+        children.len(),
+        1,
+        "unique canary must reach only the exact original child"
+    );
+    let parent = std::process::Command::new("ps")
+        .args(["-o", "ppid=", "-p", &children[0].to_string()])
+        .output()
+        .unwrap();
+    assert!(parent.status.success());
+    assert_eq!(
+        String::from_utf8(parent.stdout)
+            .unwrap()
+            .trim()
+            .parse::<u32>()
+            .unwrap(),
+        std::process::id()
+    );
+    println!(
+        "actual canary holders: original parent and its one unreaped direct fixed-source child"
+    );
+}
+
 fn native_config(fixture: &Fixture, port: u16, lifetime_ms: u64) -> HostGuestConfig {
     let artifacts = std::env::var("REASONBRAID_NATIVE_GUEST_ARTIFACTS")
         .expect("select repository-relative qualified guest artifacts explicitly");
@@ -56,6 +114,41 @@ fn native_config(fixture: &Fixture, port: u16, lifetime_ms: u64) -> HostGuestCon
 #[tokio::test]
 #[ignore = "native calibrated macOS arm64, held guest assets/artifacts and installed public runtime; no VM/provider grant"]
 async fn bound_guest_native_original_source_preparation_and_pregrant_stop() {
+    native_preparation(false).await;
+}
+
+#[tokio::test]
+#[ignore = "selected actual Node/native startup with a test-owned inherited canary; no VM/provider grant"]
+async fn bound_guest_native_original_inherited_descriptor_refusal() {
+    if native_canary_child(
+        "bound_guest_native_original_inherited_descriptor_refusal",
+        "broker",
+    ) {
+        native_preparation(true).await;
+    }
+}
+
+// Ambient FD flags belong to a process. Mutate them only in an isolated exact
+// test re-execution, so another concurrently selected test cannot inherit them.
+fn native_canary_child(name: &str, kind: &str) -> bool {
+    if std::env::var("REASONBRAID_NATIVE_CANARY_CHILD").as_deref() == Ok(kind) {
+        return true;
+    }
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            &format!("guest_native::{name}"),
+            "--ignored",
+            "--nocapture",
+        ])
+        .env("REASONBRAID_NATIVE_CANARY_CHILD", kind)
+        .status()
+        .unwrap();
+    assert!(status.success(), "isolated native canary {kind}: {status}");
+    false
+}
+
+async fn native_preparation(inherit_canary: bool) {
     let stub = StubControlPlane::start().await;
     let limits = HostBudgetLimits::new(
         BudgetDimensions {
@@ -113,27 +206,49 @@ async fn bound_guest_native_original_source_preparation_and_pregrant_stop() {
         2000,
     )
     .unwrap();
-    let worker = prepared
+    // Only this test's held file loses CLOEXEC for the original spawn. Keep it
+    // alive until exact child cleanup, then verify its bytes remain unchanged.
+    let canary_path = fixture.join("inherited-canary");
+    let canary = inherit_canary.then(|| ambient_canary(&fixture));
+    let launched = prepared
         .launch_source_broker(
             policy,
             relative(&root, &fixture.join("attempts/worker/certificate.pem")),
             Instant::now() + Duration::from_secs(5),
         )
-        .await
-        .unwrap();
-    assert_eq!(
-        worker.receive_ready().unwrap().scope_id(),
-        original.scope_id
-    );
+        .await;
+    if let Some((file, flags)) = &canary {
+        rustix::io::fcntl_setfd(file, *flags).unwrap();
+    }
+    let (worker, ready) = match launched {
+        Ok(worker) => {
+            let ready = worker
+                .receive_ready()
+                .map(|ready| ready.scope_id().to_owned());
+            println!("actual original inherited-canary={inherit_canary} readiness: {ready:?}");
+            (worker, ready.is_ok())
+        }
+        Err(error) => {
+            let (cause, worker) = error.into_parts();
+            println!("actual original inherited-canary={inherit_canary} launch refusal: {cause}");
+            (worker, false)
+        }
+    };
     assert!(!worker.execution_grant_published());
     assert!(worker.received_broker_call().is_none());
     assert!(worker.received_execution_observation().is_none());
+    if inherit_canary && ready {
+        observe_inherited_canary(&fixture);
+    }
     worker.cancel_guest();
     let stopped = worker.finish().unwrap();
     assert!(stopped.was_started());
     let status = stopped.exit_status().unwrap();
-    assert!(status.success(), "original pre-grant source exit: {status}");
-    assert_eq!(stopped.readiness().unwrap().scope_id(), original.scope_id);
+    if !inherit_canary {
+        assert!(ready, "normal original readiness required");
+        assert!(status.success(), "original pre-grant source exit: {status}");
+        assert_eq!(stopped.readiness().unwrap().scope_id(), original.scope_id);
+    }
     assert!(!stopped.execution_grant_published());
     assert!(stopped.broker_call().is_none());
     assert!(stopped.execution_observation().is_none());
@@ -150,6 +265,16 @@ async fn bound_guest_native_original_source_preparation_and_pregrant_stop() {
         .unwrap()
         .is_none());
     assert!(stub.events().is_empty());
+    if inherit_canary {
+        assert_eq!(
+            std::fs::read(&canary_path).unwrap(),
+            b"owned native descriptor canary\n"
+        );
+        assert!(
+            !ready,
+            "unexpected inherited descriptor must refuse before original readiness"
+        );
+    }
     println!("original Node/protected source readiness/pre-grant EOF/direct wait consumed; key absent, no execution grant or accounting release");
 }
 
@@ -157,6 +282,17 @@ async fn bound_guest_native_original_source_preparation_and_pregrant_stop() {
 #[ignore = "actual calibrated macOS arm64 Node/VM/source/TLS fixture; protected artifacts and synthetic key only"]
 async fn bound_guest_native_original_vm_source_exchange_and_stopped_fact() {
     native_exchange(None).await;
+}
+
+#[tokio::test]
+#[ignore = "actual Node/VM/Call/source startup with one ambient inherited canary; synthetic TLS and no provider grant"]
+async fn bound_guest_native_original_source_inherited_descriptor_refusal() {
+    if native_canary_child(
+        "bound_guest_native_original_source_inherited_descriptor_refusal",
+        "source",
+    ) {
+        native_exchange(Some("inherit-source")).await;
+    }
 }
 
 #[tokio::test]
@@ -357,20 +493,36 @@ async fn native_exchange(clock: Option<&str>) {
         "{:?}",
         source.custody()
     );
-    assert_eq!(
-        source.launch(),
-        GuestSourceCallPhase::Running,
-        "{:?}",
-        source.custody()
-    );
-    assert_eq!(
-        source.receive_ready(),
-        GuestSourceCallPhase::Ready,
-        "{:?}",
-        source.custody()
-    );
+    let inherit_source = clock == Some("inherit-source");
+    let source_canary = inherit_source.then(|| ambient_canary(&fixture));
+    let launched = source.launch();
+    if let Some((file, flags)) = &source_canary {
+        rustix::io::fcntl_setfd(file, *flags).unwrap();
+    }
+    let ready = if launched == GuestSourceCallPhase::Running {
+        source.receive_ready()
+    } else {
+        launched
+    };
+    if inherit_source {
+        println!(
+            "actual inherited source launch={launched:?}, ready={ready:?}: {:?}",
+            source.custody()
+        );
+        if ready == GuestSourceCallPhase::Ready {
+            observe_inherited_canary(&fixture);
+        }
+    } else {
+        assert_eq!(
+            launched,
+            GuestSourceCallPhase::Running,
+            "{:?}",
+            source.custody()
+        );
+        assert_eq!(ready, GuestSourceCallPhase::Ready, "{:?}", source.custody());
+    }
     let paused = (clock == Some("late")).then(|| PausedSource::stop(&root));
-    let cancelled = clock == Some("cancel");
+    let cancelled = matches!(clock, Some("cancel" | "inherit-source"));
     if !cancelled {
         assert_eq!(
             source.grant().await,
@@ -418,6 +570,13 @@ async fn native_exchange(clock: Option<&str>) {
             "{:?}",
             source.custody()
         );
+        if inherit_source {
+            let GuestSourceCallCustody::Stopped { owner, .. } = source.custody() else {
+                unreachable!("actual stopped owner required")
+            };
+            assert!(owner.was_started());
+            assert!(owner.exit_status().is_some());
+        }
         assert_eq!(
             source.record_fact().await,
             GuestSourceCallPhase::FactRecorded
@@ -468,6 +627,17 @@ async fn native_exchange(clock: Option<&str>) {
             finished["state"]["requests"].as_array().unwrap().is_empty(),
             "a queued original grant must not permit POST beyond the original source cut"
         );
+        if inherit_source {
+            assert_eq!(
+                std::fs::read(fixture.join("inherited-canary")).unwrap(),
+                b"owned native descriptor canary\n"
+            );
+            assert_ne!(
+                ready,
+                GuestSourceCallPhase::Ready,
+                "unexpected source descriptor must refuse before readiness"
+            );
+        }
         return;
     }
     assert_eq!(

@@ -1,4 +1,4 @@
-"""Actual fixed stdio source main; controlled Node/body peer and VM, no admission proof."""
+"""Fixed stdio execution; controlled entry inventory/Node/body/VM, no admission proof."""
 
 import json
 import os
@@ -124,13 +124,17 @@ def child(mode, status_fd):
             return b'{"provider_usage":999}', b'', observed
 
         with patch.object(broker, 'GuestBrokerInputs', side_effect=inputs), \
+                patch.object(entry, 'require_fixed_stdio'), \
                 patch.object(broker, 'GuestBrokerExecution', side_effect=execution), \
                 patch.object(broker, '_announce', side_effect=announced), \
                 patch.object(original_inputs, 'check_preparation', checked), \
                 patch.object(original_execution, 'publish_observation', publish), \
                 patch.object(session.vm, 'run', side_effect=producer), \
                 patch.object(entry.sys, 'argv', ['fixed-source-broker']):
-            status = entry.main()  # actual isolated flags and physical stdio0/1/2
+            # This post-entry flow pre-opens fixture owners and inherits a test
+            # status FD. Native Node/isolated controls qualify the real inventory;
+            # preserve actual isolated flags, physical roles and execution here.
+            status = entry.main()
         if executions and executions[0]._observation_attempted:
             try:
                 executions[0].publish_observation()

@@ -23074,10 +23074,74 @@ silently promoted.
                     No arbitrary timestamp, shared epoch or peer-selected cut;
                     generic legacy fixture and source prepare schema unchanged.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4`
-                  Status: `pending`
+                  Status: `active`
                   Goal: qualify unexpected rights/inheritance at affected actual
                     original IPC boundaries before trusted source opt-in; no
                     hidden descriptor import or unsafe concurrent table sweep.
+                  Scope: native8-right source adoption is startup-only; original
+                    reply uses a pipe after R0882's hidden-rights measurement.
+                    Control sockets retain fixed trusted peers. Split by actual
+                    mechanism before implementation; Roadmap11/14/17.4 and
+                    current source/control/reply/book contracts reviewed.
+                  Mechanism mapping: inherited startup descriptors → .1;
+                    excess/truncated source rights → .2; unexpected rights on
+                    data-only control sockets → .3; qualified boundaries → .4.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.1`
+                    Status: `done`
+                    Owner: repo-local, clean338b2a8c; R0899 next coherent slice.
+                    Goal: actual original Node fixed-source startup must refuse
+                      an unexpected ambient inherited descriptor before readiness,
+                      key/runtime/VM/provider work; repair only after reproduction.
+                    Acceptance: selected actual Node/native pre-grant path with
+                      one test-owned held ambient canary whose CLOEXEC is cleared
+                      only for the original spawn; baseline/fixed outcome, exact
+                      direct wait, original root/full charge and empty facts/events.
+                      Normal startup remains positive. No production arbitrary
+                      FD/PID selectors or concurrent descriptor closing sweep.
+                    Captured2026-10-27: native baseline-1 rc101 reaches readiness
+                      with ambient canary. Stronger baseline-2 rc101 confirms
+                      via independent lsof known-parent positive and exact PPID
+                      that the one unreaped direct source-broker child holds the
+                      actual canary. Child was cancelled/reaped, key absent and
+                      original root/full charge/empty events retained before
+                      desired refusal assertion. Raw/status:
+                      target/native_inheritance_2026-10-27/baseline-2/.
+                    Scope refinement before repair: apply the same argument-free
+                      startup descriptor check to fixed broker and fixed source
+                      mains before stdio duplication/resources/threads. Read-only
+                      kernel descriptor inventory; refuse rather than close unknown
+                      descriptors. Also qualify original producer spawn after its
+                      actual Node/VM/Call setup, retaining Unused/no POST/root hold.
+                    Producer baseline source-baseline-1 rc101 also reaches Ready
+                      and independently exposes its exact direct child holding
+                      the ambient canary. Original source finish/Unused, guest/
+                      TLS teardown, zero POSTs and full root hold are consumed
+                      before the refusal assertion. No source grant was issued.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.2`
+                    Status: `pending`
+                    Goal: native source adoption rejects excess/truncated/later
+                      ancillary rights, drains actual delivered handles before
+                      threads/exec, preserves originals and imports no hidden FDs.
+                    Acceptance: actual source-bound transport with native descriptor
+                      identities, inherited-state observations and exact isolated
+                      process cleanup; qualify any raw syscall blind spot before
+                      selecting a repair. Do not equate reported rights with all
+                      imported rights or run a concurrent closing table sweep.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3`
+                    Status: `pending`
+                    Goal: qualify unexpected rights at original data-only control
+                      reads, before and after watcher startup, including inheritance.
+                    Acceptance: actual original channel/read mechanisms, independent
+                      native hidden-handle census in owned isolated cases, fixed-peer
+                      trust and adversarial limits stated. Own/repair unsafe seams
+                      before opt-in; no plain recv/zero-buffer safety assumption.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.4`
+                    Status: `pending`
+                    Goal: close this rights/inheritance lane only with all actual
+                      original boundaries matched to their qualified mechanisms.
+                    Acceptance: reconcile child evidence and remaining limits in
+                      the book/task record; no broad manual regression campaign
+                      or trusted-adapter/outer-root qualification by implication.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5`
                   Status: `pending`
                   Goal: consume remaining fixed-source/VM fault/cancel/process-
@@ -24036,7 +24100,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.4` | `pending` | Qualify unexpected rights/inheritance at original native IPC boundaries after the repaired source clock |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.4.2` | `pending` | Qualify excess/truncated/later source ancillary rights and actual hidden descriptor disposition before threads |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -25643,3 +25707,78 @@ silently promoted.
   entry or routine decision record. Rights/inheritance is next after commit.
   build_book_pages.py rc0 and make book rc0 (book-1/result.json) complete;
   normal commit hooks retain their mandatory integrity checks.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.4.1
+
+- Change record: 2026-10-27 | REASONBRAID-REPAIR-0899 | Refuse ambient inherited descriptors at original fixed source entry
+- Behavior: The fixed source broker and producer call argument-free
+  require_fixed_stdio before stdio wrapping/duplication, protected inputs or
+  threads. It requires one main Python thread and a readable Darwin/Linux kernel
+  descriptor inventory, then refuses every live descriptor above2. Inspection
+  reads flags only; unknown handles are neither read nor closed. Only EBADF from
+  the already-closed transient listing handle is ignored. Inventory failure and
+  unsupported hosts refuse. Original stdio-role validation remains separate.
+- Limits: Actual native macOS27.0.1/arm64 source families only. Other internal
+  worker families unchanged/unqualified; no universal OS/thread safety, later
+  ancillary-rights, data-only control-read or descendant-cleanup claim. Children
+  4.4.4.2/3 own those affected transport questions; remaining native4.4.5,
+  outer3.5.3.2 and full CI/API38.3/remote38.4 remain before trusted opt-in.
+  No FD/PID selectors, dynamic command, SDK/default activation or root settlement.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — native baseline-1 rc101 reaches original broker
+  readiness with an extra ambient canary. Stronger baseline-2 rc101 confirms
+  lsof sees both the known held parent and exactly its one unreaped direct child
+  holding that same unique file; ps PPID matches. Producer source-baseline-1
+  rc101 likewise reaches Ready and independently exposes the actual inherited
+  file after original Node/VM/Call setup. Each desired-refusal assertion runs
+  after exact cleanup, unchanged canary and full root/empty event checks.
+  Raw/native receipts under target/native_inheritance_2026-10-27/.
+- [x] **ROOT CAUSE** — a non-CLOEXEC ambient file survives original Command
+  exec; the fixed mains validate slots0/1/2 but previously inspected no other
+  descriptors. Readiness can therefore coexist with a live extra handle.
+  This is confirmed at both original native launches rather than inferred from
+  source or a helper. Test clearing is confined to its held file around the
+  original spawn; original flags are restored before other observer processes.
+- [x] **FIX** — add read-only entry inventory in harness_guest_source_bridge.py
+  and invoke it from both fixed source mains before any stdio duplicate/source
+  adoption/watcher. Kernel /dev/fd is a read-only OS dependency, no project
+  storage. No concurrent closing sweep, descriptor-number adoption, secret/body
+  access or mutation of an unknown descriptor occurs. Refusal preserves each
+  original Node process owner for exact wait and conservative accounting.
+- [x] **ADDRESSED** — selected cargo test -p reasonbraid-node --test
+  worker_delivery -- --exact guest_native::bound_guest_native_original_inherited_descriptor_refusal
+  --ignored --nocapture and the source_inherited_descriptor_refusal counterpart
+  both rc0. Final isolated-fixed-1/{0,1}.json/log: each exact parent/child passes,
+  45filtered; broker0.48s and source8.00s. Broker receives UnexpectedEof before
+  readiness, key absent/no execution grant. Producer retains LaunchFailed with
+  actual original child, consumes finish/Unused, guest/TLS owners, zero POSTs and
+  full root. Canary bytes stay unchanged. Exact test re-execution confines
+  temporary ambient flags to a separate process, preserving parallel selection.
+- [x] **NO REGRESSION** — existing actual positive Node/VM/source/TLS control
+  bound_guest_native_original_vm_source_exchange_and_stopped_fact rc0,
+  one pass/45filtered4.70s, fixed-1/2.json/log. Both guards admit normal stdio;
+  original body/auth/source fact/direct cleanup and full root hold remain.
+  Source-identical production code remains through the later test-only isolation.
+  Affected check_script_controls.py --run banks pass separately: bridge five
+  tests0.187s (actual stdio-only/pass_fds child, thread and inaccessible-inventory
+  refusals), broker main three0.988s, producer nine2.838s. Main-flow mocks
+  explicitly leave entry inventory to isolated/native controls. Normal hook
+  commit-1 rc1 additionally selects test_harness_guest_source_execution.py;
+  its surrogate pre-opens owners and inherits a private status FD before main.
+  The entry guard correctly refuses. Scope that controlled bank to post-entry
+  execution with controlled inventory and retain every lifecycle assertion;
+  the actual native startup checks remain unmocked. Focused execution bank rc0,
+  six tests4.313s. First hook/native output stays in commit-1/output.log and
+  failure-xqgy3oj2/failure-yir9_p5g under target/script-controls-failures/.
+  Book now states this fixture scope. No production change after native passes.
+  Initial attempt
+  to supply multiple modules to one --run returned usage2; separate invocations
+  ran actual banks. cargo fmt --all rc0; no manual broad unchanged collection.
+- [x] **LOCKSTEP** — this single record, MEMORY.md, task frontier/index and book
+  explain both actual startup boundaries, OS metadata dependency, exact commands,
+  isolated canaries and remaining transport limits. Macro qualification snapshot
+  and README objective/layout/commands stay unchanged. Generated review derives
+  from this record; no duplicate routine live-ledger or decision entry.
+  build_book_pages.py rc0 and make book rc0 (book-1/result.json); normal
+  hooks retain mandatory integrity and fresh affected Python controls.

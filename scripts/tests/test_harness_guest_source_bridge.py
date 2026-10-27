@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import socket
+import subprocess
 import sys
 import threading
 import unittest
@@ -11,7 +12,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import harness_guest_broker_worker as broker
 import harness_guest_broker as codec
-from harness_guest_source_bridge import prepare_bridge
+from harness_guest_source_bridge import prepare_bridge, require_fixed_stdio
 import harness_private_store as store
 from test_harness_guest_broker import offer
 from test_harness_guest_broker_inputs import sources
@@ -19,6 +20,47 @@ from test_harness_guest_input_capsule import pair
 
 
 class GuestSourceBridgeControls(unittest.TestCase):
+    def test_fixed_startup_inventory_refuses_actual_inherited_descriptor(self):
+        code = r'''
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path.cwd()/'scripts'))
+from harness_guest_source_bridge import require_fixed_stdio
+from harness_private_store import Refused
+try:
+    require_fixed_stdio()
+except Refused:
+    print('refused');raise SystemExit(1)
+print('stdio-only')
+'''
+        fd = os.open(store.ROOT/'README.md', os.O_RDONLY | os.O_CLOEXEC)
+        try:
+            for extra, expected in ((False, b'stdio-only\n'), (True, b'refused\n')):
+                with self.subTest(inherited=extra):
+                    result = subprocess.run([sys.executable,'-I','-B','-S','-c',code],
+                        cwd=store.ROOT, stdin=subprocess.DEVNULL, capture_output=True,
+                        pass_fds=(fd,) if extra else (), timeout=3)
+                    self.assertEqual(result.returncode, int(extra), result.stderr)
+                    self.assertEqual(result.stdout, expected)
+                    self.assertEqual(result.stderr, b'')
+                    self.assertFalse(os.get_inheritable(fd))
+        finally:
+            os.close(fd)
+
+    def test_fixed_startup_inventory_refuses_threads_and_unavailable_kernel_table(self):
+        result = []
+        def attempt():
+            try: require_fixed_stdio()
+            except BaseException as error: result.append(error)
+        with patch('harness_guest_source_bridge.os.listdir', side_effect=AssertionError('no concurrent scan')):
+            thread = threading.Thread(target=attempt); thread.start(); thread.join(2)
+            self.assertFalse(thread.is_alive())
+        self.assertEqual(len(result), 1)
+        self.assertIsInstance(result[0], store.Refused)
+        with patch('harness_guest_source_bridge.os.listdir', side_effect=PermissionError):
+            with self.assertRaisesRegex(store.Refused, 'inventory unavailable'):
+                require_fixed_stdio()
+
     def test_bridge_marked_before_watcher_inputs_and_retained_through_cleanup(self):
         with sources() as (value, _, _, _), pair() as (control, parent), pair() as (bridge, peer):
             payload = json.dumps(value).encode()

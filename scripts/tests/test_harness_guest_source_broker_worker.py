@@ -72,6 +72,7 @@ class GuestSourceBrokerWorkerControls(unittest.TestCase):
                 if child.poll() is None: child.kill(); child.communicate()
 
     def test_main_detaches_same_fd_wrapper_on_success_or_error_keeps_physical_owner(self):
+        # Entry inventory uses isolated/native controls; this flow owns extra test FDs.
         # Stdio constructor selection/flow is injected; descriptor ownership is
         # actual. The separate CLI controls exercise native fixed slots0/1.
         for failure in (False, True):
@@ -82,6 +83,7 @@ class GuestSourceBrokerWorkerControls(unittest.TestCase):
                           {'return_value': 'parent_closed'}
                 reply = Mock(spec=worker.GuestReplyReader)
                 with patch.object(worker.socket, 'socket', side_effect=[borrowed, control]), \
+                        patch.object(worker, 'require_fixed_stdio'), \
                         patch.object(worker.GuestReplyReader,'from_stdio',return_value=reply), \
                         patch.object(worker, 'run_execution', **options) as run, \
                         patch.object(worker.sys, 'argv', ['fixed']), \

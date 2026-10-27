@@ -352,6 +352,7 @@ with original() as (call,inputs,_),pair() as (channel,parent),pair() as (sender,
                 if process.poll() is None: process.kill(); process.communicate()
 
     def test_main_detaches_borrowed_stdio_wrapper_on_success_and_error(self):
+        # Entry inventory uses isolated/native controls; this in-process flow owns extra test FDs.
         for failure in (False, True):
             with self.subTest(failure=failure), pair() as (channel, _), pair() as (bridge, peer):
                 borrowed = socket.socket(fileno=bridge.fileno())
@@ -359,6 +360,7 @@ with original() as (call,inputs,_),pair() as (channel,parent),pair() as (sender,
                           {'return_value': 'parent_closed'}
                 reply = Mock(spec=worker.GuestReplyWriter)
                 with patch.object(worker.socket, 'socket', side_effect=[borrowed, channel]), \
+                        patch.object(worker, 'require_fixed_stdio'), \
                         patch.object(worker.GuestReplyWriter,'from_stdio',return_value=reply), \
                         patch.object(worker, 'run_worker', **options), \
                         patch.object(worker.sys, 'argv', ['fixed']), \

@@ -6,6 +6,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness_guest_broker_worker import run_execution
 from harness_guest_reply_pipe import GuestReplyReader, report_private_error
+from harness_guest_source_bridge import require_fixed_stdio
 
 
 def main():
@@ -15,6 +16,7 @@ def main():
         return 2
     bridge = control = reply = None
     try:
+        require_fixed_stdio()
         # Wrap, never duplicate. stdout's existing FileIO remains physical owner.
         bridge = socket.socket(fileno=1)
         control = socket.socket(fileno=0)

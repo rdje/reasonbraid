@@ -8,7 +8,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import harness_fixture_worker as fixture
 from harness_guest_input_capsule import GuestInputReceiver
-from harness_guest_source_bridge import prepare_bridge
+from harness_guest_source_bridge import prepare_bridge, require_fixed_stdio
 import harness_private_store as store
 from harness_provider_credentials import guard
 from harness_source_fixture_offer import parse_offer
@@ -101,6 +101,7 @@ def main():
         return 2
     bridge = channel = reply = None
     try:
+        require_fixed_stdio()
         bridge = socket.socket(fileno=1)
         channel = socket.socket(fileno=0)
         reply = GuestReplyWriter.from_stdio()

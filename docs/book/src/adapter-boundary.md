@@ -3293,8 +3293,9 @@ specified number of admitted SSE bytes, then write EOF:
 Metadata is limited to 1–4096 bytes; response body stays within the existing
 one-megabyte bound. The extent here is illustrative, and the actual sender derives
 it from the original bytes. It carries no usage, new lifetime or outer outcome.
-The next original broker receiver must bind this data to its actual Call/channel;
-matching labels alone authenticate no creator. Each send claims once, uses the
+Matching labels alone authenticate no creator. Native receipt qualification
+below disqualifies this candidate socket route for the running broker; an original
+Node-created reply pipe must replace it before broker receipt is implemented. Each send claims once, uses the
 original Event/time with at most five seconds for I/O, and checks the original
 bridge. Failure cannot retry, close the borrowed descriptor or shut down an
 unrelated socket replacing its descriptor.
@@ -3313,6 +3314,41 @@ descriptor replacement and six reaped CLI startup/refusal children. Runtime,
 issuer and engine evidence for library success is simulated. No positive actual
 Node/provider/VM/native lifecycle is qualified. Details and first failed receipts:
 `docs/decisions/2026-10-27_original-protected-source-response-publication.md`.
+
+### Reply transport qualification before broker wiring
+
+The response reader is not implemented yet. A native probe found that ordinary
+socket reads and `recvmsg` with no ancillary space can silently install unexpected
+inheritable descriptors on this selected macOS/Python runtime. Sending two actual
+controlled descriptors produced no new descriptors before receiving; receiving
+installed two, even when the returned data exposed no ancillary handles or flags.
+An isolated repeat confirmed the result. This rules out using zero ancillary
+space as a no-rights guarantee in a broker with parent/VM threads.
+
+The tracked observer is:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_guest_reply_fd_transfer.py
+```
+
+It uses a fresh isolated bounded child, compares actual owned descriptor identities
+and inheritability, drains received duplicates and consumes the child. It reports
+the selected runtime's observations. Exit0 means the probe ran successfully;
+it does not mean socket receipt is safe. One focused native probe control passes,
+including a pipe control that reads the byte without importing descriptors.
+No Linux, Node/provider or VM qualification follows from these observations.
+
+The owned repair is a dedicated anonymous response pipe created by the original
+Node before broker startup. Original control stays on0, startup-only input rights
+on1, and the planned fixed private reply role uses2. Exact pipe roles/diagnostics
+and error custody must be implemented before use; allocation, broker/source binding
+and bounded original Call receipt each have task owners. No arbitrary caller FD,
+new lifetime or copied label grants permission. The existing socket publisher
+remains a controlled-peer candidate, with no running broker integration; it will
+be replaced for this route. Startup source-rights adoption remains before threads.
+Native qualification also retains this descriptor-inheritance finding before
+trusted launcher/adapter opt-in. Evidence, limits and repair owners:
+`docs/decisions/2026-10-27_reply-rights-native-probe-and-original-pipe-plan.md`.
 
 ### Original-call opened-input publication
 

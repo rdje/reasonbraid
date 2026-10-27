@@ -22499,10 +22499,99 @@ silently promoted.
                             API38.3/remote38.4 later, no trusted opt-in.
                           Completion: REASONBRAID-REPAIR-0881; exact commit via Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3`
-                          Status: `pending`
+                          Status: `in progress`
                           Goal: bounded response receipt on exact original
                             Call/bridge/cut/Event, no caller bytes/FD/copy becoming
                             source authority, no usage/cleanup from response.
+                          Scope before code: actual original source Sender/
+                            Call/Inputs/Exchange, lock ordering518a76/eeb46e and
+                            R0881 publisher protocol/bridge pin/directional stop.
+                            Read waiting uses original root; partial frame gets
+                            one contained5s cut. Exact original exported sender
+                            binds Call/channel/Event, response extent constrained
+                            by host maximum and MAX_RESPONSE_BYTES. No new
+                            Session lock nested inside Inputs lock.
+                          Check: focused actual original source-sender response
+                            data controls and one actual publisher→receiver
+                            transport; malformed/foreign/partial/extra/expiry/
+                            cancellation/descriptor-reuse refuse, no authority
+                            from copied metadata. Unexpected descriptor rights
+                            handling must be diagnosed/controlled before adoption
+                            by a running multithreaded broker.
+                          Scope changed before reader code: native hidden,
+                            inheritable FD imports disqualify ordinary socket
+                            response reads in the running broker. Preserve
+                            original startup-only SCM source transfer; use a
+                            Node-created anonymous response pipe fixed before
+                            threads instead. No socket reader is implemented.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.1`
+                            Status: `done`
+                            Goal: reproduce actual unexpected rights disposition,
+                              preserve first observations, publish a bounded
+                              isolated native probe and verify pipe control;
+                              schedule original reply-pipe repair before receipt.
+                            Scope: native0e90ca/e5764b/9d8f47 isolates recv and
+                              recvmsg variants with same-process socketpair and
+                              two actual rights. FDs appear only after receive,
+                              inheritable, same actual socket identities; no
+                              ancillary/flags with zero buffer. Exact native
+                              results in target/guest_response_2026-10-27/
+                              reply-rights-diagnostic-1/-2/-3. No positive Node/
+                              VM or universal Linux kernel conclusion claimed.
+                            - [x] ROOT CAUSE — actual sender/Call/Inputs locking
+                              518a76/eeb46e and R0881 protocol read. Native
+                              0e90ca/e5764b/9d8f47 establish hidden inheritable
+                              FD import during receive, not send/site startup.
+                              No unsafe socket reader was added or guessed safe.
+                            - [x] FIX — tracked bounded isolated native observer,
+                              exact owned-FD drain and pipe control; original
+                              Node reply-pipe repair scheduled P1 in children2/3/4
+                              before receipt and native4.4 before opt-in. This
+                              closes diagnosis/design only, transport not repaired.
+                            - [x] ADDRESSED — python3 -B -m unittest discover -s
+                              scripts/tests -p test_probe_guest_reply_fd_transfer.py
+                              -v0daebd exit=0/full:1test0.047s; raw/native
+                              target/guest_response_2026-10-27/rights-probe-1.
+                              Darwin/Python3.14.7/uname27.0.0/arm64 observed,
+                              not a VM qualification/profile relabel.
+                            - [x] NO REGRESSION — controlled actual socket rights
+                              and plain pipe bytes, isolated before/after table,
+                              exact imported identities/drains and originals
+                              unchanged. Socket2hidden/inheritable, pipe0; probe
+                              success is not receipt safety. No live Node/key/
+                              provider/VM, no unsafe reader/default opt-in or
+                              broad manual suite. Scoped flaw/repair stays owned.
+                            - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                              MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                              tree/frontier/index sync. Measured platform/design
+                              and probe promoted, no universal OS claim. README/
+                              product wire/SDK/schema/macros stable; pipe repair
+                              next, full CI/fresh API38.3/remote38.4 later.
+                            Completion: REASONBRAID-REPAIR-0882; exact commit via Git.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2`
+                            Status: `pending`
+                            Priority: P1 before any multithreaded response read.
+                            Goal: original Node creates anonymous response pipe
+                              before broker launch, fixed stdio2 role alongside
+                              control0/input-rights1; retain exact read/write ends
+                              through guest/source launch errors and cleanup,
+                              no caller FD/command, mode or lifetime renewal.
+                              stderr diagnostics were private/discarded before;
+                              define fixed argument-free entrypoint pipe roles
+                              explicitly before changing them. No VM opt-in.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.3`
+                            Status: `pending`
+                            Goal: original broker/source own fixed response-pipe
+                              stdio roles and replace socket body publication,
+                              preserve actual capsule/Call/cut/Event associations,
+                              counts/control separation and cleanup/error custody.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.4`
+                            Status: `pending`
+                            Goal: bounded exact original Call receipt from held
+                              original response pipe, strict metadata/body/EOF,
+                              one root-contained partial cut, no caller raw FD,
+                              copied labels or reply becoming usage/cleanup.
+
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.4`
                           Status: `pending`
                           Goal: compose original response receipt with retained
@@ -22533,6 +22622,13 @@ silently promoted.
                   completing trusted launcher or compiled adapter integration.
                   Reconcile exact current native profile labels/calibration
                   before affected VM probe use; never relabel historical receipts.
+                P1 unexpected-rights qualification raised R0882: actual selected
+                  Darwin/Python socket recv and zero-ancillary recvmsg install
+                  hidden inheritable rights. Original reply pipe repair3.2.3.2/
+                  3/4 precedes receipt. Before trusted opt-in qualify unexpected
+                  rights/inheritance at affected original IPC boundaries, no
+                  zero-buffer/shape guarantee or unsafe concurrent FD-table sweep.
+                  Evidence/decision: docs/decisions/2026-10-27_reply-rights-native-probe-and-original-pipe-plan.md.
                 P1 clock-origin qualification raised R0874/a8f661: source frame
                   sends remaining milliseconds, Python adds its entry time.
                   Correct Node cut is not cross-process/provider proof. Before
@@ -23460,7 +23556,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3` | `pending` | Exact original Call response receipt |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2` | `pending` | Original Node reply-pipe custody before broker receipt |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

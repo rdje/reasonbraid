@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-27 Reply rights native probe and original pipe plan](2026-10-27_reply-rights-native-probe-and-original-pipe-plan.md) | measured hidden FDs; original reply pipe | R0882 reproduces hidden inheritable rights under ordinary/zero-buffer reads and owns Node-created pipe repair before multithreaded broker receipt. |
 | [2026-10-27 Original protected source response publication](2026-10-27_original-protected-source-response-publication.md) | original body/bridge; directional stop | R0881 publishes admitted bytes after cleanup, preserves separate Node completion causes and repairs measured Darwin half-close shutdown behavior; broker receipt remains next. |
 | [2026-10-27 Response-capable original source adoption](2026-10-27_response-capable-original-source-adoption.md) | original half-close; failure drain | R0880 explicitly preserves the original write direction and exact capsule after startup adoption; all failure rights still drain and fixed CLI behavior stays unchanged. |
 | [2026-10-27 Retained original completed response bytes](2026-10-27_retained-original-completed-response-bytes.md) | original admitted body; exact request | R0879 keeps bounded immutable reply bytes after original completion admission without retaining a key/stream or promoting unknown usage; delivery remains next. |

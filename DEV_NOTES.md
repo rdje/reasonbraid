@@ -1,6 +1,16 @@
 # DEV_NOTES.md
 
 
+## 2026-10-27 — Native reply rights and pipe repair (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.1`)
+
+R0882 finds hidden inheritable descriptor imports in ordinary/zero-buffer socket
+reads on the selected runtime; isolated before/after controls reproduce. Tracked
+native probe plus pipe negative control pass, observer exit0 is no safety gate.
+No response reader activated. Own original Node reply-pipe allocation/binding/
+receipt as P1 before running broker reads; native inheritance qualification also
+stays before trusted opt-in. Current socket publisher remains candidate only.
+Details: docs/decisions/2026-10-27_reply-rights-native-probe-and-original-pipe-plan.md.
+
 ## 2026-10-27 — Original protected source response (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.2`)
 
 R0881 publishes exact admitted response bytes on the original bridge after

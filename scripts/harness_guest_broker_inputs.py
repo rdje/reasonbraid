@@ -10,6 +10,7 @@ from harness_provider_credentials import InputLimits
 from harness_provider_fixture import ENDPOINT, HeldBytes
 from harness_provider_profile import QualifiedProviderProfile
 from harness_runtime_profile import _preparation_guard
+from harness_worker_control import prepare_channel
 
 
 class GuestBrokerInputs:
@@ -20,9 +21,9 @@ class GuestBrokerInputs:
     isolation, original Node authority or fixture TLS qualification is implied.
     """
     __slots__ = ('_stack', '_lock', '_closed', '_offer', '_deadline', '_cancel',
-                 '_profile', '_ca_directory', '_certificate', '_guest', '_reader')
+                 '_profile', '_ca_directory', '_certificate', '_guest', '_reader', '_control_channel')
 
-    def __init__(self, payload, *, deadline, cancel):
+    def __init__(self, payload, *, deadline, cancel, control_channel=None):
         if hasattr(self, '_stack'):
             raise TypeError('guest broker inputs cannot be reinitialized')
         object.__setattr__(self, '_stack', ExitStack())
@@ -30,6 +31,7 @@ class GuestBrokerInputs:
         object.__setattr__(self, '_closed', False)
         object.__setattr__(self, '_deadline', deadline)
         object.__setattr__(self, '_cancel', cancel)
+        object.__setattr__(self, '_control_channel', control_channel)
         try:
             offer = parse_offer(payload)  # Data validation before input opens.
             object.__setattr__(self, '_offer', offer)
@@ -38,6 +40,10 @@ class GuestBrokerInputs:
             self._guard()
             if deadline-time.monotonic() > offer.guest.lifetime_ms/1000:
                 raise store.Refused('preparation cut exceeds configured lifetime')
+            if control_channel is not None:
+                # Borrow only: the original worker joins its parent watcher and
+                # closes this same object after input cleanup. No new callback.
+                prepare_channel(control_channel)
             profile = self._stack.enter_context(QualifiedProviderProfile(offer.provider.profile))
             object.__setattr__(self, '_profile', profile)
             if profile.settings.endpoint != ENDPOINT:

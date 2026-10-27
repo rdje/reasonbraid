@@ -3028,8 +3028,9 @@ nonserializable with a value-free representation. Metadata checks use original
 sources; work checks and offer encoding also retain original cut/cancellation.
 Provider/CA/local file operations use the broker lock; session metadata uses its
 own state guard outside that lock. Source replacement or cancellation refuses
-before returning an offer. No key, runtime query, provider child, channel send,
-Node hold or dispatch occurs.
+before returning an offer. Construction/offer encoding starts no key access,
+runtime query, provider child, channel send, Node hold or dispatch. Explicit
+bounded metadata publication is described below.
 
 Five focused actual FIFO/file controls pass exact canonical body/CA/offer
 association, original Event/cut, missing key/no process, early callback/sequence/
@@ -3039,6 +3040,37 @@ opened body/CA to this original call; copied labels or matching lengths/digests
 supply no producer or spending authority. Private publication, serial replies,
 Node hold/Dispatch and native qualification remain separate work. Details:
 `docs/decisions/2026-10-27_original-guest-broker-call-input-custody.md`.
+
+### Bounded original call publication
+
+A call whose parent preparation borrowed the original control channel can send
+its metadata once:
+
+```python
+call.publish()
+```
+
+The method accepts no socket or descriptor argument. The protocol2 worker binds
+its original anonymous channel to inputs during preparation; standalone inputs
+without that binding cannot publish. Inputs borrow the channel: the worker keeps
+its sole parent reader alive, joins it after input cleanup, and closes the
+channel. Socket possession/shape grants no issuer or Node authority.
+
+The original call claims its one attempt before validation/I/O. Sending checks
+original call/input sources, cancellation, channel privacy/nonblocking state and
+an absolute send cut capped at five seconds and the existing root deadline.
+Partial writes retain that same cut. Failure closes the bound channel and never
+resets/retries the attempt; call/input descriptors remain for caller cleanup.
+Successful send leaves the borrowed channel and input scopes open. Repeated
+`offer_frame()` remains data encoding; it does not reset publication state.
+
+Five focused actual socket/FIFO/file controls pass exact frame delivery, second
+attempt/unbound refusal, source/flag refusal before bytes, actual partial-send
+cancellation with retained FDs and backpressure expiry without root-time renewal.
+Success means metadata bytes sent, not Node acceptance, hold, Dispatch, producer
+proof or usage. The current preparation-only loop never invokes publication;
+serial parent/reply ownership, explicit Node startup and execution remain later.
+Details: `docs/decisions/2026-10-27_original-bounded-guest-call-publication.md`.
 
 ### Strict private guest preparation frames
 

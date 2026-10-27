@@ -17,6 +17,7 @@ That commit staged the checker, and `test_task_acceptance.py` names it.
 
 Usage:
     python3 -B scripts/check_script_controls.py              # the staged commit
+    python3 -B scripts/check_script_controls.py --gate       # once, retaining checker-level failures too
     python3 -B scripts/check_script_controls.py --map        # every module's subjects
     python3 -B scripts/check_script_controls.py --self-test
 
@@ -26,9 +27,12 @@ Exit status: 0 when every asked module passes (or none is asked); 1 when one fai
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
+import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -69,15 +73,67 @@ def script_names() -> set[str]:
             if p.endswith((".py", ".sh"))}
 
 
+def retain_failure(module: str, command: list[str], output: bytes,
+                   returncode: int | None, elapsed: float, *, timed_out: bool) -> Path:
+    """Keep the first native failure, without another run or an invented status."""
+    directory = ROOT / "target" / "script-controls-failures"
+    if not directory.resolve().is_relative_to(ROOT.resolve()):
+        raise OSError("script-control evidence must remain inside repository")
+    directory.mkdir(parents=True, exist_ok=True)
+    if directory.stat().st_dev != ROOT.stat().st_dev:
+        raise OSError("script-control evidence must remain on repository volume")
+    attempt = Path(tempfile.mkdtemp(prefix="failure-", dir=directory))
+    (attempt / "output.log").write_bytes(output)
+    (attempt / "result.json").write_text(json.dumps({
+        "module": module, "args": command, "returncode": returncode,
+        "elapsed_seconds": elapsed, "timed_out": timed_out,
+    }) + "\n")
+    return attempt.relative_to(ROOT)
+
+
 def run_module(module: str) -> tuple[bool, str]:
     command = ["python3", "-B", "scripts/project_env.py", "python3", "-B", "-m", "unittest",
                "discover", "-s", TESTS, "-p", module]
+    started = time.monotonic()
     try:
-        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True,
-                                timeout=TIMEOUT_S)
-    except subprocess.TimeoutExpired:
-        return False, f"timed out after {TIMEOUT_S} s"
-    return result.returncode == 0, (result.stdout + result.stderr)
+        result = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, timeout=TIMEOUT_S)
+        output, returncode, timed_out = result.stdout, result.returncode, False
+    except subprocess.TimeoutExpired as error:
+        output, returncode, timed_out = error.output or b"", None, True
+    if returncode == 0 and not timed_out:
+        return True, output.decode(errors="replace")
+    elapsed = time.monotonic() - started
+    text = output.decode(errors="replace")
+    if timed_out:
+        text += f"\ntimed out after {TIMEOUT_S} s; native return code unavailable"
+    try:
+        retained = retain_failure(module, command, output, returncode, elapsed, timed_out=timed_out)
+    except OSError as error:
+        # A storage failure must not hide the original diagnostic or turn green.
+        print(text, file=sys.stderr)
+        return False, f"{text}\nSCRIPT-CONTROLS: failure capture refused: {error}"
+    return False, f"{text}\nSCRIPT-CONTROLS: first native failure retained at {retained}"
+
+
+def run_gate() -> int:
+    """Run the fixed checker once; preserve crashes before module discovery too."""
+    command = ["python3", "-B", "scripts/check_script_controls.py"]
+    started = time.monotonic()
+    result = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if result.returncode == 0:
+        return 0
+    # Preserve the entire checker diagnostic, including module evidence links.
+    sys.stderr.buffer.write(result.stdout)
+    sys.stderr.buffer.flush()
+    try:
+        retained = retain_failure("<checker>", command, result.stdout, result.returncode,
+                                  time.monotonic() - started, timed_out=False)
+    except OSError as error:
+        print(f"SCRIPT-CONTROLS: checker failure capture refused: {error}", file=sys.stderr)
+    else:
+        print(f"SCRIPT-CONTROLS: first checker failure retained at {retained}", file=sys.stderr)
+    return 1
 
 
 def check() -> int:
@@ -141,9 +197,12 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--map", action="store_true", help="print every module's subjects")
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--gate", action="store_true", help="run once and retain first checker failure")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
+    if args.gate:
+        return run_gate()
     if args.map:
         names = script_names()
         for module, source in sorted(index_modules().items()):

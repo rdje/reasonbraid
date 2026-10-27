@@ -3,7 +3,7 @@
 ## Current state (OVERWRITE this block each update — do not append)
 
 - latest_commit: derive on read with `git log -1 --oneline`.
-- active_work_unit: `PEER-COLLAB` → frontier `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.3` (`pending`).
-- next_action: recover/split original bounded private staged-call publication before code. Retain exact original inputs/call/Event/cut and source guards; labels/sequence are data until serial/controller ownership. Actual Node producer body/CA binding and hold/Dispatch remain pending.
-- in_flight_uncommitted: none after this R0846 commit; select next from clean Git state.
-- blockers: none for private call publication foundation.
+- active_work_unit: `PEER-COLLAB` → frontier `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3` (`pending`).
+- next_action: recover/split serial sole-parent typed reply/lifetime exchange before code. R0847 includes first-script-failure retention repair; existing P1 owns any next captured cause before broad use. Current protocol2 remains preparation-only.
+- in_flight_uncommitted: none after this R0847 commit; staged controls/retention verified, retry normal commit then select next cleanly.
+- blockers: none for serial foundation; do not infer the original lost checker cause from later passes.

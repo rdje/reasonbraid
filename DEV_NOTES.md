@@ -1,6 +1,23 @@
 # DEV_NOTES.md
 
 
+## 2026-10-27 — Original bounded guest call publication (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.3`)
+
+R0847 binds optional borrowed original control during preparation and adds one
+attempted Call publication with no caller FD. Original source/cancel/privacy/
+nonblocking guards and fixed send cut stay within root time; partial/failure
+closes bound channel, retains call/input scopes and never resets/retries. Five
+focused actual socket/FIFO/file controls pass exact send/once/source/partial/
+backpressure cases. No Node acceptance/hold/Dispatch or producer proof; current
+preparation loop never publishes. Serial exchange follows; macros/SDK stable.
+Details: docs/decisions/2026-10-27_original-bounded-guest-call-publication.md.
+Blocking hook recurrence also repairs first SCRIPT-CONTROLS diagnostic loss:
+retain full first checker/module native output/status, no diagnostic rerun;
+polarity controls and actual staged gate pass. Original lost cause remains unknown
+under existing P1; no timeout/test weakening. Details:
+docs/decisions/2026-10-27_first-script-control-failure-retention.md.
+
+
 ## 2026-10-27 — Original guest broker call input custody (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.2`)
 
 R0846 consumes original FIFO input into held typed canonical request/private CA

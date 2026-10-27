@@ -82,7 +82,8 @@ def run_preparation(channel):
         deadline = started+offer.guest.lifetime_ms/1000
         _preparation_guard(deadline, None)
         watcher = ParentWatch(channel, deadline=deadline)
-        with GuestBrokerInputs(payload, deadline=deadline, cancel=watcher.cancel.is_set) as prepared:
+        with GuestBrokerInputs(payload, deadline=deadline, cancel=watcher.cancel.is_set,
+                               control_channel=channel) as prepared:
             try:
                 _announce(channel, prepared, min(deadline, started+MAX_WAIT_SECONDS))
             except store.Refused:

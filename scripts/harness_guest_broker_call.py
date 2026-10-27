@@ -16,10 +16,11 @@ class GuestBrokerCall:
 
     Construction consumes one original raw FIFO frame, not a Node call allowance.
     The sequence is a data label; serial/once consumption belongs to its controller.
-    No key, provider child, channel send, outcome or usage is produced here.
+    Construction produces no key, provider child, outcome or usage; publication
+    sends metadata only, without Node acceptance or spending authority.
     """
     __slots__ = ('_stack', '_lock', '_closed', '_inputs', '_cancel', '_sequence',
-                 '_staged', '_certificate')
+                 '_staged', '_certificate', '_publication_attempted')
 
     def __init__(self, inputs, sequence):
         if hasattr(self, '_stack'):
@@ -27,6 +28,7 @@ class GuestBrokerCall:
         object.__setattr__(self, '_stack', ExitStack())
         object.__setattr__(self, '_lock', threading.RLock())
         object.__setattr__(self, '_closed', False)
+        object.__setattr__(self, '_publication_attempted', False)
         try:
             if (type(inputs) is not GuestBrokerInputs or type(sequence) is not int
                     or not 1 <= sequence <= 2**63-1):
@@ -103,6 +105,15 @@ class GuestBrokerCall:
         frame = self._staged.offer_frame(self._inputs.offer.guest.scope_id, self._sequence)
         self.check_preparation()
         return frame
+
+    def publish(self):
+        """Attempt one bounded send on this parent's original bound channel.
+
+        Success means metadata bytes sent, never Node acceptance or dispatch.
+        Failure poisons that channel and leaves input cleanup with the caller.
+        """
+        from harness_guest_broker_publish import publish
+        return publish(self)
 
     @property
     def staged(self):

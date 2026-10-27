@@ -8457,13 +8457,25 @@ silently promoted.
                       modules pass.8a140f/fbfca8 identify project slot calling
                       check_script_controls.py with all output discarded, then
                       invoking it again for diagnostics before unconditionally
-                      exiting1. First failing module/status is irrecoverably
+                      exiting1. First failing checker/module diagnostic is irrecoverably
                       discarded; second pass cannot explain first failure.
                       No particular flaky module or production defect inferred.
                     Acceptance: one captured execution/status with first failure
                       retained, success/failure polarity controls; separately
                       own/fix any actual captured failure before broad use.
                       Do not widen timeouts, suppress tests or weaken gates.
+                    Trigger fired2026-10-27: R0847 hook7ef8a2 exit1 prints
+                      SCRIPT-CONTROLS OK4 different broker modules. Current
+                      publication leaf owns immediate blocking retention repair
+                      without pivoting dirty work; original discarded checker
+                      failure cannot be recovered or called flaky. Full first
+                      output/native status and any captured cause remain required.
+                    Retention repair verified under R0847:80e02a polarity and
+                      aeb0cf direct staged/3a36ad final --gate exit=0. First
+                      checker/module output and native status now retained, no
+                      diagnostic retry. Remaining P1: inspect/fix any next actual
+                      captured failure immediately and review before38.3. Original
+                      discarded cause remains unknown, not marked resolved.
 
                   - ID: `PEER-COLLAB.4.3.2.2.2.3.3.4.4`
                     Status: `done`
@@ -20252,7 +20264,10 @@ silently promoted.
                               exit=0; historical API cache not fresh qualification.
                             Completion: REASONBRAID-REPAIR-0844; exact commit via Git.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2`
-                            Status: `in_progress`
+                            Status: `done`
+                            Scoped completion: original call/CA and bounded
+                              publication library only; serial/Node/actual
+                              execution/native binding remain separate owners.
                             Goal: original FIFO→typed staged call/CA association
                               and bounded private publication, no Node grant from
                               bytes/labels. Split original call custody before code.
@@ -20378,10 +20393,105 @@ silently promoted.
                                 exit=0; historical API cache not fresh qualification.
                               Completion: REASONBRAID-REPAIR-0846; exact commit via Git.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.3`
-                              Status: `pending`
+                              Status: `done`
                               Goal: original bounded private call publication and
                                 original-source rechecks, caller sequence remains
                                 data until serial/controller ownership; split first.
+                              Scope recovered/split2026-10-27 before code: optional
+                                borrowed original control channel on exact inputs,
+                                bound by existing protocol2 worker flow; publication
+                                takes no caller socket/FD. One attempt stored in
+                                original Call before validation/I/O, max5s send cut
+                                contained by original root cut, original sources/
+                                cancellation through partial writes. Failure closes
+                                only bound channel, retains call/input resources
+                                until caller cleanup. No VM/reply/Node grant.
+                              Acceptance: one focused actual socket/file/FIFO bank,
+                                exact data send/once refusal, no input closure on
+                                success, unbound/source/partial/cancel/backpressure
+                                expiry refusal, no renewed deadline or reset. Current
+                                preparation wait loop never invokes publication;
+                                serial/controller3 and explicit Node4 remain owners.
+                              - [x] ROOT CAUSE / REQUIREMENT —actualR0846/
+                                d8879c02 original Call data and worker/socket
+                                lifetime require original prepared endpoint,
+                                one attempt before I/O and contained cut; copied
+                                frame/source/sequence grants no Node authority.
+                              - [x] FIX —optional borrowed input control bound
+                                by existing worker, Call.publish with no FD arg,
+                                original attempt flag before checks, max5s/root
+                                send cut/source/cancel/private nonblock guards.
+                                Failure closes channel only, retains scopes/no
+                                retry. Actual52c5dd exit=0; wait loop unchanged.
+                              - [x] ADDRESSED —python3 -B -m unittest discover -s
+                                scripts/tests -p test_harness_guest_broker_publish.py
+                                final52c5dd exit=0/full,5tests1.884s; raw/result
+                                target/guest_broker_publish_2026-10-27/final-1.
+                                Actual sockets/FIFO/private body/CA, exact send/
+                                borrowed closure/once/unbound, before-byte source/
+                                flags, actual partial-header Event cancellation
+                                and real send-buffer expiry controls pass. Initial
+                                9f831e pass precedes unused-import cleanup only.
+                              - [x] NO REGRESSION —actual52c5dd exit=0 retains
+                                call/input resources through failure, success
+                                leaves borrowed channel open, no time renewal/
+                                attempt reset/Node receipt/hold/marker/usage proof.
+                                Existing v1/Node and preparation wait behavior
+                                unchanged; normal SCRIPT-CONTROLS affected modules.
+                                Serial3/Node4/native4.4/full38.3 retain owners.
+                              - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md,
+                                DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/
+                                index/derived pages sync. README commands/SDK/
+                                public wire/schema/macros stable; scoped fact
+                                promoted, no general lesson. All focused jobs
+                                consumed; next serial parent/reply3 split before
+                                code after clean normal commit/empty brief.
+                              Final pages26f0a6/book56124d/cache6b316d/diff2b87ed
+                                exit=0; historical API cache not fresh qualification.
+                              Blocking hook recurrence: actual7ef8a2 exit1,
+                                PROJECT-SPECIFIC fails while diagnostics say
+                                SCRIPT-CONTROLS OK4 modules. Source503f7f/d64d17
+                                proves first checker failure discarded, diagnostic
+                                rerun passes then unconditional exit1. Existing
+                                P1 .3.3.4.3 trigger fires; own retention repair
+                                here before code/retry, no dirty task pivot.
+                              Additional owned scope: checker preserves full first
+                                failing module output/native status under local
+                                target, project slot runs once and prints original
+                                failure. Success/failure/timeout polarity controls;
+                                no timeout/test/threshold weakening. Underlying
+                                original failure is unrecoverable, not classified;
+                                captured cause remains owned by existing P1.
+                              - [x] BLOCKING ROOT CAUSE / FIX —hook7ef8a2
+                                exit1 discards first checker output then reports
+                                passing diagnostic rerun. Existing P1 trigger
+                                fires; original module/checker cause unavailable,
+                                no flaky-module claim. One --gate checker execution
+                                retains full first native checker/module bytes/
+                                status locally; timeout unknown code staysnull,
+                                capture refusal staysfailed. Limits unchanged.
+                              - [x] BLOCKING ADDRESSED / NO REGRESSION —focused
+                                polarity80e02a exit=0/full initial5tests0.061s;
+                                direct staged checkaeb0cf exit=0 names5 modules;
+                                final staged--gate3a36ad exit=0 exercises final
+                                checker crash/success/nonrecursion/native shell
+                                controls plus all4 broker modules. Raw/results
+                                target/script_control_retention_2026-10-27/.
+                                No diagnostic retry, tests/timeouts/caps unchanged.
+                                Original lost cause remains existing P1's next
+                                captured-failure/pre-checkpoint obligation.
+                              ROUTING EVIDENCE —current4 broker modules versus
+                                historical14 other modules share the same lost
+                                first-check mechanism; actual shell control shows
+                                it outside either module family. Capture fix owned
+                                here, underlying missing cause not classified.
+                              Additional LOCKSTEP —first-failure canonical/INDEX,
+                                annex-building and live records updated, general
+                                first-observation lesson promoted. Product
+                                behavior scope/macros otherwise unchanged.
+                              Final repaired pages99cd70/book153123/cached API
+                                db2c65/diffedc289 exit=0; no fresh API/full CI.
+                              Completion: REASONBRAID-REPAIR-0847; exact commit via Git.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3`
                             Status: `pending`
                             Goal: serial sole-parent typed call reply/lifetime/
@@ -21345,7 +21455,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.3` | `pending` | Original bounded private staged-call publication |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3` | `pending` | Split serial sole-parent typed call reply/lifetime exchange |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -21767,6 +21877,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0847` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.3`): original bound control/once/contained call publication, five focused controls pass; exact commit via Git.
 
 - `REASONBRAID-REPAIR-0846` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.2`): original FIFO/Event/canonical request/CA call custody, five focused controls pass; exact commit via Git.
 

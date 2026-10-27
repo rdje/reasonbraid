@@ -674,9 +674,8 @@ fi
 # ⚠️ Priced before registering: over the last 300 commits 18 would ask (39 module
 # runs); a commit staging no script costs nothing, one asking test_task_acceptance
 # 2.6 s, and the worst case, project_env.py, every module that names it (~20 s).
-if ! python3 -B scripts/check_script_controls.py >/dev/null 2>&1; then
-    python3 -B scripts/check_script_controls.py >&2
-    exit 1
-fi
+# Run once. The checker retains full failing-module output/native status; keep
+# that first stderr visible instead of replacing it with a diagnostic rerun.
+python3 -B scripts/check_script_controls.py --gate >/dev/null || exit $?
 
 exit 0

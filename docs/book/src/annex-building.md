@@ -389,6 +389,18 @@ when its inputs change or a real concern requires it. Repeated inventories,
 artifact-copying protocols and re-proving unchanged facts are not routine
 feature work. The director approved this tradeoff on October 25, 2026.
 
+The normal `SCRIPT-CONTROLS` hook runs its checker once. Its `--gate` mode
+retains the first checker failure, including failures before test discovery;
+failing modules also retain full original output bytes/native status. Evidence
+lives under `target/script-controls-failures/failure-*/` as `output.log` and
+`result.json`, linked by the diagnostic. A diagnostic rerun cannot replace that
+first result. Timeout records keep an unavailable native code as null, and
+capture storage failure still fails the gate. Success creates no failure
+archive. Module selection, timeouts and tests remain unchanged. The October27
+repair fixes a reproduced diagnostic-loss mechanism; the discarded failure's
+underlying cause remains unknown and owned for next captured failure/pre-checkpoint
+review. Details: `docs/decisions/2026-10-27_first-script-control-failure-retention.md`.
+
 A fast Rust syntax/format check may gate a local implementation-only feature;
 type checking and runtime qualification remain explicitly pending for the later
 batch. This does not claim behaviour was tested. The Rustdoc link is labelled as

@@ -1,6 +1,18 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Retained original guest call exchange (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3.1`)
+
+R0850 composes the exact original inputs/parent into a prepared owner returned
+before publication. One run arms, publishes and takes a matching terminal notice
+under the original cut; notices and errors retain original call/input descriptors
+until explicit caller cleanup. Five focused socket/FIFO/file/thread controls pass,
+including post-send cancellation/notice ordering and peer/source/foreign refusal.
+No automatic retry, producer cleanup or budget fact follows; current preparation
+never starts an exchange or VM. Successful response4 and explicit Node startup
+remain separate. Public wire/SDK/macros unchanged. Details:
+docs/decisions/2026-10-27_retained-original-guest-call-exchange.md.
+
 ## 2026-10-27 — Original parent and terminal call notice slot (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.1`)
 
 R0849 retains original parent channel/cut/Event and one exact before-publication
@@ -1314,171 +1326,23 @@ confirmation is next. Book/canonical/task/map/live routes agree; macro statuses
 unchanged. Method: docs/decisions/2026-10-24_checked-prune-windows.md; commands:
 docs/tasks/artifacts/peer-collab/prune-window-repair.md.
 
-## 2026-10-24 — Prune window baseline (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.1`)
-
-DOC0302 qualifies original public HTTP19:16 passes/exact three range failures,
-all12 prior names pass. Seven complete target/source/admission/effect/receipt
-states and valid follow-ups agree. Duration/date overflow lose the response;
-the Chrono-valid/store-unsupported cutoff returns500. Those three commit no
-admission/effect or target change; all seven recoveries return200 and old
-quarantine evidence stays exact. No node/provider/journal/billing claim.
-
-Native22690 consumes101/collector errorNone; full137509B raw occurs once in
-137844B outer. Public fixture run-kel08sp4 is stopped/retained,443 sampled
-identities absent, port59168 refuses61 and positive visibility controls pass.
-Candidate520 restored to all519 original inputs/history20 through public Git;
-no temporary module or crates/migrations diff. Initial reader1 required the
-wrong date-panic source frame; preserved V1/native bank and exact tracked
-inverse qualify corrected V2 without changing state predicates or native inputs.
-Fifteen copied reader faults and six final-join faults refuse; final join0.
-Staged whitespace2 is resolved by normalizing exactly two optional blank context
-markers in the published archive, preserving/reconstructing executed V1 exactly.
-Six additional public Git operations produce the same candidate; four archive
-faults refuse. Actual/observer-qualified/publication banks remain separate.
-
-Method: docs/decisions/2026-10-24_prune-window-baseline.md and
-replay: docs/tasks/artifacts/peer-collab/prune-window-baseline.md.
-Checked range/boundary repair and three public rustdoc count corrections are
-owned by R0758 next; current runtime behavior is unchanged. Macro statuses unchanged.
-
-## 2026-10-24 — Prune adjacent confirmation (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.3`)
-
-DOC0301 qualifies eleven ordinary public PostgreSQL suites260 with zero
-failures/ignores/filters/warnings, exact declared names and eleven complete raw
-outputs once in156929B outer output. Nine prior suites retain all220 outcomes;
-node_inbox12/node_work28 add direct retention/refusal/grant-clock/dispatch
-regression. Their actual native registries match source declarations; four
-metadata and eight result-parser copied faults refuse. Listing is metadata,
-separate from these fresh native outcomes.
-
-All519 runtime inputs match committed R0757 and20 archived producers remain
-exact. Retained focused87/four lifetime/Shared3, strict0/library293+4 exact297/
-fmt0 reconsume successfully. Final native closure verifies1123 sampled identities
-absent, known-present process/file visibility, port56805 refusing61 and public
-successful fixture removal. Raw evidence/custody: target/peer_prune_r0757/adjacent/.
-
-The initial join refuses a tuple-versus-JSON-list boundary in the new verifier.
-Exact V1/V2 functions reproduce the type failure and prove the same parsed
-values; normalization plus JSON-roundtrip regression passes. Original native
-bank/V1 sources/refusal stay preserved; a separate qualified observer bank changes
-only verifier/control pins. Runtime/tests remain unchanged; no native rerun is
-inferred from observer controls. Replay: docs/tasks/artifacts/peer-collab/prune-adjacent.md.
-Canonical/index/map/book/live/task routes agree; macro statuses unchanged.
-Separate window validation remains next before prune-parent closure/adjudication.
-These bounded regressions add no general provider, billing or Internet claim.
-
-Required LIVE_STATUS containment: initial runway1058B below p902291B;
-public forty-second rotation retires10/keeps18 through named Git2fe5fa14.
-Independent reconstruction preserves all52229 predecessor bytes and the full
-14-row status section; show/cat-file agree, five copied faults refuse, and
-60 historical samples independently derive22910B target headroom. Frozen31979B
-leaves23021B before this separately inserted entry. No threshold/policy change.
-
-## 2026-10-24 — Prune caller coordination (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.2`)
-
-R0757 retains Shared guards for the target and each distinct acting-role
-identity/retirement scope, rechecks route and liveness after waits before
-admission, and shares one15-second budget across routing and the final write.
-Private typed refusals map retired callers to403 and changed bindings to409
-without a fabricated receipt. Original7653B admission/deletion/count/audit body,
-HTTP handler, sibling writers and exact24646B four-case baseline remain intact.
-
-Actual public native87 passes/zero warnings/ignores/filters, all80 prior names
-unchanged. Four complete lifetime and three Shared observations independently
-qualify queued refusal, earlier-action fencing, compatible Human/same-tenant/
-foreign-role guards, quarantine retention and clock/receipt/effect coupling.
-The same reader still rejects both exact original unsafe states. Ten copied
-Shared state/three framing/five completion faults refuse. Full870063B command
-occurs once in870391B outer; native546 sampled identities absent/port53717
-refuses61/successful fixture removed. Frozen519 runtime/history19 remain exact.
-Strict server all-target Clippy passes with -D warnings; library regression
-passes293 with the same four default ignores and all297 prior named outcomes
-exact. Workspace formatting passes. Final signoff independently joins actual
-consumed exits, complete raw/source/observer pins and native closure.
-
-The initial Shared reader misses the Human JSON emitted on the harness's test
-line and qualification refuses1. Only record framing changes; all state checks
-stay exact. Native bank/v1 observer retained, separate qualified-observer bank
-changes one reader pin. Real prefix/unprefix copies agree and bad framing
-refuses; no Rust rerun or native result is inferred from observer controls.
-The source proof refuses eight copied faults and four public replay operations
-pass. Early source-directory/new-archive census diagnostics remain preserved.
-
-Book retention summary now names three existing classes and receipt fields;
-41d9f2fd's two-class sentence survived b01d3b9b's third-class addition. No
-retention behavior changes here. Canonical method/results and durable replay:
-docs/decisions/2026-10-24_prune-caller-coordination.md and
-docs/tasks/artifacts/peer-collab/prune-repair.md. Adjacent confirmation and
-separate range validation remain owned before prune-parent closure. No provider,
-node-journal, billing, schema, dependency or macro qualification change.
-
-## 2026-10-24 — Guarded daily cleanup (`PEER-COLLAB.4.3.2.2.2.3.33`)
-
-`REASONBRAID-DOC-0300` completes overdue guarded daily maintenance at the
-clean prune checkpoint. Public dry/fixture censuses and the independent freeze
-qualify301 retained clusters:256 reduced/45 whole cited. Only the two known
-cited duplicate-replay/prune baselines were added since the prior299; none is
-missing. The public guarded sweep removes0 paths/0 bytes; independent residue
-preserves every directory/receipt/count/byte bank, six input hashes and FIFO0600
-device/inode/mode without reading its contents. Five copied faults refuse.
-
-Independent rg/scandir populations agree across declared main/owned-worktree
-release/incremental/deps roots:10756 .bin components/63827583997 logical bytes,
-zero cache-root logs. All compiler data and2608 top-level logs are kept without
-an independently qualified deletion disposition. Declared depth2 stray census
-is empty. No cargo clean, manual cache/log/cluster deletion or foreign write.
-
-Latest-only docs/ARTIFACT_CLEANUP.md now records 2026-10-24T11:22:33+02:00; book/live/
-task/pointer align. Read-only observers and verifier are tracked under the
-cleanup_2026_10_24 artifact directory, raw/banks under target/cleanup_2026-10-24/.
-Existing cleanup contract/guards and all14 macro qualification rows stay unchanged.
-Required DEV_NOTES rotation retires19/keeps23 with exact71872B reconstruction
-and five copied faults; initial runway/hook refusal retained, thresholds unchanged.
-Prune caller repair resumes after the per-leaf commit and clean native boundary.
-
-## 2026-10-24 — Current-original prune checkpoint (`PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.1`)
-
-`REASONBRAID-DOC-0299` qualifies the unchanged prune writer at Git7ed2424c.
-The public/native baseline consumes101:82 pass/exact two desired race failures,
-all80 prior names pass, zero warnings/ignores/filters. Four independent full
-state readbacks confirm the live/fresh positives and exact unsafe queued/earlier
-orders. This is an original-defect checkpoint, not the repair.
-
-Only four prune cases are specialized from immutable R0747; seventeen common
-helpers stay exact. Formatted module24646B and narrow26036B patch qualify through
-public proof-copy replay. Original518/current candidate519 direct/runtime inputs
-and19 prior producers are pinned; all518 originals are restored after six public
-restore/reapply/restore operations. Twelve state/six synthetic protocol/five
-completion faults refuse, and a pending actual result refuses2. Complete raw
-852837B occurs once in853183B outer output. Native733 sampled identities absent,
-port64482 refuses61, stopped failed fixture retained at run-wmmutn2_.
-
-The book corrects stale quarantine retention/acknowledgement text and links
-current per-verb qualification. A separate large-window source/contract risk
-owns HTTP/range validation before prune-parent closure; no HTTP consequence is
-inferred from the public dependency contract. Git-based replay removes earlier
-ignored-bank discovery prerequisites while preserving the exact executed setup.
-Custody: target/peer_prune_r0757/; tracked instruments and canonical record
-preserve method/scope. No product code/pin/schema or macro qualification change.
-Daily cleanup is overdue and runs at the clean boundary before caller repair.
-
 The entries before those above were rotated into reachable Git history at the
-**eighty-ninth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**ninetieth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show d98ea901c9e9a565a4b0a688f6673d0cb2219de6:CHANGELOG.md
+git show 7ce8139454a28c5d34f285cf7495612cb1ca263a:CHANGELOG.md
 ```
 
-That snapshot is 94575 bytes and 1480 lines, and contains 106 dated
-entries; its Git blob is `d48fd44a45843b0d3e19597050500ea106fab3bc` and its SHA-256 is
-`9e16d94253d4da04b100b22c4fe58c3abb56b7f73214e0416170235c807843a8`. It carries the eighty-eighth rotation's
+That snapshot is 95053 bytes and 1486 lines, and contains 111 dated
+entries; its Git blob is `5037a0679146e58a30109e320f506d126a33485e` and its SHA-256 is
+`88724b3ed1bf56a4f811e934825461ed24157393ebd7c9b83a912c1c8a8c40c6`. It carries the eighty-ninth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **7 record(s) rotated out, 100 kept, lossless** — every retired heading was retrieved from the
+⛔ **5 record(s) rotated out, 107 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

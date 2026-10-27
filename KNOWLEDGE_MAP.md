@@ -515,6 +515,7 @@
 - [`2026-10-27_original-guest-broker-call-input-custody.md`](docs/decisions/2026-10-27_original-guest-broker-call-input-custody.md) — How does an original broker FIFO request become held provider call input?; Which parent cancellation Event and canonical caps bind staged call preparation?; Does a staged broker call prove original Node producer or spending authority?
 - [`2026-10-27_original-parent-and-terminal-call-notice-slot.md`](docs/decisions/2026-10-27_original-parent-and-terminal-call-notice-slot.md) — Which parent reader retains original guest cancellation and call identity?; Does taking a non-success notice release inputs or allow automatic retry?; How is a cancelled guest notice reader joined before root expiry?
 - [`2026-10-27_original-session-lock-protects-broker-metadata.md`](docs/decisions/2026-10-27_original-session-lock-protects-broker-metadata.md) — Which lock protects guest input descriptors during broker metadata inspection?; Can the outer broker lock prevent an independent GuestSession close?; Why are broker and session locks acquired separately during metadata checks?
+- [`2026-10-27_retained-original-guest-call-exchange.md`](docs/decisions/2026-10-27_retained-original-guest-call-exchange.md) — Who retains original guest call resources when publication or notice waiting fails?; How does the original exchange handle a notice racing the final send guard?
 
 ## Promoted lessons
 

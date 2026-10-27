@@ -3137,6 +3137,40 @@ The owning turn joins the reader; v1 and the fixture parent remain unchanged.
 No actual VM/provider/Node/native qualification follows. Details:
 `docs/decisions/2026-10-27_original-parent-and-terminal-call-notice-slot.md`.
 
+### Retained original call exchange
+
+`GuestCallExchange(prepared, parent)` composes those original inputs and the
+unarmed original notice parent. Before reading the FIFO it requires the exact
+parent cancellation Event, borrowed channel object and root cut. Construction
+stages one Call and returns its owner before any publication:
+
+```python
+exchange = GuestCallExchange(prepared, parent)
+try:
+    notice = exchange.run()  # one arm/send/wait/take attempt
+    # Keep exchange, prepared and parent through actual producer cleanup.
+finally:
+    # The owning controller reaches here only after that cleanup is established.
+    exchange.close()
+```
+
+The owner has no context auto-close. `run()` never closes Call/input descriptors
+on a notice or error. Its read-only `call`, `notice` and `error` views retain the
+original objects; the owner cannot be copied, serialized or reinitialized. A
+matching notice that races the sender's final cancellation guard is taken once,
+with the original publication error retained for diagnosis. Other errors cancel
+work and close the original control channel while preserving source custody.
+Explicit `close()` releases Call-local resources only. The caller retains parent
+inputs through actual producer cleanup and joins the original reader afterward.
+Neither a notice nor a local close proves cleanup or releases Node budget.
+
+Five focused actual socket/FIFO/file/thread controls pass both notices, held
+resources after notice/error, peer loss, source replacement, foreign parent and
+post-send cancellation ordering. This internal library starts no producer/VM,
+adds no default execution route and permits no automatic retry or success advance.
+Successful provider response and VM reply still require their original protected
+path. Details: `docs/decisions/2026-10-27_retained-original-guest-call-exchange.md`.
+
 ### Strict private guest preparation frames
 
 The internal guest bootstrap library accepts one fixed preparation object:

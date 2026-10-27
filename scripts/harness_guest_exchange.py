@@ -1,0 +1,124 @@
+"""Retained original publication/notice owner; no producer-cleanup or budget proof."""
+import threading
+import time
+from types import MethodType
+
+from harness_guest_broker_call import GuestBrokerCall
+from harness_guest_broker_inputs import GuestBrokerInputs
+from harness_guest_notice_parent import GuestNoticeParent
+import harness_private_store as store
+
+
+class GuestCallExchange:
+    """Prepare original call custody before a caller starts one exchange.
+
+    Retain this owner and its parent inputs through actual producer cleanup.
+    run() never closes call/input resources on notice or error. There is no
+    context auto-close; the owning caller explicitly closes local resources.
+    No Node allowance, actual provider child or execution permit is owned here.
+    """
+    __slots__ = ('_lock', '_closed', '_attempted', '_inputs', '_parent', '_call',
+                 '_notice', '_error')
+
+    def __init__(self, inputs, parent):
+        if hasattr(self, '_lock'):
+            raise TypeError('guest exchange cannot be reinitialized')
+        if type(inputs) is not GuestBrokerInputs or type(parent) is not GuestNoticeParent:
+            raise store.Refused('original broker inputs and parent required')
+        callback = inputs._cancel
+        if (type(callback) is not MethodType or callback.__func__ is not threading.Event.is_set
+                or callback.__self__ is not parent.cancel
+                or inputs._control_channel is not parent.channel
+                or inputs._deadline != parent.deadline):
+            raise store.Refused('exact original exchange parent binding required')
+        inputs.check_preparation()
+        with parent._lock:
+            if parent._call is not None or parent._stop.is_set() or parent.reason is not None:
+                raise store.Refused('original unarmed exchange parent required')
+        object.__setattr__(self, '_lock', threading.RLock())
+        object.__setattr__(self, '_closed', False)
+        object.__setattr__(self, '_attempted', False)
+        object.__setattr__(self, '_inputs', inputs)
+        object.__setattr__(self, '_parent', parent)
+        object.__setattr__(self, '_notice', None)
+        object.__setattr__(self, '_error', None)
+        # No publication before the complete owner has returned to its caller.
+        object.__setattr__(self, '_call', GuestBrokerCall(inputs,1))
+
+    def _take_notice(self):
+        notice = self._parent.take_notice(self._call)
+        object.__setattr__(self, '_notice', notice)
+        return notice
+
+    def run(self):
+        """Arm/send/wait/take once; keep original custody on every failure."""
+        with self._lock:
+            if self._closed or self._attempted:
+                raise store.Refused('one original exchange attempt required')
+            object.__setattr__(self, '_attempted', True)
+            try:
+                self._parent.arm_notice(self._call)
+                try:
+                    self._call.publish()
+                except (store.Refused,OSError) as error:
+                    object.__setattr__(self, '_error', error)
+                    # The exact parent may have accepted a terminal notice as
+                    # the sender's final work guard observes its cancellation.
+                    if self._parent.reason == 'call_notice':
+                        return self._take_notice()
+                    raise
+                while True:
+                    if self._parent.available.is_set() or self._parent.reason == 'call_notice':
+                        return self._take_notice()
+                    if self._parent.cancel.is_set():
+                        raise store.Refused('original exchange cancelled before notice')
+                    remaining = self._parent.deadline-time.monotonic()
+                    if remaining <= 0:
+                        self._parent._cancel('deadline')
+                        raise store.Refused('original exchange deadline')
+                    self._parent.available.wait(min(remaining,0.05))
+            except BaseException as error:
+                object.__setattr__(self, '_error', error)
+                self._parent._cancel('exchange_failed')
+                self._parent.channel.close()
+                raise
+
+    @property
+    def call(self):
+        return self._call
+
+    @property
+    def notice(self):
+        return self._notice
+
+    @property
+    def error(self):
+        return self._error
+
+    def close(self):
+        """Explicit local cleanup only; caller supplies actual lifecycle authority."""
+        with self._lock:
+            if not self._closed:
+                object.__setattr__(self, '_closed', True)
+                self._call.close()
+
+    def __setattr__(self, name, value):
+        raise AttributeError('guest exchange is read-only')
+
+    def __delattr__(self, name):
+        raise AttributeError('guest exchange is read-only')
+
+    def __copy__(self):
+        raise TypeError('guest exchange cannot be copied')
+
+    def __deepcopy__(self, memo):
+        raise TypeError('guest exchange cannot be copied')
+
+    def __reduce_ex__(self, protocol):
+        raise TypeError('guest exchange cannot be serialized')
+
+    def __init_subclass__(cls, **kwargs):
+        raise TypeError('guest exchange cannot be extended')
+
+    def __repr__(self):
+        return '<GuestCallExchange private original call custody>'

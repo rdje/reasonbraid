@@ -32,6 +32,18 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Retained original guest call exchange (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3.1`)
+
+R0850 composes the exact original inputs/parent into a prepared owner returned
+before publication. One run arms, publishes and takes a matching terminal notice
+under the original cut; notices and errors retain original call/input descriptors
+until explicit caller cleanup. Five focused socket/FIFO/file/thread controls pass,
+including post-send cancellation/notice ordering and peer/source/foreign refusal.
+No automatic retry, producer cleanup or budget fact follows; current preparation
+never starts an exchange or VM. Successful response4 and explicit Node startup
+remain separate. Public wire/SDK/macros unchanged. Details:
+docs/decisions/2026-10-27_retained-original-guest-call-exchange.md.
+
 ## 2026-10-27 — Original parent and terminal call notice slot (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.1`)
 
 R0849 retains original parent channel/cut/Event and one exact before-publication

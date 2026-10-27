@@ -20639,11 +20639,73 @@ silently promoted.
                                   response/execution4; split before code. Other
                                   actionable original Node/startup work continues.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3`
-                              Status: `pending`
+                              Status: `in_progress`
                               Goal: compose original staged publication/typed
                                 notice consumption under same parent/root cut,
                                 preserving scopes and no notice-derived budget
                                 facts. Split with original execution/reply4 first.
+                              Split2026-10-27: retained one-shot non-success
+                                exchange owner1, original admitted successful
+                                response/VM reply2 depends on4. Current preparation
+                                path never starts exchange/VM automatically.
+                              - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3.1`
+                                Status: `done`
+                                Goal: original exact inputs/parent binding before
+                                  FIFO consumption, prepared original Call owner
+                                  returned before publication, one run arm/send/
+                                  wait/take. Error/notice retains Call/input refs;
+                                  explicit caller cleanup, no context auto-close
+                                  or data-derived producer cleanup/accounting.
+                                Acceptance: actual socket/FIFO/file/thread bank,
+                                  exact notice, send/notice race, EOF/source/foreign
+                                  refusal with FDs retained and no rerun; no
+                                  success body/VM/Node/default route. Source work
+                                  cut remains original, caller joins all helpers.
+                                - [x] ROOT CAUSE / REQUIREMENT —R0849 original
+                                  parent needs retained Call owner before first
+                                  publication; errors must not discard source
+                                  custody or infer producer cleanup from notice.
+                                - [x] FIX —GuestCallExchange exact parent/input
+                                  binding before FIFO, owner before publication,
+                                  one arm/send/wait/take under original cut,
+                                  original notice/error retention, explicit local
+                                  close only; no automatic route or retry.
+                                - [x] ADDRESSED —python3 -B -m unittest discover -s
+                                  scripts/tests -p test_harness_guest_exchange.py
+                                  native exit=0/full,5tests0.991s; actual receipt
+                                  target/guest_exchange_2026-10-27/run-1. Both
+                                  notices, peer EOF, replaced CA/foreign parent
+                                  and controlled send/notice cancellation race.
+                                - [x] NO REGRESSION —same focused bank exit=0,
+                                  original FDs held after notice/error, all peer/
+                                  parent helpers joined; current preparation
+                                  remains unarmed, no provider/VM/Node/default
+                                  execution or cleanup/accounting assertion.
+                                - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md,
+                                  DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/
+                                  frontier/index/derived pages sync. README/
+                                  public wire/SDK/schema/macros unchanged. Scoped
+                                  custody fact promoted, no general lesson.
+                                  Success2 depends on original response4; explicit
+                                  Node startup is next actionable prerequisite.
+                                Final pages80f91b/book332e5d/cache0a4d49/difff5a965
+                                  exit=0; API cache is historical, not fresh API
+                                  qualification. First hook7c297a/b6e0e6 exit1:
+                                  only ledger runway, changelog148B/dev705B below
+                                  p90847B. Own prescribed lossless rotations in
+                                  this leaf before apply; preserve Git retrieval,
+                                  no threshold/source/test change or manual rerun.
+                                Public rotations8286b3/e913de exit=0: changelog90
+                                  retires5/keeps107,86077B/head9923B; dev41 retires10/
+                                  keeps89,66984B/head9016B, both >=8470B derived
+                                  target. Public lossless Git retrieval retained;
+                                  normal hooks retry without source/test change.
+                                Completion: REASONBRAID-REPAIR-0850; exact commit via Git.
+                              - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3.2`
+                                Status: `pending`
+                                Goal: original admitted successful response and
+                                  VM reply integration under4 before successful
+                                  serial advancement; split when prerequisites met.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4`
                           Status: `pending`
                           Goal: Node explicit broker startup/policy/channel/once
@@ -21601,7 +21663,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3` | `pending` | Split composed original publication and non-success notice lifetime |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4` | `pending` | Split explicit original Node broker startup |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -22024,6 +22086,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-0850` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3.1`): retained original non-success exchange, five focused controls pass; exact commit via Git.
 - `REASONBRAID-REPAIR-0849` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.1`): original parent/terminal notice slot, seven focused controls pass after reproduced reader-stop correction; exact commit via Git.
 
 - `REASONBRAID-REPAIR-0848` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.1`): bounded non-success notice codec, three Python controls/selected Rust actual cross-language control pass; exact commit via Git.

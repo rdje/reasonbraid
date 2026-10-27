@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-27 Retained original guest call exchange](2026-10-27_retained-original-guest-call-exchange.md) | original one-shot custody through errors | R0850 returns original owner before publication, takes one terminal notice and retains descriptors through errors/races; five focused controls pass, no cleanup or budget fact. |
 | [2026-10-27 Original parent and terminal call notice slot](2026-10-27_original-parent-and-terminal-call-notice-slot.md) | one original Event/reader/Call slot | R0849 binds one terminal non-success notice to original channel/cut/Event/Call, cancels without resource or budget release; seven controls pass after reproduced reader-stop fix. |
 | [2026-10-27 Bounded guest call notice data](2026-10-27_bounded-guest-call-notice-data.md) | non-success labels; no budget facts | R0848 adds strict refused/unknown notice codec and original call-label comparison; Python hostile controls and actual Rust→Python frames pass, no receive/cleanup/settlement authority. |
 | [2026-10-27 First script-control failure retention](2026-10-27_first-script-control-failure-retention.md) | first native bytes/status; no diagnostic retry | R0847 hook recurrence triggers P1 repair: checker/module failures retained locally, single gate execution and polarity controls pass; original discarded cause remains unknown and owned. |

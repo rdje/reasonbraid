@@ -18,6 +18,7 @@ mod prepared;
 pub use prepared::{GuestWorkerPrepareError, PreparedHostGuest};
 mod frame;
 pub use frame::GuestControlReady;
+mod clock;
 mod process;
 pub use process::{HostGuestProcessError, HostGuestWorker, StoppedHostGuest};
 

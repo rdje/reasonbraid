@@ -20771,10 +20771,67 @@ silently promoted.
                               qualification; scheduled fresh38.3 remains later.
                             Completion: REASONBRAID-REPAIR-0851; exact commit via Git.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2`
-                            Status: `pending`
+                            Status: `in_progress`
                             Goal: original broker-call receive/notice send under
                               original launched root cut; split before code and
                               compose body/hold3, producer4 and uncertain5 custody.
+                            Split2026-10-27: original launched control clock1;
+                              retained original call reception2; terminal notice
+                              send3. Successful response/VM execution remains4.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.1`
+                              Status: `done`
+                              Goal: private once-started guest control clock,
+                                conservative configured guest/original remaining
+                                root cut before spawn; startup I/O uses contained
+                                original readiness cut, never renewed on reads.
+                              Acceptance: one focused clock invariant control for
+                                root/guest/startup containment, exact expiry,
+                                once start/no renewal and invalid bounds; normal
+                                source/type gates. No positive readiness/VM or
+                                spending proof from a clock; native4.4 later.
+                              - [x] ROOT CAUSE / REQUIREMENT —clean7c6d55f2
+                                explicit startup needs original once-launched
+                                work cut before call reception; a configured
+                                duration/startup cut cannot renew root time.
+                              - [x] FIX —GuestControlClock claims configured/
+                                original remaining root minimum before spawn,
+                                host timestamp before original elapsed read,
+                                startup I/O uses earlier retained cut; no reset.
+                              - [x] ADDRESSED —cargo test -p reasonbraid-node
+                                --lib
+                                guest_control_clock_keeps_original_startup_guest_and_root_cuts
+                                --locked a3a87e/1e6cae exit=0/full,1test0.00s,
+                                production library compiles32.46s/no warnings.
+                                Raw/result target/guest_control_clock_2026-10-27/
+                                run-1. Exact expiry, all containment directions,
+                                repeat-start original preservation/invalid bounds.
+                              - [x] NO REGRESSION —same selected clock control
+                                native0, original startup max5s and configured
+                                max30s retained, no renewed cut on repeated reads;
+                                production library compiles, source/child/error/
+                                turn custody unchanged. No actual child/VM/Node/
+                                provider/native or broader-bank qualification;
+                                native4.4 remains the actual-runtime owner.
+                              - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md,
+                                DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/
+                                index/derived pages sync. README commands/product
+                                wire/SDK/schema/macros unchanged. Scoped private
+                                clock fact promoted, no new general lesson.
+                                Original call receive2/notice3 follows; later
+                                full CI/fresh API38.3 and native4.4 remain owned.
+                              Pages2528aa/b580ea/book20d2e8 exit=0; historical API
+                                cache retained, not fresh API qualification.
+                              Completion: REASONBRAID-REPAIR-0852; exact commit via Git.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.2`
+                              Status: `pending`
+                              Goal: once original broker-call reception retaining
+                                original owner/labels under launched time; split
+                                state/lifecycle before code and body/hold3 binding.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.3`
+                              Status: `pending`
+                              Goal: original terminal notice send/once state and
+                                conservative retained custody, no notice-derived
+                                cleanup or accounting; split before code.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3`
                       Status: `pending`
                       Goal: bind exact staged body/extent to original Node call
@@ -21727,7 +21784,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2` | `pending` | Split original broker-call receive and terminal notice send |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.2` | `pending` | Split original retained broker-call reception |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -22150,6 +22207,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-0852` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.1`): original contained guest control clock, one focused invariant control passes; exact commit via Git.
 - `REASONBRAID-REPAIR-0851` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.1`): explicit fixed protocol2 Node startup, selected six-case Node control and six Python controls pass; exact commit via Git.
 - `REASONBRAID-REPAIR-0850` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3.1`): retained original non-success exchange, five focused controls pass; exact commit via Git.
 - `REASONBRAID-REPAIR-0849` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.1`): original parent/terminal notice slot, seven focused controls pass after reproduced reader-stop correction; exact commit via Git.

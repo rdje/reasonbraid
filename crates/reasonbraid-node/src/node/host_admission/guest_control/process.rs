@@ -3,12 +3,13 @@ use std::io;
 use std::os::fd::OwnedFd;
 use std::os::unix::process::CommandExt;
 use std::process::{Child, Command, ExitStatus, Stdio};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
+use super::clock::GuestControlClock;
 use super::{GuestControlReady, HostGuestCallPolicy, PreparedHostGuest};
 use crate::node::host_admission::control::{
     read_control_piece, write_until, GuestWork, GUEST_BROKER_SCRIPT, GUEST_SCRIPT,
-    HOST_CONTROL_FRAME_BYTES, MAX_WAIT,
+    HOST_CONTROL_FRAME_BYTES,
 };
 use crate::{ActiveHostTurn, HostBudgetScope};
 
@@ -49,7 +50,7 @@ pub struct HostGuestWorker {
     wait_lost: bool,
     ready_attempted: bool,
     ready: Option<GuestControlReady>,
-    ready_deadline: Instant,
+    clock: GuestControlClock,
 }
 impl std::fmt::Debug for HostGuestWorker {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -162,7 +163,7 @@ impl PreparedHostGuest {
             wait_lost: false,
             ready_attempted: false,
             ready: None,
-            ready_deadline: deadline,
+            clock: GuestControlClock::new(deadline),
         };
         match owner.start().await {
             Ok(()) => Ok(owner),
@@ -190,13 +191,7 @@ impl HostGuestWorker {
         self.work.as_ref().map(GuestWork::relative)
     }
     fn check_deadline(&self) -> io::Result<()> {
-        let remaining = self
-            .ready_deadline
-            .saturating_duration_since(Instant::now());
-        if remaining.is_zero() || remaining > MAX_WAIT {
-            return Err(refused());
-        }
-        Ok(())
+        self.clock.check_at(Instant::now())
     }
     fn check_work(&self) -> io::Result<()> {
         self.work.as_ref().ok_or_else(refused)?.check()
@@ -231,6 +226,18 @@ impl HostGuestWorker {
         program.check()?;
         let path = program.path.clone();
         let path_environment = program.path_environment.clone();
+        let started = Instant::now();
+        let maximum = Duration::from_secs(
+            self.turn()
+                .scope()
+                .limits
+                .dimensions()
+                .wall_clock_seconds
+                .unwrap_or(0),
+        );
+        let remaining = maximum.saturating_sub(self.turn().elapsed());
+        let configured = Duration::from_millis(self.prepared().config().lifetime_ms());
+        self.clock.begin(started, configured, remaining)?;
         let endpoint = self
             .prepared
             .as_mut()
@@ -265,7 +272,7 @@ impl HostGuestWorker {
             .controller
             .as_mut()
             .ok_or_else(refused)?;
-        write_until(stream, &frame, self.ready_deadline)
+        write_until(stream, &frame, self.clock.readiness_deadline())
     }
 
     /// Receive readiness once on the exact fixed child channel and original cut.
@@ -291,13 +298,13 @@ impl HostGuestWorker {
                     .ok_or_else(refused)?;
                 stream.set_nonblocking(true)?;
                 let mut prefix = [0; 4];
-                read_control_piece(stream, &mut prefix, self.ready_deadline)?;
+                read_control_piece(stream, &mut prefix, self.clock.readiness_deadline())?;
                 let size = u32::from_be_bytes(prefix) as usize;
                 if size == 0 || size > HOST_CONTROL_FRAME_BYTES {
                     return Err(refused());
                 }
                 let mut data = vec![0; size];
-                read_control_piece(stream, &mut data, self.ready_deadline)?;
+                read_control_piece(stream, &mut data, self.clock.readiness_deadline())?;
                 data
             };
             let ready = match &self.mode {

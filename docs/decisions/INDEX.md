@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-27 Original contained guest control clock](2026-10-27_original-contained-guest-control-clock.md) | original startup/work cuts; no renewal | R0852 claims configured/root-contained time before spawn and bounds startup I/O by the original earlier cut; focused clock invariants pass, no runtime or spending proof. |
 | [2026-10-27 Explicit fixed Node broker startup](2026-10-27_explicit-fixed-node-broker-startup.md) | explicit source family; original direct child | R0851 selects fixed protocol2 preparation, retains original launch policy/turn/channel and once strict readiness; no default execution or budget grant. |
 | [2026-10-27 Retained original guest call exchange](2026-10-27_retained-original-guest-call-exchange.md) | original one-shot custody through errors | R0850 returns original owner before publication, takes one terminal notice and retains descriptors through errors/races; five focused controls pass, no cleanup or budget fact. |
 | [2026-10-27 Original parent and terminal call notice slot](2026-10-27_original-parent-and-terminal-call-notice-slot.md) | one original Event/reader/Call slot | R0849 binds one terminal non-success notice to original channel/cut/Event/Call, cancels without resource or budget release; seven controls pass after reproduced reader-stop fix. |

@@ -3027,6 +3027,16 @@ arbitrary script or imported-code authentication. Policy/certificate labels are
 validated before spawn. Fresh original Node startup admission is checked at
 launch; earlier preflight creates no stored permission.
 
+Before spawn the Node owner claims one private work cut using the shorter of the
+configured guest lifetime and the original active turn's remaining root wall.
+The host timestamp is captured before reading original elapsed time, so that
+measurement adds no available time. Startup I/O uses the earlier of this work cut
+and the original readiness cut; neither reading a frame nor inspecting inputs
+renews it. Repeated clock start, expired/zero time and invalid bounds refuse.
+A focused invariant control qualifies these cuts and library type integration;
+it starts no child and supplies no admission or VM/spending proof. Details:
+`docs/decisions/2026-10-27_original-contained-guest-control-clock.md`.
+
 The broker child uses the existing isolated Python flags, anonymous original
 stdin endpoint, protected repository-local environment and direct-child custody.
 It receives one protocol2 preparation frame. Readiness is received once under
@@ -3044,9 +3054,9 @@ never starts a Call exchange, provider or VM automatically. Actual protected
 positive readiness/native qualification, original call receiving, body/hold/
 producer binding and execution/reply remain separately owned.
 
-One selected original Node control passes six cases, including actual broker and
-legacy missing-input child refusal, both source-family mismatches, fresh scope
-closure and invalid certificate path. Six Python controls pass actual CLI
+The R0851 selected original Node control covered six cases, including actual
+broker and legacy missing-input child refusal, both source-family mismatches,
+fresh scope closure and invalid certificate path. Its six Python controls cover actual CLI
 flags/socket/family refusal and original preparation lifetimes. Every child and
 reader is consumed; root custody remains conservative. These controls qualify
 the startup refusal boundary, not positive protected readiness or VM execution.

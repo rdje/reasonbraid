@@ -53,6 +53,10 @@ mod host_complete;
 #[path = "worker_delivery/guest_control.rs"]
 mod guest_control;
 
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+#[path = "worker_delivery/guest_native.rs"]
+mod guest_native;
+
 use std::time::Duration;
 
 use chrono::Utc;

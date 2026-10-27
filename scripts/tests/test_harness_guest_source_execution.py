@@ -63,6 +63,8 @@ def child(mode, status_fd):
         original_inputs, original_execution = broker.GuestBrokerInputs, broker.GuestBrokerExecution
         original_announce = broker._announce
         original_publish = original_execution.publish_observation
+        original_check = original_inputs.check_preparation
+        announced_ready, check_interrupted = [False], [False]
 
         def inputs(*args, **options):
             owner = original_inputs(*args, **options)
@@ -76,8 +78,16 @@ def child(mode, status_fd):
 
         def announced(channel, prepared, deadline):
             original_announce(channel, prepared, deadline)
+            announced_ready[0] = True
             if mode == 'immediate-grant':
                 assert executions[0]._parent.execution_available.wait(2), 'ready published before execution slot armed'
+
+        def checked(owner):
+            if mode == 'cancel-check' and announced_ready[0] and not check_interrupted[0]:
+                check_interrupted[0] = True
+                packet(status_fd, {'phase': 'preparation-check'})
+                assert executions[0]._parent.cancel.wait(2)
+            return original_check(owner)
 
         def publish(owner):
             assert owner._inputs._closed and owner._inputs._guest._closed
@@ -116,6 +126,7 @@ def child(mode, status_fd):
         with patch.object(broker, 'GuestBrokerInputs', side_effect=inputs), \
                 patch.object(broker, 'GuestBrokerExecution', side_effect=execution), \
                 patch.object(broker, '_announce', side_effect=announced), \
+                patch.object(original_inputs, 'check_preparation', checked), \
                 patch.object(original_execution, 'publish_observation', publish), \
                 patch.object(session.vm, 'run', side_effect=producer), \
                 patch.object(entry.sys, 'argv', ['fixed-source-broker']):
@@ -163,6 +174,9 @@ class GuestSourceExecutionControls(unittest.TestCase):
             self.assertEqual(ready, {'protocol': 2, 'kind': 'guest_broker_ready',
                                      'scope_id': value['scope_id']})
             if mode == 'no-grant':
+                peer.close()
+            elif mode == 'cancel-check':
+                self.assertEqual(receive(status_read), {'phase':'preparation-check'})
                 peer.close()
             elif mode != 'deadline':
                 scope = 'foreign-scope' if mode == 'wrong-grant' else value['scope_id']
@@ -236,6 +250,11 @@ class GuestSourceExecutionControls(unittest.TestCase):
         result = self.run_child('late-observation')
         self.assertEqual(result, {'phase':'done','status':1,'vm_calls':1,
                                   'broker_started':True,'observed':True})
+
+    def test_original_parent_close_during_pregrant_check_is_normal_stop(self):
+        result = self.run_child('cancel-check')
+        self.assertEqual(result, {'phase':'done','status':0,'vm_calls':0,
+                                  'broker_started':False,'observed':False})
 
 
 if __name__ == '__main__':

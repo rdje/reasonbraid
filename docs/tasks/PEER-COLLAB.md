@@ -22969,7 +22969,7 @@ silently promoted.
                       Check: focused fixed-main transport and strict Rust codec;
                         no broad CI or native Node/VM/provider qualification.
               - ID: `PEER-COLLAB.4.3.2.2.2.4.4`
-                Status: `pending`
+                Status: `active`
                 Goal: later actual fixed guest-session startup/refusal/cancel/
                   cleanup and source/permission/action qualification before
                   completing trusted launcher or compiled adapter integration.
@@ -23000,6 +23000,51 @@ silently promoted.
                   structured data path with consumed groups/threads/descriptors,
                   no real provider or authority claim from untrusted console;
                   broad central/PG/restart/cap gates retain their owners.
+                - ID: `PEER-COLLAB.4.3.2.2.2.4.4.1`
+                  Status: `done`
+                  Owner: R0896, clean6e87ffa9 after normal hooks/empty untracked
+                    brief. Scope before code: original HostGuestWorker launch/
+                    readiness/finish, actual runtime/Images input qualification,
+                    native Node fixture/limits and current book reviewed.
+                  Goal: actual original Node/protected-source readiness and
+                    pre-grant cancellation, held qualified artifacts/current
+                    profile, missing synthetic key and no VM/provider grant.
+                    Consume exact child and retain original root/empty facts.
+                  Check: one explicitly selected ignored native Rust control;
+                    configured repository-relative artifact input, fixture-owned
+                    runtime profile/attempts, no mocks/private readiness owner.
+                    This qualifies preparation only, not execution, descendant
+                    cleanup, unexpected rights/inheritance or original clocks.
+                  Captured defect: run-1 native pass1.62s; run-2 rc101 at the
+                    pre-grant stopped.exit_status success assertion (1.97s).
+                    Actual direct wait is consumed, but child returns failure
+                    despite no execution grant. Raw log/failed fixture under
+                    target/native_guest_prepare_2026-10-27/run-2/output.log.
+                    This leaf owns diagnosis/fix before commit. Add a controlled
+                    original-parent EOF during the pre-grant preparation check
+                    to discriminate the unhandled guard/cancel window; preserve
+                    all actual cleanup/expiry/refusal and post-grant behavior.
+                - ID: `PEER-COLLAB.4.3.2.2.2.4.4.2`
+                  Status: `pending`
+                  Goal: actual original Node/VM/Call/source positive and owned
+                    synthetic TLS exchange; exact source facts/local cleanup and
+                    bounded observations, no external model or root settlement.
+                - ID: `PEER-COLLAB.4.3.2.2.2.4.4.3`
+                  Status: `pending`
+                  Goal: qualify the tracked original clock-origin/startup/grant
+                    delay contract at actual source/provider boundaries, repair
+                    on native evidence; no helper-only end-to-end timing claim.
+                - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4`
+                  Status: `pending`
+                  Goal: qualify unexpected rights/inheritance at affected actual
+                    original IPC boundaries before trusted source opt-in; no
+                    hidden descriptor import or unsafe concurrent table sweep.
+                - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5`
+                  Status: `pending`
+                  Goal: consume remaining fixed-source/VM fault/cancel/process-
+                    tree/issuer/cap/permission/restart qualification and original
+                    outer proof dependencies before compiled adapter opt-in.
+
 
             - ID: `PEER-COLLAB.4.3.2.2.2.5`
               Status: `pending`
@@ -23928,7 +23973,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4` | `pending` | Fixed source/VM qualification prerequisites: exact profile labels repaired, original clock-origin and rights/inheritance gates still required before trusted opt-in |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.2` | `pending` | Actual original Node/VM/Call/source exchange with owned synthetic TLS; preparation and pre-grant stop now have native evidence |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -25334,3 +25379,63 @@ silently promoted.
   pipeline checks and protected inputs remain. The canonical group-signal decision
   and its index receive a scoped implementation note for the new native window;
   the current book keeps unchanged strict census/uncertainty and budget limits.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.1
+
+- Change record: 2026-10-27 | REASONBRAID-REPAIR-0896 | Exercise native original source preparation and repair pre-grant cancellation
+- Behavior: An explicitly selected ignored native Rust control uses actual Node/
+  SQLite/admission custody, the fixed source entrypoint and protected runtime/
+  artifact inputs. It receives matching readiness, cancels before any execution
+  grant, consumes the exact direct wait and recovers the same active turn. The
+  synthetic key is absent; Call/observation data and result/terminal stay empty,
+  with the original root charge held. Native test input paths remain repository-
+  relative; the private runtime profile/attempts belong to the actual fixture.
+  The observed native stop failure led to a deterministic original-parent EOF
+  during the pre-grant preparation guard. That guard now shares readiness's
+  existing cancellation handling. Post-grant execution stays outside the catch;
+  invalid grants, expiry, deadlines, once claims and protected cleanup are unchanged.
+- Limits: This qualifies native preparation/readiness and pre-grant direct stop
+  on macOS27.0.1/arm64, with an owned control-plane stub and synthetic CA data.
+  It sends no VM/provider grant or TLS/model request and establishes no actual
+  VM/Call/source flow, cryptographic trust, descendant cleanup, import-graph,
+  unexpected-rights/inheritance, cross-process clock or outer known-outcome proof.
+  Historical artifact receipts remain input data, not relabeled current VM runs.
+  Native4.4.2/3/4/5 and outer3.5.3.2 precede trusted/compiled adapter opt-in;
+  full CI/fresh API38.3/remote38.4 remain later. No default/public CLI route changes.
+- Documentation: current
+- [x] **ROOT CAUSE** — actual native run-2 rc=101 retained at
+  target/native_guest_prepare_2026-10-27/run-2/output.log: original readiness
+  succeeded, but stopped child exit was non-success (1.97s). First run rc=0
+  (1.62s) did not establish stability. The controlled source-main bank then
+  fails rc=1, six tests (5.293s), first failure-dkt3n0fz: parent closes while the
+  actual preparation check is paused after Ready; all local inputs close, no
+  VM/broker starts, but main returns1. Inspection locates check_preparation outside
+  the existing readiness Refused/cancellation handler. This discriminates the
+  actual guard window; the coarse first native assertion did not retain a child
+  reason/code. Native assertions now print status on failure rather than guessing.
+- [x] **ADDRESSED** — check_script_controls.py --run
+  test_harness_guest_source_execution.py rc=0: six tests (5.875s), eight consumed
+  isolated source-main children. The original EOF-during-check case now returns0
+  with no VM/broker, while matching/immediate grants, wrong scope, expiry, active
+  cancellation and late observation refusal retain their checks. Final native
+  command rc=0: env REASONBRAID_NATIVE_GUEST_ARTIFACTS=
+  target/harness-gateway-probes/guest-composite/0eeedbe5c2c843dba6dc37ad4e621eae
+  cargo test -p reasonbraid-node --test worker_delivery
+  bound_guest_native_original_source_preparation_and_pregrant_stop -- --ignored
+  --nocapture. One passed/41 filtered, 1.88s (29.26s build), run-3/output.log.
+  Real assets/artifacts/interpreter/protected inputs and original child/control
+  are used without mocks/private readiness construction. The fixture removes
+  only its own verified fresh synthetic key before launch; readiness still works.
+- [x] **NO REGRESSION** — the same focused bank keeps full exact FIFO/pipe/rights
+  and original grant/cancel checks, real child/thread cleanup and unknown usage/
+  outcome. The actual native owner retains the same scope/binding and full local
+  charge, no terminal or result event, with no spending grant or borrowed source
+  process to release. cargo fmt --all rc=0; git diff --check rc=0. Only explicitly
+  selected native preparation runs; ordinary cross-platform CI ignores this case.
+  Normal hooks run affected Python controls fresh, with broad CI deferred.
+- [x] **LOCKSTEP** — this single record, task frontier/index, MEMORY.md and book's
+  explicit native command/pre-grant lifecycle example agree. Book limits separate
+  actual preparation from the still-pending full VM/source gates. Generated review
+  derives from this record. No new decision/live ledger, schema/SDK/default change
+  or broad qualification snapshot upgrade; Native4.4 remains active.

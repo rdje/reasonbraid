@@ -3831,6 +3831,44 @@ Actual Node/VM/source success, process-tree cleanup, issuer/rights/inheritance,
 clock/profile and outer proof qualification remain owned by native4.4 and
 3.5.3.2 before trusted opt-in. Evidence: `docs/tasks/PEER-COLLAB.md`, R0894.
 
+### Native original Node preparation and pre-grant stop
+
+An explicitly selected native control now exercises original Node/SQLite
+custody with the real fixed source entrypoint, protected runtime assets and
+held artifact inputs on macOS27.0.1/arm64. The Node receives matching readiness,
+closes its original control before granting execution, consumes the exact direct
+child wait and recovers the same active turn. The synthetic credential file is
+absent. Call/observation data stays empty, the original root charge stays held,
+and no result event or terminal is created.
+
+Parent closure during a cooperative preparation check after readiness now
+produces the same normal pre-grant stop as closure during the wait. Original
+expiry/invalid-grant refusal and post-grant execution failures retain their
+existing behavior; no deadline or retry is created.
+
+Run this control explicitly after producing protected assets and artifacts:
+
+```bash
+python3 -B scripts/project_env.py env \
+  REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/QUALIFIED_ID \
+  cargo test -p reasonbraid-node --test worker_delivery \
+  bound_guest_native_original_source_preparation_and_pregrant_stop -- --ignored --nocapture
+```
+
+Replace `QUALIFIED_ID` with the actual qualified artifact directory. Assets
+default to `target/harness-gateway-probes/assets`; an explicit
+`REASONBRAID_NATIVE_GUEST_ASSETS` must also remain repository-relative. The test
+owns a fresh private runtime profile/attempt directory. The production child
+retains its fixed isolated startup and private environment; these test inputs
+add no command, descriptor or execution selector to that entrypoint.
+
+This qualifies original native preparation/readiness and pre-grant direct stop.
+It issues no VM/provider grant and uses synthetic CA data rather than testing
+TLS. Historical artifact receipts remain protected input data, with no relabeling
+as a current VM run. Actual VM/Call/source execution, provider-boundary clocks,
+unexpected rights/inheritance, descendant cleanup and outer proof still precede
+trusted opt-in. Evidence: `docs/tasks/PEER-COLLAB.md`, R0896.
+
 ### Original-call opened-input publication
 
 The sender library exports the exact original staged call's eight source handles.

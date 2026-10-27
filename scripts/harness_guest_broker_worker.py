@@ -149,15 +149,18 @@ def run_execution(channel, *, source_bridge, reply_reader):
             try:
                 try:
                     _announce(channel, prepared, min(deadline, started+MAX_WAIT_SECONDS))
+                    while not watcher.execution_available.is_set():
+                        if watcher.cancel.is_set():
+                            return watcher.reason or 'cancelled'
+                        prepared.check_preparation()
+                        watcher.execution_available.wait(min(0.05, max(0, deadline-time.monotonic())))
                 except store.Refused:
+                    # The original parent can close during any cooperative
+                    # pre-grant guard, including one after readiness returns.
+                    # Post-grant execution remains outside this normalization.
                     if watcher.cancel.is_set():
                         return watcher.reason or 'cancelled'
                     raise
-                while not watcher.execution_available.is_set():
-                    if watcher.cancel.is_set():
-                        return watcher.reason or 'cancelled'
-                    prepared.check_preparation()
-                    watcher.execution_available.wait(min(0.05, max(0, deadline-time.monotonic())))
                 if watcher.cancel.is_set():
                     return watcher.reason or 'cancelled'
                 execution.run()

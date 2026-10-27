@@ -262,6 +262,7 @@ class GuestInputReceiver(_PrivateOwner):
             raise store.Refused('input capsule receive already attempted')
         object.__setattr__(self, '_attempted', True)
         owned = []
+        capsule = None
         try:
             _startup()
             guard(self._cut, None)
@@ -284,19 +285,28 @@ class GuestInputReceiver(_PrivateOwner):
                 object.__setattr__(capsule, name, value)
             capsule.check()
             guard(self._cut, None)
-            owned.clear()
+            # Final bridge work is still part of adoption. Keep raw ownership
+            # until return, so an interrupted shutdown cannot strand the owner.
+            self._shutdown()
             return capsule
         except BaseException as error:
+            if capsule is not None:
+                object.__setattr__(capsule, '_fds', ())
             failures = _drain(owned)
+            try:
+                self._shutdown()
+            except BaseException as shutdown_error:
+                failures.append(shutdown_error)
             if failures:
                 raise BaseExceptionGroup('source adoption and cleanup failures',
                                          [error, *failures]) from None
             raise
-        finally:
-            try:
-                self._channel.shutdown(socket.SHUT_RDWR)
-            except OSError:
-                pass
+
+    def _shutdown(self):
+        try:
+            self._channel.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
 
     def __init_subclass__(cls, **kwargs):
         raise TypeError('input receiver cannot be extended')

@@ -21191,10 +21191,48 @@ silently promoted.
                                   change or manual repeated verification.
                                 Completion: REASONBRAID-REPAIR-0858; exact commit via Git.
                               - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.2`
-                                Status: `pending`
+                                Status: `done`
                                 Goal: publish original GuestBrokerCall handles once
                                   under original locks/source/time/cancel guards;
                                   retain original scopes through producer cleanup.
+                                - [x] ROOT CAUSE — opened receipt alone lacks original
+                                  source export/once/lock/version custody. Original
+                                  descriptor-stamp/control/cleanup paths reviewed;
+                                  actual identity and close coordination in99722f.
+                                - [x] FIX — exact Call sole export flag before I/O;
+                                  original locks/pins/Event/cut, no nested Session
+                                  lock; rights at first successful byte only. Errors
+                                  shutdown borrowed bridge retaining original scopes.
+                                - [x] ADDRESSED — python3 -B -m unittest discover -s
+                                  scripts/tests -p test_harness_guest_input_sender.py,
+                                  initial c2f983/99722f exit=0/full,6tests2.129s. Final
+                                  418b55/77eb8b exit=0/full,7tests2.904s. Actual8role
+                                  rights/partial bytes/second wrapper/control alias/
+                                  source/cancel/flags/refusal/backpressure/close bank.
+                                - [x] NO REGRESSION — no shared code change except
+                                  original Call export flag initialization; prior
+                                  metadata publication flag/behavior unchanged.
+                                  One close helper thread joined before adoption;
+                                  no key/query/process/provider/VM, no broad manual
+                                  verification or repeated unchanged collection.
+                                - [x] LOCKSTEP — book/canonical+INDEX/derived pages,
+                                  MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                                  tree/frontier/index sync. README/product wire/SDK/
+                                  schema/macros stable. Scoped source/once/lock facts
+                                  promoted, no general lesson. Actual comparison3,
+                                  bridge/hold/producer/native4.4/full CI/API38.3 later.
+                                Additional P1 receiver custody defect CLOSED here:
+                                  actual original rights plus injected final bridge
+                                  shutdown KeyboardInterrupt strands adopted FDs.
+                                  Reproduce same focused invocation with -k
+                                  interrupted_receiver_bridge:2031c9 exit=1/full,
+                                  1test fails because fstat still succeeds. Final
+                                  shutdown moved inside adoption catch; raw custody
+                                  retained until return and any failed owner cleared
+                                  before draining rights. Same case and sender bank
+                                  final77eb8b exit=0/full,7tests2.904s. All raw rights
+                                  drained even on failing baseline; no stranded job.
+                                Completion: REASONBRAID-REPAIR-0859; exact commit via Git.
                               - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.3`
                                 Status: `pending`
                                 Goal: compare received original source objects with
@@ -22158,7 +22196,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.2` | `pending` | Guarded original-call source handle publication |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.3` | `pending` | Compare actual producer inputs before key/runtime work |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -22581,6 +22619,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-0859` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.2`): original call source publication once under retained locks/version/cut; six focused actual-rights controls pass; producer matching separate, exact commit via Git.
 - `REASONBRAID-REPAIR-0858` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.1`): bounded startup source-lease receiver; six focused actual-rights controls pass after local JSON refusal normalization; sender/comparison separate, exact commit via Git.
 - `REASONBRAID-REPAIR-0857` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.1`): named dependency fd/pipe retry hazards and discarded secondary errors reproduced/fixed; final focused bank and existing pending-image bank pass; exact commit via Git.
 - `REASONBRAID-REPAIR-0856` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.1`): P1 ambiguous source-close fd reuse reproduced/fixed; same focused actual-fd control passes; capsule/native plan captured, implementation remains next; exact commit via Git.

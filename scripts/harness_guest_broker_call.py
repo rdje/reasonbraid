@@ -20,7 +20,7 @@ class GuestBrokerCall:
     sends metadata only, without Node acceptance or spending authority.
     """
     __slots__ = ('_stack', '_lock', '_closed', '_inputs', '_cancel', '_sequence',
-                 '_staged', '_certificate', '_publication_attempted')
+                 '_staged', '_certificate', '_publication_attempted', '_input_export_attempted')
 
     def __init__(self, inputs, sequence):
         if hasattr(self, '_stack'):
@@ -29,6 +29,7 @@ class GuestBrokerCall:
         object.__setattr__(self, '_lock', threading.RLock())
         object.__setattr__(self, '_closed', False)
         object.__setattr__(self, '_publication_attempted', False)
+        object.__setattr__(self, '_input_export_attempted', False)
         try:
             if (type(inputs) is not GuestBrokerInputs or type(sequence) is not int
                     or not 1 <= sequence <= 2**63-1):

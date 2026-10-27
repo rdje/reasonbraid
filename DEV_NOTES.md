@@ -1,6 +1,20 @@
 # DEV_NOTES.md
 
 
+## 2026-10-27 — Original-call opened-input publication (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.2`)
+
+R0859 exports only the exact GuestBrokerCall's eight held source roles. Claim
+one export on the original call before checks/I/O, compare original file stamps,
+hold call/provider scopes across bounded send, and attach rights only to the
+first successful byte write. Refusal shuts down the borrowed dedicated bridge
+and retains original sources. Seven focused actual FIFO/file/socket controls pass,
+including source/cancel refusal, partial rights, backpressure and original close
+coordination. Receiver final-shutdown interruption leak reproduced and fixed by
+retaining custody through shutdown. No key/query/VM/provider/Node integration.
+Actual producer-input
+comparison follows; wire/SDK/macros stable. Details:
+docs/decisions/2026-10-27_original-call-opened-input-publication.md.
+
 ## 2026-10-27 — Startup-only opened-input capsule receiver (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.1`)
 
 R0858 adds bounded protocol2 source-lease receipt before Python watcher threads

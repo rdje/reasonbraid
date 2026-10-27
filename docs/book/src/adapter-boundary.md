@@ -3123,8 +3123,8 @@ anonymous bridge: call work directory, canonical request body, copied CA,
 provider profile, profile folder, credential folder, attempts folder and repository
 root. It transfers no credential key. The frame contains bounded scope/sequence
 and source-version metadata; material bytes and native descriptor numbers stay
-out of it. Guarded publication from the original call and actual protected
-producer-input comparison remain separate implementation steps.
+out of it. Guarded publication from the original call is implemented below; actual protected
+producer-input comparison remains a separate implementation step.
 
 The receiver must run in the main Python thread before watcher threads, runtime
 queries or exec. It claims one receive attempt, with all reads sharing one cut
@@ -3157,9 +3157,47 @@ Node admission, Dispatch, provider permission, usage or cleanup.
 Six focused real socket/file controls pass on the selected macOS runtime,
 including initially inheritable received rights, refusal cleanup, source-version
 change, short expiry and injected close/interruption failures. The current fixed
-worker does not invoke this library. Node bridge, actual sender/producer binding
+worker does not invoke this library. Node bridge, actual producer binding
 and positive VM/provider integration remain pending. Details and limits:
 `docs/decisions/2026-10-27_startup-only-opened-input-capsule-receiver.md`.
+
+### Original-call opened-input publication
+
+The sender library exports the exact original staged call's eight source handles.
+It accepts the original `GuestBrokerCall` and a dedicated anonymous bridge, with
+no arbitrary descriptor, scope, sequence or renewed deadline arguments:
+
+```python
+sender = GuestInputSender(call, dedicated_bridge)
+try:
+    sender.publish()
+    # Retain original call and inputs through actual producer cleanup.
+finally:
+    sender.close()  # shuts down the bridge; original input cleanup is separate
+```
+
+Publication claims one export on the original call before checks or I/O. Creating
+a new sender wrapper cannot export that call again. The original parent-control
+socket and its descriptor alias are refused. Original Call and provider resource
+locks retain the source handles across the send; guest session checks stay
+outside the outer provider lock. Original source associations and immutable file
+versions are checked before and after writes. Rights accompany only the first
+successful byte write; remaining bytes carry no repeated rights. Partial writes
+and transient interruptions share one send cut capped by the original root cut
+and five seconds. Cancellation or failure shuts down the borrowed bridge while
+retaining original Call/Inputs and the physical bridge descriptor.
+
+Seven focused real FIFO/file/socket controls pass, including exact original source
+identity at receipt, partial-write rights once, repeated-wrapper/control-alias
+refusal, cancellation, backpressure and original close coordination. Receiver
+custody also continues through final bridge shutdown: an interruption before the
+capsule reaches its caller drains all received handles. That error path was
+reproduced and fixed in the same focused bank. The controls read no key and
+execute no provider/VM. A successful send proves neither peer receipt
+nor actual producer-input binding, Node admission, cleanup or usage. Fixed Node
+bridge and protected producer comparison remain pending; socket shape alone is
+not creator/peer authentication. Details:
+`docs/decisions/2026-10-27_original-call-opened-input-publication.md`.
 
 ### Retained original Node call reception
 

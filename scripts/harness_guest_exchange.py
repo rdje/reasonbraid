@@ -15,10 +15,12 @@ import harness_private_store as store
 class GuestCallExchange:
     """Prepare original call custody before a caller starts one exchange.
 
-    Retain this owner and its parent inputs through actual producer cleanup.
+    Retain this owner and its parent inputs through local I/O/VM cleanup.
     Both operations keep call/input resources on reply, notice or error. There is no
     context auto-close; the owning caller explicitly closes local resources.
     No Node allowance, actual provider child or execution permit is owned here.
+    Transferred source leases have independent owners; local close neither
+    deletes their files nor consumes their Node/process/accounting loans.
     """
     __slots__ = ('_lock', '_closed', '_attempted', '_inputs', '_parent', '_call',
                  '_source', '_notice', '_reply', '_error')

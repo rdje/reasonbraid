@@ -22921,12 +22921,30 @@ silently promoted.
                           This leaf owns original-exception-chain recovery and
                           joining the successful broker before cancellation.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.3`
-                        Status: `pending`
+                        Status: `active`
                         Goal: wire retained coordinator into the fixed source
                           broker, arming original execution before readiness and
                           accepting only the explicit matching grant; no new CLI
                           opt-in or implicit VM/provider start. Focused fixed-main
                           refusal/cancellation controls; native positives stay4.4.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.3.1`
+                          Status: `done`
+                          Goal: establish local broker descriptor closure versus
+                            actual source-owned SCM leases before fixed-main
+                            wiring. Reproduce receiver input checks/readbacks
+                            after Call/Inputs local close, inspect original Rust
+                            source/root loans, and keep cleanup/accounting proof
+                            separate. Amend the conservative local-close contract
+                            only if tool-backed ownership evidence supports it;
+                            otherwise implement an original cleanup-release gate.
+                          Owner: R0892; no EOF/notice implies source reap, no copied
+                            labels construct a lease or dispatch permission.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.3.2`
+                          Status: `pending`
+                          Goal: integrate fixed startup once local/source custody
+                            is resolved; actual execution slot armed before Ready,
+                            original matching grant only, cancellation/expiry/
+                            refusal lifecycle checks, no new CLI selector.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.5`
                       Status: `pending`
                       Goal: bounded original host observations and stopped outer
@@ -23875,7 +23893,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.3` | `pending` | Fixed source-broker startup: arm before readiness, consume explicit execution grant and retain/join coordinator custody |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.3.2` | `pending` | Fixed source-broker startup with original grant, joined local cleanup and independently retained source/Node loans |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -24976,3 +24994,59 @@ silently promoted.
   book describe the same library coordinator and explicit retained source custody.
   Generated review derives from this record. No schema, SDK, contract token,
   qualification, new CLI option or repeated live-ledger/decision entry.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.3.1
+
+- Change record: 2026-10-27 | REASONBRAID-REPAIR-0892 | Distinguish broker-local copies from actual source-owned leases
+- Behavior: The local-close precondition now names its actual resources: broker
+  I/O must join and original VM cleanup must finish before closing local Call/
+  Inputs copies. Actual SCM-transferred descriptors, source-side protected input
+  scopes and original Rust Node/process loans remain with their own owners through
+  source cleanup. Local close deletes no files, proves no source reap/usage and
+  consumes no Node loan or charge. Files/names remain unchanged until actual
+  consumers finish. Existing close code/order is unchanged; API docstrings and
+  current book correct an unnecessarily broad cross-process precondition.
+- Limits: The native controls inspect actual independent leases and matched
+  protected source inputs with simulated guest runtime/images and a controlled
+  source. No key, runtime query, provider dispatch or VM runs; no original Node
+  creator/admission or end-to-end qualification follows. Fixed-main integration
+  follows at PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.3.2. Native4.4 and full CI/fresh
+  API38.3/remote38.4 remain owned before opt-in/push. No EOF/notice becomes a
+  cleanup-release capability; no additional release protocol is introduced.
+- Documentation: current
+- [x] **ROOT CAUSE** — original R0850/R0870 prose grouped local broker copies with
+  actual source-owned inputs. Source inspection confirms Directory/Call/Inputs
+  close releases local FDs without deleting files; OpenedInputCapsule owns its
+  received eight rights independently. Original Rust GuestProducerInput<'turn>
+  and GuestSourceCall<'turn> retain the actual worker/pending loans, and source
+  HostFixtureWorker.stop_and_wait keeps its exact child until actual wait.
+  cancel_guest explicitly permits provider loans to remain while guest control
+  closes. Neither control EOF nor a terminal notice could safely stand for remote
+  cleanup. Tool-backed descriptor independence resolves local closure directly.
+- [x] **ADDRESSED** — check_script_controls.py --run
+  test_harness_guest_source_leases.py: native0, two tests (0.594s), two consumed
+  isolated receiver children. Each adopts actual SCM rights before threads,
+  opens real protected profile/work/body/CA objects and matches them against its
+  capsule. All eight original broker FD numbers become closed through normal
+  sender/Call/Inputs close. While still alive, the receiver rechecks its same
+  actual leases and protected associations and performs exact request/CA preads;
+  its request digest matches the original canonical Call. The positive control
+  passes after all broker-local scopes close. Equal-byte in-place rewrite after
+  close refuses the original file version in the negative control, before any
+  key/query/dispatch. Both actual child waits/outputs are consumed before fixture
+  teardown. Earlier positive-only probe: native0, one test (0.387s).
+- [x] **NO REGRESSION** — production close calls, signatures, ordering, guards,
+  signal/VM cleanup and original Node/source scopes are unchanged. The controls
+  do not reconstruct a lease from labels: they use the actual receiver capsule,
+  independently opened/matched objects and original source pins. Source remains
+  live at the validity/refusal observation, demonstrating that this is not a
+  source-reap fact. Existing source/Node custody remains mandatory; file deletion
+  remains forbidden while consumers need names. Normal hooks run affected banks
+  afresh; no broad manual unchanged suite or Rust qualification claim.
+- [x] **LOCKSTEP** — new cross-cutting ownership record and decision INDEX,
+  explicit amendment notes in the older exchange records, affected API docstrings,
+  current book, MEMORY.md and task frontier/index state the same scoped rule.
+  Native checks and limits live once here; generated review derives from this
+  record. README, schema, public protocol, SDK, contract tokens and qualification
+  snapshot are unchanged; no repeated live-ledger entry.

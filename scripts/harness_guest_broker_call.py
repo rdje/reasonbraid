@@ -12,12 +12,14 @@ from harness_provider_fixture import HeldBytes
 
 
 class GuestBrokerCall:
-    """Own staged input/CA; borrow exact parent through later producer cleanup.
+    """Own staged input/CA; borrow exact parent through local consuming I/O.
 
     Construction consumes one original raw FIFO frame, not a Node call allowance.
     The sequence is a data label; serial/once consumption belongs to its controller.
     Construction produces no key, provider child, outcome or usage; publication
     sends metadata only, without Node acceptance or spending authority.
+    After local I/O/VM cleanup these copies may close without deleting files.
+    Actual transferred source leases and Node/process loans stay separately owned.
     """
     __slots__ = ('_stack', '_lock', '_closed', '_inputs', '_cancel', '_sequence',
                  '_staged', '_certificate', '_publication_attempted', '_input_export_attempted',

@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-27 Local broker copies and source leases](2026-10-27_local-broker-copies-and-source-owned-leases.md) | ownership fact | Joined broker I/O and consumed VM cleanup permit local descriptor close; actual transferred source descriptors and original Node loans remain separately owned, with staged files unchanged. |
 | [2026-10-27 Streamlined delivery](2026-10-27_streamlined-delivery.md) | director-approved workflow | Single leaf record, generated book review, focused affected gates, bounded prose batches and full pre-push verification. |
 | [2026-10-27 Original fixed reply-pipe role transfer](2026-10-27_original-fixed-reply-pipe-role-transfer.md) | original paired ends; matching fixed roles | R0886 connects Node custody, typed mains and post-cleanup source pipe publication; bounded broker receipt/VM remain future, workflow streamlining approved next. |
 | [2026-10-27 Typed fixed-stdio reply-pipe owners](2026-10-27_typed-fixed-stdio-reply-pipe-owners.md) | fixed role; tracked adoption/close | R0885 binds only original stdio2 before threads, owns checked duplicate without closing stdio or retrying ambiguous numbers; Node transfer/wiring still pending. |

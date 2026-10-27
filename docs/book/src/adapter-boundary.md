@@ -3511,7 +3511,8 @@ Session. There are no caller descriptor, body, status or deadline arguments.
 Foreign objects refuse before changing their Call or cancellation Event.
 The example shows library composition; it does not activate the fixed broker.
 Cancellation from a racing terminal notice still refuses the write.
-The original Call and inputs must remain held through actual producer cleanup.
+The original Call and inputs stay held through local I/O and VM cleanup.
+Transferred source leases have their own owners and remain through source cleanup.
 
 Before execution the channel duplicates both held original FIFOs: request
 `inference.out` and response `inference.in`. Both copies are nonblocking and
@@ -3569,7 +3570,7 @@ original Event and wakes I/O without closing Call or outer inputs.
 
 `stop()` requests cancellation and stops the borrowed source direction and FIFO
 copies. `join()` consumes the actual thread without releasing its exchange.
-Only explicit `close()` after caller-owned producer/VM cleanup closes the local
+Only explicit `close()` after local I/O/VM cleanup closes the local
 exchange; it first stops and confirms the join. An unconfirmed join retains the
 Call even if the thread currently appears dead. Unknown native startup likewise
 refuses local cleanup until startup/join is confirmed. The source socket's
@@ -3634,9 +3635,10 @@ the VM's original Session FIFOs remain held. If SIGINT interrupts the initial
 error capture, the original pending owner is recovered from the actual exception
 chain rather than replaced by the interrupt. The Call stays held after VM
 cleanup and after `run()` returns or raises. The caller must catch errors inside
-the original input scope and retain that Call through actual source/producer
-cleanup, then explicitly call `execution.close()` before closing outer Inputs.
-Reply/EOF never authorizes that release. `close()` refuses while execution is
+the original input scope, then explicitly call `execution.close()` before closing
+outer Inputs. Actual transferred source leases and Node/process loans remain
+with their separate owners; local close neither deletes files nor proves remote
+cleanup. Reply/EOF never supplies that proof. `close()` refuses while execution is
 running and confirms broker join before releasing its local exchange. Outer
 Inputs, parent watcher and physical source socket remain with the caller.
 
@@ -3659,6 +3661,39 @@ qualification follows. Fixed-main wiring is still pending; existing fixed
 entrypoints continue to prepare only. Evidence: `docs/tasks/PEER-COLLAB.md`,
 change record for `REASONBRAID-REPAIR-0891`.
 
+### Broker copies and source leases have separate owners
+
+After actual local broker I/O has joined and its VM cleanup has finished, the
+coordinator may close its local Call/Inputs copies:
+
+```python
+try:
+    observed = execution.run()
+finally:
+    execution.close()  # local exchange only; outer Inputs remain caller-owned
+```
+
+SCM_RIGHTS transfers actual independent descriptors. A source that has adopted
+them keeps its own capsule and protected profile/work/body/CA objects. Closing
+the broker's copies deletes no files and cannot close those source descriptors
+or consume the original Rust Node/process loans. Actual source input scopes
+remain held through their producer cleanup, and source process cleanup remains
+with its original Node owner. No reply, EOF, local close or observation supplies
+source reap, usage, settlement or another work permit.
+
+Staged files and names must remain unchanged until their consumers finish.
+Local descriptor closure authorizes no artifact deletion. Two focused controls
+close all eight original broker descriptors while an isolated source stays
+alive: its received capsule, matched protected inputs and exact body/CA readbacks
+remain valid. An equal-byte source rewrite after local close still refuses the
+original version. No key, runtime query, provider or VM is involved.
+
+This narrows the earlier conservative local-copy precondition. The source's own
+leases and original Rust loans retain their actual cleanup requirements. Fixed
+entrypoint wiring follows separately; original Node/source/VM qualification
+remains pending. Details:
+`docs/decisions/2026-10-27_local-broker-copies-and-source-owned-leases.md`.
+
 ### Original-call opened-input publication
 
 The sender library exports the exact original staged call's eight source handles.
@@ -3669,7 +3704,7 @@ no arbitrary descriptor, scope, sequence or renewed deadline arguments:
 sender = GuestInputSender(call, dedicated_bridge)
 try:
     sender.publish()
-    # Retain original call and inputs through actual producer cleanup.
+    # Retain original call and inputs through their local consuming I/O/VM cleanup.
 finally:
     sender.close()  # shuts down the bridge; original input cleanup is separate
 ```
@@ -4248,7 +4283,7 @@ existing typed model/schema validator and host canonical request/output caps
 before creating fresh call work, then holds canonical `request.json` and a
 private `certificate.pem` copy from the original fixture CA.
 
-Hold the parent preparation through later producer completion/cleanup. The call
+Hold the parent preparation through its local I/O and VM cleanup. The call
 owns only its staged body/work/copied-CA descriptors; closing releases those and
 retains files and borrowed parent inputs. It is read-only, noncopyable and
 nonserializable with a value-free representation. Metadata checks use original
@@ -4447,7 +4482,7 @@ flow can also bind its borrowed original Node bridge:
 exchange = GuestCallExchange(prepared, parent, source_bridge=original_source_bridge)
 try:
     notice = exchange.run()  # arm, metadata, source handles, then wait/take
-    # Keep exchange, prepared and parent through actual producer cleanup.
+    # Keep exchange, prepared and parent through local I/O/VM cleanup.
 finally:
     # The owning controller reaches here only after that cleanup is established.
     exchange.close()
@@ -4468,8 +4503,9 @@ Call-local cleanup and preserves every failure. A constructor binding failure
 closes only its unpublished local Call; outer inputs remain held, and consuming
 that FIFO frame grants no retry. Omitting `source_bridge` retains the original
 metadata-only path. Socket shape alone is no Node creator or admission proof.
-The caller retains parent inputs through actual producer/VM cleanup and joins
-the original reader afterward.
+The caller retains parent inputs through local I/O/VM cleanup and joins
+the original reader before closing them. Actual transferred source descriptors
+and Node/process loans stay with their own owners through source cleanup.
 Neither a notice nor a local close proves cleanup or releases Node budget.
 
 The earlier ten-control exchange bank passes the original metadata cases plus source
@@ -4507,8 +4543,9 @@ deadline is created, and neither operation can retry or switch modes afterward.
 
 Returning data supplies no current guest-write permission: the later writer must
 recheck its exact original Session, Event and deadline. EOF is also not producer
-cleanup. The caller keeps exchange, Call, outer inputs and bridge custody until
-actual producer cleanup, then closes local resources explicitly. Eight focused
+cleanup. The caller keeps exchange, Call, outer inputs and bridge through local
+I/O/VM cleanup, then closes local copies explicitly. Actual source leases and
+Node/process loans stay owned through their source cleanup. Eight focused
 reply-exchange controls use original protected objects, actual stdio2 pipe roles,
 pre-thread source-rights adoption and actual source-child waits. They include
 both notice/body orders, a notice during the final guard, post-body cancellation,

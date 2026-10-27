@@ -134,10 +134,11 @@ class GuestBrokerExecution(_PrivateOwner):
         return self._result
 
     def close(self):
-        """Release local Call only after caller-owned source/producer cleanup.
+        """Release local Call after joined broker I/O and original VM cleanup.
 
-        VM cleanup is consumed by run(); a reply/EOF never authorizes releasing
-        the source-side loans. Catch run errors inside the original input scope.
+        VM cleanup is consumed by run(). Source-side descriptors and Node/process
+        loans remain separately owned; no file is deleted, no remote cleanup or
+        settlement follows. Catch run errors inside the original input scope.
         """
         with self._lock:
             if self._running_thread is not None:

@@ -16,8 +16,9 @@ import harness_private_store as store
 class GuestBrokerTurn:
     """Retain the exact exchange before publication and join before local close.
 
-    The caller keeps this owner and original inputs through actual producer/VM
-    cleanup. A returned thread, reply or EOF supplies no cross-process cleanup,
+    The caller keeps this owner and original inputs through local I/O/VM
+    cleanup. Actual source-owned leases remain through their producer cleanup.
+    A returned thread, reply or EOF supplies no cross-process cleanup,
     Node creator/admission, usage or goal outcome evidence.
     """
     __slots__ = ('_lock', '_inputs', '_parent', '_bridge', '_thread', '_attempted',
@@ -172,7 +173,10 @@ class GuestBrokerTurn:
             self._thread.join()
 
     def close(self):
-        """Explicit local cleanup after caller-owned producer/VM cleanup."""
+        """Explicit local cleanup after joined I/O and caller-owned VM cleanup.
+
+        Transferred source leases remain source-owned; files are not deleted.
+        """
         if threading.current_thread() is self._thread:
             raise store.Refused('broker thread cannot release its caller custody')
         with self._lock:

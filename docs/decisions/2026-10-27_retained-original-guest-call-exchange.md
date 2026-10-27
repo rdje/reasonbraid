@@ -5,6 +5,11 @@ answers:
 ---
 # Retained original guest call exchange
 
+Amendment: `docs/decisions/2026-10-27_local-broker-copies-and-source-owned-leases.md`
+narrows the later-close precondition for broker-local descriptor copies only.
+Actual source-owned leases and original Node/process loans remain through their
+actual cleanup; local close releases none of them and deletes no staged files.
+
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3.1; REASONBRAID-REPAIR-0850.
 
 Context: clean7ce81394/R0849 owns the parent and one terminal notice slot.

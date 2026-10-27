@@ -6,6 +6,11 @@ answers:
 ---
 # Original exchange source publication
 
+Amendment: `docs/decisions/2026-10-27_local-broker-copies-and-source-owned-leases.md`
+distinguishes broker-local copies from actual transferred source leases. Local
+I/O/VM cleanup gates local close; actual source cleanup and Node loans retain
+their own original owners. No notice/EOF becomes a cleanup capability.
+
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.5; REASONBRAID-REPAIR-0870.
 Parent65ee20b7/R0869 implements fixed source launch. This completes the producer
 library children1..5; actual broker VM execution/reply/native qualification stays

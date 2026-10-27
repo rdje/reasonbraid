@@ -20,6 +20,8 @@ class GuestBrokerInputs:
     Use on the owning turn; callers own/join any later broker threads before
     closure. Returned views borrow this owner. No adversarial host-Python
     isolation, original Node authority or fixture TLS qualification is implied.
+    Transferred SCM source leases are independently owned. Local close deletes
+    no staged files and releases no remote process or Node loan.
     """
     __slots__ = ('_stack', '_lock', '_closed', '_offer', '_deadline', '_cancel',
                  '_profile', '_ca_directory', '_certificate', '_guest', '_reader', '_control_channel',

@@ -4,37 +4,27 @@ The future fixed launcher supplies a dedicated anonymous bridge. This library
 alone authenticates neither that launcher nor its peer. Source comparison and
 original Node admission remain separate prerequisites.
 """
-import array
-from contextlib import contextmanager
-import errno
 import fcntl
 import json
 import os
 import selectors
-import signal
 import socket
-import sys
 import threading
 import time
-import warnings
 
 from harness_inference_broker import strict_json
 import harness_private_store as store
 from harness_provider_credentials import guard
 from harness_worker_control import IDENTIFIER, MAX_FRAME_BYTES, prepare_channel
+from harness_startup_rights import (
+    INT_BYTES, _StartupRightsReader, _startup, _drain, _raise_cleanup,
+)
 
 # Protocol order, never caller-selected descriptor roles. No credential file.
 ROLES = ('work', 'request', 'certificate', 'profile', 'profile_directory',
          'credential_directory', 'attempts', 'root')
 FILE_LIMITS = {1: store.MAX_BYTES, 2: 4096, 3: 4096}
 FIELDS = frozenset(('protocol', 'kind', 'scope_id', 'sequence', 'pins'))
-INT_BYTES = array.array('i').itemsize
-
-
-def _startup():
-    if (threading.current_thread() is not threading.main_thread()
-            or threading.active_count() != 1):
-        raise store.Refused('single-threaded source adoption before exec required')
 
 
 def _parse(payload):
@@ -92,88 +82,6 @@ def source_pin(fd, role, device):
             raise store.Refused('bounded source file required')
         pin += (metadata.st_size, metadata.st_mtime_ns, metadata.st_ctime_ns)
     return pin
-
-
-def _drain(descriptors):
-    # Claim all integers before any native close. Never retry an ambiguous close.
-    failures = []
-    for fd in descriptors:
-        try:
-            os.close(fd)
-        except BaseException as error:
-            failures.append(error)
-    return failures
-
-
-def _raise_cleanup(failures):
-    if len(failures) == 1:
-        raise failures[0]
-    if failures:
-        raise BaseExceptionGroup('input source cleanup failures', failures)
-
-
-def _descriptor_snapshot(directory):
-    """Kernel names from an original held directory; startup quiescence only."""
-    _startup()
-    result = set()
-    for name in os.listdir(directory):
-        if not name.isascii() or not name.isdecimal():
-            raise store.Refused('kernel descriptor inventory required')
-        fd = int(name)
-        try:
-            fcntl.fcntl(fd, fcntl.F_GETFD)
-        except OSError as error:
-            if error.errno == errno.EBADF:
-                continue  # os.listdir's own transient duplicate has closed.
-            raise
-        result.add(fd)
-    return result
-
-
-@contextmanager
-def _receive_descriptors(owned):
-    """Claim the actual native FD delta before interpreting ancillary labels.
-
-    Only the fixed startup phase is supported: one main Python thread, blocked
-    signals, before any runtime, watcher, exec or other FD-mutating actor. This
-    must never become a concurrent table sweep. Reserve a directory and spare
-    before recvmsg; releasing our spare makes post-receive inspection possible
-    even if incoming rights fill the table. Unknown reported integers confer no
-    ownership. Every auxiliary close is claimed once; failures remain visible.
-    """
-    directory = spare = before = None
-    added, failures = [], []
-    try:
-        _startup()
-        if sys.platform not in ('darwin', 'linux'):
-            raise store.Refused('source descriptor inventory host unqualified')
-        directory = os.open('/dev/fd', os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
-        spare = os.dup(directory)
-        before = _descriptor_snapshot(directory)
-        yield added
-    except BaseException as error:
-        failures.append(error)
-    finally:
-        if before is not None:
-            closing, spare = spare, None
-            try:
-                os.close(closing)
-            except BaseException as error:
-                failures.append(error)
-            try:
-                added.extend(sorted(_descriptor_snapshot(directory)-before))
-                owned.extend(added)  # Claim every actual import before any mark.
-                for fd in added:
-                    try:
-                        os.set_inheritable(fd, False)
-                    except BaseException as error:
-                        failures.append(error)
-            except BaseException as error:
-                failures.append(error)
-        closing = tuple(fd for fd in (spare, directory) if fd is not None)
-        spare = directory = None
-        failures.extend(_drain(closing))
-        _raise_cleanup(failures)
 
 
 class _PrivateOwner:
@@ -258,7 +166,7 @@ class OpenedInputCapsule(_PrivateOwner):
         return '<OpenedInputCapsule private source leases>'
 
 
-class GuestInputReceiver(_PrivateOwner):
+class GuestInputReceiver(_StartupRightsReader, _PrivateOwner):
     """One receive attempt on a borrowed dedicated bridge, before other threads.
 
     Legacy receive shuts down both directions. Explicit response adoption shuts
@@ -266,6 +174,8 @@ class GuestInputReceiver(_PrivateOwner):
     caller retains physical close, including detaching borrowed stdio wrappers.
     Socket shape authenticates neither creator nor peer.
     """
+    _rights_capacity = len(ROLES)
+
     __slots__ = ('_channel', '_cut', '_attempted', '_response_capsule',
                  '_identity', '_response_attempted', '_adopted_capsule')
 
@@ -288,67 +198,6 @@ class GuestInputReceiver(_PrivateOwner):
         """Freeze one original protected response before input cleanup."""
         from harness_guest_source_response import _prepare_response
         return _prepare_response(self,session,result,pipe=pipe)
-
-    def _wait(self, selector):
-        while True:
-            guard(self._cut, None)
-            if selector.select(min(self._cut-time.monotonic(), 0.05)):
-                guard(self._cut, None)
-                return
-
-    def _piece(self, selector, count, owned):
-        while True:
-            self._wait(selector)
-            # No thread/exec or async Python signal handler may intervene between
-            # recvmsg and tracking/marking all delivered descriptors. Restore the
-            # original mask even on refusal; outer cleanup already owns the FDs.
-            mask = signal.valid_signals()-{signal.SIGKILL, signal.SIGSTOP}
-            previous = signal.pthread_sigmask(signal.SIG_BLOCK, mask)
-            try:
-                prior_count = len(owned)
-                try:
-                    with warnings.catch_warnings(record=True) as notices:
-                        warnings.simplefilter('always', RuntimeWarning)
-                        with _receive_descriptors(owned) as imported:
-                            data, ancillary, flags, _ = self._channel.recvmsg(
-                                count, socket.CMSG_SPACE(len(ROLES)*INT_BYTES),
-                                getattr(socket, 'MSG_CMSG_CLOEXEC', 0))
-                except (BlockingIOError, InterruptedError) as error:
-                    if len(owned) != prior_count:
-                        raise store.Refused('source imports on incomplete receive') from error
-                    continue
-                invalid = bool(notices) or flags & ~getattr(socket, 'MSG_CMSG_CLOEXEC', 0)
-                reported = []
-                for level, kind, control in ancillary:
-                    if level == socket.SOL_SOCKET and kind == socket.SCM_RIGHTS:
-                        rights = array.array('i')
-                        rights.frombytes(control[:len(control)-len(control) % INT_BYTES])
-                        reported.extend(rights)
-                        invalid = invalid or len(control) % INT_BYTES != 0
-                    else:
-                        invalid = True
-                if len(reported) != len(set(reported)) or set(reported) != set(imported):
-                    invalid = True
-                if invalid:
-                    raise store.Refused('complete source ancillary data required')
-                # Numeric table order is ownership evidence, never role order.
-                # Only complete reported rights may select protocol positions.
-                owned[prior_count:] = reported
-                return data, bool(ancillary)
-            finally:
-                signal.pthread_sigmask(signal.SIG_SETMASK, previous)
-
-    def _read(self, selector, count, owned):
-        result = bytearray()
-        while len(result) < count:
-            # Harvest/mark even forbidden later rights before refusing them.
-            data, ancillary = self._piece(selector, count-len(result), owned)
-            if ancillary:
-                raise store.Refused('source rights belong to first byte only')
-            if not data:
-                raise store.Refused('incomplete source capsule')
-            result.extend(data)
-        return bytes(result)
 
     def receive(self):
         """Adopt sources once, ending both directions of the borrowed bridge."""

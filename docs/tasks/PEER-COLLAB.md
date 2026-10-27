@@ -23200,12 +23200,44 @@ silently promoted.
                         Probe collection success never means safe receipt. Record
                         actual root cause and a bounded original-channel plan.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3.2`
-                      Status: `pending`
+                      Status: `active`
                       Goal: implement a data-only control transport foundation that
                         cannot carry SCM_RIGHTS, with original directional endpoint
                         ownership and bounded I/O; no arbitrary channel selectors.
                       Acceptance: focused exact bytes/deadline/EOF/ownership and
                         native ancillary-inapplicability controls, before wiring.
+                      Scope: cleanf368eadf/R0901. Split foundation before code:
+                        Python exact startup adoption/pipe owner3.2.1; original
+                        Rust paired endpoint/bootstrap/bounded I/O3.2.2. Original
+                        fixed launch activation stays3.3 after both foundations.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3.2.1`
+                        Status: `done`
+                        Owner: R0902, repo-local. Existing capsule complete native
+                          receive, fixed stdio/reply owners, original worker I/O,
+                          watcher cancellation and affected book reviewed.
+                        Goal: argument-free factory binds original startup socket0,
+                          receives exactly fixed read/write pipe ends before threads,
+                          retires socket directions, owns actual noninheritable pipes
+                          and retains read custody through cancellation until join.
+                        Implementation scope before mutation: extract R0900 complete
+                          quiescent receive and bounded first/later-rights helpers to
+                          one private shared startup module; source capsule behavior
+                          and private aliases remain compatible. New typed control
+                          owner has no FD/path/role constructor and is not wired to
+                          fixed mains yet. No concurrent descriptor census.
+                        Acceptance: isolated actual stdin/native bootstrap controls,
+                          expected pipes/bytes/EOF/flags, excess/truncated/later rights
+                          and errors drain known actual imports, repeated factory
+                          refusal, normal exec exclusion, source controls remain
+                          positive. No original Node/VM launch claim before3.3.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3.2.2`
+                        Status: `pending`
+                        Goal: original Rust pipe pair, exact two-end bootstrap,
+                          nonblocking bounded original I/O and retained read/close
+                          custody; integrate only after Python foundation exists.
+                        Acceptance: focused actual native pairing/publication/EOF,
+                          cancellation/deadline/backpressure and endpoint-role checks,
+                          with failed-builder ownership retained. No socket fallback.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3.3`
                       Status: `pending`
                       Goal: wire both original fixed source launch/control paths to
@@ -24179,7 +24211,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.4.3.2` | `pending` | Build original directional data-control pipe foundations, including fixed child transfer and bounded cancellation |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.4.3.2.2` | `pending` | Construct original Rust control pipe pairs and qualify exact bootstrap/cross-direction custody |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -26003,3 +26035,79 @@ silently promoted.
   as its verified original group8183, wrapper exit130, group confirmed absent and
   HEAD48c970a2/index empty. commit-1/output.log is retained; no commit or gate
   pass is claimed for that attempt. Retry stages the complete leaf with access.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.4.3.2.1
+
+- Change record: 2026-10-27 | REASONBRAID-REPAIR-0902 | Implement fixed startup pipe-control ownership
+- Behavior: FixedDataControl.from_stdio attempts only original slot0 once at
+  quiescent startup, claims exactly two native pipe handles with literal
+  RB-CONTROL-PIPES-1 newline and clean EOF, checks fixed read/write roles and
+  flags, then requires explicit write shutdown. Active I/O uses only actual
+  pipes. close stops I/O and closes write once while retaining the read FD;
+  finish claims/drains all remaining FDs only after original reader/selector
+  join. All original close errors survive and reused numbers are never retried.
+- Limits: Python library foundation only; original fixed mains/Node wiring are
+  not activated. Active socket defectR0901 remains P1 under Rust3.2.2/wiring3.3
+  before reconciliation4.4.4.4/trusted opt-in. Local pipe roles/pins authenticate
+  no creator or independent channels; original Node constructor custody must
+  supply that association. Selected native Darwin27.0.0 arm64/Python3.14.7
+  only; no Linux/Node/VM/provider/SDK/root settlement or full CI qualification.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — foundation needs exact quiescent receipt ownership
+  and safe cancellation while a reader/selector still borrows its FD. python-1
+  rc1/failure-yg4g7ad2 captures three positive/close cases refusing; negative
+  actual imports drain. Narrow valid-diagnostic-1 rc1 retains full native cause:
+  extra shutdown ENOTCONN after clean EOF, not capsule/marking failure. Raw/status
+  under target/control_pipe_foundation_2026-10-27/ throughout this record.
+- [x] **ROOT CAUSE** — socket-retirement-1.json independently measures actual
+  socketpair after peer SHUT_WR and clean EOF. Local SHUT_WR succeeds and
+  ends writes; SHUT_RD returns57 in either order. SHUT_RDWR returns57 while a
+  subsequent write still succeeds and peer EOF is absent. Failure cannot be
+  treated as write retirement. python-2 rc1/failure-gfutug_0 fixes positives
+  and exposes the remaining false same-pipe refusal expectation. Opposite ends
+  of one Darwin pipe have distinct fstat pins; controlled loop write/read in
+  python-3/4 proves local shape is insufficient for independent channel origin.
+- [x] **FIX** — successful bootstrap uses clean peer EOF plus required explicit
+  SHUT_WR, without an extra read shutdown on its already-ended read direction.
+  Failure paths attempt both directions, preserve all errors and drain actual
+  imports. Extract unchanged R0900 complete native ownership/first/later-rights
+  mechanics into harness_startup_rights.py; source aliases/roles remain and
+  private fixed subclasses select capacity8/2. The new pipe owner uses immutable
+  held identities, main-thread startup, original five-second cut and tracked
+  ownership list from first import through close. A read FD is never closed by
+  cancellation; exclusive finish follows join. Correct the same-pipe proof claim,
+  retain its actual counterexample, and require original private two-pipe creation
+  plus cross-direction controls at3.2.2 and actual mapping3.3. No caller endpoints.
+- [x] **ADDRESSED** — final --run test_harness_data_control.py rc0, one focused
+  test7.271s with15 isolated cases (python-5/output.log/result.json). Valid exact
+  stdin bootstrap retains2 noninheritable pipes; both active byte directions and
+  both EOFs pass, normal close_fds=False exec sees neither handle. Repeated
+  factory/construction/copy refuse without damaging originals. Excess3,
+  truncated64, later64, missing/swapped/nonpipe/blocking/wrong prefix/partial/
+  actual5s partial deadline and interrupted marking refuse with zero leftovers;
+  signal masks restore. Byte-bound review additionally refuses oversize bytes,
+  multi-byte-element and noncontiguous views before any I/O; byte-oriented
+  contiguous views/bytes retain the real bounded pipe path. python-4 had passed
+  the deadline/EOF cases6.543s before that new guard. An actual live selector
+  retains its read FD through
+  close, then joins before finish. Two controlled released-close errors remain
+  together; a test-owned reused write number stays untouched. Same-pipe loop
+  acceptance is an explicit local-shape limitation, not relabeled refusal or
+  original Node proof. python-3 rc0/1.451s before added final deadline/EOF checks;
+  no earlier failures/logs were replaced or counted as passes.
+- [x] **NO REGRESSION** — directly affected existing source controls rc0:
+  --run test_harness_guest_input_capsule.py eight tests0.157s (source-1),
+  --run test_harness_guest_input_capsule_native.py one test0.140s
+  (source-native-1). Original eight-role/source pin/cleanup/mark/signal behavior,
+  both modes, excess/truncation/later64, full64/64 table and post-native EIO
+  all pass after extraction, with zero hidden leftovers. Subject docstrings name
+  the shared helper so later helper edits ask these actual banks. No broad manual
+  unchanged collection or full CI between implementation slices.
+- [x] **LOCKSTEP** — this single record, MEMORY.md, frontier/index, accepted
+  control plan and book state actual local lifecycle, native retirement/shape
+  limits and pending original constructors/wiring. No new duplicate evidence
+  ledger or architecture file; README objective/layout/standard commands and
+  macro qualification remain unchanged. Full CI/API38.3/remote38.4 stay later.
+  build_book_pages.py rc0 and make book rc0 (book-1/result.json); normal
+  commit hooks retain mandatory integrity and fresh affected script controls.

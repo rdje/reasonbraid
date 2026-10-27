@@ -1,4 +1,4 @@
-"""Real anonymous rights and private files; no Node, key, runtime query or VM."""
+"""Real rights via harness_startup_rights.py; no Node, key, runtime query or VM."""
 import array
 import copy
 from contextlib import contextmanager, ExitStack

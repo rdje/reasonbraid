@@ -9,7 +9,8 @@ answers:
 
 - Date: 2026-10-27
 - Owner: PEER-COLLAB.4.3.2.2.2.4.4.4.3.1; REASONBRAID-REPAIR-0901.
-- Status: accepted repair plan; foundation and integration remain pending.
+- Status: accepted plan; R0902 implements the Python foundation with focused
+  checks. Original Rust foundation and launch integration remain pending.
 
 ## Context
 
@@ -58,6 +59,15 @@ bootstrap or spawn, with original builder/child/root custody. A peer supplies
 no descriptor number, command, path or selectable role. Legacy internal worker
 families retain their explicit scope until separately migrated.
 
+R0902's Python factory requires complete prefix/rights plus clean peer EOF,
+then explicit successful SHUT_WR. Clean EOF already ends receipt; an additional
+SHUT_RD can return ENOTCONN on the selected native runtime. SHUT_RDWR can fail
+there while leaving writes possible. The factory does not suppress that error
+or infer write retirement from it. Failed adoption still drains every actual
+import and preserves all attempted retirement errors. The shared quiescent
+receive implementation lives in scripts/harness_startup_rights.py; the source
+capsule retains its exact eight-role adoption contract.
+
 This binding requires no extra child slot or custom post-fork remapping. Rust's
 [CommandExt documentation](https://doc.rust-lang.org/std/os/unix/process/trait.CommandExt.html#tymethod.pre_exec)
 requires constrained async-signal-safe operations in pre_exec, after stdio
@@ -85,6 +95,15 @@ bytes, deadlines, backpressure, cancellation/EOF and original ownership. Then
 integration must rerun the actual original Node/VM/source/TLS exchange and
 initial inheritance/refusal controls. Rust-side receive paths move to the same
 original pipes; Python-only observations must not be relabeled as Node proof.
+
+Local pipe metadata proves access roles and held identities, not that two ends
+belong to independent original channels. On the selected Darwin runtime,
+opposite ends of one pipe have different fstat identities; the controlled loop
+write/read demonstrates the limitation. The original Rust constructor must
+create two pipes itself and publish only those original child ends; focused
+cross-direction tests and actual wiring own that association. Never replace
+this original custody with caller-supplied pipes or a differing-pin predicate.
+R0902's attached record owns these findings and the pending constructor check.
 
 Owners: foundation4.4.4.3.2, integration4.4.4.3.3, lane reconciliation4.4.4.4.
 Do not close the rights/inheritance lane or enable the trusted adapter while

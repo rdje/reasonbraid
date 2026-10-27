@@ -1,4 +1,4 @@
-"""Actual isolated source-rights disposition; no Node, runtime, key or VM proof."""
+"""Actual harness_startup_rights.py disposition; no Node, runtime, key or VM proof."""
 import json
 import errno
 import os

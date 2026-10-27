@@ -4109,7 +4109,7 @@ The rights bridge1 and reply pipe2 retain their roles. Neither active control
 direction can carry ancillary rights. The plan requires actual original endpoint
 custody, exact startup roles/retirement and cancellation that retains a read
 descriptor until its readers finish. It must preserve the
-original source-clock preface, cuts and one-shot frames. Foundation and wiring
+original source-clock preface, cuts and one-shot frames. The Rust foundation and original wiring
 are pending; the current fixed mains still use their existing socket layout.
 
 The startup source FD-delta window cannot repair these active readers: watcher
@@ -4117,6 +4117,65 @@ and VM actors invalidate its quiescence premise. The rights/inheritance lane and
 trusted adapter opt-in remain open until the original pipe integration and its
 native controls pass. Plan: `docs/decisions/2026-10-27_original-data-control-pipe-plan.md`.
 Measurements and repair owners: `docs/tasks/PEER-COLLAB.md`, R0901.
+
+### Python startup control-pipe foundation
+
+The Python foundation now provides `FixedDataControl.from_stdio()`. This
+argument-free factory attempts original startup slot0 once, before runtime,
+watcher or exec activity. It receives exactly two actual pipe handles on the
+first byte, followed by the literal `RB-CONTROL-PIPES-1\n` and clean EOF. The
+shared startup receiver owns all native imports before interpreting reported
+rights. Missing, excess, truncated, later, wrong-role, blocking or incomplete
+transfers refuse and drain. The original physical stdin remains held.
+
+Successful adoption requires a noninheritable, nonblocking read pipe and write
+pipe owned by the effective user. Active `recv()` and `send()` use only pipe
+reads/writes. Writes accept bounded bytes or contiguous one-dimensional byte
+views; larger elements and noncontiguous buffers refuse before I/O. Each
+operation is nonblocking; the owning flow must retain its original
+bounded selector/deadline loop. The two readiness descriptors have distinct
+accessors:
+
+| Method | Local operation |
+| --- | --- |
+| `fileno()` | Borrow the held read FD for read readiness |
+| `write_fileno()` | Borrow the live write FD for write readiness |
+| `recv(count)` | Read bounded bytes from the original input pipe |
+| `send(data)` | Write bounded bytes to the original output pipe |
+| `close()` | Stop new I/O and close the write direction once; retain the read FD |
+| `finish()` | After the owning watcher/selector joins, claim and drain all remaining pipe FDs |
+
+The startup socket ends through observed clean peer EOF and explicit successful
+`SHUT_WR`. A native control caught `ENOTCONN` from an extra `SHUT_RD`; a separate
+probe showed `SHUT_RDWR` can fail while writes remain possible. The factory
+therefore requires the actual write stop and keeps every failure cause. Failed
+adoption closes all imports; ambiguous close errors are retained and never cause
+another close of a reused numeric slot. Cancellation retains the read endpoint
+until the owning reader ends.
+
+Run the focused foundation control with:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py \
+  --run test_harness_data_control.py
+```
+
+The isolated actual-stdin controls cover bytes and EOF in both directions,
+malformed/native-hidden rights, the real five-second partial-bootstrap cut,
+mark interruption, normal exec exclusion, repeated creation, a live selector
+during cancellation, multiple close errors and a reused write-FD number. Every
+refusal leaves zero test imports. The moved source receiver also retains its
+native excess/truncation/full-table/error controls in both adoption modes.
+
+Pipe shape remains a local check. On this selected Darwin runtime, opposite
+ends of one pipe have different `fstat` identities: a controlled loop passes
+those local roles and feeds its write back to its read. This is not proof of
+two independent original channels. The next Rust constructor leaf must create
+both original pipes itself and qualify their cross-direction association;
+actual launch integration follows. This factory is **not wired to the fixed
+mains yet**, so the measured active socket vulnerability remains owned. No
+Node origin, permission, Linux, complete VM flow or adapter opt-in is qualified
+by these library controls. Evidence: `docs/tasks/PEER-COLLAB.md`, R0902.
 
 ### Original-call opened-input publication
 

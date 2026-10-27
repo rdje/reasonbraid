@@ -22723,11 +22723,72 @@ silently promoted.
                                   coordinated actual Python reader/writer binding,
                                   no unusable role switch or VM opt-in.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.3`
-                            Status: `pending`
+                            Status: `in progress`
                             Goal: original broker/source own fixed response-pipe
                               stdio roles and replace socket body publication,
                               preserve actual capsule/Call/cut/Event associations,
                               counts/control separation and cleanup/error custody.
+                            Dependency-first split before code: typed stdio2
+                              reader/writer owner foundation, then binding/native
+                              qualification. Node fixed-role switch2.2.2 depends
+                              on this foundation; no stdio switch in this unit.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.3.1`
+                              Status: `done`
+                              Goal: private typed pipe reader/writer bind only
+                                original fixed stdio2 before threads, no raw FD
+                                caller constructor; own CLOEXEC/nonblock duplicate
+                                with role/FIFO/pin checks, mask adoption signals
+                                and preserve ambiguous-close/error custody. Pipe
+                                data/shape alone grants no Node creator or work.
+                              Scope: source main5ddeef/7dabe9, actual receiver/
+                                private owner/startup/masks and R0882 native
+                                rights probe; R0883 pipe/R0884 builder retain
+                                actual Node ends for later coordinated transfer.
+                                Standard fd2 stays physically owned by stdio;
+                                no wrapper detachment/double close, source EOF
+                                follows all writers closing/process exit. No
+                                backend/entrypoint/default route change yet.
+                              Check: isolated actual stdio pipe role/flags/read/
+                                write and refusal/close-interruption controls,
+                                no real Node/provider/VM or current-role swap.
+                              - [x] ROOT CAUSE — original source mains5ddeef/
+                                7dabe9, actual startup/private owner/masks57322d
+                                and R0882-R0884 native finding/pipe/builder read.
+                                Fixed pipe needs actual typed ownership before
+                                Node stdio switch, no label/FD reconstruction.
+                              - [x] FIX — only fixed stdio2 role factories before
+                                threads, sole claim before checks, exact FIFO/
+                                uid/access, masked tracked duplicate and flags/
+                                pins. Original stdio stays held, close claims
+                                number/retains ambiguity and never retries reuse.
+                                No entrypoint or body/time/permission route added.
+                              - [x] ADDRESSED — python3 -B -m unittest discover
+                                -s scripts/tests -p test_harness_guest_reply_pipe.py
+                                -v683833/27a846 exit=0/full:4tests1.132s; raw/native
+                                target/guest_reply_pipe_2026-10-27/python-role-1.
+                              - [x] NO REGRESSION — nine actual isolated children
+                                consumed/reaped, reader/writer bytes/flags/masks,
+                                wrong access/socket/thread and copy/retry refusal,
+                                adoption/restore interruption drains and actual
+                                released-close/fd-reuse retention pass. Original
+                                stdio2 remains usable. No Node/key/query/provider/
+                                VM, atomic inheritance or role wiring claim;
+                                no broad manual unchanged suite.
+                              - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                                MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                                tree/frontier/index sync. Scoped role/close facts
+                                promoted, no extra general policy. README/product
+                                wire/SDK/schema/macros stable; Node transfer and
+                                actual Python binding next, native/P1 gates4.4/
+                                full CI/fresh API38.3/remote38.4 later, no opt-in.
+                              Completion: REASONBRAID-REPAIR-0885; exact commit via Git.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.3.2`
+                              Status: `pending`
+                              Goal: qualify original fixed broker/source pipe
+                                binding and teardown after Node role transfer
+                                2.2.2; actual positive Node source flow needs
+                                original VM/Call, deferred to native4.4 rather
+                                than spoofing private ready/producer owners.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.4`
                             Status: `pending`
                             Goal: bounded exact original Call receipt from held
@@ -23699,7 +23760,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2.2` | `pending` | Original reply-pipe fixed-role transfer with Python binding |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2.2` | `pending` | Original reply-pipe fixed-role transfer with typed Python binding |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

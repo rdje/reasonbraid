@@ -1,6 +1,16 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Typed fixed-stdio reply-pipe owners (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.3.1`)
+
+R0885 adds private typed reader/writer factory for only stdio2 before threads:
+exact FIFO/uid/access, tracked masked duplicate, CLOEXEC/nonblock and original
+slot retained. Once claim before checks, ambiguous close never retries a reused
+number. Four controls/nine isolated children pass. No active entrypoint/body/VM
+route or Node permission from shape. Original Node transfer/wiring follows;
+product/schema/macros unchanged.
+Details: docs/decisions/2026-10-27_typed-fixed-stdio-reply-pipe-owners.md.
+
 ## 2026-10-27 — Original guest launch builder retained (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2.1`)
 
 R0884 holds actual Command before stdio moves and across setup/spawn error;

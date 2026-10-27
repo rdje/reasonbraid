@@ -3397,6 +3397,33 @@ follows. Stdio roles and Python behavior remain unchanged; actual pipe transfer
 will be composed with its matching Python binding next. Details:
 `docs/decisions/2026-10-27_retained-original-guest-launch-builder.md`.
 
+### Typed fixed-stdio pipe owners before wiring
+
+The Python foundation now exposes `GuestReplyReader.from_stdio()` and
+`GuestReplyWriter.from_stdio()` for a fixed main caller before threads. Neither
+accepts a descriptor, path, command or role label. Both bind only stdio slot2,
+requiring an actual current-user FIFO and the exact access role. Constructors,
+copy, serialization, subclassing and mutation are refused; one slot attempt is
+claimed before checks and cannot reset after refusal or close.
+
+The owner keeps a noninheritable/nonblocking duplicate and leaves physical slot2
+with stdio. Blockable signals are masked until that duplicate is tracked and
+checked, then the original mask is restored. Failures drain the owned duplicate
+and preserve original adoption/restoration/cleanup causes. Local checks verify
+actual pipe metadata, flags and role, not sender origin or work permission.
+Closing claims the duplicate number before native close. An ambiguous close
+retains its error and cannot retry a number now owned elsewhere. Original2 stays
+usable; for a future writer, EOF still requires every writer copy to close,
+including stdio at process exit.
+
+Four focused controls across nine consumed isolated children pass with actual
+pipe/socket descriptors, bytes, masks, wrong-role/thread refusal and injected
+adoption/close errors. No Node/key/provider/runtime/VM is involved. These owners
+are not yet called by fixed entrypoints and expose no active body transfer or
+original Event/time binding. Coordinated Node endpoint/entrypoint wiring is next;
+pipe shape alone supplies no Node creator, cleanup or spending authority.
+Details: `docs/decisions/2026-10-27_typed-fixed-stdio-reply-pipe-owners.md`.
+
 ### Original-call opened-input publication
 
 The sender library exports the exact original staged call's eight source handles.

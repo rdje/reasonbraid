@@ -32,6 +32,16 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Typed fixed-stdio reply-pipe owners (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.3.1`)
+
+R0885 adds private typed reader/writer factory for only stdio2 before threads:
+exact FIFO/uid/access, tracked masked duplicate, CLOEXEC/nonblock and original
+slot retained. Once claim before checks, ambiguous close never retries a reused
+number. Four controls/nine isolated children pass. No active entrypoint/body/VM
+route or Node permission from shape. Original Node transfer/wiring follows;
+product/schema/macros unchanged.
+Details: docs/decisions/2026-10-27_typed-fixed-stdio-reply-pipe-owners.md.
+
 ## 2026-10-27 — Original guest launch builder retained (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2.1`)
 
 R0884 holds actual Command before stdio moves and across setup/spawn error;

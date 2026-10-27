@@ -1,6 +1,16 @@
 # DEV_NOTES.md
 
 
+## 2026-10-27 — Original guest uncertainty with loans (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.1`)
+
+R0871 records bound root uncertainty through the actual guest worker while
+pending/producer/cleanup loans remain. One private frozen reason/time survives
+reborrow/retry; actual admission closes without report, final usage, refund or
+reconstructed local owner. Shared intent preserves the owned late-proof path.
+Two selected Node controls pass loan/concurrent replay and rollback/late synthetic
+proof; actual source/VM/provider remains later. Wire/SDK/schema/macros stable.
+Details: docs/decisions/2026-10-27_original-guest-uncertainty-with-process-loans.md.
+
 ## 2026-10-27 — Original exchange source publication (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.5`)
 
 R0870 binds exact Sender to original exchange before publication, exports source

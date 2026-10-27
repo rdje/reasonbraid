@@ -32,6 +32,16 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Original guest uncertainty with loans (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.1`)
+
+R0871 records bound root uncertainty through the actual guest worker while
+pending/producer/cleanup loans remain. One private frozen reason/time survives
+reborrow/retry; actual admission closes without report, final usage, refund or
+reconstructed local owner. Shared intent preserves the owned late-proof path.
+Two selected Node controls pass loan/concurrent replay and rollback/late synthetic
+proof; actual source/VM/provider remains later. Wire/SDK/schema/macros stable.
+Details: docs/decisions/2026-10-27_original-guest-uncertainty-with-process-loans.md.
+
 ## 2026-10-27 — Original exchange source publication (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.5`)
 
 R0870 binds exact Sender to original exchange before publication, exports source
@@ -622,150 +632,23 @@ live qualification. Scoped integration gate follows, then launcher feature;
 full CI remains later. Macro/schema/SDK/commands unchanged. Details:
 docs/decisions/2026-10-26_original-post-grant-cancellation-keeps-unknown.md.
 
-## 2026-10-26 — Original fixed TLS completion through terminal (`PEER-COLLAB.4.3.2.2.2.3.3.4.4`)
-
-R0821 passes one actual original Node/fixed-worker/owned TLS1.3 completion chain:
-fresh grant/marker, exact synthetic POST/auth, private post-cleanup counts1each,
-direct-child reaping/stopped fact, known terminal8, original local root once and
-saved-event delivery to owned stub. TLS helper/server cleanup is consumed; no
-real provider/key/model/VM/PG/central issuer or activation claim. Post-grant
-unknown/cancellation and other native faults remain; full CI stays later.
-Macro/schema/SDK/commands unchanged. Details:
-docs/decisions/2026-10-26_original-fixed-tls-completion-through-terminal.md.
-
-## 2026-10-26 — Original outer uncertainty and late proof (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3.2`)
-
-R0820 retains the original turn through bound admission closure and canonical
-outcome_unknown, with no result event, invented final usage or local refund.
-Same-owner late known resolution uses the existing durable-before-local finisher;
-unknown inner calls still refuse and missing dimensions keep parent maxima.
-Three focused Node/SQLite/local controls pass rollback/retry, late proof/local
-once, invalid/snapshot/terminal refusal and separate journal reopen preserving
-first unknown evidence. No actual killed process/producer/issuer qualification.
-Native integration follows; full CI/fresh Rustdoc remain later. Macro/schema/
-SDK/commands unchanged. Details:
-docs/decisions/2026-10-26_original-outer-uncertainty-and-late-proof.md.
-
-## 2026-10-26 — Original known-terminal finisher (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.3.1`)
-
-R0819 consumes original active ownership into frozen bounded outcome/id/time and
-private elapsed seconds. Bound canonical closure/terminal8 persists before one
-settlement of the same original local root; unresolved calls retain the hold.
-Three focused Node/SQLite/local/HTTP-stub controls pass late rollback/exact retry,
-unrelated-hold protection, unresolved/late-unused and input/snapshot refusal,
-including NUL preservation and counted8 publication. No model/VM/PG/real issuer.
-Outer uncertainty/recovery and native qualification remain next. Macro/schema/
-SDK/commands unchanged. Details: docs/decisions/2026-10-26_original-known-terminal-finisher.md.
-
-## 2026-10-26 — Explicit original stopped-call resolution (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.2.1`)
-
-R0818 freezes original stopped evidence/time and explicitly resolves through one
-atomic original-bound journal transaction. Known completion preserves independent
-counts; Dispatch without completion stays unknown; unused requires no possible
-grant and no durable Dispatch. Marker races cannot refund dispatched work.
-Three selected SQLite controls and one actual fixed-worker unused/unknown/replay
-control pass; local root remains held, no terminal event or automatic refund.
-Actual known producer/fault/native qualification and terminal/local follow.
-Macro/schema/SDK/commands unchanged. Details:
-docs/decisions/2026-10-26_explicit-original-stopped-call-resolution.md.
-
-## 2026-10-26 — Daily guarded artifact sweep (`PEER-COLLAB.4.3.2.2.2.3.40`)
-
-DOC0310 runs the due public guarded sweep:0eligible/304kept,0clusters/bytes
-removed, independent retained directory identities unchanged. Scoped Rust scan
-keeps10,044 incremental cache bins and finds no release/deps bins/logs;2,610
-top-level candidates stay without qualified individual deletion. No cache,
-cited evidence or other-repository deletion. Latest-only cleanup record and
-book/live/task/pointer align; ordinary feature flow resumes at original durable
-completion resolution. No product/version/macro change. Native evidence:
-`target/cleanup_2026-10-26/`; protocol SIGNOFF-REPAIR.11.4.3.1.10.
-
-## 2026-10-26 — Original Node completion decoder (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.2.1`)
-
-R0817 reads one original granted-worker completion with strict required nullable
-counts, binding/frame/deadline checks and retained stopped custody. Native macOS
-SO_RCVTIMEO rejects setup after peer closure even with queued bytes; bounded
-nonblocking read preserves them. Three selected library/socket controls pass.
-Data remains separate from durable facts, usage authority or refunds; actual
-producer/lifecycle/native qualification and durable resolution follow. Daily
-cleanup .40 runs at the next clean boundary. Macro/schema/commands unchanged.
-Details: docs/decisions/2026-10-26_original-node-completion-decoder.md.
-
-## 2026-10-26 — Protected completion after session cleanup (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.4.1`)
-
-R0816 preserves original CompletedResponse/request identity and sends only one
-bounded private call/token-count frame after protected session cleanup. Unknown
-counts stay null; no provider ID/body/key/text or invented byte/time totals.
-Parent watch/cancellation remains owned through cleanup/write; failure cannot
-retry. Seventeen focused controls pass, including blocked-cleanup/no-early-byte
-proof, unknown/zero/large counts and strict provenance/send refusal. Engine and
-transport are synthetic; Node decoder/fact/terminal integration remains next.
-Macro/schema/SDK/commands unchanged. Details:
-docs/decisions/2026-10-26_protected-completion-after-session-cleanup.md.
-
-## 2026-10-26 — Fresh Node marker before private grant (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3.2`)
-
-R0815 claims one fixed-worker grant attempt, commits fresh original Node call
-admission/Dispatch before writing exact owned-readiness extents, then rechecks
-source/time. Private pending/in-flight/dispatched custody retains conservative
-holds across failure or cancellation; no retry/refund or completion is inferred.
-Three selected actual-worker controls pass, including duplicate/closure/expiry
-refusal and retained root/no terminal events. Synthetic inputs/owned HTTP target;
-no valid TLS/model/provider completion. Input tokens stay unknown; bytes do not
-prove tokenization. Completion/terminal/native work follows. Macro/versions/commands
-unchanged. Details: docs/decisions/2026-10-26_fresh-node-marker-before-private-grant.md.
-
-## 2026-10-26 — Single private worker dispatch frame (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.3.1`)
-
-R0814 accepts one strict original-call/prepared-extent dispatch frame. A sole
-bounded reader watches parent loss/extra input through execution and cleanup;
-the protected call consumes itself once, with original inputs retained for
-pending cleanup. Fourteen focused controls pass over actual sockets/threads/
-protected files and synthetic transport/runtimes/child. No actual provider POST.
-Node fresh marker/writer remains next; dictionary/exit labels confer no authority,
-usage or refund. Macro/schema/SDK/commands stable. Details:
-docs/decisions/2026-10-26_single-private-worker-dispatch-frame.md.
-
-## 2026-10-26 — Exact current-host monitored calibration (`PEER-COLLAB.4.3.2.2.2.3.3.4.1`)
-
-R0813 measures current macOS27.0.1 counters and eight native monitored cases
-before adding exact patch support. CPU/rusage/footprint agree; all case outcomes
-and direct cleanup pass. Nine focused controls preserve unsupported-host and
-malformed-receipt refusal. Actual configured Node readiness/EOF now passes2/0ignored
-through the real guard; synthetic inputs only, no provider dispatch. Prepared
-implementation ancestors close; fresh grant coupling follows. Other diagnostic
-labels/unrun workloads remain owned3.3.4.2/native3.3.4. Macro/schema/commands stable.
-Details: docs/decisions/2026-10-26_exact-macos-patch-monitored-calibration.md.
-
-## 2026-10-26 — Fixed Node fixture process custody (`PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.3.3.2.2`)
-
-R0812 adds fixed isolated Python launch with original private endpoint, held
-source/work/interpreter and direct-child EOF/reaping custody. Errors retain the
-original owner; status/readiness infer no usage, unused work or refund. One
-ordinary actual-child refusal/reap control passes (1ignored native positive).
-Attempted configured readiness exposed current27.0.1 versus pinned27.0 host
-qualification; Native3.3.4.1 owns calibration before changing the correct guard.
-No provider dispatch/live activation. Macro/schema/SDK/commands unchanged.
-Details: docs/decisions/2026-10-26_fixed-node-fixture-process-custody.md and
-host prerequisite: docs/decisions/2026-10-26_monitored-host-patch-qualification-gap.md.
-
 The entries before those above were rotated into reachable Git history at the
-**forty-ninth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**fiftieth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 145637f3e772a7334dea5295c747ec1a0e1bfaee:LIVE_STATUS.md
+git show 67c581ce4c2a2d7e788d1b24b4ccd4c4e8d6eb48:LIVE_STATUS.md
 ```
 
-That snapshot is 53716 bytes and 776 lines, and contains 63 dated
-entries; its Git blob is `e358a235f38a83857e6228606bac2f842450c82a` and its SHA-256 is
-`8f59cf3f40b07a8ec0b23de787f63f7e1033d22d00d66cd8116dab276b45e307`. It carries the forty-eighth rotation's
+That snapshot is 54121 bytes and 773 lines, and contains 62 dated
+entries; its Git blob is `11b844d87717eefc1736d31ef98ccf631fb4f03f` and its SHA-256 is
+`651db3471413cb204ff1f3766b65fe13bbed42c4191117aa97d1718827f3288e`. It carries the forty-ninth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **12 record(s) rotated out, 52 kept, lossless** — every retired heading was retrieved from the
+⛔ **11 record(s) rotated out, 52 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

@@ -2721,6 +2721,39 @@ first unknown evidence. They do not qualify actual model/worker cleanup, central
 issuer, a killed process or a restart ledger reconstruction. Details:
 `docs/decisions/2026-10-26_original-outer-uncertainty-and-late-proof.md`.
 
+### Record guest uncertainty while original process loans remain
+
+The consuming `UncertainHostTurn` path requires the original active owner to be
+movable. During pending-call or producer cleanup, the guest worker still holds
+that owner and those actual loans must remain alive. Record uncertainty through
+the original borrowed worker instead:
+
+```rust,ignore
+let recorder = worker.prepare_uncertainty("producer cleanup remains unresolved".into())?;
+recorder.record().await?;
+// Retain the actual worker, pending call and producer/cleanup owners.
+// If this recorder is dropped, worker.uncertainty() reborrows its first intent.
+```
+
+Preparation freezes the worker's first bounded nonempty reason/time and requests
+guest cancellation. Another preparation cannot replace them; reborrowing accepts
+no data. `record()` closes actual bound admission, then records canonical unknown
+using the same original Root and intent. It starts no work and releases no local
+charge. Failure/cancellation preserves the frozen intent; `recorded()` reports a
+consumed durable result, not cleanup or a known outcome.
+
+The view exposes no producer close, child wait, new call, elapsed/usage estimate,
+report, refund or redelivery. Keep every actual process/call owner until its own
+cleanup and resolution finish. Drop the recorder before consuming guest finish;
+the original active owner can then use the existing owned uncertainty and late
+trusted-proof path. Its first canonical evidence/time/history remain intact.
+The new route shares that path's original bound transactions, with no snapshot
+constructor or second local-settlement owner. Two selected actual Node controls
+pass original loan/reborrow/concurrent replay, unchanged conservative state,
+reaped-child continuity and the shared rollback/late synthetic proof path. They
+do not qualify an actual positive source/VM/provider or process restart. Details:
+`docs/decisions/2026-10-27_original-guest-uncertainty-with-process-loans.md`.
+
 ### One original Node worker through fixture completion and settlement
 
 One explicitly selected native control now drives the whole original positive

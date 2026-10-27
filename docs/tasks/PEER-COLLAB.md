@@ -21785,10 +21785,85 @@ silently promoted.
                           4.3.4.4/native4.4/full CI/fresh API38.3/remote38.4 open.
                         Completion: REASONBRAID-REPAIR-0870; exact commit via Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5`
-                      Status: `pending`
+                      Status: `in progress`
                       Goal: retain original uncertain per-call/root custody on
                         interruption/refusal/partial transport; original late
                         facts only, no refund/retry/redelivery. Split before code.
+                      Split before code2026-10-27: an active Root cannot move to
+                        owned UncertainHostTurn while actual guest/producer/call
+                        loans remain. First record bound uncertainty through that
+                        original worker loan without discarding process custody;
+                        then compose retained per-call attempts and late cleanup/
+                        proof. No journal snapshot reconstructs a local owner.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.1`
+                        Status: `done`
+                        Goal: first frozen original guest uncertainty intent,
+                          borrowed recorder retained with pending/child loans,
+                          cancellation plus canonical admission closure/unknown,
+                          reborrow without new reason/time or local release.
+                        Scope readfad72a/a0eb8c: actual calls/uncertainty/finisher,
+                          original book/API/native recovery contracts; Knowledge
+                          Map49d85d routes original outer uncertainty record.
+                          Reuse same original bound transactions/frozen intent,
+                          preserve existing owned late-proof path. Selected
+                          actual Node loan/replay and shared rollback control;
+                          no positive source/VM/provider qualification.
+                        - [x] ROOT CAUSE — scoped calls/uncertainty/finisher/
+                          book/native fad72a/a0eb8c and Knowledge Map49d85d read.
+                          Consuming Active Root while actual call/process loans
+                          remain is unavailable; record through original loan
+                          without abandoning those owners or cloning Root.
+                        - [x] FIX — first worker OnceLock intent, bounded data/
+                          guest cancel, no-input reborrow and actual borrowed
+                          record. Shared private intent preserves original bound
+                          closure→unknown transactions and owned resolution path;
+                          no source/child/local settlement authority is added.
+                        - [x] ADDRESSED — cargo test -p reasonbraid-node --test
+                          worker_delivery
+                          guest_turn_uncertainty_records_original_root_while_pending_and_child_loans_remain
+                          -- --nocapture:1pass39filtered0.21s; same target
+                          bound_host_turn_uncertainty_rollback_retry_and_late_original_resolution:
+                          1pass39filtered0.02s. Sequential7085ff/df3837 exit=0/full,
+                          raw/native target/guest_uncertainty_2026-10-27/
+                          borrowed-1 and shared-1. cargo fmt --all7255c2 exit=0.
+                        - [x] NO REGRESSION — actual pending/child loan, first
+                          evidence/time and concurrent views produce one unknown
+                          transition; holds/local charge unchanged, fresh call
+                          denied, original child reaped and same owned root keeps
+                          first history. Shared rollback/retry/late synthetic
+                          proof passes, no guessed call facts/report/refund/key/
+                          query/provider/VM/restart. Own diff f581ed reviewed.
+                          Actual positive/fault/process-tree remains4.4; no broad
+                          manual/repeated unchanged verification collection.
+                        - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                          MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                          tree/frontier/index sync. Scoped borrowed uncertainty
+                          contract promoted, no general lesson. README/product
+                          wire/SDK/schema/macros stable. Call orchestration2/late
+                          proof3/actual execution/native4.4/full CI/fresh API38.3/
+                          remote38.4 remain owned, no known outcome opt-in.
+                        Commit-doc containment owned here: changed-ledger runway
+                          preflight3e6715 exit=1, LIVE_STATUS225B headroom below
+                          derived852B p90. Use published live-status rotation,
+                          retain permanent snapshot/Git retrieval, no raised cap
+                          or repeated code checks for this doc-only input change.
+                          Public applyf34c01 exit=0:50th rotation11 retired/
+                          52kept46,464B/head8,536B≥target8,520B. Core snapshot
+                          and Git retrieval retained; focused results unchanged.
+                        Completion: REASONBRAID-REPAIR-0871; exact commit via Git.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2`
+                        Status: `pending`
+                        Goal: compose actual source call attempts across reserve,
+                          preparation/launch/fresh marker/transport/cleanup errors
+                          while retaining every original owner; no automatic
+                          retry/refund/redelivery or guessed unused/known result.
+                          Split before code as concrete orchestration requires.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3`
+                        Status: `pending`
+                        Goal: bind late stopped per-call facts and outer original
+                          uncertainty/known proof after actual cleanup, preserve
+                          original measured clock/local root and terminal data;
+                          qualify caller transitions without snapshot authority.
                   - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4`
                     Status: `pending`
                     Goal: original guest execution grant/broker response and
@@ -22725,7 +22800,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5` | `pending` | Original uncertain call/root custody across interruption |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2` | `pending` | Retained original source call attempt orchestration |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

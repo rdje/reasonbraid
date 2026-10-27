@@ -16,6 +16,7 @@ use crate::node::host_admission::control::{
     write_until, GuestWork, GUEST_BROKER_SCRIPT, GUEST_SCRIPT, GUEST_SOURCE_BROKER_SCRIPT,
     HOST_CONTROL_FRAME_BYTES,
 };
+use crate::node::host_admission::uncertainty::UncertaintyIntent;
 use crate::{ActiveHostTurn, HostBudgetScope};
 
 mod input;
@@ -28,8 +29,10 @@ pub use input::{
     PreparedGuestSourceFixture,
 };
 mod stream;
+mod uncertainty;
 use source_bridge::GuestSourceBridge;
 use stream::read_piece as read_control_piece;
+pub use uncertainty::GuestTurnUncertainty;
 
 fn refused() -> io::Error {
     io::Error::new(
@@ -88,6 +91,7 @@ pub struct HostGuestWorker {
     call: OnceLock<GuestCallOffer>,
     notice_attempted: AtomicBool,
     notice: OnceLock<GuestCallNoticeKind>,
+    uncertainty: OnceLock<UncertaintyIntent>,
     clock: GuestControlClock,
 }
 impl std::fmt::Debug for HostGuestWorker {
@@ -232,6 +236,7 @@ impl PreparedHostGuest {
             call: OnceLock::new(),
             notice_attempted: AtomicBool::new(false),
             notice: OnceLock::new(),
+            uncertainty: OnceLock::new(),
             clock: GuestControlClock::new(deadline),
         };
         match owner.start().await {

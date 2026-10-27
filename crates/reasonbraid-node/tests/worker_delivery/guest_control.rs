@@ -4,6 +4,155 @@ use reasonbraid_node::{HostBudgetLimits, HostGuestCallPolicy, HostGuestConfig};
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 
 #[tokio::test]
+async fn guest_turn_uncertainty_records_original_root_while_pending_and_child_loans_remain() {
+    let stub = StubControlPlane::start().await;
+    let (fixture, node, local, active) =
+        host_calls::active(&stub, "guest-loaned-uncertainty").await;
+    let original = active.scope().clone();
+    let root = reasonbraid_core::repository_root().unwrap();
+    let profile = fixture.join("missing-uncertainty-provider.json");
+    assert!(!profile.exists());
+    let worker = active
+        .prepare_guest_control()
+        .unwrap()
+        .prepare_guest_worker(
+            missing_guest_config(&fixture)
+                .prepare_source_broker_sources()
+                .unwrap(),
+        )
+        .unwrap()
+        .launch_source_broker(
+            HostGuestCallPolicy::new(
+                profile.strip_prefix(&root).unwrap().to_str().unwrap(),
+                23456,
+                host_calls::one(),
+                1000,
+            )
+            .unwrap(),
+            "target/private/certificate.pem".into(),
+            std::time::Instant::now() + Duration::from_secs(5),
+        )
+        .await
+        .unwrap();
+    let pending = worker.turn().reserve_call(host_calls::one()).await.unwrap();
+    let call = pending.hold().call_id.clone();
+    let held = node
+        .journal()
+        .host_budget_held(&original.scope_id)
+        .await
+        .unwrap();
+    for reason in [String::new(), "x".repeat(256 * 1024 + 1)] {
+        assert!(worker.prepare_uncertainty(reason).is_err());
+        assert!(worker.uncertainty().is_none());
+    }
+    assert!(node
+        .journal()
+        .host_budget_closure(&original.scope_id)
+        .await
+        .unwrap()
+        .is_none());
+    let first = worker
+        .prepare_uncertainty("original guest cleanup remains unresolved".into())
+        .unwrap();
+    assert!(!first.recorded());
+    assert!(worker
+        .prepare_uncertainty("replacement reason refused".into())
+        .is_err());
+    drop(first);
+    let recorder = worker.uncertainty().unwrap();
+    let other_view = worker.uncertainty().unwrap();
+    // Both views reference the worker's one actual frozen intent. Concurrent
+    // idempotent writes create neither a second transition nor a new Root.
+    let (a, b) = tokio::join!(recorder.record(), other_view.record());
+    a.unwrap();
+    b.unwrap();
+    assert!(recorder.recorded());
+    assert!(other_view.recorded());
+    let first = node
+        .journal()
+        .attempt_summary(&original.attempt_id)
+        .await
+        .unwrap();
+    assert_eq!(first.status, "outcome_unknown");
+    let evidence: Value = serde_json::from_str(first.evidence.as_ref().unwrap()).unwrap();
+    assert_eq!(
+        evidence["reason"],
+        "original guest cleanup remains unresolved"
+    );
+    assert_eq!(evidence["host_scope_id"], original.scope_id);
+    let history = node
+        .journal()
+        .attempt_history(&original.attempt_id)
+        .await
+        .unwrap();
+    assert_eq!(
+        history
+            .iter()
+            .filter(|entry| entry.to_status == "outcome_unknown")
+            .count(),
+        1
+    );
+    recorder.record().await.unwrap();
+    assert!(worker.turn().reserve_call(host_calls::one()).await.is_err());
+    assert_eq!(pending.hold().call_id, call);
+    assert!(node
+        .journal()
+        .host_call_facts(&call)
+        .await
+        .unwrap()
+        .is_empty());
+    assert_eq!(
+        node.journal()
+            .host_budget_held(&original.scope_id)
+            .await
+            .unwrap(),
+        held
+    );
+    assert_eq!(local.consumed().await, host_calls::parent());
+    assert!(node.journal().pending_events().await.unwrap().is_empty());
+    assert!(node
+        .journal()
+        .host_turn_finalization(&original.scope_id)
+        .await
+        .unwrap()
+        .is_none());
+    drop(recorder);
+    drop(other_view);
+    drop(pending);
+    let stopped = worker.finish().unwrap();
+    assert!(stopped.was_started());
+    assert!(stopped.exit_status().is_some());
+    let active = stopped.into_turn();
+    assert_eq!(active.scope().scope_id, original.scope_id);
+    assert_eq!(active.scope().attempt_id, original.attempt_id);
+    assert_eq!(active.scope().binding, original.binding);
+    assert_eq!(active.scope().deadline, original.deadline);
+    let mut owned = active
+        .prepare_uncertainty("later original owner after reaping".into())
+        .unwrap();
+    owned.record().await.unwrap();
+    let after = node
+        .journal()
+        .attempt_summary(&original.attempt_id)
+        .await
+        .unwrap();
+    assert_eq!(after.evidence, first.evidence);
+    assert_eq!(after.updated_at, first.updated_at);
+    assert_eq!(
+        node.journal()
+            .attempt_history(&original.attempt_id)
+            .await
+            .unwrap()
+            .len(),
+        history.len()
+    );
+    drop(owned);
+    assert_eq!(local.consumed().await, host_calls::parent());
+    assert!(node.journal().pending_events().await.unwrap().is_empty());
+    assert!(stub.events().is_empty());
+}
+
+#[tokio::test]
 async fn guest_producer_input_reservation_refuses_before_original_call_without_added_hold() {
     for source in [false, true] {
         let stub = StubControlPlane::start().await;

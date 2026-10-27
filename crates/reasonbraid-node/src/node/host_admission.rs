@@ -27,9 +27,9 @@ mod guest_control;
 pub use guest_control::{
     GuestCallNoticeKind, GuestCallOffer, GuestControlCreateError, GuestControlReady,
     GuestProducerInput, GuestProducerInputError, GuestProducerReserveError, GuestSourceLaunchError,
-    GuestTurnControl, GuestWorkerPrepareError, GuestWorkerSources, HostGuestCallPolicy,
-    HostGuestConfig, HostGuestProcessError, HostGuestWorker, PreparedGuestSourceFixture,
-    PreparedHostGuest, StoppedHostGuest,
+    GuestTurnControl, GuestTurnUncertainty, GuestWorkerPrepareError, GuestWorkerSources,
+    HostGuestCallPolicy, HostGuestConfig, HostGuestProcessError, HostGuestWorker,
+    PreparedGuestSourceFixture, PreparedHostGuest, StoppedHostGuest,
 };
 
 mod calls;

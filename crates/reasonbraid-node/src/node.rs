@@ -111,9 +111,9 @@ pub use host_admission::{
 pub use host_admission::{
     GuestCallNoticeKind, GuestCallOffer, GuestControlCreateError, GuestControlReady,
     GuestProducerInput, GuestProducerInputError, GuestProducerReserveError, GuestSourceLaunchError,
-    GuestTurnControl, GuestWorkerPrepareError, GuestWorkerSources, HostGuestCallPolicy,
-    HostGuestConfig, HostGuestProcessError, HostGuestWorker, PreparedGuestSourceFixture,
-    PreparedHostGuest, StoppedHostGuest,
+    GuestTurnControl, GuestTurnUncertainty, GuestWorkerPrepareError, GuestWorkerSources,
+    HostGuestCallPolicy, HostGuestConfig, HostGuestProcessError, HostGuestWorker,
+    PreparedGuestSourceFixture, PreparedHostGuest, StoppedHostGuest,
 };
 
 /// What became of a journaled event handed to [`Node::deliver_journaled_event`].

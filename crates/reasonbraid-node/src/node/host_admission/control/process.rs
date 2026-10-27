@@ -11,6 +11,7 @@ use super::{
 use crate::node::host_admission::guest_control::SourceFixtureBinding;
 use crate::{HostCallFact, HostCallHold};
 
+mod clock;
 mod completion;
 mod grant;
 mod resolution;
@@ -242,6 +243,18 @@ impl<'turn> HostFixtureWorker<'turn> {
         if prior || self.control.received || self.control.worker.is_some() {
             return Err(refused("original source prepare state required"));
         }
+        // The fixed source captures its local origin before this preface. Derive
+        // remaining time only after receiving it, so spawn/queue/startup delay
+        // consumes the original budget rather than extending the source cut.
+        source.check_live(&self.control)?;
+        clock::receive_source_clock(
+            self.control
+                .controller
+                .as_mut()
+                .ok_or_else(|| refused("closed original source controller"))?,
+            self.ready_deadline,
+        )?;
+        source.check_live(&self.control)?;
         let (config, frame) = source.frame(&self.control)?;
         self.config = config;
         let stream = self

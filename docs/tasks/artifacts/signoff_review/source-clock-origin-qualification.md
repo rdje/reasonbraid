@@ -4,6 +4,18 @@ Owner: PEER-COLLAB.4.3.2.2.2.4.4; priority P1 before trusted source/compiled
 adapter opt-in. Raised during R0874; actual broker VM execution/reply is a
 prerequisite for positive full-path qualification, not a reason to guess a pass.
 
+2026-10-27 follow-through: PEER-COLLAB.4.3.2.2.2.4.4.3 owns R0898's actual
+original Node/VM/Call/source measurement and repair. Native baseline-2 consumes
+one authenticated TLS1.3 POST after the original at-most3s source cut; the
+in-cut arm passes. Original source/guest/TLS waits and Dispatch/OutcomeUnknown
+facts are consumed with the full outer charge retained. Raw logs/status:
+`target/native_source_clock_2026-10-27/baseline-2/`. The fixed source now sends
+a bounded clock-started preface before any preparation read. Node consumes it
+within original cuts before deriving remaining time, so the source's earlier
+local origin cannot renew time. Final verification and limits live once in the
+owning leaf's attached change record. The paragraphs below retain the original
+question and the earlier evidence boundary, rather than relabeling those runs.
+
 Scoped source inspection a8f661 reads the two current producer time boundaries:
 Rust input/prepared/frame.rs derives remaining config from original absolute
 cut and sends lifetime_ms. harness_source_fixture_worker.py lines26/34 captures

@@ -32,6 +32,12 @@ from test_harness_worker_control import read
 from test_harness_worker_session import PublicPython
 
 
+def source_ready(parent):
+    # The fixed source starts its local clock before this exact bounded preface.
+    assert read(parent, len(worker.SOURCE_CLOCK_STARTED)) == worker.SOURCE_CLOCK_STARTED
+    return json.loads(read(parent, int.from_bytes(read(parent, 4), 'big')))
+
+
 def message(call, inputs):
     call_data = json.loads(call.offer_frame()[4:])
     return {'protocol': 2, 'kind': 'prepare_source_fixture', 'call': call_data,
@@ -60,7 +66,7 @@ from harness_guest_input_sender import GuestInputSender
 from test_harness_guest_input_sender import original
 from test_harness_guest_input_capsule import pair,observe_rights
 from test_harness_guest_input_match import key,synthetic_runtimes
-from test_harness_source_fixture_worker import message
+from test_harness_source_fixture_worker import message,source_ready
 from test_harness_fixture_worker import completed_result,send
 from test_harness_worker_control import read
 with original() as (call,inputs,_),pair() as (channel,parent),pair() as (sender,bridge),synthetic_runtimes():
@@ -70,7 +76,7 @@ with original() as (call,inputs,_),pair() as (channel,parent),pair() as (sender,
     observed=[]
     def ready(control):
         announce(control)
-        value=json.loads(read(parent,int.from_bytes(read(parent,4),'big')))
+        value=source_ready(parent)
         send(parent,{**value,'kind':'dispatch'})
     def completed(*args):
         result=completed_result(args[0]);body=result[0].response_body_for(args[0].request)
@@ -148,7 +154,7 @@ with original() as (call,inputs,_),pair() as (channel,parent),pair() as (sender,
                     return native_watch(*args, **kwargs)
                 def announce(control):
                     native_announce(control)
-                    ready = json.loads(read(parent, int.from_bytes(read(parent, 4), 'big')))
+                    ready = source_ready(parent)
                     send(parent, {**ready, 'kind': 'dispatch'})  # simulated private issuer
                 def completed(lease, source, runtime, body, ca, port, work):
                     lease.check(); body.check(); ca.check()
@@ -212,7 +218,7 @@ with original() as (call,inputs,_),pair() as (channel,parent),pair() as (sender,
                 first,second = OSError('original response failure'),OSError('original completion failure')
                 def ready(control):
                     announce(control)
-                    value = json.loads(read(parent,int.from_bytes(read(parent,4),'big')))
+                    value = source_ready(parent)
                     send(parent,{**value,'kind':'dispatch'})
                 def publish(completion,control,*,deadline):
                     if second_failure: raise second
@@ -325,7 +331,11 @@ with original() as (call,inputs,_),pair() as (channel,parent),pair() as (sender,
                     _, diagnostic = process.communicate(timeout=3)
                     self.assertEqual(process.returncode, 1)
                     self.assertEqual(diagnostic, b'fixed private source producer refused\n')
-                    self.assertEqual(parent.recv(1), b'')
+                    # Invalid source/reply roles may refuse before clock start;
+                    # if it started, only the fixed preface may precede refusal.
+                    with parent.makefile('rb') as output:
+                        self.assertIn(output.read(len(worker.SOURCE_CLOCK_STARTED)+1),
+                                      (b'', worker.SOURCE_CLOCK_STARTED))
                 finally:
                     if process.poll() is None: process.kill(); process.communicate()
         with pair() as (shared, parent):

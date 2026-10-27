@@ -156,6 +156,103 @@ async fn bound_guest_native_original_source_preparation_and_pregrant_stop() {
 #[tokio::test]
 #[ignore = "actual calibrated macOS arm64 Node/VM/source/TLS fixture; protected artifacts and synthetic key only"]
 async fn bound_guest_native_original_vm_source_exchange_and_stopped_fact() {
+    native_exchange(None).await;
+}
+
+#[tokio::test]
+#[ignore = "actual original Node/VM/source clock scheduling and synthetic TLS; selected native artifacts required"]
+async fn bound_guest_native_original_source_clock() {
+    if let Ok(mode) = std::env::var("REASONBRAID_SOURCE_CLOCK_CHILD") {
+        assert!(matches!(mode.as_str(), "positive" | "cancel" | "late"));
+        native_exchange(Some(&mode)).await;
+        return;
+    }
+    let root = reasonbraid_core::repository_root().unwrap();
+    let python = std::process::Command::new("python3")
+        .args(["-I", "-B", "-S", "-c", "import sys; print(sys.executable)"])
+        .output()
+        .unwrap();
+    assert!(python.status.success());
+    let python = String::from_utf8(python.stdout).unwrap();
+    let quote = |value: &str| format!("'{}'", value.replace('\'', "'\\''"));
+    let path = std::env::var_os("PATH").unwrap();
+    for mode in ["positive", "cancel", "late"] {
+        let wrapper = Fixture::create("native-clock", mode).unwrap();
+        let pid_file = wrapper.join("source.pid");
+        let interpreter = wrapper.join("python3");
+        let script = format!(
+            "#!/bin/sh\nset -eu\numask 077\ncase \"${{4-}}\" in\n\
+             */harness_source_fixture_worker.py)\n\
+             task_root=${{4%/scripts/harness_source_fixture_worker.py}}\n\
+             set -C\nprintf '%s %s\\n' \"$$\" \"$PPID\" > \"$task_root\"/{}\n\
+             sleep 0.75\n;;\nesac\nexec {} \"$@\"\n",
+            quote(&relative(&root, &pid_file)),
+            quote(python.trim()),
+        );
+        std::fs::write(&interpreter, script).unwrap();
+        std::fs::set_permissions(&interpreter, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let isolated_path = std::env::join_paths(
+            std::iter::once(wrapper.path().to_path_buf()).chain(std::env::split_paths(&path)),
+        )
+        .unwrap();
+        let status = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "guest_native::bound_guest_native_original_source_clock",
+                "--ignored",
+                "--nocapture",
+            ])
+            .current_dir(&root)
+            .env("PATH", isolated_path)
+            .env("REASONBRAID_SOURCE_CLOCK_CHILD", mode)
+            .env("REASONBRAID_SOURCE_CLOCK_PID", relative(&root, &pid_file))
+            .status()
+            .unwrap();
+        assert!(status.success(), "native clock arm {mode}: {status}");
+    }
+}
+
+// The test-only interpreter records its own PID immediately before exec. The
+// Node retains that exact unreaped Child until source.finish() below, so the PID
+// cannot be recycled. Resume on unwind before any original source owner drops.
+struct PausedSource(rustix::process::Pid);
+impl PausedSource {
+    fn stop(root: &Path) -> Self {
+        let path = std::env::var("REASONBRAID_SOURCE_CLOCK_PID").unwrap();
+        let raw = std::fs::read_to_string(root.join(path)).unwrap();
+        let ids: Vec<i32> = raw
+            .split_whitespace()
+            .map(|id| id.parse().unwrap())
+            .collect();
+        assert_eq!(ids.len(), 2);
+        assert_eq!(u32::try_from(ids[1]).unwrap(), std::process::id());
+        let pid = rustix::process::Pid::from_raw(ids[0]).unwrap();
+        let paused = Self(pid);
+        rustix::process::kill_process(pid, rustix::process::Signal::STOP).unwrap();
+        let until = Instant::now() + Duration::from_secs(1);
+        loop {
+            let observed = std::process::Command::new("ps")
+                .args(["-o", "state=", "-p", &ids[0].to_string()])
+                .output()
+                .unwrap();
+            assert!(observed.status.success());
+            if String::from_utf8(observed.stdout).unwrap().contains('T') {
+                break;
+            }
+            assert!(Instant::now() < until, "actual source must be stopped");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        paused
+    }
+}
+impl Drop for PausedSource {
+    fn drop(&mut self) {
+        rustix::process::kill_process(self.0, rustix::process::Signal::CONT)
+            .expect("resume original source before its owner can wait");
+    }
+}
+
+async fn native_exchange(clock: Option<&str>) {
     let stub = StubControlPlane::start().await;
     // The pinned SDK omits max_output_tokens; the existing validator supplies
     // its documented 2048 default. This reservation covers that default without
@@ -223,7 +320,7 @@ async fn bound_guest_native_original_vm_source_exchange_and_stopped_fact() {
         &relative(&root, &fixture.join("provider.json")),
         provider_port,
         call_limits,
-        2000,
+        if clock.is_some() { 3000 } else { 2000 },
     )
     .unwrap();
     let worker = prepared
@@ -253,6 +350,7 @@ async fn bound_guest_native_original_vm_source_exchange_and_stopped_fact() {
         GuestSourceCallCustody::Input(input) => input.hold().call_id.clone(),
         _ => unreachable!("actual input phase checked"),
     };
+    let source_preparation_started = Instant::now();
     assert_eq!(
         source.prepare(),
         GuestSourceCallPhase::Prepared,
@@ -271,12 +369,107 @@ async fn bound_guest_native_original_vm_source_exchange_and_stopped_fact() {
         "{:?}",
         source.custody()
     );
-    assert_eq!(
-        source.grant().await,
-        GuestSourceCallPhase::Granted,
-        "{:?}",
-        source.custody()
-    );
+    let paused = (clock == Some("late")).then(|| PausedSource::stop(&root));
+    let cancelled = clock == Some("cancel");
+    if !cancelled {
+        assert_eq!(
+            source.grant().await,
+            GuestSourceCallPhase::Granted,
+            "{:?}",
+            source.custody()
+        );
+    }
+    if cancelled || paused.is_some() {
+        if let Some(paused) = paused {
+            let after_original_cut = source_preparation_started + Duration::from_millis(3100);
+            std::thread::sleep(after_original_cut.saturating_duration_since(Instant::now()));
+            let pid = paused.0;
+            drop(paused);
+            // Keep original control alive while the actual resumed worker redeems
+            // queued bytes. This is deliberately later than the Node source cut,
+            // but earlier than the old consumer's startup-shifted local cut.
+            let until = Instant::now() + Duration::from_secs(2);
+            loop {
+                let observed = std::process::Command::new("ps")
+                    .args([
+                        "-o",
+                        "state=",
+                        "-p",
+                        &pid.as_raw_nonzero().get().to_string(),
+                    ])
+                    .output()
+                    .unwrap();
+                assert!(observed.status.success());
+                if String::from_utf8(observed.stdout).unwrap().contains('Z') {
+                    break;
+                }
+                assert!(Instant::now() < until, "source must exit before parent EOF");
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            println!(
+                "original source exited before parent EOF after {:?} from preparation",
+                source_preparation_started.elapsed()
+            );
+        }
+        let phase = source.finish();
+        assert_eq!(
+            phase,
+            GuestSourceCallPhase::Stopped,
+            "{:?}",
+            source.custody()
+        );
+        assert_eq!(
+            source.record_fact().await,
+            GuestSourceCallPhase::FactRecorded
+        );
+        if cancelled {
+            assert!(matches!(
+                source.recorded_fact().unwrap().event,
+                HostCallEvent::Unused { .. }
+            ));
+        } else {
+            assert!(matches!(
+                source.recorded_fact().unwrap().event,
+                HostCallEvent::OutcomeUnknown { .. }
+            ));
+        }
+        drop(source);
+        let stopped = worker.finish().unwrap();
+        assert!(stopped.exit_status().is_some());
+        let active = stopped.into_turn();
+        assert_eq!(active.scope().scope_id, scope);
+        let finished = tls.finish();
+        assert_eq!(finished["state"]["threads_consumed"], true);
+        assert_eq!(finished["state"]["handler_errors"], 0);
+        assert_eq!(local.consumed().await, reservation);
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        assert!(node
+            .journal()
+            .host_turn_finalization(&scope)
+            .await
+            .unwrap()
+            .is_none());
+        assert!(stub.events().is_empty());
+        let facts = node.journal().host_call_facts(&call_id).await.unwrap();
+        assert_eq!(facts.len(), if cancelled { 1 } else { 2 });
+        if !cancelled {
+            assert!(matches!(facts[0].event, HostCallEvent::Dispatch));
+        }
+        for request in finished["state"]["requests"].as_array().unwrap() {
+            assert_eq!(request["body_sha256"], request_digest);
+            assert_eq!(request["authorization_matches"], true);
+            assert_eq!(request["tls"], "TLSv1.3");
+        }
+        println!(
+            "original source clock arm {clock:?} TLS facts: {}",
+            finished
+        );
+        assert!(
+            finished["state"]["requests"].as_array().unwrap().is_empty(),
+            "a queued original grant must not permit POST beyond the original source cut"
+        );
+        return;
+    }
     assert_eq!(
         source.receive_completion(),
         GuestSourceCallPhase::CompletionReceived,

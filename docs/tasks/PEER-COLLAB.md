@@ -23036,10 +23036,43 @@ silently promoted.
                     hang; all failed attempts and original limits are retained.
                   Commit: REASONBRAID-REPAIR-0897; exact hash through Git.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.4.3`
-                  Status: `pending`
+                  Status: `done`
                   Goal: qualify the tracked original clock-origin/startup/grant
                     delay contract at actual source/provider boundaries, repair
                     on native evidence; no helper-only end-to-end timing claim.
+                  Owner: repo-local; startup clean9b8318ea. Roadmap11.2/11.3,
+                    14 and17.4, original fixed launch/frame/grant/source custody,
+                    native guest/source TLS controls and affected book reviewed.
+                  Acceptance: actual original Node/VM/Call/source with a controlled
+                    interpreter startup delay and a stopped exact source process
+                    before grant redemption; positive in-cut TLS and no provider
+                    POST after the original source cut. Consume exact processes,
+                    preserve original facts/full root hold and all failed logs.
+                    Repair only the measured clock boundary; rights/inheritance,
+                    outer proof and full CI retain their existing owners.
+                  Plan: test-only interpreter wrapper in an isolated re-execution
+                    of the selected test records its own original child PID then
+                    execs installed Python unchanged. Node retains the exact Child
+                    unreaped while the test pauses/resumes it; RAII resumes before
+                    finish on every unwind. No production PID/command/test seam.
+                    Observe actual TLS requests after original-cut redemption;
+                    preparation data/console labels prove no provider authority.
+                  Captured defect2026-10-27: actual native baseline-2 rc101,
+                    positive passes9.44s; late redemption receives one actual
+                    authenticated TLS1.3 POST after preparation-start+3.1s,
+                    beyond original at-most3s source cut. Exact source/guest/TLS
+                    waits and original Dispatch/OutcomeUnknown/full root hold
+                    consumed before failure. Raw/status retained under
+                    target/native_source_clock_2026-10-27/baseline-2/; first
+                    sandbox baseline-1 refuses loopback before measurement.
+                  Repair owned here: a fixed bounded source-clock-started preface
+                    emitted after the source captures its own clock and before
+                    preparation reads. Node consumes this original preface within
+                    its original startup/source cuts before deriving remaining
+                    milliseconds. Existing source local origin then precedes
+                    remaining calculation, so delays subtract rather than add.
+                    No arbitrary timestamp, shared epoch or peer-selected cut;
+                    generic legacy fixture and source prepare schema unchanged.
                 - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4`
                   Status: `pending`
                   Goal: qualify unexpected rights/inheritance at affected actual
@@ -23050,6 +23083,30 @@ silently promoted.
                   Goal: consume remaining fixed-source/VM fault/cancel/process-
                     tree/issuer/cap/permission/restart qualification and original
                     outer proof dependencies before compiled adapter opt-in.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.4.4.5.1`
+                    Status: `pending`
+                    Priority: remaining native4.4.5 after rights4.4.4 and before
+                      trusted opt-in; owner repo-local original completion path.
+                    Goal: qualify delayed collection after actual fixed source
+                      exit. R0898's preface fixture reproduces Darwin SO_RCVTIMEO
+                      EINVAL after full peer close with buffered data. This is
+                      already adjudicated/fixed for completion by R0817/bb54f1c9:
+                      read_completion uses nonblocking read_piece, which sets no
+                      timeout option. Its explicit comment and existing socket
+                      controls refute a new completion-defect claim. Only generic
+                      read_until uses SO_RCVTIMEO; clock startup requires a live
+                      original source anyway. Initial blanket attribution to both
+                      readers is withdrawn here before commit. Independent native
+                      confirmation: target/native_source_clock_2026-10-27/
+                      socket-timeout-oracle-1.json. Actual producer-exit collection
+                      qualifies the existing repair, not a presumed new defect.
+                    Acceptance: actual original Node/VM/Call/source TLS success,
+                      source exit observed before completion read under original
+                      cut; collect the original buffered completion or reproduce
+                      and repair its exact failure. Preserve strict deadlines,
+                      EOF/malformed/partial cancellation, custody, full root hold,
+                      and explicit fact resolution. Small native/focused checks,
+                      no timeout widening, copied completion or broad campaign.
 
 
             - ID: `PEER-COLLAB.4.3.2.2.2.5`
@@ -23979,7 +24036,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.3` | `pending` | Original source/provider clock-origin and delayed grant qualification after the native coupled positive |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.4` | `pending` | Qualify unexpected rights/inheritance at original native IPC boundaries after the repaired source clock |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -25516,3 +25573,73 @@ silently promoted.
   ledger. Same-root ownership, once claims, original admission/cut, fixed source
   entrypoint, protected artifacts and physical cleanup boundaries remain intact.
   build_book_pages.py rc=0; make book rc=0 (target/native_guest_source_2026-10-27/book.log).
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.3
+
+- Change record: 2026-10-27 | REASONBRAID-REPAIR-0898 | Contain original source time across startup and queued grant redemption
+- Behavior: The fixed source emits one exact bounded clock-started preface after
+  capturing its local origin. Node consumes it under the original startup/source
+  cuts before deriving the remaining preparation milliseconds. The earlier
+  source origin plus that later remaining duration cannot renew startup/queue
+  delay. Original custody checks, once state and fresh Dispatch-before-grant
+  remain required; the preface grants no authority and shares no clock epoch.
+- Limits: Native synthetic macOS27.0.1/arm64 only, with explicitly selected
+  protected artifacts and original Node/VM/Call/eight-right source/TLS custody.
+  No real model/key, default adapter activation, root settlement or production
+  limit change. Rights/inheritance4.4.4, remaining native4.4.5 (including actual
+  buffered producer-exit collection5.1), outer3.5.3.2 and full CI/API38.3/remote38.4
+  remain separately owned. Source preparation schema and legacy fixture unchanged.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — selected native clock baseline-2 rc101, positive
+  arm passes then delayed original grant redemption makes one authenticated
+  TLS1.3 POST beyond original at-most3s source cut. Source/guest/TLS waits and
+  original Dispatch/OutcomeUnknown/full root charge are consumed before failure.
+  Actual logs/status: target/native_source_clock_2026-10-27/baseline-2/. First
+  sandbox baseline-1 refuses loopback bind before any native measurement.
+- [x] **ROOT CAUSE** — source frame derives remaining time at Node publication;
+  harness_source_fixture_worker.run_worker anchors it to later interpreter entry.
+  The native wrapper delays source startup750ms, then the exact held/unreaped
+  source is SIGSTOPped after readiness but before Node grant publication and
+  resumed after preparation-start+3100ms. Queued grant bytes can still redeem
+  inside the old shifted consumer cut. This is actual provider-boundary evidence,
+  unlike the earlier private grant-clock controls.
+- [x] **FIX** — control/process.rs now reads the fixed clock preface through
+  process/clock.rs before source.frame computes remaining life. Python sends
+  only that fixed marker under its original five-second startup cut before any
+  preparation read/input adoption/thread/runtime/key operation. Exact wrong,
+  partial, absent and expired prefaces refuse; no arbitrary timestamp/deadline,
+  descriptor/PID selector or production test seam is added.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_guest_native_original_source_clock -- --ignored --nocapture rc0, one
+  selected parent/43filtered with three isolated native arms: in-cut complete
+  exchange, pre-grant cancellation/Unused and late redemption/OutcomeUnknown.
+  Late source exit is observed before parent EOF; independent TLS requests are
+  empty for both refusal arms. Each consumes source/guest/TLS owners, keeps the
+  same root/full charge and creates no result/terminal. Final actual receipt:
+  target/native_source_clock_2026-10-27/fixed-3/0.json and0.log (17.50s test,
+  35.56s build). Earlier fixed-1 passes the original two arms before stronger
+  exit/cancellation assertions. Fixed-2 retains E0533 from the added test's
+  initial Unused unit-pattern error; corrected to its actual struct variant.
+- [x] **NO REGRESSION** — selected --lib
+  original_source_clock_requires_exact_preface_before_the_existing_cut rc0,
+  one passed/79filtered0.00s (preface-fixed-1/). Actual Unix sockets cover exact,
+  wrong, partial, absent and expired marker cases. The initial positive fixture
+  closed its peer too early: fixed-3/1.log and preface-diagnostic-1 retain rc101
+  and exact EINVAL. Independent SO_RCVTIMEO probe proves held/SHUT_WR success
+  versus full-close errno22 with buffered bytes. Keeping the peer held with
+  SHUT_WR exposes EOF without masking decoder behavior. Existing R0817 already
+  solves this for completion; no new completion defect is claimed. Affected
+  check_script_controls.py --run test_harness_source_fixture_worker.py rc0,
+  nine tests3.224s; failure-8otcgtr7 preserves its first malformed-CLI expectation
+  failure, corrected to allow only empty output or the fixed preface before
+  refusal. Original rights/session cleanup, response/count separation, runtime
+  uncertainty, expiry and CLI refusals remain. cargo fmt --all rc0; no broad
+  manual unchanged suite or full-checkpoint qualification.
+- [x] **LOCKSTEP** — this single record, MEMORY.md, task frontier/index, affected
+  book and clock-risk artifact describe the same ordering, native command and
+  limits. Derived review comes from this record. Macro qualification status and
+  README objective/layout/commands remain unchanged; no duplicate live-ledger
+  entry or routine decision record. Rights/inheritance is next after commit.
+  build_book_pages.py rc0 and make book rc0 (book-1/result.json) complete;
+  normal commit hooks retain their mandatory integrity checks.

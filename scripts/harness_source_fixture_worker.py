@@ -1,5 +1,6 @@
 """Fixed source-bound producer; original input leases before threads or exec."""
 from pathlib import Path
+import selectors
 import socket
 import sys
 import time
@@ -13,6 +14,28 @@ from harness_provider_credentials import guard
 from harness_source_fixture_offer import parse_offer
 from harness_worker_control import MAX_FRAME_BYTES, prepare_channel
 from harness_guest_reply_pipe import GuestReplyWriter, report_private_error
+
+SOURCE_CLOCK_STARTED = b'RB-SOURCE-CLOCK-1\n'
+
+
+def _announce_clock(channel, deadline):
+    """Bounded preface after local origin; data only, never ready or a grant."""
+    remaining = memoryview(SOURCE_CLOCK_STARTED)
+    with selectors.DefaultSelector() as selector:
+        selector.register(channel, selectors.EVENT_WRITE)
+        while remaining:
+            guard(deadline, None)
+            if not selector.select(min(0.05, max(0, deadline-time.monotonic()))):
+                continue
+            guard(deadline, None)
+            try:
+                count = channel.send(remaining)
+            except BlockingIOError:
+                continue
+            if count <= 0:
+                raise store.Refused('source clock preface closed')
+            remaining = remaining[count:]
+    guard(deadline, None)
 
 
 def run_worker(channel, bridge, *, reply_writer=None):
@@ -32,6 +55,10 @@ def run_worker(channel, bridge, *, reply_writer=None):
                 raise store.Refused('original typed source reply writer required')
             reply_writer.check()
         ready_cut = started+5
+        # Node must consume this preface before calculating remaining lifetime.
+        # Its later remaining duration is anchored to our earlier original
+        # start. No timestamp, remote epoch or fresh grant lifetime is accepted.
+        _announce_clock(channel, ready_cut)
         size = int.from_bytes(fixture._read(channel, 4, ready_cut), 'big')
         if not 0 < size <= MAX_FRAME_BYTES:
             raise store.Refused('bounded source preparation required')

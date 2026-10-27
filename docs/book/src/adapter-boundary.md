@@ -3918,10 +3918,49 @@ terminal or outer settlement.
 
 This is native synthetic integration on macOS27.0.1/arm64, not a real-provider or
 trusted-adapter qualification. Historical artifact receipts retain their original
-labels. Source/provider clock-origin delays, unexpected rights/inheritance,
+labels. The clock-origin control below qualifies delayed startup and grant
+redemption. Unexpected rights/inheritance,
 remaining process-tree/issuer/cap/permission/restart faults and outer outcome proof
 remain owned before opt-in; full CI and API publication follow in the later
 verification batch. Evidence: `docs/tasks/PEER-COLLAB.md`, R0897.
+
+### Preserve the source cut across startup and queued grants
+
+The fixed source captures its local monotonic origin, validates its anonymous
+channels, and sends the exact internal preface `RB-SOURCE-CLOCK-1` followed by a
+newline. Node reads that bounded preface under the existing original startup and
+source cuts before calculating the remaining whole milliseconds in its source
+preparation frame. The source anchors that remaining duration to its earlier
+local origin. Delayed startup or transport can shorten the available time;
+neither can create more time. The preface supplies no timestamp, readiness,
+creator identity or spending permission. Original source custody checks and the
+fresh Dispatch-before-grant rule remain required.
+
+This ordering repairs a reproduced native failure: a source paused after
+readiness consumed a queued grant after the original source cut and made an
+authenticated TLS POST. Its later interpreter-entry origin had added startup
+delay back into the budget. Remaining time is now calculated after source clock
+start, using the same original cut; neither endpoint creates a renewed deadline.
+Legacy fixture preparation and the nested source preparation schema are unchanged.
+
+```bash
+python3 -B scripts/project_env.py env \
+  REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/QUALIFIED_ID \
+  cargo test -p reasonbraid-node --test worker_delivery \
+  bound_guest_native_original_source_clock -- --ignored --nocapture
+```
+
+The selected native control uses original Node/VM/Call/source custody and an
+owned synthetic TLS fixture. An isolated test interpreter wrapper delays only
+source startup and then execs installed Python with the original fixed script.
+The late arm pauses that exact unreaped source before granting, queues the
+original grant, resumes after its original cut and observes source exit before
+parent EOF. The in-cut arm requires the original completed exchange. A separate
+pre-grant cancellation arm preserves the original Unused fact and full root hold.
+Missing or incorrect prefaces refuse under the original cut. No test scheduling
+selector or PID API is added to the production worker. This remains native
+synthetic qualification, with the remaining rights/process/outer gates above.
+Evidence: `docs/tasks/PEER-COLLAB.md`, R0898.
 
 ### Original-call opened-input publication
 
@@ -4221,11 +4260,11 @@ Two clock false refusals were reproduced before correction: combining two
 observations penalized an exact allowed deadline, and rebasing source remaining
 payload shortened the original source cut. Three clock controls and the selected
 two-case Node order/custody control pass after correction. Clock controls do not
-qualify an actual positive Node source grant. The source message still carries remaining
-milliseconds, which Python anchors at entry. Native qualification must measure
-startup and delayed grant consumption against the original Node cut before any
-end-to-end clock/permission claim or opt-in; no provider violation is established
-by the helper controls. Completion, explicit finish/late proof and native
+qualify an actual positive Node source grant. The later native clock control
+above reproduced and repaired the entry-origin gap: Node now waits for the fixed
+source-clock-started preface before deriving remaining milliseconds. The earlier
+helper controls establish no provider-boundary claim. Completion, explicit
+finish/late proof and native
 cancellation/fault/provider/VM qualification remain separate. Details:
 `docs/decisions/2026-10-27_contained-grant-clock-and-retained-dispatch.md`.
 

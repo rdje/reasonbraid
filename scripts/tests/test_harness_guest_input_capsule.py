@@ -96,6 +96,54 @@ class GuestInputCapsuleControls(unittest.TestCase):
                 os.fstat(fd)
             self.assertEqual(failure.exception.errno, errno.EBADF)
 
+    def test_explicit_response_adoption_retains_write_direction_and_exact_capsule_once(self):
+        with sources() as (_,fds,pins),pair() as (sender,channel):
+            receiver = module.GuestInputReceiver(channel,deadline=time.monotonic()+2)
+            send(sender,module.encode_capsule('scope',1,pins),fds)
+            with observe_rights() as (received,_):
+                capsule = receiver.receive_for_response()
+            try:
+                self.assertIs(receiver._response_capsule,capsule)
+                self.assertEqual(len(received),8)
+                capsule.check()
+                channel.sendall(b'protected reply direction')
+                self.assertEqual(sender.recv(64),b'protected reply direction')
+                self.assertEqual(channel.recv(1),b'')
+                for operation in (receiver.receive,receiver.receive_for_response):
+                    with self.assertRaises(store.Refused): operation()
+                self.assertIs(receiver._response_capsule,capsule)
+                capsule.check()
+            finally:
+                capsule.close()
+            self.assert_closed(received)
+            for fd in fds:
+                self.assertGreater(os.fstat(fd).st_ino,0)
+            self.assertGreater(os.fstat(channel.fileno()).st_ino,0)
+
+    def test_failed_final_shutdown_drains_rights_in_both_adoption_modes(self):
+        for response,failure in ((False,KeyboardInterrupt),(True,KeyboardInterrupt),(True,OSError)):
+            with self.subTest(response=response,failure=failure),sources() as (_,fds,pins),pair() as (sender,channel):
+                receiver = module.GuestInputReceiver(channel,deadline=time.monotonic()+2)
+                send(sender,module.encode_capsule('scope',1,pins),fds)
+                native = socket.socket.shutdown
+                original = failure('controlled final adoption shutdown')
+                calls = []
+                def shutdown(sock,how):
+                    if sock is channel:
+                        calls.append(how)
+                        if len(calls) == 1: raise original
+                    return native(sock,how)
+                with observe_rights() as (received,_),patch.object(socket.socket,'shutdown',shutdown):
+                    with self.assertRaises(failure) as caught:
+                        (receiver.receive_for_response if response else receiver.receive)()
+                self.assertIs(caught.exception,original)
+                self.assertEqual(calls,[socket.SHUT_RD if response else socket.SHUT_RDWR,socket.SHUT_RDWR])
+                self.assertEqual(len(received),8)
+                self.assert_closed(received)
+                self.assertIsNone(receiver._response_capsule)
+                for fd in fds:
+                    self.assertGreater(os.fstat(fd).st_ino,0)
+
     def test_native_identity_cloexec_single_attempt_and_original_sources_remain_open(self):
         with sources() as (path, fds, pins), pair() as (sender, channel):
             receiver = module.GuestInputReceiver(channel, deadline=time.monotonic()+2)
@@ -106,6 +154,7 @@ class GuestInputCapsuleControls(unittest.TestCase):
             with observe_rights() as (received, inheritance):
                 capsule = receiver.receive()
             try:
+                self.assertIsNone(receiver._response_capsule)
                 print('native rights: platform=', sys.platform,
                       'MSG_CMSG_CLOEXEC=', hasattr(socket, 'MSG_CMSG_CLOEXEC'),
                       'received inheritable before adoption=', inheritance)
@@ -148,8 +197,8 @@ class GuestInputCapsuleControls(unittest.TestCase):
         cases = ('missing', 'few', 'extra', 'truncated', 'zero', 'oversized', 'eof',
                  'bad_json', 'duplicate', 'extra_field', 'bool_sequence', 'bad_pin',
                  'foreign_pin', 'foreign_root', 'wrong_role', 'later_rights')
-        for case in cases:
-            with self.subTest(case=case), sources() as (_, fds, pins), \
+        for case,response in ((case,response) for case in cases for response in (False,True)):
+            with self.subTest(case=case,response=response), sources() as (_, fds, pins), \
                     pair() as (sender, channel):
                 receiver = module.GuestInputReceiver(channel, deadline=time.monotonic()+2)
                 message = value(pins)
@@ -181,10 +230,12 @@ class GuestInputCapsuleControls(unittest.TestCase):
                     send(sender, wire, rights)
                 sender.shutdown(socket.SHUT_WR)
                 with observe_rights() as (received, _):
-                    with self.assertRaises(store.Refused): receiver.receive()
+                    with self.assertRaises(store.Refused):
+                        (receiver.receive_for_response if response else receiver.receive)()
                 if rights:
                     self.assertTrue(received)
                 self.assert_closed(received)
+                self.assertIsNone(receiver._response_capsule)
                 with self.assertRaises(store.Refused): receiver.receive()
                 self.assertEqual(os.pread(fds[1], 64, 0), b'canonical synthetic input')
 

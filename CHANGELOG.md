@@ -1,6 +1,16 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Response-capable original source adoption (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.1`)
+
+R0880 adds explicit receive_for_response on the same original startup receiver:
+success retains exact capsule/write direction, failure drains all rights and
+keeps original causes. Legacy receive/fixed CLI stay unchanged. Eight focused
+native controls pass, including sixteen refusal cases in both modes and final
+shutdown faults. No Node/key/runtime/provider/VM or response-delivery claim.
+Original protected publisher is next; macros unchanged.
+Details: docs/decisions/2026-10-27_response-capable-original-source-adoption.md.
+
 ## 2026-10-27 — Retain original admitted response body (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.1`)
 
 R0879 keeps exact bounded immutable response bytes on CompletedResponse and

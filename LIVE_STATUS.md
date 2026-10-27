@@ -32,6 +32,16 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Response-capable original source adoption (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.1`)
+
+R0880 adds explicit receive_for_response on the same original startup receiver:
+success retains exact capsule/write direction, failure drains all rights and
+keeps original causes. Legacy receive/fixed CLI stay unchanged. Eight focused
+native controls pass, including sixteen refusal cases in both modes and final
+shutdown faults. No Node/key/runtime/provider/VM or response-delivery claim.
+Original protected publisher is next; macros unchanged.
+Details: docs/decisions/2026-10-27_response-capable-original-source-adoption.md.
+
 ## 2026-10-27 — Retain original admitted response body (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.1`)
 
 R0879 keeps exact bounded immutable response bytes on CompletedResponse and

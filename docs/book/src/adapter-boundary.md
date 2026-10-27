@@ -3209,8 +3209,9 @@ finally:
     capsule.close()
 ```
 
-The bridge is borrowed and shut down after the attempt; its caller owns physical
-close and must detach a socket wrapper borrowed from stdio. The capsule owns the
+The legacy `receive()` bridge is borrowed and shut down in both directions after
+the attempt; its caller owns physical close and must detach a socket wrapper
+borrowed from stdio. Explicit response-capable adoption is described below. The capsule owns the
 received source leases and claims every descriptor before draining close errors.
 One failure propagates unchanged; multiple failures retain their original objects
 in a group. Repeated close cannot close an unrelated handle reusing a released
@@ -3224,6 +3225,41 @@ worker now invokes this receiver before threads; original Node bridge and fixed
 producer launch are implemented below. Positive original VM/provider integration
 and complete native qualification remain pending. Details and limits:
 `docs/decisions/2026-10-27_startup-only-opened-input-capsule-receiver.md`.
+
+### Explicit response-capable input adoption
+
+A fixed startup caller can explicitly retain the original bridge's write
+direction for a later protected response:
+
+```python
+receiver = GuestInputReceiver(bridge, deadline=original_deadline)
+capsule = receiver.receive_for_response()
+try:
+    capsule.check()
+    # Original protected producer and response publication are separate steps.
+finally:
+    capsule.close()
+# The caller also owns physical bridge closure.
+```
+
+This shares the same once flag, main-thread startup requirement, original cut,
+rights validation and failure drain as `receive()`. Successful explicit adoption
+shuts only the read direction and privately retains the exact returned capsule.
+It supplies no response body, sender, Node origin or provider permission. Calling
+either receive method again refuses without reset. The fixed producer CLI still
+uses legacy `receive()`; no response or VM wiring changes by default.
+
+If final half-shutdown fails or is interrupted, adoption fails and every actual
+received descriptor is drained before the error returns. Partial capsule custody
+is cleared and full bridge shutdown is attempted. The original error and any
+cleanup errors remain available; ambiguous descriptor close is never retried.
+
+Eight focused native controls pass. All sixteen existing refusal cases run in
+both modes; successful return, read-half closure, write-direction availability,
+exact capsule custody, mixed-method repeats and injected final-shutdown failures
+are covered with actual descriptors. Controlled reply bytes are only a transport
+check; no protected provider response, Node/key/runtime/VM is qualified. Details:
+`docs/decisions/2026-10-27_response-capable-original-source-adoption.md`.
 
 ### Original-call opened-input publication
 

@@ -194,11 +194,12 @@ class OpenedInputCapsule(_PrivateOwner):
 class GuestInputReceiver(_PrivateOwner):
     """One receive attempt on a borrowed dedicated bridge, before other threads.
 
-    Every exit shuts down this one-frame bridge but leaves its physical close to
-    the caller. In particular a borrowed stdio socket wrapper must be detached
-    by its caller. A socket's shape does not authenticate its creator or peer.
+    Legacy receive shuts down both directions. Explicit response adoption shuts
+    only the read direction after success; every failure shuts down both. The
+    caller retains physical close, including detaching borrowed stdio wrappers.
+    Socket shape authenticates neither creator nor peer.
     """
-    __slots__ = ('_channel', '_cut', '_attempted')
+    __slots__ = ('_channel', '_cut', '_attempted', '_response_capsule')
 
     def __init__(self, channel, *, deadline):
         if hasattr(self, '_channel'):
@@ -209,6 +210,7 @@ class GuestInputReceiver(_PrivateOwner):
         object.__setattr__(self, '_channel', channel)
         object.__setattr__(self, '_cut', min(deadline, time.monotonic()+5))
         object.__setattr__(self, '_attempted', False)
+        object.__setattr__(self, '_response_capsule', None)
 
     def _wait(self, selector):
         while True:
@@ -264,6 +266,19 @@ class GuestInputReceiver(_PrivateOwner):
         return bytes(result)
 
     def receive(self):
+        """Adopt sources once, ending both directions of the borrowed bridge."""
+        return self._receive(False)
+
+    def receive_for_response(self):
+        """Adopt once and retain the original write direction for later reply.
+
+        Exact capsule custody is retained with this receiver. This supplies no
+        provider grant, response bytes, sender, usage or original Node proof.
+        The caller still closes the capsule and borrowed bridge explicitly.
+        """
+        return self._receive(True)
+
+    def _receive(self, keep_response):
         if self._attempted:
             raise store.Refused('input capsule receive already attempted')
         object.__setattr__(self, '_attempted', True)
@@ -293,9 +308,16 @@ class GuestInputReceiver(_PrivateOwner):
             guard(self._cut, None)
             # Final bridge work is still part of adoption. Keep raw ownership
             # until return, so an interrupted shutdown cannot strand the owner.
-            self._shutdown()
+            if keep_response:
+                # A failed/ambiguous half-shutdown is still failed adoption:
+                # retain raw rights until this work and return both complete.
+                self._channel.shutdown(socket.SHUT_RD)
+                object.__setattr__(self, '_response_capsule', capsule)
+            else:
+                self._shutdown()
             return capsule
         except BaseException as error:
+            object.__setattr__(self, '_response_capsule', None)
             if capsule is not None:
                 object.__setattr__(capsule, '_fds', ())
             failures = _drain(owned)

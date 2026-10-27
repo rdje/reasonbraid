@@ -22358,11 +22358,76 @@ silently promoted.
                           clock/full CI/fresh API38.3/remote38.4 later, no opt-in.
                         Completion: REASONBRAID-REPAIR-0879; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2`
-                        Status: `pending`
+                        Status: `in progress`
                         Goal: original fixed source response publication and
                           bounded exact-Call broker receipt over retained bridge;
                           preserve all failure drains/cleanup causes, keep key
                           and sanitized Node completion channels separate.
+                        Split before code2026-10-27: explicit response-capable
+                          startup adoption; original fixed response publisher;
+                          exact-Call broker receipt; retained exchange/race join.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.1`
+                          Status: `done`
+                          Goal: explicit original startup receive retains the
+                            bridge write direction and exact adopted capsule
+                            for later response, still one receive and all failure
+                            rights drained before return. Legacy receive behavior
+                            and fixed producer CLI remain unchanged.
+                          Scope: actual receiver/rights/send/checks7dabe9/
+                            4606d3/96d863, original failure controls b6ef03/
+                            88726b, source match/session08fac3/272194; book source
+                            capsule/bridge sections. Preserve R0859 interrupted
+                            final-shutdown drain, no shape→creator permission.
+                          Check: focused actual native descriptor/capsule bank,
+                            both legacy and explicit response receive, failure
+                            drain and interrupted shutdown. No Node/key/VM.
+                          - [x] ROOT CAUSE — actual original receiver/capsule/
+                            bridge/source loop and failure controls7dabe9/4606d3/
+                            96d863/b6ef03/88726b, source match/session08fac3/
+                            272194 and book906319 read. Later protected reply
+                            needs original write direction; preserve R0859 raw
+                            rights custody through final shutdown/return.
+                          - [x] FIX — explicit response adoption shares original
+                            once/read/cut/guards, successful SHUT_RD retains exact
+                            capsule/write direction; every failure clears partial
+                            association/drains rights and tries full shutdown.
+                            Legacy receive/fixed CLI unchanged, no permission.
+                          - [x] ADDRESSED — python3 -B -m unittest discover -s
+                            scripts/tests -p test_harness_guest_input_capsule.py
+                            -v8fa427 exit=0/full:8tests0.158s; raw/native
+                            target/guest_response_2026-10-27/adoption-1.
+                          - [x] NO REGRESSION — two new/six existing native
+                            descriptor controls, 16refusal cases in both modes,
+                            exact capsule/rights/noninheritability, half-close/
+                            write direction and once/mixed-method refusal pass.
+                            Final KeyboardInterrupt both modes/OSError explicit
+                            preserves exact error/drains8rights; earlier mask/
+                            expiry/close-reuse/before-thread guards pass. No key/
+                            query/provider/Node/VM or protected delivery claim.
+                            No broad manual unchanged suite, native/P1 stays4.4.
+                          - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                            MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                            tree/frontier/index sync. Scoped adoption contract
+                            promoted, no general lesson. README/product wire/
+                            SDK/schema/macros stable; original publisher next,
+                            full CI/fresh API38.3/remote38.4 later, no opt-in.
+                          Completion: REASONBRAID-REPAIR-0880; exact commit via Git.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.2`
+                          Status: `pending`
+                          Goal: prepare once from original received capsule,
+                            actual bound Session/CompletedResponse/request, then
+                            bounded original bridge publication after protected
+                            cleanup; retain all original causes, no key leakage.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3`
+                          Status: `pending`
+                          Goal: bounded response receipt on exact original
+                            Call/bridge/cut/Event, no caller bytes/FD/copy becoming
+                            source authority, no usage/cleanup from response.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.4`
+                          Status: `pending`
+                          Goal: compose original response receipt with retained
+                            Call exchange, terminal notice/cancel races and source
+                            cleanup; preserve original owners and every cause.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.3`
                         Status: `pending`
                         Goal: original inference-channel response writer consumes
@@ -23315,7 +23380,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2` | `pending` | Original source response publication and exact broker receipt |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.2` | `pending` | Original protected source response publisher |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

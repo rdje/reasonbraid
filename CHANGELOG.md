@@ -1,6 +1,17 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Retained original Node broker-call reception (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.2`)
+
+R0853 adds one original selected/ready worker receive under retained launched
+cut/source/policy, matching original scope/first sequence and storing bounded data.
+Any refusal closes control and retains child/root; labels remain inspectable and
+prove no body custody, hold/Dispatch or producer permission. One focused actual
+anonymous-stream control passes exact bytes/unread tail, size/partial/EOF/root
+cut cases; library compiles. No automatic call/VM or positive Node integration
+claim. Original terminal notice send follows; product wire/SDK/macros stable.
+Details: docs/decisions/2026-10-27_retained-original-node-broker-call-reception.md.
+
 ## 2026-10-27 — Original contained guest control clock (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.1`)
 
 R0852 claims one private launched work cut before spawn, bounded by configured

@@ -52,6 +52,10 @@ impl GuestControlClock {
             .map_or(self.startup, |work| work.min(self.startup))
     }
 
+    pub(super) fn work_deadline(&self) -> io::Result<Instant> {
+        self.work.ok_or_else(refused)
+    }
+
     pub(super) fn check_at(&self, now: Instant) -> io::Result<()> {
         let remaining = self.readiness_deadline().saturating_duration_since(now);
         if remaining.is_zero() || remaining > MAX_WAIT {

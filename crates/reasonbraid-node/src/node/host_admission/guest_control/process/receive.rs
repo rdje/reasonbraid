@@ -1,0 +1,149 @@
+//! Original channel consumption only; received labels grant no spending.
+use super::*;
+use crate::node::host_admission::control::MAX_WAIT;
+use std::os::unix::net::UnixStream;
+
+fn read_frame(stream: &mut UnixStream, work_cut: Instant) -> io::Result<Vec<u8>> {
+    stream.set_nonblocking(true)?;
+    let mut prefix = [0; 4];
+    // Waiting for a call uses original work time; a partial frame gets one
+    // contained cut beginning with its first byte, never a refreshed root.
+    read_control_piece(stream, &mut prefix[..1], work_cut)?;
+    let frame_cut = work_cut.min(Instant::now() + MAX_WAIT);
+    read_control_piece(stream, &mut prefix[1..], frame_cut)?;
+    let size = u32::from_be_bytes(prefix) as usize;
+    if size == 0 || size > HOST_CONTROL_FRAME_BYTES {
+        return Err(refused());
+    }
+    let mut data = vec![0; size];
+    read_control_piece(stream, &mut data, frame_cut)?;
+    Ok(data)
+}
+
+impl HostGuestWorker {
+    fn check_call_time(&self) -> io::Result<Instant> {
+        let cut = self.clock.work_deadline()?;
+        let maximum = Duration::from_secs(
+            self.turn()
+                .scope()
+                .limits
+                .dimensions()
+                .wall_clock_seconds
+                .unwrap_or(0),
+        );
+        if Instant::now() >= cut || self.turn().elapsed() >= maximum {
+            return Err(io::Error::from(io::ErrorKind::TimedOut));
+        }
+        Ok(cut)
+    }
+
+    fn check_call_sources(&self) -> io::Result<()> {
+        self.check_call_time()?;
+        // The full requested preparation duration is a pre-launch predicate;
+        // live inspection uses original remaining time, never another lifetime.
+        self.prepared().sources.check()?;
+        self.prepared().program.check()?;
+        self.check_work()?;
+        self.check_call_time()?;
+        Ok(())
+    }
+
+    /// Receive one first-call offer only from this original selected broker.
+    /// Exact scope/sequence/policy comparisons produce data, not authenticated
+    /// body custody, a Node hold, Dispatch, provider permission or cleanup proof.
+    /// Failure closes control while retaining this original child/root owner.
+    pub fn receive_broker_call(&mut self) -> io::Result<&GuestCallOffer> {
+        let prior = self.call_attempted;
+        self.call_attempted = true;
+        let result = (|| {
+            if prior
+                || !matches!(&self.mode, GuestLaunch::Broker { .. })
+                || self.ready.is_none()
+                || self.child.is_none()
+                || self.wait_lost
+            {
+                return Err(refused());
+            }
+            self.check_call_sources()?;
+            let cut = self.check_call_time()?;
+            let data = {
+                let stream = self
+                    .prepared
+                    .as_mut()
+                    .ok_or_else(refused)?
+                    .control
+                    .controller
+                    .as_mut()
+                    .ok_or_else(refused)?;
+                read_frame(stream, cut)?
+            };
+            self.check_call_sources()?;
+            let GuestLaunch::Broker { policy, .. } = &self.mode else {
+                return Err(refused());
+            };
+            let offer = policy.parse_call_offer(&self.turn().scope().scope_id, 1, &data)?;
+            self.check_call_sources()?;
+            Ok(offer)
+        })();
+        match result {
+            Ok(offer) => Ok(self.call.insert(offer)),
+            Err(error) => {
+                self.close_channel();
+                Err(error)
+            }
+        }
+    }
+
+    /// Previously received data remains inspectable for diagnosis after expiry
+    /// or channel failure; this grants no live work or producer/accounting fact.
+    pub fn received_broker_call(&self) -> Option<&GuestCallOffer> {
+        self.call.as_ref()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+
+    #[test]
+    fn guest_broker_call_frame_keeps_exact_bytes_bounds_and_original_cut() {
+        let (mut original, mut peer) = UnixStream::pair().unwrap();
+        let payload = b"original private labels";
+        peer.write_all(&(payload.len() as u32).to_be_bytes())
+            .unwrap();
+        peer.write_all(payload).unwrap();
+        peer.write_all(b"next frame remains unread").unwrap();
+        assert_eq!(
+            read_frame(&mut original, Instant::now() + MAX_WAIT).unwrap(),
+            payload
+        );
+        let mut next = [0; 4];
+        read_control_piece(&mut original, &mut next, Instant::now() + MAX_WAIT).unwrap();
+        assert_eq!(&next, b"next");
+
+        for size in [0_u32, (HOST_CONTROL_FRAME_BYTES + 1) as u32] {
+            let (mut original, mut peer) = UnixStream::pair().unwrap();
+            peer.write_all(&size.to_be_bytes()).unwrap();
+            assert!(read_frame(&mut original, Instant::now() + MAX_WAIT).is_err());
+        }
+        for partial in [vec![0], vec![0, 0], vec![0, 0, 0, 5, b'x']] {
+            let (mut original, mut peer) = UnixStream::pair().unwrap();
+            peer.write_all(&partial).unwrap();
+            let started = Instant::now();
+            let error = read_frame(&mut original, started + Duration::from_millis(30)).unwrap_err();
+            assert_eq!(error.kind(), io::ErrorKind::TimedOut);
+            assert!(started.elapsed() < Duration::from_secs(1));
+            peer.write_all(b"retained original peer").unwrap();
+        }
+        let (mut original, mut peer) = UnixStream::pair().unwrap();
+        peer.write_all(&[0, 0]).unwrap();
+        drop(peer);
+        assert_eq!(
+            read_frame(&mut original, Instant::now() + MAX_WAIT)
+                .unwrap_err()
+                .kind(),
+            io::ErrorKind::UnexpectedEof
+        );
+    }
+}

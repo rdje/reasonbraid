@@ -20823,10 +20823,56 @@ silently promoted.
                                 cache retained, not fresh API qualification.
                               Completion: REASONBRAID-REPAIR-0852; exact commit via Git.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.2`
-                              Status: `pending`
+                              Status: `done`
                               Goal: once original broker-call reception retaining
                                 original owner/labels under launched time; split
                                 state/lifecycle before code and body/hold3 binding.
+                              Scope: original HostGuestWorker only, selected
+                                broker mode/ready/child/source/window guards;
+                                claim receive once before I/O, original expected
+                                scope/sequence1 and retained launch policy caps.
+                                Store bounded parsed data with original owner;
+                                every refusal closes channel, retains child/root.
+                                No file/body/hold/Dispatch/producer authority.
+                              Acceptance: one focused real anonymous-stream frame
+                                bank for exact data, bounds/EOF/root-cut partial
+                                refusal/no renewal; production library types.
+                                Actual positive Node/VM call integration stays
+                                execution4/native4.4, no fake qualification.
+                              - [x] ROOT CAUSE / REQUIREMENT —cleanfab65032
+                                original worker clock precedes call reception;
+                                original mode/readiness/channel/cut/policy must
+                                retain one bounded data take without grant facts.
+                              - [x] FIX —receive_broker_call claims once before
+                                state/I/O, checks original selected ready worker/
+                                sources/work/root time, bounded partial frame,
+                                original scope/sequence/policy match, stores data;
+                                refusal closes channel retaining child/root.
+                              - [x] ADDRESSED —cargo test -p reasonbraid-node
+                                --lib
+                                guest_broker_call_frame_keeps_exact_bytes_bounds_and_original_cut
+                                --locked930d9e/b0a892 exit=0/full,1test0.09s,
+                                library compiles32.27s/no warnings. Raw/result
+                                target/guest_broker_receive_2026-10-27/run-1.
+                                Actual streams/exact bytes/unread tail, length,
+                                partial prefix/payload root expiry and EOF.
+                              - [x] NO REGRESSION —same focused stream control
+                                native0, no renewed root/extra-frame consumption,
+                                original helper descriptors retained on refusal;
+                                production library compiles. No Node child/VM/
+                                provider, actual positive exchange or complete5s
+                                timing claim; execution4/native4.4 retains that
+                                integration owner. No timeout/gate weakening.
+                              - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md,
+                                DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/
+                                index/derived pages synchronize. README commands/
+                                product wire/SDK/schema/macros unchanged. Scoped
+                                receive/data fact promoted, no general lesson;
+                                terminal notice3 follows, actual body/hold3/
+                                producer4/native4.4/full CI/fresh API38.3 remain.
+                              Pages3382eb/066a9a/book173f44 exit=0; historical API
+                                cache restored without fresh API qualification.
+                              Completion: REASONBRAID-REPAIR-0853; exact commit via Git.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.3`
                               Status: `pending`
                               Goal: original terminal notice send/once state and
@@ -21784,7 +21830,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.2` | `pending` | Split original retained broker-call reception |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.3` | `pending` | Split original terminal call-notice publication |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -22207,6 +22253,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-0853` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.2`): retained original Node broker-call reception, focused actual-stream control passes; exact commit via Git.
 - `REASONBRAID-REPAIR-0852` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.1`): original contained guest control clock, one focused invariant control passes; exact commit via Git.
 - `REASONBRAID-REPAIR-0851` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.1`): explicit fixed protocol2 Node startup, selected six-case Node control and six Python controls pass; exact commit via Git.
 - `REASONBRAID-REPAIR-0850` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3.1`): retained original non-success exchange, five focused controls pass; exact commit via Git.

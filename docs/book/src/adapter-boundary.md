@@ -3062,6 +3062,29 @@ reader is consumed; root custody remains conservative. These controls qualify
 the startup refusal boundary, not positive protected readiness or VM execution.
 Validation and scope: `docs/decisions/2026-10-27_explicit-fixed-node-broker-startup.md`.
 
+### Retained original Node call reception
+
+`worker.receive_broker_call()` attempts one first-call receive on that original
+worker. It requires selected broker mode, original readiness and retained child,
+then checks original source/program/environment and launched work time. It claims
+the attempt before state checks or I/O. A repeated or invalid attempt closes the
+original control channel and retains the worker/root owner for explicit cleanup.
+
+Waiting for the first byte uses the original work cut. Header remainder and
+payload share one five-second partial-frame cut contained by that work time.
+Payload is 1–4096 bytes. Parsing compares the original scope, first sequence and
+retained host policy maxima; it opens no offered body/work or CA. Valid labels
+stay with the owner and `received_broker_call()` can inspect that data after work
+expiry or a later channel failure. No label, hash or successful receive proves
+original body custody, grants a Node hold/Dispatch, authorizes provider work or
+settles usage. Original body/hold/producer binding remains separate.
+
+This is the receive foundation for later execution wiring. The current fixed
+broker still performs preparation only and never emits a call automatically.
+Positive original Node/VM call integration remains under execution/native tasks.
+The focused real anonymous-stream control and qualification limit are recorded
+in `docs/decisions/2026-10-27_retained-original-node-broker-call-reception.md`.
+
 ### Original staged broker call inputs
 
 An original broker preparation can consume one FIFO request into held call input:

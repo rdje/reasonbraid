@@ -3749,6 +3749,64 @@ inheritance, cross-process clock or profile qualification follows. Native4.4
 still gates trusted opt-in; full CI/fresh API38.3 and remote38.4 remain later.
 Evidence and limits: `docs/tasks/PEER-COLLAB.md`, record `REASONBRAID-REPAIR-0893`.
 
+### Bounded execution observations survive direct cleanup
+
+After a successful original VM/broker run, the fixed source main closes its
+local Call/Inputs copies and joins their consumers before attempting one
+`guest_execution_observed` frame on the original control socket. No concurrent
+broker publisher remains. This optional send still uses the original work cut,
+with at most five seconds for the frame; expiry or a broken channel supplies no
+retry or replacement deadline. Failure may leave the Node with no observation,
+even though local cleanup finished. Absence stays unknown.
+
+The protocol2 object carries the original scope and first-call sequence, VM
+child outcome/exit, direct reaping, group-signal confirmation, output completeness,
+input readback, original-deadline application, stdout/stderr byte counts, and the
+original Call's local FIFO full-write observation. It carries no console text,
+request, response body, path or credential. `provider_usage` and `outer_outcome`
+must be JSON null, and `launch_qualified` must be false. Console claims do not
+populate those fields. A full FIFO write proves neither guest consumption nor
+provider usage; the VM's exit describes its lifecycle, not the agent's goal.
+
+The original Node worker can consume this data once after its own matching
+execution grant and received Call:
+
+```rust,ignore
+let observed = worker.receive_execution_observation()?;
+assert!(!observed.launch_qualified());
+let bytes = (observed.stdout_bytes(), observed.stderr_bytes());
+// Finish actual source owners and their original fact collection separately.
+// End all producer/pending loans before consuming the worker.
+let stopped = worker.finish()?;
+let retained = stopped.execution_observation();
+// Inspect retained data while stopped custody is held.
+let active = stopped.into_turn();
+// Only original turn/fact APIs can perform explicit accounting resolution.
+```
+
+`GuestExecutionObservation` rejects malformed/duplicate/unknown/missing fields,
+foreign scope/sequence, booleans in numeric fields, non-null usage/outcome,
+qualified-launch claims and console counts beyond the existing combined 64 KiB
+bound. False group/output/readback facts remain false. Receipt uses the same
+original channel and work cut; failure closes control while retaining the child
+and original root. Previously received data remains inspectable after expiry.
+
+`StoppedHostGuest` exposes its original observation, Call, published notice,
+execution-send diagnostic and recorded-uncertainty observation alongside direct
+exit/readiness. These are views of the same retained owner. They neither create
+a per-call fact nor settle a root. `GuestSourceCall.record_fact()` and the original
+uncertainty intent remain explicit, separately owned operations; `into_turn()`
+transfers the same active turn after direct cleanup.
+
+Focused fixed-main controls cover real stdio/FIFO/rights transport, publication
+after local cleanup, once refusal and expiry without a renewed cut. The Rust
+codec checks uncertainty and authority-shaped input refusal; actual Node
+missing-input/wrong-family cases retain empty observations and the original
+charge. VM/runtime/images and positive Node/body peers remain controlled.
+Actual Node/VM/source success, process-tree cleanup, issuer/rights/inheritance,
+clock/profile and outer proof qualification remain owned by native4.4 and
+3.5.3.2 before trusted opt-in. Evidence: `docs/tasks/PEER-COLLAB.md`, R0894.
+
 ### Original-call opened-input publication
 
 The sender library exports the exact original staged call's eight source handles.

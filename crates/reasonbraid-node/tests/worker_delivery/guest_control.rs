@@ -1,4 +1,4 @@
-//! Actual original Node/local/journal custody, no worker or VM launch.
+//! Actual original Node/local/journal custody and fixed-child refusal; no VM.
 use super::*;
 use reasonbraid_node::{HostBudgetLimits, HostGuestCallPolicy, HostGuestConfig};
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
@@ -590,6 +590,9 @@ async fn bound_guest_source_broker_keeps_original_root_and_refuses_foreign_famil
                 .is_empty());
             drop(pending);
         }
+        assert!(owner.receive_execution_observation().is_err());
+        assert!(owner.receive_execution_observation().is_err());
+        assert!(owner.received_execution_observation().is_none());
         let stopped = owner.finish().unwrap();
         assert_eq!(launched, case == "source", "{case}");
         assert_eq!(stopped.was_started(), launched);
@@ -599,6 +602,11 @@ async fn bound_guest_source_broker_keeps_original_root_and_refuses_foreign_famil
             assert!(stopped.exit_status().is_none());
         }
         assert!(stopped.readiness().is_none());
+        assert!(stopped.execution_observation().is_none());
+        assert!(stopped.broker_call().is_none());
+        assert!(stopped.broker_notice().is_none());
+        assert!(!stopped.execution_grant_published());
+        assert!(!stopped.uncertainty_recorded());
         let turn = stopped.into_turn();
         assert_eq!(turn.scope().scope_id, original.scope_id);
         assert_eq!(turn.scope().attempt_id, original.attempt_id);

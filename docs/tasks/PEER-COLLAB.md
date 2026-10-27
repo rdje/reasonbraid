@@ -22946,12 +22946,23 @@ silently promoted.
                             original matching grant only, cancellation/expiry/
                             refusal lifecycle checks, no new CLI selector.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.5`
-                      Status: `pending`
+                      Status: `done`
                       Goal: bounded original host observations and stopped outer
                         custody; compose original per-call facts/uncertainty,
                         no console usage/outcome or premature root settlement.
                       Native positive/process-tree/issuer/P1 clock gates stay4.4;
                         outer proof3.5.3.2 depends on actual execution/reply here.
+                      Owner: R0894, activated from clean ed8cdae1 after normal
+                        hooks/empty untracked brief. Original result/VM coordinator,
+                        source main, Node receive/finish/uncertainty and book read.
+                      Scope: bounded value-free console counts/host lifecycle
+                        frame after joined local cleanup, strict original Node
+                        receive and retained stopped-owner views. Original work
+                        cut/once; missing/refused/late data remains unknown.
+                        Source per-call fact/uncertainty APIs stay explicit and
+                        separately owned, no frame or process exit settles root.
+                      Check: focused fixed-main transport and strict Rust codec;
+                        no broad CI or native Node/VM/provider qualification.
               - ID: `PEER-COLLAB.4.3.2.2.2.4.4`
                 Status: `pending`
                 Goal: later actual fixed guest-session startup/refusal/cancel/
@@ -23912,7 +23923,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.5` | `pending` | Bounded original host observations and stopped outer custody after fixed-source execution wiring; no console usage or root settlement |
+| 1 | `PEER-COLLAB.4.3.2.2.2.3.3.4.2` | `pending` | Shared exact native-profile label repair before affected fixed-source/VM qualification at4.4; observation transport/stopped views are implemented |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -25164,3 +25175,63 @@ silently promoted.
   limits. Two canonical historical decisions carry implementation-update notes;
   the decision index, this single record, task frontier and MEMORY.md agree.
   Generated review derives from the record; qualification snapshot is unchanged.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.3.4.4.5
+
+- Change record: 2026-10-27 | REASONBRAID-REPAIR-0894 | Retain bounded original guest observations through stopped custody
+- Behavior: The fixed source main attempts one strict protocol2 lifecycle frame
+  after successful original VM/broker execution and actual joined local cleanup.
+  It derives scope/sequence, child fields, console byte counts and FIFO full-write
+  observation from its original retained owners. No console text/body/path is sent;
+  usage/outcome stay null and launch_qualified false. Publication is consumed once
+  before I/O, under the original work cut and at most five seconds. Expiry/refusal
+  supplies no retry. Original Node receipt requires its own published execution
+  grant and received first Call, uses its same channel/cut and retains the bounded
+  observation. StoppedHostGuest views preserve that data, original Call/notice,
+  execution-send diagnostic and recorded uncertainty through direct cleanup.
+- Limits: Missing/late data stays unknown; child exit/FIFO full-write proves no
+  remote cleanup, provider usage, goal outcome or root settlement. Data parsing
+  authenticates no creator/admission. Original source fact collection and original
+  uncertainty/outer resolution remain explicit and separately owned. The exact
+  active turn transfers after direct cleanup, with no refund. Positive VM/runtime/
+  images and Node/body peers are controlled in Python checks. Actual positive
+  Node/VM/source, process-tree/issuer/rights/inheritance/clock/profile qualification
+  stays native4.4, outer proof3.5.3.2; full CI/fresh API38.3/remote38.4 later. Next
+  profile-label repair3.3.4.2 precedes affected native qualification. Preparation
+  mains/default adapter routes and public product schema are unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE** — git diff -- scripts/harness_guest_broker_worker.py
+  scripts/harness_guest_broker_execution.py (exit=0) confirms the original result
+  previously ended as a local lifecycle string. Original Node receive/finish/
+  uncertainty/source fact APIs and GuestExecutionResult were read before code.
+  The retained coordinator is the only source for bounded observations; no caller
+  result, raw descriptor or reconstructed stopped owner is accepted. The existing
+  combined 64 KiB console bound carries forward as byte counts, not console claims.
+- [x] **ADDRESSED** — check_script_controls.py --run
+  test_harness_guest_source_execution.py rc=0: five tests (4.210s), seven consumed
+  isolated source-main children with actual stdio/FIFO/eight-right transport.
+  Exact frame assertions cover original scope/sequence, console counts with fake
+  usage ignored, actual local scopes closed and broker joined before publication,
+  once refusal and a controlled late send with zero bytes/no renewed cut. Existing
+  immediate grant, no-grant/expiry/wrong scope and active cancellation paths pass.
+  Earlier pre-expiry-case bank rc=0, four tests (3.345s). cargo test -p
+  reasonbraid-node --lib
+  guest_observation_preserves_uncertainty_and_rejects_authority_or_bad_shapes
+  -- --nocapture rc=0: one passed/78 filtered, 34.98s build. Strict codec preserves
+  false group/output/readback facts and rejects foreign/missing/duplicate/unknown/
+  malformed/type/bound/authority-shaped fields, including non-null usage/outcome.
+- [x] **NO REGRESSION** — cargo test -p reasonbraid-node --test worker_delivery
+  bound_guest_source_broker_keeps_original_root_and_refuses_foreign_families
+  -- --nocapture rc=0: one passed/40 filtered (0.54s), four actual Node cases.
+  Missing-input source and foreign families retain empty observations and stopped
+  views, original turn/hold, no fact/event/refund; exact actual child cleanup is
+  consumed. Initial sandbox rc=101 failed at the local stub's loopback bind with
+  PermissionDenied before project behavior; the same selected test passes with
+  local-loopback access. cargo fmt --all rc=0 and git diff --check rc=0. Normal
+  hooks retain fresh affected product controls; no broad manual unchanged suite.
+- [x] **LOCKSTEP** — this single record, task frontier/index, MEMORY.md, API
+  docstrings and the book's bounded observation/explicit cleanup example agree.
+  Generated review derives from this record. No routine duplicate decision/live
+  ledger, no snapshot or copied receipt becomes accounting authority, and no
+  qualification snapshot is upgraded by the controlled producer or codec checks.

@@ -96,6 +96,52 @@ impl HostGuestWorker {
         }
     }
 
+    /// Receive one bounded observation after this original worker's first Call.
+    /// Waiting uses the original work cut; late/missing data stays unknown. This
+    /// neither waits for a remote producer nor resolves its actual per-call fact.
+    /// Blocking receipt belongs on the same owning turn thread as call receipt.
+    pub fn receive_execution_observation(&self) -> io::Result<&GuestExecutionObservation> {
+        let prior = self.observation_attempted.swap(true, Ordering::SeqCst);
+        let result = (|| {
+            if prior
+                || !matches!(&self.mode, GuestLaunch::SourceBroker { .. })
+                || self.call.get().is_none()
+                || !self.execution_grant_published()
+                || self.child.is_none()
+                || self.wait_lost
+            {
+                return Err(refused());
+            }
+            self.check_call_sources()?;
+            let data = read_frame(self.channel()?, self.check_call_time()?)?;
+            self.check_call_sources()?;
+            GuestExecutionObservation::parse(&self.turn().scope().scope_id, &data)
+        })();
+        match result {
+            Ok(value) => self
+                .observation
+                .set(value)
+                .map_err(|_| {
+                    self.close_channel();
+                    refused()
+                })
+                .map(|()| {
+                    self.observation
+                        .get()
+                        .expect("original observation stored once")
+                }),
+            Err(error) => {
+                self.close_channel();
+                Err(error)
+            }
+        }
+    }
+
+    /// Retained data is inspectable after expiry/cleanup, never a fresh permit.
+    pub fn received_execution_observation(&self) -> Option<&GuestExecutionObservation> {
+        self.observation.get()
+    }
+
     /// Previously received data remains inspectable for diagnosis after expiry
     /// or channel failure; this grants no live work or producer/accounting fact.
     pub fn received_broker_call(&self) -> Option<&GuestCallOffer> {

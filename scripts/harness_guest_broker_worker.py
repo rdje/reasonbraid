@@ -161,11 +161,12 @@ def run_execution(channel, *, source_bridge, reply_reader):
                 if watcher.cancel.is_set():
                     return watcher.reason or 'cancelled'
                 execution.run()
-                return 'guest_execution_observed'  # lifecycle data, never goal/usage
             finally:
                 # run() consumes original pending VM cleanup and joins local
                 # broker I/O. Closing these copies deletes no source files.
                 execution.close()
+        execution.publish_observation()
+        return 'guest_execution_observed'  # lifecycle data, never goal/usage
     finally:
         try:
             if watcher is not None:

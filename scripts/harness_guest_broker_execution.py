@@ -1,10 +1,14 @@
 """Original granted VM/broker coordination; host observations remain data only."""
 
+import json
+import selectors
 import threading
 import time
 
 from harness_guest_broker_turn import GuestBrokerTurn
 from harness_guest_input_capsule import _PrivateOwner
+from harness_guest_result import GuestExecutionResult
+from harness_worker_control import MAX_FRAME_BYTES, MAX_WAIT_SECONDS
 import harness_monitored_worker as monitor
 import harness_private_store as store
 from harness_runtime_dependencies import PublicCommandCleanupPending
@@ -18,7 +22,8 @@ class GuestBrokerExecution(_PrivateOwner):
     No child/console observation becomes usage, Node settlement or goal outcome.
     """
     __slots__ = ('_lock', '_inputs', '_parent', '_turn', '_attempted', '_closed',
-                 '_running_thread', '_result', '_vm_error', '_errors')
+                 '_running_thread', '_result', '_vm_error', '_errors',
+                 '_observation_attempted')
 
     def __init__(self, inputs, parent, *, source_bridge):
         if hasattr(self, '_lock'):
@@ -34,6 +39,7 @@ class GuestBrokerExecution(_PrivateOwner):
         object.__setattr__(self, '_result', None)
         object.__setattr__(self, '_vm_error', None)
         object.__setattr__(self, '_errors', [])
+        object.__setattr__(self, '_observation_attempted', False)
 
     def _record(self, error):
         with self._lock:
@@ -149,6 +155,61 @@ class GuestBrokerExecution(_PrivateOwner):
         except BaseException as error:
             self._record(error)
             raise
+
+    def publish_observation(self):
+        """Publish bounded lifecycle data once, after actual local cleanup.
+
+        The original work cut still bounds this optional diagnostic send. No
+        console bytes, usage, remote cleanup or outer outcome are inferred.
+        Failure grants no retry; original Node/source owners remain separate.
+        """
+        with self._lock:
+            if self._observation_attempted:
+                raise store.Refused('one original guest observation send required')
+            object.__setattr__(self, '_observation_attempted', True)
+            exchange = self._turn.exchange
+            if (not self._closed or self._running_thread is not None or self._errors
+                    or type(self._result) is not GuestExecutionResult
+                    or not self._inputs._closed or not self._inputs._guest._closed
+                    or not self._turn._closed or self._turn._thread.ident is None
+                    or self._turn._thread.is_alive() or self._turn.error is not None
+                    or exchange is None or exchange.call._inputs is not self._inputs):
+                raise store.Refused('cleaned original guest observation required')
+            observed = self._result.data()
+            value = {key: observed[key] for key in (
+                'child_outcome', 'child_exit', 'direct_child_reaped',
+                'group_signals_confirmed', 'output_complete', 'input_reverified',
+                'original_deadline_applied', 'stdout_bytes', 'stderr_bytes',
+                'provider_usage', 'outer_outcome', 'launch_qualified')}
+            value.update(protocol=2, kind='guest_execution_observed',
+                scope_id=self._inputs.offer.guest.scope_id,
+                sequence=exchange.call._sequence,
+                broker_response_delivered=exchange.call._response_delivered)
+            payload = json.dumps(value, separators=(',', ':'), allow_nan=False).encode('ascii')
+            if not 0 < len(payload) <= MAX_FRAME_BYTES:
+                raise store.Refused('bounded original guest observation required')
+            data = len(payload).to_bytes(4, 'big')+payload
+            deadline = min(self._inputs._deadline, time.monotonic()+MAX_WAIT_SECONDS)
+        # The broker has joined, so no concurrent call publisher can interleave.
+        # Local close intentionally cancels the work Event; this data-only send
+        # uses no preparation guard or reopened input, and renews no work time.
+        with selectors.DefaultSelector() as selector:
+            selector.register(self._parent.channel, selectors.EVENT_WRITE)
+            while data:
+                remaining = deadline-time.monotonic()
+                if remaining <= 0:
+                    raise store.Refused('original guest observation deadline')
+                if not selector.select(min(remaining, 0.05)):
+                    continue
+                try:
+                    count = self._parent.channel.send(data)
+                except (BlockingIOError, InterruptedError):
+                    continue
+                if count <= 0:
+                    raise store.Refused('original guest observation channel closed')
+                data = data[count:]
+        if time.monotonic() >= deadline:
+            raise store.Refused('original guest observation deadline')
 
     @property
     def turn(self):

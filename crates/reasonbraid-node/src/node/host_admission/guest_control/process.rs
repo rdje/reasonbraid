@@ -10,7 +10,8 @@ use std::time::{Duration, Instant};
 
 use super::clock::GuestControlClock;
 use super::{
-    GuestCallNoticeKind, GuestCallOffer, GuestControlReady, HostGuestCallPolicy, PreparedHostGuest,
+    GuestCallNoticeKind, GuestCallOffer, GuestControlReady, GuestExecutionObservation,
+    HostGuestCallPolicy, PreparedHostGuest,
 };
 use crate::node::host_admission::control::{
     spawn_command, write_until, GuestWork, GUEST_BROKER_SCRIPT, GUEST_SCRIPT,
@@ -100,6 +101,8 @@ pub struct HostGuestWorker {
     call: OnceLock<GuestCallOffer>,
     notice_attempted: AtomicBool,
     notice: OnceLock<GuestCallNoticeKind>,
+    observation_attempted: AtomicBool,
+    observation: OnceLock<GuestExecutionObservation>,
     uncertainty: OnceLock<UncertaintyIntent>,
     clock: GuestControlClock,
 }
@@ -156,6 +159,26 @@ impl StoppedHostGuest {
     }
     pub fn environment(&self) -> Option<&str> {
         self.owner.environment()
+    }
+
+    /// Original received labels survive direct cleanup; no accounting authority.
+    pub fn execution_observation(&self) -> Option<&GuestExecutionObservation> {
+        self.owner.received_execution_observation()
+    }
+    pub fn broker_call(&self) -> Option<&GuestCallOffer> {
+        self.owner.received_broker_call()
+    }
+    pub fn broker_notice(&self) -> Option<GuestCallNoticeKind> {
+        self.owner.published_broker_notice()
+    }
+    pub fn execution_grant_published(&self) -> bool {
+        self.owner.execution_grant_published()
+    }
+    /// Original durable uncertainty observation; neither a new write nor release.
+    pub fn uncertainty_recorded(&self) -> bool {
+        self.owner
+            .uncertainty()
+            .is_some_and(|intent| intent.recorded())
     }
 
     /// Transfer the exact original active turn only after owned direct cleanup.
@@ -248,6 +271,8 @@ impl PreparedHostGuest {
             call: OnceLock::new(),
             notice_attempted: AtomicBool::new(false),
             notice: OnceLock::new(),
+            observation_attempted: AtomicBool::new(false),
+            observation: OnceLock::new(),
             uncertainty: OnceLock::new(),
             clock: GuestControlClock::new(deadline),
         };

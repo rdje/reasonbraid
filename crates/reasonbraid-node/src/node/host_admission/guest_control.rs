@@ -18,6 +18,8 @@ mod prepared;
 pub use prepared::{GuestWorkerPrepareError, PreparedHostGuest};
 mod frame;
 pub use frame::GuestControlReady;
+mod observation;
+pub use observation::GuestExecutionObservation;
 mod clock;
 mod process;
 pub(super) use process::SourceFixtureBinding;

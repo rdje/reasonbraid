@@ -9,6 +9,7 @@ import subprocess
 import sys
 import time
 import traceback
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -16,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts'))
 sys.path.insert(0, str(ROOT/'scripts/tests'))
 import harness_guest_broker_worker as broker
+import harness_guest_broker_execution as execution_flow
 import harness_guest_source_broker_worker as entry
 import harness_guest_session as session
 from harness_guest_input_capsule import GuestInputReceiver
@@ -60,6 +62,7 @@ def child(mode, status_fd):
         created, executions, producers = [], [], []
         original_inputs, original_execution = broker.GuestBrokerInputs, broker.GuestBrokerExecution
         original_announce = broker._announce
+        original_publish = original_execution.publish_observation
 
         def inputs(*args, **options):
             owner = original_inputs(*args, **options)
@@ -75,6 +78,15 @@ def child(mode, status_fd):
             original_announce(channel, prepared, deadline)
             if mode == 'immediate-grant':
                 assert executions[0]._parent.execution_available.wait(2), 'ready published before execution slot armed'
+
+        def publish(owner):
+            assert owner._inputs._closed and owner._inputs._guest._closed
+            assert owner._turn._closed and not owner._turn._thread.is_alive()
+            if mode == 'late-observation':
+                clock = SimpleNamespace(monotonic=lambda: owner._inputs._deadline+1)
+                with patch.object(execution_flow, 'time', clock):
+                    return original_publish(owner)
+            return original_publish(owner)
 
         def producer(qemu, images, work, port, **options):
             owner = created[0]
@@ -104,9 +116,17 @@ def child(mode, status_fd):
         with patch.object(broker, 'GuestBrokerInputs', side_effect=inputs), \
                 patch.object(broker, 'GuestBrokerExecution', side_effect=execution), \
                 patch.object(broker, '_announce', side_effect=announced), \
+                patch.object(original_execution, 'publish_observation', publish), \
                 patch.object(session.vm, 'run', side_effect=producer), \
                 patch.object(entry.sys, 'argv', ['fixed-source-broker']):
             status = entry.main()  # actual isolated flags and physical stdio0/1/2
+        if executions and executions[0]._observation_attempted:
+            try:
+                executions[0].publish_observation()
+            except store.Refused:
+                pass
+            else:
+                raise AssertionError('original observation send repeated')
         assert all(owner._closed and owner._guest._closed for owner in created)
         assert all(not owner.turn._thread.is_alive() for owner in executions)
         assert all(owner.turn._closed for owner in executions)
@@ -161,6 +181,20 @@ class GuestSourceExecutionControls(unittest.TestCase):
                     if mode == 'cancel-vm':
                         self.assertEqual(receive(status_read), {'phase': 'vm-active'})
                         peer.close()
+                    elif mode == 'late-observation':
+                        self.assertEqual(peer.recv(1), b'')
+                    else:
+                        observed = json.loads(read(peer, int.from_bytes(read(peer, 4), 'big')))
+                        self.assertEqual(observed, {
+                            'protocol':2, 'kind':'guest_execution_observed',
+                            'scope_id':value['scope_id'], 'sequence':1,
+                            'child_outcome':'completed', 'child_exit':0,
+                            'direct_child_reaped':True, 'group_signals_confirmed':True,
+                            'output_complete':True, 'input_reverified':True,
+                            'original_deadline_applied':True,
+                            'stdout_bytes':len(b'{"provider_usage":999}'), 'stderr_bytes':0,
+                            'broker_response_delivered':True, 'provider_usage':None,
+                            'outer_outcome':None, 'launch_qualified':False})
             result = receive(status_read)
             self.assertEqual(result['phase'], 'done', result)
             process.communicate(timeout=5)
@@ -197,6 +231,11 @@ class GuestSourceExecutionControls(unittest.TestCase):
         result = self.run_child('cancel-vm')
         self.assertEqual(result['vm_calls'], 1)
         self.assertTrue(result['observed'])
+
+    def test_late_observation_refuses_without_new_cut_after_original_cleanup(self):
+        result = self.run_child('late-observation')
+        self.assertEqual(result, {'phase':'done','status':1,'vm_calls':1,
+                                  'broker_started':True,'observed':True})
 
 
 if __name__ == '__main__':

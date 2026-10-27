@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-27 Fixed source-bridge broker bootstrap](2026-10-27_fixed-source-bridge-broker-bootstrap.md) | fixed stdio bridge; borrowed physical owner | R0861 marks dedicated source bridge before threads/queries, retains through original cleanup and detaches stdio wrapper; six controls pass, Node creation/handoff remain separate. |
 | [2026-10-27 Actual producer input comparison before key and queries](2026-10-27_actual-producer-input-comparison-before-key-and-queries.md) | actual opened objects; no permit | R0860 adds explicit source-bound Session checks before queries/key and later use; five actual-source controls pass with simulated runtimes/one synthetic key, original Node bridge remains pending. |
 | [2026-10-27 Original-call opened-input publication](2026-10-27_original-call-opened-input-publication.md) | exact held sources; one original export | R0859 retains original locks/source versions/cut and sends rights once; receiver shutdown interruption leak reproduced/fixed, seven focused controls pass; producer comparison/Node bridge separate. |
 | [2026-10-27 Startup-only opened-input capsule receiver](2026-10-27_startup-only-opened-input-capsule-receiver.md) | bounded source leases; startup only | R0858 adopts actual fixed-role rights with noninheritability/refusal cleanup and original cut; six native controls pass, guarded sender/producer match remain separate. |

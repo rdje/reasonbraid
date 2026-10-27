@@ -1,6 +1,18 @@
 # DEV_NOTES.md
 
 
+## 2026-10-27 — Fixed source-bridge broker bootstrap (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.1`)
+
+R0861 adds an explicit isolated argument-free Python entrypoint requiring a
+dedicated anonymous source bridge in stdio1. Reject control aliases, mark bridge
+noninheritable before watcher/query startup, retain it through original input
+cleanup/watcher join, and detach its borrowed stdio wrapper on every exit.
+Prelude/read share earliest preparation cut; old CLI unchanged. Six focused
+controls pass including six real CLI children, actual bridge lifetime/alias and
+borrowed physical ownership. No call/export/VM/provider or Node bridge wiring;
+Node endpoint creation/retention follows. Wire/SDK/macros stable. Details:
+docs/decisions/2026-10-27_fixed-source-bridge-broker-bootstrap.md.
+
 ## 2026-10-27 — Compare actual producer inputs before key/queries (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.3`)
 
 R0860 compares all eight actual protected producer source handles with received
@@ -997,162 +1009,23 @@ controls pass; actual TLS producer attribution, durable spend/native and live
 admission remain later. Rust SDK1/channel7 and macro statuses unchanged. Details:
 docs/decisions/2026-10-26_prepared-host-completion-facts.md.
 
-## 2026-10-26 — Finalized physical result controls consumption (`PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.3.1.1`)
-
-R0777 derives consumed/dead-letter protection from the finalized own physical
-result plus own-node event, preserving typed domain refusal while malformed bytes stay
-held and correctable. JSON-null unfinished claims are excluded in both recent
-terminal readers. Existing view columns/precedence and raw receipt durability
-remain. One isolated native PostgreSQL probe reproduces the old classification
-and passes21 boundary controls, with verified cleanup; authored public HTTP,
-RLS/presence and affected collections remain later. Macro statuses unchanged.
-Details: docs/decisions/2026-10-26_consumed-requires-final-physical-result.md.
-
-## 2026-10-26 — Recover historical failure receipts (`PEER-COLLAB.4.3.2.2.2.3.6.2.4.3.2`)
-
-R0776 recovers one durable receipt per terminal failed attempt without changing
-its evidence/history/timestamps or contacting a provider. Historical usage stays
-omitted, including elapsed time. Restart resends the original event id; accepted
-or refused receipts are never recreated. One selected synthetic restart control
-passes (retained/missing reason, lost send, reopen, unchanged facts, no provider
-calls and refusal dedup). Central unproved bindings retain their holds under
-R0775; accounting/window/full CI remain later. Macro statuses unchanged. Details:
-docs/decisions/2026-10-26_historical-failure-receipt-recovery.md.
-
-## 2026-10-26 — Guard unproved legacy failure bindings (`PEER-COLLAB.4.3.2.2.2.3.6.2.4.3.1`)
-
-R0775 adds private prospective binding provenance before historical receipt
-recovery. Existing rows remain unproved; a fresh failure cannot settle their
-latest reservation JSON, claim the physical result or quarantine them. Prior
-finalized receipts still use hash-checked replay. No wire/client authority or
-view columns change, and no historical backfill is inferred. Syntax/format smoke
-only; authored HTTP/migration qualification and retained-history reconciliation
-remain later. Macro statuses unchanged. Details:
-docs/decisions/2026-10-26_legacy-failure-binding-guard.md.
-
-## 2026-10-26 — Rust worker7 failure receipts (`PEER-COLLAB.4.3.2.2.2.3.6.2.4.2`)
-
-R0774 wires strict channel7 failure/result callbacks through the paired journal
-writer and existing acknowledged delivery. Failed work is never dispatched
-again; pending/accepted failure receipts suppress an extra dead letter, while
-permanent refusal preserves fallback. Full reasons stay local, wire reasons
-are storable/bounded, and absent tokens remain unknown. The retired secret CLI
-argument is removed and synthetic rollback argv updated. Syntax/format smoke
-and four focused Python controls pass; native worker/CLI/accounting and old-
-journal recovery remain later. Macro statuses unchanged. Details:
-docs/decisions/2026-10-26_rust-worker-7-failure-receipts.md.
-
-## 2026-10-26 — Atomic known-failure journal API (`PEER-COLLAB.4.3.2.2.2.3.6.2.4.1`)
-
-R0773 adds one-transaction failed-known/event writing and separate terminal
-callbacks for direct/proven failure, preserving completion-only/no-event APIs
-and SDK1. Elapsed measurement precedes the write; unknown token charges remain.
-Syntax/format smoke passes. Selected SQLite/supervisor controls are authored;
-the cold native run remains owned confirmation, not final-source qualification.
-Rust worker6 wiring and old-journal recovery follow; full integration remains
-later. Macro statuses unchanged. Details:
-docs/decisions/2026-10-26_atomic-known-failure-journal-and-reports.md.
-
-## 2026-10-26 — Server7 failure receipts (`PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.2`)
-
-R0772 implements channel7/frozen6: strict known-failure receipts settle their
-physical command's own hold conservatively, without a contribution or logical
-answer claim. Both versions keep extensions/range/enrolment;5 retires. Current
-work schemas generated, old flag description corrected, Python producer follows7;
-Rust node6 awaits atomic failure emission. Syntax/format, schema writer and Python self-controls pass; current HTTP/
-window/ledger controls authored, native/type/rollback qualification deferred.
-A malformed-result consumed-state risk is owned at6.2.3.2.3.1 before that batch.
-Macro statuses unchanged. Details:
-docs/decisions/2026-10-26_server-7-known-failure-settlement.md.
-
-## 2026-10-26 — Prepared failure-report vocabulary (`PEER-COLLAB.4.3.2.2.2.3.6.2.3.2.1`)
-
-R0771 adds separate channel7 work-report/result/usage and known-failure core
-types, with required physical/attempt identity and no client accounting fields.
-Unknown usage keeps reserved charging; existing channel6/SDK1 types stay intact.
-Active server/node and window5/6 remain until activation; central settlement and
-atomic failure delivery are still pending. Four selected core contract tests pass;
-macro statuses unchanged. Details:
-docs/decisions/2026-10-26_channel-7-work-report-types.md.
-
-## 2026-10-26 — Immutable retry identities (`PEER-COLLAB.4.3.2.2.2.3.6.2.3.1.1`)
-
-R0770 issues a fresh command/reservation for an authorized risky retry, keeps the
-parent payload/hold quarantined, and chooses one server-owned logical outcome.
-Late physical answers settle only their own hold, including a refused second
-answer. The replay response identifies the new command; superseded parents
-refuse replay. Nullable private metadata0128 preserves existing view/channel/SDK
-shapes. Receipt-order and current replay/replacement controls are authored,
-unexecuted; small Rust syntax/format check passes. Native/type/migration/rollback
-qualification6.2.3.1.2 and historical reconciliation6.2.3.1.3 remain later owners.
-Macro statuses unchanged. Details:
-docs/decisions/2026-10-26_retry-commands-keep-their-own-reservations.md.
-
-## 2026-10-26 — Recruitment presence evaluation time (`PEER-COLLAB.4.3.2.2.2.3.12.1`)
-
-R0769 compares candidate lease expiry with respond/close's database evaluation
-instant after waits, alongside claim/wake evaluation. The public presence view,
-lease writers, state precedence and offline allowance remain. Small syntax/
-format check passes; native wait/expiry/response/panel controls remain12.2/38.3
-in the later batch. Macro statuses unchanged. Details:
-docs/decisions/2026-10-26_recruitment-presence-evaluation-time.md.
-
-## 2026-10-25 — Counterpart expiry statement time (`PEER-COLLAB.4.3.2.2.2.3.11.1`)
-
-R0768 changes acceptance's counterpart expiry predicate from transaction BEGIN
-time to the terms statement's time, after guard/admission waits. Authority time,
-own-row precedence, digests, receipts/effects and HTTP families remain. Small
-syntax/format check passes; native wait/expiry qualification remains11.2/38.3
-in the later batch. Macro statuses unchanged. Details:
-docs/decisions/2026-10-25_federation-counterpart-expiry-statement-time.md.
-
-## 2026-10-25 — Guarded call inspection (`PEER-COLLAB.4.3.2.2.2.3.10.4`)
-
-R0767 combines hidden/absent inspection answers with retained caller lifetime,
-fresh identity and one borrowed permission/body transaction. Existing named/
-owner permission, owner-probe audit and successful body remain; store failures
-keep server codes. Public hidden open/closed/absent assertions are authored,
-unexecuted; fast syntax/format passes. Native10.2/20.9.1/38.3 remains the later
-batch. Macro statuses unchanged. Details:
-docs/decisions/2026-10-25_recruitment-hidden-target-answers.md.
-
-## 2026-10-25 — Hidden close answers (`PEER-COLLAB.4.3.2.2.2.3.10.3`)
-
-R0766 checks call visibility before exposing close-state errors: hidden foreign/
-unknown callers get the absent404 template, while local/offered/named/authorized
-callers keep visible errors and actual close authority remains unchanged. Retained
-guards and panel semantics remain; tentative authorized closed-call admissions roll
-back. Public hidden open/closed/absent/no-panel assertions are authored, unexecuted;
-fast syntax/format passes. Native10.2 and inspection10.4 remain owned. Macro
-statuses unchanged. Details: docs/decisions/2026-10-25_recruitment-hidden-target-answers.md.
-
-## 2026-10-25 — Hidden recruitment responses (`PEER-COLLAB.4.3.2.2.2.3.10.1`)
-
-R0765 gives unoffered foreign call responses the absent-call404 template before
-target-specific refusals. Caller enrollment/early retirement is target-independent;
-fresh guarded checks and local/offered consent/window behavior remain. Public
-join/decline/no-row assertions are authored for the later batch; only the small
-syntax/format check has run. Close/inspection implementation10.3/10.4 and native
-qualification10.2 remain owned. Macro statuses unchanged. Details:
-docs/decisions/2026-10-25_recruitment-hidden-target-answers.md.
-
 The entries before those above were rotated into reachable Git history at the
-**forty-first rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**forty-second rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 7ce8139454a28c5d34f285cf7495612cb1ca263a:DEV_NOTES.md
+git show b4b3eede42ed260c447c52d459326cb691da1a6d:DEV_NOTES.md
 ```
 
-That snapshot is 74496 bytes and 1165 lines, and contains 98 dated
-entries; its Git blob is `2e8e30b8bb67c860cdb22c140456990d5a9c9de0` and its SHA-256 is
-`f5bf7d7b3e0776aaa07c059ca9a152c0b7bc95aeccf914e926ec175df0ae5e2a`. It carries the fortieth rotation's
+That snapshot is 74856 bytes and 1160 lines, and contains 99 dated
+entries; its Git blob is `f24519cd955048277c66464438ecb28300370a5b` and its SHA-256 is
+`ac878049137872d7981d5268d9ed32d87d89999c0f24896071965b5279e3360f`. It carries the forty-first rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **10 record(s) rotated out, 89 kept, lossless** — every retired heading was retrieved from the
+⛔ **13 record(s) rotated out, 87 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

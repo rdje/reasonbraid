@@ -72,7 +72,7 @@ def _announce(channel, prepared, deadline):
         raise store.Refused('broker readiness deadline')
 
 
-def run_preparation(channel):
+def run_preparation(channel, *, source_bridge=None):
     """Own original inputs, sole unarmed parent watcher and channel through exit.
 
     The absolute lifetime starts before the first read. EOF/expiry/extra input
@@ -82,6 +82,9 @@ def run_preparation(channel):
     watcher = None
     try:
         started = time.monotonic()
+        if source_bridge is not None:
+            from harness_guest_source_bridge import prepare_bridge
+            prepare_bridge(channel, source_bridge)
         payload, offer = read_offer(channel, deadline=started+MAX_WAIT_SECONDS)
         deadline = started+offer.guest.lifetime_ms/1000
         _preparation_guard(deadline, None)
@@ -104,8 +107,17 @@ def run_preparation(channel):
             if watcher is not None:
                 watcher.close()
         finally:
-            if type(channel) is socket.socket:
-                channel.close()
+            try:
+                if type(channel) is socket.socket:
+                    channel.close()
+            finally:
+                # Borrowed endpoint stays held until input/pending cleanup and
+                # watcher join have finished. Caller owns its physical close.
+                if type(source_bridge) is socket.socket:
+                    try:
+                        source_bridge.shutdown(socket.SHUT_RDWR)
+                    except OSError:
+                        pass
 
 
 def main():

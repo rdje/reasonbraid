@@ -21288,12 +21288,71 @@ silently promoted.
                                   snapshot/Git retrieval retained by published tool.
                                 Completion: REASONBRAID-REPAIR-0860; exact commit via Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2`
-                          Status: `pending`
+                          Status: `in_progress`
                           Goal: original Node-created direct private input bridge
                             from original broker to fixed producer startup,
                             endpoint/call/scope/once custody and fixed source mode.
                             Node never treats labels/pins alone as input origin;
                             split after capsule1 and observed platform constraints.
+                          Split before code: fixed Python source-bridge bootstrap1;
+                            Node pair/explicit source family and retention2;
+                            original once producer-end handoff under turn loans3.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.1`
+                            Status: `done`
+                            Goal: fixed isolated argument-free source-broker
+                              entrypoint, dedicated anonymous stdio1 bridge before
+                              watcher/query startup, no control alias; preserve
+                              original preparation cut and keep borrowed bridge
+                              outer to cleanup. Detach stdio socket wrapper on
+                              every exit, no call/export/VM/provider/default route.
+                            - [x] ROOT CAUSE — fixed stdout FileIO owns its slot;
+                              raw socket close would compete for that descriptor.
+                              Actual current broker4185a7 and held-source5b1ded
+                              contracts reviewed; explicit separate source entry
+                              required before Node stdout handoff, no silent mode.
+                            - [x] FIX — fixed stdio0/1, flags/no args, startup-only
+                              distinct anonymous source privacy; prelude included
+                              before first-read clock, source retained through
+                              cleanup/join, main detaches every borrowed wrapper.
+                            - [x] ADDRESSED — python3 -B -m unittest discover -s
+                              scripts/tests -p test_harness_guest_source_*.py,
+                              622652/97ec97 exit=0/full,6tests1.078s; six actual CLI
+                              children reaped, true same-FD ownership/lifetime/
+                              aliases/clock; synthetic small runtime sources.
+                            - [x] NO REGRESSION — existing fixed CLI/default flow
+                              unchanged; source option starts no call/export/key/
+                              VM/provider. Sole actual watcher and one helper
+                              thread joined, all native children reaped; no broad
+                              manual/repeated unchanged verification or Node claim.
+                            - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                              MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                              tree/frontier/index sync. README/product wire/SDK/
+                              schema/macros stable. Scoped bridge/stdio/clock fact
+                              promoted, no general lesson. Node pair2/handoff3/
+                              hold/producer/native4.4/full CI/fresh API38.3 open.
+                            Normal hook9ac5c2/06763b exit=1: DEV_NOTES.md runway
+                              alone,358B headroom <836B p90. Own standard lossless
+                              dev-notes rotation here, no threshold/code/check
+                              change. Pages80ebf6/book43a542/cache899e5b exit=0;
+                              historical API index post-build d0de0a matches cache,
+                              no fresh API qualification or repeated code check.
+                            Standard dev-notes rotation80fb14/bc52a6 exit=0:
+                              forty-second,13 retired/87 kept,66,980B with9,020B
+                              headroom >=8,360B target; Git retrieval retained.
+                              No feature implementation/check change.
+                            Completion: REASONBRAID-REPAIR-0861; exact commit via Git.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.2`
+                            Status: `pending`
+                            Goal: Node-created pair before original broker launch,
+                              explicit held source/launch family, consume only
+                              publisher endpoint into fixed stdout slot and retain
+                              exact producer endpoint through direct cleanup.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.3`
+                            Status: `pending`
+                            Goal: original once producer-end handoff with original
+                              call/scope and retained worker/turn loan, no supplied
+                              fd/command/data-derived origin or mutable-turn loan
+                              conflict. Fixed producer startup remains producer4.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.3`
                         Status: `pending`
                         Goal: original fresh Node hold bound to original staged
@@ -22245,7 +22304,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2` | `pending` | Split original Node-created broker→producer bridge |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.2` | `pending` | Original Node pair and explicit source launch family |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -22668,6 +22727,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-0861` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.1`): fixed source-bridge bootstrap/stdio ownership; six focused controls and six actual CLI children pass, original Node pair next; exact commit via Git.
 - `REASONBRAID-REPAIR-0860` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.3`): actual protected producer sources match before queries/key and later use; five focused controls pass, capsule library complete within scope; original Node bridge next, exact commit via Git.
 - `REASONBRAID-REPAIR-0859` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.2`): original call source publication once under retained locks/version/cut; six focused actual-rights controls pass; producer matching separate, exact commit via Git.
 - `REASONBRAID-REPAIR-0858` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.1`): bounded startup source-lease receiver; six focused actual-rights controls pass after local JSON refusal normalization; sender/comparison separate, exact commit via Git.

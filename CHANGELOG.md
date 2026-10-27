@@ -1,6 +1,18 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Fixed source-bridge broker bootstrap (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.1`)
+
+R0861 adds an explicit isolated argument-free Python entrypoint requiring a
+dedicated anonymous source bridge in stdio1. Reject control aliases, mark bridge
+noninheritable before watcher/query startup, retain it through original input
+cleanup/watcher join, and detach its borrowed stdio wrapper on every exit.
+Prelude/read share earliest preparation cut; old CLI unchanged. Six focused
+controls pass including six real CLI children, actual bridge lifetime/alias and
+borrowed physical ownership. No call/export/VM/provider or Node bridge wiring;
+Node endpoint creation/retention follows. Wire/SDK/macros stable. Details:
+docs/decisions/2026-10-27_fixed-source-bridge-broker-bootstrap.md.
+
 ## 2026-10-27 — Compare actual producer inputs before key/queries (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.3`)
 
 R0860 compares all eight actual protected producer source handles with received

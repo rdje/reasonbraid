@@ -3240,6 +3240,32 @@ fixed worker entrypoint. Original Node-created bridge, fresh hold/Dispatch,
 positive Node/VM/provider and native qualification remain pending. Details:
 `docs/decisions/2026-10-27_actual-producer-input-comparison-before-key-and-queries.md`.
 
+### Fixed source-bridge broker startup
+
+A separate fixed Python entrypoint, `harness_guest_source_broker_worker.py`,
+prepares the same protocol2 broker while requiring a dedicated source bridge
+in stdout's fixed slot. Its control remains stdin. It accepts no arguments or
+caller-selected descriptor/command and requires isolated/no-site/no-bytecode
+execution. The existing broker entrypoint keeps its current behavior.
+
+Before watcher threads or runtime queries, startup checks that the source
+bridge is an anonymous connected Unix stream distinct from control and marks
+it noninheritable/nonblocking. The startup prelude and first read share the
+earliest preparation clock. Keep the bridge open through protected input
+cleanup and watcher join, then shut it down while leaving physical close to
+its caller. The fixed main detaches the socket wrapper borrowed from stdout,
+so stdout's existing FileIO never competes with that wrapper to close its FD.
+Diagnostics use stderr only.
+
+Six focused controls pass, including six real fixed CLI children, control-alias/
+pipe/family/flag refusal, actual source lifetime and injected main success/error
+ownership. They execute no VM/provider or source export. The new entrypoint
+still performs preparation only; it accepts no execution grant or call. Node
+creation/retention of the bridge endpoints, held source-family selection and
+original producer-end handoff remain separate work. Anonymous socket shape
+alone supplies no Node/peer origin. Details:
+`docs/decisions/2026-10-27_fixed-source-bridge-broker-bootstrap.md`.
+
 ### Retained original Node call reception
 
 `worker.receive_broker_call()` attempts one first-call receive on that original

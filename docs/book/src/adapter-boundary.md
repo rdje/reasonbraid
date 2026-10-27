@@ -3464,9 +3464,31 @@ creates no Dispatch/usage/cleanup fact. Two focused library controls pass time/d
 actual held source/family/work replacement and symlink checks. One selected Node
 control passes premature and foreign-turn custody recovery, with two children
 reaped and no call facts/events. Actual positive Node preparation remains
-unqualified while the fixed broker is preparation-only. Frame/controller handoff,
-fixed source launch and actual native qualification follow separately. Details:
+unqualified while the fixed broker is preparation-only. Frame generation is implemented below; controller allocation, fixed source
+launch and actual native qualification follow separately. Details:
 `docs/decisions/2026-10-27_original-input-fixed-source-preparation.md`.
+
+### Source preparation frame retains original elapsed time
+
+`prepared.preparation_frame()?` encodes the source wrapper from that actual
+retained preparation. It accepts no replacement hold, call, configuration or
+deadline. The nested fixture uses original pending scope/call and host-selected
+profile/port/work; the nested call uses original validated scope/sequence/work,
+request extent, output cap and hash. Associations and hold bounds must agree.
+
+Lifetime is derived again from the same absolute cut, rounded down to remaining
+whole milliseconds. The config view saved earlier cannot start a new lifetime.
+The entire JSON wrapper fits1–4096 bytes plus its four-byte length prefix, and
+original input/source/work/time are rechecked after encoding.
+
+The returned bytes copy data. They send nothing, move no source handles and
+start no worker or provider. Repeated encoding cannot renew the cut, and an old
+frame cannot replace the original preparation in fixed launch. Control
+allocation, pending/source handoff and launch remain separate work; the original
+input stays whole until that boundary succeeds. One focused Rust control passes
+actual isolated Python parsing/legacy refusal and association/cap/size checks.
+Those data controls do not qualify actual Node/VM/provider execution. Details:
+`docs/decisions/2026-10-27_original-source-preparation-frame.md`.
 
 ### Retained original Node call reception
 

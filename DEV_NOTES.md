@@ -1,6 +1,16 @@
 # DEV_NOTES.md
 
 
+## 2026-10-27 — Original source preparation frame (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3.2`)
+
+R0868 encodes strict bounded source preparation from retained input/policy/call/
+actual pending hold. Remaining life comes from the same absolute cut; copied
+config/frame renews nothing and moves no handles. One selected Rust control passes
+actual Python decoding/legacy refusal plus association/cap/whole-wrapper bounds.
+Original input stays intact until fixed controller allocation/launch4; actual
+positive Node/VM/provider remains later. Wire/SDK/schema/macros stable. Details:
+docs/decisions/2026-10-27_original-source-preparation-frame.md.
+
 ## 2026-10-27 — Original input fixed source preparation (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3.1`)
 
 R0867 adds no-argument prepare_fixture on actual GuestProducerInput. It keeps the

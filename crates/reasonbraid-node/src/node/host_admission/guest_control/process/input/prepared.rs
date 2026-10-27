@@ -2,6 +2,8 @@
 use super::*;
 use crate::node::host_admission::control::{HostFixtureConfig, WorkerFiles};
 
+mod frame;
+
 /// Original input and read-only fixed source/work custody, not execution authority.
 /// No caller paths, descriptors, command, copied offer or renewed deadline enter.
 /// The original worker remains borrowed through this owner and every error.

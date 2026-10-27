@@ -21565,7 +21565,7 @@ silently promoted.
                           exchange5/actual4.4/full CI/fresh API38.3 remain open.
                         Completion: REASONBRAID-REPAIR-0866; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3`
-                        Status: `in progress`
+                        Status: `done`
                         Goal: consume actual GuestProducerInput into fixed source
                           preparation with no path/FD/command selectors; retain
                           original pending/endpoint/worker/offer on every error,
@@ -21573,8 +21573,10 @@ silently promoted.
                         Split before code2026-10-27: preparation can retain the
                           whole original input until launch. Own held fixed source,
                           one attempt and absolute time here before moving pending
-                          into a controller. Data frame/control handoff follows;
-                          actual positive Node call remains native4.4, no forged
+                          into a controller. Data frame completed R0868; actual
+                          control handoff remains with fixed launch4. Preparation
+                          children1/2 are library-qualified, not original positive
+                          call/launch. Actual positive Node call remains native4.4, no forged
                           private ready/call state as a test shortcut.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3.1`
                           Status: `done`
@@ -21612,16 +21614,56 @@ silently promoted.
                             launch4/exchange5/native4.4/full CI/fresh API38.3 open.
                           Completion: REASONBRAID-REPAIR-0867; exact commit via Git.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3.2`
-                          Status: `pending`
-                          Goal: encode strict source preparation from retained
-                            original call/policy/hold, then move exact pending and
-                            source binding into fixed controller without losing
-                            any endpoint/owner on allocation/preparation error.
-                            Recompute remaining life from original absolute cut
-                            at send; no new deadline from a data snapshot.
+                          Status: `done`
+                          Goal: encode strict bounded source preparation from
+                            retained original call/policy/hold and absolute cut,
+                            without source/hold transfer or caller selectors.
+                            Recompute whole remaining life, never use the old
+                            config snapshot as a fresh deadline. Original input
+                            stays intact until fixed launch4 allocates control.
+                          Scope refinement before code2026-10-27: cc263180 keeps
+                            input whole through preparation. Actual control pair/
+                            pending/source binding belongs with launch4, not an
+                            intermediate public preparation which cannot launch.
+                            No dropped endpoint or new trust constructor; parent
+                            preparation3 closes after its data/frame children.
+                          Read be317f: actual hold fields, existing guest frame
+                            pattern and strict Python source parser; R0867 code/
+                            policy/call/clock/book inputs unchanged since signoff.
+                          - [x] ROOT CAUSE — actual hold/guest frame/parser
+                            be317f and R0867 input/config/cut code read. Encoding
+                            must use original cut, not config data as a new life;
+                            source/control transfer stays with fixed launch4.
+                          - [x] FIX — no-argument frame from retained owner,
+                            strict nested original policy/call/hold associations,
+                            caps and1..4096 payload; whole remaining ms and
+                            source/work/input/time checked before/after encoding.
+                          - [x] ADDRESSED — cargo test -p reasonbraid-node --lib
+                            source_fixture_frame_matches_actual_python_decoder
+                            -- --nocapture c0da7f/4971cc exit=0/full:1passed,
+                            70filtered0.18s/33.46s compile; raw/native result
+                            target/source_fixture_2026-10-27/frame-1.
+                            cargo fmt --all c5a5ce exit=0. Actual Python decoder
+                            child reaped, legacy refusal and bound checks pass.
+                          - [x] NO REGRESSION — data copies only, source/hold/
+                            endpoint ownership intact, older config not renewed,
+                            no I/O send/VM/provider/query/key/Dispatch/facts.
+                            Python schema/default fixture unchanged. Original
+                            positive ready/call/launch not qualified; later4.4.
+                            No broad manual/repeated unchanged collection.
+                          - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                            MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                            tree/frontier/index sync. Scoped frame/cut contract
+                            promoted; no general lesson. README/product wire/
+                            SDK/schema/macros stable. Parent preparation3 closes
+                            only its library children; fixed launch4/exchange5/
+                            native4.4/full CI/fresh API38.3 remain owned.
+                          Completion: REASONBRAID-REPAIR-0868; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.4`
                         Status: `pending`
-                        Goal: fixed held source producer launch/control accepts
+                        Goal: allocate original control before consuming source
+                          input; retain exact pending/endpoint/worker/offer/cut on
+                          every setup/launch error. Fixed held producer accepts
                           only original opened-input binding and counts, retains
                           exact child/source loan, fresh actual Node Dispatch
                           before private grant and original completion/cleanup
@@ -22573,7 +22615,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3.2` | `pending` | Original source frame and fixed controller handoff |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.4` | `pending` | Fixed source controller allocation, launch and original call gates |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

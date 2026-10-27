@@ -7,7 +7,8 @@ answers:
 
 Owner: PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3.1; REASONBRAID-REPAIR-0867.
 Parent e9023ff2/R0866 implements the fixed Python source worker. This slice
-prepares the Rust owner; frame/controller handoff3.2 and launch4 remain separate.
+prepares the Rust owner; frame3.2 and actual controller allocation/launch4 remain
+separate (scope refined before R0868 code; see its source frame record).
 
 GuestProducerInput.prepare_fixture() takes no configuration or deadline. It
 claims the input's preparation attempt before checks/opens, checks its original

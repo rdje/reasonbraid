@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-27 Retained original source reservation controller](2026-10-27_retained-original-source-reservation-controller.md) | retained await boundary; actual owners | R0872 returns a controller before reservation, retains original input/error/worker and treats abandoned Reserving as uncertain; repeated steps do not retry. |
 | [2026-10-27 Original guest uncertainty with process loans](2026-10-27_original-guest-uncertainty-with-process-loans.md) | frozen intent; retained actual owners | R0871 records actual bound uncertainty through original worker loan while pending/child owners remain, reborrows same intent and releases no local budget or cleanup custody. |
 | [2026-10-27 Original exchange source publication](2026-10-27_original-exchange-source-publication.md) | metadata then source; retained cleanup | R0870 binds exact original Sender before publication, exports between metadata and terminal wait, preserves original notice/errors and outer input scopes; ten focused controls pass. |
 | [2026-10-27 Fixed original source fixture launch](2026-10-27_fixed-original-source-fixture-launch.md) | actual source loan; fixed process | R0869 allocates control before moving actual pending, retains source binding/failed stdio owner and checks live original time before fresh grant; positive native qualification remains later. |

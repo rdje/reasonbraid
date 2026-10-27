@@ -1,6 +1,16 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Retained source reservation controller (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.1`)
+
+R0872 returns an original source controller before async reservation. Preserve
+actual input/error/worker custody outside the future; abandoned Reserving is
+uncertain and repeated steps report state without retry. Phase data creates no
+controller or permission. One selected Node control passes two actual cases,
+unpolled/no-added-hold/exact-error recovery and child reaping. Successful/suspended
+source reservation remains later4.4; setup/running stages follow. Macros stable.
+Details: docs/decisions/2026-10-27_retained-original-source-reservation-controller.md.
+
 ## 2026-10-27 — Original guest uncertainty with loans (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.1`)
 
 R0871 records bound root uncertainty through the actual guest worker while

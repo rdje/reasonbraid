@@ -3410,6 +3410,39 @@ positive fixed producer/VM/native qualification remain pending. The current
 fixed source broker continues to prepare only. Details:
 `docs/decisions/2026-10-27_fresh-original-producer-reservation-and-once-attempt.md`.
 
+### Retain a source call before awaiting reservation
+
+Return an inert original call controller before starting async work:
+
+```rust,ignore
+let mut call = worker.prepare_source_call();
+let phase = call.reserve().await;
+// Inspect call.custody() or call.reservation_error(); keep original owners.
+```
+
+`GuestSourceCall` marks Reserving before invoking the original no-selector
+reservation factory. Its actual input or original error stays in the controller.
+An abandoned suspended future leaves Reserving and the original worker loan
+available; treat that as uncertain rather than guessing that no hold committed.
+An unpolled future performs no step. Repeating the method reports its current
+phase without making another reservation query or resetting the once claim.
+
+`GuestSourceCallPhase` is data. InputReady grants no provider work or cleanup
+permission, and a copied phase cannot construct a controller/input. `custody()`
+borrows the actual retained variant; `into_custody()` transfers the exact
+original input, error or worker loan for recovery. No copied journal snapshot,
+FD/command selector, refund or redelivery route is accepted.
+
+The original worker-wide reservation claim remains authoritative across wrapper
+objects. Keep actual call/process owners through cleanup and use original
+borrowed uncertainty when the journal or transport outcome is unresolved. One
+selected Node control passes premature/wrong-family refusal, unpolled future,
+original error/custody identity, repeated no-added-hold behavior and two reaped
+children. Successful/suspended reservation is not yet positively qualified while
+the broker remains preparation-only. Fixed setup/running/late-proof choreography
+follows separately. Details:
+`docs/decisions/2026-10-27_retained-original-source-reservation-controller.md`.
+
 ### Source-bound producer preparation data
 
 The next fixed producer has a separate bounded `prepare_source_fixture` data

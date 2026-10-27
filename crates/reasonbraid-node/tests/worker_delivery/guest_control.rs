@@ -4,6 +4,121 @@ use reasonbraid_node::{HostBudgetLimits, HostGuestCallPolicy, HostGuestConfig};
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 
 #[tokio::test]
+async fn guest_source_call_controller_retains_original_reservation_failure_without_retry() {
+    use reasonbraid_node::{GuestSourceCallCustody, GuestSourceCallPhase};
+    for source in [false, true] {
+        let stub = StubControlPlane::start().await;
+        let (fixture, node, local, active) = host_calls::active(&stub, "source-controller").await;
+        let original = active.scope().clone();
+        let config = missing_guest_config(&fixture);
+        let sources = if source {
+            config.prepare_source_broker_sources().unwrap()
+        } else {
+            config.prepare_broker_sources().unwrap()
+        };
+        let prepared = active
+            .prepare_guest_control()
+            .unwrap()
+            .prepare_guest_worker(sources)
+            .unwrap();
+        let root = reasonbraid_core::repository_root().unwrap();
+        let profile = fixture.join("missing-controller-provider.json");
+        assert!(!profile.exists());
+        let policy = HostGuestCallPolicy::new(
+            profile.strip_prefix(&root).unwrap().to_str().unwrap(),
+            23456,
+            host_calls::one(),
+            1000,
+        )
+        .unwrap();
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        let worker = if source {
+            prepared
+                .launch_source_broker(policy, "target/private/certificate.pem".into(), deadline)
+                .await
+        } else {
+            prepared
+                .launch_broker(policy, "target/private/certificate.pem".into(), deadline)
+                .await
+        }
+        .unwrap();
+        let pending = worker.turn().reserve_call(host_calls::one()).await.unwrap();
+        let held = node
+            .journal()
+            .host_budget_held(&original.scope_id)
+            .await
+            .unwrap();
+        let mut attempt = worker.prepare_source_call();
+        assert_eq!(attempt.phase(), GuestSourceCallPhase::NotStarted);
+        assert!(
+            matches!(attempt.custody(),GuestSourceCallCustody::NotStarted(owner) if std::ptr::eq(*owner,&worker))
+        );
+        let unpolled = attempt.reserve();
+        drop(unpolled);
+        assert_eq!(attempt.phase(), GuestSourceCallPhase::NotStarted);
+        assert_eq!(
+            attempt.reserve().await,
+            GuestSourceCallPhase::ReservationFailed
+        );
+        let error = attempt.reservation_error().unwrap();
+        assert!(std::ptr::eq(error.worker(), &worker));
+        assert!(matches!(
+            error,
+            reasonbraid_node::GuestProducerReserveError::BeforeReserve(..)
+        ));
+        let original_error = error as *const _;
+        assert_eq!(
+            attempt.reserve().await,
+            GuestSourceCallPhase::ReservationFailed
+        );
+        assert_eq!(
+            attempt.reservation_error().unwrap() as *const _,
+            original_error
+        );
+        assert_eq!(
+            node.journal()
+                .host_budget_held(&original.scope_id)
+                .await
+                .unwrap(),
+            held
+        );
+        assert_eq!(local.consumed().await, host_calls::parent());
+        assert!(node
+            .journal()
+            .host_call_facts(&pending.hold().call_id)
+            .await
+            .unwrap()
+            .is_empty());
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        assert_eq!(
+            format!("{attempt:?}"),
+            "GuestSourceCall { private original attempt custody }"
+        );
+        let GuestSourceCallCustody::ReservationFailed(error) = attempt.into_custody() else {
+            panic!("actual failure owner required")
+        };
+        assert!(std::ptr::eq(error.worker(), &worker));
+        drop(error);
+        drop(pending);
+        let stopped = worker.finish().unwrap();
+        assert!(stopped.was_started());
+        assert!(stopped.exit_status().is_some());
+        let returned = stopped.into_turn();
+        assert_eq!(returned.scope().scope_id, original.scope_id);
+        drop(returned);
+        assert_eq!(local.consumed().await, host_calls::parent());
+        assert_eq!(
+            node.journal()
+                .host_budget_held(&original.scope_id)
+                .await
+                .unwrap(),
+            held
+        );
+        assert!(stub.events().is_empty());
+    }
+}
+
+#[tokio::test]
 async fn guest_turn_uncertainty_records_original_root_while_pending_and_child_loans_remain() {
     let stub = StubControlPlane::start().await;
     let (fixture, node, local, active) =

@@ -28,8 +28,10 @@ pub use input::{
     GuestProducerInput, GuestProducerInputError, GuestProducerReserveError, GuestSourceLaunchError,
     PreparedGuestSourceFixture,
 };
+mod attempt;
 mod stream;
 mod uncertainty;
+pub use attempt::{GuestSourceCall, GuestSourceCallCustody, GuestSourceCallPhase};
 use source_bridge::GuestSourceBridge;
 use stream::read_piece as read_control_piece;
 pub use uncertainty::GuestTurnUncertainty;

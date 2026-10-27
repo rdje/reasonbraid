@@ -21852,12 +21852,84 @@ silently promoted.
                           and Git retrieval retained; focused results unchanged.
                         Completion: REASONBRAID-REPAIR-0871; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2`
-                        Status: `pending`
+                        Status: `in progress`
                         Goal: compose actual source call attempts across reserve,
                           preparation/launch/fresh marker/transport/cleanup errors
                           while retaining every original owner; no automatic
                           retry/refund/redelivery or guessed unused/known result.
-                          Split before code as concrete orchestration requires.
+                        Split before code2026-10-27: return an original controller
+                          before async work. Retain a reservation-in-progress cut
+                          if its future is abandoned; never recreate pending from
+                          journal data. Then retain setup/launch and running
+                          marker/completion/cleanup owners in subsequent slices.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.1`
+                          Status: `done`
+                          Goal: no-selector retained original source call
+                            controller, once reservation state before await,
+                            exact input/error/worker custody and readonly phase;
+                            abandoned reservation remains uncertain, no retry.
+                          Scope: actual reserve/input/source errors and new
+                            borrowed original uncertainty read fad72a/f581ed,
+                            reserve.rs/R0864 contract and book recovery/source
+                            sections. No async-owned temporary discards an
+                            original owner. Phase is data, never a capability;
+                            controller accepts no copied phase/custody constructor.
+                          Focused scope: unpolled future and actual premature/
+                            wrong-family refusal, repeated-step no new hold,
+                            original recovery/child reaping; positive ready/call
+                            and suspended reservation remain actual4.4, no fake
+                            private Node readiness injected for a test.
+                          - [x] ROOT CAUSE — actual reserve/input errors e3fdf8,
+                            borrowed uncertainty/shared source f581ed and original
+                            book read. Keep controller before await, no temporary
+                            drops original state on cancellation; phase data must
+                            never reconstruct actual pending/source custody.
+                          - [x] FIX — no-argument inert original controller,
+                            Reserving before await, exact boxed input/error or
+                            original worker loan, non-exhaustive data phase and
+                            direct custody/error views/recovery; repeated step
+                            returns existing phase without factory/hold retry.
+                          - [x] ADDRESSED — cargo test -p reasonbraid-node --test
+                            worker_delivery
+                            guest_source_call_controller_retains_original_reservation_failure_without_retry
+                            -- --nocapture9b62af/be3736 exit=0/full:1passed,
+                            40filtered0.29s/1m10s compile. cargo fmt --all27ec8c
+                            exit=0; raw/native
+                            target/source_attempt_2026-10-27/reservation-1.
+                          - [x] NO REGRESSION — two actual original Node cases,
+                            source premature/wrong family; unpolled no step,
+                            repeat preserves exact error and held maximum,
+                            original custody returned/two children reaped. No
+                            added root debit/facts/events/key/query/provider/VM.
+                            Successful/suspended reservation unqualified until
+                            actual4.4; no private ready/call fabrication or broad
+                            manual/repeated unchanged verification collection.
+                          - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                            MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                            tree/frontier/index sync. Scoped retained reservation
+                            contract promoted; no general lesson. README/product
+                            wire/SDK/schema/macros stable. Setup2/running3/late
+                            proof/actual execution/native4.4/full CI/fresh API38.3/
+                            remote38.4 remain owned, no automatic retry opt-in.
+                          Commit-doc containment owned here: changed-ledger
+                            preflight3bb11b exit=1, DEV_NOTES736B headroom below
+                            derived872B p90. Use published dev-notes rotation,
+                            retain Git retrieval, no raised cap or code retest
+                            for the documentation-only change.
+                            Public apply4e0c88 exit=0:43rd rotation11 retired/
+                            87kept67,274B/head8,726B≥target8,720B; Git retrieval
+                            retained, focused results unchanged.
+                          Completion: REASONBRAID-REPAIR-0872; exact commit via Git.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.2`
+                          Status: `pending`
+                          Goal: retain actual input/preparation/launch errors and
+                            producer owner in the same source controller through
+                            fixed preparation/readiness, no caller selectors.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3`
+                          Status: `pending`
+                          Goal: keep actual running producer through marker
+                            await/grant/completion/explicit finish; cancellation
+                            preserves original dispatching/child/late facts.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.3`
                         Status: `pending`
                         Goal: bind late stopped per-call facts and outer original
@@ -22800,7 +22872,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2` | `pending` | Retained original source call attempt orchestration |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.2` | `pending` | Retain original source setup and fixed producer launch |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

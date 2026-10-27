@@ -22,9 +22,9 @@ mod clock;
 mod process;
 pub(super) use process::SourceFixtureBinding;
 pub use process::{
-    GuestProducerInput, GuestProducerInputError, GuestProducerReserveError, GuestSourceLaunchError,
-    GuestTurnUncertainty, HostGuestProcessError, HostGuestWorker, PreparedGuestSourceFixture,
-    StoppedHostGuest,
+    GuestProducerInput, GuestProducerInputError, GuestProducerReserveError, GuestSourceCall,
+    GuestSourceCallCustody, GuestSourceCallPhase, GuestSourceLaunchError, GuestTurnUncertainty,
+    HostGuestProcessError, HostGuestWorker, PreparedGuestSourceFixture, StoppedHostGuest,
 };
 
 fn guest_pair() -> io::Result<(UnixStream, UnixStream)> {

@@ -32,6 +32,16 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Retained source reservation controller (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.1`)
+
+R0872 returns an original source controller before async reservation. Preserve
+actual input/error/worker custody outside the future; abandoned Reserving is
+uncertain and repeated steps report state without retry. Phase data creates no
+controller or permission. One selected Node control passes two actual cases,
+unpolled/no-added-hold/exact-error recovery and child reaping. Successful/suspended
+source reservation remains later4.4; setup/running stages follow. Macros stable.
+Details: docs/decisions/2026-10-27_retained-original-source-reservation-controller.md.
+
 ## 2026-10-27 — Original guest uncertainty with loans (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.1`)
 
 R0871 records bound root uncertainty through the actual guest worker while

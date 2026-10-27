@@ -32,6 +32,16 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Retain original admitted response body (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.1`)
+
+R0879 keeps exact bounded immutable response bytes on CompletedResponse and
+returns them only for the original validated request. No lease/stream retained,
+new dispatch or tuple change. Eight focused controls pass: post-cleanup bytes,
+foreign equal-request refusal, privacy/origin semantics and unknown counts
+preserved. Existing Node completion stays sanitized counts only; source delivery
+and inference reply follow. No network/VM/native claim. Macros unchanged.
+Details: docs/decisions/2026-10-27_retained-original-completed-response-bytes.md.
+
 ## 2026-10-27 — Original Node execution grant (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.2`)
 
 R0878 adds no-argument original execution publication after fresh actual Node

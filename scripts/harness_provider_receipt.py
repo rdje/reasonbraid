@@ -8,7 +8,8 @@ from dataclasses import dataclass
 import re
 
 import harness_private_store as store
-from harness_provider_response import AcceptedStream
+from harness_provider_credentials import ValidatedRequest
+from harness_provider_response import AcceptedStream, MAX_RESPONSE_BYTES
 
 MAX_COUNT = 2**63 - 1
 PROVIDER_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,255}")
@@ -27,12 +28,16 @@ class CompletedResponse:
     _provider_response_id: str
     _input_tokens: int | None
     _output_tokens: int | None
+    _response_body: bytes
 
     def __init__(self, stream, lease):
         try:
             if type(stream) is not AcceptedStream:
                 raise store.Refused('host accepted stream required')
             stream.check_origin(lease)
+            body = stream.body
+            if type(body) is not bytes or not 0 < len(body) <= MAX_RESPONSE_BYTES:
+                raise store.Refused('bounded original admitted response body required')
             events = stream.events
             terminal = [event for event in events if event['type'] == 'response.completed']
             if (len(terminal) != 1 or events[-1] is not terminal[0]
@@ -63,6 +68,7 @@ class CompletedResponse:
             object.__setattr__(self, '_provider_response_id', identifier)
             object.__setattr__(self, '_input_tokens', input_tokens)
             object.__setattr__(self, '_output_tokens', output_tokens)
+            object.__setattr__(self, '_response_body', body)
         except (store.Refused, ValueError, TypeError, AttributeError, KeyError, OSError):
             raise store.Refused('protected provider completion refused') from None
 
@@ -76,6 +82,17 @@ class CompletedResponse:
 
     def belongs_to(self, request):
         return self._request is request
+
+    def response_body_for(self, request):
+        """Return original admitted bytes for the exact original request only.
+
+        These are bounded immutable response data, available after protected
+        input cleanup; no lease/key/stream owner is retained here. This grants
+        no live transport permission, usage fact or completed outer outcome.
+        """
+        if type(request) is not ValidatedRequest or request is not self._request:
+            raise store.Refused('original completed response request required')
+        return self._response_body
 
     def receipt(self):
         return {'scope': 'private-provider-completion-semantics',

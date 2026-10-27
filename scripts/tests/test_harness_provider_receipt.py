@@ -35,10 +35,13 @@ class ProviderReceiptControls(unittest.TestCase):
             self.assertEqual(facts.usage, {'input_tokens': 1, 'output_tokens': 1})
             self.assertTrue(facts.belongs_to(key.request))
             self.assertFalse(facts.belongs_to(ValidatedRequest(profile, frame(profile))))
+            self.assertIs(facts.response_body_for(key.request),accepted.body)
             facts.usage['input_tokens'] = 0
             self.assertEqual(facts.usage['input_tokens'], 1)
             with self.assertRaises(FrozenInstanceError):
                 facts._input_tokens = 0
+            with self.assertRaises(FrozenInstanceError):
+                facts._response_body = b'replacement'
             text = repr(facts) + json.dumps(facts.receipt())
             for private in (KEY, 'resp_probe', 'provider_response_id'):
                 self.assertNotIn(private, text)
@@ -47,6 +50,36 @@ class ProviderReceiptControls(unittest.TestCase):
                 self.assertFalse(facts.receipt()[flag])
             accepted.events[-1]['response']['usage']['input_tokens'] = 999
             self.assertEqual(facts.usage['input_tokens'], 1)
+
+    def test_original_body_survives_key_cleanup_without_retaining_lease_or_stream(self):
+        with key_fixture() as (_, profile, _), lease(profile) as key:
+            accepted = admit(key,output())
+            body,request = accepted.body,key.request
+            facts = receipt.CompletedResponse(accepted,key)
+            other = ValidatedRequest(profile,frame(profile))
+            for foreign in (other,{'body':body},None):
+                with self.assertRaisesRegex(store.Refused,'^original completed response request required$'):
+                    facts.response_body_for(foreign)
+            self.assertEqual(other.encoded,request.encoded)  # equality is not original identity
+            accepted._body = b'changed host stream field'
+            key.close()
+            self.assertIs(facts.response_body_for(request),body)
+            self.assertFalse(any(value is key or value is accepted for value in vars(facts).values()))
+            text = repr(facts)+json.dumps(facts.receipt())
+            for private in (KEY,body.decode(),'response.completed'):
+                self.assertNotIn(private,text)
+            self.assertFalse(facts.receipt()['accounting_authority'])
+            self.assertFalse(facts.receipt()['agent_turn_completed'])
+
+    def test_original_body_does_not_fill_unknown_token_counts(self):
+        with key_fixture() as (_,profile,_),lease(profile) as key:
+            values = decoded();values[-1]['response']['usage'] = None
+            accepted = stream(key,values)
+            facts = receipt.CompletedResponse(accepted,key)
+            self.assertEqual(facts.response_body_for(key.request),accepted.body)
+            self.assertEqual(facts.usage,{'input_tokens':None,'output_tokens':None})
+            self.assertFalse(facts.receipt()['input_tokens_known'])
+            self.assertFalse(facts.receipt()['output_tokens_known'])
 
     def test_guest_dictionary_and_swapped_identical_credential_lease_refuse(self):
         with key_fixture() as (_, profile, _), lease(profile) as key, lease(profile) as other:

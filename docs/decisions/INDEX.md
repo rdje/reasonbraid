@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-27 Retained original completed response bytes](2026-10-27_retained-original-completed-response-bytes.md) | original admitted body; exact request | R0879 keeps bounded immutable reply bytes after original completion admission without retaining a key/stream or promoting unknown usage; delivery remains next. |
 | [2026-10-27 Original Node execution-grant publication](2026-10-27_original-node-execution-grant-publication.md) | fresh original admission; once publication | R0878 rechecks the actual Node at execution grant, retains cancellation custody and gates the original Call on full send; VM wiring/native remain later. |
 | [2026-10-27 Original parent execution grant slot](2026-10-27_original-parent-execution-grant-slot.md) | original reader; one execution receipt | R0877 consumes exact original Inputs' grant before the Call notice without replacing the reader, Event or cut; fixed broker stays preparation-only. |
 | [2026-10-27 Retained original stopped call fact](2026-10-27_retained-original-stopped-call-fact.md) | original frozen fact; retained stopped owner | R0876 retains actual stopped evidence across storage await/cancellation and original error on failure; FactRecorded grants no known outer outcome or root settlement. |

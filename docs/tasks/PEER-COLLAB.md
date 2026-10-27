@@ -22308,10 +22308,66 @@ silently promoted.
                         full CI/fresh API38.3/remote38.4 later, no opt-in.
                       Completion: REASONBRAID-REPAIR-0878; exact commit via Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3`
-                      Status: `pending`
+                      Status: `in progress`
                       Goal: original protected source response delivery to exact
                         Call and inference channel, bounded validated bytes only;
                         retain original source/cleanup causes, no console outcome.
+                      Split before code2026-10-27: preserve admitted original
+                        response bytes first; then source bridge delivery and
+                        exact broker receipt; finally original inference reply.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.1`
+                        Status: `done`
+                        Goal: original CompletedResponse retains exact admitted
+                          immutable response bytes and exposes them only against
+                          the same original ValidatedRequest; no live key/stream
+                          owner retained, copied request/dict or unknown usage
+                          promoted to authority. Keep existing dispatch tuple.
+                        Scope: actual receipt/response/producer dispatch
+                          9c67d8/d96f39/d5fa90, prepared fixed call80ccab and
+                          focused receipt controls e9e1f3; book completion/producer
+                          bd0a17. Current completion wrapper discards body while
+                          exact protected filter already admits it. No Node/VM
+                          send, provider retry or product contract change.
+                        Check: focused receipt bank, actual protected request/
+                          lease/response filter with synthetic child evidence.
+                        - [x] ROOT CAUSE — actual protected response/receipt/
+                          producer dispatch9c67d8/d96f39/d5fa90, prepared fixed
+                          Call80ccab and receipt controls e9e1f3/bookbd0a17 read.
+                          Existing completion discards admitted body needed by
+                          later reply; preserve original bytes/request identity.
+                        - [x] FIX — freeze exact bounded immutable admitted body
+                          in original CompletedResponse; response_body_for only
+                          accepts original ValidatedRequest. No lease/stream
+                          retained, new dispatch, tuple or usage authority.
+                        - [x] ADDRESSED — python3 -B -m unittest discover -s
+                          scripts/tests -p test_harness_provider_receipt.py -v,
+                          ad4825 exit=0/full:8tests0.148s; raw/native
+                          target/guest_response_2026-10-27/body-1.
+                        - [x] NO REGRESSION — two new/six existing controls,
+                          actual protected inputs/filter with synthetic child
+                          evidence. Exact bytes after key cleanup, foreign equal
+                          request refusal, immutable/redacted data, unknown counts
+                          and swapped/closed/canceled/conflicting origin semantics
+                          pass. No network/runtime/provider/VM child or delivery
+                          claim; no broad manual unchanged suite.
+                        - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                          MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                          tree/frontier/index sync. Scoped original body contract
+                          promoted, no general lesson. README/product wire/SDK/
+                          schema/macros stable; source reply next, native4.4/P1
+                          clock/full CI/fresh API38.3/remote38.4 later, no opt-in.
+                        Completion: REASONBRAID-REPAIR-0879; exact commit via Git.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2`
+                        Status: `pending`
+                        Goal: original fixed source response publication and
+                          bounded exact-Call broker receipt over retained bridge;
+                          preserve all failure drains/cleanup causes, keep key
+                          and sanitized Node completion channels separate.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.3`
+                        Status: `pending`
+                        Goal: original inference-channel response writer consumes
+                          exact original protected reply under original cut/Event,
+                          bounded data only, no caller FD or console authority.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.4`
                       Status: `pending`
                       Goal: wire explicit original execution grant into fixed
@@ -23259,7 +23315,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3` | `pending` | Protected original source response delivery |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2` | `pending` | Original source response publication and exact broker receipt |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

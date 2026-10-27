@@ -1996,8 +1996,9 @@ semantics](https://developers.openai.com/api/docs/guides/token-counting#understa
 No cost, confidence or reservation field is admitted into these usage facts.
 
 The host snapshot is immutable and privately associated with its validated
-request object. Identifier and counts are available to trusted host code;
-`repr` and the observation receipt expose no identifier, body or credential.
+request object. Identifier and counts are available to trusted host code. The
+original admitted response bytes are retained as described below; `repr` and
+the observation receipt expose no identifier, body or credential.
 All dispatch/accounting/authorization/transport/launch authority flags remain
 false. A completed provider response does not establish that an agent turn or
 its goal is complete, and it executes no returned tool call.
@@ -2009,6 +2010,34 @@ use synthetic child evidence and start no provider, HTTP/TLS, VM or runtime chil
 Actual producer attribution, durable aggregate spend and live admission remain
 separate task-tree owners. Rust SDK1, channel7 and their current failure accounting
 are unchanged. Details: `docs/decisions/2026-10-26_prepared-host-completion-facts.md`.
+
+### Retained original response body
+
+`CompletedResponse` now also retains the exact immutable response body from its
+original admitted stream. The existing response filter and completed-response
+semantics run first under the same originating lease. The body stays within the
+existing one-megabyte response bound and is available only against its exact
+original validated request:
+
+```python
+facts, process = dispatch_completed(lease, source, runtime, body, ca, port, work)
+reply_bytes = facts.response_body_for(lease.request)  # original admitted SSE
+```
+
+Another actual request with identical encoded content still refuses. Dictionaries
+or copied labels cannot select a reply. The completion retains neither the key
+lease nor stream owner; admitted bytes remain available after protected input
+cleanup. They are response data and supply no live transport permission, new
+provider call, cleanup proof, known usage or outer outcome. A complete body with
+missing token counts keeps those dimensions unknown. The existing return tuple
+and sanitized Node completion frame stay unchanged. Body and credential remain
+absent from `repr` and the observation receipt.
+
+Eight focused controls pass, using actual protected inputs and the response
+filter with synthetic child evidence. Source bridge delivery, original inference
+reply and VM/broker joining remain separately owned; this step sends nothing to
+a guest. Details:
+`docs/decisions/2026-10-27_retained-original-completed-response-bytes.md`.
 
 ### Fixed producer completion path
 

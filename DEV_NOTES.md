@@ -1,6 +1,16 @@
 # DEV_NOTES.md
 
 
+## 2026-10-27 — Retain original admitted response body (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.1`)
+
+R0879 keeps exact bounded immutable response bytes on CompletedResponse and
+returns them only for the original validated request. No lease/stream retained,
+new dispatch or tuple change. Eight focused controls pass: post-cleanup bytes,
+foreign equal-request refusal, privacy/origin semantics and unknown counts
+preserved. Existing Node completion stays sanitized counts only; source delivery
+and inference reply follow. No network/VM/native claim. Macros unchanged.
+Details: docs/decisions/2026-10-27_retained-original-completed-response-bytes.md.
+
 ## 2026-10-27 — Original Node execution grant (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.2`)
 
 R0878 adds no-argument original execution publication after fresh actual Node

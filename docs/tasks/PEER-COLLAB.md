@@ -20994,11 +20994,108 @@ silently promoted.
                           cache retained, no fresh complete API qualification.
                         Completion: REASONBRAID-REPAIR-0855; exact commit via Git.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2`
-                        Status: `pending`
+                        Status: `in_progress`
                         Goal: exact original staged input ownership before
                           fresh hold/producer binding; inspect published local
                           source contracts/platform APIs, split before code.
                           Copied labels/counts/hash are not opened-source proof.
+                        Split2026-10-27: original opened-input capsule/library1;
+                          original Node-created dedicated input bridge2. Fixed
+                          producer startup/actual source match remains producer4,
+                          original fresh call hold remains sibling3.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1`
+                          Status: `in_progress`
+                          Goal: carry actual original protected body/CA/profile/
+                            directory handles, bounded source pins/scope/sequence,
+                            retain receiver ownership and compare actual opened
+                            session objects; no snapshot-derived origin or grant.
+                          Scope: verify native/published descriptor APIs first,
+                            no Node descriptor receive with unsafe inheritance
+                            window. FD adoption occurs before producer threads/
+                            exec; original sender/receiver scope ordering and
+                            resource cleanup must remain explicit. No key read,
+                            query/provider/VM or default integration.
+                          Acceptance: small actual anonymous socket/protected-
+                            file controls for same original identities, replaced
+                            same-byte file rejection, hostile/missing/truncated
+                            rights/pins, closed/expired/once state and FD cleanup.
+                            Platform facts scoped to observed runtime; integration
+                            and proof before actual dispatch stays producer4/4.4.
+                          Native constraint25df8e/92718d: selected SDK public
+                            socket header declares SCM_RIGHTS/MSG_CTRUNC but no
+                            MSG_CMSG_CLOEXEC; Python3.14.7 exposes no such flag.
+                            Actual received README fd shares original identity
+                            but is inheritable despite sender noninheritability.
+                            Own lifetime-safe startup adoption before any threads/
+                            exec, and later Node-created direct broker→producer
+                            bridge; no rights receive in multithreaded Node.
+                            Raw native observation target/guest_input_capsule_
+                            2026-10-27/native-1/result.json. Read-only selected
+                            OS SDK via xcrun is necessary platform API evidence,
+                            not a project storage/build dependency. Plan record
+                            docs/decisions/2026-10-27_original-opened-input-capsule-plan.md.
+                          Split before source edits: current source close retry
+                            hazard repair1, then full capsule implementation2.
+                            Native plan remains in progress, not shipped API.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.1`
+                            Status: `done`
+                            Goal: reproduce/fix ambiguous descriptor-close retry
+                              in original HeldBytes and Directory source scopes.
+                            Priority: P1 source integrity before capsule adoption.
+                            Reproduce: close actually releases original fd then
+                              raises; another private file reuses that number;
+                              repeat/context cleanup must not close that new fd.
+                            Cause candidate shown by source: both close methods
+                              clear fd only after os.close succeeds. Pin with
+                              actual private files/fd reuse before implementation.
+                            Acceptance: one focused injected-close/native-fd bank,
+                              drain fixture scopes and preserve close exception;
+                              both wrappers claim fd before native close and
+                              never retry ambiguous integer. No VM/provider/key.
+                            - [x] ROOT CAUSE —actual40f3de native1/two errors:
+                              both wrappers call os.close before clearing fd.
+                              Actual release+injected EIO, then native reuse,
+                              repeated/context close destroys unrelated file fd.
+                            - [x] FIX —claim fd=-1 before one native close,
+                              preserve original exception, never retry ambiguous
+                              integer or rebuild/reopen source; both wrappers.
+                            - [x] ADDRESSED —python3 -B -m unittest discover -s
+                              scripts/tests -p test_harness_descriptor_close.py
+                              finale452a2 exit=0/full,1test/two cases0.004s. Same
+                              unchanged control now preserves foreign dev/inode/
+                              bytes through repeat/context cleanup. Raw/results
+                              target/source_descriptor_close_2026-10-27/
+                              baseline-1 and final-1.
+                            - [x] NO REGRESSION —same focused bank native0,
+                              original close error still propagates, both fixture
+                              scopes drain, no provider/query/key/VM/process or
+                              resource/budget-cleanup inference. Normal required
+                              SCRIPT-CONTROLS retains first failure; no timeout
+                              weakening, broad manual suite or diagnostic retry.
+                            - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md,
+                              DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/
+                              index/derived pages sync. README commands/product
+                              wire/SDK/schema/macros stable. Scoped fd ownership
+                              fact promoted, no general lesson. Native capsule
+                              plan constraint recorded; implementation2 and
+                              Node bridge/hold/producer/native4.4 remain open.
+                            Pagesd89c5c/6561aa/book84cd85 exit=0; historical
+                              API cache retained without fresh API qualification.
+                            Completion: REASONBRAID-REPAIR-0856; exact commit via Git.
+                          - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2`
+                            Status: `pending`
+                            Goal: implement complete original input capsule and
+                              actual-source comparison from owned plan, after
+                              close safety1. Bounded single-threaded adoption,
+                              descriptor cleanup/source guards and focused bank;
+                              no Node/producer default integration or grant.
+                        - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2`
+                          Status: `pending`
+                          Goal: original Node-created direct private input bridge
+                            from original broker to fixed producer startup,
+                            endpoint/call/scope/once custody and fixed source mode.
+                            Node never treats labels/pins alone as input origin;
+                            split after capsule1 and observed platform constraints.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.3`
                         Status: `pending`
                         Goal: original fresh Node hold bound to original staged
@@ -21950,7 +22047,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2` | `pending` | Split exact opened-input custody for original producer binding |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2` | `pending` | Implement owned original input capsule from recorded native plan |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -22373,6 +22470,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-0856` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.1`): P1 ambiguous source-close fd reuse reproduced/fixed; same focused actual-fd control passes; capsule/native plan captured, implementation remains next; exact commit via Git.
 - `REASONBRAID-REPAIR-0855` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.1`): original-turn loan control, reproduced E0502 then actual Node and three affected stream controls pass; exact commit via Git.
 - `REASONBRAID-REPAIR-0854` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.3`): original terminal notice publication, unchanged focused backpressure control passes after bounded-writer correction; exact commit via Git.
 - `REASONBRAID-REPAIR-0853` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.2`): retained original Node broker-call reception, focused actual-stream control passes; exact commit via Git.

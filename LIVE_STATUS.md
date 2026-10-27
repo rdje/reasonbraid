@@ -32,6 +32,17 @@ separate evidence; each row states its qualification and remaining limits.
 | Phase 9 — stable release | Not Started | G9 requires sustained operational evidence and the outstanding release decisions. |
 | Corrective review | Done | Ended 2026-09-29 at its bug bar (`REASONBRAID-DOC-0162`): every leaf in a blocking class (cross-tenant; integrity of state, money, evidence or publication; a false claim; a gate that lies) closed with reproducible evidence, every deferred leaf with a readable trigger and a limit the qualification review states, the qualification review reconciled with measured behaviour, and the full CI checkpoint green on a pushed commit. Deferred items keep their owners and triggers. |
 
+## 2026-10-27 — Claim source descriptors before ambiguous close (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.1`)
+
+R0856 reproduces a P1 source-integrity hazard: HeldBytes/Directory leave their fd
+stored when native close releases it then reports failure; repeat/context cleanup
+can close an unrelated file reusing that number. Claim the fd before native close,
+preserve its error and never retry the ambiguous integer. Same actual private-file/
+fd-reuse control fails both wrappers before fix and passes after. No key/query/
+provider/VM. Native rights/inheritance constraint and owned capsule plan captured;
+capsule implementation remains next, no shipped bridge claim. Macros/SDK stable.
+Details: docs/decisions/2026-10-27_claim-source-descriptors-before-ambiguous-close.md.
+
 ## 2026-10-27 — Guest control under original turn loans (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.1`)
 
 R0855 reproduces mutable-control E0502 while PendingHostCall borrows the original

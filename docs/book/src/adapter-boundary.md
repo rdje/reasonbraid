@@ -3089,6 +3089,23 @@ and exact child cleanup. The affected stream controls cover shared shutdown and
 bounded frame reads/writes. Positive concurrent provider/VM integration remains
 separate. Details: `docs/decisions/2026-10-27_guest-control-under-original-turn-loans.md`.
 
+### Protected source cleanup after close errors
+
+Protected `HeldBytes` and `Directory` wrappers relinquish their stored descriptor
+before attempting native close. A close error still propagates, but repeated
+explicit/context cleanup cannot retry that integer and close an unrelated file
+that reused it. The wrapper's consumed marker is not proof of native cleanup and
+supplies no usage or budget-release fact. A focused real private-file/descriptor-
+reuse control reproduced the defect in both wrappers and now passes unchanged.
+Details: `docs/decisions/2026-10-27_claim-source-descriptors-before-ambiguous-close.md`.
+
+Exact opened-input handoff remains in progress. The selected native runtime can
+receive an inheritable source handle even when the sender's handle is marked
+noninheritable. The owned plan adopts handles before producer threads/exec and
+keeps descriptor receipt outside the multithreaded Node process; no bridge or
+provider integration is claimed yet. Plan and qualification limits:
+`docs/decisions/2026-10-27_original-opened-input-capsule-plan.md`.
+
 ### Retained original Node call reception
 
 `worker.receive_broker_call()` attempts one first-call receive on that original

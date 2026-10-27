@@ -22569,7 +22569,9 @@ silently promoted.
                               next, full CI/fresh API38.3/remote38.4 later.
                             Completion: REASONBRAID-REPAIR-0882; exact commit via Git.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2`
-                            Status: `in progress`
+                            Status: `done`
+                            Implementation done within R0883/R0884/R0886 library/native
+                              scope; positive original VM/Node source remains native4.4.
                             Priority: P1 before any multithreaded response read.
                             Goal: original Node creates anonymous response pipe
                               before broker launch, fixed stdio2 role alongside
@@ -22638,7 +22640,9 @@ silently promoted.
                                 or repeated Rust check.
                               Completion: REASONBRAID-REPAIR-0883; exact commit via Git.
                             - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2`
-                              Status: `in progress`
+                              Status: `done`
+                              Implementation done within R0883/R0884/R0886 library/native
+                                scope; positive original VM/Node source remains native4.4.
                               Goal: transfer original pipe read/write roles with
                                 existing socket endpoints into broker/source
                                 fixed stdio; retain failed Command descriptors
@@ -22716,12 +22720,82 @@ silently promoted.
                                   input change or repeated runtime check.
                                 Completion: REASONBRAID-REPAIR-0884; exact commit via Git.
                               - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2.2`
-                                Status: `pending`
+                                Status: `done`
                                 Goal: atomic original input/reply endpoint transfer
                                   into fixed guest/source stdio2 roles with all
                                   original pending/worker/Command custody; requires
                                   coordinated actual Python reader/writer binding,
                                   no unusable role switch or VM opt-in.
+                                Scope before code: actual Node bridge/pipe/builder
+                                  R0883-R0884 and typed Python rolesR0885. Coherent
+                                  stdio2 switch includes matching mains/binding and
+                                  source pipe backend; no socket body reader/VM
+                                  route. Preserve control0/startup source-rights1,
+                                  actual original read/write owners, pending/root/
+                                  worker loans and failed Command stdio custody.
+                                  Original stdio2 physical owner remains; pipe EOF
+                                  follows all writers closing/process exit, not a
+                                  socket shutdown. Read-only broker diagnostics
+                                  must avoid writes to its reply descriptor.
+                                Check: focused native bundle/role/Command and
+                                  selected actual Node controls plus affected
+                                  Python fixed source/broker/typed-role controls.
+                                  Actual positive Node source/VM remains4.4 after
+                                  original Call exists, no fabricated private ready.
+                                - [x] ROOT CAUSE — original pipe/builder R0883/
+                                  R0884, typed main role R0885 and actual source/
+                                  broker interfaces c1d864/a7a51f read. Match all
+                                  three channels before Node role switch; no
+                                  unsafe socket body reader or copied authority.
+                                - [x] FIX — paired original endpoint transfer,
+                                  pending/worker/Command custody; matching typed
+                                  mains and post-cleanup pipe source backend,
+                                  original stdio retained/counts separate, reader
+                                  held through inputs. No grant/time renewal/VM.
+                                - [x] ADDRESSED — cargo test -p reasonbraid-node
+                                  --lib guest_source_bridge_ -- --nocapture
+                                  78eb91/ad5c8e exit=0/full:2pass76filtered0.00s/
+                                  40.60s compile; selected Node command below
+                                  78eb91/5d1c75 exit=0/full:1pass40filtered0.39s/
+                                  1m24s compile; fmt a3ee29/311711 exit=0.
+                                  Node: cargo test -p reasonbraid-node --test
+                                  worker_delivery
+                                  guest_source_call_controller_retains_original_reservation_failure_without_retry
+                                  -- --nocapture. Python discover -s scripts/tests
+                                  -p test_harness_source_fixture_worker.py -v
+                                  22d5f4/b5da86 exit=0:8tests2.262s; same with
+                                  test_harness_guest_source_response.py exit=0:
+                                  6tests2.647s; new source -k fixed_pipe_source
+                                  c817a3/8f961e exit=0:1test0.733s; actual-role
+                                  test_harness_guest_source_broker_worker.py
+                                  09137d/c51e62 exit=0:3tests1.133s. Raw/native
+                                  target/guest_reply_pipe_2026-10-27/transfer-*
+                                  source-wired-1/response-wired-1/source-pipe-1/
+                                  broker-wired-2; full commands in canonical.
+                                - [x] NO REGRESSION — actual paired roles/flags/
+                                  bytes/EOF and Node original hold/error/order,
+                                  no facts/events, children reaped. Actual isolated
+                                  pipe-source exact admitted length/hash after
+                                  eight-right cleanup, counts/control separate;
+                                  CLI correct-role alias/family/profile refusal,
+                                  wrapper ownership preserved. Simulated issuer/
+                                  runtime/engine, no positive Node/VM/inheritance
+                                  claim. No broad manual unchanged suite.
+                                - [x] LOCKSTEP — canonical+INDEX/book/derived pages,
+                                  MEMORY.md/CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                                  tree/frontier/index sync. Scoped original role/
+                                  pipe/custody facts promoted, no extra general
+                                  policy. README/product wire/SDK/schema/macros
+                                  stable; receipt/exchange/inference/VM remain,
+                                  native4.4/full CI/fresh API38.3/remote38.4 later.
+                                Completion: REASONBRAID-REPAIR-0886; exact commit via Git.
+                                Director2026-10-27 approves streamlined workflow:
+                                  finish this unit/clean tree, then own policy/
+                                  tool amendments before more feature work. One
+                                  durable record/generated docs, affected/risk
+                                  checks and prose-doc batches, high quality/full
+                                  pre-push verification retained. No new approval.
+
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.3`
                             Status: `in progress`
                             Goal: original broker/source own fixed response-pipe
@@ -23760,7 +23834,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2.2` | `pending` | Original reply-pipe fixed-role transfer with typed Python binding |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.4` | `pending` | Bounded original Call pipe receipt; workflow streamlining first after clean commit |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |

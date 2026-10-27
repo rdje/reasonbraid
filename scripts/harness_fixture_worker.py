@@ -101,7 +101,7 @@ def run_worker(channel):
 
 
 def _run_prepared_worker(channel, offer, *, started, input_capsule=None, call_offer=None,
-                         response_source=None):
+                         response_source=None, reply_writer=None):
     """One original session/dispatch/completion loop; exact source leases optional.
 
     Source bootstrap receives rights before calling this helper. Keep source
@@ -113,8 +113,13 @@ def _run_prepared_worker(channel, offer, *, started, input_capsule=None, call_of
         if response_source is not None:
             from harness_guest_input_capsule import GuestInputReceiver
             if (type(response_source) is not GuestInputReceiver or input_capsule is None
-                    or response_source._response_capsule is not input_capsule):
+                    or response_source._adopted_capsule is not input_capsule):
                 raise store.Refused('original response-capable source receiver required')
+        if reply_writer is not None:
+            from harness_guest_reply_pipe import GuestReplyWriter
+            if type(reply_writer) is not GuestReplyWriter or response_source is None:
+                raise store.Refused('original typed source reply writer required')
+            reply_writer.check()
         deadline = started + offer.lifetime_ms/1000
         ready_deadline = min(deadline, started+5)
         with ExitStack() as inputs:
@@ -153,7 +158,7 @@ def _run_prepared_worker(channel, offer, *, started, input_capsule=None, call_of
                     completion = WorkerCompletion(result, session.request, offer.scope_id, offer.call_id,
                                                   lifetime=deadline, cancel=watcher.cancel)
                     if response_source is not None:
-                        response = response_source.prepare_response(session,result)
+                        response = response_source.prepare_response(session,result,pipe=reply_writer)
                     break
             else:
                 return 'deadline'

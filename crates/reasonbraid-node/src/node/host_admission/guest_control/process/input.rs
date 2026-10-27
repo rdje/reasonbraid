@@ -1,7 +1,6 @@
 //! Original producer endpoint and exact pending-call custody, no dispatch.
 use super::*;
 use crate::{HostCallHold, PendingHostCall};
-use rustix::io::{fcntl_getfd, FdFlags};
 
 mod reserve;
 pub use reserve::GuestProducerReserveError;
@@ -30,7 +29,7 @@ impl Drop for ProducerAttempt<'_> {
 pub struct GuestProducerInput<'turn> {
     worker: &'turn HostGuestWorker,
     pending: PendingHostCall<'turn>,
-    endpoint: Option<UnixStream>,
+    endpoint: Option<GuestSourceProducer>,
     offer: Option<&'turn GuestCallOffer>,
     fixture_attempted: bool,
 }
@@ -79,9 +78,7 @@ impl<'turn> GuestProducerInput<'turn> {
             return Err(refused());
         }
         let endpoint = self.endpoint.as_ref().ok_or_else(refused)?;
-        if !fcntl_getfd(endpoint)?.contains(FdFlags::CLOEXEC) {
-            return Err(refused());
-        }
+        endpoint.check()?;
         self.worker.check_call_sources()
     }
 

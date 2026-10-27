@@ -34,7 +34,7 @@ impl std::error::Error for GuestSourceLaunchError<'_> {
 pub(in crate::node::host_admission) struct SourceFixtureBinding<'turn> {
     worker: &'turn HostGuestWorker,
     offer: &'turn GuestCallOffer,
-    endpoint: Option<UnixStream>,
+    endpoint: Option<GuestSourceProducer>,
     deadline: Instant,
 }
 impl SourceFixtureBinding<'_> {
@@ -63,9 +63,7 @@ impl SourceFixtureBinding<'_> {
             return Err(refused());
         }
         if let Some(endpoint) = &self.endpoint {
-            if !fcntl_getfd(endpoint)?.contains(FdFlags::CLOEXEC) {
-                return Err(refused());
-            }
+            endpoint.check()?;
         }
         self.worker.check_source_custody()
     }
@@ -101,8 +99,10 @@ impl SourceFixtureBinding<'_> {
         Ok(())
     }
 
-    pub(in crate::node::host_admission) fn take_endpoint(&mut self) -> io::Result<UnixStream> {
-        self.endpoint.take().ok_or_else(refused)
+    pub(in crate::node::host_admission) fn take_endpoint(
+        &mut self,
+    ) -> io::Result<(std::process::Stdio, std::process::Stdio)> {
+        Ok(self.endpoint.take().ok_or_else(refused)?.into_stdio())
     }
 
     pub(in crate::node::host_admission) fn frame(

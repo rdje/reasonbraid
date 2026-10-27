@@ -36,6 +36,7 @@ mod stream;
 mod uncertainty;
 pub use attempt::{GuestSourceCall, GuestSourceCallCustody, GuestSourceCallPhase};
 use source_bridge::GuestSourceBridge;
+use source_bridge::GuestSourceProducer;
 use stream::read_piece as read_control_piece;
 pub use uncertainty::GuestTurnUncertainty;
 
@@ -379,11 +380,12 @@ impl HostGuestWorker {
             .expect("original guest builder installed")
             .stdin(Stdio::from(OwnedFd::from(endpoint)));
         if let Some(bridge) = self.source_bridge.as_mut() {
-            let output = bridge.take_publisher()?;
+            let (output, reply) = bridge.take_publisher()?.into_stdio();
             self.launch_command
                 .as_mut()
                 .expect("original guest builder installed")
-                .stdout(Stdio::from(OwnedFd::from(output)));
+                .stdout(output)
+                .stderr(reply);
         }
         spawn_command(&mut self.launch_command, &mut self.child)?;
         self.started = true;

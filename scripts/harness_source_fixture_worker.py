@@ -12,9 +12,10 @@ import harness_private_store as store
 from harness_provider_credentials import guard
 from harness_source_fixture_offer import parse_offer
 from harness_worker_control import MAX_FRAME_BYTES, prepare_channel
+from harness_guest_reply_pipe import GuestReplyWriter, report_private_error
 
 
-def run_worker(channel, bridge):
+def run_worker(channel, bridge, *, reply_writer=None):
     """Own control, borrow fixed bridge, consume source leases before watchers.
 
     Anonymous shape authenticates no creator. The original fixed Node launcher,
@@ -26,6 +27,10 @@ def run_worker(channel, bridge):
         started = time.monotonic()
         prepare_bridge(channel, bridge)
         prepare_channel(channel)
+        if reply_writer is not None:
+            if type(reply_writer) is not GuestReplyWriter:
+                raise store.Refused('original typed source reply writer required')
+            reply_writer.check()
         ready_cut = started+5
         size = int.from_bytes(fixture._read(channel, 4, ready_cut), 'big')
         if not 0 < size <= MAX_FRAME_BYTES:
@@ -35,12 +40,13 @@ def run_worker(channel, bridge):
         ready_cut = min(ready_cut, deadline)
         guard(ready_cut, None)
         receiver = GuestInputReceiver(bridge, deadline=ready_cut)
-        capsule = receiver.receive_for_response()
+        capsule = receiver.receive() if reply_writer is not None else receiver.receive_for_response()
         if capsule.scope_id != offer.call.scope_id or capsule.sequence != offer.call.sequence:
             raise store.Refused('original received source labels required')
         guard(ready_cut, None)
         return fixture._run_prepared_worker(channel, offer.fixture, started=started,
-            input_capsule=capsule, call_offer=offer.call, response_source=receiver)
+            input_capsule=capsule, call_offer=offer.call, response_source=receiver,
+            reply_writer=reply_writer)
     finally:
         try:
             if capsule is not None:
@@ -64,27 +70,30 @@ def run_worker(channel, bridge):
 def main():
     if (len(sys.argv) != 1 or not sys.flags.isolated or not sys.flags.no_site
             or not sys.flags.ignore_environment or not sys.dont_write_bytecode):
-        print('fixed isolated private source producer required', file=sys.stderr)
+        report_private_error('fixed isolated private source producer required')
         return 2
-    bridge = channel = None
+    bridge = channel = reply = None
     try:
         bridge = socket.socket(fileno=1)
         channel = socket.socket(fileno=0)
-        result = run_worker(channel, bridge)
+        reply = GuestReplyWriter.from_stdio()
+        result = run_worker(channel, bridge, reply_writer=reply)
         if result in ('parent_closed', 'provider_completed'):
             return 0
-        print('fixed source producer stopped before dispatch', file=sys.stderr)
+        report_private_error('fixed source producer stopped before dispatch')
         return 1
     except Exception:
-        print('fixed private source producer refused', file=sys.stderr)
+        report_private_error('fixed private source producer refused')
         return 1
     finally:
         try:
             if channel is not None:
                 channel.close()
         finally:
-            if bridge is not None:
-                bridge.detach()
+            try:
+                if reply is not None: reply.close()
+            finally:
+                if bridge is not None: bridge.detach()
 
 
 if __name__ == '__main__':

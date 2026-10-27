@@ -72,7 +72,7 @@ def _announce(channel, prepared, deadline):
         raise store.Refused('broker readiness deadline')
 
 
-def run_preparation(channel, *, source_bridge=None):
+def run_preparation(channel, *, source_bridge=None, reply_reader=None):
     """Own original inputs, sole unarmed parent watcher and channel through exit.
 
     The absolute lifetime starts before the first read. EOF/expiry/extra input
@@ -90,7 +90,7 @@ def run_preparation(channel, *, source_bridge=None):
         _preparation_guard(deadline, None)
         watcher = ParentWatch(channel, deadline=deadline)
         with GuestBrokerInputs(payload, deadline=deadline, cancel=watcher.cancel.is_set,
-                               control_channel=channel) as prepared:
+                               control_channel=channel, reply_reader=reply_reader) as prepared:
             try:
                 _announce(channel, prepared, min(deadline, started+MAX_WAIT_SECONDS))
             except store.Refused:

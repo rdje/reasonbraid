@@ -4,12 +4,21 @@ import os
 import signal
 import stat
 import threading
+import sys
 
 from harness_guest_input_capsule import _PrivateOwner, _startup
 import harness_private_store as store
 
 _claimed = False
 _claim_lock = threading.RLock()
+
+def report_private_error(message):
+    """Fixed private diagnostics never write to a read-only reply slot."""
+    try:
+        if fcntl.fcntl(2,fcntl.F_GETFL) & os.O_ACCMODE != os.O_RDONLY:
+            print(message,file=sys.stderr)
+    except (OSError,ValueError):
+        pass
 
 
 def _pin(fd):

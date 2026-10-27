@@ -5,8 +5,8 @@ use std::io::{PipeReader, PipeWriter};
 use std::os::fd::AsFd;
 
 pub(super) struct GuestReplyPipe {
-    reader: PipeReader,
-    writer: PipeWriter,
+    reader: Option<PipeReader>,
+    writer: Mutex<Option<PipeWriter>>,
 }
 
 impl GuestReplyPipe {
@@ -15,15 +15,42 @@ impl GuestReplyPipe {
         for fd in [reader.as_fd(), writer.as_fd()] {
             fcntl_setfl(fd, fcntl_getfl(fd)? | OFlags::NONBLOCK)?;
         }
-        let pipe = Self { reader, writer };
+        let pipe = Self {
+            reader: Some(reader),
+            writer: Mutex::new(Some(writer)),
+        };
         pipe.check()?;
         Ok(pipe)
     }
 
     pub(super) fn check(&self) -> io::Result<()> {
-        check_end(&self.reader, OFlags::RDONLY)?;
-        check_end(&self.writer, OFlags::WRONLY)
+        if let Some(reader) = &self.reader {
+            check_reader(reader)?;
+        }
+        let writer = self.writer.lock().map_err(|_| refused())?;
+        if let Some(writer) = writer.as_ref() {
+            check_writer(writer)?;
+        }
+        Ok(())
     }
+
+    pub(super) fn take_reader(&mut self) -> io::Result<PipeReader> {
+        check_reader(self.reader.as_ref().ok_or_else(refused)?)?;
+        self.reader.take().ok_or_else(refused)
+    }
+
+    pub(super) fn take_writer(&self) -> io::Result<PipeWriter> {
+        let mut writer = self.writer.lock().map_err(|_| refused())?;
+        check_writer(writer.as_ref().ok_or_else(refused)?)?;
+        writer.take().ok_or_else(refused)
+    }
+}
+
+pub(super) fn check_reader(fd: &PipeReader) -> io::Result<()> {
+    check_end(fd, OFlags::RDONLY)
+}
+pub(super) fn check_writer(fd: &PipeWriter) -> io::Result<()> {
+    check_end(fd, OFlags::WRONLY)
 }
 
 fn check_end(fd: impl AsFd, expected: OFlags) -> io::Result<()> {
@@ -46,23 +73,37 @@ mod tests {
 
     #[test]
     fn guest_source_bridge_reply_pipe_checks_actual_roles_flags_transport_and_eof() {
-        let pipe = GuestReplyPipe::create().unwrap();
+        let mut pipe = GuestReplyPipe::create().unwrap();
         pipe.check().unwrap();
-        let reader_flags = fcntl_getfl(&pipe.reader).unwrap();
-        fcntl_setfl(&pipe.reader, reader_flags & !OFlags::NONBLOCK).unwrap();
+        let reader_flags = fcntl_getfl(pipe.reader.as_ref().unwrap()).unwrap();
+        fcntl_setfl(
+            pipe.reader.as_ref().unwrap(),
+            reader_flags & !OFlags::NONBLOCK,
+        )
+        .unwrap();
         assert!(pipe.check().is_err());
-        fcntl_setfl(&pipe.reader, reader_flags).unwrap();
-        let writer_flags = fcntl_getfd(&pipe.writer).unwrap();
-        fcntl_setfd(&pipe.writer, writer_flags & !FdFlags::CLOEXEC).unwrap();
+        fcntl_setfl(pipe.reader.as_ref().unwrap(), reader_flags).unwrap();
+        let writer_flags = {
+            let writer = pipe.writer.lock().unwrap();
+            let writer = writer.as_ref().unwrap();
+            let flags = fcntl_getfd(writer).unwrap();
+            fcntl_setfd(writer, flags & !FdFlags::CLOEXEC).unwrap();
+            flags
+        };
         assert!(pipe.check().is_err());
-        fcntl_setfd(&pipe.writer, writer_flags).unwrap();
+        fcntl_setfd(pipe.writer.lock().unwrap().as_ref().unwrap(), writer_flags).unwrap();
         pipe.check().unwrap();
-        assert!(check_end(&pipe.reader, OFlags::WRONLY).is_err());
-        assert!(check_end(&pipe.writer, OFlags::RDONLY).is_err());
-        let GuestReplyPipe {
-            mut reader,
-            mut writer,
-        } = pipe;
+        assert!(check_end(pipe.reader.as_ref().unwrap(), OFlags::WRONLY).is_err());
+        assert!(check_end(
+            pipe.writer.lock().unwrap().as_ref().unwrap(),
+            OFlags::RDONLY
+        )
+        .is_err());
+        let mut reader = pipe.take_reader().unwrap();
+        let mut writer = pipe.take_writer().unwrap();
+        assert!(pipe.take_reader().is_err());
+        assert!(pipe.take_writer().is_err());
+        pipe.check().unwrap();
         assert_eq!(
             reader.read(&mut [0; 1]).unwrap_err().kind(),
             io::ErrorKind::WouldBlock

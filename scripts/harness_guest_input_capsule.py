@@ -200,7 +200,7 @@ class GuestInputReceiver(_PrivateOwner):
     Socket shape authenticates neither creator nor peer.
     """
     __slots__ = ('_channel', '_cut', '_attempted', '_response_capsule',
-                 '_identity', '_response_attempted')
+                 '_identity', '_response_attempted', '_adopted_capsule')
 
     def __init__(self, channel, *, deadline):
         if hasattr(self, '_channel'):
@@ -212,14 +212,15 @@ class GuestInputReceiver(_PrivateOwner):
         object.__setattr__(self, '_cut', min(deadline, time.monotonic()+5))
         object.__setattr__(self, '_attempted', False)
         object.__setattr__(self, '_response_capsule', None)
+        object.__setattr__(self, '_adopted_capsule', None)
         held = os.fstat(channel.fileno())
         object.__setattr__(self, '_identity', (held.st_dev,held.st_ino))
         object.__setattr__(self, '_response_attempted', False)
 
-    def prepare_response(self, session, result):
+    def prepare_response(self, session, result, *, pipe=None):
         """Freeze one original protected response before input cleanup."""
         from harness_guest_source_response import _prepare_response
-        return _prepare_response(self,session,result)
+        return _prepare_response(self,session,result,pipe=pipe)
 
     def _wait(self, selector):
         while True:
@@ -324,8 +325,10 @@ class GuestInputReceiver(_PrivateOwner):
                 object.__setattr__(self, '_response_capsule', capsule)
             else:
                 self._shutdown()
+            object.__setattr__(self, '_adopted_capsule', capsule)
             return capsule
         except BaseException as error:
+            object.__setattr__(self, '_adopted_capsule', None)
             object.__setattr__(self, '_response_capsule', None)
             if capsule is not None:
                 object.__setattr__(capsule, '_fds', ())

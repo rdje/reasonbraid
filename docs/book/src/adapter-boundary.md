@@ -3265,17 +3265,18 @@ check; no protected provider response, Node/key/runtime/VM is qualified. Details
 ### Original protected source response publication
 
 The fixed source producer now prepares one response owner from its exact original
-receiver, live bound producer Session and original completed result:
+receiver, live bound producer Session, original completed result and typed pipe
+writer supplied by its fixed main:
 
 ```python
-response = receiver.prepare_response(session, result)
+response = receiver.prepare_response(session, result, pipe=reply_writer)
 # The fixed owner finishes Session and adopted-capsule cleanup first.
-response.send()  # original borrowed bridge, no caller bytes/FD/deadline
+response.send()  # original held pipe, no caller bytes/FD/deadline
 ```
 
 The factory requires the actual received capsule bound to the Session, its
 consumed original Call and completed response for its exact validated request.
-It rechecks protected inputs and original bridge identity. The returned owner
+It rechecks protected inputs and the original held writer. The returned owner
 keeps bounded immutable bytes and the original Event/cut/receiver; it retains no
 Session, key lease or stream. There is no public constructor, copy or serializer.
 The fixed entrypoint receives sources before threads, prepares this owner before
@@ -3283,8 +3284,8 @@ cleanup, then sends only after Session and capsule cleanup. Original parent
 watching continues through both publications. A standalone send supplies no
 cleanup proof; the fixed caller owns that lifecycle.
 
-The bridge carries a four-byte bounded metadata length, this strict object, the
-specified number of admitted SSE bytes, then write EOF:
+The reply pipe carries a four-byte bounded metadata length, this strict object,
+then the specified number of admitted SSE bytes. EOF follows all writers closing:
 
 ```json
 {"protocol":2,"kind":"guest_source_response","scope_id":"original-scope","sequence":1,"response_bytes":512}
@@ -3294,11 +3295,12 @@ Metadata is limited to 1–4096 bytes; response body stays within the existing
 one-megabyte bound. The extent here is illustrative, and the actual sender derives
 it from the original bytes. It carries no usage, new lifetime or outer outcome.
 Matching labels alone authenticate no creator. Native receipt qualification
-below disqualifies this candidate socket route for the running broker; an original
-Node-created reply pipe must replace it before broker receipt is implemented. Each send claims once, uses the
-original Event/time with at most five seconds for I/O, and checks the original
-bridge. Failure cannot retry, close the borrowed descriptor or shut down an
-unrelated socket replacing its descriptor.
+below disqualifies the candidate socket route for the running broker. The fixed
+route now uses the original Node-created pipe, with bounded broker receipt still
+pending. Each send claims once, uses original Event/time with at most five seconds
+for I/O and checks the held writer. The owned duplicate closes once; original
+stdio2 stays physically held until process exit. Failure cannot retry or close
+an unrelated number. The explicit socket library candidate stays separate.
 
 The separate Node completion frame still carries sanitized counts only. If
 response sending fails, the fixed producer still attempts that count frame. One
@@ -3340,12 +3342,12 @@ No Linux, Node/provider or VM qualification follows from these observations.
 
 The owned repair is a dedicated anonymous response pipe created by the original
 Node before broker startup. Original control stays on0, startup-only input rights
-on1, and the planned fixed private reply role uses2. Exact pipe roles/diagnostics
-and error custody must be implemented before use; allocation, broker/source binding
-and bounded original Call receipt each have task owners. No arbitrary caller FD,
+on1, and the fixed private reply role now uses2. Allocation, actual original
+endpoint transfer, typed main binding and source publication are implemented;
+bounded original Call receipt remains pending. No arbitrary caller FD,
 new lifetime or copied label grants permission. The existing socket publisher
-remains a controlled-peer candidate, with no running broker integration; it will
-be replaced for this route. Startup source-rights adoption remains before threads.
+remains a controlled-peer library candidate, with no running broker integration;
+the actual fixed route uses the pipe. Startup source-rights adoption remains before threads.
 Native qualification also retains this descriptor-inheritance finding before
 trusted launcher/adapter opt-in. Evidence, limits and repair owners:
 `docs/decisions/2026-10-27_reply-rights-native-probe-and-original-pipe-plan.md`.
@@ -3353,8 +3355,8 @@ trusted launcher/adapter opt-in. Evidence, limits and repair owners:
 ### Original response pipe allocated before startup
 
 The original Node now creates an anonymous response pipe with its source bridge
-before fresh startup admission or broker spawn. Both actual ends remain privately
-owned by that same bridge. Allocation accepts no caller descriptor, command or
+before fresh startup admission or broker spawn. Both actual ends stay privately
+owned until their original fixed-role transfer below. Allocation accepts no caller descriptor, command or
 replacement deadline and creates no child, readiness, provider grant or budget
 fact. Existing original guest cleanup retains the bridge through direct-child
 cleanup and the end of its borrowed process/call ownership.
@@ -3368,10 +3370,9 @@ before startup and drops its local owned descriptors.
 Two focused native source-bridge controls pass: source-socket once/custody/EOF
 and pipe flags/roles, wrong-flag refusal, empty nonblocking read, actual byte
 transport and writer-drop EOF. No Node readiness, key/provider/runtime/VM child
-or concurrent-spawn inheritance is qualified. The pipe ends are still held by
-the Node: fixed stdio transfer, Python pipe binding and bounded broker receipt
-are next. Existing entrypoints and stdio behavior remain unchanged in this slice;
-the running broker continues preparation only. Details:
+or concurrent-spawn inheritance is qualified. Original fixed-role transfer and
+Python binding are now implemented; bounded broker receipt remains next. The
+running broker continues preparation only. Details:
 `docs/decisions/2026-10-27_original-node-response-pipe-allocation.md`.
 
 ### Original guest launch builder retained through errors
@@ -3393,8 +3394,8 @@ A focused native missing-program control proves actual socket/pipe descriptor
 retention until explicit cleanup; the selected two-case actual Node control
 passes and reaps both children. A test-only stdio conversion error was corrected
 before the passing checks. No provider/key/runtime/VM or inheritance qualification
-follows. Stdio roles and Python behavior remain unchanged; actual pipe transfer
-will be composed with its matching Python binding next. Details:
+follows. Actual pipe transfer is now composed with matching Python roles below;
+no VM route is activated. Details:
 `docs/decisions/2026-10-27_retained-original-guest-launch-builder.md`.
 
 ### Typed fixed-stdio pipe owners before wiring
@@ -3419,10 +3420,37 @@ including stdio at process exit.
 Four focused controls across nine consumed isolated children pass with actual
 pipe/socket descriptors, bytes, masks, wrong-role/thread refusal and injected
 adoption/close errors. No Node/key/provider/runtime/VM is involved. These owners
-are not yet called by fixed entrypoints and expose no active body transfer or
-original Event/time binding. Coordinated Node endpoint/entrypoint wiring is next;
-pipe shape alone supplies no Node creator, cleanup or spending authority.
+are now bound before threads by the fixed mains. The source sender binds its
+original Session Event/cut and publishes after protected cleanup; the broker
+retains its reader but bounded body receipt is still pending. Pipe shape alone
+supplies no Node creator, cleanup or spending authority.
 Details: `docs/decisions/2026-10-27_typed-fixed-stdio-reply-pipe-owners.md`.
+
+### Original fixed pipe roles connected
+
+The original Node transfers actual paired endpoints into the matching fixed
+entrypoints, retaining them through setup/spawn failure and direct-child cleanup:
+
+| Slot | Fixed role | Direction and ownership |
+| --- | --- | --- |
+| 0 | Original Node control | Preparation, grant and sanitized completion metadata; separate from response body |
+| 1 | Original source socket | Broker exports the eight input rights; source adopts before threads and ends this direction |
+| 2 | Original anonymous reply pipe | Broker owns reader, source owns writer; typed binding before threads, no socket body reads |
+
+The source writer follows the exact original pending/worker/offer ownership chain;
+no caller FD, command, copied labels or replacement lifetime creates an endpoint.
+Broker retains its borrowed typed reader through original input cleanup. Fixed
+mains own only checked duplicates and leave physical stdio/wrapper ownership
+intact. A read-only broker never writes diagnostics to its reply slot.
+
+An isolated actual source control sends the exact admitted body after adopted
+source cleanup through real stdio2, with length/hash checked and Node counts kept
+separate. Native paired-transfer and selected actual Node controls pass; fixed CLI
+alias/family/missing-profile controls use the real pipe roles. Issuer/runtime/
+engine evidence in source success remains simulated. No original positive Node/
+VM, inherited-descriptor or full lifecycle qualification follows. The broker
+still prepares only; bounded original Call receipt and VM execution remain next.
+Details: `docs/decisions/2026-10-27_original-fixed-reply-pipe-role-transfer.md`.
 
 ### Original-call opened-input publication
 

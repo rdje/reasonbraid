@@ -222,11 +222,12 @@ impl<'turn> HostFixtureWorker<'turn> {
             .expect("owned builder installed")
             .stdin(Stdio::from(endpoint));
         if let Some(source) = self.source.as_mut() {
-            let endpoint = source.take_endpoint()?;
+            let (endpoint, reply) = source.take_endpoint()?;
             self.launch_command
                 .as_mut()
                 .expect("owned builder installed")
-                .stdout(Stdio::from(std::os::fd::OwnedFd::from(endpoint)));
+                .stdout(endpoint)
+                .stderr(reply);
         }
         spawn_command(&mut self.launch_command, &mut self.child)?;
         self.started = true;

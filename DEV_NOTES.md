@@ -1,6 +1,16 @@
 # DEV_NOTES.md
 
 
+## 2026-10-27 — Original fixed reply-pipe roles connected (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2.2`)
+
+R0886 transfers original paired socket/pipe endpoints through pending/worker/
+Command custody into matching fixed0/1/2 roles. Typed mains bind before threads;
+source publishes admitted body after cleanup, Node counts separate, no socket
+body reader. Native paired/Node and affected Python/actual pipe-source controls
+pass. Broker still prepares only; bounded receipt/VM qualification remain later.
+Director-approved workflow streamlining follows this clean committed slice.
+Details: docs/decisions/2026-10-27_original-fixed-reply-pipe-role-transfer.md.
+
 ## 2026-10-27 — Typed fixed-stdio reply-pipe owners (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.3.1`)
 
 R0885 adds private typed reader/writer factory for only stdio2 before threads:

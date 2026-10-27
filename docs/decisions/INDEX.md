@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-27 Original fixed reply-pipe role transfer](2026-10-27_original-fixed-reply-pipe-role-transfer.md) | original paired ends; matching fixed roles | R0886 connects Node custody, typed mains and post-cleanup source pipe publication; bounded broker receipt/VM remain future, workflow streamlining approved next. |
 | [2026-10-27 Typed fixed-stdio reply-pipe owners](2026-10-27_typed-fixed-stdio-reply-pipe-owners.md) | fixed role; tracked adoption/close | R0885 binds only original stdio2 before threads, owns checked duplicate without closing stdio or retrying ambiguous numbers; Node transfer/wiring still pending. |
 | [2026-10-27 Retained original guest launch builder](2026-10-27_retained-original-guest-launch-builder.md) | original Command/child; failed stdio custody | R0884 installs actual builder before stdio moves, retains spawn failure and drops copies only after original child/cleanup handoff; fixed roles unchanged. |
 | [2026-10-27 Original Node response-pipe allocation](2026-10-27_original-node-response-pipe-allocation.md) | original owned pipe; checked roles/flags | R0883 retains typed reply pipe with original source bridge before startup admission/spawn; native transport controls pass, role wiring/receipt remain next. |

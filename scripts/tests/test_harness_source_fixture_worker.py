@@ -1,6 +1,7 @@
 """Actual source rights/lifetimes and CLI slots; runtime/issuer evidence synthetic."""
 from contextlib import redirect_stderr
 import io
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -9,7 +10,7 @@ import subprocess
 import sys
 import threading
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -40,6 +41,76 @@ def message(call, inputs):
 
 
 class SourceFixtureWorkerControls(unittest.TestCase):
+    def test_fixed_pipe_source_publishes_original_body_after_cleanup_with_counts_separate(self):
+        # An actual fixed stdio2 writer in an isolated child, with the same
+        # original protected source/session pipeline. Issuer/runtime/engine
+        # evidence is simulated; this is not positive original Node/VM proof.
+        code = r'''
+import hashlib,json,sys
+from pathlib import Path
+sys.path[:0]=[str(Path.cwd()/'scripts'),str(Path.cwd()/'scripts/tests')]
+from harness_guest_reply_pipe import GuestReplyWriter
+reply=GuestReplyWriter.from_stdio()
+from unittest.mock import patch
+import harness_source_fixture_worker as worker
+import harness_fixture_worker as base
+import harness_provider_fixture as transport
+import harness_monitored_worker as monitor
+from harness_guest_input_sender import GuestInputSender
+from test_harness_guest_input_sender import original
+from test_harness_guest_input_capsule import pair,observe_rights
+from test_harness_guest_input_match import key,synthetic_runtimes
+from test_harness_source_fixture_worker import message
+from test_harness_fixture_worker import completed_result,send
+from test_harness_worker_control import read
+with original() as (call,inputs,_),pair() as (channel,parent),pair() as (sender,bridge),synthetic_runtimes():
+    key(inputs._profile);GuestInputSender(call,sender).publish();send(parent,message(call,inputs))
+    parent.settimeout(2)
+    announce=base.FixtureWorkerControl.announce
+    observed=[]
+    def ready(control):
+        announce(control)
+        value=json.loads(read(parent,int.from_bytes(read(parent,4),'big')))
+        send(parent,{**value,'kind':'dispatch'})
+    def completed(*args):
+        result=completed_result(args[0]);body=result[0].response_body_for(args[0].request)
+        observed.append({'length':len(body),'sha256':hashlib.sha256(body).hexdigest()})
+        return result
+    from harness_guest_source_response import GuestSourceResponse
+    native_send=GuestSourceResponse.send
+    with observe_rights() as (received,_):
+        def publish(response):
+            assert response._pipe is reply
+            for fd in received:
+                try: __import__('os').fstat(fd)
+                except OSError: pass
+                else: raise AssertionError('response before adopted-source cleanup')
+            return native_send(response)
+        with patch.object(base.FixtureWorkerControl,'announce',ready),patch.object(transport,'dispatch_completed',side_effect=completed),patch.object(GuestSourceResponse,'send',publish),patch.object(monitor,'_run') as run:
+            assert worker.run_worker(channel,bridge,reply_writer=reply)=='provider_completed'
+        assert len(received)==8
+        run.assert_not_called()
+    counts=json.loads(read(parent,int.from_bytes(read(parent,4),'big')))
+    assert set(counts)=={'protocol','kind','scope_id','call_id','calls','input_tokens','output_tokens'}
+    assert counts['kind']=='completed' and counts['input_tokens']==1
+    assert reply._fd==-1
+    call.check_preparation()
+    print(json.dumps({'expected':observed[0],'scope':inputs.offer.guest.scope_id,'counts':counts,'rights_closed':True}))
+'''
+        result = subprocess.run([sys.executable,'-I','-B','-S','-c',code],
+            cwd=store.ROOT,capture_output=True,timeout=5)
+        self.assertEqual(result.returncode,0,(result.stdout,result.stderr))
+        value = json.loads(result.stdout)
+        length = int.from_bytes(result.stderr[:4],'big')
+        self.assertTrue(0 < length <= 4096)
+        metadata = json.loads(result.stderr[4:4+length])
+        body = result.stderr[4+length:]
+        self.assertEqual(metadata,{'protocol':2,'kind':'guest_source_response',
+            'scope_id':value['scope'],'sequence':1,'response_bytes':len(body)})
+        self.assertEqual(len(body),value['expected']['length'])
+        self.assertEqual(hashlib.sha256(body).hexdigest(),value['expected']['sha256'])
+        self.assertTrue(value['rights_closed'])
+
     def assert_closed(self, descriptors):
         for fd in descriptors:
             with self.assertRaises(OSError): os.fstat(fd)
@@ -276,12 +347,15 @@ class SourceFixtureWorkerControls(unittest.TestCase):
                 borrowed = socket.socket(fileno=bridge.fileno())
                 options = {'side_effect': store.Refused('controlled refusal')} if failure else \
                           {'return_value': 'parent_closed'}
+                reply = Mock(spec=worker.GuestReplyWriter)
                 with patch.object(worker.socket, 'socket', side_effect=[borrowed, channel]), \
+                        patch.object(worker.GuestReplyWriter,'from_stdio',return_value=reply), \
                         patch.object(worker, 'run_worker', **options), \
                         patch.object(worker.sys, 'argv', ['fixed']), \
                         patch.object(worker.sys, 'flags', SimpleNamespace(isolated=1, no_site=1, ignore_environment=1)), \
                         patch.object(worker.sys, 'dont_write_bytecode', True), redirect_stderr(io.StringIO()):
                     self.assertEqual(worker.main(), 1 if failure else 0)
+                reply.close.assert_called_once()
                 self.assertEqual(borrowed.fileno(), -1); self.assertEqual(channel.fileno(), -1)
                 bridge.sendall(b'physical owner'); self.assertEqual(peer.recv(64), b'physical owner')
 

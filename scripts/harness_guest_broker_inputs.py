@@ -11,6 +11,7 @@ from harness_provider_fixture import ENDPOINT, HeldBytes
 from harness_provider_profile import QualifiedProviderProfile
 from harness_runtime_profile import _preparation_guard
 from harness_worker_control import prepare_channel
+from harness_guest_reply_pipe import GuestReplyReader
 
 
 class GuestBrokerInputs:
@@ -21,9 +22,10 @@ class GuestBrokerInputs:
     isolation, original Node authority or fixture TLS qualification is implied.
     """
     __slots__ = ('_stack', '_lock', '_closed', '_offer', '_deadline', '_cancel',
-                 '_profile', '_ca_directory', '_certificate', '_guest', '_reader', '_control_channel')
+                 '_profile', '_ca_directory', '_certificate', '_guest', '_reader', '_control_channel',
+                 '_reply_reader')
 
-    def __init__(self, payload, *, deadline, cancel, control_channel=None):
+    def __init__(self, payload, *, deadline, cancel, control_channel=None, reply_reader=None):
         if hasattr(self, '_stack'):
             raise TypeError('guest broker inputs cannot be reinitialized')
         object.__setattr__(self, '_stack', ExitStack())
@@ -32,12 +34,17 @@ class GuestBrokerInputs:
         object.__setattr__(self, '_deadline', deadline)
         object.__setattr__(self, '_cancel', cancel)
         object.__setattr__(self, '_control_channel', control_channel)
+        object.__setattr__(self, '_reply_reader', reply_reader)
         try:
             offer = parse_offer(payload)  # Data validation before input opens.
             object.__setattr__(self, '_offer', offer)
             if deadline is None or not callable(cancel):
                 raise store.Refused('original preparation cut/cancel required')
             self._guard()
+            if reply_reader is not None:
+                if type(reply_reader) is not GuestReplyReader:
+                    raise store.Refused('original typed broker reply reader required')
+                reply_reader.check()
             if deadline-time.monotonic() > offer.guest.lifetime_ms/1000:
                 raise store.Refused('preparation cut exceeds configured lifetime')
             if control_channel is not None:
@@ -107,6 +114,7 @@ class GuestBrokerInputs:
     def check_preparation(self):
         self._guard()
         self.check()
+        if self._reply_reader is not None: self._reply_reader.check()
         self._guard()
 
     @property

@@ -1,10 +1,43 @@
-//! Original Node-created endpoints only; Node never receives descriptor rights.
+//! Original Node-created source socket and reply pipe endpoints only.
 use super::*;
 use rustix::io::{fcntl_getfd, FdFlags};
+use std::io::{PipeReader, PipeWriter};
 use std::sync::Mutex;
 
 mod reply;
 use reply::GuestReplyPipe;
+
+pub(super) struct GuestSourcePublisher {
+    input: UnixStream,
+    reply: PipeReader,
+}
+impl GuestSourcePublisher {
+    pub(super) fn into_stdio(self) -> (Stdio, Stdio) {
+        (
+            Stdio::from(OwnedFd::from(self.input)),
+            Stdio::from(self.reply),
+        )
+    }
+}
+
+pub(in crate::node::host_admission) struct GuestSourceProducer {
+    input: UnixStream,
+    reply: PipeWriter,
+}
+impl GuestSourceProducer {
+    pub(in crate::node::host_admission) fn check(&self) -> io::Result<()> {
+        if !fcntl_getfd(&self.input)?.contains(FdFlags::CLOEXEC) {
+            return Err(refused());
+        }
+        reply::check_writer(&self.reply)
+    }
+    pub(in crate::node::host_admission) fn into_stdio(self) -> (Stdio, Stdio) {
+        (
+            Stdio::from(OwnedFd::from(self.input)),
+            Stdio::from(self.reply),
+        )
+    }
+}
 
 pub(super) struct GuestSourceBridge {
     publisher: Option<UnixStream>,
@@ -41,18 +74,29 @@ impl GuestSourceBridge {
         self.reply.check()
     }
 
-    pub(super) fn take_producer(&self) -> io::Result<UnixStream> {
+    pub(super) fn take_producer(&self) -> io::Result<GuestSourceProducer> {
         let mut producer = self.producer.lock().map_err(|_| refused())?;
         let stream = producer.as_ref().ok_or_else(refused)?;
         if !fcntl_getfd(stream)?.contains(FdFlags::CLOEXEC) {
             return Err(refused());
         }
-        producer.take().ok_or_else(refused)
+        let reply = self.reply.take_writer()?;
+        Ok(GuestSourceProducer {
+            input: producer.take().expect("original producer slot locked"),
+            reply,
+        })
     }
 
-    pub(super) fn take_publisher(&mut self) -> io::Result<UnixStream> {
+    pub(super) fn take_publisher(&mut self) -> io::Result<GuestSourcePublisher> {
         self.check()?;
-        self.publisher.take().ok_or_else(refused)
+        if self.publisher.is_none() {
+            return Err(refused());
+        }
+        let reply = self.reply.take_reader()?;
+        Ok(GuestSourcePublisher {
+            input: self.publisher.take().expect("original publisher checked"),
+            reply,
+        })
     }
 }
 
@@ -71,14 +115,20 @@ mod tests {
         // Absence is only a consumed slot, not origin/cleanup/usage proof. The
         // actual moved owners remain usable and noninheritable until dropped.
         original.check().unwrap();
-        for stream in [&publisher, &producer] {
+        for stream in [&publisher.input, &producer.input] {
             assert!(fcntl_getfd(stream).unwrap().contains(FdFlags::CLOEXEC));
         }
-        publisher.write_all(b"original endpoint").unwrap();
+        publisher.input.write_all(b"original endpoint").unwrap();
         let mut received = [0; 17];
-        producer.read_exact(&mut received).unwrap();
+        producer.input.read_exact(&mut received).unwrap();
         assert_eq!(&received, b"original endpoint");
-        drop(publisher);
-        assert_eq!(producer.read(&mut [0; 1]).unwrap(), 0);
+        producer.check().unwrap();
+        producer.reply.write_all(b"reply").unwrap();
+        let mut response = [0; 5];
+        publisher.reply.read_exact(&mut response).unwrap();
+        assert_eq!(&response, b"reply");
+        drop(producer);
+        assert_eq!(publisher.input.read(&mut [0; 1]).unwrap(), 0);
+        assert_eq!(publisher.reply.read(&mut [0; 1]).unwrap(), 0);
     }
 }

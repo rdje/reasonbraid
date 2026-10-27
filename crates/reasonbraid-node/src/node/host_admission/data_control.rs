@@ -1,0 +1,253 @@
+//! Private creator-owned pipes; test-compiled before original Node attachment.
+//! Only bootstrap sends rights. All later reads/writes use held original pipes.
+use std::io::{self, PipeReader, PipeWriter};
+use std::os::fd::AsFd;
+use std::process::Stdio;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+use rustix::fs::{fcntl_getfl, fcntl_setfl, fstat, FileType, OFlags, Stat};
+use rustix::io::{fcntl_getfd, FdFlags};
+
+mod bootstrap;
+use bootstrap::Bootstrap;
+#[cfg(test)]
+mod tests;
+
+const MAX_BYTES: usize = super::control::HOST_CONTROL_FRAME_BYTES + 4;
+const MAX_WAIT: Duration = super::control::MAX_WAIT;
+
+struct PipeEnd<T> {
+    fd: T,
+    pin: Stat,
+    access: OFlags,
+}
+impl<T: AsFd> PipeEnd<T> {
+    fn new(fd: T, access: OFlags) -> io::Result<Self> {
+        fcntl_setfl(&fd, fcntl_getfl(&fd)? | OFlags::NONBLOCK)?;
+        let end = Self {
+            pin: fstat(&fd)?,
+            fd,
+            access,
+        };
+        end.check()?;
+        Ok(end)
+    }
+    fn check(&self) -> io::Result<()> {
+        let held = fstat(&self.fd)?;
+        let flags = fcntl_getfl(&self.fd)?;
+        if FileType::from_raw_mode(held.st_mode) != FileType::Fifo
+            || held.st_uid != rustix::process::geteuid().as_raw()
+            || !fcntl_getfd(&self.fd)?.contains(FdFlags::CLOEXEC)
+            || !flags.contains(OFlags::NONBLOCK)
+            || flags & OFlags::ACCMODE != self.access
+            || (held.st_dev, held.st_ino, held.st_mode, held.st_uid)
+                != (
+                    self.pin.st_dev,
+                    self.pin.st_ino,
+                    self.pin.st_mode,
+                    self.pin.st_uid,
+                )
+        {
+            return Err(refused("original private directional pipe required"));
+        }
+        Ok(())
+    }
+}
+
+/// No constructor accepts endpoints, FD numbers or roles. The two pipe calls
+/// establish channel association; local differing pins cannot establish it.
+pub(super) struct NodePipeControl {
+    reader: PipeEnd<PipeReader>,
+    writer: Mutex<Option<PipeEnd<PipeWriter>>>,
+    bootstrap: Option<Bootstrap>,
+    published: bool,
+    open: AtomicBool,
+}
+impl NodePipeControl {
+    pub(super) fn create() -> io::Result<Self> {
+        if !cfg!(any(target_os = "macos", target_os = "linux")) {
+            return Err(io::Error::from(io::ErrorKind::Unsupported));
+        }
+        // Keep all actual owners on every allocation/inspection failure. This
+        // constructor has not consumed any ActiveHostTurn or pending-call loan.
+        let (child_read, node_write) = std::io::pipe()?;
+        let (node_read, child_write) = std::io::pipe()?;
+        Ok(Self {
+            reader: PipeEnd::new(node_read, OFlags::RDONLY)?,
+            writer: Mutex::new(Some(PipeEnd::new(node_write, OFlags::WRONLY)?)),
+            bootstrap: Some(Bootstrap::new(
+                PipeEnd::new(child_read, OFlags::RDONLY)?,
+                PipeEnd::new(child_write, OFlags::WRONLY)?,
+            )?),
+            published: false,
+            open: AtomicBool::new(true),
+        })
+    }
+
+    pub(super) fn take_stdin(&mut self) -> io::Result<Stdio> {
+        self.check_open()?;
+        self.bootstrap
+            .as_mut()
+            .ok_or_else(|| refused("original bootstrap missing"))?
+            .take_stdin()
+    }
+
+    /// Claim before validation/native I/O. Failure retains bootstrap endpoints
+    /// and actual error; there is no replay or fallback to active socket reads.
+    pub(super) fn publish_bootstrap(&mut self, cut: Instant) -> io::Result<()> {
+        self.check_open()?;
+        let result = match self.bootstrap.as_mut() {
+            Some(bootstrap) => bootstrap.publish(cut),
+            None => Err(refused("original bootstrap missing")),
+        };
+        if let Err(primary) = result {
+            return Err(with_cleanup(primary, self.cancel().err()));
+        }
+        self.bootstrap
+            .as_mut()
+            .expect("original successful bootstrap retained")
+            .release_published_ends();
+        self.published = true;
+        self.check_open()
+    }
+
+    fn check_open(&self) -> io::Result<()> {
+        if !self.open.load(Ordering::SeqCst) {
+            return Err(refused("original pipe control stopped"));
+        }
+        Ok(())
+    }
+    fn check_live(&self) -> io::Result<()> {
+        self.check_open()?;
+        if !self.published {
+            return Err(refused("original pipe bootstrap incomplete"));
+        }
+        Ok(())
+    }
+
+    pub(super) fn read_exact_until(&self, mut bytes: &mut [u8], cut: Instant) -> io::Result<()> {
+        if bytes.is_empty() || bytes.len() > MAX_BYTES + 1 {
+            return Err(refused("bounded pipe control read required"));
+        }
+        while !bytes.is_empty() {
+            self.check_live()?;
+            remaining(cut)?;
+            self.reader.check()?;
+            let read = rustix::io::read(&self.reader.fd, &mut *bytes);
+            self.check_live()?;
+            match read {
+                Ok(0) => return Err(io::Error::from(io::ErrorKind::UnexpectedEof)),
+                Ok(count) => bytes = &mut bytes[count..],
+                Err(rustix::io::Errno::INTR) => continue,
+                Err(rustix::io::Errno::AGAIN) => wait_piece(cut)?,
+                Err(error) => return Err(error.into()),
+            }
+        }
+        remaining(cut).map(|_| ())
+    }
+
+    pub(super) fn write_all_until(&self, mut bytes: &[u8], cut: Instant) -> io::Result<()> {
+        if bytes.is_empty() || bytes.len() > MAX_BYTES {
+            return Err(refused("bounded pipe control write required"));
+        }
+        let cut = cut.min(Instant::now() + MAX_WAIT);
+        while !bytes.is_empty() {
+            self.check_live()?;
+            remaining(cut)?;
+            let write = {
+                // Only one nonblocking syscall under the lock. Cancellation
+                // never closes/reuses an FD borrowed by an in-progress write.
+                let guard = self
+                    .writer
+                    .lock()
+                    .map_err(|_| refused("pipe writer poisoned"))?;
+                self.check_live()?;
+                let writer = guard
+                    .as_ref()
+                    .ok_or_else(|| refused("pipe writer closed"))?;
+                writer.check()?;
+                rustix::io::write(&writer.fd, bytes)
+            };
+            self.check_live()?;
+            match write {
+                Ok(0) => return Err(io::Error::from(io::ErrorKind::WriteZero)),
+                Ok(count) => bytes = &bytes[count..],
+                Err(rustix::io::Errno::INTR) => continue,
+                Err(rustix::io::Errno::AGAIN) => wait_piece(cut)?,
+                Err(error) => return Err(error.into()),
+            }
+        }
+        remaining(cut).map(|_| ())
+    }
+
+    /// Close only the original writer under its syscall lock. Keep the reader
+    /// physically held through all shared borrows; exclusive Drop ends it.
+    /// Standard owned-FD drop provides no close-status or child-cleanup proof.
+    pub(super) fn cancel(&self) -> io::Result<()> {
+        self.open.store(false, Ordering::SeqCst);
+        let stop = self
+            .bootstrap
+            .as_ref()
+            .map(Bootstrap::stop_write)
+            .transpose();
+        let close = self
+            .writer
+            .lock()
+            .map(|mut writer| writer.take())
+            .map_err(|_| refused("pipe writer poisoned"));
+        match (stop, close) {
+            (Err(primary), Err(cleanup)) => Err(with_cleanup(primary, Some(cleanup))),
+            (Err(error), _) | (_, Err(error)) => Err(error),
+            _ => Ok(()),
+        }
+    }
+}
+impl Drop for NodePipeControl {
+    fn drop(&mut self) {
+        let _ = self.cancel(); // No descriptor or child-cleanup fact from Drop.
+    }
+}
+
+fn remaining(cut: Instant) -> io::Result<Duration> {
+    let remaining = cut.saturating_duration_since(Instant::now());
+    if remaining.is_zero() {
+        Err(io::Error::from(io::ErrorKind::TimedOut))
+    } else {
+        Ok(remaining)
+    }
+}
+fn wait_piece(cut: Instant) -> io::Result<()> {
+    std::thread::sleep(remaining(cut)?.min(Duration::from_millis(5)));
+    remaining(cut).map(|_| ())
+}
+fn refused(message: &'static str) -> io::Error {
+    io::Error::new(io::ErrorKind::InvalidData, message)
+}
+
+#[derive(Debug)]
+struct CleanupFailure {
+    primary: io::Error,
+    cleanup: io::Error,
+}
+impl std::fmt::Display for CleanupFailure {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "{}; control cleanup also failed: {}",
+            self.primary, self.cleanup
+        )
+    }
+}
+impl std::error::Error for CleanupFailure {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(&self.primary)
+    }
+}
+fn with_cleanup(primary: io::Error, cleanup: Option<io::Error>) -> io::Error {
+    match cleanup {
+        Some(cleanup) => io::Error::new(primary.kind(), CleanupFailure { primary, cleanup }),
+        None => primary,
+    }
+}

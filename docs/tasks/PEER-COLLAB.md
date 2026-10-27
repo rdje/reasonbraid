@@ -23200,7 +23200,7 @@ silently promoted.
                         Probe collection success never means safe receipt. Record
                         actual root cause and a bounded original-channel plan.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3.2`
-                      Status: `active`
+                      Status: `done`
                       Goal: implement a data-only control transport foundation that
                         cannot carry SCM_RIGHTS, with original directional endpoint
                         ownership and bounded I/O; no arbitrary channel selectors.
@@ -23231,13 +23231,36 @@ silently promoted.
                           refusal, normal exec exclusion, source controls remain
                           positive. No original Node/VM launch claim before3.3.
                       - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3.2.2`
-                        Status: `pending`
+                        Status: `done`
                         Goal: original Rust pipe pair, exact two-end bootstrap,
                           nonblocking bounded original I/O and retained read/close
                           custody; integrate only after Python foundation exists.
                         Acceptance: focused actual native pairing/publication/EOF,
                           cancellation/deadline/backpressure and endpoint-role checks,
                           with failed-builder ownership retained. No socket fallback.
+                        Activation: clean837269bd/R0902. Original Rust controller/
+                          launch/source ownership, Python actual bootstrap contract,
+                          bounded shared stream I/O, current native rights evidence,
+                          accepted plan/book reviewed. R0903 owns this foundation.
+                        Implementation before code: private no-selector constructor
+                          creates two actual anonymous pipes and bootstrap socket;
+                          original child stdin transfers once, exact two child pipe
+                          ends publish with fixed prefix and write EOF once. Shared
+                          nonblocking read/write operations use original cut and a
+                          retained read descriptor; cancellation closes only the
+                          locked original writer. Preserve failed bootstrap owners
+                          and original error/cleanup causes; no unsafe child remap.
+                          Compile this private foundation under lib-test until3.3
+                          attaches it to actual Node/root/child launch ownership;
+                          test-only net feature uses locked rustix1.1.4 public API.
+                          This proves creator-owned channel association, not original
+                          ActiveHostTurn admission, VM or production activation.
+                        Focused controls: actual installed isolated Python factory
+                          through original bootstrap stdin and real paired pipes,
+                          exact cross-direction bytes/EOF, one-shot publication,
+                          deadline/backpressure/cancel and held read identity. A
+                          test owner cancels channels and waits its exact child on
+                          every unwind; retain native failures. No broader suites.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.4.4.3.3`
                       Status: `pending`
                       Goal: wire both original fixed source launch/control paths to
@@ -24211,7 +24234,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.4.3.2.2` | `pending` | Construct original Rust control pipe pairs and qualify exact bootstrap/cross-direction custody |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.4.4.3.3` | `pending` | Attach qualified pipe foundations to original Node/source launch ownership and fixed Python consumers |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -26111,3 +26134,83 @@ silently promoted.
   macro qualification remain unchanged. Full CI/API38.3/remote38.4 stay later.
   build_book_pages.py rc0 and make book rc0 (book-1/result.json); normal
   commit hooks retain mandatory integrity and fresh affected script controls.
+
+
+## Change record — PEER-COLLAB.4.3.2.2.2.4.4.4.3.2.2
+
+- Change record: 2026-10-28 | REASONBRAID-REPAIR-0903 | Construct and qualify private Rust control pipes
+- Behavior: A private no-selector creator allocates two actual anonymous pipe
+  pairs and an original bootstrap socket. It moves child stdin once, publishes
+  exactly its two child pipe ends with the fixed prefix and write EOF once,
+  releases published child-end copies and retains the half-closed original
+  bootstrap physically. Node has no receive operation on that socket. Active
+  bounded reads/writes use held original pipes, original cuts and a one-syscall
+  writer lock; cancellation stops I/O and takes write once while shared read
+  custody remains through join. Primary/cleanup errors retain their objects.
+- Limits: Test-compiled private library foundation, net development feature of
+  already-locked rustix1.1.4 only. No production transport activation, original
+  ActiveHostTurn/per-call/root attachment, VM/provider/SDK/default opt-in or
+  settlement proof. Current selected native macOS/installed isolated Python
+  only; Linux/full CI/API38.3/remote38.4 remain separately owned. Standard owned-
+  FD Drop supplies no close-status or child-cleanup fact. Original Node/fixed
+  mains still use active data sockets until integration3.3; P1 is not closed.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — original creator association must replace a local
+  differing-pin assertion, with exact pipe roles/publication and shared-reader
+  cancellation. native-1 rc101 stops at E0616 in a supplementary backpressure
+  fixture read of a private sibling field; no native test executed. Remove the
+  redundant one-byte read without exposing a descriptor accessor. Native-2
+  rc101 compiles31.81s, two unit controls pass but actual Python exchange returns
+  UnexpectedEof before Child-out (three tests0.17s). Exact child is reaped on
+  unwind. Its first guard did not retain piped child stderr on that panic path;
+  this leaf owns and corrects that diagnostic loss. Raw logs/status are retained
+  under target/control_pipe_rust_2026-10-28/ throughout this record.
+- [x] **ROOT CAUSE** — native-2 released the whole original bootstrap immediately
+  after publication, rather than just child pipe-end copies. Independent
+  peer-lifetime-1 collection rc0 compares the actual factory: held half-closed
+  peer adopts2 and drains0 leftovers; full close refuses before adoption at
+  getpeername EINVAL22, with subsequent shutdown ENOTCONN57. Those exact errnos
+  are not attributed retroactively to native-2's unretained child stderr. The
+  original live peer is required during startup shape and explicit write stop.
+- [x] **FIX** — preserve the original half-closed bootstrap endpoint until
+  exclusive owner cleanup, with no Node socket receive path; release only actual
+  published child pipe copies. Two std::io::pipe calls establish creator-owned
+  association, with held directional flags/UID/identity checks. Original stdin
+  moves into actual Command stdio and remains with the builder on spawn error.
+  Publication claims once before cut/native I/O; partial sends carry rights only
+  on first success, cleanup never retries an ambiguous endpoint number, and a
+  stopped control cannot start new work. Active reads retain physical ownership,
+  writes release their mutex between nonblocking waits, and every operation
+  checks the same supplied absolute cut (writes also cap at5s). Failed child
+  stderr now survives panic cleanup after its actual wait; lost exclusive wait
+  never retries a potentially reused PID. No unsafe remap or arbitrary FD input.
+- [x] **ADDRESSED** — cargo test -p reasonbraid-node --lib --locked control_pipe_
+  -- --nocapture rc0 (native-3): three passed/80filtered0.10s, compile25.31s.
+  Actual isolated Python factory receives original bootstrap stdin and exact
+  pipe ends; Node-in/Child-out cross-direction bytes, input cancellation, physical
+  output EOF and exact successful direct wait pass with empty stdout/stderr.
+  Raw post-cancel EOF is only a physical observer, no live frame/permission fact;
+  it ensures no retained creator child-writer copy hides closure. Original read
+  identity remains held after cancellation. Separate local units use an explicit
+  test-only published state for reader/backpressure checks, never Node proof.
+- [x] **NO REGRESSION** — those local units preserve an actual shared read until
+  join, fill the real pipe to AGAIN, and observe original30ms write timeout
+  without renewing it. Expired bootstrap claims once, preserves TimedOut and
+  refuses transfer/republication. Added required failed-builder control runs
+  separately via cargo test -p reasonbraid-node --lib --locked -- --exact
+  node::host_admission::data_control::tests::control_pipe_failed_builder_retains_its_original_moved_bootstrap_endpoint
+  --nocapture rc0, one passed/83filtered0.00s, compile23.84s (failed-builder-1).
+  Actual original spawn_command returns NotFound with no Child and retained
+  Command; bootstrap reaches its still-owned moved endpoint before builder drop.
+  No receiver or Node readiness/admission is manufactured by that send. This
+  last source addition changes only its test; native-3's production foundation
+  inputs are unchanged. cargo fmt --all rc0. No whole library/adjacent suites,
+  strict lint campaign or full CI between slices; actual broad owners stay later.
+- [x] **LOCKSTEP** — this single record, MEMORY.md, parent/leaf frontier/index,
+  accepted control plan and book explain creator association, original bootstrap
+  lifetime, shared read retention, exact focused commands and test-only limits.
+  Foundations3.2 close; original attachment3.3 owns active socket repair before
+  boundary4.4.4.4/native4.4.5/outer proof and opt-in. README objective/layout/
+  standard commands and macro qualification stay unchanged; no duplicate ledger.
+  build_book_pages.py rc0 and make book rc0 (book-1/result.json); normal
+  commit hooks retain mandatory integrity checks. No broad manual gate added.

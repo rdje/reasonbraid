@@ -4109,7 +4109,7 @@ The rights bridge1 and reply pipe2 retain their roles. Neither active control
 direction can carry ancillary rights. The plan requires actual original endpoint
 custody, exact startup roles/retirement and cancellation that retains a read
 descriptor until its readers finish. It must preserve the
-original source-clock preface, cuts and one-shot frames. The Rust foundation and original wiring
+original source-clock preface, cuts and one-shot frames. Original Node attachment and fixed wiring
 are pending; the current fixed mains still use their existing socket layout.
 
 The startup source FD-delta window cannot repair these active readers: watcher
@@ -4170,12 +4170,61 @@ native excess/truncation/full-table/error controls in both adoption modes.
 Pipe shape remains a local check. On this selected Darwin runtime, opposite
 ends of one pipe have different `fstat` identities: a controlled loop passes
 those local roles and feeds its write back to its read. This is not proof of
-two independent original channels. The next Rust constructor leaf must create
-both original pipes itself and qualify their cross-direction association;
-actual launch integration follows. This factory is **not wired to the fixed
+two independent original channels. The private Rust constructor described below now creates both pipes and tests
+their cross-direction association. Original Node attachment and actual launch
+integration follow. This factory is **not wired to the fixed
 mains yet**, so the measured active socket vulnerability remains owned. No
 Node origin, permission, Linux, complete VM flow or adapter opt-in is qualified
 by these library controls. Evidence: `docs/tasks/PEER-COLLAB.md`, R0902.
+
+### Test-compiled Rust pipe creator and bootstrap
+
+The private Rust foundation creates both anonymous pipe pairs itself, checks
+their directional roles, ownership, nonblocking and close-on-exec flags, and
+retains the actual ends. It accepts no supplied FD, pipe, path or role. This
+constructor supplies the channel association that differing local pipe pins
+cannot prove. One original startup endpoint moves into child stdin; the creator
+publishes exactly its two original child pipe ends with the fixed prefix and
+write EOF. Partial publication sends rights only with the first successful byte;
+failure retains its actual owners and cannot replay bootstrap.
+
+After publication the creator releases its child pipe-end copies while keeping
+the original bootstrap socket physically held. That socket has no Node receive
+operation. An actual native run caught early peer release: the Python factory
+failed before its expected reply. The independent peer comparison accepts the
+held, half-closed peer and refuses a fully closed peer. The repaired constructor
+keeps the original peer through exclusive cleanup and uses only pipes for
+later I/O. A separate physical EOF check confirms a retained child-writer copy
+does not hide the child's output close.
+
+Shared reads retain their actual read endpoint through cancellation. Writes
+hold the original writer lock for one nonblocking syscall; waiting releases the
+lock. Cancellation stops new I/O and takes that writer once, allowing peer EOF
+without closing a borrowed read FD. Reads and writes check original absolute
+cuts and exact byte bounds; each write also stays within five seconds. Primary
+and cleanup errors remain together. Standard owned-FD drop alone proves no
+successful close, child cleanup, usage or budget release.
+
+The native constructor control launches the actual isolated Python factory,
+exchanges distinct bytes through both original pipe directions, cancels input,
+observes physical output EOF and consumes its exact child wait. Local units
+separately exercise shared-read custody, actual pipe backpressure and the
+original cut. A failed-spawn control also checks that the actual original command
+builder retains its moved bootstrap endpoint when no child starts; publication
+to that endpoint supplies no readiness or admission fact. Run the focused selection with:
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --lib --locked \
+  control_pipe_ -- --nocapture
+```
+
+The foundation is compiled only for library tests, with the same locked
+`rustix1.1.4` net API enabled as a development dependency. It is not attached to
+an original `ActiveHostTurn`, per-call hold or fixed worker launch yet. Actual
+Node/VM/source/TLS activation and inheritance controls remain integration3.3;
+the existing active socket vulnerability and adapter opt-in gate remain open.
+These selected macOS controls do not qualify Linux or full verification.
+Evidence: `docs/tasks/PEER-COLLAB.md`, R0903.
 
 ### Original-call opened-input publication
 

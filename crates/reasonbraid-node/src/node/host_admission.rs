@@ -9,6 +9,8 @@ use crate::{HostBudgetError, HostBudgetLimits, HostBudgetScope, LocalBudget};
 
 #[cfg(unix)]
 mod control;
+#[cfg(all(test, unix))]
+mod data_control;
 #[cfg(unix)]
 pub use control::{
     HostCallControl, HostControlCreateError, HostControlReady, HostFixtureConfig,

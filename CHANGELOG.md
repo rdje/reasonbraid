@@ -1,6 +1,17 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Bounded guest call notice data (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.1`)
+
+R0848 adds bounded Rust protocol2 refused/unknown notice encoding and strict
+immutable Python parsing/original call-label comparison. Data inspection works
+after closure; no channel receive, slot/resource release, cleanup or budget facts
+from dispositions. Three Python controls and one selected Rust test pass both
+actual isolated Python frame decodes/exact child cleanup and hostile boundaries.
+No actual Node/VM/provider/native claim; serial owner follows. Current worker/
+public product wire/SDK/macros unchanged. Details:
+docs/decisions/2026-10-27_bounded-guest-call-notice-data.md.
+
 ## 2026-10-27 — Original bounded guest call publication (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.3`)
 
 R0847 binds optional borrowed original control during preparation and adds one

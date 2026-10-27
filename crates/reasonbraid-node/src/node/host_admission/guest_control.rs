@@ -10,7 +10,7 @@ pub use config::HostGuestConfig;
 mod policy;
 pub use policy::HostGuestCallPolicy;
 mod call;
-pub use call::GuestCallOffer;
+pub use call::{GuestCallNoticeKind, GuestCallOffer};
 mod broker;
 mod source;
 pub use source::GuestWorkerSources;

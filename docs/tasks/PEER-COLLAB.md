@@ -20493,11 +20493,82 @@ silently promoted.
                                 db2c65/diffedc289 exit=0; no fresh API/full CI.
                               Completion: REASONBRAID-REPAIR-0847; exact commit via Git.
                           - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3`
-                            Status: `pending`
+                            Status: `in_progress`
                             Goal: serial sole-parent typed call reply/lifetime/
                               cancellation exchange, keeping original scopes and
                               no reply/usage authority from copied data; split
                               with execution/reply4 before code.
+                            Split2026-10-27: bounded non-success notice data1,
+                              persistent original sole-reader/serial slot2,
+                              composed publication/notice lifetime3. Successful
+                              response requires original admitted producer/body
+                              ownership under4; execution grant remains4. No
+                              data notice is an unused/known/unknown budget fact.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.1`
+                              Status: `done`
+                              Goal: bounded protocol2 guest_call_notice data,
+                                refused/unknown dispositions only, exact scope/
+                                sequence matching as data, Rust offer encoder/
+                                strict immutable Python parser. No successful
+                                provider body or hold/settlement/cleanup proof.
+                              Acceptance: focused Python hostile-schema/original
+                                call-label controls and one selected Rust encoder/
+                                actual Python decode control; no type/runtime
+                                claim from copied data. Parsing remains usable
+                                after work expiry/close for data inspection, no
+                                fresh permit or native/resource release implied.
+                              - [x] ROOT CAUSE / REQUIREMENT —actuala2f402df
+                                original publication and current reply4 ownership
+                                require separately typed non-success labels before
+                                serial consumption. Data dispositions cannot
+                                become original Node facts/cleanup/hold authority.
+                              - [x] FIX —GuestCallNoticeKind/frame from validated
+                                Rust data, strict immutable Python notice parser,
+                                exact original call-label comparison after expiry/
+                                close; no receive/consume/release state. Actual
+                                436f0b/604de5 exit=0; additive cfgunix exports.
+                              - [x] ADDRESSED —python3 -B -m unittest discover -s
+                                scripts/tests -p test_harness_guest_notice.py
+                                actual436f0b exit=0/full,3tests0.166s; selected
+                                cargo test -p reasonbraid-node --lib
+                                guest_call_offer_matches_host_policy --locked
+                                actual604de5 exit=0/full,1test0.15s,compile37.53s/
+                                no warnings. Raw/results target/guest_notice_codec_2026-10-27/
+                                python-1/rust-1. Strict hostile/boundary/original
+                                label/late inspection controls and both actual
+                                Rust→isolated Python dispositions/exact child
+                                consumption pass; prior offer/policy cases retained.
+                              - [x] NO REGRESSION —actual604de5/436f0b exit=0,
+                                original publication flag untouched, no admitted
+                                body/Node receipt/usage/unused-call/cleanup proof
+                                or resource release from labels. No VM/provider/
+                                Node/native claim; serial2/composition3/actual
+                                reply4/native4.4/full38.3 retain owners. Normal
+                                SCRIPT-CONTROLS captures first failure if any.
+                              - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md,
+                                DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/
+                                index/derived pages sync. README commands/SDK/
+                                public product wire/schema/macros stable; scoped
+                                fact promoted, no general lesson. All focused
+                                children/jobs consumed; serial2 split next from
+                                clean normal commit and empty untracked brief.
+                              Final pagesd75acd/book17ff40/cacheb47c3f/diff015ecf
+                                exit=0; historical API cache not fresh qualification.
+                              Completion: REASONBRAID-REPAIR-0848; exact commit via Git.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2`
+                              Status: `pending`
+                              Goal: original persistent parent cancellation and
+                                serial call notice slot, one bounded reader/frame
+                                and original Call identity, source/input lifetime.
+                              Acceptance: split concrete state/lifecycle before
+                                code; execution/reply4 and successful admitted
+                                producer response remain separate prerequisites.
+                            - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3`
+                              Status: `pending`
+                              Goal: compose original staged publication/typed
+                                notice consumption under same parent/root cut,
+                                preserving scopes and no notice-derived budget
+                                facts. Split with original execution/reply4 first.
                         - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4`
                           Status: `pending`
                           Goal: Node explicit broker startup/policy/channel/once
@@ -21455,7 +21526,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3` | `pending` | Split serial sole-parent typed call reply/lifetime exchange |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2` | `pending` | Split original persistent parent reader and serial notice slot |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -21877,6 +21948,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-0848` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.1`): bounded non-success notice codec, three Python controls/selected Rust actual cross-language control pass; exact commit via Git.
 
 - `REASONBRAID-REPAIR-0847` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.3`): original bound control/once/contained call publication, five focused controls pass; exact commit via Git.
 

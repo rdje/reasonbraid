@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-10-27 Bounded guest call notice data](2026-10-27_bounded-guest-call-notice-data.md) | non-success labels; no budget facts | R0848 adds strict refused/unknown notice codec and original call-label comparison; Python hostile controls and actual Rust→Python frames pass, no receive/cleanup/settlement authority. |
 | [2026-10-27 First script-control failure retention](2026-10-27_first-script-control-failure-retention.md) | first native bytes/status; no diagnostic retry | R0847 hook recurrence triggers P1 repair: checker/module failures retained locally, single gate execution and polarity controls pass; original discarded cause remains unknown and owned. |
 | [2026-10-27 Original bounded guest call publication](2026-10-27_original-bounded-guest-call-publication.md) | original channel; one contained send | R0847 binds original borrowed control and one attempted metadata send, source/cancel/partial/backpressure controls pass; sent bytes prove no Node acceptance or dispatch. |
 | [2026-10-27 Original guest broker call input custody](2026-10-27_original-guest-broker-call-input-custody.md) | original FIFO/Event/body/CA; data only | R0846 stages typed canonical request and original CA copy under original cut/cancel/caps; five FIFO/file controls pass, no Node/producer or dispatch authority. |

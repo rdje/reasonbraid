@@ -26,6 +26,37 @@ fn policy(request: u64, output: u64) -> HostGuestCallPolicy {
     .unwrap()
 }
 
+fn notice_in_python(frame: &[u8]) -> Value {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let mut child = Command::new("python3")
+        .current_dir(reasonbraid_core::repository_root().unwrap())
+        .args(["-I", "-B", "-S", "-c", r#"
+import json,sys
+from pathlib import Path
+sys.path.insert(0,str(Path.cwd()/'scripts'))
+from harness_guest_notice import parse_notice
+frame=sys.stdin.buffer.read(4101)
+assert len(frame)>=4 and int.from_bytes(frame[:4],'big')==len(frame)-4
+notice=parse_notice(frame[4:])
+print(json.dumps({'scope_id':notice.scope_id,'sequence':notice.sequence,'disposition':notice.disposition}))
+"#])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let sent = child.stdin.take().unwrap().write_all(frame);
+    let output = child.wait_with_output().unwrap();
+    sent.unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    serde_json::from_slice(&output.stdout).unwrap()
+}
+
 #[test]
 fn guest_call_offer_matches_host_policy_and_refuses_untrusted_data() {
     let host = policy(128, 64);
@@ -35,6 +66,28 @@ fn guest_call_offer_matches_host_policy_and_refuses_untrusted_data() {
     assert_eq!(value.work(), "target/private/call-0123");
     assert_eq!((value.request_bytes(), value.output_tokens()), (128, 64));
     assert_eq!(value.request_sha256(), "0123456789abcdef".repeat(4));
+    for (kind, label) in [
+        (GuestCallNoticeKind::Refused, "refused"),
+        (GuestCallNoticeKind::Unknown, "unknown"),
+    ] {
+        let frame = value.notice_frame(kind).unwrap();
+        let payload = &frame[4..];
+        assert_eq!(
+            u32::from_be_bytes(frame[..4].try_into().unwrap()) as usize,
+            payload.len()
+        );
+        assert_eq!(
+            serde_json::from_slice::<Value>(payload).unwrap(),
+            json!({
+                "protocol":2,"kind":"guest_call_notice","scope_id":"original-scope",
+                "sequence":1,"disposition":label,
+            })
+        );
+        assert_eq!(
+            notice_in_python(&frame),
+            json!({"scope_id":"original-scope","sequence":1,"disposition":label})
+        );
+    }
     assert_eq!(
         format!("{:?}", value.clone()),
         "GuestCallOffer { private staged-call labels }"

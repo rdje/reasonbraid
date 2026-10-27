@@ -3072,6 +3072,36 @@ proof or usage. The current preparation-only loop never invokes publication;
 serial parent/reply ownership, explicit Node startup and execution remain later.
 Details: `docs/decisions/2026-10-27_original-bounded-guest-call-publication.md`.
 
+### Bounded non-success call notices
+
+A validated Rust call offer can encode non-success notice data:
+
+```rust,ignore
+let frame = offer.notice_frame(GuestCallNoticeKind::Refused)?;
+```
+
+The length-prefixed payload has exactly `protocol: 2`, `kind: guest_call_notice`,
+`scope_id`, `sequence`, and `disposition`. The only dispositions are `refused`
+and `unknown`; successful provider bodies require a separate protected path.
+The strict Python parser accepts 1–4096 bytes and the existing identifier and
+positive exact signed-64-bit sequence bounds, rejecting duplicate/extra/missing
+fields, malformed JSON and success/usage/authority additions. Parsed labels are
+immutable with a value-free representation.
+
+`call.parse_notice(payload)` additionally compares its original scope/sequence
+labels. This is data inspection and can still run after work expiry or resource
+closure. It reads no channel, consumes no serial slot, releases no resource and
+proves no producer cleanup, Node receipt, unused call, known usage or budget
+settlement. Disposition names are not accounting facts. The original serial
+reader/controller must own the actual receive and consumption.
+
+Three focused Python controls and one selected Rust control pass, including
+two actual isolated Python decodes of Rust frames with exact child cleanup,
+hostile schema cases and original-label comparison after closure. No VM/provider/
+Node/native qualification follows. Serial ownership and actual execution/reply
+remain separately tracked. Details:
+`docs/decisions/2026-10-27_bounded-guest-call-notice-data.md`.
+
 ### Strict private guest preparation frames
 
 The internal guest bootstrap library accepts one fixed preparation object:

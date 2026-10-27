@@ -1,7 +1,7 @@
 //! Strict protocol2 staged-call data, never original channel or spending custody.
 use std::io;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use super::super::control::{relative_path, HOST_CONTROL_FRAME_BYTES};
 use super::HostGuestCallPolicy;
@@ -10,6 +10,15 @@ use super::HostGuestCallPolicy;
 // maxima do not enlarge the fixed producer's accepted input schema.
 const MAX_REQUEST_BYTES: u64 = 2 * 1024 * 1024;
 const MAX_OUTPUT_TOKENS: u64 = 2048;
+
+/// Non-success reply labels, never original call/accounting/cleanup facts.
+/// Neither variant proves that no provider ran or that a hold may be released.
+#[derive(Clone, Copy, Debug, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum GuestCallNoticeKind {
+    Refused,
+    Unknown,
+}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -50,6 +59,24 @@ impl std::fmt::Debug for GuestCallOffer {
 }
 
 impl GuestCallOffer {
+    /// Encode bounded non-success metadata from these validated data labels.
+    /// This sends nothing and derives no unused/known/unknown budget fact.
+    /// Successful provider bodies require a separate original protected path.
+    pub fn notice_frame(&self, disposition: GuestCallNoticeKind) -> io::Result<Vec<u8>> {
+        let payload = serde_json::to_vec(&serde_json::json!({
+            "protocol": 2, "kind": "guest_call_notice", "scope_id": self.scope_id,
+            "sequence": self.sequence, "disposition": disposition,
+        }))
+        .map_err(|_| refused())?;
+        if payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES {
+            return Err(refused());
+        }
+        let mut frame = Vec::with_capacity(4 + payload.len());
+        frame.extend_from_slice(&(payload.len() as u32).to_be_bytes());
+        frame.extend_from_slice(&payload);
+        Ok(frame)
+    }
+
     pub fn scope_id(&self) -> &str {
         &self.scope_id
     }

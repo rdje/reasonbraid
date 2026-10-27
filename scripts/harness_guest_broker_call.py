@@ -115,6 +115,19 @@ class GuestBrokerCall:
         from harness_guest_broker_publish import publish
         return publish(self)
 
+    def parse_notice(self, payload):
+        """Compare immutable labels only, including after expiry/closure.
+
+        This receives no channel and consumes/releases no call, reply, cleanup
+        or accounting state. The original serial controller remains mandatory.
+        """
+        from harness_guest_notice import parse_notice
+        notice = parse_notice(payload)
+        if (notice.scope_id != self._inputs.offer.guest.scope_id
+                or notice.sequence != self._sequence):
+            raise store.Refused('original call notice labels required')
+        return notice
+
     @property
     def staged(self):
         self.check()

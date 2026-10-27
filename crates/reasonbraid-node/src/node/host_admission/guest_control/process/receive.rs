@@ -3,7 +3,7 @@ use super::*;
 use crate::node::host_admission::control::MAX_WAIT;
 use std::os::unix::net::UnixStream;
 
-fn read_frame(stream: &mut UnixStream, work_cut: Instant) -> io::Result<Vec<u8>> {
+fn read_frame(stream: &UnixStream, work_cut: Instant) -> io::Result<Vec<u8>> {
     stream.set_nonblocking(true)?;
     let mut prefix = [0; 4];
     // Waiting for a call uses original work time; a partial frame gets one
@@ -22,6 +22,7 @@ fn read_frame(stream: &mut UnixStream, work_cut: Instant) -> io::Result<Vec<u8>>
 
 impl HostGuestWorker {
     pub(super) fn check_call_time(&self) -> io::Result<Instant> {
+        self.channel()?;
         let cut = self.clock.work_deadline()?;
         let maximum = Duration::from_secs(
             self.turn()
@@ -52,13 +53,12 @@ impl HostGuestWorker {
     /// Exact scope/sequence/policy comparisons produce data, not authenticated
     /// body custody, a Node hold, Dispatch, provider permission or cleanup proof.
     /// Failure closes control while retaining this original child/root owner.
-    pub fn receive_broker_call(&mut self) -> io::Result<&GuestCallOffer> {
-        let prior = self.call_attempted;
-        self.call_attempted = true;
+    pub fn receive_broker_call(&self) -> io::Result<&GuestCallOffer> {
+        let prior = self.call_attempted.swap(true, Ordering::SeqCst);
         let result = (|| {
             if prior
                 || !matches!(&self.mode, GuestLaunch::Broker { .. })
-                || self.ready.is_none()
+                || self.ready.get().is_none()
                 || self.child.is_none()
                 || self.wait_lost
             {
@@ -66,17 +66,7 @@ impl HostGuestWorker {
             }
             self.check_call_sources()?;
             let cut = self.check_call_time()?;
-            let data = {
-                let stream = self
-                    .prepared
-                    .as_mut()
-                    .ok_or_else(refused)?
-                    .control
-                    .controller
-                    .as_mut()
-                    .ok_or_else(refused)?;
-                read_frame(stream, cut)?
-            };
+            let data = read_frame(self.channel()?, cut)?;
             self.check_call_sources()?;
             let GuestLaunch::Broker { policy, .. } = &self.mode else {
                 return Err(refused());
@@ -86,7 +76,13 @@ impl HostGuestWorker {
             Ok(offer)
         })();
         match result {
-            Ok(offer) => Ok(self.call.insert(offer)),
+            Ok(offer) => match self.call.set(offer) {
+                Ok(()) => Ok(self.call.get().expect("original call stored once")),
+                Err(_) => {
+                    self.close_channel();
+                    Err(refused())
+                }
+            },
             Err(error) => {
                 self.close_channel();
                 Err(error)
@@ -97,7 +93,7 @@ impl HostGuestWorker {
     /// Previously received data remains inspectable for diagnosis after expiry
     /// or channel failure; this grants no live work or producer/accounting fact.
     pub fn received_broker_call(&self) -> Option<&GuestCallOffer> {
-        self.call.as_ref()
+        self.call.get()
     }
 }
 

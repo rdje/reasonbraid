@@ -13,7 +13,6 @@ use crate::HostCallHold;
 /// Maximum encoded readiness JSON, excluding its four-byte big-endian length.
 pub const HOST_CONTROL_FRAME_BYTES: usize = 4096;
 mod completion;
-pub(super) use completion::read_piece as read_control_piece;
 pub use completion::HostFixtureCompletion;
 mod custody;
 mod offer;

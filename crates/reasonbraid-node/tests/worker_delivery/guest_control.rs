@@ -3,6 +3,65 @@ use super::*;
 use reasonbraid_node::{HostBudgetLimits, HostGuestCallPolicy, HostGuestConfig};
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 
+#[tokio::test]
+async fn guest_control_remains_usable_during_original_pending_call_loan() {
+    let stub = StubControlPlane::start().await;
+    let (fixture, node, local, active) = host_calls::active(&stub, "guest-control-loan").await;
+    let original = active.scope().clone();
+    let sources = missing_guest_config(&fixture)
+        .prepare_broker_sources()
+        .unwrap();
+    let prepared = active
+        .prepare_guest_control()
+        .unwrap()
+        .prepare_guest_worker(sources)
+        .unwrap();
+    let worker = prepared
+        .launch_broker(
+            HostGuestCallPolicy::new(
+                "target/private/provider.json",
+                23456,
+                host_calls::one(),
+                1000,
+            )
+            .unwrap(),
+            "target/private/certificate.pem".into(),
+            std::time::Instant::now() + Duration::from_secs(5),
+        )
+        .await
+        .unwrap();
+    let pending = worker.turn().reserve_call(host_calls::one()).await.unwrap();
+    // The original provider call keeps its actual turn loan through control
+    // cancellation/refusal; no copied scope can replace that custody.
+    assert!(worker.receive_ready().is_err());
+    assert!(worker
+        .send_broker_notice(reasonbraid_node::GuestCallNoticeKind::Unknown)
+        .is_err());
+    worker.cancel_guest();
+    assert_eq!(pending.hold().scope_id, original.scope_id);
+    assert!(node
+        .journal()
+        .host_call_facts(&pending.hold().call_id)
+        .await
+        .unwrap()
+        .is_empty());
+    assert_eq!(local.consumed().await, host_calls::parent());
+    drop(pending);
+    let stopped = worker.finish().unwrap();
+    assert!(stopped.was_started());
+    assert!(!stopped.exit_status().unwrap().success());
+    assert!(stopped.readiness().is_none());
+    let turn = stopped.into_turn();
+    assert_eq!(turn.scope().scope_id, original.scope_id);
+    assert_eq!(turn.scope().attempt_id, original.attempt_id);
+    assert_eq!(turn.scope().binding, original.binding);
+    assert_eq!(turn.scope().deadline, original.deadline);
+    drop(turn);
+    assert_eq!(local.consumed().await, host_calls::parent());
+    assert!(node.journal().pending_events().await.unwrap().is_empty());
+    assert!(stub.events().is_empty());
+}
+
 fn decode_broker_in_python(frame: &[u8]) -> Value {
     use std::io::Write;
     use std::process::{Command, Stdio};
@@ -165,7 +224,7 @@ async fn bound_guest_broker_startup_retains_original_custody_and_refuses_foreign
             prepared.launch_broker(policy, certificate, deadline).await
         };
         let expected_start = matches!(case, "broker" | "legacy");
-        let (launched, mut owner) = match result {
+        let (launched, owner) = match result {
             Ok(owner) => (true, owner),
             Err(error) => (false, error.into_parts().1),
         };
@@ -222,7 +281,7 @@ async fn bound_guest_process_actual_fixed_refusal_reaps_and_returns_original_tur
         .unwrap()
         .prepare_guest_worker(sources)
         .unwrap();
-    let mut worker = prepared
+    let worker = prepared
         .launch(std::time::Instant::now() + Duration::from_secs(5))
         .await
         .unwrap();

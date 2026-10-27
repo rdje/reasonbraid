@@ -1,8 +1,11 @@
 //! Exact fixed child/control custody through preparation refusal and cleanup.
 use std::io;
 use std::os::fd::OwnedFd;
+use std::os::unix::net::UnixStream;
 use std::os::unix::process::CommandExt;
 use std::process::{Child, Command, ExitStatus, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
 use super::clock::GuestControlClock;
@@ -10,13 +13,14 @@ use super::{
     GuestCallNoticeKind, GuestCallOffer, GuestControlReady, HostGuestCallPolicy, PreparedHostGuest,
 };
 use crate::node::host_admission::control::{
-    read_control_piece, write_until, GuestWork, GUEST_BROKER_SCRIPT, GUEST_SCRIPT,
-    HOST_CONTROL_FRAME_BYTES,
+    write_until, GuestWork, GUEST_BROKER_SCRIPT, GUEST_SCRIPT, HOST_CONTROL_FRAME_BYTES,
 };
 use crate::{ActiveHostTurn, HostBudgetScope};
 
 mod publish;
 mod receive;
+mod stream;
+use stream::read_piece as read_control_piece;
 
 fn refused() -> io::Error {
     io::Error::new(
@@ -47,18 +51,20 @@ impl GuestLaunch {
 #[must_use = "finish exact guest child ownership before handoff"]
 pub struct HostGuestWorker {
     prepared: Option<PreparedHostGuest>,
+    controller: Option<UnixStream>,
+    control_open: AtomicBool,
     mode: GuestLaunch,
     work: Option<GuestWork>,
     child: Option<Child>,
     status: Option<ExitStatus>,
     started: bool,
     wait_lost: bool,
-    ready_attempted: bool,
-    ready: Option<GuestControlReady>,
-    call_attempted: bool,
-    call: Option<GuestCallOffer>,
-    notice_attempted: bool,
-    notice: Option<GuestCallNoticeKind>,
+    ready_attempted: AtomicBool,
+    ready: OnceLock<GuestControlReady>,
+    call_attempted: AtomicBool,
+    call: OnceLock<GuestCallOffer>,
+    notice_attempted: AtomicBool,
+    notice: OnceLock<GuestCallNoticeKind>,
     clock: GuestControlClock,
 }
 impl std::fmt::Debug for HostGuestWorker {
@@ -110,7 +116,7 @@ impl StoppedHostGuest {
         self.owner.status
     }
     pub fn readiness(&self) -> Option<&GuestControlReady> {
-        self.owner.ready.as_ref()
+        self.owner.ready.get()
     }
     pub fn environment(&self) -> Option<&str> {
         self.owner.environment()
@@ -158,24 +164,28 @@ impl PreparedHostGuest {
     }
 
     async fn launch_selected(
-        self,
+        mut self,
         mode: GuestLaunch,
         deadline: Instant,
     ) -> Result<HostGuestWorker, HostGuestProcessError> {
+        let controller = self.control.controller.take();
+        let control_open = AtomicBool::new(controller.is_some());
         let mut owner = HostGuestWorker {
             prepared: Some(self),
+            controller,
+            control_open,
             mode,
             work: None,
             child: None,
             status: None,
             started: false,
             wait_lost: false,
-            ready_attempted: false,
-            ready: None,
-            call_attempted: false,
-            call: None,
-            notice_attempted: false,
-            notice: None,
+            ready_attempted: AtomicBool::new(false),
+            ready: OnceLock::new(),
+            call_attempted: AtomicBool::new(false),
+            call: OnceLock::new(),
+            notice_attempted: AtomicBool::new(false),
+            notice: OnceLock::new(),
             clock: GuestControlClock::new(deadline),
         };
         match owner.start().await {
@@ -204,15 +214,31 @@ impl HostGuestWorker {
         self.work.as_ref().map(GuestWork::relative)
     }
     fn check_deadline(&self) -> io::Result<()> {
+        self.channel()?;
         self.clock.check_at(Instant::now())
     }
     fn check_work(&self) -> io::Result<()> {
         self.work.as_ref().ok_or_else(refused)?.check()
     }
-    fn close_channel(&mut self) {
-        if let Some(prepared) = self.prepared.as_mut() {
-            prepared.control.close_channel();
+    fn channel(&self) -> io::Result<&UnixStream> {
+        if !self.control_open.load(Ordering::SeqCst) {
+            return Err(refused());
         }
+        self.controller.as_ref().ok_or_else(refused)
+    }
+    fn close_channel(&self) {
+        if self.control_open.swap(false, Ordering::SeqCst) {
+            if let Some(stream) = &self.controller {
+                let _ = stream.shutdown(std::net::Shutdown::Both);
+            }
+        }
+    }
+
+    /// Request private guest cancellation while original provider calls may
+    /// still borrow this turn. The endpoint stays held through exclusive finish;
+    /// this proves no child cleanup, call outcome, usage or budget release.
+    pub fn cancel_guest(&self) {
+        self.close_channel();
     }
     async fn start(&mut self) -> io::Result<()> {
         if self.prepared().sources.script() != self.mode.script() {
@@ -277,22 +303,14 @@ impl HostGuestWorker {
         self.started = true;
         self.check_work()?;
         self.prepared().check()?;
-        let stream = self
-            .prepared
-            .as_mut()
-            .ok_or_else(refused)?
-            .control
-            .controller
-            .as_mut()
-            .ok_or_else(refused)?;
+        let stream = self.controller.as_mut().ok_or_else(refused)?;
         write_until(stream, &frame, self.clock.readiness_deadline())
     }
 
     /// Receive readiness once on the exact fixed child channel and original cut.
     /// Data is retained with this owner; it grants no execution or task outcome.
-    pub fn receive_ready(&mut self) -> io::Result<&GuestControlReady> {
-        let prior = self.ready_attempted;
-        self.ready_attempted = true;
+    pub fn receive_ready(&self) -> io::Result<&GuestControlReady> {
+        let prior = self.ready_attempted.swap(true, Ordering::SeqCst);
         let result = (|| {
             if prior || self.child.is_none() || self.wait_lost {
                 return Err(refused());
@@ -301,14 +319,7 @@ impl HostGuestWorker {
             self.check_work()?;
             self.prepared().check()?;
             let data = {
-                let stream = self
-                    .prepared
-                    .as_mut()
-                    .ok_or_else(refused)?
-                    .control
-                    .controller
-                    .as_mut()
-                    .ok_or_else(refused)?;
+                let stream = self.channel()?;
                 stream.set_nonblocking(true)?;
                 let mut prefix = [0; 4];
                 read_control_piece(stream, &mut prefix, self.clock.readiness_deadline())?;
@@ -329,7 +340,13 @@ impl HostGuestWorker {
             Ok(ready)
         })();
         match result {
-            Ok(ready) => Ok(self.ready.insert(ready)),
+            Ok(ready) => match self.ready.set(ready) {
+                Ok(()) => Ok(self.ready.get().expect("original readiness stored once")),
+                Err(_) => {
+                    self.close_channel();
+                    Err(refused())
+                }
+            },
             Err(error) => {
                 self.close_channel();
                 Err(error)
@@ -350,6 +367,12 @@ impl HostGuestWorker {
     }
     fn stop_and_wait(&mut self) -> io::Result<()> {
         self.close_channel();
+        // Exclusive cleanup is only available after all original turn loans
+        // and shared I/O references end. Now descriptors may actually close.
+        self.controller.take();
+        if let Some(prepared) = self.prepared.as_mut() {
+            prepared.control.close_channel();
+        }
         if self.wait_lost {
             return Err(refused());
         }

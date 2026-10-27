@@ -3045,9 +3045,9 @@ the original startup cut and must contain exactly protocol2,
 `parse_broker_readiness` inspects those labels only; it receives no channel and
 proves no sender origin. No readiness label grants execution or budget.
 
-A startup/read failure closes the original channel and retains the original
-owner, including any started child. `finish()` requests EOF and consumes that
-exact direct child before returning the original turn. Direct cleanup supplies
+A startup/read failure shuts down original control while retaining its endpoint
+and original owner, including any started child. Exclusive `finish()` closes the
+endpoint and consumes that exact direct child before returning the original turn. Direct cleanup supplies
 no descendant-cleanup, usage, task-outcome or refund proof. The fixed broker
 entrypoint still runs preparation only: its sole parent starts unarmed, and it
 never starts a Call exchange, provider or VM automatically. Actual protected
@@ -3062,13 +3062,40 @@ reader is consumed; root custody remains conservative. These controls qualify
 the startup refusal boundary, not positive protected readiness or VM execution.
 Validation and scope: `docs/decisions/2026-10-27_explicit-fixed-node-broker-startup.md`.
 
+### Control while original provider calls borrow the turn
+
+Readiness, call reception and notice publication use shared worker references.
+They remain usable while an original `PendingHostCall` borrows that worker's
+actual turn. Cancellation can also be requested without discarding that call:
+
+```rust,ignore
+let call = worker.turn().reserve_call(maximum).await?;
+worker.cancel_guest();
+// Keep `call` through its actual completion/reconciliation. Cancellation settles nothing.
+```
+
+Atomic attempt flags preserve one operation attempt; readiness/call/notice values
+are stored once and exposed as immutable data. Shared I/O borrows the original
+endpoint without duplicating it. `cancel_guest()` marks control closed and
+requests socket shutdown, retaining the descriptor and all original ownership.
+A blocked read can wake while its descriptor remains held. Final physical close,
+direct child wait and return of the original turn require exclusive `finish()`
+after outstanding original loans end. No cancellation/readiness/notice message
+proves producer cleanup, usage or budget release.
+
+A selected actual Node control reproduces the old compile-time borrowing conflict
+and now retains the original pending call through readiness/refusal/cancellation
+and exact child cleanup. The affected stream controls cover shared shutdown and
+bounded frame reads/writes. Positive concurrent provider/VM integration remains
+separate. Details: `docs/decisions/2026-10-27_guest-control-under-original-turn-loans.md`.
+
 ### Retained original Node call reception
 
 `worker.receive_broker_call()` attempts one first-call receive on that original
 worker. It requires selected broker mode, original readiness and retained child,
 then checks original source/program/environment and launched work time. It claims
-the attempt before state checks or I/O. A repeated or invalid attempt closes the
-original control channel and retains the worker/root owner for explicit cleanup.
+the attempt before state checks or I/O. A repeated or invalid attempt shuts down
+original control and retains its endpoint/worker/root owner for explicit cleanup.
 
 Waiting for the first byte uses the original work cut. Header remainder and
 payload share one five-second partial-frame cut contained by that work time.
@@ -3096,7 +3123,8 @@ original readiness/child and retained source/environment/work time must hold.
 The bounded frame uses one nonblocking send cut: the earlier of original work
 time and five seconds from this send. Partial writes, interruptions and socket
 backpressure stay under that same cut; they cannot renew time or repeat a notice.
-A refusal closes original control and retains child/root/call custody. Successful
+A refusal shuts down original control and retains its endpoint/child/root/call
+custody. Successful
 local sending leaves those resources open for the owning controller's cleanup.
 `published_broker_notice()` records a locally completed send only. Its absence
 after an error does not prove that no bytes reached the peer; its presence proves

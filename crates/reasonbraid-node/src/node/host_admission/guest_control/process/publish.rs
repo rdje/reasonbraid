@@ -4,7 +4,7 @@ use crate::node::host_admission::control::MAX_WAIT;
 use std::io::Write;
 use std::os::unix::net::UnixStream;
 
-fn publish_frame(stream: &mut UnixStream, mut frame: &[u8], work_cut: Instant) -> io::Result<()> {
+fn publish_frame(mut stream: &UnixStream, mut frame: &[u8], work_cut: Instant) -> io::Result<()> {
     stream.set_nonblocking(true)?;
     let send_cut = work_cut.min(Instant::now() + MAX_WAIT);
     while !frame.is_empty() {
@@ -33,13 +33,12 @@ impl HostGuestWorker {
     /// No caller-supplied call/labels/channel are accepted. Neither disposition
     /// declares producer cleanup, unused/known usage, outcome or budget release.
     /// Retain original provider and child custody through their actual cleanup.
-    pub fn send_broker_notice(&mut self, disposition: GuestCallNoticeKind) -> io::Result<()> {
-        let prior = self.notice_attempted;
-        self.notice_attempted = true;
+    pub fn send_broker_notice(&self, disposition: GuestCallNoticeKind) -> io::Result<()> {
+        let prior = self.notice_attempted.swap(true, Ordering::SeqCst);
         let result = (|| {
             if prior
                 || !matches!(&self.mode, GuestLaunch::Broker { .. })
-                || self.ready.is_none()
+                || self.ready.get().is_none()
                 || self.child.is_none()
                 || self.wait_lost
             {
@@ -48,30 +47,20 @@ impl HostGuestWorker {
             self.check_call_sources()?;
             let frame = self
                 .call
-                .as_ref()
+                .get()
                 .ok_or_else(refused)?
                 .notice_frame(disposition)?;
             self.check_call_sources()?;
             let cut = self.check_call_time()?;
-            {
-                let stream = self
-                    .prepared
-                    .as_mut()
-                    .ok_or_else(refused)?
-                    .control
-                    .controller
-                    .as_mut()
-                    .ok_or_else(refused)?;
-                publish_frame(stream, &frame, cut)?;
-            }
+            publish_frame(self.channel()?, &frame, cut)?;
             self.check_call_sources()?;
             Ok(())
         })();
         match result {
-            Ok(()) => {
-                self.notice = Some(disposition);
-                Ok(())
-            }
+            Ok(()) => self.notice.set(disposition).map_err(|_| {
+                self.close_channel();
+                refused()
+            }),
             Err(error) => {
                 self.close_channel();
                 Err(error)
@@ -82,7 +71,7 @@ impl HostGuestWorker {
     /// Local full-send diagnostic only, not proof the peer consumed the frame.
     /// Absence after error does not prove that no bytes reached the peer.
     pub fn published_broker_notice(&self) -> Option<GuestCallNoticeKind> {
-        self.notice
+        self.notice.get().copied()
     }
 }
 

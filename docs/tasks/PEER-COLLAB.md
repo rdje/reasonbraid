@@ -20931,11 +20931,79 @@ silently promoted.
                                 cached API retained, no fresh API qualification.
                               Completion: REASONBRAID-REPAIR-0854; exact commit via Git.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3`
-                      Status: `pending`
+                      Status: `in_progress`
                       Goal: bind exact staged body/extent to original Node call
                         maxima and fresh hold; copied labels grant no authority.
                       Acceptance: actual original scope/request, admission denial
                         before producer bytes and retained root; split before code.
+                      Split2026-10-27: control under retained original turn loan1;
+                        exact opened-input custody2; original fresh hold binding3.
+                        Actual producer opened-source comparison remains4.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.1`
+                        Status: `done`
+                        Goal: original guest control usable while a provider
+                          PendingHostCall borrows its original turn. Preserve
+                          single attempts/original sockets/source custody, no
+                          copied root or mutable alias; cancellation can request
+                          EOF before eventual exclusive direct cleanup.
+                        Scope: shared control methods, atomic once/cancel state,
+                          immutable once-stored readiness/call/notice data and
+                          held original endpoint. No FD reconstruction/clone,
+                          no new grant/settlement or runtime authority.
+                        Acceptance: selected actual Node/child control with
+                          pending original root loan through readiness/refusal/
+                          cancellation; compile baseline pin and focused final,
+                          preserved original holds and direct cleanup. Full
+                          concurrent/positive VM integration stays4.4.
+                        - [x] ROOT CAUSE / REQUIREMENT —baseline119dc3 native101
+                          with two E0502: original PendingHostCall loan spans
+                          receive_ready/send_broker_notice requiring &mut worker.
+                          Copied root or discarded original call is not a fix.
+                        - [x] FIX —held original endpoint/shared references,
+                          atomic attempt/cancel flags, OnceLock immutable data,
+                          shutdown retains descriptor through outstanding loans;
+                          exclusive finish closes/waits and returns original turn.
+                        - [x] ADDRESSED —cargo test -p reasonbraid-node --test
+                          worker_delivery
+                          guest_control_remains_usable_during_original_pending_call_loan
+                          --locked400e28 exit=0/full,1test0.22s. cargo test -p
+                          reasonbraid-node --lib guest_broker_ --locked8853a1
+                          exit=0/full,3tests0.09s; final library compiles32.00s/
+                          no warnings. Raw/results target/guest_control_loan_
+                          2026-10-27/final-1 and streams-final-1. Node retains
+                          original pending hold through control/cancel then
+                          actual child cleanup; original I/O banks still pass.
+                        - [x] NO REGRESSION —same focused banks native0,
+                          no root/FD clone, original holds/source custody retained;
+                          source/wall/once guards remain. Initial stream2pass/
+                          1fail was wrong post-shutdown peer_addr assertion:
+                          actual3ddfcb fstat identities remain, getpeername errno22.
+                          Use actual FD identity; scoped reader always joined.
+                          Obsolete private alias warning removed before final
+                          library bank; no Node behavior change or repeated
+                          unchanged collection. No full concurrency/VM/provider/
+                          process-tree qualification or timeout weakening.
+                        - [x] LOCKSTEP —book/canonical/INDEX, CHANGELOG.md,
+                          DEV_NOTES.md/LIVE_STATUS.md/MEMORY.md/tree/frontier/
+                          index/derived pages synchronize. README commands/
+                          product wire/SDK/schema/macros unchanged. Scoped
+                          original loan/endpoint fact promoted, no general lesson.
+                          Opened inputs2/fresh hold3 follow, producer4/native4.4/
+                          full CI/fresh complete API38.3 remain scheduled.
+                        Pagesde3ca7/a78184/book8d5b2a exit=0; historical API
+                          cache retained, no fresh complete API qualification.
+                        Completion: REASONBRAID-REPAIR-0855; exact commit via Git.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2`
+                        Status: `pending`
+                        Goal: exact original staged input ownership before
+                          fresh hold/producer binding; inspect published local
+                          source contracts/platform APIs, split before code.
+                          Copied labels/counts/hash are not opened-source proof.
+                      - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.3`
+                        Status: `pending`
+                        Goal: original fresh Node hold bound to original staged
+                          request and configured maxima, no data-derived permit;
+                          split when opened-input custody2 is established.
                     - ID: `PEER-COLLAB.4.3.2.2.2.4.3.4.3.4`
                       Status: `pending`
                       Goal: reuse original protected fixed provider worker with
@@ -21882,7 +21950,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3` | `pending` | Split original opened-input custody and fresh call hold |
+| 1 | `PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2` | `pending` | Split exact opened-input custody for original producer binding |
 | 2 | `PEER-COLLAB.3` | `proposed` | a revision pin for a local repository needs its own resolver decision |
 | 3 | `PEER-COLLAB.2` | `proposed` | opens when a report needs more than a 64 KiB text body |
 | 4 | `PEER-COLLAB.5` | `proposed` | opens when an agent must re-read an exchange it acknowledged |
@@ -22305,6 +22373,7 @@ silently promoted.
 
 ## Commit Log
 
+- `REASONBRAID-REPAIR-0855` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.1`): original-turn loan control, reproduced E0502 then actual Node and three affected stream controls pass; exact commit via Git.
 - `REASONBRAID-REPAIR-0854` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.3`): original terminal notice publication, unchanged focused backpressure control passes after bounded-writer correction; exact commit via Git.
 - `REASONBRAID-REPAIR-0853` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.2`): retained original Node broker-call reception, focused actual-stream control passes; exact commit via Git.
 - `REASONBRAID-REPAIR-0852` (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.1`): original contained guest control clock, one focused invariant control passes; exact commit via Git.

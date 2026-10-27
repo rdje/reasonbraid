@@ -1,6 +1,18 @@
 # CHANGELOG.md
 
 
+## 2026-10-27 — Guest control under original turn loans (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.1`)
+
+R0855 reproduces mutable-control E0502 while PendingHostCall borrows the original
+turn. Shared original endpoint operations, atomic attempt/cancel flags and once-
+stored data now permit control/refusal/cancellation through that loan. Shutdown
+retains descriptor/source/root; exclusive finish closes/waits after loans end.
+One actual Node control and three affected stream controls pass; incorrect Mac
+post-shutdown address-as-liveness assertion was diagnosed and replaced with
+actual FD identity. No provider/VM/full concurrency claim; exact opened-input/
+hold binding follows. Product wire/SDK/macros stable. Details:
+docs/decisions/2026-10-27_guest-control-under-original-turn-loans.md.
+
 ## 2026-10-27 — Original terminal Node broker notice (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.3`)
 
 R0854 sends one refused/unknown frame from retained original call/worker custody,
